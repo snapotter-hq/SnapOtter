@@ -62,6 +62,7 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_annotate.py": {"input": dummy_in, "output": dummy_out, "items": [{"kind": "rect", "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1}]},
         "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
         "doc_form.py": {"path": dummy_in, "out": dummy_out},
@@ -149,6 +150,7 @@ with tempfile.TemporaryDirectory() as scratch:
         fh.write(b"%PDF-1.4")
 
     PAYLOADS = {
+        "doc_annotate.py": {"input": dummy_in, "output": dummy_out, "items": [{"kind": "rect", "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1}]},
         "doc_extract_images.py": {"path": dummy_in, "outDir": scratch, "pages": None, "minSize": 0, "format": "original"},
         "doc_flatten.py": {"path": dummy_in, "out": dummy_out},
         "doc_form.py": {"path": dummy_in, "out": dummy_out},

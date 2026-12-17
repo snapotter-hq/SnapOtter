@@ -18,6 +18,7 @@ import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
 import { format, plural } from "@/lib/format";
+import { isJobControlAvailable } from "@/lib/instance-capabilities";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -269,6 +270,9 @@ export function useToolProcessor(toolId: string) {
   }, []);
 
   const cancelStoppedJob = useCallback(async (jobId: string, stoppedToolId: string) => {
+    // A restricted no-login instance withholds job cancellation (#6115), so a
+    // background stop cannot succeed and must not fire a request that 403s.
+    if (!isJobControlAvailable()) return;
     try {
       let res: Response;
       try {
@@ -548,6 +552,9 @@ export function useToolProcessor(toolId: string) {
   const cancelCurrentJob = useCallback(async () => {
     const jobId = activeJobIdRef.current;
     if (!jobId || storeWasReset()) return;
+    // The control is hidden when cancellation is withheld, and a stale click
+    // still gets the same clear refusal without sending a request that 403s.
+    if (!isJobControlAvailable()) throw new CancelRefusedError("notAllowed", 403);
     // A cancel that never reached the server says nothing about the job, so
     // the run is left to the progress stream, but the click still gets an
     // answer: the rejection is the cancel button's to show (#1815). A throw

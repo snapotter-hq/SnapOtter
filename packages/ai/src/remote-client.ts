@@ -4,9 +4,14 @@ import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { context, propagation } from "@opentelemetry/api";
-import { SafeError } from "@snapotter/shared";
+import { APP_VERSION, SafeError } from "@snapotter/shared";
 import { type GpuFrameworks, SCRIPT_BUNDLE_MAP } from "./feature-gate.js";
 import { aiLog } from "./log.js";
+import {
+  installedOptionalLanguages,
+  OCR_RUNTIME_PROTOCOL_VERSION,
+  type OcrRuntimeQuality,
+} from "./runtime-state.js";
 
 export const BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1";
 export const DEFAULT_REMOTE_CONNECT_TIMEOUT_MS = 15_000;
@@ -28,6 +33,21 @@ export interface RemoteAiConfig {
   fallback: RemoteAiFallbackMode;
 }
 
+/**
+ * The Accurate OCR runtime a remote worker has active. Unlike a feature bundle
+ * it is a signed pack with its own generation and child process, so it is
+ * advertised on its own rather than under `bundles`.
+ */
+export interface RemoteOcrRuntimeCapability {
+  generation: string;
+  artifactVersion: string;
+  target: string;
+  qualities: readonly OcrRuntimeQuality[];
+  providers: readonly string[];
+  installedLanguages: readonly string[];
+  searchablePdf: boolean;
+}
+
 export interface RemoteAiCapabilities {
   reachable: boolean;
   probedAt: number;
@@ -40,6 +60,8 @@ export interface RemoteAiCapabilities {
     totalBytes: number | null;
     availableBytes: number | null;
   };
+  /** Present only when the worker's runtime is usable by this SnapOtter build. */
+  ocrRuntime?: RemoteOcrRuntimeCapability;
 }
 
 export class RemoteAiUnreachableError extends Error {
@@ -151,10 +173,12 @@ export function isRemoteAiConfigured(rawEnv: NodeJS.ProcessEnv = process.env): b
 
 let cachedCapabilities: RemoteAiCapabilities | null = null;
 let inFlightCapabilitiesProbe: Promise<RemoteAiCapabilities | null> | null = null;
+let lastOcrRuntimeMismatch = "";
 
 export function resetRemoteAiStateForTests(): void {
   cachedCapabilities = null;
   inFlightCapabilitiesProbe = null;
+  lastOcrRuntimeMismatch = "";
 }
 
 export function getRemoteAiCapabilities(): RemoteAiCapabilities | null {
@@ -175,7 +199,13 @@ export function getRemoteInstalledBundles(): ReadonlySet<string> {
   return caps.installedBundles;
 }
 
-function markRemoteUnreachable(url: string): RemoteAiCapabilities {
+/** The reachable worker's Accurate OCR runtime, when this build can use it. */
+export function getRemoteOcrRuntime(): RemoteOcrRuntimeCapability | undefined {
+  const caps = getRemoteAiCapabilities();
+  return caps?.reachable ? caps.ocrRuntime : undefined;
+}
+
+export function markRemoteUnreachable(url: string): RemoteAiCapabilities {
   const unreachable: RemoteAiCapabilities = {
     reachable: false,
     probedAt: Date.now(),
@@ -198,7 +228,82 @@ function parseGpuFrameworks(raw: unknown): GpuFrameworks | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function buildHeaders(
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+/**
+ * A worker's runtime is only offered to callers when this build could run it:
+ * same worker protocol and built for this SnapOtter version, the two checks
+ * the local descriptor has to pass. Anything else is treated as no runtime,
+ * so OCR falls back or reports "not installed" instead of failing mid-job.
+ */
+// Worker-supplied, and it ends up in a log line.
+function describeVersion(value: unknown): string {
+  return typeof value === "string" || typeof value === "number"
+    ? String(value).slice(0, 40)
+    : "unknown";
+}
+
+function parseRemoteOcrRuntime(
+  raw: unknown,
+  config: RemoteAiConfig,
+): RemoteOcrRuntimeCapability | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const block = raw as Record<string, unknown>;
+  if (block.available !== true) return undefined;
+
+  if (
+    block.protocolVersion !== OCR_RUNTIME_PROTOCOL_VERSION ||
+    block.snapotterVersion !== APP_VERSION
+  ) {
+    const builtFor = describeVersion(block.snapotterVersion);
+    const protocol = describeVersion(block.protocolVersion);
+    const mismatch = `${config.url}|${protocol}|${builtFor}`;
+    if (mismatch !== lastOcrRuntimeMismatch) {
+      lastOcrRuntimeMismatch = mismatch;
+      aiLog.warn(
+        `[bridge] Remote AI worker at ${config.origin} has an Accurate OCR runtime built for SnapOtter ${builtFor} (protocol ${protocol}); this is ${APP_VERSION} (protocol ${OCR_RUNTIME_PROTOCOL_VERSION}), so it will not be used. Reinstall Accurate OCR on the worker.`,
+      );
+    }
+    return undefined;
+  }
+  // A worker that was fixed and then drifts again is worth a second warning.
+  lastOcrRuntimeMismatch = "";
+
+  const { generation, artifactVersion, target, qualities, providers, models } = block;
+  if (
+    typeof generation !== "string" ||
+    !generation ||
+    typeof artifactVersion !== "string" ||
+    !artifactVersion ||
+    typeof target !== "string" ||
+    !target ||
+    !isStringArray(qualities) ||
+    !isStringArray(providers) ||
+    !isStringArray(models)
+  ) {
+    return undefined;
+  }
+  const knownQualities = qualities.filter(
+    (quality): quality is OcrRuntimeQuality => quality === "balanced" || quality === "best",
+  );
+  if (knownQualities.length === 0) return undefined;
+
+  return {
+    generation,
+    artifactVersion,
+    target,
+    qualities: knownQualities,
+    providers,
+    installedLanguages: installedOptionalLanguages(
+      Object.fromEntries(models.map((modelId) => [modelId, ""])),
+    ),
+    searchablePdf: block.searchablePdf === true,
+  };
+}
+
+export function buildHeaders(
   config: RemoteAiConfig,
   extra: Record<string, string> = {},
 ): Record<string, string> {
@@ -210,7 +315,7 @@ function buildHeaders(
   return headers;
 }
 
-interface RawHttpResponse {
+export interface RawHttpResponse {
   statusCode: number;
   contentType: string;
   body: Buffer;
@@ -488,9 +593,125 @@ async function fetchCapabilitiesStrict(
           availableBytes: typeof memObj.availableBytes === "number" ? memObj.availableBytes : null,
         }
       : undefined,
+    ocrRuntime: parseRemoteOcrRuntime(parsed.ocrRuntime, config),
   };
   cachedCapabilities = caps;
   return caps;
+}
+
+/**
+ * Probes /v1/capabilities before a run when the cache is unprobed or older than
+ * 2s: this verifies the remote Python server is awake within
+ * AI_REMOTE_CONNECT_TIMEOUT_MS (covering Wake-on-LAN and reverse-proxy
+ * blackholes), authenticates the token, and lets the caller check what the
+ * worker has before uploading large media blobs.
+ */
+export async function preflightRemoteCapabilities(
+  config: RemoteAiConfig,
+  signal?: AbortSignal,
+): Promise<RemoteAiCapabilities> {
+  const current = getRemoteAiCapabilities();
+  if (current?.reachable && Date.now() - current.probedAt < REMOTE_RUN_PREFLIGHT_FRESH_MS) {
+    return current;
+  }
+  try {
+    return await fetchCapabilitiesStrict(config, config.connectTimeoutMs, signal);
+  } catch (err) {
+    if (err instanceof RemoteAiUnreachableError) {
+      markRemoteUnreachable(config.url);
+    }
+    throw err;
+  }
+}
+
+export async function postRemoteFrame(
+  config: RemoteAiConfig,
+  path: "/v1/run" | "/v1/ocr",
+  frame: Buffer,
+  options: { timeoutMs?: number; maxResponseBytes?: number; signal?: AbortSignal },
+): Promise<RawHttpResponse> {
+  try {
+    return await performHttpRequest({
+      url: `${config.url}${path}`,
+      method: "POST",
+      headers: buildHeaders(config, {
+        "Content-Type": BINARY_FRAME_CONTENT_TYPE,
+        "Content-Length": String(frame.byteLength),
+      }),
+      body: frame,
+      connectTimeoutMs: config.connectTimeoutMs,
+      totalTimeoutMs: options.timeoutMs,
+      maxResponseBytes: options.maxResponseBytes,
+      signal: options.signal,
+    });
+  } catch (err) {
+    if (err instanceof RemoteAiUnreachableError) {
+      markRemoteUnreachable(config.url);
+    }
+    throw err;
+  }
+}
+
+/** Throws for every status but 200; a gateway status also marks the worker down. */
+export function assertRemoteResponseOk(config: RemoteAiConfig, resp: RawHttpResponse): void {
+  if (resp.statusCode === 401 || resp.statusCode === 403) {
+    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
+      kind: "operational",
+      code: "ai-remote-unauthorized",
+      statusCode: 502,
+    });
+  }
+  if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
+    markRemoteUnreachable(config.url);
+    throw new RemoteAiUnreachableError(
+      config.origin,
+      `Remote AI worker returned HTTP ${resp.statusCode}`,
+    );
+  }
+  if (resp.statusCode !== 200) {
+    let message = `Remote AI worker returned HTTP ${resp.statusCode}`;
+    try {
+      const parsed = JSON.parse(resp.body.toString("utf-8")) as {
+        message?: unknown;
+        error?: unknown;
+      };
+      if (typeof parsed.message === "string" && parsed.message.trim()) message = parsed.message;
+      else if (typeof parsed.error === "string" && parsed.error.trim()) message = parsed.error;
+    } catch {
+      // keep status message
+    }
+    throw new SafeError(message, {
+      kind: "operational",
+      code: `ai-remote-http-${resp.statusCode}`,
+      statusCode: resp.statusCode === 413 ? 413 : 502,
+    });
+  }
+}
+
+export function malformedRemoteResponse(message: string): SafeError {
+  return new SafeError(message, {
+    kind: "operational",
+    code: "ai-remote-malformed-response",
+    statusCode: 502,
+  });
+}
+
+/** Splits a binary frame into its JSON header and the blob bytes that follow. */
+export function splitRemoteFrame(body: Buffer): { header: unknown; payload: Buffer } {
+  if (body.byteLength < 4) {
+    throw malformedRemoteResponse("Remote AI worker returned a truncated binary frame");
+  }
+  const headerLen = body.readUInt32BE(0);
+  if (headerLen <= 0 || headerLen > MAX_FRAME_HEADER_BYTES || 4 + headerLen > body.byteLength) {
+    throw malformedRemoteResponse("Remote AI worker returned an invalid binary frame header");
+  }
+  let header: unknown;
+  try {
+    header = JSON.parse(body.subarray(4, 4 + headerLen).toString("utf-8"));
+  } catch {
+    throw malformedRemoteResponse("Remote AI worker returned malformed frame JSON");
+  }
+  return { header, payload: body.subarray(4 + headerLen) };
 }
 
 export async function refreshRemoteAiCapabilities(
@@ -779,141 +1000,44 @@ export async function executeRemoteAiScript(
     });
   }
 
-  // Preflight /v1/capabilities when unprobed or older than 2s: this verifies the
-  // remote Python server is awake within AI_REMOTE_CONNECT_TIMEOUT_MS (covering
-  // Wake-on-LAN and reverse-proxy blackholes), authenticates the token, and checks
-  // bundle presence before uploading large media blobs.
-  const currentCaps = getRemoteAiCapabilities();
-  const needsPreflight =
-    !currentCaps?.reachable || Date.now() - currentCaps.probedAt >= REMOTE_RUN_PREFLIGHT_FRESH_MS;
-
-  let caps = currentCaps;
-  if (needsPreflight) {
-    try {
-      caps = await fetchCapabilitiesStrict(config, config.connectTimeoutMs, options.signal);
-    } catch (err) {
-      if (err instanceof RemoteAiUnreachableError) {
-        markRemoteUnreachable(config.url);
-      }
-      throw err;
-    }
-  }
+  const caps = await preflightRemoteCapabilities(config, options.signal);
 
   const requiredBundle = SCRIPT_BUNDLE_MAP[scriptKey];
-  if (requiredBundle && caps && !caps.installedBundles.has(requiredBundle)) {
+  if (requiredBundle && !caps.installedBundles.has(requiredBundle)) {
     throw new RemoteAiBundleMissingError(requiredBundle);
   }
 
   const { frame, expectedLocalOutputPath } = await marshalRemoteScriptRequest(scriptKey, args);
 
-  let resp: RawHttpResponse;
-  try {
-    resp = await performHttpRequest({
-      url: `${config.url}/v1/run`,
-      method: "POST",
-      headers: buildHeaders(config, {
-        "Content-Type": BINARY_FRAME_CONTENT_TYPE,
-        "Content-Length": String(frame.byteLength),
-      }),
-      body: frame,
-      connectTimeoutMs: config.connectTimeoutMs,
-      totalTimeoutMs: options.timeoutMs,
-      signal: options.signal,
-    });
-  } catch (err) {
-    if (err instanceof RemoteAiUnreachableError) {
-      markRemoteUnreachable(config.url);
-    }
-    throw err;
-  }
+  const resp = await postRemoteFrame(config, "/v1/run", frame, {
+    timeoutMs: options.timeoutMs,
+    signal: options.signal,
+  });
+  assertRemoteResponseOk(config, resp);
 
-  if (resp.statusCode === 401 || resp.statusCode === 403) {
-    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
-      kind: "operational",
-      code: "ai-remote-unauthorized",
-      statusCode: 502,
-    });
-  }
-  if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
-    markRemoteUnreachable(config.url);
-    throw new RemoteAiUnreachableError(
-      config.origin,
-      `Remote AI worker returned HTTP ${resp.statusCode}`,
-    );
-  }
-  if (resp.statusCode !== 200) {
-    let message = `Remote AI worker returned HTTP ${resp.statusCode}`;
-    try {
-      const parsed = JSON.parse(resp.body.toString("utf-8")) as {
-        message?: unknown;
-        error?: unknown;
-      };
-      if (typeof parsed.message === "string" && parsed.message.trim()) message = parsed.message;
-      else if (typeof parsed.error === "string" && parsed.error.trim()) message = parsed.error;
-    } catch {
-      // keep status message
-    }
-    throw new SafeError(message, {
-      kind: "operational",
-      code: `ai-remote-http-${resp.statusCode}`,
-      statusCode: resp.statusCode === 413 ? 413 : 502,
-    });
-  }
-
-  if (resp.body.byteLength < 4) {
-    throw new SafeError("Remote AI worker returned a truncated binary frame", {
-      kind: "operational",
-      code: "ai-remote-malformed-response",
-      statusCode: 502,
-    });
-  }
-  const headerLen = resp.body.readUInt32BE(0);
-  if (
-    headerLen <= 0 ||
-    headerLen > MAX_FRAME_HEADER_BYTES ||
-    4 + headerLen > resp.body.byteLength
-  ) {
-    throw new SafeError("Remote AI worker returned an invalid binary frame header", {
-      kind: "operational",
-      code: "ai-remote-malformed-response",
-      statusCode: 502,
-    });
-  }
-
-  let header: {
+  const frameParts = splitRemoteFrame(resp.body);
+  const header = (frameParts.header ?? {}) as {
     stdout?: unknown;
     stderr?: unknown;
     exitCode?: unknown;
     outputs?: Array<{ slot?: unknown; filename?: unknown; size?: unknown }>;
   };
-  try {
-    header = JSON.parse(resp.body.subarray(4, 4 + headerLen).toString("utf-8"));
-  } catch {
-    throw new SafeError("Remote AI worker returned malformed frame JSON", {
-      kind: "operational",
-      code: "ai-remote-malformed-response",
-      statusCode: 502,
-    });
-  }
+  const payload = frameParts.payload;
 
   let stdoutStr = typeof header.stdout === "string" ? header.stdout : "";
   const stderrStr = typeof header.stderr === "string" ? header.stderr : "";
   const exitCode = typeof header.exitCode === "number" ? header.exitCode : 1;
   const outputs = Array.isArray(header.outputs) ? header.outputs : [];
 
-  let offset = 4 + headerLen;
+  let offset = 0;
   let primaryWrittenPath: string | null = null;
   for (const outMeta of outputs) {
     const safeName = validateReturnedBasename(outMeta?.filename);
     const size = typeof outMeta?.size === "number" && outMeta.size >= 0 ? outMeta.size : -1;
-    if (size < 0 || offset + size > resp.body.byteLength) {
-      throw new SafeError("Remote AI worker output blob size mismatch", {
-        kind: "operational",
-        code: "ai-remote-malformed-response",
-        statusCode: 502,
-      });
+    if (size < 0 || offset + size > payload.byteLength) {
+      throw malformedRemoteResponse("Remote AI worker output blob size mismatch");
     }
-    const fileBytes = resp.body.subarray(offset, offset + size);
+    const fileBytes = payload.subarray(offset, offset + size);
     offset += size;
 
     if (expectedLocalOutputPath) {
@@ -937,12 +1061,8 @@ export async function executeRemoteAiScript(
     }
   }
 
-  if (offset !== resp.body.byteLength) {
-    throw new SafeError("Remote AI worker frame contained trailing bytes", {
-      kind: "operational",
-      code: "ai-remote-malformed-response",
-      statusCode: 502,
-    });
+  if (offset !== payload.byteLength) {
+    throw malformedRemoteResponse("Remote AI worker frame contained trailing bytes");
   }
 
   if (primaryWrittenPath) {

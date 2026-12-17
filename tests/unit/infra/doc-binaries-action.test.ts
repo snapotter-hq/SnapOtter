@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
@@ -66,18 +66,39 @@ afterEach(async () => {
 function runBash(
   script: string,
   env: NodeJS.ProcessEnv,
+  timeoutMs = 30_000,
 ): Promise<{ code: number | null; stdout: string; stderr: string }> {
-  return new Promise((resolve) => {
-    const child = spawn("bash", ["-euo", "pipefail", "-c", script], { env });
+  return new Promise((resolve, reject) => {
+    const child = spawn("bash", ["-euo", "pipefail", "-c", script], {
+      env,
+      detached: process.platform !== "win32",
+    });
     let stdout = "";
     let stderr = "";
+    const timer = setTimeout(() => {
+      if (child.pid !== undefined) {
+        try {
+          process.kill(-child.pid, "SIGKILL");
+        } catch {
+          child.kill("SIGKILL");
+        }
+      }
+      reject(new Error(`bash timed out after ${timeoutMs}ms\n${stderr}`));
+    }, timeoutMs);
     child.stdout.on("data", (chunk) => {
       stdout += chunk.toString();
     });
     child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
     });
-    child.on("close", (code) => resolve({ code, stdout, stderr }));
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr });
+    });
   });
 }
 
@@ -179,6 +200,29 @@ describe("doc-binaries composite action (#2763)", () => {
       chmodSync(target, 0o755);
     };
 
+    const curlStub = `real_curl="\${REAL_CURL:?}"
+args=()
+retries=0
+retry_all=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --retry) retries="$2"; shift 2 ;;
+    --retry-delay) shift 2 ;;
+    --retry-all-errors) retry_all=1; shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+attempts=0
+while :; do
+  attempts=$((attempts + 1))
+  if "$real_curl" "\${args[@]}"; then exit 0; fi
+  if [ "$retry_all" != 1 ] || [ "$attempts" -gt "$retries" ]; then
+    exit 22
+  fi
+done`;
+    // curl is stubbed so the retry test does not spend real --retry-delay
+    // seconds; the static test above pins the real curl retry flags.
+    writeStub("curl", curlStub);
     writeStub("sudo", 'exec "$@"');
     writeStub(
       "apt-get",
@@ -257,14 +301,18 @@ console.log(file + ": OK");
     const rewriteScript = (raw: string) =>
       raw
         .replaceAll("https://github.com", `http://127.0.0.1:${address.port}`)
-        .replaceAll("--retry-delay 2", "--retry-delay 1")
         .replaceAll("d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf", pandocSha)
         .replaceAll("0f03f691c6275fa826e5d99e7aefbc8050180e4bc4a3b919b582137cd7da9bd7", pdfcpuSha)
         .replaceAll("/tmp/", `${tmpPath}/`);
 
+    const realCurl = spawnSync("bash", ["-c", "command -v curl"], {
+      encoding: "utf8",
+    }).stdout.trim();
+    if (!realCurl) throw new Error("curl is required for the doc-binaries download test");
     const env = {
       ...process.env,
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
+      REAL_CURL: realCurl,
     };
 
     for (const [step, flag, cleanedPaths] of [

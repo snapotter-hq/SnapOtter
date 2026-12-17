@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -1754,6 +1807,109 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Generator mockup
+      description: |
+        Tempatkan desain pada templat produk dengan perspective warp. Templat bawaan
+        (ponsel, tablet, laptop, monitor, poster, mug, kaos) menerima satu gambar desain. Dengan `template: "custom"` kirim dua gambar, desain terlebih dahulu lalu gambar templat Anda sendiri, dan berikan empat sudut area cetak. Mengembalikan gambar hasil komposit beserta ukuran output dan posisi sudut desain.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: Gambar desain, ditambah gambar templat sebagai file kedua pada mode custom
+                settings:
+                  type: string
+                  description: |
+                    String JSON dengan opsi:
+                    - `template` (string, bawaan "iphone") - ID templat bawaan (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) atau "custom"
+                    - `customCorners` (array berisi 4 objek `{x, y}`, masing-masing 0-1) - Sudut area cetak sebagai pecahan dari gambar templat, searah jarum jam dari kiri atas. Hanya mode custom
+                    - `fit` (string, bawaan "cover") - Cara desain mengisi area cetak: cover, contain, atau stretch
+                    - `backgroundType` (string, bawaan "transparent") - Salah satu dari: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, bawaan "#f3f4f6") - Warna hex untuk latar belakang solid
+                    - `gradientStops` (array) - Dua atau lebih stop `{color, position}` untuk latar belakang gradien
+                    - `gradientAngle` (angka 0-360, bawaan 135) - Sudut gradien linear
+                    - `padding` (integer 0-256, bawaan 0) - Ruang di sekitar mockup dalam piksel
+                    - `shadowPreset` (string, bawaan "none") - Salah satu dari: none, subtle, medium, dramatic
+                    - `outputFormat` (string, bawaan "png") - Salah satu dari: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Gambar mockup dengan ukuran output dan posisi sudut desain
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Posisi piksel output dari sudut desain: kiri atas, kanan atas, kanan bawah, kiri bawah'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
         '400':
           description: Input tidak valid
           content:
@@ -3808,6 +3964,108 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: Penyelesaian Foto Produk
+      description: |
+        Memotong foto produk studio di sekitar objek dan menaikkan eksposurnya. Penghapusan latar belakang menemukan
+        objek, pemotongan diperluas sesuai margin dan diambil dari gambar asli, dan peningkatan gamma per gambar
+        mencerahkan objek gelap tanpa menyentuh latar hitam. Memerlukan bundel fitur penghapusan latar belakang
+        yang sudah terpasang.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File gambar yang akan diproses
+                settings:
+                  type: string
+                  description: |
+                    String JSON dengan opsi:
+                    - `margin` (bilangan bulat 0-50, default 6) - Ruang yang disisakan di sekitar objek, sebagai persentase ukurannya yang dibagi ke kedua sisi
+                    - `liftStrength` (angka 0-2, default 1) - Pengali peningkatan eksposur; 0 membiarkan eksposur apa adanya
+                    - `backdrop` (string, default "keep") - Salah satu dari: keep, color
+                    - `backgroundColor` (string, default "#ffffff") - Warna heksadesimal yang dipakai ketika backdrop bernilai color
+                    - `outputFormat` (string, default "png") - Salah satu dari: png, jpeg, webp, avif
+                    - `quality` (bilangan bulat 1-100, opsional) - Kualitas keluaran untuk jpeg, webp, dan avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID pekerjaan dari klien untuk pelacakan progres SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Diterima untuk pemrosesan asinkron. Pantau progres melalui SSE di /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL status untuk pekerjaan (nilai yang sama dengan statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Fitur belum terpasang
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Pemrosesan gagal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
@@ -10679,6 +10937,9 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10695,6 +10956,12 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10726,6 +10993,9 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -18249,7 +18519,7 @@ paths:
       tags:
         - PDF
       summary: Redaksi PDF
-      description: Hapus kemunculan teks secara permanen (redaksi sejati yang terverifikasi).
+      description: Hapus permanen teks, atau area mana pun yang Anda tandai, dari PDF (redaksi asli terverifikasi).
       security:
         - bearerAuth: []
       requestBody:
@@ -18268,12 +18538,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    String JSON dengan opsi:
-                    - `terms` (string[], wajib) - Teks yang akan disensor (1-50 istilah, masing-masing hingga 200 karakter)
-                    - `caseSensitive` (boolean, default false) - Apakah pencocokan membedakan huruf besar dan kecil
+                    String JSON berisi opsi (setidaknya salah satu dari `terms` atau `areas` wajib diisi):
+                    - `terms` (string[]) - String teks yang akan diredaksi (hingga 50 istilah, masing-masing hingga 200 karakter)
+                    - `areas` (object[]) - Wilayah yang akan diredaksi, hingga 200, masing-masing `{page, x, y, w, h}`: `page` berbasis 0, sisanya berupa pecahan halaman sebagaimana ditampilkan (titik asal kiri atas)
+                    - `fill` (string, default black) - Warna kotak yang tersisa: black atau white
+                    - `caseSensitive` (boolean, default false) - Apakah pencocokan istilah peka huruf besar/kecil
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: PDF yang telah diproses
@@ -18287,6 +18559,9 @@ paths:
                       found:
                         type: integer
                         description: Jumlah kemunculan yang disensor
+                      areas:
+                        type: integer
+                        description: Jumlah area yang diredaksi
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18295,6 +18570,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: Input tidak valid
           content:
@@ -21459,6 +21735,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Annotate PDF
+      description: Tambahkan kotak teks, persegi panjang, dan garis ke halaman PDF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: File PDF yang akan diproses (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    String JSON berisi opsi:
+                    - `items` (object[], wajib) - 1-200 item. Masing-masing memiliki `kind` (text, rect, atau line) dan penempatan `{page, x, y, w, h}`: `page` berbasis 0, sisanya berupa pecahan halaman sebagaimana ditampilkan (titik asal kiri atas). Item teks menerima `text`, `fontSize`, `font` (helv, tiro, cour), `bold` dan `color`; item rect menerima `color`, `fill` dan `strokeWidth`; item line menerima `color`, `strokeWidth` dan `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: PDF yang telah diproses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Input tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -31217,6 +31553,397 @@ paths:
           description: Autentikasi diperlukan
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: Daftar Pipeline terjadwal
+      description: Menampilkan daftar Pipeline terjadwal milik pemanggil, atau milik semua pengguna dengan `pipelines:all`. `watchFoldersEnabled` bernilai false ketika operator belum mengatur `WATCH_FOLDERS_ROOT`, sehingga jadwal tidak dapat dibuat atau dijalankan. Memerlukan `pipelines:own` atau `pipelines:all`, ditambah `tools:use`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Jadwal dan status folder pantauan aktif atau tidak
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Izin Pipeline atau alat tidak ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: Buat Pipeline terjadwal
+      description: Jalankan Pipeline tersimpan pada setiap file baru di folder pantauan menurut jadwal cron 5 kolom. `inputDir` dan `outputDir` adalah path relatif yang harus tetap berada di dalam `WATCH_FOLDERS_ROOT`; path absolut, `..`, symlink yang keluar dari root, serta folder input dan output yang identik atau bersarang akan ditolak. Dotfile, subdirektori, dan symlink di folder input dilewati.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: 'Lima kolom: menit jam tanggal bulan hari-dalam-minggu'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: Zona waktu IANA tempat ekspresi cron dibaca
+                inputDir:
+                  type: string
+                  description: Folder yang dipantau, relatif terhadap root folder pantauan
+                outputDir:
+                  type: string
+                  description: Folder untuk hasil, relatif terhadap root folder pantauan
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip` mengingat setiap file yang sudah ditangani; `move` memindahkan file asli ke `<inputDir>/.processed`'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: Jadwal dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Ekspresi cron, zona waktu, folder, atau Pipeline tidak valid (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Izin tidak ada, atau langkah Pipeline yang tidak boleh digunakan pemanggil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipeline tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Folder pantauan dinonaktifkan (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: Perbarui Pipeline terjadwal
+      description: Ubah kolom apa pun pada jadwal, termasuk `enabled`. Menonaktifkan jadwal selalu berhasil; perubahan lain memerlukan folder pantauan yang aktif. Mengubah folder akan menghapus catatan file yang sudah ditangani. Pemilik atau pengguna dengan `pipelines:all` dapat memperbaruinya.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID jadwal
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: Jadwal diperbarui
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Kolom tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Bukan pemilik dan tidak memiliki `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Jadwal atau Pipeline tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Folder pantauan dinonaktifkan (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: Hapus Pipeline terjadwal
+      description: Hapus jadwal dan hentikan tugas cron-nya. File yang sudah ditulis ke folder output tetap di tempatnya.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID jadwal
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Jadwal dihapus
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Bukan pemilik dan tidak memiliki `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Jadwal tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: Jalankan Pipeline terjadwal sekarang
+      description: Antrekan satu eksekusi jadwal pada worker sistem, bahkan saat jadwal nonaktif. Polling jadwal untuk `lastRunStatus`. Jadwal tidak pernah berjalan dua kali sekaligus.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID jadwal
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Eksekusi masuk antrean
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Autentikasi diperlukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Bukan pemilik dan tidak memiliki `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Jadwal tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Folder pantauan dinonaktifkan (`WATCH_FOLDERS_DISABLED`) atau jadwal sedang berjalan (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -34725,6 +35452,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 5d7445b19536
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 99d9a5a5c823
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 1412b4ec70be
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -34909,6 +35644,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: 3374303b9f4a
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: 65004f64f40b
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: c07213dc10e3
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -36538,9 +37281,9 @@ x-i18n:
       provenance: machine
       outputHash: d5e66fb960f8
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: 99e738522f87
+      outputHash: 9b52493bc54d
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -36861,6 +37604,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 4786071175d1
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: aec3afc070e5
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 6952e37acb09
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -37901,6 +38652,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: b9d7b1215154
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: e97ed05e0570
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: e4942ee88b30
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: 85298a308112
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 1b2199804d57
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: a8299c5975a1
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: b43aa52e26c5
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: 376241b8d632
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 37b057e9793b
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: 3cb05c04e681
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: dee33618ca6d
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -38969,6 +39760,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: e279f338c83e
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 963f8e41bf52
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 049444a12bdb
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 8bf52d3a55d4
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db69d352a2cb
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -39665,6 +40480,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 85733563b36d
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: 0283767c8d81
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 601476a03b94
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 8dc3eaed4da7
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 0801965cf74f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db69d352a2cb
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 409769ffa251
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 1a211f07115d
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -44394,9 +45245,9 @@ x-i18n:
       provenance: machine
       outputHash: 7077f030cecb
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: edcd65f8b6f7
+      outputHash: d83a8eb3fe1d
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -44405,6 +45256,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: 97e24bec678f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: 34bfe7b1846f
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -45545,6 +46400,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 1a211f07115d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 7077f030cecb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: 3a0af5b7f7c5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: ff452386c155
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db69d352a2cb
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine
@@ -49173,6 +50048,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: 475a335fd049
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: a6331e00e0de
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: a0e3dbfc288d
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: e033f47d5151
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 90713ede20c1
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: 941c9e8eb83d
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 453202b74bdd
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 41da141e0ed6
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: 400ee63e61ba
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: dea8acb3a466
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: c022644bf8a1
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: c0f5fef71190
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 17222951623c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: 5bb432931eed
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: fa1b05d68738
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: ae3ca3af381b
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: be4c070ee6a8
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: c0f5fef71190
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 17222951623c
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 6a10cad6f9e5
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: ae3ca3af381b
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: faf9aec82bb2
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 17222951623c
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: ced0f68cda83
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 9570566f65ab
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: ae3ca3af381b
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: faf9aec82bb2
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: 8dcd9918cea7
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

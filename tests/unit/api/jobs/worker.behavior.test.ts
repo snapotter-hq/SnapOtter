@@ -8522,14 +8522,17 @@ describe("Worker error log throttle (#4360)", () => {
   it("logs one line per pool for a burst of Redis errors instead of one per event", async () => {
     vi.useFakeTimers();
     const { listeners, loggerError } = await errorListeners();
-    expect(listeners.size).toBe(POOLS.length);
+    // Every pool plus the dedicated scheduled-runs worker (#6378).
+    expect(listeners.size).toBe(POOLS.length + 1);
 
     for (const listener of listeners.values()) {
       for (let i = 0; i < 1_000; i++) listener(misconf());
     }
 
     const logs = logsWith(loggerError, "Worker error");
-    expect(logs.map((c) => (c[0] as { pool: string }).pool).sort()).toEqual([...POOLS].sort());
+    expect(logs.map((c) => (c[0] as { pool: string }).pool).sort()).toEqual(
+      [...POOLS, "scheduled-runs"].sort(),
+    );
   });
 
   it("reports how many errors it held back once the window closes", async () => {
@@ -8598,7 +8601,7 @@ describe("Worker error burst backoff wiring (#4530)", () => {
   it("pauses every pool's worker on a burst of Redis reply errors and resumes it later", async () => {
     vi.useFakeTimers();
     const workers = await startedWorkers();
-    expect(workers.size).toBe(POOLS.length);
+    expect(workers.size).toBe(POOLS.length + 1);
 
     for (const worker of workers.values()) {
       for (let i = 0; i < 1_000; i++) {

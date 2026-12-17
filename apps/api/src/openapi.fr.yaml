@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -1756,6 +1809,113 @@ paths:
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
           description: Entrée invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Générateur de maquettes
+      description: |
+        Place un design sur un modèle de produit avec une déformation en perspective. Les
+        modèles intégrés (téléphones, tablettes, ordinateurs portables, un écran, des affiches, une tasse, un t-shirt)
+        prennent une seule image de design. Avec `template: "custom"`, envoyez deux images : le design
+        d'abord, puis votre propre image de modèle, et indiquez les quatre coins de la
+        zone d'impression. Renvoie l'image composée ainsi que la taille de sortie et la position des
+        coins du design.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: L'image du design, plus une image de modèle comme second fichier en mode personnalisé
+                settings:
+                  type: string
+                  description: |
+                    Chaîne JSON avec les options :
+                    - `template` (chaîne, par défaut "iphone") - Un identifiant de modèle intégré (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) ou "custom"
+                    - `customCorners` (tableau de 4 objets `{x, y}`, chacun entre 0 et 1) - Coins de la zone d'impression sous forme de fractions de l'image du modèle, dans le sens horaire à partir du coin supérieur gauche. Mode personnalisé uniquement
+                    - `fit` (chaîne, par défaut "cover") - Façon dont le design remplit la zone d'impression : cover, contain ou stretch
+                    - `backgroundType` (chaîne, par défaut "transparent") - L'une des valeurs : transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (chaîne, par défaut "#f3f4f6") - Couleur hexadécimale du fond uni
+                    - `gradientStops` (tableau) - Deux points d'arrêt `{color, position}` ou plus pour les fonds en dégradé
+                    - `gradientAngle` (nombre 0-360, par défaut 135) - Angle du dégradé linéaire
+                    - `padding` (entier 0-256, par défaut 0) - Espace autour de la maquette en pixels
+                    - `shadowPreset` (chaîne, par défaut "none") - L'une des valeurs : none, subtle, medium, dramatic
+                    - `outputFormat` (chaîne, par défaut "png") - L'une des valeurs : png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Image de la maquette avec la taille de sortie et la position des coins du design
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Position en pixels des coins du design dans la sortie : haut gauche, haut droit, bas droit, bas gauche'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: Entrée non valide
           content:
             application/json:
               schema:
@@ -3808,6 +3968,108 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: Finition de photo produit
+      description: |
+        Recadre une photo produit de studio autour de l'objet et relève son exposition. La suppression d'arrière-plan
+        trouve l'objet, le recadrage s'agrandit de la marge et est découpé dans l'original, et un relèvement gamma
+        par image éclaircit les objets sombres sans toucher à un fond noir. Nécessite que le bundle de
+        fonctionnalités de suppression d'arrière-plan soit installé.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Fichier image à traiter
+                settings:
+                  type: string
+                  description: |
+                    Chaîne JSON avec options :
+                    - `margin` (entier 0-50, par défaut 6) - Espace conservé autour de l'objet, en pourcentage de sa taille, réparti des deux côtés
+                    - `liftStrength` (nombre 0-2, par défaut 1) - Multiplicateur du relèvement d'exposition ; 0 laisse l'exposition inchangée
+                    - `backdrop` (chaîne, par défaut "keep") - Une valeur parmi : keep, color
+                    - `backgroundColor` (chaîne, par défaut "#ffffff") - Couleur hexadécimale utilisée lorsque backdrop vaut color
+                    - `outputFormat` (chaîne, par défaut "png") - Une valeur parmi : png, jpeg, webp, avif
+                    - `quality` (entier 1-100, facultatif) - Qualité de sortie pour jpeg, webp et avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID de tâche fourni par le client pour le suivi de progression par SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Accepté pour traitement asynchrone. Suivez la progression par SSE sur /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL de statut de la tâche (même valeur que statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Entrée non valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Fonctionnalité non installée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Échec du traitement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
@@ -10679,6 +10941,9 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10695,6 +10960,12 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10726,6 +10997,9 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -18225,7 +18499,7 @@ paths:
       tags:
         - PDF
       summary: Caviarder un PDF
-      description: Supprime définitivement les occurrences de texte (vrai caviardage vérifié).
+      description: Supprime définitivement du texte, ou toute zone que vous marquez, d'un PDF (censure véritable et vérifiée).
       security:
         - bearerAuth: []
       requestBody:
@@ -18244,12 +18518,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    Chaîne JSON avec les options :
-                    - `terms` (chaînes[], obligatoire) - Chaînes de texte à masquer (1 à 50 termes, chacun de 200 caractères au maximum)
-                    - `caseSensitive` (booléen, par défaut false) - Indique si la recherche tient compte de la casse
+                    Chaîne JSON d'options (au moins l'une de `terms` ou `areas` est requise) :
+                    - `terms` (string[]) - Chaînes de texte à censurer (jusqu'à 50 termes, chacun jusqu'à 200 caractères)
+                    - `areas` (object[]) - Régions à censurer, jusqu'à 200, chacune avec `{page, x, y, w, h}` : `page` commence à 0, les autres valeurs sont des fractions de la page telle qu'affichée (origine en haut à gauche)
+                    - `fill` (string, noir par défaut) - Couleur du rectangle laissé en place : black ou white
+                    - `caseSensitive` (boolean, false par défaut) - Indique si la recherche des termes est sensible à la casse
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: PDF traité
@@ -18263,6 +18539,9 @@ paths:
                       found:
                         type: integer
                         description: Nombre d'occurrences masquées trouvées
+                      areas:
+                        type: integer
+                        description: Nombre de zones censurées
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18271,6 +18550,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: Entrée invalide
           content:
@@ -21435,6 +21715,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Annoter un PDF
+      description: Ajouter des zones de texte, des rectangles et des lignes aux pages d'un PDF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Fichier PDF à traiter (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    Chaîne JSON d'options :
+                    - `items` (object[], requis) - De 1 à 200 éléments. Chacun possède `kind` (text, rect ou line) et un placement `{page, x, y, w, h}` : `page` commence à 0, les autres valeurs sont des fractions de la page telle qu'affichée (origine en haut à gauche). Les éléments text acceptent `text`, `fontSize`, `font` (helv, tiro, cour), `bold` et `color` ; les éléments rect acceptent `color`, `fill` et `strokeWidth` ; les éléments line acceptent `color`, `strokeWidth` et `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: PDF traité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Entrée non valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -31193,6 +31533,397 @@ paths:
           description: Authentification requise
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: Lister les Pipelines planifiés
+      description: Liste les Pipelines planifiés de l'appelant, ou ceux de tous les utilisateurs avec `pipelines:all`. `watchFoldersEnabled` vaut false lorsque l'opérateur n'a pas défini `WATCH_FOLDERS_ROOT` ; dans ce cas, les planifications ne peuvent être ni créées ni exécutées. Nécessite `pipelines:own` ou `pipelines:all`, ainsi que `tools:use`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Planifications et état d'activation des dossiers surveillés
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Autorisation de Pipeline ou d'outil manquante
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: Créer un Pipeline planifié
+      description: Exécute un Pipeline enregistré sur chaque nouveau fichier d'un dossier surveillé selon une planification cron à 5 champs. `inputDir` et `outputDir` sont des chemins relatifs qui doivent rester dans `WATCH_FOLDERS_ROOT` ; les chemins absolus, `..`, les liens symboliques qui sortent de la racine et les dossiers d'entrée et de sortie identiques ou imbriqués sont refusés. Les fichiers cachés, les sous-dossiers et les liens symboliques du dossier d'entrée sont ignorés.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: 'Cinq champs : minute heure jour-du-mois mois jour-de-la-semaine'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: Fuseau horaire IANA dans lequel l'expression cron est interprétée
+                inputDir:
+                  type: string
+                  description: Dossier à surveiller, relatif à la racine des dossiers surveillés
+                outputDir:
+                  type: string
+                  description: Dossier des résultats, relatif à la racine des dossiers surveillés
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip` mémorise chaque fichier traité ; `move` déplace les originaux vers `<inputDir>/.processed`'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: Planification créée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Expression cron, fuseau horaire, dossier ou Pipeline non valide (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Autorisation manquante, ou étape de Pipeline que l'appelant n'a pas le droit d'utiliser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipeline introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Les dossiers surveillés sont désactivés (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: Mettre à jour un Pipeline planifié
+      description: Modifie n'importe quel champ d'une planification, y compris `enabled`. Désactiver une planification fonctionne toujours ; toute autre modification exige que les dossiers surveillés soient activés. Changer un dossier efface l'historique des fichiers déjà traités. Le propriétaire ou un utilisateur disposant de `pipelines:all` peut la mettre à jour.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID de la planification
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: Planification mise à jour
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: Champ non valide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: N'est pas le propriétaire et n'a pas `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Planification ou Pipeline introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Les dossiers surveillés sont désactivés (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: Supprimer un Pipeline planifié
+      description: Supprime une planification et arrête sa tâche cron. Les fichiers déjà écrits dans le dossier de sortie y restent.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID de la planification
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Planification supprimée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: N'est pas le propriétaire et n'a pas `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Planification introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: Exécuter un Pipeline planifié maintenant
+      description: Met en file d'attente une exécution de la planification sur le worker système, même si elle est désactivée. Interrogez la planification pour obtenir `lastRunStatus`. Une planification ne s'exécute jamais deux fois en même temps.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID de la planification
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: Exécution mise en file d'attente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: Authentification requise
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: N'est pas le propriétaire et n'a pas `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Planification introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Les dossiers surveillés sont désactivés (`WATCH_FOLDERS_DISABLED`) ou la planification est déjà en cours d'exécution (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -34699,6 +35430,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: eb4aeb53a4c0
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: 3215483ff43a
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: 883592e1da1e
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -34883,6 +35622,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: 1215e3c4b491
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: 8253b06295fc
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: 8f919158e9ab
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -36512,9 +37259,9 @@ x-i18n:
       provenance: machine
       outputHash: 9983d093e3f4
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: 268d50be3515
+      outputHash: c468edbbc123
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -36835,6 +37582,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: 5c1907ee38ca
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: b984e8a2602b
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 31583fa474eb
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -37875,6 +38630,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 64b0a4a3521a
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: 967e019969c7
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 3df722f73474
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: 4de4971e9fee
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 66607d71c173
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: d8e1f70986d7
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: a826be4c0700
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: 48f93646abb5
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 3ac0993bedff
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: 5b786589cf9d
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: 38661146ef3e
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -38943,6 +39738,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 9b1387ef1f73
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 8caa674118a7
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: db3fb0ce2018
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 90dd89cb706b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 4dc1b62b6054
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -39639,6 +40458,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 72f551330212
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: fc13e0620bd6
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: c92541fecdef
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: f1104d286309
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: c1b9a4800c88
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 4dc1b62b6054
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: d9ab9f02577d
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 38040c5d0b63
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -44368,9 +45223,9 @@ x-i18n:
       provenance: machine
       outputHash: 1c72cdd2bb8f
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: f1bdd9305003
+      outputHash: e5ff9bea51ff
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -44379,6 +45234,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: f7aa19bac360
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: ca7445e23fae
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -45519,6 +46378,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 38040c5d0b63
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 1c72cdd2bb8f
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: b332619d5536
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: c1be208c33e9
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 4dc1b62b6054
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine
@@ -49147,6 +50026,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: 41fecd71e81e
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: 8022036a841f
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: 041fbef62e5b
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: b4cab8d56c9c
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 97bb6a48f275
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: 1e741bd2cdb7
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 7fe354738d16
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 2c42e0be2487
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: c06abdb8ac1b
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: 2ace89f3d1e0
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: c4d58b9a5ea6
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: b9e34bee5090
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: bfc6de0b888e
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: 8fe6fa7e8fb7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: '434268849686'
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 3fd8317486df
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: 673687ceeeb2
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: b9e34bee5090
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: bfc6de0b888e
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 91e1a3fca368
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 3fd8317486df
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 6050323078fb
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: bfc6de0b888e
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: 32ca3fcc27c2
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0db609b24b93
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 3fd8317486df
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 6050323078fb
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: 7fcaab29c5db
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

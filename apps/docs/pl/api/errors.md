@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 1dc0abe3127b
+i18n_output_hash: 1bd884062e0a
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Zduplikowane nazwy zespołów lub ról zwracają ogólny `CONFLICT`, a brakując
 | `SELF_DELETE` | 400 | Administrator próbował usunąć własne konto. | Poprosić innego administratora o usunięcie. |
 | `LAST_ADMIN` | 400 na trasach użytkowników, 409 na trasach czyszczenia GDPR | Zmiana pozostawiłaby instancję bez administratora lub wyczyściłaby zespół, w którym są wszyscy administratorzy. | Najpierw uczynić administratorem innego użytkownika. |
 | `USER_LIMIT_REACHED` | 403 | Instancja osiągnęła limit `MAX_USERS`. | Usunąć użytkownika lub podnieść `MAX_USERS`. |
+
+## Zaplanowane potoki {#schedule-codes}
+
+Trasy `/api/v1/schedules` używają poniższych kodów. Ścieżki folderów są względne wobec `WATCH_FOLDERS_ROOT` operatora.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Serwer nie ma ustawionego `WATCH_FOLDERS_ROOT`, więc harmonogramów nie można tworzyć, edytować ani uruchamiać. Wyświetlanie i wstrzymywanie nadal działają. | Poprosić administratora o ustawienie `WATCH_FOLDERS_ROOT` i restart. |
+| `INVALID_CRON` | 400 | Wyrażenie cron nie ma pięciu poprawnych pól albo wskazuje datę, która nigdy nie występuje. | Użyć formatu `minute hour day-of-month month day-of-week`, na przykład `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Strefa czasowa nie jest nazwą IANA. | Użyć nazwy takiej jak `Europe/Berlin` lub `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Folder jest pusty, bezwzględny, ukryty, zawiera `..` albo nie jest katalogiem. | Podać zwykłą ścieżkę względną, na przykład `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Folder wejściowy i wyjściowy są takie same albo jeden leży wewnątrz drugiego. | Wybrać dwa osobne foldery. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Folder wskazuje poza `WATCH_FOLDERS_ROOT`. | Trzymać foldery wewnątrz katalogu głównego. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Folder lub `.processed` jest dowiązaniem symbolicznym. | Użyć prawdziwego katalogu. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Folder nie istnieje i nie udało się go utworzyć. | Sprawdzić ścieżkę i uprawnienia do katalogu głównego. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` nie można utworzyć, nie istnieje albo nie jest katalogiem. | Poprosić administratora o poprawienie ścieżki i uprawnień katalogu głównego. |
+| `SCHEDULE_RUNNING` | 409 | Uruchomienie tego harmonogramu jest już w toku. | Poczekać na jego zakończenie, a potem uruchomić ponownie. |
+| `LIMIT_REACHED` | 400 | Użytkownik ma już maksymalną liczbę harmonogramów. | Usunąć jeden, którego już się nie używa. |
 
 ## Funkcje i pakiety AI {#feature-codes}
 

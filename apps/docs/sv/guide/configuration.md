@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 743ab09998d5
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: f17daa408e40
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ All konfiguration görs med miljövariabler. Varje variabel har ett rimligt stan
 
 ### Autentisering {#authentication}
 
-De booleska värdena nedan accepterar bara `true` och `false`, utom `AUTH_ENABLED`, som även accepterar `optional`. Allt annat, `1` eller `yes` eller `on`, misslyckas vid valideringen och servern avslutas innan den börjar lyssna.
+De booleska värdena nedan accepterar bara `true` och `false`, utom `AUTH_ENABLED`, som även accepterar `optional`, `sso`. Allt annat, `1` eller `yes` eller `on`, misslyckas vid valideringen och servern avslutas innan den börjar lyssna.
 
 | Variabel | Standard | Beskrivning |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Kräv inloggning. Ange `false` för att köra helt utan konton. Besökaren körs då som den konfigurerade anonyma rollen, admin som standard, så begränsa standardvärdet till ett betrott nätverk. Ange `optional` för att hålla appen öppen utan inloggning medan en inloggningspost i den övre raden fortfarande låter en administratör logga in och ut. Kombinera med en begränsad `ANONYMOUS_ROLE`, till exempel user, så att anonyma besökare inte kan ändra instansens inställningar.  Sätt till `sso` för att stänga av lokal lösenordsinloggning och skicka inloggningssidan direkt till den konfigurerade OIDC- eller SAML-leverantören; det kräver att `OIDC_ENABLED` eller `SAML_ENABLED` är true, och den tidsbegränsade nödvariabeln nedan är enda vägen tillbaka om leverantören slutar fungera. |
 | `SSO_BREAK_GLASS_UNTIL` | (tomt) | Återställningsfönster för `AUTH_ENABLED=sso`. Sätt det till en framtida ISO 8601-tidsstämpel med tidszon, till exempel `2026-12-31T18:00:00Z`, så att administratörskonton kan logga in med ett lokalt lösenord fram till dess på `/login?local=1`. Konton utan administratörsroll förblir blockerade. Fönstret löper ut av sig självt, kräver omstart för att ändras och loggar en varning vid start och vid varje användning, så det kan inte bli en tyst permanent kringgång. Lämna det tomt när leverantören fungerar. |
-| `ANONYMOUS_ROLE` | `admin` | Roll som den syntetiska anonyma användaren får medan autentiseringen är avstängd. Standardvärdet `admin` behåller full åtkomst för varje förfrågan, det tidigare beteendet. En begränsad roll som `user` kan köra verktyg, men kan inte ändra instansens inställningar eller hantera användare, och det delade filbiblioteket stängs av så att besökare aldrig ser varandras filer. Rollen måste finnas och behålla `tools:use` och `files:own`, annars kan besökare inte köra något. |
+| `ANONYMOUS_ROLE` | `admin` | Roll som den syntetiska anonyma användaren får medan autentiseringen är avstängd. Standardvärdet `admin` behåller full åtkomst för varje förfrågan, det tidigare beteendet. En begränsad roll som `user` kan köra verktyg, men kan inte ändra instansens inställningar eller hantera användare. En no-login-instans är en delad användare, så det delade filbiblioteket, sparade pipelines, scheman, API-nycklar, jobbhistorik och jobbavbrutande hålls tillbaka. Inställningar förblir en delad rad. Den som behöver sparade pipelines, scheman, API-nycklar, jobbhistorik eller jobbavbrutande bör aktivera autentisering. Rollen måste finnas och behålla `tools:use` och `files:own`, annars kan besökare inte köra något. |
 | `DEFAULT_USERNAME` | `admin` | Användarnamn för det första administratörskontot. Används bara vid första körningen. |
 | `DEFAULT_PASSWORD` | `admin` | Lösenord för det första administratörskontot. Ändra det efter första inloggningen. |
 | `MAX_USERS` | `0` (obegränsat) | Högsta antal registrerade användarkonton. Ange 0 för obegränsat. |
@@ -236,6 +236,7 @@ De publicerade Compose-filerna skickar vidare alla dessa från `.env`, så det r
 | `DEFAULT_LOCALE` | `en` | Standardspråk för gränssnittet. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standardlayout för verktyg. `sidebar` eller `fullscreen`. |
 | `DISABLED_TOOLS` | (tom) | Kommaseparerade verktygs-ID:n som döljs vid första starten, till exempel `resize,crop,convert`. Anger värdet för Inställningar > Verktyg endast vid första starten, så en senare ändring av en administratör gäller; tomt inaktiverar inget. Okända ID:n ignoreras med en varning vid start. Att inaktivera ett basverktyg inaktiverar även dess konverterings- och komprimeringsförval. |
+| `DISABLE_AI_TOOLS` | `false` | Sätt till `true` för att dölja alla AI-verktyg från rutnätet och sökningen, neka deras API-väg och hoppa över dem i pipelines och batchkörningar. Läses vid start, så starta om efter ändring. Inställningar > AI-funktioner slutar erbjuda installationer medan den är på; en administratör kan inte åsidosätta den under Inställningar > Verktyg. |
 
 ### Docker-behörigheter {#docker-permissions}
 

@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 91022fc7a977
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: c45cab22859d
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Tüm yapılandırma ortam değişkenleri üzerinden yapılır. Her değişkenin 
 
 ### Kimlik doğrulama {#authentication}
 
-Aşağıdaki boolean değişkenler yalnızca `true` ve `false` değerlerini kabul eder; `AUTH_ENABLED` ise `optional` değerini de kabul eder. Bunun dışındaki her değer (`1`, `yes` veya `on`) doğrulamadan geçemez ve sunucu dinlemeye başlamadan çıkar.
+Aşağıdaki boolean değişkenler yalnızca `true` ve `false` değerlerini kabul eder; `AUTH_ENABLED` ise `optional`, `sso` değerini de kabul eder. Bunun dışındaki her değer (`1`, `yes` veya `on`) doğrulamadan geçemez ve sunucu dinlemeye başlamadan çıkar.
 
 | Değişken | Varsayılan | Açıklama |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Oturum açmayı zorunlu kılar. Hiç hesap olmadan çalıştırmak için `false` yapın. Ziyaretçi ardından yapılandırılmış anonim rolle çalışır, varsayılanı admin'dir; bu varsayılanı yalnızca güvenilir bir ağda kullanın. Uygulamayı oturum açmadan açık tutmak ve üst çubuktaki oturum açma girişiyle bir yöneticinin girip çıkabilmesini sağlamak için `optional` yapın. Anonim ziyaretçilerin örnek ayarlarını değiştirememesi için kısıtlı bir `ANONYMOUS_ROLE` ile (örneğin user) birlikte kullanın.  Yerel parola oturum açmayı kapatmak ve giriş sayfasını doğrudan yapılandırılmış OIDC veya SAML sağlayıcısına göndermek için `sso` ayarlayın; bunun için `OIDC_ENABLED` veya `SAML_ENABLED` true olmalıdır ve sağlayıcı bozulursa geri dönmenin tek yolu aşağıdaki süre sınırlı acil durum değişkenidir. |
 | `SSO_BREAK_GLASS_UNTIL` | (boş) | `AUTH_ENABLED=sso` için kurtarma penceresi. Yönetici hesaplarının o ana kadar `/login?local=1` üzerinden yerel parolayla oturum açabilmesi için saat dilimli, gelecekteki bir ISO 8601 zaman damgasına ayarlayın, örneğin `2026-12-31T18:00:00Z`. Yönetici olmayan hesaplar engelli kalır. Pencere kendiliğinden sona erer, değiştirmek için yeniden başlatma gerekir ve açılışta ve her kullanımda uyarı kaydeder; böylece sessiz kalıcı bir atlatmaya dönüşemez. Sağlayıcı çalışmaya başlayınca boş bırakın. |
-| `ANONYMOUS_ROLE` | `admin` | Kimlik doğrulama kapalıyken yapay anonim kullanıcının alacağı rol. Varsayılan `admin` her istek için tam erişimi korur, önceki davranış budur. `user` gibi kısıtlı bir rol araçları çalıştırabilir, ancak örnek ayarlarını değiştiremez veya kullanıcıları yönetemez; paylaşılan dosya kitaplığı da ziyaretçilerin birbirinin dosyalarını görmemesi için kapatılır. Rolün var olması ve `tools:use` ile `files:own` izinlerini koruması gerekir, aksi halde ziyaretçiler hiçbir şey çalıştıramaz. |
+| `ANONYMOUS_ROLE` | `admin` | Kimlik doğrulama kapalıyken yapay anonim kullanıcının alacağı rol. Varsayılan `admin` her istek için tam erişimi korur, önceki davranış budur. `user` gibi kısıtlı bir rol araçları çalıştırabilir, ancak örnek ayarlarını değiştiremez veya kullanıcıları yönetemez. Oturumsuz bir örnek tek paylaşılan kullanıcıdır; bu yüzden paylaşılan dosya kitaplığı, kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi ve iş iptali geri tutulur. Tercihler tek paylaşılan satır olarak kalır. Kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi veya iş iptali gerekenler kimlik doğrulamayı etkinleştirmelidir. Rolün var olması ve `tools:use` ile `files:own` izinlerini koruması gerekir, aksi halde ziyaretçiler hiçbir şey çalıştıramaz. |
 | `DEFAULT_USERNAME` | `admin` | İlk yönetici hesabının kullanıcı adı. Yalnızca ilk çalıştırmada kullanılır. |
 | `DEFAULT_PASSWORD` | `admin` | İlk yönetici hesabının parolası. İlk oturum açmadan sonra değiştirin. |
 | `MAX_USERS` | `0` (sınırsız) | Kayıtlı kullanıcı hesaplarının en fazla sayısı. Sınırsız için 0 yapın. |
@@ -236,6 +236,7 @@ Yayımlanan Compose dosyaları bunların hepsini `.env` dosyasından aktarır, b
 | `DEFAULT_LOCALE` | `en` | Varsayılan arayüz dili. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Varsayılan araç düzeni. `sidebar` veya `fullscreen`. |
 | `DISABLED_TOOLS` | (boş) | İlk açılışta gizlenecek, virgülle ayrılmış araç kimlikleri, örneğin `resize,crop,convert`. Ayarlar > Araçlar değerini yalnızca ilk açılışta ayarlar, bu yüzden yöneticinin sonraki değişikliği geçerlidir; boş değer hiçbir şeyi devre dışı bırakmaz. Bilinmeyen kimlikler açılışta bir uyarıyla yok sayılır. Bir temel aracı devre dışı bırakmak, dönüştürme ve sıkıştırma ön ayarlarını da devre dışı bırakır. |
+| `DISABLE_AI_TOOLS` | `false` | Tüm AI araçlarını ızgaradan ve aramadan gizlemek, API rotasını reddetmek ve işlem hatları ile toplu çalıştırmalarda atlamak için `true` yapın. Başlangıçta okunur, değiştirdikten sonra yeniden başlatın. Açıkken Ayarlar > AI Özellikleri yükleme sunmayı bırakır; bir yönetici bunu Ayarlar > Araçlar bölümünden geçersiz kılamaz. |
 
 ### Docker izinleri {#docker-permissions}
 

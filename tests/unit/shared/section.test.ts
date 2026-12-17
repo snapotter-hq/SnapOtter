@@ -14,15 +14,15 @@ describe("toolSection", () => {
     expect(toolSection({ modality: "document", acceptedInputs: [".docx", ".odt"] })).toBe("files");
   });
 
-  it("partitions the catalog into exactly 40 PDF and 35 Files tools", () => {
+  it("partitions the catalog into exactly 41 PDF and 35 Files tools", () => {
     const bySection = (s: Section) =>
       TOOLS.filter((t) => toolSection(t) === s)
         .map((t) => t.id)
         .sort();
-    expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(120);
+    expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(122);
     expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(64);
     expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(58);
-    expect(bySection("pdf")).toHaveLength(40);
+    expect(bySection("pdf")).toHaveLength(41);
     expect(bySection("files")).toHaveLength(35);
     expect(bySection("pdf")).toContain("sign-pdf");
     expect(bySection("pdf")).toContain("merge-pdf");

@@ -3,9 +3,15 @@ import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { deletePrefix, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
-import { buildTestApp, createMultipartPayload, type TestApp } from "../test-server.js";
+import {
+  buildTestApp,
+  createMultipartPayload,
+  loginAsAdmin,
+  type TestApp,
+} from "../test-server.js";
 
 /**
  * AUTH_ENABLED=false used to mean "every visitor is admin". #778 turns the
@@ -68,12 +74,18 @@ describe("anonymous role from config", () => {
       anonymousRole: string;
       anonymousPermissions: string[];
       libraryEnabled: boolean;
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
     };
     expect(config.authEnabled).toBe(false);
     expect(config.anonymousRole).toBe("user");
     expect(config.anonymousPermissions).toContain("tools:use");
     expect(config.anonymousPermissions).not.toContain("settings:write");
     expect(config.libraryEnabled).toBe(false);
+    expect(config.pipelinesEnabled).toBe(false);
+    expect(config.apiKeysEnabled).toBe(false);
+    expect(config.jobHistoryEnabled).toBe(false);
 
     const sessionRes = await app.inject({ method: "GET", url: "/api/auth/session" });
     expect(sessionRes.statusCode).toBe(200);
@@ -93,10 +105,16 @@ describe("anonymous role from config", () => {
       anonymousRole: string;
       anonymousPermissions: string[];
       libraryEnabled: boolean;
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
     };
     expect(config.anonymousRole).toBe("admin");
     expect(config.anonymousPermissions).toContain("settings:write");
     expect(config.libraryEnabled).toBe(true);
+    expect(config.pipelinesEnabled).toBe(true);
+    expect(config.apiKeysEnabled).toBe(true);
+    expect(config.jobHistoryEnabled).toBe(true);
 
     const filesRes = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(filesRes.statusCode).toBe(200);
@@ -137,6 +155,286 @@ describe("settings API follows the anonymous role's permission", () => {
       env.ANONYMOUS_ROLE = original.role;
       await ensureAnonymousUser();
       await db.delete(schema.roles).where(eq(schema.roles.name, roleName));
+    }
+  });
+});
+
+describe("shared pipelines, API keys, and job control are off on a restricted anonymous role", () => {
+  it("refuses every saved-pipeline route and schedule route with PIPELINES_DISABLED", async () => {
+    await becomeAnonymous("user");
+    const pipelineId = randomUUID();
+
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/pipeline/list" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/pipeline/save",
+        payload: {
+          name: "shared",
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      },
+      { method: "GET" as const, url: `/api/v1/pipeline/${pipelineId}` },
+      {
+        method: "PUT" as const,
+        url: `/api/v1/pipeline/${pipelineId}`,
+        payload: {
+          name: "renamed",
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      },
+      { method: "DELETE" as const, url: `/api/v1/pipeline/${pipelineId}` },
+      { method: "GET" as const, url: "/api/v1/schedules" },
+    ]) {
+      const res = await app.inject(request);
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
+        "PIPELINES_DISABLED",
+      );
+    }
+  });
+
+  it("refuses API key list, create, and delete with API_KEYS_DISABLED", async () => {
+    await becomeAnonymous("user");
+
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/api-keys" },
+      { method: "POST" as const, url: "/api/v1/api-keys", payload: { name: "shared" } },
+      { method: "DELETE" as const, url: `/api/v1/api-keys/${randomUUID()}` },
+    ]) {
+      const res = await app.inject(request);
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
+        "API_KEYS_DISABLED",
+      );
+    }
+  });
+
+  it("refuses list, status, restore, inputs, and cancel for a job another visitor started, leaving it untouched", async () => {
+    await becomeAnonymous("user");
+
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
+      { name: "settings", content: JSON.stringify({ width: 64 }) },
+    ]);
+    const started = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/resize",
+      headers: { "content-type": contentType },
+      body,
+    });
+    expect(started.statusCode).toBe(200);
+    const { jobId, downloadUrl } = JSON.parse(started.body) as {
+      jobId: string;
+      downloadUrl: string;
+    };
+    const [startedRow] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
+    expect(startedRow?.inputRefs?.length ?? 0).toBeGreaterThan(0);
+
+    // A fresh anonymous request has no session or cookie, standing in for a
+    // second visitor who knows the first visitor's job id.
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/jobs" },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
+    ]) {
+      const res = await app.inject(request);
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
+        "JOB_CONTROL_DISABLED",
+      );
+    }
+
+    // The current run's own download and progress stream stay open.
+    const downloadRes = await app.inject({ method: "GET", url: downloadUrl });
+    expect(downloadRes.statusCode).toBe(200);
+    const progressRes = await app.inject({
+      method: "GET",
+      url: `/api/v1/jobs/${jobId}/progress`,
+    });
+    expect(progressRes.statusCode).toBe(200);
+
+    const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
+    expect(row?.status).toBe("completed");
+  });
+});
+
+describe("unrestricted no-login and auth-enabled instances keep shared surfaces", () => {
+  it("keeps pipelines, API keys, and job history working for the admin anonymous role", async () => {
+    await becomeAnonymous("admin");
+    const pipelineName = `admin-pipeline-${randomUUID().slice(0, 8)}`;
+    const jobId = `admin-anon-job-${randomUUID()}`;
+    const uploadKey = `uploads/${jobId}/input.png`;
+    const sampleBytes = Buffer.from("admin-anonymous-input");
+    await putObject(uploadKey, sampleBytes);
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId: "anonymous",
+      type: "single",
+      status: "completed",
+      inputRefs: [uploadKey],
+      progress: {
+        percent: 100,
+        result: { downloadUrl: `/api/v1/download/${jobId}/output.png` },
+      },
+      completedAt: new Date(),
+    });
+
+    try {
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        payload: {
+          name: pipelineName,
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      });
+      expect(saveRes.statusCode, saveRes.body).toBe(201);
+      const saved = JSON.parse(saveRes.body) as { id: string; name: string };
+
+      const listRes = await app.inject({ method: "GET", url: "/api/v1/pipeline/list" });
+      expect(listRes.statusCode).toBe(200);
+      expect(
+        (JSON.parse(listRes.body) as { pipelines: Array<{ id: string }> }).pipelines.some(
+          (pipeline) => pipeline.id === saved.id,
+        ),
+      ).toBe(true);
+
+      const keysRes = await app.inject({ method: "GET", url: "/api/v1/api-keys" });
+      expect(keysRes.statusCode).toBe(200);
+
+      const jobsRes = await app.inject({ method: "GET", url: "/api/v1/jobs" });
+      expect(jobsRes.statusCode).toBe(200);
+      expect(
+        (JSON.parse(jobsRes.body) as { jobs: Array<{ jobId: string }> }).jobs.some(
+          (job) => job.jobId === jobId,
+        ),
+      ).toBe(true);
+      const restoreRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}/restore`,
+      });
+      expect(restoreRes.statusCode).toBe(200);
+      const inputRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}/inputs/0`,
+      });
+      expect(inputRes.statusCode).toBe(200);
+      expect(inputRes.rawPayload).toEqual(sampleBytes);
+      const statusRes = await app.inject({ method: "GET", url: `/api/v1/jobs/${jobId}` });
+      expect(statusRes.statusCode).toBe(200);
+      const cancelRes = await app.inject({
+        method: "POST",
+        url: `/api/v1/jobs/${jobId}/cancel`,
+      });
+      expect(cancelRes.statusCode).toBe(200);
+    } finally {
+      await db.delete(schema.pipelines).where(eq(schema.pipelines.name, pipelineName));
+      await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
+      await deletePrefix(`uploads/${jobId}/`).catch(() => {});
+    }
+  });
+
+  it("keeps pipelines, API keys, and job history working when auth is enabled", async () => {
+    env.AUTH_ENABLED = true;
+    const token = await loginAsAdmin(app);
+    const authHeaders = { authorization: `Bearer ${token}` };
+    const pipelineName = `auth-pipeline-${randomUUID().slice(0, 8)}`;
+    const jobId = `auth-job-${randomUUID()}`;
+    const uploadKey = `uploads/${jobId}/input.png`;
+    const sampleBytes = Buffer.from("auth-enabled-input");
+    await putObject(uploadKey, sampleBytes);
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId: null,
+      type: "single",
+      status: "completed",
+      inputRefs: [uploadKey],
+      progress: {
+        percent: 100,
+        result: { downloadUrl: `/api/v1/download/${jobId}/output.png` },
+      },
+      completedAt: new Date(),
+    });
+
+    try {
+      const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth" });
+      const config = JSON.parse(configRes.body) as {
+        pipelinesEnabled: boolean;
+        apiKeysEnabled: boolean;
+        jobHistoryEnabled: boolean;
+      };
+      expect(config.pipelinesEnabled).toBe(true);
+      expect(config.apiKeysEnabled).toBe(true);
+      expect(config.jobHistoryEnabled).toBe(true);
+
+      const saveRes = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: authHeaders,
+        payload: {
+          name: pipelineName,
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      });
+      expect(saveRes.statusCode, saveRes.body).toBe(201);
+
+      const listRes = await app.inject({
+        method: "GET",
+        url: "/api/v1/pipeline/list",
+        headers: authHeaders,
+      });
+      expect(listRes.statusCode).toBe(200);
+
+      const keysRes = await app.inject({
+        method: "GET",
+        url: "/api/v1/api-keys",
+        headers: authHeaders,
+      });
+      expect(keysRes.statusCode).toBe(200);
+
+      const jobsRes = await app.inject({
+        method: "GET",
+        url: "/api/v1/jobs",
+        headers: authHeaders,
+      });
+      expect(jobsRes.statusCode).toBe(200);
+      expect(
+        (JSON.parse(jobsRes.body) as { jobs: Array<{ jobId: string }> }).jobs.some(
+          (job) => job.jobId === jobId,
+        ),
+      ).toBe(true);
+      const restoreRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}/restore`,
+        headers: authHeaders,
+      });
+      expect(restoreRes.statusCode).toBe(200);
+      const inputRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}/inputs/0`,
+        headers: authHeaders,
+      });
+      expect(inputRes.statusCode).toBe(200);
+      expect(inputRes.rawPayload).toEqual(sampleBytes);
+      const statusRes = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${jobId}`,
+        headers: authHeaders,
+      });
+      expect(statusRes.statusCode).toBe(200);
+      const cancelRes = await app.inject({
+        method: "POST",
+        url: `/api/v1/jobs/${jobId}/cancel`,
+        headers: authHeaders,
+      });
+      expect(cancelRes.statusCode).toBe(200);
+    } finally {
+      await db.delete(schema.pipelines).where(eq(schema.pipelines.name, pipelineName));
+      await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
+      await deletePrefix(`uploads/${jobId}/`).catch(() => {});
     }
   });
 });

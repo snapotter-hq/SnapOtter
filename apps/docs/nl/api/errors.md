@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: bd6e328fa4c1
+i18n_output_hash: 00c8eff2c0a4
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Dubbele team- of rolnamen geven de algemene `CONFLICT` terug, en een ontbrekend 
 | `SELF_DELETE` | 400 | Een beheerder probeerde zijn eigen account te verwijderen. | Laat een andere beheerder het verwijderen. |
 | `LAST_ADMIN` | 400 op gebruikersroutes, 409 op GDPR-wisroutes | De wijziging zou geen beheerder overlaten, of een team wissen dat alle beheerders bevat. | Maak eerst een andere gebruiker beheerder. |
 | `USER_LIMIT_REACHED` | 403 | De instantie zit op de limiet van `MAX_USERS`. | Verwijder een gebruiker, of verhoog `MAX_USERS`. |
+
+## Geplande pipelines {#schedule-codes}
+
+De routes onder `/api/v1/schedules` gebruiken deze codes. Mappaden zijn relatief ten opzichte van de `WATCH_FOLDERS_ROOT` van de beheerder.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | De server heeft geen `WATCH_FOLDERS_ROOT`, dus schema's kunnen niet worden aangemaakt, bewerkt of uitgevoerd. Weergeven en pauzeren werken nog wel. | Vraag een beheerder om `WATCH_FOLDERS_ROOT` in te stellen en opnieuw op te starten. |
+| `INVALID_CRON` | 400 | De cron-expressie heeft geen vijf geldige velden of noemt een datum die nooit voorkomt. | Gebruik `minute hour day-of-month month day-of-week`, bijvoorbeeld `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | De tijdzone is geen IANA-naam. | Gebruik een naam zoals `Europe/Berlin`, of `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Een map is leeg, absoluut, verborgen, bevat `..` of is geen map. | Stuur een gewoon relatief pad zoals `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | De invoer- en uitvoermap zijn dezelfde, of de ene staat in de andere. | Kies twee aparte mappen. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Een map verwijst naar een locatie buiten `WATCH_FOLDERS_ROOT`. | Houd de mappen binnen de root. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Een map, of `.processed`, is een symlink. | Gebruik een echte map. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Een map bestaat niet en kon niet worden aangemaakt. | Controleer het pad en de rechten op de root. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` kan niet worden aangemaakt, bestaat niet of is geen map. | Vraag een beheerder om het pad en de rechten van de root te herstellen. |
+| `SCHEDULE_RUNNING` | 409 | Er loopt al een uitvoering van dit schema. | Wacht tot die klaar is en voer het dan opnieuw uit. |
+| `LIMIT_REACHED` | 400 | De gebruiker heeft al het maximale aantal schema's. | Verwijder er een die je niet meer gebruikt. |
 
 ## Functies en AI-bundels {#feature-codes}
 

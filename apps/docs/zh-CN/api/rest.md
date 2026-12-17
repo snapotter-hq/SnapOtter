@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: 49555e59ce2e
-i18n_provenance: human
-i18n_output_hash: e7938d5e659f
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 47b022bc416b
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 当用户启用了 MFA 时，`POST /api/auth/login` 会返回 `{"requiresMfa":true,"mfaToken":"..."}` 而不是会话令牌。将该 `mfaToken` 连同 TOTP 或恢复码一起发送到 `/api/auth/mfa/complete`。
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. 在仅 SSO 模式下，`authMode` 为 `sso`，`breakGlassActive` 表示限时的本地恢复窗口是否开放。
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### 权限 {#permissions}
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / 文本提取 | Tesseract（快速）； RapidOCR + PP-OCR ONNX（平衡/最佳） | `quality`（快速/平衡/最佳）、`language`、`enhance` |
 | `blur-faces` | 人脸 / PII 模糊 | MediaPipe | `blurRadius`、`sensitivity` |
 | `smart-crop` | 智能裁剪 | MediaPipe + Sharp | `mode`（subject/face/trim）、`strategy`（attention/entropy）、`width`、`height`、`padding`、`facePreset`（closeup/head-shoulders/upper-body/half-body）、`sensitivity`、`threshold`、`padToSquare`、`padColor`、`targetSize`、`quality` |
+| `product-photo-finish` | 商品图精修 | rembg (BiRefNet) + Sharp | `margin`、`liftStrength`、`backdrop` （keep/color）、`backgroundColor`、`outputFormat` （png/jpeg/webp/avif）、`quality` |
 | `image-enhancement` | 图片增强 | 基于分析 | `mode`（auto/exposure/contrast/color/sharpness）、`strength` |
 | `enhance-faces` | 人脸增强 | GFPGAN / CodeFormer | `model`（gfpgan/codeformer）、`strength`、`sensitivity`、`centerFace` |
 | `colorize` | AI 上色 | DDColor | `intensity`、`model` |
@@ -266,6 +267,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `multi-photo-extract` | 提取照片 | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | 边框与相框 | `width`、`color`、`style`（solid/gradient/pattern）、`borderRadius`、`padding`、`shadow` |
 | `beautify` | 美化截图 | `backgroundType`（solid/linear-gradient/radial-gradient/image/transparent）、`gradientStops`、`padding`、`borderRadius`、`shadowPreset`、`frame`（none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...）、`socialPreset`（none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt）、`watermarkText`、`outputFormat` |
+| `mockup-generator` | 样机生成器 | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | 圆形裁剪 | `zoom`（1-5）、`offsetX`、`offsetY`、`borderWidth`、`borderColor`、`background`（transparent/hex）、`outputSize` |
 | `rounded-crop` | 圆角裁剪 | `shape`（rounded-square/squircle）、`cornerRadius`（0-50，占短边的百分比）、`zoom`（1-5）、`offsetX`、`offsetY`、`borderWidth`、`borderColor`、`background`（transparent/hex）、`outputSize` |
 | `image-pad` | 图片留白 | `target`（16:9/9:16/1:1/4:3/3:4/custom）、`ratioW`、`ratioH`、`background`（color/transparent/blur）、`color`（hex）、`padding`（0-50%） |
@@ -366,7 +368,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | PDF 页码 | `position`（bl/bc/br/tl/tc/tr）、`fontSize` |
 | `flatten-pdf` | 展平 PDF | -（将表单和批注固化） |
 | `fill-pdf-form` | 填写 PDF 表单 | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | PDF 涂黑 | `terms`（string[]）、`caseSensitive`（bool） |
+| `redact-pdf` | PDF 涂黑 | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF 批注 | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | PDF 签名 | 自定义 multipart 路由，带 PDF `file`、签名文件 `sig0`、`sig1` 和 `placements` JSON 数组 |
 | `pdf-to-text` | PDF 转文本 | - |
 | `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -566,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` 返回作业已保存的状态，无需保持连接打开。可在收到 `202` 响应后轮询它，或在流断开时用作后备。其访问规则与进度流相同。
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -581,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | 方法 | 路径 | 访问权限 | 说明 |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | 需身份验证 | 从 `jobId` 创建会话。使用 `201` 返回会话 ID、令牌、移动路径和过期时间。 |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | 需身份验证 | 检查会话。返回 `pending` 状态，或带有签名的 `ready`。只有检查同一作业的创建者才能读取它。 |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | 公开 | 电话会检查链接。返回 `pending` 或 `used` 状态和到期时间。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | 需身份验证 | 检查会话。返回 pending 状态，或带有签名的 ready。只有检查同一作业的创建者才能读取它。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | 公开 | 电话会检查链接。返回 pending 或 used 状态和到期时间。 |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | 公开 | 上传一个 PNG 签名，最大 1 MB。返回`{"ok":true}`。 |
 
 令牌是手机获得的全部功能。它有效一次，五分钟后过期，并且不会到达任何文档、作业行或用户数据。一个链接接受一次上传；找到签名的第一个轮询会消耗它。 `404` 表示该链接从未存在过，`409` 表示该链接已被使用，而 `410` 表示该链接已过期。非 PNG 上传获得 `415`，丢失或无效的图像获得 `400`，上传超过 1 MB 获得 `413`。这些路由没有设置每条路由的速率限制；全局限制器仍然适用。

@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: e73e8ac6975e
+i18n_output_hash: 03a9ff7b84c2
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Användare kan autentisera sig via flera metoder:
 
 ### Inaktivera autentisering {#disabling-authentication}
 
-Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget körs varje förfrågan som en syntetisk anonym användare vars roll kommer från `ANONYMOUS_ROLE` (standard `admin`). Använd en begränsad roll som `user` för en offentlig instans: besökare kan köra verktyg, men det delade filbiblioteket är avstängt och instansens inställningar följer rollens behörigheter. Ingen inloggning krävs i något av fallen.
+Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget körs varje förfrågan som en syntetisk anonym användare vars roll kommer från `ANONYMOUS_ROLE` (standard `admin`). En no-login-instans är en delad användare, så besökare kan inte skiljas åt. Använd en begränsad roll som `user` för en offentlig instans: besökare kan köra verktyg och följa sin egen körning i den aktuella fliken, men det delade filbiblioteket, sparade pipelines, scheman, API-nycklar, jobbhistorik och jobbavbrutande hålls tillbaka, och instansens inställningar följer rollens behörigheter. Den som behöver sparade pipelines, scheman, API-nycklar, jobbhistorik eller jobbavbrutande bör aktivera autentisering. Ingen inloggning krävs i något av fallen.
 
 ::: warning 
-Om `ANONYMOUS_ROLE` lämnas på `admin` får alla som kan nå instansen full administratörsåtkomst. Använd det bara i ett betrott nätverk. En begränsad roll delar fortfarande en identitet och kan därför inte skilja besökare åt; därför förblir biblioteket avstängt.
+Om `ANONYMOUS_ROLE` lämnas på `admin` får alla som kan nå instansen full administratörsåtkomst. Använd det bara i ett betrott nätverk. En begränsad roll delar fortfarande en identitet och kan därför inte skilja besökare åt; därför förblir dessa ytor avstängda.
 :::
 
 ## Inbyggda roller {#built-in-roles}

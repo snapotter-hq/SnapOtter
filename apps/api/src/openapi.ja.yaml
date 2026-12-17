@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -1750,6 +1803,109 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: モックアップジェネレーター
+      description: |
+        パースペクティブ変形でデザインを製品テンプレートに配置します。組み込み
+        テンプレート(スマートフォン、タブレット、ノートパソコン、モニター、ポスター、マグカップ、Tシャツ)は、デザイン画像を 1 枚受け取ります。`template: "custom"` では画像を 2 枚送信します。最初にデザイン、2 枚目に独自のテンプレート画像を送り、印刷領域の 4 つの角を指定します。合成した画像に加えて、出力サイズとデザインの角が配置された位置を返します。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: デザイン画像。custom モードでは 2 番目のファイルとしてテンプレート画像も送信します
+                settings:
+                  type: string
+                  description: |
+                    オプションを含む JSON 文字列:
+                    - `template` (string、デフォルト "iphone") - 組み込みテンプレート id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) または "custom"
+                    - `customCorners` (`{x, y}` オブジェクト 4 個の array、各 0-1) - テンプレート画像に対する比率で表した印刷領域の角。左上から時計回り。custom モードのみ
+                    - `fit` (string、デフォルト "cover") - デザインが印刷領域を埋める方法: cover、contain、stretch
+                    - `backgroundType` (string、デフォルト "transparent") - 次のいずれか: transparent、solid、linear-gradient、radial-gradient
+                    - `backgroundColor` (string、デフォルト "#f3f4f6") - 単色背景の 16 進カラー
+                    - `gradientStops` (array) - グラデーション背景用の `{color, position}` ストップ (2 つ以上)
+                    - `gradientAngle` (数値 0-360、デフォルト 135) - 線形グラデーションの角度
+                    - `padding` (integer 0-256、デフォルト 0) - モックアップの周囲の余白 (ピクセル)
+                    - `shadowPreset` (string、デフォルト "none") - 次のいずれか: none、subtle、medium、dramatic
+                    - `outputFormat` (string、デフォルト "png") - 次のいずれか: png、jpeg、webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: 出力サイズとデザインの角の位置を含むモックアップ画像
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: '出力上のデザインの角のピクセル位置: 左上、右上、右下、左下'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
         '400':
           description: 入力が無効です
           content:
@@ -3784,6 +3940,107 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: 商品写真の仕上げ
+      description: |
+        スタジオ撮影の商品写真を被写体の周囲でトリミングし、露出を持ち上げます。背景除去で被写体を検出し、
+        トリミング範囲はマージン分だけ広げて元画像から切り出され、画像ごとのガンマ補正が
+        黒い背景には手を加えずに暗い被写体を明るくします。背景除去の機能バンドルがインストールされている必要があります。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 処理する画像ファイル
+                settings:
+                  type: string
+                  description: |
+                    オプションを指定する JSON 文字列:
+                    - `margin` (整数 0-50, デフォルト 6) - 被写体の周囲に残す余白。被写体サイズに対する割合で、両側に分けられます
+                    - `liftStrength` (数値 0-2, デフォルト 1) - 露出補正にかける倍率。0 にすると露出は変わりません
+                    - `backdrop` (文字列, デフォルト "keep") - 次のいずれか: keep, color
+                    - `backgroundColor` (文字列, デフォルト "#ffffff") - backdrop が color のときに使う 16 進カラー
+                    - `outputFormat` (文字列, デフォルト "png") - 次のいずれか: png, jpeg, webp, avif
+                    - `quality` (整数 1-100, 省略可) - jpeg、webp、avif の出力品質
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE で進捗を追跡するためのクライアント指定のジョブ ID
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 非同期処理として受け付けました。進捗は /api/v1/jobs/{jobId}/progress の SSE で追跡します。
+          headers:
+            Location:
+              description: ジョブのステータス URL (statusUrl と同じ値)。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 機能がインストールされていません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 処理に失敗しました
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
@@ -10646,6 +10903,9 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10662,6 +10922,12 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10693,6 +10959,9 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -18195,7 +18464,7 @@ paths:
       tags:
         - PDF
       summary: PDF の墨消し
-      description: テキストの出現箇所を恒久的に削除します（検証済みの真の墨消し）。
+      description: PDF からテキスト、または指定した任意の領域を完全に削除します（検証済みの真の墨消し）。
       security:
         - bearerAuth: []
       requestBody:
@@ -18214,12 +18483,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    オプションを含む JSON 文字列:
-                    - `terms` (string[], 必須) - 黒塗りする文字列（1-50 語、各 200 文字まで）
-                    - `caseSensitive` (boolean, デフォルト false) - 大文字と小文字を区別して一致させるかどうか
+                    オプションを含む JSON 文字列（`terms` または `areas` の少なくとも一方が必須）:
+                    - `terms` (string[]) - 墨消しするテキスト文字列（最大 50 語、各 200 文字まで）
+                    - `areas` (object[]) - 墨消しする領域（最大 200 件）、各 `{page, x, y, w, h}`: `page` は 0 始まり、それ以外は表示されたページに対する割合（左上が原点）
+                    - `fill` (string, default black) - 残るボックスの色: black または white
+                    - `caseSensitive` (boolean, default false) - 語の一致で大文字と小文字を区別するかどうか
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: 処理済みの PDF
@@ -18233,6 +18504,9 @@ paths:
                       found:
                         type: integer
                         description: 黒塗りされた出現箇所の数
+                      areas:
+                        type: integer
+                        description: 墨消しした領域の数
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18241,6 +18515,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: 入力が無効です
           content:
@@ -21390,6 +21665,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Annotate PDF
+      description: PDF のページにテキストボックス、長方形、線を追加します。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 処理する PDF ファイル (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    オプションを含む JSON 文字列:
+                    - `items` (object[], 必須) - 1〜200 件の項目。各項目は `kind` (text、rect、line) と配置 `{page, x, y, w, h}` を持ちます: `page` は 0 始まり、それ以外は表示されたページに対する割合（左上が原点）。text 項目は `text`、`fontSize`、`font` (helv, tiro, cour)、`bold`、`color` を受け付けます。rect 項目は `color`、`fill`、`strokeWidth` を受け付けます。line 項目は `color`、`strokeWidth`、`flip` を受け付けます
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: 処理済みの PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: 入力が無効です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -31148,6 +31483,397 @@ paths:
           description: 認証が必要です
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: スケジュール済みPipelineの一覧
+      description: 呼び出し元のスケジュール済みPipelineを一覧表示します。`pipelines:all`を指定すると全ユーザーのものを表示します。オペレーターが`WATCH_FOLDERS_ROOT`を設定していない場合、`watchFoldersEnabled`はfalseになり、スケジュールの作成も実行もできません。`pipelines:own`または`pipelines:all`に加えて`tools:use`が必要です。
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: スケジュールと監視フォルダが有効かどうか
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: Pipelineまたはツールの権限がありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: スケジュール済みPipelineを作成
+      description: 保存済みのPipelineを、5フィールドのcronスケジュールで監視フォルダ内の新しいファイルすべてに対して実行します。`inputDir`と`outputDir`は`WATCH_FOLDERS_ROOT`の内側に収まる相対パスでなければなりません。絶対パス、`..`、ルートの外へ出るシンボリックリンク、同一または入れ子の入力・出力フォルダは拒否されます。入力フォルダ内のドットファイル、サブディレクトリ、シンボリックリンクはスキップされます。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: '5つのフィールド: 分 時 日 月 曜日'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: cron式を解釈するIANAタイムゾーン
+                inputDir:
+                  type: string
+                  description: 監視するフォルダ（監視フォルダのルートからの相対パス）
+                outputDir:
+                  type: string
+                  description: 結果の出力先フォルダ（監視フォルダのルートからの相対パス）
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip`は処理済みの各ファイルを記憶します。`move`は元ファイルを`<inputDir>/.processed`へ移動します'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: スケジュールを作成しました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: cron式、タイムゾーン、フォルダ、またはPipelineが無効です（`INVALID_CRON`、`INVALID_TIMEZONE`、`INVALID_WATCH_FOLDER`、`WATCH_FOLDERS_OVERLAP`、`WATCH_FOLDER_ESCAPE`、`WATCH_FOLDER_SYMLINK`、`LIMIT_REACHED`、`VALIDATION_ERROR`）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 権限がないか、呼び出し元が使用できないPipelineのステップがあります
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: Pipelineが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 監視フォルダが無効です（`WATCH_FOLDERS_DISABLED`）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: スケジュール済みPipelineを更新
+      description: '`enabled`を含め、スケジュールの任意のフィールドを変更します。スケジュールをオフにする操作は常に可能です。それ以外の変更には監視フォルダの有効化が必要です。フォルダを変更すると、処理済みファイルの記録は消去されます。所有者または`pipelines:all`を持つユーザーが更新できます。'
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: スケジュールのUUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: スケジュールを更新しました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: 無効なフィールド
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 所有者ではなく、`pipelines:all`もありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: スケジュールまたはPipelineが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 監視フォルダが無効です（`WATCH_FOLDERS_DISABLED`）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: スケジュール済みPipelineを削除
+      description: スケジュールを削除し、そのcronジョブを停止します。出力フォルダに書き込み済みのファイルはそのまま残ります。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: スケジュールのUUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: スケジュールを削除しました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 所有者ではなく、`pipelines:all`もありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: スケジュールが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: スケジュール済みPipelineを今すぐ実行
+      description: スケジュールが無効でも、システムワーカーに実行を1回キューへ追加します。`lastRunStatus`はスケジュールをポーリングして確認してください。スケジュールが同時に2回実行されることはありません。
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: スケジュールのUUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: 実行をキューに追加しました
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: 認証が必要です
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: 所有者ではなく、`pipelines:all`もありません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: スケジュールが見つかりません
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: 監視フォルダが無効です（`WATCH_FOLDERS_DISABLED`）、またはスケジュールがすでに実行中です（`SCHEDULE_RUNNING`）
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -34656,6 +35382,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 80ecfb56c6dd
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: d039bdf7970d
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: d35231552b7e
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -34840,6 +35574,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: 56ddb3d3c783
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: 42175b1c093d
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: 071589b2fc34
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -36469,9 +37211,9 @@ x-i18n:
       provenance: machine
       outputHash: d0cd1480607a
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: e67e5ac94c71
+      outputHash: 4bc0ec7f36fe
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -36792,6 +37534,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: b1ea3b90869b
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: aec3afc070e5
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 299dbf3e50bd
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -37832,6 +38582,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 3602571f3ac5
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: 3d399f5348f9
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 4cbbd71e0c82
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: f8d0ad8e4c7c
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: 0edd2298a938
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: 77281ead561c
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: 43a3a47337ca
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: 0af7dc216e69
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 993b84dec8b2
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: 98b29c5573c5
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: a5211bcf3f0c
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -38900,6 +39690,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: b9cee52e6c96
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: 85eda6412f2b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: a0d63c421828
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 72bb89607176
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -39596,6 +40410,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: dd6fb5b4a9b3
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: 11337fac293d
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 18e178eeed43
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 622b65e71acc
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 28b76317f8fd
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 9ccf1c4a21e2
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 7ba4aeef9ddf
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -44325,9 +45175,9 @@ x-i18n:
       provenance: machine
       outputHash: ef092b1371fc
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: a2f0abbd8f50
+      outputHash: adaa8d184189
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -44336,6 +45186,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: b2d2da551813
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: 5331a06313dc
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -45476,6 +46330,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 7ba4aeef9ddf
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 23e40e548871
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: ebff10fe73c5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: 7df67324677d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 80d946358d20
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine
@@ -49104,6 +49978,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: cc782868f34e
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: 71ab3c8484a7
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: 28371781cfb9
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: e4bef877735e
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 27228f8739f2
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: b99452b2cd9d
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: 77e20719824c
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 5ee36027f549
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: 8bed95caf5a1
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: 396027d2e9f1
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: 6948416dded0
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: d4ed6960c3c7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 955b6da9fe94
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: c3064ebc3b0f
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: dbba8563a464
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 2faafd6e76cf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: f120c64680aa
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: d4ed6960c3c7
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 955b6da9fe94
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 2d642ad10802
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 2faafd6e76cf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: fc11860cd225
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: 955b6da9fe94
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: 3313109ff069
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 687cdf386c50
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 2faafd6e76cf
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: fc11860cd225
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: 5e03b130a058
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

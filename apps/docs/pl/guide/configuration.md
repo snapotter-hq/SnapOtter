@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 0ed8b0d614aa
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: 13b2509632b4
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Cała konfiguracja odbywa się za pomocą zmiennych środowiskowych. Każda zmie
 
 ### Uwierzytelnianie {#authentication}
 
-Poniższe zmienne logiczne przyjmują wyłącznie `true` i `false`, z wyjątkiem `AUTH_ENABLED`, który przyjmuje też `optional`. Każda inna wartość, `1`, `yes` lub `on`, nie przechodzi walidacji, a serwer kończy działanie, zanim zacznie nasłuchiwać.
+Poniższe zmienne logiczne przyjmują wyłącznie `true` i `false`, z wyjątkiem `AUTH_ENABLED`, który przyjmuje też `optional`, `sso`. Każda inna wartość, `1`, `yes` lub `on`, nie przechodzi walidacji, a serwer kończy działanie, zanim zacznie nasłuchiwać.
 
 | Zmienna | Domyślnie | Opis |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Wymaga logowania. Ustaw `false`, aby działać bez żadnych kont. Gość działa wtedy ze skonfigurowaną rolą anonimową, domyślnie admin, więc zachowaj tę wartość tylko w zaufanej sieci. Ustaw `optional`, aby aplikacja była otwarta bez logowania, a pozycja logowania na górnym pasku nadal pozwalała administratorowi się zalogować i wylogować. Połącz to z ograniczoną `ANONYMOUS_ROLE`, na przykład user, aby anonimowi goście nie mogli zmieniać ustawień instancji.  Ustaw `sso`, aby wyłączyć lokalne logowanie hasłem i przekierować stronę logowania do skonfigurowanego dostawcy OIDC lub SAML; wymaga to `OIDC_ENABLED` lub `SAML_ENABLED` ustawionego na true, a ograniczona czasowo zmienna awaryjna poniżej to jedyna droga powrotu, jeśli dostawca zawiedzie. |
 | `SSO_BREAK_GLASS_UNTIL` | (puste) | Okno odzyskiwania dla `AUTH_ENABLED=sso`. Ustaw je na przyszły znacznik czasu ISO 8601 ze strefą czasową, np. `2026-12-31T18:00:00Z`, aby konta administratorów mogły do tego czasu logować się lokalnym hasłem na `/login?local=1`. Konta inne niż administratorzy pozostają zablokowane. Okno wygasa samo, wymaga restartu, aby je zmienić, i zapisuje ostrzeżenie przy starcie oraz przy każdym użyciu, więc nie może stać się cichym trwałym obejściem. Zostaw je puste, gdy dostawca zacznie działać. |
-| `ANONYMOUS_ROLE` | `admin` | Rola, którą otrzymuje syntetyczny anonimowy użytkownik, gdy uwierzytelnianie jest wyłączone. Domyślna wartość `admin` zachowuje pełny dostęp do każdego żądania, czyli dotychczasowe zachowanie. Ograniczona rola, taka jak `user`, może uruchamiać narzędzia, ale nie może zmieniać ustawień instancji ani zarządzać użytkownikami, a współdzielona biblioteka plików jest wyłączona, aby goście nigdy nie widzieli plików innych osób. Rola musi istnieć i zachować `tools:use` oraz `files:own`, inaczej goście nie będą mogli nic uruchomić. |
+| `ANONYMOUS_ROLE` | `admin` | Rola, którą otrzymuje syntetyczny anonimowy użytkownik, gdy uwierzytelnianie jest wyłączone. Domyślna wartość `admin` zachowuje pełny dostęp do każdego żądania, czyli dotychczasowe zachowanie. Ograniczona rola, taka jak `user`, może uruchamiać narzędzia, ale nie może zmieniać ustawień instancji ani zarządzać użytkownikami. Instancja bez logowania to jeden współdzielony użytkownik, dlatego współdzielona biblioteka plików, zapisane potoki, harmonogramy, klucze API, historia zadań i anulowanie zadań są ukryte. Preferencje pozostają jednym współdzielonym wierszem. Osoby potrzebujące zapisanych potoków, harmonogramów, kluczy API, historii zadań lub anulowania zadań powinny włączyć uwierzytelnianie. Rola musi istnieć i zachować `tools:use` oraz `files:own`, inaczej goście nie będą mogli nic uruchomić. |
 | `DEFAULT_USERNAME` | `admin` | Nazwa użytkownika początkowego konta administratora. Używana tylko przy pierwszym uruchomieniu. |
 | `DEFAULT_PASSWORD` | `admin` | Hasło początkowego konta administratora. Zmienić po pierwszym zalogowaniu. |
 | `MAX_USERS` | `0` (bez limitu) | Maksymalna liczba zarejestrowanych kont użytkowników. Ustawienie 0 oznacza brak limitu. |
@@ -236,6 +236,7 @@ Opublikowane pliki Compose przekazują wszystkie te zmienne z `.env`, więc wyst
 | `DEFAULT_LOCALE` | `en` | Domyślny język interfejsu. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Domyślny układ narzędzi. `sidebar` lub `fullscreen`. |
 | `DISABLED_TOOLS` | (puste) | Identyfikatory narzędzi oddzielone przecinkami, które mają być ukryte przy pierwszym uruchomieniu, na przykład `resize,crop,convert`. Ustawia wartość Ustawienia > Narzędzia tylko przy pierwszym uruchomieniu, więc późniejsza zmiana administratora ma pierwszeństwo; puste niczego nie wyłącza. Nieznane identyfikatory są ignorowane z ostrzeżeniem przy starcie. Wyłączenie narzędzia bazowego wyłącza także jego presety konwersji i kompresji. |
+| `DISABLE_AI_TOOLS` | `false` | Ustaw na `true`, aby ukryć każde narzędzie AI z siatki i wyszukiwania, odrzucić jego trasę API i pomijać je w potokach oraz uruchomieniach wsadowych. Wartość jest czytana przy starcie, więc po zmianie uruchom ponownie. Gdy jest włączona, Ustawienia > Funkcje AI przestają oferować instalacje; administrator nie może jej nadpisać w Ustawienia > Narzędzia. |
 
 ### Uprawnienia Docker {#docker-permissions}
 

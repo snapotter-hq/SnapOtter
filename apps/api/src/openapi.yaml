@@ -268,6 +268,53 @@ components:
           type: string
           example: Authentication required
 
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum: [skip, move]
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum: [idle, running, completed, failed]
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -1737,6 +1784,114 @@ paths:
                 processedSize: 1
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: Mockup generator
+      description: |
+        Place a design onto a product template with a perspective warp. Built-in
+        templates (phones, tablets, laptops, a monitor, posters, a mug, a t-shirt)
+        take one design image. With `template: "custom"` send two images, the design
+        first and your own template image second, and give the four corners of the
+        print area. Returns the composited image plus the output size and where the
+        design's corners landed.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: The design image, plus a template image as the second file in custom mode
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `template` (string, default "iphone") - A built-in template id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) or "custom"
+                    - `customCorners` (array of 4 `{x, y}` objects, each 0-1) - Print area corners as fractions of the template image, clockwise from the top-left. Custom mode only
+                    - `fit` (string, default "cover") - How the design fills the print area: cover, contain, or stretch
+                    - `backgroundType` (string, default "transparent") - One of: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string, default "#f3f4f6") - Hex color for the solid background
+                    - `gradientStops` (array) - Two or more `{color, position}` stops for gradient backgrounds
+                    - `gradientAngle` (number 0-360, default 135) - Angle of the linear gradient
+                    - `padding` (integer 0-256, default 0) - Space around the mockup in pixels
+                    - `shadowPreset` (string, default "none") - One of: none, subtle, medium, dramatic
+                    - `outputFormat` (string, default "png") - One of: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: Mockup image with output size and design corner positions
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'Output pixel position of the design''s corners: top-left, top-right, bottom-right, bottom-left'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
         '400':
           description: Invalid input
           content:
@@ -3811,6 +3966,109 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: Product Photo Finish
+      description: |
+        Crop a studio product photo around the object and lift its exposure. Background removal finds the
+        object, the crop grows by the margin and is cut from the original, and a per-image gamma lift
+        brightens dark objects without touching a black backdrop. Requires the background-removal feature
+        bundle to be installed.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file to process
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `margin` (integer 0-50, default 6) - Space kept around the object, as a percent of its size split across both sides
+                    - `liftStrength` (number 0-2, default 1) - Multiplier on the exposure lift; 0 leaves the exposure alone
+                    - `backdrop` (string, default "keep") - One of: keep, color
+                    - `backgroundColor` (string, default "#ffffff") - Hex color used when backdrop is color
+                    - `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Client-provided job ID for SSE progress tracking
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Accepted for async processing. Track progress via SSE at /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Status URL for the job (same value as statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Feature not installed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Processing failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
@@ -10640,6 +10898,9 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10656,6 +10917,12 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10687,6 +10954,9 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
 
   /api/v1/jobs/{jobId}:
@@ -18287,7 +18557,7 @@ paths:
       tags:
         - PDF
       summary: Redact PDF
-      description: Permanently remove text occurrences (verified true redaction).
+      description: Permanently remove text, or any area you mark, from a PDF (verified true redaction).
       security:
         - bearerAuth: []
       requestBody:
@@ -18306,12 +18576,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    JSON string with options:
-                    - `terms` (string[], required) - Text strings to redact (1-50 terms, each up to 200 characters)
-                    - `caseSensitive` (boolean, default false) - Whether matching is case-sensitive
+                    JSON string with options (at least one of `terms` or `areas` is required):
+                    - `terms` (string[]) - Text strings to redact (up to 50 terms, each up to 200 characters)
+                    - `areas` (object[]) - Regions to redact, up to 200, each `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin)
+                    - `fill` (string, default black) - Colour of the box left behind: black or white
+                    - `caseSensitive` (boolean, default false) - Whether term matching is case-sensitive
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: Processed PDF
@@ -18325,6 +18597,9 @@ paths:
                       found:
                         type: integer
                         description: Number of redacted occurrences found
+                      areas:
+                        type: integer
+                        description: Number of areas redacted
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18333,6 +18608,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: Invalid input
           content:
@@ -21550,6 +21826,67 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: Annotate PDF
+      description: Add text boxes, rectangles and lines to PDF pages.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: PDF file to process (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    JSON string with options:
+                    - `items` (object[], required) - 1-200 items. Each has `kind` (text, rect or line) and a placement `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin). Text items take `text`, `fontSize`, `font` (helv, tiro, cour), `bold` and `color`; rect items take `color`, `fill` and `strokeWidth`; line items take `color`, `strokeWidth` and `flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: Processed PDF
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
@@ -31418,6 +31755,384 @@ paths:
                 canceled: true
         "401":
           description: Authentication required
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags: [Pipelines]
+      summary: List scheduled pipelines
+      description: List the caller's scheduled pipelines, or every user's with `pipelines:all`. `watchFoldersEnabled` is false when the operator has not set `WATCH_FOLDERS_ROOT`, in which case schedules cannot be created or run. Needs `pipelines:own` or `pipelines:all`, plus `tools:use`.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Schedules and whether watch folders are enabled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [watchFoldersEnabled, schedules]
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ScheduledPipeline"
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Missing pipeline or tool permission
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    post:
+      operationId: createSchedule
+      tags: [Pipelines]
+      summary: Create a scheduled pipeline
+      description: Run a saved pipeline over every new file in a watch folder on a 5-field cron schedule. `inputDir` and `outputDir` are relative paths that must stay inside `WATCH_FOLDERS_ROOT`; absolute paths, `..`, symlinks that leave the root, and identical or nested input and output folders are rejected. Dotfiles, subdirectories, and symlinks in the input folder are skipped.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, pipelineId, cronExpression, inputDir, outputDir]
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: Five fields, minute hour day-of-month month day-of-week
+                timezone:
+                  type: string
+                  default: UTC
+                  description: IANA timezone the cron expression is read in
+                inputDir:
+                  type: string
+                  description: Folder to watch, relative to the watch folders root
+                outputDir:
+                  type: string
+                  description: Folder for results, relative to the watch folders root
+                processedAction:
+                  type: string
+                  enum: [skip, move]
+                  default: skip
+                  description: "`skip` remembers each handled file; `move` moves originals into `<inputDir>/.processed`"
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        "201":
+          description: Schedule created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: "#/components/schemas/ScheduledPipeline"
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        "400":
+          description: Invalid cron expression, timezone, folder, or pipeline (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Missing permission, or a pipeline step the caller may not use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Pipeline not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Watch folders are disabled (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags: [Pipelines]
+      summary: Update a scheduled pipeline
+      description: Change any field of a schedule, including `enabled`. Turning a schedule off always works; any other change needs watch folders enabled. Changing a folder clears the record of files already handled. The owner or a user with `pipelines:all` can update it.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Schedule UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum: [skip, move]
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        "200":
+          description: Schedule updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: "#/components/schemas/ScheduledPipeline"
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        "400":
+          description: Invalid field
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Not the owner and no `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Schedule or pipeline not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Watch folders are disabled (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    delete:
+      operationId: deleteSchedule
+      tags: [Pipelines]
+      summary: Delete a scheduled pipeline
+      description: Remove a schedule and stop its cron job. Files already written to the output folder stay where they are.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Schedule UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Schedule deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Not the owner and no `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags: [Pipelines]
+      summary: Run a scheduled pipeline now
+      description: Queue one run of the schedule on the system worker, even when it is disabled. Poll the schedule for `lastRunStatus`. A schedule never runs twice at once.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Schedule UUID
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        "200":
+          description: Run queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UnauthorizedError"
+        "403":
+          description: Not the owner and no `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForbiddenError"
+        "404":
+          description: Schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Watch folders are disabled (`WATCH_FOLDERS_DISABLED`) or the schedule is already running (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "429":
           $ref: "#/components/responses/RateLimited"
 

@@ -1303,6 +1303,7 @@ const AI_GATED_TOOLS = new Set([
   "red-eye-removal",
   "blur-faces",
   "smart-crop",
+  "product-photo-finish",
 ]);
 
 // OCR's Fast tier is the bundled Tesseract, and with no pack an omitted tier

@@ -1234,7 +1234,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "annual report_redacted.pdf"),
         ["Alice", "SSN"],
         true,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
       // The buffer actually landed on disk at the sanitized path.
       expect(await readFile(join(scratchDir, "in-annual_report.pdf"))).toEqual(
@@ -1246,7 +1246,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         scratchPath: join(scratchDir, "annual report_redacted.pdf"),
         filename: "annual report_redacted.pdf",
         contentType: "application/pdf",
-        resultPayload: { found: 3 },
+        resultPayload: { found: 3, areas: 0 },
       });
     });
   });
@@ -1264,7 +1264,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "doc_redacted.pdf"),
         ["confidential"],
         false,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
     });
   });
@@ -1287,10 +1287,33 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "My Secret (v2)/../evil_redacted.pdf"),
         ["x"],
         false,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
       // base is filename with the final extension stripped, unsanitized.
       expect(result?.filename).toBe("My Secret (v2)/../evil_redacted.pdf");
+    });
+  });
+
+  it("forwards drawn areas and the fill colour, and counts them in the payload", async () => {
+    registerRedactPdf(createMockApp());
+    const config = getToolConfig("redact-pdf");
+    const areas = [
+      { page: 0, x: 0.1, y: 0.2, w: 0.3, h: 0.05 },
+      { page: 2, x: 0, y: 0, w: 1, h: 0.1 },
+    ];
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createRedactCtx(scratchDir, "doc.pdf", { areas, fill: "white" });
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfRedactPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        join(scratchDir, "doc_redacted.pdf"),
+        [],
+        false,
+        { signal: ctx.signal, areas, fill: "white" },
+      );
+      expect(result?.resultPayload).toEqual({ found: 3, areas: 2 });
     });
   });
 

@@ -1,9 +1,10 @@
 ---
 description: "使用 Docker 一条命令安装 SnapOtter，登录并打开你的第一个工具。涵盖 GPU 加速、小型机器、Docker Compose 以及从源码构建。"
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: c27a0e275410
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: ee1a66c9bce1
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # 快速入门 {#getting-started}
@@ -143,10 +144,10 @@ pnpm dev
 
 | 类型 | 数量 | 示例工具 |
 |----------|-------|---------------|
-| **图像** | 120 | 提取照片, 缩放、裁剪、压缩、转换、移除背景、放大、OCR、水印、拼贴、上色、GIF 工具、格式预设, 图片标注 |
+| **图像** | 122 | 提取照片, 缩放、裁剪、压缩、转换、移除背景、放大、OCR、水印、拼贴、上色、GIF 工具、格式预设, 图片标注 |
 | **视频** | 64 | 剪切、裁剪、压缩、转换、合并、提取音频、自动字幕、视频转 GIF、缩放、防抖、格式预设 |
 | **音频** | 58 | 剪切、合并、转换、标准化、降噪、转录、变调、淡入淡出、铃声制作、格式预设 |
-| **PDF 与文档** | 40 | 合并、拆分、压缩、OCR、水印、涂黑、旋转、保护、修复 |
+| **PDF 与文档** | 41 | 合并、拆分、压缩、OCR、水印、涂黑、旋转、保护、修复 |
 | **其他文件** | 35 | CSV 转 JSON、JSON 转 XML、合并 CSV、拆分 CSV、创建 ZIP、提取 ZIP、图表制作、YAML/JSON、转换字体、比例计算器、Base64、Word 转 PDF、Excel 转 PDF、格式预设 |
 
 ### 流水线 {#pipelines}

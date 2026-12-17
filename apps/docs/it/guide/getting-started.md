@@ -1,9 +1,10 @@
 ---
 description: "Installa SnapOtter con Docker in un solo comando, accedi e apri il tuo primo strumento. Copre accelerazione GPU, macchine piccole, Docker Compose e compilazione dai sorgenti."
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 5ed779041539
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: eb87373a1aa2
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Per iniziare {#getting-started}
@@ -15,6 +16,7 @@ Esplora l'interfaccia completa su [demo.snapotter.com](https://demo.snapotter.co
 ## Avvio rapido {#quick-start}
 
 Esegui un solo comando:
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -46,6 +48,7 @@ Per i dettagli su cosa viene raccolto, consulta [Cosa raccoglie SnapOtter](/it/g
 
 Una GPU NVIDIA rende molto più veloci gli strumenti AI più pesanti: upscaling (circa 47 volte), miglioramento dei volti (circa 12 volte), trascrizione e rimozione dello sfondo (circa 4 volte ciascuno). OCR, rilevamento dei volti e restauro delle foto restano limitati dalla CPU, quindi una GPU non li aiuta. La stessa immagine copre entrambi i casi; aggiungi `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ Serve il [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-nat
 ### Container singolo con Compose {#single-container-compose}
 
 Lo stesso container in modalità incorporata dell'avvio rapido, scritto come file Compose per tenerlo sotto controllo e modificarlo più facilmente. Salvalo come `docker-compose.yml` ed esegui `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -92,6 +96,7 @@ Su Podman con SELinux, consulta [Podman e SELinux](/it/guide/deployment#podman-s
 
 Usa il file di produzione mantenuto e testato a ogni release, invece di copiare da questa pagina un esempio Compose abbreviato:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -118,6 +123,7 @@ Consulta [Configurazione](/it/guide/configuration) per tutte le variabili d'ambi
 
 Sia Docker Hub sia GHCR pubblicano la stessa immagine a ogni release. Per scaricare da GHCR, cambia il nome dell'immagine:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Compilare dai sorgenti {#build-from-source}
 
 **Prerequisiti:** Node.js 22.22+, pnpm 9+, Docker (per Postgres + Redis), Python 3.11+ (per le funzioni AI), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,10 +150,10 @@ pnpm dev
 
 | Modalità | Numero | Strumenti di esempio |
 |----------|-------|---------------|
-| **Immagine** | 120 | Estrai foto, Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato, Annota immagine |
+| **Immagine** | 122 | Estrai foto, Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato, Annota immagine |
 | **Video** | 64 | Taglia, Ritaglia, Comprimi, Converti, Unisci, Estrai audio, Sottotitoli automatici, Video in GIF, Ridimensiona, Stabilizza, preset di formato |
 | **Audio** | 58 | Taglia, Unisci, Converti, Normalizza, Riduzione del rumore, Trascrivi, Cambio di tonalità, Dissolvenza, Creatore di suonerie, preset di formato |
-| **PDF e documenti** | 40 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Ruota, Proteggi, Ripara |
+| **PDF e documenti** | 41 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Ruota, Proteggi, Ripara |
 | **Altri file** | 35 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, CSV / Excel in SQL, Word in PDF, Excel in PDF, preset di formato |
 
 ### Pipeline {#pipelines}
@@ -169,6 +176,7 @@ Il salvataggio è esplicito: i risultati salvati nella libreria vengono conserva
 ### API REST e chiavi API {#rest-api-api-keys}
 
 Ogni strumento è accessibile via HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

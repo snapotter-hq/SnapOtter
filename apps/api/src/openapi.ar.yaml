@@ -265,6 +265,59 @@ components:
         message:
           type: string
           example: Authentication required
+    ScheduledPipeline:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        pipelineId:
+          type: string
+        pipelineName:
+          type: string
+          nullable: true
+        cronExpression:
+          type: string
+        timezone:
+          type: string
+        inputDir:
+          type: string
+        outputDir:
+          type: string
+        processedAction:
+          type: string
+          enum:
+            - skip
+            - move
+        enabled:
+          type: boolean
+        lastRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        lastRunStatus:
+          type: string
+          enum:
+            - idle
+            - running
+            - completed
+            - failed
+        lastRunProcessedCount:
+          type: integer
+        lastRunError:
+          type: string
+          nullable: true
+        nextRunAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     ForbiddenError:
       type: object
       properties:
@@ -1756,6 +1809,113 @@ paths:
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
         '400':
           description: إدخال غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/mockup-generator:
+    post:
+      operationId: mockupGenerator
+      tags:
+        - Image
+      summary: منشئ المحاكاة
+      description: |
+        يضع تصميمًا على قالب منتج باستخدام تشويه المنظور. تأخذ القوالب
+        المدمجة (الهواتف والأجهزة اللوحية والحواسيب المحمولة وشاشة وملصقات وكوب وقميص)
+        صورة تصميم واحدة. مع `template: "custom"` أرسل صورتين: التصميم
+        أولًا ثم صورة القالب الخاصة بك، وحدد الزوايا الأربع
+        لمنطقة الطباعة. يعيد الصورة المركّبة مع حجم الإخراج وموضع
+        زوايا التصميم.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                  description: صورة التصميم، بالإضافة إلى صورة قالب كملف ثانٍ في الوضع المخصص
+                settings:
+                  type: string
+                  description: |
+                    سلسلة JSON بالخيارات:
+                    - `template` (string، الافتراضي "iphone") - معرّف قالب مدمج (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) أو "custom"
+                    - `customCorners` (مصفوفة من 4 كائنات `{x, y}`، كل قيمة بين 0 و1) - زوايا منطقة الطباعة ككسور من صورة القالب، باتجاه عقارب الساعة بدءًا من أعلى اليسار. في الوضع المخصص فقط
+                    - `fit` (string، الافتراضي "cover") - كيفية ملء التصميم لمنطقة الطباعة: cover أو contain أو stretch
+                    - `backgroundType` (string، الافتراضي "transparent") - إحدى القيم: transparent, solid, linear-gradient, radial-gradient
+                    - `backgroundColor` (string، الافتراضي "#f3f4f6") - لون hex للخلفية الخالصة
+                    - `gradientStops` (مصفوفة) - محطتان أو أكثر من `{color, position}` لخلفيات التدرّج
+                    - `gradientAngle` (رقم 0-360، الافتراضي 135) - زاوية التدرّج الخطي
+                    - `padding` (عدد صحيح 0-256، الافتراضي 0) - المسافة حول المحاكاة بالبكسل
+                    - `shadowPreset` (string، الافتراضي "none") - إحدى القيم: none, subtle, medium, dramatic
+                    - `outputFormat` (string، الافتراضي "png") - إحدى القيم: png, jpeg, webp
+            example:
+              file:
+                - design.png
+              settings: '{"template":"phone-tilted"}'
+      responses:
+        '200':
+          description: صورة المحاكاة مع حجم الإخراج ومواضع زوايا التصميم
+          content:
+            application/json:
+              example:
+                jobId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                downloadUrl: /api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png
+                originalSize: 48000
+                processedSize: 210000
+                template: phone-tilted
+                width: 1400
+                height: 1400
+                designCorners:
+                  - x: 430
+                    'y': 260
+                  - x: 930
+                    'y': 200
+                  - x: 990
+                    'y': 1160
+                  - x: 380
+                    'y': 1230
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ToolResponse'
+                  - type: object
+                    properties:
+                      template:
+                        type: string
+                      width:
+                        type: integer
+                      height:
+                        type: integer
+                      designCorners:
+                        type: array
+                        description: 'موضع زوايا التصميم بالبكسل في الإخراج: أعلى اليسار، أعلى اليمين، أسفل اليمين، أسفل اليسار'
+                        items:
+                          type: object
+                          properties:
+                            x:
+                              type: number
+                            'y':
+                              type: number
+        '400':
+          description: مدخلات غير صالحة
           content:
             application/json:
               schema:
@@ -3807,6 +3967,107 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/product-photo-finish:
+    post:
+      operationId: productPhotoFinish
+      tags:
+        - Image
+      summary: اللمسة النهائية لصور المنتجات
+      description: |
+        يقصّ صورة منتج مأخوذة في استوديو حول الجسم ويرفع تعريضها. تحدّد إزالة الخلفية موضع الجسم،
+        ويتّسع القص بمقدار الهامش ويُقتطع من الصورة الأصلية، ويُفتّح رفع غاما لكل صورة الأجسام الداكنة
+        دون المساس بالخلفية السوداء. يتطلب تثبيت حزمة ميزة إزالة الخلفية.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ملف الصورة المراد معالجته
+                settings:
+                  type: string
+                  description: |
+                    سلسلة JSON تتضمن الخيارات:
+                    - `margin` (عدد صحيح 0-50, الافتراضي 6) - المساحة المتروكة حول الجسم، كنسبة مئوية من حجمه موزعة على الجانبين
+                    - `liftStrength` (رقم 0-2, الافتراضي 1) - معامل مضاعفة لرفع التعريض؛ القيمة 0 تترك التعريض كما هو
+                    - `backdrop` (سلسلة, الافتراضي "keep") - إحدى القيم: keep, color
+                    - `backgroundColor` (سلسلة, الافتراضي "#ffffff") - لون سداسي عشري يُستخدم عندما تكون قيمة backdrop هي color
+                    - `outputFormat` (سلسلة, الافتراضي "png") - إحدى القيم: png, jpeg, webp, avif
+                    - `quality` (عدد صحيح 1-100, اختياري) - جودة المخرجات لصيغ jpeg وwebp وavif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: معرّف مهمة يقدمه العميل لتتبع التقدم عبر SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: تم القبول للمعالجة غير المتزامنة. تتبع التقدم عبر SSE على /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: عنوان URL لحالة المهمة (القيمة نفسها لـ statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: مدخلات غير صالحة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: الميزة غير مثبتة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: فشلت المعالجة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/vectorize:
@@ -10678,6 +10939,9 @@ paths:
                   - authOptional
                   - breakGlassActive
                   - libraryEnabled
+                  - pipelinesEnabled
+                  - apiKeysEnabled
+                  - jobHistoryEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10694,6 +10958,12 @@ paths:
                   breakGlassActive:
                     type: boolean
                   libraryEnabled:
+                    type: boolean
+                  pipelinesEnabled:
+                    type: boolean
+                  apiKeysEnabled:
+                    type: boolean
+                  jobHistoryEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10725,6 +10995,9 @@ paths:
                 authOptional: false
                 breakGlassActive: false
                 libraryEnabled: true
+                pipelinesEnabled: true
+                apiKeysEnabled: true
+                jobHistoryEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -18251,7 +18524,7 @@ paths:
       tags:
         - PDF
       summary: تنقيح PDF
-      description: إزالة تكرارات النص نهائيًا (تنقيح حقيقي متحقّق منه).
+      description: إزالة نص، أو أي منطقة تحددها، من ملف PDF بشكل دائم (تنقيح حقيقي موثّق).
       security:
         - bearerAuth: []
       requestBody:
@@ -18270,12 +18543,14 @@ paths:
                 settings:
                   type: string
                   description: |
-                    سلسلة JSON تحتوي على الخيارات:
-                    - `terms` (مصفوفة نصوص، مطلوبة) - نصوص للحجب (من 1 إلى 50 مصطلحًا، بحد أقصى 200 حرف لكل منها)
-                    - `caseSensitive` (منطقي، الافتراضي false) - هل المطابقة حساسة لحالة الأحرف
+                    سلسلة JSON بالخيارات (يلزم واحد على الأقل من `terms` أو `areas`):
+                    - `terms` (string[]) - سلاسل النصوص المراد تنقيحها (حتى 50 عبارة، كل منها بحد أقصى 200 حرف)
+                    - `areas` (object[]) - المناطق المراد تنقيحها، حتى 200، لكل منها `{page, x, y, w, h}`: القيمة `page` تبدأ من 0، وبقية القيم كسور من الصفحة كما تُعرض (نقطة الأصل في أعلى اليسار)
+                    - `fill` (string، الافتراضي black) - لون المربع المتبقي: black أو white
+                    - `caseSensitive` (boolean، الافتراضي false) - هل تراعي مطابقة العبارات حالة الأحرف
             example:
               file: photo.png
-              settings: '{"terms":["Confidential"]}'
+              settings: '{"terms":["Confidential"],"areas":[{"page":0,"x":0.1,"y":0.1,"w":0.3,"h":0.05}],"fill":"black"}'
       responses:
         '200':
           description: ملف PDF المعالج
@@ -18289,6 +18564,9 @@ paths:
                       found:
                         type: integer
                         description: عدد مرات الظهور المحجوبة التي عُثر عليها
+                      areas:
+                        type: integer
+                        description: عدد المناطق التي جرى تنقيحها
               example:
                 jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 downloadUrl: /api/v1/download/abc123/output.png
@@ -18297,6 +18575,7 @@ paths:
                 previewUrl: example
                 savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
                 found: 1
+                areas: 0
         '400':
           description: إدخال غير صالح
           content:
@@ -21461,6 +21740,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/pdf/annotate-pdf:
+    post:
+      operationId: annotatePdf
+      tags:
+        - PDF
+      summary: إضافة تعليقات توضيحية إلى PDF
+      description: إضافة مربعات نص ومستطيلات وخطوط إلى صفحات PDF.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: ملف PDF المراد معالجته (.pdf)
+                settings:
+                  type: string
+                  description: |
+                    سلسلة JSON بالخيارات:
+                    - `items` (object[]، مطلوب) - من 1 إلى 200 عنصر. لكل عنصر `kind` (text أو rect أو line) وموضع `{page, x, y, w, h}`: القيمة `page` تبدأ من 0، وبقية القيم كسور من الصفحة كما تُعرض (نقطة الأصل في أعلى اليسار). تقبل عناصر text الحقول `text` و`fontSize` و`font` (helv وtiro وcour) و`bold` و`color`؛ وتقبل عناصر rect الحقول `color` و`fill` و`strokeWidth`؛ وتقبل عناصر line الحقول `color` و`strokeWidth` و`flip`
+            example:
+              file: photo.png
+              settings: '{"items":[{"kind":"text","page":0,"x":0.1,"y":0.1,"w":0.4,"h":0.06,"text":"Reviewed","fontSize":14,"font":"helv","bold":false,"color":"#000000"}]}'
+      responses:
+        '200':
+          description: ملف PDF بعد المعالجة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToolResponse'
+              example:
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                downloadUrl: /api/v1/download/abc123/output.png
+                originalSize: 1
+                processedSize: 1
+                previewUrl: example
+                savedFileId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '400':
+          description: إدخال غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/pdf/sign-pdf/handoff:
@@ -31219,6 +31558,397 @@ paths:
           description: المصادقة مطلوبة
         '429':
           $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules:
+    get:
+      operationId: listSchedules
+      tags:
+        - Pipelines
+      summary: عرض قائمة الـ Pipelines المجدولة
+      description: يعرض الـ Pipelines المجدولة للمستدعي، أو جداول جميع المستخدمين باستخدام `pipelines:all`. تكون قيمة `watchFoldersEnabled` هي false عندما لا يضبط المشغّل `WATCH_FOLDERS_ROOT`، وفي هذه الحالة لا يمكن إنشاء الجداول الزمنية أو تشغيلها. يتطلب `pipelines:own` أو `pipelines:all`، إضافةً إلى `tools:use`.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: الجداول الزمنية وما إذا كانت مجلدات المراقبة مفعّلة
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - watchFoldersEnabled
+                  - schedules
+                properties:
+                  watchFoldersEnabled:
+                    type: boolean
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                watchFoldersEnabled: true
+                schedules:
+                  - id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    name: example
+                    pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                    pipelineName: example
+                    cronExpression: example
+                    timezone: example
+                    inputDir: example
+                    outputDir: example
+                    processedAction: skip
+                    enabled: true
+                    lastRunAt: '2026-11-04T09:00:00.000Z'
+                    lastRunStatus: idle
+                    lastRunProcessedCount: 1
+                    lastRunError: example
+                    nextRunAt: '2026-11-04T09:00:00.000Z'
+                    createdAt: '2026-11-04T09:00:00.000Z'
+                    updatedAt: '2026-11-04T09:00:00.000Z'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: إذن Pipeline أو الأداة مفقود
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    post:
+      operationId: createSchedule
+      tags:
+        - Pipelines
+      summary: إنشاء Pipeline مجدول
+      description: يشغّل Pipeline محفوظًا على كل ملف جديد في مجلد مراقبة وفق جدول cron من 5 حقول. `inputDir` و`outputDir` مساران نسبيان يجب أن يبقيا داخل `WATCH_FOLDERS_ROOT`؛ تُرفض المسارات المطلقة و`..` والروابط الرمزية التي تخرج من الجذر ومجلدات الإدخال والإخراج المتطابقة أو المتداخلة. تُتخطى الملفات المخفية والمجلدات الفرعية والروابط الرمزية في مجلد الإدخال.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - pipelineId
+                - cronExpression
+                - inputDir
+                - outputDir
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                  description: 'خمسة حقول: الدقيقة الساعة يوم-الشهر الشهر يوم-الأسبوع'
+                timezone:
+                  type: string
+                  default: UTC
+                  description: المنطقة الزمنية IANA التي يُقرأ تعبير cron وفقها
+                inputDir:
+                  type: string
+                  description: المجلد المراد مراقبته، نسبةً إلى جذر مجلدات المراقبة
+                outputDir:
+                  type: string
+                  description: مجلد النتائج، نسبةً إلى جذر مجلدات المراقبة
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                  default: skip
+                  description: '`skip` يتذكر كل ملف جرت معالجته؛ `move` ينقل الملفات الأصلية إلى `<inputDir>/.processed`'
+                enabled:
+                  type: boolean
+                  default: true
+            example:
+              name: Nightly resize
+              pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+              cronExpression: 0 2 * * *
+              timezone: Europe/Berlin
+              inputDir: incoming
+              outputDir: done
+              processedAction: skip
+              enabled: true
+      responses:
+        '201':
+          description: تم إنشاء الجدول الزمني
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: تعبير cron أو منطقة زمنية أو مجلد أو Pipeline غير صالح (`INVALID_CRON`, `INVALID_TIMEZONE`, `INVALID_WATCH_FOLDER`, `WATCH_FOLDERS_OVERLAP`, `WATCH_FOLDER_ESCAPE`, `WATCH_FOLDER_SYMLINK`, `LIMIT_REACHED`, `VALIDATION_ERROR`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: إذن مفقود، أو خطوة في Pipeline لا يحق للمستدعي استخدامها
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: لم يتم العثور على Pipeline
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: مجلدات المراقبة معطلة (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}:
+    patch:
+      operationId: updateSchedule
+      tags:
+        - Pipelines
+      summary: تحديث Pipeline مجدول
+      description: يغيّر أي حقل في الجدول الزمني، بما في ذلك `enabled`. إيقاف الجدول الزمني يعمل دائمًا؛ أما أي تغيير آخر فيتطلب تفعيل مجلدات المراقبة. تغيير المجلد يمسح سجل الملفات التي جرت معالجتها. يمكن للمالك أو لمستخدم لديه `pipelines:all` تحديثه.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID الجدول الزمني
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                pipelineId:
+                  type: string
+                cronExpression:
+                  type: string
+                timezone:
+                  type: string
+                inputDir:
+                  type: string
+                outputDir:
+                  type: string
+                processedAction:
+                  type: string
+                  enum:
+                    - skip
+                    - move
+                enabled:
+                  type: boolean
+            example:
+              enabled: false
+      responses:
+        '200':
+          description: تم تحديث الجدول الزمني
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedule:
+                    $ref: '#/components/schemas/ScheduledPipeline'
+              example:
+                schedule:
+                  id: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  name: example
+                  pipelineId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                  pipelineName: example
+                  cronExpression: example
+                  timezone: example
+                  inputDir: example
+                  outputDir: example
+                  processedAction: skip
+                  enabled: true
+                  lastRunAt: '2026-11-04T09:00:00.000Z'
+                  lastRunStatus: idle
+                  lastRunProcessedCount: 1
+                  lastRunError: example
+                  nextRunAt: '2026-11-04T09:00:00.000Z'
+                  createdAt: '2026-11-04T09:00:00.000Z'
+                  updatedAt: '2026-11-04T09:00:00.000Z'
+        '400':
+          description: حقل غير صالح
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ليس المالك ولا يملك `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: لم يتم العثور على الجدول الزمني أو Pipeline
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: مجلدات المراقبة معطلة (`WATCH_FOLDERS_DISABLED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      operationId: deleteSchedule
+      tags:
+        - Pipelines
+      summary: حذف Pipeline مجدول
+      description: يزيل الجدول الزمني ويوقف مهمة cron الخاصة به. تبقى الملفات المكتوبة بالفعل في مجلد الإخراج كما هي.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID الجدول الزمني
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: تم حذف الجدول الزمني
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+              example:
+                ok: true
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ليس المالك ولا يملك `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: لم يتم العثور على الجدول الزمني
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/schedules/{id}/run:
+    post:
+      operationId: runScheduleNow
+      tags:
+        - Pipelines
+      summary: تشغيل Pipeline مجدول الآن
+      description: يضيف تشغيلًا واحدًا للجدول الزمني إلى قائمة الانتظار على عامل النظام، حتى لو كان معطلًا. استعلم عن الجدول الزمني للحصول على `lastRunStatus`. لا يعمل الجدول الزمني مرتين في الوقت نفسه.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID الجدول الزمني
+          schema:
+            type: string
+          example: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '200':
+          description: تمت إضافة التشغيل إلى قائمة الانتظار
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                  scheduleId:
+                    type: string
+              example:
+                queued: true
+                scheduleId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+        '401':
+          description: المصادقة مطلوبة
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '403':
+          description: ليس المالك ولا يملك `pipelines:all`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForbiddenError'
+        '404':
+          description: لم يتم العثور على الجدول الزمني
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: مجلدات المراقبة معطلة (`WATCH_FOLDERS_DISABLED`) أو الجدول الزمني قيد التشغيل بالفعل (`SCHEDULE_RUNNING`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          $ref: '#/components/responses/RateLimited'
   /api/v1/tool-presets:
     get:
       operationId: listToolPresets
@@ -34727,6 +35457,14 @@ x-i18n:
       sourceHash: 7db7fb58263f
       provenance: machine
       outputHash: 359257e5ada6
+    paths./api/v1/tools/image/mockup-generator.post.summary:
+      sourceHash: 7e5ac41167d2
+      provenance: machine
+      outputHash: b86679717dd1
+    paths./api/v1/tools/image/mockup-generator.post.description:
+      sourceHash: 1d4101dbfb00
+      provenance: machine
+      outputHash: aba7aae27f8c
     paths./api/v1/tools/image/adjust-colors.post.summary:
       sourceHash: a45b7d1e2535
       provenance: machine
@@ -34911,6 +35649,14 @@ x-i18n:
       sourceHash: 0f00f334ba29
       provenance: machine
       outputHash: d5759a12282d
+    paths./api/v1/tools/image/product-photo-finish.post.summary:
+      sourceHash: d78df3798c6d
+      provenance: machine
+      outputHash: d19208aa9a75
+    paths./api/v1/tools/image/product-photo-finish.post.description:
+      sourceHash: 9d3c2db8613b
+      provenance: machine
+      outputHash: 58d387dfebb9
     paths./api/v1/tools/image/vectorize.post.summary:
       sourceHash: ffa9db773ada
       provenance: machine
@@ -36540,9 +37286,9 @@ x-i18n:
       provenance: machine
       outputHash: a9fff80e5f02
     paths./api/v1/tools/pdf/redact-pdf.post.description:
-      sourceHash: c2652c3da04a
+      sourceHash: ced5a31f1cf1
       provenance: machine
-      outputHash: f4bdc319ddf6
+      outputHash: 7279b8feae7e
     paths./api/v1/tools/pdf/pdf-to-text.post.summary:
       sourceHash: f1a719f99a31
       provenance: machine
@@ -36863,6 +37609,14 @@ x-i18n:
       sourceHash: d66e168d79ba
       provenance: machine
       outputHash: f63939495358
+    paths./api/v1/tools/pdf/annotate-pdf.post.summary:
+      sourceHash: aec3afc070e5
+      provenance: machine
+      outputHash: 7efd5826be95
+    paths./api/v1/tools/pdf/annotate-pdf.post.description:
+      sourceHash: 3b85683dea13
+      provenance: machine
+      outputHash: 610ce1068e92
     paths./api/v1/tools/pdf/sign-pdf/handoff.post.summary:
       sourceHash: 61c5c3360bcc
       provenance: machine
@@ -37903,6 +38657,46 @@ x-i18n:
       sourceHash: c828ad6eed72
       provenance: machine
       outputHash: 426070b0eed6
+    paths./api/v1/schedules.get.summary:
+      sourceHash: b5b542400f90
+      provenance: machine
+      outputHash: 0b9d94898a49
+    paths./api/v1/schedules.get.description:
+      sourceHash: 222fabfacc59
+      provenance: machine
+      outputHash: 750b9e08e5c6
+    paths./api/v1/schedules.post.summary:
+      sourceHash: da9362f9a29f
+      provenance: machine
+      outputHash: cf7499ff13c2
+    paths./api/v1/schedules.post.description:
+      sourceHash: 58bdd3315656
+      provenance: machine
+      outputHash: cc34f8c6822b
+    paths./api/v1/schedules/{id}.patch.summary:
+      sourceHash: 788fe809033a
+      provenance: machine
+      outputHash: 42897ed0e9b9
+    paths./api/v1/schedules/{id}.patch.description:
+      sourceHash: 0c61a70536b2
+      provenance: machine
+      outputHash: 2ea2bce4c7bd
+    paths./api/v1/schedules/{id}.delete.summary:
+      sourceHash: 59249a0a9b45
+      provenance: machine
+      outputHash: 78be7b68b103
+    paths./api/v1/schedules/{id}.delete.description:
+      sourceHash: 3a03c3f934a7
+      provenance: machine
+      outputHash: 8f7ca7ef0a0b
+    paths./api/v1/schedules/{id}/run.post.summary:
+      sourceHash: 4790527f0047
+      provenance: machine
+      outputHash: b9b8603fbb34
+    paths./api/v1/schedules/{id}/run.post.description:
+      sourceHash: 99b3a9c31840
+      provenance: machine
+      outputHash: 90bce16c7b28
     paths./api/v1/tool-presets.get.summary:
       sourceHash: 337a90d3fb13
       provenance: machine
@@ -38971,6 +39765,30 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: fc75566084db
+      provenance: machine
+      outputHash: 2b7898c007c5
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 035ff2e369e6
+      provenance: machine
+      outputHash: bac61521a67b
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/description:
+      sourceHash: 3cdaecb0181e
+      provenance: machine
+      outputHash: 8eda3e9e1177
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/200/content/application~1json/schema/allOf/1/properties/designCorners/description:
+      sourceHash: b8a50ce709cc
+      provenance: machine
+      outputHash: 132678b83acb
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: ed69e29e0ffb
+    ptr:/paths/~1api~1v1~1tools~1image~1mockup-generator/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1tools~1image~1adjust-colors/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -39667,6 +40485,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: abaabab8c67f
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 51f1ae82b0f2
+      provenance: machine
+      outputHash: 5d2da304c5ae
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7ae022064ec2
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 36799abc02a2
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b9eb9793323d
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: ed69e29e0ffb
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 14b432244ee1
+    ptr:/paths/~1api~1v1~1tools~1image~1product-photo-finish/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: adc5cf023656
     ptr:/paths/~1api~1v1~1tools~1image~1vectorize/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 98a38389e6c1
       provenance: machine
@@ -44396,9 +45250,9 @@ x-i18n:
       provenance: machine
       outputHash: 21219199b49c
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
-      sourceHash: 6cfcb4266e1d
+      sourceHash: aa057e855628
       provenance: machine
-      outputHash: c5bd2577409e
+      outputHash: 8c2b9f66c8de
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/description:
       sourceHash: 0b75e25d209a
       provenance: machine
@@ -44407,6 +45261,10 @@ x-i18n:
       sourceHash: 36d28a86c7f4
       provenance: machine
       outputHash: dbed495c77d5
+    ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/200/content/application~1json/schema/allOf/1/properties/areas/description:
+      sourceHash: 1e9832e45f8c
+      provenance: machine
+      outputHash: c2b99d091e27
     ptr:/paths/~1api~1v1~1tools~1pdf~1redact-pdf/post/responses/400/description:
       sourceHash: c9bbbe834722
       provenance: machine
@@ -45547,6 +46405,26 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: adc5cf023656
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: b1a16c108fff
+      provenance: machine
+      outputHash: 2c1e1a99292d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 937c46cd6ace
+      provenance: machine
+      outputHash: 09dbe20b592c
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/200/description:
+      sourceHash: 0b75e25d209a
+      provenance: machine
+      outputHash: 7776c6288941
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: d9ea4a3bff3d
+    ptr:/paths/~1api~1v1~1tools~1pdf~1annotate-pdf/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
     ptr:/paths/~1api~1v1~1tools~1pdf~1sign-pdf~1handoff/post/requestBody/content/application~1json/schema/properties/jobId/description:
       sourceHash: bffb622ce5f5
       provenance: machine
@@ -49175,6 +50053,134 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules/get/responses/200/description:
+      sourceHash: c84b3b1d2fb3
+      provenance: machine
+      outputHash: 68b5922ad7a8
+    ptr:/paths/~1api~1v1~1schedules/get/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules/get/responses/403/description:
+      sourceHash: '215126582708'
+      provenance: machine
+      outputHash: 7843c7f9f072
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/cronExpression/description:
+      sourceHash: 4894713398cf
+      provenance: machine
+      outputHash: e0eb4a40cb1d
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/timezone/description:
+      sourceHash: a84e0d93d547
+      provenance: machine
+      outputHash: b6891282b87c
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/inputDir/description:
+      sourceHash: 53621ce841d6
+      provenance: machine
+      outputHash: 73e9768be66c
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/outputDir/description:
+      sourceHash: ace6ad5838a4
+      provenance: machine
+      outputHash: 553ef5899d6b
+    ptr:/paths/~1api~1v1~1schedules/post/requestBody/content/application~1json/schema/properties/processedAction/description:
+      sourceHash: 784540bba084
+      provenance: machine
+      outputHash: c4a7ae9ab3dd
+    ptr:/paths/~1api~1v1~1schedules/post/responses/201/description:
+      sourceHash: 84e98b45ad8b
+      provenance: machine
+      outputHash: 9b7a3b929d25
+    ptr:/paths/~1api~1v1~1schedules/post/responses/400/description:
+      sourceHash: 2b94b4f6f59a
+      provenance: machine
+      outputHash: 648f13500cde
+    ptr:/paths/~1api~1v1~1schedules/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules/post/responses/403/description:
+      sourceHash: 0a2b68b31bb1
+      provenance: machine
+      outputHash: ada4c46160b3
+    ptr:/paths/~1api~1v1~1schedules/post/responses/404/description:
+      sourceHash: a9a420ee5be3
+      provenance: machine
+      outputHash: 9f367f68cede
+    ptr:/paths/~1api~1v1~1schedules/post/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: 981e45f3f147
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: d93c8b540498
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/200/description:
+      sourceHash: 5e2e76e79516
+      provenance: machine
+      outputHash: 37687c352739
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/400/description:
+      sourceHash: 4577a934a002
+      provenance: machine
+      outputHash: 61b722dc805b
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 656cdf1f6b0d
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/404/description:
+      sourceHash: ec2937e85170
+      provenance: machine
+      outputHash: 81f6a824bfd2
+    ptr:/paths/~1api~1v1~1schedules~1{id}/patch/responses/409/description:
+      sourceHash: 1ab63a41b303
+      provenance: machine
+      outputHash: 981e45f3f147
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: d93c8b540498
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/200/description:
+      sourceHash: e24d9a8cf1fd
+      provenance: machine
+      outputHash: 63e60f31cec5
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 656cdf1f6b0d
+    ptr:/paths/~1api~1v1~1schedules~1{id}/delete/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 0183ec242ea6
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/parameters/0/description:
+      sourceHash: 71c4e8c3b56c
+      provenance: machine
+      outputHash: d93c8b540498
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/200/description:
+      sourceHash: 27a5e7ee8ff0
+      provenance: machine
+      outputHash: cd38cba842f2
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 0bd6546c4ecf
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/403/description:
+      sourceHash: 6b4f752f234e
+      provenance: machine
+      outputHash: 656cdf1f6b0d
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/404/description:
+      sourceHash: 54f9551a7fab
+      provenance: machine
+      outputHash: 0183ec242ea6
+    ptr:/paths/~1api~1v1~1schedules~1{id}~1run/post/responses/409/description:
+      sourceHash: 8feb8cc82aa1
+      provenance: machine
+      outputHash: a7369e6f9a1b
     ptr:/paths/~1api~1v1~1tool-presets/get/parameters/0/description:
       sourceHash: 432144553f5a
       provenance: machine

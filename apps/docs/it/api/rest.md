@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 49555e59ce2e
-i18n_provenance: human
-i18n_output_hash: 97316e45260e
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: ef756a77d20d
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ Le chiavi hanno il prefisso `si_` e sono memorizzate come hash scrypt: la chiave
 
 Quando l'MFA è abilitato per un utente, `POST /api/auth/login` restituisce `{"requiresMfa":true,"mfaToken":"..."}` invece di un token di sessione. Invia quel `mfaToken` più un codice TOTP o di recupero a `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. In modalità solo SSO, `authMode` vale `sso` e `breakGlassActive` indica se la finestra locale di recupero a tempo limitato è aperta.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permessi {#permissions}
 
@@ -214,6 +214,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `ocr` | OCR / Estrazione testo | Tesseract (veloce); RapidOCR + PP-OCR ONNX (bilanciato/migliore) | `quality` (veloce/bilanciato/migliore), `language`, `enhance` |
 | `blur-faces` | Sfocatura volti / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Ritaglio intelligente | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Rifinitura foto prodotto | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Miglioramento immagini | Basato sull'analisi | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Miglioramento volti | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | Colorizzazione AI | DDColor | `intensity`, `model` |
@@ -266,6 +267,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `multi-photo-extract` | Estrai foto | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Bordo e cornice | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Abbellisci screenshot | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Generatore di mockup | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Ritaglio circolare | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Ritaglio Arrotondato | `shape` (rounded-square/squircle), `cornerRadius` (0-50, percentuale del lato più corto), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Spaziatura immagine | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -366,7 +368,8 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `pdf-page-numbers` | Numeri di pagina PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Appiattisci PDF | - (integra moduli e annotazioni) |
 | `fill-pdf-form` | Compila modulo PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Oscura PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Oscura PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Annota PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Firma PDF | Route multipart personalizzata con PDF `file`, file di firma `sig0`, `sig1` e array JSON `placements` |
 | `pdf-to-text` | PDF in testo | - |
 | `pdf-to-excel` | PDF in Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -566,6 +569,8 @@ Puoi richiedere l'annullamento di un job in coda o in esecuzione con `POST /api/
 
 `GET /api/v1/jobs/:jobId` restituisce lo stato salvato di un job senza tenere aperta una connessione. Interrogalo dopo una risposta `202`, oppure usalo come ripiego quando lo stream si interrompe. Segue le stesse regole di accesso dello stream di avanzamento.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -581,8 +586,8 @@ Lo strumento `sign-pdf` può acquisire una firma da un telefono. Crea una sessio
 | Metodo | Percorso | Accesso | Descrizione |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Crea una sessione da un `jobId`. Restituisce l'ID sessione, il token, il percorso mobile e la scadenza con `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controlla la sessione. Restituisce uno stato `pending` o `ready` con la firma. Solo il creatore che controlla lo stesso lavoro può leggerlo. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Pubblico | Il telefono controlla il collegamento. Restituisce lo stato `pending` o `used` e la scadenza. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Controlla la sessione. Restituisce uno stato pending o ready con la firma. Solo il creatore che controlla lo stesso lavoro può leggerlo. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Pubblico | Il telefono controlla il collegamento. Restituisce lo stato pending o used e la scadenza. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Pubblico | Carica una firma PNG, fino a 1 MB. Restituisce `{"ok":true}`. |
 
 Il token rappresenta l'intera capacità acquisita dal telefono. È valido una volta, scade dopo cinque minuti e non raggiunge alcun documento, riga di lavoro o dati utente. Un collegamento accetta un caricamento; il primo sondaggio che trova la firma la consuma. `404` significa che il collegamento non è mai esistito, `409` significa che era già utilizzato e `410` significa che è scaduto. Un caricamento non PNG ottiene `415`, un'immagine mancante o non valida ottiene `400` e un caricamento superiore a 1 MB ottiene `413`. Queste rotte non prevedono limiti di tariffa per tratta; si applica ancora il limitatore globale.

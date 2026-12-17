@@ -7,6 +7,7 @@ import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { isAuthOptional, isSsoBreakGlassActive } from "../lib/env.js";
 import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
+import { isRestrictedNoLoginInstance } from "../lib/shared-surfaces.js";
 import { getPermissions } from "../permissions.js";
 import { verifyPassword } from "../plugins/auth.js";
 
@@ -110,6 +111,13 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
       // every library surface and the API refuses them (#778). Optional auth
       // shares the anonymous identity the same way while nobody signed in.
       libraryEnabled: isFileLibraryEnabled(),
+      // Saved pipelines, API keys, job history, and job cancellation are
+      // per-user surfaces that a restricted no-login instance cannot scope, so
+      // the web app hides their controls instead of letting visitors hit 403s
+      // (#6115).
+      pipelinesEnabled: !isRestrictedNoLoginInstance(),
+      apiKeysEnabled: !isRestrictedNoLoginInstance(),
+      jobHistoryEnabled: !isRestrictedNoLoginInstance(),
     };
     if (!env.AUTH_ENABLED || optional) {
       // The web app used to assume admin whenever auth was off. It has to see

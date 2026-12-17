@@ -1,8 +1,8 @@
 ---
 description: "Повний довідник REST API. Кінцеві точки інструментів, пакетна обробка, конвеєри, бібліотека файлів, автентифікація, команди й адміністративні операції."
-i18n_source_hash: 49555e59ce2e
-i18n_provenance: human
-i18n_output_hash: 8f6c5c1d78d8
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 9b7ea95e8cb1
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Коли для користувача ввімкнено MFA, `POST /api/auth/login` повертає `{"requiresMfa":true,"mfaToken":"..."}` замість токена сесії. Надішліть цей `mfaToken` разом із кодом TOTP або кодом відновлення на `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. У режимі лише SSO `authMode` дорівнює `sso`, а `breakGlassActive` показує, чи відкрито обмежене в часі локальне вікно відновлення.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Дозволи {#permissions}
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / Вилучення тексту | Tesseract (швидкий); RapidOCR + PP-OCR ONNX (збалансований/найкращий) | `quality` (швидкий/збалансований/найкращий), `language`, `enhance` |
 | `blur-faces` | Розмиття облич / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Розумне обрізання | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Доведення фото товару | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Покращення зображення | На основі аналізу | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Покращення облич | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI-розфарбовування | DDColor | `intensity`, `model` |
@@ -266,6 +267,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `multi-photo-extract` | Видобути фотографії | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Рамка й обрамлення | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Прикрашання скріншота | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Генератор макетів | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Кругле обрізання | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Заокруглене обрізання | `shape` (rounded-square/squircle), `cornerRadius` (0-50, відсоток від меншої сторони), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Заповнення зображення | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -366,7 +368,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | Номери сторінок PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Зведення PDF | - (запікає форми й анотації) |
 | `fill-pdf-form` | Заповнити PDF-форму | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | Редагування PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | Редагування PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Анотації PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Підпис PDF | Власний multipart-маршрут з PDF `file`, файлами підписів `sig0`, `sig1` і JSON-масивом `placements` |
 | `pdf-to-text` | PDF у текст | - |
 | `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -566,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` повертає збережений стан завдання, не тримаючи з'єднання відкритим. Опитуйте його після відповіді `202` або повертайтеся до нього, коли потік обривається. Правила доступу ті самі, що й для потоку прогресу.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -581,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | Метод | Шлях | Доступ | Опис |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Автентиф. | Create a session from a `jobId`. Повертає ідентифікатор сеансу, маркер, мобільний шлях і термін дії з `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Автентиф. | Перевірте сеанс. Повертає статус `pending` або `ready` з підписом. Лише автор, який перевіряє ту саму роботу, може її прочитати. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публічний | Телефон перевіряє посилання. Повертає статус `pending` або `used` і термін дії. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Автентиф. | Перевірте сеанс. Повертає статус pending або ready з підписом. Лише автор, який перевіряє ту саму роботу, може її прочитати. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публічний | Телефон перевіряє посилання. Повертає статус pending або used і термін дії. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Публічний | Завантажте один підпис у форматі PNG до 1 Мб. Повертає `{"ok":true}`. |
 
 Маркер це вся можливість, яку отримує телефон. Він дійсний один раз, термін дії закінчується через п’ять хвилин і не стосується документів, рядків завдань або даних користувача. Посилання приймає одне завантаження; перше опитування, яке знаходить підпис, споживає його. `404` означає, що посилання ніколи не існувало, `409` означає, що воно вже використовувалося, а `410` означає, що воно втратило чинність. Завантаження без формату PNG отримує `415`, відсутнє або недійсне зображення отримує `400`, а завантаження понад 1 МБ отримує `413`. Ці маршрути не встановлюють обмеження швидкості для кожного маршруту; глобальний обмежувач все ще застосовується.

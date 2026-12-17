@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 6f3735d1f9f7
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: a4c8628a7e0f
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Die gesamte Konfiguration erfolgt über Umgebungsvariablen. Jede Variable hat ei
 
 ### Authentifizierung {#authentication}
 
-Die booleschen Werte unten akzeptieren nur `true` und `false`, außer `AUTH_ENABLED`, das auch `optional` annimmt. Alles andere, `1` oder `yes` oder `on`, besteht die Validierung nicht, und der Server beendet sich, bevor er zu lauschen beginnt.
+Die booleschen Werte unten akzeptieren nur `true` und `false`, außer `AUTH_ENABLED`, das auch `optional`, `sso` annimmt. Alles andere, `1` oder `yes` oder `on`, besteht die Validierung nicht, und der Server beendet sich, bevor er zu lauschen beginnt.
 
 | Variable | Standard | Beschreibung |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Eine Anmeldung verlangen. Auf `false` setzen, um ganz ohne Konten zu arbeiten. Der Besucher läuft dann als konfigurierte anonyme Rolle, standardmäßig admin; lassen Sie den Standard also nur in einem vertrauenswürdigen Netzwerk. Auf `optional` setzen, damit die App ohne Anmeldung offen bleibt und ein Anmeldeeintrag in der oberen Leiste einem Administrator weiterhin die An- und Abmeldung erlaubt. Kombinieren Sie es mit einer eingeschränkten `ANONYMOUS_ROLE`, etwa user, damit anonyme Besucher keine Instanzeinstellungen ändern können.  Auf `sso` setzen, um die lokale Passwortanmeldung zu deaktivieren und die Anmeldeseite direkt zum konfigurierten OIDC- oder SAML-Anbieter zu schicken; dafür muss `OIDC_ENABLED` oder `SAML_ENABLED` true sein, und die zeitlich begrenzte Break-Glass-Variable unten ist der einzige Weg zurück, falls der Anbieter ausfällt. |
 | `SSO_BREAK_GLASS_UNTIL` | (leer) | Wiederherstellungsfenster für `AUTH_ENABLED=sso`. Auf einen zukünftigen ISO-8601-Zeitstempel mit Zeitzone setzen, etwa `2026-12-31T18:00:00Z`, damit sich Administratorkonten bis zu diesem Zeitpunkt unter `/login?local=1` mit einem lokalen Passwort anmelden können. Andere Konten bleiben gesperrt. Das Fenster läuft von selbst ab, erfordert einen Neustart zum Ändern und protokolliert beim Start und bei jeder Nutzung eine Warnung, sodass es keine stille dauerhafte Umgehung werden kann. Leer lassen, sobald der Anbieter funktioniert. |
-| `ANONYMOUS_ROLE` | `admin` | Rolle, die der synthetische anonyme Benutzer erhält, während die Authentifizierung aus ist. Der Standard `admin` behält den vollen Zugriff für jede Anfrage, das bisherige Verhalten. Eine eingeschränkte Rolle wie `user` kann Werkzeuge ausführen, aber keine Instanzeinstellungen ändern oder Benutzer verwalten, und die gemeinsame Dateibibliothek ist ausgeschaltet, damit Besucher nie die Dateien anderer sehen. Die Rolle muss existieren und `tools:use` sowie `files:own` behalten, sonst können Besucher nichts ausführen. |
+| `ANONYMOUS_ROLE` | `admin` | Rolle, die der synthetische anonyme Benutzer erhält, während die Authentifizierung aus ist. Der Standard `admin` behält den vollen Zugriff für jede Anfrage, das bisherige Verhalten. Eine eingeschränkte Rolle wie `user` kann Werkzeuge ausführen, aber keine Instanzeinstellungen ändern oder Benutzer verwalten. Eine No-Login-Instanz ist ein gemeinsamer Benutzer, daher sind die gemeinsame Dateibibliothek, gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf und Auftragsabbruch zurückgehalten. Einstellungen bleiben eine gemeinsame Zeile. Wer gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf oder Auftragsabbruch benötigt, sollte die Authentifizierung aktivieren. Die Rolle muss existieren und `tools:use` sowie `files:own` behalten, sonst können Besucher nichts ausführen. |
 | `DEFAULT_USERNAME` | `admin` | Benutzername für das anfängliche Administratorkonto. Wird nur beim ersten Start verwendet. |
 | `DEFAULT_PASSWORD` | `admin` | Passwort für das anfängliche Administratorkonto. Ändern Sie es nach der ersten Anmeldung. |
 | `MAX_USERS` | `0` (unbegrenzt) | Maximale Anzahl registrierter Benutzerkonten. Auf 0 setzen für unbegrenzt. |
@@ -236,6 +236,7 @@ Die veröffentlichten Compose-Dateien reichen sie alle aus `.env` durch, es gen�
 | `DEFAULT_LOCALE` | `en` | Standardsprache der Oberfläche. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Standardlayout der Tools. `sidebar` oder `fullscreen`. |
 | `DISABLED_TOOLS` | (leer) | Kommagetrennte Tool-IDs, die beim ersten Start ausgeblendet werden, zum Beispiel `resize,crop,convert`. Setzt den Wert unter Einstellungen > Tools nur beim ersten Start; eine spätere Änderung durch einen Administrator hat Vorrang. Leer deaktiviert nichts. Unbekannte IDs werden mit einer Startwarnung ignoriert. Das Deaktivieren eines Basistools deaktiviert auch seine Konvertierungs- und Komprimierungs-Presets. |
+| `DISABLE_AI_TOOLS` | `false` | Auf `true` setzen, um alle AI-Tools aus dem Raster und der Suche auszublenden, ihre API-Route abzulehnen und sie in Pipelines und Batch-Läufen zu überspringen. Wird beim Start gelesen, daher nach einer Änderung neu starten. Einstellungen > AI-Funktionen bietet keine Installationen mehr an, solange sie aktiv ist; ein Administrator kann sie unter Einstellungen > Tools nicht überschreiben. |
 
 ### Docker-Berechtigungen {#docker-permissions}
 

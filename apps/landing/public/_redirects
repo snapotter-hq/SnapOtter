@@ -53,6 +53,8 @@
 /tools/blur-faces /tools/image/blur-faces/ 301
 /tools/smart-crop/ /tools/image/smart-crop/ 301
 /tools/smart-crop /tools/image/smart-crop/ 301
+/tools/product-photo-finish/ /tools/image/product-photo-finish/ 301
+/tools/product-photo-finish /tools/image/product-photo-finish/ 301
 /tools/image-enhancement/ /tools/image/image-enhancement/ 301
 /tools/image-enhancement /tools/image/image-enhancement/ 301
 /tools/enhance-faces/ /tools/image/enhance-faces/ 301
@@ -127,6 +129,8 @@
 /tools/border /tools/image/border/ 301
 /tools/beautify/ /tools/image/beautify/ 301
 /tools/beautify /tools/image/beautify/ 301
+/tools/mockup-generator/ /tools/image/mockup-generator/ 301
+/tools/mockup-generator /tools/image/mockup-generator/ 301
 /tools/circle-crop/ /tools/image/circle-crop/ 301
 /tools/circle-crop /tools/image/circle-crop/ 301
 /tools/rounded-crop/ /tools/image/rounded-crop/ 301
@@ -309,6 +313,8 @@
 /tools/redact-pdf /tools/pdf/redact-pdf/ 301
 /tools/sign-pdf/ /tools/pdf/sign-pdf/ 301
 /tools/sign-pdf /tools/pdf/sign-pdf/ 301
+/tools/annotate-pdf/ /tools/pdf/annotate-pdf/ 301
+/tools/annotate-pdf /tools/pdf/annotate-pdf/ 301
 /tools/fill-pdf-form/ /tools/pdf/fill-pdf-form/ 301
 /tools/fill-pdf-form /tools/pdf/fill-pdf-form/ 301
 /tools/pdf-to-text/ /tools/pdf/pdf-to-text/ 301

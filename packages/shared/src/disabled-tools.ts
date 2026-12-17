@@ -1,4 +1,5 @@
 import { COMPRESS_PRESET_BY_ID } from "./compress-presets.js";
+import { PYTHON_SIDECAR_TOOLS } from "./constants.js";
 import { CONVERSION_PRESET_BY_ID } from "./conversion-presets.js";
 
 /** The tool a conversion or compress preset runs, or undefined when the id is not a preset. */
@@ -27,4 +28,17 @@ export function isToolDisabled(
   if (has(toolId)) return true;
   const base = presetBaseOf(toolId);
   return base !== undefined && has(base);
+}
+
+/**
+ * The full disabled-tool list for this instance. DISABLE_AI_TOOLS adds every
+ * Python sidecar tool regardless of the stored setting, so the API route gate
+ * and the web filters hide and refuse the same tools.
+ */
+export function effectiveDisabledTools(
+  disabledTools: readonly string[],
+  disableAiTools: boolean,
+): string[] {
+  if (!disableAiTools) return [...disabledTools];
+  return [...new Set([...disabledTools, ...PYTHON_SIDECAR_TOOLS])];
 }

@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 49555e59ce2e
-i18n_provenance: human
-i18n_output_hash: e0092172e132
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 4fb96477bd59
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 عند تفعيل MFA لمستخدم، يُرجع `POST /api/auth/login` القيمة `{"requiresMfa":true,"mfaToken":"..."}` بدلًا من رمز الجلسة. أرسل ذلك `mfaToken` إضافةً إلى رمز TOTP أو رمز استرداد إلى `/api/auth/mfa/complete`.
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. في وضع SSO فقط تكون `authMode` بقيمة `sso`، ويبيّن `breakGlassActive` ما إذا كانت نافذة الاسترداد المحلية المحدودة زمنيًا مفتوحة.
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### الأذونات {#permissions}
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / استخراج النص | Tesseract (سريع)؛ RapidOCR + PP-OCR ONNX (متوازن/الأفضل) | `quality` (سريع/متوازن/الأفضل)، `language`، `enhance` |
 | `blur-faces` | تمويه الوجه / معلومات التعريف الشخصية | MediaPipe | `blurRadius`، `sensitivity` |
 | `smart-crop` | قص ذكي | MediaPipe + Sharp | `mode` (subject/face/trim)، `strategy` (attention/entropy)، `width`، `height`، `padding`، `facePreset` (closeup/head-shoulders/upper-body/half-body)، `sensitivity`، `threshold`، `padToSquare`، `padColor`، `targetSize`، `quality` |
+| `product-photo-finish` | إنهاء صور المنتجات | rembg (BiRefNet) + Sharp | `margin`، `liftStrength`، `backdrop` (keep/color)، `backgroundColor`، `outputFormat` (png/jpeg/webp/avif)، `quality` |
 | `image-enhancement` | تحسين الصورة | قائم على التحليل | `mode` (auto/exposure/contrast/color/sharpness)، `strength` |
 | `enhance-faces` | تحسين الوجه | GFPGAN / CodeFormer | `model` (gfpgan/codeformer)، `strength`، `sensitivity`، `centerFace` |
 | `colorize` | التلوين بالذكاء الاصطناعي | DDColor | `intensity`، `model` |
@@ -266,6 +267,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `multi-photo-extract` | استخراج الصور | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | حدود وإطار | `width`، `color`، `style` (solid/gradient/pattern)، `borderRadius`، `padding`، `shadow` |
 | `beautify` | تجميل لقطة الشاشة | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent)، `gradientStops`، `padding`، `borderRadius`، `shadowPreset`، `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...)، `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt)، `watermarkText`، `outputFormat` |
+| `mockup-generator` | مولّد النماذج | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | قص دائري | `zoom` (1-5)، `offsetX`، `offsetY`، `borderWidth`، `borderColor`، `background` (transparent/hex)، `outputSize` |
 | `rounded-crop` | اقتصاص مستدير | `shape` (rounded-square/squircle)، `cornerRadius` (0-50، نسبة مئوية من الضلع الأقصر)، `zoom` (1-5)، `offsetX`، `offsetY`، `borderWidth`، `borderColor`، `background` (transparent/hex)، `outputSize` |
 | `image-pad` | تبطين الصورة | `target` (16:9/9:16/1:1/4:3/3:4/custom)، `ratioW`، `ratioH`، `background` (color/transparent/blur)، `color` (hex)، `padding` (0-50%) |
@@ -366,7 +368,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | أرقام صفحات PDF | `position` (bl/bc/br/tl/tc/tr)، `fontSize` |
 | `flatten-pdf` | تسطيح PDF | - (يدمج النماذج والتعليقات التوضيحية) |
 | `fill-pdf-form` | تعبئة نموذج PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | تنقيح PDF | `terms` (string[])، `caseSensitive` (منطقي) |
+| `redact-pdf` | تنقيح PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | التعليق على PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | توقيع PDF | مسار multipart مخصص مع PDF `file`، وملفات التوقيع `sig0`، و`sig1`، ومصفوفة JSON `placements` |
 | `pdf-to-text` | PDF إلى نص | - |
 | `pdf-to-excel` | PDF إلى Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -566,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 تُرجع `GET /api/v1/jobs/:jobId` الحالة المخزنة للمهمة دون إبقاء اتصال مفتوح. استعلم عنها بعد استجابة `202`، أو ارجع إليها عند انقطاع التدفق. وتخضع لقواعد الوصول نفسها المطبقة على تدفق التقدم.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -581,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | الطريقة | المسار | الوصول | الوصف |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | مصادَق | قم بإنشاء جلسة من `jobId`. إرجاع معرف الجلسة والرمز المميز ومسار الهاتف المحمول وانتهاء الصلاحية بـ `201`. |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | مصادَق | تحقق من الجلسة. إرجاع حالة `pending`، أو `ready` مع التوقيع. يمكن فقط للمنشئ الذي يتحقق من نفس الوظيفة قراءتها. |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | عام | يقوم الهاتف بالتحقق من الارتباط. إرجاع الحالة `pending` أو `used` وانتهاء الصلاحية. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | مصادَق | تحقق من الجلسة. إرجاع حالة pending، أو ready مع التوقيع. يمكن فقط للمنشئ الذي يتحقق من نفس الوظيفة قراءتها. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | عام | يقوم الهاتف بالتحقق من الارتباط. إرجاع الحالة pending أو used وانتهاء الصلاحية. |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | عام | قم بتحميل توقيع PNG واحد، بحجم يصل إلى 1 ميجابايت. إرجاع `{"ok":true}`. |
 
 الرمز المميز هو القدرة الكاملة التي يحصل عليها الهاتف. وهي صالحة مرة واحدة، وتنتهي بعد خمس دقائق، ولا تصل إلى أي مستند أو صف مهمة أو بيانات مستخدم. رابط يقبل تحميل واحد. الاستطلاع الأول الذي يجد التوقيع يستهلكه. `404` يعني أن الرابط لم يكن موجودًا على الإطلاق، و`409` يعني أنه تم استخدامه بالفعل، و`410` يعني أن صلاحيته انتهت. يحصل التحميل بصيغة غير PNG على `415`، والصورة المفقودة أو غير الصالحة تحصل على `400`، أما التحميل الذي يزيد حجمه عن 1 ميغابايت فيحصل على `413`. لا تحدد هذه المسارات حدًا للسعر لكل مسار؛ لا يزال المحدد العالمي ساريًا.

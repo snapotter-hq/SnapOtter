@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 468b370ca4fe
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: d01854f5eec5
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Tutta la configurazione avviene tramite variabili d'ambiente. Ogni variabile ha 
 
 ### Autenticazione {#authentication}
 
-I booleani qui sotto accettano solo `true` e `false`, tranne `AUTH_ENABLED`, che accetta anche `optional`. Qualsiasi altro valore, `1` o `yes` o `on`, non supera la validazione e il server termina prima di mettersi in ascolto.
+I booleani qui sotto accettano solo `true` e `false`, tranne `AUTH_ENABLED`, che accetta anche `optional`, `sso`. Qualsiasi altro valore, `1` o `yes` o `on`, non supera la validazione e il server termina prima di mettersi in ascolto.
 
 | Variabile | Predefinito | Descrizione |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Richiede un login. Imposta `false` per funzionare senza alcun account. Il visitatore viene quindi eseguito con il ruolo anonimo configurato, admin per impostazione predefinita, quindi limita quel valore a una rete attendibile. Imposta `optional` per tenere l'app aperta senza login mentre una voce di accesso nella barra superiore consente comunque a un amministratore di entrare e uscire. Abbinalo a un `ANONYMOUS_ROLE` limitato, come user, così i visitatori anonimi non possono modificare le impostazioni dell'istanza.  Imposta `sso` per disattivare l'accesso locale con password e inviare la pagina di accesso direttamente al provider OIDC o SAML configurato; richiede che `OIDC_ENABLED` o `SAML_ENABLED` sia true, e la variabile di accesso di emergenza a tempo limitato qui sotto è l'unico modo per rientrare se il provider si guasta. |
 | `SSO_BREAK_GLASS_UNTIL` | (vuoto) | Finestra di recupero per `AUTH_ENABLED=sso`. Impostala su un timestamp ISO 8601 futuro con fuso orario, ad esempio `2026-12-31T18:00:00Z`, per consentire agli account amministratore di accedere con una password locale fino a quel momento su `/login?local=1`. Gli account non amministratore restano bloccati. La finestra scade da sola, richiede un riavvio per essere modificata e registra un avviso all'avvio e a ogni utilizzo, quindi non può diventare un bypass permanente silenzioso. Lasciala vuota quando il provider funziona. |
-| `ANONYMOUS_ROLE` | `admin` | Ruolo assegnato all'utente anonimo sintetico mentre l'autenticazione è disattivata. Il valore predefinito `admin` mantiene l'accesso completo a ogni richiesta, il comportamento storico. Un ruolo limitato come `user` può eseguire i tool, ma non può modificare le impostazioni dell'istanza né gestire utenti, e la libreria di file condivisa viene disattivata così i visitatori non vedono mai i file altrui. Il ruolo deve esistere e mantenere `tools:use` e `files:own`, altrimenti i visitatori non possono eseguire nulla. |
+| `ANONYMOUS_ROLE` | `admin` | Ruolo assegnato all'utente anonimo sintetico mentre l'autenticazione è disattivata. Il valore predefinito `admin` mantiene l'accesso completo a ogni richiesta, il comportamento storico. Un ruolo limitato come `user` può eseguire i tool, ma non può modificare le impostazioni dell'istanza né gestire utenti. Un'istanza senza login è un unico utente condiviso, quindi la libreria di file condivisa, le pipeline salvate, le pianificazioni, le chiavi API, la cronologia dei job e l'annullamento dei job vengono trattenuti. Le preferenze restano una riga condivisa. Chi ha bisogno di pipeline salvate, pianificazioni, chiavi API, cronologia dei job o annullamento dei job dovrebbe abilitare l'autenticazione. Il ruolo deve esistere e mantenere `tools:use` e `files:own`, altrimenti i visitatori non possono eseguire nulla. |
 | `DEFAULT_USERNAME` | `admin` | Nome utente dell'account amministratore iniziale. Usato solo al primo avvio. |
 | `DEFAULT_PASSWORD` | `admin` | Password dell'account amministratore iniziale. La cambi dopo il primo accesso. |
 | `MAX_USERS` | `0` (illimitato) | Numero massimo di account utente registrati. Imposti 0 per nessun limite. |
@@ -236,6 +236,7 @@ I file Compose pubblicati passano tutte queste variabili da `.env`, quindi è su
 | `DEFAULT_LOCALE` | `en` | Lingua predefinita dell'interfaccia. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout predefinito degli strumenti. `sidebar` oppure `fullscreen`. |
 | `DISABLED_TOOLS` | (vuoto) | ID degli strumenti separati da virgole da nascondere al primo avvio, ad esempio `resize,crop,convert`. Imposta il valore di Impostazioni > Strumenti solo al primo avvio, quindi una modifica successiva dell'amministratore prevale; vuoto non disattiva nulla. Gli ID sconosciuti vengono ignorati con un avviso all'avvio. Disattivare uno strumento di base disattiva anche i relativi preset di conversione e compressione. |
+| `DISABLE_AI_TOOLS` | `false` | Imposta su `true` per nascondere ogni strumento IA dalla griglia e dalla ricerca, rifiutarne la rotta API e saltarlo in pipeline ed esecuzioni batch. Viene letto all'avvio, quindi riavvia dopo averlo cambiato. Impostazioni > Funzionalità IA smette di offrire installazioni mentre è attivo; un amministratore non può sovrascriverlo da Impostazioni > Strumenti. |
 
 ### Permessi Docker {#docker-permissions}
 

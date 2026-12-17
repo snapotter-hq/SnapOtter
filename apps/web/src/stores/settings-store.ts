@@ -1,4 +1,4 @@
-import { ONBOARDING_FIRST_PROCESSED_KEY } from "@snapotter/shared";
+import { effectiveDisabledTools, ONBOARDING_FIRST_PROCESSED_KEY } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet } from "@/lib/api";
 import { loadPreferences, resetPreferencesCache, savePreferences } from "@/lib/preferences";
@@ -123,10 +123,14 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         const defaultTheme = VALID_THEMES.has(data.settings.defaultTheme)
           ? (data.settings.defaultTheme as Theme)
           : "light";
+        const disableAiTools = data.settings.disableAiTools === "true";
 
         set({
           settings: data.settings,
-          disabledTools: parseStringArray(data.settings.disabledTools),
+          disabledTools: effectiveDisabledTools(
+            parseStringArray(data.settings.disabledTools),
+            disableAiTools,
+          ),
           experimentalEnabled: data.settings.enableExperimentalTools === "true",
           defaultToolView:
             data.settings.defaultToolView === "fullscreen" ? "fullscreen" : "sidebar",

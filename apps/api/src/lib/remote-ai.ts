@@ -1,4 +1,4 @@
-import type { RemoteAiCapabilities } from "@snapotter/ai";
+import type { RemoteAiCapabilities, RemoteOcrRuntimeCapability } from "@snapotter/ai";
 import * as ai from "@snapotter/ai";
 
 const EMPTY_BUNDLES: ReadonlySet<string> = new Set();
@@ -50,4 +50,11 @@ export function safeGetRemoteInstalledBundles(): ReadonlySet<string> {
     return EMPTY_BUNDLES;
   }
   return ai.getRemoteInstalledBundles();
+}
+
+export function safeGetRemoteOcrRuntime(): RemoteOcrRuntimeCapability | undefined {
+  if (!hasAiExport("getRemoteOcrRuntime") || typeof ai.getRemoteOcrRuntime !== "function") {
+    return undefined;
+  }
+  return ai.getRemoteOcrRuntime();
 }

@@ -21,6 +21,7 @@ import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
+import { useSettingsStore } from "@/stores/settings-store";
 
 export { formatTimeRemaining } from "@/lib/feature-eta";
 
@@ -46,6 +47,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     resetVenvKept,
     canReseedVenv,
   } = useFeaturesStore();
+  const aiToolsDisabled = useSettingsStore((s) => s.settings.disableAiTools === "true");
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
   const installableBundles = bundles.filter((bundle) => bundle.compatibility !== "incompatible");
 
@@ -57,9 +59,10 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
   }, []);
 
   useEffect(() => {
-    fetch();
-    loadDiskUsage();
-  }, [fetch, loadDiskUsage]);
+    if (aiToolsDisabled) return;
+    void fetch();
+    void loadDiskUsage();
+  }, [aiToolsDisabled, fetch, loadDiskUsage]);
 
   const prevInstallingKeys = useRef(new Set(Object.keys(installing)));
   useEffect(() => {
@@ -72,6 +75,19 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     }
     prevInstallingKeys.current = currentKeys;
   }, [installing, loadDiskUsage]);
+
+  if (aiToolsDisabled) {
+    return (
+      <div className="space-y-5">
+        <div>
+          <h3 className="text-lg font-semibold text-foreground">{t.settings.aiFeatures.title}</h3>
+          <p role="status" className="text-sm text-muted-foreground mt-1">
+            {t.settings.aiFeatures.disabledByEnv}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

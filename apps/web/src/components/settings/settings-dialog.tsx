@@ -9,6 +9,7 @@ import {
   isValidUsername,
   normalizeRoleName,
   type Permission,
+  PYTHON_SIDECAR_TOOLS,
   presetBaseOf,
   SafeError,
   SUPPORTED_LOCALES,
@@ -212,7 +213,7 @@ function useNavItems() {
 
 export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   const [section, setSection] = useState<Section>("general");
-  const { hasPermission, authEnabled, isAnonymous } = useAuth();
+  const { hasPermission, authEnabled, isAnonymous, apiKeysEnabled } = useAuth();
   const { t } = useTranslation();
   const isMobile = useMobile();
   const NAV_ITEMS = useNavItems();
@@ -228,7 +229,9 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       (!item.requiredAnyPermission || item.requiredAnyPermission.some((p) => hasPermission(p)));
     // Account-owned sections need a real session, so an optional-auth visitor
     // running as the anonymous user does not see Security, People, or Teams.
-    return permitted && (!item.authRequired || (authEnabled && !isAnonymous));
+    // A restricted no-login instance withholds API keys server-side (#6115).
+    const surfaceAvailable = item.id !== "api-keys" || apiKeysEnabled !== false;
+    return permitted && surfaceAvailable && (!item.authRequired || (authEnabled && !isAnonymous));
   });
 
   const activeSection: Section = visibleNavItems.some((item) => item.id === section)
@@ -4606,6 +4609,7 @@ function sameToolSelection(a: readonly string[], b: readonly string[]): boolean 
 export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProps = {}) {
   const { t, locale } = useTranslation();
   const [disabledTools, setDisabledTools] = useState<string[]>([]);
+  const [aiToolsDisabled, setAiToolsDisabled] = useState(false);
   // The last selection the server confirmed, so re-enabling a tool is clean.
   const originalDisabledToolsRef = useRef<string[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -4621,6 +4625,7 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
         const loaded = parseStringArray(data.settings.disabledTools);
         originalDisabledToolsRef.current = loaded;
         setDisabledTools(loaded);
+        setAiToolsDisabled(data.settings.disableAiTools === "true");
         setLoadFailed(false);
       })
       .catch(() => setLoadFailed(true))
@@ -4709,6 +4714,10 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
         </div>
       )}
 
+      {aiToolsDisabled && (
+        <p className="text-sm text-muted-foreground">{t.settings.aiFeatures.disabledByEnv}</p>
+      )}
+
       <div className="relative max-w-xs">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <input
@@ -4733,7 +4742,9 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
                 // entry stays as stored, and comes back when the base does.
                 const base = presetBaseOf(tool.id);
                 const lockedByBase = base !== undefined && disabledTools.includes(base);
-                const isDisabled = isToolDisabled(tool.id, disabledTools);
+                const lockedByEnv =
+                  aiToolsDisabled && (PYTHON_SIDECAR_TOOLS as readonly string[]).includes(tool.id);
+                const isDisabled = lockedByEnv || isToolDisabled(tool.id, disabledTools);
                 const hintId = `tool-locked-hint-${tool.id}`;
                 return (
                   <div
@@ -4767,9 +4778,9 @@ export function ToolsSection({ onDirtyChange, saveHandlerRef }: DraftSectionProp
                       aria-describedby={lockedByBase ? hintId : undefined}
                       // aria-disabled rather than disabled keeps the switch
                       // focusable, so keyboard users still hear the hint.
-                      aria-disabled={lockedByBase || undefined}
+                      aria-disabled={lockedByBase || lockedByEnv || undefined}
                       onClick={() => {
-                        if (!lockedByBase) toggleTool(tool.id);
+                        if (!lockedByBase && !lockedByEnv) toggleTool(tool.id);
                       }}
                       className={cn(
                         "w-11 h-6 rounded-full transition-colors relative shrink-0 ms-3 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",

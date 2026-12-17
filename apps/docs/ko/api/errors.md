@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: c63788ff148b
+i18n_output_hash: ef10ac9828a9
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `SELF_DELETE` | 400 | 관리자가 자신의 계정을 삭제하려고 했습니다. | 다른 관리자가 삭제하도록 하세요. |
 | `LAST_ADMIN` | 사용자 라우트에서는 400, GDPR 삭제 라우트에서는 409 | 이 변경으로 관리자가 한 명도 남지 않거나, 모든 관리자가 속한 팀이 삭제됩니다. | 먼저 다른 사용자를 관리자로 지정하세요. |
 | `USER_LIMIT_REACHED` | 403 | 인스턴스가 `MAX_USERS` 한도에 도달했습니다. | 사용자를 제거하거나 `MAX_USERS`를 늘리세요. |
+
+## 예약된 파이프라인 {#schedule-codes}
+
+`/api/v1/schedules` 경로는 다음 코드를 사용합니다. 폴더 경로는 운영자의 `WATCH_FOLDERS_ROOT`를 기준으로 한 상대 경로입니다.
+
+| `code` | 상태 | 의미 | 대응 방법 |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | 서버에 `WATCH_FOLDERS_ROOT`가 없어 일정을 만들거나 수정하거나 실행할 수 없습니다. 목록 조회와 일시 중지는 계속 사용할 수 있습니다. | 관리자에게 `WATCH_FOLDERS_ROOT`를 설정하고 다시 시작하도록 요청하세요. |
+| `INVALID_CRON` | 400 | cron 표현식이 유효한 다섯 개의 필드가 아니거나, 존재하지 않는 날짜를 가리킵니다. | `minute hour day-of-month month day-of-week` 형식을 사용하세요. 예: `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | 시간대가 IANA 이름이 아닙니다. | `Europe/Berlin` 또는 `UTC` 같은 이름을 사용하세요. |
+| `INVALID_WATCH_FOLDER` | 400 | 폴더가 비어 있거나, 절대 경로이거나, 숨김이거나, `..`를 포함하거나, 디렉터리가 아닙니다. | `incoming` 같은 단순한 상대 경로를 보내세요. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | 입력 폴더와 출력 폴더가 같거나, 하나가 다른 하나의 안에 있습니다. | 서로 분리된 두 폴더를 선택하세요. |
+| `WATCH_FOLDER_ESCAPE` | 400 | 폴더가 `WATCH_FOLDERS_ROOT` 바깥으로 해석됩니다. | 폴더를 루트 안에 두세요. |
+| `WATCH_FOLDER_SYMLINK` | 400 | 폴더 또는 `.processed`가 심볼릭 링크입니다. | 실제 디렉터리를 사용하세요. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | 폴더가 없고 만들 수도 없었습니다. | 경로와 루트에 대한 권한을 확인하세요. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT`를 만들 수 없거나, 존재하지 않거나, 디렉터리가 아닙니다. | 관리자에게 루트의 경로와 권한을 수정하도록 요청하세요. |
+| `SCHEDULE_RUNNING` | 409 | 이 일정의 실행이 이미 진행 중입니다. | 끝날 때까지 기다린 뒤 다시 실행하세요. |
+| `LIMIT_REACHED` | 400 | 사용자가 이미 최대 일정 수에 도달했습니다. | 더 이상 쓰지 않는 일정을 삭제하세요. |
 
 ## 기능과 AI 번들 {#feature-codes}
 

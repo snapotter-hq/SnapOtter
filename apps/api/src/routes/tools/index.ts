@@ -1,13 +1,16 @@
-import { PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
+import { effectiveDisabledTools, PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { logger } from "../../lib/logger.js";
 import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../../lib/remote-ai.js";
+import { unregisterToolProcessFn } from "../tool-factory.js";
 import { registerColorAdjustments } from "./adjust-colors.js";
 import { registerAiCanvasExpand } from "./ai-canvas-expand.js";
 import { registerAltText } from "./alt-text.js";
 import { registerAnnotate } from "./annotate.js";
+import { registerAnnotatePdf } from "./annotate-pdf.js";
 import { registerAspectPad } from "./aspect-pad.js";
 import { registerAspectRatioCalculator } from "./aspect-ratio-calculator.js";
 import { registerAudioChannels } from "./audio-channels.js";
@@ -102,6 +105,7 @@ import { registerMergeCsvs } from "./merge-csvs.js";
 import { registerMergePdf } from "./merge-pdf.js";
 import { registerMergeText } from "./merge-text.js";
 import { registerMergeVideos } from "./merge-videos.js";
+import { registerMockupGenerator } from "./mockup-generator.js";
 import { registerMultiPhotoExtract } from "./multi-photo-extract.js";
 import { registerMultiToolPdf } from "./multi-tool-pdf.js";
 import { registerMuteVideo } from "./mute-video.js";
@@ -127,6 +131,7 @@ import { registerPitchShift } from "./pitch-shift.js";
 import { registerPixelate } from "./pixelate.js";
 import { registerPopularTools } from "./popular.js";
 import { registerPowerpointToPdf } from "./powerpoint-to-pdf.js";
+import { registerProductPhotoFinish } from "./product-photo-finish.js";
 import { registerProportionCalculator } from "./proportion-calculator.js";
 import { registerProtectPdf } from "./protect-pdf.js";
 import { registerQrGenerate } from "./qr-generate.js";
@@ -263,6 +268,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "multi-photo-extract", register: registerMultiPhotoExtract },
   { id: "border", register: registerBorder },
   { id: "beautify", register: registerBeautify },
+  { id: "mockup-generator", register: registerMockupGenerator },
   { id: "circle-crop", register: registerCircleCrop },
   { id: "rounded-crop", register: registerRoundedCrop },
   { id: "duotone", register: registerDuotone },
@@ -374,6 +380,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "flatten-pdf", register: registerFlattenPdf },
   { id: "fill-pdf-form", register: registerFillPdfForm },
   { id: "redact-pdf", register: registerRedactPdf },
+  { id: "annotate-pdf", register: registerAnnotatePdf },
   { id: "pdf-to-excel", register: registerPdfToExcel },
   { id: "pdf-to-text", register: registerPdfToText },
   { id: "pdf-to-markdown", register: registerPdfToMarkdown },
@@ -419,6 +426,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "erase-object", register: registerEraseObject },
   { id: "sign-pdf", register: registerSignPdf },
   { id: "smart-crop", register: registerSmartCrop },
+  { id: "product-photo-finish", register: registerProductPhotoFinish },
   { id: "image-enhancement", register: registerImageEnhancement },
   { id: "content-aware-resize", register: registerContentAwareResize },
   { id: "ai-canvas-expand", register: registerAiCanvasExpand },
@@ -463,6 +471,9 @@ export function registerToolSet(
   let skipped = 0;
   for (const { id, register } of TOOL_REGISTRATIONS) {
     if (skipTools.has(id)) {
+      // Some route modules register their pipeline/batch config at import time,
+      // so clear it here as well as skipping the HTTP route.
+      unregisterToolProcessFn(id);
       app.log.info(`Skipping disabled/experimental tool: ${id}`);
       skipped++;
       continue;
@@ -516,7 +527,10 @@ export async function registerToolRoutes(app: FastifyInstance): Promise<void> {
   const experimentalToolIds = TOOLS.filter((t) => t.experimental).map((t) => t.id);
 
   // Build skip set
-  const skipTools = new Set([...disabledTools, ...(enableExperimental ? [] : experimentalToolIds)]);
+  const skipTools = new Set([
+    ...effectiveDisabledTools(disabledTools, env.DISABLE_AI_TOOLS),
+    ...(enableExperimental ? [] : experimentalToolIds),
+  ]);
 
   const { registered, skipped, total } = registerToolSet(app, skipTools);
   app.log.info(`Tool routes: ${registered} active, ${skipped} skipped (${total} total)`);

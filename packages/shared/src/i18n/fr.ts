@@ -907,6 +907,10 @@ export const fr: TranslationKeys = {
       name: "Recadrage intelligent",
       description: "Recadrage intelligent par sujet, visage ou rognage automatique",
     },
+    "product-photo-finish": {
+      name: "Finition photo produit",
+      description: "Recadre les photos produit de studio autour de l'objet et relève l'exposition",
+    },
     "image-enhancement": {
       name: "Amélioration d'image",
       description: "Amélioration automatique en un clic grâce à une analyse intelligente",
@@ -1039,6 +1043,11 @@ export const fr: TranslationKeys = {
       name: "Embellir une capture d'écran",
       description:
         "Ajouter des arrière-plans dégradés, des cadres d'appareil, des ombres et des tailles pour les réseaux sociaux",
+    },
+    "mockup-generator": {
+      name: "Générateur de maquettes",
+      description:
+        "Placez un visuel sur un modèle de téléphone, d'ordinateur portable, d'affiche, de mug ou de t-shirt avec une perspective réaliste",
     },
     "circle-crop": {
       name: "Recadrage circulaire",
@@ -1448,7 +1457,13 @@ export const fr: TranslationKeys = {
     },
     "redact-pdf": {
       name: "Caviarder un PDF",
-      description: "Supprimez définitivement des occurrences de texte (caviardage vérifié)",
+      description:
+        "Supprimez définitivement du texte, ou toute zone que vous dessinez, d'un PDF (caviardage vérifié)",
+    },
+    "annotate-pdf": {
+      name: "Annoter un PDF",
+      description:
+        "Ajoutez des zones de texte, des rectangles et des lignes n'importe où dans un PDF",
     },
     "pdf-to-text": {
       name: "PDF vers texte",
@@ -2632,6 +2647,23 @@ export const fr: TranslationKeys = {
       cropAreaExceeded:
         "Ce recadrage dépasse la limite de {max} pixels. Réduisez la largeur, la hauteur ou la marge intérieure.",
     },
+    "product-photo-finish": {
+      margin: "Marge",
+      marginHint: "Espace conservé autour de l'objet, en pourcentage de sa taille",
+      liftStrength: "Relèvement de l'exposition",
+      liftStrengthHint:
+        "Intensité de l'éclaircissement de l'objet. 0 laisse l'exposition telle quelle et 1 est la valeur calibrée par défaut. Les fonds noirs ne sont jamais éclaircis.",
+      backdrop: "Arrière-plan",
+      keepBackdrop: "Conserver",
+      flatColor: "Couleur unie",
+      backgroundColor: "Couleur d'arrière-plan",
+      outputFormat: "Format de sortie",
+      finishDescription:
+        "Repère l'objet, recadre autour de lui et relève l'exposition de chaque image. Conçu pour les prises de vue en studio sur fond uni.",
+      submit: "Finaliser la photo",
+      submitBatch: "Finaliser les photos ({count} fichiers)",
+      progressLabel: "Finalisation de la photo",
+    },
     imageEnhancement: {
       enhancementMode: "Mode d'amélioration",
       auto: "Automatique",
@@ -3575,6 +3607,50 @@ export const fr: TranslationKeys = {
         minimal: "Minimaliste",
         cinematic: "Cinématique",
       },
+    },
+    "mockup-generator": {
+      template: "Modèle",
+      templateIphone: "iPhone",
+      templateIphoneDark: "iPhone, sombre",
+      templateIpad: "iPad",
+      templateIpadDark: "iPad, sombre",
+      templateMacbook: "MacBook",
+      templateMacbookDark: "MacBook, sombre",
+      templatePhoneTilted: "Téléphone, incliné",
+      templateMonitor: "Moniteur",
+      templatePosterFrame: "Affiche encadrée",
+      templatePosterAngled: "Affiche, inclinée",
+      templateMug: "Mug",
+      templateTshirt: "T-shirt",
+      templateCustom: "Votre propre modèle",
+      customHint:
+        "Ajoutez l'image de votre modèle comme second fichier. Les coins sont des pourcentages du modèle, dans le sens horaire depuis le haut à gauche.",
+      customNeedsTemplate:
+        "Ajoutez une image de modèle comme second fichier pour utiliser le mode personnalisé.",
+      cornerTopLeft: "Haut gauche",
+      cornerTopRight: "Haut droit",
+      cornerBottomRight: "Bas droit",
+      cornerBottomLeft: "Bas gauche",
+      fit: "Ajustement du visuel",
+      fitCover: "Remplir",
+      fitContain: "Contenir",
+      fitStretch: "Étirer",
+      background: "Arrière-plan",
+      backgroundTransparent: "Transparent",
+      backgroundSolid: "Uni",
+      backgroundLinear: "Dégradé linéaire",
+      backgroundRadial: "Dégradé radial",
+      backgroundColor: "Couleur d'arrière-plan",
+      padding: "Marge intérieure",
+      shadow: "Ombre",
+      shadowNone: "Aucune",
+      shadowSubtle: "Subtile",
+      shadowMedium: "Moyenne",
+      shadowDramatic: "Dramatique",
+      format: "Format",
+      submit: "Créer la maquette",
+      submitBatch: "Créer la maquette",
+      progressLabel: "Création de la maquette",
     },
     beautify: {
       background: "Arrière-plan",
@@ -4794,6 +4870,56 @@ export const fr: TranslationKeys = {
       submit: "Masquer",
       submitBatch: "Masquer ({count} fichiers)",
       progressLabel: "Masquage",
+      areas: "Zones à caviarder",
+      areasHint:
+        "Dessinez des cadres sur du texte, des images ou des signatures. Ce qui se trouve sous chaque cadre est supprimé du fichier, pas seulement masqué.",
+      areasOneFile: "Le dessin de zones fonctionne sur un fichier à la fois.",
+      drawAreas: "Dessiner des zones",
+      areaCount: "Zones : {count}",
+      clearAreas: "Effacer",
+      fill: "Couleur du cadre",
+      fillBlack: "Noir",
+      fillWhite: "Blanc",
+    },
+    "annotate-pdf": {
+      addsNewOnly:
+        "Ajoute uniquement du nouveau texte et de nouvelles formes. La modification du texte déjà présent dans le PDF n'est pas prise en charge.",
+      oneFileOnly: "L'annotation fonctionne sur un fichier à la fois.",
+      openEditor: "Ajouter du texte et des formes",
+      itemCount: "Éléments : {count}",
+      clearItems: "Effacer",
+      submit: "Ajouter au PDF",
+      progressLabel: "Ajout au PDF",
+    },
+    "pdf-draw": {
+      redactTitle: "Marquer les zones à caviarder",
+      annotateTitle: "Ajouter du texte et des formes",
+      hintRedact:
+        "Faites glisser sur la page pour dessiner un cadre. Faites glisser un cadre pour le déplacer, ou son coin pour le redimensionner.",
+      hintAnnotate:
+        "Choisissez un outil, puis faites glisser sur la page. Sélectionnez un élément pour le modifier.",
+      cancel: "Annuler",
+      done: "Terminé",
+      deleteSelected: "Supprimer la sélection",
+      areaCount: "Zones : {count}",
+      toolText: "Texte",
+      toolRect: "Cadre",
+      toolLine: "Ligne",
+      textLabel: "Texte",
+      latinOnly:
+        "Le texte ne prend en charge que les lettres latines, les chiffres et la ponctuation courante.",
+      fontSize: "Taille (pt)",
+      font: "Police",
+      fontSans: "Sans empattement",
+      fontSerif: "Avec empattement",
+      fontMono: "Monospace",
+      bold: "Gras",
+      color: "Couleur",
+      fillBox: "Remplir le cadre",
+      strokeWidth: "Épaisseur de ligne (pt)",
+      flipLine: "Inverser la direction",
+      loadFailed:
+        "Ce PDF n'a pas pu être affiché. Fermez cette fenêtre et essayez un autre fichier.",
     },
     "pdf-to-text": {
       submit: "Extraire le texte",
@@ -6384,6 +6510,8 @@ export const fr: TranslationKeys = {
       importBusy:
         "Une autre installation ou importation est déjà en cours. Réessayez une fois qu'elle sera terminée.",
       importNoSpace: "Le serveur n'a pas assez d'espace disque pour ce bundle.",
+      disabledByEnv:
+        "Les outils d'AI sont désactivés sur ce serveur par le paramètre DISABLE_AI_TOOLS.",
     },
     about: {
       heading: "À propos",
@@ -6630,6 +6758,73 @@ export const fr: TranslationKeys = {
     modalityWarning: "Incompatibilité de modalité",
     modalityWarningTooltip:
       "Cette étape attend {expected} mais reçoit {received} ; elle peut échouer lors de l'exécution du pipeline.",
+  },
+  schedules: {
+    title: "Planifications",
+    intro:
+      "Exécute un Pipeline enregistré sur chaque nouveau fichier d'un dossier, selon un minuteur.",
+    empty: "Aucune planification pour l'instant.",
+    loading: "Chargement des planifications...",
+    add: "Nouvelle planification",
+    edit: "Modifier",
+    disabledAdmin:
+      "Les dossiers surveillés sont désactivés. Définissez WATCH_FOLDERS_ROOT sur le serveur et redémarrez-le pour activer les planifications.",
+    disabledUser:
+      "Les dossiers surveillés sont désactivés sur ce serveur. Demandez à un administrateur de les activer.",
+    noPipelines: "Enregistrez d'abord un Pipeline, puis planifiez-le.",
+    name: "Nom",
+    pipeline: "Pipeline",
+    pipelinePlaceholder: "Choisir un Pipeline",
+    when: "Quand",
+    presetQuarterHour: "Toutes les 15 minutes",
+    presetHourly: "Toutes les heures",
+    presetDaily: "Tous les jours à 02:00",
+    presetWeekly: "Tous les lundis à 02:00",
+    presetCustom: "cron personnalisé",
+    cronExpression: "Expression cron",
+    cronHint: "Cinq champs : minute heure jour-du-mois mois jour-de-la-semaine",
+    timezone: "Fuseau horaire",
+    inputDir: "Dossier d'entrée",
+    outputDir: "Dossier de sortie",
+    folderHint: "Relatif à la racine des dossiers surveillés sur le serveur.",
+    afterProcessing: "Originaux après traitement",
+    actionSkip: "Laisser en place et ignorer la prochaine fois",
+    actionMove: "Déplacer vers .processed",
+    enabled: "Activée",
+    save: "Enregistrer la planification",
+    runNow: "Exécuter maintenant",
+    runQueued: "Exécution en file d'attente",
+    pause: "Mettre en pause",
+    resume: "Reprendre",
+    deleteTitle: "Supprimer cette planification ?",
+    deleteBody:
+      "{name} ne s'exécutera plus. Les fichiers déjà présents dans le dossier de sortie y restent.",
+    deleted: "Planification supprimée : {name}",
+    statusIdle: "Jamais exécutée",
+    statusRunning: "En cours d'exécution",
+    statusCompleted: "Dernière exécution terminée",
+    statusFailed: "Dernière exécution échouée",
+    paused: "En pause",
+    lastRun: "Dernière exécution : {time}",
+    nextRun: "Prochaine exécution : {time}",
+    processedCount: "Fichiers traités : {count}",
+    pipelineMissing: "Pipeline supprimé",
+    loadFailed: "Impossible de charger les planifications.",
+    saveFailed: "Impossible d'enregistrer la planification.",
+    deleteFailed: "Impossible de supprimer la planification.",
+    runFailed: "Impossible de lancer l'exécution.",
+    toggleFailed: "Impossible de modifier la planification.",
+    errorInvalidCron: "Cette expression cron n'est pas valide.",
+    errorInvalidTimezone: "Ce fuseau horaire n'est pas valide.",
+    errorInvalidFolder:
+      "Les dossiers doivent être des chemins relatifs simples, sans points ni dossiers cachés.",
+    errorFoldersOverlap:
+      "Les dossiers d'entrée et de sortie ne peuvent pas être identiques ni imbriqués.",
+    errorFolderEscape:
+      "Ce dossier est en dehors de la racine des dossiers surveillés ou passe par un lien symbolique.",
+    errorDisabled: "Les dossiers surveillés sont désactivés sur ce serveur.",
+    errorRunning: "Cette planification est déjà en cours d'exécution.",
+    errorLimit: "Vous avez atteint la limite de planifications.",
   },
   nav: {
     tools: "Outils",

@@ -118,6 +118,7 @@ services:
       - DEFAULT_THEME=${DEFAULT_THEME:-light}
       - DEFAULT_LOCALE=${DEFAULT_LOCALE:-en}
       - DISABLED_TOOLS=${DISABLED_TOOLS:-}
+      - DISABLE_AI_TOOLS=${DISABLE_AI_TOOLS:-false}
       # Believe X-Forwarded-For only from a peer on a private network. Set to
       # `true` only if a proxy you control sits in front on a public address.
       - TRUST_PROXY=${TRUST_PROXY:-loopback,linklocal,uniquelocal}
@@ -141,6 +142,7 @@ services:
       - JOB_TIMEOUT_LONG_S=${JOB_TIMEOUT_LONG_S:-7200}
       - GDPR_EXPORT_TIMEOUT_MS=${GDPR_EXPORT_TIMEOUT_MS:-900000}
       - SCRATCH_PATH=${SCRATCH_PATH:-}
+      - WATCH_FOLDERS_ROOT=${WATCH_FOLDERS_ROOT:-}
       # 1.x upgrade: set SQLITE_MIGRATE_PATH in `.env` to import the old SQLite
       # database on first boot; unset it again after the migration succeeds.
       - SQLITE_MIGRATE_PATH=${SQLITE_MIGRATE_PATH:-}

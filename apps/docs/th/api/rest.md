@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 49555e59ce2e
-i18n_provenance: human
-i18n_output_hash: 177814a09a76
+i18n_source_hash: bafc3d0e7a64
+i18n_provenance: machine
+i18n_output_hash: 38c5025cd1e5
 i18n_hash_version: 2
 ---
 
@@ -102,7 +102,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 เมื่อเปิดใช้งาน MFA สำหรับผู้ใช้ `POST /api/auth/login` จะคืนค่า `{"requiresMfa":true,"mfaToken":"..."}` แทนโทเคนเซสชัน ส่ง `mfaToken` นั้นพร้อมรหัส TOTP หรือรหัสกู้คืนไปยัง `/api/auth/mfa/complete`
 
-`GET /api/v1/config/auth` returns `authEnabled`, `libraryEnabled` and `ssoEnforced` on every instance. `libraryEnabled` is false on a no-login instance whose restricted anonymous role has no shared file library. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement. ในโหมด SSO เท่านั้น `authMode` เป็น `sso` และ `breakGlassActive` บอกว่าหน้าต่างกู้คืนภายในแบบจำกัดเวลาเปิดอยู่หรือไม่
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled` and `jobHistoryEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, or job history and cancellation. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### สิทธิ์ {#permissions}
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / การแยกข้อความ | Tesseract (เร็ว); RapidOCR + PP-OCR ONNX (สมดุล/ดีที่สุด) | `quality` (เร็ว/สมดุล/ดีที่สุด), `language`, `enhance` |
 | `blur-faces` | เบลอใบหน้า / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | ครอปอัจฉริยะ | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | ปรับแต่งภาพสินค้า | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | เพิ่มคุณภาพภาพ | อิงจากการวิเคราะห์ | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | เพิ่มคุณภาพใบหน้า | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | ลงสีด้วย AI | DDColor | `intensity`, `model` |
@@ -266,6 +267,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `multi-photo-extract` | แยกภาพถ่าย | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | ขอบและกรอบ | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | ตกแต่งภาพหน้าจอ | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | สร้างม็อกอัป | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | ครอปวงกลม | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | ครอปมุมมน | `shape` (rounded-square/squircle), `cornerRadius` (0-50, เปอร์เซ็นต์ของด้านที่สั้นกว่า), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | เติมขอบรูปภาพ | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -366,7 +368,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `pdf-page-numbers` | เลขหน้า PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (ทำให้ฟอร์มและคำอธิบายประกอบกลายเป็นภาพ) |
 | `fill-pdf-form` | กรอกแบบฟอร์ม PDF | `fields` (object), `flatten` (bool) |
-| `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `redact-pdf` | ปกปิดข้อมูล PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | ใส่คำอธิบายประกอบ PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | ลงนาม PDF | เส้นทาง multipart กำหนดเองพร้อม PDF `file`, ไฟล์ลายเซ็น `sig0`, `sig1` และอาร์เรย์ JSON `placements` |
 | `pdf-to-text` | PDF เป็นข้อความ | - |
 | `pdf-to-excel` | PDF เป็น Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -566,6 +569,8 @@ data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"tot
 
 `GET /api/v1/jobs/:jobId` คืนสถานะที่บันทึกไว้ของงานโดยไม่ต้องเปิดการเชื่อมต่อค้างไว้ ให้โพลหลังได้รับการตอบกลับ `202` หรือใช้เป็นทางสำรองเมื่อสตรีมหลุด กฎการเข้าถึงเหมือนกับสตรีมความคืบหน้า
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
@@ -581,8 +586,8 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | Method | Path | สิทธิ์เข้าถึง | คำอธิบาย |
 |--------|------|--------|-------------|
 | `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | ยืนยันตัวตน | สร้างเซสชันจาก `jobId` ส่งกลับรหัสเซสชัน โทเค็น เส้นทางอุปกรณ์เคลื่อนที่ และการหมดอายุด้วย `201` |
-| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | ยืนยันตัวตน | ตรวจสอบเซสชัน ส่งกลับสถานะ `pending` หรือ `ready` พร้อมด้วยลายเซ็น มีเพียงผู้สร้างที่ตรวจสอบงานเดียวกันเท่านั้นจึงจะสามารถอ่านได้ |
-| `GET` | `/api/v1/sign-pdf-handoff/:token` | สาธารณะ | โทรศัพท์จะตรวจสอบลิงก์ ส่งกลับสถานะ `pending` หรือ `used` และการหมดอายุ |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | ยืนยันตัวตน | ตรวจสอบเซสชัน ส่งกลับสถานะ pending หรือ ready พร้อมด้วยลายเซ็น มีเพียงผู้สร้างที่ตรวจสอบงานเดียวกันเท่านั้นจึงจะสามารถอ่านได้ |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | สาธารณะ | โทรศัพท์จะตรวจสอบลิงก์ ส่งกลับสถานะ pending หรือ used และการหมดอายุ |
 | `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | สาธารณะ | อัปโหลดลายเซ็น PNG หนึ่งลายเซ็น สูงสุด 1 MB ส่งกลับ `{"ok":true}` |
 
 โทเค็นคือความสามารถทั้งหมดที่โทรศัพท์ได้รับ ใช้ได้ครั้งเดียว หมดอายุหลังจากห้านาที และไม่มีเอกสาร แถวงาน หรือข้อมูลผู้ใช้ ลิงก์ยอมรับการอัปโหลดหนึ่งครั้ง โพลแรกที่พบว่าลายเซ็นนั้นกินมัน `404` หมายความว่าไม่มีลิงก์นี้ `409` หมายความว่ามีการใช้งานแล้ว และ `410` หมายความว่าลิงก์หมดอายุ การอัปโหลดที่ไม่ใช่ PNG จะได้รับ `415` ภาพที่หายไปหรือไม่ถูกต้องจะได้รับ `400` และการอัปโหลดมากกว่า 1 MB จะได้รับ `413` เส้นทางเหล่านี้ไม่มีการจำกัดอัตราต่อเส้นทาง ยังคงใช้ตัวจำกัดส่วนกลางอยู่

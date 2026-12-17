@@ -201,6 +201,7 @@ const NOT_RUNNABLE: Record<string, string> = {
   histogram: "v2-only contract: no single-buffer process to call",
   "lqip-placeholder": "v2-only contract: no single-buffer process to call",
   "sprite-sheet": "v2-only contract: no single-buffer process to call",
+  "mockup-generator": "v2-only contract: no single-buffer process to call",
   ...Object.fromEntries(
     COMPRESS_PRESETS.filter((preset) => preset.base === "compress").map((preset) => [
       preset.id,

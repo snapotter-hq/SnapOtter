@@ -281,7 +281,7 @@ function firstStepOutputFormat(raw: string | null, filename: string) {
  */
 const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf", "unlock-office"]);
 
-interface PipelineStepValidationError {
+export interface PipelineStepValidationError {
   status: 400 | 403;
   body: Record<string, unknown>;
 }
@@ -289,9 +289,10 @@ interface PipelineStepValidationError {
 /**
  * Validate saved steps against the registry, the caller's per-tool access and
  * the chain modality rule. Shared by save and update so an edited definition
- * can't hold anything the runner would reject later.
+ * can't hold anything the runner would reject later, and by scheduled
+ * pipelines, which re-check the schedule owner's access before every run.
  */
-async function validateSavedPipelineSteps(
+export async function validateSavedPipelineSteps(
   user: AuthUser,
   steps: Array<{ toolId: string; settings: Record<string, unknown> }>,
 ): Promise<PipelineStepValidationError | null> {
@@ -874,6 +875,12 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Settings are validated above, before any feature state is read, so
+            // an unavailable feature never masks malformed step input. The OCR
+            // check reads the remote worker's runtime, so the probe comes first.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
@@ -892,11 +899,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Validate settings before reporting unavailable mandatory bundles, so
-            // feature state never masks malformed step input.
-            if (safeIsRemoteAiConfigured()) {
-              await safeRefreshRemoteAiCapabilities();
-            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
@@ -1718,6 +1720,10 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Keep the validation order identical to single-file pipelines.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
@@ -1736,10 +1742,6 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Keep the validation order identical to single-file pipelines.
-            if (safeIsRemoteAiConfigured()) {
-              await safeRefreshRemoteAiCapabilities();
-            }
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];

@@ -7,6 +7,11 @@ import {
   type OcrRuntimeUnavailableReason,
 } from "@snapotter/ai";
 import { InputValidationError } from "../modality/contract.js";
+import {
+  safeGetRemoteOcrRuntime,
+  safeIsRemoteAiConfigured,
+  safeRefreshRemoteAiCapabilities,
+} from "./remote-ai.js";
 
 export type OcrIngressQuality = "fast" | OcrRuntimeQuality;
 
@@ -45,12 +50,48 @@ export function ocrIngressStatus(
   return code === "FEATURE_NOT_INSTALLED" ? 409 : 501;
 }
 
-type CapabilityReader = () => OcrRuntimeCapability;
+/**
+ * What the OCR gates need to know about a runtime. The local capability also
+ * carries its descriptor, which a remote worker's runtime has no equivalent of.
+ */
+export type OcrCapabilityView =
+  | Omit<Extract<OcrRuntimeCapability, { available: true }>, "descriptor">
+  | Extract<OcrRuntimeCapability, { available: false }>;
+
+/**
+ * The runtime an Accurate OCR job would run on. The AI_REMOTE_URL worker's
+ * comes first because the job goes there first; this host's own is next, and
+ * is also what explains an unavailable answer. Reads the cached remote
+ * capabilities only, so the caller refreshes them before a decision that matters.
+ */
+export function readOcrCapability(): OcrCapabilityView {
+  const remote = safeGetRemoteOcrRuntime();
+  if (!remote) return getOcrRuntimeCapability();
+  return {
+    available: true,
+    status: "ready",
+    qualities: remote.qualities,
+    providers: remote.providers,
+    installedLanguages: remote.installedLanguages,
+    searchablePdf: remote.searchablePdf,
+  };
+}
+
+/**
+ * The same answer for the job worker, which may be another process than the
+ * one that probed the remote worker at ingress.
+ */
+export async function refreshOcrCapability(): Promise<OcrCapabilityView> {
+  if (safeIsRemoteAiConfigured()) await safeRefreshRemoteAiCapabilities();
+  return readOcrCapability();
+}
+
+type CapabilityReader = () => OcrCapabilityView;
 
 export interface OcrIngressOptions {
   /** Original client settings, before a schema applies defaults. */
   requestedSettings?: unknown;
-  /** Test seam for the filesystem-backed capability reader. */
+  /** Test seam for the capability reader. */
   readCapability?: CapabilityReader;
 }
 
@@ -81,7 +122,7 @@ export function resolveOcrIngressSettings(
   const requestedSettings = isRecord(options.requestedSettings)
     ? options.requestedSettings
     : parsedSettings;
-  const readCapability = options.readCapability ?? getOcrRuntimeCapability;
+  const readCapability = options.readCapability ?? readOcrCapability;
   const explicitQuality = isOcrQuality(requestedSettings.quality)
     ? requestedSettings.quality
     : undefined;
@@ -98,7 +139,7 @@ export function resolveOcrIngressSettings(
     typeof parsedSettings.language === "string" ? parsedSettings.language : undefined;
   const fastUnsupportedReason = fastLanguageUnsupportedReason(language);
 
-  let capability: OcrRuntimeCapability | undefined;
+  let capability: OcrCapabilityView | undefined;
   let quality = explicitQuality ?? legacyQuality;
   if (!quality) {
     capability = readCapability();
@@ -223,7 +264,7 @@ const OCR_RUNTIME_HINTS: Readonly<Record<OcrRuntimeUnavailableCause, string>> = 
  */
 export function ocrRuntimeUnavailable(
   quality: OcrRuntimeQuality,
-  capability: OcrRuntimeCapability,
+  capability: OcrCapabilityView,
 ): InputValidationError {
   // `detail` can hold paths, so only the reason token is safe to carry.
   const reason: OcrRuntimeUnavailableCause = capability.available

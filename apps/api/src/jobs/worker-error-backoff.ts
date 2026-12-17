@@ -1,6 +1,6 @@
 import type { Worker } from "bullmq";
 import { logger } from "../lib/logger.js";
-import type { Pool } from "./types.js";
+import type { Pool, SCHEDULED_RUNS_QUEUE } from "./types.js";
 
 /**
  * Redis reply errors inside one burst window that count as BullMQ spinning.
@@ -35,7 +35,7 @@ type PausableWorker = Pick<Worker, "pause" | "resume" | "isPaused" | "closing">;
  */
 export function createWorkerErrorBackoff(
   worker: PausableWorker,
-  pool: Pool,
+  pool: Pool | typeof SCHEDULED_RUNS_QUEUE,
   backoffMs = WORKER_ERROR_BACKOFF_MS,
 ): (err: Error) => void {
   let burstStart = 0;

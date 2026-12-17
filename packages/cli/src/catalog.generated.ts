@@ -193,6 +193,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "product-photo-finish",
+    name: "Product Photo Finish",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "image-enhancement",
     name: "Image Enhancement",
     section: "image",
@@ -447,6 +454,13 @@ export const CATALOG: CatalogTool[] = [
   {
     id: "beautify",
     name: "Beautify Screenshot",
+    section: "image",
+    modality: "image",
+    executionHint: "fast",
+  },
+  {
+    id: "mockup-generator",
+    name: "Mockup Generator",
     section: "image",
     modality: "image",
     executionHint: "fast",
@@ -1084,6 +1098,13 @@ export const CATALOG: CatalogTool[] = [
   {
     id: "sign-pdf",
     name: "Sign PDF",
+    section: "pdf",
+    modality: "document",
+    executionHint: "fast",
+  },
+  {
+    id: "annotate-pdf",
+    name: "Annotate PDF",
     section: "pdf",
     modality: "document",
     executionHint: "fast",

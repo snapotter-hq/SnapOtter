@@ -255,13 +255,25 @@ export async function pdfScrubProducerPy(
   }
 }
 
-/** True redaction with verification pass (PyMuPDF search + apply_redactions). */
+/** A region to black or white out, in fractions of the page as displayed. */
+export interface PdfRedactArea {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * True redaction with verification pass (PyMuPDF search + apply_redactions).
+ * `terms` may be empty when `areas` carries rects; `found` counts term hits.
+ */
 export async function pdfRedactPy(
   inPath: string,
   outPath: string,
   terms: string[],
   caseSensitive: boolean,
-  opts?: DocsScriptOptions,
+  opts?: DocsScriptOptions & { areas?: PdfRedactArea[]; fill?: "black" | "white" },
 ): Promise<{ found: number }> {
   const runOpts = buildDocsRunOpts(opts);
   const stdout = await runDocsScript(
@@ -271,6 +283,8 @@ export async function pdfRedactPy(
       out: outPath,
       terms,
       caseSensitive,
+      ...(opts?.areas?.length ? { areas: opts.areas } : {}),
+      ...(opts?.fill ? { fill: opts.fill } : {}),
     },
     ...(runOpts ? [runOpts] : []),
   ).catch(withDamageClassification);
@@ -807,4 +821,51 @@ export async function convertFontPy(
   if ("error" in parsed || parsed.ok !== true) {
     throw new Error(`font_convert failed: ${formatDocsError(parsed.error, stdout)}`);
   }
+}
+
+/** One item drawn onto a page by annotate-pdf; x/y/w/h are page fractions. */
+export type PdfAnnotateItem = {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+} & (
+  | {
+      kind: "text";
+      text: string;
+      fontSize: number;
+      font: "helv" | "tiro" | "cour";
+      bold: boolean;
+      color: string;
+    }
+  | { kind: "rect"; color: string; fill: string | null; strokeWidth: number }
+  | { kind: "line"; color: string; strokeWidth: number; flip: boolean }
+);
+
+/** Draw text boxes, rectangles and lines onto a PDF (PyMuPDF), flattened. */
+export async function pdfAnnotatePy(
+  inPath: string,
+  outPath: string,
+  items: PdfAnnotateItem[],
+  opts?: DocsScriptOptions,
+): Promise<{ placed: number }> {
+  const runOpts = buildDocsRunOpts(opts);
+  const stdout = await runDocsScript(
+    "doc_annotate",
+    { input: inPath, output: outPath, items },
+    ...(runOpts ? [runOpts] : []),
+  ).catch(withDamageClassification);
+  const parsed = parseDocsJson<{
+    ok?: boolean;
+    placed?: number;
+    error?: string;
+  }>("doc_annotate", stdout);
+  if ("error" in parsed) {
+    throw new Error(`doc_annotate failed: ${formatDocsError(parsed.error, stdout)}`);
+  }
+  if (typeof parsed.placed !== "number") {
+    throw new Error(`doc_annotate failed: ${stdout.slice(0, 200)}`);
+  }
+  return { placed: parsed.placed };
 }

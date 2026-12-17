@@ -80,6 +80,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   histogram: "no-comparison",
   "lqip-placeholder": "no-comparison",
   "sprite-sheet": "no-comparison",
+  "mockup-generator": "no-comparison",
 
   // Format & conversion
   "svg-to-raster": "before-after",
@@ -107,6 +108,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "enhance-faces": "before-after",
   "erase-object": "interactive-eraser",
   "smart-crop": "before-after",
+  "product-photo-finish": "before-after",
   "image-enhancement": "before-after",
   colorize: "before-after",
   "noise-removal": "before-after",
@@ -204,6 +206,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "flatten-pdf": "document",
   "fill-pdf-form": "document",
   "redact-pdf": "document",
+  "annotate-pdf": "document",
   "sign-pdf": "interactive-sign",
   "pdf-to-excel": "no-comparison",
   "pdf-to-text": "no-comparison",
@@ -283,6 +286,7 @@ const multiFileTools = new Set<string>([
   "embed-subtitles",
   "images-to-video",
   "sprite-sheet",
+  "mockup-generator",
   "image-to-pdf",
 ]);
 for (const preset of CONVERSION_PRESETS) {

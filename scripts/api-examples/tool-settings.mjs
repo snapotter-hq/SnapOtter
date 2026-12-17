@@ -12,6 +12,23 @@
 
 /** @type {Record<string, Record<string, unknown>>} */
 export const TOOL_SETTINGS_EXAMPLES = {
+  "annotate-pdf": {
+    items: [
+      {
+        kind: "text",
+        page: 0,
+        x: 0.1,
+        y: 0.1,
+        w: 0.4,
+        h: 0.06,
+        text: "Reviewed",
+        fontSize: 14,
+        font: "helv",
+        bold: false,
+        color: "#000000",
+      },
+    ],
+  },
   "audio-channels": { mode: "mono-to-stereo" },
   "content-aware-resize": { width: 800 },
   convert: { format: "png" },
@@ -25,7 +42,11 @@ export const TOOL_SETTINGS_EXAMPLES = {
   "multi-tool-pdf": { items: [{ doc: 0, page: 1 }], pageCounts: [1] },
   "organize-pdf": { order: "1,2,3" },
   "protect-pdf": { userPassword: "change-me" },
-  "redact-pdf": { terms: ["Confidential"] },
+  "redact-pdf": {
+    terms: ["Confidential"],
+    areas: [{ page: 0, x: 0.1, y: 0.1, w: 0.3, h: 0.05 }],
+    fill: "black",
+  },
   "remove-pages": { pages: "1" },
   resize: { width: 800 },
   "resize-video": { preset: "720p" },

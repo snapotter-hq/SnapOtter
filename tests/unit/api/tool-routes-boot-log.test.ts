@@ -1,4 +1,4 @@
-import { apiToolPath, CONVERSION_PRESETS, TOOLS } from "@snapotter/shared";
+import { apiToolPath, CONVERSION_PRESETS, PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { ensureDefaultSettings } from "../../../apps/api/src/lib/settings-helpers.js";
+import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerToolRoutes } from "../../../apps/api/src/routes/tools/index.js";
 
 describe("tool routes boot log", () => {
@@ -181,6 +182,28 @@ describe("tool routes boot log", () => {
         await app.close();
       } finally {
         env.DISABLED_TOOLS = original;
+      }
+    });
+  });
+
+  describe("DISABLE_AI_TOOLS (#6090)", () => {
+    it("skips every Python sidecar tool's route and pipeline config", async () => {
+      const original = env.DISABLE_AI_TOOLS;
+      env.DISABLE_AI_TOOLS = true;
+      try {
+        const app = Fastify({ logger: true });
+        await registerToolRoutes(app);
+        await app.ready();
+
+        for (const toolId of PYTHON_SIDECAR_TOOLS) {
+          expect(app.hasRoute({ method: "POST", url: apiToolPath(toolId) }), toolId).toBe(false);
+          expect(getToolConfig(toolId), toolId).toBeUndefined();
+        }
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("resize") })).toBe(true);
+        expect(getToolConfig("resize")).toBeDefined();
+        await app.close();
+      } finally {
+        env.DISABLE_AI_TOOLS = original;
       }
     });
   });

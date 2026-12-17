@@ -348,6 +348,11 @@ export function registerToolProcessFn(config: AnyToolRouteConfig): void {
   toolRegistry.set(config.toolId, resolved);
 }
 
+/** Drop a tool from the pipeline/batch registry when the boot gate skips it. */
+export function unregisterToolProcessFn(toolId: string): void {
+  toolRegistry.delete(toolId);
+}
+
 /**
  * Process fns the worker runs only for a custom route's own jobs (kind
  * "tool"). For a tool whose job input is not a file a pipeline step or batch

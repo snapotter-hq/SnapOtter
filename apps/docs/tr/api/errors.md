@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 268ed871f818
+i18n_output_hash: cb6d762ff2d4
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `SELF_DELETE` | 400 | Bir yönetici kendi hesabını silmeye çalıştı. | Hesabı başka bir yöneticiye sildirin. |
 | `LAST_ADMIN` | Kullanıcı rotalarında 400, GDPR temizleme rotalarında 409 | Değişiklik hiç yönetici bırakmayacak veya tüm yöneticileri barındıran bir ekibi temizleyecek. | Önce başka bir kullanıcıyı yönetici yapın. |
 | `USER_LIMIT_REACHED` | 403 | Örnek `MAX_USERS` sınırına ulaştı. | Bir kullanıcıyı kaldırın veya `MAX_USERS` değerini yükseltin. |
+
+## Zamanlanmış pipeline'lar {#schedule-codes}
+
+`/api/v1/schedules` yolları bu kodları kullanır. Klasör yolları operatörün `WATCH_FOLDERS_ROOT` dizinine göredir.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Sunucuda `WATCH_FOLDERS_ROOT` yok, bu yüzden zamanlamalar oluşturulamaz, düzenlenemez veya çalıştırılamaz. Listeleme ve duraklatma yine de çalışır. | Bir yöneticiden `WATCH_FOLDERS_ROOT` ayarlamasını ve yeniden başlatmasını isteyin. |
+| `INVALID_CRON` | 400 | Cron ifadesi beş geçerli alandan oluşmuyor veya hiç gerçekleşmeyen bir tarihi belirtiyor. | `minute hour day-of-month month day-of-week` biçimini kullanın, örneğin `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Saat dilimi bir IANA adı değil. | `Europe/Berlin` gibi bir ad veya `UTC` kullanın. |
+| `INVALID_WATCH_FOLDER` | 400 | Bir klasör boş, mutlak yollu, gizli, `..` içeriyor veya dizin değil. | `incoming` gibi düz bir göreli yol gönderin. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Girdi ve çıktı klasörleri aynı veya biri diğerinin içinde. | İki ayrı klasör seçin. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Bir klasör `WATCH_FOLDERS_ROOT` dışına çözümleniyor. | Klasörleri kökün içinde tutun. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Bir klasör veya `.processed` sembolik bağlantı. | Gerçek bir dizin kullanın. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Bir klasör yok ve oluşturulamadı. | Yolu ve kök üzerindeki izinleri kontrol edin. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` oluşturulamıyor, mevcut değil veya dizin değil. | Bir yöneticiden kökün yolunu ve izinlerini düzeltmesini isteyin. |
+| `SCHEDULE_RUNNING` | 409 | Bu zamanlamanın bir çalıştırması zaten sürüyor. | Bitmesini bekleyin, sonra yeniden çalıştırın. |
+| `LIMIT_REACHED` | 400 | Kullanıcı zaten izin verilen en fazla zamanlamaya sahip. | Artık kullanmadığınız birini silin. |
 
 ## Özellikler ve AI paketleri {#feature-codes}
 

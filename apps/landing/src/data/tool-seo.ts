@@ -4833,6 +4833,44 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "product-photo-finish": {
+    searchTitle: "Product Photo Finish - Crop and Brighten Studio Product Photos",
+    h1: "Product Photo Finish: Crop and Brighten Studio Product Photos",
+    longDescription:
+      "Finish studio product photos in one step. The tool finds the object with AI background removal, crops around it with a margin you choose, and lifts the exposure for each photo, strongest on dark objects and barely on bright ones. Black backdrops stay black. Keep the original backdrop or flatten the object onto a solid color, and run a whole shoot as a batch.",
+    useCases: [
+      "Crop a studio shoot to the product on gradient sweeps and shadowed backdrops where trimming fails",
+      "Brighten dark products without washing out white porcelain or grey the black backdrop",
+      "Put every product on the same flat color for a marketplace listing",
+      "Batch finish a whole set with consistent margins",
+    ],
+    features: [
+      "Mask-driven crop that follows the object, not the backdrop",
+      "Margin control, the same as Smart Crop's trim mode",
+      "Per-image exposure lift with an adjustable strength",
+      "Black backdrops are kept black",
+      "Keep the backdrop or flatten to a color",
+      "PNG, JPEG, WebP, and AVIF output",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Smart Crop's Auto Trim?",
+        a: "Auto Trim compares every pixel with the top-left corner, so gradient backdrops, soft shadows, and props touching the frame edge can leave the crop untouched. This tool finds the object first with AI background removal and crops around it.",
+      },
+      {
+        q: "Does it change the photo's colors?",
+        a: "It applies a gamma lift to the exposure, chosen from how bright the object is. Dark objects get the most lift and bright ones barely change. A lift strength setting lets you turn it down to zero or up to twice the default.",
+      },
+      {
+        q: "What happens to a black backdrop?",
+        a: "A backdrop dark enough to read as black is never brightened. The blacks get a small pull that keeps a little grey, so the photo does not look crushed.",
+      },
+      {
+        q: "Does it need an AI model?",
+        a: "Yes. It uses the background removal model to find the object, which runs on your own server. Install the Background Removal feature bundle first.",
+      },
+    ],
+  },
   "image-enhancement": {
     searchTitle: "Enhance Image Quality - One-Click Auto Fix",
     longDescription:
@@ -6376,6 +6414,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       {
         q: "What format is the output?",
         a: "The output is a base64-encoded data URI string that you can embed directly in img src attributes or CSS background properties. Everything is generated on your own self-hosted server with no external dependencies.",
+      },
+    ],
+  },
+  "mockup-generator": {
+    searchTitle: "Product Mockup Generator With Perspective",
+    longDescription:
+      "Place a design onto a phone, tablet, laptop, monitor, framed poster, mug, or t-shirt template with a true perspective warp. Or upload your own template image and mark where the design goes. Compositing runs on your self-hosted server, so your artwork never leaves it.",
+    useCases: [
+      "Showing a logo or poster design on a mug and t-shirt before ordering prints",
+      "Dropping an app screenshot onto an angled phone for a launch post",
+      "Previewing artwork on a framed wall poster for a client proposal",
+      "Fitting a design onto your own product photo by giving the four corners of the print area",
+    ],
+    features: [
+      "Twelve built-in templates drawn in-repo, with no stock photo licences",
+      "Perspective warp onto the template's screen or print area",
+      "Custom mode with your own template image and four corner points",
+      "Optional shadow, gradient or solid background, and padding",
+      "PNG, JPEG, or WebP output",
+    ],
+    faqs: [
+      {
+        q: "Can I use my own product photo as the template?",
+        a: "Yes. Choose custom mode, add your photo as the second file, and enter the four corners of the print area as percentages, clockwise from the top left. The design is warped onto that shape.",
+      },
+      {
+        q: "Does the design wrap around a mug?",
+        a: "Not yet. The mug and t-shirt templates place the design on a flat print area with a little shading. A true cylindrical wrap is not part of this first version.",
+      },
+      {
+        q: "How is this different from Beautify Screenshot?",
+        a: "Beautify puts a flat screenshot in a device frame. The mockup generator warps a design into a tilted or angled print area, and it also covers posters, mugs, and apparel.",
       },
     ],
   },

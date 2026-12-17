@@ -1,8 +1,8 @@
 ---
 description: "Gerencie usuários, papéis integrados e personalizados, permissões, chaves de API, times, sessões e o log de auditoria no SnapOtter."
-i18n_source_hash: c789a2511f42
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 8943c6d9d3e3
+i18n_output_hash: 032d616431e9
 i18n_hash_version: 2
 ---
 
@@ -48,10 +48,10 @@ Os usuários podem se autenticar por vários métodos:
 
 ### Desativando a autenticação {#disabling-authentication}
 
-Defina `AUTH_ENABLED=false` para desativar a autenticação por completo. Nesse modo, cada requisição roda como um usuário anônimo sintético cujo papel vem de `ANONYMOUS_ROLE` (padrão `admin`). Para uma instância pública, use um papel restrito como `user`: visitantes podem executar ferramentas, mas a biblioteca de arquivos compartilhada fica desativada e as configurações da instância seguem as permissões do papel. Nenhum login é necessário nos dois casos.
+Defina `AUTH_ENABLED=false` para desativar a autenticação por completo. Nesse modo, cada requisição roda como um usuário anônimo sintético cujo papel vem de `ANONYMOUS_ROLE` (padrão `admin`). Uma instância sem login é um único usuário compartilhado, então não há como distinguir visitantes. Para uma instância pública, use um papel restrito como `user`: visitantes podem executar ferramentas e acompanhar a própria execução na aba atual, mas a biblioteca de arquivos compartilhada, pipelines salvos, agendamentos, chaves de API, histórico de jobs e cancelamento de jobs ficam retidos, e as configurações da instância seguem as permissões do papel. Quem precisar de pipelines salvos, agendamentos, chaves de API, histórico de jobs ou cancelamento de jobs deve ativar a autenticação. Nenhum login é necessário nos dois casos.
 
 ::: warning 
-Deixar `ANONYMOUS_ROLE` em `admin` concede acesso total de admin a qualquer pessoa que consiga alcançar a instância. Use isso apenas em uma rede confiável. Um papel restrito ainda compartilha uma única identidade, então não consegue distinguir visitantes; por isso a biblioteca permanece desativada.
+Deixar `ANONYMOUS_ROLE` em `admin` concede acesso total de admin a qualquer pessoa que consiga alcançar a instância. Use isso apenas em uma rede confiável. Um papel restrito ainda compartilha uma única identidade, então não consegue distinguir visitantes; por isso essas superfícies permanecem desativadas.
 :::
 
 ## Papéis integrados {#built-in-roles}

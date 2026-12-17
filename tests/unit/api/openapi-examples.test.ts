@@ -76,6 +76,7 @@ const NO_REQUEST_INPUT = new Set([
   "GET /api/v1/meme-templates",
   "GET /api/v1/pipeline/list",
   "GET /api/v1/pipeline/tools",
+  "GET /api/v1/schedules",
   "GET /api/v1/config/locale",
   "GET /api/v1/config/limits",
   "POST /api/auth/logout",

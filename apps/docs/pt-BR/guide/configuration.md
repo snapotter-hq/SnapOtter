@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: 274a22edbb67
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: 91c222e3a63d
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ Toda a configuração é feita por meio de variáveis de ambiente. Cada variáve
 
 ### Autenticação {#authentication}
 
-Os booleanos abaixo aceitam apenas `true` e `false`, exceto `AUTH_ENABLED`, que também aceita `optional`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
+Os booleanos abaixo aceitam apenas `true` e `false`, exceto `AUTH_ENABLED`, que também aceita `optional`, `sso`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta. O visitante passa a rodar com o papel anônimo configurado, admin por padrão, então mantenha esse valor apenas em uma rede confiável. Defina como `optional` para manter o aplicativo aberto sem login enquanto uma entrada de login na barra superior ainda permite que um administrador entre e saia. Combine com um `ANONYMOUS_ROLE` restrito, como user, para que visitantes anônimos não possam alterar configurações da instância.  Defina `sso` para desativar o login local com senha e enviar a página de login direto ao provedor OIDC ou SAML configurado; exige que `OIDC_ENABLED` ou `SAML_ENABLED` seja true, e a variável de acesso de emergência com tempo limitado abaixo é o único caminho de volta se o provedor falhar. |
 | `SSO_BREAK_GLASS_UNTIL` | (vazio) | Janela de recuperação para `AUTH_ENABLED=sso`. Defina-a como um carimbo de data/hora ISO 8601 futuro com fuso horário, como `2026-12-31T18:00:00Z`, para que contas de administrador possam entrar com uma senha local até esse momento em `/login?local=1`. Contas que não são de administrador continuam bloqueadas. A janela expira sozinha, exige reinício para mudar e registra um aviso na inicialização e a cada uso, então não pode virar um bypass permanente silencioso. Deixe vazia quando o provedor funcionar. |
-| `ANONYMOUS_ROLE` | `admin` | Papel que o usuário anônimo sintético recebe enquanto a autenticação está desativada. O padrão `admin` mantém acesso total a cada requisição, o comportamento histórico. Um papel restrito como `user` pode executar ferramentas, mas não pode alterar configurações da instância nem gerenciar usuários, e a biblioteca de arquivos compartilhada fica desativada para que visitantes nunca vejam os arquivos uns dos outros. O papel precisa existir e manter `tools:use` e `files:own`, ou os visitantes não conseguirão executar nada. |
+| `ANONYMOUS_ROLE` | `admin` | Papel que o usuário anônimo sintético recebe enquanto a autenticação está desativada. O padrão `admin` mantém acesso total a cada requisição, o comportamento histórico. Um papel restrito como `user` pode executar ferramentas, mas não pode alterar configurações da instância nem gerenciar usuários. Uma instância sem login é um único usuário compartilhado, então a biblioteca de arquivos compartilhada, pipelines salvos, agendamentos, chaves de API, histórico de jobs e cancelamento de jobs ficam retidos. Preferências continuam uma única linha compartilhada. Quem precisar de pipelines salvos, agendamentos, chaves de API, histórico de jobs ou cancelamento de jobs deve ativar a autenticação. O papel precisa existir e manter `tools:use` e `files:own`, ou os visitantes não conseguirão executar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nome de usuário da conta de administrador inicial. Usado apenas na primeira execução. |
 | `DEFAULT_PASSWORD` | `admin` | Senha da conta de administrador inicial. Altere-a após o primeiro login. |
 | `MAX_USERS` | `0` (ilimitado) | Número máximo de contas de usuário registradas. Defina como 0 para ilimitado. |
@@ -236,6 +236,7 @@ Os arquivos Compose publicados repassam todas elas a partir de `.env`, então de
 | `DEFAULT_LOCALE` | `en` | Idioma padrão da interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout padrão das ferramentas. `sidebar` ou `fullscreen`. |
 | `DISABLED_TOOLS` | (vazio) | IDs de ferramentas separados por vírgulas para ocultar no primeiro início, por exemplo `resize,crop,convert`. Define o valor de Configurações > Ferramentas apenas no primeiro início, então uma alteração posterior do administrador prevalece; vazio não desativa nada. IDs desconhecidos são ignorados com um aviso na inicialização. Desativar uma ferramenta base também desativa os presets de conversão e compressão dela. |
+| `DISABLE_AI_TOOLS` | `false` | Defina como `true` para ocultar todas as ferramentas de IA da grade e da busca, recusar sua rota de API e ignorá-la em pipelines e execuções em lote. Lido na inicialização, então reinicie após alterar. Configurações > Recursos de AI deixam de oferecer instalações enquanto estiver ativo; um administrador não pode substituí-lo em Configurações > Ferramentas. |
 
 ### Permissões do Docker {#docker-permissions}
 

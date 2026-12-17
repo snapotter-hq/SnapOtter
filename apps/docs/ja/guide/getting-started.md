@@ -1,9 +1,10 @@
 ---
 description: "Docker で 1 つのコマンドから SnapOtter をインストールし、サインインして最初のツールを開きます。GPU アクセラレーション、小規模なマシン、Docker Compose、ソースからのビルドも扱います。"
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 04c6bd43403f
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: 8fd36a4f6677
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # はじめに {#getting-started}
@@ -15,6 +16,7 @@ i18n_hash_version: 2
 ## クイックスタート {#quick-start}
 
 次のコマンドを 1 つ実行します。
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -46,6 +48,7 @@ SnapOtter には匿名のプロダクト分析がデフォルトで含まれて�
 
 NVIDIA GPU があると、負荷の高い AI ツールが大幅に速くなります。アップスケール（約 47 倍）、顔の補正（約 12 倍）、文字起こし、背景除去（それぞれ約 4 倍）が対象です。OCR、顔検出、写真の復元は CPU ベースのままなので、GPU を使っても速くなりません。同じイメージで両方に対応します。`--gpus all` を追加してください。
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### Compose による単一コンテナ {#single-container-compose}
 
 クイックスタートと同じ組み込みモードのコンテナを Compose ファイルにしたものです。管理や変更がしやすくなります。`docker-compose.yml` として保存し、`docker compose up -d` を実行してください。
+
 
 ```yaml
 services:
@@ -92,6 +96,7 @@ SELinux が有効な Podman で使う場合は、[Podman と SELinux](/ja/guide/
 
 このページの簡略化した Compose の例をコピーするのではなく、リリースごとにメンテナンスおよびテストされている本番用ファイルを使ってください。
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -118,6 +123,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Docker Hub と GHCR のどちらでも、リリースごとに同じイメージが公開されます。GHCR から取得するには、イメージ名を入れ替えます。
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### ソースからのビルド {#build-from-source}
 
 **前提条件:** Node.js 22.22+、pnpm 9+、Docker（Postgres と Redis 用）、Python 3.11+（AI 機能用）、Git。
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,10 +150,10 @@ pnpm dev
 
 | モダリティ | 数 | ツールの例 |
 |----------|-------|---------------|
-| **画像** | 120 | 写真を抽出, リサイズ、切り抜き、圧縮、変換、背景除去、アップスケール、OCR、透かし、コラージュ、カラー化、GIF ツール、フォーマットプリセット, 注釈 |
+| **画像** | 122 | 写真を抽出, リサイズ、切り抜き、圧縮、変換、背景除去、アップスケール、OCR、透かし、コラージュ、カラー化、GIF ツール、フォーマットプリセット, 注釈 |
 | **動画** | 64 | トリミング、切り抜き、圧縮、変換、結合、音声抽出、自動字幕、動画から GIF へ、リサイズ、手ぶれ補正、フォーマットプリセット |
 | **音声** | 58 | トリミング、結合、変換、正規化、ノイズ低減、文字起こし、ピッチシフト、フェード、着信音メーカー、フォーマットプリセット |
-| **PDF・ドキュメント** | 40 | 結合、分割、圧縮、OCR、透かし、墨消し、回転、保護、修復 |
+| **PDF・ドキュメント** | 41 | 結合、分割、圧縮、OCR、透かし、墨消し、回転、保護、修復 |
 | **その他のファイル** | 35 | CSV から JSON へ、JSON から XML へ、CSV の結合、CSV の分割、ZIP の作成、ZIP の展開、グラフメーカー、YAML/JSON、フォント変換、比率計算、Base64、Word から PDF へ、Excel から PDF へ、フォーマットプリセット |
 
 ### パイプライン {#pipelines}
@@ -169,6 +176,7 @@ pnpm dev
 ### REST API と API キー {#rest-api-api-keys}
 
 すべてのツールは HTTP 経由で利用できます。
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

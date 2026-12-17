@@ -1,6 +1,8 @@
 import type { LightMyRequestResponse } from "fastify";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../fixtures/index.js";
+import { buildPdf, inkBox, type ProbePage } from "../helpers/fitz-probe.js";
 import { hasFitz } from "../helpers/python-gate.js";
 import { expectOutcome } from "../helpers/response-oracle.js";
 import { buildTestApp, createMultipartPayload, loginAsAdmin, type TestApp } from "./test-server.js";
@@ -198,4 +200,51 @@ describe("sign-pdf", () => {
     expect(res.statusCode).toBe(400);
     expect(JSON.parse(res.body).error).toMatch(/^Invalid signature image:/);
   });
+
+  // #4835: the placement fractions are of the page as displayed, so a signature
+  // must land at the same displayed spot whatever /Rotate or CropBox the page has.
+  const LAYOUTS: Array<[string, Partial<ProbePage>]> = [
+    ["a plain page", {}],
+    ["a page rotated 90", { rotation: 90 }],
+    ["a page rotated 180", { rotation: 180 }],
+    ["a page rotated 270", { rotation: 270 }],
+    ["a rotated page with an offset CropBox", { rotation: 90, cropbox: [50, 60, 550, 760] }],
+  ];
+  it.skipIf(!hasFitz).each(LAYOUTS)(
+    "stamps at the displayed spot on %s",
+    async (_n, layout) => {
+      const red = await sharp({
+        create: { width: 40, height: 40, channels: 3, background: "#ff0000" },
+      })
+        .png()
+        .toBuffer();
+      const placement = { sig: 0, page: 0, x: 0.2, y: 0.3, w: 0.4, h: 0.1 };
+      const { body, contentType } = createMultipartPayload([
+        {
+          name: "file",
+          filename: "in.pdf",
+          contentType: "application/pdf",
+          content: buildPdf([{ ...layout, words: [] }]),
+        },
+        { name: "sig0", filename: "sig0.png", contentType: "image/png", content: red },
+        { name: "placements", content: JSON.stringify([placement]) },
+      ]);
+      const res = await testApp.app.inject({
+        method: "POST",
+        url: "/api/v1/tools/pdf/sign-pdf",
+        headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+        body,
+      });
+      expect(res.statusCode, res.body).toBe(200);
+      const dl = await testApp.app.inject({ method: "GET", url: JSON.parse(res.body).downloadUrl });
+      const { box, width, height } = inkBox(dl.rawPayload, 0, "red");
+      expect(box).not.toBeNull();
+      const [x0, y0, x1, y1] = box as [number, number, number, number];
+      expect(Math.abs(x0 - 0.2 * width)).toBeLessThanOrEqual(3);
+      expect(Math.abs(y0 - 0.3 * height)).toBeLessThanOrEqual(3);
+      expect(Math.abs(x1 - 0.6 * width)).toBeLessThanOrEqual(3);
+      expect(Math.abs(y1 - 0.4 * height)).toBeLessThanOrEqual(3);
+    },
+    60_000,
+  );
 });

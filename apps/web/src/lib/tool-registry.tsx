@@ -355,6 +355,11 @@ const SmartCropSettings = lazy(() =>
     default: m.SmartCropSettings,
   })),
 );
+const ProductPhotoFinishSettings = lazy(() =>
+  import("@/components/tools/product-photo-finish-settings").then((m) => ({
+    default: m.ProductPhotoFinishSettings,
+  })),
+);
 const ImageEnhancementSettings = lazy(() =>
   import("@/components/tools/image-enhancement-settings").then((m) => ({
     default: m.ImageEnhancementSettings,
@@ -840,6 +845,11 @@ const RedactPdfSettings = lazy(() =>
     default: m.RedactPdfSettings,
   })),
 );
+const AnnotatePdfSettings = lazy(() =>
+  import("@/components/tools/annotate-pdf-settings").then((m) => ({
+    default: m.AnnotatePdfSettings,
+  })),
+);
 const SignPdfSettings = lazy(() =>
   import("@/components/tools/sign-pdf-settings").then((m) => ({ default: m.SignPdfSettings })),
 );
@@ -1040,6 +1050,11 @@ const PixelateSettings = lazy(() =>
     default: m.PixelateSettings,
   })),
 );
+const MockupGeneratorSettings = lazy(() =>
+  import("@/components/tools/mockup-generator-settings").then((m) => ({
+    default: m.MockupGeneratorSettings,
+  })),
+);
 const SpriteSheetSettings = lazy(() =>
   import("@/components/tools/sprite-sheet-settings").then((m) => ({
     default: m.SpriteSheetSettings,
@@ -1150,6 +1165,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["image-pad", { livePreview: true, Settings: ImagePadSettings }],
   ["pixelate", { livePreview: true, Settings: PixelateSettings }],
   ["sprite-sheet", { Settings: SpriteSheetSettings }],
+  ["mockup-generator", { Settings: MockupGeneratorSettings }],
   ["vignette", { livePreview: true, Settings: VignetteSettings }],
 
   // Image utilities (wave 5a)
@@ -1188,6 +1204,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["enhance-faces", { Settings: EnhanceFacesSettings }],
   ["erase-object", { Settings: EraseObjectSettingsWrapper as never }],
   ["smart-crop", { Settings: SmartCropSettings }],
+  ["product-photo-finish", { Settings: ProductPhotoFinishSettings }],
   ["image-enhancement", { livePreview: true, Settings: ImageEnhancementSettings as never }],
   ["colorize", { Settings: ColorizeSettings }],
   ["noise-removal", { Settings: NoiseRemovalSettings }],
@@ -1325,6 +1342,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["flatten-pdf", { accept: ".pdf", Settings: FlattenPdfSettings }],
   ["fill-pdf-form", { accept: ".pdf", Settings: FillPdfFormSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
+  ["annotate-pdf", { accept: ".pdf", Settings: AnnotatePdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
   ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],

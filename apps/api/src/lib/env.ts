@@ -327,6 +327,10 @@ const validatedEnvSchema = z
     DATA_DIR: z.string().default("./data"),
     FILES_STORAGE_PATH: z.string().default("./data/files"),
     WORKSPACE_PATH: z.string().default("./tmp/workspace"),
+    // Operator-configured root directory for scheduled pipeline watch folders.
+    // Empty (default) disables watch-folder schedules so API callers cannot point
+    // a schedule at arbitrary host or container paths.
+    WATCH_FOLDERS_ROOT: z.string().trim().default(""),
     DEFAULT_THEME: z.enum(["light", "dark", "system"]).default("light"),
     DEFAULT_LOCALE: z
       .string()
@@ -340,6 +344,12 @@ const validatedEnvSchema = z
       .string()
       .default("")
       .transform((value) => parseDisabledToolsEnv(value).ids),
+    // Operator switch that disables every Python sidecar tool at boot. Unlike
+    // DISABLED_TOOLS this is not a setting an admin can override.
+    DISABLE_AI_TOOLS: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
     CORS_ORIGIN: z.string().default(""),
     MAX_USERS: z.coerce.number().default(0),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),

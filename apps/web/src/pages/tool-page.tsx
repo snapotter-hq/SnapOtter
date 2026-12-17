@@ -526,7 +526,7 @@ function ToolPageContent({
     toolId === "optimize-svg" ||
     (toolId !== undefined && COMPRESS_PRESET_BY_ID[toolId]?.base === "compress");
   usePageTitle(tool ? getToolName(t, tool.id, tool.name) : undefined);
-  const { hasPermission } = useAuth();
+  const { hasPermission, jobHistoryEnabled } = useAuth();
   const isAdmin = hasPermission("settings:write");
   const disabledTools = useSettingsStore((s) => s.disabledTools);
 
@@ -819,6 +819,13 @@ function ToolPageContent({
       handledJobIdRef.current = null;
       return;
     }
+    // Restore is part of job history, which a restricted no-login instance
+    // withholds (#6115). Drop a bookmarked jobId instead of fetching a 403.
+    if (jobHistoryEnabled === false) {
+      handledJobIdRef.current = requestedJobId;
+      navigate(location.pathname, { replace: true, state: { fromLibrary: true } });
+      return;
+    }
     if (!tool || handledJobIdRef.current === requestedJobId) return;
     handledJobIdRef.current = requestedJobId;
     const seq = ++restoreSeqRef.current;
@@ -862,7 +869,7 @@ function ToolPageContent({
         }
       }
     })();
-  }, [location.pathname, location.search, navigate, restoreAbortRef, t, tool]);
+  }, [jobHistoryEnabled, location.pathname, location.search, navigate, restoreAbortRef, t, tool]);
 
   const toolAccept = registryEntry?.accept ?? (tool?.acceptedInputs?.join(",") || undefined);
   const acceptsAnyFile = !registryEntry?.accept && tool?.acceptedInputs?.length === 0;

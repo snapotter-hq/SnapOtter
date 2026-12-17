@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: f1d480c4dc9b
+i18n_output_hash: 1836b2baf662
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `SELF_DELETE` | 400 | 管理員嘗試刪除自己的帳號。 | 請由另一位管理員刪除。 |
 | `LAST_ADMIN` | 使用者路由為 400，GDPR 清除路由為 409 | 此變更會導致沒有任何管理員，或清除了包含所有管理員的團隊。 | 請先將另一位使用者設為管理員。 |
 | `USER_LIMIT_REACHED` | 403 | 此執行個體已達 `MAX_USERS` 上限。 | 請移除一位使用者，或調高 `MAX_USERS`。 |
+
+## 排程管線 {#schedule-codes}
+
+`/api/v1/schedules` 路由使用以下代碼。資料夾路徑相對於營運人員設定的 `WATCH_FOLDERS_ROOT`。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | 伺服器未設定 `WATCH_FOLDERS_ROOT`，因此無法建立、編輯或執行排程。列出與暫停仍可使用。 | 請管理員設定 `WATCH_FOLDERS_ROOT` 並重新啟動。 |
+| `INVALID_CRON` | 400 | cron 運算式不是五個有效欄位，或指定了一個永遠不會出現的日期。 | 使用 `minute hour day-of-month month day-of-week`，例如 `0 2 * * *`。 |
+| `INVALID_TIMEZONE` | 400 | 時區不是 IANA 名稱。 | 使用 `Europe/Berlin` 這類名稱，或 `UTC`。 |
+| `INVALID_WATCH_FOLDER` | 400 | 資料夾為空、是絕對路徑、是隱藏資料夾、包含 `..`，或不是目錄。 | 傳送一般的相對路徑，例如 `incoming`。 |
+| `WATCH_FOLDERS_OVERLAP` | 400 | 輸入與輸出資料夾相同，或其中一個位於另一個內部。 | 選擇兩個互相獨立的資料夾。 |
+| `WATCH_FOLDER_ESCAPE` | 400 | 資料夾解析到了 `WATCH_FOLDERS_ROOT` 之外。 | 請將資料夾放在根目錄之內。 |
+| `WATCH_FOLDER_SYMLINK` | 400 | 資料夾或 `.processed` 是符號連結。 | 請使用真實目錄。 |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | 資料夾不存在，且無法建立。 | 請檢查路徑與根目錄的權限。 |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` 無法建立、不存在，或不是目錄。 | 請管理員修正根目錄的路徑與權限。 |
+| `SCHEDULE_RUNNING` | 409 | 此排程已有一次執行正在進行。 | 等待其完成後再執行。 |
+| `LIMIT_REACHED` | 400 | 該使用者的排程數量已達上限。 | 刪除一個不再使用的排程。 |
 
 ## 功能與 AI 套件 {#feature-codes}
 

@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 5dc802bba047
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: b475ed4beb2d
+i18n_output_hash: dffe1f3f71f5
 i18n_hash_version: 2
 ---
 
@@ -136,6 +136,24 @@ Doppelte Team- oder Rollennamen geben das allgemeine `CONFLICT` zurück, und ein
 | `SELF_DELETE` | 400 | Ein Administrator hat versucht, sein eigenes Konto zu löschen. | Lassen Sie es von einem anderen Administrator löschen. |
 | `LAST_ADMIN` | 400 bei Benutzerrouten, 409 bei GDPR-Löschrouten | Die Änderung würde keinen Administrator übrig lassen oder ein Team löschen, das alle Administratoren enthält. | Machen Sie zuerst einen anderen Benutzer zum Administrator. |
 | `USER_LIMIT_REACHED` | 403 | Die Instanz hat ihr `MAX_USERS`-Limit erreicht. | Entfernen Sie einen Benutzer oder erhöhen Sie `MAX_USERS`. |
+
+## Geplante Pipelines {#schedule-codes}
+
+Die Routen unter `/api/v1/schedules` verwenden diese Codes. Ordnerpfade sind relativ zum `WATCH_FOLDERS_ROOT` des Betreibers.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Der Server hat kein `WATCH_FOLDERS_ROOT`, daher können Zeitpläne weder erstellt, bearbeitet noch ausgeführt werden. Auflisten und Pausieren funktionieren weiterhin. | Bitten Sie einen Administrator, `WATCH_FOLDERS_ROOT` zu setzen und neu zu starten. |
+| `INVALID_CRON` | 400 | Der Cron-Ausdruck besteht nicht aus fünf gültigen Feldern oder nennt ein Datum, das nie vorkommt. | Verwenden Sie `minute hour day-of-month month day-of-week`, zum Beispiel `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Die Zeitzone ist kein IANA-Name. | Verwenden Sie einen Namen wie `Europe/Berlin` oder `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Ein Ordner ist leer, absolut, versteckt, enthält `..` oder ist kein Verzeichnis. | Senden Sie einen einfachen relativen Pfad wie `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Eingabe- und Ausgabeordner sind identisch, oder einer liegt im anderen. | Wählen Sie zwei getrennte Ordner. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Ein Ordner wird außerhalb von `WATCH_FOLDERS_ROOT` aufgelöst. | Halten Sie die Ordner innerhalb des Stammverzeichnisses. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Ein Ordner oder `.processed` ist ein Symlink. | Verwenden Sie ein echtes Verzeichnis. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Ein Ordner existiert nicht und konnte nicht angelegt werden. | Prüfen Sie den Pfad und die Berechtigungen für das Stammverzeichnis. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` kann nicht angelegt werden, existiert nicht oder ist kein Verzeichnis. | Bitten Sie einen Administrator, Pfad und Berechtigungen des Stammverzeichnisses zu korrigieren. |
+| `SCHEDULE_RUNNING` | 409 | Ein Lauf dieses Zeitplans ist bereits in Arbeit. | Warten Sie, bis er abgeschlossen ist, und starten Sie dann erneut. |
+| `LIMIT_REACHED` | 400 | Der Benutzer hat bereits die maximale Anzahl an Zeitplänen. | Löschen Sie einen, den Sie nicht mehr verwenden. |
 
 ## Funktionen und KI-Bundles {#feature-codes}
 

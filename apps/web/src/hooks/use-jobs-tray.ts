@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { apiGet, apiPost } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 
@@ -51,6 +52,8 @@ export function isRunningJob(job: Pick<JobsListRow, "status">): boolean {
  * refetched once so the download link (written at completion) appears.
  */
 export function useJobsTray() {
+  const { jobHistoryEnabled } = useAuth();
+  const historyEnabled = jobHistoryEnabled !== false;
   const [jobs, setJobs] = useState<JobsListRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -59,20 +62,24 @@ export function useJobsTray() {
   const mountedRef = useRef(true);
   const streamsRef = useRef(new Map<string, EventSource>());
 
-  const fetchPage = useCallback(async (targetPage: number): Promise<JobsListRow[] | null> => {
-    try {
-      const data = resolveServerUrls(
-        await apiGet<JobsListResponse>(`/v1/jobs?page=${targetPage}&limit=${JOBS_PAGE_SIZE}`),
-      );
-      if (!mountedRef.current) return null;
-      setTotal(data.total);
-      setError(false);
-      return data.jobs;
-    } catch {
-      if (mountedRef.current) setError(true);
-      return null;
-    }
-  }, []);
+  const fetchPage = useCallback(
+    async (targetPage: number): Promise<JobsListRow[] | null> => {
+      if (!historyEnabled) return null;
+      try {
+        const data = resolveServerUrls(
+          await apiGet<JobsListResponse>(`/v1/jobs?page=${targetPage}&limit=${JOBS_PAGE_SIZE}`),
+        );
+        if (!mountedRef.current) return null;
+        setTotal(data.total);
+        setError(false);
+        return data.jobs;
+      } catch {
+        if (mountedRef.current) setError(true);
+        return null;
+      }
+    },
+    [historyEnabled],
+  );
 
   const refresh = useCallback(async () => {
     const first = await fetchPage(1);
@@ -102,6 +109,7 @@ export function useJobsTray() {
 
   const cancelJob = useCallback(
     async (jobId: string) => {
+      if (!historyEnabled) return;
       try {
         await apiPost(`/v1/jobs/${jobId}/cancel`);
       } catch {
@@ -110,10 +118,11 @@ export function useJobsTray() {
       }
       await refresh();
     },
-    [refresh],
+    [historyEnabled, refresh],
   );
 
   useEffect(() => {
+    if (!historyEnabled) return;
     mountedRef.current = true;
     void refresh();
 
@@ -132,11 +141,12 @@ export function useJobsTray() {
       for (const stream of streamsRef.current.values()) stream.close();
       streamsRef.current.clear();
     };
-  }, [refresh]);
+  }, [historyEnabled, refresh]);
 
   // One stream per running row. The channel replays the terminal frame on
   // reconnect, so a tab that slept through the finish still settles here.
   useEffect(() => {
+    if (!historyEnabled) return;
     if (typeof EventSource === "undefined") return;
     const streams = streamsRef.current;
     const running = new Set(jobs.filter(isRunningJob).map((job) => job.jobId));
@@ -199,7 +209,7 @@ export function useJobsTray() {
       // picks the row back up if the job moved on while it was down.
       stream.onerror = () => {};
     }
-  }, [jobs, refresh]);
+  }, [historyEnabled, jobs, refresh]);
 
   return {
     jobs,
@@ -230,17 +240,20 @@ export function useJobsHistory({
   status: HistoryStatusFilter;
   toolId: string;
 }) {
+  const { jobHistoryEnabled } = useAuth();
+  const historyEnabled = jobHistoryEnabled !== false;
   const [jobs, setJobs] = useState<JobsListRow[]>([]);
   const [total, setTotal] = useState(0);
   const [retentionHours, setRetentionHours] = useState(0);
   const [toolIds, setToolIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(historyEnabled);
   const [error, setError] = useState(false);
   const mountedRef = useRef(true);
   // A slow early answer must not overwrite a newer query's rows.
   const requestRef = useRef(0);
 
   const fetchJobs = useCallback(async () => {
+    if (!historyEnabled) return;
     const requestId = ++requestRef.current;
     const params = new URLSearchParams({
       page: String(page),
@@ -264,7 +277,7 @@ export function useJobsHistory({
     } finally {
       if (mountedRef.current && requestId === requestRef.current) setLoading(false);
     }
-  }, [page, status, toolId]);
+  }, [historyEnabled, page, status, toolId]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -274,11 +287,16 @@ export function useJobsHistory({
   }, []);
 
   useEffect(() => {
+    if (!historyEnabled) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     void fetchJobs();
-  }, [fetchJobs]);
+  }, [fetchJobs, historyEnabled]);
 
   useEffect(() => {
+    if (!historyEnabled) return;
     const refreshIfVisible = () => {
       if (document.visibilityState === "visible") void fetchJobs();
     };
@@ -288,10 +306,11 @@ export function useJobsHistory({
       document.removeEventListener("visibilitychange", refreshIfVisible);
       clearInterval(timer);
     };
-  }, [fetchJobs]);
+  }, [fetchJobs, historyEnabled]);
 
   const cancelJob = useCallback(
     async (jobId: string) => {
+      if (!historyEnabled) return;
       try {
         await apiPost(`/v1/jobs/${jobId}/cancel`);
       } catch {
@@ -299,7 +318,7 @@ export function useJobsHistory({
       }
       await fetchJobs();
     },
-    [fetchJobs],
+    [fetchJobs, historyEnabled],
   );
 
   return { jobs, total, retentionHours, toolIds, loading, error, refresh: fetchJobs, cancelJob };

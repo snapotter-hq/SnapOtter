@@ -717,6 +717,12 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     response202: null,
     include422: false,
   },
+  "product-photo-finish": {
+    description:
+      "Crop a studio product photo around the object and lift its exposure. Background removal finds the\nobject, the crop grows by the margin and is cut from the original, and a per-image gamma lift\nbrightens dark objects without touching a black backdrop. Requires the background-removal feature\nbundle to be installed.\n",
+    settingsDescription:
+      'JSON string with options:\n- `margin` (integer 0-50, default 6) - Space kept around the object, as a percent of its size split across both sides\n- `liftStrength` (number 0-2, default 1) - Multiplier on the exposure lift; 0 leaves the exposure alone\n- `backdrop` (string, default "keep") - One of: keep, color\n- `backgroundColor` (string, default "#ffffff") - Hex color used when backdrop is color\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
+  },
   "image-enhancement": {
     operationId: "enhanceImage",
     summary: "Image enhancement",
@@ -2453,6 +2459,78 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     },
     include422: false,
   },
+  "mockup-generator": {
+    summary: "Mockup generator",
+    description:
+      'Place a design onto a product template with a perspective warp. Built-in\ntemplates (phones, tablets, laptops, a monitor, posters, a mug, a t-shirt)\ntake one design image. With `template: "custom"` send two images, the design\nfirst and your own template image second, and give the four corners of the\nprint area. Returns the composited image plus the output size and where the\ndesign\'s corners landed.\n',
+    fileDescription: "The design image, plus a template image as the second file in custom mode",
+    settingsDescription:
+      'JSON string with options:\n- `template` (string, default "iphone") - A built-in template id (iphone, iphone-dark, ipad, ipad-dark, macbook, macbook-dark, phone-tilted, monitor, poster-frame, poster-angled, mug, tshirt) or "custom"\n- `customCorners` (array of 4 `{x, y}` objects, each 0-1) - Print area corners as fractions of the template image, clockwise from the top-left. Custom mode only\n- `fit` (string, default "cover") - How the design fills the print area: cover, contain, or stretch\n- `backgroundType` (string, default "transparent") - One of: transparent, solid, linear-gradient, radial-gradient\n- `backgroundColor` (string, default "#f3f4f6") - Hex color for the solid background\n- `gradientStops` (array) - Two or more `{color, position}` stops for gradient backgrounds\n- `gradientAngle` (number 0-360, default 135) - Angle of the linear gradient\n- `padding` (integer 0-256, default 0) - Space around the mockup in pixels\n- `shadowPreset` (string, default "none") - One of: none, subtle, medium, dramatic\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp\n',
+    requestExample: {
+      file: ["design.png"],
+      settings: '{"template":"phone-tilted"}',
+    },
+    response200: {
+      description: "Mockup image with output size and design corner positions",
+      content: {
+        "application/json": {
+          example: {
+            jobId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            downloadUrl: "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/design-mockup.png",
+            originalSize: 48000,
+            processedSize: 210000,
+            template: "phone-tilted",
+            width: 1400,
+            height: 1400,
+            designCorners: [
+              { x: 430, y: 260 },
+              { x: 930, y: 200 },
+              { x: 990, y: 1160 },
+              { x: 380, y: 1230 },
+            ],
+          },
+          schema: {
+            allOf: [
+              {
+                $ref: "#/components/schemas/ToolResponse",
+              },
+              {
+                type: "object",
+                properties: {
+                  template: {
+                    type: "string",
+                  },
+                  width: {
+                    type: "integer",
+                  },
+                  height: {
+                    type: "integer",
+                  },
+                  designCorners: {
+                    type: "array",
+                    description:
+                      "Output pixel position of the design's corners: top-left, top-right, bottom-right, bottom-left",
+                    items: {
+                      type: "object",
+                      properties: {
+                        x: {
+                          type: "number",
+                        },
+                        y: {
+                          type: "number",
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    },
+    include422: false,
+  },
   "sprite-sheet": {
     summary: "Sprite sheet",
     description:
@@ -3272,10 +3350,11 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     include422: false,
   },
   "redact-pdf": {
-    description: "Permanently remove text occurrences (verified true redaction).",
+    description:
+      "Permanently remove text, or any area you mark, from a PDF (verified true redaction).",
     fileDescription: "PDF file to process (.pdf)",
     settingsDescription:
-      "JSON string with options:\n- `terms` (string[], required) - Text strings to redact (1-50 terms, each up to 200 characters)\n- `caseSensitive` (boolean, default false) - Whether matching is case-sensitive\n",
+      "JSON string with options (at least one of `terms` or `areas` is required):\n- `terms` (string[]) - Text strings to redact (up to 50 terms, each up to 200 characters)\n- `areas` (object[]) - Regions to redact, up to 200, each `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin)\n- `fill` (string, default black) - Colour of the box left behind: black or white\n- `caseSensitive` (boolean, default false) - Whether term matching is case-sensitive\n",
     response200: {
       description: "Processed PDF",
       content: {
@@ -3292,6 +3371,10 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
                     type: "integer",
                     description: "Number of redacted occurrences found",
                   },
+                  areas: {
+                    type: "integer",
+                    description: "Number of areas redacted",
+                  },
                 },
               },
             ],
@@ -3304,10 +3387,18 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
             previewUrl: "example",
             savedFileId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
             found: 1,
+            areas: 0,
           },
         },
       },
     },
+    include422: false,
+  },
+  "annotate-pdf": {
+    description: "Add text boxes, rectangles and lines to PDF pages.",
+    fileDescription: "PDF file to process (.pdf)",
+    settingsDescription:
+      "JSON string with options:\n- `items` (object[], required) - 1-200 items. Each has `kind` (text, rect or line) and a placement `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin). Text items take `text`, `fontSize`, `font` (helv, tiro, cour), `bold` and `color`; rect items take `color`, `fill` and `strokeWidth`; line items take `color`, `strokeWidth` and `flip`\n",
     include422: false,
   },
   "sign-pdf": {

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: da5bc14fe679
-i18n_provenance: human
-i18n_output_hash: c77f77f1b9f8
+i18n_source_hash: 3688861e281b
+i18n_provenance: machine
+i18n_output_hash: e12ba5ed863a
 i18n_hash_version: 2
 ---
 
@@ -29,13 +29,13 @@ i18n_hash_version: 2
 
 ### 驗證 {#authentication}
 
-下列這些布林值只接受 `true` 與 `false`，但 `AUTH_ENABLED` 也接受 `optional`。其他任何值，包括 `1`、`yes` 或 `on`，都會驗證失敗，伺服器在開始監聽之前就會結束。
+下列這些布林值只接受 `true` 與 `false`，但 `AUTH_ENABLED` 也接受 `optional`, `sso`。其他任何值，包括 `1`、`yes` 或 `on`，都會驗證失敗，伺服器在開始監聽之前就會結束。
 
 | 變數 | 預設值 | 說明 |
 |---|---|---|
 | `AUTH_ENABLED` | `true` | 是否要求登入。設為 `false` 時完全不使用帳號執行。訪客隨後以設定的匿名角色執行，預設為 admin，因此請僅在受信任的網路中使用此預設值。設為 `optional` 時應用程式無需登入即可使用，同時頂部列的登入項目仍允許管理員登入與登出。請搭配受限的 `ANONYMOUS_ROLE`（例如 user），以免匿名訪客變更執行個體設定。  設為 `sso` 可關閉本機密碼登入，並把登入頁直接交給已設定的 OIDC 或 SAML 提供者；需要將 `OIDC_ENABLED` 或 `SAML_ENABLED` 設為 true，而下方限時的緊急存取變數是提供者故障時唯一的返回方式。 |
 | `SSO_BREAK_GLASS_UNTIL` | (空) | `AUTH_ENABLED=sso` 的復原視窗。設為帶時區的未來 ISO 8601 時間戳（例如 `2026-12-31T18:00:00Z`），管理員帳號即可在該時刻之前透過 `/login?local=1` 使用本機密碼登入。非管理員帳號仍被封鎖。視窗會自行到期，修改需要重新啟動，並會在啟動時與每次使用時記錄警告，因此不會變成無聲的永久繞過。提供者恢復後請留空。 |
-| `ANONYMOUS_ROLE` | `admin` | 關閉驗證時授予合成匿名使用者的角色。預設值 `admin` 保留對每個要求的完整存取權，即原有行為。像 `user` 這樣的受限角色可以執行工具，但無法變更執行個體設定或管理使用者，共用檔案庫也會關閉，訪客永遠看不到彼此的檔案。該角色必須存在並保留 `tools:use` 與 `files:own`，否則訪客無法執行任何內容。 |
+| `ANONYMOUS_ROLE` | `admin` | 關閉驗證時授予合成匿名使用者的角色。預設值 `admin` 保留對每個要求的完整存取權，即原有行為。像 `user` 這樣的受限角色可以執行工具，但無法變更執行個體設定或管理使用者。免登入執行個體是單一共享使用者，因此共用檔案庫、已儲存的管線、排程、API 金鑰、作業歷史與作業取消都會被保留。偏好設定仍是共享的一列。需要已儲存的管線、排程、API 金鑰、作業歷史或作業取消的人應啟用驗證。該角色必須存在並保留 `tools:use` 與 `files:own`，否則訪客無法執行任何內容。 |
 | `DEFAULT_USERNAME` | `admin` | 初始管理員帳號的使用者名稱。僅在首次執行時使用。 |
 | `DEFAULT_PASSWORD` | `admin` | 初始管理員帳號的密碼。首次登入後請立即變更。 |
 | `MAX_USERS` | `0`（無限制） | 已註冊使用者帳號的數量上限。設為 0 表示無限制。 |
@@ -236,6 +236,7 @@ SnapOtter 會在容器內的 `$PATH` 上尋找每個處理用的執行檔，因�
 | `DEFAULT_LOCALE` | `en` | 預設介面語言。 |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | 預設工具版面配置。`sidebar` 或 `fullscreen`。 |
 | `DISABLED_TOOLS` | （空） | 首次啟動時要隱藏的工具 ID 清單，以逗號分隔，例如 `resize,crop,convert`。僅在首次啟動時設定「設定 > 工具」的值，因此管理員之後的變更優先；留空則不隱藏任何工具。未知 ID 會被忽略並在啟動時發出警告。停用基礎工具也會停用其轉換與壓縮預設集。 |
+| `DISABLE_AI_TOOLS` | `false` | 設為 `true` 可從格線與搜尋中隱藏所有 AI 工具、拒絕其 API 路由，並在管線與批次執行中略過它們。啟動時讀取，因此變更後請重新啟動。開啟期間，「設定 > AI 功能」不再提供安裝，管理員無法從「設定 > 工具」覆寫。 |
 
 ### Docker 權限 {#docker-permissions}
 

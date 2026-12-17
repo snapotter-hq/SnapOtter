@@ -40,6 +40,7 @@ const IMAGE_DEPENDENT_MARKERS: Record<string, string> = {
   BATCH_RATE_LIMIT_PER_MIN: "2.5.0",
   CONTENT_AWARE_MAX_PIXELS: "2.5.0",
   CONTENT_AWARE_TIMEOUT_S_PER_MP: "2.5.0",
+  DISABLE_AI_TOOLS: "2.5.0",
   DISABLED_TOOLS: "2.5.0",
   GS_TIMEOUT_S: "2.5.0",
   LIBRARY_ORPHAN_SWEEP_DRY_RUN: "2.5.0",
@@ -64,6 +65,7 @@ const IMAGE_DEPENDENT_MARKERS: Record<string, string> = {
   WEBDAV_SOURCE_PASSWORD: "2.5.0",
   WEBDAV_SOURCE_URL: "2.5.0",
   WEBDAV_SOURCE_USERNAME: "2.5.0",
+  WATCH_FOLDERS_ROOT: "2.5.0",
   "snapotter-features": "2.5.0",
   // Remote AI worker (#189, #6352): older images ignore the client settings and
   // boot the full app with embedded databases for SNAPOTTER_ROLE=ai-worker.

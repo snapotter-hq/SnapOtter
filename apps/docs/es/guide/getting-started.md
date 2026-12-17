@@ -1,9 +1,10 @@
 ---
 description: "Instale SnapOtter con Docker en un solo comando, inicie sesión y abra su primera herramienta. Cubre la aceleración por GPU, las máquinas pequeñas, Docker Compose y la compilación desde el código fuente."
-i18n_source_hash: f03b914a1a0d
-i18n_provenance: machine
-i18n_output_hash: 2def636ad3cd
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: c7fdb3208f7a
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Primeros pasos {#getting-started}
@@ -15,6 +16,7 @@ Explore la interfaz completa en [demo.snapotter.com](https://demo.snapotter.com)
 ## Inicio rápido {#quick-start}
 
 Ejecute un solo comando:
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -46,6 +48,7 @@ Para obtener detalles sobre lo que se recopila, consulte [Qué recopila SnapOtte
 
 Una GPU NVIDIA acelera mucho las herramientas de IA más pesadas: ampliación (unas 47 veces), mejora de rostros (unas 12 veces), transcripción y eliminación de fondo (unas 4 veces cada una). El OCR, la detección de rostros y la restauración de fotos siguen usando la CPU, así que una GPU no les ayuda. La misma imagen sirve para ambos casos; añada `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ Requiere el [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-
 ### Contenedor único con Compose {#single-container-compose}
 
 El mismo contenedor en modo integrado que en el inicio rápido, escrito como archivo Compose para que sea más fácil de seguir y de modificar. Guárdelo como `docker-compose.yml` y ejecute `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -92,6 +96,7 @@ En Podman con SELinux, consulte [Podman y SELinux](/es/guide/deployment#podman-s
 
 Utilice el archivo de producción que se mantiene y prueba con cada versión, en lugar de copiar un ejemplo abreviado de Compose de esta página:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
@@ -118,6 +123,7 @@ Consulte [Configuración](/es/guide/configuration) para ver todas las variables 
 
 Docker Hub y GHCR publican la misma imagen en cada versión. Para descargarla de GHCR, cambie el nombre de la imagen:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
 ```
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Compilar desde el código fuente {#build-from-source}
 
 **Requisitos previos:** Node.js 22.22+, pnpm 9+, Docker (para Postgres + Redis), Python 3.11+ (para las funciones de IA), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,10 +150,10 @@ pnpm dev
 
 | Modalidad | Cantidad | Herramientas de ejemplo |
 |----------|-------|---------------|
-| **Imagen** | 120 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
+| **Imagen** | 122 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
 | **Vídeo** | 64 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
 | **Audio** | 58 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
-| **PDF y documentos** | 40 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |
+| **PDF y documentos** | 41 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |
 | **Otros archivos** | 35 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, Word a PDF, Excel a PDF, preajustes de formato |
 
 ### Pipelines {#pipelines}
@@ -169,6 +176,7 @@ El guardado es explícito: los resultados que guarda en la biblioteca se conserv
 ### REST API y claves de API {#rest-api-api-keys}
 
 Todas las herramientas son accesibles mediante HTTP:
+
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \

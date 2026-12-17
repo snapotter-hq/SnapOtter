@@ -1,10 +1,5 @@
 import { randomUUID } from "node:crypto";
-import {
-  extractText,
-  getOcrRuntimeCapability,
-  MAX_OCR_INPUT_DIMENSION,
-  type OcrResult,
-} from "@snapotter/ai";
+import { extractText, MAX_OCR_INPUT_DIMENSION, type OcrResult } from "@snapotter/ai";
 import { getOptionalBundleForTool, TOOL_OPTIONAL_BUNDLE_MAP } from "@snapotter/shared";
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -27,6 +22,7 @@ import { deleteObject } from "../../lib/object-storage.js";
 import {
   ocrIngressStatus,
   ocrRuntimeUnavailable,
+  refreshOcrCapability,
   resolveOcrIngressSettings,
 } from "../../lib/ocr-capability.js";
 import { validateStagedOcrImage } from "../../lib/ocr-ingress-validation.js";
@@ -54,12 +50,12 @@ const settingsSchema = z.object({
 
 type OcrSettings = z.infer<typeof settingsSchema>;
 
-function resolveWorkerQuality(settings: OcrSettings): "fast" | "balanced" | "best" {
+async function resolveWorkerQuality(settings: OcrSettings): Promise<"fast" | "balanced" | "best"> {
   const quality =
     settings.quality ??
     (settings.engine ? (settings.engine === "tesseract" ? "fast" : "balanced") : undefined);
   if (quality) return quality;
-  const capability = getOcrRuntimeCapability();
+  const capability = await refreshOcrCapability();
   return capability.available && capability.qualities.includes("best") ? "best" : "fast";
 }
 
@@ -75,9 +71,9 @@ async function processOcrJob(
   },
 ) {
   const settings = settingsSchema.parse(settingsValue);
-  const quality = resolveWorkerQuality(settings);
+  const quality = await resolveWorkerQuality(settings);
   if (quality !== "fast") {
-    const capability = getOcrRuntimeCapability();
+    const capability = await refreshOcrCapability();
     if (!capability.available || !capability.qualities.includes(quality)) {
       throw ocrRuntimeUnavailable(quality, capability);
     }

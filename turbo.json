@@ -141,7 +141,8 @@
     "SNAPOTTER_SYSTEM_PYTHON",
     "STATS_REPORT_PATH",
     "TESSDATA_PREFIX",
-    "TESSERACT_PATH"
+    "TESSERACT_PATH",
+    "WATCH_FOLDERS_ROOT"
   ],
   "tasks": {
     "dev": {

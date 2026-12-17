@@ -251,6 +251,21 @@ describe("settings nav filtering", () => {
     });
   });
 
+  describe("restricted no-login surface flags (#6115)", () => {
+    it("hides the API Keys tab when the server withholds API keys", async () => {
+      mockAuth(USER_PERMISSIONS, false, { apiKeysEnabled: false });
+      const visible = await renderedNavLabels();
+      expect(visible).not.toContain(nav.apiKeys);
+      expect(visible).toContain(nav.general);
+    });
+
+    it("keeps the API Keys tab when the flag is absent, matching older servers", async () => {
+      mockAuth(USER_PERMISSIONS, false);
+      const visible = await renderedNavLabels();
+      expect(visible).toContain(nav.apiKeys);
+    });
+  });
+
   describe("API Keys tab permission alignment (#1549)", () => {
     it("hides API Keys tab when a custom role has neither apikeys:own nor apikeys:all", async () => {
       mockAuth(["tools:use", "files:own", "settings:read"], true);
