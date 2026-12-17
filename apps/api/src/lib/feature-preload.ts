@@ -18,6 +18,7 @@ import {
   getAiDir,
   getBundleHostUnsupportedReason,
   getFeatureStates,
+  isBundlePendingPublication,
   isFeatureInstalled,
 } from "./feature-status.js";
 import { logger } from "./logger.js";
@@ -92,6 +93,12 @@ export async function preloadBundles(
       // config/env validation already rejects this; the CLI can still be
       // invoked with an arbitrary list, so report it instead of throwing.
       results.push({ bundleId, outcome: "skipped", detail: "unknown bundle id" });
+      continue;
+    }
+
+    if (isBundlePendingPublication(bundleId)) {
+      logger.warn({ bundleId }, "[feature-preload] Skipping a bundle that is not published yet");
+      results.push({ bundleId, outcome: "skipped", detail: "not published yet" });
       continue;
     }
 
