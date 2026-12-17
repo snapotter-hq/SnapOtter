@@ -109,8 +109,8 @@ async function renderInDe<T>(hook: () => T) {
   return view;
 }
 
-function reply(xhr: MockXhr, body: unknown, asBlob: boolean) {
-  xhr.status = 409;
+function reply(xhr: MockXhr, body: unknown, asBlob: boolean, status = 409) {
+  xhr.status = status;
   const json = JSON.stringify(body);
   xhr.responseText = json;
   xhr.response = asBlob ? new Blob([json], { type: "application/json" }) : json;
@@ -378,6 +378,95 @@ describe("feature-not-installed errors are translated (#1410)", () => {
 
 const expectedIncompatibleMessage = () =>
   format(deErrors.featureIncompatible, { feature: deBundles.ocr.name });
+
+describe("remote AI worker 503s in the processor hooks (#6441)", () => {
+  const WORKER_OUTAGE = {
+    error: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+    details:
+      "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker and AI_REMOTE_URL, then run it again.",
+    code: "ai-remote-unreachable",
+  };
+  const RUNTIME_UNAVAILABLE = {
+    error: "OCR best runtime is unavailable (remote-runtime-missing)",
+    details:
+      "The remote AI worker has no Accurate OCR runtime, and AI_REMOTE_FALLBACK=none keeps the job off this server.",
+    code: "OCR_RUNTIME_UNAVAILABLE",
+  };
+
+  it("tool run: translates ai-remote-unreachable instead of showing server English", async () => {
+    const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => useToolProcessor("ocr-pdf"));
+    act(() => {
+      view.result.current.value.processFiles([file], { quality: "best" });
+    });
+
+    act(() => reply(xhrs[0], WORKER_OUTAGE, false, 503));
+
+    expect(useFileStore.getState().error).toBe(de.errors.codes["ai-remote-unreachable"]);
+    expect(useFileStore.getState().error).not.toContain("Remote AI worker");
+    view.unmount();
+  });
+
+  it("tool batch: translates ai-remote-unreachable instead of showing server English", async () => {
+    const files = [
+      new File([new ArrayBuffer(16)], "a.pdf", { type: "application/pdf" }),
+      new File([new ArrayBuffer(16)], "b.pdf", { type: "application/pdf" }),
+    ];
+    useFileStore.getState().setFiles(files);
+    const view = await renderInDe(() => useToolProcessor("ocr-pdf"));
+    act(() => {
+      void view.result.current.value.processAllFiles(files, { quality: "best" });
+    });
+
+    act(() => reply(xhrs[0], WORKER_OUTAGE, true, 503));
+
+    await vi.waitFor(
+      () => expect(useFileStore.getState().error).toBe(de.errors.codes["ai-remote-unreachable"]),
+      { timeout: 3_000 },
+    );
+    view.unmount();
+  });
+
+  it("pipeline run: translates OCR_RUNTIME_UNAVAILABLE instead of showing server English", async () => {
+    const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => usePipelineProcessor());
+    act(() => {
+      view.result.current.value.processSingle(file, [
+        { id: "s1", toolId: "ocr", settings: { quality: "best" } },
+      ]);
+    });
+
+    act(() => reply(xhrs[0], RUNTIME_UNAVAILABLE, false, 503));
+
+    expect(view.result.current.value.error).toBe(de.errors.codes.OCR_RUNTIME_UNAVAILABLE);
+    expect(view.result.current.value.error).not.toContain("remote-runtime-missing");
+    view.unmount();
+  });
+
+  it("pipeline batch: translates OCR_RUNTIME_UNAVAILABLE instead of showing server English", async () => {
+    const files = [
+      new File([new ArrayBuffer(16)], "a.pdf", { type: "application/pdf" }),
+      new File([new ArrayBuffer(16)], "b.pdf", { type: "application/pdf" }),
+    ];
+    useFileStore.getState().setFiles(files);
+    const view = await renderInDe(() => usePipelineProcessor());
+    act(() => {
+      void view.result.current.value.processAll(files, [
+        { id: "s1", toolId: "ocr", settings: { quality: "best" } },
+      ]);
+    });
+
+    act(() => reply(xhrs[0], RUNTIME_UNAVAILABLE, true, 503));
+
+    await vi.waitFor(
+      () => expect(view.result.current.value.error).toBe(de.errors.codes.OCR_RUNTIME_UNAVAILABLE),
+      { timeout: 3_000 },
+    );
+    view.unmount();
+  });
+});
 
 describe("feature-incompatible errors are translated (#1438)", () => {
   it("has the message key in en, naming the {feature} placeholder", () => {
