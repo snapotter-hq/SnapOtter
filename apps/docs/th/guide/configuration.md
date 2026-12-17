@@ -1,7 +1,7 @@
 ---
 description: "ตัวแปรสภาพแวดล้อมทั้งหมดของ SnapOtter พร้อมค่าเริ่มต้น กำหนดค่าการยืนยันตัวตน พื้นที่จัดเก็บ โมเดล AI การวิเคราะห์ข้อมูล และอื่น ๆ"
-i18n_source_hash: 55a91478e3ca
-i18n_provenance: machine
+i18n_source_hash: 8b7848526fba
+i18n_provenance: human
 i18n_output_hash: a3362fd136b0
 i18n_hash_version: 2
 ---

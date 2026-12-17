@@ -1,7 +1,7 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 55a91478e3ca
-i18n_provenance: machine
+i18n_source_hash: 8b7848526fba
+i18n_provenance: human
 i18n_output_hash: 9f91db8dcce8
 i18n_hash_version: 2
 ---

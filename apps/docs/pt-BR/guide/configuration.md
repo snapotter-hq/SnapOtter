@@ -1,7 +1,7 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: 55a91478e3ca
-i18n_provenance: machine
+i18n_source_hash: 8b7848526fba
+i18n_provenance: human
 i18n_output_hash: 0ae9fc152e11
 i18n_hash_version: 2
 ---

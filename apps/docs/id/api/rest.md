@@ -1,7 +1,7 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: bafc3d0e7a64
-i18n_provenance: machine
+i18n_source_hash: bd1f901d7533
+i18n_provenance: human
 i18n_output_hash: 75ab17d1c631
 i18n_hash_version: 2
 ---

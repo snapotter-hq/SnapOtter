@@ -1,7 +1,7 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 55a91478e3ca
-i18n_provenance: machine
+i18n_source_hash: 8b7848526fba
+i18n_provenance: human
 i18n_output_hash: 519981f145b8
 i18n_hash_version: 2
 ---

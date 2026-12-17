@@ -1,7 +1,7 @@
 ---
 description: "Усі змінні середовища SnapOtter зі значеннями за замовчуванням. Налаштування автентифікації, сховища, моделей ШІ, аналітики та іншого."
-i18n_source_hash: 55a91478e3ca
-i18n_provenance: machine
+i18n_source_hash: 8b7848526fba
+i18n_provenance: human
 i18n_output_hash: dcd2fdec7efe
 i18n_hash_version: 2
 ---
