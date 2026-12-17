@@ -310,8 +310,10 @@ export type FeatureGateReason = "not-installed" | "remote-bundle-missing" | "rem
  * Follows the same table as runWithRemoteOffload so ingress and the bridge
  * agree: a reachable worker without the bundle sends the job here only when
  * AI_REMOTE_FALLBACK allows it, and a worker that does not answer is an outage
- * rather than a missing local install. Reads the cached capabilities only, so
- * callers refresh them before a decision that matters.
+ * rather than a missing local install. Accurate OCR walks the same table with
+ * the worker's runtime in place of a bundle, which is how runOcrRuntime
+ * decides (#6465). Reads the cached capabilities only, so callers refresh them
+ * before a decision that matters.
  */
 export function getFeatureGateReason(
   bundleId: string,
@@ -319,14 +321,10 @@ export function getFeatureGateReason(
 ): FeatureGateReason | null {
   const local = isLocalFeatureInstalled(bundleId);
   if (options?.includeRemote === false) return local ? null : "not-installed";
-  // Accurate OCR has its own remote runtime gate (#6425).
-  if (bundleId === "ocr") {
-    return local || isRemoteFeatureInstalled(bundleId) ? null : "not-installed";
-  }
   const remoteCaps = safeGetRemoteAiCapabilities();
   if (!remoteCaps) return local ? null : "not-installed";
   if (remoteCaps.reachable) {
-    if (remoteCaps.installedBundles.has(bundleId)) return null;
+    if (isRemoteFeatureInstalled(bundleId)) return null;
     if (safeGetRemoteAiFallback() === "none") return "remote-bundle-missing";
     return local ? null : "not-installed";
   }
@@ -370,9 +368,14 @@ export function featureGateErrorFields(bundleId: string): {
   };
 }
 
-function remoteFeatureStateError(bundleId: string): string | null {
-  const reason = getFeatureGateReason(bundleId);
+function remoteFeatureStateError(
+  bundleId: string,
+  reason: FeatureGateReason | null,
+): string | null {
   if (reason === "remote-bundle-missing") {
+    if (bundleId === "ocr") {
+      return "The remote AI worker has no Accurate OCR runtime and AI_REMOTE_FALLBACK=none blocks local fallback; Fast OCR remains available";
+    }
     const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
     return `The remote AI worker does not have the ${name} bundle and AI_REMOTE_FALLBACK=none blocks local fallback`;
   }
@@ -1706,6 +1709,12 @@ export function getFeatureStates(): FeatureBundleState[] {
   const remoteCaps = safeGetRemoteAiCapabilities();
   const remoteBundles = remoteCaps?.reachable ? remoteCaps.bundles : null;
   const remoteOcrRuntime = safeGetRemoteOcrRuntime();
+  // Read once, so the OCR error and the tiers offered below cannot disagree.
+  const ocrGateReason = getFeatureGateReason("ocr");
+  // A runtime installed here that the remote gate refuses must not offer its
+  // tiers: ingress and the dispatcher turn those jobs away.
+  const ocrQualitiesHere =
+    ocrCapability.available && ocrGateReason === null ? ocrCapability.qualities : [];
 
   return Object.values(FEATURE_BUNDLES).map((bundle) => {
     // The legacy ledger is authoritative for legacy bundles only. OCR v3 is
@@ -1782,8 +1791,11 @@ export function getFeatureStates(): FeatureBundleState[] {
     // this bundle cannot run, even when it is installed on this host. An
     // installed bundle that still cannot run reports error so callers do not
     // treat the tool as available.
-    if (bundle.id !== "ocr" && !error && (status === "not_installed" || status === "installed")) {
-      const remoteError = remoteFeatureStateError(bundle.id);
+    if (!error && (status === "not_installed" || status === "installed")) {
+      const remoteError = remoteFeatureStateError(
+        bundle.id,
+        bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id),
+      );
       if (remoteError) {
         error = remoteError;
         if (status === "installed") status = "error";
@@ -1877,7 +1889,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,
       healthyGeneration: ocrCapability.available ? ocrCapability.descriptor.generation : null,
-      availableQualities: ["fast", ...(ocrCapability.available ? ocrCapability.qualities : [])],
+      availableQualities: ["fast", ...ocrQualitiesHere],
       requiredMemoryBytes: requiredOcrMemoryBytes,
       effectiveMemoryBytes: effectiveOcrMemoryBytes,
       ...hostUnsupported,

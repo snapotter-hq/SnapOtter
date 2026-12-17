@@ -1,0 +1,390 @@
+import { randomUUID } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { APP_VERSION } from "@snapotter/shared";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+// Issue #6465: the OCR bundle gate kept the local-or-remote check after #6425,
+// so the MCP catalog and GET /api/v1/features called Accurate OCR installed in
+// setups where the dispatcher refuses the job.
+
+const OCR_TARGET = "linux-amd64-cpu-py312";
+
+const WORKER_RUNTIME = {
+  available: true,
+  protocolVersion: 1,
+  generation: "gen-remote",
+  artifactVersion: "1.2.3",
+  target: OCR_TARGET,
+  qualities: ["balanced"],
+  providers: ["CUDAExecutionProvider"],
+  models: ["pp-ocrv5-server-det"],
+  searchablePdf: true,
+  snapotterVersion: APP_VERSION,
+};
+
+const LOCAL_RUNTIME = {
+  available: true,
+  status: "ready",
+  qualities: ["balanced", "best"],
+  providers: ["CPUExecutionProvider"],
+  installedLanguages: [],
+  searchablePdf: true,
+  descriptor: { generation: "gen-local", artifact: { target: OCR_TARGET, version: "9.9.9" } },
+};
+
+const LOCAL_MISSING = {
+  available: false,
+  status: "missing",
+  reason: "descriptor-missing",
+  qualities: [],
+  providers: [],
+};
+
+type WorkerState = "runtime" | "no-runtime" | "down";
+type Fallback = "local" | "none";
+
+describe("OCR bundle gate with a remote AI worker (#6465)", () => {
+  let tempDir: string;
+  let ocrRuntime: Record<string, unknown>;
+  const closers: Array<() => Promise<void>> = [];
+
+  beforeEach(async () => {
+    tempDir = mkdtempSync(join(tmpdir(), "snapotter-ocr-remote-gate-"));
+    mkdirSync(join(tempDir, "ai"), { recursive: true });
+    const manifestPath = join(tempDir, "feature-manifest.json");
+    writeFileSync(manifestPath, JSON.stringify({ bundles: {} }));
+    ocrRuntime = { available: false, reason: "not-installed" };
+
+    const server = createServer((req, res) => {
+      if (req.url !== "/v1/capabilities") {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          protocolVersion: 1,
+          profile: "ai",
+          bundles: {},
+          installedBundles: [],
+          gpu: true,
+          gpuFrameworks: { torch: false, onnx: true, ctranslate2: false },
+          ocrRuntime,
+        }),
+      );
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    closers.push(
+      () =>
+        new Promise<void>((done) => {
+          server.closeAllConnections();
+          server.close(() => done());
+        }),
+    );
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+
+    vi.stubEnv("DATA_DIR", tempDir);
+    vi.stubEnv("FEATURE_MANIFEST_PATH", manifestPath);
+    vi.stubEnv("AI_REMOTE_URL", `http://127.0.0.1:${port}`);
+    vi.stubEnv("AI_REMOTE_TOKEN", `ocr-gate-${randomUUID()}`);
+    vi.stubEnv("AI_REMOTE_CONNECT_TIMEOUT_MS", "2000");
+    vi.stubEnv("AI_REMOTE_FALLBACK", "local");
+    vi.resetModules();
+  });
+
+  afterEach(async () => {
+    for (const close of closers.splice(0)) await close();
+    vi.doUnmock("@snapotter/ai");
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    rmSync(tempDir, { recursive: true, force: true });
+  });
+
+  /**
+   * No test host has an Accurate OCR pack, and what a host without one reports
+   * depends on its OS and memory, so both local answers are stubbed in.
+   */
+  function stubLocalRuntime(installed: boolean): void {
+    vi.doMock("@snapotter/ai", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("@snapotter/ai")>()),
+      getOcrRuntimeCapability: () => (installed ? LOCAL_RUNTIME : LOCAL_MISSING),
+      selectOcrRuntimeTarget: () => OCR_TARGET,
+      getOcrRuntimeEffectiveMemoryBytes: () => 16 * 1024 ** 3,
+    }));
+  }
+
+  async function load(worker: WorkerState = "no-runtime", options?: { probe?: boolean }) {
+    if (worker === "runtime") ocrRuntime = WORKER_RUNTIME;
+    const bridge = await import("../../../packages/ai/src/bridge.js");
+    const capability = await import("../../../apps/api/src/lib/ocr-capability.js");
+    const featureStatus = await import("../../../apps/api/src/lib/feature-status.js");
+    bridge.resetRemoteAiStateForTests();
+    featureStatus.invalidateCache();
+    if (worker === "down") for (const close of closers.splice(0)) await close();
+    if (options?.probe !== false) await bridge.refreshRemoteAiCapabilities({ force: true });
+    const ocrState = () => featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+    return { capability, featureStatus, ocrState };
+  }
+
+  it("refuses when the worker has no runtime and fallback is off, even with a runtime here", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(true);
+    const { capability, featureStatus, ocrState } = await load("no-runtime");
+
+    expect(capability.readOcrCapability()).toMatchObject({
+      available: false,
+      reason: "remote-runtime-missing",
+    });
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-bundle-missing");
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    // The local install itself is still there for the installer and preload.
+    expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(true);
+    expect(featureStatus.isLocalFeatureInstalled("ocr")).toBe(true);
+    expect(featureStatus.featureGateErrorFields("ocr")).toEqual({
+      compatibilityReason: "remote-bundle-missing",
+      guidance: expect.stringContaining("AI_REMOTE_FALLBACK=local"),
+    });
+
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: expect.stringMatching(/remote AI worker.*Accurate OCR.*AI_REMOTE_FALLBACK=none/),
+      installedVersion: "9.9.9",
+      availableQualities: ["fast"],
+    });
+  });
+
+  it("keeps the OCR tools themselves available, since Fast OCR needs no pack", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(true);
+    const { featureStatus } = await load("no-runtime");
+
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    expect(featureStatus.isToolInstalled("ocr")).toBe(true);
+    expect(featureStatus.isToolInstalled("ocr-pdf")).toBe(true);
+    expect(featureStatus.getFirstMissingBundleForTool("ocr")).toBeNull();
+  });
+
+  it("runs here when the worker has no runtime and fallback is on", async () => {
+    stubLocalRuntime(true);
+    const { capability, featureStatus, ocrState } = await load("no-runtime");
+
+    expect(capability.readOcrCapability()).toMatchObject({ available: true });
+    expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+    expect(featureStatus.featureGateErrorFields("ocr")).toEqual({});
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      error: null,
+      installedVersion: "9.9.9",
+      healthyGeneration: "gen-local",
+      availableQualities: ["fast", "balanced", "best"],
+    });
+  });
+
+  it("names the worker when neither side has a runtime and fallback is off", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(false);
+    const { featureStatus, ocrState } = await load("no-runtime");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-bundle-missing");
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    expect(ocrState()).toMatchObject({
+      status: "not_installed",
+      error: expect.stringMatching(/remote AI worker.*Accurate OCR.*AI_REMOTE_FALLBACK=none/),
+      installedVersion: null,
+      availableQualities: ["fast"],
+    });
+  });
+
+  it("reads as an ordinary missing pack when neither side has a runtime and fallback is on", async () => {
+    stubLocalRuntime(false);
+    const { featureStatus, ocrState } = await load("no-runtime");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("not-installed");
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    expect(featureStatus.featureGateErrorFields("ocr")).toEqual({});
+    expect(ocrState()).toMatchObject({
+      status: "not_installed",
+      error: null,
+      availableQualities: ["fast"],
+    });
+  });
+
+  it("runs here when the worker is down and fallback is on", async () => {
+    stubLocalRuntime(true);
+    const { featureStatus, ocrState } = await load("down");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      error: null,
+      availableQualities: ["fast", "balanced", "best"],
+    });
+  });
+
+  it("reports the outage when the worker is down and fallback is off, even with a runtime here", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(true);
+    const { featureStatus, ocrState } = await load("down");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-unreachable");
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(true);
+    expect(featureStatus.featureGateErrorFields("ocr")).toEqual({
+      compatibilityReason: "remote-unreachable",
+      guidance: expect.stringMatching(/unreachable.*AI_REMOTE_URL and AI_REMOTE_TOKEN/),
+    });
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: expect.stringMatching(/remote AI worker is unreachable/),
+      availableQualities: ["fast"],
+    });
+  });
+
+  it.each<Fallback>(["local", "none"])(
+    "reports the outage, not a missing pack, when the worker is down and nothing is installed here (fallback %s)",
+    async (fallback) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      stubLocalRuntime(false);
+      const { capability, featureStatus, ocrState } = await load("down");
+
+      expect(capability.readOcrCapability()).toMatchObject({
+        available: false,
+        reason: "remote-unreachable",
+      });
+      expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-unreachable");
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+      expect(ocrState()).toMatchObject({
+        status: "not_installed",
+        error: expect.stringMatching(/remote AI worker is unreachable/),
+        availableQualities: ["fast"],
+      });
+    },
+  );
+
+  it.each<Fallback>(["local", "none"])(
+    "counts the worker's runtime as installed whatever this host has (fallback %s)",
+    async (fallback) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      stubLocalRuntime(false);
+      const { featureStatus, ocrState } = await load("runtime");
+
+      expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+      expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(false);
+      expect(ocrState()).toMatchObject({
+        status: "installed",
+        error: null,
+        installedVersion: "1.2.3",
+        healthyGeneration: "gen-remote",
+        availableQualities: ["fast", "balanced"],
+      });
+    },
+  );
+
+  it.each<Fallback>(["local", "none"])(
+    "stays installed when this host and the worker both have a runtime (fallback %s)",
+    async (fallback) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      stubLocalRuntime(true);
+      const { featureStatus, ocrState } = await load("runtime");
+
+      expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+      expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(true);
+      // Which runtime's version and tiers this state should describe is #6481.
+      expect(ocrState()).toMatchObject({ status: "installed", error: null });
+    },
+  );
+
+  it("treats a worker runtime built for another SnapOtter version as no runtime", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(true);
+    ocrRuntime = { ...WORKER_RUNTIME, snapotterVersion: "0.0.1" };
+    const { featureStatus, ocrState } = await load("no-runtime");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-bundle-missing");
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    expect(ocrState()).toMatchObject({ status: "error", availableQualities: ["fast"] });
+  });
+
+  it("answers from this host until the worker has been probed", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(true);
+    const { capability, featureStatus, ocrState } = await load("no-runtime", { probe: false });
+
+    expect(capability.readOcrCapability()).toMatchObject({ available: true });
+    expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      error: null,
+      availableQualities: ["fast", "balanced", "best"],
+    });
+  });
+
+  it("keeps a failed local install's error ahead of the worker outage", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubLocalRuntime(false);
+    const { featureStatus, ocrState } = await load("down");
+    featureStatus.setInstallProgress("ocr", null, "pack download failed");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-unreachable");
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: "pack download failed",
+      availableQualities: ["fast"],
+    });
+  });
+
+  it.each([true, false])(
+    "answers from this host alone when no worker is configured (runtime here: %s)",
+    async (installed) => {
+      vi.stubEnv("AI_REMOTE_URL", "");
+      vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+      stubLocalRuntime(installed);
+      const { featureStatus, ocrState } = await load("no-runtime");
+
+      expect(featureStatus.getFeatureGateReason("ocr")).toBe(installed ? null : "not-installed");
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(installed);
+      expect(ocrState()).toMatchObject({
+        status: installed ? "installed" : "not_installed",
+        error: null,
+        availableQualities: installed ? ["fast", "balanced", "best"] : ["fast"],
+      });
+    },
+  );
+
+  // The one row where the gate and the ingress view differ on purpose: ingress
+  // admits the job and the dispatcher raises the worker outage as its own 503.
+  const DISPATCHER_OWNS_REFUSAL = "down/none/true";
+
+  const rows: Array<[WorkerState, Fallback, boolean]> = [];
+  for (const worker of ["runtime", "no-runtime", "down"] as const) {
+    for (const fallback of ["local", "none"] as const) {
+      for (const installed of [true, false]) rows.push([worker, fallback, installed]);
+    }
+  }
+
+  it.each(rows)(
+    "agrees with readOcrCapability (worker %s, fallback %s, runtime here: %s)",
+    async (worker, fallback, installed) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+      stubLocalRuntime(installed);
+      const { capability, featureStatus } = await load(worker);
+
+      const gateAllows = featureStatus.isFeatureInstalled("ocr");
+      const ingressAllows = capability.readOcrCapability().available;
+      if (`${worker}/${fallback}/${installed}` === DISPATCHER_OWNS_REFUSAL) {
+        expect({ gateAllows, ingressAllows }).toEqual({ gateAllows: false, ingressAllows: true });
+        return;
+      }
+      expect(gateAllows).toBe(ingressAllows);
+    },
+  );
+});
