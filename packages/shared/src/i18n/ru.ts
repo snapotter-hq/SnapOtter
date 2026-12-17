@@ -7171,6 +7171,8 @@ export const ru: TranslationKeys = {
       MFA_EXPIRED: "Срок проверки истёк. Начните заново.",
       ENGINE_UNAVAILABLE:
         "Этот обработчик сейчас недоступен. Повторите попытку через минуту или выберите другой инструмент.",
+      "ai-remote-ocr-busy":
+        "Очередь Accurate OCR удалённого AI-воркера заполнена. Повторите попытку через минуту или увеличьте AI_REMOTE_MAX_OCR_QUEUE на воркере.",
       "ai-remote-ocr-input-too-large":
         "Входные данные Accurate OCR превысили ограничение пикселей удалённого AI-воркера. Увеличьте MAX_OCR_INPUT_PIXELS на воркере.",
       "ai-remote-ocr-too-many-pages":

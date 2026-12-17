@@ -60,6 +60,10 @@ describe("docker/docker-compose-ai-worker.yml", () => {
     );
   });
 
+  it("forwards the accurate OCR queue limit with the server default", () => {
+    expect(env().get("AI_REMOTE_MAX_OCR_QUEUE")).toBe("${AI_REMOTE_MAX_OCR_QUEUE:-8}");
+  });
+
   it("uses the entrypoint's default worker port", () => {
     const lib = readFileSync(resolve(root, "docker/embedded-lib.sh"), "utf8");
     expect(lib).toMatch(/^AI_WORKER_DEFAULT_PORT=13590$/m);

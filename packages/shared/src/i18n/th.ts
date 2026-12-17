@@ -6928,6 +6928,8 @@ export const th: TranslationKeys = {
       USER_DISABLED: "บัญชีนี้ถูกปิดใช้งาน ขอให้ผู้ดูแลเซิร์ฟเวอร์เปิดใช้งานบัญชีอีกครั้ง",
       MFA_EXPIRED: "การยืนยันตัวตนหมดอายุ เริ่มใหม่อีกครั้ง",
       ENGINE_UNAVAILABLE: "เอนจินประมวลผลนี้ไม่พร้อมใช้งานในขณะนี้ ลองอีกครั้งในอีกสักครู่ หรือเลือกเครื่องมืออื่น",
+      "ai-remote-ocr-busy":
+        "คิว Accurate OCR ของ worker AI ระยะไกลเต็มแล้ว ลองอีกครั้งในอีกสักครู่หรือเพิ่ม AI_REMOTE_MAX_OCR_QUEUE บน worker",
       "ai-remote-ocr-input-too-large":
         "อินพุต Accurate OCR เกินขีดจำกัดพิกเซลของเวิร์กเกอร์ AI ระยะไกล โปรดเพิ่ม MAX_OCR_INPUT_PIXELS บนเวิร์กเกอร์",
       "ai-remote-ocr-too-many-pages":

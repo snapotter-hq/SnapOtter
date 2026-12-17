@@ -41,6 +41,8 @@ services:
       - AI_PRELOAD_BUNDLES=${AI_PRELOAD_BUNDLES:-}
       # Largest request (inputs plus framing) the worker accepts, in bytes.
       - AI_REMOTE_MAX_REQUEST_BYTES=${AI_REMOTE_MAX_REQUEST_BYTES:-536870912}
+      # Accurate OCR requests allowed to wait behind the one running (0 = unlimited).
+      - AI_REMOTE_MAX_OCR_QUEUE=${AI_REMOTE_MAX_OCR_QUEUE:-8}
       # Seconds an unused model stays loaded on the GPU (0 = auto, 600). Raise it
       # to keep models warm across longer gaps between requests.
       - AI_SESSION_IDLE_TIMEOUT=${AI_SESSION_IDLE_TIMEOUT:-0}

@@ -285,6 +285,8 @@ describe("engine resolvers treat an empty override as unset", () => {
  * named here with the reason it cannot be.
  */
 const NOT_FORWARDED: Record<string, string> = {
+  AI_REMOTE_MAX_OCR_QUEUE:
+    "worker-only; read by remote_server.py in docker-compose-ai-worker.yml, not the app container",
   HOST: "the image binds every interface, and narrowing it breaks the published port mapping",
   LOG_DIR: "the image fixes /data/logs inside the /data volume",
   FILES_STORAGE_PATH: "the image fixes /data/files inside the /data volume",

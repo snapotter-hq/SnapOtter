@@ -67,6 +67,7 @@ DEFAULT_TIMEOUT_S = 600.0
 MIN_TIMEOUT_S = 1.0
 MAX_TIMEOUT_S = 24 * 60 * 60.0
 DEFAULT_IDLE_TIMEOUT_S = 600.0
+DEFAULT_MAX_QUEUE = 8
 TERMINATION_GRACE_S = 1.0
 POLL_INTERVAL_S = 0.25
 SHARED_STATE_DIRECTORY_MODE = 0o2770
@@ -706,7 +707,9 @@ class OcrWorker:
     active runtime changes underneath it.
     """
 
-    def __init__(self, ai_dir: str | os.PathLike[str]) -> None:
+    def __init__(
+        self, ai_dir: str | os.PathLike[str], *, max_queue: int = DEFAULT_MAX_QUEUE
+    ) -> None:
         self._ai_dir = os.path.abspath(os.fspath(ai_dir))
         self._lock = threading.Lock()
         self._child: _Child | None = None
@@ -714,6 +717,26 @@ class OcrWorker:
         self._epoch = 0
         self._closed = False
         self._last_warning: str | None = None
+        # One running request plus max_queue waiting requests. 0 is unlimited.
+        self._max_queue = max(0, max_queue)
+        self._admission_lock = threading.Lock()
+        self._admitted = 0
+
+    def admit(self) -> bool:
+        """Reserve a queue slot for a request before its body is staged."""
+        with self._admission_lock:
+            if self._max_queue > 0 and self._admitted >= self._max_queue + 1:
+                return False
+            self._admitted += 1
+            return True
+
+    def release(self) -> None:
+        """Free a slot reserved by ``admit``, once the request stops waiting or running."""
+        with self._admission_lock:
+            if self._admitted == 0:
+                _warn("Accurate OCR admission accounting underflowed")
+                return
+            self._admitted -= 1
 
     def capability(self) -> dict[str, Any]:
         try:

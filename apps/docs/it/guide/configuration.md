@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: 63a343bd50ae
+i18n_output_hash: d8b7b0e7a2d6
 i18n_hash_version: 2
 ---
 
@@ -183,6 +183,7 @@ Imposta queste variabili sul worker:
 | `AI_REMOTE_PORT` | `13590` | Porta su cui il worker è in ascolto. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Indirizzo su cui il worker è in ascolto all'interno del container. Imposta `127.0.0.1` per accettare solo connessioni dalla stessa macchina, il che elimina anche l'obbligo del token. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Dimensione massima di una richiesta, in byte, accettata dal worker, file di input inclusi. Le richieste più grandi ricevono un errore 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Richieste Accurate OCR consentite in attesa dietro quella in esecuzione sul worker. Oltre questo limite il worker risponde `503` prima di preparare il caricamento e il server usa il proprio runtime quando `AI_REMOTE_FALLBACK` lo consente. Imposta 0 per nessun limite alla coda. |
 | `AI_PRELOAD_BUNDLES` | (vuoto) | Installa questi bundle di funzionalità IA sul worker prima che accetti richieste, senza database né accesso amministratore. Imposta `all` o un elenco di ID separati da virgole dalla [tabella dei bundle](/it/api/ai#feature-bundles). I bundle già installati vengono saltati. Il worker salta `ocr`, perché il runtime OCR accurato ha un proprio programma di installazione, che questa impostazione non esegue. |
 
 Per avviare un worker su una macchina con GPU NVIDIA, scarica `docker/docker-compose-ai-worker.yml` dalla release che usi, inserisci `AI_REMOTE_TOKEN` e `AI_PRELOAD_BUNDLES` in un file `.env` accanto ad esso e avvialo con `docker compose -f docker-compose-ai-worker.yml up -d`. Poi imposta `AI_REMOTE_URL` e lo stesso `AI_REMOTE_TOKEN` sul tuo server SnapOtter e riavvialo. Il worker risponde a `GET /livez` senza token, ed è ciò che usa il suo health check.

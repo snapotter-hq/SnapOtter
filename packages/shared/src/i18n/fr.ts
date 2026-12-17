@@ -7170,6 +7170,8 @@ export const fr: TranslationKeys = {
       MFA_EXPIRED: "Votre vérification a expiré. Recommencez.",
       ENGINE_UNAVAILABLE:
         "Ce moteur de traitement n'est pas disponible pour le moment. Réessayez dans un instant, ou choisissez un autre outil.",
+      "ai-remote-ocr-busy":
+        "La file d'attente d'Accurate OCR du worker IA distant est pleine. Réessayez dans un instant ou augmentez AI_REMOTE_MAX_OCR_QUEUE sur le worker.",
       "ai-remote-ocr-input-too-large":
         "L'entrée d'Accurate OCR a dépassé la limite de pixels du worker IA distant. Augmentez MAX_OCR_INPUT_PIXELS sur le worker.",
       "ai-remote-ocr-too-many-pages":

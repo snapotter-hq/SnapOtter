@@ -7143,6 +7143,8 @@ export const nl: TranslationKeys = {
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
       ENGINE_UNAVAILABLE:
         "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
+      "ai-remote-ocr-busy":
+        "De Accurate OCR-wachtrij van de externe AI-worker is vol. Probeer het zo opnieuw of verhoog AI_REMOTE_MAX_OCR_QUEUE op de worker.",
       "ai-remote-ocr-input-too-large":
         "De invoer van Accurate OCR heeft de pixellimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_INPUT_PIXELS op de worker.",
       "ai-remote-ocr-too-many-pages":

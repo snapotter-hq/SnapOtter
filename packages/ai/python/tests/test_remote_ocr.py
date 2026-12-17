@@ -6,6 +6,7 @@ that speaks the JSON-lines worker protocol. Everything else is the real
 remote_ocr and remote_server code.
 """
 
+import contextlib
 import errno
 import fcntl
 import hashlib
@@ -58,6 +59,10 @@ for line in iter(sys.stdin.readline, ""):
     if mode == "sleep":
         open("busy", "w").close()
         time.sleep(300)
+    if mode == "park":
+        open("busy", "w").close()
+        while not os.path.exists("release"):
+            time.sleep(0.02)
     if mode == "crash":
         sys.stderr.write("model file is corrupt\n")
         sys.stderr.flush()
@@ -228,8 +233,8 @@ def active(runtime):
     return runtime
 
 
-@pytest.fixture
-def server(runtime, monkeypatch):
+@contextlib.contextmanager
+def _running_server(runtime, monkeypatch):
     monkeypatch.setattr(gpu, "gpu_available", lambda: False)
     monkeypatch.setattr(gpu, "gpu_frameworks_available", lambda: {})
     # Must never reach the OCR child: its environment is built from scratch.
@@ -251,6 +256,12 @@ def server(runtime, monkeypatch):
         instance.shutdown()
         instance.server_close()
         thread.join(timeout=5)
+
+
+@pytest.fixture
+def server(runtime, monkeypatch):
+    with _running_server(runtime, monkeypatch) as instance:
+        yield instance
 
 
 def _png(width=4, height=4):
@@ -663,6 +674,169 @@ def test_enforces_its_own_page_limit(server, active, monkeypatch):
     assert result["settings"]["maxPages"] == 2
     _, result, _ = _ok(_ocr_pdf(server, {"quality": "best", "maxPages": 1}, pages=1))
     assert result["settings"]["maxPages"] == 1
+
+
+def _record_staged_files(monkeypatch):
+    staged = []
+    stage_file = remote_server.RemoteAiRequestHandler._stage_file
+
+    def recording_stage(handler, dest_path, size):
+        stage_file(handler, dest_path, size)
+        staged.append(dest_path)
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", recording_stage)
+    return staged
+
+
+def test_the_default_queue_limit_allows_one_running_and_eight_waiting(tmp_path):
+    worker = remote_ocr.OcrWorker(tmp_path)
+    slots = remote_ocr.DEFAULT_MAX_QUEUE + 1
+    assert [worker.admit() for _ in range(slots)] == [True] * slots
+    assert worker.admit() is False
+    worker.release()
+    assert worker.admit() is True
+    for _ in range(slots):
+        worker.release()
+
+
+def test_caps_queued_ocr_requests_with_503_busy(active, monkeypatch):
+    monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "1")
+    staged = _record_staged_files(monkeypatch)
+    with _running_server(active, monkeypatch) as server:
+        results = {}
+
+        def parked(key):
+            results[key] = _ocr_image(server, {"quality": "best", "language": "park"})
+
+        first = threading.Thread(target=parked, args=("first",), daemon=True)
+        first.start()
+        _wait_until((active.root() / "busy").exists, "the first OCR request to start")
+
+        second = threading.Thread(target=parked, args=("second",), daemon=True)
+        second.start()
+        _wait_until(lambda: len(staged) >= 2, "the second request to stage and queue")
+
+        third = _ocr_image(server, {"quality": "best"}, timeoutMs=1000)
+        body = _error(third, 503)
+        assert body["error"] == "ocr_busy"
+        assert len(staged) == 2
+
+        (active.root() / "release").write_text("go")
+        first.join(timeout=WAIT_S)
+        second.join(timeout=WAIT_S)
+        assert not first.is_alive() and not second.is_alive()
+        _ok(results["first"])
+        _ok(results["second"])
+        # The waiting slot is released when the requests finish.
+        _ok(_ocr_image(server, {"quality": "best"}))
+        assert len(staged) == 3
+
+
+def test_a_busy_refusal_early_in_a_large_upload_still_reaches_the_client(active, monkeypatch):
+    monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "1")
+    staged = _record_staged_files(monkeypatch)
+    with _running_server(active, monkeypatch) as server:
+        results = {}
+
+        def parked(key):
+            results[key] = _ocr_image(server, {"quality": "best", "language": "park"})
+
+        first = threading.Thread(target=parked, args=("first",), daemon=True)
+        first.start()
+        _wait_until((active.root() / "busy").exists, "the first OCR request to start")
+        second = threading.Thread(target=parked, args=("second",), daemon=True)
+        second.start()
+        _wait_until(lambda: len(staged) >= 2, "the second request to stage and queue")
+
+        connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=60)
+        try:
+            connection.request(
+                "POST", "/v1/ocr", body=_ocr_body(b"x" * (6 * 1024 * 1024)), headers=OCR_HEADERS
+            )
+            response = connection.getresponse()
+            assert response.status == 503
+            assert json.loads(response.read())["error"] == "ocr_busy"
+            assert len(staged) == 2
+        finally:
+            connection.close()
+            (active.root() / "release").write_text("go")
+            first.join(timeout=WAIT_S)
+            second.join(timeout=WAIT_S)
+        _ok(results["first"])
+        _ok(results["second"])
+
+
+def test_a_busy_refusal_is_sent_before_the_upload_finishes(active, monkeypatch):
+    monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "1")
+    staged = _record_staged_files(monkeypatch)
+    with _running_server(active, monkeypatch) as server:
+        results = {}
+
+        def parked(key):
+            results[key] = _ocr_image(server, {"quality": "best", "language": "park"})
+
+        first = threading.Thread(target=parked, args=("first",), daemon=True)
+        first.start()
+        _wait_until((active.root() / "busy").exists, "the first OCR request to start")
+        second = threading.Thread(target=parked, args=("second",), daemon=True)
+        second.start()
+        _wait_until(lambda: len(staged) >= 2, "the second request to stage and queue")
+
+        head = "".join(
+            f"{line}\r\n"
+            for line in (
+                "POST /v1/ocr HTTP/1.1",
+                "Host: worker",
+                *(f"{name}: {value}" for name, value in OCR_HEADERS.items()),
+                "Content-Length: 1048576",
+                "",
+            )
+        ).encode()
+        connection = socket.create_connection(
+            ("127.0.0.1", server.server_address[1]), timeout=10
+        )
+        try:
+            connection.sendall(head + b"x" * 1024)
+            raw = b""
+            while b"\r\n\r\n" not in raw:
+                piece = connection.recv(4096)
+                assert piece
+                raw += piece
+            assert raw.split(b"\r\n", 1)[0].split(b" ")[1] == b"503"
+            assert len(staged) == 2
+        finally:
+            connection.close()
+            (active.root() / "release").write_text("go")
+            first.join(timeout=WAIT_S)
+            second.join(timeout=WAIT_S)
+        _ok(results["first"])
+        _ok(results["second"])
+
+
+def test_zero_ocr_queue_limit_is_unlimited(active, monkeypatch):
+    monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "0")
+    staged = _record_staged_files(monkeypatch)
+    with _running_server(active, monkeypatch) as server:
+        results = {}
+
+        def parked(key):
+            results[key] = _ocr_image(server, {"quality": "best", "language": "park"})
+
+        first = threading.Thread(target=parked, args=("first",), daemon=True)
+        first.start()
+        _wait_until((active.root() / "busy").exists, "the first OCR request to start")
+
+        waiters = [threading.Thread(target=parked, args=(f"w{i}",), daemon=True) for i in range(3)]
+        for thread in waiters:
+            thread.start()
+        _wait_until(lambda: len(staged) >= 4, "all waiters to stage and queue")
+
+        (active.root() / "release").write_text("go")
+        for thread in [first, *waiters]:
+            thread.join(timeout=WAIT_S)
+            assert not thread.is_alive()
+        for key in ("first", "w0", "w1", "w2"):
+            _ok(results[key])
 
 
 def test_a_runtime_error_keeps_the_child(server, active):

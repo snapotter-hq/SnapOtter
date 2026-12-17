@@ -7184,6 +7184,8 @@ export const de: TranslationKeys = {
       MFA_EXPIRED: "Ihre Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
       ENGINE_UNAVAILABLE:
         "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar. Versuchen Sie es gleich noch einmal, oder wählen Sie ein anderes Werkzeug.",
+      "ai-remote-ocr-busy":
+        "Die Accurate-OCR-Warteschlange des entfernten KI-Workers ist voll. Versuchen Sie es in Kürze erneut oder erhöhen Sie AI_REMOTE_MAX_OCR_QUEUE auf dem Worker.",
       "ai-remote-ocr-input-too-large":
         "Die Eingabe von Accurate OCR hat das Pixellimit des entfernten KI-Workers überschritten. Erhöhen Sie MAX_OCR_INPUT_PIXELS auf dem Worker.",
       "ai-remote-ocr-too-many-pages":

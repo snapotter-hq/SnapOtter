@@ -7006,6 +7006,8 @@ export const en = {
       MFA_EXPIRED: "Your verification expired. Start again.",
       ENGINE_UNAVAILABLE:
         "This processing engine isn't available right now. Try again in a moment, or choose a different tool.",
+      "ai-remote-ocr-busy":
+        "The remote AI worker's Accurate OCR queue is full. Try again in a moment, or raise AI_REMOTE_MAX_OCR_QUEUE on the worker.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
       "ai-remote-ocr-too-many-pages":

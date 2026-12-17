@@ -48,6 +48,17 @@ export class RemoteOcrLimitExceededError extends Error {
   }
 }
 
+/**
+ * The worker's Accurate OCR queue is full (503 ocr_busy). Callers decide
+ * whether that should fall back to the local runtime.
+ */
+export class RemoteOcrBusyError extends Error {
+  constructor() {
+    super("Remote AI worker refused the Accurate OCR request (ocr_busy)");
+    this.name = "RemoteOcrBusyError";
+  }
+}
+
 interface RemoteOcrRequest {
   header: Record<string, unknown>;
   inputPaths: string[];
@@ -192,9 +203,10 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
  * any searchable-PDF pages written under the caller's own output directory.
  *
  * Throws RemoteAiUnreachableError when the worker cannot be reached,
- * RemoteAiBundleMissingError("ocr") when it has no usable runtime, and
+ * RemoteAiBundleMissingError("ocr") when it has no usable runtime,
  * RemoteOcrLimitExceededError when one of the worker's own OCR limits refused
- * the request. All three are signals callers use to decide on local fallback.
+ * the request, and RemoteOcrBusyError when its OCR queue is full. All four are
+ * signals callers use to decide on local fallback.
  */
 export async function executeRemoteOcr(
   config: RemoteAiConfig,
@@ -214,7 +226,10 @@ export async function executeRemoteOcr(
   });
 
   const refusal =
-    resp.statusCode === 409 || resp.statusCode === 413 || resp.statusCode === 504
+    resp.statusCode === 409 ||
+    resp.statusCode === 413 ||
+    resp.statusCode === 503 ||
+    resp.statusCode === 504
       ? workerError(resp)
       : {};
   // The runtime can be removed, replaced or found broken between the probe and
@@ -230,6 +245,10 @@ export async function executeRemoteOcr(
   // proxy in front of it carries no such code and means the worker is down.
   if (resp.statusCode === 504 && refusal.code === "ocr_runtime_timeout") {
     throw new SafeError("Python script timed out", { kind: "operational", code: "timeout" });
+  }
+  // A 503 the worker wrote itself is its OCR queue being full, not an outage.
+  if (resp.statusCode === 503 && refusal.code === "ocr_busy") {
+    throw new RemoteOcrBusyError();
   }
   if (resp.statusCode === 413 && isRemoteOcrLimitCode(refusal.code)) {
     throw new RemoteOcrLimitExceededError(refusal.code);

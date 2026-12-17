@@ -38,6 +38,9 @@ import session_cache  # noqa: E402
 BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
 DEFAULT_PORT = 13590
 DEFAULT_MAX_REQUEST_BYTES = 512 * 1024 * 1024
+# Requests allowed to wait behind the one Accurate OCR request that runs at a
+# time. 0 is unlimited.
+DEFAULT_MAX_OCR_QUEUE = remote_ocr.DEFAULT_MAX_QUEUE
 MAX_HEADER_BYTES = 1024 * 1024
 # How long one read of a request may wait for the client. It also closes a
 # kept-alive connection that sits idle, so it has to stay above the 5 seconds
@@ -367,6 +370,7 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         max_request_bytes: int,
         installed_path: str,
         read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
+        max_ocr_queue: int = DEFAULT_MAX_OCR_QUEUE,
     ) -> None:
         host = server_address[0]
         if ":" in host and not host.startswith("["):
@@ -376,7 +380,9 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.installed_path = installed_path
         self.read_timeout_s = read_timeout_s
         # installed.json sits at the top of the AI data dir, beside v3/.
-        self.ocr_worker = remote_ocr.OcrWorker(os.path.dirname(os.path.abspath(installed_path)))
+        self.ocr_worker = remote_ocr.OcrWorker(
+            os.path.dirname(os.path.abspath(installed_path)), max_queue=max_ocr_queue
+        )
         super().__init__(server_address, handler_cls)
 
     def server_close(self) -> None:
@@ -851,6 +857,27 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def _handle_ocr(self, content_length: int) -> None:
         worker = self._ai_server.ocr_worker
+        if not worker.admit():
+            self.close_connection = True
+            self._send_json(
+                503,
+                {
+                    "error": "ocr_busy",
+                    "message": "The worker's Accurate OCR queue is full",
+                },
+            )
+            # The refusal goes out before the upload is read, so a full queue
+            # does not wait on the body. Discard what is left only after that,
+            # keeping the socket open until the client can read the answer
+            # instead of losing it to a TCP reset.
+            self._drain_unread_body(content_length, whole=True)
+            return
+        try:
+            self._serve_ocr(worker, content_length)
+        finally:
+            worker.release()
+
+    def _serve_ocr(self, worker: remote_ocr.OcrWorker, content_length: int) -> None:
         responding = False
         try:
             header, header_len = self._read_frame_header(content_length)
@@ -969,6 +996,7 @@ def create_remote_server(
     max_request_bytes: int | None = None,
     installed_path: str | None = None,
     read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
+    max_ocr_queue: int | None = None,
 ) -> RemoteAiHTTPServer:
     cleaned_token = (token if token is not None else os.environ.get("AI_REMOTE_TOKEN", "")).strip()
     if not is_loopback_host(host) and not cleaned_token:
@@ -982,6 +1010,13 @@ def create_remote_server(
     )
     if max_bytes <= 0:
         max_bytes = DEFAULT_MAX_REQUEST_BYTES
+    max_queue = (
+        max_ocr_queue
+        if max_ocr_queue is not None and max_ocr_queue >= 0
+        else dispatcher._env_non_negative_int(
+            "AI_REMOTE_MAX_OCR_QUEUE", DEFAULT_MAX_OCR_QUEUE
+        )
+    )
 
     resolved_installed = installed_path or os.path.join(
         os.environ.get("DATA_DIR", "/data"), "ai", "installed.json"
@@ -997,6 +1032,7 @@ def create_remote_server(
         max_request_bytes=max_bytes,
         installed_path=resolved_installed,
         read_timeout_s=read_timeout_s,
+        max_ocr_queue=max_queue,
     )
 
 

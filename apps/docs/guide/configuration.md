@@ -179,6 +179,7 @@ Set these on the worker:
 | `AI_REMOTE_PORT` | `13590` | Port the worker listens on. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Address the worker listens on inside the container. Set `127.0.0.1` to accept only connections from the same machine, which also lifts the token requirement. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Largest request the worker accepts, in bytes, input files included. Larger requests get a 413 error. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Accurate OCR requests allowed to wait behind the one running on the worker. Past this the worker answers `503` before staging the upload, and the server falls back to its own runtime when `AI_REMOTE_FALLBACK` allows. Set to 0 for no queue limit. |
 | `AI_PRELOAD_BUNDLES` | (empty) | Installs these AI feature bundles on the worker before it accepts requests, without a database or an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). Bundles that are already installed are skipped. The worker skips `ocr`, because the accurate OCR runtime has its own installer, which this setting does not run. |
 
 To start a worker on an NVIDIA GPU machine, download `docker/docker-compose-ai-worker.yml` from the release you run, put `AI_REMOTE_TOKEN` and `AI_PRELOAD_BUNDLES` in a `.env` file next to it, and start it with `docker compose -f docker-compose-ai-worker.yml up -d`. Then set `AI_REMOTE_URL` and the same `AI_REMOTE_TOKEN` on your SnapOtter server and restart it. The worker answers `GET /livez` without a token, which is what its health check uses.
