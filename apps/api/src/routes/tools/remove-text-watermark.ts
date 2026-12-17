@@ -104,7 +104,7 @@ async function restoreAlpha(erased: Buffer, source: Buffer): Promise<Buffer> {
     .raw()
     .toBuffer({ resolveWithObject: true });
   // Sharp applies removeAlpha after joinChannel in one pipeline, so strip first.
-  const rgb = await sharp(erased).removeAlpha().toBuffer();
+  const rgb = await sharp(erased).removeAlpha().png().toBuffer();
   return sharp(rgb)
     .joinChannel(data, { raw: { width: info.width, height: info.height, channels: 1 } })
     .png()
