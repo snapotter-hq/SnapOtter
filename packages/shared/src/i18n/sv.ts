@@ -6426,6 +6426,7 @@ export const sv: TranslationKeys = {
       sizeOnDisk: "{size} på disk",
       installed: "Installerad",
       notInstalled: "Inte installerad",
+      notPublished: "Inte publicerad än",
       queued: "I kö",
       install: "Installera",
       repair: "Reparera",

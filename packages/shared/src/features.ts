@@ -42,6 +42,8 @@ export interface FeatureBundleState {
   status: FeatureStatus;
   installedVersion: string | null;
   estimatedSize: string;
+  /** True while the bundle is defined ahead of its first published archive. */
+  pendingPublication?: boolean;
   // Real download / on-disk sizes for THIS host's architecture, read from the
   // bundle manifest. Legacy amd64 bundles are CUDA-inclusive whether or not a
   // GPU is present; portable v3 runtimes such as OCR report their selected CPU

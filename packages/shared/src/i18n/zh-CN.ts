@@ -6028,6 +6028,7 @@ export const zhCN: TranslationKeys = {
       sizeOnDisk: "占用磁盘 {size}",
       installed: "已安装",
       notInstalled: "未安装",
+      notPublished: "尚未发布",
       queued: "排队中",
       install: "安装",
       repair: "修复",

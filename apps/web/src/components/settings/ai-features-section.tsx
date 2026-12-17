@@ -49,7 +49,9 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
   } = useFeaturesStore();
   const aiToolsDisabled = useSettingsStore((s) => s.settings.disableAiTools === "true");
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
-  const installableBundles = bundles.filter((bundle) => bundle.compatibility !== "incompatible");
+  const installableBundles = bundles.filter(
+    (bundle) => bundle.compatibility !== "incompatible" && !bundle.pendingPublication,
+  );
 
   const loadDiskUsage = useCallback(async () => {
     try {
@@ -479,7 +481,13 @@ function BundleCard({
   const [confirming, setConfirming] = useState(false);
   const incompatible = bundle.compatibility === "incompatible";
   const cpuUnsupported = incompatible && bundle.compatibilityReason === "cpu-no-avx";
+  const pendingPublication = bundle.pendingPublication === true;
   const cpuReasonId = `bundle-${bundle.id}-cpu-reason`;
+  const pendingReasonId = `bundle-${bundle.id}-pending-reason`;
+  const disabledReasonIds =
+    [cpuUnsupported ? cpuReasonId : null, pendingPublication ? pendingReasonId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const displayedError = error ?? bundle.error;
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
@@ -521,6 +529,11 @@ function BundleCard({
           {cpuUnsupported && (
             <p id={cpuReasonId} className="text-xs text-muted-foreground mt-1">
               {t.errors.codes.FEATURE_CPU_UNSUPPORTED}
+            </p>
+          )}
+          {pendingPublication && (
+            <p id={pendingReasonId} className="text-xs text-muted-foreground mt-1">
+              {t.settings.aiFeatures.notPublished}
             </p>
           )}
         </div>
@@ -566,32 +579,37 @@ function BundleCard({
             )}
           </div>
 
-          {status === "not_installed" && !displayedError && cpuUnsupported && (
-            <button
-              type="button"
-              disabled
-              aria-describedby={cpuReasonId}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium opacity-50 cursor-not-allowed"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.settings.aiFeatures.install}
-            </button>
-          )}
-          {status === "not_installed" && !displayedError && !incompatible && (
-            <button
-              type="button"
-              onClick={onInstall}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.settings.aiFeatures.install}
-            </button>
-          )}
+          {status === "not_installed" &&
+            !displayedError &&
+            (cpuUnsupported || pendingPublication) && (
+              <button
+                type="button"
+                disabled
+                aria-describedby={disabledReasonIds}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium opacity-50 cursor-not-allowed"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.settings.aiFeatures.install}
+              </button>
+            )}
+          {status === "not_installed" &&
+            !displayedError &&
+            !incompatible &&
+            !pendingPublication && (
+              <button
+                type="button"
+                onClick={onInstall}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.settings.aiFeatures.install}
+              </button>
+            )}
           {status === "installed" && !confirming && (
             <div className="flex items-center gap-2">
               {/* Repair reinstalls, and the server refuses that install here,
                   so it would only leave the bundle uninstalled (#4680). */}
-              {!cpuUnsupported && (
+              {!cpuUnsupported && !pendingPublication && (
                 <button
                   type="button"
                   onClick={onReinstall}
@@ -661,7 +679,8 @@ function BundleCard({
           {(status === "error" || displayedError) &&
             !isInstalling &&
             !isQueued &&
-            !incompatible && (
+            !incompatible &&
+            !pendingPublication && (
               <button
                 type="button"
                 onClick={onInstall}

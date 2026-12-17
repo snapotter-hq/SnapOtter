@@ -6138,6 +6138,7 @@ export const hi: TranslationKeys = {
       sizeOnDisk: "डिस्क पर {size}",
       installed: "इंस्टॉल किया गया",
       notInstalled: "इंस्टॉल नहीं है",
+      notPublished: "अभी प्रकाशित नहीं हुआ",
       queued: "कतार में",
       install: "इंस्टॉल करें",
       repair: "मरम्मत करें",

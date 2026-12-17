@@ -6448,6 +6448,7 @@ export const ptBR: TranslationKeys = {
       sizeOnDisk: "{size} em disco",
       installed: "Instalado",
       notInstalled: "Não instalado",
+      notPublished: "Ainda não publicado",
       queued: "Na fila",
       install: "Instalar",
       repair: "Reparar",

@@ -6461,6 +6461,7 @@ export const nl: TranslationKeys = {
       sizeOnDisk: "{size} op schijf",
       installed: "Geïnstalleerd",
       notInstalled: "Niet geïnstalleerd",
+      notPublished: "Nog niet gepubliceerd",
       queued: "In wachtrij",
       install: "Installeren",
       repair: "Herstellen",

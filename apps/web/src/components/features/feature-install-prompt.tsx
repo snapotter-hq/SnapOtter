@@ -80,7 +80,15 @@ export function FeatureInstallPrompt({
     (candidate) =>
       candidate.compatibility === "incompatible" && candidate.compatibilityReason === "cpu-no-avx",
   );
+  const pendingPublication = bundlesNeedingDownload.some(
+    (candidate) => candidate.pendingPublication === true,
+  );
   const cpuReasonId = `feature-install-${bundle.id}-cpu-reason`;
+  const pendingReasonId = `feature-install-${bundle.id}-pending-reason`;
+  const disabledReasonIds =
+    [cpuUnsupported ? cpuReasonId : null, pendingPublication ? pendingReasonId : null]
+      .filter(Boolean)
+      .join(" ") || undefined;
   const downloadSizeLabel =
     bundlesNeedingDownload
       .map((candidate) =>
@@ -99,6 +107,7 @@ export function FeatureInstallPrompt({
     if (queued.includes(candidate.id)) return t.settings.aiFeatures.queued;
     if (candidate.status === "installed") return t.settings.aiFeatures.installed;
     if (candidate.status === "error") return t.settings.aiFeatures.repair;
+    if (candidate.pendingPublication) return t.settings.aiFeatures.notPublished;
     return t.settings.aiFeatures.notInstalled;
   }
 
@@ -149,6 +158,7 @@ export function FeatureInstallPrompt({
       : progress?.stage || t.features.progressMessages[messageIndex];
 
   function handleInstall() {
+    if (pendingPublication) return;
     clearError(bundle.id);
     if (toolId) {
       installTool(toolId);
@@ -171,8 +181,10 @@ export function FeatureInstallPrompt({
           <h2 className="text-xl font-semibold text-foreground">
             {format(t.features.notInstalledTitle, { name: displayName })}
           </h2>
-          <p className="text-muted-foreground max-w-md">{t.features.adminCanInstall}</p>
-          {downloadSizeLabel && (
+          <p className="text-muted-foreground max-w-md">
+            {pendingPublication ? t.settings.aiFeatures.notPublished : t.features.adminCanInstall}
+          </p>
+          {!pendingPublication && downloadSizeLabel && (
             <p className="text-sm text-muted-foreground">
               {format(t.features.requiresDownload, { size: downloadSizeLabel })}
             </p>
@@ -192,11 +204,16 @@ export function FeatureInstallPrompt({
         <p className="text-muted-foreground max-w-md">
           {isRepair ? t.features.repairDescription : displayDescription}
         </p>
-        {!isRepair && (
+        {!isRepair && !pendingPublication && (
           <p className="text-sm text-muted-foreground">
             {format(t.features.requiresDownload, {
               size: downloadSizeLabel,
             })}
+          </p>
+        )}
+        {pendingPublication && (
+          <p id={pendingReasonId} className="text-sm text-muted-foreground">
+            {t.settings.aiFeatures.notPublished}
           </p>
         )}
       </div>
@@ -250,7 +267,7 @@ export function FeatureInstallPrompt({
         <div className="flex items-center gap-2 bg-destructive/10 text-destructive rounded-lg px-4 py-3 max-w-md w-full">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span className="text-sm flex-1 text-start">{error || bundle.error}</span>
-          {error && !cpuUnsupported && (
+          {error && !cpuUnsupported && !pendingPublication && (
             <button
               type="button"
               onClick={handleInstall}
@@ -292,8 +309,8 @@ export function FeatureInstallPrompt({
         <button
           type="button"
           onClick={handleInstall}
-          disabled={cpuUnsupported}
-          aria-describedby={cpuUnsupported ? cpuReasonId : undefined}
+          disabled={cpuUnsupported || pendingPublication}
+          aria-describedby={disabledReasonIds}
           className="px-6 py-2.5 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 font-medium disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
         >
           {isRepair

@@ -343,7 +343,13 @@ function markNoReseedAvailable() {
 }
 
 function writeTestManifest(
-  bundles: Record<string, { models: Array<{ id: string; path?: string; minSize?: number }> }>,
+  bundles: Record<
+    string,
+    {
+      models: Array<{ id: string; path?: string; minSize?: number }>;
+      pendingPublication?: boolean;
+    }
+  >,
 ) {
   const manifestPath = process.env.FEATURE_MANIFEST_PATH ?? "";
   writeFileSync(manifestPath, JSON.stringify({ bundles }));
@@ -2143,6 +2149,21 @@ describe("Composite state - getFeatureStates", () => {
       expect(state.status).toBe("not_installed");
     }
     expect(states.length).toBe(9);
+  });
+
+  it("exposes pendingPublication only for bundles the manifest marks pending", () => {
+    writeTestManifest({
+      "blip-image-captioning": { models: [], pendingPublication: true },
+      "background-removal": { models: [] },
+    });
+
+    const states = mod.getFeatureStates();
+    expect(states.find((state) => state.id === "blip-image-captioning")?.pendingPublication).toBe(
+      true,
+    );
+    expect(states.find((state) => state.id === "background-removal")?.pendingPublication).toBe(
+      undefined,
+    );
   });
 
   it("installed bundle with valid models returns installed with version", () => {

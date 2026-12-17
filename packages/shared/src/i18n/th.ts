@@ -6299,6 +6299,7 @@ export const th: TranslationKeys = {
       sizeOnDisk: "{size} บนดิสก์",
       installed: "ติดตั้งแล้ว",
       notInstalled: "ยังไม่ได้ติดตั้ง",
+      notPublished: "ยังไม่ได้เผยแพร่",
       queued: "อยู่ในคิว",
       install: "ติดตั้ง",
       repair: "ซ่อมแซม",

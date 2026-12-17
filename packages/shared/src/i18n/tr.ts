@@ -6441,6 +6441,7 @@ export const tr: TranslationKeys = {
       sizeOnDisk: "diskte {size}",
       installed: "Kurulu",
       notInstalled: "Kurulu değil",
+      notPublished: "Henüz yayımlanmadı",
       queued: "Sırada",
       install: "Kur",
       repair: "Onar",

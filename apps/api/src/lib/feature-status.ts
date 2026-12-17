@@ -1136,6 +1136,8 @@ interface ManifestBundle {
   smokeImports?: string[];
   /** The bundle's x86-64 wheels need AVX; arm64 builds never do (#4680). */
   requiresAvx?: boolean;
+  /** The bundle is defined ahead of its first published archive. */
+  pendingPublication?: boolean;
 }
 
 interface Manifest {
@@ -1610,6 +1612,13 @@ export function getBundleHostUnsupportedReason(
   return null;
 }
 
+export function isBundlePendingPublication(
+  bundleId: string,
+  manifest: Manifest | null = readManifest(),
+): boolean {
+  return manifest?.bundles[bundleId]?.pendingPublication === true;
+}
+
 /**
  * Per-tool unavailability reasons for tools whose host can never satisfy their
  * runtime gate (e.g. a CPU-only container capped below HR matting's memory
@@ -1817,6 +1826,7 @@ export function getFeatureStates(): FeatureBundleState[] {
           : (installedBundle?.version ??
             (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
       estimatedSize: bundle.estimatedSize,
+      ...(manifestBundle?.pendingPublication === true ? { pendingPublication: true } : {}),
       downloadBytes,
       installedBytes,
       enablesTools: bundle.enablesTools,

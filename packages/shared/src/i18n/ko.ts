@@ -6334,6 +6334,7 @@ export const ko: TranslationKeys = {
       sizeOnDisk: "디스크에 {size}",
       installed: "설치됨",
       notInstalled: "설치되지 않음",
+      notPublished: "아직 게시되지 않음",
       queued: "대기 중",
       install: "설치",
       repair: "복구",
