@@ -6401,6 +6401,7 @@ export const vi: TranslationKeys = {
       sizeOnDisk: "{size} trên ổ đĩa",
       installed: "Đã cài đặt",
       notInstalled: "Chưa cài đặt",
+      notPublished: "Chưa được phát hành",
       queued: "Đang chờ",
       install: "Cài đặt",
       repair: "Sửa chữa",

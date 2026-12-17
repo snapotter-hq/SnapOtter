@@ -6432,6 +6432,7 @@ export const ar: TranslationKeys = {
       sizeOnDisk: "{size} على القرص",
       installed: "مُثبَّت",
       notInstalled: "غير مُثبَّت",
+      notPublished: "لم يُنشر بعد",
       queued: "في قائمة الانتظار",
       install: "تثبيت",
       repair: "إصلاح",

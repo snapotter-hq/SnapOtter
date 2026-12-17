@@ -6327,6 +6327,7 @@ export const en = {
       sizeOnDisk: "{size} on disk",
       installed: "Installed",
       notInstalled: "Not installed",
+      notPublished: "Not published yet",
       queued: "Queued",
       install: "Install",
       repair: "Repair",

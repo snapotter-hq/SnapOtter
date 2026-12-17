@@ -6431,6 +6431,7 @@ export const id: TranslationKeys = {
       sizeOnDisk: "{size} di disk",
       installed: "Terinstal",
       notInstalled: "Belum terinstal",
+      notPublished: "Belum diterbitkan",
       queued: "Dalam antrean",
       install: "Instal",
       repair: "Perbaiki",

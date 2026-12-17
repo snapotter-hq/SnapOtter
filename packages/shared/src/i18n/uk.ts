@@ -6475,6 +6475,7 @@ export const uk: TranslationKeys = {
       sizeOnDisk: "{size} на диску",
       installed: "Встановлено",
       notInstalled: "Не встановлено",
+      notPublished: "Ще не опубліковано",
       queued: "У черзі",
       install: "Встановити",
       repair: "Відновити",

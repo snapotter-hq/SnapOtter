@@ -6477,6 +6477,7 @@ export const fr: TranslationKeys = {
       sizeOnDisk: "{size} sur le disque",
       installed: "Installé",
       notInstalled: "Non installé",
+      notPublished: "Pas encore publié",
       queued: "En file d'attente",
       install: "Installer",
       repair: "Réparer",

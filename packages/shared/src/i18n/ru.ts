@@ -6481,6 +6481,7 @@ export const ru: TranslationKeys = {
       sizeOnDisk: "{size} на диске",
       installed: "Установлено",
       notInstalled: "Не установлено",
+      notPublished: "Ещё не опубликовано",
       queued: "В очереди",
       install: "Установить",
       repair: "Восстановить",

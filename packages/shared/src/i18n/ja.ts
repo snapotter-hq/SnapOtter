@@ -6372,6 +6372,7 @@ export const ja: TranslationKeys = {
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
       notInstalled: "未インストール",
+      notPublished: "まだ公開されていません",
       queued: "待機中",
       install: "インストール",
       repair: "修復",

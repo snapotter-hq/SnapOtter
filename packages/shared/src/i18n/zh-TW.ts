@@ -6028,6 +6028,7 @@ export const zhTW: TranslationKeys = {
       sizeOnDisk: "佔用磁碟 {size}",
       installed: "已安裝",
       notInstalled: "未安裝",
+      notPublished: "尚未發佈",
       queued: "等待中",
       install: "安裝",
       repair: "修復",
