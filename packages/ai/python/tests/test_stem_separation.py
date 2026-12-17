@@ -157,9 +157,10 @@ def test_normalising_a_mix_works_in_place_without_a_full_copy():
     finally:
         tracemalloc.stop()
 
-    # The old path built (mix - mean) / std: two full-size copies. In place, the
-    # only extra buffer is the mono reference, half the size of a stereo mix.
-    assert peak < 0.75 * mix.nbytes
+    # The old path built (mix - mean) / std: two full-size copies (2x). In place,
+    # the extra buffers are the mono reference and its numpy std temporary, about
+    # one mix in total; torch needs less.
+    assert peak < 1.25 * mix.nbytes
     assert abs(float(mix.mean(0).mean())) < 1e-3
     assert abs(float(mix.mean(0).std()) - 1.0) < 1e-3
     assert mean == pytest.approx(float(original.mean(0).mean()), abs=1e-4)
