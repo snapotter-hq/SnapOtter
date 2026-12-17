@@ -87,6 +87,26 @@ export function assertDisjointWatchDirs(inputSubpath: string, outputSubpath: str
   }
 }
 
+/**
+ * The folder under WATCH_FOLDERS_ROOT a user's schedule paths are written
+ * relative to: their own username folder, or "" (the whole root) for an admin.
+ * A username that is not a clean single folder name has no folder, so it can't
+ * schedule rather than land somewhere shared.
+ */
+export function userWatchBase(user: { username: string; role: string }): string {
+  if (user.role === "admin") return "";
+  const base = normalizeWatchSubpath(user.username, "username");
+  if (base.includes("/")) {
+    throw watchError("This account's username can't be used as a folder", "INVALID_WATCH_FOLDER");
+  }
+  return base;
+}
+
+/** An owner-relative watch path as it sits under WATCH_FOLDERS_ROOT. */
+export function joinWatchBase(base: string, subpath: string): string {
+  return base ? `${base}/${subpath}` : subpath;
+}
+
 /** Whether two normalized watch subpaths are the same folder or one holds the other. */
 export function watchPathsOverlap(a: string, b: string): boolean {
   return a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
@@ -204,7 +224,7 @@ export async function resolveWatchFolders(
   configuredRoot: string,
   rawInputDir: string,
   rawOutputDir: string,
-  opts: { create?: boolean } = {},
+  opts: { create?: boolean; base?: string } = {},
 ): Promise<ResolvedWatchFolders> {
   const inputDir = normalizeWatchSubpath(rawInputDir, "inputDir");
   const outputDir = normalizeWatchSubpath(rawOutputDir, "outputDir");
@@ -212,8 +232,13 @@ export async function resolveWatchFolders(
 
   const rootReal = await resolveWatchRoot(configuredRoot);
   const create = opts.create ?? true;
-  const inputReal = await resolveContainedSubdir(rootReal, inputDir, "inputDir", create);
-  const outputReal = await resolveContainedSubdir(rootReal, outputDir, "outputDir", create);
+  // A user's folders live inside their own folder, which is resolved (and
+  // symlink-checked) first, so nothing they write can climb out of it.
+  const baseReal = opts.base
+    ? await resolveContainedSubdir(rootReal, opts.base, "Your watch folder", create)
+    : rootReal;
+  const inputReal = await resolveContainedSubdir(baseReal, inputDir, "inputDir", create);
+  const outputReal = await resolveContainedSubdir(baseReal, outputDir, "outputDir", create);
 
   if (
     inputReal === outputReal ||
