@@ -7,9 +7,9 @@ import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { isAuthOptional, isSsoBreakGlassActive } from "../lib/env.js";
 import { isFileLibraryEnabled } from "../lib/file-library.js";
 import { getSettingStrict } from "../lib/settings-helpers.js";
-import { isRestrictedNoLoginInstance } from "../lib/shared-surfaces.js";
+import { isRestrictedAnonymousUser } from "../lib/shared-surfaces.js";
 import { getPermissions } from "../permissions.js";
-import { verifyPassword } from "../plugins/auth.js";
+import { getAuthUser, verifyPassword } from "../plugins/auth.js";
 
 // The literal shipped default, never read from env: the login page's hint
 // names it, and an operator's own DEFAULT_PASSWORD must never be echoed.
@@ -92,8 +92,14 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
   }));
 
   // Public config endpoint (for frontend to know if auth is required)
-  app.get("/api/v1/config/auth", async (request) => {
+  app.get("/api/v1/config/auth", async (request, reply) => {
     const optional = isAuthOptional(env);
+    const restrictedAnonymous = isRestrictedAnonymousUser(getAuthUser(request));
+    // The surface flags depend on the caller's session, so a shared cache must
+    // never reuse an anonymous response for a signed-in user or the reverse
+    // (#6416).
+    reply.header("Cache-Control", "private, no-store");
+    reply.header("Vary", "Authorization, Cookie");
     const config: Record<string, unknown> = {
       authEnabled: env.AUTH_ENABLED,
       // The web app keeps the app open for an anonymous visitor but shows a
@@ -112,12 +118,13 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
       // shares the anonymous identity the same way while nobody signed in.
       libraryEnabled: isFileLibraryEnabled(),
       // Saved pipelines, API keys, job history, and job cancellation are
-      // per-user surfaces that a restricted no-login instance cannot scope, so
+      // per-user surfaces that a restricted anonymous identity cannot scope, so
       // the web app hides their controls instead of letting visitors hit 403s
-      // (#6115).
-      pipelinesEnabled: !isRestrictedNoLoginInstance(),
-      apiKeysEnabled: !isRestrictedNoLoginInstance(),
-      jobHistoryEnabled: !isRestrictedNoLoginInstance(),
+      // (#6115). This covers auth-off and optional-auth visitors with nobody
+      // signed in, while a signed-in session keeps its surfaces (#6416).
+      pipelinesEnabled: !restrictedAnonymous,
+      apiKeysEnabled: !restrictedAnonymous,
+      jobHistoryEnabled: !restrictedAnonymous,
     };
     if (!env.AUTH_ENABLED || optional) {
       // The web app used to assume admin whenever auth was off. It has to see
