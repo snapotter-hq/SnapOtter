@@ -36,6 +36,7 @@ interface PipelineBuilderProps {
   steps: PipelineStep[];
   expandedStepId: string | null;
   uploadedModality?: Modality | null;
+  toolPresetsEnabled?: boolean;
   onRemoveStep: (id: string) => void;
   onReorderSteps: (activeId: string, overId: string) => void;
   onUpdateSettings: (id: string, settings: Record<string, unknown>) => void;
@@ -50,6 +51,7 @@ interface SortableStepProps {
   step: PipelineStep;
   index: number;
   isExpanded: boolean;
+  toolPresetsEnabled?: boolean;
   warning?: StepWarning | null;
   onToggle: () => void;
   onRemove: () => void;
@@ -114,6 +116,7 @@ function SortableStep({
   step,
   index,
   isExpanded,
+  toolPresetsEnabled,
   warning,
   onToggle,
   onRemove,
@@ -207,6 +210,7 @@ function SortableStep({
             <PipelineStepPresets
               toolId={step.toolId}
               settings={step.settings}
+              toolPresetsEnabled={toolPresetsEnabled}
               onChange={onUpdateSettings}
             />
           </ToolPresetProvider>
@@ -225,10 +229,12 @@ function SortableStep({
 function PipelineStepPresets({
   toolId,
   settings,
+  toolPresetsEnabled,
   onChange,
 }: {
   toolId: string;
   settings: Record<string, unknown>;
+  toolPresetsEnabled?: boolean;
   onChange: (settings: Record<string, unknown>) => void;
 }) {
   const { applyKey } = useToolPresetBridge(
@@ -238,7 +244,7 @@ function PipelineStepPresets({
   );
   return (
     <>
-      <ToolPresetsBar />
+      {toolPresetsEnabled !== false && <ToolPresetsBar />}
       <PipelineStepSettings
         key={applyKey}
         toolId={toolId}
@@ -334,6 +340,7 @@ export function PipelineBuilder({
   steps,
   expandedStepId,
   uploadedModality,
+  toolPresetsEnabled,
   onRemoveStep,
   onReorderSteps,
   onUpdateSettings,
@@ -404,6 +411,7 @@ export function PipelineBuilder({
               step={step}
               index={idx}
               isExpanded={expandedStepId === step.id}
+              toolPresetsEnabled={toolPresetsEnabled}
               warning={warnings[idx]}
               onToggle={() => onToggleStep(expandedStepId === step.id ? null : step.id)}
               onRemove={() => onRemoveStep(step.id)}

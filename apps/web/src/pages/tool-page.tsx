@@ -526,7 +526,7 @@ function ToolPageContent({
     toolId === "optimize-svg" ||
     (toolId !== undefined && COMPRESS_PRESET_BY_ID[toolId]?.base === "compress");
   usePageTitle(tool ? getToolName(t, tool.id, tool.name) : undefined);
-  const { hasPermission, jobHistoryEnabled } = useAuth();
+  const { hasPermission, jobHistoryEnabled, toolPresetsEnabled, loading: authLoading } = useAuth();
   const isAdmin = hasPermission("settings:write");
   const disabledTools = useSettingsStore((s) => s.disabledTools);
 
@@ -1984,7 +1984,7 @@ function ToolPageContent({
             <p className="text-xs text-muted-foreground">{t.dropzone.reorderHint}</p>
           )}
           <ToolPresetProvider restoredSettings={restoredSettings}>
-            <ToolPresetsBar />
+            {authLoading !== true && toolPresetsEnabled !== false && <ToolPresetsBar />}
             <Suspense
               fallback={<div className="text-xs text-muted-foreground">{t.common.loading}</div>}
             >
