@@ -231,8 +231,15 @@ function AutomatePageContent({
 
   const { processSingle, processAll, processing, error, progress } = usePipelineProcessor();
   const { allowIntake } = useIntakeGuard();
-  const { libraryEnabled, pipelinesEnabled, jobHistoryEnabled, loading: authLoading } = useAuth();
+  const {
+    libraryEnabled,
+    pipelinesEnabled,
+    jobHistoryEnabled,
+    toolPresetsEnabled,
+    loading: authLoading,
+  } = useAuth();
   const canSavePipelines = authLoading !== true && pipelinesEnabled !== false;
+  const canUseToolPresets = authLoading !== true && toolPresetsEnabled !== false;
   const allowIntakeRef = useRef(allowIntake);
   allowIntakeRef.current = allowIntake;
   const isMobile = useMobile();
@@ -1279,6 +1286,7 @@ function AutomatePageContent({
               steps={steps}
               expandedStepId={expandedStepId}
               uploadedModality={uploadedModality}
+              toolPresetsEnabled={canUseToolPresets}
               onRemoveStep={removeStep}
               onReorderSteps={reorderSteps}
               onUpdateSettings={updateStepSettings}
@@ -1671,6 +1679,7 @@ function AutomatePageContent({
                 steps={steps}
                 expandedStepId={expandedStepId}
                 uploadedModality={uploadedModality}
+                toolPresetsEnabled={canUseToolPresets}
                 onRemoveStep={removeStep}
                 onReorderSteps={reorderSteps}
                 onUpdateSettings={updateStepSettings}

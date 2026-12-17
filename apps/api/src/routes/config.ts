@@ -119,14 +119,16 @@ export async function configRoutes(app: FastifyInstance): Promise<void> {
       // Optional auth withholds it only while nobody has signed in; a signed-in
       // session keeps its library.
       libraryEnabled: isFileLibraryEnabledFor(authUser),
-      // Saved pipelines, API keys, job history, and job cancellation are
-      // per-user surfaces that a restricted anonymous identity cannot scope, so
-      // the web app hides their controls instead of letting visitors hit 403s
-      // (#6115). This covers auth-off and optional-auth visitors with nobody
-      // signed in, while a signed-in session keeps its surfaces (#6416).
+      // Saved pipelines, API keys, job history, job cancellation, and tool
+      // presets are per-user surfaces that a restricted anonymous identity
+      // cannot scope, so the web app hides their controls instead of letting
+      // visitors hit 403s (#6115, #6468). This covers auth-off and
+      // optional-auth visitors with nobody signed in, while a signed-in
+      // session keeps its surfaces (#6416).
       pipelinesEnabled: !restrictedAnonymous,
       apiKeysEnabled: !restrictedAnonymous,
       jobHistoryEnabled: !restrictedAnonymous,
+      toolPresetsEnabled: !restrictedAnonymous,
     };
     if (!env.AUTH_ENABLED || optional) {
       // The web app used to assume admin whenever auth was off. It has to see

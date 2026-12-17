@@ -28,3 +28,4 @@ export function isRestrictedAnonymousUser(user: SurfaceIdentity | null | undefin
 export const PIPELINES_DISABLED_CODE = "PIPELINES_DISABLED";
 export const API_KEYS_DISABLED_CODE = "API_KEYS_DISABLED";
 export const JOB_CONTROL_DISABLED_CODE = "JOB_CONTROL_DISABLED";
+export const TOOL_PRESETS_DISABLED_CODE = "TOOL_PRESETS_DISABLED";
