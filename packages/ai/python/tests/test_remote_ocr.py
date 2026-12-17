@@ -988,6 +988,33 @@ def test_an_unforeseen_failure_is_a_500_and_not_a_dropped_connection(
     _ok(_ocr_image(server))
 
 
+def test_a_malformed_frame_in_a_large_ocr_upload_reaches_the_client(server, active):
+    body = struct.pack(">I", 4) + b"nope" + b"x" * (6 * 1024 * 1024 - 8)
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=60)
+    try:
+        connection.request("POST", "/v1/ocr", body=body, headers=OCR_HEADERS)
+        response = connection.getresponse()
+        assert response.status == 400
+        assert response.getheader("Connection") == "close"
+        assert json.loads(response.read())["error"] == "malformed_frame"
+    finally:
+        connection.close()
+
+
+def test_an_unavailable_runtime_refusal_on_a_large_ocr_upload_reaches_the_client(server):
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=60)
+    try:
+        connection.request(
+            "POST", "/v1/ocr", body=_ocr_body(b"x" * (6 * 1024 * 1024)), headers=OCR_HEADERS
+        )
+        response = connection.getresponse()
+        assert response.status == 409
+        assert response.getheader("Connection") == "close"
+        assert json.loads(response.read())["error"] == "ocr_runtime_unavailable"
+    finally:
+        connection.close()
+
+
 def test_a_failure_early_in_a_large_upload_still_reaches_the_client(server, active, monkeypatch):
     # Closing a socket with megabytes of upload unread resets the connection
     # before the client reads any status, so the worker reads the rest first.
