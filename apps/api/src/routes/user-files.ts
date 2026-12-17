@@ -908,7 +908,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       if (cached) {
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(cached);
       }
 
@@ -947,7 +947,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           cacheThumbnail(poster);
           return reply
             .header("Content-Type", contentType)
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(poster);
         }
 
@@ -964,7 +964,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           cacheThumbnail(page);
           return reply
             .header("Content-Type", contentType)
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(page);
         }
 
@@ -1031,7 +1031,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
 
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(thumbnail);
       } catch (err) {
         const decoderErr = asDecoderOutOfMemory(err);
