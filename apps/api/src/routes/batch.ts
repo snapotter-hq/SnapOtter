@@ -62,7 +62,7 @@ import {
   sharedFailureReason,
   stripInternalPaths,
 } from "../lib/errors.js";
-import { getFirstMissingBundleForTool } from "../lib/feature-status.js";
+import { featureGateErrorFields, getFirstMissingBundleForTool } from "../lib/feature-status.js";
 import { validateImageBuffer } from "../lib/file-validation.js";
 import {
   asDecoderOutOfMemory,
@@ -427,6 +427,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
               feature: missingBundleId,
               featureName: bundle?.name ?? toolId,
               estimatedSize: bundle?.estimatedSize ?? "unknown",
+              ...featureGateErrorFields(missingBundleId),
             });
           }
 

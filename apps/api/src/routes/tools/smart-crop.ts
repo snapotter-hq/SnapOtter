@@ -10,7 +10,7 @@ import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
 import { growBoxByPercent } from "../../lib/crop-box.js";
-import { isFeatureInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isFeatureInstalled } from "../../lib/feature-status.js";
 import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
@@ -179,8 +179,10 @@ async function planFace(
 ): Promise<PageCrop> {
   // The route answers 409 first; batch and pipeline runs reach this directly.
   if (!isFeatureInstalled(FACE_BUNDLE_ID)) {
+    const guidance = featureGateErrorFields(FACE_BUNDLE_ID).guidance;
     throw new ToolInputError(
-      "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",
+      guidance ??
+        "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",
       { code: "FEATURE_NOT_INSTALLED" },
     );
   }

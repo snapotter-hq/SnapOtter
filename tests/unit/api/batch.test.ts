@@ -109,6 +109,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: vi.fn(() => true),
   getFirstMissingBundleForTool: mocks.getFirstMissingBundleForTool,
 }));

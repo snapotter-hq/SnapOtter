@@ -63,7 +63,7 @@ import {
   sharedFailureReason,
   stripInternalPaths,
 } from "../lib/errors.js";
-import { getFirstMissingBundleForTool } from "../lib/feature-status.js";
+import { featureGateErrorFields, getFirstMissingBundleForTool } from "../lib/feature-status.js";
 import { validateImageBuffer } from "../lib/file-validation.js";
 import {
   asDecoderOutOfMemory,
@@ -907,6 +907,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,
                 featureName: bundle?.name ?? resolvedToolId,
+                ...featureGateErrorFields(missingBundleId),
               });
             }
 
@@ -1750,6 +1751,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,
                 featureName: bundle?.name ?? resolvedToolId,
+                ...featureGateErrorFields(missingBundleId),
               });
             }
 

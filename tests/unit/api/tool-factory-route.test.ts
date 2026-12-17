@@ -134,6 +134,7 @@ vi.mock("../../../apps/api/src/lib/svg-sanitize.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: vi.fn(() => ({})),
   getFirstMissingBundleForTool: vi.fn(() => null),
   isToolInstalled: vi.fn(() => true),
 }));
@@ -185,6 +186,7 @@ import { auditFromRequest, isToolAuditEnabled } from "../../../apps/api/src/lib/
 import { autoOrient } from "../../../apps/api/src/lib/auto-orient.js";
 import { classifyError, reportError } from "../../../apps/api/src/lib/error-report.js";
 import {
+  featureGateErrorFields,
   getFirstMissingBundleForTool,
   isToolInstalled,
 } from "../../../apps/api/src/lib/feature-status.js";
@@ -884,6 +886,36 @@ describe("createToolRoute", () => {
           code: "FEATURE_NOT_INSTALLED",
           feature: "face-detection",
           featureName: "Face Detection",
+        }),
+      );
+    });
+
+    it("forwards the remote worker reason and guidance on a bundle 409", async () => {
+      vi.mocked(isToolInstalled).mockReturnValueOnce(false);
+      vi.mocked(getFirstMissingBundleForTool).mockReturnValueOnce("upscale-enhance");
+      vi.mocked(featureGateErrorFields).mockReturnValueOnce({
+        compatibilityReason: "remote-unreachable",
+        guidance: "The remote AI worker is unreachable.",
+      });
+      const app = createMockApp();
+      const id = "upscale";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settings: JSON.stringify({}),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(409);
+      expect(reply.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: "FEATURE_NOT_INSTALLED",
+          feature: "upscale-enhance",
+          compatibilityReason: "remote-unreachable",
+          guidance: "The remote AI worker is unreachable.",
         }),
       );
     });

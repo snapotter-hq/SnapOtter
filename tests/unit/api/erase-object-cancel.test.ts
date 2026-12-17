@@ -48,6 +48,7 @@ vi.mock("../../../apps/api/src/routes/progress.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isFeatureInstalled: vi.fn(() => true),
   isToolInstalled: mocks.isToolInstalled,
 }));
