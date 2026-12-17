@@ -651,6 +651,26 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       },
     );
 
+    it.each([401, 403])(
+      "fails the job when the worker answers %i, instead of running it here (#6466)",
+      async (status) => {
+        const { requests } = await fakeWorker(ocrRuntimeBlock(), () => ({
+          status,
+          json: { error: "unauthorized" },
+        }));
+        const input = await writePng("scan.png");
+
+        await expect(
+          runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], { aiDataDir }),
+        ).rejects.toMatchObject({ code: "ai-remote-unauthorized", statusCode: 502 });
+        expect(requests).toHaveLength(1);
+        expect(getRemoteAiCapabilities()).toMatchObject({
+          reachable: false,
+          failure: "unauthorized",
+        });
+      },
+    );
+
     it("never posts to a worker that advertises no runtime", async () => {
       const { requests } = await fakeWorker({ available: false, reason: "not-installed" });
       const input = await writePng("scan.png");

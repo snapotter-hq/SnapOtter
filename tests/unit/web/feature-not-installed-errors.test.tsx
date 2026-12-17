@@ -343,6 +343,32 @@ describe("feature-not-installed errors are translated (#1410)", () => {
     view.unmount();
   });
 
+  it("points at the worker for remote-unauthorized instead of the install prompt (#6466)", async () => {
+    const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => useToolProcessor("remove-background"));
+    act(() => {
+      view.result.current.value.processFiles([file], {});
+    });
+
+    act(() =>
+      reply(
+        xhrs[0],
+        {
+          ...NOT_INSTALLED,
+          compatibilityReason: "remote-unauthorized",
+          guidance: "The remote AI worker rejected AI_REMOTE_TOKEN.",
+        },
+        false,
+      ),
+    );
+
+    const error = useFileStore.getState().error;
+    expect(error).toBe((de.errors.codes as Record<string, string>)["ai-remote-unreachable"]);
+    expect(error).not.toContain(deBundles["background-removal"].name);
+    view.unmount();
+  });
+
   it("names the worker's missing runtime for remote-runtime-missing (#6441)", async () => {
     const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
     useFileStore.getState().setFiles([file]);

@@ -31,14 +31,18 @@ export function bundleDescription(
  * user reads the bundle in their own language. Pass the already-translated
  * tool name when the failure belongs to one tool rather than a pipeline.
  * Remote AI worker reasons (#6441) name the worker instead of an install the
- * user can't fix from Settings.
+ * user can't fix from Settings. A rejected worker token reads as the outage
+ * does: either way the admin has to look at the worker.
  */
 export function featureNotInstalledMessage(
   t: TranslationKeys,
   error: { feature: string; featureName: string; compatibilityReason?: string },
   toolName?: string,
 ): string {
-  if (error.compatibilityReason === "remote-unreachable") {
+  if (
+    error.compatibilityReason === "remote-unreachable" ||
+    error.compatibilityReason === "remote-unauthorized"
+  ) {
     return t.errors.codes["ai-remote-unreachable"];
   }
   const feature = bundleName(t, { id: error.feature, name: error.featureName });
