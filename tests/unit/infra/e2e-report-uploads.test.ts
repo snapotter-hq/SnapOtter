@@ -70,6 +70,7 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     ],
     "e2e-cross-browser": ["test-results/e2e-runs/e2e-cross-browser/playwright-report/"],
     "e2e-device-matrix": ["test-results/e2e-runs/e2e-device-matrix/playwright-report/"],
+    "e2e-external": ["test-results/e2e-docker-runs/e2e-external/playwright-report/"],
   },
 };
 
@@ -129,9 +130,13 @@ describe("e2e report uploads (#1025)", () => {
     expect(read("playwright.analytics-local.config.ts")).toContain(
       '"test-results", "e2e-analytics-runs", runId',
     );
+    expect(read("playwright.analytics.config.ts")).toContain(
+      '"test-results", "e2e-docker-runs", runId',
+    );
     for (const f of [
       "playwright.config.ts",
       "playwright.analytics-local.config.ts",
+      "playwright.analytics.config.ts",
       ...Object.keys(scopes),
     ]) {
       expect(read(f), f).toContain('outputFolder: path.join(runRoot, "playwright-report")');

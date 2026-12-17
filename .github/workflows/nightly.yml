@@ -466,6 +466,85 @@ jobs:
             echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). The tool's PR should refresh them; the steps are in the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`). A release shouldn't: the app version is masked in every shot that shows it."
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # tests/e2e-docker is the only browser suite that runs against a production
+  # image, so it is the only lane that exercises the API's real
+  # Content-Security-Policy, static asset content types and proxy routing.
+  # Without this job the CSP guard added in #2106 only ran when someone started
+  # a container by hand (#6099). It starts with the one spec that proves the
+  # pdf.js decoder chain, so the job stays inside the nightly budget.
+  e2e-external:
+    name: E2E External (Production Image)
+    # Pinned: ubuntu-latest is 26.04, where playwright install-deps cannot find
+    # its font packages (#5958).
+    runs-on: ubuntu-24.04
+    env:
+      BASE_URL: http://127.0.0.1:1349
+      PLAYWRIGHT_RUN_ID: e2e-external
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space
+        # The production image is several GB and its build layers add more on
+        # top of the running container. Reclaim the preinstalled toolchains
+        # this job never uses before building, as embedded-image.yml does.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          sudo docker image prune -af || true
+          df -h /
+      - name: Build production image
+        run: docker build -f docker/Dockerfile -t snapotter:external-e2e .
+      - uses: ./.github/actions/setup
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+      - name: Install Playwright Chromium
+        uses: ./.github/actions/playwright-install
+      - name: Start production container
+        run: |
+          docker run -d --name snapotter-external-e2e \
+            -p 127.0.0.1:1349:1349 \
+            -e SKIP_MUST_CHANGE_PASSWORD=true \
+            -e ANALYTICS_ENABLED=false \
+            -e SNAPOTTER_TELEMETRY=0 \
+            snapotter:external-e2e
+          for i in $(seq 1 180); do
+            if curl -fsS --connect-timeout 2 --max-time 5 http://127.0.0.1:1349/api/v1/health >/dev/null; then
+              echo "Container healthy after ${i} attempts"
+              exit 0
+            fi
+            if [ "$(docker inspect --format '{{.State.Running}}' snapotter-external-e2e 2>/dev/null || true)" != "true" ]; then
+              echo "::error::Production container exited before becoming healthy"
+              docker logs snapotter-external-e2e || true
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "::error::Production container never became healthy"
+          docker logs snapotter-external-e2e || true
+          exit 1
+      - name: Run external e2e spec
+        id: external-spec
+        run: pnpm playwright test tests/e2e-docker/pdf-preview-csp.spec.ts --config playwright.analytics.config.ts
+      - name: Show container logs on failure
+        if: steps.external-spec.outcome == 'failure'
+        run: docker logs snapotter-external-e2e || true
+      - name: Upload report on failure
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: e2e-external-report
+          path: test-results/e2e-docker-runs/e2e-external/playwright-report/
+          retention-days: 7
+      - name: Stop production container
+        if: always()
+        run: docker rm -f snapotter-external-e2e || true
+
   # The in-container suite ran as one serial `docker compose up` and kept
   # outgrowing its budget: ~65 min at a 90-minute cap, then 75-90+ minutes by
   # 2026-12 with runs cancelled at the limit (#6302). It now runs in three
