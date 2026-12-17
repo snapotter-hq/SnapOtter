@@ -113,27 +113,6 @@ interface Canvas {
   over: Buffer | null;
 }
 
-const frameCache = new Map<string, Buffer>();
-
-/**
- * The shipped beautifier frames paint an opaque fill across the screen, which
- * would hide the warped design, so the screen rectangle is cut out first.
- */
-async function frameWithScreenCut(frameId: string): Promise<Buffer> {
-  const cached = frameCache.get(frameId);
-  if (cached) return cached;
-  const { png, meta } = loadDeviceFrame(frameId);
-  const hole = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${meta.screenW}" height="${meta.screenH}"><rect width="100%" height="100%" fill="#000"/></svg>`,
-  );
-  const cut = await sharp(png)
-    .composite([{ input: hole, left: meta.screenX, top: meta.screenY, blend: "dest-out" }])
-    .png()
-    .toBuffer();
-  frameCache.set(frameId, cut);
-  return cut;
-}
-
 async function resolveCanvas(
   source: MockupSource,
   padding: number,
@@ -174,7 +153,7 @@ async function resolveCanvas(
     quad: pixelQuad(template),
     under: await layer(template.under),
     over: template.frameAsset
-      ? await frameWithScreenCut(template.frameAsset)
+      ? (await loadDeviceFrame(template.frameAsset)).png
       : await layer(template.over),
   };
 }
