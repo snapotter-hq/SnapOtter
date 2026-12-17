@@ -320,6 +320,25 @@ describe("OCR optional accurate pack control", () => {
     expect(installBundle).not.toHaveBeenCalled();
   });
 
+  it("still offers the local pack when the worker is down and fallback allows local installs", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          compatibility: "compatible",
+          compatibilityReason: "descriptor-missing",
+          error: "The remote AI worker is unreachable; check the worker",
+        }),
+      ],
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(/requires an additional download/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Enable OCR/ })).toBeEnabled();
+    expect(screen.queryByText(en.errors.remoteWorkerUnreachable)).toBeNull();
+  });
+
   it("names the worker and offers no download when the worker lacks the OCR runtime", () => {
     useFeaturesStore.setState({
       bundles: [

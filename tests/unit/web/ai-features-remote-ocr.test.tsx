@@ -287,6 +287,27 @@ describe("remote AI worker gate refusals (#6482)", () => {
     expect(installBundle).not.toHaveBeenCalled();
   });
 
+  it("keeps the local install action while a worker outage still allows local fallback", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "not_installed",
+      compatibility: "compatible",
+      error: "The remote AI worker is unreachable; check the worker",
+    });
+    useFeaturesStore.setState({ bundles: [background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const backgroundCard = card("Background Removal");
+    expect(within(backgroundCard).queryByText(en.errors.remoteWorkerUnreachable)).toBeNull();
+    const retry = within(backgroundCard).getByRole("button", { name: en.common.retry });
+    fireEvent.click(retry);
+    expect(installBundle).toHaveBeenCalledWith("background-removal");
+  });
+
   it("drops Repair for an installed bundle whose worker is unreachable but keeps Uninstall", () => {
     const ocr = bundle("ocr", "OCR", {
       status: "installed",

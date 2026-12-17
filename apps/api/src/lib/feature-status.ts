@@ -1820,7 +1820,13 @@ export function getFeatureStates(): FeatureBundleState[] {
         error = remoteError;
         if (status === "installed") status = "error";
         if (gateReason === "remote-bundle-missing" || gateReason === "remote-unreachable") {
-          remoteGateReason = gateReason;
+          // An uninstalled local bundle can still be installed to serve a
+          // worker outage when fallback is on, so the outage must not hide it.
+          const localInstallWouldHelp =
+            gateReason === "remote-unreachable" &&
+            !isLocalFeatureInstalled(bundle.id) &&
+            safeGetRemoteAiFallback() !== "none";
+          if (!localInstallWouldHelp) remoteGateReason = gateReason;
         }
       }
     }
@@ -1911,9 +1917,11 @@ export function getFeatureStates(): FeatureBundleState[] {
     return {
       ...baseState,
       compatibility,
-      compatibilityReason:
-        remoteGateReason ??
-        (remoteOcrIncompatible ? remoteOcrIncompatible.reason : ocrUnavailableReason),
+      compatibilityReason: remoteOcrIncompatible
+        ? remoteOcrIncompatible.reason
+        : localCompatibility === "compatible" && remoteGateReason
+          ? remoteGateReason
+          : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,

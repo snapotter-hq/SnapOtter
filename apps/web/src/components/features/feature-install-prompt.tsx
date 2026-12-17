@@ -103,7 +103,8 @@ export function FeatureInstallPrompt({
   const remoteGateMessage = remoteGate
     ? remoteWorkerGateMessage(t, remoteGate.reason, remoteGate.candidate)
     : null;
-  const isRepair = bundle.status === "error" && remoteGateMessage === null;
+  const bundleRemoteGated = isRemoteGateReason(bundle.compatibilityReason);
+  const isRepair = bundle.status === "error" && !bundleRemoteGated;
   const pendingPublication = bundlesNeedingDownload.some(
     (candidate) => candidate.pendingPublication === true,
   );
