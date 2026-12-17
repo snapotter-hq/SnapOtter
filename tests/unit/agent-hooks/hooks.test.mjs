@@ -175,6 +175,14 @@ describe("credential content guard", () => {
     expect(findCredential("const token = process.env.SNAPOTTER_X_TOKEN;")).toBeNull();
   });
 
+  it("does not flag optional-chained property references (#6438)", () => {
+    expect(findCredential('const token = rawEnv.AI_REMOTE_TOKEN?.trim() ?? "";')).toBeNull();
+    expect(findCredential("const token = rawEnv.AI_REMOTE_TOKEN.trim();")).toBeNull();
+    expect(findCredential("token: config.remote?.authToken,")).toBeNull();
+    expect(findCredential("const secret = options?.signingSecretValue;")).toBeNull();
+    expect(findCredential("const secret = options.signingSecretValue;")).toBeNull();
+  });
+
   it("still flags a real credential followed by a comma or semicolon", () => {
     const value = "correct-horse-battery-9";
     expect(findCredential(["password: ", '"', value, '",'].join(""))).toMatch(
