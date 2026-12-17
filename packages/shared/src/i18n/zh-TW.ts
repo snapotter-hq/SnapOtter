@@ -6650,7 +6650,8 @@ export const zhTW: TranslationKeys = {
       MFA_EXPIRED: "你的驗證已過期。請重新開始。",
       ENGINE_UNAVAILABLE: "此處理引擎目前無法使用。請稍後重試，或改用其他工具。",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件，然後再試一次。",
+        "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件。如果此伺服器使用遠端 AI 工作程序，請伺服器管理員檢查後再試一次。",
+      "ai-remote-unreachable": "AI 工作程序沒有回應。請稍後再試，或請伺服器管理員檢查。",
       STORAGE_QUOTA_EXCEEDED: "儲存空間已用完。請刪除一些已儲存的檔案，或請管理員提高您的配額。",
       TARGET_SIZE_EXCEEDED: "結果無法達到目標大小。請選擇更大的目標或更低的品質。",
       TOO_MANY_FRAMES: "此檔案的影格數過多，無法處理。請減少影格數或使用較短的動畫，然後重試。",
@@ -6707,6 +6708,7 @@ export const zhTW: TranslationKeys = {
     featureNotInstalledForTool: "{tool}需要「{feature}」功能。請在 設定 → AI功能 中啟用。",
     featureNotInstalled: "「{feature}」功能未安裝。請在 設定 → AI功能 中啟用。",
     featureIncompatible: "「{feature}」功能無法在此伺服器的硬體上執行。",
+    aiWorkerRuntimeMissing: "AI 工作程序無法執行「{feature}」功能。請伺服器管理員檢查該工作程序。",
     passwordTooShort: "密碼長度至少需要 {minLength} 個字元。",
     passwordNeedsUppercase: "密碼必須包含一個大寫字母。",
     passwordNeedsLowercase: "密碼必須包含一個小寫字母。",

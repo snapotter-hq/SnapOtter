@@ -7092,7 +7092,9 @@ export const sv: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Den här bearbetningsmotorn är inte tillgänglig just nu. Försök igen om en stund, eller välj ett annat verktyg.",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner och försök igen.",
+        "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner. Om servern använder en fjärransluten AI-worker ber du serveradministratören att kontrollera den och försöker sedan igen.",
+      "ai-remote-unreachable":
+        "AI-workern svarar inte. Försök igen om en stund, eller be serveradministratören att kontrollera den.",
       STORAGE_QUOTA_EXCEEDED:
         "Lagringsutrymmet är fullt. Ta bort några sparade filer eller be en administratör höja din kvot.",
       TARGET_SIZE_EXCEEDED:
@@ -7176,6 +7178,8 @@ export const sv: TranslationKeys = {
     featureNotInstalled:
       'Funktionen "{feature}" är inte installerad. Aktivera den under Inställningar → AI-funktioner.',
     featureIncompatible: 'Funktionen "{feature}" kan inte köras på den här serverns hårdvara.',
+    aiWorkerRuntimeMissing:
+      "AI-workern kan inte köra {feature}. Be serveradministratören att kontrollera workern.",
     passwordTooShort: "Lösenordet måste vara minst {minLength} tecken långt.",
     passwordNeedsUppercase: "Lösenordet måste innehålla en stor bokstav.",
     passwordNeedsLowercase: "Lösenordet måste innehålla en liten bokstav.",

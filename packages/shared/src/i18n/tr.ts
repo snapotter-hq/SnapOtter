@@ -7103,7 +7103,9 @@ export const tr: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Bu işleme motoru şu anda kullanılamıyor. Birazdan tekrar deneyin veya başka bir araç seçin.",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin, sonra tekrar deneyin.",
+        "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin. Bu sunucu uzak bir AI çalışanı kullanıyorsa sunucu yöneticinizden onu kontrol etmesini isteyin, sonra tekrar deneyin.",
+      "ai-remote-unreachable":
+        "AI çalışanı yanıt vermiyor. Birazdan tekrar deneyin veya sunucu yöneticinizden onu kontrol etmesini isteyin.",
       STORAGE_QUOTA_EXCEEDED:
         "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
       TARGET_SIZE_EXCEEDED:
@@ -7183,6 +7185,8 @@ export const tr: TranslationKeys = {
     featureNotInstalled:
       '"{feature}" özelliği yüklü değil. Ayarlar → AI Özellikleri bölümünden etkinleştirin.',
     featureIncompatible: '"{feature}" özelliği bu sunucunun donanımında çalıştırılamıyor.',
+    aiWorkerRuntimeMissing:
+      "AI çalışanı {feature} özelliğini çalıştıramıyor. Sunucu yöneticinizden çalışanı kontrol etmesini isteyin.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

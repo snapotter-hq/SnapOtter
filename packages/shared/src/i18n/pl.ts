@@ -7165,7 +7165,9 @@ export const pl: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Ten silnik przetwarzania jest teraz niedostępny. Spróbuj ponownie za chwilę lub wybierz inne narzędzie.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI, a następnie spróbuj ponownie.",
+        "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI. Jeśli ten serwer korzysta ze zdalnego workera AI, poproś administratora serwera o jego sprawdzenie, a następnie spróbuj ponownie.",
+      "ai-remote-unreachable":
+        "Worker AI nie odpowiada. Spróbuj ponownie za chwilę lub poproś administratora serwera o sprawdzenie go.",
       STORAGE_QUOTA_EXCEEDED:
         "Skończyło się miejsce na dane. Usuń kilka zapisanych plików lub poproś administratora o zwiększenie limitu.",
       TARGET_SIZE_EXCEEDED:
@@ -7249,6 +7251,8 @@ export const pl: TranslationKeys = {
     featureNotInstalled:
       'Funkcja "{feature}" nie jest zainstalowana. Włącz ją w Ustawienia → Funkcje AI.',
     featureIncompatible: 'Funkcja "{feature}" nie może działać na sprzęcie tego serwera.',
+    aiWorkerRuntimeMissing:
+      "Worker AI nie może uruchomić funkcji {feature}. Poproś administratora serwera o sprawdzenie workera.",
     passwordTooShort: "Hasło jest za krótkie (minimum: {minLength}).",
     passwordNeedsUppercase: "Hasło musi zawierać wielką literę.",
     passwordNeedsLowercase: "Hasło musi zawierać małą literę.",

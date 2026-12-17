@@ -193,6 +193,7 @@ describe("feature-not-installed errors are translated (#1410)", () => {
         "featureNotInstalledForTool",
         "featureNotInstalled",
         "featureIncompatible",
+        "aiWorkerRuntimeMissing",
         "failedWithStatus",
         "processingFailedWithStatus",
         "requestFailedWithStatus",
@@ -305,6 +306,71 @@ describe("feature-not-installed errors are translated (#1410)", () => {
 
     expect(view.result.current.value.error).toBe(
       format(deErrors.featureNotInstalled, { feature: "Future" }),
+    );
+    view.unmount();
+  });
+
+  it("names the worker outage for remote-unreachable instead of the install prompt (#6441)", async () => {
+    const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => useToolProcessor("ocr-pdf"));
+    act(() => {
+      view.result.current.value.processFiles([file], { quality: "best" });
+    });
+
+    act(() =>
+      reply(
+        xhrs[0],
+        {
+          ...NOT_INSTALLED,
+          feature: "ocr",
+          featureName: "OCR",
+          compatibilityReason: "remote-unreachable",
+          guidance: "The remote AI worker is unreachable.",
+        },
+        false,
+      ),
+    );
+
+    const error = useFileStore.getState().error;
+    expect(error).toBe((de.errors.codes as Record<string, string>)["ai-remote-unreachable"]);
+    expect(error).not.toBe(
+      format(deErrors.featureNotInstalledForTool, {
+        tool: de.tools.ocr.name,
+        feature: deBundles.ocr.name,
+      }),
+    );
+    view.unmount();
+  });
+
+  it("names the worker's missing runtime for remote-runtime-missing (#6441)", async () => {
+    const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => usePipelineProcessor());
+    act(() => {
+      view.result.current.value.processSingle(file, [
+        { id: "s1", toolId: "ocr", settings: { quality: "best" } },
+      ]);
+    });
+
+    act(() =>
+      reply(
+        xhrs[0],
+        {
+          ...NOT_INSTALLED,
+          feature: "ocr",
+          featureName: "OCR",
+          compatibilityReason: "remote-runtime-missing",
+          guidance: "The remote AI worker has no Accurate OCR runtime.",
+        },
+        false,
+      ),
+    );
+
+    expect(view.result.current.value.error).toBe(
+      format((deErrors as unknown as Record<string, string>).aiWorkerRuntimeMissing, {
+        feature: deBundles.ocr.name,
+      }),
     );
     view.unmount();
   });

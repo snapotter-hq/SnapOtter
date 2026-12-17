@@ -7161,7 +7161,9 @@ export const fr: TranslationKeys = {
       ENGINE_UNAVAILABLE:
         "Ce moteur de traitement n'est pas disponible pour le moment. Réessayez dans un instant, ou choisissez un autre outil.",
       OCR_RUNTIME_UNAVAILABLE:
-        "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA, puis réessayez.",
+        "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA. Si ce serveur utilise un worker IA distant, demandez à l'administrateur de votre serveur de le vérifier, puis réessayez.",
+      "ai-remote-unreachable":
+        "Le worker IA ne répond pas. Réessayez dans un instant ou demandez à l'administrateur de votre serveur de le vérifier.",
       STORAGE_QUOTA_EXCEEDED:
         "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7248,6 +7250,8 @@ export const fr: TranslationKeys = {
       "La fonctionnalité « {feature} » n'est pas installée. Activez-la dans Paramètres → Fonctionnalités AI.",
     featureIncompatible:
       "La fonctionnalité « {feature} » ne peut pas s'exécuter sur le matériel de ce serveur.",
+    aiWorkerRuntimeMissing:
+      "Le worker IA ne peut pas exécuter {feature}. Demandez à l'administrateur de votre serveur de vérifier le worker.",
     passwordTooShort: "Le mot de passe doit contenir au moins {minLength} caractères.",
     passwordNeedsUppercase: "Le mot de passe doit contenir une lettre majuscule.",
     passwordNeedsLowercase: "Le mot de passe doit contenir une lettre minuscule.",
