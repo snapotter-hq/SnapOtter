@@ -55,13 +55,15 @@ docs
 .github
 .husky
 .releaserc.json
-# Exclude scripts/ from the build context EXCEPT the two files the production
-# Dockerfile COPYs: bake-analytics.mjs for the analytics config and
-# install-image-codecs.sh for the shared EXR and libx265 installs. A blanket
-# `scripts` ignore breaks the build (COPY -> "not found"); use dir/* +
-# negation so the needed files are re-included.
+# Exclude scripts/ from the build context EXCEPT the files the production
+# Dockerfile COPYs: bake-analytics.mjs for the analytics config,
+# bundle-api.mjs for the esbuild API bundle, and install-image-codecs.sh for
+# the shared EXR and libx265 installs. A blanket `scripts` ignore breaks the
+# build (COPY -> "not found"); use dir/* + negation so the needed files are
+# re-included.
 scripts/*
 !scripts/bake-analytics.mjs
+!scripts/bundle-api.mjs
 !scripts/install-image-codecs.sh
 
 # IDE
