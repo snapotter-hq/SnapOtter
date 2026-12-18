@@ -11423,12 +11423,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Сумісність із хостом. OCR завжди її повідомляє. Застарілий пакет повідомляє incompatible лише тоді, коли цей хост не може його запустити, а інакше пропускає поле.
+                          description: Сумісність із хостом. OCR завжди її повідомляє. Застарілий пакет повідомляє incompatible лише тоді, коли цей хост не може його запустити, а інакше пропускає поле. Причина віддаленого воркера все одно може з'явитися в `compatibilityReason`, коли `compatibility` дорівнює compatible або incompatible, або коли застарілий пакет пропускає `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Чому пакет несумісний, наприклад cpu-no-avx, коли його бібліотекам x86-64 потрібен AVX, а цей процесор його не має. Пропускається для сумісних застарілих пакетів.
+                          description: 'Чому пакет не можна запустити або встановити на цьому хості. Причини хоста: `cpu-no-avx`, коли його бібліотекам x86-64 потрібен AVX, а цей процесор його не має, та причини OCR-рантайму `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` і `unsupported-host`. Причини блокування віддаленого воркера: `remote-unauthorized`, коли воркер відхилив `AI_REMOTE_TOKEN`; `remote-unreachable`, коли воркер не відповів і локальна інсталяція не допомогла б; і `remote-bundle-missing`, коли у воркера немає пакета (для OCR, OCR-рантайму) й `AI_REMOTE_FALLBACK=none`. Причини OCR-рантайму воркера: `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` або `remote-ocr-version-mismatch`. Причини блокування воркера можуть з''явитися, коли `compatibility` дорівнює compatible або пропущено, а `remote-unauthorized` може замінити причину хоста, коли `compatibility` дорівнює incompatible або invalid. Причини OCR-рантайму воркера з''являються, коли `compatibility` дорівнює incompatible. Пропускається для сумісних застарілих пакетів, якщо причина воркера не застосовується.'
                         selectedTarget:
                           type:
                             - string
@@ -42930,13 +42930,13 @@ x-i18n:
       provenance: machine
       outputHash: 4d145fdf2d4b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: c435f62e0caa
+      outputHash: afc678e875a0
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: ce138796e72a
+      outputHash: 1723916a1b48
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

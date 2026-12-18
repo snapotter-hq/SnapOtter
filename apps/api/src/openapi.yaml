@@ -11384,13 +11384,37 @@ paths:
                           description: >-
                             Host compatibility. OCR always reports it. A legacy
                             bundle reports incompatible only when this host
-                            can't run it, and omits the field otherwise.
+                            can't run it, and omits the field otherwise. A
+                            remote worker reason can still appear in
+                            `compatibilityReason` when `compatibility` is
+                            compatible or incompatible, or when a legacy bundle
+                            omits `compatibility`.
                         compatibilityReason:
                           type: [string, "null"]
                           description: >-
-                            Why the bundle is incompatible, such as cpu-no-avx
-                            when its x86-64 libraries need AVX and this CPU
-                            lacks it. Omitted for compatible legacy bundles.
+                            Why the bundle can't run or be installed here. Host
+                            reasons are `cpu-no-avx` when its x86-64 libraries
+                            need AVX and this CPU lacks it, and the OCR runtime
+                            reasons `descriptor-missing`, `descriptor-invalid`,
+                            `artifact-incompatible`, `insufficient-memory`,
+                            `memory-capacity-unknown`, and `unsupported-host`.
+                            Remote worker gate reasons are `remote-unauthorized`
+                            when the worker rejected `AI_REMOTE_TOKEN`,
+                            `remote-unreachable` when the worker didn't answer
+                            and a local install wouldn't help, and
+                            `remote-bundle-missing` when the worker lacks the
+                            bundle (for OCR, the OCR runtime) and
+                            `AI_REMOTE_FALLBACK=none`. Worker OCR runtime reasons
+                            are `not-installed`, `invalid-runtime`,
+                            `unsupported-host`, `probe-failed`, or
+                            `remote-ocr-version-mismatch`. Worker gate reasons
+                            can appear when `compatibility` is compatible or
+                            omitted, and `remote-unauthorized` can replace a
+                            host reason when `compatibility` is incompatible or
+                            invalid. Worker OCR runtime reasons appear when
+                            `compatibility` is incompatible. Omitted for a
+                            compatible legacy bundle unless a worker reason
+                            applies.
                         selectedTarget:
                           type: [string, "null"]
                           description: Selected OCR runtime target, such as linux-amd64-cpu-py312
