@@ -6216,6 +6216,11 @@ export const ko: TranslationKeys = {
       aiGpuYes: "예",
       aiGpuNo: "아니요 (CPU)",
       aiDispatcher: "디스패처",
+      aiDevice: "실행 장치",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA가 예상되었지만 AI 사이드카가 CPU에서 실행 중입니다. GPU 드라이버와 CUDA 라이브러리를 확인하세요.",
       mediaHeading: "미디어 도구",
       mediaHealthy: "정상",
       mediaUnhealthy: "비정상",
@@ -6915,6 +6920,8 @@ export const ko: TranslationKeys = {
     resetFailed:
       "초기화하지 못했습니다. 다시 시도하고, 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
     codes: {
+      GPU_REQUIRED:
+        "GPU 가속이 필요합니다(AI_REQUIRE_GPU=1). 하지만 CUDA를 사용할 수 없습니다. GPU 드라이버나 CUDA 라이브러리를 고치거나 AI_REQUIRE_GPU를 해제한 뒤 다시 시도하세요.",
       AUDIO_DURATION_UNKNOWN:
         "오디오 길이를 읽을 수 없어 목표 크기를 계산할 수 없습니다. 비트레이트 모드를 사용하세요.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

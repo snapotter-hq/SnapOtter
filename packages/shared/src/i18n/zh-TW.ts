@@ -5913,6 +5913,11 @@ export const zhTW: TranslationKeys = {
       aiGpuYes: "是",
       aiGpuNo: "否（CPU）",
       aiDispatcher: "調度器",
+      aiDevice: "執行裝置",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "預期使用 CUDA，但 AI sidecar 正在 CPU 上執行。請檢查 GPU 驅動程式與 CUDA 程式庫。",
       mediaHeading: "媒體工具",
       mediaHealthy: "正常",
       mediaUnhealthy: "異常",
@@ -6593,6 +6598,8 @@ export const zhTW: TranslationKeys = {
     cancelInstallFailed: "無法取消安裝",
     resetFailed: "重設失敗。請再試一次；如果一直失敗，請聯絡伺服器管理員檢查日誌。",
     codes: {
+      GPU_REQUIRED:
+        "需要 GPU 加速 (AI_REQUIRE_GPU=1)，但 CUDA 無法使用。請修復 GPU 驅動程式或 CUDA 程式庫，或取消設定 AI_REQUIRE_GPU 後再試一次。",
       AUDIO_DURATION_UNKNOWN: "無法讀取音訊長度，因此無法計算目標大小。請改用位元率模式。",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
         "目標大小僅適用於 MP3 和 M4A 輸出。請選擇其中一種，或切換到位元率模式。",

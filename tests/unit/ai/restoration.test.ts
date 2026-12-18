@@ -774,6 +774,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -854,6 +856,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -1063,6 +1067,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -1347,6 +1353,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -1400,6 +1408,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 os.environ["SNAPOTTER_ALLOW_MODEL_DOWNLOAD"] = "0"
 os.environ["MODELS_PATH"] = "/tmp/nonexistent-models-3626"
 
@@ -1554,6 +1564,8 @@ import importlib.util, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod_3654", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)

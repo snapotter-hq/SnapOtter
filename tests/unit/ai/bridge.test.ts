@@ -997,6 +997,9 @@ describe("bridge - getDispatcherStatus", () => {
       consecutiveCrashes: 0,
       consecutiveScriptFailures: 0,
       lastRecycleReason: null,
+      device: null,
+      gpuExpected: false,
+      gpuFallback: false,
     });
   });
 });

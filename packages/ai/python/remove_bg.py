@@ -324,7 +324,7 @@ def main():
     try:
         from rembg import remove, new_session
         from rembg.sessions import sessions_class
-        from gpu import onnx_providers
+        from gpu import onnx_providers, record_execution_device
 
         # Register BiRefNet-matting (Ultra quality) if not already present
         _register_matting_session(sessions_class)
@@ -346,6 +346,7 @@ def main():
         from session_cache import evict_all, get_session, session_cost
 
         providers, device = onnx_providers()
+        record_execution_device(device)
         model_path = os.path.join(model_home, f"{model}.onnx")
         shortfall = _gpu_memory_shortfall(model, providers)
         if shortfall is not None:
@@ -380,8 +381,9 @@ def main():
                     except Exception as retry_err:
                         e = retry_err
                 if session is None:
-                    from gpu import emit_info
+                    from gpu import emit_info, ensure_execution_allowed
                     emit_info(f"GPU session failed ({e}), falling back to CPU")
+                    ensure_execution_allowed("cpu")
                     cpu_providers = ["CPUExecutionProvider"]
                     session = get_session(
                         model,
@@ -405,6 +407,8 @@ def main():
                 from session_cache import forget
 
                 forget(model, providers, "onnxruntime dropped CUDA")
+
+        record_execution_device(device)
 
         emit_progress(25, "Model loaded")
 

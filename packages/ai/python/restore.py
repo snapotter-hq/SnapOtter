@@ -629,7 +629,9 @@ def enhance_faces(img_bgr, fidelity=0.7):
         try:
             output = session.run(None, model_inputs)[0][0]  # (3, 512, 512)
         except Exception as e:
-            if _is_oom(e):
+            from gpu import GpuRequiredError
+
+            if isinstance(e, GpuRequiredError) or _is_oom(e):
                 raise
             detail = str(e).strip() or type(e).__name__
             emit_warning(f"[restore] CodeFormer inference failed for face {i}: {detail}")
@@ -810,8 +812,9 @@ def main():
     colorize_strength = float(settings.get("colorizeStrength", 85)) / 100.0
 
     try:
-        from gpu import onnx_gpu_available
+        from gpu import onnx_gpu_available, record_execution_device
         device = "cuda" if onnx_gpu_available() else "cpu"
+        record_execution_device(device)
 
         emit_progress(5, "Opening image")
         img_bgr = cv2.imread(input_path, cv2.IMREAD_COLOR)
@@ -855,7 +858,9 @@ def main():
                 else:
                     emit_progress(65, "No faces detected")
             except Exception as e:
-                if _is_oom(e):
+                from gpu import GpuRequiredError
+
+                if isinstance(e, GpuRequiredError) or _is_oom(e):
                     raise
                 detail = str(e).strip() or type(e).__name__
                 emit_warning(f"[restore] Face enhancement skipped: {detail}")
@@ -907,7 +912,9 @@ def main():
                         emit_warning("[restore] Colorization skipped: Colorization model not available")
                         emit_progress(92, "Colorization model not available")
                 except Exception as e:
-                    if _is_oom(e):
+                    from gpu import GpuRequiredError
+
+                    if isinstance(e, GpuRequiredError) or _is_oom(e):
                         raise
                     detail = str(e).strip() or type(e).__name__
                     emit_warning(f"[restore] Colorization skipped: {detail}")

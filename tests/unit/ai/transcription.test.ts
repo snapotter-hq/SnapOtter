@@ -354,6 +354,9 @@ import importlib.util, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 gpu_mod = types.ModuleType("gpu")
+gpu_mod.record_execution_device = lambda _device: None
+gpu_mod.ensure_execution_allowed = lambda _device: None
+gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 gpu_mod.ctranslate2_gpu_available = lambda: False
 sys.modules["gpu"] = gpu_mod
 spec = importlib.util.spec_from_file_location("transcribe_mod", os.path.join(py_dir, "transcribe.py"))
@@ -397,6 +400,9 @@ import importlib.util, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 gpu_mod = types.ModuleType("gpu")
+gpu_mod.record_execution_device = lambda _device: None
+gpu_mod.ensure_execution_allowed = lambda _device: None
+gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 gpu_mod.ctranslate2_gpu_available = lambda: True
 sys.modules["gpu"] = gpu_mod
 spec = importlib.util.spec_from_file_location("transcribe_mod", os.path.join(py_dir, "transcribe.py"))

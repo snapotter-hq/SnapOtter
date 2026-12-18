@@ -6184,6 +6184,11 @@ export const th: TranslationKeys = {
       aiGpuYes: "ใช่",
       aiGpuNo: "ไม่ (CPU)",
       aiDispatcher: "ตัวจัดการ",
+      aiDevice: "อุปกรณ์ประมวลผล",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "คาดว่าจะใช้ CUDA แต่ AI sidecar กำลังทำงานบน CPU ตรวจสอบไดรเวอร์ GPU และไลบรารี CUDA",
       mediaHeading: "เครื่องมือสื่อ",
       mediaHealthy: "ปกติ",
       mediaUnhealthy: "ผิดปกติ",
@@ -6864,6 +6869,8 @@ export const th: TranslationKeys = {
     cancelInstallFailed: "ยกเลิกการติดตั้งไม่สำเร็จ",
     resetFailed: "รีเซ็ตไม่สำเร็จ ลองอีกครั้ง และหากยังล้มเหลว ให้ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบบันทึก",
     codes: {
+      GPU_REQUIRED:
+        "ต้องใช้การเร่งความเร็วด้วย GPU (AI_REQUIRE_GPU=1) แต่ CUDA ใช้งานไม่ได้ แก้ไขไดรเวอร์ GPU หรือไลบรารี CUDA หรือนำ AI_REQUIRE_GPU ออกแล้วลองอีกครั้ง",
       AUDIO_DURATION_UNKNOWN: "อ่านความยาวของเสียงไม่ได้ จึงคำนวณขนาดเป้าหมายไม่ได้ ใช้โหมดบิตเรตแทน",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
         "ขนาดเป้าหมายใช้ได้กับเอาต์พุต MP3 และ M4A เลือกหนึ่งในสองหรือสลับไปโหมดบิตเรต",
