@@ -536,6 +536,67 @@ describe("remote AI worker that rejects the token (#6466)", () => {
       expect(repaired?.compatibilityReason).toBeUndefined();
     });
 
+    // Issue #6540: with AI_REMOTE_FALLBACK=none this host never runs an AI job
+    // itself, so a failed local install must not advertise Retry or Repair when
+    // the worker cannot serve the bundle either.
+    describe("failed install with no local fallback (#6540)", () => {
+      it("reports a reachable worker that lacks the bundle beside a failed install", async () => {
+        vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+        answer = 200;
+        const { bridge, featureStatus, state } = await load();
+        featureStatus.setInstallProgress("face-detection", null, "pack download failed");
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(featureStatus.getFeatureGateReason("face-detection")).toBe("remote-bundle-missing");
+        expect(state("face-detection")).toMatchObject({
+          status: "error",
+          error: "pack download failed",
+          compatibilityReason: "remote-bundle-missing",
+        });
+      });
+
+      it("reports an unreachable worker beside a failed install", async () => {
+        vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+        const { bridge, featureStatus, state } = await load();
+        featureStatus.setInstallProgress("face-detection", null, "pack download failed");
+        await closeWorker?.();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(featureStatus.getFeatureGateReason("face-detection")).toBe("remote-unreachable");
+        expect(state("face-detection")).toMatchObject({
+          status: "error",
+          error: "pack download failed",
+          compatibilityReason: "remote-unreachable",
+        });
+      });
+
+      it("reports a missing worker bundle beside an installed bundle whose models fail", async () => {
+        vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+        answer = 200;
+        writeManifest({ "face-detection": { models: [{ path: "gfpgan/gone.onnx" }] } });
+        const { bridge, featureStatus, state } = await load();
+        featureStatus.markInstalled("face-detection", "1.0.0", []);
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("face-detection")).toMatchObject({
+          status: "error",
+          error: "Missing model file: gfpgan/gone.onnx",
+          compatibilityReason: "remote-bundle-missing",
+        });
+      });
+
+      it("keeps a failed install retryable when the worker lacks the bundle and fallback is on", async () => {
+        answer = 200;
+        const { bridge, featureStatus, state } = await load();
+        featureStatus.setInstallProgress("face-detection", null, "pack download failed");
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        const failed = state("face-detection");
+        expect(failed).toMatchObject({ status: "error", error: "pack download failed" });
+        expect(failed?.compatibilityReason).toBeUndefined();
+      });
+    });
+
     describe("Accurate OCR", () => {
       it("names the token when the local runtime's descriptor is invalid", async () => {
         stubOcrRuntime({ status: "invalid", reason: "descriptor-invalid" });

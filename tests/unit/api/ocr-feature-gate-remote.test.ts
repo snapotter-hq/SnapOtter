@@ -602,9 +602,31 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     expect(ocrState()).toMatchObject({
       status: "error",
       error: "pack download failed",
+      compatibilityReason: "remote-unreachable",
       availableQualities: ["fast"],
     });
   });
+
+  it.each<WorkerState>(["no-runtime", "down"])(
+    "reports the worker refusal beside a failed OCR install with fallback off (worker %s)",
+    async (worker) => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+      stubLocalRuntime(false);
+      const { featureStatus, ocrState } = await load(worker);
+      featureStatus.setInstallProgress("ocr", null, "pack download failed");
+
+      expect(ocrState()).toMatchObject({
+        status: "error",
+        error: "pack download failed",
+        // The worker has no runtime and fallback is off, so the gate reason
+        // outranks the worker's own runtime verdict and hides Retry.
+        compatibility: worker === "no-runtime" ? "incompatible" : "compatible",
+        compatibilityReason:
+          worker === "no-runtime" ? "remote-bundle-missing" : "remote-unreachable",
+        availableQualities: ["fast"],
+      });
+    },
+  );
 
   it.each([true, false])(
     "answers from this host alone when no worker is configured (runtime here: %s)",
