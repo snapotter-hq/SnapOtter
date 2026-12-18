@@ -3,9 +3,9 @@
 import contextlib
 import errno
 import http.client
-import io
 import json
 import os
+import signal
 import socket
 import struct
 import sys
@@ -24,7 +24,7 @@ import dispatcher  # noqa: E402
 import gpu  # noqa: E402
 import remote_ocr  # noqa: E402
 import remote_server  # noqa: E402
-import worker_log  # noqa: E402
+import session_cache  # noqa: E402
 
 
 def _pack_frame(header_obj, blobs=()):
@@ -120,13 +120,6 @@ def running_remote_server(tmp_path, monkeypatch):
 def impatient_remote_server(tmp_path, monkeypatch):
     with _serving(tmp_path, monkeypatch, read_timeout_s=STALL_TIMEOUT_S) as served:
         yield served
-
-
-@pytest.fixture
-def worker_log_output(monkeypatch):
-    stream = io.StringIO()
-    monkeypatch.setattr(worker_log, "_log_stream", stream)
-    return stream
 
 
 def _read_until_closed(client):
@@ -1007,6 +1000,207 @@ def test_a_handler_traceback_goes_to_the_worker_log(running_remote_server, worke
     logged = worker_log_output.getvalue()
     assert "Exception occurred during processing of request" in logged
     assert "RuntimeError: handler blew up" in logged
+
+
+# The harness stubs the framework probe; these tests want the real one.
+_REAL_GPU_FRAMEWORKS_AVAILABLE = gpu.gpu_frameworks_available
+CUDA = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+AUTH_HEADERS = {"Authorization": "Bearer secret-remote-token"}
+
+
+def _run_a_tool(base_url, monkeypatch, *, in_tool=lambda: None, beside_it=lambda: None):
+    """Run one tool and return its response header.
+
+    in_tool runs on the tool's thread, inside its stderr capture. beside_it runs
+    on the caller's thread while that capture is still held.
+    """
+    tool_started = threading.Event()
+    release_tool = threading.Event()
+
+    def slow_tool(_name, _args):
+        tool_started.set()
+        assert release_tool.wait(timeout=10)
+        in_tool()
+        sys.stderr.write("tool stderr line\n")
+        sys.stderr.flush()
+        return json.dumps({"success": True}), 0
+
+    monkeypatch.setattr(dispatcher, "_run_script_main", slow_tool)
+    response = {}
+
+    def run_tool():
+        response["value"] = _post_run(base_url, _remove_bg_frame())
+
+    tool_thread = threading.Thread(target=run_tool, daemon=True)
+    tool_thread.start()
+    try:
+        assert tool_started.wait(timeout=10)
+        beside_it()
+    finally:
+        release_tool.set()
+        tool_thread.join(timeout=10)
+
+    assert not tool_thread.is_alive()
+    status, _, raw = response["value"]
+    assert status == 200
+    header, _ = _unpack_frame(raw)
+    return header
+
+
+def _fake_cuda_stack(monkeypatch, capability=(8, 9), arch_list=("sm_80", "sm_86")):
+    """A torch and an onnxruntime that both report a usable CUDA device."""
+
+    class FakeCuda:
+        def is_available(self):
+            return True
+
+        def get_device_name(self, _index):
+            return "Fake RTX"
+
+        def get_device_capability(self, _index):
+            return capability
+
+        def get_arch_list(self):
+            return list(arch_list)
+
+    monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
+    monkeypatch.setitem(
+        sys.modules,
+        "torch",
+        types.SimpleNamespace(cuda=FakeCuda(), version=types.SimpleNamespace(cuda="12.6")),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "onnxruntime",
+        types.SimpleNamespace(get_available_providers=lambda: list(CUDA)),
+    )
+    monkeypatch.setitem(sys.modules, "ctranslate2", None)
+    monkeypatch.setattr(gpu, "_cuda_driver_usable", lambda: True)
+    monkeypatch.setattr(gpu, "preload_wheel_cuda_libraries", lambda: ())
+    monkeypatch.setattr(gpu, "_nvidia_smi_gpu_name", lambda: "Fake RTX")
+    monkeypatch.setattr(gpu, "gpu_frameworks_available", _REAL_GPU_FRAMEWORKS_AVAILABLE)
+
+
+def test_session_cache_evictions_stay_out_of_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_log_output
+):
+    _, base_url = running_remote_server
+    monkeypatch.setenv("AI_SESSION_CACHE_BYTES", str(1024 * 1024))
+    session_cache.get_session("birefnet-general", CUDA, object, 1024)
+    session_cache.get_session("u2net", CUDA, object, 1024)
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        # What the dispatcher does before a script that keeps no sessions.
+        in_tool=lambda: session_cache.evict_all("running upscale"),
+        beside_it=lambda: session_cache.forget("u2net", CUDA, "onnxruntime dropped CUDA"),
+    )
+
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "[session-cache] evicted u2net (onnxruntime dropped CUDA)" in logged
+    assert "[session-cache] evicted all sessions (running upscale)" in logged
+
+
+def test_a_capabilities_probe_stays_out_of_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_log_output
+):
+    _, base_url = running_remote_server
+    _fake_cuda_stack(monkeypatch)
+    probe = {}
+
+    def ask_for_capabilities():
+        status, _, raw = _http_request(f"{base_url}/v1/capabilities", headers=AUTH_HEADERS)
+        probe["status"] = status
+        probe["payload"] = json.loads(raw.decode("utf-8"))
+
+    header = _run_a_tool(base_url, monkeypatch, beside_it=ask_for_capabilities)
+
+    assert probe["status"] == 200
+    assert probe["payload"]["gpuFrameworks"] == {"torch": True, "onnx": True, "ctranslate2": False}
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "[gpu] CUDA available via torch: Fake RTX" in logged
+    assert "[gpu] CUDA available via ONNX Runtime: Fake RTX" in logged
+
+
+def test_a_capabilities_probe_reports_an_unusable_torch_wheel_on_the_worker_log(
+    running_remote_server, monkeypatch, worker_log_output
+):
+    # A tool that asks torch_gpu_available() tells its own user why it runs on
+    # the CPU. The same finding from a capabilities probe is nobody's tool output.
+    _, base_url = running_remote_server
+    _fake_cuda_stack(monkeypatch, capability=(12, 0), arch_list=("sm_80", "sm_90"))
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        beside_it=lambda: _http_request(f"{base_url}/v1/capabilities", headers=AUTH_HEADERS),
+    )
+
+    assert header["stderr"] == "tool stderr line"
+    infos = [
+        json.loads(line)["info"]
+        for line in worker_log_output.getvalue().splitlines()
+        if line.startswith('{"info"')
+    ]
+    assert len(infos) == 1
+    assert "sm_120" in infos[0]
+
+
+def test_a_background_thread_traceback_stays_out_of_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_log_output
+):
+    _, base_url = running_remote_server
+    monkeypatch.setattr(threading, "excepthook", remote_server._log_thread_exception)
+
+    def crash_in_a_thread():
+        def warm_up():
+            raise RuntimeError("warmup blew up")
+
+        thread = threading.Thread(target=warm_up, name="ocr-warmup")
+        thread.start()
+        thread.join(timeout=10)
+
+    header = _run_a_tool(base_url, monkeypatch, beside_it=crash_in_a_thread)
+
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "Exception in thread ocr-warmup" in logged
+    assert "RuntimeError: warmup blew up" in logged
+
+
+def test_main_keeps_a_crashing_warmup_thread_on_the_worker_log(monkeypatch, worker_log_output):
+    def broken_capability():
+        raise RuntimeError("runtime descriptor unreadable")
+
+    class FakeServer:
+        server_address = ("127.0.0.1", 4242)
+        ocr_worker = types.SimpleNamespace(capability=broken_capability)
+
+        def serve_forever(self):
+            for thread in threading.enumerate():
+                if thread.name == "ocr-warmup":
+                    thread.join(timeout=10)
+
+        def server_close(self):
+            pass
+
+    # setattr to the current value so monkeypatch puts the hook back afterwards.
+    monkeypatch.setattr(threading, "excepthook", threading.excepthook)
+    monkeypatch.setattr(signal, "signal", lambda *_args: None)
+    monkeypatch.setattr(session_cache, "start_idle_reaper", lambda: None)
+    monkeypatch.setattr(dispatcher, "_init_tracing", lambda: None)
+    monkeypatch.setattr(remote_server, "create_remote_server", lambda **_kwargs: FakeServer())
+    monkeypatch.setattr(remote_server, "_probe_gpu_status", lambda: (False, {}))
+
+    assert remote_server.main([]) == 0
+
+    logged = worker_log_output.getvalue()
+    assert "Exception in thread ocr-warmup" in logged
+    assert "RuntimeError: runtime descriptor unreadable" in logged
+    assert any(line.startswith('{"ready": true') for line in logged.splitlines())
 
 
 def test_a_failure_after_the_response_started_is_not_answered_twice(

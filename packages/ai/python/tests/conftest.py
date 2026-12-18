@@ -1,3 +1,4 @@
+import io
 import os
 import sys
 
@@ -5,6 +6,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import session_cache  # noqa: E402
+import worker_log  # noqa: E402
 
 # Set by CI's Python sidecar job, which installs every optional module these
 # suites gate on. A skip for a missing module there means an install broke and
@@ -61,3 +63,11 @@ def isolate_session_cache(monkeypatch):
     session_cache._entries.clear()
     session_cache._busy = False
     session_cache._auto_budget_cache = None
+
+
+@pytest.fixture
+def worker_log_output(monkeypatch):
+    """What the process wrote to its own log, which is not sys.stderr."""
+    stream = io.StringIO()
+    monkeypatch.setattr(worker_log, "_log_stream", stream)
+    return stream

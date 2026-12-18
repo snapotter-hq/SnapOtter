@@ -14,12 +14,12 @@ import re
 import sys
 import types
 import unittest
-from contextlib import redirect_stderr
 from unittest import mock
 
 PYTHON_DIR = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, PYTHON_DIR)
 import gpu  # noqa: E402
+import worker_log  # noqa: E402
 
 
 def _stderr_json_objects(text):
@@ -50,11 +50,16 @@ class CudaProbeFailureTest(unittest.TestCase):
         fake_torch = types.SimpleNamespace(
             cuda=types.SimpleNamespace(is_available=broken_is_available)
         )
-        stderr = io.StringIO()
-        with mock.patch.dict(sys.modules, {"torch": fake_torch}), redirect_stderr(stderr):
+        # The probe logs through worker_log, which is the bridge's stderr in a
+        # local sidecar and the worker's own log on a remote one.
+        log = io.StringIO()
+        with (
+            mock.patch.dict(sys.modules, {"torch": fake_torch}),
+            mock.patch.object(worker_log, "_log_stream", log),
+        ):
             self.assertFalse(gpu._try_torch_cuda())
 
-        warnings = [m["warning"] for m in _stderr_json_objects(stderr.getvalue()) if "warning" in m]
+        warnings = [m["warning"] for m in _stderr_json_objects(log.getvalue()) if "warning" in m]
         self.assertEqual(warnings, ["[gpu] torch CUDA probe failed: driver mismatch"])
 
 

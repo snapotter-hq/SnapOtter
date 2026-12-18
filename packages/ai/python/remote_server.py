@@ -1131,6 +1131,20 @@ def create_remote_server(
     )
 
 
+def _log_thread_exception(args: threading.ExceptHookArgs) -> None:
+    """Keep an uncaught exception in any thread on the worker's own log.
+
+    The default hook prints to sys.stderr, which is a running tool's capture
+    pipe, so a crash in the OCR warmup would be returned to the API as output
+    of whichever request was running.
+    """
+    if args.exc_type is SystemExit:
+        return
+    name = args.thread.name if args.thread is not None else "unknown"
+    trace = traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback)
+    worker_log.write(f"Exception in thread {name}:\n" + "".join(trace))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="SnapOtter remote AI sidecar server")
     parser.add_argument(
@@ -1146,6 +1160,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parsed = parser.parse_args(argv)
 
+    threading.excepthook = _log_thread_exception
     session_cache.start_idle_reaper()
     dispatcher._init_tracing()
     server = create_remote_server(host=parsed.host, port=parsed.port)
