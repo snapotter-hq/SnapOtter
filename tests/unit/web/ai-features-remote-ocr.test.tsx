@@ -575,6 +575,217 @@ describe("AiFeaturesSection OCR local and worker runtimes (#6509)", () => {
     expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusableBlocked)).toBeNull();
   });
 
+  it("offers Uninstall for an invalid local OCR runtime with no worker (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "invalid",
+      compatibilityReason: "descriptor-invalid",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).getByRole("button", { name: en.common.retry })).toBeInTheDocument();
+    fireEvent.click(within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }));
+    expect(uninstallBundle).not.toHaveBeenCalled();
+    expect(within(ocr).queryByRole("button", { name: en.common.retry })).toBeNull();
+    fireEvent.click(within(ocr).getByRole("button", { name: en.common.confirm }));
+    expect(uninstallBundle).toHaveBeenCalledWith("ocr");
+  });
+
+  it("offers only Uninstall for an OCR runtime this host cannot run (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR accurate runtime is not supported on this host",
+      compatibility: "incompatible",
+      compatibilityReason: "unsupported-host",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: true,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).queryByRole("button", { name: en.common.retry })).toBeNull();
+    expect(within(ocr).queryByRole("button", { name: en.settings.aiFeatures.repair })).toBeNull();
+    fireEvent.click(within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }));
+    fireEvent.click(within(ocr).getByRole("button", { name: en.common.confirm }));
+    expect(uninstallBundle).toHaveBeenCalledWith("ocr");
+  });
+
+  it("hides Retry when an invalid OCR runtime cannot be reinstalled here (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "invalid",
+      compatibilityReason: "descriptor-invalid",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: true,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).queryByRole("button", { name: en.common.retry })).toBeNull();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps Retry and adds Uninstall for an artifact-incompatible OCR runtime (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR runtime artifact is incompatible with this host or SnapOtter version",
+      compatibility: "compatible",
+      compatibilityReason: "artifact-incompatible",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).getByRole("button", { name: en.common.retry })).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers Uninstall for a non-OCR bundle in error when a local install exists (#6533)", () => {
+    const transcription = renderBundleState("transcription", "Transcription", {
+      status: "error",
+      error: "model files are missing",
+      localInstalledVersion: "1.0.0",
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    fireEvent.click(
+      within(transcription).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    );
+    fireEvent.click(within(transcription).getByRole("button", { name: en.common.confirm }));
+    expect(uninstallBundle).toHaveBeenCalledWith("transcription");
+  });
+
+  it("labels the error-state Uninstall as local when a worker also serves the bundle (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "The remote AI worker is unreachable; check the worker",
+      compatibility: "compatible",
+      compatibilityReason: "remote-unreachable",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeNull();
+    fireEvent.click(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    );
+    fireEvent.click(within(ocr).getByRole("button", { name: en.common.confirm }));
+    expect(uninstallBundle).toHaveBeenCalledWith("ocr");
+  });
+
+  it("offers no Uninstall in error state without a local install (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR accurate runtime is not supported on this host",
+      compatibility: "incompatible",
+      compatibilityReason: "unsupported-host",
+      localInstalledVersion: null,
+      localInstallPresent: false,
+      localInstallBlocked: true,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeNull();
+    expect(within(ocr).queryByRole("button", { name: en.common.retry })).toBeNull();
+  });
+
+  it("cancels the error-state Uninstall confirmation and restores Retry (#6533)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "invalid",
+      compatibilityReason: "descriptor-invalid",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    fireEvent.click(within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }));
+    fireEvent.click(within(ocr).getByRole("button", { name: en.common.cancel }));
+    expect(uninstallBundle).not.toHaveBeenCalled();
+    expect(within(ocr).queryByRole("button", { name: en.common.confirm })).toBeNull();
+    expect(within(ocr).getByRole("button", { name: en.common.retry })).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeInTheDocument();
+  });
+
+  it("clears the error-state Uninstall confirmation when the local install disappears (#6533)", () => {
+    const tree = () => (
+      <MemoryRouter>
+        <I18nProvider>
+          <AiFeaturesSection />
+        </I18nProvider>
+      </MemoryRouter>
+    );
+    useFeaturesStore.setState({
+      bundles: [
+        bundle("ocr", "OCR", {
+          status: "error",
+          error: "OCR runtime descriptor is invalid",
+          compatibility: "invalid",
+          compatibilityReason: "descriptor-invalid",
+          localInstalledVersion: null,
+          localInstallPresent: true,
+          localInstallBlocked: false,
+        }),
+      ],
+    });
+    const view = render(tree());
+    fireEvent.click(
+      within(card("OCR")).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    );
+    expect(
+      within(card("OCR")).getByRole("button", { name: en.common.confirm }),
+    ).toBeInTheDocument();
+
+    useFeaturesStore.setState({
+      bundles: [
+        bundle("ocr", "OCR", {
+          status: "error",
+          error: "OCR runtime descriptor is invalid",
+          compatibility: "invalid",
+          compatibilityReason: "descriptor-invalid",
+          localInstalledVersion: null,
+          localInstallPresent: false,
+          localInstallBlocked: false,
+        }),
+      ],
+    });
+    view.rerender(tree());
+    expect(within(card("OCR")).queryByRole("button", { name: en.common.confirm })).toBeNull();
+    expect(
+      within(card("OCR")).queryByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeNull();
+  });
+
   it("keeps local controls for an older response that omits the new fields", () => {
     const ocr = renderOcr({ installedVersion: "9.9.9" });
 
