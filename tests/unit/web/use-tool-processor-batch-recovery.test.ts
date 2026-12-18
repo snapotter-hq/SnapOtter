@@ -675,6 +675,25 @@ describe("useToolProcessor batch recovery (#750)", () => {
     unmount();
   });
 
+  it("opens a batch 202 progress stream at the server-issued token URL (#6417)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: JOB_ID,
+        async: true,
+        progressUrl: `/api/v1/jobs/${JOB_ID}/progress?token=batch-cap`,
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(latestSse().url).toBe(`/api/v1/jobs/${JOB_ID}/progress?token=batch-cap`);
+
+    unmount();
+  });
+
   it("fails the run when the terminal frame reports every file failed", async () => {
     const { unmount } = startBatchRun();
 

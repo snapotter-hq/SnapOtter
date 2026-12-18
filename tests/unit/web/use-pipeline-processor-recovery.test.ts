@@ -404,6 +404,24 @@ describe("usePipelineProcessor single-run recovery (#766)", () => {
     unmount();
   });
 
+  it("reopens the single pipeline stream at the 202 answer's token URL (#6417)", () => {
+    const { unmount } = startSingleRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: JOB_ID,
+        async: true,
+        progressUrl: `/api/v1/jobs/${JOB_ID}/progress?token=pipeline-cap`,
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(latestSse().url).toBe(`/api/v1/jobs/${JOB_ID}/progress?token=pipeline-cap`);
+    unmount();
+  });
+
   it("surfaces the never-confirmed error when no evidence ever arrives", () => {
     vi.useFakeTimers();
     const { unmount } = startSingleRun();
@@ -720,6 +738,24 @@ describe("usePipelineProcessor batch recovery (#766)", () => {
       expect(useFileStore.getState().entries[1].status).toBe("completed");
     });
 
+    unmount();
+  });
+
+  it("opens a batch pipeline 202 stream at the server-issued token URL (#6417)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: JOB_ID,
+        async: true,
+        progressUrl: `/api/v1/jobs/${JOB_ID}/progress?token=pipeline-batch-cap`,
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(latestSse().url).toBe(`/api/v1/jobs/${JOB_ID}/progress?token=pipeline-batch-cap`);
     unmount();
   });
 

@@ -38,6 +38,7 @@ import {
   type EditorHandoff,
   hasEditorHandoff,
 } from "@/lib/editor-handoff";
+import { progressUrlFromPayload } from "@/lib/job-progress-url";
 import { withAnalytics } from "@/lib/lazy-analytics";
 import { openFileInput } from "@/lib/open-file-input";
 import {
@@ -437,6 +438,7 @@ export function EditorPage() {
               },
             },
             EDITOR_OPEN_TOOL_ID,
+            progressUrlFromPayload(rawBody),
           );
           if (!subscription.opened) {
             subscription.stop();

@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 6065a3d576ff
+i18n_source_hash: 735b9631d83a
 i18n_provenance: machine
-i18n_output_hash: a01dd0ed30a3
+i18n_output_hash: 8db908ade6d6
 i18n_hash_version: 2
 ---
 
@@ -569,7 +569,7 @@ Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan den
 
 `GET /api/v1/jobs/:jobId` mengembalikan status job yang tersimpan tanpa membiarkan koneksi tetap terbuka. Poll setelah respons `202`, atau gunakan sebagai cadangan saat aliran terputus. Aturan aksesnya sama dengan aliran progres.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

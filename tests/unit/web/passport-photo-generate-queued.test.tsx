@@ -162,6 +162,34 @@ describe("passport-photo generate after a 202", () => {
     expect(cancelAbandonedJob).not.toHaveBeenCalled();
   });
 
+  it("follows the 202 answer's tokenized progressUrl (#6417)", async () => {
+    renderAnalyzed();
+    fetchMock.mockImplementation((_url: string, init: RequestInit) => {
+      const sent = JSON.parse(String(init.body)) as Record<string, unknown>;
+      const id = String(sent.clientJobId);
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            jobId: id,
+            progressJobId: id,
+            artifactJobId: "artifact-1",
+            async: true,
+            statusUrl: `/api/v1/jobs/${id}`,
+            progressUrl: `/api/v1/jobs/${id}/progress?token=passport-cap`,
+          }),
+          { status: 202, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    });
+    fireEvent.click(screen.getByTestId("passport-photo-generate"));
+    await waitFor(() => expect(FakeEventSource.instances).toHaveLength(1));
+    const body = JSON.parse(String(fetchMock.mock.calls[0][1].body)) as Record<string, unknown>;
+
+    expect(FakeEventSource.instances[0].url).toBe(
+      `/api/v1/jobs/${String(body.clientJobId)}/progress?token=passport-cap`,
+    );
+  });
+
   it("shows the failed frame's reason and leaves the settled job alone", async () => {
     renderAnalyzed();
     const { es } = await generateAndAccept();

@@ -162,6 +162,7 @@ describe("shared surfaces on an optional-auth instance", () => {
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/progress` },
       { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
     ]) {
       const res = await app.inject(request);
