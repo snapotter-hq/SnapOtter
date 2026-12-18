@@ -94,6 +94,7 @@ import {
 import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { requirePermission } from "../permissions.js";
 import { requireAuth } from "../plugins/auth.js";
+import { buildJobProgressUrl } from "./async-response.js";
 
 interface BundleIdParams {
   bundleId: string;
@@ -118,7 +119,7 @@ function withJobUrls(bundle: ToolBundleInstallResult): ToolBundleInstallResult &
   return {
     ...bundle,
     statusUrl: `/api/v1/jobs/${bundle.jobId}`,
-    progressUrl: `/api/v1/jobs/${bundle.jobId}/progress`,
+    progressUrl: buildJobProgressUrl(bundle.jobId),
   };
 }
 
@@ -375,7 +376,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
         jobId: result.jobId,
         queued: result.queued,
         statusUrl: `/api/v1/jobs/${result.jobId}`,
-        progressUrl: `/api/v1/jobs/${result.jobId}/progress`,
+        progressUrl: buildJobProgressUrl(result.jobId),
       });
     },
   );

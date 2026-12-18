@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { verifyJobStreamToken } from "../lib/job-stream-token.js";
 import {
   API_KEYS_DISABLED_CODE,
   isRestrictedAnonymousUser,
@@ -56,7 +57,10 @@ const JOB_ROUTES = new Set([
   "POST /api/v1/jobs/:jobId/cancel",
   "GET /api/v1/jobs/:jobId/restore",
   "GET /api/v1/jobs/:jobId/inputs/:index",
+  "GET /api/v1/jobs/:jobId/progress",
 ]);
+
+const JOB_PROGRESS_ROUTE = "/api/v1/jobs/:jobId/progress";
 
 const TOOL_PRESET_ROUTES = new Set([
   "GET /api/v1/tool-presets",
@@ -135,6 +139,18 @@ export async function sharedSurfaceAccessMiddleware(app: FastifyInstance): Promi
       request.params as Record<string, unknown> | undefined,
     );
     if (!surface) return;
+    // Only the creator of a job receives its signed progress URL on a
+    // restricted no-login instance (#6417); a bare job UUID is shared.
+    if (
+      surface.code === JOB_CONTROL_DISABLED_CODE &&
+      request.routeOptions?.url === JOB_PROGRESS_ROUTE &&
+      verifyJobStreamToken(
+        (request.params as { jobId?: unknown } | undefined)?.jobId,
+        (request.query as { token?: unknown } | undefined)?.token,
+      )
+    ) {
+      return;
+    }
     return sendRestrictedSurface(reply, surface);
   });
 }

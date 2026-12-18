@@ -13,6 +13,7 @@ import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bu
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
 import { format, plural } from "@/lib/format";
 import { isJobControlAvailable } from "@/lib/instance-capabilities";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -111,6 +112,7 @@ export function usePipelineProcessor() {
   const activeEntryIdsRef = useRef<ReadonlySet<string> | null>(null);
   const saveModeRef = useRef<"new" | "overwrite">("new");
   const asyncModeRef = useRef(false);
+  const progressUrlRef = useRef<string | null>(null);
   const sawJobEvidenceRef = useRef(false);
   // Set on the user's cancel click once the server acknowledged it (#771).
   // Drives batch labeling: files missing from a partial result read
@@ -496,7 +498,7 @@ export function usePipelineProcessor() {
       }
 
       try {
-        const es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+        const es = new EventSource(jobProgressUrl(jobId, progressUrlRef.current));
         eventSourceRef.current = es;
         if (asyncModeRef.current) resetStallTimer();
 
@@ -842,6 +844,7 @@ export function usePipelineProcessor() {
         clearJobEvidenceTimer();
         sawJobEvidenceRef.current = false;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
         canceledByUserRef.current = false;
         batchRunRef.current = null;
 
@@ -990,6 +993,8 @@ export function usePipelineProcessor() {
             // The server's sync wait expired while the flow keeps running;
             // ride the SSE to the terminal frame. Force a fresh source: a
             // sync-mode SSE error during the wait nulls the ref.
+            progressUrlRef.current =
+              progressUrlFromResponseText(xhr.responseText) ?? progressUrlRef.current;
             asyncModeRef.current = true;
             reconnectSSE(true);
             resetStallTimer();
@@ -1258,6 +1263,7 @@ export function usePipelineProcessor() {
         clearJobEvidenceTimer();
         sawJobEvidenceRef.current = false;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
         canceledByUserRef.current = false;
 
         const startTime = Date.now();
@@ -1626,8 +1632,32 @@ export function usePipelineProcessor() {
 
           if (xhr.status === 202) {
             asyncModeRef.current = true;
-            reconnectSSE(true);
+            let capture: Promise<void> | null = null;
+            try {
+              progressUrlRef.current =
+                progressUrlFromResponseText(xhr.responseText) ?? progressUrlRef.current;
+            } catch {
+              // responseType is blob for batches, so responseText is unreadable.
+              const body = xhr.response;
+              if (body && typeof (body as Blob).text === "function") {
+                capture = (body as Blob)
+                  .text()
+                  .then((text) => {
+                    progressUrlRef.current =
+                      progressUrlFromResponseText(text) ?? progressUrlRef.current;
+                  })
+                  .catch(() => {});
+              }
+            }
             resetStallTimer();
+            if (capture) {
+              void capture.finally(() => {
+                if (activeJobIdRef.current !== clientJobId) return;
+                reconnectSSE(true);
+              });
+            } else {
+              reconnectSSE(true);
+            }
             return;
           }
 

@@ -11,6 +11,7 @@ import {
   QueuedJobFailed,
   QueuedJobStalled,
 } from "@/lib/follow-queued-job";
+import { progressUrlFromPayload } from "@/lib/job-progress-url";
 import { failedFrameMessage } from "@/lib/progress-frames";
 import { safeRandomUUID } from "@/lib/uuid";
 
@@ -199,10 +200,16 @@ export const useHtmlToImageStore = create<HtmlToImageState>((set, get) => ({
       if (res.status === 202) {
         followedJobId = acceptedJobId(raw) ?? clientJobId;
         queuedJobId = followedJobId;
+        const progressUrl = progressUrlFromPayload(raw);
         set({ queued: true });
-        raw = await followQueuedJob(followedJobId, controller.signal, (percent) => {
-          if (isCurrent()) set({ progress: percent });
-        });
+        raw = await followQueuedJob(
+          followedJobId,
+          controller.signal,
+          (percent) => {
+            if (isCurrent()) set({ progress: percent });
+          },
+          progressUrl,
+        );
         if (!isCurrent()) return;
       }
       const data = resolveServerUrls(raw);
