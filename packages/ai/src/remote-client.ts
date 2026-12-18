@@ -5,7 +5,7 @@ import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { context, propagation } from "@opentelemetry/api";
-import { APP_VERSION, SafeError } from "@snapotter/shared";
+import { APP_VERSION, SafeError, sanitizeFeatureVersion } from "@snapotter/shared";
 import { type GpuFrameworks, SCRIPT_BUNDLE_MAP } from "./feature-gate.js";
 import { aiLog } from "./log.js";
 import {
@@ -328,12 +328,19 @@ function parseRemoteOcrRuntime(
   // A worker that was fixed and then drifts again is worth a second warning.
   lastOcrRuntimeMismatch = "";
 
-  const { generation, artifactVersion, target, qualities, providers, models } = block;
+  const {
+    generation,
+    artifactVersion: rawArtifactVersion,
+    target,
+    qualities,
+    providers,
+    models,
+  } = block;
+  const artifactVersion = sanitizeFeatureVersion(rawArtifactVersion);
   if (
     typeof generation !== "string" ||
     !generation ||
-    typeof artifactVersion !== "string" ||
-    !artifactVersion ||
+    artifactVersion === undefined ||
     typeof target !== "string" ||
     !target ||
     !isStringArray(qualities) ||
@@ -758,7 +765,8 @@ async function fetchCapabilitiesStrict(
       const entry: { version?: string; models?: string[] } = {};
       if (meta && typeof meta === "object" && !Array.isArray(meta)) {
         const m = meta as Record<string, unknown>;
-        if (typeof m.version === "string") entry.version = m.version;
+        const version = sanitizeFeatureVersion(m.version);
+        if (version !== undefined) entry.version = version;
         if (Array.isArray(m.models)) {
           entry.models = m.models.filter((item): item is string => typeof item === "string");
         }

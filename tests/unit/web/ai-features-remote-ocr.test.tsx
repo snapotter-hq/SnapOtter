@@ -262,6 +262,48 @@ describe("AiFeaturesSection OCR local and worker runtimes (#6509)", () => {
     expect(uninstallBundle).toHaveBeenCalledWith("ocr");
   });
 
+  it("bounds and flattens worker-supplied version labels in the card", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: `9.9.9\u202e\n${"y".repeat(500)}`,
+      remoteInstalled: true,
+      remoteInstalledVersion: `1.2.3\u202e\n${"x".repeat(500)}`,
+    });
+
+    expect(
+      within(ocr).getByText(
+        format(en.settings.aiFeatures.workerVersion, {
+          version: `1.2.3 ${"x".repeat(58)}`,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByText(
+        format(en.settings.aiFeatures.localVersion, {
+          version: `9.9.9 ${"y".repeat(58)}`,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(ocr.textContent).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(ocr.textContent).not.toContain("x".repeat(100));
+    expect(ocr.textContent).not.toContain("y".repeat(100));
+  });
+
+  it("drops a control-only worker version while keeping the worker status", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: null,
+      remoteInstalled: true,
+      remoteInstalledVersion: "\u202e\u200b\n",
+    });
+
+    expect(within(ocr).getByText(en.settings.aiFeatures.installedOnWorker)).toBeInTheDocument();
+    expect(ocr.textContent).not.toContain(
+      en.settings.aiFeatures.workerVersion.split("{version}")[0],
+    );
+    expect(ocr.textContent).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+  });
+
   it("keeps ordinary local controls and shows the local version when only this host runs OCR", () => {
     const ocr = renderOcr({
       installedVersion: "9.9.9",
