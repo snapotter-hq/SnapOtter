@@ -1294,3 +1294,21 @@ export function getOcrRuntimeCapability(options: RuntimeStateOptions = {}): OcrR
     descriptor: result.descriptor,
   };
 }
+
+/**
+ * Whether an OCR runtime was activated on this data volume, usable or not.
+ * getOcrRuntimeCapability() can't answer that: it reports an unsupported host
+ * before it reads the volume, and an invalid runtime carries no descriptor
+ * (#6522).
+ */
+export function hasActiveOcrRuntimeDescriptor(options: RuntimeStateOptions = {}): boolean {
+  try {
+    lstatSync(join(resolveAiDataDir(options), "v3", "active", "ocr.json"));
+    return true;
+  } catch (error) {
+    // Anything but "not there" is a descriptor this host can't read, which is
+    // still an install to repair or remove.
+    const code = (error as NodeJS.ErrnoException).code;
+    return code !== "ENOENT" && code !== "ENOTDIR";
+  }
+}

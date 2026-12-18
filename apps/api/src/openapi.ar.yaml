@@ -11398,6 +11398,10 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
                         remoteInstalled:
                           type: boolean
                         remoteInstalledVersion:
@@ -11498,6 +11502,8 @@ paths:
                     status: installed
                     installedVersion: example
                     localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
                     remoteInstalled: true
                     remoteInstalledVersion: example
                     estimatedSize: example

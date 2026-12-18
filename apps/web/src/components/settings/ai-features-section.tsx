@@ -522,8 +522,10 @@ function BundleCard({
   const remoteInstalledVersion = bundle.remoteInstalledVersion || null;
   const localInstalledVersion = bundle.localInstalledVersion || null;
   const servesFromWorker = bundle.remoteInstalled ?? remoteInstalledVersion !== null;
-  // Older responses omit the field, so only a known null hides local actions.
-  const showLocalControls = bundle.localInstalledVersion !== null;
+  // A local install that cannot run has no version but is still there to
+  // repair or remove (#6522). Older responses omit both fields, so only a
+  // known absence hides local actions.
+  const showLocalControls = bundle.localInstallPresent ?? bundle.localInstalledVersion !== null;
 
   useEffect(() => {
     if (!showLocalControls) setConfirming(false);
@@ -672,19 +674,22 @@ function BundleCard({
           {status === "installed" && !confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               {/* Repair reinstalls, and the server refuses that install here,
-                  so it would only leave the bundle uninstalled (#4680). */}
-              {!cpuUnsupported && !remoteGateReason && !pendingPublication && (
-                <button
-                  type="button"
-                  onClick={onReinstall}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  {servesFromWorker
-                    ? t.settings.aiFeatures.repairLocal
-                    : t.settings.aiFeatures.repair}
-                </button>
-              )}
+                  so it would only leave the bundle uninstalled (#4680, #6522). */}
+              {!cpuUnsupported &&
+                !remoteGateReason &&
+                !pendingPublication &&
+                bundle.localInstallBlocked !== true && (
+                  <button
+                    type="button"
+                    onClick={onReinstall}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {servesFromWorker
+                      ? t.settings.aiFeatures.repairLocal
+                      : t.settings.aiFeatures.repair}
+                  </button>
+                )}
               <button
                 type="button"
                 onClick={() => setConfirming(true)}

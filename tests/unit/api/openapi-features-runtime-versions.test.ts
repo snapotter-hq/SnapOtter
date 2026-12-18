@@ -31,9 +31,11 @@ const bundleItemSchema = (file: string): SchemaNode | undefined => {
 };
 
 describe("features OpenAPI schema documents local and worker runtime fields", () => {
-  it("adds the local and remote version fields and the remote presence flag", () => {
+  it("adds the local and remote version fields and the local and remote presence flags", () => {
     const properties = bundleItemSchema("openapi.yaml")?.properties;
     expect(properties?.localInstalledVersion?.type).toEqual(["string", "null"]);
+    expect(properties?.localInstallPresent?.type).toBe("boolean");
+    expect(properties?.localInstallBlocked?.type).toBe("boolean");
     expect(properties?.remoteInstalled?.type).toBe("boolean");
     expect(properties?.remoteInstalledVersion?.type).toEqual(["string", "null"]);
   });
@@ -41,6 +43,8 @@ describe("features OpenAPI schema documents local and worker runtime fields", ()
   it.each(LOCALES)("%s mirrors the runtime fields", (locale) => {
     const properties = bundleItemSchema(`openapi.${locale}.yaml`)?.properties;
     expect(properties?.localInstalledVersion?.type).toEqual(["string", "null"]);
+    expect(properties?.localInstallPresent?.type).toBe("boolean");
+    expect(properties?.localInstallBlocked?.type).toBe("boolean");
     expect(properties?.remoteInstalled?.type).toBe("boolean");
     expect(properties?.remoteInstalledVersion?.type).toEqual(["string", "null"]);
   });

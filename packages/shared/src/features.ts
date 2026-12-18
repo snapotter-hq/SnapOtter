@@ -49,6 +49,20 @@ export interface FeatureBundleState {
    */
   localInstalledVersion?: string | null;
   /**
+   * True when this host holds its own install of the bundle, usable or not
+   * (#6522). An OCR runtime that is on disk but invalid or incompatible counts,
+   * while localInstalledVersion stays null. Undefined in responses from before
+   * the field existed.
+   */
+  localInstallPresent?: boolean;
+  /**
+   * True when a new local install could not work on this host: the server
+   * would refuse it (CPU without AVX, no OCR target, too little memory, no
+   * usable OCR trust store) or the runtime it lands could not run (#6522).
+   * Repair uninstalls first, so it could only remove the install.
+   */
+  localInstallBlocked?: boolean;
+  /**
    * True when the remote AI worker has this bundle and serves its work (#6509).
    * For OCR this means the worker has a usable Accurate OCR runtime.
    */
