@@ -1986,8 +1986,14 @@ export function getFeatureStates(): FeatureBundleState[] {
     return {
       ...baseState,
       compatibility,
+      // With fallback off this host never runs an OCR job, so a worker outage
+      // outranks this host's own verdict while `error` keeps the local text
+      // (#6549). A reachable worker's unusable runtime keeps its own reason.
       compatibilityReason:
-        remoteGateReason && (tokenRejected || localCompatibility === "compatible")
+        remoteGateReason &&
+        (tokenRejected ||
+          localCompatibility === "compatible" ||
+          (!remoteOcrIncompatible && safeGetRemoteAiFallback() === "none"))
           ? remoteGateReason
           : remoteOcrIncompatible
             ? remoteOcrIncompatible.reason

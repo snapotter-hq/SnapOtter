@@ -345,6 +345,50 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     });
   });
 
+  it("reports the worker outage beside a descriptor-invalid OCR runtime with fallback off (#6549)", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubUnusableLocalRuntime({ status: "invalid", reason: "descriptor-invalid" });
+    const { featureStatus, ocrState } = await load("down");
+
+    expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-unreachable");
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "invalid",
+      compatibilityReason: "remote-unreachable",
+      availableQualities: ["fast"],
+    });
+  });
+
+  it("reports the worker outage beside an incompatible OCR runtime with fallback off (#6549)", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubUnusableLocalRuntime({ status: "incompatible", reason: "unsupported-host" });
+    const { ocrState } = await load("down");
+
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: "OCR accurate runtime is not supported on this host",
+      compatibility: "incompatible",
+      compatibilityReason: "remote-unreachable",
+      availableQualities: ["fast"],
+    });
+  });
+
+  it("keeps a reachable worker's OCR runtime reason ahead of an invalid local runtime (#6549)", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    stubUnusableLocalRuntime({ status: "invalid", reason: "descriptor-invalid" });
+    ocrRuntime = { ...WORKER_RUNTIME, snapotterVersion: "0.0.1" };
+    const { ocrState } = await load("no-runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "incompatible",
+      compatibilityReason: "remote-ocr-version-mismatch",
+      availableQualities: ["fast"],
+    });
+  });
+
   it.each<Fallback>(["local", "none"])(
     "counts the worker's runtime as installed whatever this host has (fallback %s)",
     async (fallback) => {
