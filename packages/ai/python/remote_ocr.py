@@ -26,13 +26,14 @@ import selectors
 import stat
 import struct
 import subprocess
-import sys
 import threading
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
+
+import worker_log
 
 try:
     import fcntl
@@ -149,10 +150,8 @@ class OcrRunResult:
 
 def _warn(message: str) -> None:
     flattened = "".join(ch if ch.isprintable() else " " for ch in message)[:2_000]
-    print(
-        json.dumps({"level": "warn", "component": "remote-ocr", "message": flattened}),
-        file=sys.stderr,
-        flush=True,
+    worker_log.write(
+        json.dumps({"level": "warn", "component": "remote-ocr", "message": flattened}) + "\n"
     )
 
 

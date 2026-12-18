@@ -3,6 +3,7 @@
 import contextlib
 import errno
 import http.client
+import io
 import json
 import os
 import socket
@@ -20,7 +21,9 @@ os.environ.setdefault("DISPATCHER_PROFILE", "docs")
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import dispatcher  # noqa: E402
 import gpu  # noqa: E402
+import remote_ocr  # noqa: E402
 import remote_server  # noqa: E402
+import worker_log  # noqa: E402
 
 
 def _pack_frame(header_obj, blobs=()):
@@ -116,6 +119,13 @@ def running_remote_server(tmp_path, monkeypatch):
 def impatient_remote_server(tmp_path, monkeypatch):
     with _serving(tmp_path, monkeypatch, read_timeout_s=STALL_TIMEOUT_S) as served:
         yield served
+
+
+@pytest.fixture
+def worker_log_output(monkeypatch):
+    stream = io.StringIO()
+    monkeypatch.setattr(worker_log, "_log_stream", stream)
+    return stream
 
 
 def _read_until_closed(client):
@@ -577,7 +587,9 @@ def test_the_read_timeout_is_off_by_the_time_a_result_is_sent(running_remote_ser
     assert timeouts_at_send == [None]
 
 
-def test_run_answers_an_unforeseen_failure_with_a_500(running_remote_server, monkeypatch, capsys):
+def test_run_answers_an_unforeseen_failure_with_a_500(
+    running_remote_server, monkeypatch, worker_log_output
+):
     _, base_url = running_remote_server
 
     def full_disk(_self, _dest_path, _size):
@@ -590,7 +602,7 @@ def test_run_answers_an_unforeseen_failure_with_a_500(running_remote_server, mon
     body = json.loads(raw)
     assert body["error"] == "run_internal"
     assert "No space left on device" not in body["message"]
-    logged = capsys.readouterr().err.splitlines()
+    logged = worker_log_output.getvalue().splitlines()
     assert len(logged) == 1
     assert "No space left on device" in logged[0]
 
@@ -765,7 +777,7 @@ def test_a_failure_early_in_a_large_upload_still_reaches_the_client(
 
 
 def test_a_client_that_leaves_mid_response_is_not_an_internal_error(
-    running_remote_server, monkeypatch, capsys
+    running_remote_server, monkeypatch, worker_log_output
 ):
     server, _ = running_remote_server
     monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
@@ -777,11 +789,11 @@ def test_a_client_that_leaves_mid_response_is_not_an_internal_error(
 
     frame = _remove_bg_frame()
     assert _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame) == b""
-    assert capsys.readouterr().err == ""
+    assert worker_log_output.getvalue() == ""
 
 
 def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
-    running_remote_server, monkeypatch, capsys
+    running_remote_server, monkeypatch, worker_log_output
 ):
     server, _ = running_remote_server
 
@@ -792,7 +804,67 @@ def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
 
     frame = _remove_bg_frame()
     assert _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame) == b""
-    assert capsys.readouterr().err == ""
+    assert worker_log_output.getvalue() == ""
+
+
+def test_a_concurrent_warning_does_not_enter_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_log_output
+):
+    _, base_url = running_remote_server
+    tool_started = threading.Event()
+    release_tool = threading.Event()
+
+    def slow_tool(_name, _args):
+        tool_started.set()
+        assert release_tool.wait(timeout=10)
+        sys.stderr.write("tool stderr line\n")
+        sys.stderr.flush()
+        return json.dumps({"success": True}), 0
+
+    monkeypatch.setattr(dispatcher, "_run_script_main", slow_tool)
+    first_response = {}
+
+    def run_first():
+        first_response["value"] = _post_run(base_url, _remove_bg_frame())
+
+    first_thread = threading.Thread(target=run_first, daemon=True)
+    first_thread.start()
+    try:
+        assert tool_started.wait(timeout=10)
+
+        def full_disk(_self, _dest_path, _size):
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        with monkeypatch.context() as patched:
+            patched.setattr(remote_server.RemoteAiRequestHandler, "_stage_file", full_disk)
+            second_status, _, _ = _post_run(base_url, _remove_bg_frame())
+        assert second_status == 500
+        remote_ocr._warn("OCR warning while the tool runs")
+    finally:
+        release_tool.set()
+        first_thread.join(timeout=10)
+
+    assert not first_thread.is_alive()
+    status, _, raw = first_response["value"]
+    assert status == 200
+    header, _ = _unpack_frame(raw)
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "/v1/run failed" in logged
+    assert "OCR warning while the tool runs" in logged
+    assert "tool stderr line" not in logged
+
+
+def test_a_handler_traceback_goes_to_the_worker_log(running_remote_server, worker_log_output):
+    server, _ = running_remote_server
+    try:
+        raise RuntimeError("handler blew up")
+    except RuntimeError:
+        server.handle_error(None, ("127.0.0.1", 5555))
+
+    logged = worker_log_output.getvalue()
+    assert "Exception occurred during processing of request" in logged
+    assert "RuntimeError: handler blew up" in logged
 
 
 def test_a_failure_after_the_response_started_is_not_answered_twice(
