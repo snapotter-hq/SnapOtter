@@ -10,7 +10,12 @@ import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
-import { bundleName, isRemoteGateReason, remoteWorkerGateMessage } from "@/lib/bundle-i18n";
+import {
+  bundleName,
+  featureIncompatibleMessage,
+  isRemoteGateReason,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { cancelAbandonedJob, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import {
   FeedbackCategoryError,
@@ -282,6 +287,7 @@ export function EraseObjectSettings({
   const hqInstalling = useFeaturesStore((s) => s.installing[HQ_BUNDLE_ID]);
   const hqQueued = useFeaturesStore((s) => s.queued.includes(HQ_BUNDLE_ID));
   const hqInstallError = useFeaturesStore((s) => s.errors[HQ_BUNDLE_ID]);
+  const hqIncompatible = hqBundle?.compatibility === "incompatible";
   const hqRemoteGateReason = isRemoteGateReason(hqBundle?.compatibilityReason)
     ? hqBundle.compatibilityReason
     : null;
@@ -289,7 +295,8 @@ export function EraseObjectSettings({
     hqBundle && hqRemoteGateReason
       ? remoteWorkerGateMessage(t, hqRemoteGateReason, hqBundle)
       : null;
-  const hqDisplayedError = hqInstallError ?? (!hqRemoteGateReason ? hqBundle?.error : null);
+  const hqDisplayedError =
+    hqInstallError ?? (!hqIncompatible && !hqRemoteGateReason ? hqBundle?.error : null);
   const needsHqPack = qualityMode === "hq" && !hqInstalled;
   const isAdmin = hasPermission("features:manage");
   const hqSizeBytes = hqBundle?.missingDownloadBytes ?? hqBundle?.downloadBytes;
@@ -1267,9 +1274,18 @@ export function EraseObjectSettings({
         {needsHqPack && (
           <div className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-start">
             <p className="text-xs text-muted-foreground">
-              {hqRemoteGateMessage ?? format(t.features.requiresDownload, { size: hqSize })}
+              {hqRemoteGateMessage ??
+                (hqIncompatible
+                  ? (hqBundle?.error ??
+                    featureIncompatibleMessage(t, {
+                      feature: hqBundle?.id ?? HQ_BUNDLE_ID,
+                      featureName: hqBundle?.name ?? t.featureBundles["inpaint-hq"].name,
+                      compatibilityReason: hqBundle?.compatibilityReason ?? undefined,
+                    }))
+                  : format(t.features.requiresDownload, { size: hqSize }))}
             </p>
-            {!hqRemoteGateMessage &&
+            {!hqIncompatible &&
+              !hqRemoteGateMessage &&
               (isAdmin ? (
                 <button
                   type="button"
