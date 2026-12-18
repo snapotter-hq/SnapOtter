@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import urllib.error
 import urllib.request
 
@@ -567,24 +568,165 @@ def test_a_kept_alive_connection_is_timed_again_after_a_run(
     assert _unpack_frame(body)[0]["exitCode"] == 0
 
 
-def test_the_read_timeout_is_off_by_the_time_a_result_is_sent(running_remote_server, monkeypatch):
-    # sendall() counts a timeout against the whole response, so one left armed
-    # would cut a large result off partway to a slow reader.
-    server, base_url = running_remote_server
+def test_the_result_is_written_in_chunks_each_under_a_timeout(
+    impatient_remote_server, monkeypatch
+):
+    # A timeout on sendall() counts against the whole call, so the response is
+    # written in chunks with the timeout armed again for each one. That keeps
+    # a large result going to a slow reader from being cut off partway while
+    # still bounding a client that stops reading.
+    server, base_url = impatient_remote_server
     assert server.read_timeout_s > 0
-    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
-    timeouts_at_send = []
+    blob_size = 2 * 1024 * 1024 + 123
+
+    def big_output(_name, args):
+        with open(args[-1], "wb") as f:
+            f.write(b"x" * blob_size)
+        return "{}", 0
+
+    monkeypatch.setattr(dispatcher, "_run_script_main", big_output)
+    writes = []
     send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
 
     def recording_send(handler, header_obj, blobs):
-        timeouts_at_send.append(handler.connection.gettimeout())
-        send_frame(handler, header_obj, blobs)
+        original_wfile = handler.wfile
+        observed = []
 
-    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send)
+        class RecordingWriter:
+            def write(self, data):
+                observed.append((handler.connection.gettimeout(), len(data)))
+                return original_wfile.write(data)
 
-    status, _, _ = _post_run(base_url, _remove_bg_frame())
+            def flush(self):
+                return original_wfile.flush()
+
+        handler.wfile = RecordingWriter()
+        try:
+            assert handler.connection.gettimeout() is None
+            send_frame(handler, header_obj, blobs)
+        finally:
+            handler.wfile = original_wfile
+        writes.append(observed)
+
+    monkeypatch.setattr(
+        remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send
+    )
+
+    status, _, raw = _post_run(base_url, _remove_bg_frame())
     assert status == 200
-    assert timeouts_at_send == [None]
+    assert _unpack_frame(raw)[1][0][1] == b"x" * blob_size
+    assert writes and writes[0]
+    observed = writes[0]
+    assert all(timeout == server.read_timeout_s for timeout, _ in observed)
+    assert max(length for _, length in observed) <= remote_server.RESPONSE_WRITE_CHUNK_BYTES
+    assert sum(length for _, length in observed) > blob_size
+
+
+def test_a_client_that_stops_reading_does_not_hold_the_handler(
+    impatient_remote_server, monkeypatch, worker_log_output
+):
+    server, _ = impatient_remote_server
+
+    def big_output(_name, args):
+        with open(args[-1], "wb") as f:
+            f.write(b"x" * (16 * 1024 * 1024))
+        return "{}", 0
+
+    monkeypatch.setattr(dispatcher, "_run_script_main", big_output)
+    finished = threading.Event()
+    closed = []
+    send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
+
+    def recording_send(handler, header_obj, blobs):
+        try:
+            send_frame(handler, header_obj, blobs)
+        finally:
+            closed.append(handler.close_connection)
+            finished.set()
+
+    monkeypatch.setattr(
+        remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send
+    )
+    frame = _remove_bg_frame()
+    client = socket.create_connection(("127.0.0.1", server.server_address[1]), timeout=10)
+    try:
+        client.sendall(_run_request_head(len(frame)) + frame)
+        assert finished.wait(timeout=5.0), (
+            "the handler is still blocked sending to a client that stopped reading"
+        )
+    finally:
+        client.close()
+    assert closed == [True]
+    assert worker_log_output.getvalue() == ""
+
+
+class _FakeConnection:
+    def __init__(self):
+        self.timeout = None
+        self.timeouts = []
+
+    def settimeout(self, value):
+        self.timeout = value
+        self.timeouts.append(value)
+
+    def gettimeout(self):
+        return self.timeout
+
+
+class _StallingWFile:
+    def __init__(self, connection, fail_on_write):
+        self.connection = connection
+        self.fail_on_write = fail_on_write
+        self.writes = []
+
+    def write(self, data):
+        self.writes.append((self.connection.gettimeout(), len(data)))
+        if len(self.writes) >= self.fail_on_write:
+            raise TimeoutError("write timed out")
+        return len(data)
+
+    def flush(self):
+        return None
+
+
+def _stalling_handler(fail_on_write):
+    handler = object.__new__(remote_server.RemoteAiRequestHandler)
+    handler.connection = _FakeConnection()
+    handler.wfile = _StallingWFile(handler.connection, fail_on_write=fail_on_write)
+    handler.server = types.SimpleNamespace(read_timeout_s=1.0)
+    handler.close_connection = False
+    handler.request_version = "HTTP/1.1"
+    handler.requestline = "GET / HTTP/1.1"
+    handler._linger_remaining = 0
+    return handler
+
+
+@pytest.mark.parametrize("fail_on_write", [1, 2])
+def test_a_timed_out_json_write_closes_the_connection_quietly(fail_on_write):
+    handler = _stalling_handler(fail_on_write)
+    handler._linger_remaining = 8 * 1024 * 1024
+
+    handler._send_json(500, {"error": "run_internal"})
+
+    assert handler.close_connection is True
+    assert len(handler.wfile.writes) == fail_on_write
+    assert [timeout for timeout, _ in handler.wfile.writes] == [1.0] * fail_on_write
+    assert handler._linger_remaining == 0
+    # A refusal path that drains its upload after the timed-out send must not
+    # put the handler back into a blocking drain or lingering close.
+    handler._drain_unread_body(8 * 1024 * 1024)
+    assert handler._linger_remaining == 0
+
+
+def test_a_timed_out_binary_frame_write_stops_sending_remaining_blobs():
+    handler = _stalling_handler(fail_on_write=4)
+
+    handler._send_binary_frame({"ok": True}, [b"first", b"second"])
+
+    assert handler.close_connection is True
+    assert len(handler.wfile.writes) == 4
+    assert [timeout for timeout, _ in handler.wfile.writes] == [1.0] * 4
+    assert handler._linger_remaining == 0
 
 
 def test_run_answers_an_unforeseen_failure_with_a_500(
