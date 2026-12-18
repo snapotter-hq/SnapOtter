@@ -733,7 +733,7 @@ def is_grayscale(img_bgr):
 
 # ── DDColor colorization ─────────────────────────────────────────────
 
-def colorize_bw(img_bgr, intensity=0.85):
+def colorize_bw(img_bgr, intensity=0.85, session=None):
     """Colorize a B&W image using DDColor ONNX.
 
     Reuses the DDColor model that the colorize tool already downloads.
@@ -746,7 +746,8 @@ def colorize_bw(img_bgr, intensity=0.85):
             "Install the 'object-eraser-colorize' bundle to enable colorization."
         )
 
-    session, _device = safe_onnx_session(DDCOLOR_MODEL_PATH)
+    if session is None:
+        session, _device = safe_onnx_session(DDCOLOR_MODEL_PATH)
     input_name = session.get_inputs()[0].name
     input_shape = session.get_inputs()[0].shape
     model_size = (
@@ -812,7 +813,12 @@ def main():
     colorize_strength = float(settings.get("colorizeStrength", 85)) / 100.0
 
     try:
-        from gpu import onnx_gpu_available, record_execution_device
+        from gpu import (
+            last_execution_device,
+            onnx_gpu_available,
+            record_execution_device,
+            safe_onnx_session,
+        )
         device = "cuda" if onnx_gpu_available() else "cpu"
         record_execution_device(device)
 
@@ -867,6 +873,7 @@ def main():
                 emit_progress(65, f"Face enhancement skipped: {detail[:40]}")
         else:
             emit_progress(65, "Face enhancement disabled")
+        device = last_execution_device() or device
 
         if do_denoise and denoise_strength > 0:
             # Only denoise images that actually have noise: NLMeans softens fine
@@ -889,6 +896,8 @@ def main():
             total_pixels = orig_h * orig_w
             has_gpu = device == "cuda"
             max_pixels = 8_000_000 if has_gpu else 2_000_000
+            colorize_session = None
+            colorize_ok = False
 
             if total_pixels > max_pixels:
                 mp = total_pixels / 1_000_000
@@ -901,10 +910,41 @@ def main():
                 skip_msg = "Colorization skipped: DDColor model not installed"
                 emit_warning(f"[restore] {skip_msg}")
                 emit_progress(92, skip_msg)
+            elif device == "cuda":
+                try:
+                    colorize_session, device = safe_onnx_session(DDCOLOR_MODEL_PATH)
+                except Exception as e:
+                    from gpu import GpuRequiredError
+
+                    if isinstance(e, GpuRequiredError) or _is_oom(e):
+                        raise
+                    detail = str(e).strip() or type(e).__name__
+                    emit_warning(f"[restore] Colorization skipped: {detail}")
+                    emit_progress(92, f"Colorization skipped: {detail[:40]}")
+                else:
+                    has_gpu = device == "cuda"
+                    max_pixels = 8_000_000 if has_gpu else 2_000_000
+                    if total_pixels > max_pixels:
+                        mp = total_pixels / 1_000_000
+                        max_mp = max_pixels // 1_000_000
+                        target = "GPU" if has_gpu else "CPU"
+                        skip_msg = f"Colorization skipped: image too large for {target} ({mp:.1f}MP, max {max_mp}MP)"
+                        emit_warning(f"[restore] {skip_msg}")
+                        emit_progress(92, skip_msg)
+                    else:
+                        colorize_ok = True
             else:
+                colorize_ok = True
+
+            if colorize_ok:
                 emit_progress(82, "Colorizing B&W photo")
                 try:
-                    result, colorized = colorize_bw(result, intensity=colorize_strength)
+                    if colorize_session is None:
+                        result, colorized = colorize_bw(result, intensity=colorize_strength)
+                    else:
+                        result, colorized = colorize_bw(
+                            result, intensity=colorize_strength, session=colorize_session
+                        )
                     if colorized:
                         steps_applied.append("colorize")
                         emit_progress(92, "Colorization complete")
@@ -921,6 +961,7 @@ def main():
                     emit_progress(92, f"Colorization skipped: {detail[:40]}")
         else:
             emit_progress(92, "Colorization skipped")
+        device = last_execution_device() or device
 
         emit_progress(95, "Saving result")
         if not cv2.imwrite(output_path, result):

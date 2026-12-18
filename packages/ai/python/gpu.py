@@ -237,6 +237,11 @@ def reset_runtime_state():
     _fallback_warning_emitted = False
 
 
+def last_execution_device():
+    """Device the sidecar last actually ran on ("cuda" or "cpu"), else None."""
+    return _runtime_state["device"]
+
+
 def record_execution_device(device):
     """Record the device a session or job actually runs on and surface fallback.
 
