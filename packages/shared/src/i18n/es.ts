@@ -6463,6 +6463,10 @@ export const es: TranslationKeys = {
       repairLocal: "Reparar copia local",
       uninstall: "Desinstalar",
       uninstallLocal: "Desinstalar copia local",
+      localCopyUnusable:
+        "La copia local de este servidor no se puede ejecutar. Repárala o desinstálala.",
+      localCopyUnusableBlocked:
+        "Este servidor no puede ejecutar una copia local, así que solo se puede desinstalar.",
       installing: "Instalando...",
       importBundle: "Importar paquete",
       importDescription: "Importa un entorno OCR firmado o un paquete de AI heredado sin conexión.",

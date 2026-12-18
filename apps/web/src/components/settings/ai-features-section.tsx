@@ -531,6 +531,14 @@ function BundleCard({
   // repair or remove (#6522). Older responses omit both fields, so only a
   // known absence hides local actions.
   const showLocalControls = bundle.localInstallPresent ?? bundle.localInstalledVersion !== null;
+  // A non-OCR bundle can also lack a version while its install is fine, so the
+  // broken-local-copy line is keyed on OCR (#6534). It explains the local
+  // controls, which only sit on an installed card.
+  const localOcrCopyUnusable =
+    status === "installed" &&
+    bundle.id === "ocr" &&
+    bundle.localInstallPresent === true &&
+    localInstalledVersion === null;
 
   useEffect(() => {
     if (!showLocalControls) setConfirming(false);
@@ -580,6 +588,13 @@ function BundleCard({
           {localInstalledVersion !== null && (
             <p className="text-xs text-muted-foreground mt-1">
               {format(t.settings.aiFeatures.localVersion, { version: localInstalledVersion })}
+            </p>
+          )}
+          {localOcrCopyUnusable && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {bundle.localInstallBlocked === true
+                ? t.settings.aiFeatures.localCopyUnusableBlocked
+                : t.settings.aiFeatures.localCopyUnusable}
             </p>
           )}
           {cpuUnsupported && (

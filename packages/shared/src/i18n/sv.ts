@@ -6445,6 +6445,10 @@ export const sv: TranslationKeys = {
       repairLocal: "Reparera lokal kopia",
       uninstall: "Avinstallera",
       uninstallLocal: "Avinstallera lokal kopia",
+      localCopyUnusable:
+        "Den lokala kopian på den här servern kan inte köras. Reparera eller avinstallera den.",
+      localCopyUnusableBlocked:
+        "Den här servern kan inte köra en lokal kopia, så den kan bara avinstalleras.",
       installing: "Installerar...",
       importBundle: "Importera paket",
       importDescription:

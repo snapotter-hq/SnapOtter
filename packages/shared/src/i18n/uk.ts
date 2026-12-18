@@ -6493,6 +6493,10 @@ export const uk: TranslationKeys = {
       repairLocal: "Відновити локальну копію",
       uninstall: "Видалити",
       uninstallLocal: "Видалити локальну копію",
+      localCopyUnusable:
+        "Локальна копія на цьому сервері не може працювати. Відновіть її або видаліть.",
+      localCopyUnusableBlocked:
+        "Цей сервер не може запустити локальну копію, тому її можна лише видалити.",
       installing: "Встановлення...",
       importBundle: "Імпортувати пакет",
       importDescription:

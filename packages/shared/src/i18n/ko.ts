@@ -6352,6 +6352,8 @@ export const ko: TranslationKeys = {
       repairLocal: "로컬 사본 복구",
       uninstall: "제거",
       uninstallLocal: "로컬 사본 제거",
+      localCopyUnusable: "이 서버의 로컬 사본은 실행할 수 없습니다. 복구하거나 제거하세요.",
+      localCopyUnusableBlocked: "이 서버에서는 로컬 사본을 실행할 수 없으므로 제거만 가능합니다.",
       installing: "설치 중...",
       importBundle: "번들 가져오기",
       importDescription: "오프라인용 서명된 OCR 런타임 또는 레거시 AI 번들을 가져옵니다.",

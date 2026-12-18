@@ -6156,6 +6156,9 @@ export const hi: TranslationKeys = {
       repairLocal: "स्थानीय प्रति की मरम्मत करें",
       uninstall: "अनइंस्टॉल करें",
       uninstallLocal: "स्थानीय प्रति अनइंस्टॉल करें",
+      localCopyUnusable: "इस सर्वर पर स्थानीय प्रति नहीं चल सकती। इसकी मरम्मत करें या इसे अनइंस्टॉल करें।",
+      localCopyUnusableBlocked:
+        "यह सर्वर स्थानीय प्रति नहीं चला सकता, इसलिए इसे केवल अनइंस्टॉल किया जा सकता है।",
       installing: "इंस्टॉल हो रहा है...",
       importBundle: "बंडल आयात करें",
       importDescription: "ऑफ़लाइन उपयोग के लिए हस्ताक्षरित OCR रनटाइम या पुराना AI बंडल आयात करें।",

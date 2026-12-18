@@ -6450,6 +6450,8 @@ export const ar: TranslationKeys = {
       repairLocal: "إصلاح النسخة المحلية",
       uninstall: "إزالة",
       uninstallLocal: "إزالة النسخة المحلية",
+      localCopyUnusable: "لا تستطيع النسخة المحلية على هذا الخادم العمل. أصلحها أو أزلها.",
+      localCopyUnusableBlocked: "لا يستطيع هذا الخادم تشغيل نسخة محلية، لذا يمكن إزالتها فقط.",
       installing: "جارٍ التثبيت...",
       importBundle: "استيراد حزمة",
       importDescription: "استورد وقت تشغيل OCR موقّعًا أو حزمة AI قديمة للاستخدام دون اتصال.",
