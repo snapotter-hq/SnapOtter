@@ -10,7 +10,7 @@ import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
-import { bundleName } from "@/lib/bundle-i18n";
+import { bundleName, isRemoteGateReason, remoteWorkerGateMessage } from "@/lib/bundle-i18n";
 import { cancelAbandonedJob, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import {
   FeedbackCategoryError,
@@ -282,7 +282,14 @@ export function EraseObjectSettings({
   const hqInstalling = useFeaturesStore((s) => s.installing[HQ_BUNDLE_ID]);
   const hqQueued = useFeaturesStore((s) => s.queued.includes(HQ_BUNDLE_ID));
   const hqInstallError = useFeaturesStore((s) => s.errors[HQ_BUNDLE_ID]);
-  const hqDisplayedError = hqInstallError ?? hqBundle?.error;
+  const hqRemoteGateReason = isRemoteGateReason(hqBundle?.compatibilityReason)
+    ? hqBundle.compatibilityReason
+    : null;
+  const hqRemoteGateMessage =
+    hqBundle && hqRemoteGateReason
+      ? remoteWorkerGateMessage(t, hqRemoteGateReason, hqBundle)
+      : null;
+  const hqDisplayedError = hqInstallError ?? (!hqRemoteGateReason ? hqBundle?.error : null);
   const needsHqPack = qualityMode === "hq" && !hqInstalled;
   const isAdmin = hasPermission("features:manage");
   const hqSizeBytes = hqBundle?.missingDownloadBytes ?? hqBundle?.downloadBytes;
@@ -1260,35 +1267,39 @@ export function EraseObjectSettings({
         {needsHqPack && (
           <div className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-start">
             <p className="text-xs text-muted-foreground">
-              {format(t.features.requiresDownload, { size: hqSize })}
+              {hqRemoteGateMessage ?? format(t.features.requiresDownload, { size: hqSize })}
             </p>
-            {isAdmin ? (
-              <button
-                type="button"
-                data-testid="eraser-install-hq"
-                onClick={() => installBundle(HQ_BUNDLE_ID)}
-                disabled={!!hqInstalling || hqQueued}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
-              >
-                {hqInstalling || hqQueued ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Download className="h-3.5 w-3.5" />
-                )}
-                {hqInstalling || hqQueued
-                  ? t.settings.aiFeatures.installing
-                  : format(t.features.enableButton, {
-                      name: bundleName(
-                        t,
-                        hqBundle ?? { id: HQ_BUNDLE_ID, name: t.featureBundles["inpaint-hq"].name },
-                      ),
-                    })}
-              </button>
-            ) : (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t.features.notEnabledDescription}
-              </p>
-            )}
+            {!hqRemoteGateMessage &&
+              (isAdmin ? (
+                <button
+                  type="button"
+                  data-testid="eraser-install-hq"
+                  onClick={() => installBundle(HQ_BUNDLE_ID)}
+                  disabled={!!hqInstalling || hqQueued}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                >
+                  {hqInstalling || hqQueued ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  {hqInstalling || hqQueued
+                    ? t.settings.aiFeatures.installing
+                    : format(t.features.enableButton, {
+                        name: bundleName(
+                          t,
+                          hqBundle ?? {
+                            id: HQ_BUNDLE_ID,
+                            name: t.featureBundles["inpaint-hq"].name,
+                          },
+                        ),
+                      })}
+                </button>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t.features.notEnabledDescription}
+                </p>
+              ))}
             {hqDisplayedError && (
               <p className="mt-1 text-xs text-destructive">{hqDisplayedError}</p>
             )}
