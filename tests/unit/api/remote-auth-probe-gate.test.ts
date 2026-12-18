@@ -85,6 +85,7 @@ describe("remote AI worker that rejects the token (#6466)", () => {
     closeWorker = null;
     vi.restoreAllMocks();
     vi.doUnmock("@snapotter/ai");
+    vi.doUnmock("../../../apps/api/src/lib/cpu-features.js");
     vi.unstubAllEnvs();
     vi.resetModules();
     rmSync(tempDir, { recursive: true, force: true });
@@ -363,6 +364,263 @@ describe("remote AI worker that rejects the token (#6466)", () => {
 
       expect(capability.readOcrCapability()).toMatchObject({ available: true });
       expect(featureStatus.getFeatureGateReason("ocr")).toBeNull();
+    });
+  });
+
+  // Issue #6526: the feature state only looked at the worker when this host
+  // had nothing wrong with it, so a rejected token went unreported beside a
+  // local fault and the UI offered a Retry or Repair that could not help.
+  describe("beside a fault on this host (#6526)", () => {
+    const OCR_MISSING = {
+      available: false,
+      status: "missing",
+      reason: "descriptor-missing",
+      qualities: [],
+      providers: [],
+    };
+
+    function writeManifest(bundles: Record<string, unknown>): void {
+      writeFileSync(join(tempDir, "feature-manifest.json"), JSON.stringify({ bundles }));
+    }
+
+    function stubOcrRuntime(
+      verdict: Record<string, unknown>,
+      host: { target?: string | null; memoryBytes?: number } = {},
+    ): void {
+      vi.doMock("@snapotter/ai", async (importOriginal) => ({
+        ...(await importOriginal<typeof import("@snapotter/ai")>()),
+        getOcrRuntimeCapability: () => ({ ...OCR_MISSING, ...verdict }),
+        selectOcrRuntimeTarget: () => (host.target === undefined ? OCR_TARGET : host.target),
+        getOcrRuntimeEffectiveMemoryBytes: () => host.memoryBytes ?? 16 * 1024 ** 3,
+      }));
+    }
+
+    function stubCpuWithoutAvx(): void {
+      vi.doMock("../../../apps/api/src/lib/cpu-features.js", () => ({ hostLacksAvx: () => true }));
+    }
+
+    it("names the token when the local bundle's models fail verification", async () => {
+      writeManifest({ "background-removal": { models: [{ path: "rembg/gone.onnx" }] } });
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.markInstalled("background-removal", "1.0.0", []);
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(featureStatus.getFeatureGateReason("background-removal")).toBe("remote-unauthorized");
+      expect(state("background-removal")).toMatchObject({
+        status: "error",
+        // What is wrong here stays readable; the reason says what blocks jobs.
+        error: "Missing model file: rembg/gone.onnx",
+        compatibilityReason: "remote-unauthorized",
+      });
+    });
+
+    it("names the token when a local install failed", async () => {
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.setInstallProgress("background-removal", null, "pack download failed");
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(state("background-removal")).toMatchObject({
+        status: "error",
+        error: "pack download failed",
+        compatibilityReason: "remote-unauthorized",
+      });
+    });
+
+    it("names the token on a CPU that cannot run the bundle itself", async () => {
+      stubCpuWithoutAvx();
+      writeManifest({ "background-removal": { models: [], requiresAvx: true } });
+      const { bridge, state } = await load();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(state("background-removal")).toMatchObject({
+        status: "not_installed",
+        error: expect.stringContaining("AI_REMOTE_TOKEN"),
+        // Still true of this host, so nothing offers a local install.
+        compatibility: "incompatible",
+        compatibilityReason: "remote-unauthorized",
+        localInstallBlocked: true,
+      });
+    });
+
+    it("names the token on a CPU that cannot run a bundle whose install failed", async () => {
+      stubCpuWithoutAvx();
+      writeManifest({ "background-removal": { models: [], requiresAvx: true } });
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.setInstallProgress("background-removal", null, "pack download failed");
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(state("background-removal")).toMatchObject({
+        status: "error",
+        error: "pack download failed",
+        compatibility: "incompatible",
+        compatibilityReason: "remote-unauthorized",
+      });
+    });
+
+    it("leaves an install that is still queued alone", async () => {
+      const { bridge, state } = await load();
+      const queue = await import("../../../apps/api/src/lib/feature-install-queue.js");
+      queue.enqueue({
+        bundleId: "background-removal",
+        jobId: "job-queued-bg",
+        mutationEpoch: "initial",
+      });
+      try {
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        const queued = state("background-removal");
+        expect(queued).toMatchObject({ status: "queued", error: null });
+        expect(queued?.compatibilityReason).toBeUndefined();
+      } finally {
+        queue.resetQueueState();
+      }
+    });
+
+    it("keeps a failed install retryable when the worker is only down", async () => {
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.setInstallProgress("background-removal", null, "pack download failed");
+      await closeWorker?.();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      const failed = state("background-removal");
+      expect(failed).toMatchObject({ status: "error", error: "pack download failed" });
+      expect(failed?.compatibilityReason).toBeUndefined();
+    });
+
+    it("keeps the CPU reason when the worker is only down", async () => {
+      // With the fallback off the outage is a gate reason too, and it must not
+      // displace the host's own the way a rejected token does.
+      vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+      stubCpuWithoutAvx();
+      writeManifest({ "background-removal": { models: [], requiresAvx: true } });
+      const { bridge, state } = await load();
+      await closeWorker?.();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(state("background-removal")).toMatchObject({
+        status: "not_installed",
+        compatibility: "incompatible",
+        compatibilityReason: "cpu-no-avx",
+      });
+    });
+
+    it("names the token beside a failed install with the local fallback off", async () => {
+      vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.setInstallProgress("background-removal", null, "pack download failed");
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      expect(state("background-removal")).toMatchObject({
+        status: "error",
+        error: "pack download failed",
+        compatibilityReason: "remote-unauthorized",
+      });
+    });
+
+    it("reports this host's fault alone once the worker accepts the token", async () => {
+      writeManifest({ "background-removal": { models: [{ path: "rembg/gone.onnx" }] } });
+      const { bridge, featureStatus, state } = await load();
+      featureStatus.markInstalled("background-removal", "1.0.0", []);
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+      expect(state("background-removal")?.compatibilityReason).toBe("remote-unauthorized");
+
+      answer = 200;
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+      featureStatus.invalidateCache();
+
+      const repaired = state("background-removal");
+      expect(repaired).toMatchObject({
+        status: "error",
+        error: "Missing model file: rembg/gone.onnx",
+      });
+      expect(repaired?.compatibilityReason).toBeUndefined();
+    });
+
+    describe("Accurate OCR", () => {
+      it("names the token when the local runtime's descriptor is invalid", async () => {
+        stubOcrRuntime({ status: "invalid", reason: "descriptor-invalid" });
+        const { bridge, featureStatus, state } = await load();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(featureStatus.getFeatureGateReason("ocr")).toBe("remote-unauthorized");
+        expect(state("ocr")).toMatchObject({
+          status: "error",
+          error: "OCR runtime descriptor is invalid",
+          compatibility: "invalid",
+          compatibilityReason: "remote-unauthorized",
+          availableQualities: ["fast"],
+        });
+      });
+
+      it("names the token when the local runtime was built for another host", async () => {
+        stubOcrRuntime({ status: "incompatible", reason: "artifact-incompatible" });
+        const { bridge, state } = await load();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("ocr")).toMatchObject({
+          status: "error",
+          error: expect.stringContaining("OCR runtime artifact is incompatible"),
+          compatibilityReason: "remote-unauthorized",
+        });
+      });
+
+      it("names the token when a local install failed", async () => {
+        stubOcrRuntime({});
+        const { bridge, featureStatus, state } = await load();
+        featureStatus.setInstallProgress("ocr", null, "pack download failed");
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("ocr")).toMatchObject({
+          status: "error",
+          error: "pack download failed",
+          compatibilityReason: "remote-unauthorized",
+          availableQualities: ["fast"],
+        });
+      });
+
+      it("names the token on a host with no runtime target", async () => {
+        stubOcrRuntime({ reason: "unsupported-host" }, { target: null });
+        const { bridge, state } = await load();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("ocr")).toMatchObject({
+          status: "not_installed",
+          error: expect.stringContaining("AI_REMOTE_TOKEN"),
+          compatibility: "incompatible",
+          compatibilityReason: "remote-unauthorized",
+          localInstallBlocked: true,
+        });
+      });
+
+      it("names the token on a host with too little memory for a local runtime", async () => {
+        writeManifest({
+          ocr: { models: [], targets: { [OCR_TARGET]: { minimumMemoryBytes: 8 * 1024 ** 3 } } },
+        });
+        stubOcrRuntime({}, { memoryBytes: 4 * 1024 ** 3 });
+        const { bridge, state } = await load();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("ocr")).toMatchObject({
+          status: "not_installed",
+          error: expect.stringContaining("requires 8 GiB configured memory"),
+          compatibility: "incompatible",
+          compatibilityReason: "remote-unauthorized",
+        });
+      });
+
+      it("keeps this host's own reason when the worker is only down", async () => {
+        stubOcrRuntime({ status: "invalid", reason: "descriptor-invalid" });
+        const { bridge, state } = await load();
+        await closeWorker?.();
+        await bridge.refreshRemoteAiCapabilities({ force: true });
+
+        expect(state("ocr")).toMatchObject({
+          status: "error",
+          error: "OCR runtime descriptor is invalid",
+          compatibility: "invalid",
+          compatibilityReason: "descriptor-invalid",
+        });
+      });
     });
   });
 });

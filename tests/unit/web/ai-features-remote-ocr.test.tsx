@@ -617,6 +617,64 @@ describe("remote AI worker gate refusals (#6482)", () => {
     expect(installBundle).not.toHaveBeenCalled();
   });
 
+  it("shows token guidance instead of a local fault it cannot retry past (#6526)", () => {
+    const ocr = bundle("ocr", "OCR", {
+      status: "error",
+      compatibility: "invalid",
+      compatibilityReason: "remote-unauthorized",
+      error: "OCR runtime descriptor is invalid",
+    });
+    const background = bundle("background-removal", "Background Removal", {
+      status: "error",
+      compatibilityReason: "remote-unauthorized",
+      error: "pack download failed",
+    });
+    useFeaturesStore.setState({ bundles: [ocr, background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    for (const name of ["OCR", "Background Removal"]) {
+      const bundleCard = card(name);
+      expect(within(bundleCard).getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+      expect(within(bundleCard).queryByRole("button", { name: en.common.retry })).toBeNull();
+    }
+    expect(screen.queryByText("OCR runtime descriptor is invalid")).toBeNull();
+    expect(screen.queryByText("pack download failed")).toBeNull();
+  });
+
+  it("names the token, not the CPU, for a bundle this host cannot run itself (#6526)", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "not_installed",
+      compatibility: "incompatible",
+      compatibilityReason: "remote-unauthorized",
+      localInstallBlocked: true,
+      error: "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects",
+    });
+    useFeaturesStore.setState({ bundles: [background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const backgroundCard = card("Background Removal");
+    expect(
+      within(backgroundCard).getByText(en.errors.remoteWorkerUnauthorized),
+    ).toBeInTheDocument();
+    expect(within(backgroundCard).queryByText(en.errors.codes.FEATURE_CPU_UNSUPPORTED)).toBeNull();
+    const button = within(backgroundCard).getByRole("button", {
+      name: en.settings.aiFeatures.install,
+    });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
   it("disables Install All when every remaining bundle is remote-gated (#6525)", () => {
     useFeaturesStore.setState({
       bundles: [
