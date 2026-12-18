@@ -103,8 +103,7 @@ export function FeatureInstallPrompt({
   const remoteGateMessage = remoteGate
     ? remoteWorkerGateMessage(t, remoteGate.reason, remoteGate.candidate)
     : null;
-  const bundleRemoteGated = isRemoteGateReason(bundle.compatibilityReason);
-  const isRepair = bundle.status === "error" && !bundleRemoteGated;
+  const isRepair = isRepairCandidate(bundle);
   const pendingPublication = bundlesNeedingDownload.some(
     (candidate) => candidate.pendingPublication === true,
   );
@@ -134,11 +133,21 @@ export function FeatureInstallPrompt({
   // queued, or already done. Hiding it during repair is exactly when it hurts.
   const showBundleBreakdown = toolId !== undefined && requiredBundles.length > 1;
 
+  // A remote-gated bundle reports status "error" but is refused by the worker,
+  // not broken locally, so repair does not apply (#6527).
+  function isRepairCandidate(candidate: FeatureBundleState): boolean {
+    return candidate.status === "error" && !isRemoteGateReason(candidate.compatibilityReason);
+  }
+
   function bundleStatusLabel(candidate: FeatureBundleState): string {
     if (installing[candidate.id]) return t.settings.aiFeatures.installing;
     if (queued.includes(candidate.id)) return t.settings.aiFeatures.queued;
     if (candidate.status === "installed") return t.settings.aiFeatures.installed;
-    if (candidate.status === "error") return t.settings.aiFeatures.repair;
+    if (candidate.status === "error") {
+      return isRepairCandidate(candidate)
+        ? t.settings.aiFeatures.repair
+        : t.settings.aiFeatures.notInstalled;
+    }
     if (candidate.pendingPublication) return t.settings.aiFeatures.notPublished;
     return t.settings.aiFeatures.notInstalled;
   }
@@ -259,11 +268,12 @@ export function FeatureInstallPrompt({
             const isCandidateInstalling = !!installing[candidate.id];
             const isCandidateQueued = queued.includes(candidate.id);
             const isCandidateInstalled = candidate.status === "installed";
+            const isCandidateRepair = isRepairCandidate(candidate);
             const statusClass = isCandidateInstalled
               ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
               : isCandidateInstalling || isCandidateQueued
                 ? "bg-primary/10 text-primary-ink"
-                : candidate.status === "error"
+                : isCandidateRepair
                   ? "bg-destructive/10 text-destructive"
                   : "bg-muted text-muted-foreground";
             return (

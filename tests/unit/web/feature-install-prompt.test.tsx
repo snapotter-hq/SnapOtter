@@ -86,6 +86,7 @@ describe("FeatureInstallPrompt", () => {
 
   afterEach(() => {
     cleanup();
+    useFeaturesStore.setState({ bundles: [] });
     vi.restoreAllMocks();
   });
 
@@ -181,7 +182,44 @@ describe("FeatureInstallPrompt", () => {
     expect(screen.getByText("Background Removal")).toBeTruthy();
     expect(screen.getByText("Face Detection")).toBeTruthy();
     expect(screen.getByText("Installed")).toBeTruthy();
+    expect(screen.getByText("Repair")).toBeTruthy();
   });
+
+  it.each(["remote-unauthorized", "remote-bundle-missing", "remote-unreachable"] as const)(
+    "shows the not-installed badge, not Repair, for a remote-gated candidate (%s)",
+    (reason) => {
+      const backgroundRemoval = makeBundleState({
+        status: "error",
+        compatibilityReason: reason,
+        error: "The AI worker refused the bundle",
+      });
+      const faceDetection = makeBundleState({
+        id: "face-detection",
+        name: "Face Detection",
+        description: "Detect faces",
+        status: "installed",
+        estimatedSize: "200-300 MB",
+        enablesTools: ["blur-faces", "red-eye-removal", "smart-crop"],
+      });
+      useFeaturesStore.setState({
+        bundles: [backgroundRemoval, faceDetection],
+        installTool: vi.fn(),
+        installBundle: vi.fn(),
+      });
+
+      render(
+        <FeatureInstallPrompt
+          bundle={backgroundRemoval}
+          isAdmin
+          toolId="passport-photo"
+          toolName="Passport Photo"
+        />,
+      );
+
+      expect(screen.getByText("Not installed")).toBeTruthy();
+      expect(screen.queryByText("Repair")).toBeNull();
+    },
+  );
 });
 
 // Without a provider `t` defaults to `en`, where the pre-#1145 hardcoded
