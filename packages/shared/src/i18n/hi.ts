@@ -6889,7 +6889,7 @@ export const hi: TranslationKeys = {
     remoteWorkerBundleMissing:
       "{feature} दूरस्थ AI वर्कर पर इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
     remoteWorkerUnauthorized:
-      "दूरस्थ AI वर्कर ने AI_REMOTE_TOKEN अस्वीकार कर दिया। AI_REMOTE_TOKEN को उस टोकन पर सेट करें जिसकी वर्कर अपेक्षा करता है।",
+      "दूरस्थ AI वर्कर ने AI_REMOTE_TOKEN अस्वीकार कर दिया। AI_REMOTE_TOKEN को उस टोकन पर सेट करें जिस टोकन की वर्कर अपेक्षा करता है।",
     passwordTooShort: "पासवर्ड कम से कम {minLength} वर्णों का होना चाहिए।",
     passwordNeedsUppercase: "पासवर्ड में एक अपरकेस अक्षर होना चाहिए।",
     passwordNeedsLowercase: "पासवर्ड में एक लोअरकेस अक्षर होना चाहिए।",

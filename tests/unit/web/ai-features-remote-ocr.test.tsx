@@ -461,6 +461,34 @@ describe("remote AI worker gate refusals (#6482)", () => {
     }
   });
 
+  it("disables Install for a bundle absent here when the worker rejects AI_REMOTE_TOKEN", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "not_installed",
+      compatibilityReason: "remote-unauthorized",
+      error: "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects",
+    });
+    useFeaturesStore.setState({ bundles: [background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    const backgroundCard = card("Background Removal");
+    expect(
+      within(backgroundCard).getByText(en.errors.remoteWorkerUnauthorized),
+    ).toBeInTheDocument();
+    expect(within(backgroundCard).queryByText(/rejected AI_REMOTE_TOKEN;/)).toBeNull();
+    const button = within(backgroundCard).getByRole("button", {
+      name: en.settings.aiFeatures.install,
+    });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(en.errors.remoteWorkerUnauthorized);
+    fireEvent.click(button);
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
   it("shows worker guidance and drops the retry action for every bundle, not only OCR", () => {
     const background = bundle("background-removal", "Background Removal", {
       status: "error",
