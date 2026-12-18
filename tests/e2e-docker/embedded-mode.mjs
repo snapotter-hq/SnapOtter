@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { apiProcessLookupCommand, readApiEntry } from "./api-entry.mjs";
 
 const IMAGE = process.env.SNAPOTTER_IMAGE || "snapotter:embed-wip";
 const RUN_ID =
@@ -198,6 +199,10 @@ async function waitForExec(args, timeoutMs) {
 }
 
 const SAMPLE_PNG = fileURLToPath(new URL("../fixtures/image/formats/sample.png", import.meta.url));
+const API_RUN_SCRIPT = fileURLToPath(
+  new URL("../../docker/s6/s6-rc.d/snapotter/run", import.meta.url),
+);
+const API_ENTRY = readApiEntry(API_RUN_SCRIPT);
 
 // Resizes the sample PNG and returns the size of the file the API hands back,
 // or 0. A 202 streams progress until the job's terminal frame, which carries
@@ -896,13 +901,7 @@ async function main() {
       "-c",
       "ps -eo pid=,comm=,args= | awk '$2 == \"redis-server\" {print $1; exit}'",
     ]).trim();
-    const appPid = quiet([
-      "exec",
-      NAME,
-      "sh",
-      "-c",
-      "ps -eo pid=,comm=,args= | awk '$2 == \"node\" && /src\\/index.ts/ {print $1; exit}'",
-    ]).trim();
+    const appPid = quiet(["exec", NAME, "sh", "-c", apiProcessLookupCommand(API_ENTRY)]).trim();
     const pgEnv = pgPid ? environAs("postgres", pgPid) : "";
     const appEnv = appPid ? environAs("snapotter", appPid) : "";
     pgPid && rdPid && appPid
