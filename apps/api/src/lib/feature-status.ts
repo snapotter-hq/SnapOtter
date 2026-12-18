@@ -34,6 +34,8 @@ import {
   getOcrRuntimeCapability,
   getOcrRuntimeEffectiveMemoryBytes,
   gpuMayBeAvailable,
+  hasActiveOcrRuntimeDescriptor,
+  loadOcrRuntimeTrustKeys,
   resolveAiVenvPath,
   selectOcrRuntimeTarget,
 } from "@snapotter/ai";
@@ -1725,6 +1727,27 @@ export function getFeatureStates(): FeatureBundleState[] {
       ? `Accurate OCR requires ${requiredOcrMemoryBytes / 1024 ** 3} GiB configured memory, but this container has ${effectiveOcrMemoryBytes / 1024 ** 3} GiB; Fast OCR remains available`
       : null;
 
+  // A runtime that cannot run here still occupies the data volume, and a
+  // serving worker replaces this host's compatibility verdict below, so both
+  // facts are reported apart from it (#6522).
+  const ocrLocalInstallPresent =
+    ocrCapability.available || hasActiveOcrRuntimeDescriptor({ aiDataDir: AI_DIR });
+  let ocrTrustStoreUnusable = false;
+  try {
+    loadOcrRuntimeTrustKeys(process.env.SNAPOTTER_OCR_RUNTIME_TRUST_STORE || undefined);
+  } catch {
+    // The install route reports why; this only decides whether Repair is offered.
+    ocrTrustStoreUnusable = true;
+  }
+  // The first three mirror getOcrInstallPreflightError(). The last two are a
+  // runtime's own verdict on this host, which a reinstall would not change.
+  const ocrLocalInstallBlocked =
+    !selectedOcrTarget ||
+    (requiredOcrMemoryBytes !== null && !ocrMemoryCompatible) ||
+    ocrTrustStoreUnusable ||
+    ocrUnavailableReason === "insufficient-memory" ||
+    ocrUnavailableReason === "memory-capacity-unknown";
+
   const remoteCaps = safeGetRemoteAiCapabilities();
   const remoteBundles = remoteCaps?.reachable ? remoteCaps.bundles : null;
   const remoteOcrRuntime = safeGetRemoteOcrRuntime();
@@ -1872,6 +1895,11 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? versionOrNull(ocrCapability.descriptor.artifact.version)
           : null
         : versionOrNull(installedBundle?.version);
+    const localInstallPresent =
+      bundle.id === "ocr" ? ocrLocalInstallPresent : installedBundle !== undefined;
+    const localHostUnsupportedReason = getBundleHostUnsupportedReason(bundle.id, manifest);
+    const localInstallBlocked =
+      localHostUnsupportedReason !== null || (bundle.id === "ocr" && ocrLocalInstallBlocked);
     const remoteInstalled =
       bundle.id === "ocr" ? remoteOcr !== undefined : remoteBundle !== undefined;
     const remoteInstalledVersion =
@@ -1891,6 +1919,8 @@ export function getFeatureStates(): FeatureBundleState[] {
           : (installedBundle?.version ??
             (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
       localInstalledVersion,
+      localInstallPresent,
+      localInstallBlocked,
       remoteInstalled,
       remoteInstalledVersion,
       estimatedSize: bundle.estimatedSize,
@@ -1903,8 +1933,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       ...(remoteGateReason ? { compatibilityReason: remoteGateReason } : {}),
     };
 
-    const hostUnsupportedReason =
-      remoteBundle || remoteOcr ? null : getBundleHostUnsupportedReason(bundle.id, manifest);
+    const hostUnsupportedReason = remoteBundle || remoteOcr ? null : localHostUnsupportedReason;
     const hostUnsupported = hostUnsupportedReason
       ? { compatibility: "incompatible" as const, compatibilityReason: hostUnsupportedReason }
       : {};

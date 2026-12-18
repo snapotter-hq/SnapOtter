@@ -159,6 +159,7 @@ export type {
 } from "./runtime-state.js";
 export {
   getOcrRuntimeCapability,
+  hasActiveOcrRuntimeDescriptor,
   OCR_OPTIONAL_LANGUAGE_MODELS,
   OCR_RUNTIME_PROTOCOL_VERSION,
   readActiveRuntime,

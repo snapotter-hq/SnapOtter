@@ -93,6 +93,17 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     vi.stubEnv("AI_REMOTE_TOKEN", `ocr-gate-${randomUUID()}`);
     vi.stubEnv("AI_REMOTE_CONNECT_TIMEOUT_MS", "2000");
     vi.stubEnv("AI_REMOTE_FALLBACK", "local");
+    // A source checkout ships no trust store, and without one the server
+    // refuses every local OCR install.
+    const trustStorePath = join(tempDir, "ocr-runtime-trust.json");
+    writeFileSync(
+      trustStorePath,
+      JSON.stringify({
+        schemaVersion: 1,
+        keys: [{ keyId: "test-key", algorithm: "ed25519", publicKey: "test-public-key" }],
+      }),
+    );
+    vi.stubEnv("SNAPOTTER_OCR_RUNTIME_TRUST_STORE", trustStorePath);
     vi.resetModules();
   });
 
@@ -108,12 +119,47 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
    * No test host has an Accurate OCR pack, and what a host without one reports
    * depends on its OS and memory, so both local answers are stubbed in.
    */
-  function stubLocalRuntime(installed: boolean): void {
+  function stubLocalRuntime(installed: boolean, memoryBytes = 16 * 1024 ** 3): void {
     vi.doMock("@snapotter/ai", async (importOriginal) => ({
       ...(await importOriginal<typeof import("@snapotter/ai")>()),
       getOcrRuntimeCapability: () => (installed ? LOCAL_RUNTIME : LOCAL_MISSING),
       selectOcrRuntimeTarget: () => OCR_TARGET,
-      getOcrRuntimeEffectiveMemoryBytes: () => 16 * 1024 ** 3,
+      getOcrRuntimeEffectiveMemoryBytes: () => memoryBytes,
+    }));
+  }
+
+  /** Make the manifest ask for 8 GiB before it lets Accurate OCR install here. */
+  function requireOcrMemory(): void {
+    writeFileSync(
+      join(tempDir, "feature-manifest.json"),
+      JSON.stringify({
+        bundles: {
+          ocr: { models: [], targets: { [OCR_TARGET]: { minimumMemoryBytes: 8 * 1024 ** 3 } } },
+        },
+      }),
+    );
+  }
+
+  /**
+   * A runtime that was activated on this host's data volume but cannot run:
+   * the descriptor file is real, the verdict on it is stubbed (#6522).
+   */
+  function stubUnusableLocalRuntime(
+    verdict: { status: "invalid" | "incompatible"; reason: string },
+    host: { target?: string | null; memoryBytes?: number | Error } = {},
+  ): void {
+    const memory = host.memoryBytes ?? 16 * 1024 ** 3;
+    const active = join(tempDir, "ai", "v3", "active");
+    mkdirSync(active, { recursive: true });
+    writeFileSync(join(active, "ocr.json"), "{}");
+    vi.doMock("@snapotter/ai", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("@snapotter/ai")>()),
+      getOcrRuntimeCapability: () => ({ ...LOCAL_MISSING, ...verdict }),
+      selectOcrRuntimeTarget: () => (host.target === undefined ? OCR_TARGET : host.target),
+      getOcrRuntimeEffectiveMemoryBytes: () => {
+        if (memory instanceof Error) throw memory;
+        return memory;
+      },
     }));
   }
 
@@ -185,6 +231,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
       localInstalledVersion: "9.9.9",
       remoteInstalled: false,
       remoteInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
       healthyGeneration: "gen-local",
       availableQualities: ["fast", "balanced", "best"],
     });
@@ -312,6 +360,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
         error: null,
         installedVersion: "1.2.3",
         localInstalledVersion: null,
+        localInstallPresent: false,
+        localInstallBlocked: false,
         remoteInstalled: true,
         remoteInstalledVersion: "1.2.3",
         healthyGeneration: "gen-remote",
@@ -335,6 +385,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
         error: null,
         installedVersion: "1.2.3",
         localInstalledVersion: "9.9.9",
+        localInstallPresent: true,
+        localInstallBlocked: false,
         remoteInstalled: true,
         remoteInstalledVersion: "1.2.3",
         compatibility: "compatible",
@@ -345,6 +397,134 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
       });
     },
   );
+
+  it.each([
+    ["descriptor-invalid", "invalid"],
+    ["artifact-incompatible", "incompatible"],
+  ] as const)(
+    "reports a local runtime that cannot run (%s) beside a usable worker runtime (#6522)",
+    async (reason, status) => {
+      stubUnusableLocalRuntime({ status, reason });
+      const { featureStatus, ocrState } = await load("runtime");
+
+      expect(featureStatus.isFeatureInstalled("ocr", { includeRemote: false })).toBe(false);
+      expect(ocrState()).toMatchObject({
+        status: "installed",
+        error: null,
+        installedVersion: "1.2.3",
+        localInstalledVersion: null,
+        localInstallPresent: true,
+        localInstallBlocked: false,
+        remoteInstalled: true,
+        healthyGeneration: "gen-remote",
+      });
+    },
+  );
+
+  it("marks a new local install blocked when this host has no OCR target (#6522)", async () => {
+    stubUnusableLocalRuntime(
+      { status: "incompatible", reason: "unsupported-host" },
+      { target: null },
+    );
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: true,
+      remoteInstalled: true,
+    });
+  });
+
+  it.each(["insufficient-memory", "memory-capacity-unknown"] as const)(
+    "marks a new local install blocked when the runtime here reports %s (#6522)",
+    async (reason) => {
+      stubUnusableLocalRuntime({ status: "incompatible", reason });
+      const { ocrState } = await load("runtime");
+
+      expect(ocrState()).toMatchObject({
+        status: "installed",
+        localInstallPresent: true,
+        localInstallBlocked: true,
+      });
+    },
+  );
+
+  it("marks a new local install blocked when the manifest asks for more memory than this host has (#6522)", async () => {
+    requireOcrMemory();
+    stubUnusableLocalRuntime(
+      { status: "invalid", reason: "descriptor-invalid" },
+      { memoryBytes: 4 * 1024 ** 3 },
+    );
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      localInstallPresent: true,
+      localInstallBlocked: true,
+    });
+  });
+
+  it("marks a reinstall of a healthy local runtime blocked once the manifest outgrows this host (#6522)", async () => {
+    requireOcrMemory();
+    stubLocalRuntime(true, 4 * 1024 ** 3);
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      localInstalledVersion: "9.9.9",
+      localInstallPresent: true,
+      localInstallBlocked: true,
+    });
+  });
+
+  it("marks a new local install blocked when the manifest needs a memory limit that cannot be read (#6522)", async () => {
+    requireOcrMemory();
+    stubUnusableLocalRuntime(
+      { status: "invalid", reason: "descriptor-invalid" },
+      { memoryBytes: new Error("cgroup limit unreadable") },
+    );
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({ localInstallPresent: true, localInstallBlocked: true });
+  });
+
+  it("leaves a new local install open when no memory minimum applies, whatever the limit reads (#6522)", async () => {
+    stubUnusableLocalRuntime(
+      { status: "invalid", reason: "descriptor-invalid" },
+      { memoryBytes: new Error("cgroup limit unreadable") },
+    );
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({ localInstallPresent: true, localInstallBlocked: false });
+  });
+
+  it("marks a new local install blocked when the OCR trust store cannot be read (#6522)", async () => {
+    vi.stubEnv("SNAPOTTER_OCR_RUNTIME_TRUST_STORE", join(tempDir, "no-trust-store.json"));
+    stubUnusableLocalRuntime({ status: "invalid", reason: "descriptor-invalid" });
+    const { ocrState } = await load("runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "installed",
+      localInstallPresent: true,
+      localInstallBlocked: true,
+    });
+  });
+
+  it("reports a broken local runtime as present when no worker is configured (#6522)", async () => {
+    vi.stubEnv("AI_REMOTE_URL", "");
+    stubUnusableLocalRuntime({ status: "invalid", reason: "descriptor-invalid" });
+    const { ocrState } = await load("no-runtime");
+
+    expect(ocrState()).toMatchObject({
+      status: "error",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+    });
+  });
 
   it("keeps a queued local install ahead of a usable worker runtime", async () => {
     stubLocalRuntime(false);

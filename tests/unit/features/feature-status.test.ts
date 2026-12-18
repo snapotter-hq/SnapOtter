@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 const ocrRuntime = vi.hoisted(() => ({
   getCapability: vi.fn(),
   getEffectiveMemory: vi.fn(),
+  hasDescriptor: vi.fn(),
+  loadTrustKeys: vi.fn(),
   selectTarget: vi.fn(),
 }));
 
@@ -251,6 +253,8 @@ vi.mock("@snapotter/ai", () => ({
   }),
   getOcrRuntimeEffectiveMemoryBytes: ocrRuntime.getEffectiveMemory,
   getOcrRuntimeCapability: ocrRuntime.getCapability,
+  hasActiveOcrRuntimeDescriptor: ocrRuntime.hasDescriptor,
+  loadOcrRuntimeTrustKeys: ocrRuntime.loadTrustKeys,
   selectOcrRuntimeTarget: ocrRuntime.selectTarget,
   resolveAiVenvPath: () => process.env.PYTHON_VENV_PATH || "/opt/venv",
 }));
@@ -289,6 +293,8 @@ beforeEach(async () => {
   childProcessFaults.reseedCalls.length = 0;
   ocrRuntime.getCapability.mockReset();
   ocrRuntime.getEffectiveMemory.mockReset();
+  ocrRuntime.hasDescriptor.mockReset();
+  ocrRuntime.loadTrustKeys.mockReset();
   ocrRuntime.selectTarget.mockReset();
   ocrRuntime.getCapability.mockReturnValue({
     available: false,
@@ -301,6 +307,10 @@ beforeEach(async () => {
     process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
   );
   ocrRuntime.getEffectiveMemory.mockReturnValue(8 * 1024 ** 3);
+  ocrRuntime.hasDescriptor.mockReturnValue(false);
+  ocrRuntime.loadTrustKeys.mockReturnValue([
+    { keyId: "test-key", algorithm: "ed25519", publicKey: "test-public-key" },
+  ]);
   tempDir = mkdtempSync(join(tmpdir(), "snapotter-test-"));
   aiDir = join(tempDir, "ai");
   modelsDir = join(aiDir, "models");
@@ -2250,6 +2260,7 @@ describe("Composite state - getFeatureStates", () => {
       qualities: [],
       providers: [],
     });
+    ocrRuntime.hasDescriptor.mockReturnValue(true);
 
     const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
 
@@ -2259,6 +2270,9 @@ describe("Composite state - getFeatureStates", () => {
       compatibilityReason: "descriptor-invalid",
       healthyGeneration: null,
       availableQualities: ["fast"],
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
     });
     expect(ocr?.error).toMatch(/descriptor.*invalid/i);
   });
@@ -2320,6 +2334,8 @@ describe("Composite state - getFeatureStates", () => {
       selectedTarget: null,
       missingDownloadBytes: null,
       availableQualities: ["fast"],
+      localInstallPresent: false,
+      localInstallBlocked: true,
     });
   });
 
@@ -2605,6 +2621,8 @@ describe("Composite state - getFeatureStates", () => {
       expect(state).toHaveProperty("enablesTools");
       expect(state).toHaveProperty("progress");
       expect(state).toHaveProperty("error");
+      expect(state.localInstallPresent).toBe(false);
+      expect(typeof state.localInstallBlocked).toBe("boolean");
       expect(Array.isArray(state.enablesTools)).toBe(true);
     }
 
