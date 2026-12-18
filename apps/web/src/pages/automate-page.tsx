@@ -1690,9 +1690,6 @@ function AutomatePageContent({
                 </div>
               )}
             </div>
-                </div>
-              )}
-            </div>
 
             {/* Canvas body */}
             <div className="flex-1 flex flex-col overflow-hidden min-h-0">
