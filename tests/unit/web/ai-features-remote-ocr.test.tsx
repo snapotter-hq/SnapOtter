@@ -489,6 +489,51 @@ describe("remote AI worker gate refusals (#6482)", () => {
     expect(installBundle).not.toHaveBeenCalled();
   });
 
+  it("disables Install All when every remaining bundle is remote-gated (#6525)", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        bundle("ocr", "OCR", {
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        bundle("background-removal", "Background Removal", {
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+        }),
+      ],
+    });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: en.settings.aiFeatures.installAll })).toBeDisabled();
+  });
+
+  it("keeps Install All enabled when an installable bundle remains (#6525)", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        bundle("ocr", "OCR", {
+          status: "not_installed",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        bundle("transcription", "Transcription", { status: "not_installed" }),
+      ],
+    });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: en.settings.aiFeatures.installAll })).toBeEnabled();
+  });
+
   it("shows worker guidance and drops the retry action for every bundle, not only OCR", () => {
     const background = bundle("background-removal", "Background Removal", {
       status: "error",

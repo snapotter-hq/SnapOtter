@@ -56,7 +56,10 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
   const aiToolsDisabled = useSettingsStore((s) => s.settings.disableAiTools === "true");
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
   const installableBundles = bundles.filter(
-    (bundle) => bundle.compatibility !== "incompatible" && !bundle.pendingPublication,
+    (bundle) =>
+      bundle.compatibility !== "incompatible" &&
+      !bundle.pendingPublication &&
+      !isRemoteGateReason(bundle.compatibilityReason),
   );
 
   const loadDiskUsage = useCallback(async () => {
