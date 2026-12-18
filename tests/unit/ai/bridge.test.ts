@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { existsSync } from "node:fs";
 import { Writable } from "node:stream";
 import {
   type Context,
@@ -5464,6 +5465,12 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
 
     // 1. Standard user cancel (5 consecutive cancels >= MAX_CONSECUTIVE_CRASHES across
     // default AbortError, string, null, and Error reasons) must NOT count as a crash
+    // and must leave the shared dispatcher alive for the next request.
+    const mockCancel = createMockProcess();
+    vi.mocked(spawn).mockReturnValueOnce(mockCancel.process);
+    const readyCancel = initDispatcher();
+    mockCancel.stderr.emit("data", Buffer.from('{"ready": true, "gpu": false}\n'));
+    await readyCancel;
     for (const cancelReason of [
       undefined,
       "job canceled",
@@ -5471,14 +5478,14 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
       new Error("user canceled"),
       "abort",
     ]) {
-      const mockCancel = createMockProcess();
-      vi.mocked(spawn).mockReturnValueOnce(mockCancel.process);
-      const readyCancel = initDispatcher();
-      mockCancel.stderr.emit("data", Buffer.from('{"ready": true, "gpu": false}\n'));
-      await readyCancel;
-
       const cancelAc = new AbortController();
       const cancelRun = runPythonWithProgress("test.py", [], { signal: cancelAc.signal });
+      const request = JSON.parse(mockCancel.stdinWrites.at(-1) ?? "{}") as {
+        id?: string;
+        _cancelFile?: string;
+      };
+      const cancelFile = request._cancelFile as string;
+      expect(typeof cancelFile).toBe("string");
 
       if (cancelReason === undefined) {
         cancelAc.abort();
@@ -5486,21 +5493,32 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
         cancelAc.abort(cancelReason);
       }
       await expect(cancelRun).rejects.toMatchObject({ name: "AbortError" });
-      expect(mockCancel.process.kill).toHaveBeenCalledWith("SIGTERM");
-      expect(getDispatcherStatus().running).toBe(false);
-      expect(getDispatcherStatus().ready).toBe(false);
+      expect(mockCancel.process.kill).not.toHaveBeenCalled();
+      expect(existsSync(cancelFile)).toBe(true);
+      expect(getDispatcherStatus()).toMatchObject({
+        running: true,
+        ready: true,
+        failed: false,
+        consecutiveCrashes: 0,
+      });
 
-      const cancelEpipe = new Error("write EPIPE") as NodeJS.ErrnoException;
-      cancelEpipe.code = "EPIPE";
-      mockCancel.stdin.emit("error", cancelEpipe);
-      const cancelEsrch = new Error("kill ESRCH") as NodeJS.ErrnoException;
-      cancelEsrch.code = "ESRCH";
-      mockCancel.emitEvent("error", cancelEsrch);
-      mockCancel.emitEvent("close", null, "SIGTERM");
-      expect(getDispatcherStatus().consecutiveCrashes).toBe(0);
-      expect(getDispatcherStatus().failed).toBe(false);
-      expect(sink.error).not.toHaveBeenCalled();
+      mockCancel.stdout.emit(
+        "data",
+        Buffer.from(
+          `${JSON.stringify({ id: request.id, exitCode: 1, stdout: '{"success":false,"error":"canceled"}' })}\n`,
+        ),
+      );
+      expect(existsSync(cancelFile)).toBe(false);
+      expect(getDispatcherStatus()).toMatchObject({
+        running: true,
+        ready: true,
+        failed: false,
+        consecutiveCrashes: 0,
+        consecutiveScriptFailures: 0,
+      });
     }
+    expect(sink.error).not.toHaveBeenCalled();
+    shutdownDispatcher();
 
     // 2. Pre-aborted timeout signal rejects before touching or killing a ready dispatcher
     const mockIdle = createMockProcess();

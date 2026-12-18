@@ -490,6 +490,10 @@ def main():
         )
     except Exception as e:
         result = json.dumps({"success": False, "error": str(e).strip() or type(e).__name__})
+    except BaseException:
+        os.dup2(stdout_fd, 1)
+        os.close(stdout_fd)
+        raise
 
     # Restore original stdout and write only our JSON result
     os.dup2(stdout_fd, 1)
