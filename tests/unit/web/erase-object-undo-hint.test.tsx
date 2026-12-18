@@ -310,6 +310,91 @@ describe("erase-object optional high-quality pack card (#4002)", () => {
     expect(screen.queryByText(/rejected AI_REMOTE_TOKEN; Fast/)).toBeNull();
   });
 
+  it("shows localized incompatibility guidance and no install action for admins", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "incompatible",
+          compatibilityReason: "unsupported-host",
+          missingDownloadBytes: 0,
+          error: null,
+        }),
+      ],
+      installBundle,
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    const expected = format(en.errors.featureIncompatible, {
+      feature: en.featureBundles["inpaint-hq"].name,
+    });
+    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.queryByText("unsupported-host")).toBeNull();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByTestId("eraser-install-hq")).toBeNull();
+    expect(screen.getByTestId("erase-object-submit")).toBeDisabled();
+    expect(installBundle).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("eraser-quality-fast"));
+    expect(screen.getByTestId("eraser-quality-fast")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("erase-object-submit")).toBeEnabled();
+  });
+
+  it("preserves an explicit bundle error when the pack is incompatible", () => {
+    const explicitError =
+      "High quality erase requires a CPU with AVX support, but this host does not have one";
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "incompatible",
+          compatibilityReason: "unsupported-cpu",
+          missingDownloadBytes: 0,
+          error: explicitError,
+        }),
+      ],
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(screen.getByText(explicitError)).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        format(en.errors.featureIncompatible, { feature: en.featureBundles["inpaint-hq"].name }),
+      ),
+    ).toBeNull();
+  });
+
+  it("hides non-admin install guidance when the pack is incompatible", () => {
+    hasPermission.mockReturnValue(false);
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "incompatible",
+          compatibilityReason: "unsupported-host",
+          missingDownloadBytes: 0,
+          error: null,
+        }),
+      ],
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(
+      screen.getByText(
+        format(en.errors.featureIncompatible, { feature: en.featureBundles["inpaint-hq"].name }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(en.features.notEnabledDescription)).toBeNull();
+    expect(screen.queryByTestId("eraser-install-hq")).toBeNull();
+  });
+
   it("renders install button for admins, disables it while installing or queued, and shows non-admin guidance otherwise", () => {
     const installBundle = vi.fn();
     useFeaturesStore.setState({
