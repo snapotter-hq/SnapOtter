@@ -555,6 +555,10 @@ def main():
         result = json.dumps({"success": False, "error": background_removal_import_message(detail)})
     except Exception as e:  # noqa: BLE001
         result = json.dumps({"success": False, "error": str(e).strip() or type(e).__name__})
+    except BaseException:
+        os.dup2(stdout_fd, 1)
+        os.close(stdout_fd)
+        raise
 
     os.dup2(stdout_fd, 1)
     os.close(stdout_fd)

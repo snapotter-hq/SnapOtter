@@ -1,7 +1,8 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { dirname, posix, resolve, win32 } from "node:path";
+import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, posix, resolve, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { context, propagation, ROOT_CONTEXT, SpanStatusCode, trace } from "@opentelemetry/api";
 import {
@@ -608,6 +609,10 @@ const BASE_BACKOFF_MS = 1_000;
 // Enough to hold a Python traceback's tail without keeping a whole log per child.
 const EXIT_STDERR_TAIL_LINES = 20;
 const DEFAULT_MAX_CONSECUTIVE_SCRIPT_FAILURES = 3;
+// Long enough for a frame or tile's inference C call to return to Python so
+// the cooperative cancel can land, but bounded so a script that ignores the
+// interrupt cannot wedge the shared dispatcher forever.
+const CANCEL_GRACE_MS = 30_000;
 
 const CUDA_POISON_RE =
   /cuda\s+(?:failure|error|driver)|cudaerror|cudnn_status|cublas_status_(?:not_initialized|internal_error|execution_failed)|device-side\s+assert|illegal\s+memory\s+access|unspecified\s+launch\s+failure/i;
@@ -697,6 +702,11 @@ export class PythonDispatcher {
   private gpuFrameworks: GpuFrameworks | undefined = undefined;
   private gpuProbed = false;
   private pending = new Map<string, PendingRequest>();
+  /** Cancel sentinels written for cooperative aborts, keyed by request id. */
+  private cancelFiles = new Map<
+    string,
+    { path: string; generation: number; escalation?: ReturnType<typeof setTimeout> }
+  >();
   private crashes = 0;
   private lastCrashTs = 0;
   private backoffEnd = 0;
@@ -862,6 +872,24 @@ export class PythonDispatcher {
       if (req.generation !== generation) continue;
       req.reject(error);
       this.pending.delete(id);
+    }
+  }
+
+  private cleanupCancelFile(id: string): void {
+    const entry = this.cancelFiles.get(id);
+    if (!entry) return;
+    this.cancelFiles.delete(id);
+    if (entry.escalation) clearTimeout(entry.escalation);
+    try {
+      unlinkSync(entry.path);
+    } catch {
+      // Python's watcher already removed the sentinel.
+    }
+  }
+
+  private cleanupCancelFilesForGeneration(generation: number): void {
+    for (const [id, entry] of this.cancelFiles) {
+      if (entry.generation === generation) this.cleanupCancelFile(id);
     }
   }
 
@@ -1063,6 +1091,7 @@ export class PythonDispatcher {
           try {
             const response = JSON.parse(trimmed);
             const reqId = response.id;
+            if (typeof reqId === "string") this.cleanupCancelFile(reqId);
             const req = this.pending.get(reqId);
             if (req) {
               this.pending.delete(reqId);
@@ -1119,6 +1148,7 @@ export class PythonDispatcher {
       });
 
       proc.on("close", (code, signal) => {
+        this.cleanupCancelFilesForGeneration(gen);
         if (this.child === proc) {
           this.child = null;
           this.childReady = false;
@@ -1172,6 +1202,9 @@ export class PythonDispatcher {
 
     const id = randomUUID();
     const timeout = timeoutOverride ?? resolvePythonTimeout(options.timeout);
+    const cancelFile = options.signal
+      ? join(tmpdir(), `snapotter-ai-cancel-${id}.flag`)
+      : undefined;
 
     return new Promise((resolvePromise, rejectPromise) => {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -1223,21 +1256,54 @@ export class PythonDispatcher {
 
       onAbort = () => {
         this.pending.delete(id);
-        // The dispatcher executes synchronously and has no request-level cancel
-        // protocol, so stopping the process is the only way to stop Python work.
-        // Treat user cancellation as intentional teardown, not a dispatcher
-        // crash; a deadline abort ("timeout" / TimeoutError) leaves proc out of
-        // stoppedChildren so a hung script still counts as a crash on close.
-        // Guard on !proc.killed so a sibling request canceled after a timeout
-        // already signaled proc cannot retroactively mask the timeout crash.
-        if (!proc.killed && !isTimeoutAbortReason(options.signal?.reason)) {
-          this.stoppedChildren.add(proc);
+        if (isTimeoutAbortReason(options.signal?.reason)) {
+          // A deadline abort means the script is probably hung, so stopping the
+          // child is the only reliable way out. Leave it out of stoppedChildren
+          // so a sibling cancel cannot retroactively mask the timeout crash.
+          if (this.child === proc) {
+            this.child = null;
+            this.childReady = false;
+          }
+          if (!proc.killed) proc.kill("SIGTERM");
+        } else if (cancelFile && this.child === proc) {
+          // A user cancel stops only this request: drop a sentinel the
+          // dispatcher polls and turns into a KeyboardInterrupt, keeping the
+          // shared child (and its loaded models) alive for other AI jobs. If
+          // the script ignores the interrupt, fall back to killing it after a
+          // grace period rather than wedging every queued request.
+          try {
+            writeFileSync(cancelFile, "1");
+            const escalation = setTimeout(() => {
+              this.cleanupCancelFile(id);
+              if (this.child === proc && !proc.killed) {
+                this.stoppedChildren.add(proc);
+                this.child = null;
+                this.childReady = false;
+                proc.kill("SIGTERM");
+              }
+            }, CANCEL_GRACE_MS);
+            escalation.unref?.();
+            this.cancelFiles.set(id, {
+              path: cancelFile,
+              generation: this.generation,
+              escalation,
+            });
+          } catch {
+            try {
+              unlinkSync(cancelFile);
+            } catch {
+              // The sentinel was never created or is already gone.
+            }
+            if (!proc.killed) {
+              this.stoppedChildren.add(proc);
+              if (this.child === proc) {
+                this.child = null;
+                this.childReady = false;
+              }
+              proc.kill("SIGTERM");
+            }
+          }
         }
-        if (this.child === proc) {
-          this.child = null;
-          this.childReady = false;
-        }
-        if (!proc.killed) proc.kill("SIGTERM");
         wrappedReject(pythonAbortError());
       };
       options.signal?.addEventListener("abort", onAbort, { once: true });
@@ -1247,6 +1313,7 @@ export class PythonDispatcher {
       }
 
       const msg: Record<string, unknown> = { id, script: scriptName.replace(".py", ""), args };
+      if (cancelFile) msg._cancelFile = cancelFile;
       const otelCarrier: Record<string, string> = {};
       propagation.inject(context.active(), otelCarrier);
       if (otelCarrier.traceparent) {
