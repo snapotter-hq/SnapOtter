@@ -2614,6 +2614,118 @@ describe("worker result payload behavior", () => {
   });
 });
 
+describe("worker library auto-save actor rule (#6492)", () => {
+  it("auto-saves a signed-in job on an optional-auth restricted instance but skips an anonymous job", async () => {
+    const processV2Mock = vi.fn(async () => ({
+      buffer: Buffer.from("out-bytes"),
+      filename: "out.jpg",
+      contentType: "image/jpeg",
+    }));
+    const dbSetMock = vi.fn(() => ({
+      where: vi.fn().mockResolvedValue(undefined),
+    }));
+    const stageAutoSaveMock = vi.fn().mockResolvedValue({});
+    const workerMod = await loadWorker("", () => {
+      vi.doMock("node:fs/promises", () => ({
+        mkdir: vi.fn().mockResolvedValue(undefined),
+        readFile: vi.fn(),
+        rm: vi.fn().mockResolvedValue(undefined),
+      }));
+      vi.doMock("../../../../apps/api/src/config.js", () => ({
+        env: {
+          BASE_PATH: "",
+          SCRATCH_PATH: "",
+          AUTH_ENABLED: true,
+          AUTH_MODE: "optional",
+          ANONYMOUS_ROLE: "user",
+          JOB_TIMEOUT_LONG_S: 60,
+          JOB_TIMEOUT_FAST_S: 15,
+        },
+      }));
+      vi.doMock("../../../../apps/api/src/db/index.js", () => ({
+        db: { update: vi.fn(() => ({ set: dbSetMock })) },
+        schema: { jobs: { id: "jobs.id" } },
+      }));
+      vi.doMock("../../../../apps/api/src/routes/tool-factory.js", () => ({
+        getDirectJobProcessFn: vi.fn(),
+        getToolConfig: vi.fn(() => ({ processV2: processV2Mock })),
+      }));
+      vi.doMock("../../../../apps/api/src/jobs/ai-handlers.js", () => ({
+        hasAiJobHandler: vi.fn(() => false),
+        hasAiPathJobHandler: vi.fn(() => false),
+        runAiToolJob: vi.fn(),
+        runAiPathToolJob: vi.fn(),
+      }));
+      vi.doMock("../../../../apps/api/src/jobs/postprocess.js", () => ({
+        autoSaveToLibrary: vi.fn().mockResolvedValue({}),
+        buildOutputName: vi.fn((out: string) => out),
+        generatePreview: vi.fn().mockResolvedValue(undefined),
+        stageAutoSaveToLibrary: stageAutoSaveMock,
+      }));
+      vi.doMock("@snapotter/media-engine", () => ({
+        HW_ACCEL_FAMILIES: [],
+        hwAccelStatus: vi.fn(() => ({ requested: undefined })),
+        softwareEncoderStatus: vi.fn(() => ({ missing: [], probeError: undefined })),
+      }));
+      vi.doMock("../../../../apps/api/src/lib/binary-overrides.js", () => ({
+        binaryOverrideWarning: vi.fn(),
+        checkBinaryOverrides: vi.fn(() => []),
+        isBinarySpawnFailure,
+        probeFailureLevel: vi.fn(() => "warn"),
+      }));
+    });
+
+    objectStorageMocks.getObjectBuffer.mockResolvedValue(Buffer.from("input-bytes"));
+    objectStorageMocks.putObject.mockResolvedValue(undefined);
+
+    const { Worker } = await import("bullmq");
+    workerMod.startWorkers();
+    const workerCalls = (Worker as unknown as { mock: { calls: unknown[][] } }).mock.calls;
+    const imageCall = workerCalls.find(([queue]) => String(queue).endsWith("image"));
+    if (!imageCall) throw new Error("image pool worker not registered");
+    const processor = imageCall[1] as (job: unknown) => Promise<unknown>;
+
+    const makeJob = (jobId: string, userId: string) => ({
+      id: jobId,
+      attemptsMade: 0,
+      opts: { attempts: 1 },
+      updateProgress: vi.fn(),
+      data: {
+        jobId,
+        toolId: "compress",
+        userId,
+        pool: "image",
+        inputRefs: [`uploads/${jobId}/in.jpg`],
+        filename: "in.jpg",
+        settings: {},
+        fileId: "file-1",
+        kind: "tool",
+      },
+    });
+
+    const { logger } = await import("../../../../apps/api/src/lib/logger.js");
+
+    const signedInResult = (await processor(makeJob("job-signed-in", "user-1"))) as {
+      savedFileId?: string;
+    };
+    expect(stageAutoSaveMock).toHaveBeenCalledTimes(1);
+    expect(stageAutoSaveMock).toHaveBeenCalledWith(
+      expect.objectContaining({ fileId: "file-1", jobId: "job-signed-in", userId: "user-1" }),
+    );
+    expect(signedInResult.savedFileId).toBeUndefined();
+
+    stageAutoSaveMock.mockClear();
+    (logger.info as ReturnType<typeof vi.fn>).mockClear();
+    await processor(makeJob("job-anonymous", "anonymous"));
+    expect(stageAutoSaveMock).not.toHaveBeenCalled();
+    expect(logger.info).toHaveBeenCalledWith(
+      { jobId: "job-anonymous", toolId: "compress" },
+      "file library is disabled; skipping library auto-save",
+    );
+    expect(dbSetMock).toHaveBeenLastCalledWith(expect.objectContaining({ status: "completed" }));
+  });
+});
+
 describe("pipelineExecutedProps", () => {
   it("reports the batch file count for a batch-finalize pipeline", async () => {
     const { pipelineExecutedProps } = await loadWorker();

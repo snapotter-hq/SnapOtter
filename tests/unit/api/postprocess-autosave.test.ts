@@ -5,7 +5,8 @@
  * cancel, a failure is logged and stays non-fatal to a job whose tool already
  * succeeded.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { env } from "../../../apps/api/src/config.js";
 import type { AutoSaveOpts } from "../../../apps/api/src/jobs/postprocess.js";
 
 const stubs = vi.hoisted(() => ({
@@ -861,5 +862,47 @@ describe("autoSaveToLibrary under a user cancel (#2143)", () => {
       storedName: "stored-figure_convert.eps",
       mimeType: "image/x-eps",
     });
+  });
+});
+
+describe("auto-save actor rule on optional-auth restricted instances (#6492)", () => {
+  const original = {
+    auth: env.AUTH_ENABLED,
+    mode: env.AUTH_MODE,
+    role: env.ANONYMOUS_ROLE,
+  };
+
+  afterEach(() => {
+    env.AUTH_ENABLED = original.auth;
+    env.AUTH_MODE = original.mode;
+    env.ANONYMOUS_ROLE = original.role;
+  });
+
+  it("saves a signed-in job's result to that user's library", async () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+
+    const res = await autoSaveToLibrary(opts({ userId: "user-1" }));
+
+    expect(res.fileId).toBeDefined();
+    expect(res.error).toBeUndefined();
+    expect(stubs.saved).toEqual(["stored-out.pdf"]);
+    expect(stubs.inserted).toHaveLength(1);
+    expect(stubs.inserted[0]).toMatchObject({ userId: "user-1", parentId: "file-1", version: 4 });
+  });
+
+  it("skips auto-save for the restricted anonymous visitor's job", async () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+    stubs.parent = { ...PARENT, userId: "anonymous" };
+
+    await expect(autoSaveToLibrary(opts({ userId: "anonymous" }))).resolves.toEqual({});
+
+    expect(stubs.saved).toEqual([]);
+    expect(stubs.inserted).toEqual([]);
+    expect(loggerMock.warn).not.toHaveBeenCalled();
+    expect(loggerMock.error).not.toHaveBeenCalled();
   });
 });
