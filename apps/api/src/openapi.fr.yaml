@@ -11428,12 +11428,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon.
+                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon. La raison d'un worker distant peut toujours apparaître dans `compatibilityReason` quand `compatibility` vaut compatible ou incompatible, ou quand un bundle hérité omet `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Pourquoi le bundle est incompatible, par exemple cpu-no-avx quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas. Omis pour les bundles hérités compatibles.
+                          description: Pourquoi le bundle ne peut pas s'exécuter ou s'installer ici. Les raisons de l'hôte sont `cpu-no-avx` quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas, ainsi que les raisons du runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` et `unsupported-host`. Les conditions de blocage du worker distant sont `remote-unauthorized` quand le worker a rejeté `AI_REMOTE_TOKEN`, `remote-unreachable` quand le worker n'a pas répondu et qu'une installation locale n'aiderait pas, et `remote-bundle-missing` quand il manque le bundle au worker (pour OCR, le runtime OCR) et que `AI_REMOTE_FALLBACK=none`. Les raisons du runtime OCR du worker sont `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` ou `remote-ocr-version-mismatch`. Les conditions de blocage du worker peuvent apparaître quand `compatibility` vaut compatible ou est omis, et `remote-unauthorized` peut remplacer une raison de l'hôte quand `compatibility` vaut incompatible ou invalid. Les raisons du runtime OCR du worker apparaissent quand `compatibility` vaut incompatible. Omis pour les bundles hérités compatibles sauf si une raison du worker s'applique.
                         selectedTarget:
                           type:
                             - string
@@ -42909,13 +42909,13 @@ x-i18n:
       provenance: machine
       outputHash: 640b32cb0714
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: '916467897608'
+      outputHash: 659975c7b84a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 19485d613dd7
+      outputHash: a19716b258bb
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

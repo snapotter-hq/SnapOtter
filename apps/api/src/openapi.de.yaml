@@ -11424,12 +11424,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Host-Kompatibilität. OCR meldet sie immer. Ein Legacy-Bundle meldet incompatible nur, wenn dieser Host es nicht ausführen kann, und lässt das Feld sonst weg.
+                          description: Host-Kompatibilität. OCR meldet sie immer. Ein Legacy-Bundle meldet incompatible nur, wenn dieser Host es nicht ausführen kann, und lässt das Feld sonst weg. Der Grund eines Remote-Workers kann trotzdem in `compatibilityReason` stehen, wenn `compatibility` compatible oder incompatible ist oder wenn ein Legacy-Bundle `compatibility` weglässt.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Warum das Bundle inkompatibel ist, etwa cpu-no-avx, wenn seine x86-64-Bibliotheken AVX brauchen und dieser CPU AVX fehlt. Fehlt bei kompatiblen Legacy-Bundles.
+                          description: Warum das Bundle hier nicht ausgeführt oder installiert werden kann. Host-Gründe sind `cpu-no-avx`, wenn seine x86-64-Bibliotheken AVX brauchen und dieser CPU AVX fehlt, sowie die OCR-Laufzeitgründe `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` und `unsupported-host`. Gründe des Remote-Worker-Gates sind `remote-unauthorized`, wenn der Worker `AI_REMOTE_TOKEN` abgelehnt hat, `remote-unreachable`, wenn der Worker nicht geantwortet hat und eine lokale Installation nicht helfen würde, und `remote-bundle-missing`, wenn dem Worker das Bundle (bei OCR die OCR-Laufzeit) fehlt und `AI_REMOTE_FALLBACK=none`. Worker-OCR-Laufzeitgründe sind `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` oder `remote-ocr-version-mismatch`. Worker-Gate-Gründe können erscheinen, wenn `compatibility` compatible ist oder weggelassen wird, und `remote-unauthorized` kann einen Host-Grund ersetzen, wenn `compatibility` incompatible oder invalid ist. Worker-OCR-Laufzeitgründe erscheinen, wenn `compatibility` incompatible ist. Fehlt bei kompatiblen Legacy-Bundles, es sei denn, ein Worker-Grund trifft zu.
                         selectedTarget:
                           type:
                             - string
@@ -42931,13 +42931,13 @@ x-i18n:
       provenance: machine
       outputHash: 683f6dc28bf2
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 1acce5315641
+      outputHash: 721dfd93471c
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 78d30c1779f3
+      outputHash: cd8c3aa4d152
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
