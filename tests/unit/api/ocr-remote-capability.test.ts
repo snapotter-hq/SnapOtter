@@ -443,6 +443,33 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     }
   });
 
+  it("bounds worker runtime identifiers in the OCR response and feature state", async () => {
+    ocrRuntime = ocrRuntimeBlock({
+      generation: `gen\u202e\n${"g".repeat(500)}`,
+      target: `linux-amd64-cpu-py312\u202e\n${"t".repeat(500)}`,
+      providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
+    });
+    installMissingLocalRuntime();
+    const { bridge, capability, featureStatus } = await load();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+    expect(ocr?.healthyGeneration).toBeDefined();
+    expect(ocr?.healthyGeneration?.length).toBeLessThanOrEqual(64);
+    expect(ocr?.healthyGeneration).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(ocr?.healthyGeneration?.startsWith("gen ")).toBe(true);
+    expect(JSON.stringify(ocr)).not.toContain("g".repeat(100));
+
+    const view = capability.readOcrCapability();
+    expect(view.available).toBe(true);
+    if (view.available) {
+      expect(view.providers).toHaveLength(1);
+      expect(view.providers[0]?.length).toBeLessThanOrEqual(64);
+      expect(view.providers[0]).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(view.providers[0]?.startsWith("CUDAExecutionProvider ")).toBe(true);
+    }
+  });
+
   it("names the worker's missing runtime without claiming a local generation", async () => {
     ocrRuntime = { available: false, reason: "not-installed" };
     installMissingLocalRuntime();

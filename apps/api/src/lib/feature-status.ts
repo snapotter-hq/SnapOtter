@@ -50,6 +50,7 @@ import {
   getRequiredBundlesForTool,
   isSafeMessageError,
   SafeError,
+  sanitizeFeatureVersion,
 } from "@snapotter/shared";
 import * as tar from "tar";
 import { REPO_ROOT } from "./api-paths.js";
@@ -1891,14 +1892,13 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? targetEstimate.extractedSizeEstimate
           : null;
 
-    const versionOrNull = (value: string | undefined): string | null =>
-      typeof value === "string" && value.trim().length > 0 ? value : null;
-    const localInstalledVersion =
-      bundle.id === "ocr"
-        ? ocrCapability.available
-          ? versionOrNull(ocrCapability.descriptor.artifact.version)
-          : null
-        : versionOrNull(installedBundle?.version);
+    const localOcrVersion = ocrCapability.available
+      ? (sanitizeFeatureVersion(ocrCapability.descriptor.artifact.version) ?? null)
+      : null;
+    const localBundleVersion = sanitizeFeatureVersion(installedBundle?.version) ?? null;
+    const remoteOcrVersion = sanitizeFeatureVersion(remoteOcr?.artifactVersion) ?? null;
+    const remoteBundleVersion = sanitizeFeatureVersion(remoteBundle?.version) ?? null;
+    const localInstalledVersion = bundle.id === "ocr" ? localOcrVersion : localBundleVersion;
     const localInstallPresent =
       bundle.id === "ocr" ? ocrLocalInstallPresent : installedBundle !== undefined;
     const localHostUnsupportedReason = getBundleHostUnsupportedReason(bundle.id, manifest);
@@ -1906,10 +1906,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       localHostUnsupportedReason !== null || (bundle.id === "ocr" && ocrLocalInstallBlocked);
     const remoteInstalled =
       bundle.id === "ocr" ? remoteOcr !== undefined : remoteBundle !== undefined;
-    const remoteInstalledVersion =
-      bundle.id === "ocr"
-        ? versionOrNull(remoteOcr?.artifactVersion)
-        : versionOrNull(remoteBundle?.version);
+    const remoteInstalledVersion = bundle.id === "ocr" ? remoteOcrVersion : remoteBundleVersion;
 
     const baseState: FeatureBundleState = {
       id: bundle.id,
@@ -1918,10 +1915,8 @@ export function getFeatureStates(): FeatureBundleState[] {
       status,
       installedVersion:
         bundle.id === "ocr"
-          ? (remoteOcr?.artifactVersion ??
-            (ocrCapability.available ? ocrCapability.descriptor.artifact.version : null))
-          : (installedBundle?.version ??
-            (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
+          ? (remoteOcrVersion ?? localOcrVersion)
+          : (localBundleVersion ?? (remoteBundle ? (remoteBundleVersion ?? "remote") : null)),
       localInstalledVersion,
       localInstallPresent,
       localInstallBlocked,

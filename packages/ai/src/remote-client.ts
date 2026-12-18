@@ -22,6 +22,7 @@ const REMOTE_CAPS_FAIL_TTL_MS = 3_000;
 const REMOTE_RUN_PREFLIGHT_FRESH_MS = 2_000;
 const MAX_CAPABILITIES_RESPONSE_BYTES = 1024 * 1024;
 const MAX_FRAME_HEADER_BYTES = 1024 * 1024;
+const MAX_REMOTE_OCR_PROVIDERS = 32;
 const AI_DISPATCHER_BUNDLES = new Set(Object.values(SCRIPT_BUNDLE_MAP));
 
 export type RemoteAiFallbackMode = "local" | "none";
@@ -272,6 +273,24 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 /**
+ * Clean and bound a worker's OCR provider labels before they are cached or
+ * returned. An empty list, duplicate, blank entry, or oversized list means the
+ * runtime block is malformed.
+ */
+export function parseRemoteOcrProviders(value: unknown): string[] | undefined {
+  if (!isStringArray(value) || value.length === 0 || value.length > MAX_REMOTE_OCR_PROVIDERS) {
+    return undefined;
+  }
+  const providers: string[] = [];
+  for (const entry of value) {
+    const provider = sanitizeFeatureVersion(entry);
+    if (provider === undefined || providers.includes(provider)) return undefined;
+    providers.push(provider);
+  }
+  return providers;
+}
+
+/**
  * A worker's runtime is only offered to callers when this build could run it:
  * same worker protocol and built for this SnapOtter version, the two checks
  * the local descriptor has to pass. Anything else is treated as no runtime,
@@ -329,22 +348,23 @@ function parseRemoteOcrRuntime(
   lastOcrRuntimeMismatch = "";
 
   const {
-    generation,
+    generation: rawGeneration,
     artifactVersion: rawArtifactVersion,
-    target,
+    target: rawTarget,
     qualities,
-    providers,
+    providers: rawProviders,
     models,
   } = block;
+  const generation = sanitizeFeatureVersion(rawGeneration);
   const artifactVersion = sanitizeFeatureVersion(rawArtifactVersion);
+  const target = sanitizeFeatureVersion(rawTarget);
+  const providers = parseRemoteOcrProviders(rawProviders);
   if (
-    typeof generation !== "string" ||
-    !generation ||
+    generation === undefined ||
     artifactVersion === undefined ||
-    typeof target !== "string" ||
-    !target ||
+    target === undefined ||
     !isStringArray(qualities) ||
-    !isStringArray(providers) ||
+    providers === undefined ||
     !isStringArray(models)
   ) {
     return { usable: false, reason: "invalid-runtime" };

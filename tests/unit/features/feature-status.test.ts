@@ -2252,6 +2252,53 @@ describe("Composite state - getFeatureStates", () => {
     });
   });
 
+  it("bounds and flattens local OCR runtime version labels", () => {
+    ocrRuntime.getCapability.mockReturnValue({
+      available: true,
+      status: "ready",
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      descriptor: {
+        generation: "ocr-3.0.0-cpu",
+        artifact: {
+          version: `3.0.0\u202e\n${"x".repeat(500)}`,
+          target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
+        },
+      },
+    });
+    writeTestManifest({ ocr: { models: [] } });
+
+    const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
+
+    const expected = `3.0.0 ${"x".repeat(58)}`;
+    expect(ocr?.installedVersion).toBe(expected);
+    expect(ocr?.localInstalledVersion).toBe(expected);
+    expect(JSON.stringify(ocr)).not.toContain("x".repeat(100));
+    expect(JSON.stringify(ocr)).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+  });
+
+  it("drops a control-only local OCR runtime version label", () => {
+    ocrRuntime.getCapability.mockReturnValue({
+      available: true,
+      status: "ready",
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      descriptor: {
+        generation: "ocr-3.0.0-cpu",
+        artifact: {
+          version: "\u202e\u200b\n",
+          target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
+        },
+      },
+    });
+    writeTestManifest({ ocr: { models: [] } });
+
+    const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
+
+    expect(ocr?.installedVersion).toBeNull();
+    expect(ocr?.localInstalledVersion).toBeNull();
+  });
+
   it("surfaces a corrupt v3 descriptor as an OCR health error", () => {
     ocrRuntime.getCapability.mockReturnValue({
       available: false,

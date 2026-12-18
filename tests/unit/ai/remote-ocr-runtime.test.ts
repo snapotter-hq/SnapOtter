@@ -201,17 +201,28 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
     return { path, bytes };
   }
 
-  function okFrame(result: unknown, pdfPages: Array<{ page: number; bytes: Buffer }> = []): Buffer {
+  function okFrame(
+    result: unknown,
+    pdfPages: Array<{ page: number; bytes: Buffer }> = [],
+    runtime: Record<string, unknown> = RUNTIME_SUMMARY,
+  ): Buffer {
     const resultBytes = Buffer.from(JSON.stringify(result), "utf-8");
     return packFrame(
       {
         ok: true,
-        runtime: RUNTIME_SUMMARY,
+        runtime,
         resultSize: resultBytes.byteLength,
         pdfPages: pdfPages.map(({ page, bytes }) => ({ page, size: bytes.byteLength })),
       },
       [resultBytes, ...pdfPages.map(({ bytes }) => bytes)],
     );
+  }
+
+  function expectBoundedLabel(value: string | undefined, prefix: string): void {
+    expect(value).toBeDefined();
+    expect(value?.length).toBeLessThanOrEqual(64);
+    expect(value).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(value?.startsWith(`${prefix} `)).toBe(true);
   }
 
   describe("capabilities", () => {
@@ -250,6 +261,25 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       [
         "sends a blank runtime version",
         ocrRuntimeBlock({ artifactVersion: " \u202e\n" }),
+        "invalid-runtime",
+      ],
+      [
+        "sends a blank generation",
+        ocrRuntimeBlock({ generation: "\u202e\u200b\n" }),
+        "invalid-runtime",
+      ],
+      ["sends a blank target", ocrRuntimeBlock({ target: " \u202e\n" }), "invalid-runtime"],
+      [
+        "sends a blank provider name",
+        ocrRuntimeBlock({ providers: ["CUDAExecutionProvider", "\u202e\n"] }),
+        "invalid-runtime",
+      ],
+      ["sends no providers", ocrRuntimeBlock({ providers: [] }), "invalid-runtime"],
+      [
+        "sends too many providers",
+        ocrRuntimeBlock({
+          providers: Array.from({ length: 33 }, (_, index) => `Provider${index}`),
+        }),
         "invalid-runtime",
       ],
     ])("reports why the worker's runtime is unusable when it %s", async (_name, block, reason) => {
@@ -308,6 +338,23 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       expect(version?.length).toBeLessThanOrEqual(64);
       expect(version).not.toMatch(/[\p{Cc}\p{Cf}]/u);
       expect(version?.startsWith("1.2.3 ")).toBe(true);
+    });
+
+    it("bounds and flattens worker-supplied runtime identifiers and providers", async () => {
+      await fakeWorker(
+        ocrRuntimeBlock({
+          generation: `gen\u202e\n${"g".repeat(500)}`,
+          target: `linux-amd64-cpu-py312\u202e\n${"t".repeat(500)}`,
+          providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
+        }),
+      );
+
+      const caps = await refreshRemoteAiCapabilities({ force: true });
+
+      expectBoundedLabel(caps?.ocrRuntime?.generation, "gen");
+      expectBoundedLabel(caps?.ocrRuntime?.target, "linux-amd64-cpu-py312");
+      expect(caps?.ocrRuntime?.providers).toHaveLength(1);
+      expectBoundedLabel(caps?.ocrRuntime?.providers[0], "CUDAExecutionProvider");
     });
 
     it("keeps a worker's odd version fields out of the log", async () => {
@@ -478,6 +525,57 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
           [JSON.stringify([{ page: 1, path: page.path }]), JSON.stringify({ quality: "best" })],
           { aiDataDir },
         ),
+      ).rejects.toMatchObject({ code: "ai-remote-malformed-response" });
+    });
+
+    it("bounds and flattens worker-supplied runtime labels in the OCR response", async () => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        frame: okFrame({ text: "remote text" }, [], {
+          ...RUNTIME_SUMMARY,
+          generation: `gen\u202e\n${"g".repeat(500)}`,
+          artifactVersion: `1.2.3\u202e\n${"v".repeat(500)}`,
+          providers: [`CPUExecutionProvider\u202e\n${"p".repeat(500)}`],
+        }),
+      }));
+      const input = await writePng("scan.png");
+
+      const run = await runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], {
+        aiDataDir,
+        timeoutMs: 30_000,
+      });
+
+      expectBoundedLabel(run.runtime.generation, "gen");
+      expectBoundedLabel(run.runtime.artifactVersion, "1.2.3");
+      expect(run.runtime.providers).toHaveLength(1);
+      expectBoundedLabel(run.runtime.providers[0], "CPUExecutionProvider");
+    });
+
+    it.each([
+      ["a blank runtime version", { ...RUNTIME_SUMMARY, artifactVersion: " \u202e\n" }],
+      ["a blank runtime generation", { ...RUNTIME_SUMMARY, generation: "\u202e\u200b\n" }],
+      [
+        "a blank provider name",
+        { ...RUNTIME_SUMMARY, providers: ["CPUExecutionProvider", "\u202e\n"] },
+      ],
+      ["no providers", { ...RUNTIME_SUMMARY, providers: [] }],
+      [
+        "too many providers",
+        {
+          ...RUNTIME_SUMMARY,
+          providers: Array.from({ length: 33 }, (_, index) => `Provider${index}`),
+        },
+      ],
+    ])("refuses an OCR response runtime summary with %s", async (_name, runtime) => {
+      await fakeWorker(ocrRuntimeBlock(), () => ({
+        frame: okFrame({ text: "remote text" }, [], runtime),
+      }));
+      const input = await writePng("scan.png");
+
+      await expect(
+        runOcrRuntime("ocr", [input.path, JSON.stringify({ quality: "best" })], {
+          aiDataDir,
+          timeoutMs: 30_000,
+        }),
       ).rejects.toMatchObject({ code: "ai-remote-malformed-response" });
     });
 
