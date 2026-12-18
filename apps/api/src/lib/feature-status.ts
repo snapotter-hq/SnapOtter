@@ -1863,9 +1863,16 @@ export function getFeatureStates(): FeatureBundleState[] {
           if (!localInstallWouldHelp) remoteGateReason = gateReason;
         }
       }
-    } else if (error && gateReason === "remote-unauthorized") {
-      // No retry or repair on this host clears a rejected token, so it is
-      // reported beside the local fault, whose text stays in `error` (#6526).
+    } else if (
+      error &&
+      (gateReason === "remote-unauthorized" ||
+        gateReason === "remote-bundle-missing" ||
+        (gateReason === "remote-unreachable" && safeGetRemoteAiFallback() === "none"))
+    ) {
+      // No retry or repair on this host clears a rejected token, or a worker
+      // refusal while this host may never run AI jobs (fallback off), so it is
+      // reported beside the local fault, whose text stays in `error` (#6526,
+      // #6540).
       remoteGateReason = gateReason;
     }
 
@@ -1979,11 +1986,12 @@ export function getFeatureStates(): FeatureBundleState[] {
     return {
       ...baseState,
       compatibility,
-      compatibilityReason: remoteOcrIncompatible
-        ? remoteOcrIncompatible.reason
-        : remoteGateReason && (tokenRejected || localCompatibility === "compatible")
+      compatibilityReason:
+        remoteGateReason && (tokenRejected || localCompatibility === "compatible")
           ? remoteGateReason
-          : ocrUnavailableReason,
+          : remoteOcrIncompatible
+            ? remoteOcrIncompatible.reason
+            : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,
