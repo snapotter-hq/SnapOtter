@@ -427,6 +427,52 @@ def _socket_readable(sock: socket.socket, timeout_s: float = 0.0) -> bool:
     return bool(readable)
 
 
+class _HeadReadDeadline:
+    """Wall-clock deadline for reading one request line and its headers.
+
+    The stdlib reads the head line by line with no deadline hook, and a
+    per-read timeout resets on every byte. When the deadline fires, shutting
+    the socket down wakes the blocked read. Each request gets its own state
+    object so a timer that fires late cannot touch the next request on a
+    kept-alive connection.
+    """
+
+    def __init__(self, connection: socket.socket, timeout_s: float) -> None:
+        self._connection = connection
+        self._timeout_s = timeout_s
+        self._lock = threading.Lock()
+        self._active = True
+        self._fired = False
+        self._timer: threading.Timer | None = None
+
+    def start(self) -> None:
+        timer = threading.Timer(self._timeout_s, self._on_deadline)
+        timer.daemon = True
+        self._timer = timer
+        timer.start()
+
+    def cancel(self) -> bool:
+        with self._lock:
+            self._active = False
+            fired = self._fired
+            timer = self._timer
+        if timer is not None:
+            timer.cancel()
+        return fired
+
+    def _on_deadline(self) -> None:
+        with self._lock:
+            if not self._active:
+                return
+            self._fired = True
+            try:
+                # Wakes a read blocked in the stdlib and stops any error page
+                # from being written for a request the client never finished.
+                self._connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+
 class _BodyReadBudget:
     """Wall-clock budget for reading a request body or draining one.
 
@@ -523,13 +569,10 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # A per-read timeout resets on every byte, so a client dripping its
         # request line or headers would never hit it. The watchdog bounds the
         # whole head phase and is canceled once parse_request returns.
-        self._head_deadline_lock = threading.Lock()
-        self._head_deadline_active = True
-        self._head_deadline_fired = False
-        timer = threading.Timer(self._ai_server.read_timeout_s, self._on_head_deadline)
-        timer.daemon = True
-        self._head_deadline_timer = timer
-        timer.start()
+        self._head_deadline = _HeadReadDeadline(
+            self.connection, self._ai_server.read_timeout_s
+        )
+        self._head_deadline.start()
         try:
             super().handle_one_request()
         except (ConnectionError, TimeoutError):
@@ -544,29 +587,11 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         if pending:
             self._linger_close(pending)
 
-    def _on_head_deadline(self) -> None:
-        with self._head_deadline_lock:
-            if not self._head_deadline_active:
-                return
-            self._head_deadline_fired = True
-            try:
-                # Wakes a read blocked in the stdlib and stops any error page
-                # from being written for a request the client never finished.
-                self.connection.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
-
     def _cancel_head_deadline(self) -> bool:
-        lock = getattr(self, "_head_deadline_lock", None)
-        if lock is None:
+        deadline = getattr(self, "_head_deadline", None)
+        if deadline is None:
             return False
-        with lock:
-            self._head_deadline_active = False
-            fired = self._head_deadline_fired
-            timer = getattr(self, "_head_deadline_timer", None)
-        if timer is not None:
-            timer.cancel()
-        return fired
+        return deadline.cancel()
 
     def parse_request(self) -> bool:
         parsed = super().parse_request()

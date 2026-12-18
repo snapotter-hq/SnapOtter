@@ -615,6 +615,32 @@ def test_a_drip_fed_body_cannot_hold_the_handler(impatient_remote_server):
     assert elapsed < 4 * STALL_TIMEOUT_S
 
 
+def test_a_body_making_steady_progress_keeps_its_read_budget(
+    impatient_remote_server, monkeypatch
+):
+    server, _ = impatient_remote_server
+    monkeypatch.setattr(remote_server, "MIN_READ_PROGRESS_BYTES", 64)
+    monkeypatch.setattr(dispatcher, "_run_script_main", lambda _name, _args: ("{}", 0))
+    frame = _remove_bg_frame()
+    address = ("127.0.0.1", server.server_address[1])
+    with socket.create_connection(address, timeout=10) as client:
+        client.settimeout(10)
+        client.sendall(_run_request_head(len(frame)))
+        for offset in range(0, len(frame), 64):
+            client.sendall(frame[offset : offset + 64])
+            if offset + 64 < len(frame):
+                time.sleep(0.4)
+        raw = b""
+        while b"\r\n\r\n" not in raw:
+            raw += client.recv(4096)
+        head, _, body = raw.partition(b"\r\n\r\n")
+        assert int(head.split(b" ", 2)[1]) == 200
+        content_length = int(_response_headers(raw)["Content-Length"])
+        while len(body) < content_length:
+            body += client.recv(4096)
+        assert _unpack_frame(body[:content_length])[0]["exitCode"] == 0
+
+
 def test_a_drip_fed_refused_upload_drain_cannot_hold_the_handler(impatient_remote_server):
     server, _ = impatient_remote_server
     raw, closed, elapsed = _drip_and_read_until_closed(
