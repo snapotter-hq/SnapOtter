@@ -7239,6 +7239,8 @@ export const ptBR: TranslationKeys = {
       "O worker de IA remoto está inacessível. Inicie o worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
     remoteWorkerBundleMissing:
       "{feature} não está instalado no worker de IA remoto. Instale-o no worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
+    remoteWorkerUnauthorized:
+      "O worker de IA remoto rejeitou AI_REMOTE_TOKEN. Defina AI_REMOTE_TOKEN como o token que o worker espera.",
     passwordTooShort: "A senha deve ter pelo menos {minLength} caracteres.",
     passwordNeedsUppercase: "A senha deve conter uma letra maiúscula.",
     passwordNeedsLowercase: "A senha deve conter uma letra minúscula.",

@@ -7251,6 +7251,8 @@ export const nl: TranslationKeys = {
       "De remote AI-worker is niet bereikbaar. Start de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
     remoteWorkerBundleMissing:
       "{feature} is niet geïnstalleerd op de remote AI-worker. Installeer het op de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
+    remoteWorkerUnauthorized:
+      "De remote AI-worker heeft AI_REMOTE_TOKEN geweigerd. Stel AI_REMOTE_TOKEN in op het token dat de worker verwacht.",
     passwordTooShort: "Het wachtwoord moet minimaal {minLength} tekens lang zijn.",
     passwordNeedsUppercase: "Het wachtwoord moet een hoofdletter bevatten.",
     passwordNeedsLowercase: "Het wachtwoord moet een kleine letter bevatten.",

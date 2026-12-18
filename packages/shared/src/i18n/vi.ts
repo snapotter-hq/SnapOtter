@@ -7171,6 +7171,8 @@ export const vi: TranslationKeys = {
       "Worker AI từ xa không thể truy cập. Hãy khởi động worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
     remoteWorkerBundleMissing:
       "{feature} chưa được cài đặt trên worker AI từ xa. Hãy cài đặt nó trên worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerUnauthorized:
+      "Worker AI từ xa đã từ chối AI_REMOTE_TOKEN. Đặt AI_REMOTE_TOKEN thành mã thông báo mà worker mong đợi.",
     passwordTooShort: "Mật khẩu phải có ít nhất {minLength} ký tự.",
     passwordNeedsUppercase: "Mật khẩu phải chứa một chữ cái viết hoa.",
     passwordNeedsLowercase: "Mật khẩu phải chứa một chữ cái viết thường.",

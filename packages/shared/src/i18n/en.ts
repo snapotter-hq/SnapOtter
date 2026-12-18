@@ -7108,6 +7108,8 @@ export const en = {
       "The remote AI worker is unreachable. Start the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
     remoteWorkerBundleMissing:
       "{feature} isn't installed on the remote AI worker. Install it on the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerUnauthorized:
+      "The remote AI worker rejected AI_REMOTE_TOKEN. Set AI_REMOTE_TOKEN to the token the worker expects.",
     passwordTooShort: "Password must be at least {minLength} characters.",
     passwordNeedsUppercase: "Password must contain an uppercase letter.",
     passwordNeedsLowercase: "Password must contain a lowercase letter.",

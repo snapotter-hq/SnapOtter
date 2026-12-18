@@ -1752,7 +1752,11 @@ export function getFeatureStates(): FeatureBundleState[] {
     // and tiers describe the runtime jobs actually use.
     const remoteOcr = bundle.id === "ocr" ? remoteOcrRuntime : undefined;
     // Gate token when the worker refusal is why the feature cannot run (#6482).
-    let remoteGateReason: "remote-bundle-missing" | "remote-unreachable" | null = null;
+    let remoteGateReason:
+      | "remote-bundle-missing"
+      | "remote-unauthorized"
+      | "remote-unreachable"
+      | null = null;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {
@@ -1819,9 +1823,15 @@ export function getFeatureStates(): FeatureBundleState[] {
       if (remoteError) {
         error = remoteError;
         if (status === "installed") status = "error";
-        if (gateReason === "remote-bundle-missing" || gateReason === "remote-unreachable") {
+        if (
+          gateReason === "remote-bundle-missing" ||
+          gateReason === "remote-unauthorized" ||
+          gateReason === "remote-unreachable"
+        ) {
           // An uninstalled local bundle can still be installed to serve a
           // worker outage when fallback is on, so the outage must not hide it.
+          // A rejected token blocks every AI job here, so a local install
+          // never clears it.
           const localInstallWouldHelp =
             gateReason === "remote-unreachable" &&
             !isLocalFeatureInstalled(bundle.id) &&

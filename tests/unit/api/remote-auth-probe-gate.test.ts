@@ -161,6 +161,7 @@ describe("remote AI worker that rejects the token (#6466)", () => {
 
       expect(state("background-removal")).toMatchObject({
         status: "error",
+        compatibilityReason: "remote-unauthorized",
         error: expect.stringContaining("AI_REMOTE_TOKEN"),
       });
 
@@ -184,6 +185,7 @@ describe("remote AI worker that rejects the token (#6466)", () => {
     });
     expect(state("background-removal")).toMatchObject({
       status: "not_installed",
+      compatibilityReason: "remote-unauthorized",
       error: expect.stringContaining("AI_REMOTE_TOKEN"),
     });
   });
@@ -304,6 +306,7 @@ describe("remote AI worker that rejects the token (#6466)", () => {
       expect(featureStatus.isToolInstalled("ocr-pdf")).toBe(true);
       expect(state("ocr")).toMatchObject({
         status: "error",
+        compatibilityReason: "remote-unauthorized",
         error: expect.stringContaining("AI_REMOTE_TOKEN"),
         availableQualities: ["fast"],
       });

@@ -7213,6 +7213,8 @@ export const tr: TranslationKeys = {
       "Uzak AI çalışanına ulaşılamıyor. Çalışanı başlatın veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
     remoteWorkerBundleMissing:
       "{feature} uzak AI çalışanında yüklü değil. Çalışana yükleyin veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerUnauthorized:
+      "Uzak AI çalışanı AI_REMOTE_TOKEN değerini reddetti. AI_REMOTE_TOKEN değerini çalışanın beklediği belirtece ayarlayın.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

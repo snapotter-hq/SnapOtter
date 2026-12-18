@@ -36,8 +36,12 @@ export function bundleFeatureLabel(
 /** Why the remote worker's gate refused a bundle, rather than a local install. */
 export function isRemoteGateReason(
   reason: string | null | undefined,
-): reason is "remote-unreachable" | "remote-bundle-missing" {
-  return reason === "remote-unreachable" || reason === "remote-bundle-missing";
+): reason is "remote-unreachable" | "remote-unauthorized" | "remote-bundle-missing" {
+  return (
+    reason === "remote-unreachable" ||
+    reason === "remote-unauthorized" ||
+    reason === "remote-bundle-missing"
+  );
 }
 
 /** Localized, actionable message when the remote worker is why a bundle can't run. */
@@ -47,6 +51,7 @@ export function remoteWorkerGateMessage(
   bundle: Pick<BundleLabels, "id" | "name">,
 ): string | null {
   if (reason === "remote-unreachable") return t.errors.remoteWorkerUnreachable;
+  if (reason === "remote-unauthorized") return t.errors.remoteWorkerUnauthorized;
   if (reason === "remote-bundle-missing") {
     return format(t.errors.remoteWorkerBundleMissing, {
       feature: bundleFeatureLabel(t, bundle),
@@ -61,18 +66,17 @@ export function remoteWorkerGateMessage(
  * user reads the bundle in their own language. Pass the already-translated
  * tool name when the failure belongs to one tool rather than a pipeline.
  * Remote AI worker reasons (#6441) name the worker instead of an install the
- * user can't fix from Settings. A rejected worker token reads as the outage
- * does: either way the admin has to look at the worker.
+ * user can't fix from Settings. A rejected worker token names AI_REMOTE_TOKEN.
  */
 export function featureNotInstalledMessage(
   t: TranslationKeys,
   error: { feature: string; featureName: string; compatibilityReason?: string },
   toolName?: string,
 ): string {
-  if (
-    error.compatibilityReason === "remote-unreachable" ||
-    error.compatibilityReason === "remote-unauthorized"
-  ) {
+  if (error.compatibilityReason === "remote-unauthorized") {
+    return t.errors.remoteWorkerUnauthorized;
+  }
+  if (error.compatibilityReason === "remote-unreachable") {
     return t.errors.codes["ai-remote-unreachable"];
   }
   const feature = bundleName(t, { id: error.feature, name: error.featureName });

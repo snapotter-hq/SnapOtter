@@ -364,7 +364,8 @@ describe("feature-not-installed errors are translated (#1410)", () => {
     );
 
     const error = useFileStore.getState().error;
-    expect(error).toBe((de.errors.codes as Record<string, string>)["ai-remote-unreachable"]);
+    expect(error).toBe(de.errors.remoteWorkerUnauthorized);
+    expect(error).not.toBe((de.errors.codes as Record<string, string>)["ai-remote-unreachable"]);
     expect(error).not.toContain(deBundles["background-removal"].name);
     view.unmount();
   });

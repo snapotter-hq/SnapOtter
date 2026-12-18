@@ -6734,6 +6734,8 @@ export const zhTW: TranslationKeys = {
       "遠端 AI 工作程序無法連線。請啟動工作程序，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
     remoteWorkerBundleMissing:
       "遠端 AI 工作程序尚未安裝「{feature}」。請在工作程序上安裝，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
+    remoteWorkerUnauthorized:
+      "遠端 AI 工作程序拒絕了 AI_REMOTE_TOKEN。請將 AI_REMOTE_TOKEN 設定為工作程序預期的權杖。",
     passwordTooShort: "密碼長度至少需要 {minLength} 個字元。",
     passwordNeedsUppercase: "密碼必須包含一個大寫字母。",
     passwordNeedsLowercase: "密碼必須包含一個小寫字母。",

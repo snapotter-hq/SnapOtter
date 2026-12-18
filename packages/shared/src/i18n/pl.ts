@@ -7280,6 +7280,8 @@ export const pl: TranslationKeys = {
       "Zdalny worker AI jest nieosiągalny. Uruchom workera lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić to na tym serwerze.",
     remoteWorkerBundleMissing:
       "{feature} nie jest zainstalowany na zdalnym workerze AI. Zainstaluj go na workerze lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić go na tym serwerze.",
+    remoteWorkerUnauthorized:
+      "Zdalny worker AI odrzucił AI_REMOTE_TOKEN. Ustaw AI_REMOTE_TOKEN na token, którego oczekuje worker.",
     passwordTooShort: "Hasło jest za krótkie (minimum: {minLength}).",
     passwordNeedsUppercase: "Hasło musi zawierać wielką literę.",
     passwordNeedsLowercase: "Hasło musi zawierać małą literę.",

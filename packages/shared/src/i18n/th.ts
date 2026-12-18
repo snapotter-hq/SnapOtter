@@ -7007,6 +7007,8 @@ export const th: TranslationKeys = {
       "เวิร์กเกอร์ AI ระยะไกลไม่สามารถเข้าถึงได้ เริ่มเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
     remoteWorkerBundleMissing:
       "{feature} ยังไม่ได้ติดตั้งบนเวิร์กเกอร์ AI ระยะไกล ติดตั้งบนเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
+    remoteWorkerUnauthorized:
+      "เวิร์กเกอร์ AI ระยะไกลปฏิเสธ AI_REMOTE_TOKEN ตั้งค่า AI_REMOTE_TOKEN เป็นโทเค็นที่เวิร์กเกอร์คาดหวัง",
     passwordTooShort: "รหัสผ่านต้องมีอย่างน้อย {minLength} ตัวอักษร",
     passwordNeedsUppercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์ใหญ่",
     passwordNeedsLowercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์เล็ก",

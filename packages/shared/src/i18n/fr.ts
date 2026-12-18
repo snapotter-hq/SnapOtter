@@ -7279,6 +7279,8 @@ export const fr: TranslationKeys = {
       "Le worker IA distant est injoignable. Démarrez le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
     remoteWorkerBundleMissing:
       "{feature} n'est pas installé sur le worker IA distant. Installez-le sur le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
+    remoteWorkerUnauthorized:
+      "Le worker IA distant a refusé AI_REMOTE_TOKEN. Définissez AI_REMOTE_TOKEN sur le jeton attendu par le worker.",
     passwordTooShort: "Le mot de passe doit contenir au moins {minLength} caractères.",
     passwordNeedsUppercase: "Le mot de passe doit contenir une lettre majuscule.",
     passwordNeedsLowercase: "Le mot de passe doit contenir une lettre minuscule.",

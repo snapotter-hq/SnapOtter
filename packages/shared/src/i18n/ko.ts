@@ -7099,6 +7099,8 @@ export const ko: TranslationKeys = {
       "원격 AI 워커에 연결할 수 없습니다. 워커를 시작하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.",
     remoteWorkerBundleMissing:
       '원격 AI 워커에 "{feature}" 기능이 설치되어 있지 않습니다. 워커에 설치하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.',
+    remoteWorkerUnauthorized:
+      "원격 AI 워커가 AI_REMOTE_TOKEN을 거부했습니다. AI_REMOTE_TOKEN을 워커가 기대하는 토큰으로 설정하세요.",
     passwordTooShort: "비밀번호는 {minLength}자 이상이어야 합니다.",
     passwordNeedsUppercase: "비밀번호에 대문자를 포함해야 합니다.",
     passwordNeedsLowercase: "비밀번호에 소문자를 포함해야 합니다.",
