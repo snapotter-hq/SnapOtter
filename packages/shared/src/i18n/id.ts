@@ -7209,6 +7209,8 @@ export const id: TranslationKeys = {
       "Worker AI jarak jauh tidak dapat dijangkau. Mulai worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
     remoteWorkerBundleMissing:
       "{feature} tidak terinstal di worker AI jarak jauh. Instal di worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
+    remoteWorkerUnauthorized:
+      "Worker AI jarak jauh menolak AI_REMOTE_TOKEN. Setel AI_REMOTE_TOKEN ke token yang diharapkan worker.",
     passwordTooShort: "Kata sandi minimal {minLength} karakter.",
     passwordNeedsUppercase: "Kata sandi harus mengandung huruf besar.",
     passwordNeedsLowercase: "Kata sandi harus mengandung huruf kecil.",

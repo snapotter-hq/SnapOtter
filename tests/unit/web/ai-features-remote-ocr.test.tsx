@@ -428,6 +428,39 @@ describe("remote AI worker gate refusals (#6482)", () => {
     ).toBeNull();
   });
 
+  it("shows token guidance and drops retry and repair when the worker rejects AI_REMOTE_TOKEN", () => {
+    const ocr = bundle("ocr", "OCR", {
+      status: "error",
+      installedVersion: "3.0.0",
+      compatibility: "compatible",
+      compatibilityReason: "remote-unauthorized",
+      error: "The remote AI worker rejected AI_REMOTE_TOKEN; Fast OCR remains available",
+    });
+    const background = bundle("background-removal", "Background Removal", {
+      status: "error",
+      installedVersion: "1.0.0",
+      compatibilityReason: "remote-unauthorized",
+      error: "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects",
+    });
+    useFeaturesStore.setState({ bundles: [ocr, background], installBundle });
+
+    render(
+      <I18nProvider>
+        <AiFeaturesSection />
+      </I18nProvider>,
+    );
+
+    for (const name of ["OCR", "Background Removal"]) {
+      const bundleCard = card(name);
+      expect(within(bundleCard).getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+      expect(within(bundleCard).queryByText(/rejected AI_REMOTE_TOKEN;/)).toBeNull();
+      expect(within(bundleCard).queryByRole("button", { name: en.common.retry })).toBeNull();
+      expect(
+        within(bundleCard).queryByRole("button", { name: en.settings.aiFeatures.repair }),
+      ).toBeNull();
+    }
+  });
+
   it("shows worker guidance and drops the retry action for every bundle, not only OCR", () => {
     const background = bundle("background-removal", "Background Removal", {
       status: "error",
@@ -528,6 +561,30 @@ describe("remote AI worker gate refusals (#6482)", () => {
     expect(
       within(ocrCard).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
     ).toBeEnabled();
+  });
+
+  it("drops Repair from the tool install prompt when the worker rejects AI_REMOTE_TOKEN", () => {
+    const background = bundle("background-removal", "Background Removal", {
+      status: "error",
+      installedVersion: "1.0.0",
+      compatibilityReason: "remote-unauthorized",
+      error: "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects",
+    });
+    useFeaturesStore.setState({ bundles: [background], installTool });
+    render(
+      <I18nProvider>
+        <FeatureInstallPrompt bundle={background} isAdmin toolName="Background Removal" />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.queryByText(en.features.repairRequired)).toBeNull();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    const button = screen.getByRole("button", { name: "Enable Background Removal" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription(en.errors.remoteWorkerUnauthorized);
+    fireEvent.click(button);
+    expect(installTool).not.toHaveBeenCalled();
   });
 
   it("drops Repair from the tool install prompt when the worker refuses the bundle", () => {

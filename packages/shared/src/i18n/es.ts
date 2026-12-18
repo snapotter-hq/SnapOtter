@@ -7243,6 +7243,8 @@ export const es: TranslationKeys = {
       "El worker de IA remoto no está accesible. Inicia el worker o establece AI_REMOTE_FALLBACK=local para ejecutarlo en este servidor.",
     remoteWorkerBundleMissing:
       "{feature} no está instalado en el worker de IA remoto. Instálalo en el worker o establece AI_REMOTE_FALLBACK=local para ejecutarlo en este servidor.",
+    remoteWorkerUnauthorized:
+      "El worker de IA remoto rechazó AI_REMOTE_TOKEN. Establece AI_REMOTE_TOKEN en el token que espera el worker.",
     passwordTooShort: "La contraseña debe tener al menos {minLength} caracteres.",
     passwordNeedsUppercase: "La contraseña debe contener una letra mayúscula.",
     passwordNeedsLowercase: "La contraseña debe contener una letra minúscula.",

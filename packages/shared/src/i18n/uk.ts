@@ -7271,6 +7271,8 @@ export const uk: TranslationKeys = {
       "Віддалений AI-воркер недоступний. Запустіть воркер або задайте AI_REMOTE_FALLBACK=local, щоб виконати це на цьому сервері.",
     remoteWorkerBundleMissing:
       "{feature} не встановлено на віддаленому AI-воркері. Встановіть його на воркері або задайте AI_REMOTE_FALLBACK=local, щоб виконати його на цьому сервері.",
+    remoteWorkerUnauthorized:
+      "Віддалений AI-воркер відхилив AI_REMOTE_TOKEN. Задайте AI_REMOTE_TOKEN на токен, який очікує воркер.",
     passwordTooShort: "Пароль закороткий (мінімум: {minLength}).",
     passwordNeedsUppercase: "Пароль має містити велику літеру.",
     passwordNeedsLowercase: "Пароль має містити малу літеру.",
