@@ -89,6 +89,11 @@ interface FeaturesState {
 export const useFeaturesStore = create<FeaturesState>((set, get) => {
   const esRefs: Record<string, EventSource> = {};
   const pollRefs: Record<string, ReturnType<typeof setInterval>> = {};
+  const progressWatchdogs: Record<string, ReturnType<typeof setTimeout>> = {};
+  // A stream can stay open and look alive on heartbeats alone while no real
+  // progress frame arrives. If none arrives for this long, close the stream
+  // and let the status poller drive the card from server state.
+  const PROGRESS_INACTIVITY_MS = 10_000;
   /**
    * Recent (time, bytes) points per bundle, the only input to the download
    * ETA. They live outside the state because they are a measurement, not
@@ -141,8 +146,17 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     }
   };
 
+  const stopWatchdog = (bundleId: string) => {
+    const ref = progressWatchdogs[bundleId];
+    if (ref) {
+      clearTimeout(ref);
+      delete progressWatchdogs[bundleId];
+    }
+  };
+
   /** Drop a bundle from both the installing map and the queued pill. */
   const stopTracking = (bundleId: string) => {
+    stopWatchdog(bundleId);
     const installing = { ...get().installing };
     delete installing[bundleId];
     delete byteSamples[bundleId];
@@ -291,10 +305,23 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     // live subscriptions whose terminal events each run the settle logic.
     esRefs[bundleId]?.close();
     delete esRefs[bundleId];
+    stopWatchdog(bundleId);
     stopPolling(bundleId);
 
     const es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
     esRefs[bundleId] = es;
+
+    const armWatchdog = () => {
+      stopWatchdog(bundleId);
+      progressWatchdogs[bundleId] = setTimeout(() => {
+        if (esRefs[bundleId] !== es) return;
+        delete progressWatchdogs[bundleId];
+        es.close();
+        delete esRefs[bundleId];
+        startPolling(bundleId);
+      }, PROGRESS_INACTIVITY_MS);
+    };
+    armWatchdog();
 
     es.onmessage = (event) => {
       if (esRefs[bundleId] !== es) return;
@@ -346,6 +373,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         }
         // First progress frame means the server has started this install for
         // real: move it out of the queued pill and into the installing map.
+        armWatchdog();
         applyProgress(bundleId, {
           percent: data.percent,
           stage: data.stage,
@@ -358,6 +386,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         // server's own status, and let the error surface.
         es.close();
         if (esRefs[bundleId] === es) delete esRefs[bundleId];
+        stopWatchdog(bundleId);
         startPolling(bundleId);
         throw err;
       }
@@ -367,6 +396,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       if (esRefs[bundleId] !== es) return;
       es.close();
       delete esRefs[bundleId];
+      stopWatchdog(bundleId);
       startPolling(bundleId);
     };
   };
@@ -399,6 +429,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           es.close();
           delete esRefs[bundleId];
         }
+        stopWatchdog(bundleId);
         if (!pollRefs[bundleId]) {
           startPolling(bundleId);
         }
@@ -736,6 +767,9 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
         }
         for (const bundleId of Object.keys(pollRefs)) {
           stopPolling(bundleId);
+        }
+        for (const bundleId of Object.keys(progressWatchdogs)) {
+          stopWatchdog(bundleId);
         }
         set({
           installing: {},
