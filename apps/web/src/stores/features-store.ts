@@ -7,6 +7,7 @@ import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import { isRemoteGateReason } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
 import { type ByteSample, estimateRemainingMs, pushByteSample } from "@/lib/feature-eta";
 
@@ -688,7 +689,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           b.status !== "installing" &&
           b.status !== "queued" &&
           b.compatibility !== "incompatible" &&
-          !b.pendingPublication,
+          !b.pendingPublication &&
+          !isRemoteGateReason(b.compatibilityReason),
       );
       if (pending.length === 0) return;
 

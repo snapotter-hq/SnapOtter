@@ -877,6 +877,69 @@ describe("useFeaturesStore", () => {
       expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
     });
 
+    it("skips bundles refused by the remote worker gate (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "face-detection",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+        }),
+        makeBundleState({
+          id: "ocr",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+        }),
+        makeBundleState({ id: "transcription", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValue({ jobId: "transcription-job" });
+
+      await useFeaturesStore.getState().installAll();
+
+      await vi.waitFor(() => {
+        expect(apiPostMock).toHaveBeenCalledWith("/v1/admin/features/transcription/install", {});
+      });
+      expect(apiPostMock).not.toHaveBeenCalledWith(
+        "/v1/admin/features/background-removal/install",
+        {},
+      );
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/face-detection/install", {});
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/ocr/install", {});
+      expect(useFeaturesStore.getState().installing["background-removal"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing.ocr).toBeUndefined();
+    });
+
+    it("does nothing when every pending bundle is remote-gated (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "transcription",
+          status: "not_installed",
+          compatibilityReason: "remote-unreachable",
+        }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installAll();
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installAllActive).toBe(false);
+      expect(useFeaturesStore.getState().installing).toEqual({});
+    });
+
     it("reflects server-queued bundles in the queued pill during Install All", async () => {
       const bundles = [
         makeBundleState({ id: "bundle-a", status: "not_installed" }),
