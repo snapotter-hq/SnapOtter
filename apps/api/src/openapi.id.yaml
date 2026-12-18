@@ -11424,12 +11424,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Kompatibilitas host. OCR selalu melaporkannya. Bundle lama melaporkan incompatible hanya jika host ini tidak dapat menjalankannya, dan menghilangkan field ini jika tidak. Alasan worker jarak jauh tetap bisa muncul di `compatibilityReason` saat `compatibility` bernilai compatible atau incompatible, atau saat bundle lama menghilangkan `compatibility`.
+                          description: Kompatibilitas host. OCR selalu melaporkannya. Bundle lama melaporkan incompatible hanya jika host ini tidak dapat menjalankannya, dan menghilangkan field ini jika tidak. Alasan worker jarak jauh tetap bisa muncul di `compatibilityReason` saat `compatibility` bernilai compatible, incompatible, atau invalid, atau saat bundle lama menghilangkan `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Alasan bundle tidak dapat dijalankan atau diinstal di sini. Alasan host adalah `cpu-no-avx` saat pustaka x86-64-nya memerlukan AVX dan CPU ini tidak memilikinya, serta alasan runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, dan `unsupported-host`. Alasan gerbang worker jarak jauh adalah `remote-unauthorized` saat worker menolak `AI_REMOTE_TOKEN`, `remote-unreachable` saat worker tidak menjawab dan instalasi lokal tidak akan membantu, dan `remote-bundle-missing` saat worker tidak memiliki bundle (untuk OCR, runtime OCR) dan `AI_REMOTE_FALLBACK=none`. Alasan runtime OCR worker adalah `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, atau `remote-ocr-version-mismatch`. Alasan gerbang worker dapat muncul saat `compatibility` bernilai compatible atau dihilangkan, dan `remote-unauthorized` dapat menggantikan alasan host saat `compatibility` bernilai incompatible atau invalid. Alasan runtime OCR worker muncul saat `compatibility` bernilai incompatible. Dihilangkan untuk bundle lama yang kompatibel kecuali ada alasan worker yang berlaku.
+                          description: Alasan bundle tidak dapat dijalankan atau diinstal di sini. Alasan host adalah `cpu-no-avx` saat pustaka x86-64-nya memerlukan AVX dan CPU ini tidak memilikinya, serta alasan runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, dan `unsupported-host`. Alasan gerbang worker jarak jauh adalah `remote-unauthorized` saat worker menolak `AI_REMOTE_TOKEN`, `remote-unreachable` saat worker tidak menjawab dan instalasi lokal tidak akan membantu, dan `remote-bundle-missing` saat worker tidak memiliki bundle (untuk OCR, runtime OCR) dan `AI_REMOTE_FALLBACK=none`. Alasan runtime OCR worker adalah `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, atau `remote-ocr-version-mismatch`. Alasan gerbang worker dapat muncul saat `compatibility` bernilai compatible, incompatible, atau invalid, atau saat bundle lama menghilangkan `compatibility`, dan dapat menggantikan alasan host. Alasan runtime OCR worker muncul saat `compatibility` bernilai incompatible. Dihilangkan untuk bundle lama yang kompatibel kecuali ada alasan worker yang berlaku.
                         selectedTarget:
                           type:
                             - string
@@ -42931,13 +42931,13 @@ x-i18n:
       provenance: machine
       outputHash: 527009fa126e
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: da1c1824725d
+      outputHash: 210f1fa0ba63
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 3fecac1e22bd
+      outputHash: d3ef4547f18e
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
