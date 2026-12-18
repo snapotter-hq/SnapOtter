@@ -51,6 +51,10 @@ MAX_HEADER_BYTES = 1024 * 1024
 # the client must be the one to drop a connection first, or a request could go
 # out on one the worker closed.
 DEFAULT_READ_TIMEOUT_S = 30.0
+# Responses are written in chunks with the socket timeout re-armed for each
+# one. That bounds a client that stops reading without cutting off a slow
+# reader after a single timeout that covered the whole result.
+RESPONSE_WRITE_CHUNK_BYTES = 1024 * 1024
 # Bodies up to this size are read before a refusal goes out, so the connection
 # can be kept alive. Larger ones get a lingering close after the refusal: the
 # worker half-closes its write side, then discards arriving bytes until the
@@ -468,10 +472,12 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # line or the headers time out; _read_body answers for a body.
         self.connection.settimeout(self._ai_server.read_timeout_s)
         self._linger_remaining = 0
+        self._abandoned_write = False
         try:
             super().handle_one_request()
-        except ConnectionError:
-            # The client hung up partway through. Nobody is left to answer.
+        except (ConnectionError, TimeoutError):
+            # The client hung up or stopped reading partway through. Nobody is
+            # left to answer.
             self.close_connection = True
             return
         pending = self._linger_remaining
@@ -508,34 +514,65 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             idle_deadline = time.monotonic() + LINGER_IDLE_S
 
     def _stop_read_timeout(self) -> None:
-        # The work holds the socket silent for minutes, and a timeout on
-        # sendall() counts against the whole response, so a large result
-        # going to a slow reader would be cut off partway.
+        # The work holds the socket silent for minutes, so keep the read
+        # timeout off while it runs. The response writers arm a per-chunk
+        # timeout of their own so a client that stops reading is still dropped.
         self.connection.settimeout(None)
+
+    def _write_chunked(self, data: bytes) -> bool:
+        timeout_s = self._ai_server.read_timeout_s
+        for offset in range(0, len(data), RESPONSE_WRITE_CHUNK_BYTES):
+            try:
+                self.connection.settimeout(timeout_s)
+                self.wfile.write(data[offset : offset + RESPONSE_WRITE_CHUNK_BYTES])
+            except TimeoutError:
+                self._abandon_timed_out_write()
+                return False
+        return True
+
+    def _abandon_timed_out_write(self) -> None:
+        self.close_connection = True
+        # A client that is not reading the answer will not read a lingering
+        # refusal either, so do not hold the thread to drain its upload.
+        self._abandoned_write = True
+        self._linger_remaining = 0
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         raw = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        if self.close_connection:
-            # Told up front, the client's connection pool drops the socket
-            # instead of sending its next request into one being closed.
-            self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.connection.settimeout(self._ai_server.read_timeout_s)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            if self.close_connection:
+                # Told up front, the client's connection pool drops the socket
+                # instead of sending its next request into one being closed.
+                self.send_header("Connection", "close")
+            self.end_headers()
+        except TimeoutError:
+            self._abandon_timed_out_write()
+            return
+        self._write_chunked(raw)
 
     def _send_binary_frame(self, header_obj: dict[str, Any], blobs: list[bytes]) -> None:
         header_bytes = json.dumps(header_obj).encode("utf-8")
         total_len = 4 + len(header_bytes) + sum(len(b) for b in blobs)
-        self.send_response(200)
-        self.send_header("Content-Type", BINARY_FRAME_CONTENT_TYPE)
-        self.send_header("Content-Length", str(total_len))
-        self.end_headers()
-        self.wfile.write(struct.pack(">I", len(header_bytes)))
-        self.wfile.write(header_bytes)
+        try:
+            self.connection.settimeout(self._ai_server.read_timeout_s)
+            self.send_response(200)
+            self.send_header("Content-Type", BINARY_FRAME_CONTENT_TYPE)
+            self.send_header("Content-Length", str(total_len))
+            self.end_headers()
+        except TimeoutError:
+            self._abandon_timed_out_write()
+            return
+        if not self._write_chunked(struct.pack(">I", len(header_bytes))):
+            return
+        if not self._write_chunked(header_bytes):
+            return
         for blob in blobs:
-            self.wfile.write(blob)
+            if not self._write_chunked(blob):
+                return
 
     def _require_auth(self, *, unread_body: int = 0) -> bool:
         expected = self._ai_server.expected_token
@@ -566,7 +603,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # and a reset would look to it like the worker had gone away.
         # A refusal leaves a large upload to the bounded lingering close after
         # the answer is written.
-        if remaining <= 0:
+        if remaining <= 0 or getattr(self, "_abandoned_write", False):
             return
         if not whole and remaining > UNREAD_BODY_DRAIN_LIMIT_BYTES:
             self.close_connection = True

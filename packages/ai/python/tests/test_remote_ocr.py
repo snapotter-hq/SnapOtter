@@ -1154,20 +1154,42 @@ def test_a_client_that_resets_mid_upload_is_not_an_internal_error(
     assert worker_log_output.getvalue() == ""
 
 
-def test_the_read_timeout_is_off_by_the_time_ocr_answers(server, active, monkeypatch):
-    # It would otherwise count against the whole response on its way to a slow
-    # reader, and against the peek that looks for a client that hung up.
+def test_the_ocr_answer_is_written_under_a_timeout(server, active, monkeypatch):
+    # The timeout stays off while the runtime works, and the response writer
+    # arms it for each write so a slow reader keeps making progress while a
+    # client that stops reading is dropped.
     assert server.read_timeout_s > 0
-    timeouts_at_send = []
+    writes = []
     send_frame = remote_server.RemoteAiRequestHandler._send_binary_frame
 
     def recording_send(handler, header_obj, blobs):
-        timeouts_at_send.append(handler.connection.gettimeout())
-        send_frame(handler, header_obj, blobs)
+        original_wfile = handler.wfile
+        observed = []
 
-    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send)
+        class RecordingWriter:
+            def write(self, data):
+                observed.append((handler.connection.gettimeout(), len(data)))
+                return original_wfile.write(data)
+
+            def flush(self):
+                return original_wfile.flush()
+
+        handler.wfile = RecordingWriter()
+        try:
+            assert handler.connection.gettimeout() is None
+            send_frame(handler, header_obj, blobs)
+        finally:
+            handler.wfile = original_wfile
+        writes.append(observed)
+
+    monkeypatch.setattr(
+        remote_server.RemoteAiRequestHandler, "_send_binary_frame", recording_send
+    )
     _ok(_ocr_image(server))
-    assert timeouts_at_send == [None]
+    assert writes and writes[0]
+    observed = writes[0]
+    assert all(timeout == server.read_timeout_s for timeout, _ in observed)
+    assert max(length for _, length in observed) <= remote_server.RESPONSE_WRITE_CHUNK_BYTES
 
 
 def test_a_runtime_that_cannot_be_inspected_leaves_the_rest_of_capabilities(
