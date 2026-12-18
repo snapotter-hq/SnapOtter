@@ -11424,12 +11424,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilità con l'host. OCR la riporta sempre. Un bundle legacy riporta incompatible solo quando questo host non può eseguirlo, e altrimenti omette il campo. Il motivo di un worker remoto può comunque comparire in `compatibilityReason` quando `compatibility` è compatible o incompatible, oppure quando un bundle legacy omette `compatibility`.
+                          description: Compatibilità con l'host. OCR la riporta sempre. Un bundle legacy riporta incompatible solo quando questo host non può eseguirlo, e altrimenti omette il campo. Il motivo di un worker remoto può comunque comparire in `compatibilityReason` quando `compatibility` è compatible, incompatible o invalid, oppure quando un bundle legacy omette `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Perché il bundle non può essere eseguito o installato qui. Le ragioni dell'host sono `cpu-no-avx` quando le sue librerie x86-64 richiedono AVX e questa CPU non lo supporta, e le ragioni del runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` e `unsupported-host`. Le ragioni del gate del worker remoto sono `remote-unauthorized` quando il worker ha rifiutato `AI_REMOTE_TOKEN`, `remote-unreachable` quando il worker non ha risposto e un'installazione locale non aiuterebbe, e `remote-bundle-missing` quando al worker manca il bundle (per OCR, il runtime OCR) e `AI_REMOTE_FALLBACK=none`. Le ragioni del runtime OCR del worker sono `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` o `remote-ocr-version-mismatch`. Le ragioni del gate del worker possono comparire quando `compatibility` è compatible o viene omesso, e `remote-unauthorized` può sostituire una ragione dell'host quando `compatibility` è incompatibile o invalid. Le ragioni del runtime OCR del worker compaiono quando `compatibility` è incompatibile. Omesso per i bundle legacy compatibili a meno che non si applichi una ragione del worker.
+                          description: Perché il bundle non può essere eseguito o installato qui. Le ragioni dell'host sono `cpu-no-avx` quando le sue librerie x86-64 richiedono AVX e questa CPU non lo supporta, e le ragioni del runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` e `unsupported-host`. Le ragioni del gate del worker remoto sono `remote-unauthorized` quando il worker ha rifiutato `AI_REMOTE_TOKEN`, `remote-unreachable` quando il worker non ha risposto e un'installazione locale non aiuterebbe, e `remote-bundle-missing` quando al worker manca il bundle (per OCR, il runtime OCR) e `AI_REMOTE_FALLBACK=none`. Le ragioni del runtime OCR del worker sono `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` o `remote-ocr-version-mismatch`. Le ragioni del gate del worker possono comparire quando `compatibility` è compatible, incompatibile o invalid, o quando un bundle legacy omette `compatibility`, e possono sostituire una ragione dell'host. Le ragioni del runtime OCR del worker compaiono quando `compatibility` è incompatibile. Omesso per i bundle legacy compatibili a meno che non si applichi una ragione del worker.
                         selectedTarget:
                           type:
                             - string
@@ -42931,13 +42931,13 @@ x-i18n:
       provenance: machine
       outputHash: b5546393604a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: a3b27e5e94a1
+      outputHash: d8bca58705a5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 10429991f29f
+      outputHash: 49e2631491a5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

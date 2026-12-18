@@ -11388,12 +11388,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: ความเข้ากันได้กับโฮสต์ OCR รายงานค่านี้เสมอ บันเดิลรุ่นเก่าจะรายงาน incompatible เฉพาะเมื่อโฮสต์นี้รันบันเดิลไม่ได้ และจะไม่ส่งฟิลด์นี้ในกรณีอื่น เหตุผลของเวิร์กเกอร์ระยะไกลยังอาจปรากฏใน `compatibilityReason` เมื่อ `compatibility` เป็น compatible หรือ incompatible หรือเมื่อบันเดิลรุ่นเก่าไม่ส่ง `compatibility`
+                          description: ความเข้ากันได้กับโฮสต์ OCR รายงานค่านี้เสมอ บันเดิลรุ่นเก่าจะรายงาน incompatible เฉพาะเมื่อโฮสต์นี้รันบันเดิลไม่ได้ และจะไม่ส่งฟิลด์นี้ในกรณีอื่น เหตุผลของเวิร์กเกอร์ระยะไกลยังอาจปรากฏใน `compatibilityReason` เมื่อ `compatibility` เป็น compatible, incompatible หรือ invalid หรือเมื่อบันเดิลรุ่นเก่าไม่ส่ง `compatibility`
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: เหตุผลที่บันเดิลไม่สามารถรันหรือติดตั้งได้ที่นี่ เหตุผลฝั่งโฮสต์คือ `cpu-no-avx` เมื่อไลบรารี x86-64 ของบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี และเหตุผลของรันไทม์ OCR คือ `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` และ `unsupported-host` เหตุผลเกตของเวิร์กเกอร์ระยะไกลคือ `remote-unauthorized` เมื่อเวิร์กเกอร์ปฏิเสธ `AI_REMOTE_TOKEN`, `remote-unreachable` เมื่อเวิร์กเกอร์ไม่ตอบสนองและการติดตั้งในเครื่องไม่ช่วย และ `remote-bundle-missing` เมื่อเวิร์กเกอร์ไม่มีบันเดิล (สำหรับ OCR คือรันไทม์ OCR) และ `AI_REMOTE_FALLBACK=none` เหตุผลรันไทม์ OCR ของเวิร์กเกอร์คือ `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` หรือ `remote-ocr-version-mismatch` เหตุผลเกตของเวิร์กเกอร์อาจปรากฏเมื่อ `compatibility` เป็น compatible หรือไม่ส่ง และ `remote-unauthorized` อาจแทนที่เหตุผลฝั่งโฮสต์เมื่อ `compatibility` เป็น incompatible หรือ invalid เหตุผลรันไทม์ OCR ของเวิร์กเกอร์จะปรากฏเมื่อ `compatibility` เป็น incompatible จะไม่ส่งสำหรับบันเดิลรุ่นเก่าที่เข้ากันได้ เว้นแต่มีเหตุผลของเวิร์กเกอร์ที่ใช้บังคับ
+                          description: เหตุผลที่บันเดิลไม่สามารถรันหรือติดตั้งได้ที่นี่ เหตุผลฝั่งโฮสต์คือ `cpu-no-avx` เมื่อไลบรารี x86-64 ของบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี และเหตุผลของรันไทม์ OCR คือ `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` และ `unsupported-host` เหตุผลเกตของเวิร์กเกอร์ระยะไกลคือ `remote-unauthorized` เมื่อเวิร์กเกอร์ปฏิเสธ `AI_REMOTE_TOKEN`, `remote-unreachable` เมื่อเวิร์กเกอร์ไม่ตอบสนองและการติดตั้งในเครื่องไม่ช่วย และ `remote-bundle-missing` เมื่อเวิร์กเกอร์ไม่มีบันเดิล (สำหรับ OCR คือรันไทม์ OCR) และ `AI_REMOTE_FALLBACK=none` เหตุผลรันไทม์ OCR ของเวิร์กเกอร์คือ `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` หรือ `remote-ocr-version-mismatch` เหตุผลเกตของเวิร์กเกอร์อาจปรากฏเมื่อ `compatibility` เป็น compatible, incompatible หรือ invalid หรือเมื่อบันเดิลรุ่นเก่าไม่ส่ง `compatibility` และอาจแทนที่เหตุผลฝั่งโฮสต์ เหตุผลรันไทม์ OCR ของเวิร์กเกอร์จะปรากฏเมื่อ `compatibility` เป็น incompatible จะไม่ส่งสำหรับบันเดิลรุ่นเก่าที่เข้ากันได้ เว้นแต่มีเหตุผลของเวิร์กเกอร์ที่ใช้บังคับ
                         selectedTarget:
                           type:
                             - string
@@ -42863,13 +42863,13 @@ x-i18n:
       provenance: machine
       outputHash: b57bf10b8f2d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: ed11c3043779
+      outputHash: 26abc6770ff3
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: d9dd1a9e6171
+      outputHash: 371d9cd787a0
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

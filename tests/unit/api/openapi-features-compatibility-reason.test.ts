@@ -83,9 +83,9 @@ describe("features OpenAPI schema documents compatibilityReason values", () => {
       expect(description, value).toContain(value);
     }
     expect(plain).toMatch(
-      /worker gate reasons can appear when compatibility is compatible or omitted/i,
+      /worker gate reasons can appear when compatibility is compatible, incompatible, or invalid, or when a legacy bundle omits compatibility/i,
     );
-    expect(plain).toMatch(/remote-unauthorized can replace a host reason/i);
+    expect(plain).toMatch(/omits compatibility, and can replace a host reason/i);
     expect(plain).toMatch(/worker ocr runtime reasons appear when compatibility is incompatible/i);
     expect(plain).toMatch(/for OCR, the OCR runtime/i);
   });
@@ -94,7 +94,7 @@ describe("features OpenAPI schema documents compatibilityReason values", () => {
     const description = compatibilityDescription(english);
     const plain = description.replace(/`/g, "");
     expect(plain).toMatch(/compatibilityReason/);
-    expect(plain).toMatch(/compatible or incompatible/i);
+    expect(plain).toMatch(/compatible, incompatible, or invalid/i);
     expect(plain).toMatch(/legacy bundle omits compatibility/i);
   });
 

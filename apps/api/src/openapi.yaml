@@ -11387,8 +11387,8 @@ paths:
                             can't run it, and omits the field otherwise. A
                             remote worker reason can still appear in
                             `compatibilityReason` when `compatibility` is
-                            compatible or incompatible, or when a legacy bundle
-                            omits `compatibility`.
+                            compatible, incompatible, or invalid, or when a
+                            legacy bundle omits `compatibility`.
                         compatibilityReason:
                           type: [string, "null"]
                           description: >-
@@ -11408,10 +11408,10 @@ paths:
                             are `not-installed`, `invalid-runtime`,
                             `unsupported-host`, `probe-failed`, or
                             `remote-ocr-version-mismatch`. Worker gate reasons
-                            can appear when `compatibility` is compatible or
-                            omitted, and `remote-unauthorized` can replace a
-                            host reason when `compatibility` is incompatible or
-                            invalid. Worker OCR runtime reasons appear when
+                            can appear when `compatibility` is compatible,
+                            incompatible, or invalid, or when a legacy bundle
+                            omits `compatibility`, and can replace a host
+                            reason. Worker OCR runtime reasons appear when
                             `compatibility` is incompatible. Omitted for a
                             compatible legacy bundle unless a worker reason
                             applies.

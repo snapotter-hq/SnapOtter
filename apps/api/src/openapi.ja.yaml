@@ -11385,12 +11385,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: ホストとの互換性。OCR は常にこれを返します。レガシーバンドルは、このホストで実行できない場合にのみ incompatible を返し、それ以外ではこのフィールドを省略します。リモートワーカーの理由は、`compatibility` が compatible または incompatible の場合、あるいはレガシーバンドルが `compatibility` を省略する場合にも `compatibilityReason` に表示されることがあります。
+                          description: ホストとの互換性。OCR は常にこれを返します。レガシーバンドルは、このホストで実行できない場合にのみ incompatible を返し、それ以外ではこのフィールドを省略します。リモートワーカーの理由は、`compatibility` が compatible、incompatible、invalid の場合、あるいはレガシーバンドルが `compatibility` を省略する場合にも `compatibilityReason` に表示されることがあります。
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: バンドルがこのホストで実行できない、またはインストールできない理由。ホスト側の理由は、x86-64 ライブラリが AVX を必要としこの CPU に AVX がない場合の `cpu-no-avx`、および OCR ランタイムの理由 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown`、`unsupported-host` です。リモートワーカーのゲート理由は、ワーカーが `AI_REMOTE_TOKEN` を拒否した場合の `remote-unauthorized`、ワーカーが応答せずローカルインストールでは解決しない場合の `remote-unreachable`、およびワーカーにバンドル（OCR の場合は OCR ランタイム）がなく `AI_REMOTE_FALLBACK=none` の場合の `remote-bundle-missing` です。ワーカーの OCR ランタイム理由は `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed`、`remote-ocr-version-mismatch` です。ワーカーのゲート理由は `compatibility` が compatible または省略された場合に表示され、`compatibility` が incompatible または invalid の場合は `remote-unauthorized` がホスト側の理由に代わります。ワーカーの OCR ランタイム理由は `compatibility` が incompatible の場合に表示されます。互換性のあるレガシーバンドルでは、ワーカーの理由がない限り省略されます。
+                          description: バンドルがこのホストで実行できない、またはインストールできない理由。ホスト側の理由は、x86-64 ライブラリが AVX を必要としこの CPU に AVX がない場合の `cpu-no-avx`、および OCR ランタイムの理由 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown`、`unsupported-host` です。リモートワーカーのゲート理由は、ワーカーが `AI_REMOTE_TOKEN` を拒否した場合の `remote-unauthorized`、ワーカーが応答せずローカルインストールでは解決しない場合の `remote-unreachable`、およびワーカーにバンドル（OCR の場合は OCR ランタイム）がなく `AI_REMOTE_FALLBACK=none` の場合の `remote-bundle-missing` です。ワーカーの OCR ランタイム理由は `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed`、`remote-ocr-version-mismatch` です。ワーカーのゲート理由は `compatibility` が compatible、incompatible、invalid の場合、またはレガシーバンドルが `compatibility` を省略した場合に表示され、ホスト側の理由に代わることがあります。ワーカーの OCR ランタイム理由は `compatibility` が incompatible の場合に表示されます。互換性のあるレガシーバンドルでは、ワーカーの理由がない限り省略されます。
                         selectedTarget:
                           type:
                             - string
@@ -42861,13 +42861,13 @@ x-i18n:
       provenance: machine
       outputHash: 0bcd4e1c67bc
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: ba6b26c42b24
+      outputHash: 293d05929091
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 7db6fc466121
+      outputHash: 821c2c6d01cf
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
