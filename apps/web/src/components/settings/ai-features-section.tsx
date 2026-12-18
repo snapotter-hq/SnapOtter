@@ -539,10 +539,15 @@ function BundleCard({
     bundle.id === "ocr" &&
     bundle.localInstallPresent === true &&
     localInstalledVersion === null;
+  const localUninstallLabel = servesFromWorker
+    ? t.settings.aiFeatures.uninstallLocal
+    : t.settings.aiFeatures.uninstall;
 
   useEffect(() => {
-    if (!showLocalControls) setConfirming(false);
-  }, [showLocalControls]);
+    if (!showLocalControls || (status !== "installed" && status !== "error")) {
+      setConfirming(false);
+    }
+  }, [showLocalControls, status]);
 
   useEffect(() => {
     if (!isInstalling) return;
@@ -716,13 +721,11 @@ function BundleCard({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {servesFromWorker
-                  ? t.settings.aiFeatures.uninstallLocal
-                  : t.settings.aiFeatures.uninstall}
+                {localUninstallLabel}
               </button>
             </div>
           )}
-          {status === "installed" && confirming && showLocalControls && (
+          {(status === "installed" || status === "error") && confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -772,9 +775,11 @@ function BundleCard({
           {(status === "error" || displayedError) &&
             !isInstalling &&
             !isQueued &&
+            !confirming &&
             !incompatible &&
             !remoteGateReason &&
-            !pendingPublication && (
+            !pendingPublication &&
+            bundle.localInstallBlocked !== true && (
               <button
                 type="button"
                 onClick={onInstall}
@@ -784,6 +789,16 @@ function BundleCard({
                 {t.common.retry}
               </button>
             )}
+          {status === "error" && !confirming && showLocalControls && (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              {localUninstallLabel}
+            </button>
+          )}
         </div>
       </div>
       {status === "installed" && readyTools.length > 0 && (
