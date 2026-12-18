@@ -134,6 +134,9 @@ def run_with_cpu_fallback(run, device, compute_type, cpu_compute_type):
             file=sys.stderr,
             flush=True,
         )
+        from gpu import record_execution_device
+
+        record_execution_device("cpu")
         gc.collect()
         return run("cpu", cpu_compute_type)
 
@@ -171,6 +174,9 @@ def main():
         device, compute_type = select_device_and_compute_type(
             ctranslate2, ctranslate2_gpu_available()
         )
+        from gpu import record_execution_device
+
+        record_execution_device(device)
         _, cpu_compute_type = select_device_and_compute_type(ctranslate2, False)
         lang_arg = None if language == "auto" else language
 

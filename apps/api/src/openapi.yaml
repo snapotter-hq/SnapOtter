@@ -379,6 +379,8 @@ components:
           enum: [healthy, unhealthy]
         version:
           type: string
+        warning:
+          type: string
 
     AdminHealthResponse:
       type: object
@@ -435,6 +437,14 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum: [cuda, cpu]
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -457,6 +467,14 @@ components:
                   type: string
                   enum: [cuda_error, consecutive_failures, max_requests]
                   nullable: true
+                device:
+                  type: string
+                  enum: [cuda, cpu]
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:

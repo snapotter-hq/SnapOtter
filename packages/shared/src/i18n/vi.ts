@@ -6283,6 +6283,11 @@ export const vi: TranslationKeys = {
       aiGpuYes: "Có",
       aiGpuNo: "Không (CPU)",
       aiDispatcher: "Bộ điều phối",
+      aiDevice: "Thiết bị thực thi",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA được kỳ vọng nhưng sidecar AI đang chạy trên CPU. Kiểm tra trình điều khiển GPU và thư viện CUDA.",
       mediaHeading: "Công cụ đa phương tiện",
       mediaHealthy: "Khỏe mạnh",
       mediaUnhealthy: "Có lỗi",
@@ -6991,6 +6996,8 @@ export const vi: TranslationKeys = {
     resetFailed:
       "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
+      GPU_REQUIRED:
+        "Cần tăng tốc GPU (AI_REQUIRE_GPU=1) nhưng CUDA không khả dụng. Sửa trình điều khiển GPU hoặc thư viện CUDA, hoặc bỏ AI_REQUIRE_GPU rồi thử lại.",
       AUDIO_DURATION_UNKNOWN:
         "Không đọc được độ dài âm thanh nên không thể tính kích thước mục tiêu. Hãy dùng chế độ tốc độ bit.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

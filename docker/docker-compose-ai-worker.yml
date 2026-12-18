@@ -52,6 +52,7 @@ services:
       # Seconds an unused model stays loaded on the GPU (0 = auto, 600). Raise it
       # to keep models warm across longer gaps between requests.
       - AI_SESSION_IDLE_TIMEOUT=${AI_SESSION_IDLE_TIMEOUT:-0}
+      - AI_REQUIRE_GPU=${AI_REQUIRE_GPU:-}
       - SNAPOTTER_GPU=${SNAPOTTER_GPU:-}
       # Match a host user for bind mounts (see the Docker permissions docs).
       # - PUID=1000

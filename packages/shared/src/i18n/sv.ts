@@ -6305,6 +6305,11 @@ export const sv: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nej (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Utförande enhet",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA förväntades, men AI-sidokarret körs på CPU:n. Kontrollera GPU-drivrutinen och CUDA-biblioteken.",
       mediaHeading: "Medieverktyg",
       mediaHealthy: "Felfri",
       mediaUnhealthy: "Felande",
@@ -7020,6 +7025,8 @@ export const sv: TranslationKeys = {
     resetFailed:
       "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-acceleration krävs (AI_REQUIRE_GPU=1), men CUDA är inte tillgängligt. Åtgärda GPU-drivrutinen eller CUDA-biblioteken, eller ta bort AI_REQUIRE_GPU och försök igen.",
       AUDIO_DURATION_UNKNOWN:
         "Ljudets längd kunde inte läsas, så en målstorlek kan inte beräknas. Använd bithastighetsläget.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

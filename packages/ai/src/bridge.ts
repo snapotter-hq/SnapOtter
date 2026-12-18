@@ -98,6 +98,7 @@ export function buildMinimalEnv(): Record<string, string> {
     "AI_SESSION_IDLE_TIMEOUT",
     "PYTHON_VENV_PATH",
     "SNAPOTTER_GPU",
+    "AI_REQUIRE_GPU",
     // HQ erase tuning, read by inpaint_hq.py
     "SD15_INPAINT_DIR",
     "SD15_INPAINT_STEPS",
@@ -124,6 +125,10 @@ export function buildMinimalEnv(): Record<string, string> {
   // stricter (issue #4501).
   if (env.SNAPOTTER_GPU !== undefined && gpuDisabledByEnv({ SNAPOTTER_GPU: env.SNAPOTTER_GPU })) {
     env.SNAPOTTER_GPU = "0";
+  }
+  if (env.AI_REQUIRE_GPU !== undefined) {
+    const strictGpu = env.AI_REQUIRE_GPU.trim().toLowerCase();
+    env.AI_REQUIRE_GPU = ["1", "true", "yes", "on"].includes(strictGpu) ? "1" : "0";
   }
 
   // Runtime downloads require an explicit opt-in. Feature bundle installs are
@@ -286,6 +291,8 @@ function checkFsError(message: string): string | undefined {
  */
 export const GPU_OUT_OF_MEMORY_MESSAGE =
   "The GPU ran out of memory on this image. Try a smaller image, or set SNAPOTTER_GPU=false to run AI tools on the CPU.";
+export const GPU_REQUIRED_MESSAGE =
+  "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA isn't available. Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again.";
 export const CPU_UNSUPPORTED_MESSAGE =
   "This CPU doesn't support instructions the AI libraries need (such as AVX or AES). If SnapOtter runs in a virtual machine, set its CPU type to host; otherwise run it on a newer CPU.";
 
@@ -322,6 +329,13 @@ function sidecarFailure(message: string, exitCode: string | undefined): SafeErro
   }
   if (GPU_OOM_TEXT.test(message)) {
     return new SafeError(GPU_OUT_OF_MEMORY_MESSAGE, { kind: "operational", code: "gpu-oom" });
+  }
+  if (/\bGPU_REQUIRED\b/.test(message)) {
+    return new SafeError(GPU_REQUIRED_MESSAGE, {
+      kind: "operational",
+      code: "GPU_REQUIRED",
+      statusCode: 503,
+    });
   }
   const fsCode = checkFsError(message);
   if (fsCode) return new SafeError(message, { kind: "operational", code: fsCode });
@@ -677,6 +691,8 @@ function classifyDispatcherResponseFailure(
 
 export type DispatcherRecycleReason = "cuda_error" | "consecutive_failures" | "max_requests";
 
+export type DispatcherDevice = "cuda" | "cpu";
+
 export interface DispatcherStatus {
   running: boolean;
   ready: boolean;
@@ -686,6 +702,12 @@ export interface DispatcherStatus {
   consecutiveCrashes: number;
   consecutiveScriptFailures: number;
   lastRecycleReason: DispatcherRecycleReason | null;
+  /** Device of the sidecar's last actual session/job, once one has reported. */
+  device: DispatcherDevice | null;
+  /** Whether that session ran while a GPU was present or AI_REQUIRE_GPU was on. */
+  gpuExpected: boolean;
+  /** True when the sidecar actually ran on CPU while a GPU was expected. */
+  gpuFallback: boolean;
 }
 
 /**
@@ -701,6 +723,9 @@ export class PythonDispatcher {
   private gpuAvail = false;
   private gpuFrameworks: GpuFrameworks | undefined = undefined;
   private gpuProbed = false;
+  private runtimeDevice: DispatcherDevice | null = null;
+  private runtimeGpuExpected = false;
+  private runtimeGpuFallback = false;
   private pending = new Map<string, PendingRequest>();
   /** Cancel sentinels written for cooperative aborts, keyed by request id. */
   private cancelFiles = new Map<
@@ -764,6 +789,26 @@ export class PythonDispatcher {
   enableLazyLifecycle(): void {
     this.exitWhenIdle = true;
     this.armIdleTimer();
+  }
+
+  private recordRuntimeStatus(raw: unknown): void {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return;
+    const obj = raw as Record<string, unknown>;
+    let updated = false;
+    if (typeof obj.device === "string" && (obj.device === "cuda" || obj.device === "cpu")) {
+      this.runtimeDevice = obj.device;
+      updated = true;
+    }
+    if (typeof obj.gpuExpected === "boolean") {
+      this.runtimeGpuExpected = obj.gpuExpected;
+      updated = true;
+    }
+    if (typeof obj.gpuFallback === "boolean") {
+      this.runtimeGpuFallback = obj.gpuFallback;
+      updated = true;
+    } else if (updated && this.runtimeDevice !== null) {
+      this.runtimeGpuFallback = this.runtimeDevice === "cpu" && this.runtimeGpuExpected;
+    }
   }
 
   private clearIdleTimer(): void {
@@ -1021,9 +1066,17 @@ export class PythonDispatcher {
                 this.gpuFrameworks = parseGpuFrameworks(parsed.gpuFrameworks);
                 this.gpuProbed = true;
                 this.crashes = 0;
+                this.runtimeDevice = null;
+                this.runtimeGpuExpected = false;
+                this.runtimeGpuFallback = false;
                 aiLog.info(`[bridge] Python dispatcher ready (GPU: ${parsed.gpu === true})`);
                 this.armIdleTimer();
               }
+              return;
+            }
+
+            if (parsed?.runtime !== undefined) {
+              this.recordRuntimeStatus(parsed.runtime);
               return;
             }
 
@@ -1433,6 +1486,10 @@ export class PythonDispatcher {
                 if (!timedOut) options.onProgress?.(parsed.progress, parsed.stage);
                 return;
               }
+              if (parsed?.runtime !== undefined) {
+                this.recordRuntimeStatus(parsed.runtime);
+                return;
+              }
               if (typeof parsed?.info === "string") {
                 aiLog.info(`[python] ${parsed.info}`);
                 return;
@@ -1573,6 +1630,9 @@ export class PythonDispatcher {
       consecutiveCrashes: this.crashes,
       consecutiveScriptFailures: this.consecutiveScriptFailures,
       lastRecycleReason: this.lastRecycleReason,
+      device: this.runtimeDevice,
+      gpuExpected: this.runtimeGpuExpected,
+      gpuFallback: this.runtimeGpuFallback,
     };
   }
 
@@ -1585,6 +1645,9 @@ export class PythonDispatcher {
     // newly installed GPU frameworks against pre-install state.
     this.gpuProbed = false;
     this.gpuFrameworks = undefined;
+    this.runtimeDevice = null;
+    this.runtimeGpuExpected = false;
+    this.runtimeGpuFallback = false;
     this.childScriptFailures = 0;
     this.stopChild();
   }
@@ -1798,11 +1861,16 @@ export class PythonDispatcher {
           const parsed = JSON.parse(trimmed) as {
             progress?: unknown;
             stage?: unknown;
+            runtime?: unknown;
             info?: unknown;
             warning?: unknown;
           };
           if (typeof parsed?.progress === "number" && typeof parsed?.stage === "string") {
             onProgress?.(parsed.progress, parsed.stage);
+            continue;
+          }
+          if (parsed?.runtime !== undefined) {
+            this.recordRuntimeStatus(parsed.runtime);
             continue;
           }
           if (typeof parsed?.info === "string") {

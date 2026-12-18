@@ -341,6 +341,9 @@ fake_torch.cuda = types.SimpleNamespace(is_available=lambda: False)
 sys.modules["torch"] = fake_torch
 
 fake_gpu = types.ModuleType("gpu")
+fake_gpu.record_execution_device = lambda _device: None
+fake_gpu.ensure_execution_allowed = lambda _device: None
+fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 fake_gpu.torch_gpu_available = lambda: False
 sys.modules["gpu"] = fake_gpu
 
@@ -611,6 +614,9 @@ fake_torch.cuda = types.SimpleNamespace(is_available=orig_cuda_fn)
 sys.modules["torch"] = fake_torch
 
 fake_gpu = types.ModuleType("gpu")
+fake_gpu.record_execution_device = lambda _device: None
+fake_gpu.ensure_execution_allowed = lambda _device: None
+fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 fake_gpu.torch_gpu_available = lambda: False
 sys.modules["gpu"] = fake_gpu
 
@@ -789,6 +795,9 @@ fake_torch.cuda = types.SimpleNamespace(is_available=orig_cuda_fn)
 sys.modules["torch"] = fake_torch
 
 fake_gpu = types.ModuleType("gpu")
+fake_gpu.record_execution_device = lambda _device: None
+fake_gpu.ensure_execution_allowed = lambda _device: None
+fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 fake_gpu.torch_gpu_available = lambda: False
 sys.modules["gpu"] = fake_gpu
 
@@ -1132,6 +1141,9 @@ try:
     sys.modules["torch"] = fake_torch
 
     fake_gpu = types.ModuleType("gpu")
+    fake_gpu.record_execution_device = lambda _device: None
+    fake_gpu.ensure_execution_allowed = lambda _device: None
+    fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     fake_gpu.torch_gpu_available = lambda: False
     sys.modules["gpu"] = fake_gpu
 

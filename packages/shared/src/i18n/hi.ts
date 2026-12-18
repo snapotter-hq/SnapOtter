@@ -6022,6 +6022,11 @@ export const hi: TranslationKeys = {
       aiGpuYes: "हाँ",
       aiGpuNo: "नहीं (CPU)",
       aiDispatcher: "डिस्पैचर",
+      aiDevice: "निष्पादन डिवाइस",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA की अपेक्षा थी, लेकिन AI साइडकार CPU पर चल रहा है। GPU ड्राइवर और CUDA लाइब्रेरी जाँचें।",
       mediaHeading: "मीडिया टूलिंग",
       mediaHealthy: "स्वस्थ",
       mediaUnhealthy: "अस्वस्थ",
@@ -6717,6 +6722,8 @@ export const hi: TranslationKeys = {
     resetFailed:
       "रीसेट नहीं हो सका। फिर से प्रयास करें, और अगर विफलता बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जांचने के लिए कहें।",
     codes: {
+      GPU_REQUIRED:
+        "GPU त्वरण आवश्यक है (AI_REQUIRE_GPU=1), लेकिन CUDA उपलब्ध नहीं है। GPU ड्राइवर या CUDA लाइब्रेरी ठीक करें, या AI_REQUIRE_GPU हटाकर फिर से प्रयास करें।",
       AUDIO_DURATION_UNKNOWN:
         "ऑडियो की लंबाई पढ़ी नहीं जा सकी, इसलिए लक्ष्य आकार की गणना नहीं हो सकती। बिटरेट मोड का उपयोग करें।",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

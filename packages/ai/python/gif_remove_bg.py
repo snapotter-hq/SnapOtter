@@ -356,6 +356,9 @@ def _with_real_device(model, session, providers, device):
             from session_cache import forget
 
             forget(model, providers, "onnxruntime dropped CUDA")
+    from gpu import record_execution_device
+
+    record_execution_device(device)
     return session, device
 
 
@@ -369,6 +372,10 @@ def _create_session(model, providers, device):
     try:
         return _with_real_device(model, _cached_session(model, providers), providers, device)
     except Exception as e:
+        from gpu import GpuRequiredError
+
+        if isinstance(e, GpuRequiredError):
+            raise
         if (
             "CUDAExecutionProvider" in providers
             and not _is_host_oom(e)
@@ -389,7 +396,12 @@ def _create_session(model, providers, device):
                 file=sys.stderr,
                 flush=True,
             )
-            return _cached_session(model, ["CPUExecutionProvider"]), "cpu"
+            from gpu import ensure_execution_allowed, record_execution_device
+
+            ensure_execution_allowed("cpu")
+            session = _cached_session(model, ["CPUExecutionProvider"])
+            record_execution_device("cpu")
+            return session, "cpu"
         raise
 
 
@@ -479,6 +491,9 @@ def main():
 
         emit_progress(5, "Loading model")
         providers, initial_device = onnx_providers()
+        from gpu import record_execution_device
+
+        record_execution_device(initial_device)
         # Per-frame pymatting runs on the CPU whatever the session device and
         # costs seconds per frame (it dominated a 30-frame GIF at ~12s/frame
         # on an otherwise idle GPU host, #668), and its per-frame noise
