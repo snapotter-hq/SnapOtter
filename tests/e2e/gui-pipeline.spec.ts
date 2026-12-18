@@ -4,6 +4,7 @@ import {
   expect,
   getTestImagePath,
   giveResizeStepWidth,
+  startAutomateFromScratch,
   test,
   waitForProcessing,
 } from "./helpers";
@@ -67,6 +68,7 @@ async function addToolStep(
 
 /** Upload the test image via the Dropzone file chooser. */
 async function uploadTestFile(page: import("@playwright/test").Page) {
+  await startAutomateFromScratch(page);
   const testImagePath = getTestImagePath();
   const fileChooserPromise = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: /upload from computer/i }).click();
@@ -579,6 +581,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 test.describe("Pipeline Builder - Batch processing", () => {
   /** Upload multiple fixture images via the dropzone file chooser. */
   async function uploadMultipleFiles(page: import("@playwright/test").Page) {
+    await startAutomateFromScratch(page);
     const fileChooserPromise = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: /upload from computer/i }).click();
     const fileChooser = await fileChooserPromise;
