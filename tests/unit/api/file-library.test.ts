@@ -1,11 +1,19 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
-import { isFileLibraryEnabled } from "../../../apps/api/src/lib/file-library.js";
+import {
+  isFileLibraryEnabled,
+  isFileLibraryEnabledFor,
+} from "../../../apps/api/src/lib/file-library.js";
 
-const original = { auth: env.AUTH_ENABLED, role: env.ANONYMOUS_ROLE };
+const original = {
+  auth: env.AUTH_ENABLED,
+  mode: env.AUTH_MODE,
+  role: env.ANONYMOUS_ROLE,
+};
 
 afterEach(() => {
   env.AUTH_ENABLED = original.auth;
+  env.AUTH_MODE = original.mode;
   env.ANONYMOUS_ROLE = original.role;
 });
 
@@ -28,5 +36,56 @@ describe("isFileLibraryEnabled", () => {
       env.ANONYMOUS_ROLE = role;
       expect(isFileLibraryEnabled(), role).toBe(false);
     }
+  });
+});
+
+describe("isFileLibraryEnabledFor", () => {
+  const anonymousUser = { id: "anonymous", role: "user" };
+  const signedInUser = { id: "user-1", role: "user" };
+  const adminUser = { id: "admin-1", role: "admin" };
+
+  it("withholds the library from a restricted anonymous user when auth is off", () => {
+    env.AUTH_ENABLED = false;
+    env.AUTH_MODE = "disabled";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledFor(anonymousUser)).toBe(false);
+    expect(isFileLibraryEnabledFor(null)).toBe(false);
+  });
+
+  it("keeps the library for the admin anonymous role when auth is off", () => {
+    env.AUTH_ENABLED = false;
+    env.AUTH_MODE = "disabled";
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isFileLibraryEnabledFor({ id: "anonymous", role: "admin" })).toBe(true);
+    expect(isFileLibraryEnabledFor(null)).toBe(true);
+  });
+
+  it("keeps the library for a signed-in session on an optional-auth restricted instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledFor(anonymousUser)).toBe(false);
+    // A public route can leave the request user unset; that is still the
+    // anonymous visitor on an optional-auth instance.
+    expect(isFileLibraryEnabledFor(null)).toBe(false);
+    expect(isFileLibraryEnabledFor(signedInUser)).toBe(true);
+    expect(isFileLibraryEnabledFor(adminUser)).toBe(true);
+  });
+
+  it("keeps the library for the admin anonymous role on an optional-auth instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isFileLibraryEnabledFor(null)).toBe(true);
+    expect(isFileLibraryEnabledFor({ id: "anonymous", role: "admin" })).toBe(true);
+  });
+
+  it("keeps the library for any signed-in user when auth is required", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "required";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledFor(signedInUser)).toBe(true);
+    expect(isFileLibraryEnabledFor(adminUser)).toBe(true);
+    expect(isFileLibraryEnabledFor(null)).toBe(true);
   });
 });

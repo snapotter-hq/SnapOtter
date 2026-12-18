@@ -1,12 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { deletePrefix, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
   buildTestApp,
   createMultipartPayload,
+  createUserAndLogin,
   loginAsAdmin,
   type TestApp,
 } from "../test-server.js";
@@ -67,6 +70,7 @@ describe("optional mode is visible to the web app", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.authEnabled).toBe(true);
     expect(config.authOptional).toBe(true);
@@ -74,19 +78,326 @@ describe("optional mode is visible to the web app", () => {
     expect(config.anonymousPermissions).toContain("tools:use");
     expect(config.anonymousPermissions).not.toContain("settings:write");
     expect(config.libraryEnabled).toBe(false);
-    // Optional auth is still an auth-enabled instance: #6115 only withholds
-    // shared surfaces on AUTH_ENABLED=false.
-    expect(config.pipelinesEnabled).toBe(true);
-    expect(config.apiKeysEnabled).toBe(true);
-    expect(config.jobHistoryEnabled).toBe(true);
+    // Optional auth shares the anonymous identity until someone signs in, so
+    // the restricted anonymous role withholds the same surfaces as auth-off
+    // (#6115, #6416).
+    expect(config.pipelinesEnabled).toBe(false);
+    expect(config.apiKeysEnabled).toBe(false);
+    expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
   });
 
-  it("keeps the anonymous-admin library behavior when ANONYMOUS_ROLE is admin", async () => {
+  it("keeps the anonymous-admin surfaces when ANONYMOUS_ROLE is admin", async () => {
     await becomeOptional("admin");
 
     const res = await app.inject({ method: "GET", url: "/api/v1/config/auth" });
-    const config = JSON.parse(res.body) as { libraryEnabled: boolean };
+    const config = JSON.parse(res.body) as {
+      libraryEnabled: boolean;
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
+    };
     expect(config.libraryEnabled).toBe(true);
+    expect(config.pipelinesEnabled).toBe(true);
+    expect(config.apiKeysEnabled).toBe(true);
+    expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
+
+    for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
+      const surface = await app.inject({ method: "GET", url });
+      expect(surface.statusCode, url).toBe(200);
+    }
+  });
+});
+
+describe("shared surfaces on an optional-auth instance", () => {
+  it("withholds pipelines, API keys, and job control from a restricted anonymous visitor", async () => {
+    await becomeOptional("user");
+    const pipelineId = randomUUID();
+    const jobId = randomUUID();
+    const presetId = randomUUID();
+
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/pipeline/list" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/pipeline/save",
+        payload: {
+          name: "shared",
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      },
+      { method: "GET" as const, url: `/api/v1/pipeline/${pipelineId}` },
+      {
+        method: "PUT" as const,
+        url: `/api/v1/pipeline/${pipelineId}`,
+        payload: {
+          name: "renamed",
+          steps: [{ toolId: "resize", settings: { width: 64 } }],
+        },
+      },
+      { method: "DELETE" as const, url: `/api/v1/pipeline/${pipelineId}` },
+      { method: "GET" as const, url: "/api/v1/schedules" },
+      { method: "POST" as const, url: "/api/v1/schedules", payload: { name: "shared" } },
+      { method: "PATCH" as const, url: `/api/v1/schedules/${randomUUID()}`, payload: {} },
+      { method: "DELETE" as const, url: `/api/v1/schedules/${randomUUID()}` },
+      { method: "POST" as const, url: `/api/v1/schedules/${randomUUID()}/run` },
+      { method: "GET" as const, url: "/api/v1/api-keys" },
+      { method: "POST" as const, url: "/api/v1/api-keys", payload: { name: "shared" } },
+      { method: "DELETE" as const, url: `/api/v1/api-keys/${randomUUID()}` },
+      { method: "GET" as const, url: "/api/v1/tool-presets?toolId=resize" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/tool-presets",
+        payload: { toolId: "resize", name: "shared", settings: { width: 64 } },
+      },
+      {
+        method: "PATCH" as const,
+        url: `/api/v1/tool-presets/${presetId}`,
+        payload: { name: "stolen" },
+      },
+      { method: "DELETE" as const, url: `/api/v1/tool-presets/${presetId}` },
+      { method: "GET" as const, url: "/api/v1/jobs" },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
+    ]) {
+      const res = await app.inject(request);
+      const expected = request.url.includes("/api-keys")
+        ? "API_KEYS_DISABLED"
+        : request.url.includes("/api/v1/jobs")
+          ? "JOB_CONTROL_DISABLED"
+          : request.url.includes("/api/v1/tool-presets")
+            ? "TOOL_PRESETS_DISABLED"
+            : "PIPELINES_DISABLED";
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(expected);
+    }
+  });
+
+  it("keeps pipelines, API keys, and job control for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const token = await loginAsAdmin(app);
+    const headers = { authorization: `Bearer ${token}` };
+
+    const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
+    expect(configRes.statusCode).toBe(200);
+    expect(configRes.headers["cache-control"]).toBe("private, no-store");
+    expect(configRes.headers.vary).toContain("Authorization");
+    const config = JSON.parse(configRes.body) as {
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
+    };
+    expect(config.pipelinesEnabled).toBe(true);
+    expect(config.apiKeysEnabled).toBe(true);
+    expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
+
+    for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
+      const res = await app.inject({ method: "GET", url, headers });
+      expect(res.statusCode, url).toBe(200);
+    }
+
+    const adminPreset = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      headers,
+      payload: { toolId: "resize", name: "admin preset", settings: { width: 64 } },
+    });
+    expect(adminPreset.statusCode).toBe(201);
+    const adminPresetId = (JSON.parse(adminPreset.body) as { preset: { id: string } }).preset.id;
+    const adminPresetList = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers,
+    });
+    expect(adminPresetList.statusCode).toBe(200);
+    expect(
+      (JSON.parse(adminPresetList.body) as { presets: Array<{ id: string }> }).presets.some(
+        (row) => row.id === adminPresetId,
+      ),
+    ).toBe(true);
+    const adminPresetDelete = await app.inject({
+      method: "DELETE",
+      url: `/api/v1/tool-presets/${adminPresetId}`,
+      headers,
+    });
+    expect(adminPresetDelete.statusCode).toBe(200);
+
+    const { token: userToken } = await createUserAndLogin(
+      app,
+      `optional-user-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const userHeaders = { authorization: `Bearer ${userToken}` };
+    const userConfigRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/config/auth",
+      headers: userHeaders,
+    });
+    const userConfig = JSON.parse(userConfigRes.body) as {
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
+    };
+    expect(userConfig.pipelinesEnabled).toBe(true);
+    expect(userConfig.apiKeysEnabled).toBe(true);
+    expect(userConfig.jobHistoryEnabled).toBe(true);
+    expect(userConfig.toolPresetsEnabled).toBe(true);
+    for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
+      const res = await app.inject({ method: "GET", url, headers: userHeaders });
+      expect(res.statusCode, `${url} as signed-in user`).toBe(200);
+    }
+
+    const userPreset = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      headers: userHeaders,
+      payload: { toolId: "resize", name: "user preset", settings: { width: 64 } },
+    });
+    expect(userPreset.statusCode).toBe(201);
+    const userPresetId = (JSON.parse(userPreset.body) as { preset: { id: string } }).preset.id;
+    const userPresetList = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers: userHeaders,
+    });
+    expect(userPresetList.statusCode).toBe(200);
+    const userPresetDelete = await app.inject({
+      method: "DELETE",
+      url: `/api/v1/tool-presets/${userPresetId}`,
+      headers: userHeaders,
+    });
+    expect(userPresetDelete.statusCode).toBe(200);
+  });
+
+  it("keeps the file library for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const { token } = await createUserAndLogin(
+      app,
+      `optional-library-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const headers = { authorization: `Bearer ${token}` };
+
+    const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
+    expect(configRes.statusCode).toBe(200);
+    expect((JSON.parse(configRes.body) as { libraryEnabled: boolean }).libraryEnabled).toBe(true);
+
+    const listRes = await app.inject({ method: "GET", url: "/api/v1/files", headers });
+    expect(listRes.statusCode).toBe(200);
+
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "optional-library.png", contentType: "image/png", content: PNG },
+    ]);
+    const uploadRes = await app.inject({
+      method: "POST",
+      url: "/api/v1/files/upload",
+      headers: { ...headers, "content-type": contentType },
+      body,
+    });
+    expect(uploadRes.statusCode).toBe(201);
+    const uploaded = JSON.parse(uploadRes.body) as { files: Array<{ id: string }> };
+    const fileId = uploaded.files[0]?.id;
+    expect(fileId).toBeTruthy();
+
+    const previewRes = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${fileId}/preview`,
+      headers,
+    });
+    // PNG has no preview encoder; the point is the library gate let the request
+    // through to the type check instead of answering FILE_LIBRARY_DISABLED.
+    expect(previewRes.statusCode).toBe(400);
+  });
+
+  it("refuses result sharing for the restricted anonymous visitor on the same instance", async () => {
+    await becomeOptional("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
+  });
+
+  it("keeps result sharing for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const { token, userId } = await createUserAndLogin(
+      app,
+      `optional-sharing-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const headers = { authorization: `Bearer ${token}` };
+    const jobId = randomUUID();
+    const outputKey = `outputs/${jobId}/result.png`;
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId,
+      toolId: "resize",
+      type: "tool",
+      status: "completed",
+      outputRefs: [outputKey],
+      completedAt: new Date(),
+    });
+    await putObject(outputKey, PNG);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/result-shares",
+        headers,
+        payload: { jobId, filename: "result.png", expiresIn: "24h" },
+      });
+      expect(res.statusCode).toBe(201);
+      expect(JSON.parse(res.body).token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    } finally {
+      await db
+        .delete(schema.resultShares)
+        .where(eq(schema.resultShares.jobId, jobId))
+        .catch(() => {});
+      await db
+        .delete(schema.jobs)
+        .where(eq(schema.jobs.id, jobId))
+        .catch(() => {});
+      await deletePrefix(`outputs/${jobId}/`).catch(() => {});
+    }
+  });
+
+  it("treats an expired or unknown token as the restricted anonymous visitor", async () => {
+    await becomeOptional("user");
+    const headers = { authorization: "Bearer not-a-session" };
+
+    const configRes = await app.inject({ method: "GET", url: "/api/v1/config/auth", headers });
+    expect(configRes.statusCode).toBe(200);
+    const config = JSON.parse(configRes.body) as {
+      pipelinesEnabled: boolean;
+      apiKeysEnabled: boolean;
+      jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
+    };
+    expect(config.pipelinesEnabled).toBe(false);
+    expect(config.apiKeysEnabled).toBe(false);
+    expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
+
+    const listRes = await app.inject({ method: "GET", url: "/api/v1/pipeline/list", headers });
+    expect(listRes.statusCode).toBe(403);
+    expect(JSON.parse(listRes.body).code).toBe("PIPELINES_DISABLED");
+
+    const presetsRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers,
+    });
+    expect(presetsRes.statusCode).toBe(403);
+    expect(JSON.parse(presetsRes.body).code).toBe("TOOL_PRESETS_DISABLED");
   });
 });
 
@@ -111,6 +422,13 @@ describe("anonymous access without a session", () => {
     const res = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(res.statusCode).toBe(403);
     expect(JSON.parse(res.body).code).toBe("FILE_LIBRARY_DISABLED");
+
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${randomUUID()}/preview`,
+    });
+    expect(preview.statusCode).toBe(403);
+    expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
   });
 
   it("runs a tool and records it against the anonymous row", async () => {

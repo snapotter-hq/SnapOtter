@@ -10942,6 +10942,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10964,6 +10965,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10998,6 +11001,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11387,8 +11391,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: यह true होता है जब बंडल अपने पहले प्रकाशित आर्काइव से पहले परिभाषित होता है। प्रकाशित होने तक इंस्टॉल अनुरोध 409 के साथ अस्वीकार कर दिए जाते हैं।
                         downloadBytes:
                           type:
                             - integer
@@ -11405,12 +11426,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: होस्ट संगतता। OCR इसे हमेशा बताता है। कोई लेगेसी बंडल incompatible तभी बताता है जब यह होस्ट उसे नहीं चला सकता, वरना यह फ़ील्ड छोड़ देता है।
+                          description: होस्ट संगतता। OCR इसे हमेशा बताता है। कोई लेगेसी बंडल incompatible तभी बताता है जब यह होस्ट उसे नहीं चला सकता, वरना यह फ़ील्ड छोड़ देता है। जब `compatibility` compatible या incompatible हो, या कोई लेगेसी बंडल `compatibility` छोड़ दे, तब भी दूरस्थ वर्कर का कारण `compatibilityReason` में दिख सकता है।
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: बंडल असंगत क्यों है, जैसे cpu-no-avx जब इसकी x86-64 लाइब्रेरी को AVX चाहिए और इस CPU में यह नहीं है। संगत लेगेसी बंडल के लिए यह छोड़ दिया जाता है।
+                          description: बंडल यहाँ क्यों नहीं चल सकता या इंस्टॉल नहीं हो सकता। होस्ट कारण हैं `cpu-no-avx` जब इसकी x86-64 लाइब्रेरी को AVX चाहिए और इस CPU में यह नहीं है, तथा OCR रनटाइम कारण `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` और `unsupported-host` हैं। दूरस्थ वर्कर गेट कारण हैं `remote-unauthorized` जब वर्कर ने `AI_REMOTE_TOKEN` अस्वीकार किया, `remote-unreachable` जब वर्कर ने उत्तर नहीं दिया और स्थानीय इंस्टॉल मदद नहीं करता, तथा `remote-bundle-missing` जब वर्कर के पास बंडल (OCR के लिए, OCR रनटाइम) नहीं है और `AI_REMOTE_FALLBACK=none` है। वर्कर के OCR रनटाइम कारण `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` या `remote-ocr-version-mismatch` हैं। वर्कर गेट कारण तब दिख सकते हैं जब `compatibility` compatible हो या छोड़ा गया हो, और जब `compatibility` incompatible या invalid हो तब `remote-unauthorized` होस्ट कारण की जगह ले सकता है। वर्कर के OCR रनटाइम कारण तब दिखते हैं जब `compatibility` incompatible हो। संगत लेगेसी बंडल के लिए यह छोड़ दिया जाता है, जब तक कोई वर्कर कारण लागू न हो।
                         selectedTarget:
                           type:
                             - string
@@ -11477,6 +11498,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11744,7 +11770,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'टूल को जिस बंडल की ज़रूरत है, वह इस होस्ट पर इंस्टॉल नहीं हो सकता: OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED)। कुछ भी कतार में नहीं जाता।'
+          description: 'टूल को जिस बंडल की ज़रूरत है, वह इंस्टॉल नहीं हो सकता: वह अभी प्रकाशित नहीं हुआ है, इस होस्ट पर OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED)। कुछ भी कतार में नहीं जाता।'
           content:
             application/json:
               schema:
@@ -11837,7 +11863,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: बंडल पहले से इंस्टॉल है, इस होस्ट पर OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED, किसी भी डाउनलोड से पहले अस्वीकार)
+          description: बंडल पहले से इंस्टॉल है, बंडल अभी प्रकाशित नहीं हुआ है, इस होस्ट पर OCR रनटाइम समर्थित नहीं है, या बंडल को AVX चाहिए और इस CPU में यह नहीं है (कोड FEATURE_CPU_UNSUPPORTED)। अप्रकाशित और AVX-असमर्थित इंस्टॉल किसी भी डाउनलोड से पहले अस्वीकार कर दिए जाते हैं
           content:
             application/json:
               schema:
@@ -42986,6 +43012,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 5503cbc3fa64
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: a864cef8d3d8
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42995,13 +43025,13 @@ x-i18n:
       provenance: machine
       outputHash: 0626b914bce3
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 0828b9339d00
+      outputHash: d3d15562e2a9
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: c57c04e2a18c
+      outputHash: d157ddad178f
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43103,9 +43133,9 @@ x-i18n:
       provenance: machine
       outputHash: 823bf92f235c
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: be3a40551a62
+      outputHash: dd275e1d51b2
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43139,9 +43169,9 @@ x-i18n:
       provenance: machine
       outputHash: f258fd9d9a06
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 090a91eaa8ca
+      outputHash: edd61fb098ae
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

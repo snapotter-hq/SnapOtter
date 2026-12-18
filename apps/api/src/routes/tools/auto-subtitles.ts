@@ -17,7 +17,7 @@ import {
 } from "../../jobs/types.js";
 import { NO_SPEECH_DETECTED_WARNING } from "../../lib/empty-result-warnings.js";
 import { formatZodErrors } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { validateStagedMedia } from "../../lib/staged-media-validation.js";
 import { type TranscriptSegment, toSrt, toVtt } from "../../lib/subtitle-format.js";
@@ -194,6 +194,7 @@ export function registerAutoSubtitles(app: FastifyInstance) {
             feature: TOOL_BUNDLE_MAP[toolId],
             featureName: bundle?.name ?? toolId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
           });
         }
 

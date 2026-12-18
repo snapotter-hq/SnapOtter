@@ -4,6 +4,7 @@ never races an in-flight request. No GPU or ONNX needed; sessions are plain
 objects and the clock is passed in."""
 import os
 import sys
+import threading
 import weakref
 
 import pytest
@@ -246,6 +247,79 @@ def test_idle_eviction_never_runs_during_a_request(monkeypatch):
     # `(last_used + 60) - last_used` can round to 59.999... in float, so step a
     # hair past the timeout instead of asserting on an unrepresentable boundary.
     assert session_cache.evict_idle(entry.last_used + 60.001) == 1
+
+
+# --- eviction log lines (issue #6511) ---------------------------------------
+#
+# The remote worker swaps sys.stderr for a pipe while a tool runs, and the
+# cache is evicted from inside that window. A line printed to sys.stderr would
+# be returned to the API as that tool's own output.
+
+def _log_lines(worker_log_output, capsys):
+    assert capsys.readouterr().err == ""
+    return worker_log_output.getvalue().splitlines()
+
+
+def test_making_room_is_logged_off_stderr(worker_log_output, capsys):
+    create, _ = counting_factory()
+    session_cache.get_session("first", CUDA, create, 60 * MB)
+    session_cache.get_session("second", CUDA, create, 60 * MB)
+    assert _log_lines(worker_log_output, capsys) == [
+        "[session-cache] evicted first to fit a new session"
+    ]
+
+
+def test_evict_all_is_logged_off_stderr(worker_log_output, capsys):
+    create, _ = counting_factory()
+    session_cache.get_session("m", CUDA, create, 10 * MB)
+    session_cache.evict_all("out of memory")
+    assert _log_lines(worker_log_output, capsys) == [
+        "[session-cache] evicted all sessions (out of memory)"
+    ]
+
+
+def test_forget_is_logged_off_stderr(worker_log_output, capsys):
+    create, _ = counting_factory()
+    session_cache.get_session("m", CUDA, create, 10 * MB)
+    session_cache.forget("m", CUDA, "onnxruntime dropped CUDA")
+    assert _log_lines(worker_log_output, capsys) == [
+        "[session-cache] evicted m (onnxruntime dropped CUDA)"
+    ]
+
+
+def test_idle_eviction_is_logged_off_stderr(monkeypatch, worker_log_output, capsys):
+    monkeypatch.setenv("AI_SESSION_IDLE_TIMEOUT", "60")
+    create, _ = counting_factory()
+    session_cache.get_session("m", CUDA, create, 10 * MB)
+    last_used = session_cache._entries[("m", tuple(CUDA))].last_used
+    assert session_cache.evict_idle(last_used + 61) == 1
+    assert _log_lines(worker_log_output, capsys) == [
+        "[session-cache] evicted m after 60s idle"
+    ]
+
+
+def test_a_failing_idle_sweep_is_logged_off_stderr(monkeypatch, worker_log_output, capsys):
+    sweeps = []
+
+    def failing_sweep():
+        sweeps.append(1)
+        if len(sweeps) > 1:
+            # Not an Exception, so it ends the reaper thread after one failure.
+            raise SystemExit
+        raise RuntimeError("nvidia-smi went away")
+
+    # pytest's own hook would report the SystemExit; the default one ignores it.
+    monkeypatch.setattr(threading, "excepthook", threading.__excepthook__)
+    monkeypatch.setattr(session_cache, "_reaper", None)
+    monkeypatch.setattr(session_cache, "_REAPER_POLL_S", 0)
+    monkeypatch.setattr(session_cache, "evict_idle", failing_sweep)
+    session_cache.start_idle_reaper()
+    session_cache._reaper.join(timeout=10)
+
+    assert not session_cache._reaper.is_alive()
+    assert _log_lines(worker_log_output, capsys) == [
+        "[session-cache] idle eviction failed: nvidia-smi went away"
+    ]
 
 
 def test_failed_create_leaves_no_entry():

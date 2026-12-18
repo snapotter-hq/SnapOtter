@@ -23,7 +23,11 @@ import {
 import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { getFirstMissingBundleForTool, isToolInstalled } from "../../lib/feature-status.js";
+import {
+  featureGateErrorFields,
+  getFirstMissingBundleForTool,
+  isToolInstalled,
+} from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
 import {
@@ -202,6 +206,7 @@ export function registerEnhanceFaces(app: FastifyInstance) {
             feature: missingBundleId,
             featureName: bundle?.name ?? missingBundleId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(missingBundleId),
           });
         }
 

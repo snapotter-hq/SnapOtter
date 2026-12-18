@@ -30,6 +30,8 @@ export type {
   RemoteAiConfig,
   RemoteAiFallbackMode,
   RemoteOcrRuntimeCapability,
+  RemoteOcrRuntimeUnavailable,
+  RemoteOcrRuntimeUnavailableReason,
 } from "./bridge.js";
 export {
   BINARY_FRAME_CONTENT_TYPE,
@@ -83,7 +85,13 @@ export {
   sidecarMemoryRefusal,
   TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "./feature-gate.js";
-export { type InpaintQuality, inpaint } from "./inpainting.js";
+export {
+  assertInpaintInputWithinPixelLimit,
+  type InpaintOptions,
+  type InpaintQuality,
+  inpaint,
+  MAX_INPAINT_INPUT_PIXELS,
+} from "./inpainting.js";
 export { type AiLogger, setAiLogger } from "./log.js";
 export { noiseRemoval } from "./noise-removal.js";
 export type {
@@ -154,6 +162,7 @@ export type {
 } from "./runtime-state.js";
 export {
   getOcrRuntimeCapability,
+  hasActiveOcrRuntimeDescriptor,
   OCR_OPTIONAL_LANGUAGE_MODELS,
   OCR_RUNTIME_PROTOCOL_VERSION,
   readActiveRuntime,

@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 8b7848526fba
+i18n_source_hash: 824283315ed2
 i18n_provenance: human
-i18n_output_hash: 4c5cd698fb32
+i18n_output_hash: da6a6ebe1650
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `CONCURRENT_JOBS` | `0` (auto) | Antal batchjobb som körs parallellt. Ange 0 för att automatiskt detektera utifrån tillgängliga CPU-kärnor. |
 | `MAX_MEGAPIXELS` | `0` (ingen appgräns) | Högsta tillåtna bildupplösning i megapixlar. Ange 0 för att ta bort SnapOtters egen gräns. Bildavkodaren nekar ändå allt över cirka 268 MP (16383 x 16383 pixlar), så ett värde över 268 ger ingen ytterligare effekt. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Största bild, i pixlar, som bild-OCR accepterar. En större uppladdning får en `400` innan jobbet köas, och felet anger gränsen och bildens mått. Ange 0 för att ta bort OCR-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Största bild eller mask, i pixlar, som Object Eraser accepterar för inpainting. En större uppladdning får en `400` med `IMAGE_TOO_LARGE` innan jobbet köas, och ett köat jobb över gränsen nekas av workern. Ange 0 för att ta bort inpainting-specifika gränsen; bildavkodaren nekar ändå allt över cirka 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Högsta antal sidor som en PDF-OCR-förfrågan får välja. Ett större urval får en `400` som anger gränsen. Ange 0 för ingen sidgräns; taket för utdatabyte och jobbets tidsgräns gäller fortfarande. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Största indata, i megapixlar, som AI-uppskalning tar emot på en värd utan GPU. Den uppskalade utdatan begränsas också till 16 gånger detta värde (64 MP som standard), så en hög skalfaktor sänker indatagränsen ytterligare. En större bild förminskas för att passa före uppskalning; om resultatet då inte skulle bli större än originalet nekas förfrågan i stället. Lanczos hoppar över indatagränsen men inte utdatataket. Ange 0 för ingen gräns, vilket kräver mycket RAM: RealESRGAN bygger alltid en 4x-buffert internt. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (obegränsat) | Tak i GB för den sammanlagda storleken på uppladdningar och lagrade resultat i arbetsytan. När det passerats får uppladdningar och verktygsförfrågningar 503 tills filerna löper ut efter `FILE_MAX_AGE_HOURS`. Ange 0 för obegränsat; lokal lagring nekar fortfarande skrivningar med 503 när disken har mindre än 0,5 GB ledigt. Den publicerade avbilden levereras med `0`; ett källbygge startar på 10. |
@@ -162,6 +163,37 @@ Dessa läses av Python-sidecaren. Ställ in dem i containermiljön (eller i `.en
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text som beskriver vad som ska hållas utanför det raderade området. Standardvärdet styr bort från att måla ett nytt objekt i luckan. |
 | `SD15_INPAINT_SEED` | `0` | Slumpfrö. Ett fast frö raderar samma bild och mask på samma sätt varje gång. Ändra det för att få ett annat resultat. |
 | `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket vid start, utan admininloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Ett okänt id stoppar starten, och ett paket som redan är installerat hoppas över vid nästa start. För en engångsinstallation på en körande server kör du `snapotter-features preload --bundles all` i containern. |
+
+### Fjärr-AI-worker {#remote-ai-worker}
+
+En liten server, till exempel en NAS eller en mini-PC, kan lämna över AI-inferens till en separat maskin med GPU. Den maskinen kör SnapOtter-avbildningen som AI-worker: den tillhandahåller AI-verktygen över HTTP och håller inlästa modeller i minnet mellan förfrågningar. Den kör inget webbgränssnitt, ingen Postgres och ingen Redis. Filer lämnar din SnapOtter-server bara medan ett jobb pågår och raderas på workern innan resultatet skickas tillbaka. Dokumentverktyg körs alltid på själva SnapOtter-servern. Noggrann OCR körs också på workern när den har en egen noggrann OCR-körmiljö installerad för samma SnapOtter-version.
+
+Ställ in dessa på SnapOtter-servern som skickar jobb till workern:
+
+| Variabel | Standard | Beskrivning |
+|---|---|---|
+| `AI_REMOTE_URL` | (tom) | Adress till AI-workern, till exempel `http://gpu-box.lan:13590`. Tomt kör alla AI-verktyg på den här servern. Endast http- och https-URL:er utan inloggningsuppgifter, frågesträng eller fragment accepteras. AI-verktyg vars paket är installerade på workern visas som installerade här, så paketen behöver inte även finnas på den här servern. |
+| `AI_REMOTE_TOKEN` | (tom) | Delad hemlighet som skickas till workern med varje förfrågan. Krävs när `AI_REMOTE_URL` pekar på något annat än loopback-adressen. Använd samma värde som på workern, till exempel från `openssl rand -hex 32`. Accepteras även som `AI_REMOTE_TOKEN_FILE` för Docker- och Kubernetes-hemligheter. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Hur länge, i millisekunder, det väntas på att workern tar emot en anslutning innan den ges upp för det jobbet. Standardvärdet ger tid åt en worker som väcks från viloläge via Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Vad som händer när workern inte svarar i tid. `local` kör jobbet på den här servern om dess paket är installerat här. `none` låter jobbet misslyckas med ett 503-fel. Med båda inställningarna misslyckas ett jobb vars paket bara är installerat på workern så länge workern inte går att nå. |
+
+Ställ in dessa på workern:
+
+| Variabel | Standard | Beskrivning |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (tom) | Sätt till `ai-worker` för att starta containern som AI-worker i stället för SnapOtter-appen. Workern hoppar över databasinställningen, tillämpar fortfarande `PUID` och `PGID`, förbereder AI-miljön och startar sedan workerservern. Alla andra värden stoppar containern med ett fel. |
+| `AI_REMOTE_TOKEN` | (tom) | Samma delade hemlighet som på SnapOtter-servern. Workern vägrar starta utan den, eftersom den lyssnar på alla nätverksgränssnitt. |
+| `AI_REMOTE_PORT` | `13590` | Port som workern lyssnar på. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Adress som workern lyssnar på inne i containern. Sätt `127.0.0.1` för att bara ta emot anslutningar från samma maskin, vilket också tar bort kravet på token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Största förfrågan i byte som workern tar emot, indatafiler inräknade. Större förfrågningar får ett 413-fel. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Accurate OCR-förfrågningar som får vänta bakom den som körs på workern. Över detta svarar workern `503` innan uppladdningen lagras och servern faller tillbaka till sin egen runtime när `AI_REMOTE_FALLBACK` tillåter det. Ange 0 för ingen kögräns. |
+| `AI_PRELOAD_BUNDLES` | (tom) | Installerar dessa AI-funktionspaket på workern innan den tar emot förfrågningar, utan databas eller administratörsinloggning. Ange `all` eller en kommaseparerad lista med id:n från [pakettabellen](/sv/api/ai#feature-bundles). Paket som redan är installerade hoppas över. Workern hoppar över `ocr`, eftersom den noggranna OCR-körmiljön har ett eget installationsprogram som den här inställningen inte kör. |
+
+För att starta en worker på en maskin med NVIDIA-GPU laddar du ned `docker/docker-compose-ai-worker.yml` från den version du kör, lägger `AI_REMOTE_TOKEN` och `AI_PRELOAD_BUNDLES` i en `.env`-fil bredvid och startar den med `docker compose -f docker-compose-ai-worker.yml up -d`. Ställ sedan in `AI_REMOTE_URL` och samma `AI_REMOTE_TOKEN` på din SnapOtter-server och starta om den. Workern svarar på `GET /livez` utan token, och det är vad dess hälsokontroll använder.
+
+Workern talar okrypterad HTTP. Håll den på ett betrott nätverk eller VPN, eller sätt en omvänd proxy med TLS framför den, och publicera aldrig dess port på internet.
+
+**Wake-on-LAN.** En worker som sover mellan jobben kan väckas av den första förfrågan. Aktivera Wake-on-LAN i workerns firmware och operativsystem, och låt din router eller ett litet hjälpverktyg skicka magic packet när trafik till workerns adress kommer in. SnapOtter väntar upp till `AI_REMOTE_CONNECT_TIMEOUT_MS` på att workern svarar. Höj värdet om din maskin tar längre tid att vakna, och låt `AI_REMOTE_FALLBACK` stå kvar på `local` om jobb ska fortsätta köras medan workern sover eller är avstängd.
 
 ### Motorer {#engines}
 

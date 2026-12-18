@@ -14,6 +14,11 @@ export interface FeatureNotInstalledError {
   feature: string;
   featureName: string;
   estimatedSize: string;
+  /**
+   * "remote-unreachable", "remote-unauthorized", "remote-runtime-missing", or
+   * "remote-bundle-missing" when the AI worker is the cause.
+   */
+  compatibilityReason: string;
 }
 
 export interface FeatureIncompatibleError {
@@ -46,6 +51,8 @@ export function parseApiError(
       feature,
       featureName,
       estimatedSize: typeof record.estimatedSize === "string" ? record.estimatedSize : "",
+      compatibilityReason:
+        typeof record.compatibilityReason === "string" ? record.compatibilityReason : "",
     };
   }
   if (record.code === "FEATURE_INCOMPATIBLE" && (feature.length > 0 || featureName.length > 0)) {

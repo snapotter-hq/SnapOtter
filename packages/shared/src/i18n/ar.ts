@@ -6444,11 +6444,27 @@ export const ar: TranslationKeys = {
       statusStale: "تعذّر تحديث حالة الحزم. قد تكون القائمة أدناه غير محدّثة.",
       sizeOnDisk: "{size} على القرص",
       installed: "مُثبَّت",
+      installedOnWorker: "مُثبَّت على عامل AI",
+      localVersion: "الإصدار المحلي: {version}",
+      workerVersion: "إصدار العامل: {version}",
       notInstalled: "غير مُثبَّت",
+      notPublished: "لم يُنشر بعد",
+      remoteOcrVersionMismatch:
+        "بُنيت بيئة Accurate OCR على عامل AI لإصدار مختلف من SnapOtter. أعد تثبيت Accurate OCR على العامل.",
+      remoteOcrNotInstalled: "لا يحتوي عامل AI على Accurate OCR مثبتًا. ثبّته على العامل.",
+      remoteOcrInvalidRuntime:
+        "بيئة Accurate OCR على عامل AI غير صالحة. أعد تثبيت Accurate OCR على العامل.",
+      remoteOcrUnsupportedHost: "يحتاج Accurate OCR إلى مضيف Linux مدعوم.",
+      remoteOcrProbeFailed:
+        "تعذّر على عامل AI فحص بيئة Accurate OCR الخاصة به. تحقّق من العامل وحاول مرة أخرى.",
       queued: "في قائمة الانتظار",
       install: "تثبيت",
       repair: "إصلاح",
+      repairLocal: "إصلاح النسخة المحلية",
       uninstall: "إزالة",
+      uninstallLocal: "إزالة النسخة المحلية",
+      localCopyUnusable: "لا تستطيع النسخة المحلية على هذا الخادم العمل. أصلحها أو أزلها.",
+      localCopyUnusableBlocked: "لا يستطيع هذا الخادم تشغيل نسخة محلية، لذا يمكن إزالتها فقط.",
       installing: "جارٍ التثبيت...",
       importBundle: "استيراد حزمة",
       importDescription: "استورد وقت تشغيل OCR موقّعًا أو حزمة AI قديمة للاستخدام دون اتصال.",
@@ -7117,8 +7133,18 @@ export const ar: TranslationKeys = {
       MFA_EXPIRED: "انتهت صلاحية التحقق. ابدأ من جديد.",
       ENGINE_UNAVAILABLE:
         "محرك المعالجة هذا غير متاح حاليًا. أعد المحاولة بعد قليل، أو اختر أداة أخرى.",
+      "ai-remote-ocr-busy":
+        "قائمة انتظار Accurate OCR في عامل الذكاء الاصطناعي البعيد ممتلئة. أعد المحاولة بعد قليل أو ارفع AI_REMOTE_MAX_OCR_QUEUE على العامل.",
+      "ai-remote-ocr-input-too-large":
+        "تجاوز إدخال OCR Accurate حد البكسل لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_INPUT_PIXELS على العامل.",
+      "ai-remote-ocr-too-many-pages":
+        "تجاوز OCR Accurate حد الصفحات لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_PDF_PAGES على العامل.",
+      "ai-remote-payload-too-large":
+        "تجاوز طلب OCR Accurate حد الحمولة لدى عامل الذكاء الاصطناعي البعيد. ارفع AI_REMOTE_MAX_REQUEST_BYTES على العامل.",
       OCR_RUNTIME_UNAVAILABLE:
-        "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي، ثم أعد المحاولة.",
+        "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي. إذا كان هذا الخادم يستخدم عامل ذكاء اصطناعي بعيدًا، فاطلب من مسؤول الخادم التحقق منه، ثم أعد المحاولة.",
+      "ai-remote-unreachable":
+        "عامل الذكاء الاصطناعي لا يستجيب. أعد المحاولة بعد قليل، أو اطلب من مسؤول الخادم التحقق منه.",
       STORAGE_QUOTA_EXCEEDED:
         "نفدت مساحة التخزين لديك. احذف بعض الملفات المحفوظة أو اطلب من المسؤول رفع حصتك.",
       TARGET_SIZE_EXCEEDED:
@@ -7195,6 +7221,14 @@ export const ar: TranslationKeys = {
       'تتطلب أداة {tool} ميزة "{feature}". فعّلها من الإعدادات ← ميزات AI.',
     featureNotInstalled: 'ميزة "{feature}" غير مثبتة. فعّلها من الإعدادات ← ميزات AI.',
     featureIncompatible: 'لا يمكن تشغيل ميزة "{feature}" على عتاد هذا الخادم.',
+    aiWorkerRuntimeMissing:
+      "لا يستطيع عامل الذكاء الاصطناعي تشغيل {feature}. اطلب من مسؤول الخادم التحقق من العامل.",
+    remoteWorkerUnreachable:
+      "عامل AI البعيد غير قابل للوصول. شغّل العامل، أو اضبط AI_REMOTE_FALLBACK=local لتشغيله على هذا الخادم.",
+    remoteWorkerBundleMissing:
+      "{feature} غير مثبت على عامل AI البعيد. ثبّته على العامل، أو اضبط AI_REMOTE_FALLBACK=local لتشغيله على هذا الخادم.",
+    remoteWorkerUnauthorized:
+      "رفض عامل AI البعيد الرمز AI_REMOTE_TOKEN. اضبط AI_REMOTE_TOKEN على الرمز الذي يتوقعه العامل.",
     passwordTooShort: "يجب ألا يقل عدد أحرف كلمة المرور عن {minLength}.",
     passwordNeedsUppercase: "يجب أن تحتوي كلمة المرور على حرف كبير.",
     passwordNeedsLowercase: "يجب أن تحتوي كلمة المرور على حرف صغير.",

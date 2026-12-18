@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 8b7848526fba
+i18n_source_hash: 824283315ed2
 i18n_provenance: human
-i18n_output_hash: 7bd1213a8e16
+i18n_output_hash: d358a3a96201
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Telemetri notu: gömülü mod, diğer tüm yapılandırmalar gibi imajın analit
 | `CONCURRENT_JOBS` | `0` (otomatik) | Paralel çalışan toplu iş sayısı. Kullanılabilir CPU çekirdeklerine göre otomatik algılamak için 0 yapın. |
 | `MAX_MEGAPIXELS` | `0` (uygulama sınırı yok) | İzin verilen en yüksek görsel çözünürlük, megapiksel cinsinden. SnapOtter'ın kendi sınırını kaldırmak için 0 yapın. Görsel kod çözücü yine de yaklaşık 268 MP (16383 x 16383 piksel) üzerindeki her şeyi reddeder; bu yüzden 268'in üzerinde bir değerin ek bir etkisi olmaz. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Görsel OCR'ın kabul ettiği en büyük görsel, piksel cinsinden. Daha büyük bir yükleme, iş kuyruğa alınmadan önce `400` alır ve hata, sınırı ve görsel boyutlarını belirtir. OCR'ya özgü sınırı kaldırmak için 0 yapın; görsel kod çözücü yine de yaklaşık 268 MP üzerindeki her şeyi reddeder. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser'ın inpainting için kabul ettiği en büyük görsel veya maske, piksel cinsinden. Daha büyük bir yükleme, iş kuyruğa alınmadan önce `IMAGE_TOO_LARGE` ile `400` alır ve sınırı aşan kuyruktaki iş worker tarafından reddedilir. Inpainting'e özgü sınırı kaldırmak için 0 yapın; görsel kod çözücü yine de yaklaşık 268 MP üzerindeki her şeyi reddeder. |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR isteğinin seçebileceği en fazla sayfa sayısı. Daha büyük bir seçim, sınırı belirten bir `400` alır. Sayfa sınırı olmaması için 0 olarak ayarlayın; çıktı bayt üst sınırı ve iş son tarihi yine de geçerlidir. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU'su olmayan bir ana makinede yapay zekâ ile büyütmenin kabul ettiği en büyük girdi, megapiksel cinsinden. Büyütülmüş çıktı da bu değerin 16 katıyla sınırlanır (varsayılan olarak 64 MP); bu yüzden yüksek bir ölçek çarpanı girdi sınırını daha da düşürür. Daha büyük bir görsel, büyütmeden önce sığacak şekilde küçültülür; bu işlem sonucu özgün görselden büyük yapmayacaksa istek bunun yerine reddedilir. Lanczos girdi sınırını atlar ama çıktı sınırını atlamaz. Sınırsız için 0 yapın; bu çok fazla RAM gerektirir: RealESRGAN içeride her zaman 4x bir tampon oluşturur. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (sınırsız) | Çalışma alanındaki yüklemelerin ve saklanan sonuçların toplam boyutu için sınır, GB cinsinden. Sınır aşıldığında, dosyalar `FILE_MAX_AGE_HOURS` sonunda silinene kadar yüklemeler ve araç istekleri 503 alır. Sınırsız için 0 yapın; yerel depolama, diskte 0,5 GB'tan az boş alan kaldığında yine de yazmaları 503 ile reddeder. Yayımlanan imaj `0` ile gelir; kaynaktan derlemede değer 10 ile başlar. |
@@ -162,6 +163,37 @@ Bunları Python sidecar okur. Kapsayıcı ortamında (veya yayımlanan Compose d
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Silinen alanın dışında tutulacakları anlatan metin. Varsayılan değer, boşluğa yeni bir nesne çizilmesini engeller. |
 | `SD15_INPAINT_SEED` | `0` | Rastgele tohum değeri. Sabit bir tohum, aynı görsel ve maskenin her seferinde aynı şekilde silinmesini sağlar. Farklı bir sonuç için değiştirin. |
 | `AI_PRELOAD_BUNDLES` | (boş) | Bu AI özellik paketlerini yönetici girişi olmadan önyükleme sırasında kurar. `all` veya [paket tablosundan](/tr/api/ai#feature-bundles) virgülle ayrılmış bir kimlik listesi ayarlayın. Bilinmeyen bir kimlik önyüklemeyi durdurur ve zaten kurulu olan bir paket sonraki önyüklemede atlanır. Çalışan bir sunucuda tek seferlik kurulum için kapsayıcı içinde `snapotter-features preload --bundles all` komutunu çalıştırın. |
+
+### Uzak yapay zekâ çalışanı {#remote-ai-worker}
+
+NAS veya mini bilgisayar gibi küçük bir sunucu, yapay zekâ çıkarımını GPU'lu ayrı bir makineye devredebilir. Bu makine SnapOtter imajını yapay zekâ çalışanı olarak çalıştırır: yapay zekâ araçlarını HTTP üzerinden sunar ve yüklenen modelleri istekler arasında bellekte tutar. Üzerinde web arayüzü, Postgres veya Redis çalışmaz. Dosyalar SnapOtter sunucunuzdan yalnızca bir iş süresince çıkar ve sonuç geri gönderilmeden önce çalışan üzerinde silinir. Belge araçları her zaman SnapOtter sunucusunun kendisinde çalışır. Hassas OCR, çalışanda aynı SnapOtter sürümü için kurulmuş kendi hassas OCR çalışma ortamı varsa çalışanda da çalışır.
+
+Bunları, işleri çalışana gönderen SnapOtter sunucusunda ayarlayın:
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `AI_REMOTE_URL` | (boş) | Yapay zekâ çalışanının adresi, örneğin `http://gpu-box.lan:13590`. Boş bırakılırsa tüm yapay zekâ araçları bu sunucuda çalışır. Yalnızca kimlik bilgisi, sorgu dizesi veya parça içermeyen http ve https URL'leri kabul edilir. Paketleri çalışana kurulu olan yapay zekâ araçları burada kurulu görünür, bu yüzden paketlerin bu sunucuya da kurulması gerekmez. |
+| `AI_REMOTE_TOKEN` | (boş) | Her istekle çalışana gönderilen paylaşılan gizli anahtar. `AI_REMOTE_URL` loopback adresinden başka bir yeri gösterdiğinde zorunludur. Çalışandaki değerin aynısını kullanın, örneğin `openssl rand -hex 32` ile üretilen bir değer. Docker ve Kubernetes gizli anahtarları için `AI_REMOTE_TOKEN_FILE` olarak da kabul edilir. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Çalışanın bir bağlantıyı kabul etmesi için, o iş adına vazgeçmeden önce milisaniye cinsinden ne kadar bekleneceği. Varsayılan değer, Wake-on-LAN ile uykudan uyanan bir çalışana yeterli süre tanır. |
+| `AI_REMOTE_FALLBACK` | `local` | Çalışan zamanında yanıt vermediğinde ne olacağı. `local`, paketi burada kuruluysa işi bu sunucuda çalıştırır. `none`, işi 503 hatasıyla başarısız kılar. Her iki ayarda da paketi yalnızca çalışanda kurulu olan bir iş, çalışana ulaşılamadığı sürece başarısız olur. |
+
+Bunları çalışanda ayarlayın:
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (boş) | Kapsayıcıyı SnapOtter uygulaması yerine yapay zekâ çalışanı olarak başlatmak için `ai-worker` olarak ayarlayın. Çalışan veritabanı kurulumunu atlar, `PUID` ve `PGID` değerlerini yine uygular, yapay zekâ ortamını hazırlar ve ardından çalışan sunucusunu başlatır. Başka herhangi bir değer kapsayıcıyı bir hatayla durdurur. |
+| `AI_REMOTE_TOKEN` | (boş) | SnapOtter sunucusundakiyle aynı paylaşılan gizli anahtar. Tüm ağ arayüzlerinde dinlediği için çalışan bu anahtar olmadan başlamayı reddeder. |
+| `AI_REMOTE_PORT` | `13590` | Çalışanın dinlediği port. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Çalışanın kapsayıcı içinde dinlediği adres. Yalnızca aynı makineden gelen bağlantıları kabul etmek için `127.0.0.1` olarak ayarlayın; bu, token zorunluluğunu da kaldırır. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Çalışanın kabul ettiği en büyük istek boyutu, bayt cinsinden, giriş dosyaları dahil. Daha büyük istekler 413 hatası alır. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Worker üzerinde çalışan isteğin arkasında bekleyebilecek Accurate OCR istekleri. Bu sınırın üzerinde worker yüklemeyi hazırlamadan önce `503` yanıtı verir ve `AI_REMOTE_FALLBACK` izin veriyorsa sunucu kendi çalışma zamanına geri döner. Kuyruk sınırı olmaması için 0 yapın. |
+| `AI_PRELOAD_BUNDLES` | (boş) | Bu yapay zekâ özellik paketlerini, çalışan istek kabul etmeye başlamadan önce, veritabanı veya yönetici girişi olmadan kurar. `all` ya da [paket tablosundaki](/tr/api/ai#feature-bundles) kimliklerden virgülle ayrılmış bir liste belirtin. Zaten kurulu olan paketler atlanır. Hassas OCR çalışma ortamının bu ayarın çalıştırmadığı kendi kurulum programı olduğu için çalışan `ocr` paketini atlar. |
+
+NVIDIA GPU'lu bir makinede çalışan başlatmak için kullandığınız sürümden `docker/docker-compose-ai-worker.yml` dosyasını indirin, yanına bir `.env` dosyası koyup içine `AI_REMOTE_TOKEN` ve `AI_PRELOAD_BUNDLES` yazın ve `docker compose -f docker-compose-ai-worker.yml up -d` ile başlatın. Ardından SnapOtter sunucunuzda `AI_REMOTE_URL` ile aynı `AI_REMOTE_TOKEN` değerini ayarlayıp sunucuyu yeniden başlatın. Çalışan `GET /livez` isteğine token olmadan yanıt verir; sağlık denetimi de bunu kullanır.
+
+Çalışan şifrelenmemiş HTTP kullanır. Onu güvenilir bir ağda veya VPN'de tutun ya da önüne TLS'li bir ters proxy koyun ve portunu asla internete açmayın.
+
+**Wake-on-LAN.** İşler arasında uykuya geçen bir çalışan ilk istekle uyandırılabilir. Çalışanın donanım yazılımında ve işletim sisteminde Wake-on-LAN'ı etkinleştirin ve çalışanın adresine trafik geldiğinde yönlendiricinizin veya küçük bir yardımcı aracın magic packet göndermesini sağlayın. SnapOtter çalışanın yanıt vermesi için `AI_REMOTE_CONNECT_TIMEOUT_MS` süresine kadar bekler. Makinenizin uyanması daha uzun sürüyorsa bu değeri artırın ve çalışan uykudayken ya da kapalıyken de işlerin çalışmasını istiyorsanız `AI_REMOTE_FALLBACK` değerini `local` olarak bırakın.
 
 ### Motorlar {#engines}
 

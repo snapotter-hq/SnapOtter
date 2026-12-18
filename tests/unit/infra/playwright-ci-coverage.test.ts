@@ -24,8 +24,6 @@ const root = path.resolve(import.meta.dirname, "../../..");
  * later forces the note to be deleted.
  */
 const MANUAL_ONLY: Record<string, string> = {
-  "playwright.analytics.config.ts":
-    "In-container browser sweep against a running image at BASE_URL: 1072 tests at workers=1 with 120s timeouts. nightly.yml's docker-e2e job already records in-container browser e2e as a separate follow-up that does not fit its 60-minute budget.",
   "tests/qa/playwright.qa.config.ts":
     "Against-production sweep driven by QA_BASE_URL. CI has no deployed target to point it at, so it stays a manual release-verification lane.",
   "chromium-legacy-visual":

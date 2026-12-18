@@ -52,6 +52,18 @@ describe("restrictedSurfaceForRoute", () => {
     expect(restrictedSurfaceForRoute("HEAD", "/api/v1/jobs/:jobId", { jobId: "j1" })?.code).toBe(
       "JOB_CONTROL_DISABLED",
     );
+    expect(restrictedSurfaceForRoute("GET", "/api/v1/tool-presets")?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(restrictedSurfaceForRoute("POST", "/api/v1/tool-presets")?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(restrictedSurfaceForRoute("PATCH", "/api/v1/tool-presets/:id", { id: "p1" })?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(
+      restrictedSurfaceForRoute("DELETE", "/api/v1/tool-presets/:id", { id: "p1" })?.code,
+    ).toBe("TOOL_PRESETS_DISABLED");
   });
 
   it("leaves ad-hoc pipeline runs, progress streams, downloads, and unrelated routes alone", () => {
@@ -79,6 +91,8 @@ describe("restrictedSurfaceForRoute", () => {
     expect(
       restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/inputs/:index", { jobId: "j1" }),
     ).toBeNull();
+    expect(restrictedSurfaceForRoute("PATCH", "/api/v1/tool-presets/:id")).toBeNull();
+    expect(restrictedSurfaceForRoute("DELETE", "/api/v1/tool-presets/:id")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", undefined)).toBeNull();
   });
 });

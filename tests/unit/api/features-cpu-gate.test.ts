@@ -285,6 +285,41 @@ describe("feature routes on a CPU without AVX (#4680)", () => {
       );
     });
 
+    it("reports the install as present and a new one as blocked, so Repair can be withheld (#6522)", async () => {
+      writeModels();
+      const res = await app.inject({ method: "GET", url: "/api/v1/features" });
+      expect(res.statusCode, res.body).toBe(200);
+      const byId = new Map(
+        (res.json().bundles as Array<{ id: string }>).map((bundle) => [bundle.id, bundle]),
+      );
+      expect(byId.get("face-detection")).toMatchObject({
+        status: "installed",
+        localInstallPresent: true,
+        localInstallBlocked: true,
+      });
+      expect(byId.get("photo-restoration")).toMatchObject({
+        localInstallPresent: false,
+        localInstallBlocked: true,
+      });
+      expect(byId.get("background-removal")).toMatchObject({
+        localInstallPresent: false,
+        localInstallBlocked: false,
+      });
+    });
+
+    it("counts an install record with no version as present (#6522)", async () => {
+      markInstalled("face-detection", "", []);
+      const res = await app.inject({ method: "GET", url: "/api/v1/features" });
+      expect(res.statusCode, res.body).toBe(200);
+      const faceDetection = (res.json().bundles as Array<{ id: string }>).find(
+        (bundle) => bundle.id === "face-detection",
+      );
+      expect(faceDetection).toMatchObject({
+        localInstalledVersion: null,
+        localInstallPresent: true,
+      });
+    });
+
     it("refuses it when its models are missing, since that install would download again", async () => {
       const res = await app.inject({
         method: "POST",

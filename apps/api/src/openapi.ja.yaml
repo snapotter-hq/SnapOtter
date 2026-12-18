@@ -10906,6 +10906,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10928,6 +10929,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10962,6 +10965,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11346,8 +11350,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: バンドルが最初の公開アーカイブより前に定義されている場合に true になります。公開されるまで、インストール要求は 409 で拒否されます。
                         downloadBytes:
                           type:
                             - integer
@@ -11364,12 +11385,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: ホストとの互換性。OCR は常にこれを返します。レガシーバンドルは、このホストで実行できない場合にのみ incompatible を返し、それ以外ではこのフィールドを省略します。
+                          description: ホストとの互換性。OCR は常にこれを返します。レガシーバンドルは、このホストで実行できない場合にのみ incompatible を返し、それ以外ではこのフィールドを省略します。リモートワーカーの理由は、`compatibility` が compatible または incompatible の場合、あるいはレガシーバンドルが `compatibility` を省略する場合にも `compatibilityReason` に表示されることがあります。
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: バンドルが非互換である理由。たとえば、x86-64 ライブラリが AVX を必要とし、この CPU に AVX がない場合は cpu-no-avx です。互換性のあるレガシーバンドルでは省略されます。
+                          description: バンドルがこのホストで実行できない、またはインストールできない理由。ホスト側の理由は、x86-64 ライブラリが AVX を必要としこの CPU に AVX がない場合の `cpu-no-avx`、および OCR ランタイムの理由 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown`、`unsupported-host` です。リモートワーカーのゲート理由は、ワーカーが `AI_REMOTE_TOKEN` を拒否した場合の `remote-unauthorized`、ワーカーが応答せずローカルインストールでは解決しない場合の `remote-unreachable`、およびワーカーにバンドル（OCR の場合は OCR ランタイム）がなく `AI_REMOTE_FALLBACK=none` の場合の `remote-bundle-missing` です。ワーカーの OCR ランタイム理由は `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed`、`remote-ocr-version-mismatch` です。ワーカーのゲート理由は `compatibility` が compatible または省略された場合に表示され、`compatibility` が incompatible または invalid の場合は `remote-unauthorized` がホスト側の理由に代わります。ワーカーの OCR ランタイム理由は `compatibility` が incompatible の場合に表示されます。互換性のあるレガシーバンドルでは、ワーカーの理由がない限り省略されます。
                         selectedTarget:
                           type:
                             - string
@@ -11436,6 +11457,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11703,7 +11729,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ツールに必要なバンドルをこのホストにインストールできません。OCR ランタイムがサポートされていないか、バンドルが AVX を必要とし、この CPU に AVX がありません（コード FEATURE_CPU_UNSUPPORTED）。キューには何も追加されません。
+          description: ツールに必要なバンドルをインストールできません。バンドルがまだ公開されていないか、このホストで OCR ランタイムがサポートされていないか、バンドルが AVX を必要とし、この CPU に AVX がありません（コード FEATURE_CPU_UNSUPPORTED）。キューには何も追加されません。
           content:
             application/json:
               schema:
@@ -11796,7 +11822,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: バンドルがすでにインストール済み、このホストで OCR ランタイムがサポートされていない、またはバンドルが AVX を必要とし、この CPU に AVX がない（コード FEATURE_CPU_UNSUPPORTED、ダウンロード前に拒否）
+          description: バンドルがすでにインストール済み、バンドルがまだ公開されていない、このホストで OCR ランタイムがサポートされていない、またはバンドルが AVX を必要とし、この CPU に AVX がない（コード FEATURE_CPU_UNSUPPORTED）。未公開のインストールと AVX 非対応のインストールは、ダウンロード前に拒否されます
           content:
             application/json:
               schema:
@@ -42917,6 +42943,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: d6c46d3daa58
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: c7c148a25ab4
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42926,13 +42956,13 @@ x-i18n:
       provenance: machine
       outputHash: 0bcd4e1c67bc
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 26c29335bb0c
+      outputHash: ba6b26c42b24
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 302b41eba2ee
+      outputHash: 7db6fc466121
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43034,9 +43064,9 @@ x-i18n:
       provenance: machine
       outputHash: cac1b840aafc
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: d445c37c7bb6
+      outputHash: 837dd66d18dd
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43070,9 +43100,9 @@ x-i18n:
       provenance: machine
       outputHash: cf1a2ced6408
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 67acb3a494ad
+      outputHash: 5c2b70958050
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

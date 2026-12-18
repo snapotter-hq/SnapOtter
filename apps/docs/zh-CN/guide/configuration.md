@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 8b7848526fba
+i18n_source_hash: 824283315ed2
 i18n_provenance: human
-i18n_output_hash: bb4c9606727f
+i18n_output_hash: 78bbca0d3f63
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ i18n_hash_version: 2
 | `CONCURRENT_JOBS` | `0`（自动） | 并行运行的批处理作业数。设为 0 则根据可用 CPU 核心数自动检测。 |
 | `MAX_MEGAPIXELS` | `0`（应用不设限制） | 允许的最大图像分辨率，单位为百万像素。设为 0 可移除 SnapOtter 自身的限制。图像解码器仍会拒绝约 268 MP（16383 x 16383 像素）以上的任何图像，因此大于 268 的值不会带来额外效果。 |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | 图像 OCR 接受的最大图像尺寸（像素）。更大的上传会在任务排队前收到 `400`，错误信息会说明上限和图像尺寸。设为 0 可移除 OCR 专用上限；图像解码器仍会拒绝约 268 MP 以上的任何图像。 |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser 进行修复时接受的最大图像或蒙版尺寸（像素）。更大的上传会在任务排队前收到带 `IMAGE_TOO_LARGE` 的 `400`，排队中超过上限的任务会被 worker 拒绝。设为 0 可移除修复专用上限；图像解码器仍会拒绝约 268 MP 以上的任何图像。 |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 请求最多可选择的页数。超出此限制的选择会收到标明限制的 `400`。设为 0 可取消页数限制；输出字节上限和作业期限仍然适用。 |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在没有 GPU 的主机上，AI 放大接受的最大输入，单位为百万像素。放大后的输出也被限制在该值的 16 倍以内（默认 64 MP），因此较高的放大倍数会进一步降低输入上限。更大的图像会先缩小到合适尺寸再放大；如果缩小后结果不会比原图更大，则该请求会被拒绝。Lanczos 会跳过输入上限，但不会跳过输出上限。设为 0 表示不设上限，这需要大量内存：RealESRGAN 内部始终会构建一个 4x 缓冲区。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0`（无限制） | 工作区中上传文件和已存储结果的总大小上限，单位为 GB。超过后，上传和工具请求会收到 503，直到文件在 `FILE_MAX_AGE_HOURS` 之后过期。设为 0 表示无限制；当磁盘可用空间不足 0.5 GB 时，本地存储仍会以 503 拒绝写入。发布的镜像默认为 `0`；从源码构建则从 10 开始。 |
@@ -162,6 +163,37 @@ i18n_hash_version: 2
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | 描述要避免出现在被擦除区域的内容的文本。默认值会避免在空缺处绘制新物体。 |
 | `SD15_INPAINT_SEED` | `0` | 随机种子。固定种子可使同一图像和遮罩每次都以相同方式擦除。更改它可获得不同的结果。 |
 | `AI_PRELOAD_BUNDLES` | (空) | 在启动时安装这些 AI 功能包，无需管理员登录。设为 `all`，或用逗号分隔的 id 列表，取值来自[功能包表](/zh-CN/api/ai#feature-bundles)。未知 id 会中止启动，已安装的功能包在下次启动时跳过。若要在运行中的服务器上一次性安装，请在容器内运行 `snapotter-features preload --bundles all`。 |
+
+### 远程 AI 工作节点 {#remote-ai-worker}
+
+小型服务器（例如 NAS 或迷你主机）可以把 AI 推理交给另一台带 GPU 的机器。那台机器以 AI 工作节点身份运行 SnapOtter 镜像：它通过 HTTP 提供 AI 工具，并在请求之间把已加载的模型保留在内存中。它不运行 Web 界面、Postgres 或 Redis。文件只在任务执行期间离开你的 SnapOtter 服务器，并会在结果返回之前从工作节点上删除。文档工具始终在 SnapOtter 服务器本身上运行。如果工作节点上装有适用于相同 SnapOtter 版本的高精度 OCR 运行时，高精度 OCR 也会在工作节点上运行。
+
+在向工作节点发送任务的 SnapOtter 服务器上设置：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `AI_REMOTE_URL` | (空) | AI 工作节点的地址，例如 `http://gpu-box.lan:13590`。留空则所有 AI 工具都在本服务器上运行。只接受不含凭据、查询字符串或片段的 http 和 https URL。已在工作节点上安装功能包的 AI 工具在这里也显示为已安装，因此无需再在本服务器上安装这些功能包。 |
+| `AI_REMOTE_TOKEN` | (空) | 每次请求都会发送给工作节点的共享密钥。当 `AI_REMOTE_URL` 指向回环地址以外的地址时必须设置。请使用与工作节点相同的值，例如用 `openssl rand -hex 32` 生成。也可以通过 `AI_REMOTE_TOKEN_FILE` 提供，用于 Docker 和 Kubernetes secret。 |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | 等待工作节点接受连接的时长（毫秒），超时后该任务不再使用工作节点。默认值为通过 Wake-on-LAN 从睡眠中唤醒的工作节点留出了足够时间。 |
+| `AI_REMOTE_FALLBACK` | `local` | 工作节点未及时响应时的处理方式。`local` 会在本服务器已安装对应功能包时，在本地运行任务。`none` 会让任务以 503 错误失败。无论哪种设置，功能包只安装在工作节点上的任务都会在工作节点不可达期间失败。 |
+
+在工作节点上设置：
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (空) | 设为 `ai-worker` 时，容器以 AI 工作节点而不是 SnapOtter 应用的身份启动。工作节点会跳过数据库初始化，但仍会应用 `PUID` 和 `PGID`，准备好 AI 环境后再启动工作节点服务。设为其他任何值都会让容器报错并停止。 |
+| `AI_REMOTE_TOKEN` | (空) | 与 SnapOtter 服务器相同的共享密钥。由于工作节点监听所有网络接口，缺少它时会拒绝启动。 |
+| `AI_REMOTE_PORT` | `13590` | 工作节点监听的端口。 |
+| `AI_REMOTE_HOST` | `0.0.0.0` | 工作节点在容器内监听的地址。设为 `127.0.0.1` 时只接受同一台机器的连接，此时也不再要求令牌。 |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 工作节点接受的最大请求大小（字节），包括输入文件。更大的请求会收到 413 错误。 |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | 允许在 worker 上正在运行的请求之后等待的 Accurate OCR 请求数。超过此数时，worker 会在暂存上传前返回 `503`，并且当 `AI_REMOTE_FALLBACK` 允许时，服务器会回退到自己的运行时。设为 0 表示不限制队列。 |
+| `AI_PRELOAD_BUNDLES` | (空) | 在工作节点开始接受请求之前安装这些 AI 功能包，无需数据库或管理员登录。设为 `all`，或从[功能包表](/zh-CN/api/ai#feature-bundles)中选取 ID，以逗号分隔。已安装的功能包会被跳过。工作节点会跳过 `ocr`，因为高精度 OCR 运行时有自己的安装程序，此设置不会运行它。 |
+
+要在带 NVIDIA GPU 的机器上启动工作节点，请从你所运行的版本中下载 `docker/docker-compose-ai-worker.yml`，在它旁边的 `.env` 文件中写入 `AI_REMOTE_TOKEN` 和 `AI_PRELOAD_BUNDLES`，然后用 `docker compose -f docker-compose-ai-worker.yml up -d` 启动。接着在 SnapOtter 服务器上设置 `AI_REMOTE_URL` 和相同的 `AI_REMOTE_TOKEN`，并重启服务器。工作节点无需令牌即可响应 `GET /livez`，其健康检查就使用这个接口。
+
+工作节点使用未加密的 HTTP 通信。请把它放在可信网络或 VPN 中，或在它前面放置支持 TLS 的反向代理，切勿将其端口暴露到互联网。
+
+**Wake-on-LAN.** 在任务间隙进入睡眠的工作节点可以被第一个请求唤醒。请在工作节点的固件和操作系统中启用 Wake-on-LAN，并让路由器或一个小工具在有发往工作节点地址的流量时发送魔术包。SnapOtter 最多等待 `AI_REMOTE_CONNECT_TIMEOUT_MS` 让工作节点响应。如果你的机器唤醒需要更久，请调大该值；如果希望在工作节点睡眠或关机时任务仍能运行，请将 `AI_REMOTE_FALLBACK` 保持为 `local`。
 
 ### 引擎 {#engines}
 

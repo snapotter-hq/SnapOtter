@@ -175,7 +175,13 @@ describe("saved presets on the remaining tool pages", () => {
 });
 
 describe("saved presets inside pipeline steps", () => {
-  function PipelineHarness({ toolId }: { toolId: string }) {
+  function PipelineHarness({
+    toolId,
+    toolPresetsEnabled,
+  }: {
+    toolId: string;
+    toolPresetsEnabled?: boolean;
+  }) {
     const [steps, setSteps] = useState([
       { id: "step-1", toolId, settings: { quality: 75 } as Record<string, unknown> },
     ]);
@@ -183,6 +189,7 @@ describe("saved presets inside pipeline steps", () => {
       <PipelineBuilder
         steps={steps}
         expandedStepId="step-1"
+        toolPresetsEnabled={toolPresetsEnabled}
         onRemoveStep={() => {}}
         onReorderSteps={() => {}}
         onUpdateSettings={(id, settings) =>
@@ -224,5 +231,13 @@ describe("saved presets inside pipeline steps", () => {
 
     expect(await screen.findByTestId("step-settings")).toBeTruthy();
     expect(screen.queryByTestId("tool-presets-bar")).toBeNull();
+  });
+
+  it("hides the preset bar when the server withholds presets", async () => {
+    render(<PipelineHarness toolId="compress" toolPresetsEnabled={false} />);
+
+    expect(await screen.findByTestId("step-settings")).toBeTruthy();
+    expect(screen.queryByTestId("tool-presets-bar")).toBeNull();
+    expect(listMock).not.toHaveBeenCalled();
   });
 });

@@ -24,6 +24,8 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 const ocrRuntime = vi.hoisted(() => ({
   getCapability: vi.fn(),
   getEffectiveMemory: vi.fn(),
+  hasDescriptor: vi.fn(),
+  loadTrustKeys: vi.fn(),
   selectTarget: vi.fn(),
 }));
 
@@ -251,6 +253,8 @@ vi.mock("@snapotter/ai", () => ({
   }),
   getOcrRuntimeEffectiveMemoryBytes: ocrRuntime.getEffectiveMemory,
   getOcrRuntimeCapability: ocrRuntime.getCapability,
+  hasActiveOcrRuntimeDescriptor: ocrRuntime.hasDescriptor,
+  loadOcrRuntimeTrustKeys: ocrRuntime.loadTrustKeys,
   selectOcrRuntimeTarget: ocrRuntime.selectTarget,
   resolveAiVenvPath: () => process.env.PYTHON_VENV_PATH || "/opt/venv",
 }));
@@ -289,6 +293,8 @@ beforeEach(async () => {
   childProcessFaults.reseedCalls.length = 0;
   ocrRuntime.getCapability.mockReset();
   ocrRuntime.getEffectiveMemory.mockReset();
+  ocrRuntime.hasDescriptor.mockReset();
+  ocrRuntime.loadTrustKeys.mockReset();
   ocrRuntime.selectTarget.mockReset();
   ocrRuntime.getCapability.mockReturnValue({
     available: false,
@@ -301,6 +307,10 @@ beforeEach(async () => {
     process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
   );
   ocrRuntime.getEffectiveMemory.mockReturnValue(8 * 1024 ** 3);
+  ocrRuntime.hasDescriptor.mockReturnValue(false);
+  ocrRuntime.loadTrustKeys.mockReturnValue([
+    { keyId: "test-key", algorithm: "ed25519", publicKey: "test-public-key" },
+  ]);
   tempDir = mkdtempSync(join(tmpdir(), "snapotter-test-"));
   aiDir = join(tempDir, "ai");
   modelsDir = join(aiDir, "models");
@@ -343,7 +353,13 @@ function markNoReseedAvailable() {
 }
 
 function writeTestManifest(
-  bundles: Record<string, { models: Array<{ id: string; path?: string; minSize?: number }> }>,
+  bundles: Record<
+    string,
+    {
+      models: Array<{ id: string; path?: string; minSize?: number }>;
+      pendingPublication?: boolean;
+    }
+  >,
 ) {
   const manifestPath = process.env.FEATURE_MANIFEST_PATH ?? "";
   writeFileSync(manifestPath, JSON.stringify({ bundles }));
@@ -2145,6 +2161,38 @@ describe("Composite state - getFeatureStates", () => {
     expect(states.length).toBe(9);
   });
 
+  it("exposes pendingPublication only for bundles the manifest marks pending", () => {
+    writeTestManifest({
+      "blip-image-captioning": { models: [], pendingPublication: true },
+      "background-removal": { models: [] },
+    });
+
+    const states = mod.getFeatureStates();
+    expect(states.find((state) => state.id === "blip-image-captioning")?.pendingPublication).toBe(
+      true,
+    );
+    expect(states.find((state) => state.id === "background-removal")?.pendingPublication).toBe(
+      undefined,
+    );
+  });
+
+  it("bounds and flattens local bundle version labels", () => {
+    mod.markInstalled("background-removal", `3.5.0\u202e\n${"v".repeat(500)}`, ["u2net.onnx"]);
+    writeTestManifest({
+      "background-removal": { models: [{ id: "u2net", path: "u2net.onnx" }] },
+    });
+    writeFileSync(join(modelsDir, "u2net.onnx"), Buffer.alloc(100));
+    mod.invalidateCache();
+
+    const backgroundRemoval = mod
+      .getFeatureStates()
+      .find((state) => state.id === "background-removal");
+
+    const expected = `3.5.0 ${"v".repeat(58)}`;
+    expect(backgroundRemoval?.installedVersion).toBe(expected);
+    expect(backgroundRemoval?.localInstalledVersion).toBe(expected);
+  });
+
   it("installed bundle with valid models returns installed with version", () => {
     mod.markInstalled("background-removal", "3.5.0", ["u2net.onnx"]);
     writeTestManifest({
@@ -2221,6 +2269,53 @@ describe("Composite state - getFeatureStates", () => {
     });
   });
 
+  it("bounds and flattens local OCR runtime version labels", () => {
+    ocrRuntime.getCapability.mockReturnValue({
+      available: true,
+      status: "ready",
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      descriptor: {
+        generation: "ocr-3.0.0-cpu",
+        artifact: {
+          version: `3.0.0\u202e\n${"x".repeat(500)}`,
+          target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
+        },
+      },
+    });
+    writeTestManifest({ ocr: { models: [] } });
+
+    const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
+
+    const expected = `3.0.0 ${"x".repeat(58)}`;
+    expect(ocr?.installedVersion).toBe(expected);
+    expect(ocr?.localInstalledVersion).toBe(expected);
+    expect(JSON.stringify(ocr)).not.toContain("x".repeat(100));
+    expect(JSON.stringify(ocr)).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+  });
+
+  it("drops a control-only local OCR runtime version label", () => {
+    ocrRuntime.getCapability.mockReturnValue({
+      available: true,
+      status: "ready",
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      descriptor: {
+        generation: "ocr-3.0.0-cpu",
+        artifact: {
+          version: "\u202e\u200b\n",
+          target: process.arch === "arm64" ? "linux-arm64-cpu-py312" : "linux-amd64-cpu-py312",
+        },
+      },
+    });
+    writeTestManifest({ ocr: { models: [] } });
+
+    const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
+
+    expect(ocr?.installedVersion).toBeNull();
+    expect(ocr?.localInstalledVersion).toBeNull();
+  });
+
   it("surfaces a corrupt v3 descriptor as an OCR health error", () => {
     ocrRuntime.getCapability.mockReturnValue({
       available: false,
@@ -2229,6 +2324,7 @@ describe("Composite state - getFeatureStates", () => {
       qualities: [],
       providers: [],
     });
+    ocrRuntime.hasDescriptor.mockReturnValue(true);
 
     const ocr = mod.getFeatureStates().find((state) => state.id === "ocr");
 
@@ -2238,6 +2334,9 @@ describe("Composite state - getFeatureStates", () => {
       compatibilityReason: "descriptor-invalid",
       healthyGeneration: null,
       availableQualities: ["fast"],
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
     });
     expect(ocr?.error).toMatch(/descriptor.*invalid/i);
   });
@@ -2299,6 +2398,8 @@ describe("Composite state - getFeatureStates", () => {
       selectedTarget: null,
       missingDownloadBytes: null,
       availableQualities: ["fast"],
+      localInstallPresent: false,
+      localInstallBlocked: true,
     });
   });
 
@@ -2584,6 +2685,8 @@ describe("Composite state - getFeatureStates", () => {
       expect(state).toHaveProperty("enablesTools");
       expect(state).toHaveProperty("progress");
       expect(state).toHaveProperty("error");
+      expect(state.localInstallPresent).toBe(false);
+      expect(typeof state.localInstallBlocked).toBe("boolean");
       expect(Array.isArray(state.enablesTools)).toBe(true);
     }
 

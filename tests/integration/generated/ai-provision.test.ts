@@ -11,7 +11,11 @@
  */
 import { FEATURE_BUNDLES } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { invalidateCache, isFeatureInstalled } from "../../../apps/api/src/lib/feature-status.js";
+import {
+  invalidateCache,
+  isBundlePendingPublication,
+  isFeatureInstalled,
+} from "../../../apps/api/src/lib/feature-status.js";
 import { buildTestApp, loginAsAdmin, preReadyHooks, type TestApp } from "../test-server.js";
 
 const PROVISION = process.env.AI_PROVISION === "1" && process.env.REQUIRE_AI_FEATURES === "1";
@@ -20,8 +24,28 @@ const POLL_MS = 10_000;
 
 // Optional bundles too: a tool's default settings can ask for one (ocr-pdf's
 // "balanced" quality needs the OCR runtime), and the strict matrices fail on
-// FEATURE_INCOMPATIBLE when it is absent.
-const BUNDLES = Object.keys(FEATURE_BUNDLES).sort();
+// FEATURE_INCOMPATIBLE when it is absent. Bundles with no published archive
+// yet are skipped until their manifest entry is filled in.
+const BUNDLES = Object.keys(FEATURE_BUNDLES)
+  .filter((bundleId) => !isBundlePendingPublication(bundleId))
+  .sort();
+
+describe("AI bundle provisioning list", () => {
+  it("skips the pending bundle and installs the rest", () => {
+    const pending = Object.keys(FEATURE_BUNDLES).filter((bundleId) =>
+      isBundlePendingPublication(bundleId),
+    );
+    // Pinned by feature-manifest.test.ts while blip-image-captioning is pending;
+    // this keeps the filter assertion below from passing on an empty list.
+    expect(pending).toContain("blip-image-captioning");
+    for (const bundleId of pending) expect(BUNDLES).not.toContain(bundleId);
+    expect(BUNDLES).toEqual(
+      Object.keys(FEATURE_BUNDLES)
+        .filter((bundleId) => !pending.includes(bundleId))
+        .sort(),
+    );
+  });
+});
 
 interface BundleState {
   id: string;

@@ -6150,11 +6150,28 @@ export const hi: TranslationKeys = {
       statusStale: "बंडल की स्थिति ताज़ा नहीं हो सकी। नीचे की सूची पुरानी हो सकती है।",
       sizeOnDisk: "डिस्क पर {size}",
       installed: "इंस्टॉल किया गया",
+      installedOnWorker: "AI वर्कर पर इंस्टॉल किया गया",
+      localVersion: "स्थानीय संस्करण: {version}",
+      workerVersion: "वर्कर संस्करण: {version}",
       notInstalled: "इंस्टॉल नहीं है",
+      notPublished: "अभी प्रकाशित नहीं हुआ",
+      remoteOcrVersionMismatch:
+        "AI वर्कर का Accurate OCR रनटाइम SnapOtter के किसी दूसरे संस्करण के लिए बनाया गया था। वर्कर पर Accurate OCR फिर से इंस्टॉल करें।",
+      remoteOcrNotInstalled: "AI वर्कर पर Accurate OCR इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें।",
+      remoteOcrInvalidRuntime:
+        "AI वर्कर का Accurate OCR रनटाइम अमान्य है। वर्कर पर Accurate OCR फिर से इंस्टॉल करें।",
+      remoteOcrUnsupportedHost: "Accurate OCR को समर्थित Linux होस्ट चाहिए।",
+      remoteOcrProbeFailed:
+        "AI वर्कर अपना Accurate OCR रनटाइम जाँच नहीं सका। वर्कर की जाँच करें और फिर प्रयास करें।",
       queued: "कतार में",
       install: "इंस्टॉल करें",
       repair: "मरम्मत करें",
+      repairLocal: "स्थानीय प्रति की मरम्मत करें",
       uninstall: "अनइंस्टॉल करें",
+      uninstallLocal: "स्थानीय प्रति अनइंस्टॉल करें",
+      localCopyUnusable: "इस सर्वर पर स्थानीय प्रति नहीं चल सकती। इसकी मरम्मत करें या इसे अनइंस्टॉल करें।",
+      localCopyUnusableBlocked:
+        "यह सर्वर स्थानीय प्रति नहीं चला सकता, इसलिए इसे केवल अनइंस्टॉल किया जा सकता है।",
       installing: "इंस्टॉल हो रहा है...",
       importBundle: "बंडल आयात करें",
       importDescription: "ऑफ़लाइन उपयोग के लिए हस्ताक्षरित OCR रनटाइम या पुराना AI बंडल आयात करें।",
@@ -6801,8 +6818,18 @@ export const hi: TranslationKeys = {
       MFA_EXPIRED: "आपका सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
       ENGINE_UNAVAILABLE:
         "यह प्रोसेसिंग इंजन अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर से कोशिश करें, या कोई दूसरा टूल चुनें।",
+      "ai-remote-ocr-busy":
+        "रिमोट AI वर्कर की Accurate OCR कतार भरी हुई है। थोड़ी देर बाद पुनः प्रयास करें या वर्कर पर AI_REMOTE_MAX_OCR_QUEUE बढ़ाएं।",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR इनपुट ने रिमोट AI वर्कर की पिक्सेल सीमा पार कर ली। वर्कर पर MAX_OCR_INPUT_PIXELS बढ़ाएं।",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR ने रिमोट AI वर्कर की पृष्ठ सीमा पार कर ली। वर्कर पर MAX_OCR_PDF_PAGES बढ़ाएं।",
+      "ai-remote-payload-too-large":
+        "Accurate OCR अनुरोध ने रिमोट AI वर्कर की पेलोड सीमा पार कर ली। वर्कर पर AI_REMOTE_MAX_REQUEST_BYTES बढ़ाएं।",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR रनटाइम उपलब्ध नहीं है। सेटिंग्स > AI सुविधाओं में Accurate OCR पैक इंस्टॉल या अपडेट करें, फिर दोबारा प्रयास करें।",
+        "OCR रनटाइम उपलब्ध नहीं है। सेटिंग्स > AI सुविधाओं में Accurate OCR पैक इंस्टॉल या अपडेट करें। अगर यह सर्वर रिमोट AI वर्कर इस्तेमाल करता है, तो अपने सर्वर व्यवस्थापक से इसकी जाँच करने के लिए कहें, फिर दोबारा प्रयास करें।",
+      "ai-remote-unreachable":
+        "AI वर्कर जवाब नहीं दे रहा है। थोड़ी देर बाद फिर से कोशिश करें, या अपने सर्वर व्यवस्थापक से इसकी जाँच करने के लिए कहें।",
       STORAGE_QUOTA_EXCEEDED:
         "आपका स्टोरेज स्थान खत्म हो गया है। कुछ सहेजी गई फ़ाइलें हटाएं, या किसी व्यवस्थापक से अपना कोटा बढ़ाने के लिए कहें।",
       TARGET_SIZE_EXCEEDED: "नतीजा लक्ष्य आकार तक नहीं पहुँच सकता। बड़ा लक्ष्य आकार या कम गुणवत्ता चुनें।",
@@ -6877,6 +6904,14 @@ export const hi: TranslationKeys = {
       '{tool} के लिए "{feature}" फीचर ज़रूरी है। इसे सेटिंग्स → AI फीचर्स में सक्रिय करें।',
     featureNotInstalled: '"{feature}" फीचर इंस्टॉल नहीं है। इसे सेटिंग्स → AI फीचर्स में सक्रिय करें।',
     featureIncompatible: '"{feature}" फीचर इस सर्वर के हार्डवेयर पर नहीं चल सकता।',
+    aiWorkerRuntimeMissing:
+      "AI वर्कर {feature} नहीं चला सकता। अपने सर्वर व्यवस्थापक से वर्कर की जाँच करने के लिए कहें।",
+    remoteWorkerUnreachable:
+      "दूरस्थ AI वर्कर तक पहुँचा नहीं जा सकता। वर्कर शुरू करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
+    remoteWorkerBundleMissing:
+      "{feature} दूरस्थ AI वर्कर पर इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
+    remoteWorkerUnauthorized:
+      "दूरस्थ AI वर्कर ने AI_REMOTE_TOKEN अस्वीकार कर दिया। AI_REMOTE_TOKEN को उस टोकन पर सेट करें जिस टोकन की वर्कर अपेक्षा करता है।",
     passwordTooShort: "पासवर्ड कम से कम {minLength} वर्णों का होना चाहिए।",
     passwordNeedsUppercase: "पासवर्ड में एक अपरकेस अक्षर होना चाहिए।",
     passwordNeedsLowercase: "पासवर्ड में एक लोअरकेस अक्षर होना चाहिए।",

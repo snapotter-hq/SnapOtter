@@ -68,6 +68,7 @@ import {
   ImportValidationError,
   importBundleArchive,
   invalidateCache,
+  isBundlePendingPublication,
   isFeatureInstalled,
   markUninstalled,
   readManifest,
@@ -185,6 +186,28 @@ function refuseHostUnsupportedBundle(bundleId: string, reply: FastifyReply): boo
     code: "FEATURE_CPU_UNSUPPORTED",
     feature: bundleId,
     reason,
+  });
+  return true;
+}
+
+/**
+ * Refuse to install a bundle whose manifest entry has no published archive yet.
+ * Returns true when it sent the refusal.
+ */
+function refusePendingPublicationBundle(bundleId: string, reply: FastifyReply): boolean {
+  if (!isBundlePendingPublication(bundleId)) return false;
+  // A healthy install from offline import or a remote worker keeps its usual
+  // answer (already installed, or skipped by a tool install). A broken one
+  // would need a download that does not exist yet, so it is refused.
+  if (
+    isFeatureInstalled(bundleId, { includeRemote: false }) &&
+    (bundleId === "ocr" || !verifyBundleModels(bundleId))
+  ) {
+    return false;
+  }
+  reply.status(409).send({
+    error: `Bundle "${bundleId}" is not published yet`,
+    feature: bundleId,
   });
   return true;
 }
@@ -332,6 +355,8 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
         return reply.status(404).send({ error: `Unknown bundle: ${bundleId}` });
       }
 
+      if (refusePendingPublicationBundle(bundleId, reply)) return reply;
+
       if (refuseHostUnsupportedBundle(bundleId, reply)) return reply;
 
       if (bundleId === "ocr") {
@@ -374,6 +399,7 @@ export async function registerFeatureRoutes(app: FastifyInstance): Promise<void>
 
       // Check every bundle first so a refusal never leaves the others queued.
       for (const bundleId of installBundles) {
+        if (refusePendingPublicationBundle(bundleId, reply)) return reply;
         if (refuseHostUnsupportedBundle(bundleId, reply)) return reply;
       }
 

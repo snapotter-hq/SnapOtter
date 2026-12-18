@@ -6384,11 +6384,30 @@ export const ja: TranslationKeys = {
       statusStale: "バンドルの状態を更新できませんでした。下の一覧は最新でない可能性があります。",
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
+      installedOnWorker: "AI ワーカーにインストール済み",
+      localVersion: "ローカルバージョン：{version}",
+      workerVersion: "ワーカーバージョン：{version}",
       notInstalled: "未インストール",
+      notPublished: "まだ公開されていません",
+      remoteOcrVersionMismatch:
+        "AI ワーカーの高精度OCRランタイムは別の SnapOtter バージョン用にビルドされています。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrNotInstalled:
+        "AI ワーカーには高精度OCRがインストールされていません。ワーカーにインストールしてください。",
+      remoteOcrInvalidRuntime:
+        "AI ワーカーの高精度OCRランタイムは無効です。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrUnsupportedHost: "高精度OCRには対応した Linux ホストが必要です。",
+      remoteOcrProbeFailed:
+        "AI ワーカーは高精度OCRランタイムを検査できませんでした。ワーカーを確認して、もう一度お試しください。",
       queued: "待機中",
       install: "インストール",
       repair: "修復",
+      repairLocal: "ローカルコピーを修復",
       uninstall: "アンインストール",
+      uninstallLocal: "ローカルコピーをアンインストール",
+      localCopyUnusable:
+        "このサーバー上のローカルコピーは実行できません。修復するかアンインストールしてください。",
+      localCopyUnusableBlocked:
+        "このサーバーではローカルコピーを実行できないため、アンインストールのみ可能です。",
       installing: "インストール中...",
       importBundle: "バンドルをインポート",
       importDescription:
@@ -7061,8 +7080,18 @@ export const ja: TranslationKeys = {
       MFA_EXPIRED: "認証の有効期限が切れました。最初からやり直してください。",
       ENGINE_UNAVAILABLE:
         "この処理エンジンは現在利用できません。しばらくしてからもう一度試すか、別のツールを選んでください。",
+      "ai-remote-ocr-busy":
+        "リモート AI ワーカーの Accurate OCR キューが満杯です。しばらくしてから再試行するか、ワーカーの AI_REMOTE_MAX_OCR_QUEUE を上げてください。",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR の入力がリモート AI ワーカーのピクセル上限を超えました。ワーカーの MAX_OCR_INPUT_PIXELS を上げてください。",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR がリモート AI ワーカーのページ上限を超えました。ワーカーの MAX_OCR_PDF_PAGES を上げてください。",
+      "ai-remote-payload-too-large":
+        "Accurate OCR のリクエストがリモート AI ワーカーのペイロード上限を超えました。ワーカーの AI_REMOTE_MAX_REQUEST_BYTES を上げてください。",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してから、もう一度お試しください。",
+        "OCR ランタイムを利用できません。設定 > AI 機能で Accurate OCR パックをインストールまたは更新してください。このサーバーがリモート AI ワーカーを使用している場合は、サーバー管理者に確認を依頼してから、もう一度お試しください。",
+      "ai-remote-unreachable":
+        "AI ワーカーが応答していません。しばらくしてからもう一度試すか、サーバー管理者に確認を依頼してください。",
       STORAGE_QUOTA_EXCEEDED:
         "ストレージの空き容量がありません。保存済みのファイルをいくつか削除するか、管理者に容量の上限を増やしてもらってください。",
       TARGET_SIZE_EXCEEDED:
@@ -7149,6 +7178,14 @@ export const ja: TranslationKeys = {
     featureNotInstalled:
       "「{feature}」機能がインストールされていません。設定 → AI機能で有効にしてください。",
     featureIncompatible: "「{feature}」機能はこのサーバーのハードウェアでは実行できません。",
+    aiWorkerRuntimeMissing:
+      "AI ワーカーは {feature} を実行できません。サーバー管理者にワーカーの確認を依頼してください。",
+    remoteWorkerUnreachable:
+      "リモート AI ワーカーに接続できません。ワーカーを起動するか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
+    remoteWorkerBundleMissing:
+      "{feature} はリモート AI ワーカーにインストールされていません。ワーカーにインストールするか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
+    remoteWorkerUnauthorized:
+      "リモート AI ワーカーが AI_REMOTE_TOKEN を拒否しました。AI_REMOTE_TOKEN をワーカーが期待するトークンに設定してください。",
     passwordTooShort: "パスワードは{minLength}文字以上にしてください。",
     passwordNeedsUppercase: "パスワードには大文字を含める必要があります。",
     passwordNeedsLowercase: "パスワードには小文字を含める必要があります。",

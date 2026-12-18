@@ -18,6 +18,7 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/lib/api", () => ({
   formatHeaders: () => new Map<string, string>(),
   parseApiError: (body: unknown) => (body as { error?: string } | null)?.error ?? "error",
+  translatedCodeMessage: () => undefined,
 }));
 
 // Deterministic run ids. Tests that start a second run must queue a distinct

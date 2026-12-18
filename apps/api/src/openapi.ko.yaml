@@ -10938,6 +10938,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10960,6 +10961,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10994,6 +10997,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11382,8 +11386,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: 번들이 첫 번째 게시된 아카이브보다 먼저 정의된 경우 true입니다. 게시될 때까지 설치 요청은 409로 거부됩니다.
                         downloadBytes:
                           type:
                             - integer
@@ -11400,12 +11421,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다.
+                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다. `compatibility`이 compatible 또는 incompatible이거나 레거시 번들이 `compatibility`을 생략할 때도 원격 워커 이유가 `compatibilityReason`에 나타날 수 있습니다.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 번들이 호환되지 않는 이유입니다. 예를 들어 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없으면 cpu-no-avx입니다. 호환되는 레거시 번들에서는 생략됩니다.
+                          description: 번들이 이 호스트에서 실행되거나 설치될 수 없는 이유입니다. 호스트 이유는 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없는 경우의 `cpu-no-avx`, 그리고 OCR 런타임 이유인 `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, `unsupported-host`입니다. 원격 워커 게이트 이유는 워커가 `AI_REMOTE_TOKEN`을 거부한 경우의 `remote-unauthorized`, 워커가 응답하지 않고 로컬 설치로 해결되지 않는 경우의 `remote-unreachable`, 워커에 번들(OCR의 경우 OCR 런타임)이 없고 `AI_REMOTE_FALLBACK=none`인 경우의 `remote-bundle-missing`입니다. 워커 OCR 런타임 이유는 `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, `remote-ocr-version-mismatch`입니다. 워커 게이트 이유는 `compatibility`이 compatible이거나 생략될 때 나타나며, `compatibility`가 incompatible 또는 invalid일 때 `remote-unauthorized`이 호스트 이유를 대체할 수 있습니다. 워커 OCR 런타임 이유는 `compatibility`이 incompatible일 때 나타납니다. 호환되는 레거시 번들에서는 워커 이유가 적용되지 않는 한 생략됩니다.
                         selectedTarget:
                           type:
                             - string
@@ -11472,6 +11493,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11739,7 +11765,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 도구에 필요한 번들을 이 호스트에 설치할 수 없습니다. OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED). 대기열에 아무것도 추가되지 않습니다.
+          description: 도구에 필요한 번들을 설치할 수 없습니다. 번들이 아직 게시되지 않았거나, 이 호스트에서 OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED). 대기열에 아무것도 추가되지 않습니다.
           content:
             application/json:
               schema:
@@ -11832,7 +11858,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 번들이 이미 설치되었거나, 이 호스트에서 OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED, 다운로드 전에 거부됨)
+          description: 번들이 이미 설치되었거나, 번들이 아직 게시되지 않았거나, 이 호스트에서 OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED). 게시되지 않은 설치 및 AVX 미지원 설치는 다운로드 전에 거부됩니다.
           content:
             application/json:
               schema:
@@ -42980,6 +43006,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 191a61b237e7
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 91bb1545dce3
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42989,13 +43019,13 @@ x-i18n:
       provenance: machine
       outputHash: 99f1664dc1fa
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 042e787253ba
+      outputHash: be5b07377a20
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 2865b72205e5
+      outputHash: e1dd27e8e281
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43097,9 +43127,9 @@ x-i18n:
       provenance: machine
       outputHash: 757eb1ead8fc
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 5f00ccb1afde
+      outputHash: eb6b6b1dc60b
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43133,9 +43163,9 @@ x-i18n:
       provenance: machine
       outputHash: 8dad4efa0795
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: c50864fa1851
+      outputHash: 0dedd3dc5b7c
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

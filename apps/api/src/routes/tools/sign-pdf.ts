@@ -61,7 +61,8 @@ const settingsSchema = z.object({
  * Sign PDF route.
  * Accepts a PDF plus one or more signature PNGs (fieldnames sig0, sig1, ...)
  * and a `placements` field (a JSON array of {sig,page,x,y,w,h} in normalized
- * 0..1 coordinates). Stamps each signature onto the PDF via PyMuPDF.
+ * 0..1 coordinates, where `sig` is the number in an image's field name).
+ * Stamps each signature onto the PDF via PyMuPDF.
  *
  * Hand-written route (not createToolRoute): it takes a secondary file part and
  * registers worker logic via registerAiJobHandler, which keeps the tool out of
@@ -149,13 +150,24 @@ export function registerSignPdf(app: FastifyInstance) {
         });
       }
 
-      const sigIndexes = new Set(sigParts.map((s) => s.index));
+      // The worker gets the images by position, so each placement is sent
+      // with the position of its image, not the number in the field name.
+      // The two only agree when the fields are sig0, sig1, ... with no gaps.
+      const sortedSigs = [...sigParts].sort((a, b) => a.index - b.index);
+      const sigPosition = new Map<number, number>();
+      sortedSigs.forEach((s, position) => {
+        // A field name sent twice keeps its first image.
+        if (!sigPosition.has(s.index)) sigPosition.set(s.index, position);
+      });
+      const placements: Array<z.infer<typeof placementSchema>> = [];
       for (const p of parsed.placements) {
-        if (!sigIndexes.has(p.sig)) {
+        const position = sigPosition.get(p.sig);
+        if (position === undefined) {
           return reply
             .status(400)
             .send({ error: `Missing signature image for placement (sig ${p.sig})` });
         }
+        placements.push({ ...p, sig: position });
       }
 
       let pdfBuffer: Buffer;
@@ -195,7 +207,7 @@ export function registerSignPdf(app: FastifyInstance) {
       }
 
       const orderedSigKeys: string[] = [];
-      for (const s of [...sigParts].sort((a, b) => a.index - b.index)) {
+      for (const s of sortedSigs) {
         let buf: Buffer;
         try {
           buf = await getObjectBuffer(s.key);
@@ -218,7 +230,7 @@ export function registerSignPdf(app: FastifyInstance) {
         pool: "docs",
         inputRefs: [pdfKey, ...orderedSigKeys],
         filename,
-        settings: { placements: parsed.placements },
+        settings: { placements },
         clientJobId: clientJobId ?? undefined,
         fileId: fileId ?? undefined,
         saveMode,

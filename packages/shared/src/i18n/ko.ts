@@ -6346,11 +6346,27 @@ export const ko: TranslationKeys = {
       statusStale: "번들 상태를 새로 고치지 못했습니다. 아래 목록이 최신이 아닐 수 있습니다.",
       sizeOnDisk: "디스크에 {size}",
       installed: "설치됨",
+      installedOnWorker: "AI 워커에 설치됨",
+      localVersion: "로컬 버전: {version}",
+      workerVersion: "워커 버전: {version}",
       notInstalled: "설치되지 않음",
+      notPublished: "아직 게시되지 않음",
+      remoteOcrVersionMismatch:
+        "AI 워커의 고정밀 OCR 런타임이 다른 SnapOtter 버전용으로 빌드되었습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrNotInstalled: "AI 워커에 고정밀 OCR이 설치되어 있지 않습니다. 워커에 설치하세요.",
+      remoteOcrInvalidRuntime:
+        "AI 워커의 고정밀 OCR 런타임이 유효하지 않습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrUnsupportedHost: "고정밀 OCR에는 지원되는 Linux 호스트가 필요합니다.",
+      remoteOcrProbeFailed:
+        "AI 워커가 고정밀 OCR 런타임을 검사하지 못했습니다. 워커를 확인한 후 다시 시도하세요.",
       queued: "대기 중",
       install: "설치",
       repair: "복구",
+      repairLocal: "로컬 사본 복구",
       uninstall: "제거",
+      uninstallLocal: "로컬 사본 제거",
+      localCopyUnusable: "이 서버의 로컬 사본은 실행할 수 없습니다. 복구하거나 제거하세요.",
+      localCopyUnusableBlocked: "이 서버에서는 로컬 사본을 실행할 수 없으므로 제거만 가능합니다.",
       installing: "설치 중...",
       importBundle: "번들 가져오기",
       importDescription: "오프라인용 서명된 OCR 런타임 또는 레거시 AI 번들을 가져옵니다.",
@@ -7006,8 +7022,18 @@ export const ko: TranslationKeys = {
       MFA_EXPIRED: "인증이 만료되었습니다. 처음부터 다시 시작하세요.",
       ENGINE_UNAVAILABLE:
         "이 처리 엔진은 지금 사용할 수 없습니다. 잠시 후 다시 시도하거나 다른 도구를 선택하세요.",
+      "ai-remote-ocr-busy":
+        "원격 AI 워커의 Accurate OCR 대기열이 가득 찼습니다. 잠시 후 다시 시도하거나 워커에서 AI_REMOTE_MAX_OCR_QUEUE를 높이세요.",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR 입력이 원격 AI 워커의 픽셀 한도를 초과했습니다. 워커에서 MAX_OCR_INPUT_PIXELS를 높이세요.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR이 원격 AI 워커의 페이지 한도를 초과했습니다. 워커에서 MAX_OCR_PDF_PAGES를 높이세요.",
+      "ai-remote-payload-too-large":
+        "Accurate OCR 요청이 원격 AI 워커의 페이로드 한도를 초과했습니다. 워커에서 AI_REMOTE_MAX_REQUEST_BYTES를 높이세요.",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR 런타임을 사용할 수 없습니다. 설정 > AI 기능에서 Accurate OCR 팩을 설치하거나 업데이트한 후 다시 시도하세요.",
+        "OCR 런타임을 사용할 수 없습니다. 설정 > AI 기능에서 Accurate OCR 팩을 설치하거나 업데이트하세요. 이 서버가 원격 AI 워커를 사용하는 경우 서버 관리자에게 워커 확인을 요청한 후 다시 시도하세요.",
+      "ai-remote-unreachable":
+        "AI 워커가 응답하지 않습니다. 잠시 후 다시 시도하거나 서버 관리자에게 확인을 요청하세요.",
       STORAGE_QUOTA_EXCEEDED:
         "저장 공간이 부족합니다. 저장된 파일 일부를 삭제하거나 관리자에게 할당량 증설을 요청하세요.",
       TARGET_SIZE_EXCEEDED:
@@ -7088,6 +7114,14 @@ export const ko: TranslationKeys = {
       '{tool}에는 "{feature}" 기능이 필요합니다. 설정 → AI 기능에서 활성화하세요.',
     featureNotInstalled: '"{feature}" 기능이 설치되지 않았습니다. 설정 → AI 기능에서 활성화하세요.',
     featureIncompatible: '"{feature}" 기능은 이 서버의 하드웨어에서 실행할 수 없습니다.',
+    aiWorkerRuntimeMissing:
+      'AI 워커가 "{feature}" 기능을 실행할 수 없습니다. 서버 관리자에게 워커 확인을 요청하세요.',
+    remoteWorkerUnreachable:
+      "원격 AI 워커에 연결할 수 없습니다. 워커를 시작하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.",
+    remoteWorkerBundleMissing:
+      '원격 AI 워커에 "{feature}" 기능이 설치되어 있지 않습니다. 워커에 설치하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.',
+    remoteWorkerUnauthorized:
+      "원격 AI 워커가 AI_REMOTE_TOKEN을 거부했습니다. AI_REMOTE_TOKEN을 워커가 기대하는 토큰으로 설정하세요.",
     passwordTooShort: "비밀번호는 {minLength}자 이상이어야 합니다.",
     passwordNeedsUppercase: "비밀번호에 대문자를 포함해야 합니다.",
     passwordNeedsLowercase: "비밀번호에 소문자를 포함해야 합니다.",

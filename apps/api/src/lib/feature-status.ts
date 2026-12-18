@@ -34,6 +34,8 @@ import {
   getOcrRuntimeCapability,
   getOcrRuntimeEffectiveMemoryBytes,
   gpuMayBeAvailable,
+  hasActiveOcrRuntimeDescriptor,
+  loadOcrRuntimeTrustKeys,
   resolveAiVenvPath,
   selectOcrRuntimeTarget,
 } from "@snapotter/ai";
@@ -48,6 +50,7 @@ import {
   getRequiredBundlesForTool,
   isSafeMessageError,
   SafeError,
+  sanitizeFeatureVersion,
 } from "@snapotter/shared";
 import * as tar from "tar";
 import { REPO_ROOT } from "./api-paths.js";
@@ -57,6 +60,7 @@ import { containerMemoryLimitBytes, HR_MATTING_CPU_ESTIMATE_BYTES } from "./hq-m
 import { logger } from "./logger.js";
 import {
   safeGetRemoteAiCapabilities,
+  safeGetRemoteAiFallback,
   safeGetRemoteInstalledBundles,
   safeGetRemoteOcrRuntime,
 } from "./remote-ai.js";
@@ -302,13 +306,105 @@ export function isRemoteFeatureInstalled(bundleId: string): boolean {
   return safeGetRemoteInstalledBundles().has(bundleId);
 }
 
+export type FeatureGateReason =
+  | "not-installed"
+  | "remote-bundle-missing"
+  | "remote-unauthorized"
+  | "remote-unreachable";
+
+/**
+ * Why a bundle's work cannot run on this deployment, or null when it can.
+ * Follows the same table as runWithRemoteOffload so ingress and the bridge
+ * agree: a reachable worker without the bundle sends the job here only when
+ * AI_REMOTE_FALLBACK allows it, and a worker that does not answer is an outage
+ * rather than a missing local install. A worker that rejects AI_REMOTE_TOKEN
+ * is neither: the bridge fails that job instead of running it here, so a local
+ * install does not pass the gate (#6466). Accurate OCR walks the same table with
+ * the worker's runtime in place of a bundle, which is how runOcrRuntime
+ * decides (#6465). Reads the cached capabilities only, so callers refresh them
+ * before a decision that matters.
+ */
+export function getFeatureGateReason(
+  bundleId: string,
+  options?: { includeRemote?: boolean },
+): FeatureGateReason | null {
+  const local = isLocalFeatureInstalled(bundleId);
+  if (options?.includeRemote === false) return local ? null : "not-installed";
+  const remoteCaps = safeGetRemoteAiCapabilities();
+  if (!remoteCaps) return local ? null : "not-installed";
+  if (remoteCaps.reachable) {
+    if (isRemoteFeatureInstalled(bundleId)) return null;
+    if (safeGetRemoteAiFallback() === "none") return "remote-bundle-missing";
+    return local ? null : "not-installed";
+  }
+  if (remoteCaps.failure === "unauthorized") return "remote-unauthorized";
+  if (local && safeGetRemoteAiFallback() !== "none") return null;
+  return "remote-unreachable";
+}
+
 export function isFeatureInstalled(
   bundleId: string,
   options?: { includeRemote?: boolean },
 ): boolean {
-  if (isLocalFeatureInstalled(bundleId)) return true;
-  if (options?.includeRemote === false) return false;
-  return isRemoteFeatureInstalled(bundleId);
+  return getFeatureGateReason(bundleId, options) === null;
+}
+
+/**
+ * The 409 FEATURE_NOT_INSTALLED fields that explain a remote refusal to an API
+ * client. Empty for an ordinary local install, so callers spread it into the
+ * standard body without changing that shape.
+ */
+export function featureGateErrorFields(bundleId: string): {
+  compatibilityReason?: FeatureGateReason;
+  guidance?: string;
+} {
+  const reason = getFeatureGateReason(bundleId);
+  if (reason === null || reason === "not-installed") return {};
+  const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
+  const local = isLocalFeatureInstalled(bundleId);
+  if (reason === "remote-bundle-missing") {
+    return {
+      compatibilityReason: reason,
+      guidance: local
+        ? `The remote AI worker does not have the ${name} bundle, and AI_REMOTE_FALLBACK=none keeps this job off this server. Install the bundle on the worker, or set AI_REMOTE_FALLBACK=local.`
+        : `The remote AI worker does not have the ${name} bundle, and it is not installed on this server either. Install the bundle on the worker, or install it here and set AI_REMOTE_FALLBACK=local.`,
+    };
+  }
+  if (reason === "remote-unauthorized") {
+    return {
+      compatibilityReason: reason,
+      guidance:
+        "The remote AI worker rejected AI_REMOTE_TOKEN, and no AI job runs on this server while it does. Set the token the worker expects, then run it again.",
+    };
+  }
+  return {
+    compatibilityReason: reason,
+    guidance: local
+      ? "The remote AI worker is unreachable and AI_REMOTE_FALLBACK=none keeps this job off this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again."
+      : `The remote AI worker is unreachable and the ${name} bundle is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.`,
+  };
+}
+
+function remoteFeatureStateError(
+  bundleId: string,
+  reason: FeatureGateReason | null,
+): string | null {
+  if (reason === "remote-bundle-missing") {
+    if (bundleId === "ocr") {
+      return "The remote AI worker has no Accurate OCR runtime and AI_REMOTE_FALLBACK=none blocks local fallback; Fast OCR remains available";
+    }
+    const name = FEATURE_BUNDLES[bundleId]?.name ?? bundleId;
+    return `The remote AI worker does not have the ${name} bundle and AI_REMOTE_FALLBACK=none blocks local fallback`;
+  }
+  if (reason === "remote-unauthorized") {
+    return bundleId === "ocr"
+      ? "The remote AI worker rejected AI_REMOTE_TOKEN; Fast OCR remains available"
+      : "The remote AI worker rejected AI_REMOTE_TOKEN; set the token the worker expects";
+  }
+  if (reason === "remote-unreachable") {
+    return "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN";
+  }
+  return null;
 }
 
 export function isToolInstalled(toolId: string, options?: { includeRemote?: boolean }): boolean {
@@ -1068,6 +1164,8 @@ interface ManifestBundle {
   smokeImports?: string[];
   /** The bundle's x86-64 wheels need AVX; arm64 builds never do (#4680). */
   requiresAvx?: boolean;
+  /** The bundle is defined ahead of its first published archive. */
+  pendingPublication?: boolean;
 }
 
 interface Manifest {
@@ -1542,6 +1640,13 @@ export function getBundleHostUnsupportedReason(
   return null;
 }
 
+export function isBundlePendingPublication(
+  bundleId: string,
+  manifest: Manifest | null = readManifest(),
+): boolean {
+  return manifest?.bundles[bundleId]?.pendingPublication === true;
+}
+
 /**
  * Per-tool unavailability reasons for tools whose host can never satisfy their
  * runtime gate (e.g. a CPU-only container capped below HR matting's memory
@@ -1626,9 +1731,38 @@ export function getFeatureStates(): FeatureBundleState[] {
       ? `Accurate OCR requires ${requiredOcrMemoryBytes / 1024 ** 3} GiB configured memory, but this container has ${effectiveOcrMemoryBytes / 1024 ** 3} GiB; Fast OCR remains available`
       : null;
 
+  // A runtime that cannot run here still occupies the data volume, and a
+  // serving worker replaces this host's compatibility verdict below, so both
+  // facts are reported apart from it (#6522).
+  const ocrLocalInstallPresent =
+    ocrCapability.available || hasActiveOcrRuntimeDescriptor({ aiDataDir: AI_DIR });
+  let ocrTrustStoreUnusable = false;
+  try {
+    loadOcrRuntimeTrustKeys(process.env.SNAPOTTER_OCR_RUNTIME_TRUST_STORE || undefined);
+  } catch {
+    // The install route reports why; this only decides whether Repair is offered.
+    ocrTrustStoreUnusable = true;
+  }
+  // The first three mirror getOcrInstallPreflightError(). The last two are a
+  // runtime's own verdict on this host, which a reinstall would not change.
+  const ocrLocalInstallBlocked =
+    !selectedOcrTarget ||
+    (requiredOcrMemoryBytes !== null && !ocrMemoryCompatible) ||
+    ocrTrustStoreUnusable ||
+    ocrUnavailableReason === "insufficient-memory" ||
+    ocrUnavailableReason === "memory-capacity-unknown";
+
   const remoteCaps = safeGetRemoteAiCapabilities();
   const remoteBundles = remoteCaps?.reachable ? remoteCaps.bundles : null;
   const remoteOcrRuntime = safeGetRemoteOcrRuntime();
+  // Read once, so the OCR error and the tiers offered below cannot disagree.
+  const ocrGateReason = getFeatureGateReason("ocr");
+  // A runtime installed here that the remote gate refuses must not offer its
+  // tiers: ingress and the dispatcher turn those jobs away.
+  const ocrQualitiesHere =
+    ocrCapability.available && ocrGateReason === null ? ocrCapability.qualities : [];
+  const remoteOcrUnavailable =
+    remoteCaps?.reachable && !remoteOcrRuntime ? remoteCaps.ocrRuntimeUnavailable : undefined;
 
   return Object.values(FEATURE_BUNDLES).map((bundle) => {
     // The legacy ledger is authoritative for legacy bundles only. OCR v3 is
@@ -1640,8 +1774,16 @@ export function getFeatureStates(): FeatureBundleState[] {
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
     let progress: FeatureInstallProgress | null = null;
-    // Set when the remote worker's runtime is what makes Accurate OCR usable.
-    let remoteOcr: typeof remoteOcrRuntime;
+    // Set whenever the worker has a usable runtime, matching readOcrCapability()
+    // (#6481), even when a local install is queued or errored, so the version
+    // and tiers describe the runtime jobs actually use.
+    const remoteOcr = bundle.id === "ocr" ? remoteOcrRuntime : undefined;
+    // Gate token when the worker refusal is why the feature cannot run (#6482).
+    let remoteGateReason:
+      | "remote-bundle-missing"
+      | "remote-unauthorized"
+      | "remote-unreachable"
+      | null = null;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {
@@ -1654,16 +1796,13 @@ export function getFeatureStates(): FeatureBundleState[] {
         error = installError;
       }
     } else if (bundle.id === "ocr") {
-      if (ocrCapability.available) {
-        status = "installed";
-      } else if (queuedIds.has(bundle.id)) {
+      if (queuedIds.has(bundle.id)) {
         status = "queued";
       } else if (installError) {
         status = "error";
         error = installError;
-      } else if (remoteOcrRuntime) {
+      } else if (remoteOcr || ocrCapability.available) {
         status = "installed";
-        remoteOcr = remoteOcrRuntime;
       } else if (ocrCapability.status !== "missing") {
         status = "error";
         error =
@@ -1701,6 +1840,45 @@ export function getFeatureStates(): FeatureBundleState[] {
       status = "installed";
     }
 
+    const gateReason = bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id);
+    // A worker that is down or lacks the bundle (with fallback off) is why
+    // this bundle cannot run, even when it is installed on this host. An
+    // installed bundle that still cannot run reports error so callers do not
+    // treat the tool as available.
+    if (!error && (status === "not_installed" || status === "installed")) {
+      const remoteError = remoteFeatureStateError(bundle.id, gateReason);
+      if (remoteError) {
+        error = remoteError;
+        if (status === "installed") status = "error";
+        if (
+          gateReason === "remote-bundle-missing" ||
+          gateReason === "remote-unauthorized" ||
+          gateReason === "remote-unreachable"
+        ) {
+          // An uninstalled local bundle can still be installed to serve a
+          // worker outage when fallback is on, so the outage must not hide it.
+          // A rejected token blocks every AI job here, so a local install
+          // never clears it.
+          const localInstallWouldHelp =
+            gateReason === "remote-unreachable" &&
+            !isLocalFeatureInstalled(bundle.id) &&
+            safeGetRemoteAiFallback() !== "none";
+          if (!localInstallWouldHelp) remoteGateReason = gateReason;
+        }
+      }
+    } else if (
+      error &&
+      (gateReason === "remote-unauthorized" ||
+        gateReason === "remote-bundle-missing" ||
+        (gateReason === "remote-unreachable" && safeGetRemoteAiFallback() === "none"))
+    ) {
+      // No retry or repair on this host clears a rejected token, or a worker
+      // refusal while this host may never run AI jobs (fallback off), so it is
+      // reported beside the local fault, whose text stays in `error` (#6526,
+      // #6540).
+      remoteGateReason = gateReason;
+    }
+
     const manifestBundle = manifest?.bundles[bundle.id];
     const archives = manifestBundle?.archives;
     const archive =
@@ -1724,6 +1902,22 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? targetEstimate.extractedSizeEstimate
           : null;
 
+    const localOcrVersion = ocrCapability.available
+      ? (sanitizeFeatureVersion(ocrCapability.descriptor.artifact.version) ?? null)
+      : null;
+    const localBundleVersion = sanitizeFeatureVersion(installedBundle?.version) ?? null;
+    const remoteOcrVersion = sanitizeFeatureVersion(remoteOcr?.artifactVersion) ?? null;
+    const remoteBundleVersion = sanitizeFeatureVersion(remoteBundle?.version) ?? null;
+    const localInstalledVersion = bundle.id === "ocr" ? localOcrVersion : localBundleVersion;
+    const localInstallPresent =
+      bundle.id === "ocr" ? ocrLocalInstallPresent : installedBundle !== undefined;
+    const localHostUnsupportedReason = getBundleHostUnsupportedReason(bundle.id, manifest);
+    const localInstallBlocked =
+      localHostUnsupportedReason !== null || (bundle.id === "ocr" && ocrLocalInstallBlocked);
+    const remoteInstalled =
+      bundle.id === "ocr" ? remoteOcr !== undefined : remoteBundle !== undefined;
+    const remoteInstalledVersion = bundle.id === "ocr" ? remoteOcrVersion : remoteBundleVersion;
+
     const baseState: FeatureBundleState = {
       id: bundle.id,
       name: bundle.name,
@@ -1731,23 +1925,32 @@ export function getFeatureStates(): FeatureBundleState[] {
       status,
       installedVersion:
         bundle.id === "ocr"
-          ? ocrCapability.available
-            ? ocrCapability.descriptor.artifact.version
-            : (remoteOcr?.artifactVersion ?? null)
-          : (installedBundle?.version ??
-            (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
+          ? (remoteOcrVersion ?? localOcrVersion)
+          : (localBundleVersion ?? (remoteBundle ? (remoteBundleVersion ?? "remote") : null)),
+      localInstalledVersion,
+      localInstallPresent,
+      localInstallBlocked,
+      remoteInstalled,
+      remoteInstalledVersion,
       estimatedSize: bundle.estimatedSize,
+      ...(manifestBundle?.pendingPublication === true ? { pendingPublication: true } : {}),
       downloadBytes,
       installedBytes,
       enablesTools: bundle.enablesTools,
       progress,
       error,
+      ...(remoteGateReason ? { compatibilityReason: remoteGateReason } : {}),
     };
 
-    const hostUnsupportedReason =
-      remoteBundle || remoteOcr ? null : getBundleHostUnsupportedReason(bundle.id, manifest);
+    // A rejected token is put right on the worker's side whatever this host
+    // can run, so it outranks the host's own reasons below (#6526).
+    const tokenRejected = remoteGateReason === "remote-unauthorized";
+    const hostUnsupportedReason = remoteBundle || remoteOcr ? null : localHostUnsupportedReason;
     const hostUnsupported = hostUnsupportedReason
-      ? { compatibility: "incompatible" as const, compatibilityReason: hostUnsupportedReason }
+      ? {
+          compatibility: "incompatible" as const,
+          compatibilityReason: tokenRejected ? remoteGateReason : hostUnsupportedReason,
+        }
       : {};
 
     if (bundle.id !== "ocr") return { ...baseState, ...hostUnsupported };
@@ -1768,7 +1971,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       };
     }
 
-    const compatibility = !ocrCapability.available
+    const localCompatibility = !ocrCapability.available
       ? ocrCapability.status === "invalid"
         ? "invalid"
         : ocrUnavailableReason === "unsupported-host" ||
@@ -1778,16 +1981,25 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? "incompatible"
           : "compatible"
       : "compatible";
+    // A reachable worker whose OCR runtime this build can't use explains a
+    // missing local install better than this host's own missing-pack reason.
+    const remoteOcrIncompatible = !ocrCapability.available && remoteOcrUnavailable;
+    const compatibility = remoteOcrIncompatible ? "incompatible" : localCompatibility;
 
     return {
       ...baseState,
       compatibility,
-      compatibilityReason: ocrUnavailableReason,
+      compatibilityReason:
+        remoteGateReason && (tokenRejected || localCompatibility === "compatible")
+          ? remoteGateReason
+          : remoteOcrIncompatible
+            ? remoteOcrIncompatible.reason
+            : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,
       healthyGeneration: ocrCapability.available ? ocrCapability.descriptor.generation : null,
-      availableQualities: ["fast", ...(ocrCapability.available ? ocrCapability.qualities : [])],
+      availableQualities: ["fast", ...ocrQualitiesHere],
       requiredMemoryBytes: requiredOcrMemoryBytes,
       effectiveMemoryBytes: effectiveOcrMemoryBytes,
       ...hostUnsupported,
