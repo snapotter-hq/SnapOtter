@@ -20,6 +20,7 @@ vi.mock("@/hooks/use-auth", () => ({ useAuth: () => ({ hasPermission }) }));
 
 import { EraseObjectSettings } from "@/components/tools/erase-object-settings";
 import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
+import { format } from "@/lib/format";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
 import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
@@ -199,6 +200,114 @@ describe("erase-object optional high-quality pack card (#4002)", () => {
 
     expect(screen.getByText("Network timeout while downloading archive")).toBeInTheDocument();
     expect(screen.queryByText("Model file missing or corrupted")).toBeNull();
+  });
+
+  it("names the worker and offers no download when the remote AI worker is unreachable", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN",
+        }),
+      ],
+      installBundle,
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnreachable)).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByTestId("eraser-install-hq")).toBeNull();
+    expect(screen.queryByText(/remote AI worker is unreachable; check/)).toBeNull();
+    expect(screen.getByTestId("erase-object-submit")).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId("eraser-quality-fast"));
+    expect(screen.getByTestId("eraser-quality-fast")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("erase-object-submit")).toBeEnabled();
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("names the rejected token and offers no download when the worker rejects AI_REMOTE_TOKEN", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+          missingDownloadBytes: 0,
+          error: "The remote AI worker rejected AI_REMOTE_TOKEN; Fast remains available",
+        }),
+      ],
+      installBundle,
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByTestId("eraser-install-hq")).toBeNull();
+    expect(screen.queryByText(/rejected AI_REMOTE_TOKEN; Fast/)).toBeNull();
+    expect(screen.getByTestId("erase-object-submit")).toBeDisabled();
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("names the missing worker pack and hides non-admin install guidance", () => {
+    hasPermission.mockReturnValue(false);
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker has no inpaint-hq bundle and AI_REMOTE_FALLBACK=none blocks local fallback",
+        }),
+      ],
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(
+      screen.getByText(
+        format(en.errors.remoteWorkerBundleMissing, {
+          feature: en.featureBundles["inpaint-hq"].name,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByText(en.features.notEnabledDescription)).toBeNull();
+    expect(screen.queryByText(/no inpaint-hq bundle/)).toBeNull();
+  });
+
+  it("keeps a local install error visible when the worker also gates the pack", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        hqBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+          error: "The remote AI worker rejected AI_REMOTE_TOKEN; Fast remains available",
+        }),
+      ],
+      errors: { "inpaint-hq": "Network timeout while downloading archive" },
+    });
+
+    renderEraserPanel();
+    fireEvent.click(screen.getByTestId("eraser-quality-hq"));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.getByText("Network timeout while downloading archive")).toBeInTheDocument();
+    expect(screen.queryByText(/rejected AI_REMOTE_TOKEN; Fast/)).toBeNull();
   });
 
   it("renders install button for admins, disables it while installing or queued, and shows non-admin guidance otherwise", () => {
