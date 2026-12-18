@@ -247,6 +247,11 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       ],
       ["offers no known quality", ocrRuntimeBlock({ qualities: ["turbo"] }), "invalid-runtime"],
       ["sends a malformed block", ocrRuntimeBlock({ models: "all" }), "invalid-runtime"],
+      [
+        "sends a blank runtime version",
+        ocrRuntimeBlock({ artifactVersion: " \u202e\n" }),
+        "invalid-runtime",
+      ],
     ])("reports why the worker's runtime is unusable when it %s", async (_name, block, reason) => {
       await fakeWorker(block);
 
@@ -287,6 +292,22 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       block.snapotterVersion = "0.0.1-other";
       await refreshRemoteAiCapabilities({ force: true });
       expect(mismatches()).toHaveLength(2);
+    });
+
+    it("bounds worker-supplied runtime version labels before they reach the card", async () => {
+      await fakeWorker(
+        ocrRuntimeBlock({
+          artifactVersion: `1.2.3\u202e\n${"v".repeat(500)}`,
+        }),
+      );
+
+      const caps = await refreshRemoteAiCapabilities({ force: true });
+
+      const version = caps?.ocrRuntime?.artifactVersion;
+      expect(version).toBeDefined();
+      expect(version?.length).toBeLessThanOrEqual(64);
+      expect(version).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(version?.startsWith("1.2.3 ")).toBe(true);
     });
 
     it("keeps a worker's odd version fields out of the log", async () => {

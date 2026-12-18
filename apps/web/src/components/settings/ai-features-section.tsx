@@ -1,4 +1,9 @@
-import type { FeatureBundleState, FeatureInstallProgress, Tool } from "@snapotter/shared";
+import {
+  type FeatureBundleState,
+  type FeatureInstallProgress,
+  sanitizeFeatureVersion,
+  type Tool,
+} from "@snapotter/shared";
 import {
   AlertTriangle,
   Clock,
@@ -519,8 +524,8 @@ function BundleCard({
   );
   const status = isQueued ? "queued" : isInstalling ? "installing" : bundle.status;
   const cancelable = status === "queued" || status === "installing";
-  const remoteInstalledVersion = bundle.remoteInstalledVersion || null;
-  const localInstalledVersion = bundle.localInstalledVersion || null;
+  const remoteInstalledVersion = sanitizeFeatureVersion(bundle.remoteInstalledVersion) ?? null;
+  const localInstalledVersion = sanitizeFeatureVersion(bundle.localInstalledVersion) ?? null;
   const servesFromWorker = bundle.remoteInstalled ?? remoteInstalledVersion !== null;
   // A local install that cannot run has no version but is still there to
   // repair or remove (#6522). Older responses omit both fields, so only a

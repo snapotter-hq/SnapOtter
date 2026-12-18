@@ -10,6 +10,25 @@ export interface FeatureBundleInfo {
 
 export type FeatureStatus = "not_installed" | "queued" | "installing" | "installed" | "error";
 
+export const FEATURE_VERSION_MAX_CHARS = 64;
+
+/**
+ * Clean a bundle or runtime version label before it is stored or displayed.
+ * Version labels come from a remote worker and from install manifests, so
+ * control and format characters (line breaks, bidi overrides, zero-width
+ * marks) are flattened to spaces and the result is capped: a bad value can't
+ * reorder, break, or flood the AI Features card. Returns undefined when no
+ * visible text remains.
+ */
+export function sanitizeFeatureVersion(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = Array.from(value.replace(/[\p{Cc}\p{Cf}\p{Cs}\s]+/gu, " ").trim())
+    .slice(0, FEATURE_VERSION_MAX_CHARS)
+    .join("")
+    .trim();
+  return cleaned || undefined;
+}
+
 export type FeatureCompatibility = "compatible" | "incompatible" | "invalid";
 
 export type OcrQualityTier = "fast" | "balanced" | "best";
