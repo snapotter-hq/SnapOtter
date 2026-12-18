@@ -6725,6 +6725,10 @@ export const zhTW: TranslationKeys = {
     featureNotInstalled: "「{feature}」功能未安裝。請在 設定 → AI功能 中啟用。",
     featureIncompatible: "「{feature}」功能無法在此伺服器的硬體上執行。",
     aiWorkerRuntimeMissing: "AI 工作程序無法執行「{feature}」功能。請伺服器管理員檢查該工作程序。",
+    remoteWorkerUnreachable:
+      "遠端 AI 工作程序無法連線。請啟動工作程序，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
+    remoteWorkerBundleMissing:
+      "遠端 AI 工作程序尚未安裝「{feature}」。請在工作程序上安裝，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
     passwordTooShort: "密碼長度至少需要 {minLength} 個字元。",
     passwordNeedsUppercase: "密碼必須包含一個大寫字母。",
     passwordNeedsLowercase: "密碼必須包含一個小寫字母。",

@@ -152,6 +152,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     expect(ocrState()).toMatchObject({
       status: "error",
       error: expect.stringMatching(/remote AI worker.*Accurate OCR.*AI_REMOTE_FALLBACK=none/),
+      compatibility: "compatible",
+      compatibilityReason: "remote-bundle-missing",
       installedVersion: "9.9.9",
       availableQualities: ["fast"],
     });
@@ -242,6 +244,8 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
     expect(ocrState()).toMatchObject({
       status: "error",
       error: expect.stringMatching(/remote AI worker is unreachable/),
+      compatibility: "compatible",
+      compatibilityReason: "remote-unreachable",
       availableQualities: ["fast"],
     });
   });
@@ -262,10 +266,33 @@ describe("OCR bundle gate with a remote AI worker (#6465)", () => {
       expect(ocrState()).toMatchObject({
         status: "not_installed",
         error: expect.stringMatching(/remote AI worker is unreachable/),
+        // With fallback on, installing the pack locally still works; only an
+        // explicit no-fallback refusal blocks the download.
+        compatibilityReason: fallback === "none" ? "remote-unreachable" : "descriptor-missing",
         availableQualities: ["fast"],
       });
     },
   );
+
+  it("keeps this host's own OCR incompatibility ahead of a worker outage", async () => {
+    vi.doMock("@snapotter/ai", async (importOriginal) => ({
+      ...(await importOriginal<typeof import("@snapotter/ai")>()),
+      getOcrRuntimeCapability: () => ({
+        ...LOCAL_MISSING,
+        reason: "unsupported-host",
+      }),
+      selectOcrRuntimeTarget: () => OCR_TARGET,
+      getOcrRuntimeEffectiveMemoryBytes: () => 16 * 1024 ** 3,
+    }));
+    const { ocrState } = await load("down");
+
+    expect(ocrState()).toMatchObject({
+      status: "not_installed",
+      error: expect.stringMatching(/remote AI worker is unreachable/),
+      compatibility: "incompatible",
+      compatibilityReason: "unsupported-host",
+    });
+  });
 
   it.each<Fallback>(["local", "none"])(
     "counts the worker's runtime as installed whatever this host has (fallback %s)",

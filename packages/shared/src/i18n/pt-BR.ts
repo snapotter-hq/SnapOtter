@@ -7230,6 +7230,10 @@ export const ptBR: TranslationKeys = {
     featureIncompatible: 'O recurso "{feature}" não pode ser executado no hardware deste servidor.',
     aiWorkerRuntimeMissing:
       "O worker de IA não consegue executar {feature}. Peça ao administrador do servidor para verificar o worker.",
+    remoteWorkerUnreachable:
+      "O worker de IA remoto está inacessível. Inicie o worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
+    remoteWorkerBundleMissing:
+      "{feature} não está instalado no worker de IA remoto. Instale-o no worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
     passwordTooShort: "A senha deve ter pelo menos {minLength} caracteres.",
     passwordNeedsUppercase: "A senha deve conter uma letra maiúscula.",
     passwordNeedsLowercase: "A senha deve conter uma letra minúscula.",

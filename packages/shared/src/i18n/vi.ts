@@ -7162,6 +7162,10 @@ export const vi: TranslationKeys = {
     featureIncompatible: 'Tính năng "{feature}" không thể chạy trên phần cứng của máy chủ này.',
     aiWorkerRuntimeMissing:
       "Worker AI không thể chạy {feature}. Hãy nhờ quản trị viên máy chủ kiểm tra worker.",
+    remoteWorkerUnreachable:
+      "Worker AI từ xa không thể truy cập. Hãy khởi động worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerBundleMissing:
+      "{feature} chưa được cài đặt trên worker AI từ xa. Hãy cài đặt nó trên worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
     passwordTooShort: "Mật khẩu phải có ít nhất {minLength} ký tự.",
     passwordNeedsUppercase: "Mật khẩu phải chứa một chữ cái viết hoa.",
     passwordNeedsLowercase: "Mật khẩu phải chứa một chữ cái viết thường.",

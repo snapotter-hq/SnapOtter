@@ -1751,6 +1751,8 @@ export function getFeatureStates(): FeatureBundleState[] {
     // (#6481), even when a local install is queued or errored, so the version
     // and tiers describe the runtime jobs actually use.
     const remoteOcr = bundle.id === "ocr" ? remoteOcrRuntime : undefined;
+    // Gate token when the worker refusal is why the feature cannot run (#6482).
+    let remoteGateReason: "remote-bundle-missing" | "remote-unreachable" | null = null;
 
     const installError = installErrors.get(bundle.id) ?? null;
     if (lock && lock.bundleId === bundle.id) {
@@ -1812,13 +1814,20 @@ export function getFeatureStates(): FeatureBundleState[] {
     // installed bundle that still cannot run reports error so callers do not
     // treat the tool as available.
     if (!error && (status === "not_installed" || status === "installed")) {
-      const remoteError = remoteFeatureStateError(
-        bundle.id,
-        bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id),
-      );
+      const gateReason = bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id);
+      const remoteError = remoteFeatureStateError(bundle.id, gateReason);
       if (remoteError) {
         error = remoteError;
         if (status === "installed") status = "error";
+        if (gateReason === "remote-bundle-missing" || gateReason === "remote-unreachable") {
+          // An uninstalled local bundle can still be installed to serve a
+          // worker outage when fallback is on, so the outage must not hide it.
+          const localInstallWouldHelp =
+            gateReason === "remote-unreachable" &&
+            !isLocalFeatureInstalled(bundle.id) &&
+            safeGetRemoteAiFallback() !== "none";
+          if (!localInstallWouldHelp) remoteGateReason = gateReason;
+        }
       }
     }
 
@@ -1863,6 +1872,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       enablesTools: bundle.enablesTools,
       progress,
       error,
+      ...(remoteGateReason ? { compatibilityReason: remoteGateReason } : {}),
     };
 
     const hostUnsupportedReason =
@@ -1909,7 +1919,9 @@ export function getFeatureStates(): FeatureBundleState[] {
       compatibility,
       compatibilityReason: remoteOcrIncompatible
         ? remoteOcrIncompatible.reason
-        : ocrUnavailableReason,
+        : localCompatibility === "compatible" && remoteGateReason
+          ? remoteGateReason
+          : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,
       missingDownloadBytes:
         compatibility !== "compatible" ? null : ocrCapability.available ? 0 : downloadBytes,

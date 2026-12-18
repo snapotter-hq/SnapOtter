@@ -7152,6 +7152,10 @@ export const ja: TranslationKeys = {
     featureIncompatible: "「{feature}」機能はこのサーバーのハードウェアでは実行できません。",
     aiWorkerRuntimeMissing:
       "AI ワーカーは {feature} を実行できません。サーバー管理者にワーカーの確認を依頼してください。",
+    remoteWorkerUnreachable:
+      "リモート AI ワーカーに接続できません。ワーカーを起動するか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
+    remoteWorkerBundleMissing:
+      "{feature} はリモート AI ワーカーにインストールされていません。ワーカーにインストールするか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
     passwordTooShort: "パスワードは{minLength}文字以上にしてください。",
     passwordNeedsUppercase: "パスワードには大文字を含める必要があります。",
     passwordNeedsLowercase: "パスワードには小文字を含める必要があります。",

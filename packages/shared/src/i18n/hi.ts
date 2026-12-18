@@ -6879,6 +6879,10 @@ export const hi: TranslationKeys = {
     featureIncompatible: '"{feature}" फीचर इस सर्वर के हार्डवेयर पर नहीं चल सकता।',
     aiWorkerRuntimeMissing:
       "AI वर्कर {feature} नहीं चला सकता। अपने सर्वर व्यवस्थापक से वर्कर की जाँच करने के लिए कहें।",
+    remoteWorkerUnreachable:
+      "दूरस्थ AI वर्कर तक पहुँचा नहीं जा सकता। वर्कर शुरू करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
+    remoteWorkerBundleMissing:
+      "{feature} दूरस्थ AI वर्कर पर इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
     passwordTooShort: "पासवर्ड कम से कम {minLength} वर्णों का होना चाहिए।",
     passwordNeedsUppercase: "पासवर्ड में एक अपरकेस अक्षर होना चाहिए।",
     passwordNeedsLowercase: "पासवर्ड में एक लोअरकेस अक्षर होना चाहिए।",

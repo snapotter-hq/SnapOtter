@@ -25,6 +25,36 @@ export function bundleDescription(
   return entry(t, bundle.id).description ?? bundle.description;
 }
 
+/** The label used when naming a bundle as something installable on a worker. */
+export function bundleFeatureLabel(
+  t: TranslationKeys,
+  bundle: Pick<BundleLabels, "id" | "name">,
+): string {
+  return bundle.id === "ocr" ? t.settings.aiFeatures.importOcr : bundleName(t, bundle);
+}
+
+/** Why the remote worker's gate refused a bundle, rather than a local install. */
+export function isRemoteGateReason(
+  reason: string | null | undefined,
+): reason is "remote-unreachable" | "remote-bundle-missing" {
+  return reason === "remote-unreachable" || reason === "remote-bundle-missing";
+}
+
+/** Localized, actionable message when the remote worker is why a bundle can't run. */
+export function remoteWorkerGateMessage(
+  t: TranslationKeys,
+  reason: string | null | undefined,
+  bundle: Pick<BundleLabels, "id" | "name">,
+): string | null {
+  if (reason === "remote-unreachable") return t.errors.remoteWorkerUnreachable;
+  if (reason === "remote-bundle-missing") {
+    return format(t.errors.remoteWorkerBundleMissing, {
+      feature: bundleFeatureLabel(t, bundle),
+    });
+  }
+  return null;
+}
+
 /**
  * The message for a 409 FEATURE_NOT_INSTALLED answer. The API names the
  * bundle by id (`feature`) and in English (`featureName`); the id wins so the
@@ -48,6 +78,11 @@ export function featureNotInstalledMessage(
   const feature = bundleName(t, { id: error.feature, name: error.featureName });
   if (error.compatibilityReason === "remote-runtime-missing") {
     return format(t.errors.aiWorkerRuntimeMissing, { feature });
+  }
+  if (error.compatibilityReason === "remote-bundle-missing") {
+    return format(t.errors.remoteWorkerBundleMissing, {
+      feature: bundleFeatureLabel(t, { id: error.feature, name: error.featureName }),
+    });
   }
   return toolName === undefined
     ? format(t.errors.featureNotInstalled, { feature })

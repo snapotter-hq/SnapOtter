@@ -115,6 +115,7 @@ describe("feature bundle gate with a remote AI worker", () => {
       .find((bundle) => bundle.id === "background-removal");
     expect(state?.status).toBe("error");
     expect(state?.error).toMatch(/remote AI worker/i);
+    expect(state?.compatibilityReason).toBe("remote-bundle-missing");
   });
 
   it("reports a worker outage instead of a missing bundle", async () => {
@@ -140,6 +141,24 @@ describe("feature bundle gate with a remote AI worker", () => {
       .find((bundle) => bundle.id === "upscale-enhance");
     expect(state?.status).toBe("not_installed");
     expect(state?.error).toMatch(/worker.*unreachable/i);
+    // Fallback is on, so installing the bundle locally still works.
+    expect(state?.compatibilityReason).toBeUndefined();
+  });
+
+  it("marks a worker outage as blocking when fallback is off and nothing is installed locally", async () => {
+    vi.stubEnv("AI_REMOTE_FALLBACK", "none");
+    const server = await startWorker(["upscale-enhance"]);
+    const { bridge, featureStatus } = await load();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+    await server.close();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const state = featureStatus
+      .getFeatureStates()
+      .find((bundle) => bundle.id === "upscale-enhance");
+    expect(state?.status).toBe("not_installed");
+    expect(state?.error).toMatch(/worker.*unreachable/i);
+    expect(state?.compatibilityReason).toBe("remote-unreachable");
   });
 
   it("keeps using a local bundle during an outage when fallback is local", async () => {
@@ -171,6 +190,11 @@ describe("feature bundle gate with a remote AI worker", () => {
 
     expect(featureStatus.getFeatureGateReason("background-removal")).toBe("remote-unreachable");
     expect(featureStatus.isToolInstalled("remove-background")).toBe(false);
+    const state = featureStatus
+      .getFeatureStates()
+      .find((bundle) => bundle.id === "background-removal");
+    expect(state?.status).toBe("error");
+    expect(state?.compatibilityReason).toBe("remote-unreachable");
   });
 
   it("accepts a bundle the reachable worker has even when this host does not", async () => {

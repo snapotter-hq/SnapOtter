@@ -7198,6 +7198,10 @@ export const sv: TranslationKeys = {
     featureIncompatible: 'Funktionen "{feature}" kan inte köras på den här serverns hårdvara.',
     aiWorkerRuntimeMissing:
       "AI-workern kan inte köra {feature}. Be serveradministratören att kontrollera workern.",
+    remoteWorkerUnreachable:
+      "Fjärr-AI-workern är inte nåbar. Starta workern eller ställ in AI_REMOTE_FALLBACK=local för att köra det på den här servern.",
+    remoteWorkerBundleMissing:
+      "{feature} är inte installerat på fjärr-AI-workern. Installera det på workern eller ställ in AI_REMOTE_FALLBACK=local för att köra det på den här servern.",
     passwordTooShort: "Lösenordet måste vara minst {minLength} tecken långt.",
     passwordNeedsUppercase: "Lösenordet måste innehålla en stor bokstav.",
     passwordNeedsLowercase: "Lösenordet måste innehålla en liten bokstav.",

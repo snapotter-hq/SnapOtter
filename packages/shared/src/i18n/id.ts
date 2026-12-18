@@ -7200,6 +7200,10 @@ export const id: TranslationKeys = {
       'Fitur "{feature}" tidak dapat dijalankan pada perangkat keras server ini.',
     aiWorkerRuntimeMissing:
       "Worker AI tidak dapat menjalankan {feature}. Minta admin server memeriksa worker.",
+    remoteWorkerUnreachable:
+      "Worker AI jarak jauh tidak dapat dijangkau. Mulai worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
+    remoteWorkerBundleMissing:
+      "{feature} tidak terinstal di worker AI jarak jauh. Instal di worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
     passwordTooShort: "Kata sandi minimal {minLength} karakter.",
     passwordNeedsUppercase: "Kata sandi harus mengandung huruf besar.",
     passwordNeedsLowercase: "Kata sandi harus mengandung huruf kecil.",
