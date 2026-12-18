@@ -449,6 +449,7 @@ describe("Accurate OCR capability with a remote AI worker", () => {
       target: `linux-amd64-cpu-py312\u202e\n${"t".repeat(500)}`,
       providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
     });
+    workerBundles = { "upscale-enhance": { version: `2.4.0\u202e\n${"b".repeat(500)}` } };
     installMissingLocalRuntime();
     const { bridge, capability, featureStatus } = await load();
     await bridge.refreshRemoteAiCapabilities({ force: true });
@@ -459,6 +460,14 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     expect(ocr?.healthyGeneration).not.toMatch(/[\p{Cc}\p{Cf}]/u);
     expect(ocr?.healthyGeneration?.startsWith("gen ")).toBe(true);
     expect(JSON.stringify(ocr)).not.toContain("g".repeat(100));
+
+    const upscale = featureStatus
+      .getFeatureStates()
+      .find((bundle) => bundle.id === "upscale-enhance");
+    expect(upscale?.installedVersion?.length).toBeLessThanOrEqual(64);
+    expect(upscale?.installedVersion).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(upscale?.installedVersion?.startsWith("2.4.0 ")).toBe(true);
+    expect(upscale?.remoteInstalledVersion).toBe(upscale?.installedVersion);
 
     const view = capability.readOcrCapability();
     expect(view.available).toBe(true);

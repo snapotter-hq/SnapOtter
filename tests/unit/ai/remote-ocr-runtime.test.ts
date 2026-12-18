@@ -282,6 +282,16 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
         }),
         "invalid-runtime",
       ],
+      [
+        "sends duplicate providers",
+        ocrRuntimeBlock({ providers: ["CPUExecutionProvider", "CPUExecutionProvider"] }),
+        "invalid-runtime",
+      ],
+      [
+        "sends providers that collapse to the same label",
+        ocrRuntimeBlock({ providers: ["CPU Execution", "CPU\u202e\nExecution"] }),
+        "invalid-runtime",
+      ],
     ])("reports why the worker's runtime is unusable when it %s", async (_name, block, reason) => {
       await fakeWorker(block);
 
@@ -564,6 +574,14 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
           ...RUNTIME_SUMMARY,
           providers: Array.from({ length: 33 }, (_, index) => `Provider${index}`),
         },
+      ],
+      [
+        "duplicate providers",
+        { ...RUNTIME_SUMMARY, providers: ["CPUExecutionProvider", "CPUExecutionProvider"] },
+      ],
+      [
+        "providers that collapse to the same label",
+        { ...RUNTIME_SUMMARY, providers: ["CPU Execution", "CPU\u202e\nExecution"] },
       ],
     ])("refuses an OCR response runtime summary with %s", async (_name, runtime) => {
       await fakeWorker(ocrRuntimeBlock(), () => ({

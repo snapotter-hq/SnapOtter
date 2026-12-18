@@ -2176,6 +2176,23 @@ describe("Composite state - getFeatureStates", () => {
     );
   });
 
+  it("bounds and flattens local bundle version labels", () => {
+    mod.markInstalled("background-removal", `3.5.0\u202e\n${"v".repeat(500)}`, ["u2net.onnx"]);
+    writeTestManifest({
+      "background-removal": { models: [{ id: "u2net", path: "u2net.onnx" }] },
+    });
+    writeFileSync(join(modelsDir, "u2net.onnx"), Buffer.alloc(100));
+    mod.invalidateCache();
+
+    const backgroundRemoval = mod
+      .getFeatureStates()
+      .find((state) => state.id === "background-removal");
+
+    const expected = `3.5.0 ${"v".repeat(58)}`;
+    expect(backgroundRemoval?.installedVersion).toBe(expected);
+    expect(backgroundRemoval?.localInstalledVersion).toBe(expected);
+  });
+
   it("installed bundle with valid models returns installed with version", () => {
     mod.markInstalled("background-removal", "3.5.0", ["u2net.onnx"]);
     writeTestManifest({
