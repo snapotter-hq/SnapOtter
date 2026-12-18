@@ -23,6 +23,11 @@ import { hasOcrRuntimeMemory, type OcrRuntimeMemoryOptions } from "./runtime-res
 
 export type { OcrRuntimeTarget } from "./runtime-index.js";
 
+/** The OCR runtime targets this SnapOtter build knows how to run. */
+export function isRemoteOcrTarget(value: unknown): value is OcrRuntimeTarget {
+  return value === "linux-amd64-cpu-py312" || value === "linux-arm64-cpu-py312";
+}
+
 export type OcrRuntimeQuality = "balanced" | "best";
 
 export const OCR_RUNTIME_PROTOCOL_VERSION = 1;

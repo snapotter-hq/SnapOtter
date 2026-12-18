@@ -10,6 +10,7 @@ import { type GpuFrameworks, SCRIPT_BUNDLE_MAP } from "./feature-gate.js";
 import { aiLog } from "./log.js";
 import {
   installedOptionalLanguages,
+  isRemoteOcrTarget,
   OCR_RUNTIME_PROTOCOL_VERSION,
   type OcrRuntimeQuality,
 } from "./runtime-state.js";
@@ -357,7 +358,7 @@ function parseRemoteOcrRuntime(
   } = block;
   const generation = sanitizeFeatureVersion(rawGeneration);
   const artifactVersion = sanitizeFeatureVersion(rawArtifactVersion);
-  const target = sanitizeFeatureVersion(rawTarget);
+  const target = isRemoteOcrTarget(rawTarget) ? rawTarget : undefined;
   const providers = parseRemoteOcrProviders(rawProviders);
   if (
     generation === undefined ||

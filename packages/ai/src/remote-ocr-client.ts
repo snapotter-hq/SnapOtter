@@ -14,7 +14,7 @@ import {
   type RemoteFrameBody,
   splitRemoteFrame,
 } from "./remote-client.js";
-import type { OcrRuntimeTarget } from "./runtime-state.js";
+import { isRemoteOcrTarget, type OcrRuntimeTarget } from "./runtime-state.js";
 
 export interface RemoteOcrRunResult {
   result: unknown;
@@ -183,11 +183,12 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
   const generation = sanitizeFeatureVersion(raw.generation);
   const artifactVersion = sanitizeFeatureVersion(raw.artifactVersion);
   const providers = parseRemoteOcrProviders(raw.providers);
+  const target = raw.target;
   if (
     generation === undefined ||
     artifactVersion === undefined ||
     providers === undefined ||
-    (raw.target !== "linux-amd64-cpu-py312" && raw.target !== "linux-arm64-cpu-py312") ||
+    !isRemoteOcrTarget(target) ||
     !isRecord(raw.models) ||
     !Object.values(raw.models).every((digest) => typeof digest === "string")
   ) {
@@ -196,7 +197,7 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
   return {
     generation,
     artifactVersion,
-    target: raw.target,
+    target,
     providers,
     models: raw.models as Record<string, string>,
   };

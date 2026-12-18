@@ -270,6 +270,11 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       ],
       ["sends a blank target", ocrRuntimeBlock({ target: " \u202e\n" }), "invalid-runtime"],
       [
+        "sends an unsupported target",
+        ocrRuntimeBlock({ target: "linux-amd64-cpu-py312 junk" }),
+        "invalid-runtime",
+      ],
+      [
         "sends a blank provider name",
         ocrRuntimeBlock({ providers: ["CUDAExecutionProvider", "\u202e\n"] }),
         "invalid-runtime",
@@ -350,11 +355,19 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       expect(version?.startsWith("1.2.3 ")).toBe(true);
     });
 
+    it("accepts either supported OCR runtime target", async () => {
+      await fakeWorker(ocrRuntimeBlock({ target: "linux-arm64-cpu-py312" }));
+
+      const caps = await refreshRemoteAiCapabilities({ force: true });
+
+      expect(caps?.ocrRuntime?.target).toBe("linux-arm64-cpu-py312");
+      expect(caps?.ocrRuntimeUnavailable).toBeUndefined();
+    });
+
     it("bounds and flattens worker-supplied runtime identifiers and providers", async () => {
       await fakeWorker(
         ocrRuntimeBlock({
           generation: `gen\u202e\n${"g".repeat(500)}`,
-          target: `linux-amd64-cpu-py312\u202e\n${"t".repeat(500)}`,
           providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
         }),
       );
@@ -362,7 +375,7 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
       const caps = await refreshRemoteAiCapabilities({ force: true });
 
       expectBoundedLabel(caps?.ocrRuntime?.generation, "gen");
-      expectBoundedLabel(caps?.ocrRuntime?.target, "linux-amd64-cpu-py312");
+      expect(caps?.ocrRuntime?.target).toBe(TARGET);
       expect(caps?.ocrRuntime?.providers).toHaveLength(1);
       expectBoundedLabel(caps?.ocrRuntime?.providers[0], "CUDAExecutionProvider");
     });
@@ -568,6 +581,7 @@ describe("Accurate OCR on the remote AI worker (issue #6351)", () => {
         { ...RUNTIME_SUMMARY, providers: ["CPUExecutionProvider", "\u202e\n"] },
       ],
       ["no providers", { ...RUNTIME_SUMMARY, providers: [] }],
+      ["an unsupported target", { ...RUNTIME_SUMMARY, target: "linux-amd64-cpu-py312 junk" }],
       [
         "too many providers",
         {
