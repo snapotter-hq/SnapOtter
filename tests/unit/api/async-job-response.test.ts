@@ -68,6 +68,7 @@ describe("job stream capability tokens", () => {
     expect(verifyJobStreamToken("job-a", undefined)).toBe(false);
     expect(verifyJobStreamToken("job-a", "")).toBe(false);
     expect(verifyJobStreamToken("job-a", `${token.slice(0, -1)}x`)).toBe(false);
+    expect(verifyJobStreamToken("job-a", "é".repeat(43))).toBe(false);
     expect(verifyJobStreamToken(undefined, token)).toBe(false);
   });
 });

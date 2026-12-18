@@ -355,6 +355,25 @@ describe("useFeaturesStore", () => {
       await promise;
     });
 
+    it("opens the install stream at the server-issued tokenized progressUrl (#6417)", async () => {
+      apiPostMock.mockResolvedValueOnce({
+        jobId: "job-cap",
+        progressUrl: "/api/v1/jobs/job-cap/progress?token=install-cap",
+      });
+
+      const promise = useFeaturesStore.getState().installBundle("test-bundle");
+
+      await vi.waitFor(() => {
+        expect(FakeEventSource.instances).toHaveLength(1);
+      });
+      expect(FakeEventSource.instances[0].url).toBe(
+        "/api/v1/jobs/job-cap/progress?token=install-cap",
+      );
+
+      FakeEventSource.instances[0].onmessage?.({ data: JSON.stringify({ phase: "complete" }) });
+      await promise;
+    });
+
     it("ignores SSE heartbeats without mutating install progress", async () => {
       apiPostMock.mockResolvedValueOnce({ jobId: "job-heartbeat" });
 

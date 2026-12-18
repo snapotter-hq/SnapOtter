@@ -6,10 +6,10 @@ import type {
 import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
-import { appUrl } from "@/lib/app-url";
 import { isRemoteGateReason } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
 import { type ByteSample, estimateRemainingMs, pushByteSample } from "@/lib/feature-eta";
+import { jobProgressUrl } from "@/lib/job-progress-url";
 
 /**
  * Every bundle a tool needs: its primary bundle plus any extras. Computed from
@@ -35,6 +35,7 @@ interface FeaturesResponse {
 interface ToolBundleInstallResult {
   bundleId: string;
   jobId?: string;
+  progressUrl?: string;
   queued?: boolean;
   skipped?: boolean;
 }
@@ -299,7 +300,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     pollRefs[bundleId] = timer;
   };
 
-  const listenToProgress = (bundleId: string, jobId: string) => {
+  const listenToProgress = (bundleId: string, jobId: string, progressUrl?: string) => {
     // One tracker per bundle: close any previous stream and stop any poll so
     // a re-POST (which the server dedups to the same job) can never leave two
     // live subscriptions whose terminal events each run the settle logic.
@@ -308,7 +309,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     stopWatchdog(bundleId);
     stopPolling(bundleId);
 
-    const es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+    const es = new EventSource(jobProgressUrl(jobId, progressUrl));
     esRefs[bundleId] = es;
 
     const armWatchdog = () => {
@@ -536,7 +537,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
       });
 
       try {
-        const result = await apiPost<{ jobId: string; queued?: boolean }>(
+        const result = await apiPost<{ jobId: string; queued?: boolean; progressUrl?: string }>(
           `/v1/admin/features/${bundleId}/install`,
           {},
         );
@@ -555,7 +556,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           });
           startPolling(bundleId);
         } else {
-          listenToProgress(bundleId, result.jobId);
+          listenToProgress(bundleId, result.jobId, result.progressUrl);
         }
       } catch (err) {
         if (epoch !== resetSeq) return;
@@ -638,7 +639,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           }
 
           if (item.jobId) {
-            listenToProgress(item.bundleId, item.jobId);
+            listenToProgress(item.bundleId, item.jobId, item.progressUrl);
           }
         }
 

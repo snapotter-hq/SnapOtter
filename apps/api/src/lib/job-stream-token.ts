@@ -2,6 +2,7 @@ import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { env } from "../config.js";
 
 const TOKEN_CONTEXT = "snapotter-job-progress-v1:";
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 
 let fallbackSecret: string | undefined;
 
@@ -28,8 +29,9 @@ export function createJobStreamToken(jobId: string): string {
 
 export function verifyJobStreamToken(jobId: unknown, token: unknown): boolean {
   if (typeof jobId !== "string" || jobId.length === 0) return false;
-  if (typeof token !== "string") return false;
-  const expected = createJobStreamToken(jobId);
-  if (token.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(token), Buffer.from(expected));
+  if (typeof token !== "string" || !TOKEN_SHAPE.test(token)) return false;
+  const expected = Buffer.from(createJobStreamToken(jobId));
+  const actual = Buffer.from(token);
+  if (expected.length !== actual.length) return false;
+  return timingSafeEqual(expected, actual);
 }
