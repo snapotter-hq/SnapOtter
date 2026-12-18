@@ -822,6 +822,72 @@ def test_a_busy_refusal_is_sent_before_the_upload_finishes(active, monkeypatch):
         _ok(results["second"])
 
 
+def _record_linger_completion(monkeypatch):
+    completed = threading.Event()
+    original = remote_server.RemoteAiRequestHandler._linger_close
+
+    def recording(handler, remaining):
+        try:
+            original(handler, remaining)
+        finally:
+            completed.set()
+
+    monkeypatch.setattr(remote_server.RemoteAiRequestHandler, "_linger_close", recording)
+    return completed
+
+
+def test_a_busy_refusal_of_a_large_upload_stops_draining_when_the_client_stalls(
+    active, monkeypatch
+):
+    monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "1")
+    monkeypatch.setattr(remote_server, "LINGER_IDLE_S", 0.2)
+    completed = _record_linger_completion(monkeypatch)
+    staged = _record_staged_files(monkeypatch)
+    with _running_server(active, monkeypatch) as server:
+        results = {}
+
+        def parked(key):
+            results[key] = _ocr_image(server, {"quality": "best", "language": "park"})
+
+        first = threading.Thread(target=parked, args=("first",), daemon=True)
+        first.start()
+        _wait_until((active.root() / "busy").exists, "the first OCR request to start")
+        second = threading.Thread(target=parked, args=("second",), daemon=True)
+        second.start()
+        _wait_until(lambda: len(staged) >= 2, "the second request to stage and queue")
+
+        head = "".join(
+            f"{line}\r\n"
+            for line in (
+                "POST /v1/ocr HTTP/1.1",
+                "Host: worker",
+                *(f"{name}: {value}" for name, value in OCR_HEADERS.items()),
+                "Content-Length: 8388608",
+                "",
+            )
+        ).encode()
+        connection = socket.create_connection(
+            ("127.0.0.1", server.server_address[1]), timeout=10
+        )
+        try:
+            connection.sendall(head + b"x" * 1024)
+            raw = b""
+            while b"\r\n\r\n" not in raw:
+                piece = connection.recv(4096)
+                assert piece
+                raw += piece
+            assert raw.split(b"\r\n", 1)[0].split(b" ")[1] == b"503"
+            # The refusal must not read all 8 MiB from a client that stalls.
+            assert completed.wait(5.0)
+        finally:
+            connection.close()
+            (active.root() / "release").write_text("go")
+            first.join(timeout=WAIT_S)
+            second.join(timeout=WAIT_S)
+        _ok(results["first"])
+        _ok(results["second"])
+
+
 def test_zero_ocr_queue_limit_is_unlimited(active, monkeypatch):
     monkeypatch.setenv("AI_REMOTE_MAX_OCR_QUEUE", "0")
     staged = _record_staged_files(monkeypatch)
