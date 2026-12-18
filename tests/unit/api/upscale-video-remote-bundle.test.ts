@@ -23,6 +23,8 @@ vi.mock("@snapotter/ai", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@snapotter/ai")>()),
   // The remote worker reports the bundle as installed.
   getRemoteInstalledBundles: () => new Set(["upscale-enhance"]),
+  // The gate only counts a worker whose capabilities probe succeeded.
+  getRemoteAiCapabilities: () => ({ reachable: true, bundles: new Set(["upscale-enhance"]) }),
 }));
 
 import {
