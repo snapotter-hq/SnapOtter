@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 497a54c0fea6
+i18n_source_hash: 791c4f384f4d
 i18n_provenance: machine
-i18n_output_hash: 68db6e75b7ab
+i18n_output_hash: ae3277c19957
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `CONCURRENT_JOBS` | `0` (auto) | Liczba zadań wsadowych uruchamianych równolegle. Ustawienie 0 włącza automatyczne wykrywanie na podstawie dostępnych rdzeni CPU. |
 | `MAX_MEGAPIXELS` | `0` (bez limitu aplikacji) | Maksymalna dozwolona rozdzielczość obrazu w megapikselach. Ustawienie 0 usuwa własny limit SnapOtter. Dekoder obrazów nadal odrzuca wszystko powyżej około 268 MP (16383 x 16383 pikseli), więc wartość powyżej 268 nie daje dodatkowego efektu. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Największy obraz, w pikselach, akceptowany przez OCR obrazów. Większe przesłanie otrzymuje `400`, zanim zadanie trafi do kolejki, a błąd podaje limit i wymiary obrazu. Ustawienie 0 usuwa limit specyficzny dla OCR; dekoder obrazów nadal odrzuca wszystko powyżej około 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Największy obraz lub maska, w pikselach, akceptowane przez Object Eraser do inpaintingu. Większe przesłanie otrzymuje `400` z `IMAGE_TOO_LARGE`, zanim zadanie trafi do kolejki, a zadanie w kolejce przekraczające limit jest odrzucane przez workera. Ustawienie 0 usuwa limit specyficzny dla inpaintingu; dekoder obrazów nadal odrzuca wszystko powyżej około 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Maksymalna liczba stron, które może wybrać żądanie OCR PDF. Większy wybór otrzymuje `400`, które nazywa limit. Ustaw 0, aby nie mieć limitu stron; limit bajtów wyjściowych i termin zadania nadal obowiązują. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Największe wejście w megapikselach, jakie skalowanie AI przyjmuje na hoście bez GPU. Skalowany wynik jest też ograniczony do 16-krotności tej wartości (domyślnie 64 MP), więc duży współczynnik skali dodatkowo obniża limit wejścia. Większy obraz jest zmniejszany przed skalowaniem; jeśli wynik nie byłby większy od oryginału, żądanie jest odrzucane. Lanczos pomija limit wejścia, ale nie limit wyniku. Ustawienie 0 oznacza brak limitu, co wymaga dużo pamięci RAM: RealESRGAN zawsze buduje wewnętrznie bufor 4x. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (bez limitu) | Limit w GB łącznego rozmiaru przesłanych plików i zapisanych wyników w przestrzeni roboczej. Po jego przekroczeniu przesyłanie i żądania narzędzi otrzymują 503, dopóki pliki nie wygasną po `FILE_MAX_AGE_HOURS`. Ustawienie 0 oznacza brak limitu; lokalny magazyn nadal odrzuca zapisy z kodem 503, gdy na dysku zostaje mniej niż 0,5 GB. Opublikowany obraz ma `0`; kompilacja ze źródeł zaczyna od 10. |
@@ -160,6 +161,37 @@ Te zmienne odczytuje sidecar Pythona. Ustaw je w środowisku kontenera (albo w `
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Tekst opisujący, czego unikać w usuniętym obszarze. Wartość domyślna odwodzi model od malowania nowego obiektu w luce. |
 | `SD15_INPAINT_SEED` | `0` | Ziarno losowe. Stałe ziarno sprawia, że ten sam obraz i ta sama maska są usuwane za każdym razem tak samo. Zmień je, aby uzyskać inny wynik. |
 | `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI przy starcie, bez logowania administratora. Ustaw `all` lub listę identyfikatorów oddzielonych przecinkami z [tabeli pakietów](/pl/api/ai#feature-bundles). Nieznany identyfikator zatrzymuje start, a pakiet już zainstalowany jest pomijany przy następnym starcie. Aby zainstalować jednorazowo na działającym serwerze, uruchom `snapotter-features preload --bundles all` w kontenerze. |
+
+### Zdalny worker AI {#remote-ai-worker}
+
+Mały serwer, taki jak NAS czy mini PC, może przekazać wnioskowanie AI na osobną maszynę z GPU. Ta maszyna uruchamia obraz SnapOtter jako worker AI: udostępnia narzędzia AI przez HTTP i trzyma załadowane modele w pamięci między żądaniami. Nie uruchamia interfejsu webowego, Postgresa ani Redisa. Pliki opuszczają serwer SnapOtter tylko na czas trwania zadania i są usuwane na workerze, zanim wynik zostanie odesłany. Narzędzia do dokumentów zawsze działają na samym serwerze SnapOtter. Dokładny OCR działa także na workerze, gdy ma on własne dokładne środowisko OCR zainstalowane dla tej samej wersji SnapOtter.
+
+Ustaw je na serwerze SnapOtter, który wysyła zadania do workera:
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `AI_REMOTE_URL` | (puste) | Adres workera AI, na przykład `http://gpu-box.lan:13590`. Puste uruchamia każde narzędzie AI na tym serwerze. Akceptowane są tylko adresy URL http i https bez danych logowania, ciągu zapytania i fragmentu. Narzędzia AI, których pakiety są zainstalowane na workerze, są tu widoczne jako zainstalowane, więc pakiety nie muszą być także na tym serwerze. |
+| `AI_REMOTE_TOKEN` | (puste) | Wspólny sekret wysyłany do workera z każdym żądaniem. Wymagany, gdy `AI_REMOTE_URL` wskazuje na coś innego niż adres loopback. Użyj tej samej wartości co na workerze, na przykład z `openssl rand -hex 32`. Akceptowany także jako `AI_REMOTE_TOKEN_FILE` dla sekretów Dockera i Kubernetesa. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Jak długo, w milisekundach, czekać, aż worker przyjmie połączenie, zanim zostanie pominięty dla tego zadania. Wartość domyślna daje czas workerowi wybudzanemu z uśpienia przez Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Co się dzieje, gdy worker nie odpowie na czas. `local` uruchamia zadanie na tym serwerze, jeśli jego pakiet jest tu zainstalowany. `none` kończy zadanie błędem 503. Przy obu ustawieniach zadanie, którego pakiet jest zainstalowany tylko na workerze, kończy się błędem, dopóki worker jest nieosiągalny. |
+
+Ustaw je na workerze:
+
+| Zmienna | Domyślnie | Opis |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (puste) | Ustaw na `ai-worker`, aby uruchomić kontener jako worker AI zamiast aplikacji SnapOtter. Worker pomija konfigurację bazy danych, nadal stosuje `PUID` i `PGID`, przygotowuje środowisko AI, a następnie uruchamia serwer workera. Każda inna wartość zatrzymuje kontener z błędem. |
+| `AI_REMOTE_TOKEN` | (puste) | Ten sam wspólny sekret co na serwerze SnapOtter. Bez niego worker nie uruchomi się, bo nasłuchuje na wszystkich interfejsach sieciowych. |
+| `AI_REMOTE_PORT` | `13590` | Port, na którym nasłuchuje worker. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Adres, na którym worker nasłuchuje wewnątrz kontenera. Ustaw `127.0.0.1`, aby przyjmować tylko połączenia z tej samej maszyny, co znosi też wymóg tokena. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Największe żądanie w bajtach, jakie przyjmuje worker, łącznie z plikami wejściowymi. Większe żądania otrzymują błąd 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Liczba żądań Accurate OCR, które mogą czekać za tym uruchomionym na workerze. Po przekroczeniu worker odpowiada `503` przed zapisaniem przesyłki, a serwer przechodzi na własne środowisko uruchomieniowe, gdy pozwala na to `AI_REMOTE_FALLBACK`. Ustaw 0, aby nie ograniczać kolejki. |
+| `AI_PRELOAD_BUNDLES` | (puste) | Instaluje te pakiety funkcji AI na workerze, zanim zacznie przyjmować żądania, bez bazy danych i bez logowania administratora. Ustaw `all` lub listę identyfikatorów rozdzielonych przecinkami z [tabeli pakietów](/pl/api/ai#feature-bundles). Już zainstalowane pakiety są pomijane. Worker pomija `ocr`, ponieważ dokładne środowisko OCR ma własny instalator, którego to ustawienie nie uruchamia. |
+
+Aby uruchomić workera na maszynie z GPU NVIDIA, pobierz `docker/docker-compose-ai-worker.yml` z wydania, którego używasz, umieść `AI_REMOTE_TOKEN` i `AI_PRELOAD_BUNDLES` w pliku `.env` obok niego i uruchom go poleceniem `docker compose -f docker-compose-ai-worker.yml up -d`. Następnie ustaw `AI_REMOTE_URL` i ten sam `AI_REMOTE_TOKEN` na serwerze SnapOtter i uruchom go ponownie. Worker odpowiada na `GET /livez` bez tokena i z tego korzysta jego kontrola stanu.
+
+Worker komunikuje się nieszyfrowanym HTTP. Trzymaj go w zaufanej sieci lub VPN albo postaw przed nim reverse proxy z TLS i nigdy nie publikuj jego portu w internecie.
+
+**Wake-on-LAN.** Worker, który usypia między zadaniami, może zostać wybudzony przez pierwsze żądanie. Włącz Wake-on-LAN w firmware i systemie operacyjnym workera i niech router lub małe narzędzie wyśle magic packet, gdy nadejdzie ruch na adres workera. SnapOtter czeka na odpowiedź workera do `AI_REMOTE_CONNECT_TIMEOUT_MS`. Zwiększ tę wartość, jeśli maszyna dłużej się wybudza, i zostaw `AI_REMOTE_FALLBACK` na `local`, jeśli zadania mają działać także wtedy, gdy worker śpi lub jest wyłączony.
 
 ### Silniki {#engines}
 

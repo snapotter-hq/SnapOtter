@@ -1840,6 +1840,7 @@ describe("user files route logic", () => {
 
           expect(reply.statusCode, c.label).toBe(200);
           expect(reply.headers["content-type"], c.label).toBe(c.expectedType);
+          expect(reply.headers["cache-control"], c.label).toBe("private, max-age=86400, immutable");
           expect(Buffer.isBuffer(reply.payload), c.label).toBe(true);
           expect(mocks.saveThumbnail, c.label).toHaveBeenCalledWith(
             c.row.storedName,
@@ -2248,7 +2249,7 @@ describe("user files route logic", () => {
 
           expect(reply.statusCode, c.label).toBe(200);
           expect(reply.headers["content-type"], c.label).toBe(c.expectedType);
-          expect(reply.headers["cache-control"], c.label).toBe("public, max-age=86400, immutable");
+          expect(reply.headers["cache-control"], c.label).toBe("private, max-age=86400, immutable");
           expect(reply.payload, c.label).toBe(c.cached);
           expect(mocks.readStoredFile, c.label).not.toHaveBeenCalled();
         }

@@ -23,8 +23,9 @@ test.describe("Section URLs", () => {
       // HomePage applies the ?section filter, then replaces the URL with "/"
       // so a refresh or back navigation doesn't re-select the tab.
       await expect(page).toHaveURL("/");
-      await expect(page.getByRole("button", { name: new RegExp(`^${tab}`) }).first()).toHaveClass(
-        /bg-primary/,
+      await expect(page.getByRole("tab", { name: new RegExp(`^${tab}`) }).first()).toHaveAttribute(
+        "aria-selected",
+        "true",
       );
     });
   }

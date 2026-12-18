@@ -10944,6 +10944,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10966,6 +10967,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11000,6 +11003,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11389,8 +11393,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: Vrai lorsque le bundle est défini avant sa première archive publiée. Les demandes d'installation sont refusées avec 409 tant qu'il n'est pas publié.
                         downloadBytes:
                           type:
                             - integer
@@ -11407,12 +11428,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon.
+                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon. La raison d'un worker distant peut toujours apparaître dans `compatibilityReason` quand `compatibility` vaut compatible ou incompatible, ou quand un bundle hérité omet `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Pourquoi le bundle est incompatible, par exemple cpu-no-avx quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas. Omis pour les bundles hérités compatibles.
+                          description: Pourquoi le bundle ne peut pas s'exécuter ou s'installer ici. Les raisons de l'hôte sont `cpu-no-avx` quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas, ainsi que les raisons du runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` et `unsupported-host`. Les conditions de blocage du worker distant sont `remote-unauthorized` quand le worker a rejeté `AI_REMOTE_TOKEN`, `remote-unreachable` quand le worker n'a pas répondu et qu'une installation locale n'aiderait pas, et `remote-bundle-missing` quand il manque le bundle au worker (pour OCR, le runtime OCR) et que `AI_REMOTE_FALLBACK=none`. Les raisons du runtime OCR du worker sont `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` ou `remote-ocr-version-mismatch`. Les conditions de blocage du worker peuvent apparaître quand `compatibility` vaut compatible ou est omis, et `remote-unauthorized` peut remplacer une raison de l'hôte quand `compatibility` vaut incompatible ou invalid. Les raisons du runtime OCR du worker apparaissent quand `compatibility` vaut incompatible. Omis pour les bundles hérités compatibles sauf si une raison du worker s'applique.
                         selectedTarget:
                           type:
                             - string
@@ -11479,6 +11500,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11746,7 +11772,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Un bundle requis par l''outil ne peut pas être installé sur cet hôte : le runtime OCR n''est pas pris en charge, ou le bundle nécessite AVX et ce processeur ne l''a pas (code FEATURE_CPU_UNSUPPORTED). Rien n''est mis en file d''attente.'
+          description: 'Un bundle requis par l''outil ne peut pas être installé : il n''est pas encore publié, le runtime OCR n''est pas pris en charge sur cet hôte, ou le bundle nécessite AVX et ce processeur ne l''a pas (code FEATURE_CPU_UNSUPPORTED). Rien n''est mis en file d''attente.'
           content:
             application/json:
               schema:
@@ -11819,7 +11845,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Bundle déjà installé, runtime OCR non pris en charge sur cet hôte, ou le bundle nécessite AVX et ce processeur ne l'a pas (code FEATURE_CPU_UNSUPPORTED, refusé avant tout téléchargement)
+          description: Bundle déjà installé, bundle pas encore publié, runtime OCR non pris en charge sur cet hôte, ou le bundle nécessite AVX et ce processeur ne l'a pas (code FEATURE_CPU_UNSUPPORTED). Les installations non publiées et non prises en charge par AVX sont refusées avant tout téléchargement
           content:
             application/json:
               schema:
@@ -42974,6 +43000,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 4ba0f40379a3
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: c69ecbca8447
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42983,13 +43013,13 @@ x-i18n:
       provenance: machine
       outputHash: 640b32cb0714
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: '916467897608'
+      outputHash: 659975c7b84a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 19485d613dd7
+      outputHash: a19716b258bb
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43091,9 +43121,9 @@ x-i18n:
       provenance: machine
       outputHash: 52d84442c379
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 0f68ab836632
+      outputHash: ff875020b175
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43127,9 +43157,9 @@ x-i18n:
       provenance: machine
       outputHash: d211668a7f9b
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: b1e8acc7eb57
+      outputHash: d2ef13c760db
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

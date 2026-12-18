@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { gpuMayBeAvailable, inpaint } from "@snapotter/ai";
+import { assertInpaintInputWithinPixelLimit, gpuMayBeAvailable, inpaint } from "@snapotter/ai";
 import {
   FEATURE_BUNDLES,
   getBundleForTool,
   hasServerErrorStatus,
   isToolInputError,
   TOOL_BUNDLE_MAP,
+  toolInputErrorCode,
 } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { enqueueToolJob, insertToolJobAlias } from "../../jobs/enqueue.js";
 import {
   INVALID_CLIENT_JOB_ID_ERROR,
@@ -21,7 +23,11 @@ import {
 import { assertSingleFrameFor } from "../../lib/animated-image.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { stripInternalPaths } from "../../lib/errors.js";
-import { isFeatureInstalled, isToolInstalled } from "../../lib/feature-status.js";
+import {
+  featureGateErrorFields,
+  isFeatureInstalled,
+  isToolInstalled,
+} from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { createUniqueNamer } from "../../lib/filename.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
@@ -60,6 +66,24 @@ const settingsSchema = z.object({
 });
 
 const HQ_BUNDLE_ID = "inpaint-hq";
+
+async function rejectOversizedInpaintInput(
+  imageBuffer: Buffer,
+  maskBuffer: Buffer,
+  reply: FastifyReply,
+): Promise<FastifyReply | null> {
+  try {
+    await assertInpaintInputWithinPixelLimit(imageBuffer, maskBuffer, env.MAX_INPAINT_INPUT_PIXELS);
+  } catch (err) {
+    if (!isToolInputError(err)) throw err;
+    const code = toolInputErrorCode(err);
+    return reply.status(400).send({
+      error: err.message,
+      ...(code ? { code } : {}),
+    });
+  }
+  return null;
+}
 
 /**
  * Object eraser / inpainting route.
@@ -210,6 +234,7 @@ export function registerEraseObject(app: FastifyInstance) {
             feature: TOOL_BUNDLE_MAP[toolId],
             featureName: bundle?.name ?? toolId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
           });
         }
 
@@ -224,6 +249,7 @@ export function registerEraseObject(app: FastifyInstance) {
             feature: HQ_BUNDLE_ID,
             featureName: hqBundle?.name ?? "High-Quality Inpainting",
             estimatedSize: hqBundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(HQ_BUNDLE_ID),
           });
         }
 
@@ -250,6 +276,12 @@ export function registerEraseObject(app: FastifyInstance) {
           quality = detected.quality ?? quality;
         }
 
+        // Refuse an over-limit upload before the decoders touch it (#6431).
+        const preRejected = await rejectOversizedInpaintInput(imageBuffer, maskBuffer, reply);
+        if (preRejected) return preRejected;
+
+        const maxPixels =
+          env.MAX_INPAINT_INPUT_PIXELS > 0 ? env.MAX_INPAINT_INPUT_PIXELS : undefined;
         try {
           const preparedImage = await prepareRouteImage(
             imageBuffer,
@@ -259,6 +291,7 @@ export function registerEraseObject(app: FastifyInstance) {
               log: request.log,
               signal: clientDisconnectSignal(reply),
               rewriteFilenameToPng: true,
+              maxPixels,
             },
           );
           imageBuffer = preparedImage.buffer;
@@ -275,6 +308,7 @@ export function registerEraseObject(app: FastifyInstance) {
             {
               log: request.log,
               signal: clientDisconnectSignal(reply),
+              maxPixels,
             },
           );
           maskBuffer = preparedMask.buffer;
@@ -283,6 +317,9 @@ export function registerEraseObject(app: FastifyInstance) {
           const err = normalizeOperationalWriteError(rawErr);
           if (err instanceof InputValidationError) {
             return reply.status(400).send({ error: err.message });
+          }
+          if (isToolInputError(err) && toolInputErrorCode(err) === "IMAGE_TOO_LARGE") {
+            return reply.status(400).send({ error: err.message, code: "IMAGE_TOO_LARGE" });
           }
           if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
           if (!isToolInputError(err)) {
@@ -293,6 +330,11 @@ export function registerEraseObject(app: FastifyInstance) {
             details: stripInternalPaths(err instanceof Error ? err.message : "Unknown error"),
           });
         }
+
+        // Check the prepared dimensions too: SVG rasterization or orientation
+        // can change the pixel count the sidecar would receive.
+        const preparedRejected = await rejectOversizedInpaintInput(imageBuffer, maskBuffer, reply);
+        if (preparedRejected) return preparedRejected;
 
         if (disconnect.clientGone()) {
           await disconnect.settleAbandoned({
@@ -392,6 +434,8 @@ registerAiJobHandler(
       const format = settings.format;
       const quality = settings.quality;
 
+      await assertInpaintInputWithinPixelLimit(input, maskBuffer, env.MAX_INPAINT_INPUT_PIXELS);
+
       let resultBuffer: Buffer;
       try {
         resultBuffer = await inpaint(
@@ -400,7 +444,7 @@ registerAiJobHandler(
           ctx.scratchDir,
           (percent, stage) => ctx.report(percent, stage),
           settings.qualityMode,
-          { signal: ctx.signal },
+          { signal: ctx.signal, maxPixels: env.MAX_INPAINT_INPUT_PIXELS },
         );
       } catch (err) {
         const classifiedInput = await asInputErrorIfUndecodable(input, err);

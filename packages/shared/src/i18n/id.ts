@@ -6450,11 +6450,30 @@ export const id: TranslationKeys = {
       statusStale: "Gagal memperbarui status paket. Daftar di bawah mungkin sudah tidak terbaru.",
       sizeOnDisk: "{size} di disk",
       installed: "Terinstal",
+      installedOnWorker: "Terinstal di worker AI",
+      localVersion: "Versi lokal: {version}",
+      workerVersion: "Versi worker: {version}",
       notInstalled: "Belum terinstal",
+      notPublished: "Belum diterbitkan",
+      remoteOcrVersionMismatch:
+        "Runtime OCR akurat di worker AI dibuat untuk versi SnapOtter yang berbeda. Instal ulang OCR akurat di worker.",
+      remoteOcrNotInstalled:
+        "Worker AI belum memiliki OCR akurat yang terinstal. Instal di worker.",
+      remoteOcrInvalidRuntime:
+        "Runtime OCR akurat di worker AI tidak valid. Instal ulang OCR akurat di worker.",
+      remoteOcrUnsupportedHost: "OCR akurat memerlukan host Linux yang didukung.",
+      remoteOcrProbeFailed:
+        "Worker AI tidak dapat memeriksa runtime OCR akuratnya. Periksa worker dan coba lagi.",
       queued: "Dalam antrean",
       install: "Instal",
       repair: "Perbaiki",
+      repairLocal: "Perbaiki salinan lokal",
       uninstall: "Hapus",
+      uninstallLocal: "Hapus salinan lokal",
+      localCopyUnusable:
+        "Salinan lokal di server ini tidak dapat berjalan. Perbaiki atau hapus salinan tersebut.",
+      localCopyUnusableBlocked:
+        "Server ini tidak dapat menjalankan salinan lokal, jadi salinan tersebut hanya dapat dihapus.",
       installing: "Menginstal...",
       importBundle: "Impor Bundel",
       importDescription:
@@ -7114,8 +7133,18 @@ export const id: TranslationKeys = {
       MFA_EXPIRED: "Verifikasi Anda telah kedaluwarsa. Mulai lagi.",
       ENGINE_UNAVAILABLE:
         "Mesin pemrosesan ini sedang tidak tersedia. Coba lagi sebentar lagi, atau pilih alat lain.",
+      "ai-remote-ocr-busy":
+        "Antrean Accurate OCR worker AI jarak jauh sudah penuh. Coba lagi sebentar lagi atau naikkan AI_REMOTE_MAX_OCR_QUEUE di worker.",
+      "ai-remote-ocr-input-too-large":
+        "Input Accurate OCR melampaui batas piksel worker AI jarak jauh. Naikkan MAX_OCR_INPUT_PIXELS di worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR melampaui batas halaman worker AI jarak jauh. Naikkan MAX_OCR_PDF_PAGES di worker.",
+      "ai-remote-payload-too-large":
+        "Permintaan Accurate OCR melampaui batas payload worker AI jarak jauh. Naikkan AI_REMOTE_MAX_REQUEST_BYTES di worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI, lalu coba lagi.",
+        "Runtime OCR tidak tersedia. Instal atau perbarui paket OCR Accurate di Pengaturan > Fitur AI. Jika server ini menggunakan worker AI jarak jauh, minta admin server memeriksanya, lalu coba lagi.",
+      "ai-remote-unreachable":
+        "Worker AI tidak merespons. Coba lagi sebentar lagi, atau minta admin server memeriksanya.",
       STORAGE_QUOTA_EXCEEDED:
         "Ruang penyimpanan Anda habis. Hapus beberapa file tersimpan atau minta admin menaikkan kuota Anda.",
       TARGET_SIZE_EXCEEDED:
@@ -7198,6 +7227,14 @@ export const id: TranslationKeys = {
     featureNotInstalled: 'Fitur "{feature}" belum terpasang. Aktifkan di Pengaturan → Fitur AI.',
     featureIncompatible:
       'Fitur "{feature}" tidak dapat dijalankan pada perangkat keras server ini.',
+    aiWorkerRuntimeMissing:
+      "Worker AI tidak dapat menjalankan {feature}. Minta admin server memeriksa worker.",
+    remoteWorkerUnreachable:
+      "Worker AI jarak jauh tidak dapat dijangkau. Mulai worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
+    remoteWorkerBundleMissing:
+      "{feature} tidak terinstal di worker AI jarak jauh. Instal di worker, atau setel AI_REMOTE_FALLBACK=local untuk menjalankannya di server ini.",
+    remoteWorkerUnauthorized:
+      "Worker AI jarak jauh menolak AI_REMOTE_TOKEN. Setel AI_REMOTE_TOKEN ke token yang diharapkan worker.",
     passwordTooShort: "Kata sandi minimal {minLength} karakter.",
     passwordNeedsUppercase: "Kata sandi harus mengandung huruf besar.",
     passwordNeedsLowercase: "Kata sandi harus mengandung huruf kecil.",

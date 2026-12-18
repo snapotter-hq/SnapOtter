@@ -5,7 +5,7 @@ import {
   createShareToken,
   hashSharePassword,
   hashShareToken,
-  isResultSharingEnabled,
+  isResultSharingEnabledFor,
   isShareFilename,
   isSharePasswordAllowed,
   isShareTokenShape,
@@ -101,7 +101,11 @@ describe("share filenames", () => {
   });
 });
 
-describe("restricted anonymous instances", () => {
+describe("isResultSharingEnabledFor", () => {
+  const anonymousUser = { id: "anonymous", role: "user" };
+  const signedInUser = { id: "user-1", role: "user" };
+  const adminUser = { id: "admin-1", role: "admin" };
+
   const saved = {
     authEnabled: env.AUTH_ENABLED,
     authMode: env.AUTH_MODE,
@@ -114,38 +118,48 @@ describe("restricted anonymous instances", () => {
     env.ANONYMOUS_ROLE = saved.anonymousRole;
   });
 
-  it("allows sharing when auth is required", () => {
+  it("refuses sharing for a restricted anonymous user when auth is off", () => {
+    env.AUTH_ENABLED = false;
+    env.AUTH_MODE = "disabled";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isResultSharingEnabledFor(anonymousUser)).toBe(false);
+    expect(isResultSharingEnabledFor(null)).toBe(false);
+  });
+
+  it("allows sharing for the admin anonymous role when auth is off", () => {
+    env.AUTH_ENABLED = false;
+    env.AUTH_MODE = "disabled";
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isResultSharingEnabledFor({ id: "anonymous", role: "admin" })).toBe(true);
+    expect(isResultSharingEnabledFor(null)).toBe(true);
+  });
+
+  it("keeps sharing for a signed-in session on an optional-auth restricted instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isResultSharingEnabledFor(anonymousUser)).toBe(false);
+    // A route with no resolved user is still the anonymous visitor on an
+    // optional-auth instance.
+    expect(isResultSharingEnabledFor(null)).toBe(false);
+    expect(isResultSharingEnabledFor(signedInUser)).toBe(true);
+    expect(isResultSharingEnabledFor(adminUser)).toBe(true);
+  });
+
+  it("allows sharing for the admin anonymous role on an optional-auth instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isResultSharingEnabledFor(null)).toBe(true);
+    expect(isResultSharingEnabledFor({ id: "anonymous", role: "admin" })).toBe(true);
+  });
+
+  it("allows sharing for any signed-in user when auth is required", () => {
     env.AUTH_ENABLED = true;
     env.AUTH_MODE = "required";
     env.ANONYMOUS_ROLE = "user";
-    expect(isResultSharingEnabled()).toBe(true);
-  });
-
-  it("allows sharing for the admin anonymous role", () => {
-    env.AUTH_ENABLED = false;
-    env.AUTH_MODE = "disabled";
-    env.ANONYMOUS_ROLE = "admin";
-    expect(isResultSharingEnabled()).toBe(true);
-  });
-
-  it("refuses sharing for a restricted anonymous role", () => {
-    env.AUTH_ENABLED = false;
-    env.AUTH_MODE = "disabled";
-    env.ANONYMOUS_ROLE = "user";
-    expect(isResultSharingEnabled()).toBe(false);
-  });
-
-  it("refuses sharing for a restricted role on an optional-auth instance", () => {
-    env.AUTH_ENABLED = true;
-    env.AUTH_MODE = "optional";
-    env.ANONYMOUS_ROLE = "user";
-    expect(isResultSharingEnabled()).toBe(false);
-  });
-
-  it("allows sharing for the admin role on an optional-auth instance", () => {
-    env.AUTH_ENABLED = true;
-    env.AUTH_MODE = "optional";
-    env.ANONYMOUS_ROLE = "admin";
-    expect(isResultSharingEnabled()).toBe(true);
+    expect(isResultSharingEnabledFor(signedInUser)).toBe(true);
+    expect(isResultSharingEnabledFor(adminUser)).toBe(true);
+    expect(isResultSharingEnabledFor(null)).toBe(true);
   });
 });

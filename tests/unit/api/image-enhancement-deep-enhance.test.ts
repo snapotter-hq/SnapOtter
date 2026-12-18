@@ -48,6 +48,7 @@ vi.mock("@snapotter/ai", () => ({
 // Force the deep-enhance branch to run: the model reads as installed, so the
 // only way into the catch is a pass that started and broke.
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   getFirstMissingBundleForTool: vi.fn(() => null),
   isToolInstalled: vi.fn(() => true),
 }));

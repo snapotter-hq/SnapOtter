@@ -6460,11 +6460,28 @@ export const tr: TranslationKeys = {
       statusStale: "Paket durumu yenilenemedi. Aşağıdaki liste güncel olmayabilir.",
       sizeOnDisk: "diskte {size}",
       installed: "Kurulu",
+      installedOnWorker: "AI çalışanında kurulu",
+      localVersion: "Yerel sürüm: {version}",
+      workerVersion: "Çalışan sürümü: {version}",
       notInstalled: "Kurulu değil",
+      notPublished: "Henüz yayımlanmadı",
+      remoteOcrVersionMismatch:
+        "AI çalışanının Hassas OCR çalışma zamanı farklı bir SnapOtter sürümü için oluşturuldu. Hassas OCR'ı çalışanda yeniden yükleyin.",
+      remoteOcrNotInstalled: "AI çalışanında Hassas OCR yüklü değil. Çalışana yükleyin.",
+      remoteOcrInvalidRuntime:
+        "AI çalışanının Hassas OCR çalışma zamanı geçersiz. Hassas OCR'ı çalışanda yeniden yükleyin.",
+      remoteOcrUnsupportedHost: "Hassas OCR desteklenen bir Linux ana makinesi gerektirir.",
+      remoteOcrProbeFailed:
+        "AI çalışanı Hassas OCR çalışma zamanını inceleyemedi. Çalışanı kontrol edip tekrar deneyin.",
       queued: "Sırada",
       install: "Kur",
       repair: "Onar",
+      repairLocal: "Yerel kopyayı onar",
       uninstall: "Kaldır",
+      uninstallLocal: "Yerel kopyayı kaldır",
+      localCopyUnusable: "Bu sunucudaki yerel kopya çalıştırılamıyor. Onarın veya kaldırın.",
+      localCopyUnusableBlocked:
+        "Bu sunucu yerel bir kopyayı çalıştıramaz, bu yüzden yalnızca kaldırılabilir.",
       installing: "Kuruluyor...",
       importBundle: "Paket İçe Aktar",
       importDescription:
@@ -7122,8 +7139,18 @@ export const tr: TranslationKeys = {
       MFA_EXPIRED: "Doğrulamanızın süresi doldu. Baştan başlayın.",
       ENGINE_UNAVAILABLE:
         "Bu işleme motoru şu anda kullanılamıyor. Birazdan tekrar deneyin veya başka bir araç seçin.",
+      "ai-remote-ocr-busy":
+        "Uzak AI worker'ının Accurate OCR kuyruğu dolu. Biraz sonra yeniden deneyin veya worker üzerinde AI_REMOTE_MAX_OCR_QUEUE değerini artırın.",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR girdisi uzak AI worker'ının piksel sınırını aştı. Worker üzerinde MAX_OCR_INPUT_PIXELS değerini artırın.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR uzak AI worker'ının sayfa sınırını aştı. Worker üzerinde MAX_OCR_PDF_PAGES değerini artırın.",
+      "ai-remote-payload-too-large":
+        "Accurate OCR isteği uzak AI worker'ının yük sınırını aştı. Worker üzerinde AI_REMOTE_MAX_REQUEST_BYTES değerini artırın.",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin, sonra tekrar deneyin.",
+        "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin. Bu sunucu uzak bir AI çalışanı kullanıyorsa sunucu yöneticinizden onu kontrol etmesini isteyin, sonra tekrar deneyin.",
+      "ai-remote-unreachable":
+        "AI çalışanı yanıt vermiyor. Birazdan tekrar deneyin veya sunucu yöneticinizden onu kontrol etmesini isteyin.",
       STORAGE_QUOTA_EXCEEDED:
         "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
       TARGET_SIZE_EXCEEDED:
@@ -7203,6 +7230,14 @@ export const tr: TranslationKeys = {
     featureNotInstalled:
       '"{feature}" özelliği yüklü değil. Ayarlar → AI Özellikleri bölümünden etkinleştirin.',
     featureIncompatible: '"{feature}" özelliği bu sunucunun donanımında çalıştırılamıyor.',
+    aiWorkerRuntimeMissing:
+      "AI çalışanı {feature} özelliğini çalıştıramıyor. Sunucu yöneticinizden çalışanı kontrol etmesini isteyin.",
+    remoteWorkerUnreachable:
+      "Uzak AI çalışanına ulaşılamıyor. Çalışanı başlatın veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerBundleMissing:
+      "{feature} uzak AI çalışanında yüklü değil. Çalışana yükleyin veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerUnauthorized:
+      "Uzak AI çalışanı AI_REMOTE_TOKEN değerini reddetti. AI_REMOTE_TOKEN değerini çalışanın beklediği belirtece ayarlayın.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

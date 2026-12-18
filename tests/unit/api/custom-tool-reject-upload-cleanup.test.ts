@@ -62,6 +62,7 @@ vi.mock("../../../apps/api/src/lib/hq-memory-gate.js", async (importOriginal) =>
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   getFirstMissingBundleForTool: vi.fn(() => "face-restoration"),
   isFeatureInstalled: mocks.isFeatureInstalled,
   isToolInstalled: mocks.isToolInstalled,

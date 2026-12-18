@@ -16,6 +16,7 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/lib/api", () => ({
   formatHeaders: () => new Map<string, string>(),
   parseApiError: () => "error",
+  translatedCodeMessage: () => undefined,
 }));
 
 vi.mock("@/lib/utils", async (importOriginal) => {

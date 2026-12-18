@@ -6480,11 +6480,30 @@ export const nl: TranslationKeys = {
         "De bundelstatus kon niet worden bijgewerkt. De lijst hieronder is mogelijk verouderd.",
       sizeOnDisk: "{size} op schijf",
       installed: "Geïnstalleerd",
+      installedOnWorker: "Geïnstalleerd op de AI-worker",
+      localVersion: "Lokale versie: {version}",
+      workerVersion: "Workerversie: {version}",
       notInstalled: "Niet geïnstalleerd",
+      notPublished: "Nog niet gepubliceerd",
+      remoteOcrVersionMismatch:
+        "De Accurate OCR-runtime van de AI-worker is gebouwd voor een andere SnapOtter-versie. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrNotInstalled:
+        "De AI-worker heeft Accurate OCR niet geïnstalleerd. Installeer het op de worker.",
+      remoteOcrInvalidRuntime:
+        "De Accurate OCR-runtime van de AI-worker is ongeldig. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrUnsupportedHost: "Accurate OCR vereist een ondersteunde Linux-host.",
+      remoteOcrProbeFailed:
+        "De AI-worker kon de Accurate OCR-runtime niet inspecteren. Controleer de worker en probeer het opnieuw.",
       queued: "In wachtrij",
       install: "Installeren",
       repair: "Herstellen",
+      repairLocal: "Lokale kopie herstellen",
       uninstall: "Verwijderen",
+      uninstallLocal: "Lokale kopie verwijderen",
+      localCopyUnusable:
+        "De lokale kopie op deze server kan niet worden uitgevoerd. Herstel of verwijder deze.",
+      localCopyUnusableBlocked:
+        "Deze server kan geen lokale kopie uitvoeren, dus deze kan alleen worden verwijderd.",
       installing: "Installeren...",
       importBundle: "Bundel importeren",
       importDescription:
@@ -7153,8 +7172,18 @@ export const nl: TranslationKeys = {
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
       ENGINE_UNAVAILABLE:
         "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
+      "ai-remote-ocr-busy":
+        "De Accurate OCR-wachtrij van de externe AI-worker is vol. Probeer het zo opnieuw of verhoog AI_REMOTE_MAX_OCR_QUEUE op de worker.",
+      "ai-remote-ocr-input-too-large":
+        "De invoer van Accurate OCR heeft de pixellimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_INPUT_PIXELS op de worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR heeft de paginalimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_PDF_PAGES op de worker.",
+      "ai-remote-payload-too-large":
+        "De aanvraag van Accurate OCR heeft de payloadlimiet van de externe AI-worker overschreden. Verhoog AI_REMOTE_MAX_REQUEST_BYTES op de worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies en probeer het opnieuw.",
+        "De OCR-runtime is niet beschikbaar. Installeer of werk het Accurate OCR-pakket bij in Instellingen > AI-functies. Als deze server een externe AI-worker gebruikt, vraag je serverbeheerder dan om hem te controleren en probeer het opnieuw.",
+      "ai-remote-unreachable":
+        "De AI-worker reageert niet. Probeer het zo opnieuw of vraag je serverbeheerder om hem te controleren.",
       STORAGE_QUOTA_EXCEEDED:
         "Je opslag is vol. Verwijder een paar opgeslagen bestanden of vraag een beheerder je quotum te verhogen.",
       TARGET_SIZE_EXCEEDED:
@@ -7240,6 +7269,14 @@ export const nl: TranslationKeys = {
       'De functie "{feature}" is niet geïnstalleerd. Schakel deze in via Instellingen → AI-functies.',
     featureIncompatible:
       'De functie "{feature}" kan niet worden uitgevoerd op de hardware van deze server.',
+    aiWorkerRuntimeMissing:
+      "De AI-worker kan {feature} niet uitvoeren. Vraag je serverbeheerder om de worker te controleren.",
+    remoteWorkerUnreachable:
+      "De remote AI-worker is niet bereikbaar. Start de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
+    remoteWorkerBundleMissing:
+      "{feature} is niet geïnstalleerd op de remote AI-worker. Installeer het op de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
+    remoteWorkerUnauthorized:
+      "De remote AI-worker heeft AI_REMOTE_TOKEN geweigerd. Stel AI_REMOTE_TOKEN in op het token dat de worker verwacht.",
     passwordTooShort: "Het wachtwoord moet minimaal {minLength} tekens lang zijn.",
     passwordNeedsUppercase: "Het wachtwoord moet een hoofdletter bevatten.",
     passwordNeedsLowercase: "Het wachtwoord moet een kleine letter bevatten.",

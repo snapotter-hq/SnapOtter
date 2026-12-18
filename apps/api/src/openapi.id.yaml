@@ -10940,6 +10940,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10962,6 +10963,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10996,6 +10999,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11385,8 +11389,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: True bila bundle didefinisikan sebelum arsip pertamanya diterbitkan. Permintaan pemasangan ditolak dengan 409 hingga arsip tersebut diterbitkan.
                         downloadBytes:
                           type:
                             - integer
@@ -11403,12 +11424,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Kompatibilitas host. OCR selalu melaporkannya. Bundle lama melaporkan incompatible hanya jika host ini tidak dapat menjalankannya, dan menghilangkan field ini jika tidak.
+                          description: Kompatibilitas host. OCR selalu melaporkannya. Bundle lama melaporkan incompatible hanya jika host ini tidak dapat menjalankannya, dan menghilangkan field ini jika tidak. Alasan worker jarak jauh tetap bisa muncul di `compatibilityReason` saat `compatibility` bernilai compatible atau incompatible, atau saat bundle lama menghilangkan `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Alasan bundle tidak kompatibel, misalnya cpu-no-avx saat pustaka x86-64-nya memerlukan AVX dan CPU ini tidak memilikinya. Dihilangkan untuk bundle lama yang kompatibel.
+                          description: Alasan bundle tidak dapat dijalankan atau diinstal di sini. Alasan host adalah `cpu-no-avx` saat pustaka x86-64-nya memerlukan AVX dan CPU ini tidak memilikinya, serta alasan runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, dan `unsupported-host`. Alasan gerbang worker jarak jauh adalah `remote-unauthorized` saat worker menolak `AI_REMOTE_TOKEN`, `remote-unreachable` saat worker tidak menjawab dan instalasi lokal tidak akan membantu, dan `remote-bundle-missing` saat worker tidak memiliki bundle (untuk OCR, runtime OCR) dan `AI_REMOTE_FALLBACK=none`. Alasan runtime OCR worker adalah `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, atau `remote-ocr-version-mismatch`. Alasan gerbang worker dapat muncul saat `compatibility` bernilai compatible atau dihilangkan, dan `remote-unauthorized` dapat menggantikan alasan host saat `compatibility` bernilai incompatible atau invalid. Alasan runtime OCR worker muncul saat `compatibility` bernilai incompatible. Dihilangkan untuk bundle lama yang kompatibel kecuali ada alasan worker yang berlaku.
                         selectedTarget:
                           type:
                             - string
@@ -11475,6 +11496,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11742,7 +11768,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Bundle yang diperlukan alat tidak dapat dipasang di host ini: runtime OCR tidak didukung, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED). Tidak ada yang dimasukkan ke antrean.'
+          description: 'Bundle yang diperlukan alat tidak dapat dipasang: bundle belum diterbitkan, runtime OCR tidak didukung di host ini, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED). Tidak ada yang dimasukkan ke antrean.'
           content:
             application/json:
               schema:
@@ -11835,7 +11861,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Bundle sudah terpasang, runtime OCR tidak didukung di host ini, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED, ditolak sebelum unduhan apa pun)
+          description: Bundle sudah terpasang, bundle belum diterbitkan, runtime OCR tidak didukung di host ini, atau bundle memerlukan AVX dan CPU ini tidak memilikinya (kode FEATURE_CPU_UNSUPPORTED). Pemasangan yang belum diterbitkan dan yang tidak mendukung AVX ditolak sebelum unduhan apa pun
           content:
             application/json:
               schema:
@@ -42996,6 +43022,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: b873964b7163
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 5a3897f99ae0
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -43005,13 +43035,13 @@ x-i18n:
       provenance: machine
       outputHash: 527009fa126e
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 1f04b28cdbf6
+      outputHash: da1c1824725d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: dcd31b46bb32
+      outputHash: 3fecac1e22bd
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43113,9 +43143,9 @@ x-i18n:
       provenance: machine
       outputHash: ca6f46db7e50
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 15e7435f92f6
+      outputHash: 65d94bdec748
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43149,9 +43179,9 @@ x-i18n:
       provenance: machine
       outputHash: 901f5f51d41a
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: e72674505800
+      outputHash: 78fbe913f6c7
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

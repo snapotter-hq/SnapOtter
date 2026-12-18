@@ -6,7 +6,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { formatHeaders, parseApiError } from "@/lib/api";
+import { formatHeaders, parseApiError, translatedCodeMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
@@ -1067,6 +1067,7 @@ export function usePipelineProcessor() {
               if ((body as { canceled?: boolean } | null)?.canceled === true) {
                 message = "Canceled";
               } else {
+                const code = (body as { code?: unknown } | null)?.code;
                 const parsed = parseApiError(
                   body,
                   xhr.status,
@@ -1077,7 +1078,14 @@ export function usePipelineProcessor() {
                 } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                   message = featureIncompatibleMessage(t, parsed);
                 } else {
-                  message = parsed as string;
+                  // A coded 5xx from a finished job carries server English;
+                  // translate it like the SSE path does (#6441).
+                  message =
+                    translatedCodeMessage(
+                      t,
+                      typeof code === "string" ? code : undefined,
+                      xhr.status,
+                    ) ?? (parsed as string);
                 }
               }
             } catch {
@@ -1714,7 +1722,12 @@ export function usePipelineProcessor() {
                 } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                   errorMsg = featureIncompatibleMessage(t, parsed);
                 } else {
-                  errorMsg = parsed as string;
+                  errorMsg =
+                    translatedCodeMessage(
+                      t,
+                      typeof record.code === "string" ? record.code : undefined,
+                      xhr.status,
+                    ) ?? (parsed as string);
                 }
               }
             }

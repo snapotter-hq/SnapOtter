@@ -190,6 +190,7 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
         pipelinesEnabled: false,
         apiKeysEnabled: false,
         jobHistoryEnabled: false,
+        toolPresetsEnabled: false,
       }),
     });
 
@@ -208,6 +209,7 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
     expect(result.current.pipelinesEnabled).toBe(false);
     expect(result.current.apiKeysEnabled).toBe(false);
     expect(result.current.jobHistoryEnabled).toBe(false);
+    expect(result.current.toolPresetsEnabled).toBe(false);
   });
 
   it("keeps the library flag on when the server omits it, matching older behavior", async () => {
@@ -227,6 +229,73 @@ describe("useAuth with a restricted anonymous role (#778)", () => {
     expect(result.current.pipelinesEnabled).toBe(true);
     expect(result.current.apiKeysEnabled).toBe(true);
     expect(result.current.jobHistoryEnabled).toBe(true);
+    expect(result.current.toolPresetsEnabled).toBe(true);
+  });
+
+  it("withholds tool presets for an optional-auth anonymous visitor", async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          authEnabled: true,
+          authOptional: true,
+          anonymousRole: "user",
+          anonymousPermissions: ["tools:use", "files:own", "settings:read"],
+          toolPresetsEnabled: false,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: async () => ({ error: "Not authenticated" }),
+      });
+
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useAuth } = await import("@/hooks/use-auth");
+
+    const { result } = renderHook(() => useAuth());
+    await act(async () => {});
+
+    expect(result.current.authOptional).toBe(true);
+    expect(result.current.isAnonymous).toBe(true);
+    expect(result.current.toolPresetsEnabled).toBe(false);
+  });
+
+  it("keeps tool presets for a signed-in session on an optional-auth instance", async () => {
+    fetchMock
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          authEnabled: true,
+          authOptional: true,
+          anonymousRole: "user",
+          anonymousPermissions: ["tools:use", "files:own", "settings:read"],
+          toolPresetsEnabled: true,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          user: {
+            id: "user-1",
+            username: "user",
+            role: "user",
+            permissions: ["tools:use", "files:own"],
+          },
+        }),
+      });
+
+    const { renderHook, act } = await import("@testing-library/react");
+    const { useAuth } = await import("@/hooks/use-auth");
+
+    const { result } = renderHook(() => useAuth());
+    await act(async () => {});
+
+    expect(result.current.isAuthenticated).toBe(true);
+    expect(result.current.toolPresetsEnabled).toBe(true);
   });
 
   it("hides the Settings entry when the role has no settings:read", async () => {

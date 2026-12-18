@@ -89,6 +89,191 @@ describe("embedded-lib.sh decide_run_mode", () => {
   });
 });
 
+describe("embedded-lib.sh AI worker run mode (#6352)", () => {
+  const workerCommand =
+    "/data/ai/venv/bin/python3 /app/packages/ai/python/remote_server.py --host 0.0.0.0 --port 13590";
+
+  it("is ai-worker for SNAPOTTER_ROLE=ai-worker, even with no database URLs", () => {
+    const r = runLib("decide_run_mode", { SNAPOTTER_ROLE: "ai-worker" });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("ai-worker");
+  });
+
+  it("is ai-worker for an explicit remote_server.py command", () => {
+    const r = runLib(`decide_run_mode ${workerCommand}`);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("ai-worker");
+  });
+
+  it("stays embedded for the image's own command", () => {
+    const r = runLib("decide_run_mode node --enable-source-maps dist/index.js");
+    expect(r.stdout).toBe("embedded");
+  });
+
+  it("refuses an unknown role instead of booting the full app", () => {
+    const r = runLib("decide_run_mode", { SNAPOTTER_ROLE: "gpu-worker" });
+    expect(r.status).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).toContain("SNAPOTTER_ROLE=gpu-worker is not a known role");
+  });
+
+  it("swaps only the image's default command for the worker", () => {
+    expect(runLib("ai_worker_is_default_command").status).toBe(0);
+    expect(
+      runLib("ai_worker_is_default_command node --conditions=snapotter-prod dist/index.js").status,
+    ).toBe(0);
+    expect(runLib("ai_worker_is_default_command sh").status).toBe(1);
+    expect(runLib(`ai_worker_is_default_command ${workerCommand}`).status).toBe(1);
+  });
+
+  it.each([
+    ["the --host argument", `${workerCommand}`, {}, "0.0.0.0"],
+    ["--host=", "python3 remote_server.py --host=10.0.0.5", {}, "10.0.0.5"],
+    [
+      "AI_REMOTE_HOST",
+      "python3 remote_server.py",
+      { AI_REMOTE_HOST: "192.168.1.9" },
+      "192.168.1.9",
+    ],
+    ["the script default", "python3 remote_server.py", {}, "127.0.0.1"],
+  ])("reads the bind address from %s", (_label, command, env, expected) => {
+    expect(runLib(`ai_worker_bind_host ${command}`, env).stdout).toBe(expected);
+  });
+
+  it.each([
+    ["the --port argument", `${workerCommand}`, {}, "13590"],
+    ["--port=", "python3 remote_server.py --port=9000", {}, "9000"],
+    ["AI_REMOTE_PORT", "python3 remote_server.py", { AI_REMOTE_PORT: "9100" }, "9100"],
+    ["the script default", "python3 remote_server.py", {}, "13590"],
+    [
+      "--port over AI_REMOTE_PORT",
+      "python3 remote_server.py --port 9000",
+      { AI_REMOTE_PORT: "9100" },
+      "9000",
+    ],
+  ])("reads the bind port from %s", (_label, command, env, expected) => {
+    expect(runLib(`ai_worker_bind_port ${command}`, env).stdout).toBe(expected);
+  });
+
+  it("fails cleanly when a reachable bind has no token", () => {
+    const r = runLib(`ai_worker_check_token ${workerCommand}`, { AI_REMOTE_TOKEN: "  " });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("AI_REMOTE_TOKEN is empty");
+    expect(r.stderr).toContain("AI_REMOTE_TOKEN_FILE");
+  });
+
+  it("accepts a reachable bind with a token, and a loopback bind without one", () => {
+    expect(
+      runLib(`ai_worker_check_token ${workerCommand}`, { AI_REMOTE_TOKEN: "s3cret" }).status,
+    ).toBe(0);
+    for (const host of ["127.0.0.1", "localhost", "::1", "[::1]", "LOCALHOST"]) {
+      expect(runLib(`ai_worker_check_token remote_server.py --host ${host}`).status, host).toBe(0);
+    }
+  });
+
+  it("runs the preload only when AI_PRELOAD_BUNDLES is set, and returns its status", () => {
+    expect(runLib("ai_worker_preload false").status).toBe(0);
+    expect(
+      runLib("ai_worker_preload false", { AI_PRELOAD_BUNDLES: "upscale-enhance" }).status,
+    ).toBe(1);
+    expect(runLib("ai_worker_preload true", { AI_PRELOAD_BUNDLES: "all" }).status).toBe(0);
+  });
+
+  it("forwards a stop signal to the preload and does not report success", () => {
+    // The child ignores nothing: it exits 0 on TERM, which must still not let
+    // the entrypoint go on to start the server during a docker stop.
+    const r = runLib(
+      [
+        "dir=$(mktemp -d)",
+        'mkfifo "$dir/ready"',
+        // The child opens the FIFO only after its trap is set, and the open
+        // blocks until the signaller reads it, so TERM cannot arrive early.
+        "printf '%s\\n' \"trap 'exit 0' TERM\" 'echo ready > \"$1\"' 'while :; do sleep 0.1; done' > \"$dir/child\"",
+        '( read -r _ < "$dir/ready"; kill -TERM $$ ) &',
+        'ai_worker_preload sh "$dir/child" "$dir/ready"',
+        'echo "status=$?"',
+        'rm -rf "$dir"',
+      ].join("\n"),
+      { AI_PRELOAD_BUNDLES: "upscale-enhance" },
+    );
+    expect(r.stdout).toBe("status=143");
+  });
+});
+
+describe("embedded-lib.sh AI worker state and health check (#6436)", () => {
+  let dir: string;
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "ai-worker-state-"));
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  const state = () => join(dir, "ai-worker");
+
+  it("uses a state file under /run", () => {
+    expect(runLib('printf "%s" "$AI_WORKER_STATE_FILE"').stdout).toBe("/run/snapotter-ai-worker");
+  });
+
+  it("records the worker mode and bound port, and reads the port back", () => {
+    expect(runLib(`ai_worker_state_write "${state()}" 9000`).status).toBe(0);
+    expect(readFileSync(state(), "utf8")).toBe("ai-worker 9000\n");
+    const r = runLib(`read_ai_worker_state "${state()}"`);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("9000");
+  });
+
+  it("refuses a missing or malformed worker record", () => {
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+    writeFileSync(state(), "ai-worker not-a-port\n");
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+    writeFileSync(state(), "app 1349\n");
+    expect(runLib(`read_ai_worker_state "${state()}"`).status).toBe(1);
+  });
+
+  it("warns but does not fail the boot when the record cannot be written", () => {
+    const r = runLib(`ai_worker_state_write "${join(dir, "missing", "ai-worker")}" 9000`);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toContain("WARNING: could not record the AI worker port");
+  });
+
+  const healthCases: Array<[string, string | null, Record<string, string>, string]> = [
+    ["a recorded worker", "ai-worker 9000\n", {}, "http://localhost:9000/livez"],
+    [
+      "the worker role and AI_REMOTE_PORT when no record exists",
+      null,
+      { SNAPOTTER_ROLE: "ai-worker", AI_REMOTE_PORT: "9100" },
+      "http://localhost:9100/livez",
+    ],
+    [
+      "the default worker port when no record or env port exists",
+      null,
+      { SNAPOTTER_ROLE: "ai-worker" },
+      "http://localhost:13590/livez",
+    ],
+    ["the default app URL", null, {}, "http://localhost:1349/api/v1/health"],
+    [
+      "the app PORT when no record exists",
+      null,
+      { PORT: "4321" },
+      "http://localhost:4321/api/v1/health",
+    ],
+    [
+      "the env fallback when the record is malformed",
+      "garbage\n",
+      { SNAPOTTER_ROLE: "ai-worker", AI_REMOTE_PORT: "9100" },
+      "http://localhost:9100/livez",
+    ],
+  ];
+
+  it.each(healthCases)("builds the health check URL for %s", (_label, content, env, expected) => {
+    if (content !== null) writeFileSync(state(), content);
+    const r = runLib(`AI_WORKER_STATE_FILE="${state()}"\nai_worker_healthcheck_url`, env);
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe(expected);
+  });
+});
+
 describe("embedded-lib.sh embedded_services_from_urls", () => {
   it.each([
     ["both", {}, "postgres redis"],
@@ -1374,10 +1559,38 @@ describe("entrypoint.sh uses the shared boot steps", () => {
 
   it("waits for an external Postgres in either run mode, and only then", () => {
     // An in-container Postgres is gated by its s6 readiness oneshot; an external
-    // one has no such gate, whether or not the Redis runs here.
+    // one has no such gate, whether or not the Redis runs here. An AI worker
+    // has no database at all, even when a shared .env sets DATABASE_URL (#6352).
     expect(entrypoint).toMatch(
-      /^if \[ "\$\{EMBEDDED_POSTGRES:-0\}" != "1" \] && \[ -n "\$\{DATABASE_URL:-\}" \]; then$/mu,
+      /^if \[ "\$RUN_MODE" != "ai-worker" \] && \[ "\$\{EMBEDDED_POSTGRES:-0\}" != "1" \] && \[ -n "\$\{DATABASE_URL:-\}" \]; then$/mu,
     );
+  });
+
+  it("boots an AI worker without the embedded databases (#6352)", () => {
+    expect(entrypoint).toContain('RUN_MODE="$(decide_run_mode "$@")" || exit $?');
+    expect(entrypoint).toMatch(/^resolve_file_env AI_REMOTE_TOKEN$/mu);
+    // The token check runs before the venv bootstrap and the bundle preload, so
+    // a missing secret fails in seconds instead of after a multi-GB download.
+    const tokenCheck = entrypoint.indexOf('ai_worker_check_token "$@" || exit 1');
+    const venv = entrypoint.indexOf("bootstrap_ai_venv /opt/venv");
+    const preload = entrypoint.indexOf('run_ai_worker_preload "$@" || exit $?');
+    const exec = entrypoint.indexOf('exec tini -- gosu snapotter "$@"');
+    expect(tokenCheck).toBeGreaterThanOrEqual(0);
+    expect(venv).toBeGreaterThan(tokenCheck);
+    expect(preload).toBeGreaterThan(venv);
+    expect(exec).toBeGreaterThan(preload);
+  });
+
+  it("records the worker's bound port and prints it in the banner (#6436)", () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: shell parameter expansion
+    const swap = entrypoint.indexOf('--port "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"');
+    const record = entrypoint.indexOf(
+      'ai_worker_state_write "$AI_WORKER_STATE_FILE" "$(ai_worker_bind_port "$@")"',
+    );
+    expect(swap).toBeGreaterThanOrEqual(0);
+    // Parsed after the default command is swapped in, so its --port flag counts.
+    expect(record).toBeGreaterThan(swap);
+    expect(entrypoint).toContain('"$(ai_worker_bind_host "$@")" "$(ai_worker_bind_port "$@")"');
   });
 
   it("creates /data/redis only when Redis actually runs here", () => {

@@ -6318,11 +6318,27 @@ export const th: TranslationKeys = {
       statusStale: "ไม่สามารถรีเฟรชสถานะแพ็กเกจได้ รายการด้านล่างอาจไม่เป็นปัจจุบัน",
       sizeOnDisk: "{size} บนดิสก์",
       installed: "ติดตั้งแล้ว",
+      installedOnWorker: "ติดตั้งบนเวิร์กเกอร์ AI",
+      localVersion: "เวอร์ชันในเครื่อง: {version}",
+      workerVersion: "เวอร์ชันเวิร์กเกอร์: {version}",
       notInstalled: "ยังไม่ได้ติดตั้ง",
+      notPublished: "ยังไม่ได้เผยแพร่",
+      remoteOcrVersionMismatch:
+        "รันไทม์ Accurate OCR ของเวิร์กเกอร์ AI ถูกสร้างสำหรับ SnapOtter เวอร์ชันอื่น ติดตั้ง Accurate OCR ใหม่บนเวิร์กเกอร์",
+      remoteOcrNotInstalled: "เวิร์กเกอร์ AI ยังไม่ได้ติดตั้ง Accurate OCR ติดตั้งบนเวิร์กเกอร์",
+      remoteOcrInvalidRuntime:
+        "รันไทม์ Accurate OCR ของเวิร์กเกอร์ AI ไม่ถูกต้อง ติดตั้ง Accurate OCR ใหม่บนเวิร์กเกอร์",
+      remoteOcrUnsupportedHost: "Accurate OCR ต้องใช้โฮสต์ Linux ที่รองรับ",
+      remoteOcrProbeFailed:
+        "เวิร์กเกอร์ AI ไม่สามารถตรวจสอบรันไทม์ Accurate OCR ของตนได้ ตรวจสอบเวิร์กเกอร์แล้วลองอีกครั้ง",
       queued: "อยู่ในคิว",
       install: "ติดตั้ง",
       repair: "ซ่อมแซม",
+      repairLocal: "ซ่อมแซมสำเนาในเครื่อง",
       uninstall: "ถอนการติดตั้ง",
+      uninstallLocal: "ถอนการติดตั้งสำเนาในเครื่อง",
+      localCopyUnusable: "สำเนาในเครื่องบนเซิร์ฟเวอร์นี้ไม่สามารถรันได้ ซ่อมแซมหรือถอนการติดตั้งสำเนาดังกล่าว",
+      localCopyUnusableBlocked: "เซิร์ฟเวอร์นี้ไม่สามารถรันสำเนาในเครื่องได้ จึงถอนการติดตั้งได้เท่านั้น",
       installing: "กำลังติดตั้ง...",
       importBundle: "นำเข้าชุดข้อมูล",
       importDescription: "นำเข้ารันไทม์ OCR ที่ลงนามแล้วหรือชุดข้อมูล AI แบบเดิมเพื่อใช้งานออฟไลน์",
@@ -6939,8 +6955,17 @@ export const th: TranslationKeys = {
       USER_DISABLED: "บัญชีนี้ถูกปิดใช้งาน ขอให้ผู้ดูแลเซิร์ฟเวอร์เปิดใช้งานบัญชีอีกครั้ง",
       MFA_EXPIRED: "การยืนยันตัวตนหมดอายุ เริ่มใหม่อีกครั้ง",
       ENGINE_UNAVAILABLE: "เอนจินประมวลผลนี้ไม่พร้อมใช้งานในขณะนี้ ลองอีกครั้งในอีกสักครู่ หรือเลือกเครื่องมืออื่น",
+      "ai-remote-ocr-busy":
+        "คิว Accurate OCR ของ worker AI ระยะไกลเต็มแล้ว ลองอีกครั้งในอีกสักครู่หรือเพิ่ม AI_REMOTE_MAX_OCR_QUEUE บน worker",
+      "ai-remote-ocr-input-too-large":
+        "อินพุต Accurate OCR เกินขีดจำกัดพิกเซลของเวิร์กเกอร์ AI ระยะไกล โปรดเพิ่ม MAX_OCR_INPUT_PIXELS บนเวิร์กเกอร์",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR เกินขีดจำกัดจำนวนหน้าของเวิร์กเกอร์ AI ระยะไกล โปรดเพิ่ม MAX_OCR_PDF_PAGES บนเวิร์กเกอร์",
+      "ai-remote-payload-too-large":
+        "คำขอ Accurate OCR เกินขีดจำกัดเพย์โหลดของเวิร์กเกอร์ AI ระยะไกล โปรดเพิ่ม AI_REMOTE_MAX_REQUEST_BYTES บนเวิร์กเกอร์",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR รันไทม์ไม่พร้อมใช้งาน โปรดติดตั้งหรืออัปเดตแพ็ก OCR Accurate ในการตั้งค่า > ฟีเจอร์ AI แล้วลองอีกครั้ง",
+        "OCR รันไทม์ไม่พร้อมใช้งาน โปรดติดตั้งหรืออัปเดตแพ็ก OCR Accurate ในการตั้งค่า > ฟีเจอร์ AI หากเซิร์ฟเวอร์นี้ใช้เวิร์กเกอร์ AI ระยะไกล โปรดขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบ แล้วลองอีกครั้ง",
+      "ai-remote-unreachable": "เวิร์กเกอร์ AI ไม่ตอบสนอง ลองอีกครั้งในอีกสักครู่ หรือขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบ",
       STORAGE_QUOTA_EXCEEDED: "พื้นที่จัดเก็บของคุณเต็มแล้ว ลบไฟล์ที่บันทึกไว้บางส่วน หรือขอให้ผู้ดูแลเพิ่มโควตาของคุณ",
       TARGET_SIZE_EXCEEDED: "ผลลัพธ์ไม่สามารถถึงขนาดเป้าหมายได้ เลือกขนาดเป้าหมายที่ใหญ่ขึ้นหรือคุณภาพที่ต่ำลง",
       TOO_MANY_FRAMES: "ไฟล์นี้มีเฟรมมากเกินไปที่จะประมวลผล ใช้เฟรมน้อยลงหรือภาพเคลื่อนไหวที่สั้นลง แล้วลองอีกครั้ง",
@@ -6999,6 +7024,13 @@ export const th: TranslationKeys = {
     featureNotInstalledForTool: '{tool} ต้องใช้ฟีเจอร์ "{feature}" เปิดใช้ได้ที่ ตั้งค่า → ฟีเจอร์ AI',
     featureNotInstalled: 'ยังไม่ได้ติดตั้งฟีเจอร์ "{feature}" เปิดใช้ได้ที่ ตั้งค่า → ฟีเจอร์ AI',
     featureIncompatible: 'ฟีเจอร์ "{feature}" ไม่สามารถทำงานบนฮาร์ดแวร์ของเซิร์ฟเวอร์นี้ได้',
+    aiWorkerRuntimeMissing: "เวิร์กเกอร์ AI ไม่สามารถรัน {feature} ได้ ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบเวิร์กเกอร์",
+    remoteWorkerUnreachable:
+      "เวิร์กเกอร์ AI ระยะไกลไม่สามารถเข้าถึงได้ เริ่มเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
+    remoteWorkerBundleMissing:
+      "{feature} ยังไม่ได้ติดตั้งบนเวิร์กเกอร์ AI ระยะไกล ติดตั้งบนเวิร์กเกอร์หรือตั้งค่า AI_REMOTE_FALLBACK=local เพื่อรันบนเซิร์ฟเวอร์นี้",
+    remoteWorkerUnauthorized:
+      "เวิร์กเกอร์ AI ระยะไกลปฏิเสธ AI_REMOTE_TOKEN ตั้งค่า AI_REMOTE_TOKEN เป็นโทเค็นที่เวิร์กเกอร์คาดหวัง",
     passwordTooShort: "รหัสผ่านต้องมีอย่างน้อย {minLength} ตัวอักษร",
     passwordNeedsUppercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์ใหญ่",
     passwordNeedsLowercase: "รหัสผ่านต้องมีตัวอักษรพิมพ์เล็ก",

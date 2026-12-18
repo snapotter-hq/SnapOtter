@@ -1,19 +1,31 @@
 import { env } from "../config.js";
+import { ANONYMOUS_USER_ID, isAnonymousRoleShared } from "./anonymous-user.js";
+
+export interface SurfaceIdentity {
+  id: string;
+  role: string;
+}
 
 /**
- * True on an AUTH_ENABLED=false instance whose anonymous role is not admin.
- * Every visitor is then the same synthetic user with no accountable owner, so
- * per-user surfaces that cannot be scoped must be withheld instead of exposing
- * one visitor's rows to the next (#778, #6115).
+ * True when the request runs as the synthetic anonymous user with a restricted
+ * role: auth is off, or auth is optional and nobody signed in (#778, #132,
+ * #6115, #6416). The admin anonymous role keeps the historical shared behavior,
+ * and a signed-in session on the same optional-auth instance is untouched.
  *
- * Auth-enabled instances are untouched, including the optional-auth mode: the
- * no-login restriction is the one decided in #6115. Partial test mocks without
- * AUTH_ENABLED must not look like a no-login instance, matching file-library.
+ * A public route can leave `request.user` unset: in optional mode there is no
+ * session, and in auth-off mode the hook may not have attached the synthetic
+ * user yet. Both still mean the anonymous visitor.
+ *
+ * Reads AUTH_MODE through the shared helper rather than lib/env.js: worker
+ * tests partial-mock lib/env.js, and a missing export would break callers
+ * such as file-library in a module graph that never loads the auth plugin.
  */
-export function isRestrictedNoLoginInstance(): boolean {
-  return env.AUTH_ENABLED === false && env.ANONYMOUS_ROLE !== "admin";
+export function isRestrictedAnonymousUser(user: SurfaceIdentity | null | undefined): boolean {
+  if (user) return user.id === ANONYMOUS_USER_ID && user.role !== "admin";
+  return isAnonymousRoleShared() && env.ANONYMOUS_ROLE !== "admin";
 }
 
 export const PIPELINES_DISABLED_CODE = "PIPELINES_DISABLED";
 export const API_KEYS_DISABLED_CODE = "API_KEYS_DISABLED";
 export const JOB_CONTROL_DISABLED_CODE = "JOB_CONTROL_DISABLED";
+export const TOOL_PRESETS_DISABLED_CODE = "TOOL_PRESETS_DISABLED";

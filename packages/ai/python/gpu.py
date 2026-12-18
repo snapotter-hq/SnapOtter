@@ -5,6 +5,9 @@ import json
 import os
 import subprocess
 import sys
+import threading
+
+import worker_log
 
 
 _OOM_MARKERS = (
@@ -78,6 +81,21 @@ def _is_model_load_error(err):
 def emit_info(msg):
     """Emit an informational JSON message to stderr for the bridge to capture."""
     print(json.dumps({"info": msg}), file=sys.stderr, flush=True)
+
+
+# True on a thread while it probes for the readiness payload, which no tool
+# asked for.
+_readiness_probe = threading.local()
+
+
+def _log(line):
+    """Write a probe diagnostic to the process's own log.
+
+    Not sys.stderr: the remote worker points that at a running tool's capture
+    pipe, and it probes for /v1/capabilities while another request's tool
+    holds it.
+    """
+    worker_log.write(line + "\n")
 
 
 def _nvidia_smi_gpu_name():
@@ -167,9 +185,8 @@ def gpu_available():
     # resolving libcuda on otherwise valid CPU-only hosts).
     gpu_name = _nvidia_smi_gpu_name()
     if gpu_name:
-        print(f"[gpu] nvidia-smi found GPU ({gpu_name}) but neither torch nor ONNX "
-              "Runtime can use it; reinstall the relevant AI feature for GPU support",
-              file=sys.stderr, flush=True)
+        _log(f"[gpu] nvidia-smi found GPU ({gpu_name}) but neither torch nor ONNX "
+             "Runtime can use it; reinstall the relevant AI feature for GPU support")
     return False
 
 
@@ -211,11 +228,9 @@ def _torch_device_supported(torch, capability):
     try:
         arch_list = list(get_arch_list() or [])
     except Exception as e:
-        print(
+        _log(
             f"[gpu] cannot read torch's compiled arch list ({e}); "
-            "assuming the GPU is usable",
-            file=sys.stderr,
-            flush=True,
+            "assuming the GPU is usable"
         )
         return True, []
     if not arch_list:
@@ -248,13 +263,13 @@ def _try_torch_cuda():
     try:
         import torch
     except Exception as e:
-        print(f"[gpu] torch not importable: {e}", file=sys.stderr, flush=True)
+        _log(f"[gpu] torch not importable: {e}")
         return False
 
     try:
         cuda_available = torch.cuda.is_available()
     except Exception as e:
-        print(json.dumps({"warning": f"[gpu] torch CUDA probe failed: {e}"}), file=sys.stderr, flush=True)
+        _log(json.dumps({"warning": f"[gpu] torch CUDA probe failed: {e}"}))
         return False
 
     if cuda_available:
@@ -266,11 +281,9 @@ def _try_torch_cuda():
             capability = torch.cuda.get_device_capability(0)
             supported, arch_list = _torch_device_supported(torch, capability)
         except Exception as e:
-            print(
+            _log(
                 f"[gpu] cannot verify torch kernels for {name} ({e}); "
-                "assuming the GPU is usable",
-                file=sys.stderr,
-                flush=True,
+                "assuming the GPU is usable"
             )
             return True
         if not supported:
@@ -280,13 +293,18 @@ def _try_torch_cuda():
                 if capability >= (10, 0)
                 else ""
             )
-            emit_info(
+            message = (
                 f"GPU {name} is {sm}, but this torch build has no kernels for it "
                 f"(built for {', '.join(str(arch) for arch in arch_list)}). "
                 f"Torch-based tools will run on CPU.{hint}"
             )
+            if getattr(_readiness_probe, "active", False):
+                _log(json.dumps({"info": message}))
+            else:
+                # A tool asked, so its user is told why it runs on the CPU.
+                emit_info(message)
             return False
-        print(f"[gpu] CUDA available via torch: {name}", file=sys.stderr, flush=True)
+        _log(f"[gpu] CUDA available via torch: {name}")
         return True
 
     # CUDA not available -- diagnose why.
@@ -294,12 +312,10 @@ def _try_torch_cuda():
     if not cuda_version:
         gpu_name = _nvidia_smi_gpu_name()
         if gpu_name:
-            print(f"[gpu] torch is a CPU-only build but GPU is present ({gpu_name}) "
-                  "-- reinstall AI features to get CUDA support",
-                  file=sys.stderr, flush=True)
+            _log(f"[gpu] torch is a CPU-only build but GPU is present ({gpu_name}) "
+                 "-- reinstall AI features to get CUDA support")
         else:
-            print("[gpu] torch is a CPU-only build and no GPU detected",
-                  file=sys.stderr, flush=True)
+            _log("[gpu] torch is a CPU-only build and no GPU detected")
         return False
 
     # torch has CUDA compiled in but can't access the GPU.
@@ -315,7 +331,7 @@ def _try_torch_cuda():
         diag.append(f"nvidia-smi sees GPU ({gpu_name}) but torch cannot use it")
     else:
         diag.append("nvidia-smi also cannot find a GPU")
-    print(f"[gpu] {'; '.join(diag)}", file=sys.stderr, flush=True)
+    _log(f"[gpu] {'; '.join(diag)}")
     return False
 
 
@@ -407,8 +423,7 @@ def _try_onnx_cuda():
     except Exception:
         return False
     label = _nvidia_smi_gpu_name() or "CUDA driver present (nvidia-smi not on PATH)"
-    print(f"[gpu] CUDA available via ONNX Runtime: {label}",
-          file=sys.stderr, flush=True)
+    _log(f"[gpu] CUDA available via ONNX Runtime: {label}")
     return True
 
 
@@ -455,11 +470,15 @@ def onnx_gpu_available():
 
 def gpu_frameworks_available():
     """Return per-framework CUDA availability for the sidecar readiness payload."""
-    return {
-        "torch": bool(torch_gpu_available()),
-        "onnx": bool(onnx_gpu_available()),
-        "ctranslate2": bool(ctranslate2_gpu_available()),
-    }
+    _readiness_probe.active = True
+    try:
+        return {
+            "torch": bool(torch_gpu_available()),
+            "onnx": bool(onnx_gpu_available()),
+            "ctranslate2": bool(ctranslate2_gpu_available()),
+        }
+    finally:
+        _readiness_probe.active = False
 
 
 

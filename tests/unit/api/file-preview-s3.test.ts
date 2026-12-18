@@ -150,6 +150,9 @@ vi.mock("@snapotter/media-engine", () => ({
 }));
 
 describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
+  // Previews are owner-scoped behind auth (#6491), so a shared cache must not
+  // store them.
+  const PRIVATE_PREVIEW_CACHE = "private, max-age=86400, immutable";
   let testDir: string;
   let app: FastifyInstance;
 
@@ -217,7 +220,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toBe("application/pdf");
-    expect(res.headers["cache-control"]).toBe("public, max-age=86400, immutable");
+    expect(res.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
     expect(res.rawPayload.equals(pdfBytes)).toBe(true);
     expect(mocks.reportError).not.toHaveBeenCalled();
   });
@@ -270,6 +273,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
 
     expect(first.statusCode).toBe(200);
     expect(first.headers["content-type"]).toBe("application/pdf");
+    expect(first.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
     expect(first.body).toBe("%PDF-1.4 converted-from-s3");
     expect(stagedBytes).toEqual(docxBytes);
     expect(mocks.reportError).not.toHaveBeenCalled();
@@ -285,6 +289,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
       url: "/api/v1/files/docx-s3-1/preview",
     });
     expect(second.statusCode).toBe(200);
+    expect(second.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
     expect(second.body).toBe("%PDF-1.4 converted-from-s3");
     expect(s3GetStreamCalls.length).toBe(s3ReadsBefore);
     expect(mocks.convertDocument).toHaveBeenCalledTimes(1);
@@ -343,6 +348,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
 
       expect(first.statusCode).toBe(200);
       expect(first.headers["content-type"]).toBe(expectedContentType);
+      expect(first.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
       expect(first.body).toBe(`encoded-${id}`);
       expect(ffmpegInputBytes).toEqual(sourceBytes);
       expect(ffmpegInputPath.endsWith(expectedExt === ".mp4" ? ".mp4" : ".wav")).toBe(true);
@@ -360,6 +366,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
         url: `/api/v1/files/${id}/preview`,
       });
       expect(second.statusCode).toBe(200);
+      expect(second.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
       expect(second.body).toBe(`encoded-${id}`);
       expect(s3GetStreamCalls.length).toBe(s3ReadsBefore);
       expect(mocks.runFfmpeg).toHaveBeenCalledTimes(1);
@@ -541,6 +548,7 @@ describe("GET /api/v1/files/:id/preview in S3 storage mode (#1575)", () => {
     });
 
     expect(res.statusCode).toBe(200);
+    expect(res.headers["cache-control"]).toBe(PRIVATE_PREVIEW_CACHE);
     expect(ffmpegInputPath).toBe(getStoredFilePath(storedName));
     expect(existsSync(ffmpegInputPath)).toBe(true);
     expect(s3GetStreamCalls).toHaveLength(0);

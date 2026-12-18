@@ -7,6 +7,7 @@ import { TOOL_BUNDLE_MAP, TOOL_EXTRA_BUNDLES } from "@snapotter/shared";
 import { create } from "zustand";
 import { apiGet, apiPost, translatedCodeMessage, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import { isRemoteGateReason } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
 import { type ByteSample, estimateRemainingMs, pushByteSample } from "@/lib/feature-eta";
 
@@ -487,6 +488,8 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     },
 
     installBundle: async (bundleId: string) => {
+      const bundle = get().bundles.find((candidate) => candidate.id === bundleId);
+      if (bundle?.pendingPublication) return;
       // Always POST immediately: the server owns the queue now, so a POST is
       // durable even if this tab closes. Optimistically show "installing"; the
       // response tells us whether it actually started or got queued.
@@ -551,9 +554,17 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
 
     installTool: async (toolId: string) => {
       const required = requiredBundlesForTool(toolId);
-      const targets = required.filter(
+      const missing = required.filter(
         (bundleId) => get().bundles.find((b) => b.id === bundleId)?.status !== "installed",
       );
+      if (
+        missing.some(
+          (bundleId) => get().bundles.find((b) => b.id === bundleId)?.pendingPublication === true,
+        )
+      ) {
+        return;
+      }
+      const targets = missing;
       if (targets.length === 0) return;
 
       const epoch = resetSeq;
@@ -663,6 +674,7 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
     },
 
     reinstallBundle: async (bundleId: string) => {
+      if (get().bundles.find((b) => b.id === bundleId)?.pendingPublication) return;
       await get().uninstallBundle(bundleId);
       await get().installBundle(bundleId);
     },
@@ -676,7 +688,9 @@ export const useFeaturesStore = create<FeaturesState>((set, get) => {
           b.status !== "installed" &&
           b.status !== "installing" &&
           b.status !== "queued" &&
-          b.compatibility !== "incompatible",
+          b.compatibility !== "incompatible" &&
+          !b.pendingPublication &&
+          !isRemoteGateReason(b.compatibilityReason),
       );
       if (pending.length === 0) return;
 

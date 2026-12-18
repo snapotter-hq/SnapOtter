@@ -23,7 +23,7 @@ import {
 import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
 import {
@@ -209,6 +209,7 @@ export function registerAltText(app: FastifyInstance) {
           feature: TOOL_BUNDLE_MAP[toolId],
           featureName: bundle?.name ?? toolId,
           estimatedSize: bundle?.estimatedSize ?? "unknown",
+          ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
         });
       }
 

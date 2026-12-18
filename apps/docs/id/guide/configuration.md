@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 497a54c0fea6
+i18n_source_hash: 791c4f384f4d
 i18n_provenance: machine
-i18n_output_hash: f8f15abcf395
+i18n_output_hash: 58b2b85f97cb
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Gambar terbesar, dalam piksel, yang diterima OCR gambar. Unggahan yang lebih besar mendapat `400` sebelum pekerjaan dimasukkan ke antrean, dan pesan galat menyebutkan batas serta dimensi gambar. Atur ke 0 untuk menghapus batas khusus OCR; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Gambar atau masker terbesar, dalam piksel, yang diterima Object Eraser untuk inpainting. Unggahan yang lebih besar mendapat `400` dengan `IMAGE_TOO_LARGE` sebelum pekerjaan dimasukkan ke antrean, dan pekerjaan dalam antrean yang melebihi batas ditolak oleh worker. Atur ke 0 untuk menghapus batas khusus inpainting; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Jumlah maksimum halaman yang dapat dipilih oleh permintaan OCR PDF. Pilihan yang lebih besar akan menerima `400` yang menyebutkan batasnya. Setel ke 0 untuk tanpa batas halaman; batas byte keluaran dan tenggat tugas tetap berlaku. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |
@@ -160,6 +161,37 @@ Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di 
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Teks yang menjelaskan apa yang harus dijauhkan dari area yang dihapus. Default mengarahkan model agar tidak melukis objek baru di celah itu. |
 | `SD15_INPAINT_SEED` | `0` | Seed acak. Seed tetap membuat gambar dan mask yang sama terhapus dengan cara yang sama setiap kali. Ubah untuk mendapatkan hasil berbeda. |
 | `AI_PRELOAD_BUNDLES` | (kosong) | Menginstal bundel fitur AI ini saat boot, tanpa login admin. Setel `all` atau daftar id yang dipisahkan koma dari [tabel bundel](/id/api/ai#feature-bundles). Id yang tidak dikenal menghentikan boot, dan bundel yang sudah terinstal dilewati pada boot berikutnya. Untuk instalasi sekali jalan di server yang berjalan, jalankan `snapotter-features preload --bundles all` di dalam kontainer. |
+
+### Worker AI jarak jauh {#remote-ai-worker}
+
+Server kecil, seperti NAS atau mini PC, dapat menyerahkan inferensi AI ke mesin terpisah yang memiliki GPU. Mesin itu menjalankan image SnapOtter sebagai worker AI: ia menyajikan alat AI melalui HTTP dan menyimpan model yang dimuat di memori di antara permintaan. Ia tidak menjalankan antarmuka web, Postgres, maupun Redis. File hanya meninggalkan server SnapOtter Anda selama sebuah job berlangsung dan dihapus di worker sebelum hasilnya dikirim kembali. Alat dokumen selalu berjalan di server SnapOtter itu sendiri. OCR akurat juga berjalan di worker jika worker memiliki runtime OCR akurat sendiri yang terpasang untuk versi SnapOtter yang sama.
+
+Atur variabel ini di server SnapOtter yang mengirim job ke worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AI_REMOTE_URL` | (kosong) | Alamat worker AI, misalnya `http://gpu-box.lan:13590`. Kosong menjalankan semua alat AI di server ini. Hanya URL http dan https tanpa kredensial, query string, atau fragmen yang diterima. Alat AI yang bundle-nya terpasang di worker tampil sebagai terpasang di sini, sehingga bundle tidak perlu dipasang juga di server ini. |
+| `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang dikirim ke worker bersama setiap permintaan. Wajib bila `AI_REMOTE_URL` mengarah ke alamat selain alamat loopback. Gunakan nilai yang sama dengan worker, misalnya dari `openssl rand -hex 32`. Juga diterima sebagai `AI_REMOTE_TOKEN_FILE` untuk secret Docker dan Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Berapa lama, dalam milidetik, menunggu worker menerima koneksi sebelum melewatinya untuk job tersebut. Nilai default memberi waktu bagi worker yang bangun dari mode tidur melalui Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Apa yang terjadi bila worker tidak menjawab tepat waktu. `local` menjalankan job di server ini jika bundle-nya terpasang di sini. `none` menggagalkan job dengan galat 503. Dengan kedua pengaturan, job yang bundle-nya hanya terpasang di worker akan gagal selama worker tidak dapat dijangkau. |
+
+Atur variabel ini di worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (kosong) | Atur ke `ai-worker` untuk memulai container sebagai worker AI, bukan aplikasi SnapOtter. Worker melewati penyiapan database, tetap menerapkan `PUID` dan `PGID`, menyiapkan lingkungan AI, lalu memulai server worker. Nilai lain apa pun menghentikan container dengan galat. |
+| `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang sama seperti di server SnapOtter. Worker menolak mulai tanpanya, karena ia mendengarkan di semua antarmuka jaringan. |
+| `AI_REMOTE_PORT` | `13590` | Port tempat worker mendengarkan. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Alamat tempat worker mendengarkan di dalam container. Atur `127.0.0.1` agar hanya menerima koneksi dari mesin yang sama, yang juga menghapus kewajiban token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Ukuran permintaan terbesar, dalam byte, yang diterima worker, termasuk file masukan. Permintaan yang lebih besar mendapat galat 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Jumlah permintaan Accurate OCR yang boleh menunggu di belakang permintaan yang sedang berjalan di worker. Melebihi ini, worker menjawab `503` sebelum menyimpan unggahan dan server beralih ke runtime sendiri saat `AI_REMOTE_FALLBACK` mengizinkan. Atur ke 0 agar antrean tanpa batas. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena runtime OCR akurat memiliki penginstal sendiri yang tidak dijalankan oleh pengaturan ini. |
+
+Untuk memulai worker di mesin dengan GPU NVIDIA, unduh `docker/docker-compose-ai-worker.yml` dari rilis yang Anda jalankan, isi `AI_REMOTE_TOKEN` dan `AI_PRELOAD_BUNDLES` di file `.env` di sebelahnya, lalu mulai dengan `docker compose -f docker-compose-ai-worker.yml up -d`. Setelah itu atur `AI_REMOTE_URL` dan `AI_REMOTE_TOKEN` yang sama di server SnapOtter Anda, lalu mulai ulang server tersebut. Worker menjawab `GET /livez` tanpa token, dan itulah yang dipakai pemeriksaan kesehatannya.
+
+Worker menggunakan HTTP tanpa enkripsi. Simpan di jaringan tepercaya atau VPN, atau pasang reverse proxy dengan TLS di depannya, dan jangan pernah membuka port-nya ke internet.
+
+**Wake-on-LAN.** Worker yang tidur di antara job dapat dibangunkan oleh permintaan pertama. Aktifkan Wake-on-LAN di firmware dan sistem operasi worker, lalu biarkan router atau utilitas kecil mengirim magic packet saat ada lalu lintas ke alamat worker. SnapOtter menunggu jawaban worker hingga `AI_REMOTE_CONNECT_TIMEOUT_MS`. Naikkan nilainya bila mesin Anda butuh waktu lebih lama untuk bangun, dan biarkan `AI_REMOTE_FALLBACK` tetap `local` bila job harus tetap berjalan saat worker tidur atau mati.
 
 ### Engines {#engines}
 

@@ -68,6 +68,14 @@ const IMAGE_DEPENDENT_MARKERS: Record<string, string> = {
   WEBDAV_SOURCE_USERNAME: "2.5.0",
   WATCH_FOLDERS_ROOT: "2.5.0",
   "snapotter-features": "2.5.0",
+  // Remote AI worker (#189, #6352): older images ignore the client settings and
+  // boot the full app with embedded databases for SNAPOTTER_ROLE=ai-worker.
+  AI_REMOTE_URL: "2.5.0",
+  AI_REMOTE_TOKEN: "2.5.0",
+  AI_REMOTE_CONNECT_TIMEOUT_MS: "2.5.0",
+  AI_REMOTE_FALLBACK: "2.5.0",
+  SNAPOTTER_ROLE: "2.5.0",
+  "docker-compose-ai-worker": "2.5.0",
 };
 
 interface PatternMarker {

@@ -10905,6 +10905,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10927,6 +10928,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10961,6 +10964,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11345,8 +11349,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: 當功能套件在其首個已發佈的封存之前就已定義時為 true。在發佈之前，安裝請求會以 409 拒絕。
                         downloadBytes:
                           type:
                             - integer
@@ -11363,12 +11384,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: 主機相容性。OCR 一律會回報此欄位。舊版功能套件只有在此主機無法執行時才回報 incompatible，否則會省略此欄位。
+                          description: 主機相容性。OCR 一律會回報此欄位。舊版功能套件只有在此主機無法執行時才回報 incompatible，否則會省略此欄位。當 `compatibility` 為 compatible 或 incompatible，或舊版功能套件省略 `compatibility` 時，遠端工作器原因仍可出現在 `compatibilityReason` 中。
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 功能套件不相容的原因，例如其 x86-64 程式庫需要 AVX 而此 CPU 不支援時為 cpu-no-avx。相容的舊版功能套件會省略此欄位。
+                          description: 功能套件在此無法執行或無法安裝的原因。主機原因包括：當其 x86-64 程式庫需要 AVX 而此 CPU 不支援時為 `cpu-no-avx`；以及 OCR 執行階段原因 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown` 和 `unsupported-host`。遠端工作器門控原因包括：工作器拒絕 `AI_REMOTE_TOKEN` 時的 `remote-unauthorized`；工作器未回應且本機安裝無濟於事時的 `remote-unreachable`；以及工作器缺少該功能套件（對於 OCR，為 OCR 執行階段）且 `AI_REMOTE_FALLBACK=none` 時的 `remote-bundle-missing`。工作器 OCR 執行階段原因為 `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed` 或 `remote-ocr-version-mismatch`。當 `compatibility` 為 compatible 或省略時，工作器門控原因可以出現；當 `compatibility` 為 incompatible 或 invalid 時，`remote-unauthorized` 可以取代主機原因。當 `compatibility` 為 incompatible 時會出現工作器 OCR 執行階段原因。相容的舊版功能套件會省略此欄位，除非有工作器原因。
                         selectedTarget:
                           type:
                             - string
@@ -11435,6 +11456,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11702,7 +11728,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 工具所需的功能套件無法安裝在此主機上：不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。不會有任何項目加入佇列。
+          description: 工具所需的功能套件無法安裝：功能套件尚未發佈，此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。不會有任何項目加入佇列。
           content:
             application/json:
               schema:
@@ -11780,7 +11806,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 功能套件已安裝、此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED，在任何下載前即拒絕）
+          description: 功能套件已安裝、功能套件尚未發佈、此主機不支援 OCR 執行環境，或功能套件需要 AVX 而此 CPU 不支援（代碼 FEATURE_CPU_UNSUPPORTED）。未發佈和不支援 AVX 的安裝會在任何下載前即被拒絕
           content:
             application/json:
               schema:
@@ -42907,6 +42933,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 918c36aed05a
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: e7d5456ac83a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42916,13 +42946,13 @@ x-i18n:
       provenance: machine
       outputHash: a58f5fa5ba12
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 1e501ff0d57c
+      outputHash: 1b5aa05ca90b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 350907bc9043
+      outputHash: bf4f4a0080f9
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43024,9 +43054,9 @@ x-i18n:
       provenance: machine
       outputHash: 7c4a628752d7
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 462dfaea1482
+      outputHash: 535bc141d4ba
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43060,9 +43090,9 @@ x-i18n:
       provenance: machine
       outputHash: 71fe03644399
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 4172253d4d3e
+      outputHash: 14e550ef0489
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

@@ -26,7 +26,7 @@ import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { recordCompletedToolJob } from "../../lib/completed-job.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { getFirstMissingBundleForTool } from "../../lib/feature-status.js";
+import { featureGateErrorFields, getFirstMissingBundleForTool } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
@@ -48,6 +48,7 @@ import {
   putObject,
 } from "../../lib/object-storage.js";
 import { isUniqueViolation } from "../../lib/pg-errors.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../../lib/remote-ai.js";
 import { withRouteScratch } from "../../lib/route-scratch.js";
 import { discardUnenqueuedUploads, settleUnenqueuedAlias } from "../../lib/upload-cleanup.js";
 import { InputValidationError } from "../../modality/contract.js";
@@ -457,7 +458,9 @@ export function registerPassportPhoto(app: FastifyInstance) {
       }
 
       // Passport Photo needs two bundles (face-detection + background-removal);
-      // report whichever one the user still has to install.
+      // report whichever one the user still has to install. The /analyze path
+      // does not match the tool-set refresh hook, so probe the worker here.
+      if (safeIsRemoteAiConfigured()) await safeRefreshRemoteAiCapabilities();
       const missingBundleId = getFirstMissingBundleForTool(toolId);
       if (missingBundleId) {
         const bundle = FEATURE_BUNDLES[missingBundleId];
@@ -467,6 +470,7 @@ export function registerPassportPhoto(app: FastifyInstance) {
           feature: missingBundleId,
           featureName: bundle?.name ?? toolId,
           estimatedSize: bundle?.estimatedSize ?? "unknown",
+          ...featureGateErrorFields(missingBundleId),
         });
       }
 
@@ -674,6 +678,7 @@ export function registerPassportPhoto(app: FastifyInstance) {
           feature: missingBundleId,
           featureName: bundle?.name ?? toolId,
           estimatedSize: bundle?.estimatedSize ?? "unknown",
+          ...featureGateErrorFields(missingBundleId),
         });
       }
       return reply.status(400).send({

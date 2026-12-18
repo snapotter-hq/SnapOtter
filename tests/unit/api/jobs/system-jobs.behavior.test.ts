@@ -6,6 +6,7 @@ const runAuditArchiveMock = vi.hoisted(() => vi.fn());
 const dbExecuteMock = vi.hoisted(() => vi.fn());
 const dbUpdateMock = vi.hoisted(() => vi.fn());
 const deletePrefixMock = vi.hoisted(() => vi.fn());
+const setWorkspaceReclaimerMock = vi.hoisted(() => vi.fn());
 const storageReconciliationJobMock = vi.hoisted(() => vi.fn());
 const libraryOrphanSweepJobMock = vi.hoisted(() => vi.fn());
 const reconcileStrandedJobsMock = vi.hoisted(() => vi.fn());
@@ -23,6 +24,7 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
   dbUpdateMock.mockReset();
   deletePrefixMock.mockReset();
   deletePrefixMock.mockResolvedValue(undefined);
+  setWorkspaceReclaimerMock.mockReset();
   storageReconciliationJobMock.mockReset();
   libraryOrphanSweepJobMock.mockReset();
   reconcileStrandedJobsMock.mockReset();
@@ -69,6 +71,7 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
   vi.doMock("../../../../apps/api/src/lib/object-storage.js", () => ({
     deletePrefix: deletePrefixMock,
     listJobDirs: vi.fn().mockResolvedValue([]),
+    setWorkspaceReclaimer: setWorkspaceReclaimerMock,
   }));
 
   vi.doMock("../../../../apps/api/src/lib/settings-helpers.js", () => ({
@@ -178,6 +181,8 @@ describe("system jobs behavior", () => {
     await scheduleSystemJobs();
 
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.storageTtl);
+    // Off means off: a tripped workspace cap must not run the sweep either (#5926).
+    expect(setWorkspaceReclaimerMock.mock.calls).toEqual([[null]]);
     expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.sessionPurge, {
       every: 60 * 60_000,
     });
@@ -193,6 +198,23 @@ describe("system jobs behavior", () => {
     expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.alertEvaluator, {
       every: 60_000,
     });
+  });
+
+  it("hands the storage sweep to the workspace cap when cleanup is enabled (#5926)", async () => {
+    const queue = {
+      upsertJobScheduler: vi.fn().mockResolvedValue(undefined),
+      removeJobScheduler: vi.fn().mockResolvedValue(undefined),
+    };
+    const { SYSTEM_JOBS, scheduleSystemJobs } = await loadSystemJobs(15);
+    getQueueMock.mockReturnValue(queue);
+
+    await scheduleSystemJobs();
+
+    expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.storageTtl, {
+      every: 15 * 60_000,
+    });
+    expect(setWorkspaceReclaimerMock).toHaveBeenCalledTimes(1);
+    expect(setWorkspaceReclaimerMock.mock.calls[0]?.[0]).toBeTypeOf("function");
   });
 
   it("dispatches one-shot system jobs and updates GDPR export job rows", async () => {

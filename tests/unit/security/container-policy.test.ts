@@ -25,6 +25,7 @@ function parseCompose(relativePath: string): ComposeFile {
 
 const cpuCompose = parseCompose("docker/docker-compose.yml");
 const gpuCompose = parseCompose("docker/docker-compose-gpu.yml");
+const aiWorkerCompose = parseCompose("docker/docker-compose-ai-worker.yml");
 const qaComposeSource = read("tests/qa/docker-compose.qa.yml");
 const qaCompose = parseCompose("tests/qa/docker-compose.qa.yml");
 const dockerfile = read("docker/Dockerfile");
@@ -170,6 +171,13 @@ describe("release container policy", () => {
     expect(dockerfile).toMatch(/echo "[a-f0-9]{64} \*redis\.tar\.gz" \\?\s*\| sha256sum -c -/);
   });
 
+  it("probes an AI worker on the port the entrypoint recorded (#6436)", () => {
+    const healthcheck = dockerfile.slice(dockerfile.indexOf("HEALTHCHECK"));
+    expect(healthcheck).toContain("/usr/local/bin/embedded-lib.sh");
+    expect(healthcheck).toContain("ai_worker_healthcheck_url");
+    expect(healthcheck).not.toContain("AI_REMOTE_PORT");
+  });
+
   it("prevents privilege gains in every canonical runtime service", () => {
     for (const [name, compose] of [
       ["docker-compose.yml", cpuCompose],
@@ -182,5 +190,9 @@ describe("release container policy", () => {
         ).toContain("no-new-privileges:true");
       }
     }
+    expect(
+      aiWorkerCompose.services["ai-worker"]?.security_opt,
+      "docker-compose-ai-worker.yml ai-worker must set no-new-privileges",
+    ).toContain("no-new-privileges:true");
   });
 });

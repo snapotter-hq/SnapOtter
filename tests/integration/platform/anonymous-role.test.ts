@@ -77,6 +77,7 @@ describe("anonymous role from config", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.authEnabled).toBe(false);
     expect(config.anonymousRole).toBe("user");
@@ -86,6 +87,7 @@ describe("anonymous role from config", () => {
     expect(config.pipelinesEnabled).toBe(false);
     expect(config.apiKeysEnabled).toBe(false);
     expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
 
     const sessionRes = await app.inject({ method: "GET", url: "/api/auth/session" });
     expect(sessionRes.statusCode).toBe(200);
@@ -108,6 +110,7 @@ describe("anonymous role from config", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.anonymousRole).toBe("admin");
     expect(config.anonymousPermissions).toContain("settings:write");
@@ -115,9 +118,37 @@ describe("anonymous role from config", () => {
     expect(config.pipelinesEnabled).toBe(true);
     expect(config.apiKeysEnabled).toBe(true);
     expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
 
     const filesRes = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(filesRes.statusCode).toBe(200);
+  });
+
+  it("refuses the file library for a restricted anonymous role when auth is off", async () => {
+    await becomeAnonymous("user");
+
+    const res = await app.inject({ method: "GET", url: "/api/v1/files" });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FILE_LIBRARY_DISABLED");
+
+    const preview = await app.inject({
+      method: "GET",
+      url: `/api/v1/files/${randomUUID()}/preview`,
+    });
+    expect(preview.statusCode).toBe(403);
+    expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
+  });
+
+  it("refuses result sharing for a restricted anonymous role when auth is off", async () => {
+    await becomeAnonymous("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
   });
 });
 
@@ -190,6 +221,32 @@ describe("shared pipelines, API keys, and job control are off on a restricted an
       expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
       expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
         "PIPELINES_DISABLED",
+      );
+    }
+  });
+
+  it("refuses every tool preset route with TOOL_PRESETS_DISABLED", async () => {
+    await becomeAnonymous("user");
+    const presetId = randomUUID();
+
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/tool-presets?toolId=resize" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/tool-presets",
+        payload: { toolId: "resize", name: "shared", settings: { width: 64 } },
+      },
+      {
+        method: "PATCH" as const,
+        url: `/api/v1/tool-presets/${presetId}`,
+        payload: { name: "stolen" },
+      },
+      { method: "DELETE" as const, url: `/api/v1/tool-presets/${presetId}` },
+    ]) {
+      const res = await app.inject(request);
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
+        "TOOL_PRESETS_DISABLED",
       );
     }
   });
@@ -334,6 +391,49 @@ describe("unrestricted no-login and auth-enabled instances keep shared surfaces"
       await db.delete(schema.pipelines).where(eq(schema.pipelines.name, pipelineName));
       await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
       await deletePrefix(`uploads/${jobId}/`).catch(() => {});
+    }
+  });
+
+  it("keeps tool presets working for the admin anonymous role", async () => {
+    await becomeAnonymous("admin");
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      payload: {
+        toolId: "resize",
+        name: `admin-preset-${randomUUID().slice(0, 8)}`,
+        settings: { width: 64 },
+      },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const preset = JSON.parse(created.body).preset as { id: string };
+
+    try {
+      const list = await app.inject({
+        method: "GET",
+        url: "/api/v1/tool-presets?toolId=resize",
+      });
+      expect(list.statusCode).toBe(200);
+      expect(
+        (JSON.parse(list.body) as { presets: Array<{ id: string }> }).presets.some(
+          (row) => row.id === preset.id,
+        ),
+      ).toBe(true);
+
+      const renamed = await app.inject({
+        method: "PATCH",
+        url: `/api/v1/tool-presets/${preset.id}`,
+        payload: { name: "renamed" },
+      });
+      expect(renamed.statusCode).toBe(200);
+
+      const deleted = await app.inject({
+        method: "DELETE",
+        url: `/api/v1/tool-presets/${preset.id}`,
+      });
+      expect(deleted.statusCode).toBe(200);
+    } finally {
+      await db.delete(schema.toolPresets).where(eq(schema.toolPresets.id, preset.id));
     }
   });
 

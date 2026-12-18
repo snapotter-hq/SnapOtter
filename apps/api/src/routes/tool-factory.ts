@@ -28,7 +28,11 @@ import {
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
 import { markQueueEventsJobFailure, markUpstreamError, reportError } from "../lib/error-report.js";
 import { formatZodErrors, friendlyError } from "../lib/errors.js";
-import { getFirstMissingBundleForTool, isToolInstalled } from "../lib/feature-status.js";
+import {
+  featureGateErrorFields,
+  getFirstMissingBundleForTool,
+  isToolInstalled,
+} from "../lib/feature-status.js";
 import { createUniqueNamer } from "../lib/filename.js";
 import { multipartFailure } from "../lib/multipart-parts.js";
 import { findNonFiniteNumber } from "../lib/non-finite.js";
@@ -774,6 +778,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
             feature: settingsBundleId,
             featureName: bundle?.name ?? settingsBundleId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(settingsBundleId),
           });
         }
 
@@ -788,6 +793,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
             feature: missingBundleId,
             featureName: bundle?.name ?? missingBundleId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(missingBundleId),
           });
         }
 
