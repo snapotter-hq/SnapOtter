@@ -142,6 +142,50 @@ def _send_and_read_until_closed(server, payload):
         return _read_until_closed(client)
 
 
+def _drip_and_read_until_closed(server, head, drip, interval):
+    """Send head, then one byte every interval, and wait for the worker to close."""
+    address = ("127.0.0.1", server.server_address[1])
+    deadline_s = 4 * STALL_TIMEOUT_S
+    stop = threading.Event()
+    with socket.create_connection(address, timeout=deadline_s) as client:
+        client.sendall(head)
+
+        def sender():
+            index = 0
+            while not stop.is_set():
+                try:
+                    client.sendall(drip[index % len(drip) : index % len(drip) + 1])
+                except OSError:
+                    return
+                index += 1
+                if stop.wait(interval):
+                    return
+
+        send_thread = threading.Thread(target=sender, daemon=True)
+        send_thread.start()
+        start = time.monotonic()
+        raw = b""
+        closed = False
+        try:
+            client.settimeout(deadline_s)
+            while time.monotonic() - start < deadline_s:
+                try:
+                    piece = client.recv(65536)
+                except (TimeoutError, socket.timeout):
+                    break
+                except ConnectionResetError:
+                    closed = True
+                    break
+                if not piece:
+                    closed = True
+                    break
+                raw += piece
+        finally:
+            stop.set()
+            send_thread.join(timeout=2.0)
+        return raw, closed, time.monotonic() - start
+
+
 def _split_response(raw):
     assert raw, "the worker closed the connection without answering"
     head, _, body = raw.partition(b"\r\n\r\n")
@@ -547,6 +591,45 @@ def test_a_body_that_stalls_is_a_408(impatient_remote_server):
     assert _response_headers(raw)["Connection"] == "close"
 
 
+def test_a_drip_fed_header_cannot_hold_the_handler(impatient_remote_server):
+    server, _ = impatient_remote_server
+    raw, closed, elapsed = _drip_and_read_until_closed(
+        server, b"GET /livez HTTP/1.1\r\n", b"H", STALL_TIMEOUT_S / 2
+    )
+    assert closed, "the worker kept a drip-fed header read open past the read timeout"
+    assert raw == b""
+    assert elapsed < 4 * STALL_TIMEOUT_S
+
+
+def test_a_drip_fed_body_cannot_hold_the_handler(impatient_remote_server):
+    server, _ = impatient_remote_server
+    frame = _remove_bg_frame()
+    raw, closed, elapsed = _drip_and_read_until_closed(
+        server, _run_request_head(len(frame)), frame, STALL_TIMEOUT_S / 2
+    )
+    assert closed, "the worker kept a drip-fed body read open past the read timeout"
+    status, body = _split_response(raw)
+    assert status == 408
+    assert json.loads(body)["error"] == "request_timeout"
+    assert _response_headers(raw)["Connection"] == "close"
+    assert elapsed < 4 * STALL_TIMEOUT_S
+
+
+def test_a_drip_fed_refused_upload_drain_cannot_hold_the_handler(impatient_remote_server):
+    server, _ = impatient_remote_server
+    raw, closed, elapsed = _drip_and_read_until_closed(
+        server,
+        _run_request_head(1024, token="wrong-token"),
+        b"x" * 1024,
+        STALL_TIMEOUT_S / 2,
+    )
+    assert closed, "the worker kept a drip-fed refusal drain open past the read timeout"
+    status, body = _split_response(raw)
+    assert status == 401
+    assert json.loads(body)["error"] == "unauthorized"
+    assert elapsed < 4 * STALL_TIMEOUT_S
+
+
 def test_a_kept_alive_connection_is_timed_again_after_a_run(
     impatient_remote_server, monkeypatch
 ):
@@ -680,6 +763,42 @@ class _StallingWFile:
 
     def flush(self):
         return None
+
+
+def test_body_read_budget_needs_a_full_progress_window(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(remote_server.time, "monotonic", lambda: clock[0])
+    connection = _FakeConnection()
+    budget = remote_server._BodyReadBudget(connection, 30.0)
+
+    clock[0] = 129.0
+    budget.record(remote_server.MIN_READ_PROGRESS_BYTES - 1)
+    budget.arm()
+    assert connection.gettimeout() == pytest.approx(1.0)
+
+    clock[0] = 129.5
+    budget.record(1)
+    budget.arm()
+    assert connection.gettimeout() == pytest.approx(30.0)
+
+    clock[0] = 160.0
+    with pytest.raises(TimeoutError):
+        budget.arm()
+
+
+def test_body_read_budget_does_not_bank_a_fast_burst(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(remote_server.time, "monotonic", lambda: clock[0])
+    connection = _FakeConnection()
+    budget = remote_server._BodyReadBudget(connection, 30.0)
+
+    budget.record(10 * remote_server.MIN_READ_PROGRESS_BYTES)
+    budget.arm()
+    assert connection.gettimeout() == pytest.approx(30.0)
+
+    clock[0] = 131.0
+    with pytest.raises(TimeoutError):
+        budget.arm()
 
 
 def _stalling_handler(fail_on_write):
