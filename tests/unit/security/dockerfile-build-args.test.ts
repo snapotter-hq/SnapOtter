@@ -261,9 +261,11 @@ describe("Dockerfile build args", () => {
     const install = production.match(
       /&& if ([^;]*\blibcublas-12-8\b[^;]*); then \\\n\s+apt-get install -y --no-install-recommends libcublas-12-8;/,
     );
-    expect(install?.[1], "libcublas-12-8 install must check whether it is missing").toContain(
-      "dpkg -s libcublas-12-8",
+    const condition = install?.[1]?.trim() ?? "";
+    expect(condition, "libcublas-12-8 install must require the package to be missing").toMatch(
+      /^!\s*dpkg -s libcublas-12-8\b[\s\S]*&&\s*apt-cache show libcublas-12-8\b/,
     );
+    expect(condition, "an || fallback would bypass the missing-package guard").not.toContain("||");
   });
 
   it("avoids secret-scanner build arg names for public PostHog browser config", () => {
