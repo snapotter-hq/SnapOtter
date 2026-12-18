@@ -6707,6 +6707,10 @@ export const nl: TranslationKeys = {
     clickToAdd: "Klik om toe te voegen aan pipeline",
     savedLabel: "Opgeslagen",
     templatesLabel: "Sjablonen",
+    templatesGalleryHeading: "Begin met een sjabloon",
+    templatesGalleryIntro:
+      "Kies een kant-en-klare keten van tools, of begin leeg en bouw je eigen keten.",
+    startFromScratch: "Vanaf nul beginnen",
     importButton: "Importeren",
     noSavedPipelines: "Geen opgeslagen pipelines",
     browseTemplates: "Sjablonen bekijken",

@@ -6693,6 +6693,10 @@ export const ptBR: TranslationKeys = {
     clickToAdd: "Clique para adicionar ao Pipeline",
     savedLabel: "Salvo",
     templatesLabel: "Modelos",
+    templatesGalleryHeading: "Comece com um modelo",
+    templatesGalleryIntro:
+      "Escolha uma sequência de ferramentas pronta ou comece do zero e monte a sua.",
+    startFromScratch: "Começar do zero",
     importButton: "Importar",
     noSavedPipelines: "Nenhum Pipeline salvo",
     browseTemplates: "Explorar modelos",

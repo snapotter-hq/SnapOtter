@@ -159,7 +159,9 @@ test.describe("SPA Navigation Timing", () => {
     // 2.0 removed the sidebar; navigation lives in the top-nav banner.
     await page.getByRole("banner").getByRole("link", { name: "Automate" }).click();
     await page.waitForURL("/automate");
-    await page.getByText("Pipeline Builder").waitFor({ state: "visible" });
+    await page.getByRole("heading", { name: /pipeline builder|automate/i }).waitFor({
+      state: "visible",
+    });
     const navTime = Date.now() - start;
 
     expect(navTime).toBeLessThan(2000);
@@ -567,7 +569,9 @@ test.describe("Performance Budgets - Route Navigation", () => {
     const start = Date.now();
     await page.getByRole("banner").getByRole("link", { name: "Automate" }).click();
     await page.waitForURL("/automate");
-    await page.getByText("Pipeline Builder").waitFor({ state: "visible" });
+    await page.getByRole("heading", { name: /pipeline builder|automate/i }).waitFor({
+      state: "visible",
+    });
     const navTime = Date.now() - start;
 
     // 1500ms for dev mode

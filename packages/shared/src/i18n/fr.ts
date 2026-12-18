@@ -6726,6 +6726,10 @@ export const fr: TranslationKeys = {
     clickToAdd: "Cliquez pour ajouter au Pipeline",
     savedLabel: "Enregistré",
     templatesLabel: "Modèles",
+    templatesGalleryHeading: "Démarrer depuis un modèle",
+    templatesGalleryIntro:
+      "Choisissez une chaîne d'outils prête à l'emploi, ou partez de zéro pour créer la vôtre.",
+    startFromScratch: "Partir de zéro",
     importButton: "Importer",
     noSavedPipelines: "Aucun Pipeline enregistré",
     browseTemplates: "Parcourir les modèles",

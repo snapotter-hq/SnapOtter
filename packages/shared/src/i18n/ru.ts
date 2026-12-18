@@ -6730,6 +6730,10 @@ export const ru: TranslationKeys = {
     clickToAdd: "Нажмите для добавления в Pipeline",
     savedLabel: "Сохранённые",
     templatesLabel: "Шаблоны",
+    templatesGalleryHeading: "Начать с шаблона",
+    templatesGalleryIntro:
+      "Выберите готовую цепочку инструментов или начните с нуля и соберите свою.",
+    startFromScratch: "Начать с нуля",
     importButton: "Импорт",
     noSavedPipelines: "Нет сохранённых Pipeline",
     browseTemplates: "Просмотреть шаблоны",

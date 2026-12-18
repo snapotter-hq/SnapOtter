@@ -4,6 +4,7 @@ import {
   expect,
   getTestImagePath,
   giveResizeStepWidth,
+  startAutomateFromScratch,
   test,
   uploadTestImage,
   waitForProcessing,
@@ -35,6 +36,7 @@ async function gotoAutomate(page: import("@playwright/test").Page) {
 
     try {
       await expect(heading).toBeVisible({ timeout: 8_000 });
+      await startAutomateFromScratch(page);
       return;
     } catch {
       await page.waitForTimeout(500);
@@ -44,6 +46,7 @@ async function gotoAutomate(page: import("@playwright/test").Page) {
   // Final attempt - let it throw if it fails
   await page.goto("/automate", { waitUntil: "load" });
   await expect(heading).toBeVisible({ timeout: 10_000 });
+  await startAutomateFromScratch(page);
 }
 
 /** Wait for pipeline steps to render by counting Remove buttons. */

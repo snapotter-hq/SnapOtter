@@ -6582,6 +6582,10 @@ export const en = {
     clickToAdd: "Click to add to pipeline",
     savedLabel: "Saved",
     templatesLabel: "Templates",
+    templatesGalleryHeading: "Start from a template",
+    templatesGalleryIntro:
+      "Pick a ready-made chain of tools, or start from scratch and build your own.",
+    startFromScratch: "Start from scratch",
     importButton: "Import",
     noSavedPipelines: "No saved pipelines",
     browseTemplates: "Browse templates",

@@ -6734,6 +6734,10 @@ export const de: TranslationKeys = {
     clickToAdd: "Zum Hinzufügen zur Pipeline klicken",
     savedLabel: "Gespeichert",
     templatesLabel: "Vorlagen",
+    templatesGalleryHeading: "Mit einer Vorlage starten",
+    templatesGalleryIntro:
+      "Wählen Sie eine fertige Werkzeugkette oder starten Sie leer und bauen Sie Ihre eigene.",
+    startFromScratch: "Von Grund auf starten",
     importButton: "Importieren",
     noSavedPipelines: "Keine gespeicherten Pipelines",
     browseTemplates: "Vorlagen durchsuchen",

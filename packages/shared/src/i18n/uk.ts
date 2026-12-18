@@ -6724,6 +6724,10 @@ export const uk: TranslationKeys = {
     clickToAdd: "Натисніть для додавання до Pipeline",
     savedLabel: "Збережені",
     templatesLabel: "Шаблони",
+    templatesGalleryHeading: "Почати з шаблону",
+    templatesGalleryIntro:
+      "Виберіть готовий ланцюжок інструментів або почніть з нуля й зберіть власний.",
+    startFromScratch: "Почати з нуля",
     importButton: "Імпорт",
     noSavedPipelines: "Немає збережених Pipeline",
     browseTemplates: "Переглянути шаблони",

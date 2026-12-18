@@ -6690,6 +6690,10 @@ export const es: TranslationKeys = {
     clickToAdd: "Clic para agregar al Pipeline",
     savedLabel: "Guardado",
     templatesLabel: "Plantillas",
+    templatesGalleryHeading: "Empieza con una plantilla",
+    templatesGalleryIntro:
+      "Elige una cadena de herramientas lista o empieza desde cero y crea la tuya.",
+    startFromScratch: "Empezar desde cero",
     importButton: "Importar",
     noSavedPipelines: "No hay Pipelines guardados",
     browseTemplates: "Explorar plantillas",

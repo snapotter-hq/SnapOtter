@@ -306,13 +306,14 @@ test.describe("Visual Desktop (1280x720)", () => {
     await takeThemedScreenshots(page, "fullscreen-details-hidden");
   });
 
-  // ---- Automate page (empty pipeline) ----
+  // ---- Automate page (template gallery first view) ----
   test("automate page empty pipeline - light and dark", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
 
-    await expect(page.getByText("Pipeline Builder")).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+    await expect(page.getByTestId("automate-start-from-scratch")).toBeVisible();
 
     await takeThemedScreenshots(page, "automate-empty");
   });
@@ -322,6 +323,8 @@ test.describe("Visual Desktop (1280x720)", () => {
     await page.goto("/automate");
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
+
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // Add 3 pipeline steps by clicking tool buttons
     const resizeBtn = page.getByRole("button", { name: /resize/i }).first();

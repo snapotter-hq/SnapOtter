@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,7 +59,7 @@ function settle(resultNotes: ResultNotes | null, processedSize: number | null = 
 }
 
 function arrive() {
-  return render(
+  const view = render(
     <I18nProvider>
       <MemoryRouter initialEntries={["/automate"]}>
         <Routes>
@@ -68,6 +68,8 @@ function arrive() {
       </MemoryRouter>
     </I18nProvider>,
   );
+  fireEvent.click(screen.getByTestId("automate-start-from-scratch"));
+  return view;
 }
 
 beforeEach(() => {

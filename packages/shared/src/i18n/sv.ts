@@ -6669,6 +6669,10 @@ export const sv: TranslationKeys = {
     clickToAdd: "Klicka för att lägga till i pipeline",
     savedLabel: "Sparad",
     templatesLabel: "Mallar",
+    templatesGalleryHeading: "Börja med en mall",
+    templatesGalleryIntro:
+      "Välj en färdig verktygskedja, eller börja från början och bygg din egen.",
+    startFromScratch: "Börja från början",
     importButton: "Importera",
     noSavedPipelines: "Inga sparade pipelines",
     browseTemplates: "Bläddra bland mallar",

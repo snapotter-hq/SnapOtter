@@ -6682,6 +6682,10 @@ export const tr: TranslationKeys = {
     clickToAdd: "Pipeline'a eklemek için tıklayın",
     savedLabel: "Kaydedildi",
     templatesLabel: "Şablonlar",
+    templatesGalleryHeading: "Bir şablonla başla",
+    templatesGalleryIntro:
+      "Hazır bir araç zinciri seçin ya da sıfırdan başlayıp kendi zincirinizi oluşturun.",
+    startFromScratch: "Sıfırdan başla",
     importButton: "İçe Aktar",
     noSavedPipelines: "Kayıtlı Pipeline yok",
     browseTemplates: "Şablonlara göz at",
