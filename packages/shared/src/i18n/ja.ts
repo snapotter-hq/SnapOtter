@@ -6391,6 +6391,10 @@ export const ja: TranslationKeys = {
       repairLocal: "ローカルコピーを修復",
       uninstall: "アンインストール",
       uninstallLocal: "ローカルコピーをアンインストール",
+      localCopyUnusable:
+        "このサーバー上のローカルコピーは実行できません。修復するかアンインストールしてください。",
+      localCopyUnusableBlocked:
+        "このサーバーではローカルコピーを実行できないため、アンインストールのみ可能です。",
       installing: "インストール中...",
       importBundle: "バンドルをインポート",
       importDescription:

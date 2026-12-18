@@ -6420,6 +6420,10 @@ export const vi: TranslationKeys = {
       repairLocal: "Sửa chữa bản sao cục bộ",
       uninstall: "Gỡ cài đặt",
       uninstallLocal: "Gỡ cài đặt bản sao cục bộ",
+      localCopyUnusable:
+        "Bản sao cục bộ trên máy chủ này không thể chạy. Hãy sửa chữa hoặc gỡ cài đặt nó.",
+      localCopyUnusableBlocked:
+        "Máy chủ này không thể chạy bản sao cục bộ, vì vậy chỉ có thể gỡ cài đặt nó.",
       installing: "Đang cài đặt...",
       importBundle: "Nhập gói",
       importDescription: "Nhập runtime OCR đã ký hoặc gói AI cũ để sử dụng ngoại tuyến.",

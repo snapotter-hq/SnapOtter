@@ -6450,6 +6450,10 @@ export const id: TranslationKeys = {
       repairLocal: "Perbaiki salinan lokal",
       uninstall: "Hapus",
       uninstallLocal: "Hapus salinan lokal",
+      localCopyUnusable:
+        "Salinan lokal di server ini tidak dapat berjalan. Perbaiki atau hapus salinan tersebut.",
+      localCopyUnusableBlocked:
+        "Server ini tidak dapat menjalankan salinan lokal, jadi salinan tersebut hanya dapat dihapus.",
       installing: "Menginstal...",
       importBundle: "Impor Bundel",
       importDescription:

@@ -6045,6 +6045,8 @@ export const zhTW: TranslationKeys = {
       repairLocal: "修復本機副本",
       uninstall: "解除安裝",
       uninstallLocal: "解除安裝本機副本",
+      localCopyUnusable: "此伺服器上的本機副本無法執行。請修復或解除安裝。",
+      localCopyUnusableBlocked: "此伺服器無法執行本機副本，因此只能解除安裝。",
       installing: "安裝中...",
       importBundle: "匯入套件",
       importDescription: "匯入已簽署的 OCR 執行階段或舊版 AI 套件以供離線使用。",

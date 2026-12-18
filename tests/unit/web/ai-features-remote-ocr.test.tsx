@@ -484,6 +484,97 @@ describe("AiFeaturesSection OCR local and worker runtimes (#6509)", () => {
     ).toBeNull();
   });
 
+  it("says the local OCR copy can't run while a worker serves (#6534)", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(within(ocr).getByText(en.settings.aiFeatures.installedOnWorker)).toBeInTheDocument();
+    expect(within(ocr).getByText(en.settings.aiFeatures.localCopyUnusable)).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.repairLocal }),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    ).toBeInTheDocument();
+  });
+
+  it("says this server can't run a local OCR copy when only Uninstall is offered (#6534)", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: true,
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(
+      within(ocr).getByText(en.settings.aiFeatures.localCopyUnusableBlocked),
+    ).toBeInTheDocument();
+    expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusable)).toBeNull();
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.repairLocal }),
+    ).toBeNull();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not show a broken-local-copy line for a healthy local OCR copy (#6534)", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: "9.9.9",
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusable)).toBeNull();
+    expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusableBlocked)).toBeNull();
+  });
+
+  it("does not show a broken-local-copy line for a versionless non-OCR bundle (#6534)", () => {
+    const transcription = renderBundleState("transcription", "Transcription", {
+      status: "installed",
+      installedVersion: "remote",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: true,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(transcription).queryByText(en.settings.aiFeatures.localCopyUnusable)).toBeNull();
+    expect(
+      within(transcription).queryByText(en.settings.aiFeatures.localCopyUnusableBlocked),
+    ).toBeNull();
+  });
+
+  it("does not show a broken-local-copy line when no worker serves OCR (#6534)", () => {
+    const ocr = renderOcr({
+      status: "error",
+      installedVersion: null,
+      error: "OCR runtime descriptor is invalid",
+      compatibility: "invalid",
+      compatibilityReason: "descriptor-invalid",
+      localInstalledVersion: null,
+      localInstallPresent: true,
+      localInstallBlocked: false,
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusable)).toBeNull();
+    expect(within(ocr).queryByText(en.settings.aiFeatures.localCopyUnusableBlocked)).toBeNull();
+  });
+
   it("keeps local controls for an older response that omits the new fields", () => {
     const ocr = renderOcr({ installedVersion: "9.9.9" });
 

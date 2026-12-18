@@ -6045,6 +6045,8 @@ export const zhCN: TranslationKeys = {
       repairLocal: "修复本地副本",
       uninstall: "卸载",
       uninstallLocal: "卸载本地副本",
+      localCopyUnusable: "此服务器上的本地副本无法运行。请修复或卸载。",
+      localCopyUnusableBlocked: "此服务器无法运行本地副本，因此只能卸载。",
       installing: "安装中...",
       importBundle: "导入包",
       importDescription: "导入已签名的 OCR 运行时或旧版 AI 包以供离线使用。",

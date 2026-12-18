@@ -6498,6 +6498,10 @@ export const pl: TranslationKeys = {
       repairLocal: "Napraw lokalną kopię",
       uninstall: "Odinstaluj",
       uninstallLocal: "Odinstaluj lokalną kopię",
+      localCopyUnusable:
+        "Lokalna kopia na tym serwerze nie może zostać uruchomiona. Napraw ją lub odinstaluj.",
+      localCopyUnusableBlocked:
+        "Ten serwer nie może uruchomić lokalnej kopii, więc można ją tylko odinstalować.",
       installing: "Instalowanie...",
       importBundle: "Importuj pakiet",
       importDescription:

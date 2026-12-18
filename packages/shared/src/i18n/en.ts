@@ -6346,6 +6346,9 @@ export const en = {
       repairLocal: "Repair local copy",
       uninstall: "Uninstall",
       uninstallLocal: "Uninstall local copy",
+      localCopyUnusable: "The local copy on this server can't run. Repair or uninstall it.",
+      localCopyUnusableBlocked:
+        "This server can't run a local copy, so it can only be uninstalled.",
       installing: "Installing...",
       importBundle: "Import Bundle",
       importDescription: "Import a signed OCR runtime or a legacy AI bundle for offline use.",

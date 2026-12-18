@@ -6503,6 +6503,10 @@ export const de: TranslationKeys = {
       repairLocal: "Lokale Kopie reparieren",
       uninstall: "Deinstallieren",
       uninstallLocal: "Lokale Kopie deinstallieren",
+      localCopyUnusable:
+        "Die lokale Kopie auf diesem Server kann nicht ausgeführt werden. Reparieren oder deinstallieren Sie sie.",
+      localCopyUnusableBlocked:
+        "Dieser Server kann keine lokale Kopie ausführen, daher kann sie nur deinstalliert werden.",
       installing: "Wird installiert...",
       importBundle: "Paket importieren",
       importDescription:

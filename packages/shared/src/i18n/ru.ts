@@ -6499,6 +6499,10 @@ export const ru: TranslationKeys = {
       repairLocal: "Восстановить локальную копию",
       uninstall: "Удалить",
       uninstallLocal: "Удалить локальную копию",
+      localCopyUnusable:
+        "Локальная копия на этом сервере не может работать. Восстановите или удалите её.",
+      localCopyUnusableBlocked:
+        "Этот сервер не может запустить локальную копию, поэтому её можно только удалить.",
       installing: "Установка...",
       importBundle: "Импорт пакета",
       importDescription:

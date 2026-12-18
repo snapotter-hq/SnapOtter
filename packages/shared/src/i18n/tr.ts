@@ -6459,6 +6459,9 @@ export const tr: TranslationKeys = {
       repairLocal: "Yerel kopyayı onar",
       uninstall: "Kaldır",
       uninstallLocal: "Yerel kopyayı kaldır",
+      localCopyUnusable: "Bu sunucudaki yerel kopya çalıştırılamıyor. Onarın veya kaldırın.",
+      localCopyUnusableBlocked:
+        "Bu sunucu yerel bir kopyayı çalıştıramaz, bu yüzden yalnızca kaldırılabilir.",
       installing: "Kuruluyor...",
       importBundle: "Paket İçe Aktar",
       importDescription:

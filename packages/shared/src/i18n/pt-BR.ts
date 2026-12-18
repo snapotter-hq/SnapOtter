@@ -6466,6 +6466,10 @@ export const ptBR: TranslationKeys = {
       repairLocal: "Reparar cópia local",
       uninstall: "Desinstalar",
       uninstallLocal: "Desinstalar cópia local",
+      localCopyUnusable:
+        "A cópia local neste servidor não pode ser executada. Repare-a ou desinstale-a.",
+      localCopyUnusableBlocked:
+        "Este servidor não consegue executar uma cópia local, então ela só pode ser desinstalada.",
       installing: "Instalando...",
       importBundle: "Importar pacote",
       importDescription:

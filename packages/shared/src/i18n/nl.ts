@@ -6480,6 +6480,10 @@ export const nl: TranslationKeys = {
       repairLocal: "Lokale kopie herstellen",
       uninstall: "Verwijderen",
       uninstallLocal: "Lokale kopie verwijderen",
+      localCopyUnusable:
+        "De lokale kopie op deze server kan niet worden uitgevoerd. Herstel of verwijder deze.",
+      localCopyUnusableBlocked:
+        "Deze server kan geen lokale kopie uitvoeren, dus deze kan alleen worden verwijderd.",
       installing: "Installeren...",
       importBundle: "Bundel importeren",
       importDescription:
