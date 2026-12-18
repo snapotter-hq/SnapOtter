@@ -40,6 +40,7 @@ const REQUIRED_LOCALIZED_TOKENS = [
 interface SchemaNode {
   description?: string;
   properties?: Record<string, SchemaNode>;
+  items?: SchemaNode;
 }
 
 interface Spec {
