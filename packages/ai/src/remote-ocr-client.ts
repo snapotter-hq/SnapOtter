@@ -1,10 +1,11 @@
 import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SafeError } from "@snapotter/shared";
+import { SafeError, sanitizeFeatureVersion } from "@snapotter/shared";
 import { aiLog } from "./log.js";
 import {
   assertRemoteResponseOk,
   malformedRemoteResponse,
+  parseRemoteOcrProviders,
   postRemoteFrame,
   preflightRemoteCapabilities,
   type RawHttpResponse,
@@ -176,23 +177,27 @@ function workerError(resp: RawHttpResponse): { code?: string; reason?: string } 
 }
 
 function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
+  if (!isRecord(raw)) {
+    throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
+  }
+  const generation = sanitizeFeatureVersion(raw.generation);
+  const artifactVersion = sanitizeFeatureVersion(raw.artifactVersion);
+  const providers = parseRemoteOcrProviders(raw.providers);
   if (
-    !isRecord(raw) ||
-    typeof raw.generation !== "string" ||
-    typeof raw.artifactVersion !== "string" ||
+    generation === undefined ||
+    artifactVersion === undefined ||
+    providers === undefined ||
     (raw.target !== "linux-amd64-cpu-py312" && raw.target !== "linux-arm64-cpu-py312") ||
-    !Array.isArray(raw.providers) ||
-    !raw.providers.every((provider) => typeof provider === "string") ||
     !isRecord(raw.models) ||
     !Object.values(raw.models).every((digest) => typeof digest === "string")
   ) {
     throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
   }
   return {
-    generation: raw.generation,
-    artifactVersion: raw.artifactVersion,
+    generation,
+    artifactVersion,
     target: raw.target,
-    providers: raw.providers as string[],
+    providers,
     models: raw.models as Record<string, string>,
   };
 }
