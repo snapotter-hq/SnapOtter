@@ -15,9 +15,11 @@ Endpoints:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hmac
 import ipaddress
 import json
+import logging
 import os
 import select
 import signal
@@ -28,6 +30,7 @@ import tempfile
 import threading
 import time
 import traceback
+import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -72,6 +75,21 @@ MIN_READ_PROGRESS_BYTES = 64 * 1024
 
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
+
+# Threads running a captured tool, plus threads they start while it runs. The
+# capture swaps fd 2 and sys.stderr process-wide, so writers off this set must
+# be routed to the worker's own log instead.
+_CAPTURE_OWNERS_LOCK = threading.Lock()
+_CAPTURE_OWNED_THREADS: set[threading.Thread] = set()
+_ORIGINAL_THREAD_START = threading.Thread.start
+
+# A GPU probe imports native libraries that can write straight to fd 2, so it
+# must not overlap a capture. The probe holds this lock, and a capture takes it
+# only long enough to set the active flag; /v1/capabilities serves the last
+# result while a capture is active.
+_GPU_STATUS_LOCK = threading.RLock()
+_GPU_CAPTURE_ACTIVE = False
+_LAST_GPU_STATUS: tuple[bool, dict[str, bool]] | None = None
 
 # Literal allowlists ensure neither script names nor staged file extensions carry
 # request-derived taint into filesystem paths.
@@ -262,20 +280,128 @@ def _warn(message: str) -> None:
 
 
 def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
-    gpu_avail = False
-    frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
+    global _LAST_GPU_STATUS
+    with _GPU_STATUS_LOCK:
+        gpu_avail = False
+        frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
+        try:
+            gpu_avail = bool(gpu.gpu_available())
+            probed = gpu.gpu_frameworks_available()
+            if isinstance(probed, dict):
+                frameworks = {
+                    "torch": bool(probed.get("torch")),
+                    "onnx": bool(probed.get("onnx")),
+                    "ctranslate2": bool(probed.get("ctranslate2")),
+                }
+        except Exception as exc:
+            _warn(f"GPU detection failed: {exc}")
+        _LAST_GPU_STATUS = (gpu_avail, dict(frameworks))
+        return gpu_avail, frameworks
+
+
+def _gpu_status_for_capabilities() -> tuple[bool, dict[str, bool]]:
+    with _GPU_STATUS_LOCK:
+        if _GPU_CAPTURE_ACTIVE:
+            if _LAST_GPU_STATUS is None:
+                return False, {"torch": False, "onnx": False, "ctranslate2": False}
+            gpu_avail, frameworks = _LAST_GPU_STATUS
+            return gpu_avail, dict(frameworks)
+        return _probe_gpu_status()
+
+
+def _is_capture_owned_thread(thread: threading.Thread | None) -> bool:
+    if thread is None:
+        return False
+    with _CAPTURE_OWNERS_LOCK:
+        return thread in _CAPTURE_OWNED_THREADS
+
+
+def _start_thread_inheriting_capture(self: threading.Thread, *args: Any, **kwargs: Any) -> None:
+    """Mark threads started by a tool as part of the tool's capture."""
+    with _CAPTURE_OWNERS_LOCK:
+        parent_owned = threading.current_thread() in _CAPTURE_OWNED_THREADS
+        if parent_owned:
+            _CAPTURE_OWNED_THREADS.add(self)
     try:
-        gpu_avail = bool(gpu.gpu_available())
-        probed = gpu.gpu_frameworks_available()
-        if isinstance(probed, dict):
-            frameworks = {
-                "torch": bool(probed.get("torch")),
-                "onnx": bool(probed.get("onnx")),
-                "ctranslate2": bool(probed.get("ctranslate2")),
-            }
-    except Exception as exc:
-        _warn(f"GPU detection failed: {exc}")
-    return gpu_avail, frameworks
+        _ORIGINAL_THREAD_START(self, *args, **kwargs)
+    except BaseException:
+        if parent_owned:
+            with _CAPTURE_OWNERS_LOCK:
+                _CAPTURE_OWNED_THREADS.discard(self)
+        raise
+
+
+def _route_warning(
+    message: Any,
+    category: type[Warning],
+    filename: str,
+    lineno: int,
+    file: Any = None,
+    line: str | None = None,
+) -> None:
+    """Send warnings from threads outside the tool to the worker log."""
+    target = sys.stderr if file is None else file
+    if target is None:
+        return
+    text = warnings.formatwarning(message, category, filename, lineno, line)
+    try:
+        if target is sys.stderr and not _is_capture_owned_thread(threading.current_thread()):
+            worker_log.write(text)
+            return
+        target.write(text)
+    except OSError:
+        pass
+
+
+class _WorkerLastResort(logging.Handler):
+    """logging.lastResort that keeps non-tool records off the capture pipe."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.WARNING)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            text = self.format(record) + "\n"
+        except Exception:
+            return
+        if _is_capture_owned_thread(threading.current_thread()):
+            stream = sys.stderr
+            if stream is None:
+                return
+            try:
+                stream.write(text)
+                stream.flush()
+            except Exception:
+                pass
+            return
+        try:
+            worker_log.write(text)
+        except Exception:
+            pass
+
+
+def _install_runtime_hooks() -> None:
+    warnings.showwarning = _route_warning
+    logging.lastResort = _WorkerLastResort()
+    threading.excepthook = _log_thread_exception
+    threading.Thread.start = _start_thread_inheriting_capture
+
+
+@contextlib.contextmanager
+def _stderr_capture_owner() -> Any:
+    global _GPU_CAPTURE_ACTIVE
+    with _CAPTURE_OWNERS_LOCK:
+        _CAPTURE_OWNED_THREADS.clear()
+        _CAPTURE_OWNED_THREADS.add(threading.current_thread())
+    with _GPU_STATUS_LOCK:
+        _GPU_CAPTURE_ACTIVE = True
+    try:
+        yield
+    finally:
+        with _GPU_STATUS_LOCK:
+            _GPU_CAPTURE_ACTIVE = False
+        with _CAPTURE_OWNERS_LOCK:
+            _CAPTURE_OWNED_THREADS.clear()
 
 
 def _run_ai_script_capturing_stderr(
@@ -285,7 +411,7 @@ def _run_ai_script_capturing_stderr(
     otel_headers: dict[str, str] | None = None,
 ) -> tuple[str, str, int]:
     """Run an AI dispatcher script under the process-wide execution lock."""
-    with _EXEC_LOCK:
+    with _EXEC_LOCK, _stderr_capture_owner():
         read_fd, write_fd = os.pipe()
         real_stderr_fd = os.dup(2)
         old_sys_stderr = sys.stderr
@@ -839,7 +965,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             if not self._require_auth():
                 return
             bundles = _read_installed_ai_bundles(self._ai_server.installed_path)
-            gpu_avail, gpu_frameworks = _probe_gpu_status()
+            gpu_avail, gpu_frameworks = _gpu_status_for_capabilities()
             self._send_json(
                 200,
                 {
@@ -1250,6 +1376,10 @@ def create_remote_server(
     if os.path.isdir(models_dir):
         os.environ.setdefault("U2NET_HOME", os.path.join(models_dir, "rembg"))
 
+    global _LAST_GPU_STATUS
+    with _GPU_STATUS_LOCK:
+        _LAST_GPU_STATUS = None
+
     return RemoteAiHTTPServer(
         (host, port),
         RemoteAiRequestHandler,
@@ -1262,13 +1392,18 @@ def create_remote_server(
 
 
 def _log_thread_exception(args: threading.ExceptHookArgs) -> None:
-    """Keep an uncaught exception in any thread on the worker's own log.
+    """Route an uncaught thread exception by whether the thread is the tool's.
 
     The default hook prints to sys.stderr, which is a running tool's capture
-    pipe, so a crash in the OCR warmup would be returned to the API as output
-    of whichever request was running.
+    pipe. A crash in the OCR warmup or another worker request must stay on the
+    worker's own log, while a thread the running tool started belongs to that
+    tool's stderr.
     """
     if args.exc_type is SystemExit:
+        return
+    thread = args.thread if args.thread is not None else threading.current_thread()
+    if _is_capture_owned_thread(thread):
+        threading.__excepthook__(args)
         return
     name = args.thread.name if args.thread is not None else "unknown"
     trace = traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback)
@@ -1290,7 +1425,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parsed = parser.parse_args(argv)
 
-    threading.excepthook = _log_thread_exception
+    _install_runtime_hooks()
     session_cache.start_idle_reaper()
     dispatcher._init_tracing()
     server = create_remote_server(host=parsed.host, port=parsed.port)

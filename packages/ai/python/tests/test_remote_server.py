@@ -4,6 +4,7 @@ import contextlib
 import errno
 import http.client
 import json
+import logging
 import os
 import signal
 import socket
@@ -15,6 +16,7 @@ import time
 import types
 import urllib.error
 import urllib.request
+import warnings
 
 import pytest
 
@@ -1153,6 +1155,17 @@ CUDA = ["CUDAExecutionProvider", "CPUExecutionProvider"]
 AUTH_HEADERS = {"Authorization": "Bearer secret-remote-token"}
 
 
+@pytest.fixture
+def worker_runtime_hooks(monkeypatch):
+    """Install the worker's runtime hooks and put pytest's back afterwards."""
+    monkeypatch.setattr(warnings, "showwarning", warnings.showwarning)
+    monkeypatch.setattr(logging, "lastResort", logging.lastResort)
+    monkeypatch.setattr(threading, "excepthook", threading.excepthook)
+    monkeypatch.setattr(threading.Thread, "start", threading.Thread.start)
+    remote_server._install_runtime_hooks()
+    yield
+
+
 def _run_a_tool(base_url, monkeypatch, *, in_tool=lambda: None, beside_it=lambda: None):
     """Run one tool and return its response header.
 
@@ -1248,11 +1261,26 @@ def test_session_cache_evictions_stay_out_of_a_running_tools_stderr(
     assert "[session-cache] evicted all sessions (running upscale)" in logged
 
 
-def test_a_capabilities_probe_stays_out_of_a_running_tools_stderr(
+def test_capabilities_during_a_run_reuses_the_last_gpu_probe(
     running_remote_server, monkeypatch, worker_log_output
 ):
     _, base_url = running_remote_server
     _fake_cuda_stack(monkeypatch)
+    status, _, raw = _http_request(f"{base_url}/v1/capabilities", headers=AUTH_HEADERS)
+    assert status == 200
+    assert json.loads(raw.decode("utf-8"))["gpuFrameworks"] == {
+        "torch": True,
+        "onnx": True,
+        "ctranslate2": False,
+    }
+    logged_before = worker_log_output.getvalue()
+
+    def probe_if_called():
+        # What a native GPU probe can write straight to fd 2.
+        os.write(2, b"native library line\n")
+        raise AssertionError("capabilities re-probed the GPU during a tool run")
+
+    monkeypatch.setattr(remote_server, "_probe_gpu_status", probe_if_called)
     probe = {}
 
     def ask_for_capabilities():
@@ -1263,11 +1291,10 @@ def test_a_capabilities_probe_stays_out_of_a_running_tools_stderr(
     header = _run_a_tool(base_url, monkeypatch, beside_it=ask_for_capabilities)
 
     assert probe["status"] == 200
+    assert probe["payload"]["gpu"] is True
     assert probe["payload"]["gpuFrameworks"] == {"torch": True, "onnx": True, "ctranslate2": False}
     assert header["stderr"] == "tool stderr line"
-    logged = worker_log_output.getvalue()
-    assert "[gpu] CUDA available via torch: Fake RTX" in logged
-    assert "[gpu] CUDA available via ONNX Runtime: Fake RTX" in logged
+    assert worker_log_output.getvalue() == logged_before
 
 
 def test_a_capabilities_probe_reports_an_unusable_torch_wheel_on_the_worker_log(
@@ -1278,13 +1305,10 @@ def test_a_capabilities_probe_reports_an_unusable_torch_wheel_on_the_worker_log(
     _, base_url = running_remote_server
     _fake_cuda_stack(monkeypatch, capability=(12, 0), arch_list=("sm_80", "sm_90"))
 
-    header = _run_a_tool(
-        base_url,
-        monkeypatch,
-        beside_it=lambda: _http_request(f"{base_url}/v1/capabilities", headers=AUTH_HEADERS),
-    )
+    status, _, raw = _http_request(f"{base_url}/v1/capabilities", headers=AUTH_HEADERS)
 
-    assert header["stderr"] == "tool stderr line"
+    assert status == 200
+    assert json.loads(raw.decode("utf-8"))["gpu"] is True
     infos = [
         json.loads(line)["info"]
         for line in worker_log_output.getvalue().splitlines()
@@ -1316,6 +1340,98 @@ def test_a_background_thread_traceback_stays_out_of_a_running_tools_stderr(
     assert "RuntimeError: warmup blew up" in logged
 
 
+def test_a_concurrent_warning_stays_out_of_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_runtime_hooks, worker_log_output
+):
+    _, base_url = running_remote_server
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        beside_it=lambda: warnings.warn("probe warned", RuntimeWarning),
+    )
+
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "RuntimeWarning: probe warned" in logged
+    assert "tool stderr line" not in logged
+
+
+def test_a_tools_own_warning_stays_in_its_stderr(
+    running_remote_server, monkeypatch, worker_runtime_hooks, worker_log_output
+):
+    _, base_url = running_remote_server
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        in_tool=lambda: warnings.warn("tool warned", UserWarning),
+    )
+
+    assert "UserWarning: tool warned" in header["stderr"]
+    assert "tool stderr line" in header["stderr"]
+    assert "UserWarning: tool warned" not in worker_log_output.getvalue()
+
+
+def test_a_concurrent_log_record_stays_out_of_a_running_tools_stderr(
+    running_remote_server, monkeypatch, worker_runtime_hooks, worker_log_output
+):
+    _, base_url = running_remote_server
+    logger = logging.getLogger("snapotter-worker-concurrent-log-test")
+    monkeypatch.setattr(logger, "propagate", False)
+    monkeypatch.setattr(logger, "handlers", [])
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        beside_it=lambda: logger.warning("probe logged"),
+    )
+
+    assert header["stderr"] == "tool stderr line"
+    logged = worker_log_output.getvalue()
+    assert "probe logged" in logged
+    assert "tool stderr line" not in logged
+
+
+def test_a_tools_own_log_record_stays_in_its_stderr(
+    running_remote_server, monkeypatch, worker_runtime_hooks, worker_log_output
+):
+    _, base_url = running_remote_server
+    logger = logging.getLogger("snapotter-worker-tool-log-test")
+    monkeypatch.setattr(logger, "propagate", False)
+    monkeypatch.setattr(logger, "handlers", [])
+
+    header = _run_a_tool(
+        base_url,
+        monkeypatch,
+        in_tool=lambda: logger.warning("tool logged"),
+    )
+
+    assert "tool logged" in header["stderr"]
+    assert "tool stderr line" in header["stderr"]
+    assert "tool logged" not in worker_log_output.getvalue()
+
+
+def test_a_tool_owned_helper_thread_traceback_stays_in_its_stderr(
+    running_remote_server, monkeypatch, worker_runtime_hooks, worker_log_output
+):
+    _, base_url = running_remote_server
+
+    def start_crashing_helper():
+        def helper():
+            raise RuntimeError("helper blew up")
+
+        thread = threading.Thread(target=helper, name="tool-helper", daemon=True)
+        thread.start()
+        thread.join(timeout=10)
+
+    header = _run_a_tool(base_url, monkeypatch, in_tool=start_crashing_helper)
+
+    assert "Exception in thread tool-helper" in header["stderr"]
+    assert "RuntimeError: helper blew up" in header["stderr"]
+    assert "helper blew up" not in worker_log_output.getvalue()
+
+
 def test_main_keeps_a_crashing_warmup_thread_on_the_worker_log(monkeypatch, worker_log_output):
     def broken_capability():
         raise RuntimeError("runtime descriptor unreadable")
@@ -1332,8 +1448,11 @@ def test_main_keeps_a_crashing_warmup_thread_on_the_worker_log(monkeypatch, work
         def server_close(self):
             pass
 
-    # setattr to the current value so monkeypatch puts the hook back afterwards.
+    # setattr to the current value so monkeypatch puts the hooks back afterwards.
     monkeypatch.setattr(threading, "excepthook", threading.excepthook)
+    monkeypatch.setattr(warnings, "showwarning", warnings.showwarning)
+    monkeypatch.setattr(logging, "lastResort", logging.lastResort)
+    monkeypatch.setattr(threading.Thread, "start", threading.Thread.start)
     monkeypatch.setattr(signal, "signal", lambda *_args: None)
     monkeypatch.setattr(session_cache, "start_idle_reaper", lambda: None)
     monkeypatch.setattr(dispatcher, "_init_tracing", lambda: None)
@@ -1342,6 +1461,10 @@ def test_main_keeps_a_crashing_warmup_thread_on_the_worker_log(monkeypatch, work
 
     assert remote_server.main([]) == 0
 
+    assert warnings.showwarning is remote_server._route_warning
+    assert isinstance(logging.lastResort, remote_server._WorkerLastResort)
+    assert threading.excepthook is remote_server._log_thread_exception
+    assert threading.Thread.start is remote_server._start_thread_inheriting_capture
     logged = worker_log_output.getvalue()
     assert "Exception in thread ocr-warmup" in logged
     assert "RuntimeError: runtime descriptor unreadable" in logged
