@@ -27,6 +27,17 @@ def _events(capsys):
     ]
 
 
+def test_last_execution_device_starts_unset_and_tracks_recorded_device(monkeypatch):
+    assert gpu.last_execution_device() is None
+    monkeypatch.setattr(gpu, "gpu_disabled_by_env", lambda: False)
+    monkeypatch.setattr(gpu, "gpu_available", lambda: False)
+    monkeypatch.setattr(gpu, "_nvidia_device_visible", lambda: False)
+
+    gpu.record_execution_device("cpu")
+
+    assert gpu.last_execution_device() == "cpu"
+
+
 def test_cpu_fallback_when_gpu_expected_emits_one_warning_and_runtime_event(
     monkeypatch, capsys
 ):
@@ -130,6 +141,7 @@ def test_safe_onnx_session_records_cpu_when_onnxruntime_drops_cuda(monkeypatch, 
     _session, device = gpu.safe_onnx_session("/tmp/model.onnx")
 
     assert device == "cpu"
+    assert gpu.last_execution_device() == "cpu"
     events = _events(capsys)
     assert {"runtime": {"device": "cpu", "gpuExpected": True, "gpuFallback": True}} in events
     assert any("warning" in event for event in events)
@@ -291,8 +303,8 @@ def test_restore_propagates_gpu_required_from_steps(
         )
     else:
         monkeypatch.setattr(
-            restore,
-            "colorize_bw",
+            gpu,
+            "safe_onnx_session",
             lambda *_args, **_kwargs: (_ for _ in ()).throw(gpu.GpuRequiredError()),
         )
     monkeypatch.setenv("AI_REQUIRE_GPU", "1")
