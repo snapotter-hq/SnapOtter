@@ -64,6 +64,11 @@ RESPONSE_WRITE_CHUNK_BYTES = 1024 * 1024
 UNREAD_BODY_DRAIN_LIMIT_BYTES = 4 * 1024 * 1024
 LINGER_TOTAL_S = 30.0
 LINGER_IDLE_S = 5.0
+# A request body must keep delivering bytes to earn more read time. Each
+# read_timeout_s window allows this many bytes, so a client that drips a byte
+# before every timeout runs out of budget, while an honest large upload on a
+# slow link keeps going as long as it sustains this average.
+MIN_READ_PROGRESS_BYTES = 64 * 1024
 
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
@@ -422,13 +427,100 @@ def _socket_readable(sock: socket.socket, timeout_s: float = 0.0) -> bool:
     return bool(readable)
 
 
-def _read_exact(rfile: Any, count: int) -> bytes:
+class _HeadReadDeadline:
+    """Wall-clock deadline for reading one request line and its headers.
+
+    The stdlib reads the head line by line with no deadline hook, and a
+    per-read timeout resets on every byte. When the deadline fires, shutting
+    the socket down wakes the blocked read. Each request gets its own state
+    object so a timer that fires late cannot touch the next request on a
+    kept-alive connection.
+    """
+
+    def __init__(self, connection: socket.socket, timeout_s: float) -> None:
+        self._connection = connection
+        self._timeout_s = timeout_s
+        self._lock = threading.Lock()
+        self._active = True
+        self._fired = False
+        self._timer: threading.Timer | None = None
+
+    def start(self) -> None:
+        timer = threading.Timer(self._timeout_s, self._on_deadline)
+        timer.daemon = True
+        self._timer = timer
+        timer.start()
+
+    def cancel(self) -> bool:
+        with self._lock:
+            self._active = False
+            fired = self._fired
+            timer = self._timer
+        if timer is not None:
+            timer.cancel()
+        return fired
+
+    def _on_deadline(self) -> None:
+        with self._lock:
+            if not self._active:
+                return
+            self._fired = True
+            try:
+                # Wakes a read blocked in the stdlib and stops any error page
+                # from being written for a request the client never finished.
+                self._connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+
+class _BodyReadBudget:
+    """Wall-clock budget for reading a request body or draining one.
+
+    A socket timeout is per read, so a client that drips bytes before each
+    timeout can hold a handler thread forever. Every read_timeout_s window
+    grants MIN_READ_PROGRESS_BYTES of body, and bytes received grant the next
+    window. A steady upload keeps going; a drip runs out of time.
+    """
+
+    def __init__(self, connection: socket.socket, timeout_s: float) -> None:
+        self._connection = connection
+        self._timeout_s = timeout_s
+        self._deadline = time.monotonic() + timeout_s
+        self._progress = 0
+
+    def arm(self) -> None:
+        remaining_s = self._deadline - time.monotonic()
+        if remaining_s <= 0:
+            raise TimeoutError("request body read deadline exceeded")
+        self._connection.settimeout(remaining_s)
+
+    def record(self, count: int) -> None:
+        self._progress += count
+        while self._progress >= MIN_READ_PROGRESS_BYTES:
+            self._progress -= MIN_READ_PROGRESS_BYTES
+            # Restart the window from now rather than banking the unused time,
+            # so a fast burst followed by silence still times out after one
+            # read_timeout_s.
+            self._deadline = time.monotonic() + self._timeout_s
+
+
+def _read_exact(
+    rfile: Any, count: int, *, budget: _BodyReadBudget | None = None
+) -> bytes:
     chunks: list[bytes] = []
     remaining = count
+    # read1 returns after one raw read instead of looping inside the buffered
+    # reader until the whole count arrives, so the budget is checked between
+    # every recv a slow client feeds us.
+    read_chunk = getattr(rfile, "read1", None) or rfile.read
     while remaining > 0:
-        piece = rfile.read(min(remaining, 65536))
+        if budget is not None:
+            budget.arm()
+        piece = read_chunk(min(remaining, 65536))
         if not piece:
             raise RemoteProtocolError(400, "truncated_body", "Request body ended prematurely")
+        if budget is not None:
+            budget.record(len(piece))
         chunks.append(piece)
         remaining -= len(piece)
     return b"".join(chunks)
@@ -473,6 +565,14 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         self.connection.settimeout(self._ai_server.read_timeout_s)
         self._linger_remaining = 0
         self._abandoned_write = False
+        self._request_body_budget: _BodyReadBudget | None = None
+        # A per-read timeout resets on every byte, so a client dripping its
+        # request line or headers would never hit it. The watchdog bounds the
+        # whole head phase and is canceled once parse_request returns.
+        self._head_deadline = _HeadReadDeadline(
+            self.connection, self._ai_server.read_timeout_s
+        )
+        self._head_deadline.start()
         try:
             super().handle_one_request()
         except (ConnectionError, TimeoutError):
@@ -480,10 +580,27 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             # left to answer.
             self.close_connection = True
             return
+        finally:
+            self._cancel_head_deadline()
         pending = self._linger_remaining
         self._linger_remaining = 0
         if pending:
             self._linger_close(pending)
+
+    def _cancel_head_deadline(self) -> bool:
+        deadline = getattr(self, "_head_deadline", None)
+        if deadline is None:
+            return False
+        return deadline.cancel()
+
+    def parse_request(self) -> bool:
+        parsed = super().parse_request()
+        if self._cancel_head_deadline():
+            # A partial head at EOF can still parse as a request; drop it
+            # instead of dispatching to do_GET or do_POST.
+            self.close_connection = True
+            return False
+        return parsed
 
     def _linger_close(self, remaining: int) -> None:
         try:
@@ -517,6 +634,8 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # The work holds the socket silent for minutes, so keep the read
         # timeout off while it runs. The response writers arm a per-chunk
         # timeout of their own so a client that stops reading is still dropped.
+        self._cancel_head_deadline()
+        self._request_body_budget = None
         self.connection.settimeout(None)
 
     def _write_chunked(self, data: bytes) -> bool:
@@ -610,19 +729,30 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             self._linger_remaining = remaining
             return
         try:
+            budget = self._body_budget()
+            read_chunk = getattr(self.rfile, "read1", None) or self.rfile.read
             while remaining > 0:
-                piece = self.rfile.read(min(remaining, 65536))
+                budget.arm()
+                piece = read_chunk(min(remaining, 65536))
                 if not piece:
                     break
+                budget.record(len(piece))
                 remaining -= len(piece)
         except Exception:
             pass
         if remaining > 0:
             self.close_connection = True
 
+    def _body_budget(self) -> _BodyReadBudget:
+        budget = getattr(self, "_request_body_budget", None)
+        if budget is None:
+            budget = _BodyReadBudget(self.connection, self._ai_server.read_timeout_s)
+            self._request_body_budget = budget
+        return budget
+
     def _read_body(self, count: int) -> bytes:
         try:
-            data = _read_exact(self.rfile, count)
+            data = _read_exact(self.rfile, count, budget=self._body_budget())
         except TimeoutError as exc:
             # The stream refuses every read after one that timed out, so the
             # connection cannot carry another request.
