@@ -1,8 +1,8 @@
 ---
 description: "डिफ़ॉल्ट मानों के साथ SnapOtter के सभी environment variables। auth, स्टोरेज, AI मॉडल, analytics और बहुत कुछ कॉन्फ़िगर करें।"
-i18n_source_hash: 7274c167c28f
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 5a3463c30de1
+i18n_output_hash: 869cab01310a
 i18n_hash_version: 2
 ---
 
@@ -187,6 +187,16 @@ Telemetry नोट: embedded मोड इमेज का analytics डिफ�
 | `AI_PRELOAD_BUNDLES` | (खाली) | वर्कर के अनुरोध स्वीकार करना शुरू करने से पहले ये AI फ़ीचर बंडल उस पर इंस्टॉल करता है, बिना डेटाबेस या एडमिन लॉगिन के। `all` सेट करें, या [बंडल तालिका](/hi/api/ai#feature-bundles) से ID की कॉमा से अलग की गई सूची दें। पहले से इंस्टॉल बंडल छोड़ दिए जाते हैं। वर्कर `ocr` को छोड़ देता है, क्योंकि सटीक OCR रनटाइम का अपना इंस्टॉलर है, जिसे यह सेटिंग नहीं चलाती। |
 
 NVIDIA GPU वाली मशीन पर वर्कर शुरू करने के लिए, जिस रिलीज़ को आप चलाते हैं उससे `docker/docker-compose-ai-worker.yml` डाउनलोड करें, उसके पास एक `.env` फ़ाइल में `AI_REMOTE_TOKEN` और `AI_PRELOAD_BUNDLES` रखें, और `docker compose -f docker-compose-ai-worker.yml up -d` से उसे शुरू करें। फिर अपने SnapOtter सर्वर पर `AI_REMOTE_URL` और वही `AI_REMOTE_TOKEN` सेट करें और उसे रीस्टार्ट करें। वर्कर बिना टोकन के `GET /livez` का जवाब देता है, और उसका हेल्थ चेक इसी का उपयोग करता है।
+
+**वर्कर पर सटीक OCR।** वर्कर का `AI_PRELOAD_BUNDLES` `ocr` को छोड़ देता है, क्योंकि सटीक पैक का अपना हस्ताक्षरित इंस्टॉलर है। इसे वर्कर के समान रिलीज़ वाली SnapOtter इमेज से, वर्कर के डेटा वॉल्यूम पर, वर्कर बंद रहने के दौरान एक बार इंस्टॉल करें:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+एकबारगी कंटेनर इंस्टॉलर के काम करते हुए अपने अंतर्निहित डेटाबेस के साथ सामान्य ऐप चलाता है, और पैक साझा डेटा वॉल्यूम में ही रहता है। इंस्टॉल पूरा होने के बाद वर्कर फिर से शुरू करें; तब `/v1/capabilities` `ocrRuntime.available: true` बताता है। रनटाइम SnapOtter संस्करण से जुड़ा है, इसलिए वर्कर अपग्रेड करने के बाद यह चरण दोहराएँ।
 
 वर्कर बिना एन्क्रिप्शन वाला HTTP इस्तेमाल करता है। उसे किसी भरोसेमंद नेटवर्क या VPN पर रखें, या उसके आगे TLS वाला रिवर्स प्रॉक्सी लगाएँ, और उसका पोर्ट कभी इंटरनेट पर प्रकाशित न करें।
 
