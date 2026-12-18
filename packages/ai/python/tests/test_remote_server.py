@@ -1490,3 +1490,94 @@ def test_a_failure_after_the_response_started_is_not_answered_twice(
     raw = _send_and_read_until_closed(server, _run_request_head(len(frame)) + frame)
     assert raw.count(b"HTTP/1.1 ") == 1
     assert b"run_internal" not in raw
+
+
+def test_unknown_post_drains_body_so_kept_alive_connection_serves_next_request(
+    running_remote_server,
+):
+    server, _ = running_remote_server
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    try:
+        connection.request(
+            "POST",
+            "/v1/unknown",
+            body=b'{"hello":"world"}',
+            headers={
+                "Authorization": "Bearer secret-remote-token",
+                "Content-Type": "application/json",
+            },
+        )
+        first = connection.getresponse()
+        assert first.status == 404
+        assert json.loads(first.read())["error"] == "not_found"
+
+        kept = connection.sock
+        assert kept is not None
+        connection.request("GET", "/livez")
+        second = connection.getresponse()
+        assert second.status == 200
+        assert json.loads(second.read()) == {"status": "ok"}
+        assert connection.sock is kept
+    finally:
+        connection.close()
+
+
+def test_unknown_post_large_body_closes_cleanly_with_linger(
+    running_remote_server, monkeypatch
+):
+    server, _ = running_remote_server
+    monkeypatch.setattr(remote_server, "UNREAD_BODY_DRAIN_LIMIT_BYTES", 1024)
+    connection = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+    try:
+        connection.request(
+            "POST",
+            "/v1/unknown",
+            body=b"x" * 8192,
+            headers={
+                "Authorization": "Bearer secret-remote-token",
+                "Content-Type": "application/json",
+            },
+        )
+        first = connection.getresponse()
+        assert first.status == 404
+        assert first.getheader("Connection") == "close"
+        assert json.loads(first.read())["error"] == "not_found"
+
+        connection.request("GET", "/livez")
+        second = connection.getresponse()
+        assert second.status == 200
+        assert json.loads(second.read()) == {"status": "ok"}
+    finally:
+        connection.close()
+
+
+@pytest.mark.parametrize(
+    "raw_request",
+    [
+        (
+            b"POST /v1/unknown HTTP/1.1\r\n"
+            b"Host: worker\r\n"
+            b"Content-Length: nope\r\n\r\n"
+            b'{"hello":"world"}'
+        ),
+        (
+            b"POST /v1/unknown HTTP/1.1\r\n"
+            b"Host: worker\r\n"
+            b"Content-Length: -5\r\n\r\n"
+        ),
+        (
+            b"POST /v1/unknown HTTP/1.1\r\n"
+            b"Host: worker\r\n"
+            b"Transfer-Encoding: chunked\r\n\r\n"
+            b"5\r\nhello\r\n0\r\n\r\n"
+        ),
+    ],
+)
+def test_unknown_post_unframed_body_closes_connection(running_remote_server, raw_request):
+    server, _ = running_remote_server
+    raw = _send_and_read_until_closed(server, raw_request)
+    status, body = _split_response(raw)
+    assert status == 404
+    assert json.loads(body)["error"] == "not_found"
+    assert _response_headers(raw).get("Connection") == "close"
+    assert raw.count(b"HTTP/1.1 ") == 1
