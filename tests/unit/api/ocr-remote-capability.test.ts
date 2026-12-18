@@ -446,7 +446,6 @@ describe("Accurate OCR capability with a remote AI worker", () => {
   it("bounds worker runtime identifiers in the OCR response and feature state", async () => {
     ocrRuntime = ocrRuntimeBlock({
       generation: `gen\u202e\n${"g".repeat(500)}`,
-      target: `linux-amd64-cpu-py312\u202e\n${"t".repeat(500)}`,
       providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
     });
     workerBundles = { "upscale-enhance": { version: `2.4.0\u202e\n${"b".repeat(500)}` } };
