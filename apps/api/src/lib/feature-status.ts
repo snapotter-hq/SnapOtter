@@ -1836,12 +1836,12 @@ export function getFeatureStates(): FeatureBundleState[] {
       status = "installed";
     }
 
+    const gateReason = bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id);
     // A worker that is down or lacks the bundle (with fallback off) is why
     // this bundle cannot run, even when it is installed on this host. An
     // installed bundle that still cannot run reports error so callers do not
     // treat the tool as available.
     if (!error && (status === "not_installed" || status === "installed")) {
-      const gateReason = bundle.id === "ocr" ? ocrGateReason : getFeatureGateReason(bundle.id);
       const remoteError = remoteFeatureStateError(bundle.id, gateReason);
       if (remoteError) {
         error = remoteError;
@@ -1862,6 +1862,10 @@ export function getFeatureStates(): FeatureBundleState[] {
           if (!localInstallWouldHelp) remoteGateReason = gateReason;
         }
       }
+    } else if (error && gateReason === "remote-unauthorized") {
+      // No retry or repair on this host clears a rejected token, so it is
+      // reported beside the local fault, whose text stays in `error` (#6526).
+      remoteGateReason = gateReason;
     }
 
     const manifestBundle = manifest?.bundles[bundle.id];
@@ -1933,9 +1937,15 @@ export function getFeatureStates(): FeatureBundleState[] {
       ...(remoteGateReason ? { compatibilityReason: remoteGateReason } : {}),
     };
 
+    // A rejected token is put right on the worker's side whatever this host
+    // can run, so it outranks the host's own reasons below (#6526).
+    const tokenRejected = remoteGateReason === "remote-unauthorized";
     const hostUnsupportedReason = remoteBundle || remoteOcr ? null : localHostUnsupportedReason;
     const hostUnsupported = hostUnsupportedReason
-      ? { compatibility: "incompatible" as const, compatibilityReason: hostUnsupportedReason }
+      ? {
+          compatibility: "incompatible" as const,
+          compatibilityReason: tokenRejected ? remoteGateReason : hostUnsupportedReason,
+        }
       : {};
 
     if (bundle.id !== "ocr") return { ...baseState, ...hostUnsupported };
@@ -1976,7 +1986,7 @@ export function getFeatureStates(): FeatureBundleState[] {
       compatibility,
       compatibilityReason: remoteOcrIncompatible
         ? remoteOcrIncompatible.reason
-        : localCompatibility === "compatible" && remoteGateReason
+        : remoteGateReason && (tokenRejected || localCompatibility === "compatible")
           ? remoteGateReason
           : ocrUnavailableReason,
       selectedTarget: selectedOcrTarget,

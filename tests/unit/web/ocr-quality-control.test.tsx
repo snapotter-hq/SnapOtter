@@ -350,6 +350,29 @@ describe("OCR optional accurate pack control", () => {
     expect(installBundle).not.toHaveBeenCalled();
   });
 
+  it("names the rejected token ahead of a broken local runtime (#6526)", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "invalid",
+          compatibilityReason: "remote-unauthorized",
+          error: "OCR runtime descriptor is invalid",
+        }),
+      ],
+      installBundle,
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.queryByText("OCR runtime descriptor is invalid")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.getByTestId("can-run")).toHaveTextContent("false");
+  });
+
   it("still offers the local pack when the worker is down and fallback allows local installs", () => {
     useFeaturesStore.setState({
       bundles: [
