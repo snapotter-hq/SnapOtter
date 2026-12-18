@@ -1854,6 +1854,21 @@ export function getFeatureStates(): FeatureBundleState[] {
           ? targetEstimate.extractedSizeEstimate
           : null;
 
+    const versionOrNull = (value: string | undefined): string | null =>
+      typeof value === "string" && value.trim().length > 0 ? value : null;
+    const localInstalledVersion =
+      bundle.id === "ocr"
+        ? ocrCapability.available
+          ? versionOrNull(ocrCapability.descriptor.artifact.version)
+          : null
+        : versionOrNull(installedBundle?.version);
+    const remoteInstalled =
+      bundle.id === "ocr" ? remoteOcr !== undefined : remoteBundle !== undefined;
+    const remoteInstalledVersion =
+      bundle.id === "ocr"
+        ? versionOrNull(remoteOcr?.artifactVersion)
+        : versionOrNull(remoteBundle?.version);
+
     const baseState: FeatureBundleState = {
       id: bundle.id,
       name: bundle.name,
@@ -1865,6 +1880,9 @@ export function getFeatureStates(): FeatureBundleState[] {
             (ocrCapability.available ? ocrCapability.descriptor.artifact.version : null))
           : (installedBundle?.version ??
             (remoteBundle ? (remoteBundle.version ?? "remote") : null)),
+      localInstalledVersion,
+      remoteInstalled,
+      remoteInstalledVersion,
       estimatedSize: bundle.estimatedSize,
       ...(manifestBundle?.pendingPublication === true ? { pendingPublication: true } : {}),
       downloadBytes,

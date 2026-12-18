@@ -6460,6 +6460,9 @@ export const nl: TranslationKeys = {
         "De bundelstatus kon niet worden bijgewerkt. De lijst hieronder is mogelijk verouderd.",
       sizeOnDisk: "{size} op schijf",
       installed: "Geïnstalleerd",
+      installedOnWorker: "Geïnstalleerd op de AI-worker",
+      localVersion: "Lokale versie: {version}",
+      workerVersion: "Workerversie: {version}",
       notInstalled: "Niet geïnstalleerd",
       notPublished: "Nog niet gepubliceerd",
       remoteOcrVersionMismatch:
@@ -6474,7 +6477,9 @@ export const nl: TranslationKeys = {
       queued: "In wachtrij",
       install: "Installeren",
       repair: "Herstellen",
+      repairLocal: "Lokale kopie herstellen",
       uninstall: "Verwijderen",
+      uninstallLocal: "Lokale kopie verwijderen",
       installing: "Installeren...",
       importBundle: "Bundel importeren",
       importDescription:

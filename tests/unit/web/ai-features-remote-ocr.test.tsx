@@ -35,10 +35,14 @@ function bundle(id: string, name: string, extra: Partial<FeatureBundleState> = {
 
 const installBundle = vi.fn(async () => {});
 const installTool = vi.fn(async () => {});
+const uninstallBundle = vi.fn(async () => {});
+const reinstallBundle = vi.fn(async () => {});
 
 beforeEach(() => {
   installBundle.mockClear();
   installTool.mockClear();
+  uninstallBundle.mockClear();
+  reinstallBundle.mockClear();
   useFeaturesStore.setState({
     bundles: [
       bundle("ocr", "OCR", {
@@ -58,6 +62,8 @@ beforeEach(() => {
     fetch: vi.fn(),
     installBundle,
     installTool,
+    uninstallBundle,
+    reinstallBundle,
   });
 });
 
@@ -172,6 +178,194 @@ describe("AiFeaturesSection with a remote worker's unusable OCR runtime", () => 
     const ocr = card("OCR");
     expect(within(ocr).queryByText(en.settings.aiFeatures.remoteOcrVersionMismatch)).toBeNull();
     expect(within(ocr).getByRole("button", { name: en.settings.aiFeatures.install })).toBeEnabled();
+  });
+});
+
+describe("AiFeaturesSection OCR local and worker runtimes (#6509)", () => {
+  function renderOcr(extra: Partial<FeatureBundleState>) {
+    useFeaturesStore.setState({
+      bundles: [bundle("ocr", "OCR", { status: "installed", ...extra })],
+    });
+    render(
+      <MemoryRouter>
+        <I18nProvider>
+          <AiFeaturesSection />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+    return card("OCR");
+  }
+
+  function renderBundleState(
+    id: string,
+    name: string,
+    extra: Partial<FeatureBundleState>,
+  ): HTMLElement {
+    useFeaturesStore.setState({
+      bundles: [bundle(id, name, extra)],
+    });
+    render(
+      <MemoryRouter>
+        <I18nProvider>
+          <AiFeaturesSection />
+        </I18nProvider>
+      </MemoryRouter>,
+    );
+    return card(name);
+  }
+
+  it("shows that the worker runtime runs OCR and hides local controls when no local runtime exists", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: null,
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(within(ocr).getByText(en.settings.aiFeatures.installedOnWorker)).toBeInTheDocument();
+    expect(
+      within(ocr).getByText(format(en.settings.aiFeatures.workerVersion, { version: "1.2.3" })),
+    ).toBeInTheDocument();
+    expect(within(ocr).queryByRole("button", { name: en.settings.aiFeatures.repair })).toBeNull();
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeNull();
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.repairLocal }),
+    ).toBeNull();
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    ).toBeNull();
+  });
+
+  it("shows both versions and labels local controls when both runtimes are installed", () => {
+    const ocr = renderOcr({
+      installedVersion: "1.2.3",
+      localInstalledVersion: "9.9.9",
+      remoteInstalled: true,
+      remoteInstalledVersion: "1.2.3",
+    });
+
+    expect(within(ocr).getByText(en.settings.aiFeatures.installedOnWorker)).toBeInTheDocument();
+    expect(
+      within(ocr).getByText(format(en.settings.aiFeatures.workerVersion, { version: "1.2.3" })),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByText(format(en.settings.aiFeatures.localVersion, { version: "9.9.9" })),
+    ).toBeInTheDocument();
+    fireEvent.click(within(ocr).getByRole("button", { name: en.settings.aiFeatures.repairLocal }));
+    expect(reinstallBundle).toHaveBeenCalledWith("ocr");
+    fireEvent.click(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    );
+    fireEvent.click(within(ocr).getByRole("button", { name: en.common.confirm }));
+    expect(uninstallBundle).toHaveBeenCalledWith("ocr");
+  });
+
+  it("keeps ordinary local controls and shows the local version when only this host runs OCR", () => {
+    const ocr = renderOcr({
+      installedVersion: "9.9.9",
+      localInstalledVersion: "9.9.9",
+      remoteInstalled: false,
+      remoteInstalledVersion: null,
+    });
+
+    expect(within(ocr).queryByText(en.settings.aiFeatures.installedOnWorker)).toBeNull();
+    expect(
+      within(ocr).queryByText(format(en.settings.aiFeatures.workerVersion, { version: "9.9.9" })),
+    ).toBeNull();
+    expect(within(ocr).getByText(en.settings.aiFeatures.installed)).toBeInTheDocument();
+    expect(
+      within(ocr).getByText(format(en.settings.aiFeatures.localVersion, { version: "9.9.9" })),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.repair }),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).queryByRole("button", { name: en.settings.aiFeatures.repairLocal }),
+    ).toBeNull();
+  });
+
+  it("hides local controls for a versionless bundle the worker alone provides", () => {
+    const transcription = renderBundleState("transcription", "Transcription", {
+      status: "installed",
+      installedVersion: "remote",
+      localInstalledVersion: null,
+      remoteInstalled: true,
+      remoteInstalledVersion: null,
+    });
+
+    expect(
+      within(transcription).getByText(en.settings.aiFeatures.installedOnWorker),
+    ).toBeInTheDocument();
+    expect(
+      within(transcription).queryByRole("button", { name: en.settings.aiFeatures.repair }),
+    ).toBeNull();
+    expect(
+      within(transcription).queryByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeNull();
+  });
+
+  it("labels local controls for a versionless worker bundle when this host also has one", () => {
+    const transcription = renderBundleState("transcription", "Transcription", {
+      status: "installed",
+      installedVersion: "1.0.0",
+      localInstalledVersion: "1.0.0",
+      remoteInstalled: true,
+      remoteInstalledVersion: null,
+    });
+
+    expect(
+      within(transcription).getByText(en.settings.aiFeatures.installedOnWorker),
+    ).toBeInTheDocument();
+    expect(
+      within(transcription).getByText(
+        format(en.settings.aiFeatures.localVersion, { version: "1.0.0" }),
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(transcription).getByRole("button", { name: en.settings.aiFeatures.repairLocal }),
+    ).toBeInTheDocument();
+    expect(
+      within(transcription).getByRole("button", { name: en.settings.aiFeatures.uninstallLocal }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["queued", {}],
+    ["error", { error: "pack download failed" }],
+  ] as const)(
+    "still names the usable worker runtime while a local install is %s",
+    (status, extra) => {
+      const ocr = renderOcr({
+        status,
+        installedVersion: "1.2.3",
+        localInstalledVersion: null,
+        remoteInstalled: true,
+        remoteInstalledVersion: "1.2.3",
+        ...extra,
+      });
+
+      expect(within(ocr).getByText(en.settings.aiFeatures.installedOnWorker)).toBeInTheDocument();
+      expect(
+        within(ocr).getByText(format(en.settings.aiFeatures.workerVersion, { version: "1.2.3" })),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("keeps local controls for an older response that omits the new fields", () => {
+    const ocr = renderOcr({ installedVersion: "9.9.9" });
+
+    expect(within(ocr).getByText(en.settings.aiFeatures.installed)).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.repair }),
+    ).toBeInTheDocument();
+    expect(
+      within(ocr).getByRole("button", { name: en.settings.aiFeatures.uninstall }),
+    ).toBeInTheDocument();
   });
 });
 

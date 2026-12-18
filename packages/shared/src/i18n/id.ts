@@ -6430,6 +6430,9 @@ export const id: TranslationKeys = {
       statusStale: "Gagal memperbarui status paket. Daftar di bawah mungkin sudah tidak terbaru.",
       sizeOnDisk: "{size} di disk",
       installed: "Terinstal",
+      installedOnWorker: "Terinstal di worker AI",
+      localVersion: "Versi lokal: {version}",
+      workerVersion: "Versi worker: {version}",
       notInstalled: "Belum terinstal",
       notPublished: "Belum diterbitkan",
       remoteOcrVersionMismatch:
@@ -6444,7 +6447,9 @@ export const id: TranslationKeys = {
       queued: "Dalam antrean",
       install: "Instal",
       repair: "Perbaiki",
+      repairLocal: "Perbaiki salinan lokal",
       uninstall: "Hapus",
+      uninstallLocal: "Hapus salinan lokal",
       installing: "Menginstal...",
       importBundle: "Impor Bundel",
       importDescription:

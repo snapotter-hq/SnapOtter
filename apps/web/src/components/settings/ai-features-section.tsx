@@ -516,6 +516,15 @@ function BundleCard({
   );
   const status = isQueued ? "queued" : isInstalling ? "installing" : bundle.status;
   const cancelable = status === "queued" || status === "installing";
+  const remoteInstalledVersion = bundle.remoteInstalledVersion || null;
+  const localInstalledVersion = bundle.localInstalledVersion || null;
+  const servesFromWorker = bundle.remoteInstalled ?? remoteInstalledVersion !== null;
+  // Older responses omit the field, so only a known null hides local actions.
+  const showLocalControls = bundle.localInstalledVersion !== null;
+
+  useEffect(() => {
+    if (!showLocalControls) setConfirming(false);
+  }, [showLocalControls]);
 
   useEffect(() => {
     if (!isInstalling) return;
@@ -548,6 +557,21 @@ function BundleCard({
               : ""}
             )
           </p>
+          {servesFromWorker && status !== "installed" && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {t.settings.aiFeatures.installedOnWorker}
+            </p>
+          )}
+          {remoteInstalledVersion !== null && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {format(t.settings.aiFeatures.workerVersion, { version: remoteInstalledVersion })}
+            </p>
+          )}
+          {localInstalledVersion !== null && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {format(t.settings.aiFeatures.localVersion, { version: localInstalledVersion })}
+            </p>
+          )}
           {cpuUnsupported && (
             <p id={cpuReasonId} className="text-xs text-muted-foreground mt-1">
               {t.errors.codes.FEATURE_CPU_UNSUPPORTED}
@@ -575,7 +599,9 @@ function BundleCard({
               <>
                 <span className="bg-green-500 rounded-full h-2 w-2" />
                 <span className="text-xs text-muted-foreground">
-                  {t.settings.aiFeatures.installed}
+                  {servesFromWorker
+                    ? t.settings.aiFeatures.installedOnWorker
+                    : t.settings.aiFeatures.installed}
                 </span>
               </>
             )}
@@ -640,7 +666,7 @@ function BundleCard({
                 {t.settings.aiFeatures.install}
               </button>
             )}
-          {status === "installed" && !confirming && (
+          {status === "installed" && !confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               {/* Repair reinstalls, and the server refuses that install here,
                   so it would only leave the bundle uninstalled (#4680). */}
@@ -651,7 +677,9 @@ function BundleCard({
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  {t.settings.aiFeatures.repair}
+                  {servesFromWorker
+                    ? t.settings.aiFeatures.repairLocal
+                    : t.settings.aiFeatures.repair}
                 </button>
               )}
               <button
@@ -660,11 +688,13 @@ function BundleCard({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {t.settings.aiFeatures.uninstall}
+                {servesFromWorker
+                  ? t.settings.aiFeatures.uninstallLocal
+                  : t.settings.aiFeatures.uninstall}
               </button>
             </div>
           )}
-          {status === "installed" && confirming && (
+          {status === "installed" && confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               <button
                 type="button"

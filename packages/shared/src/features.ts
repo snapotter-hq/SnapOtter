@@ -41,6 +41,23 @@ export interface FeatureBundleState {
   description: string;
   status: FeatureStatus;
   installedVersion: string | null;
+  /**
+   * Version of this bundle's usable local install on this host, even when a
+   * usable remote AI worker copy serves its jobs (#6509). For OCR this is the
+   * local runtime's artifact version. Null when this host has no usable local
+   * install; undefined in responses from before the field existed.
+   */
+  localInstalledVersion?: string | null;
+  /**
+   * True when the remote AI worker has this bundle and serves its work (#6509).
+   * For OCR this means the worker has a usable Accurate OCR runtime.
+   */
+  remoteInstalled?: boolean;
+  /**
+   * Version of the remote AI worker's copy when the worker reports one (#6509).
+   * Null when the worker has none or the version is unknown.
+   */
+  remoteInstalledVersion?: string | null;
   estimatedSize: string;
   /** True while the bundle is defined ahead of its first published archive. */
   pendingPublication?: boolean;

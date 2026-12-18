@@ -6440,6 +6440,9 @@ export const tr: TranslationKeys = {
       statusStale: "Paket durumu yenilenemedi. Aşağıdaki liste güncel olmayabilir.",
       sizeOnDisk: "diskte {size}",
       installed: "Kurulu",
+      installedOnWorker: "AI çalışanında kurulu",
+      localVersion: "Yerel sürüm: {version}",
+      workerVersion: "Çalışan sürümü: {version}",
       notInstalled: "Kurulu değil",
       notPublished: "Henüz yayımlanmadı",
       remoteOcrVersionMismatch:
@@ -6453,7 +6456,9 @@ export const tr: TranslationKeys = {
       queued: "Sırada",
       install: "Kur",
       repair: "Onar",
+      repairLocal: "Yerel kopyayı onar",
       uninstall: "Kaldır",
+      uninstallLocal: "Yerel kopyayı kaldır",
       installing: "Kuruluyor...",
       importBundle: "Paket İçe Aktar",
       importDescription:
