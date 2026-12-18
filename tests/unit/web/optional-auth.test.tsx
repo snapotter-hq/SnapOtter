@@ -119,6 +119,14 @@ describe("optional auth in the top nav", () => {
     await waitFor(() => expect(screen.queryByTestId("sign-in-dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(menu).toHaveAttribute("aria-label", "admin"));
 
+    // The post-login config refresh must carry the bearer token, because the
+    // shared-surface flags depend on the caller's identity (#6416).
+    const configCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input).includes("/api/v1/config/auth"),
+    );
+    const lastConfigInit = configCalls.at(-1)?.[1] as RequestInit | undefined;
+    expect(new Headers(lastConfigInit?.headers).get("Authorization")).toBe("Bearer session-token");
+
     fireEvent.click(menu);
     expect(await screen.findByText("Log out")).toBeInTheDocument();
     expect(screen.queryByTestId("open-sign-in")).not.toBeInTheDocument();

@@ -6378,11 +6378,29 @@ export const en = {
       statusStale: "Couldn't refresh the bundle status. The list below may be out of date.",
       sizeOnDisk: "{size} on disk",
       installed: "Installed",
+      installedOnWorker: "Installed on AI worker",
+      localVersion: "Local version: {version}",
+      workerVersion: "Worker version: {version}",
       notInstalled: "Not installed",
+      notPublished: "Not published yet",
+      remoteOcrVersionMismatch:
+        "The AI worker's Accurate OCR runtime was built for a different SnapOtter version. Reinstall Accurate OCR on the worker.",
+      remoteOcrNotInstalled:
+        "The AI worker doesn't have Accurate OCR installed. Install it on the worker.",
+      remoteOcrInvalidRuntime:
+        "The AI worker's Accurate OCR runtime is invalid. Reinstall Accurate OCR on the worker.",
+      remoteOcrUnsupportedHost: "Accurate OCR needs a supported Linux host.",
+      remoteOcrProbeFailed:
+        "The AI worker couldn't inspect its Accurate OCR runtime. Check the worker and try again.",
       queued: "Queued",
       install: "Install",
       repair: "Repair",
+      repairLocal: "Repair local copy",
       uninstall: "Uninstall",
+      uninstallLocal: "Uninstall local copy",
+      localCopyUnusable: "The local copy on this server can't run. Repair or uninstall it.",
+      localCopyUnusableBlocked:
+        "This server can't run a local copy, so it can only be uninstalled.",
       installing: "Installing...",
       importBundle: "Import Bundle",
       importDescription: "Import a signed OCR runtime or a legacy AI bundle for offline use.",
@@ -7048,8 +7066,18 @@ export const en = {
       MFA_EXPIRED: "Your verification expired. Start again.",
       ENGINE_UNAVAILABLE:
         "This processing engine isn't available right now. Try again in a moment, or choose a different tool.",
+      "ai-remote-ocr-busy":
+        "The remote AI worker's Accurate OCR queue is full. Try again in a moment, or raise AI_REMOTE_MAX_OCR_QUEUE on the worker.",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
+      "ai-remote-payload-too-large":
+        "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features, then try again.",
+        "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features. If this server uses a remote AI worker, ask your server admin to check it, then try again.",
+      "ai-remote-unreachable":
+        "The AI worker isn't responding. Try again in a moment, or ask your server admin to check it.",
       STORAGE_QUOTA_EXCEEDED:
         "You're out of storage space. Delete some saved files, or ask an admin to raise your quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7129,6 +7157,14 @@ export const en = {
     featureNotInstalled:
       'The "{feature}" feature is not installed. Enable it in Settings → AI Features.',
     featureIncompatible: "{feature} can't run on this server's hardware.",
+    aiWorkerRuntimeMissing:
+      "The AI worker can't run {feature}. Ask your server admin to check the worker.",
+    remoteWorkerUnreachable:
+      "The remote AI worker is unreachable. Start the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerBundleMissing:
+      "{feature} isn't installed on the remote AI worker. Install it on the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerUnauthorized:
+      "The remote AI worker rejected AI_REMOTE_TOKEN. Set AI_REMOTE_TOKEN to the token the worker expects.",
     passwordTooShort: "Password must be at least {minLength} characters.",
     passwordNeedsUppercase: "Password must contain an uppercase letter.",
     passwordNeedsLowercase: "Password must contain a lowercase letter.",

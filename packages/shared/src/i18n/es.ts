@@ -6497,11 +6497,30 @@ export const es: TranslationKeys = {
         "No se pudo actualizar el estado de los paquetes. La lista puede estar desactualizada.",
       sizeOnDisk: "{size} en disco",
       installed: "Instalado",
+      installedOnWorker: "Instalado en el worker de AI",
+      localVersion: "Versión local: {version}",
+      workerVersion: "Versión del worker: {version}",
       notInstalled: "No instalado",
+      notPublished: "Aún no publicado",
+      remoteOcrVersionMismatch:
+        "El entorno de OCR preciso del worker de AI se compiló para otra versión de SnapOtter. Reinstale OCR preciso en el worker.",
+      remoteOcrNotInstalled:
+        "El worker de AI no tiene OCR preciso instalado. Instálelo en el worker.",
+      remoteOcrInvalidRuntime:
+        "El entorno de OCR preciso del worker de AI no es válido. Reinstale OCR preciso en el worker.",
+      remoteOcrUnsupportedHost: "OCR preciso necesita un host Linux compatible.",
+      remoteOcrProbeFailed:
+        "El worker de AI no pudo inspeccionar su entorno de OCR preciso. Revise el worker e inténtelo de nuevo.",
       queued: "En cola",
       install: "Instalar",
       repair: "Reparar",
+      repairLocal: "Reparar copia local",
       uninstall: "Desinstalar",
+      uninstallLocal: "Desinstalar copia local",
+      localCopyUnusable:
+        "La copia local de este servidor no se puede ejecutar. Repárala o desinstálala.",
+      localCopyUnusableBlocked:
+        "Este servidor no puede ejecutar una copia local, así que solo se puede desinstalar.",
       installing: "Instalando...",
       importBundle: "Importar paquete",
       importDescription: "Importa un entorno OCR firmado o un paquete de AI heredado sin conexión.",
@@ -7178,8 +7197,18 @@ export const es: TranslationKeys = {
       MFA_EXPIRED: "Tu verificación ha caducado. Empieza de nuevo.",
       ENGINE_UNAVAILABLE:
         "Este motor de procesamiento no está disponible en este momento. Vuelve a intentarlo en un momento o elige otra herramienta.",
+      "ai-remote-ocr-busy":
+        "La cola de Accurate OCR del worker remoto de IA está llena. Vuelve a intentarlo en un momento o sube AI_REMOTE_MAX_OCR_QUEUE en el worker.",
+      "ai-remote-ocr-input-too-large":
+        "La entrada de Accurate OCR superó el límite de píxeles del worker remoto de IA. Sube MAX_OCR_INPUT_PIXELS en el worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR superó el límite de páginas del worker remoto de IA. Sube MAX_OCR_PDF_PAGES en el worker.",
+      "ai-remote-payload-too-large":
+        "La solicitud de Accurate OCR superó el límite de carga del worker remoto de IA. Sube AI_REMOTE_MAX_REQUEST_BYTES en el worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA y vuelve a intentarlo.",
+        "El entorno de ejecución de OCR no está disponible. Instala o actualiza el paquete OCR Accurate en Ajustes > Funciones de IA. Si este servidor usa un worker de IA remoto, pide al administrador de tu servidor que lo revise y vuelve a intentarlo.",
+      "ai-remote-unreachable":
+        "El worker de IA no responde. Vuelve a intentarlo en un momento o pide al administrador de tu servidor que lo revise.",
       STORAGE_QUOTA_EXCEEDED:
         "Te has quedado sin espacio de almacenamiento. Elimina algunos archivos guardados o pide a un administrador que aumente tu cuota.",
       TARGET_SIZE_EXCEEDED:
@@ -7266,6 +7295,14 @@ export const es: TranslationKeys = {
       'La función "{feature}" no está instalada. Actívala en Configuración → Funciones de AI.',
     featureIncompatible:
       'La función "{feature}" no puede ejecutarse en el hardware de este servidor.',
+    aiWorkerRuntimeMissing:
+      "El worker de IA no puede ejecutar {feature}. Pide al administrador de tu servidor que revise el worker.",
+    remoteWorkerUnreachable:
+      "El worker de IA remoto no está accesible. Inicia el worker o establece AI_REMOTE_FALLBACK=local para ejecutarlo en este servidor.",
+    remoteWorkerBundleMissing:
+      "{feature} no está instalado en el worker de IA remoto. Instálalo en el worker o establece AI_REMOTE_FALLBACK=local para ejecutarlo en este servidor.",
+    remoteWorkerUnauthorized:
+      "El worker de IA remoto rechazó AI_REMOTE_TOKEN. Establece AI_REMOTE_TOKEN en el token que espera el worker.",
     passwordTooShort: "La contraseña debe tener al menos {minLength} caracteres.",
     passwordNeedsUppercase: "La contraseña debe contener una letra mayúscula.",
     passwordNeedsLowercase: "La contraseña debe contener una letra minúscula.",

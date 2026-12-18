@@ -5,6 +5,7 @@ import { db, schema } from "../db/index.js";
 import { batchAliasTarget } from "../jobs/batch-alias.js";
 import { stripInternalPaths } from "../lib/errors.js";
 import { isFeatureInstalled, isToolInstalled } from "../lib/feature-status.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import {
   type JobSettlement,
   type McpApiResponse,
@@ -169,6 +170,8 @@ export async function registerMcpRoutes(app: FastifyInstance): Promise<void> {
       const user = requireAuth(request, reply);
       if (!user) return reply;
 
+      // Bundle availability is read from the cached worker capabilities.
+      if (safeIsRemoteAiConfigured()) await safeRefreshRemoteAiCapabilities();
       const transport = createFastifyInjectTransport(app, request, user);
       const server = createMcpServer(transport);
       const response = await server.handlePayload(request.body);

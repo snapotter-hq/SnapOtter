@@ -10,6 +10,25 @@ export interface FeatureBundleInfo {
 
 export type FeatureStatus = "not_installed" | "queued" | "installing" | "installed" | "error";
 
+export const FEATURE_VERSION_MAX_CHARS = 64;
+
+/**
+ * Clean a bundle or runtime version label before it is stored or displayed.
+ * Version labels come from a remote worker and from install manifests, so
+ * control and format characters (line breaks, bidi overrides, zero-width
+ * marks) are flattened to spaces and the result is capped: a bad value can't
+ * reorder, break, or flood the AI Features card. Returns undefined when no
+ * visible text remains.
+ */
+export function sanitizeFeatureVersion(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const cleaned = Array.from(value.replace(/[\p{Cc}\p{Cf}\p{Cs}\s]+/gu, " ").trim())
+    .slice(0, FEATURE_VERSION_MAX_CHARS)
+    .join("")
+    .trim();
+  return cleaned || undefined;
+}
+
 export type FeatureCompatibility = "compatible" | "incompatible" | "invalid";
 
 export type OcrQualityTier = "fast" | "balanced" | "best";
@@ -41,7 +60,40 @@ export interface FeatureBundleState {
   description: string;
   status: FeatureStatus;
   installedVersion: string | null;
+  /**
+   * Version of this bundle's usable local install on this host, even when a
+   * usable remote AI worker copy serves its jobs (#6509). For OCR this is the
+   * local runtime's artifact version. Null when this host has no usable local
+   * install; undefined in responses from before the field existed.
+   */
+  localInstalledVersion?: string | null;
+  /**
+   * True when this host holds its own install of the bundle, usable or not
+   * (#6522). An OCR runtime that is on disk but invalid or incompatible counts,
+   * while localInstalledVersion stays null. Undefined in responses from before
+   * the field existed.
+   */
+  localInstallPresent?: boolean;
+  /**
+   * True when a new local install could not work on this host: the server
+   * would refuse it (CPU without AVX, no OCR target, too little memory, no
+   * usable OCR trust store) or the runtime it lands could not run (#6522).
+   * Repair uninstalls first, so it could only remove the install.
+   */
+  localInstallBlocked?: boolean;
+  /**
+   * True when the remote AI worker has this bundle and serves its work (#6509).
+   * For OCR this means the worker has a usable Accurate OCR runtime.
+   */
+  remoteInstalled?: boolean;
+  /**
+   * Version of the remote AI worker's copy when the worker reports one (#6509).
+   * Null when the worker has none or the version is unknown.
+   */
+  remoteInstalledVersion?: string | null;
   estimatedSize: string;
+  /** True while the bundle is defined ahead of its first published archive. */
+  pendingPublication?: boolean;
   // Real download / on-disk sizes for THIS host's architecture, read from the
   // bundle manifest. Legacy amd64 bundles are CUDA-inclusive whether or not a
   // GPU is present; portable v3 runtimes such as OCR report their selected CPU

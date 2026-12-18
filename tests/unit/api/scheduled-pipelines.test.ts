@@ -24,6 +24,7 @@ import {
   readWatchFile,
   resolveWatchFolders,
   scanWatchInputFiles,
+  userWatchBase,
   watchPathsOverlap,
   writeWatchOutputAtomically,
 } from "../../../apps/api/src/lib/watch-folders.js";
@@ -294,5 +295,42 @@ describe("watch-folder containment and loop protection (#180)", () => {
     expect(watchPathsOverlap("a", "a/b")).toBe(true);
     expect(watchPathsOverlap("a/b", "a")).toBe(true);
     expect(watchPathsOverlap("a", "ab")).toBe(false);
+  });
+});
+
+describe("per-user watch folders (#6376)", () => {
+  it("gives an admin the whole root and anyone else their username folder", () => {
+    expect(userWatchBase({ username: "root-admin", role: "admin" })).toBe("");
+    expect(userWatchBase({ username: "alice", role: "user" })).toBe("alice");
+  });
+
+  it.each(["a/b", "..", ".hidden", "a\\b", ""])("has no folder for username %j", (username) => {
+    expect(() => userWatchBase({ username, role: "user" })).toThrow();
+  });
+
+  it("resolves a user's folders inside their own folder and creates it", async () => {
+    const root = await mkdtemp(join(tmpdir(), "snapotter-base-"));
+    try {
+      const r = await resolveWatchFolders(root, "in", "out", { create: true, base: "alice" });
+      expect(r.inputReal).toBe(join(r.rootReal, "alice", "in"));
+      expect(r.outputReal).toBe(join(r.rootReal, "alice", "out"));
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a user's folder that is a symlink out of the root", async () => {
+    const root = await mkdtemp(join(tmpdir(), "snapotter-base-"));
+    const elsewhere = await mkdtemp(join(tmpdir(), "snapotter-elsewhere-"));
+    try {
+      await symlink(elsewhere, join(root, "alice"));
+      await expect(
+        resolveWatchFolders(root, "in", "out", { create: true, base: "alice" }),
+      ).rejects.toMatchObject({ code: "WATCH_FOLDER_SYMLINK" });
+      expect(await readdir(elsewhere)).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(elsewhere, { recursive: true, force: true });
+    }
   });
 });

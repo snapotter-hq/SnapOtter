@@ -11051,6 +11051,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -11073,6 +11074,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11107,6 +11110,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11496,8 +11500,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: Значение true, если пакет определён до его первого опубликованного архива. Запросы на установку отклоняются с кодом 409, пока он не будет опубликован.
                         downloadBytes:
                           type:
                             - integer
@@ -11514,12 +11535,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле.
+                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле. Причина удалённого воркера всё равно может появиться в `compatibilityReason`, когда `compatibility` равно compatible или incompatible, или когда устаревший пакет опускает `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Причина несовместимости пакета, например cpu-no-avx, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает. Опускается для совместимых устаревших пакетов.
+                          description: 'Почему пакет нельзя запустить или установить на этом хосте. Причины хоста: `cpu-no-avx`, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает, и причины OCR-рантайма `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` и `unsupported-host`. Причины блокировки удалённого воркера: `remote-unauthorized`, когда воркер отклонил `AI_REMOTE_TOKEN`; `remote-unreachable`, когда воркер не ответил и локальная установка не помогла бы; и `remote-bundle-missing`, когда у воркера нет пакета (для OCR, OCR-рантайма) и `AI_REMOTE_FALLBACK=none`. Причины OCR-рантайма воркера: `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` или `remote-ocr-version-mismatch`. Причины блокировки воркера могут появиться, когда `compatibility` равно compatible или опущено, а `remote-unauthorized` может заменить причину хоста, когда `compatibility` равно incompatible или invalid. Причины OCR-рантайма воркера появляются, когда `compatibility` равно incompatible. Опускается для совместимых устаревших пакетов, если причина воркера не применима.'
                         selectedTarget:
                           type:
                             - string
@@ -11586,6 +11607,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11853,7 +11879,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Пакет, нужный инструменту, нельзя установить на этом хосте: среда OCR не поддерживается, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
+          description: 'Пакет, нужный инструменту, нельзя установить: пакет ещё не опубликован, среда OCR не поддерживается на этом хосте, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
           content:
             application/json:
               schema:
@@ -11946,7 +11972,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Пакет уже установлен, среда OCR не поддерживается на этом хосте, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED, отказ до любой загрузки)
+          description: Пакет уже установлен, пакет ещё не опубликован, среда OCR не поддерживается на этом хосте, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Неопубликованные установки и установки без поддержки AVX отклоняются до любой загрузки
           content:
             application/json:
               schema:
@@ -43047,6 +43073,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: c70d4bf0cb9f
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 33f0deaf0fe7
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -43056,13 +43086,13 @@ x-i18n:
       provenance: machine
       outputHash: 0baac0669172
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: aa146f1ea50c
+      outputHash: 5c4bcd639a45
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 543912d11b0f
+      outputHash: 6f827359fac8
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43164,9 +43194,9 @@ x-i18n:
       provenance: machine
       outputHash: a8780e844cec
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 6ac326c9dd08
+      outputHash: ea74c01835c9
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43200,9 +43230,9 @@ x-i18n:
       provenance: machine
       outputHash: cbac620d5213
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: ea72f21fe732
+      outputHash: b7c2d505f21f
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

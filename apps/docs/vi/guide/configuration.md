@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 55a91478e3ca
+i18n_source_hash: 7274c167c28f
 i18n_provenance: machine
-i18n_output_hash: cc4b43f726e9
+i18n_output_hash: 94f324ae4095
 i18n_hash_version: 2
 ---
 
@@ -107,6 +107,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `CONCURRENT_JOBS` | `0` (tự động) | Số công việc batch chạy song song. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `MAX_MEGAPIXELS` | `0` (không có giới hạn của ứng dụng) | Độ phân giải hình ảnh tối đa được phép tính bằng megapixel. Đặt là 0 để bỏ giới hạn riêng của SnapOtter. Bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP (16383 x 16383 pixel), nên giá trị trên 268 không có thêm tác dụng. |
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Hình ảnh lớn nhất, tính bằng pixel, mà OCR hình ảnh chấp nhận. Tệp tải lên lớn hơn sẽ nhận `400` trước khi công việc được đưa vào hàng đợi, và lỗi nêu rõ giới hạn cùng kích thước hình ảnh. Đặt là 0 để bỏ giới hạn riêng của OCR; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Hình ảnh hoặc mặt nạ lớn nhất, tính bằng pixel, mà Object Eraser chấp nhận để inpaint. Tệp tải lên lớn hơn sẽ nhận `400` kèm `IMAGE_TOO_LARGE` trước khi công việc được đưa vào hàng đợi, và công việc trong hàng đợi vượt quá giới hạn sẽ bị worker từ chối. Đặt là 0 để bỏ giới hạn riêng của inpaint; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Số trang tối đa mà một yêu cầu OCR PDF có thể chọn. Lựa chọn lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt thành 0 để không giới hạn số trang; giới hạn byte đầu ra và thời hạn công việc vẫn áp dụng. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
@@ -159,6 +160,37 @@ Các biến này do Python sidecar đọc. Đặt chúng trong môi trường co
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Văn bản mô tả thứ cần tránh đưa vào vùng đã xóa. Mặc định giúp tránh vẽ một vật thể mới vào khoảng trống. |
 | `SD15_INPAINT_SEED` | `0` | Hạt giống ngẫu nhiên. Seed cố định giúp cùng một ảnh và mặt nạ luôn được xóa theo cùng một cách. Đổi seed để có kết quả khác. |
 | `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/vi/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
+
+### Worker AI từ xa {#remote-ai-worker}
+
+Một máy chủ nhỏ, như NAS hoặc mini PC, có thể giao việc suy luận AI cho một máy riêng có GPU. Máy đó chạy image SnapOtter dưới vai trò worker AI: nó cung cấp các công cụ AI qua HTTP và giữ các mô hình đã tải trong bộ nhớ giữa các yêu cầu. Nó không chạy giao diện web, Postgres hay Redis. Tệp chỉ rời máy chủ SnapOtter của bạn trong thời gian một tác vụ và được xóa trên worker trước khi kết quả được gửi lại. Các công cụ tài liệu luôn chạy trên chính máy chủ SnapOtter. OCR chính xác cũng chạy trên worker khi worker có runtime OCR chính xác riêng được cài cho cùng phiên bản SnapOtter.
+
+Đặt các biến này trên máy chủ SnapOtter gửi tác vụ đến worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `AI_REMOTE_URL` | (trống) | Địa chỉ của worker AI, ví dụ `http://gpu-box.lan:13590`. Để trống sẽ chạy mọi công cụ AI trên máy chủ này. Chỉ chấp nhận URL http và https không có thông tin đăng nhập, chuỗi truy vấn hay fragment. Các công cụ AI có bundle được cài trên worker sẽ hiển thị là đã cài ở đây, nên không cần cài bundle trên máy chủ này nữa. |
+| `AI_REMOTE_TOKEN` | (trống) | Khóa bí mật dùng chung được gửi tới worker kèm mỗi yêu cầu. Bắt buộc khi `AI_REMOTE_URL` trỏ tới bất kỳ địa chỉ nào khác địa chỉ loopback. Dùng cùng giá trị với worker, ví dụ tạo bằng `openssl rand -hex 32`. Cũng được chấp nhận dưới dạng `AI_REMOTE_TOKEN_FILE` cho secret của Docker và Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Thời gian chờ, tính bằng mili giây, để worker chấp nhận kết nối trước khi bỏ qua nó cho tác vụ đó. Giá trị mặc định đủ thời gian cho một worker được đánh thức từ chế độ ngủ bằng Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Điều gì xảy ra khi worker không trả lời kịp. `local` chạy tác vụ trên máy chủ này nếu bundle của nó được cài ở đây. `none` khiến tác vụ thất bại với lỗi 503. Với cả hai cài đặt, tác vụ có bundle chỉ được cài trên worker sẽ thất bại khi không kết nối được tới worker. |
+
+Đặt các biến này trên worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (trống) | Đặt thành `ai-worker` để khởi động container dưới dạng worker AI thay vì ứng dụng SnapOtter. Worker bỏ qua bước thiết lập cơ sở dữ liệu, vẫn áp dụng `PUID` và `PGID`, chuẩn bị môi trường AI rồi khởi động máy chủ worker. Bất kỳ giá trị nào khác sẽ dừng container kèm lỗi. |
+| `AI_REMOTE_TOKEN` | (trống) | Cùng khóa bí mật dùng chung như trên máy chủ SnapOtter. Worker từ chối khởi động nếu thiếu nó, vì worker lắng nghe trên mọi giao diện mạng. |
+| `AI_REMOTE_PORT` | `13590` | Cổng mà worker lắng nghe. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Địa chỉ mà worker lắng nghe bên trong container. Đặt `127.0.0.1` để chỉ chấp nhận kết nối từ cùng máy, khi đó cũng không cần token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Kích thước yêu cầu lớn nhất, tính bằng byte, mà worker chấp nhận, bao gồm cả tệp đầu vào. Yêu cầu lớn hơn sẽ nhận lỗi 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Số yêu cầu Accurate OCR được phép chờ sau yêu cầu đang chạy trên worker. Vượt quá mức này, worker trả `503` trước khi lưu trữ bản tải lên và máy chủ quay về runtime của riêng nó khi `AI_REMOTE_FALLBACK` cho phép. Đặt thành 0 để không giới hạn hàng đợi. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các bundle tính năng AI này trên worker trước khi nó nhận yêu cầu, không cần cơ sở dữ liệu hay đăng nhập quản trị. Đặt `all`, hoặc danh sách ID phân tách bằng dấu phẩy từ [bảng bundle](/vi/api/ai#feature-bundles). Các bundle đã cài sẽ được bỏ qua. Worker bỏ qua `ocr`, vì runtime OCR chính xác có trình cài đặt riêng mà thiết lập này không chạy. |
+
+Để khởi động worker trên máy có GPU NVIDIA, hãy tải `docker/docker-compose-ai-worker.yml` từ bản phát hành bạn đang chạy, đặt `AI_REMOTE_TOKEN` và `AI_PRELOAD_BUNDLES` vào tệp `.env` bên cạnh nó, rồi khởi động bằng `docker compose -f docker-compose-ai-worker.yml up -d`. Sau đó đặt `AI_REMOTE_URL` và cùng `AI_REMOTE_TOKEN` trên máy chủ SnapOtter và khởi động lại máy chủ. Worker trả lời `GET /livez` mà không cần token, và kiểm tra tình trạng của nó dùng chính điểm này.
+
+Worker giao tiếp bằng HTTP không mã hóa. Hãy giữ nó trong mạng tin cậy hoặc VPN, hoặc đặt một reverse proxy có TLS phía trước, và đừng bao giờ công khai cổng của nó ra Internet.
+
+**Wake-on-LAN.** Worker ngủ giữa các tác vụ có thể được đánh thức bởi yêu cầu đầu tiên. Bật Wake-on-LAN trong firmware và hệ điều hành của worker, rồi để router hoặc một tiện ích nhỏ gửi magic packet khi có lưu lượng tới địa chỉ của worker. SnapOtter chờ worker trả lời tối đa `AI_REMOTE_CONNECT_TIMEOUT_MS`. Hãy tăng giá trị này nếu máy của bạn cần lâu hơn để thức dậy, và giữ `AI_REMOTE_FALLBACK` ở `local` nếu các tác vụ vẫn cần chạy khi worker đang ngủ hoặc tắt.
 
 ### Engine {#engines}
 

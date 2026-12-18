@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { db, schema } from "./db/index.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
-import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabled } from "./lib/file-library.js";
+import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabledFor } from "./lib/file-library.js";
 import { resolveCanonicalToolId } from "./lib/pool.js";
 import { type AuthUser, getAuthUser } from "./plugins/auth.js";
 
@@ -488,7 +488,7 @@ export async function requireLibraryAccess(
   const user = await requireFileAccess(request, reply);
   if (!user) return null;
 
-  if (!isFileLibraryEnabled()) {
+  if (!isFileLibraryEnabledFor(user)) {
     reply.status(403).send({
       error: "The file library is disabled on this instance",
       code: FILE_LIBRARY_DISABLED_CODE,

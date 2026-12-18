@@ -279,7 +279,8 @@ describe.skipIf(!hasFitz)("redact-pdf areas (requires PyMuPDF)", () => {
       buildPdf([{ words: [{ text: KEEPER, x: 100, y: 100 }] }]),
       "range.pdf",
     );
-    expect(res.statusCode).toBeGreaterThanOrEqual(400);
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body)).toMatchObject({ code: "PAGE_OUT_OF_RANGE" });
     expect(res.body).toMatch(/page index 7 out of range/);
   }, 60_000);
 });

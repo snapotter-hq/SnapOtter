@@ -22,7 +22,7 @@ import {
 import { compositeOnColor, createGradientBackground } from "../../lib/bg-effects.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
@@ -275,6 +275,7 @@ export function registerBackgroundReplace(app: FastifyInstance) {
             feature: TOOL_BUNDLE_MAP[toolId],
             featureName: bundle?.name ?? toolId,
             estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
           });
         }
 

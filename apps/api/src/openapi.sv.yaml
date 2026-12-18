@@ -11049,6 +11049,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -11071,6 +11072,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11105,6 +11108,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11493,8 +11497,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: Sant när paketet är definierat före sin första publicerade arkivfil. Installationsförfrågningar nekas med 409 tills det är publicerat.
                         downloadBytes:
                           type:
                             - integer
@@ -11511,12 +11532,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars.
+                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars. En fjärrworkers orsak kan ändå visas i `compatibilityReason` när `compatibility` är compatible eller incompatible, eller när ett äldre paket utelämnar `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Varför paketet är inkompatibelt, till exempel cpu-no-avx när dess x86-64-bibliotek kräver AVX och den här processorn saknar det. Utelämnas för kompatibla äldre paket.
+                          description: Varför paketet inte kan köras eller installeras här. Värdorsaker är `cpu-no-avx` när dess x86-64-bibliotek kräver AVX och den här processorn saknar det, och OCR-körningstidsorsakerna `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` och `unsupported-host`. Orsaker från fjärrworkerns grind är `remote-unauthorized` när workern avvisade `AI_REMOTE_TOKEN`, `remote-unreachable` när workern inte svarade och en lokal installation inte skulle hjälpa, och `remote-bundle-missing` när workern saknar paketet (för OCR, OCR-körningstiden) och `AI_REMOTE_FALLBACK=none`. Worker-OCR-körningstidsorsaker är `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` eller `remote-ocr-version-mismatch`. Orsaker från workerns grind kan visas när `compatibility` är compatible eller utelämnas, och `remote-unauthorized` kan ersätta en värdorsak när `compatibility` är incompatible eller invalid. Worker-OCR-körningstidsorsaker visas när `compatibility` är incompatible. Utelämnas för kompatibla äldre paket om inte en workerorsak gäller.
                         selectedTarget:
                           type:
                             - string
@@ -11583,6 +11604,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11850,7 +11876,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Ett paket som verktyget behöver kan inte installeras på den här värden: OCR-körmiljön stöds inte, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED). Inget köas.'
+          description: 'Ett paket som verktyget behöver kan inte installeras: paketet är inte publicerat än, OCR-körmiljön stöds inte på den här värden, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED). Inget köas.'
           content:
             application/json:
               schema:
@@ -11943,7 +11969,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Paketet är redan installerat, OCR-körmiljön stöds inte på den här värden, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED, nekas före all nedladdning)
+          description: Paketet är redan installerat, paketet är inte publicerat än, OCR-körmiljön stöds inte på den här värden, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED). Installationer som inte är publicerade eller saknar AVX-stöd nekas före all nedladdning
           content:
             application/json:
               schema:
@@ -43040,6 +43066,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: 1f919165105c
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 682e46ffa044
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -43049,13 +43079,13 @@ x-i18n:
       provenance: machine
       outputHash: 0ee02b08b601
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: baca4c1ac416
+      outputHash: c5b63873ec0e
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 9ff545244179
+      outputHash: 0b46ad4d4dd9
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43157,9 +43187,9 @@ x-i18n:
       provenance: machine
       outputHash: d0290fe38118
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 685c22d2a257
+      outputHash: a671b828bc1a
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43193,9 +43223,9 @@ x-i18n:
       provenance: machine
       outputHash: 470bed57fe43
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: c95717f2ec65
+      outputHash: bacf17d7ed83
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

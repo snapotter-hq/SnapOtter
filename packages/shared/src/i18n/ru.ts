@@ -6535,11 +6535,29 @@ export const ru: TranslationKeys = {
       statusStale: "Не удалось обновить состояние пакетов. Список ниже может быть устаревшим.",
       sizeOnDisk: "{size} на диске",
       installed: "Установлено",
+      installedOnWorker: "Установлено на AI-воркере",
+      localVersion: "Локальная версия: {version}",
+      workerVersion: "Версия на воркере: {version}",
       notInstalled: "Не установлено",
+      notPublished: "Ещё не опубликовано",
+      remoteOcrVersionMismatch:
+        "Среда выполнения точного OCR на AI-воркере собрана для другой версии SnapOtter. Переустановите точный OCR на воркере.",
+      remoteOcrNotInstalled: "На AI-воркере не установлен точный OCR. Установите его на воркере.",
+      remoteOcrInvalidRuntime:
+        "Среда выполнения точного OCR на AI-воркере повреждена. Переустановите точный OCR на воркере.",
+      remoteOcrUnsupportedHost: "Для точного OCR нужен поддерживаемый хост Linux.",
+      remoteOcrProbeFailed:
+        "AI-воркер не смог проверить среду выполнения точного OCR. Проверьте воркер и повторите попытку.",
       queued: "В очереди",
       install: "Установить",
       repair: "Восстановить",
+      repairLocal: "Восстановить локальную копию",
       uninstall: "Удалить",
+      uninstallLocal: "Удалить локальную копию",
+      localCopyUnusable:
+        "Локальная копия на этом сервере не может работать. Восстановите или удалите её.",
+      localCopyUnusableBlocked:
+        "Этот сервер не может запустить локальную копию, поэтому её можно только удалить.",
       installing: "Установка...",
       importBundle: "Импорт пакета",
       importDescription:
@@ -7217,8 +7235,18 @@ export const ru: TranslationKeys = {
       MFA_EXPIRED: "Срок проверки истёк. Начните заново.",
       ENGINE_UNAVAILABLE:
         "Этот обработчик сейчас недоступен. Повторите попытку через минуту или выберите другой инструмент.",
+      "ai-remote-ocr-busy":
+        "Очередь Accurate OCR удалённого AI-воркера заполнена. Повторите попытку через минуту или увеличьте AI_REMOTE_MAX_OCR_QUEUE на воркере.",
+      "ai-remote-ocr-input-too-large":
+        "Входные данные Accurate OCR превысили ограничение пикселей удалённого AI-воркера. Увеличьте MAX_OCR_INPUT_PIXELS на воркере.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR превысил ограничение страниц удалённого AI-воркера. Увеличьте MAX_OCR_PDF_PAGES на воркере.",
+      "ai-remote-payload-too-large":
+        "Запрос Accurate OCR превысил ограничение размера данных удалённого AI-воркера. Увеличьте AI_REMOTE_MAX_REQUEST_BYTES на воркере.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Среда выполнения OCR недоступна. Установите или обновите пакет Accurate OCR в разделе «Настройки» > «Функции ИИ» и повторите попытку.",
+        "Среда выполнения OCR недоступна. Установите или обновите пакет Accurate OCR в разделе «Настройки» > «Функции ИИ». Если этот сервер использует удалённый AI-воркер, попросите администратора сервера проверить его и повторите попытку.",
+      "ai-remote-unreachable":
+        "AI-воркер не отвечает. Повторите попытку через минуту или попросите администратора сервера проверить его.",
       STORAGE_QUOTA_EXCEEDED:
         "Место в хранилище закончилось. Удалите часть сохранённых файлов или попросите администратора увеличить вашу квоту.",
       TARGET_SIZE_EXCEEDED:
@@ -7303,6 +7331,14 @@ export const ru: TranslationKeys = {
     featureNotInstalled:
       "Функция «{feature}» не установлена. Включите её в Настройки → AI-функции.",
     featureIncompatible: "Функция «{feature}» не может работать на оборудовании этого сервера.",
+    aiWorkerRuntimeMissing:
+      "AI-воркер не может выполнить {feature}. Попросите администратора сервера проверить воркер.",
+    remoteWorkerUnreachable:
+      "Удалённый AI-воркер недоступен. Запустите воркер или задайте AI_REMOTE_FALLBACK=local, чтобы выполнить это на этом сервере.",
+    remoteWorkerBundleMissing:
+      "Функция «{feature}» не установлена на удалённом AI-воркере. Установите её на воркере или задайте AI_REMOTE_FALLBACK=local, чтобы выполнить её на этом сервере.",
+    remoteWorkerUnauthorized:
+      "Удалённый AI-воркер отклонил AI_REMOTE_TOKEN. Задайте AI_REMOTE_TOKEN равным токену, который ожидает воркер.",
     passwordTooShort: "Пароль слишком короткий (минимум: {minLength}).",
     passwordNeedsUppercase: "Пароль должен содержать заглавную букву.",
     passwordNeedsLowercase: "Пароль должен содержать строчную букву.",

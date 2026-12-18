@@ -63,6 +63,7 @@ beforeEach(() => {
             pipelinesEnabled: false,
             apiKeysEnabled: false,
             jobHistoryEnabled: false,
+            toolPresetsEnabled: false,
           }),
         ),
       );
@@ -113,6 +114,12 @@ describe("AutomatePage hides saved pipeline controls when the server withholds t
     expect(screen.queryByText(en.automate.savedLabel)).toBeNull();
     expect(
       fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/pipeline/list")),
+    ).toBe(false);
+
+    expect(await screen.findByRole("button", { name: en.automate.removeStep })).toBeTruthy();
+    expect(screen.queryByTestId("tool-presets-bar")).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/tool-presets")),
     ).toBe(false);
   });
 });

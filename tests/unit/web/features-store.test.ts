@@ -45,8 +45,8 @@ import type { FeatureBundleState } from "@snapotter/shared";
 import { useFeaturesStore } from "@/stores/features-store";
 
 function makeBundleState(
-  overrides: Partial<FeatureBundleState> & { id: string },
-): FeatureBundleState {
+  overrides: Partial<FeatureBundleState> & { id: string; pendingPublication?: boolean },
+): FeatureBundleState & { pendingPublication?: boolean } {
   return {
     name: overrides.id,
     description: "Test bundle",
@@ -533,6 +533,102 @@ describe("useFeaturesStore", () => {
       expect(useFeaturesStore.getState().installing["face-detection"]).toBeDefined();
       expect(FakeEventSource.instances[0].url).toBe("/api/v1/jobs/job-face/progress");
     });
+
+    it("does nothing when the tool's only missing bundle is pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "blip-image-captioning",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installTool("alt-text");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("does nothing when any missing bundle of a multi-bundle tool is pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "face-detection", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installTool("passport-photo");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeUndefined();
+    });
+
+    it("installs sibling bundles when an installed pending bundle needs no download", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "face-detection", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValueOnce({
+        bundles: [
+          { bundleId: "background-removal", skipped: true },
+          { bundleId: "face-detection", jobId: "job-face", queued: false },
+        ],
+      });
+
+      await useFeaturesStore.getState().installTool("passport-photo");
+
+      expect(apiPostMock).toHaveBeenCalledWith(
+        "/v1/admin/tools/passport-photo/features/install",
+        {},
+      );
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeDefined();
+    });
+  });
+
+  describe("installBundle() pending publication", () => {
+    it("does not POST for a bundle pending publication", async () => {
+      useFeaturesStore.setState({
+        bundles: [
+          makeBundleState({
+            id: "blip-image-captioning",
+            status: "not_installed",
+            pendingPublication: true,
+          }),
+        ],
+        loaded: true,
+      });
+
+      await useFeaturesStore.getState().installBundle("blip-image-captioning");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("does not uninstall a pending bundle when repairing it", async () => {
+      useFeaturesStore.setState({
+        bundles: [
+          makeBundleState({
+            id: "blip-image-captioning",
+            status: "not_installed",
+            pendingPublication: true,
+          }),
+        ],
+        loaded: true,
+      });
+
+      await useFeaturesStore.getState().reinstallBundle("blip-image-captioning");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+    });
   });
 
   describe("uninstallBundle()", () => {
@@ -755,6 +851,93 @@ describe("useFeaturesStore", () => {
         {},
       );
       expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/low-memory-ocr/install", {});
+    });
+
+    it("skips bundles pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "blip-image-captioning",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "transcription", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValue({ jobId: "transcription-job" });
+
+      await useFeaturesStore.getState().installAll();
+
+      await vi.waitFor(() => {
+        expect(apiPostMock).toHaveBeenCalledWith("/v1/admin/features/transcription/install", {});
+      });
+      expect(apiPostMock).not.toHaveBeenCalledWith(
+        "/v1/admin/features/blip-image-captioning/install",
+        {},
+      );
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("skips bundles refused by the remote worker gate (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "face-detection",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+        }),
+        makeBundleState({
+          id: "ocr",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+        }),
+        makeBundleState({ id: "transcription", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValue({ jobId: "transcription-job" });
+
+      await useFeaturesStore.getState().installAll();
+
+      await vi.waitFor(() => {
+        expect(apiPostMock).toHaveBeenCalledWith("/v1/admin/features/transcription/install", {});
+      });
+      expect(apiPostMock).not.toHaveBeenCalledWith(
+        "/v1/admin/features/background-removal/install",
+        {},
+      );
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/face-detection/install", {});
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/ocr/install", {});
+      expect(useFeaturesStore.getState().installing["background-removal"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing.ocr).toBeUndefined();
+    });
+
+    it("does nothing when every pending bundle is remote-gated (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "transcription",
+          status: "not_installed",
+          compatibilityReason: "remote-unreachable",
+        }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installAll();
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installAllActive).toBe(false);
+      expect(useFeaturesStore.getState().installing).toEqual({});
     });
 
     it("reflects server-queued bundles in the queued pill during Install All", async () => {

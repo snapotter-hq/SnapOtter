@@ -109,6 +109,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: vi.fn(() => true),
   getFirstMissingBundleForTool: mocks.getFirstMissingBundleForTool,
 }));
@@ -485,6 +486,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   async function invokeBatchRoute(opts: {
     section: string;
     toolId: string;
+    headers?: Record<string, string>;
     log?: { error: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> };
     parts: Array<
       | { type: "file"; filename: string; content: Buffer }
@@ -500,7 +502,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
 
     const request = {
       params: { section: opts.section, toolId: opts.toolId },
-      headers: {},
+      headers: opts.headers ?? {},
       log: opts.log ?? { error: vi.fn(), warn: vi.fn() },
       raw: {
         aborted: false,
@@ -586,6 +588,35 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     for (const p of spooledPaths) {
       expect(existsSync(p)).toBe(false);
     }
+  });
+
+  // The size is what lets the storage layer sweep expired results before the
+  // route refuses: without it a full workspace answered 503 until the next
+  // interval sweep, though the per-write check would have made room (#5926).
+  it("asks for headroom with the upload's Content-Length, and refuses only on what comes back", async () => {
+    mocks.workspaceHeadroomBytes.mockResolvedValueOnce(4096);
+    const fits = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      headers: { "content-length": "4096" },
+      parts: [
+        { type: "file", filename: "first.png", content: Buffer.from("first-content") },
+        { type: "field", fieldname: "settings", value: "{}" },
+      ],
+    });
+    expect(mocks.workspaceHeadroomBytes).toHaveBeenLastCalledWith(4096);
+    expect(fits.statusCode).toBe(202);
+
+    mocks.workspaceHeadroomBytes.mockResolvedValueOnce(4095);
+    const tooBig = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      headers: { "content-length": "4096" },
+      parts: [{ type: "file", filename: "first.png", content: Buffer.from("first-content") }],
+    });
+    expect(tooBig.statusCode).toBe(503);
+    expect(tooBig.payload).toMatchObject({ code: "workspace-cap" });
+    expect(mocks.putObject).toHaveBeenCalledTimes(1);
   });
 
   it("rejects a non-finite number in batch settings with a 400 (#6265)", async () => {

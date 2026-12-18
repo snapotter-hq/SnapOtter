@@ -19,6 +19,16 @@ const updateSingleFileProgress = vi.fn();
 const withRouteScratchSpy = vi.fn();
 const autoOrient = vi.fn();
 
+const featureStatusMocks = vi.hoisted(() => ({
+  getFirstMissingBundleForTool: vi.fn(() => null as string | null),
+  featureGateErrorFields: vi.fn(() => ({}) as Record<string, string>),
+}));
+
+const remoteAiMocks = vi.hoisted(() => ({
+  configured: false,
+  refresh: vi.fn(async () => null),
+}));
+
 vi.mock("../../../apps/api/src/lib/route-scratch.js", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../../apps/api/src/lib/route-scratch.js")>();
@@ -45,7 +55,13 @@ vi.mock("../../../apps/api/src/lib/auto-orient.js", async (importOriginal) => {
 });
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
-  getFirstMissingBundleForTool: () => null,
+  featureGateErrorFields: featureStatusMocks.featureGateErrorFields,
+  getFirstMissingBundleForTool: featureStatusMocks.getFirstMissingBundleForTool,
+}));
+
+vi.mock("../../../apps/api/src/lib/remote-ai.js", () => ({
+  safeIsRemoteAiConfigured: () => remoteAiMocks.configured,
+  safeRefreshRemoteAiCapabilities: remoteAiMocks.refresh,
 }));
 
 vi.mock("../../../apps/api/src/lib/object-storage.js", async (importOriginal) => {
@@ -136,6 +152,10 @@ describe("POST /api/v1/tools/image/passport-photo/analyze cleanup and progress s
     updateSingleFileProgress.mockReset().mockResolvedValue(undefined);
     withRouteScratchSpy.mockReset();
     autoOrient.mockReset().mockImplementation(async (buf: Buffer) => buf);
+    featureStatusMocks.getFirstMissingBundleForTool.mockReset().mockReturnValue(null);
+    featureStatusMocks.featureGateErrorFields.mockReset().mockReturnValue({});
+    remoteAiMocks.configured = false;
+    remoteAiMocks.refresh.mockReset().mockResolvedValue(null);
 
     app = Fastify();
     await app.register(multipart);
@@ -146,6 +166,24 @@ describe("POST /api/v1/tools/image/passport-photo/analyze cleanup and progress s
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it("refreshes remote capabilities before the bundle gate on analyze", async () => {
+    remoteAiMocks.configured = true;
+    featureStatusMocks.getFirstMissingBundleForTool.mockReturnValueOnce("background-removal");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/passport-photo/analyze",
+      ...buildAnalyzeMultipart(validPng, "client-job-remote-refresh"),
+    });
+
+    expect(remoteAiMocks.refresh).toHaveBeenCalledTimes(1);
+    expect(res.statusCode).toBe(409);
+    expect(res.json()).toMatchObject({
+      code: "FEATURE_NOT_INSTALLED",
+      feature: "background-removal",
+    });
   });
 
   it("settles clientJobId to failed and avoids scratchDir and uploads writes when detectFaceLandmarks throws", async () => {

@@ -11014,6 +11014,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -11036,6 +11037,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11070,6 +11073,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11454,8 +11458,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: เป็น true เมื่อบันเดิลถูกกำหนดไว้ก่อนไฟล์บีบอัดแรกที่เผยแพร่ คำขอติดตั้งจะถูกปฏิเสธด้วย 409 จนกว่าจะเผยแพร่
                         downloadBytes:
                           type:
                             - integer
@@ -11472,12 +11493,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: ความเข้ากันได้กับโฮสต์ OCR รายงานค่านี้เสมอ บันเดิลรุ่นเก่าจะรายงาน incompatible เฉพาะเมื่อโฮสต์นี้รันบันเดิลไม่ได้ และจะไม่ส่งฟิลด์นี้ในกรณีอื่น
+                          description: ความเข้ากันได้กับโฮสต์ OCR รายงานค่านี้เสมอ บันเดิลรุ่นเก่าจะรายงาน incompatible เฉพาะเมื่อโฮสต์นี้รันบันเดิลไม่ได้ และจะไม่ส่งฟิลด์นี้ในกรณีอื่น เหตุผลของเวิร์กเกอร์ระยะไกลยังอาจปรากฏใน `compatibilityReason` เมื่อ `compatibility` เป็น compatible หรือ incompatible หรือเมื่อบันเดิลรุ่นเก่าไม่ส่ง `compatibility`
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: เหตุผลที่บันเดิลเข้ากันไม่ได้ เช่น cpu-no-avx เมื่อไลบรารี x86-64 ของบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี จะไม่ส่งสำหรับบันเดิลรุ่นเก่าที่เข้ากันได้
+                          description: เหตุผลที่บันเดิลไม่สามารถรันหรือติดตั้งได้ที่นี่ เหตุผลฝั่งโฮสต์คือ `cpu-no-avx` เมื่อไลบรารี x86-64 ของบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี และเหตุผลของรันไทม์ OCR คือ `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` และ `unsupported-host` เหตุผลเกตของเวิร์กเกอร์ระยะไกลคือ `remote-unauthorized` เมื่อเวิร์กเกอร์ปฏิเสธ `AI_REMOTE_TOKEN`, `remote-unreachable` เมื่อเวิร์กเกอร์ไม่ตอบสนองและการติดตั้งในเครื่องไม่ช่วย และ `remote-bundle-missing` เมื่อเวิร์กเกอร์ไม่มีบันเดิล (สำหรับ OCR คือรันไทม์ OCR) และ `AI_REMOTE_FALLBACK=none` เหตุผลรันไทม์ OCR ของเวิร์กเกอร์คือ `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` หรือ `remote-ocr-version-mismatch` เหตุผลเกตของเวิร์กเกอร์อาจปรากฏเมื่อ `compatibility` เป็น compatible หรือไม่ส่ง และ `remote-unauthorized` อาจแทนที่เหตุผลฝั่งโฮสต์เมื่อ `compatibility` เป็น incompatible หรือ invalid เหตุผลรันไทม์ OCR ของเวิร์กเกอร์จะปรากฏเมื่อ `compatibility` เป็น incompatible จะไม่ส่งสำหรับบันเดิลรุ่นเก่าที่เข้ากันได้ เว้นแต่มีเหตุผลของเวิร์กเกอร์ที่ใช้บังคับ
                         selectedTarget:
                           type:
                             - string
@@ -11544,6 +11565,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11811,7 +11837,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ติดตั้งบันเดิลที่เครื่องมือต้องใช้บนโฮสต์นี้ไม่ได้ เพราะไม่รองรับรันไทม์ OCR หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) จะไม่มีสิ่งใดเข้าคิว
+          description: ติดตั้งบันเดิลที่เครื่องมือต้องใช้ไม่ได้ เพราะบันเดิลยังไม่ได้เผยแพร่ ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) จะไม่มีสิ่งใดเข้าคิว
           content:
             application/json:
               schema:
@@ -11904,7 +11930,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: ติดตั้งบันเดิลแล้ว ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED ถูกปฏิเสธก่อนการดาวน์โหลดใดๆ)
+          description: ติดตั้งบันเดิลแล้ว บันเดิลยังไม่ได้เผยแพร่ ไม่รองรับรันไทม์ OCR บนโฮสต์นี้ หรือบันเดิลต้องใช้ AVX แต่ CPU นี้ไม่มี (รหัส FEATURE_CPU_UNSUPPORTED) การติดตั้งที่ยังไม่ได้เผยแพร่และที่ไม่รองรับ AVX จะถูกปฏิเสธก่อนการดาวน์โหลดใดๆ
           content:
             application/json:
               schema:
@@ -42973,6 +42999,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: eb4fe25bb086
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 8f3c7099f894
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42982,13 +43012,13 @@ x-i18n:
       provenance: machine
       outputHash: b57bf10b8f2d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 96605baa6af9
+      outputHash: ed11c3043779
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 7dc47c5c715b
+      outputHash: d9dd1a9e6171
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43090,9 +43120,9 @@ x-i18n:
       provenance: machine
       outputHash: 842aa8d8e7df
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 24d7bf291ccd
+      outputHash: 008d24516f94
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43126,9 +43156,9 @@ x-i18n:
       provenance: machine
       outputHash: 4a4812643df7
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 14232c673767
+      outputHash: d091ec2a35a3
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

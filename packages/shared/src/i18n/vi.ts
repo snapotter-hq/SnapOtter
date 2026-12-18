@@ -6453,11 +6453,30 @@ export const vi: TranslationKeys = {
       statusStale: "Không thể làm mới trạng thái gói. Danh sách bên dưới có thể đã cũ.",
       sizeOnDisk: "{size} trên ổ đĩa",
       installed: "Đã cài đặt",
+      installedOnWorker: "Đã cài đặt trên worker AI",
+      localVersion: "Phiên bản cục bộ: {version}",
+      workerVersion: "Phiên bản worker: {version}",
       notInstalled: "Chưa cài đặt",
+      notPublished: "Chưa được phát hành",
+      remoteOcrVersionMismatch:
+        "Runtime OCR chính xác của worker AI được tạo cho một phiên bản SnapOtter khác. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrNotInstalled:
+        "Worker AI chưa có OCR chính xác được cài đặt. Hãy cài đặt nó trên worker.",
+      remoteOcrInvalidRuntime:
+        "Runtime OCR chính xác của worker AI không hợp lệ. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrUnsupportedHost: "OCR chính xác cần một máy chủ Linux được hỗ trợ.",
+      remoteOcrProbeFailed:
+        "Worker AI không thể kiểm tra runtime OCR chính xác của nó. Kiểm tra worker và thử lại.",
       queued: "Đang chờ",
       install: "Cài đặt",
       repair: "Sửa chữa",
+      repairLocal: "Sửa chữa bản sao cục bộ",
       uninstall: "Gỡ cài đặt",
+      uninstallLocal: "Gỡ cài đặt bản sao cục bộ",
+      localCopyUnusable:
+        "Bản sao cục bộ trên máy chủ này không thể chạy. Hãy sửa chữa hoặc gỡ cài đặt nó.",
+      localCopyUnusableBlocked:
+        "Máy chủ này không thể chạy bản sao cục bộ, vì vậy chỉ có thể gỡ cài đặt nó.",
       installing: "Đang cài đặt...",
       importBundle: "Nhập gói",
       importDescription: "Nhập runtime OCR đã ký hoặc gói AI cũ để sử dụng ngoại tuyến.",
@@ -7110,8 +7129,18 @@ export const vi: TranslationKeys = {
       MFA_EXPIRED: "Phiên xác minh của bạn đã hết hạn. Hãy bắt đầu lại.",
       ENGINE_UNAVAILABLE:
         "Bộ xử lý này hiện không khả dụng. Hãy thử lại sau giây lát hoặc chọn công cụ khác.",
+      "ai-remote-ocr-busy":
+        "Hàng đợi Accurate OCR của worker AI từ xa đã đầy. Hãy thử lại sau giây lát hoặc tăng AI_REMOTE_MAX_OCR_QUEUE trên worker.",
+      "ai-remote-ocr-input-too-large":
+        "Đầu vào Accurate OCR đã vượt quá giới hạn pixel của worker AI từ xa. Hãy tăng MAX_OCR_INPUT_PIXELS trên worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR đã vượt quá giới hạn trang của worker AI từ xa. Hãy tăng MAX_OCR_PDF_PAGES trên worker.",
+      "ai-remote-payload-too-large":
+        "Yêu cầu Accurate OCR đã vượt quá giới hạn tải trọng của worker AI từ xa. Hãy tăng AI_REMOTE_MAX_REQUEST_BYTES trên worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI, rồi thử lại.",
+        "Môi trường chạy OCR không khả dụng. Hãy cài đặt hoặc cập nhật gói OCR Accurate trong Cài đặt > Tính năng AI. Nếu máy chủ này dùng worker AI từ xa, hãy nhờ quản trị viên máy chủ kiểm tra rồi thử lại.",
+      "ai-remote-unreachable":
+        "Worker AI không phản hồi. Hãy thử lại sau giây lát hoặc nhờ quản trị viên máy chủ kiểm tra.",
       STORAGE_QUOTA_EXCEEDED:
         "Bạn đã hết dung lượng lưu trữ. Hãy xóa một số tệp đã lưu hoặc nhờ quản trị viên tăng hạn mức của bạn.",
       TARGET_SIZE_EXCEEDED:
@@ -7193,6 +7222,14 @@ export const vi: TranslationKeys = {
     featureNotInstalled:
       'Tính năng "{feature}" chưa được cài đặt. Hãy bật trong Cài đặt → Tính năng AI.',
     featureIncompatible: 'Tính năng "{feature}" không thể chạy trên phần cứng của máy chủ này.',
+    aiWorkerRuntimeMissing:
+      "Worker AI không thể chạy {feature}. Hãy nhờ quản trị viên máy chủ kiểm tra worker.",
+    remoteWorkerUnreachable:
+      "Worker AI từ xa không thể truy cập. Hãy khởi động worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerBundleMissing:
+      "{feature} chưa được cài đặt trên worker AI từ xa. Hãy cài đặt nó trên worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerUnauthorized:
+      "Worker AI từ xa đã từ chối AI_REMOTE_TOKEN. Đặt AI_REMOTE_TOKEN thành mã thông báo mà worker mong đợi.",
     passwordTooShort: "Mật khẩu phải có ít nhất {minLength} ký tự.",
     passwordNeedsUppercase: "Mật khẩu phải chứa một chữ cái viết hoa.",
     passwordNeedsLowercase: "Mật khẩu phải chứa một chữ cái viết thường.",

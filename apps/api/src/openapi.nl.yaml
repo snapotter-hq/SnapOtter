@@ -11012,6 +11012,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -11034,6 +11035,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11068,6 +11071,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11452,8 +11456,25 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
+                        pendingPublication:
+                          type: boolean
+                          description: Waar wanneer de bundel is gedefinieerd vóór het eerste gepubliceerde archief. Installatieverzoeken worden met 409 geweigerd totdat de bundel is gepubliceerd.
                         downloadBytes:
                           type:
                             - integer
@@ -11470,12 +11491,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Hostcompatibiliteit. OCR meldt die altijd. Een legacy-bundel meldt incompatible alleen als deze host hem niet kan draaien, en laat het veld anders weg.
+                          description: Hostcompatibiliteit. OCR meldt die altijd. Een legacy-bundel meldt incompatible alleen als deze host hem niet kan draaien, en laat het veld anders weg. De reden van een externe worker kan toch in `compatibilityReason` verschijnen wanneer `compatibility` compatible of incompatible is, of wanneer een legacy-bundel `compatibility` weglaat.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Waarom de bundel incompatibel is, zoals cpu-no-avx wanneer de x86-64-bibliotheken AVX nodig hebben en deze CPU dat mist. Weggelaten voor compatibele legacy-bundels.
+                          description: Waarom de bundel hier niet kan worden uitgevoerd of geïnstalleerd. Hostredenen zijn `cpu-no-avx` wanneer de x86-64-bibliotheken AVX nodig hebben en deze CPU dat mist, en de OCR-runtimeredenen `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` en `unsupported-host`. Redenen voor de worker-gate zijn `remote-unauthorized` wanneer de worker `AI_REMOTE_TOKEN` heeft geweigerd, `remote-unreachable` wanneer de worker niet antwoordde en een lokale installatie niet zou helpen, en `remote-bundle-missing` wanneer de worker de bundel (voor OCR de OCR-runtime) mist en `AI_REMOTE_FALLBACK=none`. Worker-OCR-runtimeredenen zijn `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` of `remote-ocr-version-mismatch`. Redenen voor de worker-gate kunnen verschijnen wanneer `compatibility` compatible is of wordt weggelaten, en `remote-unauthorized` kan een hostreden vervangen wanneer `compatibility` incompatible of invalid is. Worker-OCR-runtimeredenen verschijnen wanneer `compatibility` incompatible is. Weggelaten voor compatibele legacy-bundels, tenzij een workerreden van toepassing is.
                         selectedTarget:
                           type:
                             - string
@@ -11542,6 +11563,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11809,7 +11835,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Een bundel die de tool nodig heeft, kan niet op deze host worden geïnstalleerd: de OCR-runtime wordt niet ondersteund, of de bundel heeft AVX nodig en deze CPU mist dat (code FEATURE_CPU_UNSUPPORTED). Er wordt niets in de wachtrij gezet.'
+          description: 'Een bundel die de tool nodig heeft, kan niet worden geïnstalleerd: de bundel is nog niet gepubliceerd, de OCR-runtime wordt niet ondersteund op deze host, of de bundel heeft AVX nodig en deze CPU mist dat (code FEATURE_CPU_UNSUPPORTED). Er wordt niets in de wachtrij gezet.'
           content:
             application/json:
               schema:
@@ -11902,7 +11928,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Bundel al geïnstalleerd, OCR-runtime niet ondersteund op deze host, of de bundel heeft AVX nodig en deze CPU mist dat (code FEATURE_CPU_UNSUPPORTED, geweigerd vóór elke download)
+          description: Bundel al geïnstalleerd, bundel nog niet gepubliceerd, OCR-runtime niet ondersteund op deze host, of de bundel heeft AVX nodig en deze CPU mist dat (code FEATURE_CPU_UNSUPPORTED). Niet-gepubliceerde en niet-AVX-ondersteunde installaties worden geweigerd vóór elke download
           content:
             application/json:
               schema:
@@ -42971,6 +42997,10 @@ x-i18n:
       sourceHash: f14fb04b3d8b
       provenance: machine
       outputHash: e30195e149bb
+    ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description:
+      sourceHash: ec55df2e6edc
+      provenance: machine
+      outputHash: 868ad05062d9
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/downloadBytes/description:
       sourceHash: cd6be4c9e3ea
       provenance: machine
@@ -42980,13 +43010,13 @@ x-i18n:
       provenance: machine
       outputHash: 3f741e22bcdb
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: b00d560e6f9b
       provenance: machine
-      outputHash: 9ac4fc03be48
+      outputHash: cd26d949853d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: ed7a979ada0b
       provenance: machine
-      outputHash: 7db84913f150
+      outputHash: 4f6e5d2cb892
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43088,9 +43118,9 @@ x-i18n:
       provenance: machine
       outputHash: 94536647e321
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 0ef02e733eb9
+      outputHash: 074c53370ce9
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
@@ -43124,9 +43154,9 @@ x-i18n:
       provenance: machine
       outputHash: 68764de8214c
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description:
-      sourceHash: ffd9efe267b7
+      sourceHash: 0a8b904b23d8
       provenance: machine
-      outputHash: 40269169290d
+      outputHash: 0df48db8e023
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/503/description:
       sourceHash: 783ef89b31fb
       provenance: machine

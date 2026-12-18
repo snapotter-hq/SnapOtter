@@ -6075,11 +6075,26 @@ export const zhTW: TranslationKeys = {
       statusStale: "無法重新整理功能包狀態，下方清單可能已過時。",
       sizeOnDisk: "佔用磁碟 {size}",
       installed: "已安裝",
+      installedOnWorker: "已安裝在 AI 工作程序上",
+      localVersion: "本機版本：{version}",
+      workerVersion: "工作程序版本：{version}",
       notInstalled: "未安裝",
+      notPublished: "尚未發佈",
+      remoteOcrVersionMismatch:
+        "AI 工作程序的 Accurate OCR 執行環境是為其他 SnapOtter 版本建置的。請在 AI 工作程序上重新安裝 Accurate OCR。",
+      remoteOcrNotInstalled: "AI 工作程序尚未安裝 Accurate OCR。請在 AI 工作程序上安裝。",
+      remoteOcrInvalidRuntime:
+        "AI 工作程序的 Accurate OCR 執行環境無效。請在 AI 工作程序上重新安裝 Accurate OCR。",
+      remoteOcrUnsupportedHost: "Accurate OCR 需要受支援的 Linux 主機。",
+      remoteOcrProbeFailed: "AI 工作程序無法檢查其 Accurate OCR 執行環境。請檢查工作程序後重試。",
       queued: "等待中",
       install: "安裝",
       repair: "修復",
+      repairLocal: "修復本機副本",
       uninstall: "解除安裝",
+      uninstallLocal: "解除安裝本機副本",
+      localCopyUnusable: "此伺服器上的本機副本無法執行。請修復或解除安裝。",
+      localCopyUnusableBlocked: "此伺服器無法執行本機副本，因此只能解除安裝。",
       installing: "安裝中...",
       importBundle: "匯入套件",
       importDescription: "匯入已簽署的 OCR 執行階段或舊版 AI 套件以供離線使用。",
@@ -6697,8 +6712,17 @@ export const zhTW: TranslationKeys = {
       USER_DISABLED: "此帳號已停用。請伺服器管理員重新啟用該帳號。",
       MFA_EXPIRED: "你的驗證已過期。請重新開始。",
       ENGINE_UNAVAILABLE: "此處理引擎目前無法使用。請稍後重試，或改用其他工具。",
+      "ai-remote-ocr-busy":
+        "遠端 AI 工作程序的 Accurate OCR 佇列已滿。請稍後重試，或提高工作程序上的 AI_REMOTE_MAX_OCR_QUEUE。",
+      "ai-remote-ocr-input-too-large":
+        "Accurate OCR 輸入超過了遠端 AI 工作程序的像素上限。請提高工作程序上的 MAX_OCR_INPUT_PIXELS。",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR 超過了遠端 AI 工作程序的頁數上限。請提高工作程序上的 MAX_OCR_PDF_PAGES。",
+      "ai-remote-payload-too-large":
+        "Accurate OCR 請求超過了遠端 AI 工作程序的酬載大小上限。請提高工作程序上的 AI_REMOTE_MAX_REQUEST_BYTES。",
       OCR_RUNTIME_UNAVAILABLE:
-        "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件，然後再試一次。",
+        "OCR 執行環境無法使用。請在「設定」>「AI 功能」中安裝或更新 Accurate OCR 套件。如果此伺服器使用遠端 AI 工作程序，請伺服器管理員檢查後再試一次。",
+      "ai-remote-unreachable": "AI 工作程序沒有回應。請稍後再試，或請伺服器管理員檢查。",
       STORAGE_QUOTA_EXCEEDED: "儲存空間已用完。請刪除一些已儲存的檔案，或請管理員提高您的配額。",
       TARGET_SIZE_EXCEEDED: "結果無法達到目標大小。請選擇更大的目標或更低的品質。",
       TOO_MANY_FRAMES: "此檔案的影格數過多，無法處理。請減少影格數或使用較短的動畫，然後重試。",
@@ -6755,6 +6779,13 @@ export const zhTW: TranslationKeys = {
     featureNotInstalledForTool: "{tool}需要「{feature}」功能。請在 設定 → AI功能 中啟用。",
     featureNotInstalled: "「{feature}」功能未安裝。請在 設定 → AI功能 中啟用。",
     featureIncompatible: "「{feature}」功能無法在此伺服器的硬體上執行。",
+    aiWorkerRuntimeMissing: "AI 工作程序無法執行「{feature}」功能。請伺服器管理員檢查該工作程序。",
+    remoteWorkerUnreachable:
+      "遠端 AI 工作程序無法連線。請啟動工作程序，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
+    remoteWorkerBundleMissing:
+      "遠端 AI 工作程序尚未安裝「{feature}」。請在工作程序上安裝，或設定 AI_REMOTE_FALLBACK=local 以在此伺服器上執行。",
+    remoteWorkerUnauthorized:
+      "遠端 AI 工作程序拒絕了 AI_REMOTE_TOKEN。請將 AI_REMOTE_TOKEN 設定為工作程序預期的權杖。",
     passwordTooShort: "密碼長度至少需要 {minLength} 個字元。",
     passwordNeedsUppercase: "密碼必須包含一個大寫字母。",
     passwordNeedsLowercase: "密碼必須包含一個小寫字母。",

@@ -292,9 +292,14 @@ export async function pdfRedactPy(
     found?: number;
     verified?: boolean;
     error?: string;
+    code?: unknown;
   }>("doc_redact", stdout);
   if ("error" in parsed) {
-    throw new Error(`doc_redact failed: ${formatDocsError(parsed.error, stdout)}`);
+    const detail = formatDocsError(parsed.error, stdout);
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`doc_redact failed: ${detail}`);
   }
   if (typeof parsed.found !== "number") {
     throw new Error(`doc_redact failed: ${stdout.slice(0, 200)}`);
@@ -730,9 +735,14 @@ export async function pdfSignPy(
     ok?: boolean;
     placed?: number;
     error?: string;
+    code?: unknown;
   }>("doc_sign", stdout);
   if ("error" in parsed) {
-    throw new Error(`doc_sign failed: ${formatDocsError(parsed.error, stdout)}`);
+    const detail = formatDocsError(parsed.error, stdout);
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`doc_sign failed: ${detail}`);
   }
   if (typeof parsed.placed !== "number") {
     throw new Error(`doc_sign failed: ${stdout.slice(0, 200)}`);
@@ -860,9 +870,14 @@ export async function pdfAnnotatePy(
     ok?: boolean;
     placed?: number;
     error?: string;
+    code?: unknown;
   }>("doc_annotate", stdout);
   if ("error" in parsed) {
-    throw new Error(`doc_annotate failed: ${formatDocsError(parsed.error, stdout)}`);
+    const detail = formatDocsError(parsed.error, stdout);
+    if (typeof parsed.code === "string" && parsed.code) {
+      throw new ToolInputError(detail, { code: parsed.code });
+    }
+    throw new Error(`doc_annotate failed: ${detail}`);
   }
   if (typeof parsed.placed !== "number") {
     throw new Error(`doc_annotate failed: ${stdout.slice(0, 200)}`);

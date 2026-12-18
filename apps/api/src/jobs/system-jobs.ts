@@ -23,7 +23,12 @@ import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { reportError } from "../lib/error-report.js";
 import { getActiveAndQueuedInstalls } from "../lib/feature-install-queue.js";
 import { logger } from "../lib/logger.js";
-import { deletePrefix, listJobDirs, type ObjectInfo } from "../lib/object-storage.js";
+import {
+  deletePrefix,
+  listJobDirs,
+  type ObjectInfo,
+  setWorkspaceReclaimer,
+} from "../lib/object-storage.js";
 import { getSettingStrict, parseNumericSettingValue } from "../lib/settings-helpers.js";
 import { runAuditArchive } from "./audit-archive.js";
 import { reconcilableJobRows } from "./job-reconciliation.js";
@@ -76,7 +81,14 @@ export async function scheduleSystemJobs(): Promise<void> {
     await q.upsertJobScheduler(SYSTEM_JOBS.storageTtl, {
       every: env.CLEANUP_INTERVAL_MINUTES * 60_000,
     });
+    // A tripped MAX_WORKSPACE_SIZE_GB cap runs the same sweep before it
+    // refuses a write (#5926). Workers run in this process, so one
+    // registration covers uploads and job outputs.
+    setWorkspaceReclaimer(storageTtlSweep);
   } else {
+    // An operator who turned the interval sweep off does not get it back on
+    // demand. The startup sweep is a separate setting and still runs at boot.
+    setWorkspaceReclaimer(null);
     // A scheduler registered by a previous boot survives in Redis; remove it
     // so setting CLEANUP_INTERVAL_MINUTES=0 actually disables the sweep.
     await q.removeJobScheduler(SYSTEM_JOBS.storageTtl).catch((err) => {

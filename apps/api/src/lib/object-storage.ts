@@ -120,6 +120,59 @@ export function isBelowCapacity(freeBytes: number): boolean {
 
 let workspaceSizeCache: { bytes: number; at: number } | null = null;
 const WORKSPACE_SIZE_CACHE_MS = 30_000;
+// Bumped on every drop, so a walk that was already running when storage was
+// deleted cannot put its stale total back. Left alone, that total kept the cap
+// tripped for the cache's lifetime after a sweep had freed the space (#5926).
+let workspaceSizeEpoch = 0;
+
+function dropWorkspaceSizeCache(): void {
+  workspaceSizeCache = null;
+  workspaceSizeEpoch += 1;
+}
+
+// The TTL sweep lives in jobs/system-jobs.ts, which imports this module, so it
+// registers itself here instead of being imported. A tripped cap runs it once
+// before refusing, so expired results that the interval has not swept yet do
+// not hold a request hostage (#5926). Results still inside their retention
+// window are never touched. The reclaimer must never write to storage: a write
+// that trips the cap would wait on the sweep it is running inside.
+type WorkspaceReclaimer = () => Promise<unknown>;
+let workspaceReclaimer: WorkspaceReclaimer | null = null;
+let reclaimInFlight: Promise<void> | null = null;
+let lastReclaimAt = 0;
+// A full workspace of fresh results makes every sweep a no-op, so without a
+// floor each refused write would walk the tree and query Postgres again.
+const RECLAIM_MIN_INTERVAL_MS = 60_000;
+
+export function setWorkspaceReclaimer(fn: WorkspaceReclaimer | null): void {
+  workspaceReclaimer = fn;
+  reclaimInFlight = null;
+  lastReclaimAt = 0;
+}
+
+async function reclaimExpiredWorkspace(): Promise<void> {
+  if (!workspaceReclaimer) return;
+  if (reclaimInFlight) return reclaimInFlight;
+  if (Date.now() - lastReclaimAt < RECLAIM_MIN_INTERVAL_MS) return;
+  const reclaimer = workspaceReclaimer;
+  lastReclaimAt = Date.now();
+  let sweep: Promise<void> | null = null;
+  sweep = (async () => {
+    try {
+      await reclaimer();
+    } catch (err) {
+      // The caller is about to refuse the write anyway; a failed sweep must
+      // not replace the cap error with an unrelated one.
+      logger.warn({ err }, "On-demand storage sweep failed after the workspace cap tripped");
+    } finally {
+      dropWorkspaceSizeCache();
+      // A reclaimer swapped in mid-sweep may already have a sweep of its own.
+      if (reclaimInFlight === sweep) reclaimInFlight = null;
+    }
+  })();
+  reclaimInFlight = sweep;
+  return sweep;
+}
 
 /**
  * Sum the sizes of every file under `<root>/uploads` and `<root>/outputs`. Keys
@@ -169,13 +222,14 @@ async function cachedWorkspaceUsedBytes(root: string): Promise<number> {
   if (workspaceSizeCache && now - workspaceSizeCache.at < WORKSPACE_SIZE_CACHE_MS) {
     return workspaceSizeCache.bytes;
   }
+  const epoch = workspaceSizeEpoch;
   let used: number;
   try {
     used = await computeWorkspaceUsedBytes(root);
   } catch (err) {
     throw localWriteFault(err);
   }
-  workspaceSizeCache = { bytes: used, at: now };
+  if (epoch === workspaceSizeEpoch) workspaceSizeCache = { bytes: used, at: now };
   return used;
 }
 
@@ -184,21 +238,31 @@ async function cachedWorkspaceUsedBytes(root: string): Promise<number> {
  * applies (S3 backend, cap disabled, workspace not created yet). Lets a
  * route refuse an upload it can see will not fit before reading it (#1161).
  * Shares assertWorkspaceSizeCap's cache, so it costs nothing extra on a
- * busy instance.
+ * busy instance. When `neededBytes` would not fit, expired storage is swept
+ * first, as it is for a write that trips the cap (#5926).
  */
-export async function workspaceHeadroomBytes(): Promise<number | null> {
+export async function workspaceHeadroomBytes(neededBytes = 0): Promise<number | null> {
   const maxGb = env.MAX_WORKSPACE_SIZE_GB;
   if (isS3Enabled() || maxGb <= 0) return null;
   const root = env.WORKSPACE_PATH;
   if (!existsSync(root)) return null;
-  const used = await cachedWorkspaceUsedBytes(root);
-  return Math.max(0, maxGb * 1024 ** 3 - used);
+  const capBytes = maxGb * 1024 ** 3;
+  let used = await cachedWorkspaceUsedBytes(root);
+  if (neededBytes > Math.max(0, capBytes - used) && workspaceReclaimer) {
+    await reclaimExpiredWorkspace();
+    used = await cachedWorkspaceUsedBytes(root);
+  }
+  return Math.max(0, capBytes - used);
 }
 
 async function assertWorkspaceSizeCap(root: string): Promise<void> {
   const maxGb = env.MAX_WORKSPACE_SIZE_GB;
   if (maxGb <= 0) return;
-  const used = await cachedWorkspaceUsedBytes(root);
+  let used = await cachedWorkspaceUsedBytes(root);
+  if (isOverWorkspaceCap(used, maxGb) && workspaceReclaimer) {
+    await reclaimExpiredWorkspace();
+    used = await cachedWorkspaceUsedBytes(root);
+  }
   if (isOverWorkspaceCap(used, maxGb)) {
     // "Disk full" is the canonical operational condition (error-report.ts);
     // as a plain Error this reported to Sentry as a bug (NODE-5Y). Stored
@@ -1007,7 +1071,7 @@ export async function deleteObject(key: string): Promise<void> {
   }
   // A delete is the one write that frees space; a cached total that outlives
   // it would keep refusing the retry the cap message just asked for (#1161).
-  workspaceSizeCache = null;
+  dropWorkspaceSizeCache();
 }
 
 export async function deletePrefix(prefix: string): Promise<void> {
@@ -1028,7 +1092,7 @@ export async function deletePrefix(prefix: string): Promise<void> {
   } catch (err) {
     throw localWriteFault(err);
   }
-  workspaceSizeCache = null;
+  dropWorkspaceSizeCache();
 }
 
 export async function listObjects(prefix: string): Promise<ObjectInfo[]> {

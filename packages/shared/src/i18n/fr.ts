@@ -6531,11 +6531,30 @@ export const fr: TranslationKeys = {
         "Impossible d’actualiser l’état des bundles. La liste ci-dessous est peut-être obsolète.",
       sizeOnDisk: "{size} sur le disque",
       installed: "Installé",
+      installedOnWorker: "Installé sur le worker AI",
+      localVersion: "Version locale : {version}",
+      workerVersion: "Version du worker : {version}",
       notInstalled: "Non installé",
+      notPublished: "Pas encore publié",
+      remoteOcrVersionMismatch:
+        "Le runtime d'OCR précis du worker AI a été compilé pour une autre version de SnapOtter. Réinstallez OCR précis sur le worker.",
+      remoteOcrNotInstalled:
+        "Le worker AI n'a pas d'OCR précis installé. Installez-le sur le worker.",
+      remoteOcrInvalidRuntime:
+        "Le runtime d'OCR précis du worker AI n'est pas valide. Réinstallez OCR précis sur le worker.",
+      remoteOcrUnsupportedHost: "OCR précis nécessite un hôte Linux compatible.",
+      remoteOcrProbeFailed:
+        "Le worker AI n'a pas pu inspecter son runtime d'OCR précis. Vérifiez le worker et réessayez.",
       queued: "En file d'attente",
       install: "Installer",
       repair: "Réparer",
+      repairLocal: "Réparer la copie locale",
       uninstall: "Désinstaller",
+      uninstallLocal: "Désinstaller la copie locale",
+      localCopyUnusable:
+        "La copie locale sur ce serveur ne peut pas s'exécuter. Réparez-la ou désinstallez-la.",
+      localCopyUnusableBlocked:
+        "Ce serveur ne peut pas exécuter de copie locale, elle ne peut donc qu'être désinstallée.",
       installing: "Installation...",
       importBundle: "Importer un bundle",
       importDescription: "Importez une exécution OCR signée ou un bundle AI hérité hors ligne.",
@@ -7215,8 +7234,18 @@ export const fr: TranslationKeys = {
       MFA_EXPIRED: "Votre vérification a expiré. Recommencez.",
       ENGINE_UNAVAILABLE:
         "Ce moteur de traitement n'est pas disponible pour le moment. Réessayez dans un instant, ou choisissez un autre outil.",
+      "ai-remote-ocr-busy":
+        "La file d'attente d'Accurate OCR du worker IA distant est pleine. Réessayez dans un instant ou augmentez AI_REMOTE_MAX_OCR_QUEUE sur le worker.",
+      "ai-remote-ocr-input-too-large":
+        "L'entrée d'Accurate OCR a dépassé la limite de pixels du worker IA distant. Augmentez MAX_OCR_INPUT_PIXELS sur le worker.",
+      "ai-remote-ocr-too-many-pages":
+        "Accurate OCR a dépassé la limite de pages du worker IA distant. Augmentez MAX_OCR_PDF_PAGES sur le worker.",
+      "ai-remote-payload-too-large":
+        "La requête d'Accurate OCR a dépassé la limite de charge utile du worker IA distant. Augmentez AI_REMOTE_MAX_REQUEST_BYTES sur le worker.",
       OCR_RUNTIME_UNAVAILABLE:
-        "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA, puis réessayez.",
+        "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA. Si ce serveur utilise un worker IA distant, demandez à l'administrateur de votre serveur de le vérifier, puis réessayez.",
+      "ai-remote-unreachable":
+        "Le worker IA ne répond pas. Réessayez dans un instant ou demandez à l'administrateur de votre serveur de le vérifier.",
       STORAGE_QUOTA_EXCEEDED:
         "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7303,6 +7332,14 @@ export const fr: TranslationKeys = {
       "La fonctionnalité « {feature} » n'est pas installée. Activez-la dans Paramètres → Fonctionnalités AI.",
     featureIncompatible:
       "La fonctionnalité « {feature} » ne peut pas s'exécuter sur le matériel de ce serveur.",
+    aiWorkerRuntimeMissing:
+      "Le worker IA ne peut pas exécuter {feature}. Demandez à l'administrateur de votre serveur de vérifier le worker.",
+    remoteWorkerUnreachable:
+      "Le worker IA distant est injoignable. Démarrez le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
+    remoteWorkerBundleMissing:
+      "{feature} n'est pas installé sur le worker IA distant. Installez-le sur le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
+    remoteWorkerUnauthorized:
+      "Le worker IA distant a refusé AI_REMOTE_TOKEN. Définissez AI_REMOTE_TOKEN sur le jeton attendu par le worker.",
     passwordTooShort: "Le mot de passe doit contenir au moins {minLength} caractères.",
     passwordNeedsUppercase: "Le mot de passe doit contenir une lettre majuscule.",
     passwordNeedsLowercase: "Le mot de passe doit contenir une lettre minuscule.",

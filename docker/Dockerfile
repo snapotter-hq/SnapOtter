@@ -909,8 +909,14 @@ WORKDIR /app/apps/api
 
 EXPOSE 1349
 
+# An AI worker (SNAPOTTER_ROLE=ai-worker or a remote_server.py command, #6352)
+# serves remote_server.py instead of the API. The entrypoint records the mode and
+# bound port in AI_WORKER_STATE_FILE so the probe follows the command's --port
+# flag; without a record (a non-root container that could not write /run) it
+# falls back to the environment variables.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
-    CMD curl -sf --max-time 5 "http://localhost:${PORT:-1349}/api/v1/health" || exit 1
+    CMD . /usr/local/bin/embedded-lib.sh && \
+        curl -sf --max-time 5 "$(ai_worker_healthcheck_url)" || exit 1
 
 # entrypoint.sh runs as PID 1 and re-execs the right init: `tini` for external
 # mode (zombie reaping + signal forwarding for the gosu-dropped app, same end

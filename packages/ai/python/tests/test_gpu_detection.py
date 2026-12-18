@@ -1,4 +1,5 @@
 """Framework-specific CUDA probes must never depend on obsolete Paddle OCR."""
+import json
 import os
 import sys
 import types
@@ -187,6 +188,188 @@ def test_torch_probe_keeps_the_gpu_when_no_arch_entry_is_understood(monkeypatch)
     monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
     _install_fake_torch(monkeypatch, (12, 0), ["unknown-target"])
     assert gpu.torch_gpu_available() is True
+
+
+# --- probe diagnostics (issue #6511) ---------------------------------------
+#
+# The remote worker runs these probes for /v1/capabilities while another
+# request's tool holds sys.stderr. A diagnostic printed there is returned to
+# the API as that tool's output, so the probes log to the process's own log.
+
+def _install_cpu_torch(monkeypatch, cuda_version=None, init_error=None):
+    def init():
+        if init_error is not None:
+            raise init_error
+
+    fake = types.SimpleNamespace(
+        cuda=types.SimpleNamespace(is_available=lambda: False, init=init),
+        version=types.SimpleNamespace(cuda=cuda_version),
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake)
+
+
+def _probe_log(worker_log_output, capsys):
+    assert capsys.readouterr().err == ""
+    return worker_log_output.getvalue()
+
+
+def test_torch_probe_logs_a_usable_device_off_stderr(monkeypatch, worker_log_output, capsys):
+    _install_fake_torch(monkeypatch, (8, 9), ["sm_80", "sm_86"])
+    assert gpu._try_torch_cuda() is True
+    assert _probe_log(worker_log_output, capsys) == (
+        "[gpu] CUDA available via torch: NVIDIA GeForce RTX 5090\n"
+    )
+
+
+def test_torch_probe_logs_a_missing_torch_off_stderr(monkeypatch, worker_log_output, capsys):
+    monkeypatch.setitem(sys.modules, "torch", None)
+    assert gpu._try_torch_cuda() is False
+    assert _probe_log(worker_log_output, capsys).startswith("[gpu] torch not importable: ")
+
+
+@pytest.mark.parametrize(
+    "smi, expected",
+    [
+        ("NVIDIA GeForce RTX 4070", "GPU is present (NVIDIA GeForce RTX 4070)"),
+        (None, "no GPU detected"),
+    ],
+)
+def test_torch_probe_logs_a_cpu_only_build_off_stderr(
+    monkeypatch, worker_log_output, capsys, smi, expected
+):
+    _install_cpu_torch(monkeypatch)
+    monkeypatch.setattr(gpu, "_nvidia_smi_gpu_name", lambda: smi)
+    assert gpu._try_torch_cuda() is False
+    logged = _probe_log(worker_log_output, capsys)
+    assert logged.startswith("[gpu] torch is a CPU-only build")
+    assert expected in logged
+
+
+def test_torch_probe_logs_an_unreachable_gpu_off_stderr(monkeypatch, worker_log_output, capsys):
+    _install_cpu_torch(monkeypatch, cuda_version="12.6", init_error=RuntimeError("no driver"))
+    monkeypatch.setattr(gpu, "_nvidia_smi_gpu_name", lambda: None)
+    assert gpu._try_torch_cuda() is False
+    logged = _probe_log(worker_log_output, capsys)
+    assert logged.startswith("[gpu] torch has CUDA 12.6 but cannot access GPU")
+    assert "torch.cuda.init(): no driver" in logged
+
+
+def test_torch_probe_logs_an_unreadable_arch_list_off_stderr(
+    monkeypatch, worker_log_output, capsys
+):
+    _install_fake_torch(monkeypatch, (12, 0), [], arch_error=RuntimeError("no arch flags"))
+    assert gpu._try_torch_cuda() is True
+    assert "[gpu] cannot read torch's compiled arch list (no arch flags)" in _probe_log(
+        worker_log_output, capsys
+    )
+
+
+def test_torch_probe_logs_an_unreadable_capability_off_stderr(
+    monkeypatch, worker_log_output, capsys
+):
+    _install_fake_torch(
+        monkeypatch, (12, 0), ["sm_90"], capability_error=RuntimeError("driver gone")
+    )
+    assert gpu._try_torch_cuda() is True
+    assert _probe_log(worker_log_output, capsys).startswith(
+        "[gpu] cannot verify torch kernels for NVIDIA GeForce RTX 5090 (driver gone)"
+    )
+
+
+def test_onnx_probe_logs_a_usable_device_off_stderr(monkeypatch, worker_log_output, capsys):
+    monkeypatch.setitem(
+        sys.modules,
+        "onnxruntime",
+        types.SimpleNamespace(get_available_providers=lambda: ["CUDAExecutionProvider"]),
+    )
+    monkeypatch.setattr(gpu, "_cuda_driver_usable", lambda: True)
+    monkeypatch.setattr(gpu, "preload_wheel_cuda_libraries", lambda: ())
+    monkeypatch.setattr(gpu, "_nvidia_smi_gpu_name", lambda: None)
+    assert gpu._try_onnx_cuda() is True
+    assert _probe_log(worker_log_output, capsys) == (
+        "[gpu] CUDA available via ONNX Runtime: CUDA driver present (nvidia-smi not on PATH)\n"
+    )
+
+
+def test_gpu_available_logs_an_unusable_gpu_off_stderr(monkeypatch, worker_log_output, capsys):
+    _patch_probes(monkeypatch, torch=False, onnx=False, smi="NVIDIA GeForce RTX 4070")
+    try:
+        assert gpu.gpu_available() is False
+    finally:
+        gpu.gpu_available.cache_clear()
+    assert _probe_log(worker_log_output, capsys).startswith(
+        "[gpu] nvidia-smi found GPU (NVIDIA GeForce RTX 4070) but neither torch nor ONNX"
+    )
+
+
+def test_a_readiness_probe_logs_an_unusable_torch_wheel_off_stderr(
+    monkeypatch, worker_log_output, capsys
+):
+    # torch_gpu_available() tells the tool that asked, on its stderr (see
+    # test_torch_probe_falls_back_on_a_wheel_without_the_device_arch). The
+    # readiness payload is asked for by no tool, so the same finding is a log line.
+    monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
+    _install_fake_torch(monkeypatch, (12, 0), ["sm_80", "sm_86", "sm_90"])
+    monkeypatch.setattr(gpu, "onnx_gpu_available", lambda: False)
+    monkeypatch.setattr(gpu, "ctranslate2_gpu_available", lambda: False)
+
+    assert gpu.gpu_frameworks_available()["torch"] is False
+
+    (line,) = _probe_log(worker_log_output, capsys).splitlines()
+    info = json.loads(line)["info"]
+    assert "sm_120" in info
+    assert "cu128" in info
+
+
+def test_a_tool_probe_after_a_readiness_probe_still_reaches_stderr(
+    monkeypatch, worker_log_output, capsys
+):
+    monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
+    _install_fake_torch(monkeypatch, (12, 0), ["sm_80", "sm_86", "sm_90"])
+    monkeypatch.setattr(gpu, "ctranslate2_gpu_available", lambda: False)
+
+    def broken_onnx_probe():
+        raise RuntimeError("onnxruntime import crashed")
+
+    monkeypatch.setattr(gpu, "onnx_gpu_available", broken_onnx_probe)
+    with pytest.raises(RuntimeError):
+        gpu.gpu_frameworks_available()
+    capsys.readouterr()
+
+    assert gpu.torch_gpu_available() is False
+    assert "sm_120" in capsys.readouterr().err
+
+
+def test_a_readiness_probe_on_one_thread_leaves_a_tool_probe_on_another_alone(
+    monkeypatch, worker_log_output, capsys
+):
+    import threading
+
+    monkeypatch.delenv("SNAPOTTER_GPU", raising=False)
+    _install_fake_torch(monkeypatch, (12, 0), ["sm_80", "sm_86", "sm_90"])
+    monkeypatch.setattr(gpu, "ctranslate2_gpu_available", lambda: False)
+    in_readiness_probe = threading.Event()
+    tool_probe_done = threading.Event()
+
+    def held_onnx_probe():
+        in_readiness_probe.set()
+        assert tool_probe_done.wait(timeout=10)
+        return False
+
+    monkeypatch.setattr(gpu, "onnx_gpu_available", held_onnx_probe)
+    readiness = threading.Thread(target=gpu.gpu_frameworks_available)
+    readiness.start()
+    try:
+        assert in_readiness_probe.wait(timeout=10)
+        capsys.readouterr()
+        assert gpu.torch_gpu_available() is False
+        tool_stderr = capsys.readouterr().err
+    finally:
+        tool_probe_done.set()
+        readiness.join(timeout=10)
+
+    assert "sm_120" in tool_stderr
+    assert worker_log_output.getvalue().count("sm_120") == 1
 
 
 def test_ctranslate2_gpu_available_true_when_cuda_device_present(monkeypatch):

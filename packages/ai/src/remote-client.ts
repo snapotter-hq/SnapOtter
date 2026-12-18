@@ -1,14 +1,16 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { createReadStream, type ReadStream } from "node:fs";
+import { stat, writeFile } from "node:fs/promises";
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { context, propagation } from "@opentelemetry/api";
-import { APP_VERSION, SafeError } from "@snapotter/shared";
+import { APP_VERSION, SafeError, sanitizeFeatureVersion } from "@snapotter/shared";
 import { type GpuFrameworks, SCRIPT_BUNDLE_MAP } from "./feature-gate.js";
 import { aiLog } from "./log.js";
 import {
   installedOptionalLanguages,
+  isRemoteOcrTarget,
   OCR_RUNTIME_PROTOCOL_VERSION,
   type OcrRuntimeQuality,
 } from "./runtime-state.js";
@@ -21,6 +23,7 @@ const REMOTE_CAPS_FAIL_TTL_MS = 3_000;
 const REMOTE_RUN_PREFLIGHT_FRESH_MS = 2_000;
 const MAX_CAPABILITIES_RESPONSE_BYTES = 1024 * 1024;
 const MAX_FRAME_HEADER_BYTES = 1024 * 1024;
+const MAX_REMOTE_OCR_PROVIDERS = 32;
 const AI_DISPATCHER_BUNDLES = new Set(Object.values(SCRIPT_BUNDLE_MAP));
 
 export type RemoteAiFallbackMode = "local" | "none";
@@ -48,8 +51,40 @@ export interface RemoteOcrRuntimeCapability {
   searchablePdf: boolean;
 }
 
+/**
+ * Why the worker advertised no usable Accurate OCR runtime. The worker reports
+ * its own reason when it has none, invalid or unsupported; a runtime this build
+ * cannot speak to is reported as a version mismatch.
+ */
+export type RemoteOcrRuntimeUnavailableReason =
+  | "not-installed"
+  | "invalid-runtime"
+  | "unsupported-host"
+  | "probe-failed"
+  | "remote-ocr-version-mismatch";
+
+export interface RemoteOcrRuntimeUnavailable {
+  usable: false;
+  reason: RemoteOcrRuntimeUnavailableReason;
+}
+
+const REMOTE_OCR_WORKER_REASONS: ReadonlySet<string> = new Set([
+  "not-installed",
+  "invalid-runtime",
+  "unsupported-host",
+  "probe-failed",
+]);
+
+/**
+ * Why the worker is not usable. A rejected token is not an outage: the bridge
+ * never falls back to this host for it, so the gates must not either (#6466).
+ */
+export type RemoteAiFailure = "unauthorized" | "unreachable";
+
 export interface RemoteAiCapabilities {
   reachable: boolean;
+  /** Set exactly when `reachable` is false. */
+  failure?: RemoteAiFailure;
   probedAt: number;
   url: string;
   bundles: Record<string, { version?: string; models?: string[] }>;
@@ -62,6 +97,8 @@ export interface RemoteAiCapabilities {
   };
   /** Present only when the worker's runtime is usable by this SnapOtter build. */
   ocrRuntime?: RemoteOcrRuntimeCapability;
+  /** Present when the worker advertised a runtime this build cannot use. */
+  ocrRuntimeUnavailable?: RemoteOcrRuntimeUnavailable;
 }
 
 export class RemoteAiUnreachableError extends Error {
@@ -205,9 +242,13 @@ export function getRemoteOcrRuntime(): RemoteOcrRuntimeCapability | undefined {
   return caps?.reachable ? caps.ocrRuntime : undefined;
 }
 
-export function markRemoteUnreachable(url: string): RemoteAiCapabilities {
+export function markRemoteUnreachable(
+  url: string,
+  failure: RemoteAiFailure = "unreachable",
+): RemoteAiCapabilities {
   const unreachable: RemoteAiCapabilities = {
     reachable: false,
+    failure,
     probedAt: Date.now(),
     url,
     bundles: {},
@@ -233,6 +274,24 @@ function isStringArray(value: unknown): value is string[] {
 }
 
 /**
+ * Clean and bound a worker's OCR provider labels before they are cached or
+ * returned. An empty list, duplicate, blank entry, or oversized list means the
+ * runtime block is malformed.
+ */
+export function parseRemoteOcrProviders(value: unknown): string[] | undefined {
+  if (!isStringArray(value) || value.length === 0 || value.length > MAX_REMOTE_OCR_PROVIDERS) {
+    return undefined;
+  }
+  const providers: string[] = [];
+  for (const entry of value) {
+    const provider = sanitizeFeatureVersion(entry);
+    if (provider === undefined || providers.includes(provider)) return undefined;
+    providers.push(provider);
+  }
+  return providers;
+}
+
+/**
  * A worker's runtime is only offered to callers when this build could run it:
  * same worker protocol and built for this SnapOtter version, the two checks
  * the local descriptor has to pass. Anything else is treated as no runtime,
@@ -245,13 +304,31 @@ function describeVersion(value: unknown): string {
     : "unknown";
 }
 
+type ParsedRemoteOcrRuntime =
+  | { usable: true; runtime: RemoteOcrRuntimeCapability }
+  | RemoteOcrRuntimeUnavailable;
+
+function remoteOcrWorkerReason(value: unknown): RemoteOcrRuntimeUnavailableReason {
+  return typeof value === "string" && REMOTE_OCR_WORKER_REASONS.has(value)
+    ? (value as RemoteOcrRuntimeUnavailableReason)
+    : "invalid-runtime";
+}
+
 function parseRemoteOcrRuntime(
   raw: unknown,
   config: RemoteAiConfig,
-): RemoteOcrRuntimeCapability | undefined {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+): ParsedRemoteOcrRuntime | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    return { usable: false, reason: "invalid-runtime" };
+  }
   const block = raw as Record<string, unknown>;
-  if (block.available !== true) return undefined;
+  if (block.available === false) {
+    return { usable: false, reason: remoteOcrWorkerReason(block.reason) };
+  }
+  if (block.available !== true) {
+    return { usable: false, reason: "invalid-runtime" };
+  }
 
   if (
     block.protocolVersion !== OCR_RUNTIME_PROTOCOL_VERSION ||
@@ -266,40 +343,51 @@ function parseRemoteOcrRuntime(
         `[bridge] Remote AI worker at ${config.origin} has an Accurate OCR runtime built for SnapOtter ${builtFor} (protocol ${protocol}); this is ${APP_VERSION} (protocol ${OCR_RUNTIME_PROTOCOL_VERSION}), so it will not be used. Reinstall Accurate OCR on the worker.`,
       );
     }
-    return undefined;
+    return { usable: false, reason: "remote-ocr-version-mismatch" };
   }
   // A worker that was fixed and then drifts again is worth a second warning.
   lastOcrRuntimeMismatch = "";
 
-  const { generation, artifactVersion, target, qualities, providers, models } = block;
+  const {
+    generation: rawGeneration,
+    artifactVersion: rawArtifactVersion,
+    target: rawTarget,
+    qualities,
+    providers: rawProviders,
+    models,
+  } = block;
+  const generation = sanitizeFeatureVersion(rawGeneration);
+  const artifactVersion = sanitizeFeatureVersion(rawArtifactVersion);
+  const target = isRemoteOcrTarget(rawTarget) ? rawTarget : undefined;
+  const providers = parseRemoteOcrProviders(rawProviders);
   if (
-    typeof generation !== "string" ||
-    !generation ||
-    typeof artifactVersion !== "string" ||
-    !artifactVersion ||
-    typeof target !== "string" ||
-    !target ||
+    generation === undefined ||
+    artifactVersion === undefined ||
+    target === undefined ||
     !isStringArray(qualities) ||
-    !isStringArray(providers) ||
+    providers === undefined ||
     !isStringArray(models)
   ) {
-    return undefined;
+    return { usable: false, reason: "invalid-runtime" };
   }
   const knownQualities = qualities.filter(
     (quality): quality is OcrRuntimeQuality => quality === "balanced" || quality === "best",
   );
-  if (knownQualities.length === 0) return undefined;
+  if (knownQualities.length === 0) return { usable: false, reason: "invalid-runtime" };
 
   return {
-    generation,
-    artifactVersion,
-    target,
-    qualities: knownQualities,
-    providers,
-    installedLanguages: installedOptionalLanguages(
-      Object.fromEntries(models.map((modelId) => [modelId, ""])),
-    ),
-    searchablePdf: block.searchablePdf === true,
+    usable: true,
+    runtime: {
+      generation,
+      artifactVersion,
+      target,
+      qualities: knownQualities,
+      providers,
+      installedLanguages: installedOptionalLanguages(
+        Object.fromEntries(models.map((modelId) => [modelId, ""])),
+      ),
+      searchablePdf: block.searchablePdf === true,
+    },
   };
 }
 
@@ -321,11 +409,33 @@ export interface RawHttpResponse {
   body: Buffer;
 }
 
+export type RemoteFramePart = Buffer | { path: string; size: number };
+
+export interface RemoteFrameBody {
+  parts: readonly RemoteFramePart[];
+}
+
+function remoteFrameByteLength(frame: Buffer | RemoteFrameBody): number {
+  if (Buffer.isBuffer(frame)) return frame.byteLength;
+  return frame.parts.reduce(
+    (total, part) => total + (Buffer.isBuffer(part) ? part.byteLength : part.size),
+    0,
+  );
+}
+
+function inputSizeChangedError(): SafeError {
+  return new SafeError("Input file changed size while sending to the remote AI worker", {
+    kind: "operational",
+    code: "ai-remote-input-changed",
+    statusCode: 500,
+  });
+}
+
 function performHttpRequest(opts: {
   url: string;
   method: "GET" | "POST";
   headers: Record<string, string>;
-  body?: Buffer;
+  body?: Buffer | RemoteFrameBody;
   connectTimeoutMs: number;
   totalTimeoutMs?: number;
   maxResponseBytes?: number;
@@ -348,11 +458,18 @@ function performHttpRequest(opts: {
     let connected = false;
     let connectTimer: ReturnType<typeof setTimeout> | undefined;
     let totalTimer: ReturnType<typeof setTimeout> | undefined;
+    const activeStreams = new Set<ReadStream>();
+
+    const destroyActiveStreams = () => {
+      for (const stream of activeStreams) stream.destroy();
+      activeStreams.clear();
+    };
 
     const cleanup = () => {
       if (connectTimer) clearTimeout(connectTimer);
       if (totalTimer) clearTimeout(totalTimer);
       if (onAbort) opts.signal?.removeEventListener("abort", onAbort);
+      destroyActiveStreams();
     };
 
     const settleReject = (err: Error) => {
@@ -366,6 +483,10 @@ function performHttpRequest(opts: {
       if (settled) return;
       settled = true;
       cleanup();
+      // A worker can answer early (for example 401 or 413) before reading the
+      // frame. The response is complete at this point, so close the unfinished
+      // upload instead of leaving its request and socket open.
+      if (!req.writableEnded) req.destroy();
       resolvePromise(res);
     };
 
@@ -493,12 +614,124 @@ function performHttpRequest(opts: {
       );
     });
 
-    if (opts.body) {
-      req.end(opts.body);
-    } else {
-      req.end();
-    }
+    req.on("close", () => {
+      destroyActiveStreams();
+    });
+
+    const writeWithBackpressure = (chunk: Buffer): Promise<void> =>
+      new Promise((resolveWrite, rejectWrite) => {
+        if (settled) {
+          rejectWrite(new Error("Remote AI request closed while sending frame"));
+          return;
+        }
+        if (req.destroyed) {
+          rejectWrite(
+            new RemoteAiUnreachableError(
+              parsedUrl.origin,
+              "Remote AI connection closed while sending frame",
+            ),
+          );
+          return;
+        }
+        if (req.write(chunk)) {
+          resolveWrite();
+          return;
+        }
+        const finish = (err?: Error) => {
+          req.off("drain", onDrain);
+          req.off("close", onClose);
+          req.off("error", onError);
+          if (err) rejectWrite(err);
+          else resolveWrite();
+        };
+        const onDrain = () => finish();
+        const onClose = () =>
+          finish(
+            new RemoteAiUnreachableError(
+              parsedUrl.origin,
+              "Remote AI connection closed while sending frame",
+            ),
+          );
+        const onError = (err: Error) => finish(err);
+        req.once("drain", onDrain);
+        req.once("close", onClose);
+        req.once("error", onError);
+      });
+
+    const writeFilePart = async (part: { path: string; size: number }): Promise<void> => {
+      const stream = createReadStream(part.path);
+      activeStreams.add(stream);
+      let sent = 0;
+      try {
+        for await (const chunk of stream) {
+          if (settled) return;
+          const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          sent += bytes.byteLength;
+          if (sent > part.size) throw inputSizeChangedError();
+          if (bytes.byteLength > 0) await writeWithBackpressure(bytes);
+        }
+      } catch (err) {
+        if (settled) return;
+        if (err instanceof SafeError || err instanceof RemoteAiUnreachableError) throw err;
+        throw new SafeError("Could not read input file for the remote AI worker", {
+          kind: "operational",
+          code: "ai-remote-input-unreadable",
+          statusCode: 500,
+          cause: err,
+        });
+      } finally {
+        activeStreams.delete(stream);
+        stream.destroy();
+      }
+      if (settled) return;
+      if (sent !== part.size) throw inputSizeChangedError();
+    };
+
+    const sendBody = async () => {
+      try {
+        if (!opts.body) {
+          if (!settled) req.end();
+          return;
+        }
+        if (Buffer.isBuffer(opts.body)) {
+          if (!settled) req.end(opts.body);
+          return;
+        }
+        for (const part of opts.body.parts) {
+          if (settled) return;
+          if (Buffer.isBuffer(part)) {
+            if (part.byteLength > 0) await writeWithBackpressure(part);
+          } else {
+            await writeFilePart(part);
+          }
+        }
+        if (!settled) req.end();
+      } catch (err) {
+        if (settled) return;
+        settleReject(err instanceof Error ? err : new Error(String(err)));
+        req.destroy();
+      }
+    };
+
+    void sendBody();
   });
+}
+
+const AI_REMOTE_UNAUTHORIZED = "ai-remote-unauthorized";
+
+function remoteUnauthorizedError(): SafeError {
+  return new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
+    kind: "operational",
+    code: AI_REMOTE_UNAUTHORIZED,
+    statusCode: 502,
+  });
+}
+
+/** How a failed /v1/capabilities probe is cached, or null when it is not a verdict on the worker. */
+function probeFailure(err: unknown): RemoteAiFailure | null {
+  if (err instanceof RemoteAiUnreachableError) return "unreachable";
+  if (err instanceof SafeError && err.code === AI_REMOTE_UNAUTHORIZED) return "unauthorized";
+  return null;
 }
 
 async function fetchCapabilitiesStrict(
@@ -517,11 +750,7 @@ async function fetchCapabilitiesStrict(
   });
 
   if (resp.statusCode === 401 || resp.statusCode === 403) {
-    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
-      kind: "operational",
-      code: "ai-remote-unauthorized",
-      statusCode: 502,
-    });
+    throw remoteUnauthorizedError();
   }
   if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
     throw new RemoteAiUnreachableError(
@@ -557,7 +786,8 @@ async function fetchCapabilitiesStrict(
       const entry: { version?: string; models?: string[] } = {};
       if (meta && typeof meta === "object" && !Array.isArray(meta)) {
         const m = meta as Record<string, unknown>;
-        if (typeof m.version === "string") entry.version = m.version;
+        const version = sanitizeFeatureVersion(m.version);
+        if (version !== undefined) entry.version = version;
         if (Array.isArray(m.models)) {
           entry.models = m.models.filter((item): item is string => typeof item === "string");
         }
@@ -579,6 +809,7 @@ async function fetchCapabilitiesStrict(
       ? (parsed.memory as Record<string, unknown>)
       : undefined;
 
+  const parsedOcrRuntime = parseRemoteOcrRuntime(parsed.ocrRuntime, config);
   const caps: RemoteAiCapabilities = {
     reachable: true,
     probedAt: Date.now(),
@@ -593,7 +824,9 @@ async function fetchCapabilitiesStrict(
           availableBytes: typeof memObj.availableBytes === "number" ? memObj.availableBytes : null,
         }
       : undefined,
-    ocrRuntime: parseRemoteOcrRuntime(parsed.ocrRuntime, config),
+    ocrRuntime: parsedOcrRuntime?.usable ? parsedOcrRuntime.runtime : undefined,
+    ocrRuntimeUnavailable:
+      parsedOcrRuntime && !parsedOcrRuntime.usable ? parsedOcrRuntime : undefined,
   };
   cachedCapabilities = caps;
   return caps;
@@ -617,9 +850,8 @@ export async function preflightRemoteCapabilities(
   try {
     return await fetchCapabilitiesStrict(config, config.connectTimeoutMs, signal);
   } catch (err) {
-    if (err instanceof RemoteAiUnreachableError) {
-      markRemoteUnreachable(config.url);
-    }
+    const failure = probeFailure(err);
+    if (failure) markRemoteUnreachable(config.url, failure);
     throw err;
   }
 }
@@ -627,7 +859,7 @@ export async function preflightRemoteCapabilities(
 export async function postRemoteFrame(
   config: RemoteAiConfig,
   path: "/v1/run" | "/v1/ocr",
-  frame: Buffer,
+  frame: Buffer | RemoteFrameBody,
   options: { timeoutMs?: number; maxResponseBytes?: number; signal?: AbortSignal },
 ): Promise<RawHttpResponse> {
   try {
@@ -636,7 +868,7 @@ export async function postRemoteFrame(
       method: "POST",
       headers: buildHeaders(config, {
         "Content-Type": BINARY_FRAME_CONTENT_TYPE,
-        "Content-Length": String(frame.byteLength),
+        "Content-Length": String(remoteFrameByteLength(frame)),
       }),
       body: frame,
       connectTimeoutMs: config.connectTimeoutMs,
@@ -655,11 +887,8 @@ export async function postRemoteFrame(
 /** Throws for every status but 200; a gateway status also marks the worker down. */
 export function assertRemoteResponseOk(config: RemoteAiConfig, resp: RawHttpResponse): void {
   if (resp.statusCode === 401 || resp.statusCode === 403) {
-    throw new SafeError("Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)", {
-      kind: "operational",
-      code: "ai-remote-unauthorized",
-      statusCode: 502,
-    });
+    markRemoteUnreachable(config.url, "unauthorized");
+    throw remoteUnauthorizedError();
   }
   if (resp.statusCode === 502 || resp.statusCode === 503 || resp.statusCode === 504) {
     markRemoteUnreachable(config.url);
@@ -749,7 +978,7 @@ export async function refreshRemoteAiCapabilities(
       aiLog.warn(
         `[bridge] Remote AI capabilities probe failed (${config.origin}): ${err instanceof Error ? err.message : String(err)}`,
       );
-      return markRemoteUnreachable(config.url);
+      return markRemoteUnreachable(config.url, probeFailure(err) ?? "unreachable");
     }
   };
 
@@ -812,7 +1041,7 @@ function validateReturnedBasename(name: unknown): string {
 }
 
 interface MarshaledRemoteRequest {
-  frame: Buffer;
+  frame: RemoteFrameBody;
   expectedLocalOutputPath: string | null;
 }
 
@@ -822,14 +1051,14 @@ async function marshalRemoteScriptRequest(
 ): Promise<MarshaledRemoteRequest> {
   const wireArgs: WireArgDescriptor[] = [];
   const wireFiles: WireFileDescriptor[] = [];
-  const blobs: Buffer[] = [];
+  const fileParts: Array<{ path: string; size: number }> = [];
   let expectedLocalOutputPath: string | null = null;
 
   const stageInput = async (localPath: string, slot: string, fallback: string): Promise<string> => {
-    const data = await readFile(localPath);
+    const info = await stat(localPath);
     const filename = toSafeWireBasename(localPath, fallback);
-    wireFiles.push({ slot, filename, size: data.byteLength });
-    blobs.push(data);
+    wireFiles.push({ slot, filename, size: info.size });
+    fileParts.push({ path: localPath, size: info.size });
     return filename;
   };
 
@@ -954,7 +1183,9 @@ async function marshalRemoteScriptRequest(
   const prefix = Buffer.alloc(4);
   prefix.writeUInt32BE(headerBytes.byteLength, 0);
   return {
-    frame: Buffer.concat([prefix, headerBytes, ...blobs]),
+    frame: {
+      parts: [prefix, headerBytes, ...fileParts],
+    },
     expectedLocalOutputPath,
   };
 }

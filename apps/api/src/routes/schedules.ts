@@ -38,8 +38,10 @@ import { isValidCronTimezone, normalizeCronExpression } from "../lib/cron.js";
 import { isStorableJson } from "../lib/storable-json.js";
 import {
   assertDisjointWatchDirs,
+  joinWatchBase,
   normalizeWatchSubpath,
   resolveWatchFolders,
+  userWatchBase,
   watchPathsOverlap,
 } from "../lib/watch-folders.js";
 import { hasEffectivePermission } from "../permissions.js";
@@ -142,16 +144,25 @@ async function foldersUsedByAnotherUser(
       id: schema.scheduledPipelines.id,
       inputDir: schema.scheduledPipelines.inputDir,
       outputDir: schema.scheduledPipelines.outputDir,
+      username: schema.users.username,
+      role: schema.users.role,
     })
     .from(schema.scheduledPipelines)
+    .innerJoin(schema.users, eq(schema.users.id, schema.scheduledPipelines.userId))
     .where(ne(schema.scheduledPipelines.userId, ownerId));
-  return rows.some(
-    (r) =>
-      r.id !== excludeId &&
-      [inputDir, outputDir].some(
-        (mine) => watchPathsOverlap(mine, r.inputDir) || watchPathsOverlap(mine, r.outputDir),
-      ),
-  );
+  return rows.some((r) => {
+    if (r.id === excludeId) return false;
+    // Their folders as they sit under the root, not as they were written. An
+    // account with no usable folder name can't run, so it holds nothing.
+    let theirBase: string;
+    try {
+      theirBase = userWatchBase(r);
+    } catch {
+      return false;
+    }
+    const theirs = [joinWatchBase(theirBase, r.inputDir), joinWatchBase(theirBase, r.outputDir)];
+    return [inputDir, outputDir].some((mine) => theirs.some((t) => watchPathsOverlap(mine, t)));
+  });
 }
 
 /**
@@ -200,7 +211,13 @@ async function checkScheduleFields(
     outputDir = normalizeWatchSubpath(fields.outputDir, "outputDir");
     assertDisjointWatchDirs(inputDir, outputDir);
     // Checked before any folder is created, so a refused request leaves none.
-    const clash = await foldersUsedByAnotherUser(user.id, inputDir, outputDir, excludeId);
+    const base = userWatchBase(user);
+    const clash = await foldersUsedByAnotherUser(
+      user.id,
+      joinWatchBase(base, inputDir),
+      joinWatchBase(base, outputDir),
+      excludeId,
+    );
     if (clash) {
       return {
         status: 400,
@@ -210,7 +227,10 @@ async function checkScheduleFields(
         },
       };
     }
-    await resolveWatchFolders(env.WATCH_FOLDERS_ROOT, inputDir, outputDir, { create: true });
+    await resolveWatchFolders(env.WATCH_FOLDERS_ROOT, inputDir, outputDir, {
+      create: true,
+      base,
+    });
   } catch (err) {
     if (isSafeMessageError(err)) {
       return {

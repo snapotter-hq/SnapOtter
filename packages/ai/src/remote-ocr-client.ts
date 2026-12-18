@@ -1,18 +1,20 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SafeError } from "@snapotter/shared";
+import { SafeError, sanitizeFeatureVersion } from "@snapotter/shared";
 import { aiLog } from "./log.js";
 import {
   assertRemoteResponseOk,
   malformedRemoteResponse,
+  parseRemoteOcrProviders,
   postRemoteFrame,
   preflightRemoteCapabilities,
   type RawHttpResponse,
   RemoteAiBundleMissingError,
   type RemoteAiConfig,
+  type RemoteFrameBody,
   splitRemoteFrame,
 } from "./remote-client.js";
-import type { OcrRuntimeTarget } from "./runtime-state.js";
+import { isRemoteOcrTarget, type OcrRuntimeTarget } from "./runtime-state.js";
 
 export interface RemoteOcrRunResult {
   result: unknown;
@@ -23,6 +25,39 @@ export interface RemoteOcrRunResult {
     providers: readonly string[];
     models: Readonly<Record<string, string>>;
   };
+}
+
+export type RemoteOcrLimitCode = "ocr_too_many_pages" | "ocr_input_too_large" | "payload_too_large";
+
+function isRemoteOcrLimitCode(code: string | undefined): code is RemoteOcrLimitCode {
+  return (
+    code === "ocr_too_many_pages" || code === "ocr_input_too_large" || code === "payload_too_large"
+  );
+}
+
+/**
+ * The worker refused an Accurate OCR request because of one of its own hard
+ * limits. Callers decide whether that should fall back to the local runtime.
+ */
+export class RemoteOcrLimitExceededError extends Error {
+  readonly workerCode: RemoteOcrLimitCode;
+
+  constructor(workerCode: RemoteOcrLimitCode) {
+    super(`Remote AI worker refused the Accurate OCR request (${workerCode})`);
+    this.name = "RemoteOcrLimitExceededError";
+    this.workerCode = workerCode;
+  }
+}
+
+/**
+ * The worker's Accurate OCR queue is full (503 ocr_busy). Callers decide
+ * whether that should fall back to the local runtime.
+ */
+export class RemoteOcrBusyError extends Error {
+  constructor() {
+    super("Remote AI worker refused the Accurate OCR request (ocr_busy)");
+    this.name = "RemoteOcrBusyError";
+  }
 }
 
 interface RemoteOcrRequest {
@@ -99,23 +134,29 @@ function planRequest(script: "ocr" | "ocr_pdf", args: readonly string[]): Remote
   };
 }
 
-async function buildFrame(request: RemoteOcrRequest, timeoutMs: number): Promise<Buffer> {
-  const blobs = await Promise.all(request.inputPaths.map((path) => readFile(path)));
+async function buildFrame(request: RemoteOcrRequest, timeoutMs: number): Promise<RemoteFrameBody> {
+  const stats = await Promise.all(request.inputPaths.map((path) => stat(path)));
   const headerBytes = Buffer.from(
     JSON.stringify({
       ...request.header,
       timeoutMs,
-      files: blobs.map((blob, index) => ({
+      files: stats.map((info, index) => ({
         slot: `in_${index}`,
         filename: `input_${index}.png`,
-        size: blob.byteLength,
+        size: info.size,
       })),
     }),
     "utf-8",
   );
   const prefix = Buffer.alloc(4);
   prefix.writeUInt32BE(headerBytes.byteLength, 0);
-  return Buffer.concat([prefix, headerBytes, ...blobs]);
+  const fileParts = stats.map((info, index) => ({
+    path: request.inputPaths[index] ?? "",
+    size: info.size,
+  }));
+  return {
+    parts: [prefix, headerBytes, ...fileParts],
+  };
 }
 
 function workerError(resp: RawHttpResponse): { code?: string; reason?: string } {
@@ -136,23 +177,28 @@ function workerError(resp: RawHttpResponse): { code?: string; reason?: string } 
 }
 
 function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
+  if (!isRecord(raw)) {
+    throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
+  }
+  const generation = sanitizeFeatureVersion(raw.generation);
+  const artifactVersion = sanitizeFeatureVersion(raw.artifactVersion);
+  const providers = parseRemoteOcrProviders(raw.providers);
+  const target = raw.target;
   if (
-    !isRecord(raw) ||
-    typeof raw.generation !== "string" ||
-    typeof raw.artifactVersion !== "string" ||
-    (raw.target !== "linux-amd64-cpu-py312" && raw.target !== "linux-arm64-cpu-py312") ||
-    !Array.isArray(raw.providers) ||
-    !raw.providers.every((provider) => typeof provider === "string") ||
+    generation === undefined ||
+    artifactVersion === undefined ||
+    providers === undefined ||
+    !isRemoteOcrTarget(target) ||
     !isRecord(raw.models) ||
     !Object.values(raw.models).every((digest) => typeof digest === "string")
   ) {
     throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
   }
   return {
-    generation: raw.generation,
-    artifactVersion: raw.artifactVersion,
-    target: raw.target,
-    providers: raw.providers as string[],
+    generation,
+    artifactVersion,
+    target,
+    providers,
     models: raw.models as Record<string, string>,
   };
 }
@@ -162,9 +208,11 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
  * with what the local runtime would have returned for the same argv, with
  * any searchable-PDF pages written under the caller's own output directory.
  *
- * Throws RemoteAiUnreachableError when the worker cannot be reached and
- * RemoteAiBundleMissingError("ocr") when it has no usable runtime, the same
- * two signals the feature-bundle path uses to decide on local fallback.
+ * Throws RemoteAiUnreachableError when the worker cannot be reached,
+ * RemoteAiBundleMissingError("ocr") when it has no usable runtime,
+ * RemoteOcrLimitExceededError when one of the worker's own OCR limits refused
+ * the request, and RemoteOcrBusyError when its OCR queue is full. All four are
+ * signals callers use to decide on local fallback.
  */
 export async function executeRemoteOcr(
   config: RemoteAiConfig,
@@ -183,7 +231,13 @@ export async function executeRemoteOcr(
     signal: options.signal,
   });
 
-  const refusal = resp.statusCode === 409 || resp.statusCode === 504 ? workerError(resp) : {};
+  const refusal =
+    resp.statusCode === 409 ||
+    resp.statusCode === 413 ||
+    resp.statusCode === 503 ||
+    resp.statusCode === 504
+      ? workerError(resp)
+      : {};
   // The runtime can be removed, replaced or found broken between the probe and
   // the run. The caller reports that as "not installed", so the worker's own
   // reason is logged here, where an operator can find it.
@@ -197,6 +251,13 @@ export async function executeRemoteOcr(
   // proxy in front of it carries no such code and means the worker is down.
   if (resp.statusCode === 504 && refusal.code === "ocr_runtime_timeout") {
     throw new SafeError("Python script timed out", { kind: "operational", code: "timeout" });
+  }
+  // A 503 the worker wrote itself is its OCR queue being full, not an outage.
+  if (resp.statusCode === 503 && refusal.code === "ocr_busy") {
+    throw new RemoteOcrBusyError();
+  }
+  if (resp.statusCode === 413 && isRemoteOcrLimitCode(refusal.code)) {
+    throw new RemoteOcrLimitExceededError(refusal.code);
   }
   assertRemoteResponseOk(config, resp);
 

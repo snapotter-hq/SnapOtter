@@ -44,7 +44,7 @@ import {
   STORAGE_NOT_WRITABLE_CODES,
 } from "../lib/error-report.js";
 import { friendlyError } from "../lib/errors.js";
-import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabled } from "../lib/file-library.js";
+import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabledFor } from "../lib/file-library.js";
 import { getStoredFilePath, isStorageServiceFault, streamStoredFile } from "../lib/file-storage.js";
 import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
@@ -377,7 +377,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
       const user = requireAuth(request, reply);
       if (!user) return reply;
 
-      if (!isFileLibraryEnabled()) {
+      if (!isFileLibraryEnabledFor(user)) {
         return reply.status(403).send({
           error: "The file library is disabled on this instance",
           code: FILE_LIBRARY_DISABLED_CODE,
@@ -433,7 +433,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         });
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(stream);
       }
 
@@ -444,7 +444,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         if (await fileExists(cachedPath)) {
           return reply
             .header("Content-Type", "application/pdf")
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(createReadStream(cachedPath));
         }
 
@@ -526,7 +526,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -539,7 +539,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
       if (await fileExists(cachedPath)) {
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -656,7 +656,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
       return reply
         .header("Content-Type", contentType)
-        .header("Cache-Control", "public, max-age=86400, immutable")
+        .header("Cache-Control", "private, max-age=86400, immutable")
         .send(createReadStream(cachedPath));
     },
   );
