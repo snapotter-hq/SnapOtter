@@ -90,7 +90,8 @@ describe("sanitizeFeatureVersion", () => {
   it("caps by code point without splitting a surrogate pair", () => {
     const cleaned = sanitizeFeatureVersion(`${"a".repeat(FEATURE_VERSION_MAX_CHARS - 1)}😀`);
     expect(cleaned).toBe(`${"a".repeat(FEATURE_VERSION_MAX_CHARS - 1)}😀`);
-    expect(cleaned?.toWellFormed()).toBe(cleaned);
+    expect(cleaned).toHaveLength(FEATURE_VERSION_MAX_CHARS + 1);
+    expect(cleaned?.endsWith("😀")).toBe(true);
   });
 
   it("strips lone surrogates", () => {
