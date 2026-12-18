@@ -11391,6 +11391,16 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11484,6 +11494,9 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1

@@ -6447,6 +6447,9 @@ export const ptBR: TranslationKeys = {
         "Não foi possível atualizar o status dos pacotes. A lista abaixo pode estar desatualizada.",
       sizeOnDisk: "{size} em disco",
       installed: "Instalado",
+      installedOnWorker: "Instalado no worker de IA",
+      localVersion: "Versão local: {version}",
+      workerVersion: "Versão do worker: {version}",
       notInstalled: "Não instalado",
       notPublished: "Ainda não publicado",
       remoteOcrVersionMismatch:
@@ -6460,7 +6463,9 @@ export const ptBR: TranslationKeys = {
       queued: "Na fila",
       install: "Instalar",
       repair: "Reparar",
+      repairLocal: "Reparar cópia local",
       uninstall: "Desinstalar",
+      uninstallLocal: "Desinstalar cópia local",
       installing: "Instalando...",
       importBundle: "Importar pacote",
       importDescription:

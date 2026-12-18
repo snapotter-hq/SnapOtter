@@ -6483,6 +6483,9 @@ export const de: TranslationKeys = {
         "Der Status der Bundles konnte nicht aktualisiert werden. Die Liste unten ist möglicherweise veraltet.",
       sizeOnDisk: "{size} auf der Festplatte",
       installed: "Installiert",
+      installedOnWorker: "Auf dem AI-Worker installiert",
+      localVersion: "Lokale Version: {version}",
+      workerVersion: "Worker-Version: {version}",
       notInstalled: "Nicht installiert",
       notPublished: "Noch nicht veröffentlicht",
       remoteOcrVersionMismatch:
@@ -6497,7 +6500,9 @@ export const de: TranslationKeys = {
       queued: "In Warteschlange",
       install: "Installieren",
       repair: "Reparieren",
+      repairLocal: "Lokale Kopie reparieren",
       uninstall: "Deinstallieren",
+      uninstallLocal: "Lokale Kopie deinstallieren",
       installing: "Wird installiert...",
       importBundle: "Paket importieren",
       importDescription:

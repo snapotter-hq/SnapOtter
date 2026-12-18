@@ -6474,6 +6474,9 @@ export const uk: TranslationKeys = {
       statusStale: "Не вдалося оновити стан пакетів. Список нижче може бути застарілим.",
       sizeOnDisk: "{size} на диску",
       installed: "Встановлено",
+      installedOnWorker: "Встановлено на AI-воркері",
+      localVersion: "Локальна версія: {version}",
+      workerVersion: "Версія на воркері: {version}",
       notInstalled: "Не встановлено",
       notPublished: "Ще не опубліковано",
       remoteOcrVersionMismatch:
@@ -6487,7 +6490,9 @@ export const uk: TranslationKeys = {
       queued: "У черзі",
       install: "Встановити",
       repair: "Відновити",
+      repairLocal: "Відновити локальну копію",
       uninstall: "Видалити",
+      uninstallLocal: "Видалити локальну копію",
       installing: "Встановлення...",
       importBundle: "Імпортувати пакет",
       importDescription:

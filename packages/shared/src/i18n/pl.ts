@@ -6478,6 +6478,9 @@ export const pl: TranslationKeys = {
       statusStale: "Nie udało się odświeżyć stanu pakietów. Poniższa lista może być nieaktualna.",
       sizeOnDisk: "{size} na dysku",
       installed: "Zainstalowane",
+      installedOnWorker: "Zainstalowane na workerze AI",
+      localVersion: "Wersja lokalna: {version}",
+      workerVersion: "Wersja na workerze: {version}",
       notInstalled: "Niezainstalowane",
       notPublished: "Jeszcze nie opublikowano",
       remoteOcrVersionMismatch:
@@ -6492,7 +6495,9 @@ export const pl: TranslationKeys = {
       queued: "W kolejce",
       install: "Zainstaluj",
       repair: "Napraw",
+      repairLocal: "Napraw lokalną kopię",
       uninstall: "Odinstaluj",
+      uninstallLocal: "Odinstaluj lokalną kopię",
       installing: "Instalowanie...",
       importBundle: "Importuj pakiet",
       importDescription:

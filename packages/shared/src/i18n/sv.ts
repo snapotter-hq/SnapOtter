@@ -6425,6 +6425,9 @@ export const sv: TranslationKeys = {
       statusStale: "Det gick inte att uppdatera paketstatusen. Listan nedan kan vara inaktuell.",
       sizeOnDisk: "{size} på disk",
       installed: "Installerad",
+      installedOnWorker: "Installerad på AI-workern",
+      localVersion: "Lokal version: {version}",
+      workerVersion: "Workerversion: {version}",
       notInstalled: "Inte installerad",
       notPublished: "Inte publicerad än",
       remoteOcrVersionMismatch:
@@ -6439,7 +6442,9 @@ export const sv: TranslationKeys = {
       queued: "I kö",
       install: "Installera",
       repair: "Reparera",
+      repairLocal: "Reparera lokal kopia",
       uninstall: "Avinstallera",
+      uninstallLocal: "Avinstallera lokal kopia",
       installing: "Installerar...",
       importBundle: "Importera paket",
       importDescription:

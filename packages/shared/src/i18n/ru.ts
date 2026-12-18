@@ -6480,6 +6480,9 @@ export const ru: TranslationKeys = {
       statusStale: "Не удалось обновить состояние пакетов. Список ниже может быть устаревшим.",
       sizeOnDisk: "{size} на диске",
       installed: "Установлено",
+      installedOnWorker: "Установлено на AI-воркере",
+      localVersion: "Локальная версия: {version}",
+      workerVersion: "Версия на воркере: {version}",
       notInstalled: "Не установлено",
       notPublished: "Ещё не опубликовано",
       remoteOcrVersionMismatch:
@@ -6493,7 +6496,9 @@ export const ru: TranslationKeys = {
       queued: "В очереди",
       install: "Установить",
       repair: "Восстановить",
+      repairLocal: "Восстановить локальную копию",
       uninstall: "Удалить",
+      uninstallLocal: "Удалить локальную копию",
       installing: "Установка...",
       importBundle: "Импорт пакета",
       importDescription:

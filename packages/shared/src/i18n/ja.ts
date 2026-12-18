@@ -6371,6 +6371,9 @@ export const ja: TranslationKeys = {
       statusStale: "バンドルの状態を更新できませんでした。下の一覧は最新でない可能性があります。",
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
+      installedOnWorker: "AI ワーカーにインストール済み",
+      localVersion: "ローカルバージョン：{version}",
+      workerVersion: "ワーカーバージョン：{version}",
       notInstalled: "未インストール",
       notPublished: "まだ公開されていません",
       remoteOcrVersionMismatch:
@@ -6385,7 +6388,9 @@ export const ja: TranslationKeys = {
       queued: "待機中",
       install: "インストール",
       repair: "修復",
+      repairLocal: "ローカルコピーを修復",
       uninstall: "アンインストール",
+      uninstallLocal: "ローカルコピーをアンインストール",
       installing: "インストール中...",
       importBundle: "バンドルをインポート",
       importDescription:
