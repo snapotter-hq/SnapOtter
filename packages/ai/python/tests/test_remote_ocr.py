@@ -11,7 +11,6 @@ import errno
 import fcntl
 import hashlib
 import http.client
-import io
 import json
 import os
 import resource
@@ -31,7 +30,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import gpu  # noqa: E402
 import remote_ocr  # noqa: E402
 import remote_server  # noqa: E402
-import worker_log  # noqa: E402
 
 TARGET = "linux-amd64-cpu-py312"
 GENERATION = "gen-a"
@@ -264,13 +262,6 @@ def _running_server(runtime, monkeypatch):
 def server(runtime, monkeypatch):
     with _running_server(runtime, monkeypatch) as instance:
         yield instance
-
-
-@pytest.fixture
-def worker_log_output(monkeypatch):
-    stream = io.StringIO()
-    monkeypatch.setattr(worker_log, "_log_stream", stream)
-    return stream
 
 
 def _png(width=4, height=4):
