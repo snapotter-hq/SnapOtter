@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 409506a5199e
+i18n_output_hash: b9a4b1e8b6e9
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Dla `VALIDATION_ERROR` przy ustawieniu `details` zawiera problemy ze schematem.
 | `SELF_LOCKOUT` | 400 | Zapisanie listy dozwolonych zablokowałoby bieżący adres IP wywołującego. | Najpierw dodać swój bieżący adres IP do listy. |
 
 Trasy czyszczenia GDPR zwracają zwykły `CONFLICT` ze statusem 409, gdy użytkownik lub zespół jest objęty blokadą prawną.
+
+## Aplikacja desktopowa {#desktop-codes}
+
+Te kody zwraca wyłącznie środowisko uruchomieniowe aplikacji desktopowej. Obsługuje ono własne okno, więc każdy inny klient dostaje jeden z nich przy wszystkim poza sprawdzaniem stanu.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | Nagłówek `Host` nie jest własnym originem okna, czyli `127.0.0.1` lub `localhost` na porcie aplikacji. Stronę z atakiem DNS rebinding spotyka ten kod. | Użyj okna aplikacji. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | Żądanie nie ma ciasteczka sesji dla tego uruchomienia. Każde uruchomienie ma nowy token, więc ciasteczko z wcześniejszego uruchomienia też zawodzi. | Użyj okna aplikacji, które loguje się ponownie przy każdym uruchomieniu. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Link logowania okna zawierał błędny lub brakujący token. | Uruchom aplikację ponownie. |
 
 ## Kody, których klienci nie otrzymują {#internal-codes}
 

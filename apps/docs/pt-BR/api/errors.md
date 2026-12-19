@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 089aeb70c7ba
+i18n_output_hash: 0da45a4bed0f
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Para `VALIDATION_ERROR` em uma configuração, `details` contém os problemas do
 | `SELF_LOCKOUT` | 400 | Salvar a lista de permissões bloquearia o IP atual de quem chama. | Adicione primeiro o seu IP atual à lista. |
 
 As rotas de limpeza GDPR retornam um `CONFLICT` simples com status 409 quando um usuário ou uma equipe está sob retenção legal.
+
+## Aplicativo desktop {#desktop-codes}
+
+Somente o runtime do aplicativo desktop gera estes códigos. Ele serve a própria janela, então qualquer outro cliente recebe um deles em tudo, exceto nas verificações de integridade.
+
+| `code` | Status | Significado | O que fazer |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | O cabeçalho `Host` não é a origem da própria janela, ou seja, `127.0.0.1` ou `localhost` na porta do aplicativo. Uma página de DNS rebinding recebe este código. | Use a janela do aplicativo. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | A requisição não tem o cookie de sessão desta inicialização. Cada inicialização tem um token novo, então um cookie de uma inicialização anterior também falha. | Use a janela do aplicativo, que entra de novo a cada inicialização. |
+| `DESKTOP_TOKEN_INVALID` | 403 | O link de login da janela trazia um token errado ou ausente. | Reinicie o aplicativo. |
 
 ## Códigos que os clientes não recebem {#internal-codes}
 

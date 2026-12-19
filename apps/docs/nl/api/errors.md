@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: f35ff788cd11
+i18n_output_hash: a9cbd9e8d9f9
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Bij `VALIDATION_ERROR` op een instelling bevat `details` de schemaproblemen.
 | `SELF_LOCKOUT` | 400 | Het opslaan van de toegestane lijst zou het huidige IP-adres van de aanroeper blokkeren. | Voeg eerst uw huidige IP-adres aan de lijst toe. |
 
 GDPR-wisroutes geven een gewone `CONFLICT` terug met status 409 wanneer een gebruiker of team onder juridische bewaring valt.
+
+## Desktop-app {#desktop-codes}
+
+Alleen de runtime van de desktop-app geeft deze codes. Die bedient zijn eigen venster, dus elke andere client krijgt er een voor alles behalve de statuscontroles.
+
+| `code` | Status | Betekenis | Wat te doen |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | De `Host`-header is niet de eigen oorsprong van het venster, dus `127.0.0.1` of `localhost` op de poort van de app. Een DNS-rebinding-pagina krijgt deze code. | Gebruik het venster van de app. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | De aanvraag heeft geen sessiecookie voor deze start. Elke start heeft een nieuw token, dus ook een cookie van een eerdere start mislukt. | Gebruik het venster van de app, dat bij elke start opnieuw inlogt. |
+| `DESKTOP_TOKEN_INVALID` | 403 | De inloglink van het venster had een onjuist of ontbrekend token. | Start de app opnieuw. |
 
 ## Codes die clients niet ontvangen {#internal-codes}
 

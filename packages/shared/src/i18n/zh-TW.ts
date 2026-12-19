@@ -7255,6 +7255,215 @@ export const zhTW: TranslationKeys = {
       body: "因為 SnapOtter 是自架的，執行個體的營運者對所有資料擁有完整掌控權。您隨時可以刪除伺服器上的檔案或刪除資料庫，藉此清除自己的資料。沒有任何資料存在於您的基礎架構之外。",
     },
   },
+  desktop: {
+    setup: {
+      heading: "設定 SnapOtter",
+      intro:
+        "SnapOtter 完全在這台電腦上執行。首先會下載執行階段，約 {download}。設定需要 {disk} 的可用磁碟空間。",
+      upgradeHeading: "更新 SnapOtter",
+      upgradeIntro: "此版本的 SnapOtter 需要新的執行階段，約 {download}。您的檔案和設定會保留。",
+      ramShort: "這台電腦的記憶體少於部分工具所需。文字辨識(OCR)和較大的 AI 工具可能無法執行。",
+      analytics: "分享匿名使用情況與當機報告",
+      analyticsHint: "不會傳送檔名、檔案內容或個人資料。您可以稍後在設定中變更。",
+      start: "開始設定",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter 會在 Windows Terminal 和檔案總管中顯示為名為 SnapOtter 的 Linux 發行版。這是正常的。請保留它：它存放著您的檔案。",
+      aiOnCpu: "在 Mac 上，AI 工具會在處理器上執行，因此比在顯示卡上慢。",
+      timeMachine:
+        "SnapOtter 的 VM 資料夾已從 Time Machine 排除，因此您的資料庫也不會備份。請下載您想保留的內容。",
+    },
+    steps: {
+      check: "系統檢查",
+      download: "下載",
+      unpack: "解壓縮",
+      start: "啟動",
+    },
+    progress: {
+      checking: "正在檢查這台電腦",
+      downloaded: "{done} / {total}",
+      speed: "{speed}/秒",
+      remaining: "約剩 {time}",
+      verifying: "正在驗證下載內容",
+      unpacking: "正在解壓縮",
+      starting: "正在啟動 SnapOtter",
+      firstStart: "首次啟動需要稍久一點的時間。",
+      stopping: "正在停止 SnapOtter",
+    },
+    features: {
+      privateTitle: "您的檔案留在這裡",
+      privateBody: "一切都在這台電腦上執行，不會上傳到任何伺服器。",
+      toolsTitle: "一個應用程式，200 多種工具",
+      toolsBody: "圖片、PDF、影片、音訊和文件，不需要再安裝其他軟體。",
+      batchTitle: "批次處理與管線",
+      batchBody: "對多個檔案執行同一個工具，或將多個工具串成管線。",
+      aiTitle: "需要時再用的 AI 工具",
+      aiBody: "可在設定中新增背景移除、放大等功能。",
+    },
+    prereq: {
+      sandboxTitle: "需要一次性授權",
+      sandboxBody:
+        "Ubuntu 限制了沙箱，而沙箱負責將 SnapOtter 的檔案處理與電腦其餘部分隔離。SnapOtter 可以為此新增一項小權限。系統會要求您輸入一次密碼。",
+      sandboxAction: "新增權限",
+      sandboxWaiting: "正在等待您輸入密碼",
+      sandboxDeclined: "尚未新增權限，因此 SnapOtter 暫時無法啟動。",
+      policyMissingTitle: "缺少沙箱權限",
+      policyMissingBody:
+        "SnapOtter 安裝套件會安裝該權限，但它尚未生效。請重新安裝套件，或在終端機中執行：",
+      unsupportedArchTitle: "尚不支援這台電腦",
+      unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位元 Intel 或 AMD 處理器。",
+      rebootTitle: "重新啟動以完成",
+      rebootBody: "請重新啟動電腦，然後再次開啟 SnapOtter 以繼續設定。",
+    },
+    windows: {
+      armTitle: "SnapOtter 尚不支援 Windows on Arm",
+      armBody:
+        "Windows 版需要 x64 電腦。Arm 電腦上的 WSL 執行的是 Arm 版 Linux，無法執行 SnapOtter 的執行環境。您仍可以在另一台電腦上透過 Docker 執行 SnapOtter。",
+      oldWindowsTitle: "請更新 Windows 以執行 SnapOtter",
+      oldWindowsBody:
+        "SnapOtter 需要 Windows 10 版本 2004（組建 19041）或更新版本，或 Windows 11。請安裝最新的 Windows 更新，然後再次開啟 SnapOtter。",
+      wslMissingTitle: "SnapOtter 需要 Windows 子系統 Linux 版",
+      wslMissingBody:
+        "SnapOtter 在 WSL 2 中執行其工具，WSL 2 是 Windows 的一部分。安裝需要幾分鐘，會要求系統管理員權限，並且需要重新啟動。您的檔案會保留在這台電腦上。",
+      wslInstallAction: "安裝 WSL",
+      wslDeclined: "權限提示已關閉，因此沒有做任何變更。您可以再試一次。",
+      wslUpdateTitle: "WSL 需要更新",
+      wslUpdateBody:
+        "這台電腦上的 WSL 版本較舊，SnapOtter 無法使用。更新大約需要一分鐘，會要求系統管理員權限。",
+      wslUpdateAction: "更新 WSL",
+      working: "處理中，可能需要幾分鐘。",
+      rebootTitle: "重新啟動以完成 WSL 安裝",
+      rebootBody:
+        "Windows 需要重新啟動，WSL 才能運作。登入後 SnapOtter 會再次開啟，並從中斷處繼續。",
+      rebootAction: "立即重新啟動",
+      rebootLater: "稍後",
+      incompleteTitle: "WSL 仍未就緒",
+      incompleteBody:
+        "Windows 已重新啟動，但 WSL 仍無法運作。請以系統管理員身分開啟 PowerShell，執行下方的命令。如果 Windows 要求重新啟動，請重新啟動，然後再次開啟 SnapOtter 或選擇「重新檢查」。",
+      virtTitle: "請開啟虛擬化以執行 SnapOtter",
+      virtBody:
+        "WSL 2 需要硬體虛擬化，而這台電腦上的虛擬化已關閉。請重新啟動並進入電腦的韌體設定（通常在開機後立即按 F2、F10、Del 或 Esc），開啟 Intel Virtualization Technology (VT-x)、AMD-V 或 SVM Mode。然後再次開啟 SnapOtter。",
+      virtFeatureHint:
+        "如果虛擬化已開啟，請開啟「開啟或關閉 Windows 功能」，並勾選「虛擬機器平台」。",
+      forwardingTitle: "WSL 的 localhost 轉送已關閉",
+      forwardingBody:
+        "您的 .wslconfig 設定了 localhostForwarding=false，因此這個視窗無法連到 WSL 中的 SnapOtter。請在 {path} 中將該設定改成與下方幾行相同，執行 wsl --shutdown，然後選擇「重新檢查」。",
+      memoryTitle: "WSL 的記憶體少於 OCR 和 AI 工具所需",
+      memoryBody:
+        "這台電腦上 WSL 可使用 {available} GB 記憶體。OCR 和 AI 工具至少需要 {needed} GB，因此無法執行。其他功能都能正常使用。",
+      memoryAction: "允許 WSL 使用 {suggested} GB",
+      memoryConsent: "我了解這會重新啟動 WSL，我的其他 Linux 發行版和 Docker Desktop 會短暫停止。",
+      memoryManual: "若要自行變更，請在 {path} 的 [wsl2] 下設定 memory=，然後執行 wsl --shutdown。",
+      memoryContinue: "不使用 OCR 和 AI，繼續",
+      checkAgain: "重新檢查",
+      failedTitle: "WSL 設定未完成",
+      failedBody:
+        "SnapOtter 無法完成 WSL 設定。請再試一次。如果問題持續發生，請複製診斷資訊並傳送給我們。",
+    },
+    disk: {
+      lowTitle: "磁碟空間不足",
+      lowBody:
+        "SnapOtter 需要此磁碟有 {needed} 可用空間，目前只有 {free}。請釋出一些空間後再試一次。",
+      stoppedBody:
+        "為保護您的檔案，SnapOtter 已停止：此磁碟僅剩 {free}。請釋出一些空間後再試一次。",
+      warnTitle: "磁碟空間即將用盡",
+      warnBody: "此磁碟僅剩 {free}。為保護您的檔案，可用空間不足 2 GB 時 SnapOtter 會停止執行。",
+    },
+    port: {
+      busyTitle: "連接埠 {port} 已被使用",
+      busyBody:
+        "另一個程式正在使用 SnapOtter 所需的連接埠。請關閉它後再試一次，或將 SnapOtter 改用其他連接埠。",
+      useNew: "改用其他連接埠",
+      useNewWarning:
+        "更換連接埠會重設儲存在此視窗中的偏好設定，例如主題、語言、已儲存的簽名和編輯器的自動儲存。",
+    },
+    paused: {
+      title: "SnapOtter 已暫停",
+      body: "你離開期間，SnapOtter 已暫停以節省記憶體。回到此視窗時它會重新啟動。",
+      resume: "啟動 SnapOtter",
+    },
+    failure: {
+      title: "SnapOtter 無法啟動",
+      downloadTitle: "下載未完成",
+      verifyTitle: "無法驗證下載內容",
+      extractTitle: "無法解壓縮執行階段",
+      healthTitle: "SnapOtter 啟動時間過長",
+      prereqTitle: "無法新增權限",
+      crashedTitle: "SnapOtter 意外停止運作",
+      shellTooOldTitle: "請更新 SnapOtter 以繼續",
+      shellTooOldBody:
+        "此版本的 SnapOtter 太舊，無法使用它的執行階段。請安裝最新版本的 SnapOtter，然後重新開啟。您的檔案和設定會保留。",
+      body: "請再試一次。如果問題持續發生，請複製診斷資訊並傳送給我們。",
+      relaunchTitle: "請結束並重新開啟 SnapOtter",
+      relaunchBody:
+        "SnapOtter 無法啟動，從這裡重試也沒有用。請結束 SnapOtter，然後重新開啟。如果問題持續發生，請把下方的錯誤代碼傳給我們。",
+      code: "錯誤代碼：{code}",
+      retry: "重試",
+    },
+    diagnostics: {
+      title: "診斷",
+      log: "執行階段記錄的最後幾行",
+      empty: "執行階段尚未寫入任何內容。",
+      copy: "複製診斷資訊",
+      copied: "已複製",
+      repair: "修復執行階段",
+      repairHint: "重新下載執行階段。您的檔案和設定會保留。",
+      back: "返回 SnapOtter",
+    },
+    menu: {
+      quit: "結束 SnapOtter",
+      diagnostics: "診斷",
+      about: "關於 SnapOtter",
+      hide: "隱藏 SnapOtter",
+      hideOthers: "隱藏其他",
+      showAll: "顯示全部",
+      edit: "編輯",
+      undo: "復原",
+      redo: "重做",
+      cut: "剪下",
+      copy: "複製",
+      paste: "貼上",
+      selectAll: "全選",
+      window: "視窗",
+      minimize: "縮到最小",
+      zoom: "縮放",
+      checkUpdates: "檢查更新…",
+      autoUpdates: "自動檢查更新",
+    },
+    update: {
+      downloading: "正在下載更新…",
+      availableTitle: "有可用的更新",
+      availableBody:
+        "SnapOtter {version} 已推出。您目前的版本是 {current}。要立即下載並安裝嗎？完成後 SnapOtter 會重新啟動。",
+      install: "安裝並重新啟動",
+      later: "稍後",
+      debBody:
+        "SnapOtter {version} 已推出。您目前的版本是 {current}。此副本是透過 .deb 套件安裝的，請從下載頁面取得新版本。",
+      openDownloads: "開啟下載頁面",
+      currentTitle: "已是最新版本",
+      currentBody: "SnapOtter {current} 是最新版本。",
+      unavailableTitle: "此版本已關閉更新",
+      unavailableBody: "此 SnapOtter 測試版本無法安裝更新。請從 snapotter.com 取得最新版本。",
+      checkFailedTitle: "無法檢查更新",
+      checkFailedBody: "SnapOtter 無法連線到更新伺服器。請檢查網路連線，稍後再試。",
+      failedTitle: "更新未安裝",
+      downloadFailedBody: "無法下載或驗證更新。沒有做任何變更。請稍後再試。",
+      installFailedBody: "SnapOtter 將以您目前的版本重新啟動。",
+      busyTitle: "SnapOtter 仍在工作",
+      busyBody:
+        "仍有工作正在進行，例如處理工作、上傳或下載。現在重新啟動會中斷它。仍要重新啟動嗎？",
+      restartAnyway: "仍然重新啟動",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} 秒",
+      minutes: "{n} 分鐘",
+    },
+  },
 } as const;
 
 export default zhTW;

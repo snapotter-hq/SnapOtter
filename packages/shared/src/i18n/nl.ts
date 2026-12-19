@@ -7805,4 +7805,226 @@ export const nl: TranslationKeys = {
       body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over alle gegevens. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Er staan geen gegevens buiten je eigen infrastructuur.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter instellen",
+      intro:
+        "SnapOtter draait volledig op deze computer. Eerst wordt de runtime gedownload, ongeveer {download}. Voor de installatie is {disk} vrije schijfruimte nodig.",
+      upgradeHeading: "SnapOtter bijwerken",
+      upgradeIntro:
+        "Deze versie van SnapOtter heeft een nieuwe runtime nodig, ongeveer {download}. Je bestanden en instellingen blijven behouden.",
+      ramShort:
+        "Deze computer heeft minder geheugen dan sommige tools nodig hebben. Tekstherkenning (OCR) en de grotere AI-tools werken mogelijk niet.",
+      analytics: "Anonieme gebruiks- en crashrapporten delen",
+      analyticsHint:
+        "Er worden geen bestandsnamen, bestandsinhoud of persoonlijke gegevens verzonden. Je kunt dit later wijzigen in Instellingen.",
+      start: "Installatie starten",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter verschijnt in Windows Terminal en Verkenner als een Linux-distributie met de naam SnapOtter. Dat is de bedoeling. Laat hem staan: hij bevat je bestanden.",
+      aiOnCpu:
+        "Op een Mac draaien AI-tools op de processor, dus ze zijn trager dan op een grafische kaart.",
+      timeMachine:
+        "De VM-map van SnapOtter is uitgesloten van Time Machine, dus ook je bibliotheek wordt niet geback-upt. Download alles wat je wilt bewaren.",
+    },
+    steps: {
+      check: "Systeemcontrole",
+      download: "Downloaden",
+      unpack: "Uitpakken",
+      start: "Starten",
+    },
+    progress: {
+      checking: "Deze computer wordt gecontroleerd",
+      downloaded: "{done} van {total}",
+      speed: "{speed}/s",
+      remaining: "Nog ongeveer {time}",
+      verifying: "Download wordt gecontroleerd",
+      unpacking: "Uitpakken",
+      starting: "SnapOtter wordt gestart",
+      firstStart: "De eerste keer starten duurt iets langer.",
+      stopping: "SnapOtter wordt gestopt",
+    },
+    features: {
+      privateTitle: "Je bestanden blijven hier",
+      privateBody: "Alles draait op deze computer. Er wordt niets naar een server geüpload.",
+      toolsTitle: "Meer dan 200 tools in één app",
+      toolsBody:
+        "Afbeeldingen, pdf's, video, audio en documenten, zonder dat je iets anders hoeft te installeren.",
+      batchTitle: "Batches en pipelines",
+      batchBody: "Voer één tool uit op veel bestanden, of koppel tools aan elkaar in een pipeline.",
+      aiTitle: "AI-tools wanneer je ze wilt",
+      aiBody: "Voeg achtergrondverwijdering, opschaling en meer toe via Instellingen.",
+    },
+    prereq: {
+      sandboxTitle: "Eenmalige toestemming nodig",
+      sandboxBody:
+        "Ubuntu beperkt de sandbox die de bestandsverwerking van SnapOtter gescheiden houdt van de rest van je computer. SnapOtter kan hiervoor een kleine toestemming toevoegen. Je wordt één keer om je wachtwoord gevraagd.",
+      sandboxAction: "Toestemming toevoegen",
+      sandboxWaiting: "Wachten op je wachtwoord",
+      sandboxDeclined: "De toestemming is niet toegevoegd, dus SnapOtter kan nog niet starten.",
+      policyMissingTitle: "De sandbox-toestemming ontbreekt",
+      policyMissingBody:
+        "Het SnapOtter-pakket installeert deze, maar ze is niet actief. Installeer het pakket opnieuw, of voer dit uit in een terminal:",
+      unsupportedArchTitle: "Deze computer wordt nog niet ondersteund",
+      unsupportedArchBody: "SnapOtter voor Linux heeft een 64-bits Intel- of AMD-processor nodig.",
+      rebootTitle: "Herstart om af te ronden",
+      rebootBody:
+        "Herstart je computer en open SnapOtter daarna opnieuw om de installatie voort te zetten.",
+    },
+    windows: {
+      armTitle: "SnapOtter werkt nog niet op Windows on Arm",
+      armBody:
+        "De Windows-app heeft een x64-pc nodig. WSL op Arm-pc's draait Arm-Linux, en daarop werkt de runtime van SnapOtter niet. Je kunt SnapOtter wel met Docker op een andere computer gebruiken.",
+      oldWindowsTitle: "Werk Windows bij om SnapOtter te gebruiken",
+      oldWindowsBody:
+        "SnapOtter heeft Windows 10 versie 2004 (build 19041) of later nodig, of Windows 11. Installeer de nieuwste Windows-updates en open SnapOtter daarna opnieuw.",
+      wslMissingTitle: "SnapOtter heeft het Windows-subsysteem voor Linux nodig",
+      wslMissingBody:
+        "SnapOtter draait zijn tools in WSL 2, dat bij Windows hoort. Installeren duurt een paar minuten, vraagt om beheerdersrechten en vereist een herstart. Je bestanden blijven op deze pc.",
+      wslInstallAction: "WSL installeren",
+      wslDeclined:
+        "Er is niets veranderd, omdat de toestemmingsvraag is gesloten. Je kunt het opnieuw proberen.",
+      wslUpdateTitle: "WSL moet worden bijgewerkt",
+      wslUpdateBody:
+        "Deze pc heeft een oudere versie van WSL die SnapOtter niet kan gebruiken. Bijwerken duurt een minuut en vraagt om beheerdersrechten.",
+      wslUpdateAction: "WSL bijwerken",
+      working: "Bezig. Dit kan een paar minuten duren.",
+      rebootTitle: "Herstart om WSL af te ronden",
+      rebootBody:
+        "Windows moet herstarten voordat WSL werkt. SnapOtter opent weer nadat je je hebt aangemeld en gaat verder waar het was.",
+      rebootAction: "Nu herstarten",
+      rebootLater: "Later",
+      incompleteTitle: "WSL is nog steeds niet klaar",
+      incompleteBody:
+        "Windows is herstart, maar WSL werkt nog steeds niet. Open PowerShell als beheerder en voer de opdracht hieronder uit. Herstart als Windows daarom vraagt en open SnapOtter daarna opnieuw of kies Opnieuw controleren.",
+      virtTitle: "Zet virtualisatie aan om SnapOtter te gebruiken",
+      virtBody:
+        "WSL 2 heeft hardwarevirtualisatie nodig, en die staat uit op deze pc. Herstart naar de firmware-instellingen van je pc (vaak F2, F10, Del of Esc direct na het aanzetten) en zet Intel Virtualization Technology (VT-x), AMD-V of SVM Mode aan. Open SnapOtter daarna opnieuw.",
+      virtFeatureHint:
+        'Staat virtualisatie al aan? Open dan "Windows-onderdelen in- of uitschakelen" en vink Platform voor virtuele machines aan.',
+      forwardingTitle: "Localhost-doorsturing van WSL staat uit",
+      forwardingBody:
+        "Je .wslconfig zet localhostForwarding=false, waardoor dit venster SnapOtter in WSL niet kan bereiken. Pas het in {path} aan zodat het overeenkomt met de regels hieronder, voer wsl --shutdown uit en kies daarna Opnieuw controleren.",
+      memoryTitle: "WSL heeft minder geheugen dan OCR- en AI-tools nodig hebben",
+      memoryBody:
+        "WSL kan op deze pc {available} GB gebruiken. OCR- en AI-tools hebben minstens {needed} GB nodig en werken dus niet. Al het andere werkt wel.",
+      memoryAction: "WSL {suggested} GB laten gebruiken",
+      memoryConsent:
+        "Ik begrijp dat WSL hierdoor herstart, waardoor mijn andere Linux-distributies en Docker Desktop even stoppen.",
+      memoryManual:
+        "Wil je het zelf aanpassen? Stel memory= in onder [wsl2] in {path} en voer daarna wsl --shutdown uit.",
+      memoryContinue: "Doorgaan zonder OCR en AI",
+      checkAgain: "Opnieuw controleren",
+      failedTitle: "Het instellen van WSL is niet afgerond",
+      failedBody:
+        "SnapOtter kon het instellen van WSL niet afronden. Probeer het opnieuw. Blijft het gebeuren, kopieer dan de diagnose en stuur die naar ons.",
+    },
+    disk: {
+      lowTitle: "Onvoldoende schijfruimte",
+      lowBody:
+        "SnapOtter heeft {needed} vrij nodig op deze schijf en er is {free}. Maak ruimte vrij en probeer het opnieuw.",
+      stoppedBody:
+        "SnapOtter is gestopt om je bestanden te beschermen: er is nog maar {free} over op deze schijf. Maak ruimte vrij en probeer het opnieuw.",
+      warnTitle: "Schijf bijna vol",
+      warnBody:
+        "Er is nog maar {free} over op deze schijf. SnapOtter stopt wanneer er minder dan 2 GB vrij is, om je bestanden te beschermen.",
+    },
+    port: {
+      busyTitle: "Poort {port} is in gebruik",
+      busyBody:
+        "Een ander programma gebruikt de poort die SnapOtter nodig heeft. Sluit het af en probeer het opnieuw, of verplaats SnapOtter naar een andere poort.",
+      useNew: "Andere poort gebruiken",
+      useNewWarning:
+        "Een nieuwe poort zet voorkeuren die in dit venster zijn opgeslagen terug, zoals thema, taal, opgeslagen handtekeningen en het automatisch opslaan van de editor.",
+    },
+    paused: {
+      title: "SnapOtter is gepauzeerd",
+      body: "SnapOtter is gepauzeerd om geheugen te besparen terwijl je weg was. Het start weer zodra je terugkomt naar dit venster.",
+      resume: "SnapOtter starten",
+    },
+    failure: {
+      title: "SnapOtter kon niet starten",
+      downloadTitle: "De download is niet voltooid",
+      verifyTitle: "De download kon niet worden geverifieerd",
+      extractTitle: "De runtime kon niet worden uitgepakt",
+      healthTitle: "SnapOtter doet er te lang over om te starten",
+      prereqTitle: "De toestemming kon niet worden toegevoegd",
+      crashedTitle: "SnapOtter is onverwacht gestopt",
+      shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
+      shellTooOldBody:
+        "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",
+      body: "Probeer het opnieuw. Blijft het gebeuren, kopieer dan de diagnose en stuur die naar ons.",
+      relaunchTitle: "Sluit SnapOtter af en open het opnieuw",
+      relaunchBody:
+        "SnapOtter kon niet starten en opnieuw proberen helpt vanaf hier niet. Sluit SnapOtter af en open het opnieuw. Gebeurt het vaker, stuur ons dan de foutcode hieronder.",
+      code: "Foutcode: {code}",
+      retry: "Opnieuw proberen",
+    },
+    diagnostics: {
+      title: "Diagnose",
+      log: "Laatste regels van het runtime-logboek",
+      empty: "De runtime heeft nog niets geschreven.",
+      copy: "Diagnose kopiëren",
+      copied: "Gekopieerd",
+      repair: "Runtime herstellen",
+      repairHint: "Downloadt de runtime opnieuw. Je bestanden en instellingen blijven behouden.",
+      back: "Terug naar SnapOtter",
+    },
+    menu: {
+      quit: "SnapOtter afsluiten",
+      diagnostics: "Diagnose",
+      about: "Over SnapOtter",
+      hide: "Verberg SnapOtter",
+      hideOthers: "Verberg andere",
+      showAll: "Toon alles",
+      edit: "Bewerken",
+      undo: "Ongedaan maken",
+      redo: "Opnieuw",
+      cut: "Knippen",
+      copy: "Kopiëren",
+      paste: "Plakken",
+      selectAll: "Alles selecteren",
+      window: "Venster",
+      minimize: "Minimaliseer",
+      zoom: "Zoom",
+      checkUpdates: "Zoek naar updates…",
+      autoUpdates: "Automatisch zoeken naar updates",
+    },
+    update: {
+      downloading: "Update downloaden…",
+      availableTitle: "Update beschikbaar",
+      availableBody:
+        "SnapOtter {version} is beschikbaar. Je hebt {current}. Nu downloaden en installeren? SnapOtter start daarna opnieuw.",
+      install: "Installeren en opnieuw starten",
+      later: "Later",
+      debBody:
+        "SnapOtter {version} is beschikbaar. Je hebt {current}. Deze kopie is geïnstalleerd vanuit een .deb-pakket, dus download de nieuwe versie via de downloadpagina.",
+      openDownloads: "Downloadpagina openen",
+      currentTitle: "SnapOtter is up-to-date",
+      currentBody: "SnapOtter {current} is de nieuwste versie.",
+      unavailableTitle: "Updates staan uit in deze build",
+      unavailableBody:
+        "Deze testbuild van SnapOtter kan geen updates installeren. Download de nieuwste versie via snapotter.com.",
+      checkFailedTitle: "Kan niet zoeken naar updates",
+      checkFailedBody:
+        "SnapOtter kon de updateserver niet bereiken. Controleer je internetverbinding en probeer het later opnieuw.",
+      failedTitle: "De update is niet geïnstalleerd",
+      downloadFailedBody:
+        "De update kon niet worden gedownload of gecontroleerd. Er is niets gewijzigd. Probeer het later opnieuw.",
+      installFailedBody: "SnapOtter start opnieuw met de versie die je nu hebt.",
+      busyTitle: "SnapOtter is nog bezig",
+      busyBody:
+        "Er loopt nog iets, zoals een taak, een upload of een download. Als je nu opnieuw start, stopt dat. Toch opnieuw starten?",
+      restartAnyway: "Toch opnieuw starten",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;

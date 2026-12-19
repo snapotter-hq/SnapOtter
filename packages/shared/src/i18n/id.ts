@@ -7753,4 +7753,226 @@ export const id: TranslationKeys = {
       body: "Karena SnapOtter di-host sendiri, operator instance memegang kendali penuh atas semua data. Anda dapat menghapus data kapan saja dengan menghapus file dari server atau menghapus database. Tidak ada data yang berada di luar infrastruktur Anda.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Siapkan SnapOtter",
+      intro:
+        "SnapOtter berjalan sepenuhnya di komputer ini. Pertama, aplikasi mengunduh runtime-nya, sekitar {download}. Penyiapan membutuhkan ruang disk kosong {disk}.",
+      upgradeHeading: "Perbarui SnapOtter",
+      upgradeIntro:
+        "SnapOtter versi ini membutuhkan runtime baru, sekitar {download}. File dan pengaturan Anda tetap aman.",
+      ramShort:
+        "Komputer ini memiliki memori lebih sedikit daripada yang dibutuhkan beberapa alat. Pengenalan teks (OCR) dan alat AI yang lebih besar mungkin tidak bisa berjalan.",
+      analytics: "Bagikan laporan penggunaan dan crash secara anonim",
+      analyticsHint:
+        "Tidak ada nama file, isi file, atau data pribadi yang dikirim. Anda dapat mengubahnya nanti di Pengaturan.",
+      start: "Mulai penyiapan",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter muncul sebagai distribusi Linux bernama SnapOtter di Windows Terminal dan File Explorer. Itu memang seharusnya. Biarkan tetap ada: distribusi itu menyimpan file Anda.",
+      aiOnCpu: "Di Mac, alat AI berjalan di prosesor, jadi lebih lambat daripada di kartu grafis.",
+      timeMachine:
+        "Folder VM SnapOtter dikecualikan dari Time Machine, jadi pustaka Anda juga tidak dicadangkan. Unduh apa pun yang ingin Anda simpan.",
+    },
+    steps: {
+      check: "Pemeriksaan sistem",
+      download: "Unduh",
+      unpack: "Ekstrak",
+      start: "Mulai",
+    },
+    progress: {
+      checking: "Memeriksa komputer ini",
+      downloaded: "{done} dari {total}",
+      speed: "{speed}/dtk",
+      remaining: "Sekitar {time} lagi",
+      verifying: "Memeriksa unduhan",
+      unpacking: "Mengekstrak",
+      starting: "Memulai SnapOtter",
+      firstStart: "Awal pertama membutuhkan waktu sedikit lebih lama.",
+      stopping: "Menghentikan SnapOtter",
+    },
+    features: {
+      privateTitle: "File Anda tetap di sini",
+      privateBody: "Semuanya berjalan di komputer ini. Tidak ada yang diunggah ke server.",
+      toolsTitle: "Lebih dari 200 alat dalam satu aplikasi",
+      toolsBody: "Gambar, PDF, video, audio, dan dokumen, tanpa perlu memasang apa pun lagi.",
+      batchTitle: "Batch dan pipeline",
+      batchBody:
+        "Jalankan satu alat pada banyak file, atau rangkai beberapa alat menjadi pipeline.",
+      aiTitle: "Alat AI saat Anda membutuhkannya",
+      aiBody:
+        "Tambahkan penghapus latar belakang, peningkat resolusi, dan lainnya dari Pengaturan.",
+    },
+    prereq: {
+      sandboxTitle: "Perlu izin satu kali",
+      sandboxBody:
+        "Ubuntu membatasi sandbox yang memisahkan pemrosesan file SnapOtter dari bagian komputer lainnya. SnapOtter dapat menambahkan izin kecil untuk itu. Anda akan diminta memasukkan kata sandi satu kali.",
+      sandboxAction: "Tambahkan izin",
+      sandboxWaiting: "Menunggu kata sandi Anda",
+      sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
+      policyMissingTitle: "Izin sandbox tidak ada",
+      policyMissingBody:
+        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+      unsupportedArchTitle: "Komputer ini belum didukung",
+      unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
+      rebootTitle: "Mulai ulang untuk menyelesaikan",
+      rebootBody:
+        "Mulai ulang komputer Anda, lalu buka SnapOtter lagi untuk melanjutkan penyiapan.",
+    },
+    windows: {
+      armTitle: "SnapOtter belum berjalan di Windows on Arm",
+      armBody:
+        "Aplikasi Windows memerlukan PC x64. WSL di PC Arm menjalankan Linux untuk Arm, yang tidak dapat menjalankan runtime SnapOtter. Anda tetap dapat menjalankan SnapOtter dengan Docker di komputer lain.",
+      oldWindowsTitle: "Perbarui Windows untuk menjalankan SnapOtter",
+      oldWindowsBody:
+        "SnapOtter memerlukan Windows 10 versi 2004 (build 19041) atau yang lebih baru, atau Windows 11. Instal pembaruan Windows terbaru, lalu buka SnapOtter lagi.",
+      wslMissingTitle: "SnapOtter memerlukan Subsistem Windows untuk Linux",
+      wslMissingBody:
+        "SnapOtter menjalankan alatnya di dalam WSL 2, yang merupakan bagian dari Windows. Pemasangannya memakan waktu beberapa menit, meminta izin administrator, dan perlu mulai ulang. File Anda tetap ada di PC ini.",
+      wslInstallAction: "Pasang WSL",
+      wslDeclined:
+        "Tidak ada yang berubah karena jendela permintaan izin ditutup. Anda dapat mencoba lagi.",
+      wslUpdateTitle: "WSL perlu diperbarui",
+      wslUpdateBody:
+        "PC ini memiliki WSL versi lama yang tidak dapat digunakan SnapOtter. Pembaruan memakan waktu sekitar satu menit dan meminta izin administrator.",
+      wslUpdateAction: "Perbarui WSL",
+      working: "Sedang diproses. Ini bisa memakan waktu beberapa menit.",
+      rebootTitle: "Mulai ulang untuk menyelesaikan pemasangan WSL",
+      rebootBody:
+        "Windows perlu dimulai ulang sebelum WSL dapat berjalan. SnapOtter akan terbuka lagi setelah Anda masuk dan melanjutkan dari titik terakhir.",
+      rebootAction: "Mulai ulang sekarang",
+      rebootLater: "Nanti",
+      incompleteTitle: "WSL masih belum siap",
+      incompleteBody:
+        "Windows sudah dimulai ulang, tetapi WSL masih belum berfungsi. Buka PowerShell sebagai administrator dan jalankan perintah di bawah ini. Mulai ulang jika Windows memintanya, lalu buka SnapOtter lagi atau pilih Periksa lagi.",
+      virtTitle: "Aktifkan virtualisasi untuk menjalankan SnapOtter",
+      virtBody:
+        "WSL 2 memerlukan virtualisasi perangkat keras, dan fitur itu nonaktif di PC ini. Mulai ulang ke pengaturan firmware PC Anda (biasanya F2, F10, Del, atau Esc tepat setelah dinyalakan) dan aktifkan Intel Virtualization Technology (VT-x), AMD-V, atau SVM Mode. Setelah itu, buka SnapOtter lagi.",
+      virtFeatureHint:
+        'Jika virtualisasi sudah aktif, buka "Aktifkan atau nonaktifkan fitur Windows" dan centang Virtual Machine Platform.',
+      forwardingTitle: "Penerusan localhost WSL nonaktif",
+      forwardingBody:
+        ".wslconfig Anda mengatur localhostForwarding=false, sehingga jendela ini tidak dapat menjangkau SnapOtter di dalam WSL. Di {path}, ubah pengaturan itu agar sama dengan baris di bawah ini, jalankan wsl --shutdown, lalu pilih Periksa lagi.",
+      memoryTitle: "Memori WSL lebih kecil dari yang dibutuhkan alat OCR dan AI",
+      memoryBody:
+        "WSL dapat menggunakan {available} GB di PC ini. Alat OCR dan AI membutuhkan setidaknya {needed} GB, jadi alat tersebut tidak akan berjalan. Semua yang lain tetap berfungsi.",
+      memoryAction: "Izinkan WSL menggunakan {suggested} GB",
+      memoryConsent:
+        "Saya mengerti bahwa ini akan memulai ulang WSL, sehingga distribusi Linux saya yang lain dan Docker Desktop berhenti sebentar.",
+      memoryManual:
+        "Untuk mengubahnya sendiri, atur memory= di bawah [wsl2] dalam {path}, lalu jalankan wsl --shutdown.",
+      memoryContinue: "Lanjutkan tanpa OCR dan AI",
+      checkAgain: "Periksa lagi",
+      failedTitle: "Penyiapan WSL tidak selesai",
+      failedBody:
+        "SnapOtter tidak bisa menyelesaikan penyiapan WSL. Coba lagi. Jika terus terjadi, salin diagnostik dan kirimkan kepada kami.",
+    },
+    disk: {
+      lowTitle: "Ruang disk tidak cukup",
+      lowBody:
+        "SnapOtter membutuhkan {needed} kosong di disk ini, sedangkan tersedia {free}. Kosongkan sebagian ruang, lalu coba lagi.",
+      stoppedBody:
+        "SnapOtter berhenti untuk melindungi file Anda: hanya tersisa {free} di disk ini. Kosongkan sebagian ruang, lalu coba lagi.",
+      warnTitle: "Disk hampir penuh",
+      warnBody:
+        "Hanya tersisa {free} di disk ini. SnapOtter berhenti saat ruang kosong kurang dari 2 GB, untuk melindungi file Anda.",
+    },
+    port: {
+      busyTitle: "Port {port} sedang digunakan",
+      busyBody:
+        "Program lain menggunakan port yang dibutuhkan SnapOtter. Tutup program itu lalu coba lagi, atau pindahkan SnapOtter ke port lain.",
+      useNew: "Gunakan port lain",
+      useNewWarning:
+        "Port baru akan mengatur ulang preferensi yang tersimpan di jendela ini, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.",
+    },
+    paused: {
+      title: "SnapOtter dijeda",
+      body: "SnapOtter dijeda untuk menghemat memori selama Anda pergi. SnapOtter mulai lagi saat Anda kembali ke jendela ini.",
+      resume: "Mulai SnapOtter",
+    },
+    failure: {
+      title: "SnapOtter tidak bisa dimulai",
+      downloadTitle: "Unduhan tidak selesai",
+      verifyTitle: "Unduhan tidak dapat diverifikasi",
+      extractTitle: "Runtime tidak dapat diekstrak",
+      healthTitle: "SnapOtter terlalu lama untuk dimulai",
+      prereqTitle: "Izin tidak dapat ditambahkan",
+      crashedTitle: "SnapOtter berhenti secara tak terduga",
+      shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
+      shellTooOldBody:
+        "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
+      body: "Coba lagi. Jika terus terjadi, salin diagnostik dan kirimkan kepada kami.",
+      relaunchTitle: "Tutup dan buka kembali SnapOtter",
+      relaunchBody:
+        "SnapOtter tidak bisa dimulai, dan mencoba lagi dari sini tidak akan membantu. Tutup SnapOtter lalu buka lagi. Jika terus terjadi, kirimkan kode kesalahan di bawah ini kepada kami.",
+      code: "Kode kesalahan: {code}",
+      retry: "Coba lagi",
+    },
+    diagnostics: {
+      title: "Diagnostik",
+      log: "Baris terakhir log runtime",
+      empty: "Runtime belum menulis apa pun.",
+      copy: "Salin diagnostik",
+      copied: "Disalin",
+      repair: "Perbaiki runtime",
+      repairHint: "Mengunduh ulang runtime. File dan pengaturan Anda tetap aman.",
+      back: "Kembali ke SnapOtter",
+    },
+    menu: {
+      quit: "Keluar dari SnapOtter",
+      diagnostics: "Diagnostik",
+      about: "Tentang SnapOtter",
+      hide: "Sembunyikan SnapOtter",
+      hideOthers: "Sembunyikan Lainnya",
+      showAll: "Tampilkan Semua",
+      edit: "Sunting",
+      undo: "Urungkan",
+      redo: "Ulangi",
+      cut: "Potong",
+      copy: "Salin",
+      paste: "Tempel",
+      selectAll: "Pilih Semua",
+      window: "Jendela",
+      minimize: "Minimalkan",
+      zoom: "Zoom",
+      checkUpdates: "Periksa pembaruan…",
+      autoUpdates: "Periksa pembaruan secara otomatis",
+    },
+    update: {
+      downloading: "Mengunduh pembaruan…",
+      availableTitle: "Pembaruan tersedia",
+      availableBody:
+        "SnapOtter {version} sudah tersedia. Versi Anda {current}. Unduh dan pasang sekarang? SnapOtter akan dimulai ulang setelah selesai.",
+      install: "Pasang dan mulai ulang",
+      later: "Nanti",
+      debBody:
+        "SnapOtter {version} sudah tersedia. Versi Anda {current}. Salinan ini dipasang dari paket .deb, jadi unduh versi baru dari halaman unduhan.",
+      openDownloads: "Buka halaman unduhan",
+      currentTitle: "SnapOtter sudah terbaru",
+      currentBody: "SnapOtter {current} adalah versi terbaru.",
+      unavailableTitle: "Pembaruan dinonaktifkan di build ini",
+      unavailableBody:
+        "Build uji SnapOtter ini tidak dapat memasang pembaruan. Unduh versi terbaru di snapotter.com.",
+      checkFailedTitle: "Tidak dapat memeriksa pembaruan",
+      checkFailedBody:
+        "SnapOtter tidak dapat menghubungi server pembaruan. Periksa koneksi internet Anda, lalu coba lagi nanti.",
+      failedTitle: "Pembaruan tidak terpasang",
+      downloadFailedBody:
+        "Pembaruan tidak dapat diunduh atau diverifikasi. Tidak ada yang diubah. Coba lagi nanti.",
+      installFailedBody: "SnapOtter akan dimulai ulang dengan versi yang Anda miliki sekarang.",
+      busyTitle: "SnapOtter masih bekerja",
+      busyBody:
+        "Masih ada yang berjalan, misalnya tugas, unggahan, atau unduhan. Memulai ulang sekarang akan menghentikannya. Tetap mulai ulang?",
+      restartAnyway: "Tetap mulai ulang",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} dtk",
+      minutes: "{n} mnt",
+    },
+  },
 } as const;

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "mainBinaryName": "snapotter-desktop",
+  "bundle": {
+    "targets": ["nsis"],
+    "resources": {
+      "../wsl-launcher/dist/launcher-rootfs.tar": "wsl-launcher/launcher-rootfs.tar"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "startMenuFolder": "SnapOtter",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "windows/nsis-header.bmp",
+        "sidebarImage": "windows/nsis-sidebar.bmp",
+        "installerHooks": "windows/hooks.nsh",
+        "displayLanguageSelector": false,
+        "languages": [
+          "English",
+          "Arabic",
+          "Dutch",
+          "French",
+          "German",
+          "Italian",
+          "Japanese",
+          "Korean",
+          "PortugueseBR",
+          "Russian",
+          "SimpChinese",
+          "Spanish",
+          "Swedish",
+          "TradChinese",
+          "Turkish",
+          "Ukrainian",
+          "Vietnamese"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,216 @@
+//! A scripted backend for the supervisor's tests.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use super::{
+    Backend, BackendError, BackendKind, BootRequest, ExitStatus, HostArch, HostFacts, HostOs,
+    InstallFormat, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, StopOutcome,
+    VerifiedArtifact,
+};
+use crate::launch_env::LaunchEnv;
+use crate::manifest::Platform;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StartBehavior {
+    Healthy,
+    ExitsEarly(i32),
+    Refuses,
+}
+
+#[derive(Default)]
+pub struct Calls {
+    pub log: Vec<String>,
+    pub last_env: Option<LaunchEnv>,
+    pub stops: u32,
+}
+
+pub struct FakeBackend {
+    pub root: PathBuf,
+    pub calls: Arc<Mutex<Calls>>,
+    pub installed: Arc<Mutex<Vec<String>>>,
+    pub prereq: Arc<Mutex<PrereqStatus>>,
+    pub prereq_outcome: PrereqOutcome,
+    pub free_disk: Arc<Mutex<u64>>,
+    pub start: StartBehavior,
+    pub busy_ports: Arc<Mutex<Vec<u16>>>,
+    /// Set it to make a running handle report that the runtime died.
+    pub die: Arc<Mutex<Option<ExitStatus>>>,
+    /// `install_runtime` writes a partial tree and keeps reporting progress
+    /// until told to stop, then removes the tree.
+    pub install_hangs: bool,
+    /// `run_prereq` waits until cancelled, like an unanswered password prompt.
+    pub prereq_hangs: bool,
+    /// Handles say their own writer caps runtime.log, like Windows'.
+    pub caps_its_own_log: bool,
+}
+
+impl FakeBackend {
+    pub fn new(root: PathBuf) -> Self {
+        Self {
+            root,
+            calls: Arc::default(),
+            installed: Arc::default(),
+            prereq: Arc::new(Mutex::new(PrereqStatus::Ready)),
+            prereq_outcome: PrereqOutcome::Completed,
+            free_disk: Arc::new(Mutex::new(100_000_000_000)),
+            start: StartBehavior::Healthy,
+            busy_ports: Arc::default(),
+            die: Arc::default(),
+            install_hangs: false,
+            prereq_hangs: false,
+            caps_its_own_log: false,
+        }
+    }
+
+    fn note(&self, line: String) {
+        self.calls.lock().unwrap().log.push(line);
+    }
+}
+
+pub struct FakeHandle {
+    exit: Option<ExitStatus>,
+    die: Arc<Mutex<Option<ExitStatus>>>,
+    calls: Arc<Mutex<Calls>>,
+    caps_its_own_log: bool,
+}
+
+impl RuntimeHandle for FakeHandle {
+    fn try_wait(&mut self) -> Result<Option<ExitStatus>, BackendError> {
+        Ok(self.exit.or(*self.die.lock().unwrap()))
+    }
+
+    fn stop(&mut self, _grace: Duration) -> Result<StopOutcome, BackendError> {
+        self.calls.lock().unwrap().stops += 1;
+        self.exit = Some(ExitStatus::Code(0));
+        Ok(StopOutcome {
+            clean: true,
+            took: Duration::ZERO,
+        })
+    }
+
+    fn caps_its_own_log(&self) -> bool {
+        self.caps_its_own_log
+    }
+}
+
+impl Backend for FakeBackend {
+    fn kind(&self) -> BackendKind {
+        BackendKind::Bwrap
+    }
+    fn install_format(&self) -> Option<InstallFormat> {
+        Some(InstallFormat::Deb)
+    }
+    fn platform(&self) -> Platform {
+        Platform::LinuxAmd64
+    }
+    fn bind_loopback(&self) -> bool {
+        true
+    }
+    fn host_facts(&self) -> HostFacts {
+        HostFacts {
+            os: HostOs::Linux,
+            arch: HostArch::Amd64,
+            ram_bytes: 16_000_000_000,
+            cpus: 8,
+        }
+    }
+    fn free_disk_bytes(&self) -> Result<u64, BackendError> {
+        Ok(*self.free_disk.lock().unwrap())
+    }
+    fn storage_root(&self) -> &Path {
+        &self.root
+    }
+    fn port_available(&self, port: u16) -> bool {
+        !self.busy_ports.lock().unwrap().contains(&port)
+    }
+    fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
+        self.note("check_prereqs".into());
+        Ok(self.prereq.lock().unwrap().clone())
+    }
+    fn run_prereq(
+        &self,
+        prereq: &Prereq,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<PrereqOutcome, BackendError> {
+        self.note(format!("run_prereq {prereq:?}"));
+        if self.prereq_hangs {
+            while !cancelled() {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            self.note("run_prereq cancelled".into());
+            return Ok(PrereqOutcome::Failed {
+                error_code: "cancelled".into(),
+            });
+        }
+        if self.prereq_outcome == PrereqOutcome::Completed {
+            *self.prereq.lock().unwrap() = PrereqStatus::Ready;
+        }
+        Ok(self.prereq_outcome.clone())
+    }
+    fn installed_runtimes(&self) -> Result<Vec<String>, BackendError> {
+        Ok(self.installed.lock().unwrap().clone())
+    }
+    fn install_runtime(
+        &self,
+        version: &str,
+        files: &[VerifiedArtifact<'_>],
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+    ) -> Result<(), BackendError> {
+        for f in files {
+            assert!(f.path.exists(), "the core hands over files that exist");
+        }
+        self.note(format!("install {version} files={}", files.len()));
+        if self.install_hangs {
+            let tree = self.root.join("runtimes").join(version);
+            std::fs::create_dir_all(&tree).unwrap();
+            std::fs::write(tree.join("partial"), b"half").unwrap();
+            while progress(0, 1) {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            std::fs::remove_dir_all(&tree).unwrap();
+            self.note("install cancelled".into());
+            return Err(BackendError::new("cancelled", "the shell is quitting"));
+        }
+        if !progress(1, 1) {
+            return Err(BackendError::new("cancelled", "the shell is quitting"));
+        }
+        self.installed.lock().unwrap().push(version.to_string());
+        Ok(())
+    }
+    fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
+        self.note(format!("remove {version}"));
+        self.installed.lock().unwrap().retain(|v| v != version);
+        Ok(())
+    }
+    fn cleanup_stale(&self) -> Result<(), BackendError> {
+        self.note("cleanup_stale".into());
+        Ok(())
+    }
+    fn start(&self, req: &BootRequest<'_>) -> Result<Box<dyn RuntimeHandle>, BackendError> {
+        self.note(format!("start {} port={}", req.runtime_version, req.port));
+        self.calls.lock().unwrap().last_env = Some(req.env.clone());
+        // A runtime that echoes its token, so tests can prove it's scrubbed.
+        if let Some(token) = req.env.get("SNAPOTTER_DESKTOP_TOKEN") {
+            use std::io::Write;
+            let mut log = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(req.log_path)
+                .unwrap();
+            writeln!(log, "boot with token {token}").unwrap();
+        }
+        let exit = match self.start {
+            StartBehavior::Refuses => return Err(BackendError::new("sandbox_unavailable", "fake")),
+            StartBehavior::Healthy => None,
+            StartBehavior::ExitsEarly(code) => Some(ExitStatus::Code(code)),
+        };
+        Ok(Box::new(FakeHandle {
+            exit,
+            die: self.die.clone(),
+            calls: self.calls.clone(),
+            caps_its_own_log: self.caps_its_own_log,
+        }))
+    }
+}

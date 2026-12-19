@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: aa79057ac6c9
+i18n_output_hash: 34af9c6b9246
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Bei `VALIDATION_ERROR` für eine Einstellung enthält `details` die Schemaproble
 | `SELF_LOCKOUT` | 400 | Das Speichern der Allowlist würde die aktuelle IP des Aufrufers sperren. | Fügen Sie zuerst Ihre aktuelle IP zur Liste hinzu. |
 
 GDPR-Löschrouten geben ein einfaches `CONFLICT` mit Status 409 zurück, wenn ein Benutzer oder Team unter Legal Hold steht.
+
+## Desktop-App {#desktop-codes}
+
+Nur die Laufzeit der Desktop-App löst diese Codes aus. Sie bedient ihr eigenes Fenster, daher erhält jeder andere Client bei allem außer den Health-Checks einen davon.
+
+| `code` | Status | Bedeutung | Was zu tun ist |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | Der `Host`-Header ist nicht der eigene Ursprung des Fensters, also `127.0.0.1` oder `localhost` auf dem Port der App. Eine DNS-Rebinding-Seite erhält diesen Code. | Verwenden Sie das Fenster der App. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | Die Anfrage hat kein Sitzungs-Cookie für diesen Start. Jeder Start erzeugt ein neues Token, daher scheitert auch ein Cookie aus einem früheren Start. | Verwenden Sie das Fenster der App, das sich bei jedem Start neu anmeldet. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Der Anmeldelink des Fensters enthielt ein falsches oder fehlendes Token. | Starten Sie die App neu. |
 
 ## Codes, die Clients nicht erhalten {#internal-codes}
 

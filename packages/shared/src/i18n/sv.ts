@@ -7756,4 +7756,224 @@ export const sv: TranslationKeys = {
       body: "Eftersom SnapOtter är självhostat har den som driver instansen full kontroll över all data. Du kan radera dina data när du vill genom att ta bort filer från servern eller radera databasen. Ingen data finns utanför din egen infrastruktur.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Konfigurera SnapOtter",
+      intro:
+        "SnapOtter körs helt på den här datorn. Först laddas körmiljön ned, cirka {download}. Installationen kräver {disk} ledigt diskutrymme.",
+      upgradeHeading: "Uppdatera SnapOtter",
+      upgradeIntro:
+        "Den här versionen av SnapOtter behöver en ny körmiljö, cirka {download}. Dina filer och inställningar finns kvar.",
+      ramShort:
+        "Den här datorn har mindre minne än vissa verktyg behöver. Textigenkänning (OCR) och de större AI-verktygen kanske inte fungerar.",
+      analytics: "Dela anonyma användnings- och kraschrapporter",
+      analyticsHint:
+        "Inga filnamn, filinnehåll eller personuppgifter skickas. Du kan ändra detta senare i Inställningar.",
+      start: "Starta installationen",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter visas som en Linux-distribution med namnet SnapOtter i Windows Terminal och Utforskaren. Det är väntat. Låt den vara kvar: den innehåller dina filer.",
+      aiOnCpu:
+        "På en Mac körs AI-verktygen på processorn, så de är långsammare än på ett grafikkort.",
+      timeMachine:
+        "SnapOtters VM-mapp är undantagen från Time Machine, så ditt bibliotek säkerhetskopieras inte heller. Ladda ner allt du vill behålla.",
+    },
+    steps: {
+      check: "Systemkontroll",
+      download: "Nedladdning",
+      unpack: "Uppackning",
+      start: "Start",
+    },
+    progress: {
+      checking: "Kontrollerar den här datorn",
+      downloaded: "{done} av {total}",
+      speed: "{speed}/s",
+      remaining: "Ungefär {time} kvar",
+      verifying: "Kontrollerar nedladdningen",
+      unpacking: "Packar upp",
+      starting: "Startar SnapOtter",
+      firstStart: "Första starten tar lite längre tid.",
+      stopping: "Stoppar SnapOtter",
+    },
+    features: {
+      privateTitle: "Dina filer stannar här",
+      privateBody: "Allt körs på den här datorn. Ingenting laddas upp till en server.",
+      toolsTitle: "Över 200 verktyg i en app",
+      toolsBody: "Bilder, PDF:er, video, ljud och dokument, utan något mer att installera.",
+      batchTitle: "Batchar och pipelines",
+      batchBody: "Kör ett verktyg på många filer eller koppla ihop verktyg i en pipeline.",
+      aiTitle: "AI-verktyg när du vill ha dem",
+      aiBody: "Lägg till bakgrundsborttagning, uppskalning och mer från Inställningar.",
+    },
+    prereq: {
+      sandboxTitle: "Engångsbehörighet krävs",
+      sandboxBody:
+        "Ubuntu begränsar sandlådan som håller SnapOtters filhantering åtskild från resten av datorn. SnapOtter kan lägga till en liten behörighet för den. Du får ange ditt lösenord en gång.",
+      sandboxAction: "Lägg till behörigheten",
+      sandboxWaiting: "Väntar på ditt lösenord",
+      sandboxDeclined: "Behörigheten lades inte till, så SnapOtter kan inte starta än.",
+      policyMissingTitle: "Sandlådebehörigheten saknas",
+      policyMissingBody:
+        "SnapOtter-paketet installerar den, men den är inte aktiv. Installera om paketet eller kör detta i en terminal:",
+      unsupportedArchTitle: "Den här datorn stöds inte än",
+      unsupportedArchBody: "SnapOtter för Linux kräver en 64-bitars Intel- eller AMD-processor.",
+      rebootTitle: "Starta om för att slutföra",
+      rebootBody:
+        "Starta om datorn och öppna sedan SnapOtter igen för att fortsätta installationen.",
+    },
+    windows: {
+      armTitle: "SnapOtter fungerar inte på Windows on Arm än",
+      armBody:
+        "Windows-appen kräver en x64-dator. WSL på Arm-datorer kör Arm-Linux, som inte kan köra SnapOtters körmiljö. Du kan fortfarande köra SnapOtter med Docker på en annan dator.",
+      oldWindowsTitle: "Uppdatera Windows för att köra SnapOtter",
+      oldWindowsBody:
+        "SnapOtter kräver Windows 10 version 2004 (version 19041) eller senare, eller Windows 11. Installera de senaste Windows-uppdateringarna och öppna sedan SnapOtter igen.",
+      wslMissingTitle: "SnapOtter behöver Windows-undersystem för Linux",
+      wslMissingBody:
+        "SnapOtter kör sina verktyg i WSL 2, som är en del av Windows. Installationen tar några minuter, ber om administratörsbehörighet och kräver en omstart. Dina filer stannar på den här datorn.",
+      wslInstallAction: "Installera WSL",
+      wslDeclined: "Inget ändrades eftersom behörighetsfrågan stängdes. Du kan försöka igen.",
+      wslUpdateTitle: "WSL behöver uppdateras",
+      wslUpdateBody:
+        "Den här datorn har en äldre version av WSL som SnapOtter inte kan använda. Uppdateringen tar en minut och ber om administratörsbehörighet.",
+      wslUpdateAction: "Uppdatera WSL",
+      working: "Arbetar. Det kan ta några minuter.",
+      rebootTitle: "Starta om för att slutföra installationen av WSL",
+      rebootBody:
+        "Windows behöver startas om innan WSL fungerar. SnapOtter öppnas igen när du har loggat in och fortsätter där det slutade.",
+      rebootAction: "Starta om nu",
+      rebootLater: "Senare",
+      incompleteTitle: "WSL är fortfarande inte klart",
+      incompleteBody:
+        "Windows har startats om, men WSL fungerar fortfarande inte. Öppna PowerShell som administratör och kör kommandot nedan. Starta om om Windows ber dig, och öppna sedan SnapOtter igen eller välj Kontrollera igen.",
+      virtTitle: "Slå på virtualisering för att köra SnapOtter",
+      virtBody:
+        "WSL 2 kräver hårdvaruvirtualisering, och den är avstängd på den här datorn. Starta om till datorns firmwareinställningar (ofta F2, F10, Del eller Esc direkt efter start) och slå på Intel Virtualization Technology (VT-x), AMD-V eller SVM Mode. Öppna sedan SnapOtter igen.",
+      virtFeatureHint:
+        'Om virtualisering redan är på öppnar du "Aktivera eller inaktivera Windows-funktioner" och markerar Plattform för virtuella datorer.',
+      forwardingTitle: "Vidarebefordran av localhost i WSL är avstängd",
+      forwardingBody:
+        "Din .wslconfig anger localhostForwarding=false, så det här fönstret når inte SnapOtter i WSL. Ändra inställningen i {path} så att den matchar raderna nedan, kör wsl --shutdown och välj sedan Kontrollera igen.",
+      memoryTitle: "WSL har mindre minne än OCR- och AI-verktygen behöver",
+      memoryBody:
+        "WSL kan använda {available} GB på den här datorn. OCR- och AI-verktygen behöver minst {needed} GB, så de kommer inte att fungera. Allt annat fungerar.",
+      memoryAction: "Låt WSL använda {suggested} GB",
+      memoryConsent:
+        "Jag förstår att detta startar om WSL, vilket stoppar mina andra Linux-distributioner och Docker Desktop en kort stund.",
+      memoryManual:
+        "Om du vill ändra det själv anger du memory= under [wsl2] i {path} och kör sedan wsl --shutdown.",
+      memoryContinue: "Fortsätt utan OCR och AI",
+      checkAgain: "Kontrollera igen",
+      failedTitle: "Konfigurationen av WSL blev inte klar",
+      failedBody:
+        "SnapOtter kunde inte slutföra konfigurationen av WSL. Försök igen. Om det fortsätter, kopiera diagnostiken och skicka den till oss.",
+    },
+    disk: {
+      lowTitle: "Inte tillräckligt med diskutrymme",
+      lowBody:
+        "SnapOtter behöver {needed} ledigt på den här disken och det finns {free}. Frigör utrymme och försök igen.",
+      stoppedBody:
+        "SnapOtter stoppades för att skydda dina filer: bara {free} återstår på den här disken. Frigör utrymme och försök igen.",
+      warnTitle: "Disken nästan full",
+      warnBody:
+        "Bara {free} återstår på den här disken. SnapOtter stoppas när mindre än 2 GB är ledigt, för att skydda dina filer.",
+    },
+    port: {
+      busyTitle: "Port {port} används",
+      busyBody:
+        "Ett annat program använder porten som SnapOtter behöver. Stäng det och försök igen, eller flytta SnapOtter till en annan port.",
+      useNew: "Använd en annan port",
+      useNewWarning:
+        "En ny port återställer inställningar som sparas i det här fönstret, till exempel tema, språk, sparade signaturer och redigerarens automatiska sparning.",
+    },
+    paused: {
+      title: "SnapOtter är pausat",
+      body: "SnapOtter pausades för att spara minne medan du var borta. Det startar igen när du kommer tillbaka till det här fönstret.",
+      resume: "Starta SnapOtter",
+    },
+    failure: {
+      title: "SnapOtter kunde inte starta",
+      downloadTitle: "Nedladdningen slutfördes inte",
+      verifyTitle: "Nedladdningen kunde inte verifieras",
+      extractTitle: "Körmiljön kunde inte packas upp",
+      healthTitle: "SnapOtter tar för lång tid att starta",
+      prereqTitle: "Behörigheten kunde inte läggas till",
+      crashedTitle: "SnapOtter stoppades oväntat",
+      shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
+      shellTooOldBody:
+        "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
+      body: "Försök igen. Om det fortsätter, kopiera diagnostiken och skicka den till oss.",
+      relaunchTitle: "Avsluta och öppna SnapOtter igen",
+      relaunchBody:
+        "SnapOtter kunde inte starta, och att försöka igen härifrån hjälper inte. Avsluta SnapOtter och öppna det på nytt. Om det fortsätter, skicka felkoden nedan till oss.",
+      code: "Felkod: {code}",
+      retry: "Försök igen",
+    },
+    diagnostics: {
+      title: "Diagnostik",
+      log: "Sista raderna i körmiljöns logg",
+      empty: "Körmiljön har inte skrivit något än.",
+      copy: "Kopiera diagnostik",
+      copied: "Kopierad",
+      repair: "Reparera körmiljön",
+      repairHint: "Laddar ned körmiljön igen. Dina filer och inställningar finns kvar.",
+      back: "Tillbaka till SnapOtter",
+    },
+    menu: {
+      quit: "Avsluta SnapOtter",
+      diagnostics: "Diagnostik",
+      about: "Om SnapOtter",
+      hide: "Göm SnapOtter",
+      hideOthers: "Göm övriga",
+      showAll: "Visa alla",
+      edit: "Redigera",
+      undo: "Ångra",
+      redo: "Gör om",
+      cut: "Klipp ut",
+      copy: "Kopiera",
+      paste: "Klistra in",
+      selectAll: "Markera alla",
+      window: "Fönster",
+      minimize: "Minimera",
+      zoom: "Zooma",
+      checkUpdates: "Sök efter uppdateringar…",
+      autoUpdates: "Sök efter uppdateringar automatiskt",
+    },
+    update: {
+      downloading: "Hämtar uppdatering…",
+      availableTitle: "Uppdatering tillgänglig",
+      availableBody:
+        "SnapOtter {version} finns. Du har {current}. Vill du hämta och installera den nu? SnapOtter startar om när det är klart.",
+      install: "Installera och starta om",
+      later: "Senare",
+      debBody:
+        "SnapOtter {version} finns. Du har {current}. Den här kopian installerades från ett .deb-paket, så hämta den nya versionen från nedladdningssidan.",
+      openDownloads: "Öppna nedladdningssidan",
+      currentTitle: "SnapOtter är uppdaterat",
+      currentBody: "SnapOtter {current} är den senaste versionen.",
+      unavailableTitle: "Uppdateringar är avstängda i det här bygget",
+      unavailableBody:
+        "Det här testbygget av SnapOtter kan inte installera uppdateringar. Hämta den senaste versionen från snapotter.com.",
+      checkFailedTitle: "Det gick inte att söka efter uppdateringar",
+      checkFailedBody:
+        "SnapOtter kunde inte nå uppdateringsservern. Kontrollera internetanslutningen och försök igen senare.",
+      failedTitle: "Uppdateringen installerades inte",
+      downloadFailedBody:
+        "Uppdateringen kunde inte hämtas eller verifieras. Inget har ändrats. Försök igen senare.",
+      installFailedBody: "SnapOtter startar om med den version du har nu.",
+      busyTitle: "SnapOtter arbetar fortfarande",
+      busyBody:
+        "Något pågår fortfarande, till exempel ett jobb, en uppladdning eller en nedladdning. Om du startar om nu avbryts det. Starta om ändå?",
+      restartAnyway: "Starta om ändå",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} min",
+    },
+  },
 } as const;

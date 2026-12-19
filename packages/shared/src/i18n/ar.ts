@@ -7739,4 +7739,221 @@ export const ar: TranslationKeys = {
       body: "لأن SnapOtter يعمل بالاستضافة الذاتية، يملك مشغّل المثيل تحكمًا كاملًا في جميع البيانات. يمكنك حذف بياناتك في أي وقت بإزالة الملفات من الخادم أو بحذف قاعدة البيانات. ولا توجد أي بيانات خارج بنيتك التحتية.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "إعداد SnapOtter",
+      intro:
+        "يعمل SnapOtter بالكامل على هذا الكمبيوتر. يبدأ بتنزيل بيئة التشغيل، حوالي {download}. يحتاج الإعداد إلى {disk} من مساحة القرص الفارغة.",
+      upgradeHeading: "تحديث SnapOtter",
+      upgradeIntro:
+        "يحتاج هذا الإصدار من SnapOtter إلى بيئة تشغيل جديدة، حوالي {download}. ستبقى ملفاتك وإعداداتك كما هي.",
+      ramShort:
+        "ذاكرة هذا الكمبيوتر أقل مما تحتاجه بعض الأدوات. قد لا تعمل أداة التعرّف على النص (OCR) وأدوات الذكاء الاصطناعي الأكبر.",
+      analytics: "مشاركة تقارير الاستخدام والأعطال دون الكشف عن الهوية",
+      analyticsHint:
+        "لا تُرسل أسماء الملفات أو محتواها أو أي بيانات شخصية. يمكنك تغيير ذلك لاحقًا من الإعدادات.",
+      start: "بدء الإعداد",
+    },
+    notes: {
+      wslDistro:
+        "يظهر SnapOtter كتوزيعة Linux باسم SnapOtter في Windows Terminal ومستكشف الملفات. هذا متوقع. اتركها في مكانها: فهي تحتوي على ملفاتك.",
+      aiOnCpu:
+        "على جهاز Mac، تعمل أدوات الذكاء الاصطناعي على المعالج، لذا فهي أبطأ مما هي عليه على بطاقة الرسومات.",
+      timeMachine:
+        "مجلد الجهاز الافتراضي الخاص بـ SnapOtter مستثنى من Time Machine، لذا لا يتم نسخ مكتبتك احتياطيًا أيضًا. نزّل أي شيء تريد الاحتفاظ به.",
+    },
+    steps: {
+      check: "فحص النظام",
+      download: "التنزيل",
+      unpack: "فك الضغط",
+      start: "التشغيل",
+    },
+    progress: {
+      checking: "جارٍ فحص هذا الكمبيوتر",
+      downloaded: "{done} من {total}",
+      speed: "{speed}/ث",
+      remaining: "يتبقى حوالي {time}",
+      verifying: "جارٍ التحقق من التنزيل",
+      unpacking: "جارٍ فك الضغط",
+      starting: "جارٍ تشغيل SnapOtter",
+      firstStart: "يستغرق التشغيل الأول وقتًا أطول قليلًا.",
+      stopping: "جارٍ إيقاف SnapOtter",
+    },
+    features: {
+      privateTitle: "ملفاتك تبقى هنا",
+      privateBody: "كل شيء يعمل على هذا الكمبيوتر. لا يُرفع أي شيء إلى خادم.",
+      toolsTitle: "أكثر من 200 أداة في تطبيق واحد",
+      toolsBody: "الصور وملفات PDF والفيديو والصوت والمستندات، دون الحاجة إلى تثبيت أي شيء آخر.",
+      batchTitle: "الدفعات وخطوط المعالجة",
+      batchBody: "شغّل أداة واحدة على ملفات كثيرة، أو اربط الأدوات في خط معالجة.",
+      aiTitle: "أدوات الذكاء الاصطناعي عند الحاجة",
+      aiBody: "أضف إزالة الخلفية والتكبير وغيرها من الإعدادات.",
+    },
+    prereq: {
+      sandboxTitle: "مطلوب إذن لمرة واحدة",
+      sandboxBody:
+        "يقيّد Ubuntu بيئة الحماية (sandbox) التي تفصل معالجة ملفات SnapOtter عن بقية جهازك. يمكن لـ SnapOtter إضافة إذن صغير لها. سيُطلب منك إدخال كلمة المرور مرة واحدة.",
+      sandboxAction: "إضافة الإذن",
+      sandboxWaiting: "بانتظار كلمة المرور",
+      sandboxDeclined: "لم تتم إضافة الإذن، لذا لا يستطيع SnapOtter العمل بعد.",
+      policyMissingTitle: "إذن بيئة الحماية مفقود",
+      policyMissingBody:
+        "تثبّته حزمة SnapOtter، لكنه غير مفعّل. أعد تثبيت الحزمة، أو شغّل هذا الأمر في الطرفية:",
+      unsupportedArchTitle: "هذا الكمبيوتر غير مدعوم بعد",
+      unsupportedArchBody: "يحتاج SnapOtter لنظام Linux إلى معالج Intel أو AMD بنظام 64 بت.",
+      rebootTitle: "أعد التشغيل للإنهاء",
+      rebootBody: "أعد تشغيل الكمبيوتر، ثم افتح SnapOtter مرة أخرى لمتابعة الإعداد.",
+    },
+    windows: {
+      armTitle: "لا يعمل SnapOtter على Windows on Arm بعد",
+      armBody:
+        "يحتاج تطبيق Windows إلى جهاز كمبيوتر x64. يشغّل WSL على أجهزة Arm نظام Linux لمعالجات Arm، ولا يمكنه تشغيل بيئة تشغيل SnapOtter. لا يزال بإمكانك تشغيل SnapOtter باستخدام Docker على جهاز كمبيوتر آخر.",
+      oldWindowsTitle: "حدّث Windows لتشغيل SnapOtter",
+      oldWindowsBody:
+        "يحتاج SnapOtter إلى Windows 10 الإصدار 2004 (البنية 19041) أو أحدث، أو Windows 11. ثبّت أحدث تحديثات Windows، ثم افتح SnapOtter مرة أخرى.",
+      wslMissingTitle: "يحتاج SnapOtter إلى نظام Windows الفرعي لـ Linux",
+      wslMissingBody:
+        "يشغّل SnapOtter أدواته داخل WSL 2، وهو جزء من Windows. يستغرق التثبيت بضع دقائق، ويطلب إذن المسؤول، ويحتاج إلى إعادة تشغيل. تبقى ملفاتك على هذا الكمبيوتر.",
+      wslInstallAction: "تثبيت WSL",
+      wslDeclined: "لم يتغير شيء لأن نافذة طلب الإذن أُغلقت. يمكنك المحاولة مرة أخرى.",
+      wslUpdateTitle: "يحتاج WSL إلى تحديث",
+      wslUpdateBody:
+        "يوجد على هذا الكمبيوتر إصدار قديم من WSL لا يستطيع SnapOtter استخدامه. يستغرق التحديث دقيقة تقريبًا ويطلب إذن المسؤول.",
+      wslUpdateAction: "تحديث WSL",
+      working: "جارٍ التنفيذ. قد يستغرق ذلك بضع دقائق.",
+      rebootTitle: "أعد التشغيل لإكمال تثبيت WSL",
+      rebootBody:
+        "يحتاج Windows إلى إعادة التشغيل قبل أن يعمل WSL. سيفتح SnapOtter مرة أخرى بعد تسجيل دخولك ويتابع من حيث توقف.",
+      rebootAction: "إعادة التشغيل الآن",
+      rebootLater: "لاحقًا",
+      incompleteTitle: "WSL ليس جاهزًا بعد",
+      incompleteBody:
+        "أُعيد تشغيل Windows، لكن WSL لا يزال لا يعمل. افتح PowerShell كمسؤول وشغّل الأمر أدناه. أعد التشغيل إذا طلب Windows ذلك، ثم افتح SnapOtter مرة أخرى أو اختر «التحقق مرة أخرى».",
+      virtTitle: "شغّل المحاكاة الافتراضية لتشغيل SnapOtter",
+      virtBody:
+        "يحتاج WSL 2 إلى المحاكاة الافتراضية للأجهزة، وهي متوقفة على هذا الكمبيوتر. أعد التشغيل وادخل إلى إعدادات البرنامج الثابت للكمبيوتر (غالبًا بالضغط على F2 أو F10 أو Del أو Esc فور التشغيل) وفعّل Intel Virtualization Technology (VT-x) أو AMD-V أو SVM Mode. ثم افتح SnapOtter مرة أخرى.",
+      virtFeatureHint:
+        "إذا كانت المحاكاة الافتراضية مفعّلة بالفعل، فافتح «تشغيل ميزات Windows أو إيقاف تشغيلها» وحدد «النظام الأساسي للجهاز الظاهري».",
+      forwardingTitle: "إعادة توجيه localhost في WSL متوقفة",
+      forwardingBody:
+        "يضبط ملف .wslconfig لديك localhostForwarding=false، لذلك لا تستطيع هذه النافذة الوصول إلى SnapOtter داخل WSL. في {path}، غيّر هذا الإعداد ليطابق الأسطر أدناه، وشغّل wsl --shutdown، ثم اختر «التحقق مرة أخرى».",
+      memoryTitle: "ذاكرة WSL أقل مما تحتاجه أدوات OCR والذكاء الاصطناعي",
+      memoryBody:
+        "يمكن لـ WSL استخدام {available} GB على هذا الكمبيوتر. تحتاج أدوات OCR والذكاء الاصطناعي إلى {needed} GB على الأقل، لذا لن تعمل. كل شيء آخر يعمل.",
+      memoryAction: "السماح لـ WSL باستخدام {suggested} GB",
+      memoryConsent:
+        "أفهم أن هذا يعيد تشغيل WSL، مما يوقف توزيعات Linux الأخرى لدي وDocker Desktop للحظات.",
+      memoryManual: "لتغييره بنفسك، اضبط memory= تحت [wsl2] في {path}، ثم شغّل wsl --shutdown.",
+      memoryContinue: "المتابعة بدون OCR والذكاء الاصطناعي",
+      checkAgain: "التحقق مرة أخرى",
+      failedTitle: "لم يكتمل إعداد WSL",
+      failedBody:
+        "تعذّر على SnapOtter إكمال إعداد WSL. حاول مرة أخرى. إذا تكرر ذلك، انسخ معلومات التشخيص وأرسلها إلينا.",
+    },
+    disk: {
+      lowTitle: "مساحة القرص غير كافية",
+      lowBody:
+        "يحتاج SnapOtter إلى {needed} فارغة على هذا القرص، والمتاح {free}. حرّر بعض المساحة ثم حاول مرة أخرى.",
+      stoppedBody:
+        "توقف SnapOtter لحماية ملفاتك: لم يتبقَّ على هذا القرص سوى {free}. حرّر بعض المساحة ثم حاول مرة أخرى.",
+      warnTitle: "القرص ممتلئ تقريبًا",
+      warnBody:
+        "لم يتبقَّ على هذا القرص سوى {free}. يتوقف SnapOtter عندما تقل المساحة الفارغة عن 2 GB، لحماية ملفاتك.",
+    },
+    port: {
+      busyTitle: "المنفذ {port} قيد الاستخدام",
+      busyBody:
+        "برنامج آخر يستخدم المنفذ الذي يحتاجه SnapOtter. أغلقه وحاول مرة أخرى، أو انقل SnapOtter إلى منفذ مختلف.",
+      useNew: "استخدام منفذ مختلف",
+      useNewWarning:
+        "يؤدي المنفذ الجديد إلى إعادة ضبط التفضيلات المحفوظة في هذه النافذة، مثل المظهر واللغة والتوقيعات المحفوظة والحفظ التلقائي للمحرر.",
+    },
+    paused: {
+      title: "SnapOtter متوقف مؤقتًا",
+      body: "أوقف SnapOtter نفسه مؤقتًا لتوفير الذاكرة أثناء غيابك. سيبدأ من جديد عند عودتك إلى هذه النافذة.",
+      resume: "تشغيل SnapOtter",
+    },
+    failure: {
+      title: "تعذّر تشغيل SnapOtter",
+      downloadTitle: "لم يكتمل التنزيل",
+      verifyTitle: "تعذّر التحقق من التنزيل",
+      extractTitle: "تعذّر فك ضغط بيئة التشغيل",
+      healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
+      prereqTitle: "تعذّرت إضافة الإذن",
+      crashedTitle: "توقّف SnapOtter بشكل غير متوقّع",
+      shellTooOldTitle: "حدّث SnapOtter للمتابعة",
+      shellTooOldBody:
+        "هذا الإصدار من SnapOtter أقدم من بيئة التشغيل التي يحتاجها. ثبّت أحدث إصدار من SnapOtter، ثم افتحه مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",
+      body: "حاول مرة أخرى. إذا تكرر ذلك، انسخ معلومات التشخيص وأرسلها إلينا.",
+      relaunchTitle: "أغلق SnapOtter ثم افتحه من جديد",
+      relaunchBody:
+        "تعذّر تشغيل SnapOtter، ولن تفيد إعادة المحاولة من هنا. أغلق SnapOtter ثم افتحه مرة أخرى. إذا تكرر ذلك، أرسل لنا رمز الخطأ أدناه.",
+      code: "رمز الخطأ: {code}",
+      retry: "إعادة المحاولة",
+    },
+    diagnostics: {
+      title: "التشخيص",
+      log: "آخر أسطر سجل بيئة التشغيل",
+      empty: "لم تكتب بيئة التشغيل أي شيء بعد.",
+      copy: "نسخ معلومات التشخيص",
+      copied: "تم النسخ",
+      repair: "إصلاح بيئة التشغيل",
+      repairHint: "ينزّل بيئة التشغيل مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",
+      back: "العودة إلى SnapOtter",
+    },
+    menu: {
+      quit: "إنهاء SnapOtter",
+      diagnostics: "التشخيص",
+      about: "حول SnapOtter",
+      hide: "إخفاء SnapOtter",
+      hideOthers: "إخفاء الآخرين",
+      showAll: "إظهار الكل",
+      edit: "تعديل",
+      undo: "تراجع",
+      redo: "إعادة",
+      cut: "قص",
+      copy: "نسخ",
+      paste: "لصق",
+      selectAll: "تحديد الكل",
+      window: "نافذة",
+      minimize: "تصغير",
+      zoom: "تكبير/تصغير",
+      checkUpdates: "التحقق من وجود تحديثات…",
+      autoUpdates: "التحقق من وجود تحديثات تلقائيًا",
+    },
+    update: {
+      downloading: "جارٍ تنزيل التحديث…",
+      availableTitle: "يتوفر تحديث",
+      availableBody:
+        "يتوفر SnapOtter {version}. لديك الإصدار {current}. هل تريد تنزيله وتثبيته الآن؟ يُعاد تشغيل SnapOtter عند الانتهاء.",
+      install: "التثبيت وإعادة التشغيل",
+      later: "لاحقًا",
+      debBody:
+        "يتوفر SnapOtter {version}. لديك الإصدار {current}. ثُبّتت هذه النسخة من حزمة .deb، لذا نزّل الإصدار الجديد من صفحة التنزيل.",
+      openDownloads: "فتح صفحة التنزيل",
+      currentTitle: "لديك أحدث إصدار",
+      currentBody: "SnapOtter {current} هو أحدث إصدار.",
+      unavailableTitle: "التحديثات متوقفة في هذا الإصدار",
+      unavailableBody:
+        "لا يمكن لإصدار الاختبار هذا من SnapOtter تثبيت التحديثات. نزّل أحدث إصدار من snapotter.com.",
+      checkFailedTitle: "تعذّر التحقق من وجود تحديثات",
+      checkFailedBody:
+        "تعذّر على SnapOtter الوصول إلى خادم التحديثات. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى لاحقًا.",
+      failedTitle: "لم يُثبَّت التحديث",
+      downloadFailedBody: "تعذّر تنزيل التحديث أو التحقق منه. لم يتغيّر شيء. حاول مرة أخرى لاحقًا.",
+      installFailedBody: "سيُعاد تشغيل SnapOtter بالإصدار الموجود لديك الآن.",
+      busyTitle: "لا يزال SnapOtter يعمل",
+      busyBody:
+        "لا يزال هناك شيء قيد التشغيل، مثل مهمة أو رفع أو تنزيل. إعادة التشغيل الآن ستوقفه. هل تريد إعادة التشغيل على أي حال؟",
+      restartAnyway: "إعادة التشغيل على أي حال",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} ث",
+      minutes: "{n} د",
+    },
+  },
 } as const;

@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: f46b3ba0bd68
+i18n_output_hash: c43275fa9b31
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Pour `VALIDATION_ERROR` sur un paramètre, `details` contient les problèmes de 
 | `SELF_LOCKOUT` | 400 | L'enregistrement de la liste d'autorisation bloquerait l'IP actuelle de l'appelant. | Ajoutez d'abord votre IP actuelle à la liste. |
 
 Les routes de purge RGPD renvoient un simple `CONFLICT` avec le statut 409 quand un utilisateur ou une équipe fait l'objet d'une conservation légale.
+
+## Application de bureau {#desktop-codes}
+
+Seul le runtime de l'application de bureau renvoie ces codes. Il sert sa propre fenêtre : tout autre client en reçoit donc un pour tout, sauf pour les contrôles de santé.
+
+| `code` | Statut | Signification | Que faire |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | L'en-tête `Host` n'est pas l'origine de la fenêtre elle-même, c'est-à-dire `127.0.0.1` ou `localhost` sur le port de l'application. Une page de DNS rebinding reçoit ce code. | Utilisez la fenêtre de l'application. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | La requête n'a pas de cookie de session pour ce lancement. Chaque lancement a un nouveau jeton, donc un cookie d'un lancement précédent échoue aussi. | Utilisez la fenêtre de l'application, qui se reconnecte à chaque lancement. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Le lien de connexion de la fenêtre contenait un jeton erroné ou absent. | Redémarrez l'application. |
 
 ## Codes que les clients ne reçoivent pas {#internal-codes}
 

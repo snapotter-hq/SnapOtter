@@ -63,4 +63,18 @@ describe("deployMode", () => {
     mockExistsSync.mockReturnValue(true);
     expect(deployMode()).toBe("embedded");
   });
+
+  it("returns desktop for the desktop app, which also boots through embedded mode", () => {
+    process.env.SNAPOTTER_DESKTOP = "1";
+    process.env.EMBEDDED_MODE = "1";
+    mockExistsSync.mockReturnValue(false);
+    expect(deployMode()).toBe("desktop");
+  });
+
+  it("ignores SNAPOTTER_DESKTOP values other than 1", () => {
+    process.env.SNAPOTTER_DESKTOP = "true";
+    process.env.EMBEDDED_MODE = "1";
+    mockExistsSync.mockReturnValue(false);
+    expect(deployMode()).toBe("embedded");
+  });
 });

@@ -146,6 +146,16 @@ describe("buildBeforeSend (api)", () => {
     expect(out.tags.instance_id).toBe("i1");
     expect(out.tags.secret_tag).toBeUndefined();
   });
+  it("keeps the desktop app's host tags, which instrument.ts sets from validated values", () => {
+    const tags = {
+      deploy_mode: "desktop",
+      host_os: "win32",
+      install_format: "exe-nsis",
+      runtime_backend: "wsl2",
+    };
+    const out = send(evt({ tags: { ...tags, secret_tag: "x" } }), {});
+    expect(out?.tags).toEqual(tags);
+  });
   it("keeps the job_age bucket reportError sets on job failures (#4662)", () => {
     const out = scrubbed(send, evt({ tags: { job_age: "lt_24h" } }), {});
     expect(out.tags.job_age).toBe("lt_24h");

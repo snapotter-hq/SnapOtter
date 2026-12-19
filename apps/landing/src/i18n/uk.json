@@ -448,6 +448,8 @@
   "nav.product": "Продукт",
   "nav.product.alternatives.desc": "проти CloudConvert, TinyPNG, Otter.ai",
   "nav.product.alternatives.label": "Альтернативи",
+  "nav.product.desktop.desc": "Windows, Mac і Linux, без Docker",
+  "nav.product.desktop.label": "Завантажити застосунок",
   "nav.product.developers.desc": "REST API, конвеєри, headless",
   "nav.product.developers.label": "Розробникам",
   "nav.product.selfHosted.desc": "Приватно, на вашій власній інфраструктурі",

@@ -7,6 +7,7 @@ import {
   nvidiaDeviceVisible,
 } from "@snapotter/shared";
 import { deployMode } from "./deploy-mode.js";
+import { desktopHostProperties } from "./desktop-host-info.js";
 
 // Facts about the running instance, shipped once at boot as the
 // `instance_started` analytics event. Returning the shared event-property type
@@ -25,5 +26,6 @@ export function gatherSystemProperties(): InstanceStartedProperties {
     deploy_mode: deployMode(),
     gpu_present: !gpuDisabledByEnv(process.env) && nvidiaDeviceVisible(existsSync),
     app_version: APP_VERSION,
+    ...desktopHostProperties(),
   };
 }

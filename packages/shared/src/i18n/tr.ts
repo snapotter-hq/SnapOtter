@@ -7764,4 +7764,225 @@ export const tr: TranslationKeys = {
       body: "SnapOtter kendi sunucunuzda barındırıldığı için tüm veriler üzerindeki tam denetim, örneği işleten kişidedir. Sunucudaki dosyaları kaldırarak veya veritabanını silerek verilerinizi istediğiniz zaman silebilirsiniz. Altyapınızın dışında hiçbir veri bulunmaz.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter'ı kur",
+      intro:
+        "SnapOtter tamamen bu bilgisayarda çalışır. Önce çalışma ortamını indirir, yaklaşık {download}. Kurulum için {disk} boş disk alanı gerekir.",
+      upgradeHeading: "SnapOtter'ı güncelle",
+      upgradeIntro:
+        "SnapOtter'ın bu sürümü yeni bir çalışma ortamı gerektiriyor, yaklaşık {download}. Dosyalarınız ve ayarlarınız korunur.",
+      ramShort:
+        "Bu bilgisayarın belleği, bazı araçların gerektirdiğinden az. Metin tanıma (OCR) ve daha büyük yapay zeka araçları çalışmayabilir.",
+      analytics: "Anonim kullanım ve çökme raporlarını paylaş",
+      analyticsHint:
+        "Dosya adları, dosya içerikleri veya kişisel bilgiler gönderilmez. Bunu daha sonra Ayarlar'dan değiştirebilirsiniz.",
+      start: "Kurulumu başlat",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter, Windows Terminal'de ve Dosya Gezgini'nde SnapOtter adlı bir Linux dağıtımı olarak görünür. Bu beklenen bir durumdur. Kaldırmayın: dosyalarınızı tutar.",
+      aiOnCpu:
+        "Mac'te yapay zekâ araçları işlemcide çalışır, bu yüzden ekran kartına göre daha yavaştır.",
+      timeMachine:
+        "SnapOtter'ın VM klasörü Time Machine'den hariç tutulur, bu yüzden kitaplığınız da yedeklenmez. Saklamak istediğiniz her şeyi indirin.",
+    },
+    steps: {
+      check: "Sistem denetimi",
+      download: "İndirme",
+      unpack: "Açma",
+      start: "Başlatma",
+    },
+    progress: {
+      checking: "Bu bilgisayar denetleniyor",
+      downloaded: "{done} / {total}",
+      speed: "{speed}/sn",
+      remaining: "Yaklaşık {time} kaldı",
+      verifying: "İndirme doğrulanıyor",
+      unpacking: "Açılıyor",
+      starting: "SnapOtter başlatılıyor",
+      firstStart: "İlk başlatma biraz daha uzun sürer.",
+      stopping: "SnapOtter durduruluyor",
+    },
+    features: {
+      privateTitle: "Dosyalarınız burada kalır",
+      privateBody: "Her şey bu bilgisayarda çalışır. Hiçbir şey sunucuya yüklenmez.",
+      toolsTitle: "Tek uygulamada 200'den fazla araç",
+      toolsBody: "Görseller, PDF'ler, video, ses ve belgeler; başka bir şey kurmanıza gerek yok.",
+      batchTitle: "Toplu işlemler ve işlem hatları",
+      batchBody:
+        "Bir aracı birçok dosyada çalıştırın ya da araçları bir işlem hattında zincirleyin.",
+      aiTitle: "İstediğinizde yapay zeka araçları",
+      aiBody: "Arka plan kaldırma, büyütme ve daha fazlasını Ayarlar'dan ekleyin.",
+    },
+    prereq: {
+      sandboxTitle: "Bir defalık izin gerekiyor",
+      sandboxBody:
+        "Ubuntu, SnapOtter'ın dosya işlemesini bilgisayarınızın geri kalanından ayıran korumalı alanı kısıtlar. SnapOtter bunun için küçük bir izin ekleyebilir. Parolanız bir kez istenecek.",
+      sandboxAction: "İzni ekle",
+      sandboxWaiting: "Parolanız bekleniyor",
+      sandboxDeclined: "İzin eklenmedi, bu yüzden SnapOtter henüz başlayamıyor.",
+      policyMissingTitle: "Korumalı alan izni eksik",
+      policyMissingBody:
+        "SnapOtter paketi bunu kurar ancak etkin değil. Paketi yeniden kurun veya bir terminalde şunu çalıştırın:",
+      unsupportedArchTitle: "Bu bilgisayar henüz desteklenmiyor",
+      unsupportedArchBody: "Linux için SnapOtter, 64 bit Intel veya AMD işlemci gerektirir.",
+      rebootTitle: "Tamamlamak için yeniden başlatın",
+      rebootBody:
+        "Bilgisayarınızı yeniden başlatın, ardından kuruluma devam etmek için SnapOtter'ı tekrar açın.",
+    },
+    windows: {
+      armTitle: "SnapOtter henüz Windows on Arm'da çalışmıyor",
+      armBody:
+        "Windows uygulaması x64 bir bilgisayar gerektirir. Arm bilgisayarlarda WSL, Arm Linux çalıştırır ve SnapOtter'ın çalışma ortamı bunun üzerinde çalışamaz. SnapOtter'ı yine de başka bir bilgisayarda Docker ile kullanabilirsiniz.",
+      oldWindowsTitle: "SnapOtter için Windows'u güncelleyin",
+      oldWindowsBody:
+        "SnapOtter, Windows 10 sürüm 2004 (derleme 19041) veya üstünü ya da Windows 11'i gerektirir. En son Windows güncelleştirmelerini yükleyin, ardından SnapOtter'ı tekrar açın.",
+      wslMissingTitle: "SnapOtter, Linux için Windows Alt Sistemi'ne ihtiyaç duyuyor",
+      wslMissingBody:
+        "SnapOtter araçlarını Windows'un bir parçası olan WSL 2 içinde çalıştırır. Kurulum birkaç dakika sürer, yönetici izni ister ve yeniden başlatma gerektirir. Dosyalarınız bu bilgisayarda kalır.",
+      wslInstallAction: "WSL'yi yükle",
+      wslDeclined: "İzin penceresi kapatıldığı için hiçbir şey değişmedi. Tekrar deneyebilirsiniz.",
+      wslUpdateTitle: "WSL'nin güncellenmesi gerekiyor",
+      wslUpdateBody:
+        "Bu bilgisayarda SnapOtter'ın kullanamadığı eski bir WSL sürümü var. Güncelleme bir dakika sürer ve yönetici izni ister.",
+      wslUpdateAction: "WSL'yi güncelle",
+      working: "İşlem sürüyor. Bu birkaç dakika sürebilir.",
+      rebootTitle: "WSL kurulumunu bitirmek için yeniden başlatın",
+      rebootBody:
+        "WSL'nin çalışması için Windows'un yeniden başlatılması gerekiyor. SnapOtter oturum açtıktan sonra yeniden açılır ve kaldığı yerden devam eder.",
+      rebootAction: "Şimdi yeniden başlat",
+      rebootLater: "Daha sonra",
+      incompleteTitle: "WSL hâlâ hazır değil",
+      incompleteBody:
+        "Windows yeniden başladı ama WSL hâlâ çalışmıyor. PowerShell'i yönetici olarak açın ve aşağıdaki komutu çalıştırın. Windows isterse yeniden başlatın, ardından SnapOtter'ı tekrar açın veya Tekrar kontrol et'i seçin.",
+      virtTitle: "SnapOtter için sanallaştırmayı açın",
+      virtBody:
+        "WSL 2 donanım sanallaştırması gerektirir ve bu bilgisayarda kapalı. Bilgisayarınızın üretici yazılımı ayarlarına girerek yeniden başlatın (genellikle açılıştan hemen sonra F2, F10, Del veya Esc) ve Intel Virtualization Technology (VT-x), AMD-V veya SVM Mode'u açın. Ardından SnapOtter'ı tekrar açın.",
+      virtFeatureHint:
+        'Sanallaştırma zaten açıksa "Windows özelliklerini aç veya kapat" penceresini açın ve Sanal Makine Platformu\'nu işaretleyin.',
+      forwardingTitle: "WSL localhost yönlendirmesi kapalı",
+      forwardingBody:
+        ".wslconfig dosyanız localhostForwarding=false olarak ayarlı, bu yüzden bu pencere WSL içindeki SnapOtter'a ulaşamıyor. {path} dosyasında bu ayarı aşağıdaki satırlarla aynı olacak şekilde değiştirin, wsl --shutdown komutunu çalıştırın, ardından Tekrar kontrol et'i seçin.",
+      memoryTitle: "WSL'nin belleği OCR ve yapay zeka araçlarının ihtiyacından az",
+      memoryBody:
+        "WSL bu bilgisayarda {available} GB kullanabiliyor. OCR ve yapay zeka araçları en az {needed} GB gerektirdiği için çalışmayacak. Geri kalan her şey çalışır.",
+      memoryAction: "WSL'nin {suggested} GB kullanmasına izin ver",
+      memoryConsent:
+        "Bunun WSL'yi yeniden başlatacağını ve diğer Linux dağıtımlarımla Docker Desktop'ı kısa bir süre durduracağını anlıyorum.",
+      memoryManual:
+        "Kendiniz değiştirmek için {path} dosyasında [wsl2] altında memory= değerini ayarlayın, ardından wsl --shutdown komutunu çalıştırın.",
+      memoryContinue: "OCR ve yapay zeka olmadan devam et",
+      checkAgain: "Tekrar kontrol et",
+      failedTitle: "WSL kurulumu tamamlanmadı",
+      failedBody:
+        "SnapOtter, WSL kurulumunu tamamlayamadı. Tekrar deneyin. Sorun sürerse tanılama bilgilerini kopyalayıp bize gönderin.",
+    },
+    disk: {
+      lowTitle: "Yeterli disk alanı yok",
+      lowBody:
+        "SnapOtter'ın bu diskte {needed} boş alana ihtiyacı var, mevcut alan {free}. Biraz yer açıp tekrar deneyin.",
+      stoppedBody:
+        "SnapOtter dosyalarınızı korumak için durdu: bu diskte yalnızca {free} kaldı. Biraz yer açıp tekrar deneyin.",
+      warnTitle: "Disk neredeyse dolu",
+      warnBody:
+        "Bu diskte yalnızca {free} kaldı. SnapOtter, dosyalarınızı korumak için 2 GB'tan az boş alan kaldığında durur.",
+    },
+    port: {
+      busyTitle: "{port} numaralı bağlantı noktası kullanımda",
+      busyBody:
+        "Başka bir program SnapOtter'ın ihtiyaç duyduğu bağlantı noktasını kullanıyor. Programı kapatıp tekrar deneyin veya SnapOtter'ı farklı bir bağlantı noktasına taşıyın.",
+      useNew: "Farklı bir bağlantı noktası kullan",
+      useNewWarning:
+        "Yeni bir bağlantı noktası, bu pencerede tutulan tercihleri sıfırlar; örneğin tema, dil, kayıtlı imzalar ve düzenleyicinin otomatik kaydı.",
+    },
+    paused: {
+      title: "SnapOtter duraklatıldı",
+      body: "SnapOtter, siz yokken bellekten tasarruf etmek için duraklatıldı. Bu pencereye döndüğünüzde yeniden başlar.",
+      resume: "SnapOtter'ı başlat",
+    },
+    failure: {
+      title: "SnapOtter başlatılamadı",
+      downloadTitle: "İndirme tamamlanmadı",
+      verifyTitle: "İndirme doğrulanamadı",
+      extractTitle: "Çalışma ortamı açılamadı",
+      healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
+      prereqTitle: "İzin eklenemedi",
+      crashedTitle: "SnapOtter beklenmedik şekilde durdu",
+      shellTooOldTitle: "Devam etmek için SnapOtter'ı güncelleyin",
+      shellTooOldBody:
+        "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",
+      body: "Tekrar deneyin. Sorun sürerse tanılama bilgilerini kopyalayıp bize gönderin.",
+      relaunchTitle: "SnapOtter'ı kapatıp yeniden açın",
+      relaunchBody:
+        "SnapOtter başlatılamadı ve buradan yeniden denemek işe yaramaz. SnapOtter'ı kapatıp tekrar açın. Sorun sürerse aşağıdaki hata kodunu bize gönderin.",
+      code: "Hata kodu: {code}",
+      retry: "Tekrar dene",
+    },
+    diagnostics: {
+      title: "Tanılama",
+      log: "Çalışma ortamı günlüğünün son satırları",
+      empty: "Çalışma ortamı henüz bir şey yazmadı.",
+      copy: "Tanılama bilgilerini kopyala",
+      copied: "Kopyalandı",
+      repair: "Çalışma ortamını onar",
+      repairHint: "Çalışma ortamını yeniden indirir. Dosyalarınız ve ayarlarınız korunur.",
+      back: "SnapOtter'a dön",
+    },
+    menu: {
+      quit: "SnapOtter'dan çık",
+      diagnostics: "Tanılama",
+      about: "SnapOtter Hakkında",
+      hide: "SnapOtter'ı Gizle",
+      hideOthers: "Diğerlerini Gizle",
+      showAll: "Tümünü Göster",
+      edit: "Düzenle",
+      undo: "Geri Al",
+      redo: "Yinele",
+      cut: "Kes",
+      copy: "Kopyala",
+      paste: "Yapıştır",
+      selectAll: "Tümünü Seç",
+      window: "Pencere",
+      minimize: "Küçült",
+      zoom: "Yakınlaştır",
+      checkUpdates: "Güncellemeleri denetle…",
+      autoUpdates: "Güncellemeleri otomatik denetle",
+    },
+    update: {
+      downloading: "Güncelleme indiriliyor…",
+      availableTitle: "Güncelleme var",
+      availableBody:
+        "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Şimdi indirilip yüklensin mi? SnapOtter iş bitince yeniden başlar.",
+      install: "Yükle ve yeniden başlat",
+      later: "Daha sonra",
+      debBody:
+        "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Bu kopya bir .deb paketinden yüklendi, bu yüzden yeni sürümü indirme sayfasından alın.",
+      openDownloads: "İndirme sayfasını aç",
+      currentTitle: "SnapOtter güncel",
+      currentBody: "SnapOtter {current} en yeni sürüm.",
+      unavailableTitle: "Bu derlemede güncellemeler kapalı",
+      unavailableBody:
+        "SnapOtter'ın bu test derlemesi güncelleme yükleyemez. En son sürümü snapotter.com adresinden indirin.",
+      checkFailedTitle: "Güncellemeler denetlenemedi",
+      checkFailedBody:
+        "SnapOtter güncelleme sunucusuna ulaşamadı. İnternet bağlantınızı kontrol edip daha sonra tekrar deneyin.",
+      failedTitle: "Güncelleme yüklenmedi",
+      downloadFailedBody:
+        "Güncelleme indirilemedi veya doğrulanamadı. Hiçbir şey değiştirilmedi. Daha sonra tekrar deneyin.",
+      installFailedBody: "SnapOtter şu anki sürümünüzle yeniden başlayacak.",
+      busyTitle: "SnapOtter hâlâ çalışıyor",
+      busyBody:
+        "Bir iş, yükleme veya indirme gibi bir işlem hâlâ sürüyor. Şimdi yeniden başlatmak bunu durdurur. Yine de yeniden başlatılsın mı?",
+      restartAnyway: "Yine de yeniden başlat",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} sn",
+      minutes: "{n} dk",
+    },
+  },
 } as const;

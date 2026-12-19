@@ -1,6 +1,7 @@
 import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 import { resolvePlaywrightRun } from "../playwright-run.js";
+import { desktopSession, desktopStorageState } from "./lib/desktop-session.js";
 
 // QA sweep config: drives the isolated QA Docker container (auth off) with REAL
 // Google Chrome (channel "chrome") so proprietary codecs (H.264/AAC/MP3) decode
@@ -11,6 +12,10 @@ import { resolvePlaywrightRun } from "../playwright-run.js";
 
 const QA_BASE_URL = process.env.QA_BASE_URL || "http://localhost:13499";
 const repoRoot = path.join(__dirname, "..", "..");
+// Against a desktop app (tests/qa/desktop-run.sh): the window's session cookie.
+const desktop = desktopSession();
+// The fleet hosts without Google Chrome set QA_BROWSER_CHANNEL= to use the bundled Chromium.
+const channel = process.env.QA_BROWSER_CHANNEL ?? "chrome";
 const { runRoot } = resolvePlaywrightRun(repoRoot, "production-qa");
 
 export default defineConfig({
@@ -32,6 +37,7 @@ export default defineConfig({
   outputDir: path.join(runRoot, "playwright-output"),
   use: {
     baseURL: QA_BASE_URL,
+    ...(desktop && { storageState: desktopStorageState(QA_BASE_URL, desktop) }),
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
     video: "off",
@@ -41,7 +47,7 @@ export default defineConfig({
   projects: [
     {
       name: "qa-chrome",
-      use: { ...devices["Desktop Chrome"], channel: "chrome" },
+      use: { ...devices["Desktop Chrome"], ...(channel && { channel }) },
     },
   ],
 });

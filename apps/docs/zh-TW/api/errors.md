@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 92fc25a7ade4
+i18n_output_hash: 34c3f5e57358
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `SELF_LOCKOUT` | 400 | 儲存允許清單會封鎖呼叫者目前的 IP。 | 請先將您目前的 IP 加入清單。 |
 
 GDPR 清除路由在使用者或團隊處於法律保全狀態時，會回傳一般的 `CONFLICT`，狀態碼為 409。
+
+## 桌面應用程式 {#desktop-codes}
+
+只有桌面應用程式的執行環境會回傳這些代碼。它只為自己的視窗提供服務，因此除健康檢查外，其他任何用戶端的請求都會收到其中之一。
+
+| `code` | 狀態碼 | 說明 | 處理方式 |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | `Host` 標頭不是視窗自身的來源，即應用程式連接埠上的 `127.0.0.1` 或 `localhost`。DNS rebinding 頁面會收到此代碼。 | 請使用應用程式的視窗。 |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | 請求沒有本次啟動的工作階段 Cookie。每次啟動都會產生新的權杖，因此先前啟動留下的 Cookie 同樣會失敗。 | 請使用應用程式的視窗，它會在每次啟動時重新登入。 |
+| `DESKTOP_TOKEN_INVALID` | 403 | 視窗的登入連結攜帶的權杖有誤或缺漏。 | 請重新啟動應用程式。 |
 
 ## 用戶端不會收到的代碼 {#internal-codes}
 

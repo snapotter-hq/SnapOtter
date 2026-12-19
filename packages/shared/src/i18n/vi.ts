@@ -7710,4 +7710,223 @@ export const vi: TranslationKeys = {
       body: "Vì SnapOtter là phần mềm tự lưu trữ nên người vận hành phiên bản có toàn quyền kiểm soát mọi dữ liệu. Bạn có thể xóa dữ liệu của mình bất cứ lúc nào bằng cách xóa tệp khỏi máy chủ hoặc xóa cơ sở dữ liệu. Không có dữ liệu nào tồn tại bên ngoài hạ tầng của bạn.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "Thiết lập SnapOtter",
+      intro:
+        "SnapOtter chạy hoàn toàn trên máy tính này. Trước tiên, nó tải môi trường chạy, khoảng {download}. Việc thiết lập cần {disk} dung lượng đĩa trống.",
+      upgradeHeading: "Cập nhật SnapOtter",
+      upgradeIntro:
+        "Phiên bản SnapOtter này cần môi trường chạy mới, khoảng {download}. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      ramShort:
+        "Máy tính này có ít bộ nhớ hơn mức một số công cụ cần. Nhận dạng văn bản (OCR) và các công cụ AI lớn hơn có thể không chạy được.",
+      analytics: "Chia sẻ báo cáo sử dụng và sự cố ẩn danh",
+      analyticsHint:
+        "Không gửi tên tệp, nội dung tệp hay thông tin cá nhân. Bạn có thể thay đổi điều này sau trong Cài đặt.",
+      start: "Bắt đầu thiết lập",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter xuất hiện dưới dạng một bản phân phối Linux tên là SnapOtter trong Windows Terminal và File Explorer. Điều này là bình thường. Hãy giữ nguyên: nó chứa các tệp của bạn.",
+      aiOnCpu:
+        "Trên máy Mac, các công cụ AI chạy trên bộ xử lý nên chậm hơn so với chạy trên card đồ họa.",
+      timeMachine:
+        "Thư mục VM của SnapOtter bị loại khỏi Time Machine nên thư viện của bạn cũng không được sao lưu. Hãy tải xuống mọi thứ bạn muốn giữ lại.",
+    },
+    steps: {
+      check: "Kiểm tra hệ thống",
+      download: "Tải xuống",
+      unpack: "Giải nén",
+      start: "Khởi động",
+    },
+    progress: {
+      checking: "Đang kiểm tra máy tính này",
+      downloaded: "{done} trên {total}",
+      speed: "{speed}/giây",
+      remaining: "Còn khoảng {time}",
+      verifying: "Đang kiểm tra bản tải xuống",
+      unpacking: "Đang giải nén",
+      starting: "Đang khởi động SnapOtter",
+      firstStart: "Lần khởi động đầu tiên sẽ lâu hơn một chút.",
+      stopping: "Đang dừng SnapOtter",
+    },
+    features: {
+      privateTitle: "Tệp của bạn ở lại đây",
+      privateBody: "Mọi thứ chạy trên máy tính này. Không có gì được tải lên máy chủ.",
+      toolsTitle: "Hơn 200 công cụ trong một ứng dụng",
+      toolsBody: "Ảnh, PDF, video, âm thanh và tài liệu, không cần cài thêm gì khác.",
+      batchTitle: "Xử lý hàng loạt và pipeline",
+      batchBody: "Chạy một công cụ trên nhiều tệp, hoặc nối các công cụ thành một pipeline.",
+      aiTitle: "Công cụ AI khi bạn cần",
+      aiBody: "Thêm công cụ xóa nền, phóng to ảnh và nhiều hơn nữa từ Cài đặt.",
+    },
+    prereq: {
+      sandboxTitle: "Cần cấp quyền một lần",
+      sandboxBody:
+        "Ubuntu giới hạn sandbox giúp tách việc xử lý tệp của SnapOtter khỏi phần còn lại của máy tính. SnapOtter có thể thêm một quyền nhỏ cho việc này. Bạn sẽ được hỏi mật khẩu một lần.",
+      sandboxAction: "Thêm quyền",
+      sandboxWaiting: "Đang chờ mật khẩu của bạn",
+      sandboxDeclined: "Quyền chưa được thêm nên SnapOtter chưa thể khởi động.",
+      policyMissingTitle: "Thiếu quyền cho sandbox",
+      policyMissingBody:
+        "Gói SnapOtter có cài quyền này nhưng nó chưa hoạt động. Hãy cài lại gói hoặc chạy lệnh sau trong terminal:",
+      unsupportedArchTitle: "Máy tính này chưa được hỗ trợ",
+      unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
+      rebootTitle: "Khởi động lại để hoàn tất",
+      rebootBody: "Hãy khởi động lại máy tính, sau đó mở lại SnapOtter để tiếp tục thiết lập.",
+    },
+    windows: {
+      armTitle: "SnapOtter chưa chạy được trên Windows on Arm",
+      armBody:
+        "Ứng dụng Windows cần một máy tính x64. WSL trên máy tính Arm chạy Linux cho Arm, nên không thể chạy môi trường chạy của SnapOtter. Bạn vẫn có thể chạy SnapOtter bằng Docker trên một máy tính khác.",
+      oldWindowsTitle: "Hãy cập nhật Windows để chạy SnapOtter",
+      oldWindowsBody:
+        "SnapOtter cần Windows 10 phiên bản 2004 (bản dựng 19041) trở lên, hoặc Windows 11. Hãy cài các bản cập nhật Windows mới nhất, sau đó mở lại SnapOtter.",
+      wslMissingTitle: "SnapOtter cần Hệ thống con Windows dành cho Linux",
+      wslMissingBody:
+        "SnapOtter chạy các công cụ bên trong WSL 2, một phần của Windows. Việc cài đặt mất vài phút, cần quyền quản trị viên và phải khởi động lại. Tệp của bạn vẫn ở trên máy tính này.",
+      wslInstallAction: "Cài đặt WSL",
+      wslDeclined: "Không có gì thay đổi vì hộp thoại cấp quyền đã bị đóng. Bạn có thể thử lại.",
+      wslUpdateTitle: "WSL cần được cập nhật",
+      wslUpdateBody:
+        "Máy tính này có phiên bản WSL cũ mà SnapOtter không dùng được. Việc cập nhật mất khoảng một phút và cần quyền quản trị viên.",
+      wslUpdateAction: "Cập nhật WSL",
+      working: "Đang xử lý. Việc này có thể mất vài phút.",
+      rebootTitle: "Khởi động lại để hoàn tất cài đặt WSL",
+      rebootBody:
+        "Windows cần khởi động lại thì WSL mới hoạt động. SnapOtter sẽ mở lại sau khi bạn đăng nhập và tiếp tục từ chỗ đã dừng.",
+      rebootAction: "Khởi động lại ngay",
+      rebootLater: "Để sau",
+      incompleteTitle: "WSL vẫn chưa sẵn sàng",
+      incompleteBody:
+        "Windows đã khởi động lại nhưng WSL vẫn chưa hoạt động. Hãy mở PowerShell với quyền quản trị viên và chạy lệnh bên dưới. Khởi động lại nếu Windows yêu cầu, sau đó mở lại SnapOtter hoặc chọn Kiểm tra lại.",
+      virtTitle: "Hãy bật ảo hóa để chạy SnapOtter",
+      virtBody:
+        "WSL 2 cần ảo hóa phần cứng, và tính năng này đang tắt trên máy tính này. Hãy khởi động lại vào phần cài đặt firmware của máy (thường là F2, F10, Del hoặc Esc ngay sau khi bật máy) và bật Intel Virtualization Technology (VT-x), AMD-V hoặc SVM Mode. Sau đó mở lại SnapOtter.",
+      virtFeatureHint:
+        'Nếu ảo hóa đã bật, hãy mở "Bật hoặc tắt tính năng Windows" và chọn Nền tảng Máy Ảo.',
+      forwardingTitle: "Chuyển tiếp localhost của WSL đang tắt",
+      forwardingBody:
+        "Tệp .wslconfig của bạn đặt localhostForwarding=false, nên cửa sổ này không kết nối được với SnapOtter bên trong WSL. Trong {path}, hãy sửa thiết lập đó cho khớp với các dòng bên dưới, chạy wsl --shutdown, rồi chọn Kiểm tra lại.",
+      memoryTitle: "WSL có ít bộ nhớ hơn mức các công cụ OCR và AI cần",
+      memoryBody:
+        "WSL có thể dùng {available} GB trên máy tính này. Các công cụ OCR và AI cần ít nhất {needed} GB, nên chúng sẽ không chạy. Mọi thứ khác vẫn hoạt động.",
+      memoryAction: "Cho phép WSL dùng {suggested} GB",
+      memoryConsent:
+        "Tôi hiểu việc này sẽ khởi động lại WSL, làm các bản phân phối Linux khác của tôi và Docker Desktop dừng trong chốc lát.",
+      memoryManual:
+        "Để tự thay đổi, hãy đặt memory= trong mục [wsl2] của {path}, sau đó chạy wsl --shutdown.",
+      memoryContinue: "Tiếp tục mà không có OCR và AI",
+      checkAgain: "Kiểm tra lại",
+      failedTitle: "Chưa thiết lập xong WSL",
+      failedBody:
+        "SnapOtter không thể hoàn tất việc thiết lập WSL. Hãy thử lại. Nếu vẫn lặp lại, hãy sao chép thông tin chẩn đoán và gửi cho chúng tôi.",
+    },
+    disk: {
+      lowTitle: "Không đủ dung lượng đĩa",
+      lowBody:
+        "SnapOtter cần {needed} trống trên đĩa này nhưng chỉ có {free}. Hãy giải phóng bớt dung lượng rồi thử lại.",
+      stoppedBody:
+        "SnapOtter đã dừng để bảo vệ tệp của bạn: đĩa này chỉ còn {free}. Hãy giải phóng bớt dung lượng rồi thử lại.",
+      warnTitle: "Đĩa gần đầy",
+      warnBody:
+        "Đĩa này chỉ còn {free}. SnapOtter sẽ dừng khi dung lượng trống dưới 2 GB để bảo vệ tệp của bạn.",
+    },
+    port: {
+      busyTitle: "Cổng {port} đang được sử dụng",
+      busyBody:
+        "Một chương trình khác đang dùng cổng mà SnapOtter cần. Hãy đóng nó rồi thử lại, hoặc chuyển SnapOtter sang cổng khác.",
+      useNew: "Dùng cổng khác",
+      useNewWarning:
+        "Đổi cổng sẽ đặt lại các tùy chọn lưu trong cửa sổ này, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.",
+    },
+    paused: {
+      title: "SnapOtter đang tạm dừng",
+      body: "SnapOtter đã tạm dừng để tiết kiệm bộ nhớ khi bạn không dùng. Ứng dụng sẽ khởi động lại khi bạn quay lại cửa sổ này.",
+      resume: "Khởi động SnapOtter",
+    },
+    failure: {
+      title: "SnapOtter không thể khởi động",
+      downloadTitle: "Quá trình tải xuống chưa hoàn tất",
+      verifyTitle: "Không thể xác minh bản tải xuống",
+      extractTitle: "Không thể giải nén môi trường chạy",
+      healthTitle: "SnapOtter khởi động quá lâu",
+      prereqTitle: "Không thể thêm quyền",
+      crashedTitle: "SnapOtter đã dừng đột ngột",
+      shellTooOldTitle: "Cập nhật SnapOtter để tiếp tục",
+      shellTooOldBody:
+        "Phiên bản SnapOtter này quá cũ so với môi trường chạy của nó. Hãy cài đặt phiên bản SnapOtter mới nhất, rồi mở lại. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      body: "Hãy thử lại. Nếu vẫn lặp lại, hãy sao chép thông tin chẩn đoán và gửi cho chúng tôi.",
+      relaunchTitle: "Thoát và mở lại SnapOtter",
+      relaunchBody:
+        "SnapOtter không khởi động được, và thử lại từ đây sẽ không giúp ích. Hãy thoát SnapOtter rồi mở lại. Nếu vẫn lặp lại, hãy gửi cho chúng tôi mã lỗi bên dưới.",
+      code: "Mã lỗi: {code}",
+      retry: "Thử lại",
+    },
+    diagnostics: {
+      title: "Chẩn đoán",
+      log: "Các dòng cuối của nhật ký môi trường chạy",
+      empty: "Môi trường chạy chưa ghi gì.",
+      copy: "Sao chép thông tin chẩn đoán",
+      copied: "Đã sao chép",
+      repair: "Sửa môi trường chạy",
+      repairHint: "Tải lại môi trường chạy. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
+      back: "Quay lại SnapOtter",
+    },
+    menu: {
+      quit: "Thoát SnapOtter",
+      diagnostics: "Chẩn đoán",
+      about: "Giới thiệu về SnapOtter",
+      hide: "Ẩn SnapOtter",
+      hideOthers: "Ẩn ứng dụng khác",
+      showAll: "Hiển thị tất cả",
+      edit: "Chỉnh sửa",
+      undo: "Hoàn tác",
+      redo: "Làm lại",
+      cut: "Cắt",
+      copy: "Sao chép",
+      paste: "Dán",
+      selectAll: "Chọn tất cả",
+      window: "Cửa sổ",
+      minimize: "Thu nhỏ",
+      zoom: "Phóng to/thu nhỏ",
+      checkUpdates: "Kiểm tra bản cập nhật…",
+      autoUpdates: "Tự động kiểm tra bản cập nhật",
+    },
+    update: {
+      downloading: "Đang tải bản cập nhật…",
+      availableTitle: "Có bản cập nhật",
+      availableBody:
+        "Đã có SnapOtter {version}. Bạn đang dùng {current}. Tải xuống và cài đặt ngay? SnapOtter sẽ khởi động lại khi xong.",
+      install: "Cài đặt và khởi động lại",
+      later: "Để sau",
+      debBody:
+        "Đã có SnapOtter {version}. Bạn đang dùng {current}. Bản này được cài từ gói .deb, vì vậy hãy tải phiên bản mới từ trang tải xuống.",
+      openDownloads: "Mở trang tải xuống",
+      currentTitle: "Bạn đang dùng bản mới nhất",
+      currentBody: "SnapOtter {current} là phiên bản mới nhất.",
+      unavailableTitle: "Bản dựng này đã tắt cập nhật",
+      unavailableBody:
+        "Bản dựng thử nghiệm này của SnapOtter không thể cài đặt bản cập nhật. Hãy tải phiên bản mới nhất tại snapotter.com.",
+      checkFailedTitle: "Không thể kiểm tra bản cập nhật",
+      checkFailedBody:
+        "SnapOtter không kết nối được với máy chủ cập nhật. Hãy kiểm tra kết nối Internet rồi thử lại sau.",
+      failedTitle: "Bản cập nhật chưa được cài đặt",
+      downloadFailedBody:
+        "Không thể tải xuống hoặc xác minh bản cập nhật. Chưa có gì thay đổi. Hãy thử lại sau.",
+      installFailedBody: "SnapOtter sẽ khởi động lại với phiên bản bạn đang có.",
+      busyTitle: "SnapOtter vẫn đang làm việc",
+      busyBody:
+        "Vẫn còn tác vụ đang chạy, chẳng hạn một công việc, một lượt tải lên hoặc tải xuống. Khởi động lại bây giờ sẽ dừng nó. Vẫn khởi động lại?",
+      restartAnyway: "Vẫn khởi động lại",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} giây",
+      minutes: "{n} phút",
+    },
+  },
 } as const;

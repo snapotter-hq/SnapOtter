@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 252f8ca7a79f
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 8b84ec9c6dde
+i18n_output_hash: 6bb05a4a668a
 i18n_hash_version: 2
 ---
 
@@ -282,6 +282,16 @@ Untuk `VALIDATION_ERROR` pada sebuah pengaturan, `details` berisi masalah skema.
 | `SELF_LOCKOUT` | 400 | Menyimpan allowlist akan memblokir IP pemanggil saat ini. | Tambahkan IP Anda saat ini ke daftar terlebih dahulu. |
 
 Rute purge GDPR mengembalikan `CONFLICT` biasa dengan status 409 ketika pengguna atau tim berada di bawah legal hold.
+
+## Aplikasi desktop {#desktop-codes}
+
+Hanya runtime aplikasi desktop yang memunculkan kode ini. Runtime itu melayani jendelanya sendiri, jadi klien lain mendapat salah satunya untuk semua permintaan kecuali pemeriksaan kesehatan.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | Header `Host` bukan origin jendela itu sendiri, yaitu `127.0.0.1` atau `localhost` pada port aplikasi. Halaman DNS rebinding mendapat kode ini. | Gunakan jendela aplikasi. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | Permintaan tidak memiliki cookie sesi untuk peluncuran ini. Setiap peluncuran memakai token baru, jadi cookie dari peluncuran sebelumnya juga gagal. | Gunakan jendela aplikasi, yang masuk kembali pada setiap peluncuran. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Tautan masuk jendela membawa token yang salah atau tidak ada. | Mulai ulang aplikasi. |
 
 ## Kode yang tidak diterima klien {#internal-codes}
 

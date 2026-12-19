@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import type { DeployMode } from "@snapotter/shared";
+import { isDesktopMode } from "./desktop-mode.js";
 
 export type { DeployMode };
 
@@ -14,7 +15,9 @@ export type { DeployMode };
 // EMBEDDED_MODE and sits behind /.dockerenv; without this branch triage would
 // read those installs as an all-in-one container.
 export function deployMode(): DeployMode {
-  if (process.env.SNAPOTTER_DESKTOP) return "desktop";
+  // Desktop first: the desktop runtime boots through embedded mode, so it sets
+  // EMBEDDED_MODE too.
+  if (isDesktopMode()) return "desktop";
   if (process.env.EMBEDDED_MODE) return "embedded";
   if (existsSync("/.dockerenv")) return "external";
   return "native";

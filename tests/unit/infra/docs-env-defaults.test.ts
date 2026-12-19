@@ -271,6 +271,8 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["INSTALL_MAX_MS", "AI bundle installer watchdog"],
   ["GDPR_EXPORT_TIMEOUT_MS", "internal deadline for the data export job"],
   ["SNAPOTTER_INSTANCE_ID", "for provisioning tools, set before first boot"],
+  ["SNAPOTTER_DESKTOP", "set by the desktop app's launcher, never by an admin"],
+  ["SNAPOTTER_DESKTOP_TOKEN", "per-launch secret the desktop app's launcher passes"],
   // Documented in .env.example and the system job header. A Configuration guide
   // row would make every localized copy stale until the next docs translation
   // batch, which this library-maintenance change does not need.

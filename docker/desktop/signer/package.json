@@ -1,0 +1,8 @@
+{
+  "name": "snapotter-desktop-signer",
+  "private": true,
+  "description": "Locks the Tauri signer the desktop runtime publish job signs with",
+  "dependencies": {
+    "@tauri-apps/cli": "2.12.4"
+  }
+}

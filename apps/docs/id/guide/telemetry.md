@@ -1,8 +1,8 @@
 ---
 description: "Data penggunaan anonim apa saja yang dikumpulkan SnapOtter, kapan data dikirim, bahwa fitur ini aktif secara default, dan cara admin mematikan analitik produk untuk seluruh instans."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: b544a9b4315f
+i18n_output_hash: 34b9b19453d9
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog melihat alamat IP asal setiap permintaan, seperti server pada umumnya. P
 ## Pemberitahuan pembaruan {#update-notices}
 
 Selama analitik aktif, server menanyakan ke PostHog setiap beberapa jam rilis SnapOtter mana yang terbaru, dengan menggunakan ID anonim instans dan versinya. Jika ada rilis yang lebih baru, admin melihat pemberitahuan dengan tautan ke catatan rilis. Jika Anda menutupnya, pemberitahuan tetap tersembunyi sampai rilis berikutnya. Tidak ada yang diinstal atau diunduh untuk Anda, dan saat analitik mati server tidak pernah menanyakannya.
+
+Aplikasi desktop bekerja dengan cara berbeda. Aplikasi ini tidak pernah bertanya ke PostHog. Sebagai gantinya, aplikasi memeriksa `dl.snapotter.com` untuk versi yang lebih baru satu menit setelah dimulai, lalu sekali sehari, dengan permintaan biasa yang tidak membawa pengenal apa pun. Pemeriksaan itu punya sakelarnya sendiri, **Check for Updates Automatically** di menu SnapOtter, yang aktif secara bawaan dan terpisah dari sakelar analitik. Jika dimatikan, SnapOtter hanya memeriksa saat Anda memilih **Check for Updates…**. Tidak ada yang diunduh atau dipasang sampai Anda memintanya.
 
 ## Mematikannya {#turning-it-off}
 

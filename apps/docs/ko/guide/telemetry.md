@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter가 수집하는 익명 사용 데이터, 전송 시점, 기본적으로 켜져 있다는 점, 그리고 관리자가 인스턴스 전체의 제품 분석을 끄는 방법을 설명합니다."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: 8078dc5979eb
+i18n_output_hash: c374806dc877
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog는 모든 서버와 마찬가지로 각 요청이 들어온 IP 주소를
 ## 업데이트 알림 {#update-notices}
 
 분석이 켜져 있는 동안 서버는 몇 시간마다 인스턴스의 익명 ID와 버전을 사용해 PostHog에 가장 최신 SnapOtter 릴리스가 무엇인지 묻습니다. 더 새로운 릴리스가 있으면 관리자에게 릴리스 노트 링크가 포함된 알림이 표시됩니다. 알림을 닫으면 다음 릴리스까지 숨겨집니다. 대신 설치되거나 다운로드되는 것은 없으며, 분석이 꺼져 있으면 서버는 묻지 않습니다.
+
+데스크톱 앱은 다르게 동작합니다. PostHog에는 전혀 묻지 않습니다. 대신 시작하고 1분 뒤, 그 후로는 하루에 한 번 식별자 없는 단순한 요청으로 `dl.snapotter.com`에서 새 버전이 있는지 확인합니다. 이 확인에는 별도의 스위치가 있습니다. SnapOtter 메뉴의 **Check for Updates Automatically**이며, 기본값은 켜짐이고 분석 스위치와는 별개입니다. 끄면 **Check for Updates…**를 선택할 때만 확인합니다. 사용자가 지시하기 전에는 아무것도 다운로드하거나 설치하지 않습니다.
 
 ## 끄는 방법 {#turning-it-off}
 

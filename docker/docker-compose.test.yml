@@ -87,6 +87,9 @@ services:
         "**/tests/unit/docs/env-anchors.test.ts",
         "--exclude",
         "**/tests/unit/infra/release-version-policy.test.ts",
+        # Checks the desktop overlay scripts' executable bit with git ls-files.
+        "--exclude",
+        "**/tests/unit/docker/desktop-runtime-overlay.test.ts",
         # Lists tracked files with git to prove every production Dockerfile
         # COPY source exists in the checkout. The lean test image prunes .git.
         "--exclude",

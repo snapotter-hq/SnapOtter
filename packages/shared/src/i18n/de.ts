@@ -7860,4 +7860,231 @@ export const de: TranslationKeys = {
       body: "Da SnapOtter selbst gehostet wird, hat der Instanzbetreiber die volle Kontrolle über alle Daten. Sie können Ihre Daten jederzeit löschen, indem Sie Dateien vom Server entfernen oder die Datenbank löschen. Außerhalb Ihrer eigenen Infrastruktur existieren keine Daten.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter einrichten",
+      intro:
+        "SnapOtter läuft komplett auf diesem Computer. Zuerst wird die Laufzeitumgebung heruntergeladen, etwa {download}. Für die Einrichtung werden {disk} freier Speicherplatz benötigt.",
+      upgradeHeading: "SnapOtter aktualisieren",
+      upgradeIntro:
+        "Diese Version von SnapOtter benötigt eine neue Laufzeitumgebung, etwa {download}. Ihre Dateien und Einstellungen bleiben erhalten.",
+      ramShort:
+        "Dieser Computer hat weniger Arbeitsspeicher, als manche Werkzeuge benötigen. Texterkennung (OCR) und die größeren KI-Werkzeuge laufen eventuell nicht.",
+      analytics: "Anonyme Nutzungs- und Absturzberichte teilen",
+      analyticsHint:
+        "Es werden keine Dateinamen, Dateiinhalte oder persönlichen Daten gesendet. Sie können das später in den Einstellungen ändern.",
+      start: "Einrichtung starten",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter erscheint in Windows Terminal und im Datei-Explorer als Linux-Distribution namens SnapOtter. Das ist so gewollt. Lassen Sie sie bestehen, denn sie enthält Ihre Dateien.",
+      aiOnCpu:
+        "Auf einem Mac laufen KI-Werkzeuge auf dem Prozessor und sind daher langsamer als auf einer Grafikkarte.",
+      timeMachine:
+        "Der VM-Ordner von SnapOtter ist von Time Machine ausgeschlossen, daher wird auch Ihre Bibliothek nicht gesichert. Laden Sie alles herunter, was Sie behalten möchten.",
+    },
+    steps: {
+      check: "Systemprüfung",
+      download: "Herunterladen",
+      unpack: "Entpacken",
+      start: "Starten",
+    },
+    progress: {
+      checking: "Computer wird geprüft",
+      downloaded: "{done} von {total}",
+      speed: "{speed}/s",
+      remaining: "Noch etwa {time}",
+      verifying: "Download wird geprüft",
+      unpacking: "Wird entpackt",
+      starting: "SnapOtter wird gestartet",
+      firstStart: "Der erste Start dauert etwas länger.",
+      stopping: "SnapOtter wird beendet",
+    },
+    features: {
+      privateTitle: "Ihre Dateien bleiben hier",
+      privateBody: "Alles läuft auf diesem Computer. Nichts wird auf einen Server hochgeladen.",
+      toolsTitle: "Über 200 Werkzeuge in einer App",
+      toolsBody:
+        "Bilder, PDFs, Videos, Audio und Dokumente, ohne dass etwas weiteres installiert werden muss.",
+      batchTitle: "Stapel und Pipelines",
+      batchBody:
+        "Wenden Sie ein Werkzeug auf viele Dateien an oder verketten Sie Werkzeuge zu einer Pipeline.",
+      aiTitle: "KI-Werkzeuge bei Bedarf",
+      aiBody:
+        "Fügen Sie in den Einstellungen Hintergrundentfernung, Hochskalierung und mehr hinzu.",
+    },
+    prereq: {
+      sandboxTitle: "Einmalige Berechtigung erforderlich",
+      sandboxBody:
+        "Ubuntu schränkt die Sandbox ein, die die Dateiverarbeitung von SnapOtter vom Rest Ihres Computers trennt. SnapOtter kann dafür eine kleine Berechtigung hinzufügen. Sie werden einmalig nach Ihrem Passwort gefragt.",
+      sandboxAction: "Berechtigung hinzufügen",
+      sandboxWaiting: "Warten auf Ihr Passwort",
+      sandboxDeclined:
+        "Die Berechtigung wurde nicht hinzugefügt, daher kann SnapOtter noch nicht starten.",
+      policyMissingTitle: "Die Sandbox-Berechtigung fehlt",
+      policyMissingBody:
+        "Das SnapOtter-Paket installiert sie, aber sie ist nicht aktiv. Installieren Sie das Paket neu oder führen Sie dies in einem Terminal aus:",
+      unsupportedArchTitle: "Dieser Computer wird noch nicht unterstützt",
+      unsupportedArchBody:
+        "SnapOtter für Linux benötigt einen 64-Bit-Prozessor von Intel oder AMD.",
+      rebootTitle: "Neustart zum Abschluss",
+      rebootBody:
+        "Starten Sie Ihren Computer neu und öffnen Sie SnapOtter dann erneut, um die Einrichtung fortzusetzen.",
+    },
+    windows: {
+      armTitle: "SnapOtter läuft noch nicht unter Windows on Arm",
+      armBody:
+        "Die Windows-App braucht einen x64-PC. WSL auf Arm-PCs führt Arm-Linux aus, und darauf läuft die Laufzeitumgebung von SnapOtter nicht. Sie können SnapOtter aber mit Docker auf einem anderen Computer nutzen.",
+      oldWindowsTitle: "Aktualisieren Sie Windows für SnapOtter",
+      oldWindowsBody:
+        "SnapOtter braucht Windows 10 Version 2004 (Build 19041) oder neuer oder Windows 11. Installieren Sie die neuesten Windows-Updates und öffnen Sie SnapOtter dann erneut.",
+      wslMissingTitle: "SnapOtter braucht das Windows-Subsystem für Linux",
+      wslMissingBody:
+        "SnapOtter führt seine Werkzeuge in WSL 2 aus, das zu Windows gehört. Die Installation dauert einige Minuten, fragt nach Administratorrechten und erfordert einen Neustart. Ihre Dateien bleiben auf diesem PC.",
+      wslInstallAction: "WSL installieren",
+      wslDeclined:
+        "Es wurde nichts geändert, weil die Berechtigungsabfrage geschlossen wurde. Sie können es erneut versuchen.",
+      wslUpdateTitle: "WSL muss aktualisiert werden",
+      wslUpdateBody:
+        "Auf diesem PC ist eine ältere WSL-Version installiert, die SnapOtter nicht nutzen kann. Das Update dauert etwa eine Minute und fragt nach Administratorrechten.",
+      wslUpdateAction: "WSL aktualisieren",
+      working: "Wird ausgeführt. Das kann einige Minuten dauern.",
+      rebootTitle: "Neu starten, um WSL fertig zu installieren",
+      rebootBody:
+        "Windows muss neu gestartet werden, bevor WSL funktioniert. SnapOtter öffnet sich nach der Anmeldung wieder und macht dort weiter, wo es aufgehört hat.",
+      rebootAction: "Jetzt neu starten",
+      rebootLater: "Später",
+      incompleteTitle: "WSL ist noch nicht bereit",
+      incompleteBody:
+        "Windows wurde neu gestartet, aber WSL funktioniert immer noch nicht. Öffnen Sie PowerShell als Administrator und führen Sie den Befehl unten aus. Starten Sie neu, wenn Windows Sie dazu auffordert, und öffnen Sie dann SnapOtter erneut oder wählen Sie „Erneut prüfen“.",
+      virtTitle: "Aktivieren Sie die Virtualisierung für SnapOtter",
+      virtBody:
+        "WSL 2 braucht Hardware-Virtualisierung, und die ist auf diesem PC ausgeschaltet. Starten Sie in die Firmware-Einstellungen Ihres PCs (oft mit F2, F10, Del oder Esc direkt nach dem Einschalten) und aktivieren Sie Intel Virtualization Technology (VT-x), AMD-V oder SVM Mode. Öffnen Sie SnapOtter danach erneut.",
+      virtFeatureHint:
+        "Wenn die Virtualisierung schon aktiv ist, öffnen Sie „Windows-Features aktivieren oder deaktivieren“ und aktivieren Sie „VM-Plattform“.",
+      forwardingTitle: "Die localhost-Weiterleitung von WSL ist aus",
+      forwardingBody:
+        "Ihre .wslconfig setzt localhostForwarding=false, daher erreicht dieses Fenster SnapOtter in WSL nicht. Ändern Sie die Einstellung in {path} so, dass sie den Zeilen unten entspricht, führen Sie wsl --shutdown aus und wählen Sie dann „Erneut prüfen“.",
+      memoryTitle: "WSL hat weniger Arbeitsspeicher, als OCR- und KI-Werkzeuge brauchen",
+      memoryBody:
+        "WSL kann auf diesem PC {available} GB nutzen. OCR- und KI-Werkzeuge brauchen mindestens {needed} GB und laufen daher nicht. Alles andere funktioniert.",
+      memoryAction: "WSL {suggested} GB nutzen lassen",
+      memoryConsent:
+        "Mir ist klar, dass dabei WSL neu startet und meine anderen Linux-Distributionen und Docker Desktop kurz angehalten werden.",
+      memoryManual:
+        "Wenn Sie es selbst ändern möchten, setzen Sie memory= unter [wsl2] in {path} und führen Sie dann wsl --shutdown aus.",
+      memoryContinue: "Ohne OCR und KI fortfahren",
+      checkAgain: "Erneut prüfen",
+      failedTitle: "Die Einrichtung von WSL wurde nicht abgeschlossen",
+      failedBody:
+        "SnapOtter konnte die Einrichtung von WSL nicht abschließen. Versuchen Sie es erneut. Falls das Problem bestehen bleibt, kopieren Sie die Diagnose und senden Sie sie uns.",
+    },
+    disk: {
+      lowTitle: "Nicht genug Speicherplatz",
+      lowBody:
+        "SnapOtter benötigt {needed} freien Speicherplatz auf diesem Datenträger, verfügbar sind {free}. Schaffen Sie Platz und versuchen Sie es dann erneut.",
+      stoppedBody:
+        "SnapOtter wurde zum Schutz Ihrer Dateien angehalten: Auf diesem Datenträger sind nur noch {free} frei. Schaffen Sie Platz und versuchen Sie es dann erneut.",
+      warnTitle: "Datenträger fast voll",
+      warnBody:
+        "Auf diesem Datenträger sind nur noch {free} frei. SnapOtter hält an, wenn weniger als 2 GB frei sind, um Ihre Dateien zu schützen.",
+    },
+    port: {
+      busyTitle: "Port {port} wird verwendet",
+      busyBody:
+        "Ein anderes Programm verwendet den von SnapOtter benötigten Port. Schließen Sie es und versuchen Sie es erneut oder verlegen Sie SnapOtter auf einen anderen Port.",
+      useNew: "Anderen Port verwenden",
+      useNewWarning:
+        "Ein neuer Port setzt in diesem Fenster gespeicherte Einstellungen zurück, etwa Design, Sprache, gespeicherte Signaturen und die automatische Speicherung des Editors.",
+    },
+    paused: {
+      title: "SnapOtter ist pausiert",
+      body: "SnapOtter wurde pausiert, um Arbeitsspeicher zu sparen, während Sie weg waren. Es startet wieder, sobald Sie zu diesem Fenster zurückkehren.",
+      resume: "SnapOtter starten",
+    },
+    failure: {
+      title: "SnapOtter konnte nicht gestartet werden",
+      downloadTitle: "Der Download wurde nicht abgeschlossen",
+      verifyTitle: "Der Download konnte nicht verifiziert werden",
+      extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
+      healthTitle: "SnapOtter braucht zu lange zum Starten",
+      prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
+      crashedTitle: "SnapOtter wurde unerwartet beendet",
+      shellTooOldTitle: "Aktualisieren Sie SnapOtter, um fortzufahren",
+      shellTooOldBody:
+        "Diese Version von SnapOtter ist zu alt für ihre Laufzeitumgebung. Installieren Sie die neueste Version von SnapOtter und öffnen Sie es dann erneut. Ihre Dateien und Einstellungen bleiben erhalten.",
+      body: "Versuchen Sie es erneut. Falls das Problem bestehen bleibt, kopieren Sie die Diagnose und senden Sie sie uns.",
+      relaunchTitle: "SnapOtter beenden und neu öffnen",
+      relaunchBody:
+        "SnapOtter konnte nicht starten, und ein erneuter Versuch hilft an dieser Stelle nicht. Beenden Sie SnapOtter und öffnen Sie es wieder. Wenn das öfter passiert, schicken Sie uns den Fehlercode unten.",
+      code: "Fehlercode: {code}",
+      retry: "Erneut versuchen",
+    },
+    diagnostics: {
+      title: "Diagnose",
+      log: "Letzte Zeilen des Laufzeitprotokolls",
+      empty: "Die Laufzeitumgebung hat noch nichts geschrieben.",
+      copy: "Diagnose kopieren",
+      copied: "Kopiert",
+      repair: "Laufzeitumgebung reparieren",
+      repairHint:
+        "Lädt die Laufzeitumgebung erneut herunter. Ihre Dateien und Einstellungen bleiben erhalten.",
+      back: "Zurück zu SnapOtter",
+    },
+    menu: {
+      quit: "SnapOtter beenden",
+      diagnostics: "Diagnose",
+      about: "Über SnapOtter",
+      hide: "SnapOtter ausblenden",
+      hideOthers: "Andere ausblenden",
+      showAll: "Alle einblenden",
+      edit: "Bearbeiten",
+      undo: "Rückgängig",
+      redo: "Wiederholen",
+      cut: "Ausschneiden",
+      copy: "Kopieren",
+      paste: "Einfügen",
+      selectAll: "Alle auswählen",
+      window: "Fenster",
+      minimize: "Im Dock ablegen",
+      zoom: "Zoomen",
+      checkUpdates: "Nach Updates suchen…",
+      autoUpdates: "Automatisch nach Updates suchen",
+    },
+    update: {
+      downloading: "Update wird geladen…",
+      availableTitle: "Update verfügbar",
+      availableBody:
+        "SnapOtter {version} ist verfügbar. Sie haben {current}. Jetzt herunterladen und installieren? SnapOtter startet danach neu.",
+      install: "Installieren und neu starten",
+      later: "Später",
+      debBody:
+        "SnapOtter {version} ist verfügbar. Sie haben {current}. Diese Kopie wurde aus einem .deb-Paket installiert. Laden Sie die neue Version deshalb von der Download-Seite.",
+      openDownloads: "Download-Seite öffnen",
+      currentTitle: "SnapOtter ist auf dem neuesten Stand",
+      currentBody: "SnapOtter {current} ist die neueste Version.",
+      unavailableTitle: "Updates sind in diesem Build deaktiviert",
+      unavailableBody:
+        "Dieser Test-Build von SnapOtter kann keine Updates installieren. Die neueste Version gibt es auf snapotter.com.",
+      checkFailedTitle: "Suche nach Updates fehlgeschlagen",
+      checkFailedBody:
+        "SnapOtter konnte den Update-Server nicht erreichen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es später erneut.",
+      failedTitle: "Das Update wurde nicht installiert",
+      downloadFailedBody:
+        "Das Update konnte nicht geladen oder überprüft werden. Es wurde nichts geändert. Versuchen Sie es später erneut.",
+      installFailedBody: "SnapOtter startet mit Ihrer bisherigen Version neu.",
+      busyTitle: "SnapOtter arbeitet noch",
+      busyBody:
+        "Es läuft noch etwas, etwa ein Auftrag, ein Upload oder ein Download. Ein Neustart bricht es ab. Trotzdem neu starten?",
+      restartAnyway: "Trotzdem neu starten",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n} s",
+      minutes: "{n} Min.",
+    },
+  },
 } as const;

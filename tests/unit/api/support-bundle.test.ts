@@ -42,6 +42,7 @@ const envMock = vi.hoisted(() => ({
     SESSION_SECRET: "topsecret",
     SENTRY_DSN: "https://abc@sentry.io/1",
     S3_ACCESS_KEY_ID: "AKIA123",
+    SNAPOTTER_DESKTOP_TOKEN: "a".repeat(64),
     PORT: 13490,
     AUTH_ENABLED: true,
   } as Record<string, unknown>,
@@ -171,13 +172,14 @@ describe("buildSupportBundle config.json redaction", () => {
     expect(raw).not.toContain("P4ss");
   });
 
-  it("fully redacts keys matching PASSWORD|SECRET|KEY|DSN", async () => {
+  it("fully redacts keys matching PASSWORD|SECRET|KEY|DSN|TOKEN", async () => {
     const zip = await buildAndUnzip();
     const config = readEntry(zip, "config.json") as Record<string, unknown>;
     expect(config.DEFAULT_PASSWORD).toBe("<redacted>");
     expect(config.SESSION_SECRET).toBe("<redacted>");
     expect(config.SENTRY_DSN).toBe("<redacted>");
     expect(config.S3_ACCESS_KEY_ID).toBe("<redacted>");
+    expect(config.SNAPOTTER_DESKTOP_TOKEN).toBe("<redacted>");
   });
 
   it("passes non-sensitive keys through unchanged and stamps version + node", async () => {

@@ -199,6 +199,10 @@ const validatedEnvSchema = z
     // deployment that wants opt-in. It only seeds a missing setting, so an
     // admin's later choice always stands.
     SNAPOTTER_ANALYTICS_DEFAULT: z.enum(["on", "off"]).default("on"),
+    // Desktop app only. The shell sets both on every launch; see
+    // lib/desktop-mode.ts.
+    SNAPOTTER_DESKTOP: z.enum(["0", "1"]).default("0"),
+    SNAPOTTER_DESKTOP_TOKEN: z.string().default(""),
     BASE_PATH: z
       .string()
       .default("")
@@ -827,6 +831,19 @@ const validatedEnvSchema = z
         });
       }
     }
+    // The token is the only thing between other local programs and an admin
+    // API, so desktop mode refuses to boot with a weak or missing one.
+    if (
+      data.SNAPOTTER_DESKTOP === "1" &&
+      !/^[A-Za-z0-9_-]{43,128}$/.test(data.SNAPOTTER_DESKTOP_TOKEN)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["SNAPOTTER_DESKTOP_TOKEN"],
+        message:
+          "SNAPOTTER_DESKTOP_TOKEN must be 43 to 128 URL-safe characters when SNAPOTTER_DESKTOP=1",
+      });
+    }
     if (data.AI_REMOTE_URL) {
       let remoteHost: string | null = null;
       try {
@@ -1044,8 +1061,8 @@ export function warnIfDisabledToolsUnknown(
  */
 export function warnIfExternalUrlCanonicalized(
   log: { warn: (obj: Record<string, unknown>, msg: string) => void },
-  rawEnv: NodeJS.ProcessEnv = process.env,
-  parsedEnv: Pick<Env, "OIDC_ENABLED" | "SAML_ENABLED" | "EXTERNAL_URL"> = loadEnv(rawEnv),
+  rawEnv: NodeJS.ProcessEnv,
+  parsedEnv: Pick<Env, "OIDC_ENABLED" | "SAML_ENABLED" | "EXTERNAL_URL">,
 ): void {
   if (!parsedEnv.OIDC_ENABLED && !parsedEnv.SAML_ENABLED) return;
   const configured = (rawEnv.EXTERNAL_URL ?? "").trim().replace(/\/+$/, "");

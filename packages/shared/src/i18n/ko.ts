@@ -7632,6 +7632,224 @@ export const ko: TranslationKeys = {
       body: "SnapOtter는 자체 호스팅이므로 인스턴스 운영자가 모든 데이터를 완전히 통제합니다. 서버에서 파일을 지우거나 데이터베이스를 삭제하면 언제든 데이터를 없앨 수 있습니다. 여러분의 인프라 밖에는 어떤 데이터도 존재하지 않습니다.",
     },
   },
+  desktop: {
+    setup: {
+      heading: "SnapOtter 설정",
+      intro:
+        "SnapOtter는 이 컴퓨터에서 완전히 실행됩니다. 먼저 런타임을 다운로드하며, 약 {download}입니다. 설정에는 {disk}의 여유 디스크 공간이 필요합니다.",
+      upgradeHeading: "SnapOtter 업데이트",
+      upgradeIntro:
+        "이 버전의 SnapOtter에는 새 런타임이 필요합니다. 약 {download}입니다. 파일과 설정은 그대로 유지됩니다.",
+      ramShort:
+        "이 컴퓨터의 메모리가 일부 도구에 필요한 양보다 적습니다. 텍스트 인식(OCR)과 큰 AI 도구는 실행되지 않을 수 있습니다.",
+      analytics: "익명 사용 현황 및 충돌 보고서 공유",
+      analyticsHint:
+        "파일 이름, 파일 내용, 개인 정보는 전송되지 않습니다. 나중에 설정에서 변경할 수 있습니다.",
+      start: "설정 시작",
+    },
+    notes: {
+      wslDistro:
+        "SnapOtter는 Windows Terminal과 파일 탐색기에 SnapOtter라는 이름의 Linux 배포판으로 표시됩니다. 정상입니다. 파일이 들어 있으니 삭제하지 마세요.",
+      aiOnCpu: "Mac에서는 AI 도구가 프로세서에서 실행되므로 그래픽 카드보다 느립니다.",
+      timeMachine:
+        "SnapOtter의 VM 폴더는 Time Machine에서 제외되므로 라이브러리도 백업되지 않습니다. 보관하려는 항목은 다운로드하세요.",
+    },
+    steps: {
+      check: "시스템 점검",
+      download: "다운로드",
+      unpack: "압축 해제",
+      start: "시작",
+    },
+    progress: {
+      checking: "이 컴퓨터를 점검하는 중",
+      downloaded: "{total} 중 {done}",
+      speed: "{speed}/초",
+      remaining: "약 {time} 남음",
+      verifying: "다운로드 확인 중",
+      unpacking: "압축 해제 중",
+      starting: "SnapOtter 시작 중",
+      firstStart: "처음 시작할 때는 시간이 조금 더 걸립니다.",
+      stopping: "SnapOtter 중지 중",
+    },
+    features: {
+      privateTitle: "파일은 이 컴퓨터에 그대로 있습니다",
+      privateBody: "모든 작업이 이 컴퓨터에서 실행됩니다. 서버로 업로드되는 것은 없습니다.",
+      toolsTitle: "하나의 앱에 200개 이상의 도구",
+      toolsBody: "이미지, PDF, 동영상, 오디오, 문서를 추가 설치 없이 처리합니다.",
+      batchTitle: "일괄 처리와 파이프라인",
+      batchBody: "하나의 도구를 여러 파일에 실행하거나 도구를 파이프라인으로 연결하세요.",
+      aiTitle: "필요할 때 쓰는 AI 도구",
+      aiBody: "설정에서 배경 제거, 업스케일링 등을 추가하세요.",
+    },
+    prereq: {
+      sandboxTitle: "한 번만 권한이 필요합니다",
+      sandboxBody:
+        "Ubuntu는 SnapOtter의 파일 처리를 컴퓨터의 나머지 부분과 분리해 주는 샌드박스를 제한합니다. SnapOtter가 이를 위해 작은 권한을 추가할 수 있습니다. 비밀번호를 한 번 묻습니다.",
+      sandboxAction: "권한 추가",
+      sandboxWaiting: "비밀번호를 기다리는 중",
+      sandboxDeclined: "권한이 추가되지 않아 SnapOtter를 아직 시작할 수 없습니다.",
+      policyMissingTitle: "샌드박스 권한이 없습니다",
+      policyMissingBody:
+        "SnapOtter 패키지가 이 권한을 설치하지만 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 다음을 실행하세요:",
+      unsupportedArchTitle: "이 컴퓨터는 아직 지원되지 않습니다",
+      unsupportedArchBody: "Linux용 SnapOtter에는 64비트 Intel 또는 AMD 프로세서가 필요합니다.",
+      rebootTitle: "다시 시작하여 완료",
+      rebootBody: "컴퓨터를 다시 시작한 후 SnapOtter를 다시 열어 설정을 계속하세요.",
+    },
+    windows: {
+      armTitle: "SnapOtter는 아직 Windows on Arm에서 실행되지 않습니다",
+      armBody:
+        "Windows 앱에는 x64 PC가 필요합니다. Arm PC의 WSL은 Arm용 Linux를 실행하므로 SnapOtter 런타임을 실행할 수 없습니다. 다른 컴퓨터에서 Docker로 SnapOtter를 실행할 수는 있습니다.",
+      oldWindowsTitle: "SnapOtter를 실행하려면 Windows를 업데이트하세요",
+      oldWindowsBody:
+        "SnapOtter에는 Windows 10 버전 2004(빌드 19041) 이상 또는 Windows 11이 필요합니다. 최신 Windows 업데이트를 설치한 후 SnapOtter를 다시 여세요.",
+      wslMissingTitle: "SnapOtter에는 Linux용 Windows 하위 시스템이 필요합니다",
+      wslMissingBody:
+        "SnapOtter는 Windows에 포함된 WSL 2 안에서 도구를 실행합니다. 설치에는 몇 분이 걸리고, 관리자 권한을 요청하며, 다시 시작해야 합니다. 파일은 이 PC에 그대로 남습니다.",
+      wslInstallAction: "WSL 설치",
+      wslDeclined: "권한 요청 창이 닫혀서 아무것도 변경되지 않았습니다. 다시 시도할 수 있습니다.",
+      wslUpdateTitle: "WSL 업데이트가 필요합니다",
+      wslUpdateBody:
+        "이 PC에는 SnapOtter가 사용할 수 없는 오래된 WSL이 있습니다. 업데이트는 1분 정도 걸리며 관리자 권한을 요청합니다.",
+      wslUpdateAction: "WSL 업데이트",
+      working: "진행 중입니다. 몇 분 정도 걸릴 수 있습니다.",
+      rebootTitle: "WSL 설치를 마치려면 다시 시작하세요",
+      rebootBody:
+        "WSL이 작동하려면 Windows를 다시 시작해야 합니다. 로그인하면 SnapOtter가 다시 열리고 중단한 곳에서 이어서 진행합니다.",
+      rebootAction: "지금 다시 시작",
+      rebootLater: "나중에",
+      incompleteTitle: "WSL이 아직 준비되지 않았습니다",
+      incompleteBody:
+        "Windows가 다시 시작되었지만 WSL이 여전히 작동하지 않습니다. PowerShell을 관리자 권한으로 열고 아래 명령을 실행하세요. Windows에서 요청하면 다시 시작한 후 SnapOtter를 다시 열거나 다시 확인을 선택하세요.",
+      virtTitle: "SnapOtter를 실행하려면 가상화를 켜세요",
+      virtBody:
+        "WSL 2에는 하드웨어 가상화가 필요한데, 이 PC에서는 꺼져 있습니다. PC를 다시 시작해 펌웨어 설정으로 들어간 후(보통 전원을 켠 직후 F2, F10, Del 또는 Esc) Intel Virtualization Technology(VT-x), AMD-V 또는 SVM Mode를 켜세요. 그런 다음 SnapOtter를 다시 여세요.",
+      virtFeatureHint:
+        '가상화가 이미 켜져 있다면 "Windows 기능 켜기/끄기"를 열고 가상 머신 플랫폼을 선택하세요.',
+      forwardingTitle: "WSL localhost 전달이 꺼져 있습니다",
+      forwardingBody:
+        ".wslconfig에 localhostForwarding=false가 설정되어 있어 이 창에서 WSL 안의 SnapOtter에 연결할 수 없습니다. {path}에서 이 설정을 아래 줄과 같게 바꾸고 wsl --shutdown을 실행한 후 다시 확인을 선택하세요.",
+      memoryTitle: "WSL 메모리가 OCR 및 AI 도구에 필요한 양보다 적습니다",
+      memoryBody:
+        "이 PC에서 WSL이 사용할 수 있는 메모리는 {available} GB입니다. OCR 및 AI 도구에는 최소 {needed} GB가 필요하므로 실행되지 않습니다. 나머지 기능은 모두 작동합니다.",
+      memoryAction: "WSL에서 {suggested} GB 사용 허용",
+      memoryConsent:
+        "이 작업으로 WSL이 다시 시작되어 다른 Linux 배포판과 Docker Desktop이 잠시 중지된다는 것을 이해합니다.",
+      memoryManual:
+        "직접 바꾸려면 {path}의 [wsl2] 아래에 memory=를 설정한 후 wsl --shutdown을 실행하세요.",
+      memoryContinue: "OCR 및 AI 없이 계속",
+      checkAgain: "다시 확인",
+      failedTitle: "WSL 설정이 완료되지 않았습니다",
+      failedBody:
+        "SnapOtter가 WSL 설정을 완료하지 못했습니다. 다시 시도하세요. 계속 발생하면 진단 정보를 복사해서 보내 주세요.",
+    },
+    disk: {
+      lowTitle: "디스크 공간이 부족합니다",
+      lowBody:
+        "SnapOtter에는 이 디스크에 {needed}의 여유 공간이 필요한데 {free}만 있습니다. 공간을 확보한 후 다시 시도하세요.",
+      stoppedBody:
+        "파일을 보호하기 위해 SnapOtter가 중지되었습니다. 이 디스크에 {free}만 남았습니다. 공간을 확보한 후 다시 시도하세요.",
+      warnTitle: "디스크가 거의 가득 찼습니다",
+      warnBody:
+        "이 디스크에 {free}만 남았습니다. SnapOtter는 파일을 보호하기 위해 여유 공간이 2 GB 미만이면 중지됩니다.",
+    },
+    port: {
+      busyTitle: "포트 {port}을(를) 사용 중입니다",
+      busyBody:
+        "다른 프로그램이 SnapOtter에 필요한 포트를 사용하고 있습니다. 해당 프로그램을 닫고 다시 시도하거나 SnapOtter를 다른 포트로 옮기세요.",
+      useNew: "다른 포트 사용",
+      useNewWarning:
+        "새 포트를 사용하면 이 창에 저장된 환경설정이 초기화됩니다. 테마, 언어, 저장된 서명, 편집기 자동 저장 등이 해당됩니다.",
+    },
+    paused: {
+      title: "SnapOtter가 일시 중지됨",
+      body: "자리를 비운 동안 메모리를 절약하기 위해 SnapOtter가 일시 중지되었습니다. 이 창으로 돌아오면 다시 시작됩니다.",
+      resume: "SnapOtter 시작",
+    },
+    failure: {
+      title: "SnapOtter를 시작하지 못했습니다",
+      downloadTitle: "다운로드가 완료되지 않았습니다",
+      verifyTitle: "다운로드를 확인하지 못했습니다",
+      extractTitle: "런타임의 압축을 풀지 못했습니다",
+      healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",
+      prereqTitle: "권한을 추가하지 못했습니다",
+      crashedTitle: "SnapOtter가 예기치 않게 중지되었습니다",
+      shellTooOldTitle: "계속하려면 SnapOtter를 업데이트하세요",
+      shellTooOldBody:
+        "이 SnapOtter 버전은 런타임에 비해 너무 오래되었습니다. 최신 SnapOtter를 설치한 다음 다시 여세요. 파일과 설정은 그대로 유지됩니다.",
+      body: "다시 시도하세요. 계속 발생하면 진단 정보를 복사해서 보내 주세요.",
+      relaunchTitle: "SnapOtter를 종료한 뒤 다시 여세요",
+      relaunchBody:
+        "SnapOtter를 시작하지 못했습니다. 여기서 다시 시도해도 해결되지 않습니다. SnapOtter를 종료하고 다시 여세요. 같은 문제가 계속되면 아래 오류 코드를 보내 주세요.",
+      code: "오류 코드: {code}",
+      retry: "다시 시도",
+    },
+    diagnostics: {
+      title: "진단",
+      log: "런타임 로그의 마지막 줄",
+      empty: "런타임이 아직 아무것도 기록하지 않았습니다.",
+      copy: "진단 정보 복사",
+      copied: "복사됨",
+      repair: "런타임 복구",
+      repairHint: "런타임을 다시 다운로드합니다. 파일과 설정은 그대로 유지됩니다.",
+      back: "SnapOtter로 돌아가기",
+    },
+    menu: {
+      quit: "SnapOtter 종료",
+      diagnostics: "진단",
+      about: "SnapOtter에 관하여",
+      hide: "SnapOtter 가리기",
+      hideOthers: "기타 가리기",
+      showAll: "모두 보기",
+      edit: "편집",
+      undo: "실행 취소",
+      redo: "다시 실행",
+      cut: "잘라내기",
+      copy: "복사",
+      paste: "붙여넣기",
+      selectAll: "모두 선택",
+      window: "윈도우",
+      minimize: "최소화",
+      zoom: "확대/축소",
+      checkUpdates: "업데이트 확인…",
+      autoUpdates: "자동으로 업데이트 확인",
+    },
+    update: {
+      downloading: "업데이트 다운로드 중…",
+      availableTitle: "업데이트 가능",
+      availableBody:
+        "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 지금 다운로드하여 설치할까요? 완료되면 SnapOtter가 다시 시작됩니다.",
+      install: "설치 후 다시 시작",
+      later: "나중에",
+      debBody:
+        "SnapOtter {version}을(를) 사용할 수 있습니다. 현재 버전은 {current}입니다. 이 사본은 .deb 패키지로 설치되었으므로 다운로드 페이지에서 새 버전을 받으세요.",
+      openDownloads: "다운로드 페이지 열기",
+      currentTitle: "최신 버전입니다",
+      currentBody: "SnapOtter {current}이(가) 최신 버전입니다.",
+      unavailableTitle: "이 빌드에서는 업데이트가 꺼져 있습니다",
+      unavailableBody:
+        "이 SnapOtter 테스트 빌드는 업데이트를 설치할 수 없습니다. snapotter.com에서 최신 버전을 받으세요.",
+      checkFailedTitle: "업데이트를 확인할 수 없습니다",
+      checkFailedBody:
+        "SnapOtter가 업데이트 서버에 연결하지 못했습니다. 인터넷 연결을 확인한 후 나중에 다시 시도하세요.",
+      failedTitle: "업데이트가 설치되지 않았습니다",
+      downloadFailedBody:
+        "업데이트를 다운로드하거나 확인하지 못했습니다. 변경된 내용은 없습니다. 나중에 다시 시도하세요.",
+      installFailedBody: "SnapOtter가 현재 버전으로 다시 시작됩니다.",
+      busyTitle: "SnapOtter가 아직 작업 중입니다",
+      busyBody:
+        "작업, 업로드, 다운로드 등이 아직 진행 중입니다. 지금 다시 시작하면 중단됩니다. 그래도 다시 시작할까요?",
+      restartAnyway: "그래도 다시 시작",
+    },
+    units: {
+      mb: "{n} MB",
+      gb: "{n} GB",
+    },
+    time: {
+      seconds: "{n}초",
+      minutes: "{n}분",
+    },
+  },
 } as const;
 
 export default ko;

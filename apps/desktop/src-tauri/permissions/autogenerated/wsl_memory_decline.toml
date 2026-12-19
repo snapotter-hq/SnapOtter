@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-wsl-memory-decline"
+description = "Enables the wsl_memory_decline command without any pre-configured scope."
+commands.allow = ["wsl_memory_decline"]
+
+[[permission]]
+identifier = "deny-wsl-memory-decline"
+description = "Denies the wsl_memory_decline command without any pre-configured scope."
+commands.deny = ["wsl_memory_decline"]

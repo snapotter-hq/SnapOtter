@@ -142,7 +142,16 @@
     "STATS_REPORT_PATH",
     "TESSDATA_PREFIX",
     "TESSERACT_PATH",
-    "WATCH_FOLDERS_ROOT"
+    "WATCH_FOLDERS_ROOT",
+    "APT_REPO_DOCKER",
+    "EVIDENCE",
+    "LAPTOP_HOME",
+    "PHASE",
+    "REMOTE_CDP_PORT",
+    "SIM_PAST_S",
+    "SIM_WAIT_S",
+    "SNAPOTTER_DESKTOP_TOKEN",
+    "WINDOWS_HOST"
   ],
   "tasks": {
     "dev": {

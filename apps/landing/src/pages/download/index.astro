@@ -1,0 +1,241 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import Footer from "@/components/Footer.astro";
+import Navbar from "@/components/Navbar.astro";
+import Base from "@/layouts/Base.astro";
+
+// English-only, like /self-hosted: no per-locale route, and Base skips the
+// hreflang fan-out for it (see lib/en-only-paths.ts).
+const PATH = "/download/";
+const canonical = `https://snapotter.com${PATH}`;
+const title = "Download SnapOtter for Windows, Mac and Linux";
+const description =
+  "Run SnapOtter's file tools on your own computer with no Docker. Download the desktop app for Windows, Apple silicon Macs and Linux, or self-host with Docker.";
+
+const DL = "https://dl.snapotter.com/latest";
+const DOCS = "https://docs.snapotter.com/guide";
+
+// The links below are the stable latest/ aliases, so the page works with no
+// JavaScript. The script swaps in the versioned URLs from latest.json, because
+// SHA256SUMS lists versioned file names.
+const rows = [
+  {
+    platform: "windows",
+    name: "Windows",
+    detail: "Installer (.exe) for 64-bit Intel and AMD PCs. Windows 10 or 11.",
+    href: `${DL}/SnapOtter-Setup.exe`,
+    verify: `${DOCS}/desktop-windows.html#verify`,
+  },
+  {
+    platform: "macos",
+    name: "Mac",
+    detail:
+      "Disk image (.dmg) for Apple silicon (M1 or later). macOS 14 or later. Intel Macs aren't supported yet.",
+    href: `${DL}/SnapOtter.dmg`,
+    verify: `${DOCS}/desktop-macos.html#verify`,
+  },
+  {
+    platform: "appimage",
+    name: "Linux, AppImage",
+    detail: "Runs on most 64-bit Intel and AMD distributions.",
+    href: `${DL}/SnapOtter.AppImage`,
+    verify: `${DOCS}/desktop-linux.html#verify`,
+  },
+  {
+    platform: "deb",
+    name: "Linux, .deb",
+    detail: "For Ubuntu, Debian and their relatives. Recommended on Ubuntu 24.04.",
+    href: `${DL}/snapotter_amd64.deb`,
+    verify: `${DOCS}/desktop-linux.html#verify`,
+  },
+];
+---
+
+<Base title={title} description={description} canonical={canonical} path={PATH} mobileCta={false}>
+  <Navbar />
+  <main id="main">
+    <section class="mx-auto max-w-4xl px-6 pt-28 pb-8 text-center md:pt-36">
+      <div class="reveal">
+        <h1 class="font-display text-4xl font-bold tracking-tight md:text-5xl">Download SnapOtter</h1>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-muted md:text-xl">
+          The same tools as the Docker image, running on your own computer. Files are processed on your machine, and there's nothing to set up first.
+        </p>
+      </div>
+
+      <div class="mx-auto mt-10 max-w-xl rounded-2xl border border-border bg-surface p-8 shadow-sm" id="primary" data-download-primary hidden>
+        <h2 class="font-display text-2xl font-bold" data-primary-title></h2>
+        <p class="mt-2 text-sm text-muted" data-primary-meta></p>
+        <a
+          href="#all-downloads"
+          class="btn-primary mt-6 inline-block rounded-lg px-6 py-3 text-base font-semibold"
+          data-primary-button
+          data-cta="download"
+          data-cta-location="download-page"
+        ></a>
+        <p class="mt-4 text-xs text-muted" data-primary-note></p>
+      </div>
+
+      <div class="mx-auto mt-10 max-w-xl rounded-2xl border border-border bg-surface p-8 text-start" id="unsupported" data-download-unsupported hidden>
+        <p class="text-sm text-foreground" data-unsupported-text></p>
+      </div>
+    </section>
+
+    <section class="py-8" id="all-downloads">
+      <div class="mx-auto max-w-3xl px-6">
+        <h2 class="font-display text-2xl font-bold">All downloads</h2>
+        <p class="mt-2 text-sm text-muted" data-version-line hidden></p>
+        <ul class="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
+          {rows.map((row) => (
+            <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between" data-row={row.platform}>
+              <div>
+                <p class="font-display text-lg font-bold">{row.name}</p>
+                <p class="mt-1 text-sm text-muted">{row.detail}</p>
+                <a href={row.verify} class="mt-2 inline-block text-xs font-semibold text-primary-ink underline">Verify this download</a>
+              </div>
+              <div class="flex shrink-0 items-center gap-3">
+                <span class="text-sm text-muted" data-size></span>
+                <a
+                  href={row.href}
+                  class="btn-outline whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold"
+                  data-download={row.platform}
+                  data-cta="download"
+                  data-cta-location="download-page-list"
+                  data-cta-detail={row.platform}
+                >Download</a>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-4 text-sm text-muted">
+          <a href={`${DOCS}/desktop-linux.html#verify`} class="font-semibold text-primary-ink underline">How to verify your download</a>
+          <span data-sums hidden> · <a href="#" class="font-semibold text-primary-ink underline" data-sums-link>SHA256SUMS</a></span>
+        </p>
+        <p class="mt-2 text-sm text-muted">
+          The first launch downloads the runtime, about 2 GB on Windows and Linux and about 1 GB on a Mac. The app checks for updates, and you can turn that off in Settings.
+        </p>
+      </div>
+    </section>
+
+    <section class="py-12">
+      <div class="mx-auto max-w-3xl px-6">
+        <div class="rounded-xl border border-border bg-background-alt p-6">
+          <h2 class="font-display text-xl font-bold">Running it for a team? Use Docker.</h2>
+          <p class="mt-2 text-sm text-muted">
+            SnapOtter also runs as a Docker Compose stack or one all-in-one container, with user accounts, an API and 200+ tools.
+          </p>
+          <a
+            href={`${DOCS}/getting-started.html`}
+            class="btn-primary mt-4 inline-block rounded-lg px-5 py-2 text-sm font-semibold"
+            data-cta="install"
+            data-cta-location="download-page-docker"
+          >Self-host with Docker</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import { detect, formatSize, type Platform, parseLatest, type UaData } from "@/lib/download";
+
+  const LATEST = "https://dl.snapotter.com/latest.json";
+  const TITLES: Record<Platform, string> = {
+    windows: "Download for Windows",
+    macos: "Download for Mac",
+    appimage: "Download for Linux",
+    deb: "Download for Linux",
+  };
+  const NOTES: Record<Platform, string> = {
+    windows: "Windows 10 or 11 on a 64-bit Intel or AMD PC. The installer doesn't need administrator rights.",
+    macos: "Requires an Apple silicon Mac (M1 or later) on macOS 14 or later. Intel Macs aren't supported yet.",
+    appimage: "64-bit Intel or AMD Linux. On Ubuntu or Debian the .deb below is a better fit.",
+    deb: "",
+  };
+  const UNSUPPORTED = {
+    "intel-mac":
+      "This looks like an Intel Mac, and the desktop app needs Apple silicon (M1 or later). You can still run SnapOtter with Docker.",
+    "windows-arm":
+      "This looks like Windows on Arm, which the desktop app doesn't support yet. You can still run SnapOtter with Docker.",
+    mobile:
+      "The desktop app is for computers. Open this page on a Windows PC, a Mac or a Linux machine, or run SnapOtter with Docker.",
+  } as const;
+
+  type HighEntropyUaData = UaData & {
+    getHighEntropyValues?: (hints: string[]) => Promise<{ architecture?: string }>;
+  };
+
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel);
+  const link = (p: Platform) => $<HTMLAnchorElement>(`[data-download="${p}"]`);
+  const sizes = new Map<Platform, string>();
+
+  async function run() {
+    const uaData = (navigator as Navigator & { userAgentData?: HighEntropyUaData }).userAgentData;
+    let arch: string | undefined;
+    try {
+      arch = (await uaData?.getHighEntropyValues?.(["architecture"]))?.architecture;
+    } catch {
+      arch = undefined;
+    }
+    const found = detect(
+      navigator.userAgent,
+      uaData ? { platform: uaData.platform, mobile: uaData.mobile, architecture: arch } : undefined,
+    );
+
+    // latest.json is a nicety. If it's slow, blocked or malformed, the alias links already work.
+    try {
+      const res = await fetch(LATEST, { cache: "no-cache" });
+      const latest = res.ok ? parseLatest(await res.json()) : null;
+      if (latest) {
+        for (const p of ["windows", "macos", "appimage", "deb"] as const) {
+          const a = link(p);
+          if (a) a.href = latest.downloads[p].url;
+          sizes.set(p, formatSize(latest.downloads[p].size));
+          const cell = $(`[data-row="${p}"] [data-size]`);
+          if (cell) cell.textContent = sizes.get(p) ?? "";
+        }
+        const line = $("[data-version-line]");
+        if (line) {
+          line.textContent = `Version ${latest.version}`;
+          line.removeAttribute("hidden");
+        }
+        const sums = $<HTMLAnchorElement>("[data-sums-link]");
+        if (sums) {
+          sums.href = latest.downloads.sha256sums;
+          $("[data-sums]")?.removeAttribute("hidden");
+        }
+      }
+    } catch {
+      // Keep the alias links.
+    }
+
+    if (found.primary) {
+      const target = link(found.primary);
+      const primary = $("[data-download-primary]");
+      const button = $<HTMLAnchorElement>("[data-primary-button]");
+      if (target && primary && button) {
+        button.href = target.href;
+        button.dataset.ctaDetail = found.primary;
+        button.textContent = TITLES[found.primary];
+        const title = $("[data-primary-title]");
+        if (title) title.textContent = TITLES[found.primary].replace("Download for ", "SnapOtter for ");
+        const size = sizes.get(found.primary);
+        const meta = $("[data-primary-meta]");
+        if (meta) meta.textContent = size ? `${size} installer` : "";
+        const note = $("[data-primary-note]");
+        if (note) note.textContent = NOTES[found.primary];
+        primary.removeAttribute("hidden");
+      }
+    } else if (found.unsupported) {
+      const box = $("[data-download-unsupported]");
+      const text = $("[data-unsupported-text]");
+      if (box && text) {
+        text.textContent = UNSUPPORTED[found.unsupported];
+        box.removeAttribute("hidden");
+      }
+    }
+  }
+
+  void run();
+</script>

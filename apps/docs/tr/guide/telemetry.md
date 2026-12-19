@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ın hangi anonim kullanım verilerini topladığı, bunların ne zaman gönderildiği, varsayılan olarak açık olduğu ve bir yöneticinin örnek genelindeki ürün analizini nasıl kapatacağı."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: b123e0253291
+i18n_output_hash: 66e851c1356f
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog, her sunucu gibi, her isteğin geldiği IP adresini görür. PostHog pro
 ## Güncelleme bildirimleri {#update-notices}
 
 Analiz açıkken sunucu, birkaç saatte bir PostHog'a hangi SnapOtter sürümünün en yeni olduğunu sorar ve bunun için örneğin anonim kimliğini ve sürümünü kullanır. Daha yeni bir sürüm olduğunda yöneticiler, sürüm notlarına bağlantı içeren bir bildirim görür. Bildirimi kapatırsanız bir sonraki sürüme kadar gizli kalır. Sizin için hiçbir şey kurulmaz veya indirilmez ve analiz kapalıyken sunucu hiçbir zaman sormaz.
+
+Masaüstü uygulaması farklı çalışır. PostHog'a hiç sormaz. Bunun yerine başladıktan bir dakika sonra, ardından günde bir kez, hiçbir tanımlayıcı taşımayan sade bir istekle `dl.snapotter.com` adresinde daha yeni bir sürüm olup olmadığına bakar. Bu denetimin kendi anahtarı vardır: SnapOtter menüsündeki **Check for Updates Automatically**. Varsayılan olarak açıktır ve analiz anahtarından ayrıdır. Kapatırsanız SnapOtter yalnızca **Check for Updates…** seçeneğini seçtiğinizde denetler. Siz söylemeden hiçbir şey indirilmez veya kurulmaz.
 
 ## Kapatma {#turning-it-off}
 

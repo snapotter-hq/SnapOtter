@@ -225,6 +225,16 @@ PY
     done
 }
 
+# chown_data_entries <dir> [more find tests]
+# Hands every top-level entry of the data volume to snapotter, recursively.
+# Never .vm-tmp: the macOS desktop VM binds it on /tmp (vm-init.sh), and the
+# API's user owning /tmp could delete anything root left in it.
+chown_data_entries() {
+  _cd_dir="$1"
+  shift
+  find "$_cd_dir" -mindepth 1 -maxdepth 1 ! -name .vm-tmp "$@" -exec chown -R snapotter:snapotter {} +
+}
+
 # reseed_venv_tree <base_venv> <venv_dir> <tmp_dir>
 # Copies <base_venv> into <venv_dir> and rewrites paths. Uses an atomic temp-dir
 # swap when <venv_dir> can be removed, and falls back to clearing and copying

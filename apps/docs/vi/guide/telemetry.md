@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter thu thập những dữ liệu sử dụng ẩn danh nào, khi nào chúng được gửi, việc tính năng này được bật theo mặc định và cách quản trị viên tắt phân tích sản phẩm trên toàn bộ phiên bản."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: da01883c529a
+i18n_output_hash: 387b0d047046
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog thấy địa chỉ IP mà mỗi yêu cầu đến từ đó, như bất
 ## Thông báo cập nhật {#update-notices}
 
 Khi phân tích đang bật, máy chủ hỏi PostHog vài giờ một lần xem bản phát hành SnapOtter nào là mới nhất, dùng ID ẩn danh của phiên bản và phiên bản phần mềm của nó. Khi có bản phát hành mới hơn, quản trị viên thấy một thông báo kèm liên kết đến ghi chú phát hành. Nếu bạn bỏ qua, thông báo sẽ ẩn cho đến bản phát hành kế tiếp. Không có gì được cài đặt hay tải xuống thay bạn, và khi phân tích tắt thì máy chủ không bao giờ hỏi.
+
+Ứng dụng máy tính hoạt động khác. Nó không bao giờ hỏi PostHog. Thay vào đó, một phút sau khi khởi động và sau đó mỗi ngày một lần, nó kiểm tra `dl.snapotter.com` xem có phiên bản mới hơn không, bằng một yêu cầu thường không mang định danh nào. Việc kiểm tra này có công tắc riêng, **Check for Updates Automatically** trong menu SnapOtter, được bật theo mặc định và tách biệt với công tắc phân tích. Tắt nó đi thì SnapOtter chỉ kiểm tra khi bạn chọn **Check for Updates…**. Không có gì được tải xuống hay cài đặt cho đến khi bạn đồng ý.
 
 ## Tắt tính năng này {#turning-it-off}
 

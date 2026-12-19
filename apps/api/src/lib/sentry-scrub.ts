@@ -27,6 +27,10 @@ const TAG_ALLOWLIST = new Set([
   // One of four fixed queue-age buckets (lt_10s ... gte_24h), set by reportError.
   "job_age",
   "instance_id",
+  // Desktop app only, from the fixed vocabularies in lib/desktop-host-info.ts.
+  "host_os",
+  "install_format",
+  "runtime_backend",
 ]);
 
 // Read-only view for the mirror in tests/unit/api/sentry-sdk-integration.test.ts.

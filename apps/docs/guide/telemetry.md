@@ -31,6 +31,8 @@ PostHog sees the IP address each request comes from, as any server does. Our Pos
 
 While analytics is on, the server asks PostHog every few hours which SnapOtter release is newest, using the instance's anonymous id and its version. When a newer release exists, admins see a notice with a link to the release notes. Dismiss it and it stays hidden until the next release. Nothing is installed or downloaded for you, and with analytics off the server never asks.
 
+The desktop app works differently. It never asks PostHog. Instead it checks `dl.snapotter.com` for a newer version a minute after it starts and then once a day, with a plain request that carries no identifier. That check has its own switch, **Check for Updates Automatically** in the SnapOtter menu, which is on by default and separate from the analytics switch. Turn it off and SnapOtter only checks when you pick **Check for Updates…**. Nothing downloads or installs until you say so.
+
 ## Turning it off {#turning-it-off}
 
 Admins: Settings > System > Privacy, flip "Anonymous Product Analytics" off. It stops immediately, instance-wide, and nothing more is sent to PostHog or Sentry. To build an image that can never emit, set the `SNAPOTTER_ANALYTICS=off` build arg. `SNAPOTTER_TELEMETRY=off` in the server's environment does the same at runtime without a rebuild.

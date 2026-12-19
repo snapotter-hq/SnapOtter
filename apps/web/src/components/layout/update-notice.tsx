@@ -12,7 +12,8 @@ import {
 
 /**
  * Tells admins a newer SnapOtter release is out. The API learns the latest
- * version from PostHog, so instances with analytics off never see this.
+ * version from PostHog, so instances with analytics off never see this. The
+ * desktop app never sees it either: its shell handles updates itself.
  */
 export function UpdateNotice() {
   const { t } = useTranslation();

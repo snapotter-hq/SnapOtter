@@ -232,7 +232,7 @@ describe("BASE_PATH configuration", () => {
       ])("does not warn when EXTERNAL_URL %j is already canonical", (basePath, configured) => {
         configure(basePath, configured);
         const warn = vi.fn();
-        warnIfExternalUrlCanonicalized({ warn });
+        warnIfExternalUrlCanonicalized({ warn }, process.env, loadEnv());
         expect(warn).not.toHaveBeenCalled();
       });
     },
@@ -251,7 +251,7 @@ describe("BASE_PATH configuration", () => {
     vi.stubEnv("SAML_ENABLED", "false");
     vi.stubEnv("EXTERNAL_URL", "HTTPS://Photos.Example.com");
     const warn = vi.fn();
-    warnIfExternalUrlCanonicalized({ warn });
+    warnIfExternalUrlCanonicalized({ warn }, process.env, loadEnv());
     expect(warn).not.toHaveBeenCalled();
   });
 

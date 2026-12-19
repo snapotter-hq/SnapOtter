@@ -448,6 +448,8 @@
   "nav.product": "产品",
   "nav.product.alternatives.desc": "对比 CloudConvert、TinyPNG、Otter.ai",
   "nav.product.alternatives.label": "替代方案",
+  "nav.product.desktop.desc": "支持 Windows、Mac 和 Linux，无需 Docker",
+  "nav.product.desktop.label": "下载应用",
   "nav.product.developers.desc": "REST API、流水线、无界面调用",
   "nav.product.developers.label": "开发者",
   "nav.product.selfHosted.desc": "私密运行，部署在你自己的基础设施上",

@@ -448,6 +448,8 @@
   "nav.product": "제품",
   "nav.product.alternatives.desc": "CloudConvert, TinyPNG, Otter.ai 비교",
   "nav.product.alternatives.label": "대안 비교",
+  "nav.product.desktop.desc": "Windows, Mac, Linux 지원, Docker 불필요",
+  "nav.product.desktop.label": "앱 다운로드",
   "nav.product.developers.desc": "REST API, 파이프라인, 헤드리스",
   "nav.product.developers.label": "개발자",
   "nav.product.selfHosted.desc": "내 인프라에서 안전하게",

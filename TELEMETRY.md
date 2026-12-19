@@ -26,7 +26,11 @@ The code is authoritative; this doc is the map. A drift test (`tests/unit/shared
 
 ## Update notice
 
-Not an event: a read. While `analyticsEnabled()` is true, the API evaluates the PostHog feature flag `latest-release` through its `posthog-node` client, with `instance_id` as the distinct id, `app_version` as a person property, and `sendFeatureFlagEvents: false`. The payload is `{"version": "X.Y.Z", "url": "<release link>"}`, validated by `parseLatestRelease()` in `packages/shared/src/latest-release.ts` (the URL must point at the GitHub releases page, snapotter.com, or docs.snapotter.com). The answer is cached for six hours, 30 minutes after a failed lookup. `GET /api/v1/admin/latest-release` (`settings:write`) hands it to the web app, which shows admins a dismissible notice when the version is newer than `APP_VERSION`. The browser never evaluates flags: `advanced_disable_feature_flags` stays on for the reasons in `apps/web/src/lib/analytics.ts` (#2216).
+Not an event: a read. While `analyticsEnabled()` is true, the API evaluates the PostHog feature flag `latest-release` through its `posthog-node` client, with `instance_id` as the distinct id, `app_version` as a person property, and `sendFeatureFlagEvents: false`. The payload is `{"version": "X.Y.Z", "url": "<release link>"}`, validated by `parseLatestRelease()` in `packages/shared/src/latest-release.ts` (the URL must point at the GitHub releases page, snapotter.com, or docs.snapotter.com). The answer is cached for six hours, 30 minutes after a failed lookup. `GET /api/v1/admin/latest-release` (`settings:write`) hands it to the web app, which shows admins a dismissible notice when the version is newer than `APP_VERSION`. The browser never evaluates flags: `advanced_disable_feature_flags` stays on for the reasons in `apps/web/src/lib/analytics.ts` (#2216). The desktop app (`deploy_mode` `desktop`) never shows the notice or makes the lookup: its shell handles updates and pins the runtime version, so a new image release isn't an update there yet.
+
+### Desktop update checks
+
+Not an event and not behind the analytics gate: the one network call the desktop shell makes on its own. A plain `GET https://dl.snapotter.com/latest.json` (no cookies, no instance id, no query string; the user agent names the updater plugin and its version) a minute after launch and then once a day, from Rust (`apps/desktop/src-tauri/src/updater.rs`), not the page. It has its own setting, "Check for Updates Automatically" in the app menu, on by default and independent of the analytics opt-out (stored as `check_updates` in `shell.json`). With it off, the shell only checks when the user picks "Check for Updates…". Downloading an update needs the user's yes, and the bundle must carry a release-key signature bound to its version. A build without `docker/desktop/release-keys.json` never checks.
 
 ## Server events
 
@@ -34,7 +38,7 @@ Emitted from `apps/api` through `trackEvent()`; properties are filtered by `anal
 
 | Event | Fires when | Key properties |
 | --- | --- | --- |
-| `instance_started` | Once per boot | `arch`, `os_platform`, `deploy_mode`, `gpu_present`, `app_version` |
+| `instance_started` | Once per boot | `arch`, `os_platform`, `deploy_mode` (`embedded`, `external`, `native` or `desktop`), `gpu_present`, `app_version`. The desktop app adds what its shell reports about the computer, because `os_platform` there is always the runtime's `linux`: `host_os` (`win32`, `darwin` or `linux`), `install_format` (`exe-nsis`, `dmg`, `appimage` or `deb`), `runtime_backend` (`wsl2`, `vz-vfkit` or `bwrap`), `host_ram_gb` and `host_cpus` as whole numbers, and `host_free_disk_gb` as the lower edge of a bucket (0, 10, 25, 50, 100, 250, 500, 1000 or 2000 GB) |
 | `auth_login` | A login succeeds | `method` (`password` or `oidc`) |
 | `auth_login_failed` | A login attempt fails | `method` (`password` or `oidc`) |
 | `tool_used` | A tool job finishes (once per job: an attempt that will be retried sends nothing) | `tool_id`, `status`, `duration_ms`, `category`, `is_ai_tool`, `is_batch`, `input_format`, `output_format`, `bytes_in`, `bytes_out`, `execution_hint`, `error_code`, `error_kind`, `step` (only on Passport Photo's analyze, a stage of a run rather than a run, so run counts filter on `step` not being set) |
