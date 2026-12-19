@@ -31,7 +31,6 @@ import {
   getRemoteOcrRuntime,
   isLoopbackHost,
   isRemoteAiConfigured,
-  LOCAL_ONLY_AI_SCRIPTS,
   normalizeRemoteAiUrl,
   RemoteAiBundleMissingError,
   type RemoteAiCapabilities,
@@ -709,6 +708,21 @@ export interface DispatcherStatus {
   gpuExpected: boolean;
   /** True when the sidecar actually ran on CPU while a GPU was expected. */
   gpuFallback: boolean;
+}
+
+/**
+ * Scripts that never go to a remote AI worker. The remote wire carries one
+ * output file per run: upscale_video reads and writes a directory of frames and
+ * stem_separation writes several stems, so offloading either would marshal the
+ * options JSON as the output path.
+ */
+export const LOCAL_ONLY_SCRIPTS: ReadonlySet<string> = new Set([
+  "stem_separation",
+  "upscale_video",
+]);
+
+function isLocalOnlyScript(scriptName: string): boolean {
+  return LOCAL_ONLY_SCRIPTS.has(scriptName.replace(/\.py$/, ""));
 }
 
 /**
@@ -1621,6 +1635,31 @@ export class PythonDispatcher {
       : isNvidiaDevicePresent(deviceExists);
   }
 
+  /**
+   * gpuMayBeAvailable for work that always runs on this host's own sidecar,
+   * whatever remote AI worker is configured (upscale_video, whose frames are
+   * too many to ship over the wire).
+   */
+  localGpuMayBeAvailable(
+    framework: GpuFramework,
+    deviceExists: (path: string) => boolean = existsSync,
+  ): boolean {
+    return this.gpuProbed
+      ? this.isLocalGpuAvailable(framework)
+      : isNvidiaDevicePresent(deviceExists);
+  }
+
+  /**
+   * Whether this host's own sidecar has CUDA for `framework`, asked of the
+   * sidecar itself: starts it if needed and waits for its GPU probe, so a host
+   * with a device node but no working CUDA is refused before any work, not
+   * after a decode. Always local, whatever remote AI worker is configured.
+   */
+  async probeLocalGpu(framework: GpuFramework, signal?: AbortSignal): Promise<boolean> {
+    if (!this.gpuProbed) await this.waitForReady(signal);
+    return this.gpuProbed ? this.isLocalGpuAvailable(framework) : false;
+  }
+
   getStatus(): DispatcherStatus {
     return {
       running: this.child !== null && !this.child.killed,
@@ -1845,11 +1884,7 @@ export class PythonDispatcher {
       return this.waitForVenvThenRun(options, doRun);
     };
 
-    if (
-      this.profile === "ai" &&
-      isRemoteAiConfigured() &&
-      !LOCAL_ONLY_AI_SCRIPTS.has(scriptName.replace(/\.py$/, ""))
-    ) {
+    if (this.profile === "ai" && isRemoteAiConfigured() && !isLocalOnlyScript(scriptName)) {
       return endSpan(this.runWithRemoteOffload(scriptName, args, options, runLocal));
     }
 
@@ -2027,6 +2062,19 @@ export function gpuMayBeAvailable(
   deviceExists?: (path: string) => boolean,
 ): boolean {
   return getAiDispatcher().gpuMayBeAvailable(framework, deviceExists);
+}
+
+/** Probed counterpart of localGpuMayBeAvailable; see PythonDispatcher.probeLocalGpu. */
+export function probeLocalGpu(framework: GpuFramework, signal?: AbortSignal): Promise<boolean> {
+  return getAiDispatcher().probeLocalGpu(framework, signal);
+}
+
+/** Local-only counterpart of gpuMayBeAvailable; see PythonDispatcher.localGpuMayBeAvailable. */
+export function localGpuMayBeAvailable(
+  framework: GpuFramework,
+  deviceExists?: (path: string) => boolean,
+): boolean {
+  return getAiDispatcher().localGpuMayBeAvailable(framework, deviceExists);
 }
 
 /**

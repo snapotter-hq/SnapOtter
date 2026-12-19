@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 454cd0904629
+i18n_source_hash: 252f8ca7a79f
 i18n_provenance: machine
-i18n_output_hash: ee4ebd6a0855
+i18n_output_hash: df537660d703
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `ENCRYPTION_UNSUPPORTED` | 400 | 不支持此 Office 文件的加密方案。 | 在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | 视频放大需要 GPU，而此服务器上没有可供 AI sidecar 使用的 GPU。 | 请在带 NVIDIA GPU 的主机上运行 SnapOtter，或用图片放大工具逐帧处理。 |
+| `UPSCALE_VIDEO_LIMIT` | 400 | 片段超出了 `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` 或 `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`。消息会指明是哪一项。 | 请裁短片段、选择 2x，或请管理员调高限制。 |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | 视频放大无法读取视频的帧率，或无法解码任何帧。 | 请重新导出片段后再试。 |
 | `SOURCE_FPS_UNKNOWN` | 400 | 无法读取源帧率，因此无法计算倍数。 | 请改用目标帧率，或将片段以可读取的帧率重新导出。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |

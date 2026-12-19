@@ -879,6 +879,11 @@ export const en = {
       name: "Smart Crop",
       description: "Smart subject, face, or trim-based cropping",
     },
+    "remove-text-watermark": {
+      name: "Remove Text Watermark",
+      description:
+        "Erase text watermarks automatically, from fixed regions or by detecting the text",
+    },
     "product-photo-finish": {
       name: "Product Photo Finish",
       description: "Crop studio product photos around the object and lift the exposure",
@@ -1117,6 +1122,10 @@ export const en = {
     "interpolate-video": {
       name: "Interpolate Video",
       description: "Raise the frame rate by generating new in-between frames",
+    },
+    "upscale-video": {
+      name: "Upscale Video",
+      description: "Enlarge a video 2x or 4x with AI, frame by frame",
     },
     "video-color": {
       name: "Video Color",
@@ -2544,6 +2553,53 @@ export const en = {
       submitSubject: "Smart Crop",
       submitFace: "Face Crop",
       submitTrim: "Trim Borders",
+    },
+    "remove-text-watermark": {
+      description:
+        "Erases watermark text and fills the gap. Mark where the watermark sits, let detection find the text, or do both.",
+      regions: "Regions",
+      regionsHint:
+        "Positions are percentages of the image, so a saved preset fits photos of any size.",
+      regionLabel: "Region {n}",
+      regionX: "Left",
+      regionY: "Top",
+      regionWidth: "Width",
+      regionHeight: "Height",
+      addRegion: "Add region",
+      removeRegion: "Remove region",
+      templateBottomStrip: "Bottom strip",
+      templateTopStrip: "Top strip",
+      templateCenterBand: "Center band",
+      templateBottomRight: "Bottom right",
+      detect: "Detect text automatically",
+      detectHint:
+        "Finds text with OCR and erases only that. With regions set, only text inside them is erased.",
+      sensitivity: "Sensitivity",
+      sensitivityHint: "Higher also erases text the detector is less sure about.",
+      padding: "Padding",
+      paddingHint: "Extra space around each piece of text, as a percent of its height.",
+      detector: "Detector",
+      detectorFast: "Fast",
+      detectorBalanced: "Balanced",
+      detectorBest: "Best",
+      detectorHint: "Balanced and Best need the OCR pack from Settings > AI Features.",
+      language: "Text language",
+      languages: {
+        auto: "Auto",
+        en: "English",
+        de: "German",
+        fr: "French",
+        es: "Spanish",
+        zh: "Chinese",
+        ja: "Japanese",
+        ko: "Korean",
+        ar: "Arabic",
+      },
+      outputFormat: "Output Format",
+      needsRegionOrDetect: "Add a region or turn on detection to continue.",
+      submit: "Remove Watermark",
+      submitBatch: "Remove Watermarks ({count} files)",
+      progressLabel: "Removing watermark",
     },
     "product-photo-finish": {
       margin: "Margin",
@@ -4088,6 +4144,15 @@ export const en = {
       submit: "Interpolate",
       submitBatch: "Interpolate ({count} files)",
       progressLabel: "Interpolating frames",
+    },
+    "upscale-video": {
+      scale: "Upscale factor",
+      hint: "Runs the AI upscaler on every frame, then rebuilds the video with the original audio. It's slow even on a GPU, and clips are limited in length and output size.",
+      gpuRequired:
+        "Video upscaling needs a GPU, and this server doesn't have one available. A CPU run wouldn't finish in any useful time.",
+      submit: "Upscale video",
+      submitBatch: "Upscale video ({count} files)",
+      progressLabel: "Upscaling frames",
     },
     "video-color": {
       brightness: "Brightness",
@@ -7023,6 +7088,12 @@ export const en = {
       SELF_LOCKOUT: "This change would lock you out.",
       SOURCE_FPS_UNKNOWN:
         "The source frame rate couldn't be read. Choose a target frame rate instead of a multiplier.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video upscaling needs a GPU, and this server doesn't have one available. Use a host with an NVIDIA GPU, or upscale single frames with the Upscale tool.",
+      UPSCALE_VIDEO_LIMIT:
+        "This clip is over the server's Video Upscale limit for length, frame count, or output size. Trim it or choose 2x, or ask an administrator to raise the limit.",
+      VIDEO_FRAMES_UNREADABLE:
+        "The video's frames couldn't be read, so it can't be upscaled. Re-export the clip and try again.",
       SETTING_DECRYPTION_FAILED: "This setting couldn't be read. Enter it again.",
       STAGED_DISCARD_FAILED:
         "The staged file couldn't be discarded. Refresh the page and try again, and ask your server admin to check the logs if it keeps happening.",

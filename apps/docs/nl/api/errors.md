@@ -1,9 +1,9 @@
 ---
 title: "Foutcodes"
 description: "De structuur van de foutbody, de stabiele codes en wat u bij elke code kunt doen."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: 252f8ca7a79f
 i18n_provenance: machine
-i18n_output_hash: 00c8eff2c0a4
+i18n_output_hash: f35ff788cd11
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Tools, batchruns en pipelines die een optionele AI-bundel nodig hebben, gebruike
 | `ENCRYPTION_UNSUPPORTED` | 400 | Het versleutelingsschema van dit Office-bestand wordt niet ondersteund. | Sla het opnieuw op als modern .xlsx, .docx of .pptx in een Office-app en probeer het opnieuw. |
 | `NO_AUDIO_TRACK` | 400 | Het bestand heeft geen audiostream die een audiotool kan gebruiken. | Stuur een bestand met audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kon de audio of video niet lezen: er zijn geen pakketten, geen codecparameters, geen `moov`-atom of gegevens die het niet kan parseren. | Controleer of het bestand in een mediaspeler afspeelt, of exporteer het opnieuw, en probeer het daarna opnieuw. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Video opschalen heeft een GPU nodig en deze server heeft er geen beschikbaar voor de AI-sidecar. | Draai SnapOtter op een host met een NVIDIA-GPU of gebruik de tool Afbeelding opschalen op losse frames. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | De clip overschrijdt `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` of `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. Het bericht noemt welke. | Kort de clip in, kies 2x of vraag een beheerder de limiet te verhogen. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Video opschalen kon de framerate van de video niet lezen of geen enkel frame decoderen. | Exporteer de clip opnieuw en probeer het nog eens. |
 | `SOURCE_FPS_UNKNOWN` | 400 | De framerate van de bron kon niet worden gelezen, dus een vermenigvuldiger kon niet worden bepaald. | Kies een doelframerate in plaats van een vermenigvuldiger, of exporteer de clip opnieuw met een leesbare framerate. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | De duur van de audio kon niet worden gelezen, dus een doeldossiergrootte kan niet worden gepland. | Gebruik in plaats daarvan de bitratemodus, of exporteer het bestand opnieuw en probeer het nog eens. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Er is een doelgrootte gevraagd voor een uitvoerformaat waarvan de bestandsgrootte niet zijn bitrate volgt: Vorbis is hier VBR, en FLAC en WAV zijn verliesloos. | Kies MP3- of M4A-uitvoer, of schakel over naar de bitratemodus. |

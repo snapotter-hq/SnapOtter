@@ -906,6 +906,11 @@ export const sv: TranslationKeys = {
       name: "Smart beskäring",
       description: "Smart motiv-, ansikts- eller kantbeskäring",
     },
+    "remove-text-watermark": {
+      name: "Ta bort textvattenstämpel",
+      description:
+        "Radera textvattenstämplar automatiskt, från fasta områden eller genom att upptäcka texten",
+    },
     "product-photo-finish": {
       name: "Slutbehandla produktfoto",
       description: "Beskär studioproduktfoton runt objektet och höj exponeringen",
@@ -1159,6 +1164,10 @@ export const sv: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolera video",
       description: "Höj bildfrekvensen genom att skapa nya mellanbilder",
+    },
+    "upscale-video": {
+      name: "Uppskala video",
+      description: "Förstora en video 2x eller 4x med AI, bildruta för bildruta",
     },
     "video-color": {
       name: "Videofärg",
@@ -2625,6 +2634,53 @@ export const sv: TranslationKeys = {
       maxDimensionExceeded: "Använd en storlek från 1 till {max} px.",
       cropAreaExceeded:
         "Det här utsnittet överskrider gränsen på {max} pixlar. Minska bredden, höjden eller utfyllnaden.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Raderar vattenstämpelns text och fyller igen luckan. Markera var vattenstämpeln sitter, låt identifieringen hitta texten eller använd båda.",
+      regions: "Områden",
+      regionsHint:
+        "Positionerna anges i procent av bilden, så en sparad förinställning passar foton i alla storlekar.",
+      regionLabel: "Område {n}",
+      regionX: "Vänster",
+      regionY: "Överkant",
+      regionWidth: "Bredd",
+      regionHeight: "Höjd",
+      addRegion: "Lägg till område",
+      removeRegion: "Ta bort område",
+      templateBottomStrip: "Nedre remsa",
+      templateTopStrip: "Övre remsa",
+      templateCenterBand: "Mittenband",
+      templateBottomRight: "Nedre högra hörnet",
+      detect: "Upptäck text automatiskt",
+      detectHint:
+        "Hittar text med OCR och raderar bara den. Om områden är angivna raderas bara text inom dem.",
+      sensitivity: "Känslighet",
+      sensitivityHint: "Högre värde raderar även text som detektorn är mindre säker på.",
+      padding: "Marginal",
+      paddingHint: "Extra utrymme runt varje textstycke, som procent av dess höjd.",
+      detector: "Detektor",
+      detectorFast: "Snabb",
+      detectorBalanced: "Balanserad",
+      detectorBest: "Bäst",
+      detectorHint: "Balanserad och Bäst kräver OCR-paketet under Inställningar > AI-funktioner.",
+      language: "Textspråk",
+      languages: {
+        auto: "Auto",
+        en: "Engelska",
+        de: "Tyska",
+        fr: "Franska",
+        es: "Spanska",
+        zh: "Kinesiska",
+        ja: "Japanska",
+        ko: "Koreanska",
+        ar: "Arabiska",
+      },
+      outputFormat: "Utdataformat",
+      needsRegionOrDetect: "Lägg till ett område eller aktivera upptäckt för att fortsätta.",
+      submit: "Ta bort vattenstämpel",
+      submitBatch: "Ta bort vattenstämplar ({count} filer)",
+      progressLabel: "Tar bort vattenstämpel",
     },
     "product-photo-finish": {
       margin: "Marginal",
@@ -4150,6 +4206,15 @@ export const sv: TranslationKeys = {
       submit: "Interpolera",
       submitBatch: "Interpolera ({count} filer)",
       progressLabel: "Interpolerar bilder",
+    },
+    "upscale-video": {
+      scale: "Uppskalningsfaktor",
+      hint: "Kör AI-uppskalaren på varje bildruta och bygger sedan om videon med originalljudet. Det går långsamt även med GPU, och klipp har gränser för längd och utdatastorlek.",
+      gpuRequired:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. En körning på CPU skulle inte bli klar inom rimlig tid.",
+      submit: "Uppskala video",
+      submitBatch: "Uppskala video ({count} filer)",
+      progressLabel: "Uppskalar bildrutor",
     },
     "video-color": {
       brightness: "Ljusstyrka",
@@ -7118,6 +7183,12 @@ export const sv: TranslationKeys = {
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
       SOURCE_FPS_UNKNOWN:
         "Källans bildfrekvens kunde inte läsas. Välj en målbildfrekvens i stället för en multiplikator.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. Använd en värd med NVIDIA-GPU, eller uppskala enskilda bildrutor med verktyget Bilduppskalning.",
+      UPSCALE_VIDEO_LIMIT:
+        "Det här klippet överskrider serverns gräns för videouppskalning vad gäller längd, antal bildrutor eller utdatastorlek. Korta ned det eller välj 2x, eller be en administratör höja gränsen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videons bildrutor kunde inte läsas, så den kan inte uppskalas. Exportera klippet igen och försök igen.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
       STAGED_DISCARD_FAILED:
         "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",

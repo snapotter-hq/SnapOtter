@@ -1,8 +1,8 @@
 ---
 description: "전체 REST API 레퍼런스. 도구 엔드포인트, 배치 처리, 파이프라인, 파일 라이브러리, 인증, 팀, 관리 작업."
-i18n_source_hash: f9cda2a0d34f
-i18n_provenance: machine
-i18n_output_hash: 2e0f2615eff4
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: 7ebac58defc0
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / 텍스트 추출 | Tesseract(빠름); RapidOCR + PP-OCR ONNX(균형 잡힌/최고) | `quality`(빠름/균형/최고), `language`, `enhance` |
 | `blur-faces` | 얼굴 / PII 블러 | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | 스마트 자르기 | MediaPipe + Sharp | `mode`(subject/face/trim), `strategy`(attention/entropy), `width`, `height`, `padding`, `facePreset`(closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `remove-text-watermark` | 텍스트 워터마크 제거 | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | 제품 사진 마무리 | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | 이미지 향상 | 분석 기반 | `mode`(auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | 얼굴 향상 | GFPGAN / CodeFormer | `model`(gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
@@ -296,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 비디오 회전 | `transform`(cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS 변경 | `fps`(1-120) |
 | `interpolate-video` | 비디오 보간 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 비디오 업스케일 | `scale` (2/4) |
 | `video-color` | 비디오 색상 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 비디오 속도 | `factor`(0.25-4), `keepPitch`(bool) |
 | `reverse-video` | 비디오 역재생 | - (기본 최대 5분, `REVERSE_VIDEO_MAX_DURATION_S`) |

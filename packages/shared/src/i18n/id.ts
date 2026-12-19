@@ -905,6 +905,11 @@ export const id: TranslationKeys = {
       name: "Potong Cerdas",
       description: "Pemotongan cerdas berdasarkan subjek, wajah, atau trim",
     },
+    "remove-text-watermark": {
+      name: "Hapus Watermark Teks",
+      description:
+        "Hapus watermark teks secara otomatis, dari area tetap atau dengan mendeteksi teksnya",
+    },
     "product-photo-finish": {
       name: "Penyelesaian Foto Produk",
       description: "Potong foto produk studio di sekitar objek dan naikkan eksposur",
@@ -1159,6 +1164,10 @@ export const id: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolasi Video",
       description: "Tingkatkan laju bingkai dengan membuat bingkai perantara baru",
+    },
+    "upscale-video": {
+      name: "Perbesar Video",
+      description: "Perbesar video 2x atau 4x dengan AI, frame demi frame",
     },
     "video-color": {
       name: "Warna Video",
@@ -2628,6 +2637,53 @@ export const id: TranslationKeys = {
       maxDimensionExceeded: "Gunakan ukuran 1 hingga {max} px.",
       cropAreaExceeded:
         "Potongan ini melebihi batas {max} piksel. Kurangi lebar, tinggi, atau padding.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Menghapus teks watermark dan mengisi celahnya. Tandai posisi watermark, biarkan deteksi menemukan teksnya, atau gunakan keduanya.",
+      regions: "Area",
+      regionsHint:
+        "Posisi berupa persentase dari gambar, jadi preset tersimpan cocok untuk foto berukuran apa pun.",
+      regionLabel: "Area {n}",
+      regionX: "Kiri",
+      regionY: "Atas",
+      regionWidth: "Lebar",
+      regionHeight: "Tinggi",
+      addRegion: "Tambah area",
+      removeRegion: "Hapus area",
+      templateBottomStrip: "Strip bawah",
+      templateTopStrip: "Strip atas",
+      templateCenterBand: "Pita tengah",
+      templateBottomRight: "Kanan bawah",
+      detect: "Deteksi teks otomatis",
+      detectHint:
+        "Menemukan teks dengan OCR dan hanya menghapus teks itu. Jika area diatur, hanya teks di dalamnya yang dihapus.",
+      sensitivity: "Sensitivitas",
+      sensitivityHint: "Nilai lebih tinggi juga menghapus teks yang kurang diyakini detektor.",
+      padding: "Padding",
+      paddingHint: "Ruang tambahan di sekitar setiap teks, dalam persen dari tingginya.",
+      detector: "Detektor",
+      detectorFast: "Cepat",
+      detectorBalanced: "Seimbang",
+      detectorBest: "Terbaik",
+      detectorHint: "Seimbang dan Terbaik memerlukan paket OCR dari Pengaturan > Fitur AI.",
+      language: "Bahasa teks",
+      languages: {
+        auto: "Otomatis",
+        en: "Inggris",
+        de: "Jerman",
+        fr: "Prancis",
+        es: "Spanyol",
+        zh: "Tiongkok",
+        ja: "Jepang",
+        ko: "Korea",
+        ar: "Arab",
+      },
+      outputFormat: "Format Output",
+      needsRegionOrDetect: "Tambahkan area atau aktifkan deteksi untuk melanjutkan.",
+      submit: "Hapus Watermark",
+      submitBatch: "Hapus Watermark ({count} file)",
+      progressLabel: "Menghapus watermark",
     },
     "product-photo-finish": {
       margin: "Margin",
@@ -4158,6 +4214,15 @@ export const id: TranslationKeys = {
       submit: "Interpolasi",
       submitBatch: "Interpolasi ({count} file)",
       progressLabel: "Menginterpolasi bingkai",
+    },
+    "upscale-video": {
+      scale: "Faktor perbesaran",
+      hint: "Menjalankan AI upscaler pada setiap frame, lalu menyusun ulang video dengan audio aslinya. Prosesnya lambat bahkan dengan GPU, dan durasi klip serta ukuran keluaran dibatasi.",
+      gpuRequired:
+        "Memperbesar video membutuhkan GPU, dan server ini tidak memilikinya. Proses dengan CPU tidak akan selesai dalam waktu yang wajar.",
+      submit: "Perbesar video",
+      submitBatch: "Perbesar video ({count} file)",
+      progressLabel: "Memperbesar frame",
     },
     "video-color": {
       brightness: "Kecerahan",
@@ -7122,6 +7187,12 @@ export const id: TranslationKeys = {
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
       SOURCE_FPS_UNKNOWN:
         "Laju bingkai sumber tidak bisa dibaca. Pilih laju target daripada pengali.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Perbesar Video membutuhkan GPU, dan server ini tidak punya yang tersedia. Gunakan host dengan GPU NVIDIA, atau perbesar bingkai tunggal dengan alat Perbesar Gambar.",
+      UPSCALE_VIDEO_LIMIT:
+        "Klip ini melebihi batas Perbesar Video di server untuk durasi, jumlah bingkai, atau ukuran keluaran. Pangkas klip atau pilih 2x, atau minta administrator menaikkan batasnya.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Bingkai video tidak bisa dibaca, jadi video ini tidak bisa diperbesar. Silakan ekspor ulang klip, lalu coba lagi.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
       STAGED_DISCARD_FAILED:
         "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",

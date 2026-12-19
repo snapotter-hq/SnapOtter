@@ -895,6 +895,11 @@ export const es: TranslationKeys = {
       name: "Recorte inteligente",
       description: "Recorte inteligente por sujeto, rostro o bordes",
     },
+    "remove-text-watermark": {
+      name: "Eliminar marca de agua de texto",
+      description:
+        "Elimina marcas de agua de texto automáticamente, desde regiones fijas o detectando el texto",
+    },
     "product-photo-finish": {
       name: "Acabado de foto de producto",
       description: "Recorta fotos de producto de estudio alrededor del objeto y sube la exposición",
@@ -1148,6 +1153,10 @@ export const es: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolar video",
       description: "Aumenta la tasa de fotogramas generando fotogramas intermedios nuevos",
+    },
+    "upscale-video": {
+      name: "Escalar video",
+      description: "Amplía un video 2x o 4x con AI, fotograma a fotograma",
     },
     "video-color": {
       name: "Color de vídeo",
@@ -2623,6 +2632,55 @@ export const es: TranslationKeys = {
       maxDimensionExceeded: "Usa un tamaño de 1 a {max} px.",
       cropAreaExceeded:
         "Este recorte supera el límite de {max} píxeles. Reduce el ancho, el alto o el relleno.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Borra el texto de la marca de agua y rellena el hueco. Marca dónde está la marca de agua, deja que la detección encuentre el texto, o haz ambas cosas.",
+      regions: "Regiones",
+      regionsHint:
+        "Las posiciones son porcentajes de la imagen, así que un ajuste guardado sirve para fotos de cualquier tamaño.",
+      regionLabel: "Región {n}",
+      regionX: "Izquierda",
+      regionY: "Arriba",
+      regionWidth: "Ancho",
+      regionHeight: "Alto",
+      addRegion: "Añadir región",
+      removeRegion: "Quitar región",
+      templateBottomStrip: "Franja inferior",
+      templateTopStrip: "Franja superior",
+      templateCenterBand: "Banda central",
+      templateBottomRight: "Abajo a la derecha",
+      detect: "Detectar texto automáticamente",
+      detectHint:
+        "Encuentra texto con OCR y borra solo eso. Si hay regiones definidas, solo se borra el texto que quede dentro.",
+      sensitivity: "Sensibilidad",
+      sensitivityHint:
+        "Un valor más alto también borra texto del que el detector está menos seguro.",
+      padding: "Relleno",
+      paddingHint:
+        "Espacio adicional alrededor de cada fragmento de texto, como porcentaje de su altura.",
+      detector: "Detector",
+      detectorFast: "Rápido",
+      detectorBalanced: "Equilibrado",
+      detectorBest: "Mejor",
+      detectorHint: "Equilibrado y Mejor necesitan el paquete de OCR de Ajustes > Funciones de IA.",
+      language: "Idioma del texto",
+      languages: {
+        auto: "Automático",
+        en: "Inglés",
+        de: "Alemán",
+        fr: "Francés",
+        es: "Español",
+        zh: "Chino",
+        ja: "Japonés",
+        ko: "Coreano",
+        ar: "Árabe",
+      },
+      outputFormat: "Formato de salida",
+      needsRegionOrDetect: "Añade una región o activa la detección para continuar.",
+      submit: "Eliminar marca de agua",
+      submitBatch: "Eliminar marcas de agua ({count} archivos)",
+      progressLabel: "Eliminando marca de agua",
     },
     "product-photo-finish": {
       margin: "Margen",
@@ -4155,6 +4213,15 @@ export const es: TranslationKeys = {
       submit: "Interpolar",
       submitBatch: "Interpolar ({count} archivos)",
       progressLabel: "Interpolando fotogramas",
+    },
+    "upscale-video": {
+      scale: "Factor de escala",
+      hint: "Ejecuta el escalador de AI en cada fotograma y después reconstruye el video con el audio original. Es lento incluso con GPU, y los clips tienen límites de duración y de tamaño de salida.",
+      gpuRequired:
+        "Escalar video necesita una GPU y este servidor no tiene ninguna disponible. Una ejecución con CPU no terminaría en un tiempo razonable.",
+      submit: "Escalar video",
+      submitBatch: "Escalar video ({count} archivos)",
+      progressLabel: "Escalando fotogramas",
     },
     "video-color": {
       brightness: "Brillo",
@@ -7151,6 +7218,12 @@ export const es: TranslationKeys = {
       SELF_LOCKOUT: "Este cambio te bloquearía el acceso.",
       SOURCE_FPS_UNKNOWN:
         "No se pudo leer la tasa de fotogramas de origen. Elige una tasa de destino en lugar de un multiplicador.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "El escalado de video necesita una GPU y este servidor no tiene ninguna disponible. Usa un host con una GPU NVIDIA o escala fotogramas sueltos con la herramienta Escalar imagen.",
+      UPSCALE_VIDEO_LIMIT:
+        "Este clip supera el límite de escalado de video del servidor en duración, número de fotogramas o tamaño de salida. Recórtalo o elige 2x, o pide a un administrador que suba el límite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "No se pudieron leer los fotogramas del video, así que no se puede escalar. Vuelve a exportar el clip e inténtalo de nuevo.",
       SETTING_DECRYPTION_FAILED: "No se pudo leer este ajuste. Introdúcelo de nuevo.",
       STAGED_DISCARD_FAILED:
         "No se pudo descartar el archivo preparado. Actualiza la página y vuelve a intentarlo; si sigue fallando, pide al administrador de tu servidor que revise los registros.",

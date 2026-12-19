@@ -1,8 +1,8 @@
 ---
 description: "Référence complète de l'API REST. Points de terminaison des outils, traitement par lots, pipelines, bibliothèque de fichiers, authentification, équipes et opérations d'administration."
-i18n_source_hash: f9cda2a0d34f
-i18n_provenance: machine
-i18n_output_hash: 3e9d8711c0fc
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: b6cfdae1f038
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `ocr` | OCR / Extraction de texte | Tesseract (rapide) ; RapidOCR + PP-OCR ONNX (équilibré/meilleur) | `quality` (rapide/équilibré/meilleur), `language`, `enhance` |
 | `blur-faces` | Floutage des visages / données personnelles | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Rognage intelligent | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `remove-text-watermark` | Supprimer le filigrane texte | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | Finition photo produit | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Amélioration d'image | Basé sur l'analyse | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Amélioration des visages | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
@@ -296,6 +297,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `rotate-video` | Pivoter une vidéo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Modifier les images par seconde | `fps` (1-120) |
 | `interpolate-video` | Interpoler une vidéo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Agrandir une vidéo | `scale` (2/4) |
 | `video-color` | Couleur de la vidéo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Vitesse de la vidéo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverser une vidéo | - (max 5 minutes par défaut ; `REVERSE_VIDEO_MAX_DURATION_S`) |

@@ -4731,6 +4731,44 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "remove-text-watermark": {
+    searchTitle: "Remove Text Watermarks from Images in Bulk",
+    h1: "Remove Text Watermarks from Images, Automatically",
+    longDescription:
+      "Erase text watermarks without painting a mask. Give the tool the region where the watermark sits, as fractions of the image so one saved preset fits every photo size, or let OCR find the text and erase only that. The mask is filled in with the same LaMa inpainting as Object Eraser. It runs as a batch and through the API, so a folder of supplier photos or an n8n workflow needs no manual step. Everything stays on your own server.",
+    useCases: [
+      "Clean a batch of supplier product photos that share one watermark position",
+      "Erase a text overlay from images you own or have the rights to edit",
+      "Automate watermark cleanup in an n8n or API workflow with no hand-drawn masks",
+      "Detect text only inside a chosen strip so labels elsewhere in the photo are left alone",
+    ],
+    features: [
+      "Fixed regions saved as named presets that scale to any image size",
+      "OCR text detection with a sensitivity control",
+      "Limit detection to the regions you choose",
+      "LaMa inpainting fills the gap",
+      "Batch and REST API, one request per file",
+      "PNG, JPEG, WebP, and AVIF output",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Object Eraser?",
+        a: "Object Eraser needs a mask you paint on each image. This tool builds the mask for you, from a fixed region or from detected text, so it can run over a whole batch and through the API.",
+      },
+      {
+        q: "What if my watermark is always in the same place?",
+        a: "Draw it once as a region and save the settings as a preset. Regions are fractions of the image, so the same preset lines up on photos of different sizes.",
+      },
+      {
+        q: "What happens when no text is found?",
+        a: "The image comes back unchanged with a warning, so a batch does not stop on one clean photo.",
+      },
+      {
+        q: "Does it need an AI model?",
+        a: "Yes. It uses the Object Eraser feature bundle for inpainting. The Fast detector uses the Tesseract that ships in the image. The Balanced and Best detectors need the optional OCR pack.",
+      },
+    ],
+  },
   ocr: {
     searchTitle: "OCR - Extract Text from Image Online",
     longDescription:
@@ -6830,6 +6868,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       {
         q: "Why does interpolation smear around some edges?",
         a: "Motion estimation has no reliable answer where one object passes in front of another or at a hard cut. The high preset searches wider and often helps, but occlusion and fast cuts can still ghost.",
+      },
+    ],
+  },
+  "upscale-video": {
+    searchTitle: "AI Video Upscaler: Enlarge Video 2x or 4x with Real-ESRGAN",
+    longDescription:
+      "Enlarge a video to twice or four times its size with the same Real-ESRGAN model the image upscaler uses. Every frame goes through the model, then the video is rebuilt at its original frame rate with the original audio copied across untouched. It needs an NVIDIA GPU on your SnapOtter server: a CPU run would take hours per clip, so the tool says so up front instead of starting a job that can't finish. Clip length, frame count and output size are capped, and your server admin can raise the limits. Everything runs on your own hardware.",
+    useCases: [
+      "Lift an old 480p or 720p clip to 1080p or 1440p",
+      "Take a 1080p screen capture or game clip up to 4K",
+      "Sharpen low-resolution footage before editing it",
+      "Restore a family video digitized from tape",
+    ],
+    features: [
+      "Real-ESRGAN upscaling at 2x or 4x, one frame at a time",
+      "Original audio streams copied unchanged, so sync does not move",
+      "Keeps the source container and frame rate",
+      "Per-frame progress, so a long job never looks hung",
+      "Clear GPU check before any upload starts",
+    ],
+    faqs: [
+      {
+        q: "Does it work without a GPU?",
+        a: "No. Real-ESRGAN takes minutes per frame on a CPU, so a clip would never finish. Video Upscale refuses to start on a server with no GPU and tells you why. The image Upscale tool still works on a CPU.",
+      },
+      {
+        q: "How long can the clip be?",
+        a: "By default 30 seconds, 900 frames, and an output of about 4K per frame. Your server admin can change all three with the VIDEO_UPSCALE_MAX_* environment variables.",
+      },
+      {
+        q: "What happens to the audio?",
+        a: "Every audio stream is copied as is, without re-encoding. Subtitle and data streams are not carried over.",
       },
     ],
   },

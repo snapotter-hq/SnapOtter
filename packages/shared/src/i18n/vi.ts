@@ -905,6 +905,11 @@ export const vi: TranslationKeys = {
       name: "Cắt thông minh",
       description: "Cắt thông minh theo chủ thể, khuôn mặt hoặc viền",
     },
+    "remove-text-watermark": {
+      name: "Xóa hình mờ văn bản",
+      description:
+        "Tự động xóa hình mờ văn bản từ các vùng cố định hoặc bằng cách phát hiện văn bản",
+    },
     "product-photo-finish": {
       name: "Hoàn thiện ảnh sản phẩm",
       description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và tăng độ phơi sáng",
@@ -1159,6 +1164,10 @@ export const vi: TranslationKeys = {
     "interpolate-video": {
       name: "Nội suy video",
       description: "Tăng tốc độ khung hình bằng cách tạo khung hình trung gian mới",
+    },
+    "upscale-video": {
+      name: "Phóng to video",
+      description: "Phóng to video 2x hoặc 4x bằng AI, từng khung hình",
     },
     "video-color": {
       name: "Màu sắc video",
@@ -2618,6 +2627,54 @@ export const vi: TranslationKeys = {
       maxDimensionExceeded: "Dùng kích thước từ 1 đến {max} px.",
       cropAreaExceeded:
         "Vùng cắt này vượt giới hạn {max} pixel. Giảm chiều rộng, chiều cao hoặc khoảng đệm.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Xóa văn bản hình mờ và lấp khoảng trống. Hãy đánh dấu vị trí hình mờ, để tính năng phát hiện tự tìm văn bản, hoặc dùng cả hai.",
+      regions: "Vùng",
+      regionsHint:
+        "Vị trí tính theo phần trăm của ảnh, nên một cấu hình đã lưu dùng được cho ảnh mọi kích thước.",
+      regionLabel: "Vùng {n}",
+      regionX: "Trái",
+      regionY: "Trên",
+      regionWidth: "Chiều rộng",
+      regionHeight: "Chiều cao",
+      addRegion: "Thêm vùng",
+      removeRegion: "Xóa vùng",
+      templateBottomStrip: "Dải dưới",
+      templateTopStrip: "Dải trên",
+      templateCenterBand: "Dải giữa",
+      templateBottomRight: "Góc dưới bên phải",
+      detect: "Tự động phát hiện văn bản",
+      detectHint:
+        "Tìm văn bản bằng OCR và chỉ xóa phần đó. Nếu đã đặt vùng, chỉ văn bản nằm trong vùng bị xóa.",
+      sensitivity: "Độ nhạy",
+      sensitivityHint: "Giá trị cao hơn cũng xóa cả văn bản mà bộ phát hiện kém chắc chắn hơn.",
+      padding: "Vùng đệm",
+      paddingHint:
+        "Khoảng trống thêm quanh mỗi đoạn văn bản, tính theo phần trăm chiều cao của đoạn đó.",
+      detector: "Bộ phát hiện",
+      detectorFast: "Nhanh",
+      detectorBalanced: "Cân bằng",
+      detectorBest: "Tốt nhất",
+      detectorHint: "Cân bằng và Tốt nhất cần gói OCR trong Cài đặt > Tính năng AI.",
+      language: "Ngôn ngữ văn bản",
+      languages: {
+        auto: "Tự động",
+        en: "Tiếng Anh",
+        de: "Tiếng Đức",
+        fr: "Tiếng Pháp",
+        es: "Tiếng Tây Ban Nha",
+        zh: "Tiếng Trung",
+        ja: "Tiếng Nhật",
+        ko: "Tiếng Hàn",
+        ar: "Tiếng Ả Rập",
+      },
+      outputFormat: "Định dạng đầu ra",
+      needsRegionOrDetect: "Hãy thêm một vùng hoặc bật tính năng phát hiện để tiếp tục.",
+      submit: "Xóa hình mờ",
+      submitBatch: "Xóa hình mờ ({count} tệp)",
+      progressLabel: "Đang xóa hình mờ",
     },
     "product-photo-finish": {
       margin: "Lề",
@@ -4141,6 +4198,15 @@ export const vi: TranslationKeys = {
       submit: "Nội suy",
       submitBatch: "Nội suy ({count} tệp)",
       progressLabel: "Đang nội suy khung hình",
+    },
+    "upscale-video": {
+      scale: "Hệ số phóng to",
+      hint: "Chạy trình phóng to AI trên từng khung hình, sau đó dựng lại video với âm thanh gốc. Quá trình này chậm ngay cả khi có GPU, và clip bị giới hạn về độ dài cũng như kích thước đầu ra.",
+      gpuRequired:
+        "Phóng to video cần GPU, nhưng máy chủ này không có GPU khả dụng. Chạy bằng CPU sẽ không hoàn tất trong thời gian hợp lý.",
+      submit: "Phóng to video",
+      submitBatch: "Phóng to video ({count} tệp)",
+      progressLabel: "Đang phóng to khung hình",
     },
     "video-color": {
       brightness: "Độ sáng",
@@ -7084,6 +7150,12 @@ export const vi: TranslationKeys = {
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
       SOURCE_FPS_UNKNOWN:
         "Không đọc được tốc độ khung hình nguồn. Chọn tốc độ đích thay vì hệ số nhân.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Phóng to video cần GPU, và máy chủ này không có GPU nào khả dụng. Hãy dùng máy chủ có GPU NVIDIA, hoặc phóng to từng khung hình bằng công cụ Phóng to ảnh.",
+      UPSCALE_VIDEO_LIMIT:
+        "Clip này vượt quá giới hạn Phóng to video của máy chủ về độ dài, số khung hình hoặc kích thước đầu ra. Hãy cắt ngắn clip hoặc chọn 2x, hoặc nhờ quản trị viên nâng giới hạn.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Không đọc được các khung hình của video nên không thể phóng to. Vui lòng xuất lại đoạn clip và thử lại.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
       STAGED_DISCARD_FAILED:
         "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",

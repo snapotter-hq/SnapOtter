@@ -908,6 +908,11 @@ export const nl: TranslationKeys = {
       name: "Slim bijsnijden",
       description: "Slim bijsnijden op onderwerp, gezicht of randen",
     },
+    "remove-text-watermark": {
+      name: "Tekstwatermerk verwijderen",
+      description:
+        "Wis tekstwatermerken automatisch, uit vaste gebieden of door de tekst te detecteren",
+    },
     "product-photo-finish": {
       name: "Productfoto afwerken",
       description: "Snijd studioproductfoto's bij rond het object en verhoog de belichting",
@@ -1163,6 +1168,10 @@ export const nl: TranslationKeys = {
     "interpolate-video": {
       name: "Video interpoleren",
       description: "Verhoog de framerate met nieuw berekende tussenframes",
+    },
+    "upscale-video": {
+      name: "Video opschalen",
+      description: "Vergroot een video 2x of 4x met AI, beeld voor beeld",
     },
     "video-color": {
       name: "Videokleur",
@@ -2642,6 +2651,53 @@ export const nl: TranslationKeys = {
       maxDimensionExceeded: "Gebruik een formaat van 1 tot {max} px.",
       cropAreaExceeded:
         "Deze uitsnede overschrijdt de limiet van {max} pixels. Verklein de breedte, hoogte of opvulling.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Wist watermerktekst en vult de ruimte op. Markeer waar het watermerk staat, laat detectie de tekst vinden, of doe beide.",
+      regions: "Gebieden",
+      regionsHint:
+        "Posities zijn percentages van de afbeelding, zodat een opgeslagen voorinstelling bij foto's van elk formaat past.",
+      regionLabel: "Gebied {n}",
+      regionX: "Links",
+      regionY: "Boven",
+      regionWidth: "Breedte",
+      regionHeight: "Hoogte",
+      addRegion: "Gebied toevoegen",
+      removeRegion: "Gebied verwijderen",
+      templateBottomStrip: "Strook onder",
+      templateTopStrip: "Strook boven",
+      templateCenterBand: "Middenband",
+      templateBottomRight: "Rechtsonder",
+      detect: "Tekst automatisch detecteren",
+      detectHint:
+        "Vindt tekst met OCR en wist alleen die. Als er gebieden zijn ingesteld, wordt alleen tekst daarbinnen gewist.",
+      sensitivity: "Gevoeligheid",
+      sensitivityHint: "Hoger wist ook tekst waar de detector minder zeker van is.",
+      padding: "Opvulling",
+      paddingHint: "Extra ruimte rond elk stuk tekst, als percentage van de hoogte.",
+      detector: "Detector",
+      detectorFast: "Snel",
+      detectorBalanced: "Gebalanceerd",
+      detectorBest: "Beste",
+      detectorHint: "Gebalanceerd en Beste vereisen het OCR-pakket via Instellingen > AI-functies.",
+      language: "Taal van de tekst",
+      languages: {
+        auto: "Automatisch",
+        en: "Engels",
+        de: "Duits",
+        fr: "Frans",
+        es: "Spaans",
+        zh: "Chinees",
+        ja: "Japans",
+        ko: "Koreaans",
+        ar: "Arabisch",
+      },
+      outputFormat: "Uitvoerformaat",
+      needsRegionOrDetect: "Voeg een gebied toe of zet detectie aan om door te gaan.",
+      submit: "Watermerk verwijderen",
+      submitBatch: "Watermerken verwijderen ({count} bestanden)",
+      progressLabel: "Watermerk verwijderen",
     },
     "product-photo-finish": {
       margin: "Marge",
@@ -4179,6 +4235,15 @@ export const nl: TranslationKeys = {
       submit: "Interpoleren",
       submitBatch: "Interpoleren ({count} bestanden)",
       progressLabel: "Frames interpoleren",
+    },
+    "upscale-video": {
+      scale: "Opschaalfactor",
+      hint: "Draait de AI-opschaler op elk frame en bouwt de video daarna opnieuw op met de originele audio. Het is traag, zelfs met een GPU, en clips hebben een limiet voor lengte en uitvoergrootte.",
+      gpuRequired:
+        "Video opschalen vereist een GPU en deze server heeft er geen beschikbaar. Een run op de CPU zou niet in redelijke tijd klaar zijn.",
+      submit: "Video opschalen",
+      submitBatch: "Video opschalen ({count} bestanden)",
+      progressLabel: "Frames opschalen",
     },
     "video-color": {
       brightness: "Helderheid",
@@ -7160,6 +7225,12 @@ export const nl: TranslationKeys = {
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
       SOURCE_FPS_UNKNOWN:
         "De framerate van de bron kon niet worden gelezen. Kies een doelframerate in plaats van een vermenigvuldiger.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video opschalen heeft een GPU nodig en deze server heeft er geen beschikbaar. Gebruik een host met een NVIDIA-GPU of schaal losse frames op met de tool Afbeelding opschalen.",
+      UPSCALE_VIDEO_LIMIT:
+        "Deze clip overschrijdt de limiet van de server voor Video opschalen qua lengte, aantal frames of uitvoergrootte. Kort hem in of kies 2x, of vraag een beheerder de limiet te verhogen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "De frames van de video konden niet worden gelezen, dus hij kan niet worden opgeschaald. Exporteer de clip opnieuw en probeer het opnieuw.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
       STAGED_DISCARD_FAILED:
         "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",

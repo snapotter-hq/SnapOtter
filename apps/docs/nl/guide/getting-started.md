@@ -1,8 +1,8 @@
 ---
 description: "Installeer SnapOtter met Docker in één opdracht, log in en open uw eerste tool. Behandelt GPU-versnelling, kleine machines, Docker Compose en bouwen vanaf de broncode."
-i18n_source_hash: b56702d7bf4e
+i18n_source_hash: 64abe2ea3000
 i18n_provenance: human
-i18n_output_hash: 638be3b5386a
+i18n_output_hash: 9a230afe4dc1
 i18n_hash_version: 2
 ---
 
@@ -149,8 +149,8 @@ pnpm dev
 
 | Modaliteit | Aantal | Voorbeeldtools |
 |----------|-------|---------------|
-| **Afbeelding** | 122 | Foto's extraheren, Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets, Afbeelding annoteren |
-| **Video** | 64 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
+| **Afbeelding** | 123 | Foto's extraheren, Formaat wijzigen, Bijsnijden, Comprimeren, Converteren, Achtergrond verwijderen, Opschalen, OCR, Watermerk, Collage, Inkleuren, GIF-tools, formaatpresets, Afbeelding annoteren |
+| **Video** | 65 | Knippen, Bijsnijden, Comprimeren, Converteren, Samenvoegen, Audio extraheren, Automatische ondertitels, Video naar GIF, Formaat wijzigen, Stabiliseren, formaatpresets |
 | **Audio** | 59 | Knippen, Samenvoegen, Converteren, Normaliseren, Ruisonderdrukking, Transcriberen, Toonhoogte wijzigen, Fade, Ringtone-maker, formaatpresets |
 | **PDF en documenten** | 41 | Samenvoegen, Splitsen, Comprimeren, OCR, Watermerk, Redigeren, Roteren, Beveiligen, Repareren |
 | **Andere bestanden** | 35 | CSV naar JSON, JSON naar XML, CSV's samenvoegen, CSV splitsen, ZIP maken, ZIP uitpakken, Grafiekmaker, YAML/JSON, Lettertype converteren, Verhoudingscalculator, Base64, CSV / Excel naar SQL, Word naar PDF, Excel naar PDF, formaatpresets |

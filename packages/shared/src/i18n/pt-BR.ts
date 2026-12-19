@@ -906,6 +906,11 @@ export const ptBR: TranslationKeys = {
       name: "Corte inteligente",
       description: "Corte inteligente por assunto, rosto ou bordas",
     },
+    "remove-text-watermark": {
+      name: "Remover marca d'água de texto",
+      description:
+        "Apague marcas d'água de texto automaticamente, de regiões fixas ou detectando o texto",
+    },
     "product-photo-finish": {
       name: "Acabamento de foto de produto",
       description: "Recorta fotos de produto de estúdio ao redor do objeto e aumenta a exposição",
@@ -1161,6 +1166,10 @@ export const ptBR: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolar vídeo",
       description: "Aumente a taxa de quadros gerando novos quadros intermediários",
+    },
+    "upscale-video": {
+      name: "Ampliar vídeo",
+      description: "Amplie um vídeo em 2x ou 4x com IA, quadro a quadro",
     },
     "video-color": {
       name: "Cor do Vídeo",
@@ -2633,6 +2642,55 @@ export const ptBR: TranslationKeys = {
       maxDimensionExceeded: "Use um tamanho de 1 a {max} px.",
       cropAreaExceeded:
         "Este recorte ultrapassa o limite de {max} pixels. Reduza a largura, a altura ou o preenchimento.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Apaga o texto da marca d'água e preenche o espaço. Marque onde a marca d'água está, deixe a detecção encontrar o texto ou use os dois.",
+      regions: "Regiões",
+      regionsHint:
+        "As posições são porcentagens da imagem, então uma predefinição salva serve para fotos de qualquer tamanho.",
+      regionLabel: "Região {n}",
+      regionX: "Esquerda",
+      regionY: "Topo",
+      regionWidth: "Largura",
+      regionHeight: "Altura",
+      addRegion: "Adicionar região",
+      removeRegion: "Remover região",
+      templateBottomStrip: "Faixa inferior",
+      templateTopStrip: "Faixa superior",
+      templateCenterBand: "Faixa central",
+      templateBottomRight: "Canto inferior direito",
+      detect: "Detectar texto automaticamente",
+      detectHint:
+        "Encontra o texto com OCR e apaga só ele. Com regiões definidas, apenas o texto dentro delas é apagado.",
+      sensitivity: "Sensibilidade",
+      sensitivityHint:
+        "Valores mais altos também apagam o texto de que o detector tem menos certeza.",
+      padding: "Margem",
+      paddingHint: "Espaço extra ao redor de cada trecho de texto, em porcentagem da altura dele.",
+      detector: "Detector",
+      detectorFast: "Rápido",
+      detectorBalanced: "Equilibrado",
+      detectorBest: "Melhor",
+      detectorHint:
+        "Equilibrado e Melhor exigem o pacote de OCR em Configurações > Recursos de AI.",
+      language: "Idioma do texto",
+      languages: {
+        auto: "Automático",
+        en: "Inglês",
+        de: "Alemão",
+        fr: "Francês",
+        es: "Espanhol",
+        zh: "Chinês",
+        ja: "Japonês",
+        ko: "Coreano",
+        ar: "Árabe",
+      },
+      outputFormat: "Formato de saída",
+      needsRegionOrDetect: "Adicione uma região ou ative a detecção para continuar.",
+      submit: "Remover marca d'água",
+      submitBatch: "Remover marcas d'água ({count} arquivos)",
+      progressLabel: "Removendo marca d'água",
     },
     "product-photo-finish": {
       margin: "Margem",
@@ -4164,6 +4222,15 @@ export const ptBR: TranslationKeys = {
       submit: "Interpolar",
       submitBatch: "Interpolar ({count} arquivos)",
       progressLabel: "Interpolando quadros",
+    },
+    "upscale-video": {
+      scale: "Fator de ampliação",
+      hint: "Executa o ampliador de IA em cada quadro e depois reconstrói o vídeo com o áudio original. É lento mesmo com GPU, e os clipes têm limite de duração e de tamanho de saída.",
+      gpuRequired:
+        "Ampliar vídeo exige uma GPU, e este servidor não tem nenhuma disponível. Uma execução na CPU não terminaria em tempo útil.",
+      submit: "Ampliar vídeo",
+      submitBatch: "Ampliar vídeo ({count} arquivos)",
+      progressLabel: "Ampliando quadros",
     },
     "video-color": {
       brightness: "Brilho",
@@ -7148,6 +7215,12 @@ export const ptBR: TranslationKeys = {
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
       SOURCE_FPS_UNKNOWN:
         "Não foi possível ler a taxa de quadros de origem. Escolha uma taxa alvo em vez de um multiplicador.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "A ampliação de vídeo precisa de uma GPU, e este servidor não tem nenhuma disponível. Use um host com GPU NVIDIA ou amplie quadros avulsos com a ferramenta Ampliar imagem.",
+      UPSCALE_VIDEO_LIMIT:
+        "Este clipe passa do limite de ampliação de vídeo do servidor em duração, número de quadros ou tamanho de saída. Corte o clipe ou escolha 2x, ou peça a um administrador para aumentar o limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Não foi possível ler os quadros do vídeo, então ele não pode ser ampliado. Exporte o clipe novamente e tente novamente.",
       SETTING_DECRYPTION_FAILED: "Não foi possível ler esta configuração. Insira-a novamente.",
       STAGED_DISCARD_FAILED:
         "Não foi possível descartar o arquivo preparado. Atualize a página e tente de novo; se o problema continuar, peça ao administrador do servidor para verificar os registros.",

@@ -878,6 +878,10 @@ export const ko: TranslationKeys = {
       name: "스마트 크롭",
       description: "피사체, 얼굴 또는 트림 기반 스마트 크롭",
     },
+    "remove-text-watermark": {
+      name: "텍스트 워터마크 제거",
+      description: "고정 영역 지정 또는 텍스트 감지로 텍스트 워터마크를 자동으로 지웁니다",
+    },
     "product-photo-finish": {
       name: "제품 사진 마무리",
       description: "스튜디오 제품 사진을 피사체 주변으로 자르고 노출을 올립니다",
@@ -1108,6 +1112,10 @@ export const ko: TranslationKeys = {
     "interpolate-video": {
       name: "비디오 보간",
       description: "새 중간 프레임을 생성해 프레임 레이트를 높입니다",
+    },
+    "upscale-video": {
+      name: "비디오 업스케일",
+      description: "AI로 비디오를 2배 또는 4배로 확대(프레임 단위)",
     },
     "video-color": {
       name: "동영상 색상",
@@ -2555,6 +2563,53 @@ export const ko: TranslationKeys = {
       maxDimensionExceeded: "1~{max} px 사이의 크기를 사용하세요.",
       cropAreaExceeded:
         "이 자르기는 {max} 픽셀 한도를 초과합니다. 너비, 높이 또는 패딩을 줄이세요.",
+    },
+    "remove-text-watermark": {
+      description:
+        "워터마크 텍스트를 지우고 빈 자리를 채웁니다. 워터마크 위치를 표시하거나, 감지로 텍스트를 찾거나, 둘 다 사용할 수 있습니다.",
+      regions: "영역",
+      regionsHint:
+        "위치는 이미지에 대한 백분율이라서 저장한 프리셋이 어떤 크기의 사진에도 맞습니다.",
+      regionLabel: "영역 {n}",
+      regionX: "왼쪽",
+      regionY: "위쪽",
+      regionWidth: "너비",
+      regionHeight: "높이",
+      addRegion: "영역 추가",
+      removeRegion: "영역 삭제",
+      templateBottomStrip: "하단 띠",
+      templateTopStrip: "상단 띠",
+      templateCenterBand: "중앙 띠",
+      templateBottomRight: "오른쪽 하단",
+      detect: "텍스트 자동 감지",
+      detectHint:
+        "OCR로 텍스트를 찾아 그 부분만 지웁니다. 영역을 지정하면 그 안의 텍스트만 지웁니다.",
+      sensitivity: "감도",
+      sensitivityHint: "높이면 감지기가 확신이 낮은 텍스트도 지웁니다.",
+      padding: "패딩",
+      paddingHint: "각 텍스트 주변의 추가 여백으로, 텍스트 높이에 대한 백분율입니다.",
+      detector: "감지기",
+      detectorFast: "빠름",
+      detectorBalanced: "균형",
+      detectorBest: "최고",
+      detectorHint: "균형과 최고는 설정 > AI 기능의 OCR 팩이 필요합니다.",
+      language: "텍스트 언어",
+      languages: {
+        auto: "자동",
+        en: "영어",
+        de: "독일어",
+        fr: "프랑스어",
+        es: "스페인어",
+        zh: "중국어",
+        ja: "일본어",
+        ko: "한국어",
+        ar: "아랍어",
+      },
+      outputFormat: "출력 형식",
+      needsRegionOrDetect: "계속하려면 영역을 추가하거나 감지를 켜세요.",
+      submit: "워터마크 제거",
+      submitBatch: "워터마크 제거 ({count}개 파일)",
+      progressLabel: "워터마크 제거 중",
     },
     "product-photo-finish": {
       margin: "여백",
@@ -4076,6 +4131,15 @@ export const ko: TranslationKeys = {
       submit: "보간",
       submitBatch: "보간 ({count}개 파일)",
       progressLabel: "프레임 보간 중",
+    },
+    "upscale-video": {
+      scale: "업스케일 배율",
+      hint: "모든 프레임에 AI 업스케일러를 실행한 다음 원본 오디오로 비디오를 다시 만듭니다. GPU에서도 느리며, 클립 길이와 출력 크기에 제한이 있습니다.",
+      gpuRequired:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 없습니다. CPU로는 실용적인 시간 안에 끝나지 않습니다.",
+      submit: "비디오 업스케일",
+      submitBatch: "비디오 업스케일 ({count}개 파일)",
+      progressLabel: "프레임 업스케일 중",
     },
     "video-color": {
       brightness: "밝기",
@@ -7010,6 +7074,12 @@ export const ko: TranslationKeys = {
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
       SOURCE_FPS_UNKNOWN:
         "원본 프레임 레이트를 읽을 수 없습니다. 배율 대신 목표 프레임 레이트를 선택하세요.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 있는 GPU가 없습니다. NVIDIA GPU가 있는 호스트를 사용하거나, 이미지 업스케일로 프레임을 하나씩 업스케일하세요.",
+      UPSCALE_VIDEO_LIMIT:
+        "이 클립이 서버의 비디오 업스케일 제한(길이, 프레임 수, 출력 크기)을 초과했습니다. 클립을 줄이거나 2x를 선택하거나, 관리자에게 제한을 높여 달라고 요청하세요.",
+      VIDEO_FRAMES_UNREADABLE:
+        "비디오의 프레임을 읽을 수 없어 업스케일할 수 없습니다. 클립을 다시 내보내고 다시 시도하세요.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
       STAGED_DISCARD_FAILED:
         "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",

@@ -165,6 +165,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "remove-text-watermark",
+    name: "Remove Text Watermark",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "ocr",
     name: "Extract Text from Image (OCR)",
     section: "image",
@@ -629,6 +636,13 @@ export const CATALOG: CatalogTool[] = [
   {
     id: "interpolate-video",
     name: "Interpolate Video",
+    section: "video",
+    modality: "video",
+    executionHint: "long",
+  },
+  {
+    id: "upscale-video",
+    name: "Upscale Video",
     section: "video",
     modality: "video",
     executionHint: "long",

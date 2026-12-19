@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 9dd7f7a7a9fc
-i18n_provenance: machine
-i18n_output_hash: f2d6ae6e99c7
+i18n_source_hash: 512c56d91e2d
+i18n_provenance: human
+i18n_output_hash: 6b67fe9807ed
 i18n_hash_version: 2
 ---
 
@@ -135,6 +135,9 @@ i18n_hash_version: 2
 | `STEM_MAX_DURATION_S` | `1200` | 分轨分离接受的最长曲目时长，单位为秒（默认 20 分钟）。Demucs 会在内存中多次保存整首曲目，因此内存占用随时长增长。更长的曲目会收到注明该限制的 `400`。设为 0 表示不限制，请确保容器有足够的内存。 |
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（无限制） | 视频工具接受的最高总比特率，单位为千比特每秒。设为 0 表示无限制。 |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 倒放视频接受的最长片段，单位为秒。倒放滤镜会在写出帧之前缓冲整个片段，因此较长的上传占用的内存远超其文件大小。更长的片段会收到 `400`，其中包含片段时长和所配置的上限。设为 0 表示不设倒放专用上限；`MAX_VIDEO_DURATION_S` 和任务期限仍然生效。 |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | 视频放大接受的最长片段，单位为秒。每一帧都要经过 AI 放大器，因此成本随片段时长增长。更长的片段会收到 `400`，其中包含片段时长和上限。设为 0 表示不设上限；`MAX_VIDEO_DURATION_S` 和任务期限仍然生效。 |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | 视频放大在单个片段中接受的最大帧数，按解码后计算。任务运行期间，这些帧会以 PNG 文件的形式保存在磁盘上。设为 0 表示不设上限。 |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | 视频放大输出的最大帧尺寸，按宽乘高计算（默认值约为 4K）。超出该值的放大倍数会收到 `400`。设为 0 表示不设上限。 |
 | `PREVIEW_TIMEOUT_S` | `300` | 为视频或音频文件编码一个浏览器内预览片段的时间上限，单位为秒。文档预览改用 `LIBREOFFICE_TIMEOUT_S`。设为 0 表示不设上限。 |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | 一次 LibreOffice 转换（Word、Excel 和 PowerPoint 转 PDF、文档转换器以及文档预览）的时间上限，单位为秒。设为 `0` 表示不设上限。 |
 | `GS_TIMEOUT_S` | `120` | Grayscale PDF、PDF/A Convert 和 Compress PDF 转换 PDF 时一次 Ghostscript 处理的时间上限，单位为秒。设为 `0` 表示不设上限。任务的时间上限同样适用（Grayscale PDF 和 PDF/A Convert 为 `JOB_TIMEOUT_FAST_S`）。 |

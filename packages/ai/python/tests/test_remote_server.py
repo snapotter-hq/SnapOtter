@@ -242,14 +242,20 @@ def _post_run(base_url, frame):
 
 
 def test_canonical_ai_scripts_matches_dispatcher_allowlist():
-    assert (
-        frozenset(remote_server._CANONICAL_AI_SCRIPTS)
-        == dispatcher.AI_ALLOWED_SCRIPTS - remote_server.LOCAL_ONLY_SCRIPTS
+    assert frozenset(remote_server._CANONICAL_AI_SCRIPTS) == (
+        dispatcher.AI_ALLOWED_SCRIPTS - dispatcher.AI_LOCAL_ONLY_SCRIPTS
     )
+
+
+def test_remote_server_never_advertises_a_local_only_script():
+    assert dispatcher.AI_LOCAL_ONLY_SCRIPTS
+    assert not (remote_server._REMOTE_ALLOWED_SCRIPTS & dispatcher.AI_LOCAL_ONLY_SCRIPTS)
+    assert dispatcher.AI_LOCAL_ONLY_SCRIPTS <= dispatcher.AI_ALLOWED_SCRIPTS
 
 
 def test_local_only_scripts_bundles_are_not_advertised_remotely():
     assert "stem-separation" not in remote_server._AI_BUNDLE_IDS
+    assert "upscale-enhance" in remote_server._AI_BUNDLE_IDS
 
 
 def test_refuses_non_loopback_bind_without_token():
@@ -309,6 +315,7 @@ def test_capabilities_reports_installed_ai_bundles_gpu_and_memory(running_remote
     assert "install_feature" not in payload["allowedScripts"]
     assert "doc_text" not in payload["allowedScripts"]
     assert "remove_bg" in payload["allowedScripts"]
+    assert "upscale_video" not in payload["allowedScripts"]
     assert isinstance(payload["memory"]["totalBytes"], int)
 
 
@@ -316,6 +323,7 @@ def test_capabilities_reports_installed_ai_bundles_gpu_and_memory(running_remote
     ("bad_script", "expected_error"),
     [
         ("install_feature", "script_not_allowed"),
+        ("upscale_video", "script_local_only"),
         ("doc_text", "script_not_allowed"),
         ("doc_html_pdf", "script_not_allowed"),
         ("not_a_script", "script_not_allowed"),

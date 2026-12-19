@@ -5684,6 +5684,111 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: Usuń tekstowy znak wodny
+      description: |
+        Wymazuje tekstowy znak wodny. Podaj stałe obszary (ułamki obrazu, więc jeden preset pasuje do każdego
+        rozmiaru zdjęcia), włącz wykrywanie, aby znaleźć tekst za pomocą OCR, albo oba naraz: wykrywanie
+        pozostaje wtedy w granicach obszarów. Maska jest wypełniana inpaintingiem LaMa. Gdy wykrywanie nic nie znajdzie,
+        obraz wraca bez zmian wraz z ostrzeżeniem. Wymaga pakietu funkcji Wymazywanie obiektów; detektory Balanced i Best
+        potrzebują też pakietu OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Plik obrazu do przetworzenia
+                settings:
+                  type: string
+                  description: |
+                    Ciąg JSON z opcjami:
+                    - `regions` (array, maks. 8, domyślnie []) - Prostokąty `{x, y, width, height}` jako ułamki 0-1 obrazu
+                    - `detect` (boolean, domyślnie false) - Znajdź tekst za pomocą OCR zamiast wymazywać obszary tak, jak narysowano
+                    - `sensitivity` (integer 0-100, domyślnie 50) - Wyższa wartość wymazuje też tekst, którego detektor jest mniej pewny
+                    - `padding` (integer 0-100, domyślnie 20) - Procent wysokości każdego pola tekstu dodawany z każdej strony
+                    - `detector` (string, domyślnie "fast") - Jedna z wartości: fast, balanced, best
+                    - `language` (string, domyślnie "en") - Jedna z wartości: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, domyślnie "png") - Jedna z wartości: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, opcjonalnie) - Jakość wyjściowa dla jpeg, webp i avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Identyfikator zadania nadany przez klienta do śledzenia postępu przez SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Przyjęto do przetwarzania asynchronicznego. Śledź postęp przez SSE pod /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Adres URL stanu zadania (ta sama wartość co statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Nieprawidłowe dane wejściowe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Wymagane uwierzytelnienie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Funkcja nie jest zainstalowana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Przetwarzanie nie powiodło się
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -13195,6 +13300,93 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnauthorizedError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/upscale-video:
+    post:
+      operationId: upscaleVideo
+      tags:
+        - Video
+      summary: Powiększanie wideo
+      description: Powiększa wideo 2x lub 4x za pomocą Real-ESRGAN, jedna klatka naraz, i kopiuje oryginalny dźwięk. Wymaga funkcji Upscale & Enhance oraz GPU; serwer tylko z CPU zwraca 400. Ograniczone przez `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` i `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Plik wideo do przetworzenia
+                settings:
+                  type: string
+                  description: |
+                    Ciąg JSON z opcjami:
+                    - `scale` (liczba, domyślnie 2) - Współczynnik powiększenia. Jedna z: 2, 4
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Identyfikator zadania podany przez klienta do śledzenia postępu SSE
+            example:
+              file: clip.mp4
+              settings: '{"scale":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Przyjęto do przetwarzania asynchronicznego. Postęp śledź przez SSE pod adresem /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: Adres URL statusu zadania (ta sama wartość co statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Nieprawidłowe dane wejściowe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Wymagane uwierzytelnienie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Funkcja nie jest zainstalowana
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
@@ -35975,6 +36167,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: 940fb48bd4ab
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: a5c9e540434b
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 8e9e5aa9f45e
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -36775,6 +36975,14 @@ x-i18n:
       sourceHash: 7da9d66d6bfa
       provenance: machine
       outputHash: e2cdea8656bf
+    paths./api/v1/tools/video/upscale-video.post.summary:
+      sourceHash: c279bf4c274c
+      provenance: machine
+      outputHash: 52c910451b3c
+    paths./api/v1/tools/video/upscale-video.post.description:
+      sourceHash: 515c24161196
+      provenance: machine
+      outputHash: e03f764d0daa
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -41223,6 +41431,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 1fa2f2e242c0
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: e638d58ef1e4
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: 334aa88dc6bf
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: d36879c99ca5
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: c1746a10fdec
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: c958579a1896
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 97d99b5cfe7f
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 11561c48ce8b
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 2931e06668a5
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 1fa2f2e242c0
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine
@@ -43663,6 +43907,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 11561c48ce8b
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: ccc32aebd357
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 407c560e0694
+      provenance: machine
+      outputHash: eca86635b93e
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 58b1931c9428
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: f9daf11ca2a0
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: eebd2c974b36
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 97d99b5cfe7f
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 11561c48ce8b
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 2931e06668a5
     ptr:/paths/~1api~1v1~1tools~1video~1video-color/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 4fddf38ba7ed
       provenance: machine

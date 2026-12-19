@@ -1,8 +1,8 @@
 ---
 description: "Instalacja SnapOtter z Docker jednym poleceniem, logowanie i otwarcie pierwszego narzędzia. Obejmuje akcelerację GPU, małe maszyny, Docker Compose i budowanie ze źródeł."
-i18n_source_hash: b56702d7bf4e
+i18n_source_hash: 64abe2ea3000
 i18n_provenance: human
-i18n_output_hash: 29068a0340bf
+i18n_output_hash: 0c14691812ef
 i18n_hash_version: 2
 ---
 
@@ -143,8 +143,8 @@ pnpm dev
 
 | Modalność | Liczba | Przykładowe narzędzia |
 |----------|-------|---------------|
-| **Obraz** | 122 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów, Adnotacje |
-| **Wideo** | 64 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
+| **Obraz** | 123 | Wyodrębnij zdjęcia, Zmiana rozmiaru, Kadrowanie, Kompresja, Konwersja, Usuwanie tła, Powiększanie, OCR, Znak wodny, Kolaż, Koloryzacja, Narzędzia GIF, presety formatów, Adnotacje |
+| **Wideo** | 65 | Przycinanie, Kadrowanie, Kompresja, Konwersja, Łączenie, Wyodrębnianie dźwięku, Automatyczne napisy, Wideo do GIF, Zmiana rozmiaru, Stabilizacja, presety formatów |
 | **Audio** | 59 | Przycinanie, Łączenie, Konwersja, Normalizacja, Redukcja szumów, Transkrypcja, Zmiana wysokości dźwięku, Wyciszanie, Kreator dzwonków, presety formatów |
 | **PDF i dokumenty** | 41 | Łączenie, Dzielenie, Kompresja, OCR, Znak wodny, Redakcja, Obracanie, Zabezpieczanie, Naprawa |
 | **Inne pliki** | 35 | CSV do JSON, JSON do XML, Łączenie CSV, Dzielenie CSV, Tworzenie ZIP, Wyodrębnianie ZIP, Kreator wykresów, YAML/JSON, Konwersja czcionek, Kalkulator proporcji, Base64, CSV / Excel do SQL, Word do PDF, Excel do PDF, presety formatów |

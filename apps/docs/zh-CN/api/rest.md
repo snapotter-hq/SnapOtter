@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: f9cda2a0d34f
-i18n_provenance: machine
-i18n_output_hash: bca88c61de9a
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: a1fc8c1cee5b
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / 文本提取 | Tesseract（快速）； RapidOCR + PP-OCR ONNX（平衡/最佳） | `quality`（快速/平衡/最佳）、`language`、`enhance` |
 | `blur-faces` | 人脸 / PII 模糊 | MediaPipe | `blurRadius`、`sensitivity` |
 | `smart-crop` | 智能裁剪 | MediaPipe + Sharp | `mode`（subject/face/trim）、`strategy`（attention/entropy）、`width`、`height`、`padding`、`facePreset`（closeup/head-shoulders/upper-body/half-body）、`sensitivity`、`threshold`、`padToSquare`、`padColor`、`targetSize`、`quality` |
+| `remove-text-watermark` | 移除文字水印 | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | 商品图精修 | rembg (BiRefNet) + Sharp | `margin`、`liftStrength`、`backdrop` （keep/color）、`backgroundColor`、`outputFormat` （png/jpeg/webp/avif）、`quality` |
 | `image-enhancement` | 图片增强 | 基于分析 | `mode`（auto/exposure/contrast/color/sharpness）、`strength` |
 | `enhance-faces` | 人脸增强 | GFPGAN / CodeFormer | `model`（gfpgan/codeformer）、`strength`、`sensitivity`、`centerFace` |
@@ -296,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 旋转视频 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 更改帧率 | `fps`（1-120） |
 | `interpolate-video` | 视频补帧 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 视频放大 | `scale` (2/4) |
 | `video-color` | 视频调色 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 视频速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒放视频 | -（默认最长 5 分钟，`REVERSE_VIDEO_MAX_DURATION_S`） |

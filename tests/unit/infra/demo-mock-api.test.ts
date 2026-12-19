@@ -402,6 +402,83 @@ describe("demo mock API", () => {
     };
     expect(list.files.some((f) => f.id === "file_mockup")).toBe(true);
   });
+
+  it("serves the pipeline builder list, tools, save, and delete routes", async () => {
+    const initial = await readJson(matchDemoRoute("/api/v1/pipeline/list", "GET") as Response);
+    expect(initial).toEqual({ pipelines: [] });
+
+    const toolsRes = matchDemoRoute("/api/v1/pipeline/tools", "GET") as Response;
+    expect(toolsRes.status).toBe(200);
+    const { toolIds } = (await readJson(toolsRes)) as { toolIds: string[] };
+    expect(toolIds).toContain("resize");
+    expect(toolIds).toContain("compress");
+    expect(toolIds).toContain("remove-background");
+    expect(toolIds).not.toContain("info");
+    expect(toolIds).not.toContain("erase-object");
+    expect(toolIds).not.toContain("collage");
+    expect(toolIds).not.toContain("compare");
+
+    const saveRes = matchDemoRoute(
+      "/api/v1/pipeline/save",
+      "POST",
+      JSON.stringify({
+        name: "Web ready",
+        description: "Resize and compress",
+        steps: [
+          { toolId: "resize", settings: { width: 800 } },
+          { toolId: "compress", settings: { quality: 80 } },
+        ],
+      }),
+    ) as Response;
+    expect(saveRes.status).toBe(201);
+    const saved = (await readJson(saveRes)) as {
+      id: string;
+      name: string;
+      description: string | null;
+      steps: Array<{ toolId: string; settings: Record<string, unknown> }>;
+      createdAt: string;
+    };
+    expect(saved).toMatchObject({
+      name: "Web ready",
+      description: "Resize and compress",
+      steps: [
+        { toolId: "resize", settings: { width: 800 } },
+        { toolId: "compress", settings: { quality: 80 } },
+      ],
+    });
+    expect(typeof saved.createdAt).toBe("string");
+
+    const afterSave = (await readJson(
+      matchDemoRoute("/api/v1/pipeline/list", "GET") as Response,
+    )) as { pipelines: Array<{ id: string }> };
+    expect(afterSave.pipelines.some((p) => p.id === saved.id)).toBe(true);
+
+    const delRes = matchDemoRoute(`/api/v1/pipeline/${saved.id}`, "DELETE") as Response;
+    expect(delRes.status).toBe(200);
+    const afterDelete = (await readJson(
+      matchDemoRoute("/api/v1/pipeline/list", "GET") as Response,
+    )) as { pipelines: Array<{ id: string }> };
+    expect(afterDelete.pipelines.some((p) => p.id === saved.id)).toBe(false);
+
+    const missing = matchDemoRoute("/api/v1/pipeline/pipe_missing", "DELETE") as Response;
+    expect(missing.status).toBe(404);
+  });
+
+  it("rejects invalid pipeline definitions and disables pipeline runs", async () => {
+    const invalid = matchDemoRoute(
+      "/api/v1/pipeline/save",
+      "POST",
+      JSON.stringify({ name: "", steps: [] }),
+    ) as Response;
+    expect(invalid.status).toBe(400);
+
+    for (const route of ["/api/v1/pipeline/execute", "/api/v1/pipeline/batch"]) {
+      const res = matchDemoRoute(route, "POST") as Response;
+      expect(res.status).toBe(403);
+      const data = (await readJson(res)) as { error: string };
+      expect(data.error).toContain("demo");
+    }
+  });
 });
 
 /**

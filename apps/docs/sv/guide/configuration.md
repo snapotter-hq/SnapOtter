@@ -1,8 +1,8 @@
 ---
 description: "Alla miljövariabler i SnapOtter med standardvärden. Konfigurera autentisering, lagring, AI-modeller, analys med mera."
-i18n_source_hash: 9dd7f7a7a9fc
-i18n_provenance: machine
-i18n_output_hash: b2ea872828e4
+i18n_source_hash: 512c56d91e2d
+i18n_provenance: human
+i18n_output_hash: 8766619e517a
 i18n_hash_version: 2
 ---
 
@@ -135,6 +135,9 @@ Notering om telemetri: inbäddat läge ärver avbildens standardinställning fö
 | `STEM_MAX_DURATION_S` | `1200` | Längsta spår som Stem Separation accepterar, i sekunder (20 minuter som standard). Demucs håller hela spåret i minnet flera gånger om, så minnesanvändningen växer med längden. Ett längre spår får ett `400` som anger gränsen. Sätt 0 för obegränsat, och se till att containern har minne för det. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (obegränsat) | Högsta totala bitrate som videoverktygen tar emot, i kilobit per sekund. Ange 0 för obegränsat. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Längsta klipp som Baklänges video tar emot, i sekunder. Omvändningsfiltret buffrar hela klippet innan det skriver bildrutor, så en lång uppladdning tar minne långt utöver sin storlek. Ett längre klipp får en `400` som anger klippets längd och den konfigurerade gränsen. Ange 0 för ingen gräns specifik för omvändning; `MAX_VIDEO_DURATION_S` och jobbets tidsgräns gäller fortfarande. |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Längsta klipp som Uppskala video tar emot, i sekunder. Varje bildruta går genom AI-uppskalaren, så kostnaden växer med klippets längd. Ett längre klipp får en `400` som anger dess längd och gränsen. Ange 0 för ingen gräns; `MAX_VIDEO_DURATION_S` och jobbets tidsgräns gäller fortfarande. |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | Flest bildrutor som Uppskala video tar emot i ett klipp, räknat efter avkodning. Bildrutorna ligger på disk som PNG-filer medan jobbet körs. Ange 0 för ingen gräns. |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | Största utdatabildruta som Uppskala video skapar, som bredd gånger höjd (standardvärdet motsvarar cirka 4K). En skala som skulle överskrida den får en `400`. Ange 0 för ingen gräns. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tidsgräns för att koda ett förhandsvisningsklipp i webbläsaren av en video- eller ljudfil, i sekunder. Dokumentförhandsvisningar använder `LIBREOFFICE_TIMEOUT_S` i stället. Ange 0 för ingen gräns. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tidsgräns för en LibreOffice-konvertering (Word, Excel och PowerPoint till PDF, dokumentkonverterarna och dokumentförhandsvisningar), i sekunder. Ange `0` för ingen gräns. |
 | `GS_TIMEOUT_S` | `120` | Tidsgräns för en Ghostscript-körning vid PDF-konvertering i Grayscale PDF, PDF/A Convert och Compress PDF, i sekunder. Ange `0` för ingen gräns. Även jobbets tidsgräns gäller (`JOB_TIMEOUT_FAST_S` för Grayscale PDF och PDF/A Convert). |

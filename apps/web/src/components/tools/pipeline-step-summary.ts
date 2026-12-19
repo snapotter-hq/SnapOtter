@@ -117,6 +117,9 @@ export function getSettingsSummary(toolId: string, settings: Record<string, unkn
       if (settings.fps) return `${settings.fps} fps`;
       return "";
     }
+    case "upscale-video": {
+      return settings.scale ? `${settings.scale}x` : "";
+    }
     case "video-color": {
       return "Adjusted";
     }

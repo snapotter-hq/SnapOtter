@@ -90,6 +90,9 @@ const CONTROLS: Record<string, React.LazyExoticComponent<React.FC<ControlProps>>
   "interpolate-video": lazy(() =>
     import("./interpolate-video-settings").then((m) => ({ default: m.InterpolateVideoControls })),
   ),
+  "upscale-video": lazy(() =>
+    import("./upscale-video-settings").then((m) => ({ default: m.UpscaleVideoControls })),
+  ),
   "video-color": lazy(() =>
     import("./video-color-settings").then((m) => ({ default: m.VideoColorControls })),
   ),

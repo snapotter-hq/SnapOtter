@@ -238,7 +238,7 @@
         }
       ],
       "smokeImports": ["onnxruntime"],
-      "enablesTools": ["erase-object", "colorize", "ai-canvas-expand"]
+      "enablesTools": ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"]
     },
     "inpaint-hq": {
       "name": "High-Quality Inpainting",
@@ -412,7 +412,7 @@
         }
       ],
       "smokeImports": ["torch", "torchvision"],
-      "enablesTools": ["upscale", "enhance-faces", "noise-removal"]
+      "enablesTools": ["upscale", "upscale-video", "enhance-faces", "noise-removal"]
     },
     "blip-image-captioning": {
       "name": "AI Alt Text",

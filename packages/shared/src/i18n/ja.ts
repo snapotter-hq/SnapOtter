@@ -885,6 +885,10 @@ export const ja: TranslationKeys = {
       name: "スマートクロップ",
       description: "被写体、顔、トリミングベースのスマートクロップ",
     },
+    "remove-text-watermark": {
+      name: "テキストウォーターマーク除去",
+      description: "固定領域の指定やテキスト検出で、テキストのウォーターマークを自動で消去",
+    },
     "product-photo-finish": {
       name: "商品写真の仕上げ",
       description: "スタジオで撮った商品写真を被写体の周りでトリミングし、露出を持ち上げます",
@@ -1125,6 +1129,10 @@ export const ja: TranslationKeys = {
     "interpolate-video": {
       name: "動画フレーム補間",
       description: "新しい中間フレームを生成してフレームレートを上げる",
+    },
+    "upscale-video": {
+      name: "動画アップスケール",
+      description: "AIで動画を2倍または4倍に拡大（フレームごとに処理）",
     },
     "video-color": {
       name: "動画カラー調整",
@@ -2581,6 +2589,53 @@ export const ja: TranslationKeys = {
       maxDimensionExceeded: "1〜{max} px のサイズを指定してください。",
       cropAreaExceeded:
         "この切り抜きは {max} ピクセルの上限を超えています。幅、高さ、パディングを小さくしてください。",
+    },
+    "remove-text-watermark": {
+      description:
+        "ウォーターマークの文字を消去して跡を埋めます。ウォーターマークの位置を指定するか、検出でテキストを見つけるか、両方を併用できます。",
+      regions: "領域",
+      regionsHint:
+        "位置は画像に対する割合なので、保存したプリセットはどんなサイズの写真にも合います。",
+      regionLabel: "領域 {n}",
+      regionX: "左",
+      regionY: "上",
+      regionWidth: "幅",
+      regionHeight: "高さ",
+      addRegion: "領域を追加",
+      removeRegion: "領域を削除",
+      templateBottomStrip: "下部の帯",
+      templateTopStrip: "上部の帯",
+      templateCenterBand: "中央の帯",
+      templateBottomRight: "右下",
+      detect: "テキストを自動検出",
+      detectHint:
+        "OCRでテキストを見つけ、その部分だけを消去します。領域を指定した場合は、その内側のテキストだけが消去されます。",
+      sensitivity: "感度",
+      sensitivityHint: "高くすると、検出器の確信度が低いテキストも消去されます。",
+      padding: "パディング",
+      paddingHint: "各テキストの周囲に加える余白で、テキストの高さに対する割合です。",
+      detector: "検出器",
+      detectorFast: "高速",
+      detectorBalanced: "バランス",
+      detectorBest: "最高",
+      detectorHint: "バランスと最高には、設定 > AI機能のOCRパックが必要です。",
+      language: "テキストの言語",
+      languages: {
+        auto: "自動",
+        en: "英語",
+        de: "ドイツ語",
+        fr: "フランス語",
+        es: "スペイン語",
+        zh: "中国語",
+        ja: "日本語",
+        ko: "韓国語",
+        ar: "アラビア語",
+      },
+      outputFormat: "出力形式",
+      needsRegionOrDetect: "続行するには、領域を追加するか検出をオンにしてください。",
+      submit: "ウォーターマーク除去",
+      submitBatch: "ウォーターマーク除去（{count}ファイル）",
+      progressLabel: "ウォーターマークを除去中",
     },
     "product-photo-finish": {
       margin: "マージン",
@@ -4106,6 +4161,15 @@ export const ja: TranslationKeys = {
       submit: "補間する",
       submitBatch: "補間する（{count} ファイル）",
       progressLabel: "フレームを補間中",
+    },
+    "upscale-video": {
+      scale: "拡大倍率",
+      hint: "各フレームにAIアップスケーラーを実行し、元の音声で動画を再構築します。GPUがあっても処理は遅く、クリップの長さと出力サイズには上限があります。",
+      gpuRequired:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。CPUでは実用的な時間内に完了しません。",
+      submit: "動画をアップスケール",
+      submitBatch: "動画をアップスケール（{count}ファイル）",
+      progressLabel: "フレームをアップスケール中",
     },
     "video-color": {
       brightness: "明るさ",
@@ -7067,6 +7131,12 @@ export const ja: TranslationKeys = {
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
       SOURCE_FPS_UNKNOWN:
         "元のフレームレートを読み取れませんでした。倍率ではなく目標フレームレートを選んでください。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。NVIDIA GPUを搭載したホストを使うか、画像アップスケールで1フレームずつアップスケールしてください。",
+      UPSCALE_VIDEO_LIMIT:
+        "このクリップは、サーバーの動画アップスケールの上限(長さ、フレーム数、出力サイズ)を超えています。クリップを短くするか2xを選ぶか、管理者に上限の引き上げを依頼してください。",
+      VIDEO_FRAMES_UNREADABLE:
+        "動画のフレームを読み取れなかったため、アップスケールできません。クリップを書き出し直して、もう一度お試しください。",
       SETTING_DECRYPTION_FAILED: "この設定を読み取れませんでした。もう一度入力してください。",
       STAGED_DISCARD_FAILED:
         "ステージングされたファイルを破棄できませんでした。ページを更新して、もう一度試してください。解決しない場合は、サーバー管理者にログの確認を依頼してください。",

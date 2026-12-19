@@ -52,8 +52,11 @@ export {
   isLoopbackHost,
   isNvidiaDevicePresent,
   isRemoteAiConfigured,
+  LOCAL_ONLY_SCRIPTS,
+  localGpuMayBeAvailable,
   normalizeRemoteAiUrl,
   PythonDispatcher,
+  probeLocalGpu,
   refreshRemoteAiCapabilities,
   resetRemoteAiStateForTests,
   resolveRemoteAiConfig,
@@ -212,6 +215,8 @@ export {
   preparePdfOcrPages,
   runTesseractPdf,
 } from "./tesseract-pdf.js";
+export type { DetectedTextBoxes, DetectTextBoxesOptions, TextBox } from "./text-boxes.js";
+export { detectTextBoxes } from "./text-boxes.js";
 export type { TranscribeOptions, TranscriptionResult, TranscriptSegment } from "./transcription.js";
 export { transcribeAudio } from "./transcription.js";
 export type { UpscaleOptions, UpscaleResult } from "./upscaling.js";
@@ -223,3 +228,5 @@ export {
 } from "./upscaling.js";
 export { acquireVenvLock } from "./venv-lock.js";
 export { resolveAiVenvPath } from "./venv-path.js";
+export type { UpscaleFramesOptions, UpscaleFramesResult } from "./video-upscaling.js";
+export { upscaleFrames, upscaleFramesTimeoutMs } from "./video-upscaling.js";

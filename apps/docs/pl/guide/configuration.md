@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 9dd7f7a7a9fc
-i18n_provenance: machine
-i18n_output_hash: ff9d423b3b1f
+i18n_source_hash: 512c56d91e2d
+i18n_provenance: human
+i18n_output_hash: 852d17c5cfb4
 i18n_hash_version: 2
 ---
 
@@ -135,6 +135,9 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `STEM_MAX_DURATION_S` | `1200` | Najdłuższy utwór, jaki przyjmuje rozdzielanie ścieżek, w sekundach (domyślnie 20 minut). Demucs trzyma cały utwór w pamięci kilka razy, więc zużycie pamięci rośnie wraz z długością. Dłuższy utwór dostaje odpowiedź `400` z podanym limitem. Ustaw 0, aby nie było limitu, i upewnij się, że kontener ma na to dość pamięci. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (bez limitu) | Najwyższa łączna przepływność, jaką przyjmują narzędzia wideo, w kilobitach na sekundę. Ustawienie 0 oznacza brak limitu. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Najdłuższy klip, jaki przyjmuje Odwracanie wideo, w sekundach. Filtr odwracania buforuje cały klip przed zapisaniem klatek, więc długie wgranie zużywa pamięć nieproporcjonalnie do rozmiaru pliku. Dłuższy klip otrzymuje `400`, który podaje długość klipu i skonfigurowany limit. Ustawienie 0 oznacza brak limitu specyficznego dla odwracania; `MAX_VIDEO_DURATION_S` i termin zadania nadal obowiązują. |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Najdłuższy klip, jaki przyjmuje Powiększanie wideo, w sekundach. Każda klatka przechodzi przez powiększanie AI, więc koszt rośnie wraz z długością klipu. Dłuższy klip otrzymuje `400`, który podaje jego długość i limit. Ustawienie 0 oznacza brak limitu; `MAX_VIDEO_DURATION_S` i termin zadania nadal obowiązują. |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | Największa liczba klatek, jaką Powiększanie wideo przyjmuje w jednym klipie, liczona po zdekodowaniu. Klatki leżą na dysku jako pliki PNG, dopóki trwa zadanie. Ustawienie 0 oznacza brak limitu. |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | Największa klatka wyjściowa, jaką tworzy Powiększanie wideo, jako szerokość razy wysokość (wartość domyślna to około 4K). Skala, która by ją przekroczyła, otrzymuje `400`. Ustawienie 0 oznacza brak limitu. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limit czasu kodowania jednego klipu podglądu pliku wideo lub audio w przeglądarce, w sekundach. Podglądy dokumentów używają zamiast tego `LIBREOFFICE_TIMEOUT_S`. Ustawienie 0 oznacza brak limitu. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Limit czasu jednej konwersji LibreOffice (Word, Excel i PowerPoint do PDF, konwertery dokumentów i podglądy dokumentów), w sekundach. Ustawienie `0` oznacza brak limitu. |
 | `GS_TIMEOUT_S` | `120` | Limit czasu jednego przebiegu Ghostscript podczas konwersji PDF w Grayscale PDF, PDF/A Convert i Compress PDF, w sekundach. Ustawienie `0` oznacza brak limitu. Obowiązuje też limit zadania (`JOB_TIMEOUT_FAST_S` dla Grayscale PDF i PDF/A Convert). |

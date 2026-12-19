@@ -906,6 +906,11 @@ export const it: TranslationKeys = {
       name: "Ritaglio intelligente",
       description: "Ritaglio intelligente per soggetto, volto o bordi",
     },
+    "remove-text-watermark": {
+      name: "Rimuovi filigrana di testo",
+      description:
+        "Cancella automaticamente le filigrane di testo, da aree fisse o rilevando il testo",
+    },
     "product-photo-finish": {
       name: "Rifinitura foto prodotto",
       description:
@@ -1166,6 +1171,10 @@ export const it: TranslationKeys = {
     "interpolate-video": {
       name: "Interpola video",
       description: "Aumenta la frequenza dei fotogrammi generando nuovi fotogrammi intermedi",
+    },
+    "upscale-video": {
+      name: "Ingrandisci video",
+      description: "Ingrandisci un video 2x o 4x con l'IA, fotogramma per fotogramma",
     },
     "video-color": {
       name: "Colore Video",
@@ -2637,6 +2646,56 @@ export const it: TranslationKeys = {
       maxDimensionExceeded: "Usa una dimensione da 1 a {max} px.",
       cropAreaExceeded:
         "Questo ritaglio supera il limite di {max} pixel. Riduci larghezza, altezza o spaziatura.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Cancella il testo della filigrana e riempie il vuoto. Indica dove si trova la filigrana, lascia che il rilevamento trovi il testo, oppure usa entrambi.",
+      regions: "Aree",
+      regionsHint:
+        "Le posizioni sono percentuali dell'immagine, quindi un preset salvato si adatta a foto di qualsiasi dimensione.",
+      regionLabel: "Area {n}",
+      regionX: "Sinistra",
+      regionY: "Alto",
+      regionWidth: "Larghezza",
+      regionHeight: "Altezza",
+      addRegion: "Aggiungi area",
+      removeRegion: "Rimuovi area",
+      templateBottomStrip: "Striscia in basso",
+      templateTopStrip: "Striscia in alto",
+      templateCenterBand: "Fascia centrale",
+      templateBottomRight: "In basso a destra",
+      detect: "Rileva testo automaticamente",
+      detectHint:
+        "Trova il testo con OCR e cancella solo quello. Se sono impostate delle aree, viene cancellato solo il testo al loro interno.",
+      sensitivity: "Sensibilità",
+      sensitivityHint:
+        "Un valore più alto cancella anche il testo di cui il rilevatore è meno sicuro.",
+      padding: "Padding",
+      paddingHint:
+        "Spazio extra attorno a ogni porzione di testo, in percentuale della sua altezza.",
+      detector: "Rilevatore",
+      detectorFast: "Veloce",
+      detectorBalanced: "Bilanciato",
+      detectorBest: "Migliore",
+      detectorHint:
+        "Bilanciato e Migliore richiedono il pacchetto OCR da Impostazioni > Funzionalità AI.",
+      language: "Lingua del testo",
+      languages: {
+        auto: "Automatica",
+        en: "Inglese",
+        de: "Tedesco",
+        fr: "Francese",
+        es: "Spagnolo",
+        zh: "Cinese",
+        ja: "Giapponese",
+        ko: "Coreano",
+        ar: "Arabo",
+      },
+      outputFormat: "Formato di output",
+      needsRegionOrDetect: "Aggiungi un'area o attiva il rilevamento per continuare.",
+      submit: "Rimuovi filigrana",
+      submitBatch: "Rimuovi filigrane ({count} file)",
+      progressLabel: "Rimozione della filigrana",
     },
     "product-photo-finish": {
       margin: "Margine",
@@ -4170,6 +4229,15 @@ export const it: TranslationKeys = {
       submit: "Interpola",
       submitBatch: "Interpola ({count} file)",
       progressLabel: "Interpolazione fotogrammi",
+    },
+    "upscale-video": {
+      scale: "Fattore di ingrandimento",
+      hint: "Esegue l'upscaler IA su ogni fotogramma, poi ricostruisce il video con l'audio originale. È lento anche con una GPU, e i clip hanno limiti di durata e di dimensioni in uscita.",
+      gpuRequired:
+        "L'ingrandimento video richiede una GPU e su questo server non ce n'è nessuna disponibile. Un'esecuzione su CPU non terminerebbe in tempi utili.",
+      submit: "Ingrandisci video",
+      submitBatch: "Ingrandisci video ({count} file)",
+      progressLabel: "Ingrandimento dei fotogrammi",
     },
     "video-color": {
       brightness: "Luminosità",
@@ -7153,6 +7221,12 @@ export const it: TranslationKeys = {
       SELF_LOCKOUT: "Questa modifica ti bloccherebbe l'accesso.",
       SOURCE_FPS_UNKNOWN:
         "Non è stato possibile leggere la frequenza di origine. Scegli una frequenza obiettivo invece di un moltiplicatore.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "L'ingrandimento video richiede una GPU e questo server non ne ha nessuna disponibile. Usa un host con GPU NVIDIA oppure ingrandisci singoli fotogrammi con lo strumento Ingrandimento immagine.",
+      UPSCALE_VIDEO_LIMIT:
+        "Questa clip supera il limite di ingrandimento video del server per durata, numero di fotogrammi o dimensione dell'output. Accorciala o scegli 2x, oppure chiedi a un amministratore di alzare il limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Non è stato possibile leggere i fotogrammi del video, quindi non si può ingrandire. Esporta di nuovo la clip e riprova.",
       SETTING_DECRYPTION_FAILED:
         "Non è stato possibile leggere questa impostazione. Inseriscila di nuovo.",
       STAGED_DISCARD_FAILED:

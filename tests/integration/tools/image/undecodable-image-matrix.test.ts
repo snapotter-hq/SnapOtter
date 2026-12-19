@@ -108,6 +108,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "background-replace",
   "blur-background",
   "product-photo-finish",
+  "remove-text-watermark",
 ]);
 
 describe("Undecodable image input matrix (#949)", () => {

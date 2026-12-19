@@ -7,8 +7,11 @@ vi.mock("../../../packages/ai/src/bridge.js", async (importOriginal) => ({
   parseStdoutJson: vi.fn(),
 }));
 
-import { parseStdoutJson, runPythonWithProgress } from "../../../packages/ai/src/bridge.js";
-import { LOCAL_ONLY_AI_SCRIPTS } from "../../../packages/ai/src/remote-client.js";
+import {
+  LOCAL_ONLY_SCRIPTS,
+  parseStdoutJson,
+  runPythonWithProgress,
+} from "../../../packages/ai/src/bridge.js";
 import {
   separateStems,
   stemSeparationTimeoutMs,
@@ -155,7 +158,7 @@ describe("stemSeparationTimeoutMs", () => {
 describe("remote offload", () => {
   // The remote wire carries one output file per run; stem separation writes several.
   it("keeps stem_separation on the local sidecar", () => {
-    expect(LOCAL_ONLY_AI_SCRIPTS.has("stem_separation")).toBe(true);
+    expect(LOCAL_ONLY_SCRIPTS.has("stem_separation")).toBe(true);
   });
 
   it("makes the bridge skip remote offload for those scripts", () => {
@@ -163,8 +166,6 @@ describe("remote offload", () => {
       new URL("../../../packages/ai/src/bridge.ts", import.meta.url),
       "utf8",
     );
-    expect(bridge).toMatch(
-      /isRemoteAiConfigured\(\)\s*&&\s*!LOCAL_ONLY_AI_SCRIPTS\.has\(scriptName\.replace\(\/\\\.py\$\/, ""\)\)/,
-    );
+    expect(bridge).toMatch(/isRemoteAiConfigured\(\)\s*&&\s*!isLocalOnlyScript\(scriptName\)/);
   });
 });

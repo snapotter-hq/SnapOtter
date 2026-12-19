@@ -908,6 +908,11 @@ export const tr: TranslationKeys = {
       name: "Akıllı Kırpma",
       description: "Konu, yüz veya kenarlık tabanlı akıllı kırpma",
     },
+    "remove-text-watermark": {
+      name: "Metin Filigranı Kaldırma",
+      description:
+        "Metin filigranlarını sabit bölgelerden veya metni algılayarak otomatik olarak silin",
+    },
     "product-photo-finish": {
       name: "Ürün Fotoğrafı Cilası",
       description: "Stüdyo ürün fotoğraflarını nesnenin etrafından kırpar ve pozlamayı yükseltir",
@@ -1164,6 +1169,10 @@ export const tr: TranslationKeys = {
     "interpolate-video": {
       name: "Video Ara Değerleme",
       description: "Yeni ara kareler üreterek kare hızını yükseltin",
+    },
+    "upscale-video": {
+      name: "Videoyu Büyüt",
+      description: "Videoyu yapay zekayla kare kare 2 veya 4 kat büyütün",
     },
     "video-color": {
       name: "Video Renk",
@@ -2638,6 +2647,54 @@ export const tr: TranslationKeys = {
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       cropAreaExceeded:
         "Bu kırpma {max} piksel sınırını aşıyor. Genişliği, yüksekliği veya dolguyu azaltın.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Filigran metnini siler ve boşluğu doldurur. Filigranın bulunduğu yeri işaretleyin, algılamanın metni bulmasına izin verin ya da ikisini birlikte kullanın.",
+      regions: "Bölgeler",
+      regionsHint:
+        "Konumlar görüntünün yüzdesi olarak verilir, bu yüzden kayıtlı bir ön ayar her boyuttaki fotoğrafa uyar.",
+      regionLabel: "Bölge {n}",
+      regionX: "Sol",
+      regionY: "Üst",
+      regionWidth: "Genişlik",
+      regionHeight: "Yükseklik",
+      addRegion: "Bölge ekle",
+      removeRegion: "Bölgeyi kaldır",
+      templateBottomStrip: "Alt şerit",
+      templateTopStrip: "Üst şerit",
+      templateCenterBand: "Orta bant",
+      templateBottomRight: "Sağ alt",
+      detect: "Metni otomatik algıla",
+      detectHint:
+        "Metni OCR ile bulur ve yalnızca onu siler. Bölgeler ayarlıysa yalnızca içlerindeki metin silinir.",
+      sensitivity: "Hassasiyet",
+      sensitivityHint: "Yüksek değer, algılayıcının daha az emin olduğu metinleri de siler.",
+      padding: "Dolgu",
+      paddingHint: "Her metin parçasının çevresindeki ek boşluk, yüksekliğinin yüzdesi olarak.",
+      detector: "Algılayıcı",
+      detectorFast: "Hızlı",
+      detectorBalanced: "Dengeli",
+      detectorBest: "En İyi",
+      detectorHint:
+        "Dengeli ve En İyi için Ayarlar > AI Özellikleri bölümündeki OCR paketi gerekir.",
+      language: "Metin dili",
+      languages: {
+        auto: "Otomatik",
+        en: "İngilizce",
+        de: "Almanca",
+        fr: "Fransızca",
+        es: "İspanyolca",
+        zh: "Çince",
+        ja: "Japonca",
+        ko: "Korece",
+        ar: "Arapça",
+      },
+      outputFormat: "Çıktı Biçimi",
+      needsRegionOrDetect: "Devam etmek için bir bölge ekleyin veya algılamayı açın.",
+      submit: "Filigranı Kaldır",
+      submitBatch: "Filigranları Kaldır ({count} dosya)",
+      progressLabel: "Filigran kaldırılıyor",
     },
     "product-photo-finish": {
       margin: "Kenar boşluğu",
@@ -4167,6 +4224,15 @@ export const tr: TranslationKeys = {
       submit: "Ara değerle",
       submitBatch: "Ara değerle ({count} dosya)",
       progressLabel: "Kareler ara değerleniyor",
+    },
+    "upscale-video": {
+      scale: "Büyütme oranı",
+      hint: "Yapay zeka büyütücüyü her karede çalıştırır, ardından videoyu özgün sesle yeniden oluşturur. GPU ile bile yavaştır ve klip uzunluğu ile çıktı boyutu sınırlıdır.",
+      gpuRequired:
+        "Video büyütme için GPU gerekir ve bu sunucuda kullanılabilir bir GPU yok. CPU ile çalıştırma makul bir sürede bitmez.",
+      submit: "Videoyu büyüt",
+      submitBatch: "Videoyu büyüt ({count} dosya)",
+      progressLabel: "Kareler büyütülüyor",
     },
     "video-color": {
       brightness: "Parlaklık",
@@ -7127,6 +7193,12 @@ export const tr: TranslationKeys = {
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
       SOURCE_FPS_UNKNOWN: "Kaynak kare hızı okunamadı. Çarpan yerine hedef kare hızı seçin.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video büyütme bir GPU gerektirir ve bu sunucuda kullanılabilir GPU yok. NVIDIA GPU'lu bir sunucu kullanın veya tek tek kareleri Görüntü Büyütme aracıyla büyütün.",
+      UPSCALE_VIDEO_LIMIT:
+        "Bu klip, sunucunun Video Büyütme sınırını süre, kare sayısı veya çıktı boyutu bakımından aşıyor. Klibi kısaltın ya da 2x seçin, veya bir yöneticiden sınırı yükseltmesini isteyin.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videonun kareleri okunamadı, bu yüzden büyütülemez. Klibi yeniden dışa aktar ve tekrar dene.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
       STAGED_DISCARD_FAILED:
         "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
