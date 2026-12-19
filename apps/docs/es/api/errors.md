@@ -1,9 +1,9 @@
 ---
 title: "Códigos de error"
 description: "La estructura del cuerpo de error, los códigos estables y qué hacer ante cada uno."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: d04992f511c8
+i18n_output_hash: 585f6a2b4a61
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ Para `VALIDATION_ERROR` en una configuración, `details` contiene los problemas 
 | `SELF_LOCKOUT` | 400 | Guardar la lista de permitidos bloquearía la IP actual de quien llama. | Agregue primero su IP actual a la lista. |
 
 Las rutas de purga GDPR devuelven un `CONFLICT` simple con estado 409 cuando un usuario o equipo está bajo retención legal.
+
+## Aplicación de escritorio {#desktop-codes}
+
+Solo el entorno de ejecución de la aplicación de escritorio genera estos códigos. Sirve su propia ventana, así que cualquier otro cliente recibe uno de ellos en todo salvo en las comprobaciones de estado.
+
+| `code` | Estado | Significado | Qué hacer |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | La cabecera `Host` no es el origen de la propia ventana, es decir, `127.0.0.1` o `localhost` en el puerto de la aplicación. Una página de DNS rebinding recibe este código. | Use la ventana de la aplicación. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | La solicitud no tiene la cookie de sesión de este inicio. Cada inicio genera un token nuevo, por lo que una cookie de un inicio anterior también falla. | Use la ventana de la aplicación, que vuelve a iniciar sesión en cada inicio. |
+| `DESKTOP_TOKEN_INVALID` | 403 | El enlace de inicio de sesión de la ventana llevaba un token incorrecto o no llevaba ninguno. | Reinicie la aplicación. |
 
 ## Códigos que los clientes no reciben {#internal-codes}
 

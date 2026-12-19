@@ -226,9 +226,9 @@ with tarfile.open(fileobj=sys.stdout.buffer, mode="w|", format=tarfile.PAX_FORMA
         "utf8",
       );
       expect(run).toContain(
-        `  -p "\${EMBEDDED_PG_PORT:-5432}" \\\n  -c shared_buffers=64MB -c max_connections=30 -c work_mem=4MB\n`,
+        `  -c "wal_buffers=\${EMBEDDED_PG_WAL_BUFFERS:-1MB}" \\\n  -c shared_buffers=64MB -c max_connections=30 -c work_mem=4MB\n`,
       );
-      expect(run).toContain("exec_without_db_urls s6-setuidgid postgres");
+      expect(run).toContain("exec_with_server_env s6-setuidgid postgres");
 
       const drifted = path.join(scratch(), "run");
       writeFileSync(drifted, "#!/bin/sh\nexec postgres -D /data/postgres\n");

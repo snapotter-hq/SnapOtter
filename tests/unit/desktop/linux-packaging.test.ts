@@ -57,8 +57,8 @@ describe("Linux packaging", () => {
     expect(build).toContain("grep -c INTERP");
     expect(build).toContain("check-release-binary.sh");
     // Public names: SnapOtter-<ver>.AppImage, no arch suffix (owner decision 2026-11-16).
-    expect(build).toContain('app_out="$out/SnapOtter-${version}${suffix}.AppImage"');
-    expect(build).toContain('deb_out="$out/snapotter_${version}${suffix}_amd64.deb"');
+    expect(build).toContain(`app_out="$out/SnapOtter-\${version}\${suffix}.AppImage"`);
+    expect(build).toContain(`deb_out="$out/snapotter_\${version}\${suffix}_amd64.deb"`);
     for (const s of [
       "scripts/build-linux.sh",
       "scripts/stage-bwrap.sh",

@@ -1,8 +1,8 @@
 ---
 description: "Welke anonieme gebruiksgegevens SnapOtter verzamelt, wanneer ze worden verstuurd, dat het standaard aan staat en hoe een beheerder de productanalyse voor de hele instantie uitschakelt."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: 6c20411e84f5
+i18n_output_hash: b130be5433bd
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog ziet het IP-adres waarvan elk verzoek afkomstig is, zoals elke server. O
 ## Updatemeldingen {#update-notices}
 
 Zolang analyse aan staat, vraagt de server om de paar uur aan PostHog welke SnapOtter-release de nieuwste is, met de anonieme id van de instantie en de versie. Als er een nieuwere release is, zien beheerders een melding met een link naar de release-opmerkingen. Sluit je de melding, dan blijft ze verborgen tot de volgende release. Er wordt niets voor je geïnstalleerd of gedownload, en met analyse uit vraagt de server nooit iets.
+
+De desktop-app werkt anders. Ze vraagt nooit aan PostHog. In plaats daarvan controleert ze een minuut na de start en daarna eenmaal per dag bij `dl.snapotter.com` of er een nieuwere versie is, met een gewone aanvraag zonder identificatie. Die controle heeft een eigen schakelaar, **Check for Updates Automatically** in het SnapOtter-menu, die standaard aan staat en los staat van de analyseschakelaar. Zet je hem uit, dan controleert SnapOtter alleen wanneer je **Check for Updates…** kiest. Er wordt niets gedownload of geïnstalleerd voordat je dat zegt.
 
 ## Uitschakelen {#turning-it-off}
 

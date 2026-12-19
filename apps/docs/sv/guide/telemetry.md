@@ -1,8 +1,8 @@
 ---
 description: "Vilka anonyma användningsdata SnapOtter samlar in, när de skickas, att analysen är på som standard och hur en administratör stänger av produktanalysen för hela instansen."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: e8bd941b7a0e
+i18n_output_hash: c38d702e5b42
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog ser den IP-adress som varje begäran kommer från, som vilken server som
 ## Uppdateringsaviseringar {#update-notices}
 
 Medan analys är på frågar servern PostHog med några timmars mellanrum vilken SnapOtter-version som är nyast, med instansens anonyma id och dess version. När en nyare version finns ser administratörer en avisering med en länk till versionsanteckningarna. Avfärdar du den förblir den dold tills nästa version. Inget installeras eller laddas ned åt dig, och när analys är av frågar servern aldrig.
+
+Skrivbordsappen fungerar annorlunda. Den frågar aldrig PostHog. I stället kontrollerar den `dl.snapotter.com` efter en nyare version en minut efter start och sedan en gång om dagen, med en vanlig begäran som inte bär något id. Den kontrollen har en egen brytare, **Check for Updates Automatically** i SnapOtter-menyn, som är på som standard och skild från analysbrytaren. Stänger du av den kontrollerar SnapOtter bara när du väljer **Check for Updates…**. Inget laddas ned eller installeras förrän du säger till.
 
 ## Stänga av det {#turning-it-off}
 

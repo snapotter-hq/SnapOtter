@@ -1,8 +1,8 @@
 ---
 description: "Jakie anonimowe dane o użyciu zbiera SnapOtter, kiedy są wysyłane, że analityka jest domyślnie włączona i jak administrator wyłącza analitykę produktu dla całej instancji."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: 7281c29f639c
+i18n_output_hash: 295ea64df95c
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog widzi adres IP, z którego pochodzi każde żądanie, jak każdy serwer.
 ## Powiadomienia o aktualizacjach {#update-notices}
 
 Gdy analityka jest włączona, serwer co kilka godzin pyta PostHog, które wydanie SnapOtter jest najnowsze, używając anonimowego identyfikatora instancji i jej wersji. Gdy istnieje nowsze wydanie, administratorzy widzą powiadomienie z linkiem do informacji o wydaniu. Po jego zamknięciu pozostaje ukryte do następnego wydania. Nic nie jest instalowane ani pobierane za Ciebie, a przy wyłączonej analityce serwer w ogóle nie pyta.
+
+Aplikacja desktopowa działa inaczej. Nigdy nie pyta PostHog. Zamiast tego minutę po uruchomieniu, a potem raz dziennie, sprawdza w `dl.snapotter.com`, czy jest nowsza wersja, zwykłym żądaniem bez żadnego identyfikatora. To sprawdzanie ma własny przełącznik, **Check for Updates Automatically** w menu SnapOtter, domyślnie włączony i niezależny od przełącznika analityki. Po jego wyłączeniu SnapOtter sprawdza tylko wtedy, gdy wybierzesz **Check for Updates…**. Nic nie jest pobierane ani instalowane, dopóki tego nie zdecydujesz.
 
 ## Wyłączanie {#turning-it-off}
 

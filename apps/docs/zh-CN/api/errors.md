@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: ee4ebd6a0855
+i18n_output_hash: da7a75916067
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `SELF_LOCKOUT` | 400 | 保存允许列表会阻止调用者当前的 IP。 | 请先将你当前的 IP 添加到列表中。 |
 
 当用户或团队处于法律保留状态时，GDPR 清除路由会返回普通的 `CONFLICT`，状态码为 409。
+
+## 桌面应用 {#desktop-codes}
+
+只有桌面应用的运行时会返回这些错误码。它只为自己的窗口提供服务，因此除健康检查外，其他任何客户端的请求都会收到其中之一。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | `Host` 请求头不是窗口自身的来源，即应用端口上的 `127.0.0.1` 或 `localhost`。DNS rebinding 页面会收到此错误码。 | 请使用应用的窗口。 |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | 请求没有本次启动的会话 Cookie。每次启动都会生成新的令牌，因此之前启动留下的 Cookie 同样会失败。 | 请使用应用的窗口，它会在每次启动时重新登录。 |
+| `DESKTOP_TOKEN_INVALID` | 403 | 窗口的登录链接携带的令牌有误或缺失。 | 请重启应用。 |
 
 ## 客户端不会收到的错误码 {#internal-codes}
 

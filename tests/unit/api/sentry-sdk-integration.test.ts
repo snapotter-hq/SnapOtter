@@ -39,6 +39,9 @@ const TAG_MIRROR = [
   "job_id",
   "job_age",
   "instance_id",
+  "host_os",
+  "install_format",
+  "runtime_backend",
 ];
 const ERROR_NAME_TAG = "error_name";
 

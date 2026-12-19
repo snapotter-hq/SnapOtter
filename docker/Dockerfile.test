@@ -198,6 +198,7 @@ COPY packages/cli/package.json ./packages/cli/
 COPY apps/landing/package.json ./apps/landing/
 COPY apps/docs/package.json ./apps/docs/
 COPY apps/demo/package.json ./apps/demo/
+COPY apps/desktop/package.json ./apps/desktop/
 
 # Install ALL dependencies (including devDependencies for testing).
 RUN pnpm install --frozen-lockfile

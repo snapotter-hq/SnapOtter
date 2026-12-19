@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: b84f5d4df09f
+i18n_output_hash: f91158bdbf41
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ Với `VALIDATION_ERROR` trên một thiết lập, `details` chứa các vấn 
 | `SELF_LOCKOUT` | 400 | Lưu danh sách cho phép sẽ chặn IP hiện tại của người gọi. | Hãy thêm IP hiện tại của bạn vào danh sách trước. |
 
 Các route xóa vĩnh viễn GDPR trả về `CONFLICT` thuần với trạng thái 409 khi người dùng hoặc nhóm đang bị lưu giữ pháp lý.
+
+## Ứng dụng máy tính {#desktop-codes}
+
+Chỉ runtime của ứng dụng máy tính mới trả về các mã này. Runtime phục vụ cửa sổ của chính nó, nên mọi client khác đều nhận một trong các mã này cho mọi yêu cầu, trừ các lần kiểm tra tình trạng.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | Header `Host` không phải là origin của chính cửa sổ, tức `127.0.0.1` hoặc `localhost` trên cổng của ứng dụng. Trang DNS rebinding sẽ nhận mã này. | Dùng cửa sổ của ứng dụng. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | Yêu cầu không có cookie phiên của lần khởi chạy này. Mỗi lần khởi chạy có một token mới, nên cookie từ lần khởi chạy trước cũng bị từ chối. | Dùng cửa sổ của ứng dụng, cửa sổ này đăng nhập lại ở mỗi lần khởi chạy. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Liên kết đăng nhập của cửa sổ mang token sai hoặc không có token. | Khởi động lại ứng dụng. |
 
 ## Các mã client không nhận được {#internal-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: cb6d762ff2d4
+i18n_output_hash: 72a3280d7f35
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ Bir ayarda `VALIDATION_ERROR` için, `details` şema sorunlarını tutar.
 | `SELF_LOCKOUT` | 400 | İzin listesini kaydetmek çağıranın mevcut IP'sini engelleyecek. | Önce mevcut IP'nizi listeye ekleyin. |
 
 GDPR temizleme rotaları, bir kullanıcı veya ekip yasal bekletme altındayken 409 durumuyla düz bir `CONFLICT` döndürür.
+
+## Masaüstü uygulaması {#desktop-codes}
+
+Bu kodları yalnızca masaüstü uygulamasının çalışma zamanı üretir. Kendi penceresine hizmet verir, bu yüzden sağlık denetimleri dışındaki her istekte başka bir istemci bunlardan birini alır.
+
+| `code` | Durum | Anlamı | Yapılacak |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | `Host` başlığı pencerenin kendi kaynağı, yani uygulamanın portundaki `127.0.0.1` veya `localhost` değil. DNS rebinding yapan bir sayfa bu kodu alır. | Uygulamanın penceresini kullanın. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | İstekte bu başlatma için oturum çerezi yok. Her başlatmanın yeni bir belirteci vardır, bu yüzden önceki bir başlatmadan kalan çerez de başarısız olur. | Her başlatmada yeniden oturum açan uygulamanın penceresini kullanın. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Pencerenin oturum açma bağlantısı yanlış ya da eksik bir belirteç taşıyordu. | Uygulamayı yeniden başlatın. |
 
 ## İstemcilerin almadığı kodlar {#internal-codes}
 

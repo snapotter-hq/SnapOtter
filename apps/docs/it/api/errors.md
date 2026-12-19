@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: 36691099338f
+i18n_output_hash: 1d8041436361
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ Per `VALIDATION_ERROR` su un'impostazione, `details` contiene i problemi dello s
 | `SELF_LOCKOUT` | 400 | Il salvataggio della allowlist bloccherebbe l'IP attuale del chiamante. | Aggiunga prima il suo IP attuale all'elenco. |
 
 Le route di eliminazione GDPR restituiscono un semplice `CONFLICT` con stato 409 quando un utente o un team è sotto blocco legale.
+
+## App desktop {#desktop-codes}
+
+Solo il runtime dell'app desktop genera questi codici. Serve la propria finestra, quindi qualsiasi altro client ne riceve uno per tutto tranne che per i controlli di integrità.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | L'header `Host` non è l'origine della finestra stessa, cioè `127.0.0.1` o `localhost` sulla porta dell'app. Una pagina di DNS rebinding riceve questo codice. | Usa la finestra dell'app. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | La richiesta non ha il cookie di sessione per questo avvio. Ogni avvio ha un token nuovo, quindi fallisce anche un cookie di un avvio precedente. | Usa la finestra dell'app, che effettua di nuovo l'accesso a ogni avvio. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Il link di accesso della finestra conteneva un token errato o mancante. | Riavvia l'app. |
 
 ## Codici che i client non ricevono {#internal-codes}
 

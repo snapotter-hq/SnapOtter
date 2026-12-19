@@ -153,8 +153,8 @@ describe("buildBeforeSend (api)", () => {
       install_format: "exe-nsis",
       runtime_backend: "wsl2",
     };
-    const out = send(evt({ tags: { ...tags, secret_tag: "x" } }), {})!;
-    expect(out.tags).toEqual(tags);
+    const out = send(evt({ tags: { ...tags, secret_tag: "x" } }), {});
+    expect(out?.tags).toEqual(tags);
   });
   it("keeps the job_age bucket reportError sets on job failures (#4662)", () => {
     const out = scrubbed(send, evt({ tags: { job_age: "lt_24h" } }), {});

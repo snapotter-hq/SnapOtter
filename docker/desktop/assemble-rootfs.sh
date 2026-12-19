@@ -66,10 +66,12 @@ fi
 # Postgres sized for one user instead of a server: the image's own postgres
 # service script takes its settings from the command line, so one more line of
 # -c flags there reaches every backend and every data directory, new or old.
+# The line goes last: postgres lets the final -c for a setting win, so these
+# values override the script's own EMBEDDED_PG_* defaults.
 # max_connections 30: the API pool is 10, plus a migration or probe client at
 # boot; superuser_reserved_connections (3) comes out of the 30.
 pg_run=$R/etc/s6-overlay/s6-rc.d/postgres/run
-tail -n 1 "$pg_run" | grep -qx '  -p "${EMBEDDED_PG_PORT:-5432}"' ||
+tail -n 1 "$pg_run" | grep -qx '  -c "wal_buffers=${EMBEDDED_PG_WAL_BUFFERS:-1MB}"' ||
   { echo "the postgres service script changed: update the desktop tuning in assemble-rootfs.sh" >&2; exit 1; }
 # Rewritten through cat so the script keeps its mode, and without sed -i
 # so the same lines run on a Mac in the unit test.

@@ -1,8 +1,8 @@
 ---
 description: "Quelles données d'utilisation anonymes SnapOtter collecte, quand elles sont envoyées, qu'elles sont activées par défaut et comment un administrateur désactive les analyses produit de toute l'instance."
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: 7758bf26ffe4
+i18n_output_hash: 15ddf106e412
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ PostHog voit l'adresse IP d'où provient chaque requête, comme tout serveur. No
 ## Notifications de mise à jour {#update-notices}
 
 Tant que les analyses sont activées, le serveur demande à PostHog toutes les quelques heures quelle est la dernière version de SnapOtter, en utilisant l'identifiant anonyme de l'instance et sa version. Lorsqu'une version plus récente existe, les administrateurs voient une notification avec un lien vers les notes de version. Si vous la fermez, elle reste masquée jusqu'à la version suivante. Rien n'est installé ni téléchargé à votre place, et lorsque les analyses sont désactivées, le serveur ne demande jamais rien.
+
+L'application de bureau fonctionne autrement. Elle n'interroge jamais PostHog. Elle consulte à la place `dl.snapotter.com` pour savoir si une version plus récente existe, une minute après son démarrage puis une fois par jour, avec une requête simple qui ne porte aucun identifiant. Cette vérification a son propre réglage, **Check for Updates Automatically** dans le menu SnapOtter, activé par défaut et distinct du réglage des statistiques. Désactivez-le et SnapOtter ne vérifie que lorsque vous choisissez **Check for Updates…**. Rien n'est téléchargé ni installé avant que vous le demandiez.
 
 ## Le désactiver {#turning-it-off}
 

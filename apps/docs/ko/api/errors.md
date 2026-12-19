@@ -1,9 +1,9 @@
 ---
 title: "오류 코드"
 description: "오류 본문의 형식, 안정적인 코드, 그리고 각 코드에 대한 대응 방법입니다."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: ef10ac9828a9
+i18n_output_hash: 12c15b2b65c3
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ SCIM 경로는 RFC 7644 오류 봉투(`schemas`, `detail`, `status`, 때로는 `
 | `SELF_LOCKOUT` | 400 | 허용 목록을 저장하면 호출자의 현재 IP가 차단됩니다. | 먼저 현재 IP를 목록에 추가하세요. |
 
 GDPR 삭제 라우트는 사용자 또는 팀이 법적 보존 상태일 때 상태 409와 함께 일반 `CONFLICT`를 반환합니다.
+
+## 데스크톱 앱 {#desktop-codes}
+
+이 코드는 데스크톱 앱의 런타임만 반환합니다. 런타임은 자체 창만 서비스하므로, 상태 확인을 제외한 모든 요청에서 다른 클라이언트는 이 중 하나를 받습니다.
+
+| `code` | 상태 | 의미 | 대응 방법 |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | `Host` 헤더가 창 자체의 오리진, 즉 앱 포트의 `127.0.0.1` 또는 `localhost`가 아닙니다. DNS rebinding 페이지가 이 코드를 받습니다. | 앱 창을 사용하세요. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | 요청에 이번 실행의 세션 쿠키가 없습니다. 실행할 때마다 토큰이 새로 만들어지므로 이전 실행의 쿠키도 실패합니다. | 실행할 때마다 다시 로그인하는 앱 창을 사용하세요. |
+| `DESKTOP_TOKEN_INVALID` | 403 | 창의 로그인 링크에 포함된 토큰이 잘못되었거나 없습니다. | 앱을 다시 시작하세요. |
 
 ## 클라이언트가 받지 않는 코드 {#internal-codes}
 

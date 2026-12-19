@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: e104b1229c38
 i18n_provenance: machine
-i18n_output_hash: ec8d80d30946
+i18n_output_hash: 19ca5bf05e93
 i18n_hash_version: 2
 ---
 
@@ -279,6 +279,16 @@ För `VALIDATION_ERROR` på en inställning innehåller `details` schemaprobleme
 | `SELF_LOCKOUT` | 400 | Att spara tillåtelselistan skulle blockera anroparens aktuella IP. | Lägg först till din aktuella IP i listan. |
 
 GDPR-rensningsrouter returnerar ett vanligt `CONFLICT` med status 409 när en användare eller ett team står under legal hold.
+
+## Skrivbordsappen {#desktop-codes}
+
+Bara skrivbordsappens körmiljö ger de här koderna. Den serverar sitt eget fönster, så alla andra klienter får en av dem för allt utom hälsokontrollerna.
+
+| `code` | Status | Betydelse | Vad du ska göra |
+|--------|--------|---------|------------|
+| `DESKTOP_HOST_REJECTED` | 403 | Rubriken `Host` är inte fönstrets eget ursprung, alltså `127.0.0.1` eller `localhost` på appens port. En DNS-rebinding-sida får den här koden. | Använd appens fönster. |
+| `DESKTOP_TOKEN_REQUIRED` | 401 | Begäran har ingen sessionscookie för den här starten. Varje start har en ny token, så en cookie från en tidigare start misslyckas också. | Använd appens fönster, som loggar in på nytt vid varje start. |
+| `DESKTOP_TOKEN_INVALID` | 403 | Fönstrets inloggningslänk hade en felaktig eller saknad token. | Starta om appen. |
 
 ## Koder som klienter inte tar emot {#internal-codes}
 

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 收集哪些匿名使用資料、何時傳送、預設為開啟，以及管理員如何關閉整個執行個體的產品分析。"
-i18n_source_hash: 22d89115c8e5
+i18n_source_hash: 83c3d1d4d9a5
 i18n_provenance: machine
-i18n_output_hash: 92058a888c28
+i18n_output_hash: 482970e7d206
 i18n_hash_version: 2
 ---
 
@@ -34,6 +34,8 @@ Anonymous Product Analytics 在每個執行個體上預設開啟，首次執行�
 ## 更新通知 {#update-notices}
 
 開啟分析期間,伺服器每隔幾小時會使用執行個體的匿名 ID 和版本向 PostHog 詢問最新的 SnapOtter 版本是哪個。有更新版本時,管理員會看到一則附有版本說明連結的通知。關閉通知後,它會一直隱藏到下一個版本。不會替您安裝或下載任何內容,關閉分析後伺服器也不會再詢問。
+
+桌面應用程式的做法不同。它從不詢問 PostHog，而是在啟動一分鐘後檢查 `dl.snapotter.com` 是否有新版本，此後每天一次，使用不帶任何識別碼的一般請求。這項檢查有自己的開關，即 SnapOtter 選單中的 **Check for Updates Automatically**，預設為開啟，與分析開關各自獨立。關閉後，SnapOtter 只會在你選擇 **Check for Updates…** 時檢查。在你同意之前，不會下載或安裝任何內容。
 
 ## 關閉方法 {#turning-it-off}
 
