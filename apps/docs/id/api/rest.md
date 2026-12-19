@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: e648cc197cbf
+i18n_output_hash: 3b76a62e2a62
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `rotate-video` | Rotate Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Change FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolasi Video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Perbesar Video | `scale` (2/4) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Reverse Video | - (maks 5 menit secara default; `REVERSE_VIDEO_MAX_DURATION_S`) |

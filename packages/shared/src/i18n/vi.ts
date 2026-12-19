@@ -1161,6 +1161,10 @@ export const vi: TranslationKeys = {
       name: "Nội suy video",
       description: "Tăng tốc độ khung hình bằng cách tạo khung hình trung gian mới",
     },
+    "upscale-video": {
+      name: "Phóng to video",
+      description: "Phóng to video 2x hoặc 4x bằng AI, từng khung hình",
+    },
     "video-color": {
       name: "Màu sắc video",
       description: "Điều chỉnh độ sáng, tương phản, bão hòa và gamma",
@@ -4175,6 +4179,15 @@ export const vi: TranslationKeys = {
       submitBatch: "Nội suy ({count} tệp)",
       progressLabel: "Đang nội suy khung hình",
     },
+    "upscale-video": {
+      scale: "Hệ số phóng to",
+      hint: "Chạy trình phóng to AI trên từng khung hình, sau đó dựng lại video với âm thanh gốc. Quá trình này chậm ngay cả khi có GPU, và clip bị giới hạn về độ dài cũng như kích thước đầu ra.",
+      gpuRequired:
+        "Phóng to video cần GPU, nhưng máy chủ này không có GPU khả dụng. Chạy bằng CPU sẽ không hoàn tất trong thời gian hợp lý.",
+      submit: "Phóng to video",
+      submitBatch: "Phóng to video ({count} tệp)",
+      progressLabel: "Đang phóng to khung hình",
+    },
     "video-color": {
       brightness: "Độ sáng",
       contrast: "Độ tương phản",
@@ -7117,6 +7130,12 @@ export const vi: TranslationKeys = {
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
       SOURCE_FPS_UNKNOWN:
         "Không đọc được tốc độ khung hình nguồn. Chọn tốc độ đích thay vì hệ số nhân.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Phóng to video cần GPU, và máy chủ này không có GPU nào khả dụng. Hãy dùng máy chủ có GPU NVIDIA, hoặc phóng to từng khung hình bằng công cụ Phóng to ảnh.",
+      UPSCALE_VIDEO_LIMIT:
+        "Clip này vượt quá giới hạn Phóng to video của máy chủ về độ dài, số khung hình hoặc kích thước đầu ra. Hãy cắt ngắn clip hoặc chọn 2x, hoặc nhờ quản trị viên nâng giới hạn.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Không đọc được các khung hình của video nên không thể phóng to. Vui lòng xuất lại đoạn clip và thử lại.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
       STAGED_DISCARD_FAILED:
         "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",

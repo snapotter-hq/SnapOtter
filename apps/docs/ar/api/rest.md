@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 769f1d292938
+i18n_output_hash: c3ff003f11db
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | تدوير الفيديو | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | تغيير FPS | `fps` (1-120) |
 | `interpolate-video` | استيفاء الفيديو | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | تكبير الفيديو | `scale` (2/4) |
 | `video-color` | لون الفيديو | `brightness`، `contrast`، `saturation`، `gamma` |
 | `video-speed` | سرعة الفيديو | `factor` (0.25-4)، `keepPitch` (منطقي) |
 | `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق افتراضيًا؛ `REVERSE_VIDEO_MAX_DURATION_S`) |

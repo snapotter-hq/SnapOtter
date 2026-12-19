@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 3108969b4510
+i18n_output_hash: 0b75a093dec9
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `rotate-video` | Xoay Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Đổi FPS | `fps` (1-120) |
 | `interpolate-video` | Nội suy video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Phóng to video | `scale` (2/4) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |

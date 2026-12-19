@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 5fea4589c8c0
+i18n_output_hash: 6164a5213d01
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 旋轉影片 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | 變更 FPS | `fps`（1-120） |
 | `interpolate-video` | 影片補幀 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 影片放大 | `scale` (2/4) |
 | `video-color` | 影片色彩 | `brightness`、`contrast`、`saturation`、`gamma` |
 | `video-speed` | 影片速度 | `factor`（0.25-4）、`keepPitch`（bool） |
 | `reverse-video` | 倒轉影片 | - （預設最多 5 分鐘，`REVERSE_VIDEO_MAX_DURATION_S`） |

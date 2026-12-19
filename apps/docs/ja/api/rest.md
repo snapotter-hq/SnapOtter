@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 6875325e273e
+i18n_output_hash: f11b1dcde274
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | 動画の回転 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | FPS の変更 | `fps`（1-120） |
 | `interpolate-video` | 動画フレーム補間 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | 動画アップスケール | `scale` (2/4) |
 | `video-color` | 動画の色調整 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
 | `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |

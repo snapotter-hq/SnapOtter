@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 1bbf164c92a2
+i18n_output_hash: 7bf23aeb1450
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `rotate-video` | Ruota video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Cambia FPS | `fps` (1-120) |
 | `interpolate-video` | Interpola video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Ingrandisci video | `scale` (2/4) |
 | `video-color` | Colore video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Velocità video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Inverti video | - (max 5 minuti per impostazione predefinita; `REVERSE_VIDEO_MAX_DURATION_S`) |

@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิง REST API ฉบับสมบูรณ์ เอนด์พอยต์ของเครื่องมือ การประมวลผลแบบแบตช์ ไปป์ไลน์ คลังไฟล์ การยืนยันตัวตน ทีม และการดำเนินงานของผู้ดูแลระบบ"
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: e81dfb1ea1d2
+i18n_output_hash: 8d56b36d64f4
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | หมุนวิดีโอ | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | เปลี่ยน FPS | `fps` (1-120) |
 | `interpolate-video` | แทรกเฟรมวิดีโอ | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | ขยายวิดีโอ | `scale` (2/4) |
 | `video-color` | สีวิดีโอ | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | ความเร็ววิดีโอ | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | ย้อนวิดีโอ | - (ค่าเริ่มต้นสูงสุด 5 นาที `REVERSE_VIDEO_MAX_DURATION_S`) |

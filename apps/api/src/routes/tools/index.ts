@@ -178,6 +178,7 @@ import { registerTrimVideo } from "./trim-video.js";
 import { registerUnlockOffice } from "./unlock-office.js";
 import { registerUnlockPdf } from "./unlock-pdf.js";
 import { registerUpscale } from "./upscale.js";
+import { registerUpscaleVideo } from "./upscale-video.js";
 import { registerVectorize } from "./vectorize.js";
 import { registerVideoColor } from "./video-color.js";
 import { registerVideoLoudnorm } from "./video-loudnorm.js";
@@ -312,6 +313,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "gif-to-video", register: registerGifToVideo },
   { id: "images-to-video", register: registerImagesToVideo },
   { id: "interpolate-video", register: registerInterpolateVideo },
+  { id: "upscale-video", register: registerUpscaleVideo },
   { id: "merge-videos", register: registerMergeVideos },
   { id: "mute-video", register: registerMuteVideo },
   { id: "replace-audio", register: registerReplaceAudio },

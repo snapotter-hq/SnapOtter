@@ -20,7 +20,7 @@ describe("toolSection", () => {
         .map((t) => t.id)
         .sort();
     expect(TOOLS.filter((t) => toolSection(t) === "image")).toHaveLength(123);
-    expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(64);
+    expect(TOOLS.filter((t) => toolSection(t) === "video")).toHaveLength(65);
     expect(TOOLS.filter((t) => toolSection(t) === "audio")).toHaveLength(58);
     expect(bySection("pdf")).toHaveLength(41);
     expect(bySection("files")).toHaveLength(35);

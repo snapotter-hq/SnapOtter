@@ -97,6 +97,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "rotate-video": VIDEO_FIX,
   "change-fps": VIDEO_FIX,
   "interpolate-video": VIDEO_FIX,
+  "upscale-video": VIDEO_FIX,
   "video-color": VIDEO_FIX,
   "video-speed": VIDEO_FIX,
   "stabilize-video": VIDEO_FIX,
@@ -771,6 +772,11 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "4x high", settings: { mode: "multiplier", multiplier: 4, quality: "high" } },
   ],
 
+  "upscale-video": [
+    { label: "2x", settings: { scale: 2 } },
+    { label: "4x", settings: { scale: 4 } },
+  ],
+
   "video-color": [
     { label: "brightness min", settings: { brightness: -1 } },
     { label: "brightness max", settings: { brightness: 1 } },
@@ -1287,6 +1293,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
 const AI_GATED_TOOLS = new Set([
   "noise-removal",
   "upscale",
+  "upscale-video",
   "colorize",
   "restore-photo",
   "remove-background",

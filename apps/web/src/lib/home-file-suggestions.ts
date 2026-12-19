@@ -225,6 +225,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   "video-loudnorm": "edit",
   "change-fps": "edit",
   "interpolate-video": "edit",
+  "upscale-video": "edit",
   "reverse-video": "edit",
   "stabilize-video": "edit",
   "video-metadata": "edit",

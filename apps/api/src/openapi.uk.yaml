@@ -13300,6 +13300,93 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/upscale-video:
+    post:
+      operationId: upscaleVideo
+      tags:
+        - Video
+      summary: Збільшення відео
+      description: Збільшує відео у 2 або 4 рази за допомогою Real-ESRGAN, кадр за кадром, і копіює оригінальний звук. Потрібна функція «Збільшення та поліпшення» і GPU; сервер лише з CPU відповідає 400. Обмежено `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` і `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл відео для обробки
+                settings:
+                  type: string
+                  description: |
+                    Рядок JSON з параметрами:
+                    - `scale` (число, за замовчуванням 2) - Коефіцієнт збільшення. Одне з: 2, 4
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Ідентифікатор завдання від клієнта для відстеження прогресу через SSE
+            example:
+              file: clip.mp4
+              settings: '{"scale":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Прийнято для асинхронної обробки. Відстежуйте прогрес через SSE за адресою /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статусу завдання (те саме значення, що й statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Функцію не встановлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor
@@ -36788,6 +36875,14 @@ x-i18n:
       sourceHash: 7da9d66d6bfa
       provenance: machine
       outputHash: a86daa647126
+    paths./api/v1/tools/video/upscale-video.post.summary:
+      sourceHash: c279bf4c274c
+      provenance: machine
+      outputHash: e368f92005c5
+    paths./api/v1/tools/video/upscale-video.post.description:
+      sourceHash: 515c24161196
+      provenance: machine
+      outputHash: aa235b7714b7
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -43704,6 +43799,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: 8e3fe56b5d82
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 407c560e0694
+      provenance: machine
+      outputHash: c2b70be5ef85
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 0f5a07efc384
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: bb7550a13f80
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b73d7aa89c2f
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: c6f72ee39d88
     ptr:/paths/~1api~1v1~1tools~1video~1video-color/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 4fddf38ba7ed
       provenance: machine

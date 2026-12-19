@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 1aa8ec206032
+i18n_output_hash: ca108a02104f
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `rotate-video` | Rotera video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Ändra FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolera video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Uppskala video | `scale` (2/4) |
 | `video-color` | Videofärg | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |

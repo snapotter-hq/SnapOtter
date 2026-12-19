@@ -1,8 +1,8 @@
 ---
 description: "Referencia completa de la API REST. Endpoints de herramientas, procesamiento por lotes, pipelines, biblioteca de archivos, autenticación, equipos y operaciones de administración."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 74607055ed7b
+i18n_output_hash: 1cd8de029b9d
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Todas las herramientas de IA se ejecutan en tu hardware: CPU por defecto, o NVID
 | `rotate-video` | Girar vídeo | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Cambiar FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolar vídeo | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Escalar video | `scale` (2/4) |
 | `video-color` | Color de vídeo | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Velocidad de vídeo | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Invertir vídeo | - (máx. 5 minutos por defecto; `REVERSE_VIDEO_MAX_DURATION_S`) |

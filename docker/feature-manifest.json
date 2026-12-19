@@ -412,7 +412,7 @@
         }
       ],
       "smokeImports": ["torch", "torchvision"],
-      "enablesTools": ["upscale", "enhance-faces", "noise-removal"]
+      "enablesTools": ["upscale", "upscale-video", "enhance-faces", "noise-removal"]
     },
     "blip-image-captioning": {
       "name": "AI Alt Text",

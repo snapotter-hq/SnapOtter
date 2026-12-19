@@ -2832,6 +2832,18 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     response202: null,
     include422: false,
   },
+  "upscale-video": {
+    description:
+      "Enlarge a video 2x or 4x with Real-ESRGAN, one frame at a time, and copy the original audio across. Needs the Upscale & Enhance feature and a GPU; a CPU-only server answers 400. Limited by `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` and `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`.",
+    settingsDescription:
+      "JSON string with options:\n- `scale` (number, default 2) - Upscale factor. One of: 2, 4\n",
+    requestExample: {
+      file: "clip.mp4",
+      settings: '{"scale":2}',
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
+    include422: false,
+  },
   "video-color": {
     description: "Adjust brightness, contrast, saturation, and gamma.",
     settingsDescription:

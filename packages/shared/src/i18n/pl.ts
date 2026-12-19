@@ -1158,6 +1158,10 @@ export const pl: TranslationKeys = {
       name: "Interpolacja wideo",
       description: "Zwiększ liczbę klatek na sekundę, dodając nowe klatki pośrednie",
     },
+    "upscale-video": {
+      name: "Powiększanie wideo",
+      description: "Powiększ wideo 2x lub 4x za pomocą AI, klatka po klatce",
+    },
     "video-color": {
       name: "Kolor wideo",
       description: "Dostosuj jasność, kontrast, nasycenie i gammę",
@@ -4223,6 +4227,15 @@ export const pl: TranslationKeys = {
       submitBatch: "Interpoluj ({count} plików)",
       progressLabel: "Interpolowanie klatek",
     },
+    "upscale-video": {
+      scale: "Współczynnik powiększenia",
+      hint: "Uruchamia AI do powiększania na każdej klatce, a potem składa wideo na nowo z oryginalnym dźwiękiem. Działa wolno nawet na GPU, a długość klipów i rozmiar wyniku są ograniczone.",
+      gpuRequired:
+        "Powiększanie wideo wymaga GPU, a ten serwer nie ma żadnego dostępnego. Przetwarzanie na CPU nie zakończyłoby się w rozsądnym czasie.",
+      submit: "Powiększ wideo",
+      submitBatch: "Powiększ wideo ({count} plików)",
+      progressLabel: "Powiększanie klatek",
+    },
     "video-color": {
       brightness: "Jasność",
       contrast: "Kontrast",
@@ -7224,6 +7237,12 @@ export const pl: TranslationKeys = {
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
       SOURCE_FPS_UNKNOWN:
         "Nie udało się odczytać liczby klatek źródła. Wybierz docelową liczbę klatek zamiast mnożnika.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Powiększanie wideo wymaga GPU, a ten serwer nie ma żadnego dostępnego. Użyj hosta z GPU NVIDIA albo powiększaj pojedyncze klatki narzędziem Powiększanie obrazu.",
+      UPSCALE_VIDEO_LIMIT:
+        "Ten klip przekracza limit powiększania wideo na serwerze pod względem długości, liczby klatek lub rozmiaru wyniku. Przytnij go albo wybierz 2x, albo poproś administratora o podniesienie limitu.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Nie udało się odczytać klatek wideo, więc nie można go powiększyć. Wyeksportuj klip ponownie i spróbuj ponownie.",
       SETTING_DECRYPTION_FAILED: "Nie udało się odczytać tego ustawienia. Wprowadź je ponownie.",
       STAGED_DISCARD_FAILED:
         "Nie udało się odrzucić przygotowanego pliku. Odśwież stronę i spróbuj ponownie; jeśli problem nadal występuje, poproś administratora serwera o sprawdzenie dzienników.",

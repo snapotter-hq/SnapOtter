@@ -1169,6 +1169,10 @@ export const de: TranslationKeys = {
       name: "Video interpolieren",
       description: "Bildrate durch neu berechnete Zwischenbilder erhöhen",
     },
+    "upscale-video": {
+      name: "Video hochskalieren",
+      description: "Video mit KI um das Zwei- oder Vierfache vergrößern, Bild für Bild",
+    },
     "video-color": {
       name: "Videofarbe",
       description: "Helligkeit, Kontrast, Sättigung und Gamma anpassen",
@@ -4225,6 +4229,15 @@ export const de: TranslationKeys = {
       submitBatch: "Interpolieren ({count} Dateien)",
       progressLabel: "Zwischenbilder werden berechnet",
     },
+    "upscale-video": {
+      scale: "Skalierungsfaktor",
+      hint: "Führt den KI-Hochskalierer für jedes Einzelbild aus und baut das Video danach mit dem Originalton neu zusammen. Das dauert auch mit GPU lange, und Länge und Ausgabegröße der Clips sind begrenzt.",
+      gpuRequired:
+        "Für das Hochskalieren von Videos wird eine GPU benötigt, und auf diesem Server ist keine verfügbar. Ein Lauf auf der CPU würde nicht in sinnvoller Zeit fertig.",
+      submit: "Video hochskalieren",
+      submitBatch: "Video hochskalieren ({count} Dateien)",
+      progressLabel: "Bilder werden hochskaliert",
+    },
     "video-color": {
       brightness: "Helligkeit",
       contrast: "Kontrast",
@@ -7233,6 +7246,12 @@ export const de: TranslationKeys = {
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
       SOURCE_FPS_UNKNOWN:
         "Die Bildrate der Quelle konnte nicht gelesen werden. Wählen Sie eine Zielbildrate statt eines Multiplikators.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Das Hochskalieren von Videos braucht eine GPU, und dieser Server hat keine verfügbar. Nutzen Sie einen Host mit NVIDIA-GPU oder skalieren Sie einzelne Bilder mit dem Werkzeug Bildskalierung.",
+      UPSCALE_VIDEO_LIMIT:
+        "Dieser Clip überschreitet das Limit des Servers für das Hochskalieren von Videos bei Länge, Bildanzahl oder Ausgabegröße. Kürzen Sie ihn oder wählen Sie 2x, oder bitten Sie einen Administrator, das Limit zu erhöhen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Die Einzelbilder des Videos konnten nicht gelesen werden, daher lässt es sich nicht hochskalieren. Exportieren Sie den Clip neu und versuchen Sie es erneut.",
       SETTING_DECRYPTION_FAILED:
         "Diese Einstellung konnte nicht gelesen werden. Geben Sie sie erneut ein.",
       STAGED_DISCARD_FAILED:

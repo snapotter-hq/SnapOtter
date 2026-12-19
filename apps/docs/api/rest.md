@@ -293,6 +293,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `rotate-video` | Rotate Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Change FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolate Video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Upscale Video | `scale` (2/4) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Reverse Video | - (default max 5 minutes; `REVERSE_VIDEO_MAX_DURATION_S`) |

@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: 72d84835b59c
+i18n_source_hash: 7034c1deec44
 i18n_provenance: human
-i18n_output_hash: 222647ea9226
+i18n_output_hash: 4c7b29700d9b
 i18n_hash_version: 2
 ---
 
@@ -297,6 +297,7 @@ Tüm yapay zeka araçları kendi donanımınızda çalışır: varsayılan olara
 | `rotate-video` | Videoyu Döndür | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | FPS'yi Değiştir | `fps` (1-120) |
 | `interpolate-video` | Video Ara Değerleme | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Videoyu Büyüt | `scale` (2/4) |
 | `video-color` | Video Rengi | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Hızı | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Videoyu Ters Çevir | - (varsayılan olarak maks 5 dakika; `REVERSE_VIDEO_MAX_DURATION_S`) |

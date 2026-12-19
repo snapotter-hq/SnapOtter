@@ -1126,6 +1126,10 @@ export const ja: TranslationKeys = {
       name: "動画フレーム補間",
       description: "新しい中間フレームを生成してフレームレートを上げる",
     },
+    "upscale-video": {
+      name: "動画アップスケール",
+      description: "AIで動画を2倍または4倍に拡大（フレームごとに処理）",
+    },
     "video-color": {
       name: "動画カラー調整",
       description: "明るさ、コントラスト、彩度、ガンマを調整",
@@ -4138,6 +4142,15 @@ export const ja: TranslationKeys = {
       submitBatch: "補間する（{count} ファイル）",
       progressLabel: "フレームを補間中",
     },
+    "upscale-video": {
+      scale: "拡大倍率",
+      hint: "各フレームにAIアップスケーラーを実行し、元の音声で動画を再構築します。GPUがあっても処理は遅く、クリップの長さと出力サイズには上限があります。",
+      gpuRequired:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。CPUでは実用的な時間内に完了しません。",
+      submit: "動画をアップスケール",
+      submitBatch: "動画をアップスケール（{count}ファイル）",
+      progressLabel: "フレームをアップスケール中",
+    },
     "video-color": {
       brightness: "明るさ",
       contrast: "コントラスト",
@@ -7098,6 +7111,12 @@ export const ja: TranslationKeys = {
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
       SOURCE_FPS_UNKNOWN:
         "元のフレームレートを読み取れませんでした。倍率ではなく目標フレームレートを選んでください。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。NVIDIA GPUを搭載したホストを使うか、画像アップスケールで1フレームずつアップスケールしてください。",
+      UPSCALE_VIDEO_LIMIT:
+        "このクリップは、サーバーの動画アップスケールの上限(長さ、フレーム数、出力サイズ)を超えています。クリップを短くするか2xを選ぶか、管理者に上限の引き上げを依頼してください。",
+      VIDEO_FRAMES_UNREADABLE:
+        "動画のフレームを読み取れなかったため、アップスケールできません。クリップを書き出し直して、もう一度お試しください。",
       SETTING_DECRYPTION_FAILED: "この設定を読み取れませんでした。もう一度入力してください。",
       STAGED_DISCARD_FAILED:
         "ステージングされたファイルを破棄できませんでした。ページを更新して、もう一度試してください。解決しない場合は、サーバー管理者にログの確認を依頼してください。",

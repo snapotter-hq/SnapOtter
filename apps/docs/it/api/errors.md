@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: 252f8ca7a79f
 i18n_provenance: machine
-i18n_output_hash: 36691099338f
+i18n_output_hash: eca2a32e2ab1
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `ENCRYPTION_UNSUPPORTED` | 400 | Lo schema di crittografia di questo file Office non è supportato. | Salvalo di nuovo come .xlsx, .docx o .pptx moderno in un'app Office, poi riprova. |
 | `NO_AUDIO_TRACK` | 400 | Il file non ha un flusso audio che uno strumento audio possa usare. | Invii un file che contenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg non è riuscito a leggere l'audio o il video: non ha trovato pacchetti, parametri del codec, l'atom `moov`, oppure ha trovato dati che non riesce ad analizzare. | Verifichi che il file venga riprodotto in un lettore multimediale, oppure lo riesporti, quindi riprovi. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Ingrandisci video richiede una GPU e questo server non ne ha nessuna disponibile per il sidecar IA. | Esegui SnapOtter su un host con GPU NVIDIA oppure usa lo strumento Ingrandimento immagine sui singoli fotogrammi. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | La clip supera `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` o `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. Il messaggio indica quale. | Accorcia la clip, scegli 2x oppure chiedi a un amministratore di alzare il limite. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Ingrandisci video non è riuscito a leggere la frequenza del video né a decodificare alcun fotogramma. | Riesporta la clip e riprova. |
 | `SOURCE_FPS_UNKNOWN` | 400 | Non è stato possibile leggere la frequenza di origine, quindi non è stato possibile risolvere un moltiplicatore. | Scegli una frequenza obiettivo invece di un moltiplicatore, oppure riesporta la clip con una frequenza leggibile. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Non è stato possibile leggere la durata dell'audio, quindi non si può pianificare una dimensione file obiettivo. | Usa invece la modalità bitrate, oppure riesporta il file e riprova. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | È stata richiesta una dimensione obiettivo per un formato di output la cui dimensione file non segue il bitrate: qui Vorbis è VBR, mentre FLAC e WAV sono lossless. | Scegli un output MP3 o M4A, oppure passa alla modalità bitrate. |

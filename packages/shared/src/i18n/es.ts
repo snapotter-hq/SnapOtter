@@ -1150,6 +1150,10 @@ export const es: TranslationKeys = {
       name: "Interpolar video",
       description: "Aumenta la tasa de fotogramas generando fotogramas intermedios nuevos",
     },
+    "upscale-video": {
+      name: "Escalar video",
+      description: "Amplía un video 2x o 4x con AI, fotograma a fotograma",
+    },
     "video-color": {
       name: "Color de vídeo",
       description: "Ajusta brillo, contraste, saturación y gamma",
@@ -4190,6 +4194,15 @@ export const es: TranslationKeys = {
       submitBatch: "Interpolar ({count} archivos)",
       progressLabel: "Interpolando fotogramas",
     },
+    "upscale-video": {
+      scale: "Factor de escala",
+      hint: "Ejecuta el escalador de AI en cada fotograma y después reconstruye el video con el audio original. Es lento incluso con GPU, y los clips tienen límites de duración y de tamaño de salida.",
+      gpuRequired:
+        "Escalar video necesita una GPU y este servidor no tiene ninguna disponible. Una ejecución con CPU no terminaría en un tiempo razonable.",
+      submit: "Escalar video",
+      submitBatch: "Escalar video ({count} archivos)",
+      progressLabel: "Escalando fotogramas",
+    },
     "video-color": {
       brightness: "Brillo",
       contrast: "Contraste",
@@ -7185,6 +7198,12 @@ export const es: TranslationKeys = {
       SELF_LOCKOUT: "Este cambio te bloquearía el acceso.",
       SOURCE_FPS_UNKNOWN:
         "No se pudo leer la tasa de fotogramas de origen. Elige una tasa de destino en lugar de un multiplicador.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "El escalado de video necesita una GPU y este servidor no tiene ninguna disponible. Usa un host con una GPU NVIDIA o escala fotogramas sueltos con la herramienta Escalar imagen.",
+      UPSCALE_VIDEO_LIMIT:
+        "Este clip supera el límite de escalado de video del servidor en duración, número de fotogramas o tamaño de salida. Recórtalo o elige 2x, o pide a un administrador que suba el límite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "No se pudieron leer los fotogramas del video, así que no se puede escalar. Vuelve a exportar el clip e inténtalo de nuevo.",
       SETTING_DECRYPTION_FAILED: "No se pudo leer este ajuste. Introdúcelo de nuevo.",
       STAGED_DISCARD_FAILED:
         "No se pudo descartar el archivo preparado. Actualiza la página y vuelve a intentarlo; si sigue fallando, pide al administrador de tu servidor que revise los registros.",

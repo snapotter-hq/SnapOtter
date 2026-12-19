@@ -1,9 +1,9 @@
 ---
 title: "Hata kodları"
 description: "Hata gövdesinin yapısı, kararlı kodlar ve her biri için yapılması gerekenler."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: 252f8ca7a79f
 i18n_provenance: machine
-i18n_output_hash: cb6d762ff2d4
+i18n_output_hash: 0efafd4f64f4
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Yinelenen ekip veya rol adları genel `CONFLICT` döndürür, eksik bir ekip vey
 | `ENCRYPTION_UNSUPPORTED` | 400 | Bu Office dosyasının şifreleme düzeni desteklenmiyor. | Dosyayı bir Office uygulamasında modern .xlsx, .docx veya .pptx olarak yeniden kaydedin ve tekrar deneyin. |
 | `NO_AUDIO_TRACK` | 400 | Dosyada, bir ses aracının kullanabileceği ses akışı yok. | Sesli bir dosya gönderin. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg sesi veya videoyu okuyamadı: paket, codec parametresi, `moov` atomu veya ayrıştırabildiği veri bulamadı. | Dosyanın bir medya oynatıcıda çalıştığını kontrol edin veya yeniden dışa aktarın, ardından yeniden deneyin. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Videoyu Büyüt bir GPU gerektirir ve bu sunucuda yapay zeka sidecar'ı için kullanılabilir GPU yok. | SnapOtter'ı NVIDIA GPU'lu bir sunucuda çalıştırın veya tek tek karelerde Görüntü Büyütme aracını kullanın. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | Klip `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` veya `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` sınırını aşıyor. İleti hangisi olduğunu belirtir. | Klibi kısaltın, 2x seçin veya bir yöneticiden sınırı yükseltmesini isteyin. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Videoyu Büyüt, videonun kare hızını okuyamadı veya hiçbir kareyi çözemedi. | Klibi yeniden dışa aktarıp tekrar deneyin. |
 | `SOURCE_FPS_UNKNOWN` | 400 | Kaynak kare hızı okunamadığı için çarpan hesaplanamadı. | Çarpan yerine hedef kare hızı seçin ya da klibi okunabilir bir kare hızıyla yeniden dışa aktarın. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Sesin süresi okunamadı, bu yüzden hedef dosya boyutu planlanamıyor. | Bunun yerine bit hızı modunu kullanın veya dosyayı yeniden dışa aktarıp tekrar deneyin. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Dosya boyutu bit hızını izlemeyen bir çıktı biçimi için hedef boyut istendi: Vorbis burada VBR, FLAC ve WAV ise kayıpsız. | MP3 veya M4A çıktısı seçin ya da bit hızı moduna geçin. |

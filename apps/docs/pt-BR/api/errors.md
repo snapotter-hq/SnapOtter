@@ -1,9 +1,9 @@
 ---
 title: "Códigos de erro"
 description: "O formato do corpo de erro, os códigos estáveis e o que fazer em cada caso."
-i18n_source_hash: 454cd0904629
+i18n_source_hash: 252f8ca7a79f
 i18n_provenance: machine
-i18n_output_hash: 0029b95df636
+i18n_output_hash: 089aeb70c7ba
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Ferramentas, execuções em lote e pipelines que precisam de um pacote de IA opc
 | `ENCRYPTION_UNSUPPORTED` | 400 | O esquema de criptografia deste arquivo do Office não é compatível. | Salve novamente como .xlsx, .docx ou .pptx moderno em um aplicativo do Office e tente de novo. |
 | `NO_AUDIO_TRACK` | 400 | O arquivo não tem fluxo de áudio para uma ferramenta de áudio usar. | Envie um arquivo que tenha áudio. |
 | `MEDIA_UNDECODABLE` | 400 | O ffmpeg não conseguiu ler o áudio ou o vídeo: não encontrou pacotes, nem parâmetros de codec, nem o átomo `moov`, ou encontrou dados que não consegue interpretar. | Verifique se o arquivo toca em um reprodutor de mídia ou exporte-o novamente, e tente de novo. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Ampliar vídeo precisa de uma GPU, e este servidor não tem nenhuma disponível para o sidecar de IA. | Execute o SnapOtter em um host com GPU NVIDIA ou use a ferramenta Ampliar imagem em quadros avulsos. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | O clipe passa de `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` ou `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. A mensagem informa qual. | Corte o clipe, escolha 2x ou peça a um administrador para aumentar o limite. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Ampliar vídeo não conseguiu ler a taxa de quadros do vídeo nem decodificar nenhum quadro. | Reexporte o clipe e tente novamente. |
 | `SOURCE_FPS_UNKNOWN` | 400 | Não foi possível ler a taxa de quadros de origem, então um multiplicador não pôde ser resolvido. | Escolha uma taxa alvo em vez de um multiplicador, ou reexporte o clipe com uma taxa legível. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Não foi possível ler a duração do áudio, então um tamanho de arquivo alvo não pode ser planejado. | Use o modo de taxa de bits, ou exporte o arquivo novamente e tente outra vez. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Um tamanho alvo foi pedido para um formato de saída cujo tamanho de arquivo não segue a taxa de bits: o Vorbis é VBR aqui, e FLAC e WAV são sem perdas. | Escolha saída MP3 ou M4A, ou mude para o modo de taxa de bits. |

@@ -1165,6 +1165,10 @@ export const nl: TranslationKeys = {
       name: "Video interpoleren",
       description: "Verhoog de framerate met nieuw berekende tussenframes",
     },
+    "upscale-video": {
+      name: "Video opschalen",
+      description: "Vergroot een video 2x of 4x met AI, beeld voor beeld",
+    },
     "video-color": {
       name: "Videokleur",
       description: "Pas helderheid, contrast, verzadiging en gamma aan",
@@ -4212,6 +4216,15 @@ export const nl: TranslationKeys = {
       submitBatch: "Interpoleren ({count} bestanden)",
       progressLabel: "Frames interpoleren",
     },
+    "upscale-video": {
+      scale: "Opschaalfactor",
+      hint: "Draait de AI-opschaler op elk frame en bouwt de video daarna opnieuw op met de originele audio. Het is traag, zelfs met een GPU, en clips hebben een limiet voor lengte en uitvoergrootte.",
+      gpuRequired:
+        "Video opschalen vereist een GPU en deze server heeft er geen beschikbaar. Een run op de CPU zou niet in redelijke tijd klaar zijn.",
+      submit: "Video opschalen",
+      submitBatch: "Video opschalen ({count} bestanden)",
+      progressLabel: "Frames opschalen",
+    },
     "video-color": {
       brightness: "Helderheid",
       contrast: "Contrast",
@@ -7192,6 +7205,12 @@ export const nl: TranslationKeys = {
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
       SOURCE_FPS_UNKNOWN:
         "De framerate van de bron kon niet worden gelezen. Kies een doelframerate in plaats van een vermenigvuldiger.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video opschalen heeft een GPU nodig en deze server heeft er geen beschikbaar. Gebruik een host met een NVIDIA-GPU of schaal losse frames op met de tool Afbeelding opschalen.",
+      UPSCALE_VIDEO_LIMIT:
+        "Deze clip overschrijdt de limiet van de server voor Video opschalen qua lengte, aantal frames of uitvoergrootte. Kort hem in of kies 2x, of vraag een beheerder de limiet te verhogen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "De frames van de video konden niet worden gelezen, dus hij kan niet worden opgeschaald. Exporteer de clip opnieuw en probeer het opnieuw.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
       STAGED_DISCARD_FAILED:
         "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",

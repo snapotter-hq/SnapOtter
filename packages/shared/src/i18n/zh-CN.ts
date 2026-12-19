@@ -883,6 +883,10 @@ export const zhCN: TranslationKeys = {
       name: "视频补帧",
       description: "通过生成新的中间帧来提高帧率",
     },
+    "upscale-video": {
+      name: "视频放大",
+      description: "用 AI 将视频放大 2 倍或 4 倍，逐帧处理",
+    },
     "video-color": {
       name: "视频色彩",
       description: "调整亮度、对比度、饱和度和伽马值",
@@ -3833,6 +3837,15 @@ export const zhCN: TranslationKeys = {
       submitBatch: "补帧（{count} 个文件）",
       progressLabel: "正在补帧",
     },
+    "upscale-video": {
+      scale: "放大倍数",
+      hint: "对每一帧运行 AI 放大器，再用原始音频重新合成视频。即使有 GPU 也比较慢，并且对片段长度和输出尺寸有限制。",
+      gpuRequired:
+        "视频放大需要 GPU，而此服务器没有可用的 GPU。使用 CPU 运行无法在合理时间内完成。",
+      submit: "放大视频",
+      submitBatch: "放大视频（{count} 个文件）",
+      progressLabel: "正在放大帧",
+    },
     "video-color": {
       brightness: "亮度",
       contrast: "对比度",
@@ -6701,6 +6714,11 @@ export const zhCN: TranslationKeys = {
       SELF_DEMOTE: "你不能移除自己的管理员角色。",
       SELF_LOCKOUT: "此更改会导致你无法登录。",
       SOURCE_FPS_UNKNOWN: "无法读取源帧率。请改用目标帧率，而不是倍数。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "视频放大需要 GPU，而此服务器没有可用的 GPU。请使用带 NVIDIA GPU 的主机，或用图片放大工具逐帧放大。",
+      UPSCALE_VIDEO_LIMIT:
+        "此片段超出了服务器的视频放大限制（时长、帧数或输出尺寸）。请裁短片段或选择 2x，或请管理员调高限制。",
+      VIDEO_FRAMES_UNREADABLE: "无法读取视频的帧，因此无法放大。请重新导出该片段后重试。",
       SETTING_DECRYPTION_FAILED: "无法读取此设置。请重新输入。",
       STAGED_DISCARD_FAILED:
         "无法丢弃暂存的文件。请刷新页面后重试；如果仍然失败，请让服务器管理员检查日志。",
