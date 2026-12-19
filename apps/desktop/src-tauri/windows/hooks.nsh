@@ -90,4 +90,9 @@ Var SnapOtterRegistered
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
+  ; Tauri removes the program, shortcuts and registry keys before this hook.
+  ; A custom install folder (/D=...) is not the data root, so nothing else
+  ; removes %LOCALAPPDATA%\SnapOtter once our files there are gone. RMDir
+  ; without /r only takes the folder when it is empty, so kept data stays.
+  RMDir "$LOCALAPPDATA\SnapOtter"
 !macroend
