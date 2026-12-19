@@ -82,8 +82,10 @@ fn is_already_attached(code: &str) -> bool {
     has(code, &["ALREADY_ATTACHED", "ALREADY_MOUNTED"]) || code == "0x80040312"
 }
 
+/// WSL 3.0.5 answers a detach of a file that isn't attached with
+/// `Wsl/Service/DetachDisk/ERROR_FILE_NOT_FOUND` (laptop, 2026-12-19).
 fn is_not_attached(code: &str) -> bool {
-    has(code, &["NOT_ATTACHED", "NOT_MOUNTED"])
+    has(code, &["NOT_ATTACHED", "NOT_MOUNTED"]) || code == "ERROR_FILE_NOT_FOUND"
 }
 
 /// Attach `disk` to the WSL VM. Already attached is success.
@@ -131,6 +133,17 @@ pub fn discard(cli: &dyn WslCli, root: &Path, version: &str) -> Result<(), Strin
     let disk = disk_path(root, version);
     if disk.exists() {
         detach(cli, &disk)?;
+        // Windows won't delete a read-only file, and the attribute is also
+        // the one thing that makes an attach fail for an account that may
+        // attach (HCS E_ACCESSDENIED), so it may well be set here.
+        if let Ok(meta) = std::fs::metadata(&disk) {
+            let mut perms = meta.permissions();
+            if perms.readonly() {
+                #[allow(clippy::permissions_set_readonly_false)]
+                perms.set_readonly(false);
+                let _ = std::fs::set_permissions(&disk, perms);
+            }
+        }
     }
     std::fs::remove_dir_all(&dir).map_err(|e| format!("deleting {}: {e}", dir.display()))
 }
@@ -210,10 +223,12 @@ mod tests {
     fn a_detach_names_the_one_disk_and_a_disk_not_attached_is_fine() {
         let unmount = |r| FakeWsl::new(vec![(vec!["--unmount", DISK], r)]);
         assert_eq!(detach(&unmount(FakeWsl::ok("")), Path::new(DISK)), Ok(()));
-        let not_attached = unmount(FakeWsl::fail(
+        for out in [
+            "The system cannot find the file specified. Error code: Wsl/Service/DetachDisk/ERROR_FILE_NOT_FOUND",
             "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_ATTACHED",
-        ));
-        assert_eq!(detach(&not_attached, Path::new(DISK)), Ok(()));
+        ] {
+            assert_eq!(detach(&unmount(FakeWsl::fail(out)), Path::new(DISK)), Ok(()), "{out}");
+        }
         let busy = unmount(FakeWsl::fail(
             "Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION",
         ));
@@ -233,6 +248,15 @@ mod tests {
         let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeWsl::ok(""))]);
         discard(&fake, root.path(), "2.4.0-r1").unwrap();
         fake.assert_done();
+        assert!(!disk_dir(root.path(), "2.4.0-r1").exists());
+        // A read-only file still goes.
+        std::fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        std::fs::write(&disk, b"vhdx").unwrap();
+        let mut perms = std::fs::metadata(&disk).unwrap().permissions();
+        perms.set_readonly(true);
+        std::fs::set_permissions(&disk, perms).unwrap();
+        let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeWsl::ok(""))]);
+        discard(&fake, root.path(), "2.4.0-r1").unwrap();
         assert!(!disk_dir(root.path(), "2.4.0-r1").exists());
         // Nothing there: no wsl.exe call at all.
         discard(&FakeWsl::new(vec![]), root.path(), "2.4.0-r1").unwrap();

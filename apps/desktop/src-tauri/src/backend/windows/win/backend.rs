@@ -513,9 +513,14 @@ impl WindowsBackend {
         let result = decoded
             .map_err(|e| BackendError::new(e.code, e.detail))
             .and_then(|()| self.attach_and_mount(version, &disk, uuid));
-        if result.is_err() {
+        if let Err(e) = result {
             let _ = vhd::discard(self.cli.as_ref(), &self.root, version);
-            return result;
+            // The unpacked copy serves, as the tar path treats it too.
+            return if e.code == "already_installed" {
+                Ok(())
+            } else {
+                Err(e)
+            };
         }
         self.with_state(|s| s.disk = DiskState::Works);
         Ok(())
@@ -536,7 +541,7 @@ impl WindowsBackend {
         match self.distro().mount_runtime(version, uuid) {
             Ok(()) => Ok(()),
             // An unpacked copy of this version is already there; it stays,
-            // and the caller discards the disk.
+            // and install_disk discards the disk.
             Err(DistroError::Launcher {
                 status: Some(ALREADY_INSTALLED),
                 ..
