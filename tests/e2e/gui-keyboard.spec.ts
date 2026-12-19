@@ -48,6 +48,10 @@ test.describe("Keyboard Shortcuts", () => {
       await expect(page.getByTestId("search-shortcut-hint")).toHaveText(hint);
 
       const searchInput = page.locator("[data-search-input]");
+      // Search is focused on load, so drop focus to prove the shortcut is what
+      // brings it back.
+      await expect(searchInput).toBeFocused();
+      await searchInput.blur();
       await expect(searchInput).not.toBeFocused();
       await page.keyboard.press(key);
       await expect(searchInput).toBeFocused();
