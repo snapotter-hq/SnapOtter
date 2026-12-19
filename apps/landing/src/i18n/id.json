@@ -448,6 +448,8 @@
   "nav.product": "Produk",
   "nav.product.alternatives.desc": "vs CloudConvert, TinyPNG, Otter.ai",
   "nav.product.alternatives.label": "Alternatif",
+  "nav.product.desktop.desc": "Windows, Mac, dan Linux, tanpa Docker",
+  "nav.product.desktop.label": "Unduh aplikasi",
   "nav.product.developers.desc": "REST API, pipeline, headless",
   "nav.product.developers.label": "Developer",
   "nav.product.selfHosted.desc": "Privat, di infrastruktur Anda sendiri",

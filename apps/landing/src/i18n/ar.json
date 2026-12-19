@@ -448,6 +448,8 @@
   "nav.product": "المنتج",
   "nav.product.alternatives.desc": "مقابل CloudConvert وTinyPNG وOtter.ai",
   "nav.product.alternatives.label": "البدائل",
+  "nav.product.desktop.desc": "Windows وMac وLinux، بدون Docker",
+  "nav.product.desktop.label": "تنزيل التطبيق",
   "nav.product.developers.desc": "REST API وخطوط معالجة وتشغيل بلا واجهة",
   "nav.product.developers.label": "المطوّرون",
   "nav.product.selfHosted.desc": "خاصة، على بنيتك التحتية",

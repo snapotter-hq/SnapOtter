@@ -448,6 +448,8 @@
   "nav.product": "Ürün",
   "nav.product.alternatives.desc": "CloudConvert, TinyPNG, Otter.ai karşısında",
   "nav.product.alternatives.label": "Alternatifler",
+  "nav.product.desktop.desc": "Windows, Mac ve Linux, Docker gerekmez",
+  "nav.product.desktop.label": "Uygulamayı indir",
   "nav.product.developers.desc": "REST API, işlem hatları, headless",
   "nav.product.developers.label": "Geliştiriciler",
   "nav.product.selfHosted.desc": "Gizli, kendi altyapında",

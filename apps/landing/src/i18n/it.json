@@ -448,6 +448,8 @@
   "nav.product": "Prodotto",
   "nav.product.alternatives.desc": "vs CloudConvert, TinyPNG, Otter.ai",
   "nav.product.alternatives.label": "Alternative",
+  "nav.product.desktop.desc": "Windows, Mac e Linux, senza Docker",
+  "nav.product.desktop.label": "Scarica l'app",
   "nav.product.developers.desc": "API REST, pipeline, headless",
   "nav.product.developers.label": "Sviluppatori",
   "nav.product.selfHosted.desc": "Privati, sulla tua infrastruttura",

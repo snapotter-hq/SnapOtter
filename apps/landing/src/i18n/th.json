@@ -448,6 +448,8 @@
   "nav.product": "ผลิตภัณฑ์",
   "nav.product.alternatives.desc": "เทียบกับ CloudConvert, TinyPNG, Otter.ai",
   "nav.product.alternatives.label": "ทางเลือก",
+  "nav.product.desktop.desc": "Windows, Mac และ Linux ไม่ต้องใช้ Docker",
+  "nav.product.desktop.label": "ดาวน์โหลดแอป",
   "nav.product.developers.desc": "REST API, ไปป์ไลน์, headless",
   "nav.product.developers.label": "นักพัฒนา",
   "nav.product.selfHosted.desc": "เป็นส่วนตัว บนโครงสร้างพื้นฐานของคุณเอง",

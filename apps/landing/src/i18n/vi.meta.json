@@ -2693,6 +2693,18 @@
     "outputHash": "faee0dc2e123",
     "stale": false
   },
+  "nav.product.desktop.desc": {
+    "sourceHash": "990968ce8276",
+    "provenance": "machine",
+    "outputHash": "cfa924792786",
+    "stale": false
+  },
+  "nav.product.desktop.label": {
+    "sourceHash": "e27affcf37b2",
+    "provenance": "machine",
+    "outputHash": "535827ca46dc",
+    "stale": false
+  },
   "nav.product.developers.desc": {
     "sourceHash": "bd7f734e8595",
     "provenance": "machine",

@@ -448,6 +448,8 @@
   "nav.product": "製品",
   "nav.product.alternatives.desc": "CloudConvert、TinyPNG、Otter.ai との比較",
   "nav.product.alternatives.label": "代替ツール",
+  "nav.product.desktop.desc": "Windows、Mac、Linux対応、Docker不要",
+  "nav.product.desktop.label": "アプリをダウンロード",
   "nav.product.developers.desc": "REST API、パイプライン、ヘッドレス",
   "nav.product.developers.label": "開発者向け",
   "nav.product.selfHosted.desc": "自社インフラ上でプライベートに",

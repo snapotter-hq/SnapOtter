@@ -448,6 +448,8 @@
   "nav.product": "प्रोडक्ट",
   "nav.product.alternatives.desc": "CloudConvert, TinyPNG, Otter.ai की तुलना में",
   "nav.product.alternatives.label": "विकल्प",
+  "nav.product.desktop.desc": "Windows, Mac और Linux, Docker के बिना",
+  "nav.product.desktop.label": "ऐप डाउनलोड करें",
   "nav.product.developers.desc": "REST API, पाइपलाइन, हेडलेस",
   "nav.product.developers.label": "डेवलपर्स",
   "nav.product.selfHosted.desc": "निजी, आपके अपने इंफ्रास्ट्रक्चर पर",
