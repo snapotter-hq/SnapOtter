@@ -197,11 +197,11 @@ test.describe("Landing Homepage", () => {
 
   test("privacy section renders heading and features", async ({ page }) => {
     await expect(
-      page.getByRole("heading", { name: "Your files stay on your server." }),
+      page.getByRole("heading", { name: "Your files stay on your system." }),
     ).toBeVisible();
     await expect(page.getByText("Private by architecture")).toBeVisible();
     await expect(page.getByText("AI processing without external APIs")).toBeVisible();
-    await expect(page.getByText("Fits your infrastructure")).toBeVisible();
+    await expect(page.getByText("Runs where you do")).toBeVisible();
   });
 
   test("pricing section renders both plans", async ({ page }) => {

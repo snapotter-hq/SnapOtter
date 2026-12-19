@@ -28,15 +28,6 @@ const aiTools = [
   t(locale, "home.features.ai.bgReplace"),
   t(locale, "home.features.ai.blurBackground"),
 ];
-
-const aiPillColors = [
-  "border-purple-200 bg-purple-50 text-purple-700",
-  "border-blue-200 bg-blue-50 text-blue-700",
-  "border-emerald-200 bg-emerald-50 text-emerald-700",
-  "border-amber-200 bg-amber-50 text-amber-700",
-  "border-rose-200 bg-rose-50 text-rose-700",
-  "border-slate-200 bg-slate-50 text-slate-700",
-];
 ---
 
 <section class="px-6 py-20 md:py-28">
@@ -148,8 +139,8 @@ const aiPillColors = [
       </div>
       <div class="md:order-2">
         <div class="flex flex-wrap gap-2.5">
-          {aiTools.map((tool, i) => (
-            <span class:list={["inline-flex items-center rounded-full border px-3.5 py-1.5 text-sm font-medium", aiPillColors[i % aiPillColors.length]]}>
+          {aiTools.map((tool) => (
+            <span class="inline-flex items-center rounded-full border border-border bg-surface px-3.5 py-1.5 text-sm font-medium text-foreground">
               {tool}
             </span>
           ))}
@@ -180,22 +171,20 @@ const aiPillColors = [
             <img src="/logos/kubernetes.svg" alt="Kubernetes" class="h-8 w-8" width="32" height="32" />
             <span class="text-xs font-medium">Kubernetes</span>
           </div>
-          <!-- AWS -->
-          <div class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md">
-            <img src="/logos/aws.svg" alt="AWS" class="h-8 w-8" width="32" height="32" />
-            <span class="text-xs font-medium">AWS</span>
-          </div>
           <!-- Linux -->
           <div class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md">
-            <img src="/logos/linux.svg" alt="Linux" class="h-8 w-8" width="32" height="32" />
+            <img src="/logos/linux.svg" alt="" class="h-8 w-8" width="32" height="32" />
             <span class="text-xs font-medium">Linux</span>
           </div>
-          <!-- macOS -->
+          <!-- Mac: a laptop, since the Apple logo is trademarked artwork -->
           <div class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md">
-            <svg class="h-8 w-8 text-foreground" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-            </svg>
-            <span class="text-xs font-medium">macOS</span>
+            <svg class="h-8 w-8 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9"/><path d="M5.5 8.5h13"/><path d="M20 16H4l-1.28 2.55a1 1 0 0 0 .9 1.45h16.76a1 1 0 0 0 .9-1.45L20 16Z"/><path d="M10 18h4"/></svg>
+            <span class="text-xs font-medium">Mac</span>
+          </div>
+          <!-- Windows -->
+          <div class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md">
+            <svg class="h-8 w-8 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+            <span class="text-xs font-medium">Windows</span>
           </div>
           <!-- Air-Gapped -->
           <div class="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md">
