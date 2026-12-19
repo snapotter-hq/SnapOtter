@@ -31,7 +31,9 @@ import {
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import {
   decodeFramesArgs,
+  displayHeight,
   encodeFramesArgs,
+  encodeProgressPercent,
   planAudio,
   registerUpscaleVideo,
 } from "../../../apps/api/src/routes/tools/upscale-video.js";
@@ -302,6 +304,43 @@ describe("ffmpeg arguments", () => {
     expect(args).not.toContain("+faststart");
     expect(args).not.toContain("libx264");
     expect(args).toContain("scale=out_color_matrix=smpte170m:out_range=tv");
+  });
+});
+
+describe("display height", () => {
+  it("swaps width and height for 90 and 270 degree display rotations", () => {
+    expect(displayHeight({ width: 1080, height: 1920, rotation: 90 })).toBe(1080);
+    expect(displayHeight({ width: 1080, height: 1920, rotation: 270 })).toBe(1080);
+    expect(displayHeight({ width: 1080, height: 1920, rotation: -90 })).toBe(1080);
+  });
+
+  it("keeps the stored height when unrotated or rotated 180 degrees", () => {
+    expect(displayHeight({ width: 1920, height: 1080 })).toBe(1080);
+    expect(displayHeight({ width: 1920, height: 1080, rotation: 0 })).toBe(1080);
+    expect(displayHeight({ width: 1920, height: 1080, rotation: 180 })).toBe(1080);
+  });
+
+  it("does not call a 480x720 clip rotated to 720x480 HD", () => {
+    expect(displayHeight({ width: 480, height: 720, rotation: 90 })).toBe(480);
+  });
+});
+
+describe("encode progress", () => {
+  it("moves through the band when audio outruns the video instead of pinning at 99", () => {
+    const percent = encodeProgressPercent(5000, 4, 10);
+    expect(percent).toBeGreaterThan(90);
+    expect(percent).toBeLessThan(99);
+    expect(percent).toBe(95);
+  });
+
+  it("uses the video length unchanged when audio is shorter", () => {
+    expect(encodeProgressPercent(2000, 4, 1)).toBe(encodeProgressPercent(2000, 4, 0));
+    expect(encodeProgressPercent(2000, 4, 1)).toBe(95);
+  });
+
+  it("clamps at 99 when out_time reaches or passes the longer stream", () => {
+    expect(encodeProgressPercent(15000, 4, 10)).toBe(99);
+    expect(encodeProgressPercent(30000, 4, 10)).toBe(99);
   });
 });
 
