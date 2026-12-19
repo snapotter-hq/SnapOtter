@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2034
 # Pinned inputs for the macOS runtime's kernel and the export helper (spike
 # A2). Sourced by build-kernel.sh, build-runtime.sh and check-runtime.sh. The
 # deb.debian.org pool URL disappears once Debian ships the next kernel;

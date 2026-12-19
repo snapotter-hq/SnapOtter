@@ -16,6 +16,7 @@ root=${4:?out root}
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 # shellcheck source=kernel/pins.sh
+# shellcheck disable=SC1091
 . "$here/kernel/pins.sh"
 HELPER=snapotter-runtime-helper:bookworm
 case $platform in
@@ -115,6 +116,7 @@ else
   fs_uuid=$(uuid_of "snapotter-runtime:$rv:rootfs-ext4")
   hash_seed=$(uuid_of "snapotter-runtime:$rv:rootfs-ext4:hash-seed")
   # 15% slack plus 512 MiB keeps mke2fs -d from running out of inodes or blocks.
+  # shellcheck disable=SC2016
   helper sh -c 'set -eu
     used=$(du -sm /w/rootfs | cut -f 1)
     size=$((used * 115 / 100 + 512))

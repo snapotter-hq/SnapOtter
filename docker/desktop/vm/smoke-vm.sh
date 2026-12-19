@@ -70,6 +70,7 @@ stop_children() {
   VFPID='' GVPID='' STOPPID=''
   rm -f "$RUN"/*.sock "$RUN"/*.pid
 }
+# shellcheck disable=SC2329
 stop_all() {
   stop_children
   rm -f "$RUN/auth.header" "$RUN/gvproxy.token"

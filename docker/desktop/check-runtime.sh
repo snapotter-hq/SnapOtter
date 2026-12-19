@@ -8,6 +8,7 @@ dir=$(cd "${2:?dir}" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 # shellcheck source=kernel/pins.sh
+# shellcheck disable=SC1091
 . "$here/kernel/pins.sh"
 rv=$(basename "$dir")
 name() { node "$repo/scripts/desktop/runtime-manifest.mjs" name --runtime-version "$rv" --platform "$platform" --role "$1"; }

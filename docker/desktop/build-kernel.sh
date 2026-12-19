@@ -7,6 +7,7 @@ set -euo pipefail
 out=${1:?usage: build-kernel.sh <dir>}
 here=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=kernel/pins.sh
+# shellcheck disable=SC1091
 . "$here/kernel/pins.sh"
 mkdir -p "$out"
 out=$(cd "$out" && pwd)

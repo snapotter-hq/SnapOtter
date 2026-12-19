@@ -90,11 +90,13 @@ trap 'stop 0' TERM INT HUP
 # The image's ENV, which docker export drops (spec §4.1 item 1). Then the
 # values the shell picked for this launch, which win. Without them the API
 # would start with no desktop token and no per-install ports, so refuse.
+# shellcheck disable=SC1091
 . /etc/snapotter/image-env
 [ -r /run/snapotter/launch.env ] || {
   echo "desktop-linux-init: no launch env" >&2
   exit 1
 }
+# shellcheck disable=SC1091
 . /run/snapotter/launch.env
 export_host_gpu_env /run/host-gpu
 
@@ -110,7 +112,9 @@ export S6_EXITCODE_FILE=/run/snapotter-exitcode
 # From here to the s6 section mirrors entrypoint.sh, which refuses a non-root
 # user in embedded mode (embedded_requires_root).
 umask 0007
+# shellcheck disable=SC1091
 . /usr/local/bin/entrypoint-lib.sh
+# shellcheck disable=SC1091
 . /usr/local/bin/embedded-lib.sh
 
 export AUTH_ENABLED="${AUTH_ENABLED:-true}"

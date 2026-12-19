@@ -25,6 +25,7 @@ fail() {
   exit 1
 }
 # shellcheck source=disks.sh
+# shellcheck disable=SC1091
 . "$VM/disks.sh"
 
 # 1. Pseudo filesystems. initramfs-tools already moved /proc, /sys, /dev and
@@ -104,6 +105,7 @@ hostname snapotter
 # shellcheck source=/dev/null
 . /etc/snapotter/image-env
 # shellcheck source=launch-env.sh
+# shellcheck disable=SC1091
 . "$VM/launch-env.sh"
 if envdisk=$(disk_by_serial snapotter-env); then
   load_launch_env "$envdisk"

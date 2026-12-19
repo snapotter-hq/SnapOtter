@@ -71,6 +71,7 @@ fi
 # max_connections 30: the API pool is 10, plus a migration or probe client at
 # boot; superuser_reserved_connections (3) comes out of the 30.
 pg_run=$R/etc/s6-overlay/s6-rc.d/postgres/run
+# shellcheck disable=SC2016
 tail -n 1 "$pg_run" | grep -qx '  -c "wal_buffers=${EMBEDDED_PG_WAL_BUFFERS:-1MB}"' ||
   { echo "the postgres service script changed: update the desktop tuning in assemble-rootfs.sh" >&2; exit 1; }
 # Rewritten through cat so the script keeps its mode, and without sed -i

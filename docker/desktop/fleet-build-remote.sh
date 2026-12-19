@@ -28,11 +28,13 @@ tmp=$(mktemp -d)
 cleanup() {
   status=$?
   rm -rf "$tmp"
+  # shellcheck disable=SC2029
   if [ "$status" != 0 ]; then ssh "$host" "rm -rf $job" > /dev/null 2>&1 || true; fi
   return "$status"
 }
 trap cleanup EXIT
 git -C "$repo" bundle create -q "$tmp/src.bundle" HEAD
+# shellcheck disable=SC2029
 ssh "$host" "rm -rf $job && mkdir -p $job"
 scp -q "$tmp/src.bundle" "$host:$job/src.bundle"
 echo "building $sha on $host into $root"

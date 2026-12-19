@@ -3,6 +3,7 @@
 # an arm64 debian:bookworm container with the output directory at /w and the
 # pins at /pins.sh. OWNER (uid:gid) gets the two files at the end.
 set -eu
+# shellcheck disable=SC1091
 . /pins.sh
 export DEBIAN_FRONTEND=noninteractive SOURCE_DATE_EPOCH
 # Every package from the pinned snapshot. check-valid-until=no because a
