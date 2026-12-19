@@ -7548,6 +7548,102 @@ export const es: TranslationKeys = {
       name: "Restaurar foto antigua",
       description: "Repara, colorea y amplía una foto antigua o dañada con IA.",
     },
+    "anonymize-photo": {
+      name: "Anonimizar foto",
+      description:
+        "Desenfoca todas las caras detectadas, elimina los metadatos y comprime antes de compartir.",
+    },
+    "product-photo-white": {
+      name: "Foto de producto sobre blanco",
+      description: "Sustituye el fondo por blanco, recorta en cuadrado a 1600 px y comprime.",
+    },
+    "profile-avatar": {
+      name: "Avatar de perfil",
+      description: "Recorta a un avatar cuadrado redondeado y exporta en WebP transparente.",
+    },
+    "scan-cleanup": {
+      name: "Limpiar un escaneo de documento",
+      description:
+        "Recorta los bordes de la página, mejora la foto del documento, redimensiona a 2000 px y comprime.",
+    },
+    "gif-web-share": {
+      name: "Optimizador de GIF",
+      description: "Optimiza un GIF y lo convierte en un WebP animado más ligero.",
+    },
+    "web-ready-video": {
+      name: "Vídeo listo para la web",
+      description: "Convierte a MP4, escala a 1080p y comprime para subir a la web.",
+    },
+    "vertical-social-video": {
+      name: "Clip social vertical",
+      description:
+        "Rellena un marco 9:16 con un fondo desenfocado, añade una marca de agua y comprime.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF corto",
+      description:
+        "Recorta dos segundos de cada extremo, escala a 480 px y exporta un GIF de 6 segundos.",
+    },
+    "video-to-clean-mp3": {
+      name: "Vídeo a audio limpio",
+      description:
+        "Extrae el audio de un vídeo, elimina ruido y silencios, normaliza y exporta un MP3 compacto.",
+    },
+    "muted-webm-loop": {
+      name: "Bucle de fondo sin sonido",
+      description: "Elimina el audio, reduce y comprime un clip y lo convierte a WebM para bucles.",
+    },
+    "voice-memo-cleanup": {
+      name: "Limpiar una nota de voz",
+      description:
+        "Reduce el ruido de fondo, corta silencios, normaliza el volumen y exporta un MP3 pequeño.",
+    },
+    "transcription-prep": {
+      name: "Preparar audio para transcripción",
+      description:
+        "Elimina silencios, suaviza el ruido, iguala el volumen y exporta un WAV de 16 kHz para voz a texto.",
+    },
+    "web-ready-pdf": {
+      name: "PDF listo para la web",
+      description: "Comprime un PDF y lo linealiza para una visualización rápida en el navegador.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Reducir un PDF escaneado",
+      description:
+        "Convierte las páginas escaneadas a escala de grises, comprime con fuerza y linealiza para compartir.",
+    },
+    "markdown-report-pdf": {
+      name: "Informe Markdown en PDF",
+      description: "Renderiza Markdown como PDF, añade números de página y comprime el resultado.",
+    },
+    "print-booklet-pdf": {
+      name: "Folleto listo para imprimir",
+      description: "Añade números de página y maqueta el PDF como folleto para doblar y grapar.",
+    },
+    "pdf-to-epub": {
+      name: "PDF a EPUB",
+      description:
+        "Convierte un PDF con texto a Markdown y lo empaqueta como EPUB para lectores electrónicos.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word a PDF para compartir",
+      description:
+        "Convierte un documento Word a PDF, lo comprime y lo linealiza para compartirlo fácilmente.",
+    },
+    "csv-to-pdf": {
+      name: "CSV a PDF",
+      description:
+        "Convierte un archivo CSV a Excel, lo exporta como PDF y lo comprime para compartir.",
+    },
+    "csv-to-xml": {
+      name: "CSV a XML",
+      description: "Convierte un archivo CSV a JSON y luego lo transforma en XML.",
+    },
+    "chart-share-image": {
+      name: "Gráfico como imagen para compartir",
+      description:
+        "Convierte datos CSV o JSON en un gráfico de barras y exporta un WebP comprimido.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

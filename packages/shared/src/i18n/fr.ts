@@ -7584,6 +7584,103 @@ export const fr: TranslationKeys = {
       name: "Restaurer une vieille photo",
       description: "Répare, colorise et agrandit une photo ancienne ou abîmée avec l'IA.",
     },
+    "anonymize-photo": {
+      name: "Anonymiser une photo",
+      description:
+        "Floute chaque visage détecté, supprime les métadonnées et compresse avant le partage.",
+    },
+    "product-photo-white": {
+      name: "Photo produit sur fond blanc",
+      description: "Remplace le fond par du blanc, recadre en carré 1600 px et compresse.",
+    },
+    "profile-avatar": {
+      name: "Avatar de profil",
+      description: "Recadre en avatar carré arrondi et exporte en WebP transparent.",
+    },
+    "scan-cleanup": {
+      name: "Nettoyer un scan de document",
+      description:
+        "Recadre les bords de page, améliore la photo du document, redimensionne à 2000 px et compresse.",
+    },
+    "gif-web-share": {
+      name: "Optimiseur de GIF",
+      description: "Optimise un GIF et le convertit en WebP animé plus léger.",
+    },
+    "web-ready-video": {
+      name: "Vidéo prête pour le web",
+      description: "Convertit en MP4, passe en 1080p et compresse pour l'envoi sur le web.",
+    },
+    "vertical-social-video": {
+      name: "Clip social vertical",
+      description:
+        "Remplit un cadre 9:16 avec un fond flou, ajoute un filigrane de compte et compresse.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF court",
+      description:
+        "Coupe deux secondes à chaque extrémité, passe à 480 px et exporte un GIF de 6 secondes.",
+    },
+    "video-to-clean-mp3": {
+      name: "Vidéo vers audio propre",
+      description:
+        "Extrait l'audio d'une vidéo, supprime bruit et silences, normalise et exporte un MP3 léger.",
+    },
+    "muted-webm-loop": {
+      name: "Boucle de fond muette",
+      description:
+        "Supprime l'audio, réduit et compresse un clip, puis le convertit en WebM pour les boucles.",
+    },
+    "voice-memo-cleanup": {
+      name: "Nettoyer un mémo vocal",
+      description:
+        "Réduit le bruit de fond, coupe les blancs, normalise le volume et exporte un petit MP3.",
+    },
+    "transcription-prep": {
+      name: "Préparer l'audio pour la transcription",
+      description:
+        "Supprime les silences, atténue le bruit, uniformise le volume et exporte un WAV 16 kHz pour la reconnaissance vocale.",
+    },
+    "web-ready-pdf": {
+      name: "PDF prêt pour le web",
+      description: "Compresse un PDF et le linéarise pour un affichage rapide dans le navigateur.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Réduire un PDF scanné",
+      description:
+        "Passe les pages scannées en niveaux de gris, compresse fortement et linéarise pour le partage.",
+    },
+    "markdown-report-pdf": {
+      name: "Rapport Markdown en PDF",
+      description:
+        "Met en forme le Markdown en PDF, ajoute les numéros de page et compresse le résultat.",
+    },
+    "print-booklet-pdf": {
+      name: "Livret prêt à imprimer",
+      description: "Ajoute les numéros de page, puis impose le PDF en livret à plier et agrafer.",
+    },
+    "pdf-to-epub": {
+      name: "PDF vers EPUB",
+      description: "Convertit un PDF texte en Markdown et l'emballe en EPUB pour les liseuses.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word vers PDF partageable",
+      description:
+        "Convertit un document Word en PDF, le compresse et le linéarise pour un partage facile.",
+    },
+    "csv-to-pdf": {
+      name: "CSV vers PDF",
+      description:
+        "Convertit un fichier CSV en Excel, l'exporte en PDF et le compresse pour le partage.",
+    },
+    "csv-to-xml": {
+      name: "CSV vers XML",
+      description: "Convertit un fichier CSV en JSON, puis en XML.",
+    },
+    "chart-share-image": {
+      name: "Graphique en image à partager",
+      description:
+        "Transforme des données CSV ou JSON en graphique à barres et exporte un WebP compressé.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

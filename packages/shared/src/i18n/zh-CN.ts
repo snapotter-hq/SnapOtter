@@ -7015,6 +7015,90 @@ export const zhCN: TranslationKeys = {
       name: "修复老照片",
       description: "用 AI 修复、上色并放大老旧或受损的照片。",
     },
+    "anonymize-photo": {
+      name: "匿名化照片",
+      description: "模糊所有检测到的人脸，移除元数据，并在分享前压缩。",
+    },
+    "product-photo-white": {
+      name: "白底产品图",
+      description: "将背景替换为白色，裁剪为 1600px 正方形并压缩。",
+    },
+    "profile-avatar": {
+      name: "个人头像",
+      description: "裁剪为圆角方形头像并导出为透明 WebP。",
+    },
+    "scan-cleanup": {
+      name: "清理文档扫描件",
+      description: "裁掉页面边缘，增强文档照片，缩放到 2000px 并压缩。",
+    },
+    "gif-web-share": {
+      name: "GIF 优化",
+      description: "优化 GIF 并转换为更小的动态 WebP。",
+    },
+    "web-ready-video": {
+      name: "适合网页的视频",
+      description: "转换为 MP4，缩放到 1080p，并压缩以便上传网页。",
+    },
+    "vertical-social-video": {
+      name: "竖屏社交短片",
+      description: "用模糊背景填满 9:16 画面，添加账号水印并压缩。",
+    },
+    "short-gif-clip": {
+      name: "短 GIF 片段",
+      description: "从两端各剪掉两秒，缩放到 480px 并导出 6 秒 GIF。",
+    },
+    "video-to-clean-mp3": {
+      name: "视频转干净音频",
+      description: "从视频中提取音频，去除噪声和静音，统一响度并导出紧凑的 MP3。",
+    },
+    "muted-webm-loop": {
+      name: "无声背景循环",
+      description: "移除音频，缩小并压缩片段，然后转换为 WebM 用于循环播放。",
+    },
+    "voice-memo-cleanup": {
+      name: "清理语音备忘录",
+      description: "降低背景噪声，剪掉空白，统一响度并导出小型 MP3。",
+    },
+    "transcription-prep": {
+      name: "为转录准备音频",
+      description: "剪掉静音，减轻噪声，平衡响度，并导出 16 kHz WAV 用于语音转文字。",
+    },
+    "web-ready-pdf": {
+      name: "适合网页的 PDF",
+      description: "压缩 PDF 并线性化，让浏览器更快打开。",
+    },
+    "shrink-scanned-pdf": {
+      name: "压缩扫描版 PDF",
+      description: "将扫描页转为灰度，强力压缩并线性化以便分享。",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown 报告转 PDF",
+      description: "将 Markdown 渲染为 PDF，添加页码并压缩结果。",
+    },
+    "print-booklet-pdf": {
+      name: "可打印小册子",
+      description: "添加页码，然后将 PDF 拼版为可折叠装订的小册子。",
+    },
+    "pdf-to-epub": {
+      name: "PDF 转 EPUB",
+      description: "将文本 PDF 转为 Markdown，并打包为适合电子书阅读器的 EPUB。",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word 转可分享 PDF",
+      description: "将 Word 文档转为 PDF，压缩并线性化以便分享。",
+    },
+    "csv-to-pdf": {
+      name: "CSV 转 PDF",
+      description: "将 CSV 文件转为 Excel，导出为 PDF 并压缩以便分享。",
+    },
+    "csv-to-xml": {
+      name: "CSV 转 XML",
+      description: "将 CSV 文件转为 JSON，再转换为 XML。",
+    },
+    "chart-share-image": {
+      name: "图表转分享图片",
+      description: "将 CSV 或 JSON 数据制作成柱状图并导出压缩的 WebP。",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

@@ -7457,6 +7457,93 @@ export const ja: TranslationKeys = {
       name: "古い写真を復元",
       description: "AIで古い写真や傷んだ写真を修復し、着色して拡大します。",
     },
+    "anonymize-photo": {
+      name: "写真を匿名化",
+      description: "検出したすべての顔をぼかし、メタデータを削除してから圧縮します。",
+    },
+    "product-photo-white": {
+      name: "白背景の商品写真",
+      description: "背景を白に置き換え、1600pxの正方形に切り抜いて圧縮します。",
+    },
+    "profile-avatar": {
+      name: "プロフィールアバター",
+      description: "角丸の正方形アバターに切り抜き、透明なWebPとして書き出します。",
+    },
+    "scan-cleanup": {
+      name: "書類スキャンをきれいに",
+      description: "ページの端を整え、書類の写真を補正し、2000pxにリサイズして圧縮します。",
+    },
+    "gif-web-share": {
+      name: "GIF最適化",
+      description: "GIFを最適化し、より小さいアニメーションWebPに変換します。",
+    },
+    "web-ready-video": {
+      name: "Web向け動画",
+      description: "MP4に変換し、1080pに縮小して、Webアップロード向けに圧縮します。",
+    },
+    "vertical-social-video": {
+      name: "縦型ソーシャルクリップ",
+      description: "9:16のフレームをぼかした背景で埋め、アカウント名の透かしを入れて圧縮します。",
+    },
+    "short-gif-clip": {
+      name: "短いGIFクリップ",
+      description: "両端を2秒ずつカットし、480pxに縮小して6秒のGIFを書き出します。",
+    },
+    "video-to-clean-mp3": {
+      name: "動画からクリーンな音声へ",
+      description:
+        "動画から音声を抽出し、ノイズと無音を除去して音量を正規化し、軽量なMP3として書き出します。",
+    },
+    "muted-webm-loop": {
+      name: "無音の背景ループ",
+      description: "音声を削除し、クリップを縮小して圧縮し、ループ用にWebMへ変換します。",
+    },
+    "voice-memo-cleanup": {
+      name: "ボイスメモをきれいに",
+      description:
+        "背景ノイズを減らし、無音をカットし、音量を正規化して小さなMP3として書き出します。",
+    },
+    "transcription-prep": {
+      name: "文字起こし用に音声を準備",
+      description:
+        "無音を切り、ノイズを抑え、音量をそろえて、音声認識用の16kHz WAVを書き出します。",
+    },
+    "web-ready-pdf": {
+      name: "Web向けPDF",
+      description: "PDFを圧縮し、ブラウザで素早く表示できるようリニアライズします。",
+    },
+    "shrink-scanned-pdf": {
+      name: "スキャンPDFを縮小",
+      description: "スキャンページをグレースケールにし、強く圧縮して共有向けにリニアライズします。",
+    },
+    "markdown-report-pdf": {
+      name: "MarkdownレポートをPDF化",
+      description: "MarkdownをPDFとして表示し、ページ番号を追加して結果を圧縮します。",
+    },
+    "print-booklet-pdf": {
+      name: "印刷向け冊子",
+      description: "ページ番号を追加し、折って綴じる冊子としてPDFを面付けします。",
+    },
+    "pdf-to-epub": {
+      name: "PDFをEPUBに変換",
+      description: "テキストPDFをMarkdownに変換し、電子書籍リーダー向けにEPUBとしてまとめます。",
+    },
+    "word-to-shareable-pdf": {
+      name: "共有向けWord PDF",
+      description: "Word文書をPDFに変換し、圧縮して共有しやすいようリニアライズします。",
+    },
+    "csv-to-pdf": {
+      name: "CSVをPDFに変換",
+      description: "CSVファイルをExcelに変換し、PDFとして書き出して共有向けに圧縮します。",
+    },
+    "csv-to-xml": {
+      name: "CSVをXMLに変換",
+      description: "CSVファイルをJSONに変換し、さらにXMLへ変換します。",
+    },
+    "chart-share-image": {
+      name: "共有用のグラフ画像",
+      description: "CSVまたはJSONデータを棒グラフにし、圧縮したWebPとして書き出します。",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
