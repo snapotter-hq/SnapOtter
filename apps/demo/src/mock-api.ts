@@ -1,4 +1,9 @@
-import { FEATURE_BUNDLES, type FeatureBundleState, type Permission } from "@snapotter/shared";
+import {
+  FEATURE_BUNDLES,
+  type FeatureBundleState,
+  type Permission,
+  TOOLS,
+} from "@snapotter/shared";
 import packageJson from "../../../package.json";
 
 const DEMO_APP_VERSION = packageJson.version;
@@ -92,6 +97,24 @@ function parseBody(body: unknown): Record<string, unknown> {
   return {};
 }
 
+function demoPipelineToolIds(): string[] {
+  let disabled: string[] = [];
+  try {
+    const parsed = JSON.parse(db.settings.disabledTools);
+    if (Array.isArray(parsed)) {
+      disabled = parsed.filter((id): id is string => typeof id === "string");
+    }
+  } catch {}
+  const disabledSet = new Set(disabled);
+  const experimentalEnabled = db.settings.enableExperimentalTools === "true";
+  return TOOLS.filter(
+    (tool) =>
+      !PIPELINE_INCOMPATIBLE_TOOL_IDS.has(tool.id) &&
+      !disabledSet.has(tool.id) &&
+      (experimentalEnabled || !tool.experimental),
+  ).map((tool) => tool.id);
+}
+
 /* ────────────────────── seeded demo dataset ──────────────────────
    Realistic sample content so every admin surface looks like a real
    instance. Mutations below edit this in-memory copy, so the People,
@@ -166,6 +189,59 @@ interface DemoUserFile {
   createdAt: string;
 }
 
+interface DemoPipeline {
+  id: string;
+  name: string;
+  description: string | null;
+  steps: Array<{ toolId: string; settings: Record<string, unknown> }>;
+  createdAt: string;
+}
+
+// Mirrors the API's pipeline/batch registry exemptions: these tools use
+// multi-file, archive, or custom HTTP contracts and cannot be pipeline steps.
+const PIPELINE_INCOMPATIBLE_TOOL_IDS = new Set([
+  "aspect-ratio-calculator",
+  "auto-subtitles",
+  "background-replace",
+  "barcode-generate",
+  "barcode-read",
+  "base64",
+  "blur-background",
+  "bulk-rename",
+  "collage",
+  "color-palette",
+  "compare",
+  "compose",
+  "convert-case",
+  "erase-object",
+  "favicon",
+  "find-duplicates",
+  "html-to-image",
+  "image-to-base64",
+  "image-to-pdf",
+  "info",
+  "pdf-to-image",
+  "proportion-calculator",
+  "qr-generate",
+  "sign-pdf",
+  "stitch",
+  "svg-to-raster",
+  "transcribe-audio",
+  "watermark-image",
+  "jpg-to-pdf",
+  "png-to-pdf",
+  "heic-to-pdf",
+  "tiff-to-pdf",
+  "webp-to-pdf",
+  "gif-to-pdf",
+  "eps-to-pdf",
+  "pdf-to-jpg",
+  "pdf-to-png",
+  "pdf-to-tiff",
+  "svg-to-png",
+  "svg-to-jpg",
+]);
+
 interface DemoToolPreset {
   id: string;
   toolId: string;
@@ -188,6 +264,7 @@ const db: {
   apiKeys: DemoApiKey[];
   audit: DemoAuditEntry[];
   files: DemoUserFile[];
+  pipelines: DemoPipeline[];
   settings: Record<string, string>;
   preferences: Record<string, unknown>;
 } = {
@@ -539,6 +616,7 @@ const db: {
       createdAt: isoDaysAgo(21),
     },
   ],
+  pipelines: [],
 };
 
 function seedAudit(): DemoAuditEntry[] {
@@ -1246,11 +1324,56 @@ export function matchDemoRoute(url: string, method: string, body?: unknown): Res
     return json({ file, versions: fileVersions(file) });
   }
 
-  if (path.startsWith("/api/v1/pipelines") && method === "GET") {
-    return json({ pipelines: [] });
+  if (path === "/api/v1/pipeline/list" && method === "GET") {
+    return json({ pipelines: db.pipelines });
   }
 
-  if (path.startsWith("/api/v1/pipelines") && method === "POST") {
+  if (path === "/api/v1/pipeline/tools" && method === "GET") {
+    return json({ toolIds: demoPipelineToolIds() });
+  }
+
+  if (path === "/api/v1/pipeline/save" && method === "POST") {
+    const b = parseBody(body);
+    const name = typeof b.name === "string" ? b.name.trim() : "";
+    const rawSteps = Array.isArray(b.steps) ? b.steps : [];
+    const steps: DemoPipeline["steps"] = [];
+    for (const rawStep of rawSteps) {
+      if (!rawStep || typeof rawStep !== "object") continue;
+      const step = rawStep as Record<string, unknown>;
+      if (typeof step.toolId !== "string" || !step.toolId) continue;
+      const rawSettings = step.settings;
+      const settings =
+        rawSettings && typeof rawSettings === "object" && !Array.isArray(rawSettings)
+          ? (rawSettings as Record<string, unknown>)
+          : {};
+      steps.push({ toolId: step.toolId, settings });
+    }
+    if (!name || steps.length === 0) {
+      return json({ error: "Invalid pipeline definition" }, 400);
+    }
+    const pipeline: DemoPipeline = {
+      id: nextId("pipe"),
+      name,
+      description: typeof b.description === "string" && b.description ? b.description : null,
+      steps,
+      createdAt: new Date().toISOString(),
+    };
+    db.pipelines.push(pipeline);
+    return json(pipeline, 201);
+  }
+
+  const pipelineMatch = path.match(/^\/api\/v1\/pipeline\/([^/]+)$/);
+  if (pipelineMatch && method === "DELETE") {
+    const index = db.pipelines.findIndex((pipeline) => pipeline.id === pipelineMatch[1]);
+    if (index === -1) return json({ error: "Pipeline not found" }, 404);
+    db.pipelines.splice(index, 1);
+    return json({ ok: true });
+  }
+
+  if (
+    (path === "/api/v1/pipeline/execute" || path === "/api/v1/pipeline/batch") &&
+    method === "POST"
+  ) {
     return json({ error: DEMO_DISABLED_MESSAGE }, 403);
   }
 
