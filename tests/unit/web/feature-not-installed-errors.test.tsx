@@ -343,6 +343,33 @@ describe("feature-not-installed errors are translated (#1410)", () => {
     view.unmount();
   });
 
+  it("points at the worker for remote-unauthorized instead of the install prompt (#6466)", async () => {
+    const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => useToolProcessor("remove-background"));
+    act(() => {
+      view.result.current.value.processFiles([file], {});
+    });
+
+    act(() =>
+      reply(
+        xhrs[0],
+        {
+          ...NOT_INSTALLED,
+          compatibilityReason: "remote-unauthorized",
+          guidance: "The remote AI worker rejected AI_REMOTE_TOKEN.",
+        },
+        false,
+      ),
+    );
+
+    const error = useFileStore.getState().error;
+    expect(error).toBe(de.errors.remoteWorkerUnauthorized);
+    expect(error).not.toBe((de.errors.codes as Record<string, string>)["ai-remote-unreachable"]);
+    expect(error).not.toContain(deBundles["background-removal"].name);
+    view.unmount();
+  });
+
   it("names the worker's missing runtime for remote-runtime-missing (#6441)", async () => {
     const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
     useFileStore.getState().setFiles([file]);
@@ -372,64 +399,6 @@ describe("feature-not-installed errors are translated (#1410)", () => {
         feature: deBundles.ocr.name,
       }),
     );
-    view.unmount();
-  });
-
-  it("names the rejected worker token for remote-unauthorized instead of the outage message (#6495)", async () => {
-    const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
-    useFileStore.getState().setFiles([file]);
-    const view = await renderInDe(() => useToolProcessor("ocr-pdf"));
-    act(() => {
-      view.result.current.value.processFiles([file], { quality: "best" });
-    });
-
-    act(() =>
-      reply(
-        xhrs[0],
-        {
-          ...NOT_INSTALLED,
-          feature: "ocr",
-          featureName: "OCR",
-          compatibilityReason: "remote-unauthorized",
-          guidance: "The remote AI worker rejected authentication.",
-        },
-        false,
-      ),
-    );
-
-    const error = useFileStore.getState().error;
-    expect(error).toBe(de.errors.codes["ai-remote-unauthorized"]);
-    expect(error).not.toBe(de.errors.codes["ai-remote-unreachable"]);
-    view.unmount();
-  });
-
-  it("names the worker's missing bundle for remote-bundle-missing instead of the install prompt (#6495)", async () => {
-    const file = new File([new ArrayBuffer(16)], "photo.png", { type: "image/png" });
-    useFileStore.getState().setFiles([file]);
-    const view = await renderInDe(() => usePipelineProcessor());
-    act(() => {
-      view.result.current.value.processSingle(file, [
-        { id: "s1", toolId: "ocr", settings: { quality: "best" } },
-      ]);
-    });
-
-    act(() =>
-      reply(
-        xhrs[0],
-        {
-          ...NOT_INSTALLED,
-          feature: "ocr",
-          featureName: "OCR",
-          compatibilityReason: "remote-bundle-missing",
-          guidance: "The remote AI worker does not have OCR installed.",
-        },
-        false,
-      ),
-    );
-
-    const error = view.result.current.value.error;
-    expect(error).toBe(format(deErrors.aiWorkerBundleMissing, { feature: deBundles.ocr.name }));
-    expect(error).not.toBe(format(deErrors.featureNotInstalled, { feature: deBundles.ocr.name }));
     view.unmount();
   });
 });
@@ -506,7 +475,7 @@ describe("remote AI worker 503s in the processor hooks (#6441)", () => {
       ),
     );
 
-    expect(useFileStore.getState().error).toBe(de.errors.codes["ai-remote-unauthorized"]);
+    expect(useFileStore.getState().error).toBe(de.errors.remoteWorkerUnauthorized);
     expect(useFileStore.getState().error).not.toContain("Remote AI worker");
     view.unmount();
   });

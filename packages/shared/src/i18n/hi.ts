@@ -6022,6 +6022,11 @@ export const hi: TranslationKeys = {
       aiGpuYes: "हाँ",
       aiGpuNo: "नहीं (CPU)",
       aiDispatcher: "डिस्पैचर",
+      aiDevice: "निष्पादन डिवाइस",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA की अपेक्षा थी, लेकिन AI साइडकार CPU पर चल रहा है। GPU ड्राइवर और CUDA लाइब्रेरी जाँचें।",
       mediaHeading: "मीडिया टूलिंग",
       mediaHealthy: "स्वस्थ",
       mediaUnhealthy: "अस्वस्थ",
@@ -6137,6 +6142,9 @@ export const hi: TranslationKeys = {
       statusStale: "बंडल की स्थिति ताज़ा नहीं हो सकी। नीचे की सूची पुरानी हो सकती है।",
       sizeOnDisk: "डिस्क पर {size}",
       installed: "इंस्टॉल किया गया",
+      installedOnWorker: "AI वर्कर पर इंस्टॉल किया गया",
+      localVersion: "स्थानीय संस्करण: {version}",
+      workerVersion: "वर्कर संस्करण: {version}",
       notInstalled: "इंस्टॉल नहीं है",
       notPublished: "अभी प्रकाशित नहीं हुआ",
       remoteOcrVersionMismatch:
@@ -6150,7 +6158,12 @@ export const hi: TranslationKeys = {
       queued: "कतार में",
       install: "इंस्टॉल करें",
       repair: "मरम्मत करें",
+      repairLocal: "स्थानीय प्रति की मरम्मत करें",
       uninstall: "अनइंस्टॉल करें",
+      uninstallLocal: "स्थानीय प्रति अनइंस्टॉल करें",
+      localCopyUnusable: "इस सर्वर पर स्थानीय प्रति नहीं चल सकती। इसकी मरम्मत करें या इसे अनइंस्टॉल करें।",
+      localCopyUnusableBlocked:
+        "यह सर्वर स्थानीय प्रति नहीं चला सकता, इसलिए इसे केवल अनइंस्टॉल किया जा सकता है।",
       installing: "इंस्टॉल हो रहा है...",
       importBundle: "बंडल आयात करें",
       importDescription: "ऑफ़लाइन उपयोग के लिए हस्ताक्षरित OCR रनटाइम या पुराना AI बंडल आयात करें।",
@@ -6365,6 +6378,9 @@ export const hi: TranslationKeys = {
     clickToAdd: "Pipeline में जोड़ने के लिए क्लिक करें",
     savedLabel: "सहेजा गया",
     templatesLabel: "टेम्पलेट",
+    templatesGalleryHeading: "टेम्पलेट से शुरू करें",
+    templatesGalleryIntro: "तैयार टूल श्रृंखला चुनें, या खाली शुरुआत करके अपनी बनाएं।",
+    startFromScratch: "खाली शुरुआत करें",
     importButton: "इम्पोर्ट",
     noSavedPipelines: "कोई सहेजा गया Pipeline नहीं",
     browseTemplates: "टेम्पलेट ब्राउज़ करें",
@@ -6706,6 +6722,8 @@ export const hi: TranslationKeys = {
     resetFailed:
       "रीसेट नहीं हो सका। फिर से प्रयास करें, और अगर विफलता बनी रहे तो अपने सर्वर व्यवस्थापक से लॉग जांचने के लिए कहें।",
     codes: {
+      GPU_REQUIRED:
+        "GPU त्वरण आवश्यक है (AI_REQUIRE_GPU=1), लेकिन CUDA उपलब्ध नहीं है। GPU ड्राइवर या CUDA लाइब्रेरी ठीक करें, या AI_REQUIRE_GPU हटाकर फिर से प्रयास करें।",
       AUDIO_DURATION_UNKNOWN:
         "ऑडियो की लंबाई पढ़ी नहीं जा सकी, इसलिए लक्ष्य आकार की गणना नहीं हो सकती। बिटरेट मोड का उपयोग करें।",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -6791,6 +6809,8 @@ export const hi: TranslationKeys = {
       MFA_EXPIRED: "आपका सत्यापन समाप्त हो गया है। फिर से शुरू करें।",
       ENGINE_UNAVAILABLE:
         "यह प्रोसेसिंग इंजन अभी उपलब्ध नहीं है। थोड़ी देर बाद फिर से कोशिश करें, या कोई दूसरा टूल चुनें।",
+      "ai-remote-ocr-busy":
+        "रिमोट AI वर्कर की Accurate OCR कतार भरी हुई है। थोड़ी देर बाद पुनः प्रयास करें या वर्कर पर AI_REMOTE_MAX_OCR_QUEUE बढ़ाएं।",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR इनपुट ने रिमोट AI वर्कर की पिक्सेल सीमा पार कर ली। वर्कर पर MAX_OCR_INPUT_PIXELS बढ़ाएं।",
       "ai-remote-ocr-too-many-pages":
@@ -6801,8 +6821,6 @@ export const hi: TranslationKeys = {
         "OCR रनटाइम उपलब्ध नहीं है। सेटिंग्स > AI सुविधाओं में Accurate OCR पैक इंस्टॉल या अपडेट करें। अगर यह सर्वर रिमोट AI वर्कर इस्तेमाल करता है, तो अपने सर्वर व्यवस्थापक से इसकी जाँच करने के लिए कहें, फिर दोबारा प्रयास करें।",
       "ai-remote-unreachable":
         "AI वर्कर जवाब नहीं दे रहा है। थोड़ी देर बाद फिर से कोशिश करें, या अपने सर्वर व्यवस्थापक से इसकी जाँच करने के लिए कहें।",
-      "ai-remote-unauthorized":
-        "AI वर्कर ने इस सर्वर का टोकन अस्वीकार कर दिया। अपने सर्वर व्यवस्थापक से AI_REMOTE_TOKEN की जाँच करने के लिए कहें।",
       STORAGE_QUOTA_EXCEEDED:
         "आपका स्टोरेज स्थान खत्म हो गया है। कुछ सहेजी गई फ़ाइलें हटाएं, या किसी व्यवस्थापक से अपना कोटा बढ़ाने के लिए कहें।",
       TARGET_SIZE_EXCEEDED: "नतीजा लक्ष्य आकार तक नहीं पहुँच सकता। बड़ा लक्ष्य आकार या कम गुणवत्ता चुनें।",
@@ -6879,8 +6897,12 @@ export const hi: TranslationKeys = {
     featureIncompatible: '"{feature}" फीचर इस सर्वर के हार्डवेयर पर नहीं चल सकता।',
     aiWorkerRuntimeMissing:
       "AI वर्कर {feature} नहीं चला सकता। अपने सर्वर व्यवस्थापक से वर्कर की जाँच करने के लिए कहें।",
-    aiWorkerBundleMissing:
-      "AI वर्कर पर {feature} नहीं है। अपने सर्वर व्यवस्थापक से उसे वहाँ इंस्टॉल करने के लिए कहें।",
+    remoteWorkerUnreachable:
+      "दूरस्थ AI वर्कर तक पहुँचा नहीं जा सकता। वर्कर शुरू करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
+    remoteWorkerBundleMissing:
+      "{feature} दूरस्थ AI वर्कर पर इंस्टॉल नहीं है। इसे वर्कर पर इंस्टॉल करें, या इसे इस सर्वर पर चलाने के लिए AI_REMOTE_FALLBACK=local सेट करें।",
+    remoteWorkerUnauthorized:
+      "दूरस्थ AI वर्कर ने AI_REMOTE_TOKEN अस्वीकार कर दिया। AI_REMOTE_TOKEN को उस टोकन पर सेट करें जिस टोकन की वर्कर अपेक्षा करता है।",
     passwordTooShort: "पासवर्ड कम से कम {minLength} वर्णों का होना चाहिए।",
     passwordNeedsUppercase: "पासवर्ड में एक अपरकेस अक्षर होना चाहिए।",
     passwordNeedsLowercase: "पासवर्ड में एक लोअरकेस अक्षर होना चाहिए।",

@@ -6321,6 +6321,11 @@ export const tr: TranslationKeys = {
       aiGpuYes: "Evet",
       aiGpuNo: "Hayır (CPU)",
       aiDispatcher: "Dağıtıcı",
+      aiDevice: "Yürütme aygıtı",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA bekleniyordu, ancak AI sidecar CPU üzerinde çalışıyor. GPU sürücüsünü ve CUDA kitaplıklarını denetleyin.",
       mediaHeading: "Medya araçları",
       mediaHealthy: "Sağlıklı",
       mediaUnhealthy: "Sağlıksız",
@@ -6440,6 +6445,9 @@ export const tr: TranslationKeys = {
       statusStale: "Paket durumu yenilenemedi. Aşağıdaki liste güncel olmayabilir.",
       sizeOnDisk: "diskte {size}",
       installed: "Kurulu",
+      installedOnWorker: "AI çalışanında kurulu",
+      localVersion: "Yerel sürüm: {version}",
+      workerVersion: "Çalışan sürümü: {version}",
       notInstalled: "Kurulu değil",
       notPublished: "Henüz yayımlanmadı",
       remoteOcrVersionMismatch:
@@ -6453,7 +6461,12 @@ export const tr: TranslationKeys = {
       queued: "Sırada",
       install: "Kur",
       repair: "Onar",
+      repairLocal: "Yerel kopyayı onar",
       uninstall: "Kaldır",
+      uninstallLocal: "Yerel kopyayı kaldır",
+      localCopyUnusable: "Bu sunucudaki yerel kopya çalıştırılamıyor. Onarın veya kaldırın.",
+      localCopyUnusableBlocked:
+        "Bu sunucu yerel bir kopyayı çalıştıramaz, bu yüzden yalnızca kaldırılabilir.",
       installing: "Kuruluyor...",
       importBundle: "Paket İçe Aktar",
       importDescription:
@@ -6674,6 +6687,10 @@ export const tr: TranslationKeys = {
     clickToAdd: "Pipeline'a eklemek için tıklayın",
     savedLabel: "Kaydedildi",
     templatesLabel: "Şablonlar",
+    templatesGalleryHeading: "Bir şablonla başla",
+    templatesGalleryIntro:
+      "Hazır bir araç zinciri seçin ya da sıfırdan başlayıp kendi zincirinizi oluşturun.",
+    startFromScratch: "Sıfırdan başla",
     importButton: "İçe Aktar",
     noSavedPipelines: "Kayıtlı Pipeline yok",
     browseTemplates: "Şablonlara göz at",
@@ -7019,6 +7036,8 @@ export const tr: TranslationKeys = {
     resetFailed:
       "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
+      GPU_REQUIRED:
+        "GPU hızlandırması gerekli (AI_REQUIRE_GPU=1), ancak CUDA kullanılamıyor. GPU sürücüsünü veya CUDA kitaplıklarını düzeltin ya da AI_REQUIRE_GPU ayarını kaldırıp yeniden deneyin.",
       AUDIO_DURATION_UNKNOWN:
         "Sesin süresi okunamadı, bu yüzden hedef boyut hesaplanamıyor. Bit hızı modunu kullanın.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7111,6 +7130,8 @@ export const tr: TranslationKeys = {
       MFA_EXPIRED: "Doğrulamanızın süresi doldu. Baştan başlayın.",
       ENGINE_UNAVAILABLE:
         "Bu işleme motoru şu anda kullanılamıyor. Birazdan tekrar deneyin veya başka bir araç seçin.",
+      "ai-remote-ocr-busy":
+        "Uzak AI worker'ının Accurate OCR kuyruğu dolu. Biraz sonra yeniden deneyin veya worker üzerinde AI_REMOTE_MAX_OCR_QUEUE değerini artırın.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR girdisi uzak AI worker'ının piksel sınırını aştı. Worker üzerinde MAX_OCR_INPUT_PIXELS değerini artırın.",
       "ai-remote-ocr-too-many-pages":
@@ -7121,8 +7142,6 @@ export const tr: TranslationKeys = {
         "OCR çalışma zamanı kullanılamıyor. Ayarlar > Yapay Zekâ Özellikleri bölümünden Accurate OCR paketini yükleyin veya güncelleyin. Bu sunucu uzak bir AI çalışanı kullanıyorsa sunucu yöneticinizden onu kontrol etmesini isteyin, sonra tekrar deneyin.",
       "ai-remote-unreachable":
         "AI çalışanı yanıt vermiyor. Birazdan tekrar deneyin veya sunucu yöneticinizden onu kontrol etmesini isteyin.",
-      "ai-remote-unauthorized":
-        "AI çalışanı bu sunucunun belirtecini reddetti. Sunucu yöneticinizden AI_REMOTE_TOKEN değerini kontrol etmesini isteyin.",
       STORAGE_QUOTA_EXCEEDED:
         "Depolama alanınız doldu. Kayıtlı dosyalardan bazılarını silin veya bir yöneticiden kotanızı artırmasını isteyin.",
       TARGET_SIZE_EXCEEDED:
@@ -7204,8 +7223,12 @@ export const tr: TranslationKeys = {
     featureIncompatible: '"{feature}" özelliği bu sunucunun donanımında çalıştırılamıyor.',
     aiWorkerRuntimeMissing:
       "AI çalışanı {feature} özelliğini çalıştıramıyor. Sunucu yöneticinizden çalışanı kontrol etmesini isteyin.",
-    aiWorkerBundleMissing:
-      "AI çalışanında {feature} özelliği yok. Sunucu yöneticinizden onu orada yüklemesini isteyin.",
+    remoteWorkerUnreachable:
+      "Uzak AI çalışanına ulaşılamıyor. Çalışanı başlatın veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerBundleMissing:
+      "{feature} uzak AI çalışanında yüklü değil. Çalışana yükleyin veya bu sunucuda çalıştırmak için AI_REMOTE_FALLBACK=local değerini ayarlayın.",
+    remoteWorkerUnauthorized:
+      "Uzak AI çalışanı AI_REMOTE_TOKEN değerini reddetti. AI_REMOTE_TOKEN değerini çalışanın beklediği belirtece ayarlayın.",
     passwordTooShort: "Parola en az {minLength} karakter olmalıdır.",
     passwordNeedsUppercase: "Parola bir büyük harf içermelidir.",
     passwordNeedsLowercase: "Parola bir küçük harf içermelidir.",

@@ -6311,6 +6311,11 @@ export const ar: TranslationKeys = {
       aiGpuYes: "نعم",
       aiGpuNo: "لا (CPU)",
       aiDispatcher: "الموزّع",
+      aiDevice: "جهاز التنفيذ",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "كان من المتوقع استخدام CUDA، لكن الوكيل الجانبي للذكاء الاصطناعي يعمل على CPU. تحقق من برنامج تشغيل GPU ومكتبات CUDA.",
       mediaHeading: "أدوات الوسائط",
       mediaHealthy: "سليم",
       mediaUnhealthy: "غير سليم",
@@ -6431,6 +6436,9 @@ export const ar: TranslationKeys = {
       statusStale: "تعذّر تحديث حالة الحزم. قد تكون القائمة أدناه غير محدّثة.",
       sizeOnDisk: "{size} على القرص",
       installed: "مُثبَّت",
+      installedOnWorker: "مُثبَّت على عامل AI",
+      localVersion: "الإصدار المحلي: {version}",
+      workerVersion: "إصدار العامل: {version}",
       notInstalled: "غير مُثبَّت",
       notPublished: "لم يُنشر بعد",
       remoteOcrVersionMismatch:
@@ -6444,7 +6452,11 @@ export const ar: TranslationKeys = {
       queued: "في قائمة الانتظار",
       install: "تثبيت",
       repair: "إصلاح",
+      repairLocal: "إصلاح النسخة المحلية",
       uninstall: "إزالة",
+      uninstallLocal: "إزالة النسخة المحلية",
+      localCopyUnusable: "لا تستطيع النسخة المحلية على هذا الخادم العمل. أصلحها أو أزلها.",
+      localCopyUnusableBlocked: "لا يستطيع هذا الخادم تشغيل نسخة محلية، لذا يمكن إزالتها فقط.",
       installing: "جارٍ التثبيت...",
       importBundle: "استيراد حزمة",
       importDescription: "استورد وقت تشغيل OCR موقّعًا أو حزمة AI قديمة للاستخدام دون اتصال.",
@@ -6669,6 +6681,9 @@ export const ar: TranslationKeys = {
     clickToAdd: "اضغط للإضافة إلى Pipeline",
     savedLabel: "محفوظ",
     templatesLabel: "القوالب",
+    templatesGalleryHeading: "ابدأ من قالب",
+    templatesGalleryIntro: "اختر سلسلة أدوات جاهزة، أو ابدأ من الصفر وابنِ سلسلتك الخاصة.",
+    startFromScratch: "ابدأ من الصفر",
     importButton: "استيراد",
     noSavedPipelines: "لا توجد Pipeline محفوظة",
     browseTemplates: "تصفح القوالب",
@@ -7022,6 +7037,8 @@ export const ar: TranslationKeys = {
     resetFailed:
       "تعذّرت إعادة التعيين. حاول مرة أخرى، واطلب من مسؤول الخادم التحقق من السجلات إذا استمر الفشل.",
     codes: {
+      GPU_REQUIRED:
+        "مطلوب تسريع GPU (AI_REQUIRE_GPU=1)، لكن CUDA غير متاح. أصلح برنامج تشغيل GPU أو مكتبات CUDA، أو أزل AI_REQUIRE_GPU، ثم حاول مرة أخرى.",
       AUDIO_DURATION_UNKNOWN:
         "تعذّرت قراءة مدة الصوت، لذا لا يمكن حساب الحجم المستهدف. استخدم وضع معدل البت بدلًا من ذلك.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7107,6 +7124,8 @@ export const ar: TranslationKeys = {
       MFA_EXPIRED: "انتهت صلاحية التحقق. ابدأ من جديد.",
       ENGINE_UNAVAILABLE:
         "محرك المعالجة هذا غير متاح حاليًا. أعد المحاولة بعد قليل، أو اختر أداة أخرى.",
+      "ai-remote-ocr-busy":
+        "قائمة انتظار Accurate OCR في عامل الذكاء الاصطناعي البعيد ممتلئة. أعد المحاولة بعد قليل أو ارفع AI_REMOTE_MAX_OCR_QUEUE على العامل.",
       "ai-remote-ocr-input-too-large":
         "تجاوز إدخال OCR Accurate حد البكسل لدى عامل الذكاء الاصطناعي البعيد. ارفع MAX_OCR_INPUT_PIXELS على العامل.",
       "ai-remote-ocr-too-many-pages":
@@ -7117,8 +7136,6 @@ export const ar: TranslationKeys = {
         "بيئة تشغيل OCR غير متاحة. ثبّت حزمة OCR Accurate أو حدّثها من الإعدادات > ميزات الذكاء الاصطناعي. إذا كان هذا الخادم يستخدم عامل ذكاء اصطناعي بعيدًا، فاطلب من مسؤول الخادم التحقق منه، ثم أعد المحاولة.",
       "ai-remote-unreachable":
         "عامل الذكاء الاصطناعي لا يستجيب. أعد المحاولة بعد قليل، أو اطلب من مسؤول الخادم التحقق منه.",
-      "ai-remote-unauthorized":
-        "رفض عامل الذكاء الاصطناعي رمز هذا الخادم. اطلب من مسؤول الخادم التحقق من AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "نفدت مساحة التخزين لديك. احذف بعض الملفات المحفوظة أو اطلب من المسؤول رفع حصتك.",
       TARGET_SIZE_EXCEEDED:
@@ -7197,8 +7214,12 @@ export const ar: TranslationKeys = {
     featureIncompatible: 'لا يمكن تشغيل ميزة "{feature}" على عتاد هذا الخادم.',
     aiWorkerRuntimeMissing:
       "لا يستطيع عامل الذكاء الاصطناعي تشغيل {feature}. اطلب من مسؤول الخادم التحقق من العامل.",
-    aiWorkerBundleMissing:
-      "لا يتوفر {feature} على عامل الذكاء الاصطناعي. اطلب من مسؤول الخادم تثبيته هناك.",
+    remoteWorkerUnreachable:
+      "عامل AI البعيد غير قابل للوصول. شغّل العامل، أو اضبط AI_REMOTE_FALLBACK=local لتشغيله على هذا الخادم.",
+    remoteWorkerBundleMissing:
+      "{feature} غير مثبت على عامل AI البعيد. ثبّته على العامل، أو اضبط AI_REMOTE_FALLBACK=local لتشغيله على هذا الخادم.",
+    remoteWorkerUnauthorized:
+      "رفض عامل AI البعيد الرمز AI_REMOTE_TOKEN. اضبط AI_REMOTE_TOKEN على الرمز الذي يتوقعه العامل.",
     passwordTooShort: "يجب ألا يقل عدد أحرف كلمة المرور عن {minLength}.",
     passwordNeedsUppercase: "يجب أن تحتوي كلمة المرور على حرف كبير.",
     passwordNeedsLowercase: "يجب أن تحتوي كلمة المرور على حرف صغير.",

@@ -6228,6 +6228,11 @@ export const en = {
       aiGpuYes: "Yes",
       aiGpuNo: "No (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Execution device",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA was expected but the AI sidecar is running on CPU. Check the GPU driver and CUDA libraries.",
       mediaHeading: "Media tooling",
       mediaHealthy: "Healthy",
       mediaUnhealthy: "Unhealthy",
@@ -6326,6 +6331,9 @@ export const en = {
       statusStale: "Couldn't refresh the bundle status. The list below may be out of date.",
       sizeOnDisk: "{size} on disk",
       installed: "Installed",
+      installedOnWorker: "Installed on AI worker",
+      localVersion: "Local version: {version}",
+      workerVersion: "Worker version: {version}",
       notInstalled: "Not installed",
       notPublished: "Not published yet",
       remoteOcrVersionMismatch:
@@ -6340,7 +6348,12 @@ export const en = {
       queued: "Queued",
       install: "Install",
       repair: "Repair",
+      repairLocal: "Repair local copy",
       uninstall: "Uninstall",
+      uninstallLocal: "Uninstall local copy",
+      localCopyUnusable: "The local copy on this server can't run. Repair or uninstall it.",
+      localCopyUnusableBlocked:
+        "This server can't run a local copy, so it can only be uninstalled.",
       installing: "Installing...",
       importBundle: "Import Bundle",
       importDescription: "Import a signed OCR runtime or a legacy AI bundle for offline use.",
@@ -6574,6 +6587,10 @@ export const en = {
     clickToAdd: "Click to add to pipeline",
     savedLabel: "Saved",
     templatesLabel: "Templates",
+    templatesGalleryHeading: "Start from a template",
+    templatesGalleryIntro:
+      "Pick a ready-made chain of tools, or start from scratch and build your own.",
+    startFromScratch: "Start from scratch",
     importButton: "Import",
     noSavedPipelines: "No saved pipelines",
     browseTemplates: "Browse templates",
@@ -6918,6 +6935,8 @@ export const en = {
     resetFailed:
       "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
+      GPU_REQUIRED:
+        "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA isn't available. Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again.",
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
       AUDIO_DURATION_UNKNOWN:
         "The audio's length couldn't be read, so a target size can't be computed. Use bitrate mode instead.",
@@ -7006,6 +7025,8 @@ export const en = {
       MFA_EXPIRED: "Your verification expired. Start again.",
       ENGINE_UNAVAILABLE:
         "This processing engine isn't available right now. Try again in a moment, or choose a different tool.",
+      "ai-remote-ocr-busy":
+        "The remote AI worker's Accurate OCR queue is full. Try again in a moment, or raise AI_REMOTE_MAX_OCR_QUEUE on the worker.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7016,8 +7037,6 @@ export const en = {
         "The OCR runtime isn't available. Install or update the Accurate OCR pack in Settings > AI Features. If this server uses a remote AI worker, ask your server admin to check it, then try again.",
       "ai-remote-unreachable":
         "The AI worker isn't responding. Try again in a moment, or ask your server admin to check it.",
-      "ai-remote-unauthorized":
-        "The AI worker rejected this server's token. Ask your server admin to check AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "You're out of storage space. Delete some saved files, or ask an admin to raise your quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7099,8 +7118,12 @@ export const en = {
     featureIncompatible: "{feature} can't run on this server's hardware.",
     aiWorkerRuntimeMissing:
       "The AI worker can't run {feature}. Ask your server admin to check the worker.",
-    aiWorkerBundleMissing:
-      "The AI worker doesn't have {feature}. Ask your server admin to install it there.",
+    remoteWorkerUnreachable:
+      "The remote AI worker is unreachable. Start the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerBundleMissing:
+      "{feature} isn't installed on the remote AI worker. Install it on the worker, or set AI_REMOTE_FALLBACK=local to run it on this server.",
+    remoteWorkerUnauthorized:
+      "The remote AI worker rejected AI_REMOTE_TOKEN. Set AI_REMOTE_TOKEN to the token the worker expects.",
     passwordTooShort: "Password must be at least {minLength} characters.",
     passwordNeedsUppercase: "Password must contain an uppercase letter.",
     passwordNeedsLowercase: "Password must contain a lowercase letter.",

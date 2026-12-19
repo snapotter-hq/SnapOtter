@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11392,6 +11414,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11413,12 +11449,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars.
+                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars. En fjärrworkers orsak kan ändå visas i `compatibilityReason` när `compatibility` är compatible, incompatible eller invalid, eller när ett äldre paket utelämnar `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Varför paketet är inkompatibelt, till exempel cpu-no-avx när dess x86-64-bibliotek kräver AVX och den här processorn saknar det. Utelämnas för kompatibla äldre paket.
+                          description: Varför paketet inte kan köras eller installeras här. Värdorsaker är `cpu-no-avx` när dess x86-64-bibliotek kräver AVX och den här processorn saknar det, och OCR-körningstidsorsakerna `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` och `unsupported-host`. Orsaker från fjärrworkerns grind är `remote-unauthorized` när workern avvisade `AI_REMOTE_TOKEN`, `remote-unreachable` när workern inte svarade och en lokal installation inte skulle hjälpa, och `remote-bundle-missing` när workern saknar paketet (för OCR, OCR-körningstiden) och `AI_REMOTE_FALLBACK=none`. Worker-OCR-körningstidsorsaker är `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` eller `remote-ocr-version-mismatch`. Orsaker från workerns grind kan visas när `compatibility` är compatible, incompatible eller invalid, eller när ett äldre paket utelämnar `compatibility`, och kan ersätta en värdorsak. Worker-OCR-körningstidsorsaker visas när `compatibility` är incompatible. Utelämnas för kompatibla äldre paket om inte en workerorsak gäller.
                         selectedTarget:
                           type:
                             - string
@@ -11485,6 +11521,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11752,7 +11793,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Ett paket som verktyget behöver kan inte installeras på den här värden: OCR-körmiljön stöds inte, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED). Inget köas.'
+          description: 'Ett paket som verktyget behöver kan inte installeras: paketet är inte publicerat än, OCR-körmiljön stöds inte på den här värden, eller paketet kräver AVX och den här processorn saknar det (kod FEATURE_CPU_UNSUPPORTED). Inget köas.'
           content:
             application/json:
               schema:
@@ -42911,13 +42952,13 @@ x-i18n:
       provenance: machine
       outputHash: 0ee02b08b601
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: baca4c1ac416
+      outputHash: 3f76f161068b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 9ff545244179
+      outputHash: a127cab7f03a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43019,9 +43060,9 @@ x-i18n:
       provenance: machine
       outputHash: d0290fe38118
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 685c22d2a257
+      outputHash: a671b828bc1a
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

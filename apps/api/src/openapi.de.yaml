@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11389,6 +11411,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11410,12 +11446,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Host-Kompatibilität. OCR meldet sie immer. Ein Legacy-Bundle meldet incompatible nur, wenn dieser Host es nicht ausführen kann, und lässt das Feld sonst weg.
+                          description: Host-Kompatibilität. OCR meldet sie immer. Ein Legacy-Bundle meldet incompatible nur, wenn dieser Host es nicht ausführen kann, und lässt das Feld sonst weg. Der Grund eines Remote-Workers kann trotzdem in `compatibilityReason` stehen, wenn `compatibility` compatible, incompatible oder invalid ist oder wenn ein Legacy-Bundle `compatibility` weglässt.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Warum das Bundle inkompatibel ist, etwa cpu-no-avx, wenn seine x86-64-Bibliotheken AVX brauchen und dieser CPU AVX fehlt. Fehlt bei kompatiblen Legacy-Bundles.
+                          description: Warum das Bundle hier nicht ausgeführt oder installiert werden kann. Host-Gründe sind `cpu-no-avx`, wenn seine x86-64-Bibliotheken AVX brauchen und dieser CPU AVX fehlt, sowie die OCR-Laufzeitgründe `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` und `unsupported-host`. Gründe des Remote-Worker-Gates sind `remote-unauthorized`, wenn der Worker `AI_REMOTE_TOKEN` abgelehnt hat, `remote-unreachable`, wenn der Worker nicht geantwortet hat und eine lokale Installation nicht helfen würde, und `remote-bundle-missing`, wenn dem Worker das Bundle (bei OCR die OCR-Laufzeit) fehlt und `AI_REMOTE_FALLBACK=none`. Worker-OCR-Laufzeitgründe sind `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` oder `remote-ocr-version-mismatch`. Worker-Gate-Gründe können erscheinen, wenn `compatibility` compatible, incompatible oder invalid ist oder wenn ein Legacy-Bundle `compatibility` weglässt, und können einen Host-Grund ersetzen. Worker-OCR-Laufzeitgründe erscheinen, wenn `compatibility` incompatible ist. Fehlt bei kompatiblen Legacy-Bundles, es sei denn, ein Worker-Grund trifft zu.
                         selectedTarget:
                           type:
                             - string
@@ -11482,6 +11518,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11749,7 +11790,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Ein Bundle, das das Tool braucht, kann auf diesem Host nicht installiert werden: Die OCR-Laufzeit wird nicht unterstützt, oder das Bundle braucht AVX und dieser CPU fehlt es (Code FEATURE_CPU_UNSUPPORTED). Es wird nichts in die Warteschlange gestellt.'
+          description: 'Ein Bundle, das das Tool braucht, kann nicht installiert werden: Es ist noch nicht veröffentlicht, die OCR-Laufzeit wird auf diesem Host nicht unterstützt, oder das Bundle braucht AVX und dieser CPU fehlt es (Code FEATURE_CPU_UNSUPPORTED). Es wird nichts in die Warteschlange gestellt.'
           content:
             application/json:
               schema:
@@ -42912,13 +42953,13 @@ x-i18n:
       provenance: machine
       outputHash: 683f6dc28bf2
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 1acce5315641
+      outputHash: 652060a337e5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 78d30c1779f3
+      outputHash: 58fd4dd021e3
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43020,9 +43061,9 @@ x-i18n:
       provenance: machine
       outputHash: a9a08030a478
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 5b78967a30f9
+      outputHash: 69934ece6da8
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

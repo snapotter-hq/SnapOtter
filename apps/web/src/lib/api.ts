@@ -14,7 +14,10 @@ export interface FeatureNotInstalledError {
   feature: string;
   featureName: string;
   estimatedSize: string;
-  /** "remote-unreachable" or "remote-runtime-missing" when the AI worker is the cause. */
+  /**
+   * "remote-unreachable", "remote-unauthorized", "remote-runtime-missing", or
+   * "remote-bundle-missing" when the AI worker is the cause.
+   */
   compatibilityReason: string;
 }
 
@@ -202,6 +205,7 @@ export function translatedCodeMessage(
 ): string | undefined {
   const table: Partial<Record<string, string>> = {
     ...t.errors.codes,
+    "ai-remote-unauthorized": t.errors.remoteWorkerUnauthorized,
     AUTH_REQUIRED: t.errors.sessionEnded,
     FORBIDDEN: t.errors.forbidden,
     IP_NOT_ALLOWED: t.auth.ipNotAllowed,

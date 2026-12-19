@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11386,6 +11408,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11407,12 +11443,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다.
+                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다. `compatibility`이 compatible, incompatible 또는 invalid이거나 레거시 번들이 `compatibility`을 생략할 때도 원격 워커 이유가 `compatibilityReason`에 나타날 수 있습니다.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 번들이 호환되지 않는 이유입니다. 예를 들어 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없으면 cpu-no-avx입니다. 호환되는 레거시 번들에서는 생략됩니다.
+                          description: 번들이 이 호스트에서 실행되거나 설치될 수 없는 이유입니다. 호스트 이유는 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없는 경우의 `cpu-no-avx`, 그리고 OCR 런타임 이유인 `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, `unsupported-host`입니다. 원격 워커 게이트 이유는 워커가 `AI_REMOTE_TOKEN`을 거부한 경우의 `remote-unauthorized`, 워커가 응답하지 않고 로컬 설치로 해결되지 않는 경우의 `remote-unreachable`, 워커에 번들(OCR의 경우 OCR 런타임)이 없고 `AI_REMOTE_FALLBACK=none`인 경우의 `remote-bundle-missing`입니다. 워커 OCR 런타임 이유는 `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, `remote-ocr-version-mismatch`입니다. 워커 게이트 이유는 `compatibility`이 compatible, incompatible 또는 invalid이거나 레거시 번들이 `compatibility`을 생략할 때 나타나며, 호스트 이유를 대체할 수 있습니다. 워커 OCR 런타임 이유는 `compatibility`이 incompatible일 때 나타납니다. 호환되는 레거시 번들에서는 워커 이유가 적용되지 않는 한 생략됩니다.
                         selectedTarget:
                           type:
                             - string
@@ -11479,6 +11515,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11746,7 +11787,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 도구에 필요한 번들을 이 호스트에 설치할 수 없습니다. OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED). 대기열에 아무것도 추가되지 않습니다.
+          description: 도구에 필요한 번들을 설치할 수 없습니다. 번들이 아직 게시되지 않았거나, 이 호스트에서 OCR 런타임이 지원되지 않거나, 번들에 AVX가 필요한데 이 CPU에 AVX가 없습니다(코드 FEATURE_CPU_UNSUPPORTED). 대기열에 아무것도 추가되지 않습니다.
           content:
             application/json:
               schema:
@@ -42905,13 +42946,13 @@ x-i18n:
       provenance: machine
       outputHash: 99f1664dc1fa
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 042e787253ba
+      outputHash: 4397496b3a1d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 2865b72205e5
+      outputHash: abd26bedcdd5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43013,9 +43054,9 @@ x-i18n:
       provenance: machine
       outputHash: 757eb1ead8fc
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 5f00ccb1afde
+      outputHash: eb6b6b1dc60b
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

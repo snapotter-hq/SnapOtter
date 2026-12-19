@@ -27,6 +27,7 @@ import {
 } from "./remote-client.js";
 import {
   executeRemoteOcr,
+  RemoteOcrBusyError,
   type RemoteOcrLimitCode,
   RemoteOcrLimitExceededError,
 } from "./remote-ocr-client.js";
@@ -1309,6 +1310,9 @@ export async function probeOcrDispatcher(
   return result;
 }
 
+const REMOTE_OCR_BUSY_MESSAGE =
+  "The remote AI worker's Accurate OCR queue is full. Try again in a moment, or raise AI_REMOTE_MAX_OCR_QUEUE on the worker.";
+
 const REMOTE_OCR_LIMITS: Readonly<Record<RemoteOcrLimitCode, { code: string; message: string }>> = {
   ocr_too_many_pages: {
     code: "ai-remote-ocr-too-many-pages",
@@ -1374,6 +1378,20 @@ async function runOnRemoteWorker(
       throw new SafeError("feature_not_installed", {
         kind: "operational",
         code: "feature_not_installed",
+      });
+    }
+    if (err instanceof RemoteOcrBusyError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} is busy with Accurate OCR for ${script}; falling back to the local runtime`,
+        );
+        return null;
+      }
+      throw new SafeError(REMOTE_OCR_BUSY_MESSAGE, {
+        kind: "operational",
+        code: "ai-remote-ocr-busy",
+        statusCode: 503,
+        cause: err,
       });
     }
     if (err instanceof RemoteOcrLimitExceededError) {

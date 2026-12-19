@@ -83,7 +83,7 @@ function renderToolPage(path: string) {
 }
 
 function renderAutomatePage(state?: { libraryFileIds?: string[] }) {
-  return render(
+  const view = render(
     <I18nProvider>
       <MemoryRouter initialEntries={[{ pathname: "/automate", state: state ?? null }]}>
         <Routes>
@@ -92,6 +92,9 @@ function renderAutomatePage(state?: { libraryFileIds?: string[] }) {
       </MemoryRouter>
     </I18nProvider>,
   );
+  const startFromScratch = screen.queryByTestId("automate-start-from-scratch");
+  if (startFromScratch) fireEvent.click(startFromScratch);
+  return view;
 }
 
 beforeEach(() => {

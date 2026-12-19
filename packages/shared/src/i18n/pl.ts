@@ -6355,6 +6355,11 @@ export const pl: TranslationKeys = {
       aiGpuYes: "Tak",
       aiGpuNo: "Nie (CPU)",
       aiDispatcher: "Dyspozytor",
+      aiDevice: "Urządzenie wykonawcze",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "Oczekiwano CUDA, ale sidecar AI działa na CPU. Sprawdź sterownik GPU i biblioteki CUDA.",
       mediaHeading: "Narzędzia multimedialne",
       mediaHealthy: "Sprawne",
       mediaUnhealthy: "Niesprawne",
@@ -6478,6 +6483,9 @@ export const pl: TranslationKeys = {
       statusStale: "Nie udało się odświeżyć stanu pakietów. Poniższa lista może być nieaktualna.",
       sizeOnDisk: "{size} na dysku",
       installed: "Zainstalowane",
+      installedOnWorker: "Zainstalowane na workerze AI",
+      localVersion: "Wersja lokalna: {version}",
+      workerVersion: "Wersja na workerze: {version}",
       notInstalled: "Niezainstalowane",
       notPublished: "Jeszcze nie opublikowano",
       remoteOcrVersionMismatch:
@@ -6492,7 +6500,13 @@ export const pl: TranslationKeys = {
       queued: "W kolejce",
       install: "Zainstaluj",
       repair: "Napraw",
+      repairLocal: "Napraw lokalną kopię",
       uninstall: "Odinstaluj",
+      uninstallLocal: "Odinstaluj lokalną kopię",
+      localCopyUnusable:
+        "Lokalna kopia na tym serwerze nie może zostać uruchomiona. Napraw ją lub odinstaluj.",
+      localCopyUnusableBlocked:
+        "Ten serwer nie może uruchomić lokalnej kopii, więc można ją tylko odinstalować.",
       installing: "Instalowanie...",
       importBundle: "Importuj pakiet",
       importDescription:
@@ -6721,6 +6735,9 @@ export const pl: TranslationKeys = {
     clickToAdd: "Kliknij, aby dodać do Pipeline",
     savedLabel: "Zapisane",
     templatesLabel: "Szablony",
+    templatesGalleryHeading: "Zacznij od szablonu",
+    templatesGalleryIntro: "Wybierz gotowy łańcuch narzędzi albo zacznij od zera i zbuduj własny.",
+    startFromScratch: "Zacznij od zera",
     importButton: "Importuj",
     noSavedPipelines: "Brak zapisanych Pipeline",
     browseTemplates: "Przeglądaj szablony",
@@ -7078,6 +7095,8 @@ export const pl: TranslationKeys = {
     resetFailed:
       "Nie udało się zresetować. Spróbuj ponownie, a jeśli nadal się nie udaje, poproś administratora serwera o sprawdzenie logów.",
     codes: {
+      GPU_REQUIRED:
+        "Wymagane jest przyspieszenie GPU (AI_REQUIRE_GPU=1), ale CUDA jest niedostępna. Napraw sterownik GPU lub biblioteki CUDA albo usuń AI_REQUIRE_GPU i spróbuj ponownie.",
       AUDIO_DURATION_UNKNOWN:
         "Nie udało się odczytać długości audio, więc nie można obliczyć rozmiaru docelowego. Użyj trybu przepływności.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7174,6 +7193,8 @@ export const pl: TranslationKeys = {
       MFA_EXPIRED: "Weryfikacja wygasła. Zacznij od nowa.",
       ENGINE_UNAVAILABLE:
         "Ten silnik przetwarzania jest teraz niedostępny. Spróbuj ponownie za chwilę lub wybierz inne narzędzie.",
+      "ai-remote-ocr-busy":
+        "Kolejka Accurate OCR zdalnego workera AI jest pełna. Spróbuj ponownie za chwilę lub zwiększ AI_REMOTE_MAX_OCR_QUEUE na workerze.",
       "ai-remote-ocr-input-too-large":
         "Dane wejściowe Accurate OCR przekroczyły limit pikseli zdalnego workera AI. Zwiększ MAX_OCR_INPUT_PIXELS na workerze.",
       "ai-remote-ocr-too-many-pages":
@@ -7184,8 +7205,6 @@ export const pl: TranslationKeys = {
         "Środowisko OCR jest niedostępne. Zainstaluj lub zaktualizuj pakiet Accurate OCR w Ustawienia > Funkcje AI. Jeśli ten serwer korzysta ze zdalnego workera AI, poproś administratora serwera o jego sprawdzenie, a następnie spróbuj ponownie.",
       "ai-remote-unreachable":
         "Worker AI nie odpowiada. Spróbuj ponownie za chwilę lub poproś administratora serwera o sprawdzenie go.",
-      "ai-remote-unauthorized":
-        "Worker AI odrzucił token tego serwera. Poproś administratora serwera o sprawdzenie AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Skończyło się miejsce na dane. Usuń kilka zapisanych plików lub poproś administratora o zwiększenie limitu.",
       TARGET_SIZE_EXCEEDED:
@@ -7271,8 +7290,12 @@ export const pl: TranslationKeys = {
     featureIncompatible: 'Funkcja "{feature}" nie może działać na sprzęcie tego serwera.',
     aiWorkerRuntimeMissing:
       "Worker AI nie może uruchomić funkcji {feature}. Poproś administratora serwera o sprawdzenie workera.",
-    aiWorkerBundleMissing:
-      "Worker AI nie ma funkcji {feature}. Poproś administratora serwera o zainstalowanie jej na workerze.",
+    remoteWorkerUnreachable:
+      "Zdalny worker AI jest nieosiągalny. Uruchom workera lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić to na tym serwerze.",
+    remoteWorkerBundleMissing:
+      "{feature} nie jest zainstalowany na zdalnym workerze AI. Zainstaluj go na workerze lub ustaw AI_REMOTE_FALLBACK=local, aby uruchomić go na tym serwerze.",
+    remoteWorkerUnauthorized:
+      "Zdalny worker AI odrzucił AI_REMOTE_TOKEN. Ustaw AI_REMOTE_TOKEN na token, którego oczekuje worker.",
     passwordTooShort: "Hasło jest za krótkie (minimum: {minLength}).",
     passwordNeedsUppercase: "Hasło musi zawierać wielką literę.",
     passwordNeedsLowercase: "Hasło musi zawierać małą literę.",

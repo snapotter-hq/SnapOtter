@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { deletePrefix, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
@@ -161,6 +162,7 @@ describe("shared surfaces on an optional-auth instance", () => {
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/progress` },
       { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
     ]) {
       const res = await app.inject(request);
@@ -313,6 +315,60 @@ describe("shared surfaces on an optional-auth instance", () => {
     // PNG has no preview encoder; the point is the library gate let the request
     // through to the type check instead of answering FILE_LIBRARY_DISABLED.
     expect(previewRes.statusCode).toBe(400);
+  });
+
+  it("refuses result sharing for the restricted anonymous visitor on the same instance", async () => {
+    await becomeOptional("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
+  });
+
+  it("keeps result sharing for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const { token, userId } = await createUserAndLogin(
+      app,
+      `optional-sharing-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const headers = { authorization: `Bearer ${token}` };
+    const jobId = randomUUID();
+    const outputKey = `outputs/${jobId}/result.png`;
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId,
+      toolId: "resize",
+      type: "tool",
+      status: "completed",
+      outputRefs: [outputKey],
+      completedAt: new Date(),
+    });
+    await putObject(outputKey, PNG);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/result-shares",
+        headers,
+        payload: { jobId, filename: "result.png", expiresIn: "24h" },
+      });
+      expect(res.statusCode).toBe(201);
+      expect(JSON.parse(res.body).token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    } finally {
+      await db
+        .delete(schema.resultShares)
+        .where(eq(schema.resultShares.jobId, jobId))
+        .catch(() => {});
+      await db
+        .delete(schema.jobs)
+        .where(eq(schema.jobs.id, jobId))
+        .catch(() => {});
+      await deletePrefix(`outputs/${jobId}/`).catch(() => {});
+    }
   });
 
   it("treats an expired or unknown token as the restricted anonymous visitor", async () => {

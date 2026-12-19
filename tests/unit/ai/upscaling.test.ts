@@ -820,6 +820,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     gpu_state = {"avail": False}
     gpu_mod = types.ModuleType("gpu")
+    gpu_mod.record_execution_device = lambda _device: None
+    gpu_mod.ensure_execution_allowed = lambda _device: None
+    gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     gpu_mod.torch_gpu_available = lambda: gpu_state["avail"]
     sys.modules["gpu"] = gpu_mod
 
@@ -1054,6 +1057,9 @@ with tempfile.TemporaryDirectory() as tmp:
     torch_mod.cuda = types.SimpleNamespace(empty_cache=lambda: None)
     sys.modules["torch"] = torch_mod
     gpu_mod = types.ModuleType("gpu")
+    gpu_mod.record_execution_device = lambda _device: None
+    gpu_mod.ensure_execution_allowed = lambda _device: None
+    gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     gpu_mod.torch_gpu_available = lambda: False
     sys.modules["gpu"] = gpu_mod
 

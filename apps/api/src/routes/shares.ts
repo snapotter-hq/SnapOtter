@@ -19,7 +19,7 @@ import {
   createShareToken,
   hashSharePassword,
   hashShareToken,
-  isResultSharingEnabled,
+  isResultSharingEnabledFor,
   isShareFilename,
   isSharePasswordAllowed,
   isShareTokenShape,
@@ -253,7 +253,7 @@ export function registerShareRoutes(app: FastifyInstance): void {
       const user = requireAuth(request, reply);
       if (!user) return reply;
 
-      if (!isResultSharingEnabled()) {
+      if (!isResultSharingEnabledFor(user)) {
         return reply.status(403).send({
           error: "Result sharing is disabled on this instance",
           code: "FORBIDDEN",

@@ -6305,6 +6305,11 @@ export const sv: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nej (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Utförande enhet",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA förväntades, men AI-sidokarret körs på CPU:n. Kontrollera GPU-drivrutinen och CUDA-biblioteken.",
       mediaHeading: "Medieverktyg",
       mediaHealthy: "Felfri",
       mediaUnhealthy: "Felande",
@@ -6425,6 +6430,9 @@ export const sv: TranslationKeys = {
       statusStale: "Det gick inte att uppdatera paketstatusen. Listan nedan kan vara inaktuell.",
       sizeOnDisk: "{size} på disk",
       installed: "Installerad",
+      installedOnWorker: "Installerad på AI-workern",
+      localVersion: "Lokal version: {version}",
+      workerVersion: "Workerversion: {version}",
       notInstalled: "Inte installerad",
       notPublished: "Inte publicerad än",
       remoteOcrVersionMismatch:
@@ -6439,7 +6447,13 @@ export const sv: TranslationKeys = {
       queued: "I kö",
       install: "Installera",
       repair: "Reparera",
+      repairLocal: "Reparera lokal kopia",
       uninstall: "Avinstallera",
+      uninstallLocal: "Avinstallera lokal kopia",
+      localCopyUnusable:
+        "Den lokala kopian på den här servern kan inte köras. Reparera eller avinstallera den.",
+      localCopyUnusableBlocked:
+        "Den här servern kan inte köra en lokal kopia, så den kan bara avinstalleras.",
       installing: "Installerar...",
       importBundle: "Importera paket",
       importDescription:
@@ -6660,6 +6674,10 @@ export const sv: TranslationKeys = {
     clickToAdd: "Klicka för att lägga till i pipeline",
     savedLabel: "Sparad",
     templatesLabel: "Mallar",
+    templatesGalleryHeading: "Börja med en mall",
+    templatesGalleryIntro:
+      "Välj en färdig verktygskedja, eller börja från början och bygg din egen.",
+    startFromScratch: "Börja från början",
     importButton: "Importera",
     noSavedPipelines: "Inga sparade pipelines",
     browseTemplates: "Bläddra bland mallar",
@@ -7007,6 +7025,8 @@ export const sv: TranslationKeys = {
     resetFailed:
       "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-acceleration krävs (AI_REQUIRE_GPU=1), men CUDA är inte tillgängligt. Åtgärda GPU-drivrutinen eller CUDA-biblioteken, eller ta bort AI_REQUIRE_GPU och försök igen.",
       AUDIO_DURATION_UNKNOWN:
         "Ljudets längd kunde inte läsas, så en målstorlek kan inte beräknas. Använd bithastighetsläget.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7101,6 +7121,8 @@ export const sv: TranslationKeys = {
       MFA_EXPIRED: "Din verifiering har gått ut. Börja om.",
       ENGINE_UNAVAILABLE:
         "Den här bearbetningsmotorn är inte tillgänglig just nu. Försök igen om en stund, eller välj ett annat verktyg.",
+      "ai-remote-ocr-busy":
+        "Accurate OCR-kön för den fjärranslutna AI-arbetaren är full. Försök igen om en stund eller höj AI_REMOTE_MAX_OCR_QUEUE på arbetaren.",
       "ai-remote-ocr-input-too-large":
         "Indata för Accurate OCR överskred pixelgränsen för den fjärranslutna AI-arbetaren. Höj MAX_OCR_INPUT_PIXELS på arbetaren.",
       "ai-remote-ocr-too-many-pages":
@@ -7111,8 +7133,6 @@ export const sv: TranslationKeys = {
         "OCR-körtiden är inte tillgänglig. Installera eller uppdatera Accurate OCR-paketet under Inställningar > AI-funktioner. Om servern använder en fjärransluten AI-worker ber du serveradministratören att kontrollera den och försöker sedan igen.",
       "ai-remote-unreachable":
         "AI-workern svarar inte. Försök igen om en stund, eller be serveradministratören att kontrollera den.",
-      "ai-remote-unauthorized":
-        "AI-workern avvisade den här serverns token. Be serveradministratören att kontrollera AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Lagringsutrymmet är fullt. Ta bort några sparade filer eller be en administratör höja din kvot.",
       TARGET_SIZE_EXCEEDED:
@@ -7198,8 +7218,12 @@ export const sv: TranslationKeys = {
     featureIncompatible: 'Funktionen "{feature}" kan inte köras på den här serverns hårdvara.',
     aiWorkerRuntimeMissing:
       "AI-workern kan inte köra {feature}. Be serveradministratören att kontrollera workern.",
-    aiWorkerBundleMissing:
-      "AI-workern har inte {feature}. Be serveradministratören att installera det där.",
+    remoteWorkerUnreachable:
+      "Fjärr-AI-workern är inte nåbar. Starta workern eller ställ in AI_REMOTE_FALLBACK=local för att köra det på den här servern.",
+    remoteWorkerBundleMissing:
+      "{feature} är inte installerat på fjärr-AI-workern. Installera det på workern eller ställ in AI_REMOTE_FALLBACK=local för att köra det på den här servern.",
+    remoteWorkerUnauthorized:
+      "Fjärr-AI-workern avvisade AI_REMOTE_TOKEN. Ställ in AI_REMOTE_TOKEN på den token som workern förväntar sig.",
     passwordTooShort: "Lösenordet måste vara minst {minLength} tecken långt.",
     passwordNeedsUppercase: "Lösenordet måste innehålla en stor bokstav.",
     passwordNeedsLowercase: "Lösenordet måste innehålla en liten bokstav.",

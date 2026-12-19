@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11387,6 +11409,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11408,12 +11444,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Khả năng tương thích với máy chủ. OCR luôn báo cáo trường này. Gói cũ chỉ báo incompatible khi máy chủ này không chạy được gói, và bỏ trường này trong các trường hợp khác.
+                          description: Khả năng tương thích với máy chủ. OCR luôn báo cáo trường này. Gói cũ chỉ báo incompatible khi máy chủ này không chạy được gói, và bỏ trường này trong các trường hợp khác. Lý do của worker từ xa vẫn có thể xuất hiện trong `compatibilityReason` khi `compatibility` là compatible, incompatible hoặc invalid, hoặc khi gói cũ bỏ trường `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Lý do gói không tương thích, chẳng hạn cpu-no-avx khi thư viện x86-64 của gói cần AVX mà CPU này không có. Bị bỏ qua với các gói cũ tương thích.
+                          description: Lý do gói không thể chạy hoặc cài đặt tại đây. Lý do phía máy chủ là `cpu-no-avx` khi thư viện x86-64 của gói cần AVX mà CPU này không có, và các lý do runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` và `unsupported-host`. Lý do cổng worker từ xa là `remote-unauthorized` khi worker từ chối `AI_REMOTE_TOKEN`, `remote-unreachable` khi worker không phản hồi và cài đặt cục bộ không giúp được, và `remote-bundle-missing` khi worker thiếu gói (với OCR là runtime OCR) và `AI_REMOTE_FALLBACK=none`. Lý do runtime OCR của worker là `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` hoặc `remote-ocr-version-mismatch`. Lý do cổng worker có thể xuất hiện khi `compatibility` là compatible, incompatible hoặc invalid, hoặc khi gói cũ bỏ trường `compatibility`, và có thể thay thế lý do máy chủ. Lý do runtime OCR của worker xuất hiện khi `compatibility` là incompatible. Bị bỏ qua với các gói cũ tương thích trừ khi có lý do worker áp dụng.
                         selectedTarget:
                           type:
                             - string
@@ -11480,6 +11516,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11747,7 +11788,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Không thể cài đặt một gói mà công cụ cần trên máy chủ này: môi trường chạy OCR không được hỗ trợ, hoặc gói cần AVX mà CPU này không có (mã FEATURE_CPU_UNSUPPORTED). Không có gì được đưa vào hàng đợi.'
+          description: 'Không thể cài đặt một gói mà công cụ cần: gói chưa được phát hành, môi trường chạy OCR không được hỗ trợ trên máy chủ này, hoặc gói cần AVX mà CPU này không có (mã FEATURE_CPU_UNSUPPORTED). Không có gì được đưa vào hàng đợi.'
           content:
             application/json:
               schema:
@@ -42909,13 +42950,13 @@ x-i18n:
       provenance: machine
       outputHash: 2f74c8c4818e
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: b20801cf1f3e
+      outputHash: 94e40cf3be0b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 9b7375a1221a
+      outputHash: 00195f24e5f5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43017,9 +43058,9 @@ x-i18n:
       provenance: machine
       outputHash: 9a42aece0e4e
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: ba7b161f6418
+      outputHash: 41aadc8ebb88
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

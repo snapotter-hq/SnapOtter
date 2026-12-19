@@ -129,7 +129,7 @@ def postprocess_caption(raw, char_limit):
 
 def _load_model():
     import torch
-    from transformers import BlipForConditionalGeneration, BlipProcessor
+    from gpu import record_execution_device, torch_gpu_available
 
     if not os.path.isdir(MODEL_DIR):
         raise RuntimeError(
@@ -137,9 +137,12 @@ def _load_model():
             "blip-image-captioning feature bundle from Settings."
         )
     emit_progress(15, "Loading caption model")
+    device = "cuda" if torch_gpu_available() else "cpu"
+    record_execution_device(device)
+    from transformers import BlipForConditionalGeneration, BlipProcessor
+
     processor = BlipProcessor.from_pretrained(MODEL_DIR, local_files_only=True)
     model = BlipForConditionalGeneration.from_pretrained(MODEL_DIR, local_files_only=True)
-    device = "cuda" if torch.cuda.is_available() else "cpu"
     model.to(device)
     model.eval()
     return torch, processor, model, device

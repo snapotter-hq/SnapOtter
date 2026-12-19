@@ -48,6 +48,9 @@ def harness(tmp_path, monkeypatch):
     sessions = types.ModuleType("rembg.sessions")
     sessions.sessions_class = []
     gpu = types.ModuleType("gpu")
+    gpu.record_execution_device = lambda _device: None
+    gpu.ensure_execution_allowed = lambda _device: None
+    gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     gpu.onnx_providers = lambda: (state.providers, state.device)
     gpu.emit_info = lambda _m: None
     gpu.session_device = lambda _session, providers: "cuda" if "CUDAExecutionProvider" in providers else "cpu"

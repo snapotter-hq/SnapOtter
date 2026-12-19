@@ -6355,6 +6355,11 @@ export const fr: TranslationKeys = {
       aiGpuYes: "Oui",
       aiGpuNo: "Non (CPU)",
       aiDispatcher: "Répartiteur",
+      aiDevice: "Périphérique d’exécution",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA était attendu, mais le sidecar d’IA s’exécute sur le CPU. Vérifiez le pilote GPU et les bibliothèques CUDA.",
       mediaHeading: "Outils multimédias",
       mediaHealthy: "Opérationnel",
       mediaUnhealthy: "Défaillant",
@@ -6476,6 +6481,9 @@ export const fr: TranslationKeys = {
         "Impossible d’actualiser l’état des bundles. La liste ci-dessous est peut-être obsolète.",
       sizeOnDisk: "{size} sur le disque",
       installed: "Installé",
+      installedOnWorker: "Installé sur le worker AI",
+      localVersion: "Version locale : {version}",
+      workerVersion: "Version du worker : {version}",
       notInstalled: "Non installé",
       notPublished: "Pas encore publié",
       remoteOcrVersionMismatch:
@@ -6490,7 +6498,13 @@ export const fr: TranslationKeys = {
       queued: "En file d'attente",
       install: "Installer",
       repair: "Réparer",
+      repairLocal: "Réparer la copie locale",
       uninstall: "Désinstaller",
+      uninstallLocal: "Désinstaller la copie locale",
+      localCopyUnusable:
+        "La copie locale sur ce serveur ne peut pas s'exécuter. Réparez-la ou désinstallez-la.",
+      localCopyUnusableBlocked:
+        "Ce serveur ne peut pas exécuter de copie locale, elle ne peut donc qu'être désinstallée.",
       installing: "Installation...",
       importBundle: "Importer un bundle",
       importDescription: "Importez une exécution OCR signée ou un bundle AI hérité hors ligne.",
@@ -6717,6 +6731,10 @@ export const fr: TranslationKeys = {
     clickToAdd: "Cliquez pour ajouter au Pipeline",
     savedLabel: "Enregistré",
     templatesLabel: "Modèles",
+    templatesGalleryHeading: "Démarrer depuis un modèle",
+    templatesGalleryIntro:
+      "Choisissez une chaîne d'outils prête à l'emploi, ou partez de zéro pour créer la vôtre.",
+    startFromScratch: "Partir de zéro",
     importButton: "Importer",
     noSavedPipelines: "Aucun Pipeline enregistré",
     browseTemplates: "Parcourir les modèles",
@@ -7072,6 +7090,8 @@ export const fr: TranslationKeys = {
     resetFailed:
       "Impossible de réinitialiser. Réessayez et demandez à votre administrateur du serveur de consulter les journaux si le problème persiste.",
     codes: {
+      GPU_REQUIRED:
+        "L’accélération GPU est requise (AI_REQUIRE_GPU=1), mais CUDA n’est pas disponible. Réparez le pilote GPU ou les bibliothèques CUDA, ou retirez AI_REQUIRE_GPU, puis réessayez.",
       AUDIO_DURATION_UNKNOWN:
         "La durée de l’audio n’a pas pu être lue, donc une taille cible ne peut pas être calculée. Utilisez le mode débit.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7170,6 +7190,8 @@ export const fr: TranslationKeys = {
       MFA_EXPIRED: "Votre vérification a expiré. Recommencez.",
       ENGINE_UNAVAILABLE:
         "Ce moteur de traitement n'est pas disponible pour le moment. Réessayez dans un instant, ou choisissez un autre outil.",
+      "ai-remote-ocr-busy":
+        "La file d'attente d'Accurate OCR du worker IA distant est pleine. Réessayez dans un instant ou augmentez AI_REMOTE_MAX_OCR_QUEUE sur le worker.",
       "ai-remote-ocr-input-too-large":
         "L'entrée d'Accurate OCR a dépassé la limite de pixels du worker IA distant. Augmentez MAX_OCR_INPUT_PIXELS sur le worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7180,8 +7202,6 @@ export const fr: TranslationKeys = {
         "L'environnement d'exécution OCR n'est pas disponible. Installez ou mettez à jour le pack OCR Accurate dans Paramètres > Fonctions IA. Si ce serveur utilise un worker IA distant, demandez à l'administrateur de votre serveur de le vérifier, puis réessayez.",
       "ai-remote-unreachable":
         "Le worker IA ne répond pas. Réessayez dans un instant ou demandez à l'administrateur de votre serveur de le vérifier.",
-      "ai-remote-unauthorized":
-        "Le worker IA a refusé le jeton de ce serveur. Demandez à l'administrateur de votre serveur de vérifier AI_REMOTE_TOKEN.",
       STORAGE_QUOTA_EXCEEDED:
         "Votre espace de stockage est plein. Supprimez des fichiers enregistrés ou demandez à un administrateur d'augmenter votre quota.",
       TARGET_SIZE_EXCEEDED:
@@ -7270,8 +7290,12 @@ export const fr: TranslationKeys = {
       "La fonctionnalité « {feature} » ne peut pas s'exécuter sur le matériel de ce serveur.",
     aiWorkerRuntimeMissing:
       "Le worker IA ne peut pas exécuter {feature}. Demandez à l'administrateur de votre serveur de vérifier le worker.",
-    aiWorkerBundleMissing:
-      "Le worker IA ne dispose pas de {feature}. Demandez à l'administrateur de votre serveur de l'y installer.",
+    remoteWorkerUnreachable:
+      "Le worker IA distant est injoignable. Démarrez le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
+    remoteWorkerBundleMissing:
+      "{feature} n'est pas installé sur le worker IA distant. Installez-le sur le worker ou définissez AI_REMOTE_FALLBACK=local pour l'exécuter sur ce serveur.",
+    remoteWorkerUnauthorized:
+      "Le worker IA distant a refusé AI_REMOTE_TOKEN. Définissez AI_REMOTE_TOKEN sur le jeton attendu par le worker.",
     passwordTooShort: "Le mot de passe doit contenir au moins {minLength} caractères.",
     passwordNeedsUppercase: "Le mot de passe doit contenir une lettre majuscule.",
     passwordNeedsLowercase: "Le mot de passe doit contenir une lettre minuscule.",

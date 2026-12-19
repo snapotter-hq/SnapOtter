@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11393,6 +11415,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11414,12 +11450,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon.
+                          description: Compatibilité avec l'hôte. OCR la signale toujours. Un bundle hérité signale incompatible uniquement quand cet hôte ne peut pas l'exécuter, et omet le champ sinon. La raison d'un worker distant peut toujours apparaître dans `compatibilityReason` quand `compatibility` vaut compatible, incompatible ou invalid, ou quand un bundle hérité omet `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Pourquoi le bundle est incompatible, par exemple cpu-no-avx quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas. Omis pour les bundles hérités compatibles.
+                          description: Pourquoi le bundle ne peut pas s'exécuter ou s'installer ici. Les raisons de l'hôte sont `cpu-no-avx` quand ses bibliothèques x86-64 nécessitent AVX et que ce processeur ne l'a pas, ainsi que les raisons du runtime OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` et `unsupported-host`. Les conditions de blocage du worker distant sont `remote-unauthorized` quand le worker a rejeté `AI_REMOTE_TOKEN`, `remote-unreachable` quand le worker n'a pas répondu et qu'une installation locale n'aiderait pas, et `remote-bundle-missing` quand il manque le bundle au worker (pour OCR, le runtime OCR) et que `AI_REMOTE_FALLBACK=none`. Les raisons du runtime OCR du worker sont `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` ou `remote-ocr-version-mismatch`. Les conditions de blocage du worker peuvent apparaître quand `compatibility` vaut compatible, incompatible ou invalid, ou quand un bundle hérité omet `compatibility`, et peuvent remplacer une raison de l'hôte. Les raisons du runtime OCR du worker apparaissent quand `compatibility` vaut incompatible. Omis pour les bundles hérités compatibles sauf si une raison du worker s'applique.
                         selectedTarget:
                           type:
                             - string
@@ -11486,6 +11522,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11753,7 +11794,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Un bundle requis par l''outil ne peut pas être installé sur cet hôte : le runtime OCR n''est pas pris en charge, ou le bundle nécessite AVX et ce processeur ne l''a pas (code FEATURE_CPU_UNSUPPORTED). Rien n''est mis en file d''attente.'
+          description: 'Un bundle requis par l''outil ne peut pas être installé : il n''est pas encore publié, le runtime OCR n''est pas pris en charge sur cet hôte, ou le bundle nécessite AVX et ce processeur ne l''a pas (code FEATURE_CPU_UNSUPPORTED). Rien n''est mis en file d''attente.'
           content:
             application/json:
               schema:
@@ -42890,13 +42931,13 @@ x-i18n:
       provenance: machine
       outputHash: 640b32cb0714
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: '916467897608'
+      outputHash: 136695ec837d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 19485d613dd7
+      outputHash: 5a0df382b51c
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -42998,9 +43039,9 @@ x-i18n:
       provenance: machine
       outputHash: 52d84442c379
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 0f68ab836632
+      outputHash: ff875020b175
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

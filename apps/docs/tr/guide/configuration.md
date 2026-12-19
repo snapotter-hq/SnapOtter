@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 52a85860bf61
+i18n_output_hash: ea378581bcfb
 i18n_hash_version: 2
 ---
 
@@ -183,9 +183,20 @@ Bunları çalışanda ayarlayın:
 | `AI_REMOTE_PORT` | `13590` | Çalışanın dinlediği port. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Çalışanın kapsayıcı içinde dinlediği adres. Yalnızca aynı makineden gelen bağlantıları kabul etmek için `127.0.0.1` olarak ayarlayın; bu, token zorunluluğunu da kaldırır. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Çalışanın kabul ettiği en büyük istek boyutu, bayt cinsinden, giriş dosyaları dahil. Daha büyük istekler 413 hatası alır. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Worker üzerinde çalışan isteğin arkasında bekleyebilecek Accurate OCR istekleri. Bu sınırın üzerinde worker yüklemeyi hazırlamadan önce `503` yanıtı verir ve `AI_REMOTE_FALLBACK` izin veriyorsa sunucu kendi çalışma zamanına geri döner. Kuyruk sınırı olmaması için 0 yapın. |
 | `AI_PRELOAD_BUNDLES` | (boş) | Bu yapay zekâ özellik paketlerini, çalışan istek kabul etmeye başlamadan önce, veritabanı veya yönetici girişi olmadan kurar. `all` ya da [paket tablosundaki](/tr/api/ai#feature-bundles) kimliklerden virgülle ayrılmış bir liste belirtin. Zaten kurulu olan paketler atlanır. Hassas OCR çalışma ortamının bu ayarın çalıştırmadığı kendi kurulum programı olduğu için çalışan `ocr` paketini atlar. |
 
 NVIDIA GPU'lu bir makinede çalışan başlatmak için kullandığınız sürümden `docker/docker-compose-ai-worker.yml` dosyasını indirin, yanına bir `.env` dosyası koyup içine `AI_REMOTE_TOKEN` ve `AI_PRELOAD_BUNDLES` yazın ve `docker compose -f docker-compose-ai-worker.yml up -d` ile başlatın. Ardından SnapOtter sunucunuzda `AI_REMOTE_URL` ile aynı `AI_REMOTE_TOKEN` değerini ayarlayıp sunucuyu yeniden başlatın. Çalışan `GET /livez` isteğine token olmadan yanıt verir; sağlık denetimi de bunu kullanır.
+
+**Çalışanda hassas OCR.** Çalışanın `AI_PRELOAD_BUNDLES` değeri `ocr` paketini atlar, çünkü hassas paketin kendi imzalı kurulum programı vardır. Çalışan durdurulmuşken, çalışanla aynı sürümdeki SnapOtter imajıyla çalışanın veri biriminde bir kez kurun:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Tek seferlik kapsayıcı, kurulum programı çalışırken gömülü veritabanlarıyla normal uygulamayı çalıştırır ve paket paylaşılan veri biriminde kalır. Kurulum bitince çalışanı yeniden başlatın; `/v1/capabilities` ardından `ocrRuntime.available: true` bildirir. Çalışma ortamı SnapOtter sürümüne bağlıdır, bu yüzden çalışanı yükselttikten sonra bu adımı yineleyin.
 
 Çalışan şifrelenmemiş HTTP kullanır. Onu güvenilir bir ağda veya VPN'de tutun ya da önüne TLS'li bir ters proxy koyun ve portunu asla internete açmayın.
 

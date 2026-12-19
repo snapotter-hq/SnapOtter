@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11395,6 +11417,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11416,12 +11452,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilidad con el host. OCR siempre la informa. Un paquete heredado informa incompatible solo cuando este host no puede ejecutarlo, y omite el campo en los demás casos.
+                          description: Compatibilidad con el host. OCR siempre la informa. Un paquete heredado informa incompatible solo cuando este host no puede ejecutarlo, y omite el campo en los demás casos. El motivo de un trabajador remoto aún puede aparecer en `compatibilityReason` cuando `compatibility` es compatible, incompatible o invalid, o cuando un paquete heredado omite `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Por qué el paquete es incompatible, por ejemplo cpu-no-avx cuando sus bibliotecas x86-64 necesitan AVX y esta CPU no lo tiene. Se omite en los paquetes heredados compatibles.
+                          description: Por qué el paquete no puede ejecutarse ni instalarse aquí. Las razones del host son `cpu-no-avx` cuando sus bibliotecas x86-64 necesitan AVX y esta CPU no lo tiene, y las razones del entorno de ejecución OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` y `unsupported-host`. Las razones de la compuerta del trabajador remoto son `remote-unauthorized` cuando el trabajador rechazó `AI_REMOTE_TOKEN`, `remote-unreachable` cuando el trabajador no respondió y una instalación local no ayudaría, y `remote-bundle-missing` cuando al trabajador le falta el paquete (para OCR, el entorno de ejecución OCR) y `AI_REMOTE_FALLBACK=none`. Las razones del entorno de ejecución OCR del trabajador son `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` o `remote-ocr-version-mismatch`. Las razones de la compuerta del trabajador pueden aparecer cuando `compatibility` es compatible, incompatible o invalid, o cuando un paquete heredado omite `compatibility`, y pueden reemplazar una razón del host. Las razones del entorno de ejecución OCR del trabajador aparecen cuando `compatibility` es incompatible. Se omite en los paquetes heredados compatibles salvo que aplique una razón del trabajador.
                         selectedTarget:
                           type:
                             - string
@@ -11488,6 +11524,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11755,7 +11796,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Un paquete que la herramienta necesita no se puede instalar en este host: el entorno de OCR no es compatible, o el paquete necesita AVX y esta CPU no lo tiene (código FEATURE_CPU_UNSUPPORTED). No se pone nada en cola.'
+          description: 'Un paquete que la herramienta necesita no se puede instalar: aún no se ha publicado, el entorno de OCR no es compatible con este host, o el paquete necesita AVX y esta CPU no lo tiene (código FEATURE_CPU_UNSUPPORTED). No se pone nada en cola.'
           content:
             application/json:
               schema:
@@ -42918,13 +42959,13 @@ x-i18n:
       provenance: machine
       outputHash: bd93478d3be8
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: ec33ca914e86
+      outputHash: a1a364243f35
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 7d44d7556c47
+      outputHash: 45006a84fa3c
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43026,9 +43067,9 @@ x-i18n:
       provenance: machine
       outputHash: a18e89a9bec6
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 9cf7ae9d43e3
+      outputHash: 6cd033c03993
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine
