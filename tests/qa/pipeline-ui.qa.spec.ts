@@ -169,6 +169,17 @@ test.describe("Pipeline Builder UI", () => {
 
     await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
 
+    // Resize needs a size or the save endpoint rejects the step settings.
+    const builderArea = page.locator(".flex-1.flex.flex-col.overflow-hidden");
+    const resizeHeader = builderArea
+      .locator("[role='button']")
+      .filter({ hasText: /Resize/ })
+      .first();
+    await resizeHeader.click();
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible({ timeout: 10_000 });
+    await widthInput.fill("100");
+
     // Click Save button
     const saveBtn = page.getByRole("button", { name: /Save/i }).first();
     await saveBtn.click();
@@ -184,26 +195,36 @@ test.describe("Pipeline Builder UI", () => {
       .first();
     await confirmSave.click();
 
-    // Wait for save
-    await page.waitForTimeout(2_000);
+    // Verify it appears in the saved list (bottom of left pane). The list is
+    // refreshed from the server after the save POST succeeds, so a failed save
+    // fails here instead of silently skipping the load check.
+    const savedItems = page.getByRole("button", { name: /QA UI Test Pipeline/ });
+    const savedItem = savedItems.first();
+    await expect(savedItem, "saved pipeline appears in the list").toBeVisible({
+      timeout: 10_000,
+    });
 
-    // Verify it appears in the saved list (bottom of left pane)
-    const savedItem = page.locator("text=QA UI Test Pipeline").first();
-    const isSaved = await savedItem.isVisible({ timeout: 5_000 }).catch(() => false);
+    // Add a third step so loading the saved 2-step pipeline visibly replaces
+    // the builder state instead of matching the steps already on screen.
+    await addToolStep(page, "compress");
+    await expect(page.locator("text=3 steps configured")).toBeVisible({ timeout: 5_000 });
 
-    if (isSaved) {
-      // Load it
-      await savedItem.click();
-      await page.waitForTimeout(1_000);
-      await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
-    }
+    // Load it and confirm both saved steps are restored.
+    await savedItem.click();
+    await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
+    const stepHeaders = builderArea.locator("[role='button'][aria-expanded]");
+    await expect(stepHeaders, "both saved steps are restored").toHaveCount(2);
+    await expect(stepHeaders.filter({ hasText: /Resize/ })).toHaveCount(1);
+    await expect(stepHeaders.filter({ hasText: /Border & Frame/ })).toHaveCount(1);
 
-    // Cleanup
-    const deleteBtn = page.locator("button[title='Delete pipeline']").first();
-    if (await deleteBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      await deleteBtn.click();
-      await page.waitForTimeout(1_000);
-    }
+    // Cleanup: require the delete control and confirm the saved item is gone.
+    const savedRow = savedItem.locator("..");
+    const deleteBtn = savedRow.locator("button[title='Delete pipeline']");
+    await expect(deleteBtn, "saved pipeline has a delete control").toBeVisible({
+      timeout: 5_000,
+    });
+    await deleteBtn.click();
+    await expect(savedItems, "saved pipeline is deleted").toHaveCount(0, { timeout: 10_000 });
 
     expect(issues.serverErrors, "No server 5xx errors").toHaveLength(0);
   });
