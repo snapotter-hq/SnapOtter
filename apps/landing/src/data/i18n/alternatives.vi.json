@@ -6,6 +6,13 @@
     "outputHash": "f1fe769758d8",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "Công cụ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "033941a5a2f5",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "Không cho mọi quy trình của Acrobat. SnapOtter tốt nhất khi bạn cần xử lý PDF tự lưu trữ, chuyển đổi, OCR, nén, thao tác trang và tự động hóa. Acrobat vẫn là một nền tảng tài liệu chuyên sâu trên máy tính và đám mây.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Bảng giá Adobe Acrobat",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "de5e8c5c18f7",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Trình chỉnh sửa PDF trực tuyến của Adobe",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "e2008d41a53f",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "Nếu toàn bộ công việc chỉ là PDF và bạn muốn việc xử lý ở lại thiết bị của từng người, hãy chọn BentoPDF. Nó nhẹ hơn nhiều khi lưu trữ vì chỉ là các tệp tĩnh, và câu chuyện về quyền riêng tư của nó đơn giản hơn của chúng tôi. SnapOtter đáng với bản cài nặng hơn khi PDF chỉ là một phần công việc: cùng một máy chủ lo ảnh, video, âm thanh và chuyển đổi tệp, nhận tác vụ qua REST API, và chạy các tác vụ OCR hoặc mã hóa dài trên phần cứng máy chủ thay vì trong một thẻ trình duyệt.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "5e18c295ca0b",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "Công cụ PDF trong trình duyệt",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "728e1d47e624",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "24a18cf1f52b",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "README của BentoPDF",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "876a51dcadee",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "Giấy phép của BentoPDF",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "1ef94828d579",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert rộng và thân thiện với API cho việc chuyển đổi. SnapOtter chuyển đổi qua nhiều định dạng ảnh, video, âm thanh, PDF và tệp, rồi bổ sung nén, chỉnh sửa, OCR, phiên âm và pipeline tại chỗ.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "515969bb7af4",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "Chuyển đổi tệp",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "23b566d6536c",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "Sản phẩm CloudConvert",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "78946d8af866",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "Bảng giá CloudConvert",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "345899a76168",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "Bạn gửi tệp đến đám mây của CloudConvert, chờ chuyển đổi rồi tải kết quả về, thường tích hợp nó vào ứng dụng qua API được lưu trữ sẵn và trả phí theo từng lần chuyển đổi.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "d4bf9fe8f489",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "Mọi tệp đi qua API đều rời khỏi mạng của bạn, và hóa đơn tăng theo khối lượng. Với tệp người dùng tải lên hoặc tài liệu nội bộ, một bên thứ ba xử lý dữ liệu của bạn và bạn kế thừa các điều khoản lưu giữ của họ, không điều nào phù hợp với thiết lập cô lập mạng hay tại chỗ.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "66269cd0ad1a",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio tiện lợi cho các lần chuyển đổi nhanh và sử dụng API cho lập trình viên. SnapOtter giữ việc chuyển đổi tại chỗ và bổ sung khả năng xử lý tệp rộng hơn: nén, chỉnh sửa, OCR, phiên âm, thao tác PDF và các pipeline lặp lại được.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "09b02e303696",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "Chuyển đổi tệp",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "23b566d6536c",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Sản phẩm Convertio",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "cf51dd54549f",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Giới hạn bậc miễn phí của Convertio",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "d54f13b33b3a",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX là công cụ chuyển đổi chuyên biệt và xử lý được một danh sách định dạng khổng lồ. SnapOtter cũng chuyển đổi, rồi bổ sung nén, chỉnh sửa, che thông tin, OCR, phiên âm và pipeline, nên phù hợp khi chuyển đổi chỉ là một bước trong nhiều bước.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "b9b77d727826",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "Chuyển đổi tự lưu trữ",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "d79fcfd59901",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "e25427d0c2bf",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "GitHub của ConvertX",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "137b339233b6",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert hữu ích cho các lần chuyển đổi trực tuyến nhanh qua nhiều nhóm. SnapOtter cũng bao quát chuyển đổi, rồi bổ sung công cụ ảnh tại chỗ, quy trình video/âm thanh, PDF, kho lưu trữ, công cụ tệp, API và pipeline.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "01d6439247f7",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "Chuyển đổi tệp",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "23b566d6536c",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "Sản phẩm FreeConvert",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "b864c3a2841d",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "Bảng giá FreeConvert",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "0c180e2378c1",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "Nếu bạn là lập trình viên tạo hóa đơn hoặc báo cáo từ HTML bên trong sản phẩm của mình, hãy dùng Gotenberg. Nó được xây dựng đúng cho việc đó, với khắc phục PDF/A và PDF/UA, ký số và điền biểu mẫu trong cùng một yêu cầu. SnapOtter phù hợp cho cả nhóm lẫn tập lệnh: giao diện trình duyệt cho con người, API cho tự động hóa, và các công cụ ảnh, video, âm thanh mà Gotenberg không có.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "ec012f683687",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "API chuyển tài liệu sang PDF",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "66ba45ff5431",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "24a18cf1f52b",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "README của Gotenberg",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "6319de9ea1e9",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Tài liệu Gotenberg",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "9892d747a6b4",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF mạnh với các tác vụ PDF trực tuyến. SnapOtter kết hợp công cụ PDF với công cụ ảnh, video, âm thanh và tệp, nên cùng một bản triển khai xử lý được một hợp đồng, một bản ghi màn hình và một bản chỉnh sửa podcast.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "c5ebb3430e18",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "Công cụ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "033941a5a2f5",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "Công cụ iLovePDF",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "a6f639e3a71a",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "Bảng giá iLovePDF",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "f2ac7e1b9a6f",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "Nhiều homelab nên chạy cả hai. IT-Tools là ứng dụng tĩnh nhỏ gọn, chỉ cần một lệnh docker run, và rất giỏi các việc nhập văn bản, xuất văn bản. SnapOtter là bản cài lớn hơn nhiều, nhắm vào tệp: đổi kích thước ảnh, nén video, gộp PDF, phiên âm âm thanh. Phần trùng nhau rất nhỏ, chủ yếu là mã QR và chuyển đổi JSON, YAML và CSV.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "145ec0a293b5",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "Tiện ích cho nhà phát triển",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "244787133286",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "24a18cf1f52b",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "README của IT-Tools",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "4019d2c60635",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "Danh sách công cụ IT-Tools (nguồn)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "fdbf85f97031",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "Dockerfile của IT-Tools",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "c7606a0228d0",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert bao quát nhiều nhóm chuyển đổi và có một hệ sinh thái API qua API2Convert. SnapOtter được xây cho các bản triển khai riêng tư, nơi chuyển đổi, nén, công việc PDF, xử lý âm thanh/video và các công cụ AI tại chỗ nằm trong cùng một hệ.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "e6fcd62ec29a",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "Chuyển đổi tệp",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "23b566d6536c",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Sản phẩm Online-Convert",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "1c3b54caf8e6",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Bảng giá Online-Convert",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "42d68d1e38a8",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai được xây quanh cuộc họp, ghi chú và cộng tác. SnapOtter tập trung vào chuyển giọng nói thành văn bản tại chỗ cùng phần còn lại của một quy trình âm thanh: cắt, chuẩn hóa, giảm nhiễu, chuyển đổi định dạng, phụ đề video, cùng các công cụ ảnh, PDF và tệp.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "28ee23ead4a0",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "Phiên âm",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "fbff072bdee1",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Sản phẩm Otter.ai",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "b5e28abe330b",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Bảng giá Otter.ai",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "d98a79d8f164",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Gói miễn phí Otter.ai",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "1c62f19b9727",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "Bạn tải bản ghi âm lên hoặc kết nối một cuộc họp, và Otter.ai phiên âm nó trên đám mây, lưu âm thanh và bản phiên âm trên máy chủ của họ theo gói của bạn.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "5b409fbc510f",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "Âm thanh cuộc họp chứa nhiều nội dung bí mật, và dịch vụ phiên âm được lưu trữ sẵn xử lý và lưu giữ nó theo các điều khoản do họ đặt ra chứ không phải bạn. Với các cuộc trò chuyện nhạy cảm hoặc thuộc diện quản lý, điều đó rất khó kiểm toán và không thể chạy ngoại tuyến.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "c33a6a1db0e1",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg tập trung vào một nhiệm vụ và làm rất tốt. SnapOtter chạy xóa nền ngay tại chỗ, rồi bổ sung thêm nén ảnh, chuyển đổi định dạng, phóng to, OCR và toàn bộ danh mục công cụ còn lại trong một lần triển khai.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "aef9f4be095e",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "Xóa nền",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "a2780c30aac6",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "a45706bf61e5",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "Bạn tải ảnh lên remove.bg hoặc API của nó, và dịch vụ trả về ảnh đã tách nền, tính một tín dụng cho mỗi ảnh được xử lý trên máy chủ của họ.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "e481f0999e47",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "Xóa nền được chạy trên những ảnh nhạy cảm nhất của bạn: ảnh sản phẩm chưa công bố, ảnh chân dung, ảnh người dùng tải lên. Gửi từng ảnh đến API đám mây tính tín dụng nghĩa là một bên thứ ba nhìn thấy chúng, và chi phí tăng đúng lúc bạn muốn xử lý hàng loạt hàng nghìn ảnh.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "f6cbb273888d",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf tập trung vào PDF, đúng thứ mà nhiều người cần. SnapOtter bao quát mảng đó với gộp, tách, nén, chuyển đổi, che thông tin, OCR và nhiều hơn nữa, rồi bổ sung thêm các quy trình xử lý ảnh, video, âm thanh và tệp trong cùng một lần triển khai.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "6db0801b5c1a",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "Công cụ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "033941a5a2f5",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Công cụ Smallpdf",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "242e339f5f30",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Bảng giá Smallpdf",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "650e096a4019",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "Để ép nhỏ một ảnh trong khi theo dõi từng thiết lập codec thay đổi kết quả ra sao, Squoosh khó có đối thủ, và không cần cài gì. SnapOtter phù hợp khi bạn có cả thư mục ảnh, muốn dùng đúng thiết lập đó mỗi lần, hoặc cần nén như một bước trong pipeline bên cạnh đổi kích thước, xóa metadata và chuyển đổi, được gọi từ tập lệnh qua REST API.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "56ab293b379e",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "Nén ảnh",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "886d04862ece",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "24a18cf1f52b",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "README của Squoosh",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "5c4163e601b1",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Ứng dụng Squoosh",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "e87a28808a3a",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "Nếu bạn chỉ làm việc với PDF, Stirling-PDF rất xuất sắc và đi sâu hơn ở mảng này, với ứng dụng máy tính và máy chủ MCP tích hợp cho trợ lý AI mà SnapOtter không có. Nếu bạn còn đổi kích thước ảnh, chuyển đổi video, phiên âm âm thanh hoặc xử lý hàng loạt tệp, SnapOtter lo tất cả trong một lần triển khai thay vì chạy nhiều công cụ song song.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "6bf978c84466",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "PDF tự lưu trữ",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "e24e08bac0cf",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "b3c37c94738c",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "GitHub của Stirling-PDF",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "affcba89b5cd",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Tài liệu Stirling-PDF",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "3263b3789b2e",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Máy chủ MCP của Stirling-PDF",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "fb39f8914b7e",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG rất tốt khi việc cần làm là nén ảnh. SnapOtter nén PNG, JPEG, WebP và AVIF, rồi đi tiếp với đổi kích thước, cắt, chuyển đổi, đóng dấu mờ, công cụ metadata, video, âm thanh, PDF và các quy trình xử lý tệp.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "f6617a705294",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "Nén ảnh",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "886d04862ece",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "Bạn thả ảnh vào TinyPNG hoặc gọi API Tinify, và dịch vụ nén chúng trên máy chủ của Tinify, tính từng ảnh vào hạn mức hàng tháng.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "ce405c5bd435",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "Ảnh gốc được tải lên bên thứ ba để nén, và hạn mức miễn phí giới hạn bạn ở vài trăm ảnh mỗi tháng. Với ảnh sản phẩm hoặc bất cứ thứ gì có người hay dữ liệu trong khung hình, đó là lần tải lên mà bạn có thể không muốn thực hiện.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "85659c84d771",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow tiện lợi khi bạn muốn một công cụ trình duyệt nhanh và không muốn cài đặt gì. SnapOtter được xây cho phía còn lại của sự đánh đổi đó: triển khai riêng tư, quy trình nội bộ, pipeline lặp lại được và xử lý tệp tại chỗ trên ảnh, video, âm thanh, PDF và tệp.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "36bfa092a452",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "Bộ công cụ trực tuyến được lưu trữ sẵn",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "bf7c02247a6a",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "8cec7fdce571",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "Công cụ TinyWow",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "ccce771e6f0e",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "Các gói hỗ trợ TinyWow",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "e9eab0eb0198",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "Chính sách xóa tệp của TinyWow",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "be40762cb3b0",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "Chọn VERT nếu công việc chính là chuyển đổi và bạn muốn nó chạy trên thiết bị của từng người. Nó nhẹ hơn khi lưu trữ và giao diện được xây dựng đúng cho mục đích đó. Video là ngoại lệ: FAQ của VERT nói tệp video được tải lên máy chủ của nó, và bạn có thể tự lưu trữ daemon vertd thay thế. SnapOtter chạy mọi tác vụ trên máy chủ của bạn, kể cả video, và đặt chuyển đổi cạnh đổi kích thước, nén, che thông tin, OCR và pipeline.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "cf6d245ee75e",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "Chuyển đổi tệp",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "23b566d6536c",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "24a18cf1f52b",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "README của VERT",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "0f59a5cfb4e5",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "FAQ của VERT",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "fc933637e810",
     "stale": false
   }
 }

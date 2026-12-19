@@ -8,6 +8,15 @@ import { data as sectionCounts } from "./section-counts.data.ts";
 const { lang } = useData();
 const locale = computed(() => normalizeLocale(lang.value));
 const tt = (key: string) => t(locale.value, key);
+// Home links are rendered from Vue, not rewritten by the docs adapter, so a
+// localized home has to prefix its own paths. llms.txt exists only at the root.
+const href = (path: string) =>
+  locale.value === "en" || /^\/llms(?:-full)?\.txt$/.test(path) ? path : `/${locale.value}${path}`;
+const pageHref = (path: string) => (locale.value === "en" ? path : `/${locale.value}${path}`);
+const landingHref = (path: string) =>
+  locale.value === "en"
+    ? `https://snapotter.com${path}`
+    : `https://snapotter.com/${locale.value}${path}`;
 
 const command =
   "docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest";
@@ -63,8 +72,8 @@ function copyCommand() {
         <button class="copy" type="button" :aria-label="tt('home.copyCommandAria')" @click.stop="copyCommand">{{ copyLabel }}</button>
       </div>
       <p class="hero-meta">
-        <a href="/guide/getting-started">{{ tt("home.fullInstallGuide") }}</a> ·
-        <a href="/guide/getting-started#docker-compose">{{ tt("home.gpuComposeSetup") }}</a> ·
+        <a :href="pageHref('/guide/getting-started')">{{ tt("home.fullInstallGuide") }}</a> ·
+        <a :href="pageHref('/guide/getting-started#docker-compose')">{{ tt("home.gpuComposeSetup") }}</a> ·
         <a href="https://demo.snapotter.com">{{ tt("home.tryDemo") }}</a>
       </p>
     </section>
@@ -79,9 +88,9 @@ function copyCommand() {
         </div>
         <p class="door-sub">{{ tt("home.selfHostingSub") }}</p>
         <ul class="door-links">
-          <li v-for="l in selfLinks" :key="l.href"><a :href="l.href">{{ tt(l.key) }}</a></li>
+          <li v-for="l in selfLinks" :key="l.href"><a :href="pageHref(l.href)">{{ tt(l.key) }}</a></li>
         </ul>
-        <a class="door-cta" href="/guide/getting-started">{{ tt("home.startSelfHosting") }}</a>
+        <a class="door-cta" :href="pageHref('/guide/getting-started')">{{ tt("home.startSelfHosting") }}</a>
       </div>
 
       <div class="door ent">
@@ -93,16 +102,16 @@ function copyCommand() {
         </div>
         <p class="door-sub">{{ tt("home.enterpriseSub") }}</p>
         <ul class="door-links">
-          <li v-for="l in entLinks" :key="l.href"><a :href="l.href">{{ tt(l.key) }}</a></li>
+          <li v-for="l in entLinks" :key="l.href"><a :href="pageHref(l.href)">{{ tt(l.key) }}</a></li>
         </ul>
-        <a class="door-cta" href="https://snapotter.com/enterprise">{{ tt("home.evaluate") }}</a>
+        <a class="door-cta" :href="landingHref('/enterprise')">{{ tt("home.evaluate") }}</a>
       </div>
     </section>
 
     <section class="mod">
       <p class="mod-head"><strong>{{ tt("home.modalities") }}</strong> <span>{{ tt("home.browseByType") }}</span></p>
       <div class="chips">
-        <a v-for="m in modalities" :key="m.href" class="chip" :href="m.href">
+        <a v-for="m in modalities" :key="m.href" class="chip" :href="pageHref(m.href)">
           <span class="chip-label">{{ tt(m.key) }}</span>
           <span class="chip-count">{{ m.count }} {{ tt("home.toolsSuffix") }}</span>
         </a>
@@ -110,7 +119,7 @@ function copyCommand() {
     </section>
 
     <section class="shared">
-      <a v-for="s in shared" :key="s.href" class="scard" :href="s.href">
+      <a v-for="s in shared" :key="s.href" class="scard" :href="href(s.href)">
         <strong>{{ tt(s.key) }}</strong>
         <span>{{ tt(s.subKey) }}</span>
       </a>

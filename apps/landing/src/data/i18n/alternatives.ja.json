@@ -6,6 +6,13 @@
     "outputHash": "6dbc51f5ac3e",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF ツール",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "ec1136c306af",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "すべての Acrobat ワークフローの代わりになるわけではありません。SnapOtter は、セルフホストの PDF 処理、変換、OCR、圧縮、ページ操作、自動化が必要なときに最適です。Acrobat は依然として奥深いデスクトップおよびクラウドの文書プラットフォームです。",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat の料金",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "d30e59e1e0d7",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe オンライン PDF エディター",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "3c1bf932060b",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "PDF だけが目的で、処理を各自のデバイス内にとどめたいなら BentoPDF を選んでください。静的ファイルなのでホストがはるかに軽く、プライバシーの考え方も SnapOtter よりシンプルです。SnapOtter の重めのインストールが報われるのは、PDF が作業の一部にすぎない場合です。同じサーバーで画像、動画、音声、ファイル変換を扱え、REST API 経由でジョブを受け付け、長時間の OCR やエンコードもブラウザーのタブではなくサーバーのハードウェアで実行できます。",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "8bafda6d2a99",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "ブラウザ内 PDF ツール",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "7161f0b768d5",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "51661727a647",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF ライセンス",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "b8e3a95c22b2",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert は変換において幅広く、API との相性も良いです。SnapOtter は画像、動画、音声、PDF、ファイル形式にまたがって変換し、さらに圧縮、編集、OCR、文字起こし、ローカルパイプラインを加えます。",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "28c5b7a847e7",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "ファイル変換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "a8df79e20496",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert 製品",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "0523a2798404",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert の料金",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "1dd0c4323c35",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "ファイルを CloudConvert のクラウドに送信し、変換を待って結果をダウンロードします。多くの場合、ホスト型 API 経由でアプリに組み込み、変換ごとに料金を支払います。",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "e3ec5e66aa15",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "API に送るすべてのファイルが社外ネットワークに出て、利用量に応じて請求額が増えます。ユーザーアップロードや社内文書の場合、第三者にデータを処理され、その保持条件が適用されます。エアギャップ環境やオンプレミス環境では、いずれも成り立ちません。",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "55f3162f9a9a",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio は手早い変換や開発者向けの API 利用に便利です。SnapOtter は変換をローカルに保ちつつ、より幅広いファイル処理を加えます。圧縮、編集、OCR、文字起こし、PDF 操作、そして再現可能なパイプラインです。",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "2ad01dd5a701",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "ファイル変換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "a8df79e20496",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio 製品",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "f7f0ed5faa0f",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio 無料プランの制限",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "0bb4a9f2adcd",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX は焦点を絞ったコンバーターで、膨大な数の形式を扱えます。SnapOtter も変換を行い、さらに圧縮、編集、墨消し、OCR、文字起こし、パイプラインを加えるため、変換が数ある工程の 1 つであるときに適しています。",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "92f48c20ce99",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "セルフホスト変換",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "6612cd5fafaf",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "cc3bf903e9e1",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert は、多くのカテゴリにまたがる手早いオンライン変換に役立ちます。SnapOtter も変換をカバーし、さらにローカルの画像ツール、動画 / 音声のワークフロー、PDF、アーカイブ、ファイルツール、API、パイプラインを加えます。",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "1539164c43e9",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "ファイル変換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "a8df79e20496",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert 製品",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "5cc60294465a",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert の料金",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "e01842997ae1",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "自社製品の中で HTML から請求書やレポートを生成する開発者なら、Gotenberg を使ってください。それが本来の用途で、PDF/A と PDF/UA の修復、署名、フォーム入力も同じリクエストで行えます。SnapOtter はスクリプトだけでなくチームにも向いています。人のためのブラウザー UI、自動化のための API、そして Gotenberg が扱わない画像、動画、音声のツールがあります。",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "417166e4b4d4",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "ドキュメントから PDF への変換 API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "eb30d0883a16",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "51661727a647",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg ドキュメント",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "2adfaad9cafc",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF はオンラインの PDF 作業に強みがあります。SnapOtter は PDF ツールに画像、動画、音声、ファイルのツールを組み合わせるため、同じ環境で契約書、画面録画、ポッドキャストの編集まで扱えます。",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "0e8632ad8235",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF ツール",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "ec1136c306af",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF ツール",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "63c6d1ea81af",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF の料金",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "cbbd887b5b45",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "多くのホームラボでは両方を動かす価値があります。IT-Tools は小さな静的アプリで、docker run 1 回で動き、テキストを入れてテキストを出す作業が得意です。SnapOtter ははるかに大きなインストールで、写真のリサイズ、動画の圧縮、PDF の結合、音声の文字起こしといったファイル作業が対象です。重なるのは QR コードと、JSON、YAML、CSV の変換くらいです。",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "dad4a224bcc5",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "開発者ユーティリティ",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "e8fbcc73aeed",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "51661727a647",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools ツール一覧（出典）",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "45807150a8bf",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert は多くの変換カテゴリをカバーし、API2Convert を通じた API のエコシステムを備えています。SnapOtter は、変換、圧縮、PDF 作業、音声 / 動画処理、ローカルの AI ツールが 1 つのスタックに収まるプライベートなデプロイのために作られています。",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "ba16550e4637",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "ファイル変換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "a8df79e20496",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert 製品",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "8edf839cdbea",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert の料金",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "f2247327f88b",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai は会議、メモ、コラボレーションを中心に作られています。SnapOtter はローカルの音声認識に焦点を当て、さらに音声ワークフローの残りもカバーします。トリミング、ノーマライズ、ノイズ除去、形式変換、動画の字幕、画像、PDF、ファイルツールです。",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "6ec1615fd957",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "文字起こし",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "515cce5794ef",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai 製品",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "7c96fb6934e5",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai の料金",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "fbea9f2ec1b1",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai 無料プラン",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "1abbf0da35b0",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "録音ファイルをアップロードするか会議を接続すると、Otter.ai がクラウドで文字起こしを行い、音声と文字起こしをプランに応じて同社のサーバーに保存します。",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "366ad77feefe",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "会議の音声には機密情報が詰まっていますが、ホスト型の文字起こしサービスは自社の定めない条件で処理・保存します。規制対象や機密性の高い会話では、監査が難しく、オフラインでの実行は不可能です。",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "352644e33800",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bgは一つの作業に特化し、それを見事にこなします。SnapOtterはローカルで背景を除去したうえで、圧縮、変換、アップスケーリング、OCR、そしてその他のツール群まで、すべてを一つの環境で提供します。",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "30e870681631",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "背景除去",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "bda0aeac44e6",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "207313bfc866",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "画像を remove.bg またはその API にアップロードすると切り抜き画像が返り、サーバーで処理された画像ごとにクレジットが消費されます。",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "bf4dee89862d",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "背景除去は、未発表の製品写真、顔写真、ユーザーアップロードなど、最も機密性の高い画像を扱います。クレジット制のクラウド API に一枚ずつ送ると第三者が画像を見ることになり、何千枚もまとめて処理したいときにコストが跳ね上がります。",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "0285ba42545f",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf は PDF に特化しており、それこそが多くの人に必要なものです。SnapOtter はその領域を結合、分割、圧縮、変換、墨消し、OCR などでカバーし、さらに同じ環境で画像、動画、音声、ファイルのワークフローも扱えます。",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "a0119d586f49",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF ツール",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "ec1136c306af",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf ツール",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "f3804d21e2b1",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf の料金",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "31f31d876657",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "1 枚の画像を、コーデック設定を変えるたびに結果を見ながら絞り込みたいなら Squoosh に勝るものはなく、インストールも不要です。SnapOtter が合うのは、画像がフォルダー単位であるとき、毎回同じ設定を使いたいとき、または圧縮をリサイズ、メタデータの削除、変換と並ぶパイプラインの 1 ステップとして、REST API 経由でスクリプトから呼び出したいときです。",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "7250a8237548",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "画像圧縮",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "e8943412819a",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "51661727a647",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh アプリ",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "e409b240ff65",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "PDF しか扱わないなら、Stirling-PDF は優れた選択肢で、PDF についてはより深く対応します。デスクトップクライアントや、AI アシスタント向けの内蔵 MCP サーバーも備えていますが、SnapOtter にはありません。画像のリサイズ、動画の変換、音声の文字起こし、ファイルの一括処理もするなら、SnapOtter なら複数のツールを並べて動かさずに 1 つのデプロイですべてまかなえます。",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "c9dc3d4efdbf",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "セルフホスト PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "f8d6ee4c2511",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "601e88eaeaef",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF ドキュメント",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "a754f11d40b9",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP サーバー",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "8376c6726085",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "画像圧縮が目的であれば TinyPNG は優れています。SnapOtter は PNG、JPEG、WebP、AVIF を圧縮し、さらにリサイズ、トリミング、変換、透かし、メタデータツール、動画、音声、PDF、ファイルのワークフローまで扱えます。",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "b97b4b7b2a99",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "画像圧縮",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "e8943412819a",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "画像を TinyPNG にドロップするか Tinify API を呼び出すと、Tinify のサーバーで圧縮され、処理した画像ごとに月間クォータが消費されます。",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "a02e3fea28ff",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "元の画像は圧縮のために第三者へアップロードされ、無料プランでは月に数百枚までに制限されます。製品画像や、人物やデータが写った画像の場合、そのアップロードは避けたいかもしれません。",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "d5c3a0033954",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "何もインストールせずに手早くブラウザツールを使いたいとき、TinyWow は便利です。SnapOtter はそのトレードオフのもう一方に向けて作られています。プライベートなデプロイ、社内ワークフロー、再現可能なパイプライン、そして画像、動画、音声、PDF、ファイルにまたがるローカルでのファイル処理です。",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "17b4d2e9f748",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "ホスト型オンラインツールボックス",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "8747e55afb84",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "dc61d6f2773d",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow ツール",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "c7645f76d6bd",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow サポートプラン",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "8d37fe625f58",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow ファイル削除ポリシー",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "1ca9ed95fbf2",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "変換が目的で、各自のデバイス上で動かしたいなら VERT を選んでください。ホストが軽く、インターフェースもまさにその用途に作られています。例外は動画で、VERT の FAQ によれば動画ファイルは同社のサーバーにアップロードされ、代わりに自前の vertd デーモンをホストすることもできます。SnapOtter は動画を含むすべてのジョブを自分のサーバーで実行し、変換をリサイズ、圧縮、墨消し、OCR、パイプラインと並べて提供します。",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "49174b17bb6f",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "ファイル変換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "a8df79e20496",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "51661727a647",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT FAQ",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "58c92faa8871",
     "stale": false
   }
 }

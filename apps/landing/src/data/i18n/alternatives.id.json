@@ -6,6 +6,13 @@
     "outputHash": "5356b06bc367",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "Alat PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "a338ac9acd4d",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "Tidak untuk setiap alur kerja Acrobat. SnapOtter paling baik saat Anda membutuhkan pemrosesan PDF self-hosted, konversi, OCR, kompresi, operasi halaman, dan otomatisasi. Acrobat tetap menjadi platform dokumen desktop dan cloud yang mendalam.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Harga Adobe Acrobat",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "48e43ec46ece",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Editor PDF online Adobe",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "f7dab41ac665",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "Jika PDF adalah seluruh pekerjaannya dan Anda ingin pemrosesan tetap di perangkat masing-masing orang, pilih BentoPDF. Hosting-nya jauh lebih ringan karena hanya file statis, dan cerita privasinya lebih sederhana daripada milik kami. SnapOtter layak dengan instalasinya yang lebih berat ketika PDF hanya sebagian dari pekerjaan: server yang sama menangani gambar, video, audio, dan konversi file, menerima job lewat REST API, dan menjalankan job OCR atau encode yang panjang di perangkat keras server, bukan di tab browser.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "fbd0a8e06f0b",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "Alat PDF di browser",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "404ad180d3a2",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "d025e26f6b7a",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "Lisensi BentoPDF",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "63143769b8b4",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert luas dan ramah API untuk konversi. SnapOtter mengonversi antara format gambar, video, audio, PDF, dan file, lalu menambahkan kompresi, pengeditan, OCR, transkripsi, dan pipeline lokal.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "e98014b5d8dc",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "Konversi file",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "02617a3502a9",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "Produk CloudConvert",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "4829edfbcecd",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "Harga CloudConvert",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "56a31e66ca31",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "Anda mengirim file ke cloud CloudConvert, menunggu konversi, dan mengunduh hasilnya, sering kali menghubungkannya ke aplikasi melalui API berbasis hosting dan membayar per konversi.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "c97d30508d96",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "Setiap file yang masuk ke API meninggalkan jaringan Anda, dan tagihannya bertambah seiring volume. Untuk unggahan pengguna atau dokumen internal, pihak ketiga menangani data Anda dan Anda mewarisi ketentuan retensi mereka, yang tidak satu pun berfungsi dalam penyiapan air-gapped atau on-prem.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "09bb46c2d608",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio praktis untuk konversi cepat dan penggunaan API developer. SnapOtter menjaga konversi tetap lokal dan menambahkan pemrosesan file yang lebih luas: kompresi, pengeditan, OCR, transkripsi, operasi PDF, dan pipeline yang dapat diulang.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "9e733ab73d59",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "Konversi file",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "02617a3502a9",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Produk Convertio",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "48e23d84f8f8",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Batas tingkat gratis Convertio",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "9ac2afde0187",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX adalah konverter yang fokus dan menangani daftar format yang sangat panjang. SnapOtter juga mengonversi, lalu menambahkan kompresi, pengeditan, redaksi, OCR, transkripsi, dan pipeline, sehingga cocok saat konversi adalah satu langkah di antara banyak langkah.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "67d8816329cc",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "Konversi self-hosted",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "4b7ee057b7b4",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "3bc5f88660e4",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert berguna untuk konversi online cepat di banyak kategori. SnapOtter juga mencakup konversi, lalu menambahkan tools gambar lokal, alur kerja video/audio, PDF, arsip, tools file, API, dan pipeline.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "5e74fa8066f1",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "Konversi file",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "02617a3502a9",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "Produk FreeConvert",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "8aeb6cef234c",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "Harga FreeConvert",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "097b4f1aa315",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "Jika Anda developer yang membuat invoice atau laporan dari HTML di dalam produk Anda sendiri, pakai Gotenberg. Itulah tujuan pembuatannya, dengan remediasi PDF/A dan PDF/UA, penandatanganan, dan pengisian formulir dalam satu permintaan yang sama. SnapOtter cocok untuk tim maupun skrip: UI browser untuk orang, API untuk otomatisasi, serta alat gambar, video, dan audio yang tidak dicakup Gotenberg.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "8a319a5e8a17",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "API dokumen-ke-PDF",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "044cfe96176f",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "d025e26f6b7a",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Dokumentasi Gotenberg",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "1fccf88f1527",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF andal untuk tugas PDF online. SnapOtter memadukan tools PDF dengan tools gambar, video, audio, dan file, sehingga deployment yang sama menangani sebuah kontrak, rekaman layar, dan editan podcast.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "5471ee07257d",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "Alat PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "a338ac9acd4d",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "Alat iLovePDF",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "eca790360440",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "Harga iLovePDF",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "90625e0cab86",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "Banyak homelab sebaiknya menjalankan keduanya. IT-Tools adalah aplikasi statis kecil, cukup satu docker run, dan sangat baik untuk pekerjaan teks masuk, teks keluar. SnapOtter adalah instalasi yang jauh lebih besar yang ditujukan untuk file: mengubah ukuran foto, mengompres video, menggabungkan PDF, mentranskripsi audio. Tumpang tindihnya kecil, sebagian besar kode QR dan konversi JSON, YAML, serta CSV.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "aeda2a085f89",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "Utilitas developer",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "073fcfefcd3b",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "d025e26f6b7a",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "Daftar alat IT-Tools (sumber)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "a05ca54b676c",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert mencakup banyak kategori konversi dan memiliki ekosistem API melalui API2Convert. SnapOtter dibangun untuk deployment privat di mana konversi, kompresi, pekerjaan PDF, pemrosesan audio/video, dan tools AI lokal berada dalam satu stack.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "159a0acaac80",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "Konversi file",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "02617a3502a9",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Produk Online-Convert",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "c56bd9b86b18",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Harga Online-Convert",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "f6607ba89d1e",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai dibangun di sekitar rapat, catatan, dan kolaborasi. SnapOtter berfokus pada speech-to-text lokal ditambah sisa alur kerja audio: pemangkasan, normalisasi, pengurangan noise, konversi format, subtitle video, serta tools gambar, PDF, dan file.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "6ced3f20a8ab",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "Transkripsi",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "aa9c37c0a2a0",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Produk Otter.ai",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "fcd7f6e18957",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Harga Otter.ai",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "84a87cda0f4a",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Paket gratis Otter.ai",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "6d9eb50afa43",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "Anda mengunggah rekaman atau menghubungkan rapat, dan Otter.ai mentranskripsinya di cloud, menyimpan audio dan transkrip di server mereka sesuai paket Anda.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "a62d17173b40",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "Audio rapat sarat dengan konten rahasia, dan transkripsi berbasis hosting memproses serta menyimpannya berdasarkan ketentuan yang tidak Anda tetapkan. Untuk percakapan yang diatur regulasi atau sensitif, hal itu sulit diaudit dan mustahil dijalankan offline.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "d408b8b170fd",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg fokus pada satu tugas dan melakukannya dengan baik. SnapOtter menjalankan penghapusan latar belakang secara lokal, lalu menambahkan kompresi, konversi, upscaling, OCR, dan seluruh katalog lainnya dalam satu deployment.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "5e65913d1a01",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "Penghapusan latar belakang",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "c7b06b1ea612",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "8c4fcf0a26ff",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "Anda mengunggah gambar ke remove.bg atau API-nya, dan layanan itu mengembalikan hasil potongan, dengan menagih satu kredit per gambar yang diproses di server mereka.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "c9b87316a150",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "Penghapusan latar belakang berjalan pada gambar Anda yang paling sensitif: foto produk yang belum dirilis, foto profil, unggahan pengguna. Mengirim masing-masing ke API cloud berbayar per kredit berarti pihak ketiga melihatnya, dan biayanya naik tepat saat Anda ingin memproses ribuan file sekaligus.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "af1414f2eb58",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf fokus pada PDF, dan itulah yang dibutuhkan banyak orang. SnapOtter menutup jalur itu dengan penggabungan, pemisahan, kompresi, konversi, redaksi, OCR, dan lainnya, lalu menambahkan alur kerja gambar, video, audio, dan file dalam deployment yang sama.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "ec6731489481",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "Alat PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "a338ac9acd4d",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Alat Smallpdf",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "1a6c2a465a2c",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Harga Smallpdf",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "c0feccbff8e2",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "Untuk memeras satu gambar sambil melihat setiap perubahan pengaturan codec memengaruhi hasilnya, Squoosh sulit ditandingi, dan tidak ada yang perlu diinstal. SnapOtter cocok ketika Anda punya satu folder gambar, ingin pengaturan yang sama setiap kali, atau memerlukan kompresi sebagai salah satu langkah dalam pipeline di samping pengubahan ukuran, penghapusan metadata, dan konversi, yang dipanggil dari skrip lewat REST API.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "c5ca2bb0e597",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "Kompresi gambar",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "daaa5f94e062",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "d025e26f6b7a",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Aplikasi Squoosh",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "ab995458d761",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "Jika Anda hanya menangani PDF, Stirling-PDF sangat baik dan lebih mendalam untuk PDF, dengan klien desktop dan server MCP bawaan untuk asisten AI yang tidak dimiliki SnapOtter. Jika Anda juga mengubah ukuran gambar, mengonversi video, mentranskripsi audio, atau memproses file secara batch, SnapOtter menangani semuanya dalam satu deployment, tanpa perlu menjalankan beberapa tool secara berdampingan.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "2fb67e110a48",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "PDF self-hosted",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "31f0ad7aea60",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "a33ec8c590a2",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Dokumentasi Stirling-PDF",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "4b69eba3a4d8",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Server MCP Stirling-PDF",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "32a376afa5de",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG unggul saat tugasnya adalah kompresi gambar. SnapOtter mengompresi PNG, JPEG, WebP, dan AVIF, lalu berlanjut dengan pengubahan ukuran, crop, konversi, watermark, tools metadata, video, audio, PDF, dan alur kerja file.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "abcc578a04e0",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "Kompresi gambar",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "daaa5f94e062",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "Anda menjatuhkan gambar ke TinyPNG atau memanggil API Tinify, lalu layanan itu mengompresnya di server Tinify, dengan setiap gambar dihitung terhadap kuota bulanan.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "f1fd7b5a8888",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "File asli diunggah ke pihak ketiga untuk dikompresi, dan kuota gratis membatasi Anda pada beberapa ratus gambar per bulan. Untuk citra produk atau apa pun yang berisi orang atau data dalam bingkai, itu adalah unggahan yang mungkin tidak ingin Anda lakukan.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "d3393e90bcaa",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow praktis saat Anda ingin tool browser cepat dan tidak ingin memasang apa pun. SnapOtter dibangun untuk sisi lain dari trade-off itu: deployment privat, alur kerja internal, pipeline yang dapat diulang, dan pemrosesan file lokal untuk gambar, video, audio, PDF, dan file.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "265c254adbb1",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "Toolbox online berbasis hosting",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "cc1ddd469c4e",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "0fe4d5d55062",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "Alat TinyWow",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "afdf08c1df35",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "Paket dukungan TinyWow",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "06107a87913e",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "Kebijakan penghapusan file TinyWow",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "d69deeec3c38",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "Pilih VERT jika konversi adalah pekerjaannya dan Anda lebih suka konversi berjalan di perangkat masing-masing orang. VERT lebih ringan di-host dan antarmukanya dibuat tepat untuk itu. Video adalah pengecualian: FAQ VERT menyebutkan file video diunggah ke servernya, dan Anda dapat menghosting daemon vertd sendiri sebagai gantinya. SnapOtter menjalankan setiap job di server Anda, termasuk video, dan menempatkan konversi berdampingan dengan pengubahan ukuran, kompresi, redaksi, OCR, dan pipeline.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "12cbfc5a2c16",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "Konversi file",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "02617a3502a9",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "d025e26f6b7a",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "FAQ VERT",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "8ee63443e270",
     "stale": false
   }
 }

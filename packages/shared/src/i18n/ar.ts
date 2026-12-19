@@ -1597,6 +1597,14 @@ export const ar: TranslationKeys = {
       nextPage: "الصفحة التالية",
       inputNotPreviewable: "المعاينة غير متاحة لهذا النوع من الملفات",
     },
+    "remove-gif-background": {
+      name: "إزالة خلفية GIF",
+      description: "إزالة الخلفية بتقنية AI لملفات GIF المتحركة وWebP وAPNG",
+    },
+    "sign-pdf": {
+      name: "توقيع PDF",
+      description: "ارسم توقيعًا أو اكتبه أو ارفعه وضعه في أي مكان على ملف PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

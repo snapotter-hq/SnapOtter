@@ -1620,6 +1620,14 @@ export const ru: TranslationKeys = {
       nextPage: "Следующая страница",
       inputNotPreviewable: "Предпросмотр недоступен для этого типа файла",
     },
+    "remove-gif-background": {
+      name: "Удаление фона GIF",
+      description: "Удаление фона с помощью AI для анимированных GIF, WebP и APNG",
+    },
+    "sign-pdf": {
+      name: "Подписание PDF",
+      description: "Нарисуйте, введите или загрузите подпись и разместите её в любом месте PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

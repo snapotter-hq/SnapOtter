@@ -6,6 +6,13 @@
     "outputHash": "3b1d60c79d93",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "أدوات PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "befe1a90c3fe",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "ليس لكل مسارات عمل Acrobat. يتفوق SnapOtter عندما تحتاج إلى معالجة PDF مستضافة ذاتيًا وتحويل وOCR وضغط وعمليات على الصفحات وأتمتة. يبقى Acrobat منصة مستندات عميقة على سطح المكتب والسحابة.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat عبر الإنترنت",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "8643739c2eec",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "تسعير Adobe Acrobat",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "bca7fd4f7865",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "محرّر PDF من Adobe عبر الإنترنت",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "62d285ffa2e5",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "إذا كانت ملفات PDF هي كل العمل وتريد أن تبقى المعالجة على جهاز كل شخص، فاختر BentoPDF. فهو أخف بكثير في الاستضافة لأنه ملفات ثابتة، وقصة الخصوصية فيه أبسط من قصتنا. يستحق SnapOtter تثبيته الأثقل حين تكون ملفات PDF جزءًا فقط من العمل: فالخادم نفسه يتولى الصور والفيديو والصوت وتحويل الملفات، ويقبل المهام عبر REST API، ويشغّل مهام OCR أو الترميز الطويلة على عتاد الخادم بدلًا من تبويب في المتصفح.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "4679d88ddfed",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "أدوات PDF داخل المتصفح",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "870ac924a629",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "73ef5bd97432",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "ترخيص BentoPDF",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "70563bdabd61",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "‏CloudConvert واسع وملائم لـ API في التحويل. يحوّل SnapOtter عبر صيغ الصور والفيديو والصوت وPDF والملفات، ثم يضيف الضغط والتحرير وOCR والنسخ النصي ومسارات العمل المحلية.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "b41313d0931f",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "تحويل الملفات",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "f7f94e8ecd17",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "منتج CloudConvert",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "934257e78f44",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "تسعير CloudConvert",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "9a5ba4db672e",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "ترسل الملفات إلى سحابة CloudConvert، وتنتظر التحويل، ثم تنزّل النتيجة، وغالبًا ما تربطها بتطبيق عبر API المستضاف وتدفع مقابل كل تحويل.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "5c622fd73dcf",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "كل ملف يصل إلى API يغادر شبكتك، وتتناسب الفاتورة مع الحجم. بالنسبة لملفات المستخدمين المرفوعة أو المستندات الداخلية، يتعامل طرف ثالث مع بياناتك وترث شروط الاحتفاظ الخاصة به، ولا شيء من ذلك يعمل في إعداد معزول عن الشبكة أو محلي.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "8e27a5d2c27a",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "‏Convertio مريح للتحويلات السريعة واستخدام API للمطورين. يبقي SnapOtter التحويل محليًا ويضيف معالجة ملفات أوسع: الضغط والتحرير وOCR والنسخ النصي وعمليات PDF ومسارات عمل قابلة للتكرار.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "d9f9867c115f",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "تحويل الملفات",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "f7f94e8ecd17",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "منتج Convertio",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "07ed9010898d",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "حدود الفئة المجانية لدى Convertio",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "7d4877ec179d",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "‏ConvertX محوّل مركّز ويتعامل مع قائمة ضخمة من الصيغ. يحوّل SnapOtter كذلك، ثم يضيف الضغط والتحرير والتنقيح وOCR والنسخ النصي ومسارات العمل، فيناسب عندما يكون التحويل خطوة من بين خطوات كثيرة.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "cd760852b76b",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "تحويل مستضاف ذاتيًا",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "74c1ae1c9123",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "4b2d2c65d365",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "‏FreeConvert مفيد للتحويلات السريعة عبر الإنترنت في فئات كثيرة. يغطي SnapOtter التحويل أيضًا، ثم يضيف أدوات صور محلية ومسارات عمل للفيديو والصوت وملفات PDF وأرشيفات وأدوات ملفات وواجهات API ومسارات عمل.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "f737d6bbfa1e",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "تحويل الملفات",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "f7f94e8ecd17",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "منتج FreeConvert",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "64024532dac7",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "تسعير FreeConvert",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "b7c993ba01c9",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "إذا كنت مطوّرًا تولّد فواتير أو تقارير من HTML داخل منتجك الخاص، فاستخدم Gotenberg. فهذا ما بُني له، مع معالجة PDF/A وPDF/UA والتوقيع وتعبئة النماذج في الطلب نفسه. ويناسب SnapOtter الفرق كما يناسب السكربتات: واجهة في المتصفح للأشخاص، وAPI للأتمتة، وأدوات للصور والفيديو والصوت لا يغطيها Gotenberg.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "7b0e3057a650",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "واجهة API لتحويل المستندات إلى PDF",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "c576721ed86e",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "73ef5bd97432",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "توثيق Gotenberg",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "78a73404ce43",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "‏iLovePDF قوي في مهام PDF على الإنترنت. يقرن SnapOtter أدوات PDF بأدوات للصور والفيديو والصوت والملفات، فيتعامل التثبيت نفسه مع عقد وتسجيل شاشة وتحرير حلقة بودكاست.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "139231b563f5",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "أدوات PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "befe1a90c3fe",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "أدوات iLovePDF",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "572996cb0ae9",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "تسعير iLovePDF",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "2db07b82b922",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "كثير من المختبرات المنزلية ينبغي أن تشغّل الاثنين معًا. IT-Tools تطبيق ثابت صغير، بأمر docker run واحد، ممتاز في المهام التي تدخلها نصًا وتخرج منها نصًا. أما SnapOtter فتثبيت أكبر بكثير موجَّه إلى الملفات: تغيير أحجام الصور، وضغط الفيديو، ودمج ملفات PDF، وتفريغ الصوت نصيًا. التقاطع صغير، ويقتصر في الغالب على رموز QR وتحويل JSON وYAML وCSV.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "d62677fc75f5",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "أدوات المطوّرين",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "aee0ecb15f4e",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "73ef5bd97432",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "قائمة أدوات IT-Tools (المصدر)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "da00cd1f0ee5",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "يغطي Online-Convert فئات تحويل عديدة ولديه منظومة API عبر API2Convert. صُمِّم SnapOtter لعمليات النشر الخاصة حيث يجتمع التحويل والضغط وعمل PDF ومعالجة الصوت والفيديو وأدوات الذكاء الاصطناعي المحلية في حزمة واحدة.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "057ad8c2e2b2",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "تحويل الملفات",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "f7f94e8ecd17",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "منتج Online-Convert",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "01e41625f844",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "تسعير Online-Convert",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "c86fca85b6e1",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "بُني Otter.ai حول الاجتماعات والملاحظات والتعاون. يركّز SnapOtter على تحويل الكلام إلى نص محليًا إضافةً إلى بقية مسار عمل الصوت: القص والتطبيع وتقليل الضوضاء وتحويل الصيغ وترجمات الفيديو وأدوات الصور وPDF والملفات.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "8a83db5eca32",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "النسخ النصي",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "75382fa63a55",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "منتج Otter.ai",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "dd408e1b3ea2",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "تسعير Otter.ai",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "bda76b5e2963",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "الخطة المجانية لدى Otter.ai",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "d48f78a64146",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "ترفع تسجيلًا أو تربط اجتماعًا، فينسخه Otter.ai نصيًا في السحابة، ويحتفظ بالصوت والنص على خوادمه وفق خطتك.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "5e648063e862",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "صوت الاجتماعات مليء بمحتوى سري، والناكَس النصي المستضاف يعالجه ويحتفظ به وفق شروط لا تضعها أنت. للمحادثات الخاضعة للتنظيم أو الحساسة، يصعب تدقيق ذلك ويستحيل تشغيله دون اتصال.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "44498da6930e",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "يركّز remove.bg على مهمة واحدة ويؤديها بإتقان. أما SnapOtter فيُشغّل إزالة الخلفية محليًا، ثم يضيف الضغط والتحويل ورفع الدقة و OCR وبقية مجموعة الأدوات ضمن عملية نشر واحدة.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "a9b1ffd9f9ca",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "إزالة الخلفية",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "8ce1d211eac0",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "fbf5beef3825",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "ترفع صورة إلى remove.bg أو إلى API الخاص به، فيعيد لك صورة مقصوصة الخلفية، ويحتسب رصيدًا لكل صورة تُعالَج على خوادمه.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "be7c05f87054",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "إزالة الخلفية تعمل على أكثر صورك حساسية: صور منتجات لم تُطرح بعد، وصور شخصية، وملفات يرفعها المستخدمون. إرسال كل منها إلى API سحابي يُحتسب بالرصيد يعني أن طرفًا ثالثًا يراها، وتزداد التكلفة تحديدًا عندما تريد معالجة آلاف الصور دفعة واحدة.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "e10e10c44d23",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "يركّز Smallpdf على ملفات PDF، وهو تحديدًا ما يحتاجه كثيرون. يغطي SnapOtter هذا المجال عبر الدمج والتقسيم والضغط والتحويل والتنقيح وOCR والمزيد، ثم يضيف مسارات عمل للصور والفيديو والصوت والملفات ضمن التثبيت نفسه.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "094c76af24ac",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "أدوات PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "befe1a90c3fe",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "أدوات Smallpdf",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "8e8d76736d4a",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "تسعير Smallpdf",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "273a3ab2d0a4",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "لضغط صورة واحدة مع مشاهدة أثر كل تغيير في إعدادات الترميز، يصعب التفوق على Squoosh، ولا يتطلب أي تثبيت. ويناسب SnapOtter حين يكون لديك مجلد من الصور، وتريد الإعدادات نفسها في كل مرة، أو تحتاج إلى الضغط كخطوة في خط معالجة بجانب تغيير الحجم وإزالة البيانات الوصفية والتحويل، ويُستدعى من سكربت عبر REST API.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "afc8e3313657",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "ضغط الصور",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "e9447a5549d1",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "73ef5bd97432",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "تطبيق Squoosh",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "9b38842fdd74",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "إذا كنت لا تتعامل إلا مع ملفات PDF، فإن Stirling-PDF ممتاز ويتعمق فيها أكثر، مع عميل لسطح المكتب وخادم MCP مدمج لمساعدي الذكاء الاصطناعي لا يملكهما SnapOtter. أما إذا كنت تغيّر أحجام الصور أيضًا، أو تحوّل الفيديو، أو تفرّغ الصوت نصيًا، أو تعالج الملفات دفعات، فيتولى SnapOtter ذلك كله في عملية نشر واحدة بدلًا من تشغيل عدة أدوات جنبًا إلى جنب.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "5f5559261149",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "PDF مستضاف ذاتيًا",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "ef04b171b800",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "603f2048f257",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "توثيق Stirling-PDF",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "d02f6716fdad",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "خادم MCP لـ Stirling-PDF",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "caabd3a86e29",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "‏TinyPNG ممتاز عندما تكون المهمة ضغط الصور. يضغط SnapOtter صيغ PNG وJPEG وWebP وAVIF، ثم يمضي أبعد مع تغيير الحجم والاقتصاص والتحويل والعلامة المائية وأدوات البيانات الوصفية ومسارات عمل الفيديو والصوت وPDF والملفات.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "a647fe5252a8",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "ضغط الصور",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "e9447a5549d1",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "تسقط الصور في TinyPNG أو تستدعي Tinify API، فيضغطها على خوادم Tinify ويحتسب كل صورة ضمن حصة شهرية.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "7d0139a651de",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "تُرفع الملفات الأصلية إلى طرف ثالث لضغطها، وتحدّك الحصة المجانية عند بضع مئات من الصور شهريًا. بالنسبة لصور المنتجات أو أي شيء يظهر فيه أشخاص أو بيانات، فهذا رفع قد لا ترغب في القيام به.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "d9e44158da36",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "‏TinyWow مريح عندما تريد أداة سريعة في المتصفح ولا تريد تثبيت أي شيء. صُمِّم SnapOtter للجانب الآخر من هذه المقايضة: عمليات نشر خاصة ومسارات عمل داخلية ومسارات قابلة للتكرار ومعالجة ملفات محلية عبر الصور والفيديو والصوت وPDF والملفات.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "68513359b033",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "صندوق أدوات مستضاف عبر الإنترنت",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "e0f9396f7408",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "6ea786759f3a",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "أدوات TinyWow",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "9044d3205953",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "خطط دعم TinyWow",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "433ae4f3a2f1",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "سياسة حذف الملفات لدى TinyWow",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "52e77a881271",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "اختر VERT إذا كان التحويل هو المهمة وتفضّل أن يجري على جهاز كل شخص. فهو أخف في الاستضافة وواجهته مصمّمة لهذا الغرض تحديدًا. الفيديو هو الاستثناء: تقول الأسئلة الشائعة في VERT إن ملفات الفيديو تُرفع إلى خادمه، ويمكنك استضافة خدمة vertd الخاصة بك بدلًا من ذلك. يشغّل SnapOtter كل مهمة على خادمك، الفيديو منها أيضًا، ويضع التحويل بجانب تغيير الحجم والضغط والتعتيم (redaction) وOCR وخطوط المعالجة.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "da8b91dbe634",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "تحويل الملفات",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "f7f94e8ecd17",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "73ef5bd97432",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "الأسئلة الشائعة لـ VERT",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "64f0fdb781d7",
     "stale": false
   }
 }

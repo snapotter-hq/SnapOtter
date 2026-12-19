@@ -9,7 +9,16 @@ const DEFAULT_OUT_DIR = join(__dirname, "../../../apps/landing/src/data/i18n");
 // Only the alternatives pages are localized. Tool-detail pages are English-only
 // (thin-content SEO risk), so their tool-seo prose is never rendered in a locale
 // and is intentionally not extracted here.
-const ALT_STRING_FIELDS = ["pageTitle", "h1", "metaDescription", "intro", "breadth"];
+const ALT_STRING_FIELDS = [
+  "pageTitle",
+  "h1",
+  "metaDescription",
+  "intro",
+  "breadth",
+  "category",
+  "whatYouDoToday",
+  "whyRisky",
+];
 
 function pushIfString(units, id, value) {
   if (typeof value === "string" && value.trim().length > 0) {
@@ -26,6 +35,10 @@ function extractAlternatives(units, alternatives) {
       pushIfString(units, `${base}:rows.${i}.feature`, row.feature);
       pushIfString(units, `${base}:rows.${i}.snapotter`, row.snapotter);
       pushIfString(units, `${base}:rows.${i}.competitor`, row.competitor);
+    });
+    const sources = Array.isArray(alt.sources) ? alt.sources : [];
+    sources.forEach((source, i) => {
+      pushIfString(units, `${base}:sources.${i}.label`, source.label);
     });
     const faqs = Array.isArray(alt.faqs) ? alt.faqs : [];
     faqs.forEach((faq, i) => {

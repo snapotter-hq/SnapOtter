@@ -59,7 +59,7 @@ const toolDesc = (id: string, fallback: string) => toolStrings[id]?.description 
   <Navbar locale={locale} />
 
   <main id="main">
-    <nav class="mx-auto max-w-6xl px-6 pt-28 md:pt-36" aria-label="Breadcrumb">
+    <nav class="mx-auto max-w-6xl px-6 pt-28 md:pt-36" aria-label={t(locale, "common.breadcrumb")}>
       <ol class="flex items-center gap-2 text-sm text-muted">
         <li>
           <a href={localizeHref(locale, "/")} class="transition-colors hover:text-foreground">{t(locale, "common.home")}</a>

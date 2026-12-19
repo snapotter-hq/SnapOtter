@@ -1376,6 +1376,14 @@ export const hi: TranslationKeys = {
       nextPage: "अगला पेज",
       inputNotPreviewable: "इस फ़ाइल प्रकार के लिए प्रीव्यू उपलब्ध नहीं",
     },
+    "remove-gif-background": {
+      name: "GIF बैकग्राउंड हटाएं",
+      description: "एनिमेटेड GIF, WebP और APNG के लिए AI बैकग्राउंड रिमूवल",
+    },
+    "sign-pdf": {
+      name: "PDF हस्ताक्षर",
+      description: "हस्ताक्षर बनाएँ, टाइप करें या अपलोड करें और उसे PDF पर कहीं भी रखें",
+    },
   },
   toolSettings: {
     "alt-text": {

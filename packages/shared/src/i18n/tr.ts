@@ -1622,6 +1622,15 @@ export const tr: TranslationKeys = {
       nextPage: "Sonraki sayfa",
       inputNotPreviewable: "Bu dosya türü için önizleme kullanılamıyor",
     },
+    "remove-gif-background": {
+      name: "GIF Arka Plan Kaldır",
+      description: "Animasyonlu GIF, WebP ve APNG için AI destekli arka plan kaldırma",
+    },
+    "sign-pdf": {
+      name: "PDF İmzala",
+      description:
+        "Bir imza çizin, yazın veya yükleyin ve PDF üzerinde istediğiniz herhangi bir yere yerleştirin",
+    },
   },
   toolSettings: {
     "alt-text": {

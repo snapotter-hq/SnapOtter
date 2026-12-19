@@ -6,6 +6,13 @@
     "outputHash": "0adf1bc0e126",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "並非每一種 Acrobat 工作流程都能取代。當你需要自架的 PDF 處理、轉檔、OCR、壓縮、頁面操作與自動化時，SnapOtter 最為合適。Acrobat 仍是功能深厚的桌面與雲端文件平台。",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat 價格",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "d95671686632",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe 線上 PDF 編輯器",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "a91d6ab3f890",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "如果 PDF 就是全部工作，而且你希望處理過程留在每個人的裝置上，請選 BentoPDF。它是靜態檔案，架設起來輕巧得多，隱私方面的說法也比我們簡單。當 PDF 只是工作的一部分時，SnapOtter 較重的安裝才值得：同一台伺服器能處理圖片、影片、音訊與檔案轉換，可透過 REST API 接收工作，並在伺服器硬體上執行耗時的 OCR 或編碼工作，而不是占用瀏覽器分頁。",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "5a97a9a77461",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "瀏覽器內 PDF 工具",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "8170f88b4f9a",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "30b1aed0a1b7",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF 授權",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "c68b3db66262",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert 涵蓋廣、對 API 友善，很適合做轉檔。SnapOtter 能轉換影像、影片、音訊、PDF 與各種檔案格式，並加上壓縮、編輯、OCR、語音轉文字與本機流程管線。",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "1f9ad93bc98a",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "檔案轉換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "7273a6526ea5",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert 產品",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "95c9377e801f",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert 價格",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "24b4fcfdbf9b",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "你把檔案送到 CloudConvert 的雲端，等待轉換完成後再下載結果；通常還會透過託管 API 將它接入應用程式，並按每次轉換付費。",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "b25ec190b236",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "每個送到 API 的檔案都會離開你的網路，帳單也會隨用量增加。對於使用者上傳的檔案或內部文件，資料由第三方處理，你必須沿用他們的保留條款，而這些在隔離網路或地端部署環境中都行不通。",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "7bf2fcab5c92",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio 很適合快速轉檔與開發者 API 用途。SnapOtter 讓轉檔留在本機，並加上更廣的檔案處理：壓縮、編輯、OCR、語音轉文字、PDF 操作與可重複的流程管線。",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "c5374867ea3f",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "檔案轉換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "7273a6526ea5",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio 產品",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "3ba20e4f7ddb",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio 免費版限制",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "7705c7ec0953",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX 是專注的轉換器，能處理龐大的格式清單。SnapOtter 同樣能轉檔，並加上壓縮、編輯、遮蔽、OCR、轉錄與流程管線，因此當轉檔只是眾多步驟之一時，它更能派上用場。",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "27cc3011c64d",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "自架式轉換",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "fb6eccd039d4",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "b5141d3d19e9",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert 很適合橫跨多種類別的快速線上轉檔。SnapOtter 同樣涵蓋轉檔，並加上本機影像工具、影片／音訊工作流程、PDF、壓縮檔、檔案工具、API 與流程管線。",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "20c1445d3c50",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "檔案轉換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "7273a6526ea5",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert 產品",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "93834e50d8f1",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert 價格",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "f5af92aca546",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "如果你是開發者，要在自己的產品內從 HTML 產生發票或報表，請用 Gotenberg。它就是為此而打造，並在同一個請求中提供 PDF/A 與 PDF/UA 修復、簽署與表單填寫。SnapOtter 除了指令碼，也適合團隊：給人用的瀏覽器介面、給自動化用的 API，以及 Gotenberg 沒有涵蓋的圖片、影片與音訊工具。",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "dff0a938cc19",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "文件轉 PDF API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "f038fa5d40ef",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "30b1aed0a1b7",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg 文件",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "c9792b7b7c52",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF 擅長線上 PDF 任務。SnapOtter 把 PDF 工具與影像、影片、音訊及檔案工具結合在一起，因此同一套部署就能搞定一份合約、一段螢幕錄影，以及一次 Podcast 剪輯。",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "fbde17d0b580",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF 工具",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "ef42ba06b30d",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF 價格",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "e8430e2d3393",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "很多家用實驗室應該兩個都跑。IT-Tools 是小型靜態應用程式，一行 docker run 就能啟動，擅長文字輸入、文字輸出的工作。SnapOtter 的安裝大得多，目標是檔案：縮放照片、壓縮影片、合併 PDF、轉錄音訊。重疊之處很少，主要是 QR 碼，以及 JSON、YAML 與 CSV 轉換。",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "11ecb37e5427",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "開發者工具",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "f4cd2e7482cc",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "30b1aed0a1b7",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools 工具清單（來源）",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "b562438d8547",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert 涵蓋多種轉換類別，並透過 API2Convert 建立了 API 生態系。SnapOtter 專為私有部署而生，讓轉檔、壓縮、PDF 作業、音訊／影片處理與本機 AI 工具同處一套堆疊。",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "f456fc1144b0",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "檔案轉換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "7273a6526ea5",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert 產品",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "ebecd20aa156",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert 價格",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "e6f65ef7effe",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai 圍繞會議、筆記與協作而打造。SnapOtter 專注於本機語音轉文字，並涵蓋音訊工作流程的其餘部分：裁剪、正規化、降噪、格式轉換、影片字幕，以及影像、PDF 與檔案工具。",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "16fea024d565",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "轉錄",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "11b5c3b66fbb",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai 產品",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "9b1b4f5e5380",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai 價格",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "799dd0414e3e",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai 免費方案",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "467438711381",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "你上傳錄音或連接會議，Otter.ai 會在雲端進行轉錄，並依據你的方案將音訊與逐字稿儲存在它的伺服器上。",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "43786234b098",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "會議音訊通常充滿機密內容，而託管式轉錄服務會依你無法決定的條款處理並保留這些內容。對於受監管或敏感的對話，這不僅難以稽核，也無法離線運行。",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "a3b2399ebaeb",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg 專注做好一件事。SnapOtter 除了本機背景移除，還在同一次部署中提供壓縮、格式轉換、放大、OCR 以及完整工具目錄中的其他功能。",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "ace6f28390b1",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "背景移除",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "5c9b5646272e",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "45516d723c2d",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "你把圖片上傳到 remove.bg 或其 API，它會回傳去背後的圖片，並針對在伺服器上處理的每張圖片收取一點額度。",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "96f9d845d29b",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "背景移除會處理你最敏感的圖片：尚未發布的產品照、人像照、使用者上傳的檔案。把每張圖片送到按額度計費的雲端 API，等於讓第三方看見它們，而且當你正想批次處理數千張時，成本也會隨之攀升。",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "d56888eff1cc",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf 專注於 PDF，這正是許多人所需要的。SnapOtter 同樣涵蓋這個領域，提供合併、分割、壓縮、轉檔、遮蔽、OCR 等功能，並在同一套部署中加上影像、影片、音訊與檔案工作流程。",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "6bb673ce8648",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf 工具",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "012ed8e6f450",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf 價格",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "9c701179028d",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "如果只是壓縮單張圖片，並且想一邊看著每個編碼器設定如何改變結果，Squoosh 很難被超越，而且不需要安裝任何東西。當你有一整個資料夾的圖片、想每次都套用相同設定，或需要把壓縮當成管線中的一個步驟，與縮放、移除中繼資料和轉換並列，並透過 REST API 從指令碼呼叫時，SnapOtter 更合適。",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "0f19ba1905ad",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "圖片壓縮",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "5903a243bf02",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "30b1aed0a1b7",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh 應用程式",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "e58ee6b9417d",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "如果你只處理 PDF，Stirling-PDF 非常出色，在這方面也更深入，還有桌面用戶端，以及供 AI 助理使用的內建 MCP 伺服器，這些 SnapOtter 都沒有。如果你還需要縮放圖片、轉換影片、轉錄音訊或批次處理檔案，SnapOtter 可以在同一個部署中全部搞定，不必同時並用好幾個工具。",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "816062f398cc",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "自架式 PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "8f8fda60f4ca",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "888546d228c3",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF 文件",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "fbe037c462a3",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP 伺服器",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "5e2f0afac8c1",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "當任務就是影像壓縮時，TinyPNG 非常出色。SnapOtter 能壓縮 PNG、JPEG、WebP 與 AVIF，並進一步提供調整尺寸、裁切、轉檔、加浮水印、中繼資料工具，以及影片、音訊、PDF 與檔案工作流程。",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "9f9d9ea48d9a",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "圖片壓縮",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "5903a243bf02",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "你把圖片拖進 TinyPNG，或呼叫 Tinify API，它會在 Tinify 的伺服器上壓縮圖片，並把每張圖片計入每月配額。",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "b54f98a0ebfc",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "原始檔會被上傳到第三方進行壓縮，而免費配額讓你每月只能處理幾百張圖片。對於產品圖片，或任何畫面中出現人物或資料的內容，這可能是你不會想做的上傳。",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "0de25b8601e8",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "當你想要一個快速的瀏覽器工具、又不想安裝任何東西時，TinyWow 很方便。SnapOtter 則為權衡的另一端而生：私有部署、內部工作流程、可重複的流程管線，以及橫跨影像、影片、音訊、PDF 與檔案的本機處理。",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "343172ff76ca",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "託管式線上工具箱",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "8816690fdd43",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "164feffb8ba1",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow 工具",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "1d9bf991bd8a",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow 支援方案",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "eb3c56337b86",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow 檔案刪除政策",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "2166d2566afa",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "如果轉換就是你的工作，而且你希望它在每個人的裝置上執行，請選 VERT。它架設起來比較輕巧，介面正是為此而設計。影片是例外：VERT 的 FAQ 指出影片檔會上傳到它的伺服器，你也可以改為自行架設 vertd 常駐程式。SnapOtter 的每項工作都在你的伺服器上執行，包括影片，並把轉換與縮放、壓縮、遮蔽、OCR 及管線放在一起。",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "cc7180cdef13",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "檔案轉換",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "7273a6526ea5",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "30b1aed0a1b7",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT 常見問題",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "be750b3d11d0",
     "stale": false
   }
 }

@@ -88,6 +88,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   Format: "sidebar.cat.format",
   "AI Tools": "sidebar.cat.aiTools",
   "API reference": "sidebar.sec.apiReference",
+  "Error codes": "sidebar.sec.errorCodes",
   Project: "sidebar.sec.project",
   "REST API": "home.card.restApi",
   CLI: "sidebar.page.cli",
@@ -108,6 +109,7 @@ const SIDEBAR_KEY: Record<string, string> = {
   "What SnapOtter collects": "sidebar.guide.telemetry",
   "Supported Formats": "sidebar.guide.supportedFormats",
   "Hardware requirements": "sidebar.guide.hardware",
+  "Low-resource setups": "sidebar.guide.lowResource",
   "Docker tags": "sidebar.guide.dockerTags",
   "Developer guide": "sidebar.guide.developer",
   "Translation guide": "sidebar.guide.translations",
@@ -286,23 +288,23 @@ export default defineConfig({
     plugins: [
       sponsorAssetsPlugin(),
       pagefindPlugin({
-        btnPlaceholder: "Search",
-        placeholder: "Search tools, guides, and the API…",
-        emptyText: "No matches found. Try a different term or check the spelling.",
-        heading: "{{searchResult}} results",
+        btnPlaceholder: t("en", "search.btnPlaceholder"),
+        placeholder: t("en", "search.placeholder"),
+        emptyText: t("en", "search.emptyText"),
+        heading: t("en", "search.heading"),
         // Show a few sub-section matches per page so deep-linked headings surface.
         pageResultCount: 3,
         // Per-locale placeholders. No forceLanguage: Pagefind auto-detects per
         // <html lang> (VitePress sets it per locale) and langReload loads the
-        // right index on switch. Strings stay English until Plan 05 localizes them.
+        // right index on switch.
         locales: Object.fromEntries(
           NON_EN.map((l) => [
             l.code,
             {
-              btnPlaceholder: "Search",
-              placeholder: "Search tools, guides, and the API…",
-              emptyText: "No matches found. Try a different term or check the spelling.",
-              heading: "{{searchResult}} results",
+              btnPlaceholder: t(l.code, "search.btnPlaceholder"),
+              placeholder: t(l.code, "search.placeholder"),
+              emptyText: t(l.code, "search.emptyText"),
+              heading: t(l.code, "search.heading"),
               pageResultCount: 3,
             },
           ]),
@@ -365,6 +367,7 @@ Every tool has its own page at \`https://docs.snapotter.com/tools/<section>/<too
           dir: l.dir,
           link: `/${l.code}/`,
           themeConfig: {
+            ...themeLabels(l.code),
             nav: prefixLinks(localizeNav(buildBaseTheme().nav, l.code), l.code),
             sidebar: prefixLinks(localizeSidebar(buildBaseTheme().sidebar, l.code), l.code),
             editLink: {
@@ -378,12 +381,38 @@ Every tool has its own page at \`https://docs.snapotter.com/tools/<section>/<too
   },
 });
 
+// Labels the VitePress default theme prints itself (appearance toggle, mobile
+// menu, outline, doc pager, footer) unless themeConfig overrides them. Shared
+// by the root theme and every locale so none of the chrome falls back to English.
+function themeLabels(locale: string) {
+  return {
+    darkModeSwitchTitle: t(locale, "theme.darkModeSwitchTitle"),
+    lightModeSwitchTitle: t(locale, "theme.lightModeSwitchTitle"),
+    darkModeSwitchLabel: t(locale, "theme.darkModeSwitchLabel"),
+    sidebarMenuLabel: t(locale, "theme.sidebarMenuLabel"),
+    returnToTopLabel: t(locale, "theme.returnToTopLabel"),
+    langMenuLabel: t(locale, "theme.langMenuLabel"),
+    skipToContentLabel: t(locale, "theme.skipToContentLabel"),
+    lastUpdatedText: t(locale, "theme.lastUpdatedText"),
+    outlineTitle: t(locale, "theme.outlineTitle"),
+    docFooter: {
+      prev: t(locale, "theme.docFooterPrev"),
+      next: t(locale, "theme.docFooterNext"),
+    },
+    footer: {
+      message: t(locale, "theme.footerMessage"),
+      copyright: t(locale, "theme.footerCopyright"),
+    },
+  };
+}
+
 // Function declaration (hoisted) so defineConfig above can call it while the
 // nav/sidebar/footer tree stays defined once. Root uses it verbatim; each locale
 // gets a /<locale>-prefixed copy of nav + sidebar via prefixLinks().
 function buildBaseTheme() {
   return {
     logo: "/logo.png",
+    ...themeLabels("en"),
 
     nav: [
       // No "Home" item: the logo already links home, and dropping it keeps the
@@ -705,13 +734,6 @@ function buildBaseTheme() {
         items: [{ text: "Changelog", link: "/changelog" }],
       },
     ],
-
-    footer: {
-      message:
-        'Released under the <a href="https://github.com/snapotter-hq/snapotter/blob/main/LICENSE">AGPLv3 License</a>.',
-      copyright:
-        'AI-friendly docs available at <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
-    },
 
     socialLinks: [
       { icon: "github", link: "https://github.com/snapotter-hq/snapotter" },

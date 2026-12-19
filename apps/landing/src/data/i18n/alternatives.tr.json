@@ -6,6 +6,13 @@
     "outputHash": "7b234a419b37",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF araçları",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "3d2022e3d077",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "Her Acrobat iş akışı için değil. SnapOtter, kendi sunucunuzda barındırılan PDF işleme, dönüştürme, OCR, sıkıştırma, sayfa işlemleri ve otomasyona ihtiyaç duyduğunuzda en iyisidir. Acrobat, derin bir masaüstü ve bulut belge platformu olmaya devam eder.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat fiyatlandırması",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "9bdb3ce5162e",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe çevrimiçi PDF düzenleyici",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "b4805cd55e65",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "Tüm iş PDF'lerse ve işlemin her kişinin kendi cihazında kalmasını istiyorsanız BentoPDF'yi seçin. Statik dosyalardan oluştuğu için barındırması çok daha hafiftir ve gizlilik anlatısı bizimkinden daha sadedir. SnapOtter'ın daha ağır kurulumu, PDF'ler işin yalnızca bir parçası olduğunda karşılığını verir: aynı sunucu görüntü, video, ses ve dosya dönüştürmeyi yönetir, işleri REST API üzerinden alır ve uzun OCR veya kodlama işlerini bir tarayıcı sekmesi yerine sunucu donanımında çalıştırır.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "9a0dc02afbb8",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "Tarayıcı içi PDF araçları",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "fd56668b0a4a",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "3ac53b6cddee",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF lisanslama",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "46b66a9eeff3",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert, dönüştürme için geniş kapsamlı ve API dostudur. SnapOtter; görüntü, video, ses, PDF ve dosya biçimleri arasında dönüştürme yapar, ardından sıkıştırma, düzenleme, OCR, transkripsiyon ve yerel iş hatları ekler.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "43016ef67369",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "Dosya dönüştürme",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2637561aaead",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert ürünü",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "1bdf102babf9",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert fiyatlandırması",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "770ec33d9b54",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "Dosyaları CloudConvert'in bulutuna gönderir, dönüştürmeyi bekler ve sonucu indirirsiniz; çoğu zaman bunu barındırılan API üzerinden bir uygulamaya bağlar ve dönüştürme başına ödeme yaparsınız.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "e731704e66de",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "API'ye ulaşan her dosya ağınızdan çıkar ve fatura hacimle birlikte büyür. Kullanıcı yüklemeleri veya dahili belgeler için verilerinizi üçüncü bir taraf işler ve onların saklama koşullarını devralırsınız; bunların hiçbiri hava boşluklu veya kendi sunucunuzda barındırılan bir kurulumda işe yaramaz.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "5720afed6999",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio; hızlı dönüştürmeler ve geliştirici API kullanımı için kullanışlıdır. SnapOtter, dönüştürmeyi yerel tutar ve daha geniş dosya işleme ekler: sıkıştırma, düzenleme, OCR, transkripsiyon, PDF işlemleri ve tekrarlanabilir iş hatları.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "20fb961e9b26",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "Dosya dönüştürme",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2637561aaead",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio ürünü",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "ae5020ea7d15",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio ücretsiz katman sınırları",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "f56d6c891074",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX, odaklı bir dönüştürücüdür ve çok uzun bir biçim listesini kaldırır. SnapOtter da dönüştürür, ardından sıkıştırma, düzenleme, sansürleme, OCR, transkripsiyon ve iş hatları ekler; böylece dönüştürme birçok adımdan yalnızca biri olduğunda uygun düşer.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "413684ecdfe3",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "Kendi sunucunuzda barındırılan dönüştürme",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "bc55f0d15141",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "00e9738b77c7",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert, birçok kategoride hızlı çevrimiçi dönüştürmeler için kullanışlıdır. SnapOtter da dönüştürmeyi kapsar, ardından yerel görüntü araçları, video/ses iş akışları, PDF'ler, arşivler, dosya araçları, API'ler ve iş hatları ekler.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "89c02b762ba0",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "Dosya dönüştürme",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2637561aaead",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert ürünü",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "be40ab7b1df4",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert fiyatlandırması",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "344d00e8ff6b",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "Kendi ürününüzün içinde HTML'den fatura veya rapor üreten bir geliştiriciyseniz Gotenberg'i kullanın. Tam olarak bunun için tasarlanmıştır; aynı istekte PDF/A ve PDF/UA düzeltme, imzalama ve form doldurma da sunar. SnapOtter, betiklerin yanı sıra ekiplere de uygundur: insanlar için tarayıcı arayüzü, otomasyon için API ve Gotenberg'in kapsamadığı görüntü, video ve ses araçları.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "b010a6312f1b",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "Belgeden PDF'ye API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "a79bf387f2cb",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "3ac53b6cddee",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg belgeleri",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "bef62653e956",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF, çevrimiçi PDF işlerinde güçlüdür. SnapOtter, PDF araçlarını görüntü, video, ses ve dosya araçlarıyla birleştirir; böylece aynı kurulum bir sözleşmeyi, bir ekran kaydını ve bir podcast düzenlemesini kaldırabilir.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "f9fa45bdc71a",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF araçları",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "3d2022e3d077",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF araçları",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "db80db6c9c53",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF fiyatlandırması",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "392aacf01e3a",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "Pek çok home lab ikisini birden çalıştırmalı. IT-Tools küçük, statik bir uygulamadır, tek bir docker run yeter ve metin girip metin çıkan işlerde harikadır. SnapOtter çok daha büyük bir kurulumdur ve dosyalara yöneliktir: fotoğrafları yeniden boyutlandırma, videoyu sıkıştırma, PDF'leri birleştirme, sesi yazıya dökme. Örtüşme küçüktür, çoğunlukla QR kodları ile JSON, YAML ve CSV dönüştürme.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "d5e1677b0361",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "Geliştirici araçları",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "4adf5e35236d",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "3ac53b6cddee",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools araç listesi (kaynak)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "e597760a5015",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert, birçok dönüştürme kategorisini kapsar ve API2Convert aracılığıyla bir API ekosistemine sahiptir. SnapOtter ise dönüştürme, sıkıştırma, PDF işleri, ses/video işleme ve yerel yapay zekâ araçlarının tek bir yığında yer aldığı özel kurulumlar için tasarlanmıştır.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "3bbf9975f81d",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "Dosya dönüştürme",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2637561aaead",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert ürünü",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "17bac369b115",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert fiyatlandırması",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "7de0c5db3959",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai; toplantılar, notlar ve iş birliği etrafında kurulmuştur. SnapOtter ise yerel konuşmadan metne dönüştürmeye ve bir ses iş akışının geri kalanına odaklanır: kırpma, normalleştirme, gürültü azaltma, biçim dönüştürme, video altyazıları, görüntü, PDF ve dosya araçları.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "b081ddf8c051",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "Transkripsiyon",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "80f51ae5b610",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai ürünü",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "3acfa7f9051e",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai fiyatlandırması",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "9b6c323dd1bf",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai ücretsiz planı",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "82395a806b0e",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "Bir kaydı yükler veya bir toplantıya bağlanırsınız; Otter.ai bunu bulutta yazıya döker ve sesi ve metni planınıza göre kendi sunucularında saklar.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "0d4c4a57668b",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "Toplantı sesi gizli içerikle doludur ve barındırılan bir transkripsiyon aracı bunu sizin belirlemediğiniz koşullar altında işler ve saklar. Düzenlemeye tabi veya hassas görüşmeler için bu, denetlenmesi zor ve çevrimdışı çalıştırılması imkansız bir durumdur.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "221ebb088d8e",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg tek bir işe odaklanır ve onu iyi yapar. SnapOtter yerel arka plan kaldırma işlemini çalıştırır, ardından tek bir kurulumda sıkıştırma, dönüştürme, büyütme, OCR ve kataloğun geri kalanını da ekler.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "d7f1bdc1ca86",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "Arka plan kaldırma",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "02d5269d63e6",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "229fe3d390d8",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "Arka planı kaldırmak için bir görüntüyü remove.bg'ye veya API'sine yüklersiniz, size arka planı kaldırılmış bir görüntü döndürür ve kendi sunucularında işlenen her görüntü için bir kredi ücretlendirir.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "1b3fe1435168",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "Arka plan kaldırma en hassas görüntüleriniz üzerinde çalışır: yayınlanmamış ürün fotoğrafları, portreler, kullanıcı yüklemeleri. Her birini kredi başına ödeme yapılan bulut API'sine göndermek üçüncü bir tarafın onları görmesi anlamına gelir ve maliyet tam da binlerce dosyayı toplu işlemek istediğinizde yükselir.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "bb97e41ea49e",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf, PDF'lere odaklanır ve pek çok kişinin ihtiyacı da tam olarak budur. SnapOtter bu alanı birleştirme, bölme, sıkıştırma, dönüştürme, sansürleme, OCR ve daha fazlasıyla kapsar, ardından aynı kuruluma görüntü, video, ses ve dosya iş akışlarını ekler.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "9a728ec43345",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF araçları",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "3d2022e3d077",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf araçları",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "a820fb4a4756",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf fiyatlandırması",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "499da645d40c",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "Tek bir görüntüyü, her codec ayarının sonucu nasıl değiştirdiğini izleyerek sıkıştırmak için Squoosh'u geçmek zordur ve kurulacak bir şey yoktur. SnapOtter, elinizde bir klasör dolusu görüntü olduğunda, her seferinde aynı ayarları istediğinizde veya sıkıştırmaya yeniden boyutlandırma, meta veri temizleme ve dönüştürmenin yanında, REST API üzerinden bir betikle çağrılan bir pipeline adımı olarak ihtiyaç duyduğunuzda uygundur.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "256f8bf252ed",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "Görüntü sıkıştırma",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "a4eaa6cefedf",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "3ac53b6cddee",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh uygulaması",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "43b7189cfffe",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "Yalnızca PDF'lerle çalışıyorsanız Stirling-PDF mükemmeldir ve bu alanda daha derindir; masaüstü istemcisi ile yapay zeka asistanları için SnapOtter'da bulunmayan yerleşik bir MCP sunucusu sunar. Görüntü yeniden boyutlandırıyor, video dönüştürüyor, ses yazıya döküyor veya dosyaları toplu işliyorsanız, SnapOtter bunların hepsini birkaç aracı yan yana çalıştırmak yerine tek bir dağıtımda halleder.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "19b65f50df42",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "Kendi sunucunuzda barındırılan PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "7f2bc069fb0f",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "96e65ee6633d",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF belgeleri",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "c54ed7a5933e",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP sunucusu",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "15485795af29",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG, iş görüntü sıkıştırma olduğunda mükemmeldir. SnapOtter; PNG, JPEG, WebP ve AVIF sıkıştırır, ardından yeniden boyutlandırma, kırpma, dönüştürme, filigran ekleme, meta veri araçları, video, ses, PDF ve dosya iş akışlarıyla devam eder.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "eb820199f0d4",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "Görüntü sıkıştırma",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "a4eaa6cefedf",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "Görüntüleri TinyPNG'ye bırakır veya Tinify API'sini çağırırsınız; TinyPNG bunları Tinify sunucularında sıkıştırır ve her birini aylık kotadan düşer.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "3b01f0c0abd7",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "Orijinaller sıkıştırılmak üzere üçüncü bir tarafa yüklenir ve ücretsiz kota sizi ayda birkaç yüz görüntüyle sınırlar. Ürün görselleri ya da içinde insan veya veri bulunan herhangi bir şey söz konusu olduğunda, bu yapmak istemeyebileceğiniz bir yüklemedir.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "b84347d7d33c",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow, hızlı bir tarayıcı aracı istediğinizde ve hiçbir şey kurmak istemediğinizde kullanışlıdır. SnapOtter bu dengenin diğer tarafı için tasarlanmıştır: özel kurulumlar, dahili iş akışları, tekrarlanabilir iş hatları ve görüntü, video, ses, PDF ile dosyalar arasında yerel dosya işleme.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "2f30c57f3b5e",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "Barındırılan çevrimiçi araç kutusu",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "49873a2aaeba",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "6d3db6aaeea7",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow araçları",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "19211db0b940",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow destek planları",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "b3393206c759",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow dosya silme politikası",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "b04c61d34117",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "İş dönüştürmeyse ve her kişinin kendi cihazında çalışmasını tercih ediyorsanız VERT'i seçin. Barındırması daha hafiftir ve arayüzü tam da bunun için tasarlanmıştır. İstisna videodur: VERT'in SSS sayfası video dosyalarının kendi sunucusuna yüklendiğini söyler; onun yerine kendi vertd arka plan sürecinizi barındırabilirsiniz. SnapOtter, video dahil her işi sunucunuzda çalıştırır ve dönüştürmeyi yeniden boyutlandırma, sıkıştırma, karartma, OCR ve pipeline'ların yanına koyar.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "d214092e6ceb",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "Dosya dönüştürme",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2637561aaead",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "3ac53b6cddee",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT SSS",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "ef4c65f06789",
     "stale": false
   }
 }

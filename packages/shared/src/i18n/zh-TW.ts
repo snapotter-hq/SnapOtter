@@ -1322,6 +1322,14 @@ export const zhTW: TranslationKeys = {
       nextPage: "下一頁",
       inputNotPreviewable: "此檔案類型無法預覽",
     },
+    "remove-gif-background": {
+      name: "移除 GIF 背景",
+      description: "動態 GIF、WebP 和 APNG 的 AI 去背",
+    },
+    "sign-pdf": {
+      name: "簽署 PDF",
+      description: "繪製、輸入或上傳簽名，並將其放置在 PDF 的任何位置",
+    },
   },
   toolSettings: {
     "alt-text": {

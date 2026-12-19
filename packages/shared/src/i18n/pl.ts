@@ -1613,6 +1613,14 @@ export const pl: TranslationKeys = {
       nextPage: "Następna strona",
       inputNotPreviewable: "Podgląd niedostępny dla tego typu pliku",
     },
+    "remove-gif-background": {
+      name: "Usuwanie tła z GIF",
+      description: "Usuwanie tła za pomocą AI dla animowanych plików GIF, WebP i APNG",
+    },
+    "sign-pdf": {
+      name: "Podpisz PDF",
+      description: "Rysuj, wpisz lub prześlij podpis i umieść go w dowolnym miejscu dokumentu PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

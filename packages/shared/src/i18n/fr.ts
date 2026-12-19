@@ -1628,6 +1628,15 @@ export const fr: TranslationKeys = {
       nextPage: "Page suivante",
       inputNotPreviewable: "Aperçu non disponible pour ce type de fichier",
     },
+    "remove-gif-background": {
+      name: "Supprimer l'arrière-plan d'un GIF",
+      description: "Suppression d'arrière-plan par IA pour les GIF animés, WebP et APNG",
+    },
+    "sign-pdf": {
+      name: "Signer un PDF",
+      description:
+        "Dessinez, saisissez ou importez une signature et placez-la n'importe où sur un PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

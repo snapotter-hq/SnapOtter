@@ -1,5 +1,7 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { t } from "@/i18n";
+
 interface Props {
   // Canonical single-container command. Keep in sync with HeroQuickstart.astro,
   // DOCKERHUB.md, README.md, and apps/docs/guide/getting-started.md.
@@ -10,19 +12,23 @@ interface Props {
   curlLabel?: string;
   // Where this block sits, for the docker-copy CTA event (lib/cta-tracking.ts).
   ctaLocation?: string;
+  locale?: string;
 }
 const {
   docker,
   curl,
-  dockerLabel = "Self-host in one command",
-  curlLabel = "Process a file over the REST API",
+  dockerLabel,
+  curlLabel,
   ctaLocation = "quickstart-block",
+  locale = "en",
 } = Astro.props;
+const resolvedDockerLabel = dockerLabel ?? t(locale, "home.quickstart.label");
+const resolvedCurlLabel = curlLabel ?? t(locale, "quickstart.curlLabel");
 
 // Only the Docker command is an install CTA; the curl example is reference.
 const blocks: Array<{ label: string; code: string; cta?: string }> = [
-  ...(docker ? [{ label: dockerLabel, code: docker, cta: "docker-copy" }] : []),
-  ...(curl ? [{ label: curlLabel, code: curl }] : []),
+  ...(docker ? [{ label: resolvedDockerLabel, code: docker, cta: "docker-copy" }] : []),
+  ...(curl ? [{ label: resolvedCurlLabel, code: curl }] : []),
 ];
 ---
 
@@ -38,8 +44,8 @@ const blocks: Array<{ label: string; code: string; cta?: string }> = [
         data-copy={b.code}
         data-cta={b.cta}
         data-cta-location={b.cta ? ctaLocation : undefined}
-        aria-label="Copy this command to your clipboard"
-        title="Click to copy"
+        aria-label={t(locale, "quickstart.copyAria")}
+        title={t(locale, "quickstart.copyTitle")}
       >
         <span class="shrink-0 select-none font-bold text-terminal-green">$</span>
         <span dir="ltr" class="min-w-0 flex-1 overflow-x-auto">
@@ -49,7 +55,7 @@ const blocks: Array<{ label: string; code: string; cta?: string }> = [
           <svg class="copy-idle h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           <svg class="copy-done hidden h-4 w-4 text-terminal-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
         </span>
-        <span class="copy-toast pointer-events-none absolute -top-7 end-3 rounded-md bg-foreground px-2 py-0.5 font-body text-[0.6875rem] font-semibold text-white opacity-0 transition-opacity">Copied</span>
+        <span class="copy-toast pointer-events-none absolute -top-7 end-3 rounded-md bg-foreground px-2 py-0.5 font-body text-[0.6875rem] font-semibold text-white opacity-0 transition-opacity">{t(locale, "home.quickstart.copied")}</span>
       </button>
     </div>
   ))}

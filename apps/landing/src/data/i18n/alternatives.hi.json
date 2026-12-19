@@ -6,6 +6,13 @@
     "outputHash": "ef35b4df1c4a",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF टूल्स",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "1bff01416a65",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "हर Acrobat वर्कफ़्लो के लिए नहीं। SnapOtter तब सबसे बढ़िया है जब आपको सेल्फ-होस्टेड PDF प्रोसेसिंग, कन्वर्ज़न, OCR, कंप्रेशन, पेज ऑपरेशन और ऑटोमेशन चाहिए। Acrobat एक गहरा डेस्कटॉप और क्लाउड दस्तावेज़ प्लेटफ़ॉर्म बना रहता है।",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat मूल्य निर्धारण",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "cb6000adb08d",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe ऑनलाइन PDF एडिटर",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "e29f435ac2f4",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "अगर पूरा काम PDF का है और आप चाहते हैं कि प्रोसेसिंग हर व्यक्ति के डिवाइस पर ही रहे, तो BentoPDF चुनें। इसे होस्ट करना कहीं हल्का है, क्योंकि यह स्टैटिक फ़ाइलें हैं, और इसकी गोपनीयता की कहानी हमारी से सरल है। SnapOtter का भारी इंस्टॉल तब सार्थक होता है जब PDF सिर्फ़ काम का एक हिस्सा हो: वही सर्वर इमेज, वीडियो, ऑडियो और फ़ाइल कन्वर्ज़न संभालता है, REST API से जॉब लेता है, और लंबे OCR या एन्कोड जॉब को ब्राउज़र टैब की जगह सर्वर हार्डवेयर पर चलाता है।",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "bfccd8aff889",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "ब्राउज़र में PDF टूल्स",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "d21a0592aa0e",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "cc0be9bceb76",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF लाइसेंसिंग",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "2a62d8b44d8d",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert कन्वर्ज़न के लिए व्यापक और API-अनुकूल है। SnapOtter इमेज, वीडियो, ऑडियो, PDF और फ़ाइल फ़ॉर्मैट में कन्वर्ट करता है, फिर कंप्रेशन, एडिटिंग, OCR, ट्रांसक्रिप्शन और लोकल पाइपलाइनें जोड़ता है।",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "e53e8676a370",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "फ़ाइल कन्वर्ज़न",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "138a69f99180",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert प्रोडक्ट",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "7a0508538dce",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert मूल्य निर्धारण",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "76a371d14daf",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "आप फ़ाइलें CloudConvert के क्लाउड पर भेजते हैं, कन्वर्ज़न का इंतज़ार करते हैं और नतीजा डाउनलोड करते हैं, अक्सर इसे होस्टेड API के ज़रिए किसी ऐप से जोड़ते हैं और हर कन्वर्ज़न के लिए भुगतान करते हैं।",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "b27128a6c398",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "API तक पहुँचने वाली हर फ़ाइल आपका नेटवर्क छोड़ती है, और बिल वॉल्यूम के साथ बढ़ता है। यूज़र अपलोड या आंतरिक दस्तावेज़ों के लिए, आपका डेटा कोई थर्ड पार्टी संभालता है और आपको उनकी रिटेंशन शर्तें अपनानी पड़ती हैं, जिनमें से कुछ भी एयर-गैप्ड या ऑन-प्रिम सेटअप में काम नहीं करता।",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "48836e9c5aad",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "झटपट कन्वर्ज़न और डेवलपर API उपयोग के लिए Convertio सुविधाजनक है। SnapOtter कन्वर्ज़न को लोकल रखता है और व्यापक फ़ाइल प्रोसेसिंग जोड़ता है: कंप्रेशन, एडिटिंग, OCR, ट्रांसक्रिप्शन, PDF ऑपरेशन और दोहराए जाने योग्य पाइपलाइनें।",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "63d83dc3c727",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "फ़ाइल कन्वर्ज़न",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "138a69f99180",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio प्रोडक्ट",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "8975478f9f9d",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio मुफ़्त टियर की सीमाएँ",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "60422786b8d5",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX एक केंद्रित कन्वर्टर है और फ़ॉर्मैट की एक बड़ी सूची संभालता है। SnapOtter भी कन्वर्ट करता है, फिर कंप्रेशन, एडिटिंग, रिडैक्शन, OCR, ट्रांसक्रिप्शन और पाइपलाइनें जोड़ता है, इसलिए जब कन्वर्ज़न कई चरणों में से एक हो, तब यह फ़िट बैठता है।",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "8193359c6069",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "सेल्फ-होस्टेड कन्वर्ज़न",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "135ab88ebf40",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "4a3daa901d0a",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "कई श्रेणियों में झटपट ऑनलाइन कन्वर्ज़न के लिए FreeConvert उपयोगी है। SnapOtter भी कन्वर्ज़न कवर करता है, फिर लोकल इमेज टूल, वीडियो/ऑडियो वर्कफ़्लो, PDF, आर्काइव, फ़ाइल टूल, API और पाइपलाइनें जोड़ता है।",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "d72fa6476cbf",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "फ़ाइल कन्वर्ज़न",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "138a69f99180",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert प्रोडक्ट",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "50c6740a8512",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert मूल्य निर्धारण",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "f513d1a215ac",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "अगर आप डेवलपर हैं और अपने प्रोडक्ट के अंदर HTML से इनवॉइस या रिपोर्ट बनाते हैं, तो Gotenberg इस्तेमाल करें। यह इसी के लिए बना है, उसी अनुरोध में PDF/A और PDF/UA रेमेडिएशन, साइनिंग और फ़ॉर्म भरने के साथ। SnapOtter स्क्रिप्ट के साथ टीमों के लिए भी ठीक है: लोगों के लिए ब्राउज़र UI, ऑटोमेशन के लिए API, और इमेज, वीडियो व ऑडियो टूल्स जिन्हें Gotenberg कवर नहीं करता।",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "83d8bbab50fa",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "दस्तावेज़-से-PDF API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "0182b796d4b5",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "cc0be9bceb76",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg दस्तावेज़",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "a8a400e48f59",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF ऑनलाइन PDF कामों के लिए मज़बूत है। SnapOtter PDF टूल को इमेज, वीडियो, ऑडियो और फ़ाइल टूल के साथ जोड़ता है, ताकि एक ही डिप्लॉयमेंट एक कॉन्ट्रैक्ट, एक स्क्रीन रिकॉर्डिंग और एक पॉडकास्ट एडिट संभाल सके।",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "9fdfa6045330",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF टूल्स",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "1bff01416a65",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF टूल्स",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "c0b4faf619d4",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF मूल्य निर्धारण",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "90e5c010752b",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "कई होमलैब में दोनों चलने चाहिए। IT-Tools एक छोटा स्टैटिक ऐप है, बस एक docker run, और टेक्स्ट-इन, टेक्स्ट-आउट वाले कामों में बढ़िया है। SnapOtter फ़ाइलों के लिए बना कहीं बड़ा इंस्टॉल है: फ़ोटो का आकार बदलना, वीडियो कंप्रेस करना, PDF मर्ज करना, ऑडियो ट्रांसक्राइब करना। समानता कम है, ज़्यादातर QR कोड और JSON, YAML व CSV कन्वर्ज़न में।",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "9d95c3d6e641",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "डेवलपर उपयोगिताएँ",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "9076f9ef113a",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "cc0be9bceb76",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools टूल सूची (स्रोत)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "65cb2df3042a",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert कई कन्वर्ज़न श्रेणियाँ कवर करता है और API2Convert के ज़रिए इसका एक API इकोसिस्टम है। SnapOtter उन निजी डिप्लॉयमेंट के लिए बना है जहाँ कन्वर्ज़न, कंप्रेशन, PDF काम, ऑडियो/वीडियो प्रोसेसिंग और लोकल AI टूल एक ही स्टैक में हों।",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "640152ba7949",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "फ़ाइल कन्वर्ज़न",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "138a69f99180",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert प्रोडक्ट",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "d7563f87e91d",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert मूल्य निर्धारण",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "dd825c342840",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai मीटिंग, नोट्स और सहयोग के इर्द-गिर्द बना है। SnapOtter लोकल स्पीच-टू-टेक्स्ट के साथ-साथ बाकी ऑडियो वर्कफ़्लो पर केंद्रित है: ट्रिम, नॉर्मलाइज़, नॉइज़ रिडक्शन, फ़ॉर्मैट कन्वर्ज़न, वीडियो सबटाइटल, इमेज, PDF और फ़ाइल टूल।",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "99f08c609fc5",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "ट्रांसक्रिप्शन",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "11abd09b593b",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai प्रोडक्ट",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "87948035e8ec",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai मूल्य निर्धारण",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "0494b87e7b0d",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai मुफ़्त प्लान",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "56038efa5642",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "आप एक रिकॉर्डिंग अपलोड करते हैं या मीटिंग कनेक्ट करते हैं, और Otter.ai उसे क्लाउड में ट्रांसक्राइब करता है, ऑडियो और ट्रांसक्रिप्ट को आपके प्लान के तहत अपने सर्वर पर संग्रहीत करता है।",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "904a9162415c",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "मीटिंग का ऑडियो गोपनीय सामग्री से भरा होता है, और होस्टेड ट्रांसक्राइबर उसे उन शर्तों के तहत प्रोसेस और रिटेन करता है जो आप तय नहीं करते। विनियमित या संवेदनशील बातचीत के लिए, इसे ऑडिट करना मुश्किल है और ऑफ़लाइन चलाना असंभव है।",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "e61e1743755e",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg एक ही काम पर ध्यान देता है और उसे बखूबी करता है। SnapOtter लोकल बैकग्राउंड रिमूवल चलाता है, और फिर एक ही डिप्लॉयमेंट में कंप्रेशन, कन्वर्ज़न, अपस्केलिंग, OCR और बाकी पूरा कैटलॉग जोड़ देता है।",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "6950710190ef",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "बैकग्राउंड रिमूवल",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "ff31324c5794",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "2d0c2e929490",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "आप remove.bg या उसके API पर एक इमेज अपलोड करते हैं, और यह कटआउट लौटाता है, अपने सर्वर पर प्रोसेस हुई हर इमेज के बदले एक क्रेडिट का शुल्क लेता है।",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "35aac87419c5",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "बैकग्राउंड रिमूवल आपकी सबसे संवेदनशील इमेज पर चलता है: रिलीज़ न हुई प्रोडक्ट तस्वीरें, हेडशॉट, यूज़र अपलोड। हर एक को प्रति-क्रेडिट क्लाउड API पर भेजने का मतलब है कि कोई थर्ड पार्टी उन्हें देखता है, और लागत ठीक तब बढ़ती है जब आप हज़ारों को बैच में करना चाहते हैं।",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "e6a58565d734",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf का ध्यान PDF पर है, और यही कई लोगों को चाहिए भी होता है। SnapOtter इस दायरे को मर्ज, स्प्लिट, कंप्रेस, कन्वर्ट, रिडैक्ट, OCR और बहुत कुछ के साथ कवर करता है, फिर उसी डिप्लॉयमेंट में इमेज, वीडियो, ऑडियो और फ़ाइल वर्कफ़्लो भी जोड़ देता है।",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "76cddd5ad889",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF टूल्स",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "1bff01416a65",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf टूल्स",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "44bd53d3adbd",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf मूल्य निर्धारण",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "62ffe67d6e8c",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "एक इमेज को निचोड़ने के लिए, जब आप हर कोडेक सेटिंग का असर देखना चाहते हों, Squoosh को हराना मुश्किल है, और कुछ इंस्टॉल भी नहीं करना पड़ता। SnapOtter तब ठीक बैठता है जब आपके पास इमेज का पूरा फ़ोल्डर हो, हर बार वही सेटिंग्स चाहिए हों, या कंप्रेशन को रीसाइज़िंग, मेटाडेटा हटाने और कन्वर्ज़न के साथ पाइपलाइन के एक चरण के रूप में चाहिए हो, जिसे स्क्रिप्ट से REST API के ज़रिए बुलाया जाए।",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "5386fcf337a1",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "इमेज कंप्रेशन",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "fd3c65417cac",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "cc0be9bceb76",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh ऐप",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "c17bba157c29",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "अगर आप सिर्फ़ PDF के साथ काम करते हैं, तो Stirling-PDF बेहतरीन है और PDF में ज़्यादा गहराई तक जाता है, इसमें डेस्कटॉप क्लाइंट और AI असिस्टेंट के लिए बिल्ट-इन MCP सर्वर है जो SnapOtter में नहीं है। अगर आप इमेज का आकार बदलते हैं, वीडियो कन्वर्ट करते हैं, ऑडियो ट्रांसक्राइब करते हैं या फ़ाइलों की बैच प्रोसेसिंग करते हैं, तो SnapOtter यह सब एक ही डिप्लॉयमेंट में संभाल लेता है, कई टूल साथ-साथ चलाने की ज़रूरत नहीं पड़ती।",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "a1e861f17068",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "सेल्फ-होस्टेड PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "d6a1b9755202",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "f3111d8e574a",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF दस्तावेज़",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "62f01849f22f",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP सर्वर",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "aa2d3244d564",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "जब काम इमेज कंप्रेशन का हो, तो TinyPNG बेहतरीन है। SnapOtter PNG, JPEG, WebP और AVIF को कंप्रेस करता है, फिर रिसाइज़, क्रॉप, कन्वर्ज़न, वॉटरमार्किंग, मेटाडेटा टूल, वीडियो, ऑडियो, PDF और फ़ाइल वर्कफ़्लो के साथ आगे बढ़ता है।",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "be936c28a5a5",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "इमेज कंप्रेशन",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "fd3c65417cac",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "आप इमेज को TinyPNG में डालते हैं या Tinify API कॉल करते हैं, और वह उन्हें Tinify के सर्वर पर कंप्रेस करता है, और हर इमेज मासिक कोटा में गिनी जाती है।",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "d25cde8b1e39",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "कंप्रेस करने के लिए ओरिजिनल फ़ाइलें किसी थर्ड पार्टी पर अपलोड होती हैं, और मुफ़्त कोटा आपको महीने में कुछ सौ इमेज तक सीमित करता है। प्रोडक्ट की तस्वीरों या ऐसी किसी भी इमेज के लिए जिसमें लोग या डेटा दिखे, यह ऐसा अपलोड है जो आप शायद नहीं करना चाहेंगे।",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "55fb743cef2f",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "जब आपको एक झटपट ब्राउज़र टूल चाहिए और कुछ भी इंस्टॉल नहीं करना, तो TinyWow सुविधाजनक है। SnapOtter इस समझौते के दूसरे पहलू के लिए बना है: निजी डिप्लॉयमेंट, आंतरिक वर्कफ़्लो, दोहराए जाने योग्य पाइपलाइनें और इमेज, वीडियो, ऑडियो, PDF तथा फ़ाइलों में लोकल फ़ाइल प्रोसेसिंग।",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "658af326e631",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "होस्टेड ऑनलाइन टूलबॉक्स",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "1b310c6d3b84",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "9d07075e2235",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow टूल्स",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "845099a1c064",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow सहायता प्लान",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "246241944df2",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow फ़ाइल हटाने की नीति",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "4f4b50af7299",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "अगर काम कन्वर्ज़न का है और आप चाहते हैं कि वह हर व्यक्ति के अपने डिवाइस पर चले, तो VERT चुनें। इसे होस्ट करना हल्का है और इसका इंटरफ़ेस ठीक इसी के लिए बना है। वीडियो अपवाद है: VERT के FAQ के अनुसार वीडियो फ़ाइलें उसके सर्वर पर अपलोड होती हैं, और आप चाहें तो अपना vertd डेमन होस्ट कर सकते हैं। SnapOtter हर जॉब आपके सर्वर पर चलाता है, वीडियो समेत, और कन्वर्ज़न को रीसाइज़िंग, कंप्रेशन, रिडैक्शन, OCR और पाइपलाइन के साथ रखता है।",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "481521df5a23",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "फ़ाइल कन्वर्ज़न",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "138a69f99180",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "cc0be9bceb76",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT FAQ",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "58c92faa8871",
     "stale": false
   }
 }
