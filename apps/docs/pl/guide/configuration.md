@@ -1,8 +1,8 @@
 ---
 description: "Wszystkie zmienne środowiskowe SnapOtter wraz z wartościami domyślnymi. Konfiguracja uwierzytelniania, przechowywania danych, modeli AI, analityki i nie tylko."
-i18n_source_hash: 7028f9d1be7e
+i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: 793e14760432
+i18n_output_hash: 852d17c5cfb4
 i18n_hash_version: 2
 ---
 
@@ -132,6 +132,7 @@ Uwaga dotycząca telemetrii: tryb wbudowany dziedziczy domyślne ustawienie anal
 | `MAX_PDF_PAGES` | `0` (bez limitu) | Maksymalna liczba stron PDF przy konwersji PDF na obraz. Ustawienie 0 oznacza brak limitu. |
 | `MAX_VIDEO_DURATION_S` | `0` (bez limitu) | Najdłuższy film, jaki przyjmują narzędzia wideo, w sekundach. Dłuższe pliki są odrzucane przed przetwarzaniem, a błąd zawiera czas trwania i limit. Ustawienie 0 oznacza brak limitu. |
 | `MAX_AUDIO_DURATION_S` | `0` (bez limitu) | To samo, dla narzędzi audio. |
+| `STEM_MAX_DURATION_S` | `1200` | Najdłuższy utwór, jaki przyjmuje rozdzielanie ścieżek, w sekundach (domyślnie 20 minut). Demucs trzyma cały utwór w pamięci kilka razy, więc zużycie pamięci rośnie wraz z długością. Dłuższy utwór dostaje odpowiedź `400` z podanym limitem. Ustaw 0, aby nie było limitu, i upewnij się, że kontener ma na to dość pamięci. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (bez limitu) | Najwyższa łączna przepływność, jaką przyjmują narzędzia wideo, w kilobitach na sekundę. Ustawienie 0 oznacza brak limitu. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Najdłuższy klip, jaki przyjmuje Odwracanie wideo, w sekundach. Filtr odwracania buforuje cały klip przed zapisaniem klatek, więc długie wgranie zużywa pamięć nieproporcjonalnie do rozmiaru pliku. Dłuższy klip otrzymuje `400`, który podaje długość klipu i skonfigurowany limit. Ustawienie 0 oznacza brak limitu specyficznego dla odwracania; `MAX_VIDEO_DURATION_S` i termin zadania nadal obowiązują. |
 | `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Najdłuższy klip, jaki przyjmuje Powiększanie wideo, w sekundach. Każda klatka przechodzi przez powiększanie AI, więc koszt rośnie wraz z długością klipu. Dłuższy klip otrzymuje `400`, który podaje jego długość i limit. Ustawienie 0 oznacza brak limitu; `MAX_VIDEO_DURATION_S` i termin zadania nadal obowiązują. |

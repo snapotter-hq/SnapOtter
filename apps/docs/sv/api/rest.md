@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 7034c1deec44
+i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: ca108a02104f
+i18n_output_hash: 848756fe4984
 i18n_hash_version: 2
 ---
 
@@ -343,6 +343,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `waveform-to-audio` | Vågform till ljud | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Ljudmetadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transkribera ljud (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Stemseparering (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Dokumentverktyg {#document-tools}
 

@@ -711,10 +711,15 @@ export interface DispatcherStatus {
 }
 
 /**
- * Scripts that never go to a remote AI worker: they read and write a whole
- * directory of frames, which the remote wire format has no shape for.
+ * Scripts that never go to a remote AI worker. The remote wire carries one
+ * output file per run: upscale_video reads and writes a directory of frames and
+ * stem_separation writes several stems, so offloading either would marshal the
+ * options JSON as the output path.
  */
-export const LOCAL_ONLY_SCRIPTS: ReadonlySet<string> = new Set(["upscale_video"]);
+export const LOCAL_ONLY_SCRIPTS: ReadonlySet<string> = new Set([
+  "stem_separation",
+  "upscale_video",
+]);
 
 function isLocalOnlyScript(scriptName: string): boolean {
   return LOCAL_ONLY_SCRIPTS.has(scriptName.replace(/\.py$/, ""));

@@ -15850,6 +15850,102 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/audio/stem-separation:
+    post:
+      operationId: stemSeparation
+      tags:
+        - Audio
+      summary: 分離音軌
+      description: |
+        使用 Demucs 將歌曲拆分為音軌。兩軌模式會回傳人聲和伴奏，四軌模式會回傳鼓、貝斯、其他和人聲。每個音軌都是回傳的 ZIP 中的獨立檔案。需要已安裝 `stem-separation` 功能套件。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要分離的音訊檔案
+                settings:
+                  type: string
+                  description: |
+                    選項的 JSON 字串：
+                    - `mode`（string，預設 "two-stem"）- 可為：two-stem、four-stem
+                    - `model`（string，預設 "htdemucs"）- 可為：htdemucs、htdemucs_ft（四個模型，速度較慢，品質更高）
+                    - `outputFormat`（string，預設 "mp3"）- 可為：mp3、wav、flac
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 用於 SSE 進度追蹤的用戶端工作 ID
+            example:
+              file: song.mp3
+              settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 已接受非同步處理。請透過 /api/v1/jobs/{jobId}/progress 的 SSE 追蹤進度。
+          headers:
+            Location:
+              description: 工作的狀態網址（與 statusUrl 相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 功能未安裝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 處理失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/audio/transcribe-audio:
     post:
       operationId: transcribeAudio
@@ -37106,6 +37202,14 @@ x-i18n:
       sourceHash: 5c799135421c
       provenance: machine
       outputHash: d0813d40b4f2
+    paths./api/v1/tools/audio/stem-separation.post.summary:
+      sourceHash: d6e9d5f9e90f
+      provenance: machine
+      outputHash: e674f313a257
+    paths./api/v1/tools/audio/stem-separation.post.description:
+      sourceHash: e4fc65387e45
+      provenance: machine
+      outputHash: e149e9028f16
     paths./api/v1/tools/audio/transcribe-audio.post.summary:
       sourceHash: a723c84c3ab0
       provenance: machine
@@ -44562,6 +44666,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5a0c23671c40
+      provenance: machine
+      outputHash: ca088b24d4e8
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 24ce3a837c7a
+      provenance: machine
+      outputHash: 6af6f8ea3206
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 122538d28485
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: dec84fb7d141
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: '232729583853'
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 6c0b19317292
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1transcribe-audio/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 33ec1048fd7f
       provenance: machine

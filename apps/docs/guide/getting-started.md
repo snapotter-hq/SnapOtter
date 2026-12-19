@@ -1,6 +1,6 @@
 ---
 description: Install SnapOtter with Docker in one command, sign in, and open your first tool. Covers GPU acceleration, small machines, Docker Compose, and building from source.
-i18n_output_hash: f0e300911b49
+i18n_output_hash: 94f48b5cb7e6
 i18n_hash_version: 2
 ---
 
@@ -143,7 +143,7 @@ pnpm dev
 |----------|-------|---------------|
 | **Image** | 123 | Resize, Crop, Scan Document, Extract Photos, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Annotate, Watermark, Collage, Colorize, GIF Tools, format presets |
 | **Video** | 65 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
-| **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
+| **Audio** | 59 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
 | **PDF & Documents** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Rotate, Protect, Repair |
 | **Other files** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, Word to PDF, Excel to PDF, format presets |
 

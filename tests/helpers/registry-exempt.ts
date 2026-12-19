@@ -34,6 +34,7 @@ export const REGISTRY_EXEMPT = new Set([
   "proportion-calculator",
   "qr-generate",
   "sign-pdf",
+  "stem-separation",
   "stitch",
   "svg-to-raster",
   "transcribe-audio",

@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 7028f9d1be7e
+i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: a0ce99d64e9b
+i18n_output_hash: 6b67fe9807ed
 i18n_hash_version: 2
 ---
 
@@ -132,6 +132,7 @@ i18n_hash_version: 2
 | `MAX_PDF_PAGES` | `0`（无限制） | PDF 转图片时的最大 PDF 页数。设为 0 表示无限制。 |
 | `MAX_VIDEO_DURATION_S` | `0`（无限制） | 视频工具接受的最长视频，单位为秒。更长的文件会在处理前被拒绝，错误信息中会包含时长和上限。设为 0 表示无限制。 |
 | `MAX_AUDIO_DURATION_S` | `0`（无限制） | 同上，针对音频工具。 |
+| `STEM_MAX_DURATION_S` | `1200` | 分轨分离接受的最长曲目时长，单位为秒（默认 20 分钟）。Demucs 会在内存中多次保存整首曲目，因此内存占用随时长增长。更长的曲目会收到注明该限制的 `400`。设为 0 表示不限制，请确保容器有足够的内存。 |
 | `MAX_VIDEO_BITRATE_KBPS` | `0`（无限制） | 视频工具接受的最高总比特率，单位为千比特每秒。设为 0 表示无限制。 |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | 倒放视频接受的最长片段，单位为秒。倒放滤镜会在写出帧之前缓冲整个片段，因此较长的上传占用的内存远超其文件大小。更长的片段会收到 `400`，其中包含片段时长和所配置的上限。设为 0 表示不设倒放专用上限；`MAX_VIDEO_DURATION_S` 和任务期限仍然生效。 |
 | `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | 视频放大接受的最长片段，单位为秒。每一帧都要经过 AI 放大器，因此成本随片段时长增长。更长的片段会收到 `400`，其中包含片段时长和上限。设为 0 表示不设上限；`MAX_VIDEO_DURATION_S` 和任务期限仍然生效。 |

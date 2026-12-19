@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 7034c1deec44
+i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: c3ff003f11db
+i18n_output_hash: 95a87d051945
 i18n_hash_version: 2
 ---
 
@@ -343,6 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | تحويل الموجة الصوتية إلى صوت | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | البيانات الوصفية للصوت | `strip` (منطقي)، `title`، `artist`، `album` |
 | `transcribe-audio` | نسخ الصوت (ذكاء اصطناعي) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi)، `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | فصل المسارات (ذكاء اصطناعي) | `mode` (two-stem/four-stem)، `model` (htdemucs/htdemucs_ft)، `outputFormat` (mp3/wav/flac) |
 
 ### أدوات المستندات {#document-tools}
 

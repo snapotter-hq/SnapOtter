@@ -33,8 +33,8 @@ describe("Feature bundles", () => {
     expect(tools).not.toContain("upscale");
   });
 
-  it("all 9 bundles are defined", () => {
-    expect(Object.keys(FEATURE_BUNDLES)).toHaveLength(9);
+  it("all 10 bundles are defined", () => {
+    expect(Object.keys(FEATURE_BUNDLES)).toHaveLength(10);
     expect(FEATURE_BUNDLES["background-removal"]).toBeDefined();
     expect(FEATURE_BUNDLES["face-detection"]).toBeDefined();
     expect(FEATURE_BUNDLES["object-eraser-colorize"]).toBeDefined();
@@ -44,6 +44,7 @@ describe("Feature bundles", () => {
     expect(FEATURE_BUNDLES["photo-restoration"]).toBeDefined();
     expect(FEATURE_BUNDLES.ocr).toBeDefined();
     expect(FEATURE_BUNDLES.transcription).toBeDefined();
+    expect(FEATURE_BUNDLES["stem-separation"]).toBeDefined();
   });
 
   it("every sidecar tool is reachable; only built-in-fast tools skip the required map", () => {

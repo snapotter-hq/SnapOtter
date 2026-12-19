@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: 7034c1deec44
+i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: 929721a5c8c2
+i18n_output_hash: 9ecc4354b945
 i18n_hash_version: 2
 ---
 
@@ -343,6 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | वेवफ़ॉर्म से ऑडियो | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | ऑडियो मेटाडेटा | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | ऑडियो ट्रांसक्राइब करें (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | स्टेम अलग करना (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### डॉक्यूमेंट टूल {#document-tools}
 

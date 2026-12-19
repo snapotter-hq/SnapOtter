@@ -73,7 +73,19 @@ LINGER_IDLE_S = 5.0
 # slow link keeps going as long as it sustains this average.
 MIN_READ_PROGRESS_BYTES = 64 * 1024
 
-_AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
+# A bundle is advertised unless every script it serves is local-only: those
+# bundles are not counted as installed remotely, so the main server never sees a
+# remote worker as holding them. upscale_video shares upscale-enhance with the
+# remote-served upscale script, so that bundle stays advertised.
+_AI_BUNDLE_IDS = frozenset(
+    bundle
+    for bundle in dispatcher.TOOL_BUNDLE_MAP.values()
+    if any(
+        script not in dispatcher.AI_LOCAL_ONLY_SCRIPTS
+        for script, owner in dispatcher.TOOL_BUNDLE_MAP.items()
+        if owner == bundle
+    )
+)
 _EXEC_LOCK = threading.Lock()
 
 # What this server advertises and runs: the AI scripts minus the local-only ones

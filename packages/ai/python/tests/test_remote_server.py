@@ -253,6 +253,11 @@ def test_remote_server_never_advertises_a_local_only_script():
     assert dispatcher.AI_LOCAL_ONLY_SCRIPTS <= dispatcher.AI_ALLOWED_SCRIPTS
 
 
+def test_local_only_scripts_bundles_are_not_advertised_remotely():
+    assert "stem-separation" not in remote_server._AI_BUNDLE_IDS
+    assert "upscale-enhance" in remote_server._AI_BUNDLE_IDS
+
+
 def test_refuses_non_loopback_bind_without_token():
     with pytest.raises(ValueError, match="AI_REMOTE_TOKEN"):
         remote_server.create_remote_server(host="0.0.0.0", port=0, token="")

@@ -608,6 +608,7 @@ function buildBaseTheme() {
               { text: "Waveform to Audio", link: "/tools/audio/waveform-to-audio" },
               { text: "Audio Metadata", link: "/tools/audio/audio-metadata" },
               { text: "Transcribe Audio", link: "/tools/audio/transcribe-audio" },
+              { text: "Stem Separation", link: "/tools/audio/stem-separation" },
             ],
           },
           {

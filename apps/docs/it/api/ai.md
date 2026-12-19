@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: e024d886d284
+i18n_output_hash: b74ffa4660fd
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA viene rilevato automaticamente e utilizzato dai runtime che lo suppo
 
 Oggi l'accelerazione tramite iGPU Intel/AMD con VA-API, Quick Sync o OpenCL non è supportata per l'inferenza AI. Mappare `/dev/dri` in un container non accelera questi strumenti del sidecar Python a meno che non sia disponibile una GPU NVIDIA compatibile con CUDA.
 
-20 strumenti AI del sidecar Python distribuiti su quattro modalità (immagine, audio, video, documento), più 2 strumenti con funzionalità AI opzionali. Tutti i modelli vengono eseguiti in locale, senza bisogno di connessione a internet dopo il download iniziale del modello.
+21 strumenti AI del sidecar Python distribuiti su quattro modalità (immagine, audio, video, documento), più 2 strumenti con funzionalità AI opzionali. Tutti i modelli vengono eseguiti in locale, senza bisogno di connessione a internet dopo il download iniziale del modello.
 
 ## Architettura {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ La maggior parte degli strumenti di intelligenza artificiale richiedono uno o pi
 | `photo-restoration` | 4-5 GB | 4 GB di RAM (~3 GB liberi) | pipeline di riparazione dei graffi e restauro | restore-photo |
 | `ocr` | ~208-234 MiB scaricato / ~409-488 MiB installato | 4 GiB di memoria effettiva configurata (`fast` funziona con 2 GB) | RapidOCR 3.9.1, ONNX Runtime 1.20.1 e modelli PP-OCR bloccati opzionali | ocr, ocr-pdf (solo `balanced` e `best`) |
 | `transcription` | 800-900 MB | 4 GB di RAM (~2 GB liberi) | modelli speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB di RAM (~4 GB liberi) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Strumenti con dipendenze tra più bundle:
 
@@ -89,14 +91,15 @@ Gli archivi dei bundle e il runtime OCR accurato vengono scaricati da huggingfac
 
 In Impostazioni → Funzionalità AI è presente un pulsante **Installa tutto** che mette in coda ogni bundle eseguibile sull'host. Salta ciò che è già installato, salta i bundle segnalati come incompatibili con l'host e ritenta una volta un bundle non riuscito prima di passare al successivo. Per un'istanza normale quel pulsante è la soluzione completa e non serve nulla di quanto segue.
 
-Fai prima i conti con il disco. Nell'insieme i bundle occupano circa 20-25 GB installati e finiscono in `/data/ai` sul volume dei dati anziché nell'immagine, quindi sopravvivono a `docker compose down` e alla ricreazione del container. Si installano una volta per host, non a ogni aggiornamento.
+Fai prima i conti con il disco. Nell'insieme i bundle occupano circa 24-30 GB installati e finiscono in `/data/ai` sul volume dei dati anziché nell'immagine, quindi sopravvivono a `docker compose down` e alla ricreazione del container. Si installano una volta per host, non a ogni aggiornamento.
 
-Per un provisioning non presidiato, in cui nessuno cliccherà nulla, invia ogni bundle all'endpoint di installazione con una chiave API admin. Il server li mette in coda, quindi puoi inviare tutti e nove senza attendere:
+Per un provisioning non presidiato, in cui nessuno cliccherà nulla, invia ogni bundle all'endpoint di installazione con una chiave API admin. Il server li mette in coda, quindi puoi inviare tutti e dieci senza attendere:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

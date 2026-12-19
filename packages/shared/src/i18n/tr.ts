@@ -953,6 +953,10 @@ export const tr: TranslationKeys = {
       name: "Ses Transkripsiyonu",
       description: "Yapay zeka destekli transkripsiyon ile konuşmayı metne dönüştürün",
     },
+    "stem-separation": {
+      name: "Stem Ayırma",
+      description: "Bir şarkıyı yapay zekayla vokal, davul, bas ve diğer stem'lere ayırın",
+    },
     "auto-subtitles": {
       name: "Otomatik Altyazı",
       description: "Video ses izlerinden altyazı dosyaları oluşturun",
@@ -3026,6 +3030,22 @@ export const tr: TranslationKeys = {
       submitBatch: "Transkribe Et ({count} dosya)",
       progressLabel: "Ses transkripsiyonu yapılıyor",
       noSpeechDetected: "Bu dosyada konuşma algılanamadı.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem'ler",
+      modeTwoStem: "Vokal + eşlik",
+      modeFourStem: "Vokal, davul, bas + diğer",
+      modeHint:
+        "İki stem size a cappella ve enstrümantal verir. Dört stem ise eşliği ayrıca davul, bas ve diğer olarak böler.",
+      modelLabel: "Kalite",
+      modelStandard: "Standart",
+      modelHigh: "Yüksek kalite",
+      modelHint:
+        "Yüksek kalite dört model çalıştırır ve yaklaşık dört kat uzun sürer. Bir CPU'da bir şarkı kendi süresinin birkaç katı kadar sürebilir.",
+      formatLabel: "Stem biçimi",
+      submit: "Stem'leri ayır",
+      submitBatch: "Stem'leri ayır ({count} dosya)",
+      progressLabel: "Stem'ler ayrılıyor",
     },
     "auto-subtitles": {
       language: "Dil",
@@ -7647,6 +7667,10 @@ export const tr: TranslationKeys = {
     transcription: {
       name: "Transkripsiyon",
       description: "Ses ve video için konuşmadan metne (altyazı)",
+    },
+    "stem-separation": {
+      name: "Stem Ayırma",
+      description: "Müziği vokal, davul, bas ve diğer stem'lere ayırın",
     },
   },
   commonUi: {

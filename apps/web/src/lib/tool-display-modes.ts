@@ -121,6 +121,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "ai-canvas-expand": "before-after",
   "ocr-pdf": "custom-results",
   "transcribe-audio": "no-comparison",
+  "stem-separation": "no-comparison",
   "auto-subtitles": "media-player",
   "background-replace": "before-after",
   "blur-background": "before-after",

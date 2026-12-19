@@ -2,7 +2,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FastifyBaseLogger } from "fastify";
-import { InputValidationError } from "../modality/contract.js";
+import { InputValidationError, type PreparedInput } from "../modality/contract.js";
 import { inputHandlerFor } from "../modality/input-handler.js";
 import { reportEngineUnavailable } from "./engine-unavailable.js";
 import { getObjectBuffer, isStorageServiceFault, normalizeS3ReadFault } from "./object-storage.js";
@@ -25,6 +25,8 @@ export async function validateStagedMedia(opts: {
   toolId: string;
   jobId: string;
   log: FastifyBaseLogger;
+  /** Called with the intake result when the file passes, for the route's own checks. */
+  onPrepared?: (prepared: PreparedInput) => void;
 }): Promise<MediaRejection | null> {
   let buffer: Buffer;
   try {
@@ -39,7 +41,10 @@ export async function validateStagedMedia(opts: {
   const scratchDir = join(tmpdir(), "snapotter-scratch", `${opts.jobId}-prep`);
   await mkdir(scratchDir, { recursive: true });
   try {
-    await inputHandlerFor(opts.kind).prepare(buffer, opts.filename, { scratchDir });
+    const prepared = await inputHandlerFor(opts.kind).prepare(buffer, opts.filename, {
+      scratchDir,
+    });
+    opts.onPrepared?.(prepared);
     return null;
   } catch (err) {
     if (!(err instanceof InputValidationError)) throw err;

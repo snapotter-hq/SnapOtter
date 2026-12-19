@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 7028f9d1be7e
+i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: c67e128b21f0
+i18n_output_hash: 44fe4347e920
 i18n_hash_version: 2
 ---
 
@@ -132,6 +132,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PDF_PAGES` | `0` (không giới hạn) | Số trang PDF tối đa cho chuyển đổi PDF sang hình ảnh. Đặt là 0 để không giới hạn. |
 | `MAX_VIDEO_DURATION_S` | `0` (không giới hạn) | Video dài nhất mà các công cụ video chấp nhận, tính bằng giây. Các tệp dài hơn bị từ chối trước khi xử lý, kèm thời lượng và giới hạn trong thông báo lỗi. Đặt là 0 để không giới hạn. |
 | `MAX_AUDIO_DURATION_S` | `0` (không giới hạn) | Tương tự, cho các công cụ âm thanh. |
+| `STEM_MAX_DURATION_S` | `1200` | Bản nhạc dài nhất mà Stem Separation chấp nhận, tính bằng giây (mặc định 20 phút). Demucs giữ toàn bộ bản nhạc trong bộ nhớ nhiều lần, nên mức dùng bộ nhớ tăng theo độ dài. Bản nhạc dài hơn sẽ nhận mã `400` nêu rõ giới hạn. Đặt 0 để không giới hạn, và đảm bảo container có đủ bộ nhớ cho việc đó. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (không giới hạn) | Bitrate tổng thể cao nhất mà các công cụ video chấp nhận, tính bằng kilobit mỗi giây. Đặt là 0 để không giới hạn. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip dài nhất mà Đảo ngược Video chấp nhận, tính bằng giây. Bộ lọc đảo ngược đệm toàn bộ clip trước khi ghi khung hình, nên một lần tải lên dài tốn bộ nhớ vượt xa kích thước tệp. Clip dài hơn nhận `400` ghi rõ thời lượng clip và giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho đảo ngược; `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng. |
 | `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Clip dài nhất mà Phóng to video chấp nhận, tính bằng giây. Mỗi khung hình chạy qua trình phóng to AI, nên chi phí tăng theo độ dài clip. Clip dài hơn nhận `400` ghi rõ độ dài của nó và giới hạn. Đặt là 0 để không giới hạn; `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng. |

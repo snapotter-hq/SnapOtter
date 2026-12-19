@@ -1,8 +1,8 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_source_hash: 7034c1deec44
+i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: f3c115881c0e
+i18n_output_hash: 3126895c954a
 i18n_hash_version: 2
 ---
 
@@ -343,6 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | Волновая форма в аудио | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Метаданные аудио | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Транскрибация аудио (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Разделение на стемы (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Инструменты для документов {#document-tools}
 

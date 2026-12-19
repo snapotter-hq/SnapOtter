@@ -940,6 +940,10 @@ export const ar: TranslationKeys = {
       name: "تحويل الصوت إلى نص",
       description: "تحويل الكلام إلى نص باستخدام النسخ المدعوم بالذكاء الاصطناعي",
     },
+    "stem-separation": {
+      name: "فصل المسارات",
+      description: "قسّم الأغنية إلى غناء وطبول وباس ومسارات أخرى بالذكاء الاصطناعي",
+    },
     "auto-subtitles": {
       name: "ترجمة تلقائية",
       description: "إنشاء ملفات ترجمة من المسارات الصوتية للفيديو",
@@ -3028,6 +3032,22 @@ export const ar: TranslationKeys = {
       submitBatch: "تحويل إلى نص ({count} ملف)",
       progressLabel: "جاري تحويل الصوت إلى نص",
       noSpeechDetected: "لم يتم اكتشاف أي كلام في هذا الملف.",
+    },
+    "stem-separation": {
+      modeLabel: "المسارات",
+      modeTwoStem: "غناء + مصاحبة",
+      modeFourStem: "غناء، طبول، باس + أخرى",
+      modeHint:
+        "يعطيك وضع المسارين نسخة غنائية فقط (أكابيلا) ونسخة موسيقية فقط. أما وضع الأربعة مسارات فيقسّم المصاحبة أيضاً إلى طبول وباس وأخرى.",
+      modelLabel: "الجودة",
+      modelStandard: "قياسية",
+      modelHigh: "جودة عالية",
+      modelHint:
+        "تشغّل الجودة العالية أربعة نماذج وتستغرق نحو أربعة أضعاف الوقت. على المعالج المركزي قد تستغرق الأغنية أضعاف مدتها.",
+      formatLabel: "صيغة المسارات",
+      submit: "فصل المسارات",
+      submitBatch: "فصل المسارات ({count} ملفات)",
+      progressLabel: "جارٍ فصل المسارات",
     },
     "auto-subtitles": {
       language: "اللغة",
@@ -7623,6 +7643,10 @@ export const ar: TranslationKeys = {
     transcription: {
       name: "تحويل الكلام إلى نص",
       description: "تحويل الكلام إلى نص للصوت والفيديو (ترجمات)",
+    },
+    "stem-separation": {
+      name: "فصل المسارات",
+      description: "قسّم الموسيقى إلى غناء وطبول وباس ومسارات أخرى",
     },
   },
   commonUi: {

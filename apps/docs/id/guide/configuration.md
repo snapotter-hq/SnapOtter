@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 7028f9d1be7e
+i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: ebacd70e6dd7
+i18n_output_hash: 6374235f9b2d
 i18n_hash_version: 2
 ---
 
@@ -132,6 +132,7 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PDF_PAGES` | `0` (tanpa batas) | Jumlah halaman PDF maksimum untuk konversi PDF-ke-gambar. Atur ke 0 untuk tanpa batas. |
 | `MAX_VIDEO_DURATION_S` | `0` (tanpa batas) | Video terpanjang yang diterima tool video, dalam detik. File yang lebih panjang ditolak sebelum diproses, dengan durasi dan batasnya di dalam pesan error. Atur ke 0 untuk tanpa batas. |
 | `MAX_AUDIO_DURATION_S` | `0` (tanpa batas) | Sama, untuk tool audio. |
+| `STEM_MAX_DURATION_S` | `1200` | Lagu terpanjang yang diterima Stem Separation, dalam detik (20 menit secara default). Demucs menyimpan seluruh lagu di memori beberapa kali lipat, sehingga pemakaian memori bertambah seiring durasi. Lagu yang lebih panjang mendapat `400` yang menyebutkan batasnya. Setel ke 0 untuk tanpa batas, dan pastikan kontainer punya memori yang cukup. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (tanpa batas) | Bitrate keseluruhan tertinggi yang diterima tool video, dalam kilobit per detik. Atur ke 0 untuk tanpa batas. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Klip terpanjang yang diterima Reverse Video, dalam detik. Filter reverse menampung seluruh klip sebelum menulis frame, jadi unggahan panjang memakai memori jauh melebihi ukurannya. Klip yang lebih panjang mendapat `400` yang menyebut durasi klip dan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus reverse; `MAX_VIDEO_DURATION_S` dan tenggat job tetap berlaku. |
 | `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Klip terpanjang yang diterima Perbesar Video, dalam detik. Setiap frame melewati AI upscaler, jadi biayanya naik seiring panjang klip. Klip yang lebih panjang mendapat `400` yang menyebut panjang klip dan batasnya. Atur ke 0 untuk tanpa batas; `MAX_VIDEO_DURATION_S` dan tenggat job tetap berlaku. |

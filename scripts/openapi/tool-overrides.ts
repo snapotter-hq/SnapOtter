@@ -810,6 +810,19 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     settingsDescription:
       'JSON string with options:\n- `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, id, th, vi\n- `outputFormat` (string, default "txt") - One of: txt, srt, vtt\n',
   },
+  "stem-separation": {
+    summary: "Separate stems",
+    description:
+      "Split a song into stems with Demucs. Two-stem mode returns vocals and\naccompaniment; four-stem mode returns drums, bass, other and vocals. Every\nstem is a separate file in the returned ZIP. Requires the `stem-separation`\nfeature bundle to be installed.\n",
+    fileDescription: "Audio file to separate",
+    requestExample: {
+      file: "song.mp3",
+      settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}',
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
+    settingsDescription:
+      'JSON string with options:\n- `mode` (string, default "two-stem") - One of: two-stem, four-stem\n- `model` (string, default "htdemucs") - One of: htdemucs, htdemucs_ft (four models, slower, higher quality)\n- `outputFormat` (string, default "mp3") - One of: mp3, wav, flac\n',
+  },
   "auto-subtitles": {
     description:
       "AI-powered subtitle generation from video audio tracks using\nfaster-whisper. Supports auto-detection and 10 explicit languages.\nRequires the transcription feature bundle to be installed.\n",

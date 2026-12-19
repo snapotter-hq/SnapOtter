@@ -77,6 +77,7 @@ ALLOWED_SCRIPTS = {
     "red_eye_removal",
     "remove_bg",
     "restore",
+    "stem_separation",
     "transcribe",
     "upscale",
     "upscale_video",
@@ -84,9 +85,10 @@ ALLOWED_SCRIPTS = {
 
 AI_ALLOWED_SCRIPTS = frozenset(ALLOWED_SCRIPTS)
 
-# Scripts that work on a directory of frames and so never go to a remote AI
-# worker, whose wire format carries single files. bridge.ts mirrors this set.
-AI_LOCAL_ONLY_SCRIPTS = frozenset({"upscale_video"})
+# Scripts that never go to a remote AI worker, whose wire format carries one
+# input and one output file: upscale_video works on a directory of frames and
+# stem_separation writes several stems. bridge.ts mirrors this set.
+AI_LOCAL_ONLY_SCRIPTS = frozenset({"stem_separation", "upscale_video"})
 
 # Strict pattern: lowercase alphanumeric and underscores only.
 # No path separators, no dots, no spaces, no special characters.
@@ -144,6 +146,7 @@ TOOL_BUNDLE_MAP = {
     "noise_removal": "upscale-enhance",
     "restore": "photo-restoration",
     "transcribe": "transcription",
+    "stem_separation": "stem-separation",
 }
 
 

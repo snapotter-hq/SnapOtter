@@ -6003,6 +6003,38 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "stem-separation": {
+    searchTitle: "AI Stem Separation: Vocal Remover and Isolator - Runs Locally",
+    longDescription:
+      "Split a song into stems on your own server. Two-stem mode gives you the vocals and the accompaniment, an acapella and an instrumental. Four-stem mode gives you drums, bass, other, and vocals. The Demucs model runs locally, so the track never leaves your network. Every stem comes back as its own file in a ZIP, in MP3, WAV, or FLAC, ready to drop into a DAW for remixing or sampling.",
+    useCases: [
+      "Make a karaoke or practice track by removing the vocals from a song",
+      "Pull an acapella out of a track for a remix or a mashup",
+      "Isolate drums or bass to sample a loop or learn a part",
+      "Separate a demo into stems before mixing it in a DAW",
+    ],
+    features: [
+      "Demucs htdemucs and the slower, cleaner htdemucs_ft model",
+      "Two-stem (vocals and accompaniment) and four-stem (drums, bass, other, vocals) modes",
+      "One file per stem in a ZIP, as MP3, WAV, or FLAC",
+      "Runs on CPU or NVIDIA CUDA, with weights bundled so nothing downloads at run time",
+      "No audio sent to a third-party service",
+    ],
+    faqs: [
+      {
+        q: "How long does separation take?",
+        a: "On a CPU, plan on several times the length of the song, and about four times that with the high quality model. An NVIDIA GPU makes it much faster.",
+      },
+      {
+        q: "Will the stems be perfectly clean?",
+        a: "No. A stem can keep faint traces of other instruments, especially on dense mixes. The high quality model reduces that, at the cost of time.",
+      },
+      {
+        q: "Does it work on any audio file?",
+        a: "Any audio the server can decode. It is converted to 44.1 kHz stereo first, then each stem is encoded in the format you choose.",
+      },
+    ],
+  },
   "transcribe-audio": {
     searchTitle: "Transcribe Audio to Text Locally",
     longDescription:

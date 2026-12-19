@@ -950,6 +950,10 @@ export const id: TranslationKeys = {
       name: "Transkripsi Audio",
       description: "Ubah ucapan menjadi teks dengan transkripsi bertenaga AI",
     },
+    "stem-separation": {
+      name: "Pemisahan stem",
+      description: "Pisahkan lagu menjadi vokal, drum, bas, dan stem lain dengan AI",
+    },
     "auto-subtitles": {
       name: "Subtitle Otomatis",
       description: "Buat file subtitle dari trek audio video",
@@ -3016,6 +3020,22 @@ export const id: TranslationKeys = {
       submitBatch: "Transkripsi ({count} file)",
       progressLabel: "Mentranskripsi audio",
       noSpeechDetected: "Tidak ada ucapan yang terdeteksi di file ini.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem",
+      modeTwoStem: "Vokal + iringan",
+      modeFourStem: "Vokal, drum, bas + lainnya",
+      modeHint:
+        "Dua stem menghasilkan acapella dan instrumental. Empat stem juga memecah iringan menjadi drum, bas, dan lainnya.",
+      modelLabel: "Kualitas",
+      modelStandard: "Standar",
+      modelHigh: "Kualitas tinggi",
+      modelHint:
+        "Kualitas tinggi menjalankan empat model dan memakan waktu sekitar empat kali lebih lama. Di CPU, satu lagu bisa memakan waktu beberapa kali durasinya.",
+      formatLabel: "Format stem",
+      submit: "Pisahkan stem",
+      submitBatch: "Pisahkan stem ({count} berkas)",
+      progressLabel: "Memisahkan stem",
     },
     "auto-subtitles": {
       language: "Bahasa",
@@ -7637,6 +7657,10 @@ export const id: TranslationKeys = {
     transcription: {
       name: "Transkripsi",
       description: "Ucapan ke teks untuk audio dan video (subtitle)",
+    },
+    "stem-separation": {
+      name: "Pemisahan stem",
+      description: "Pisahkan musik menjadi vokal, drum, bas, dan stem lain",
     },
   },
   commonUi: {

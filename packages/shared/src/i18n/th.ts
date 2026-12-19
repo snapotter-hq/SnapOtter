@@ -939,6 +939,10 @@ export const th: TranslationKeys = {
       name: "ถอดเสียงเป็นข้อความ",
       description: "แปลงเสียงพูดเป็นข้อความด้วยการถอดเสียง AI",
     },
+    "stem-separation": {
+      name: "แยกสเต็ม",
+      description: "แยกเพลงเป็นเสียงร้อง กลอง เบส และสเต็มอื่นด้วย AI",
+    },
     "auto-subtitles": {
       name: "คำบรรยายอัตโนมัติ",
       description: "สร้างไฟล์คำบรรยายจากแทร็กเสียงของวิดีโอ",
@@ -2944,6 +2948,22 @@ export const th: TranslationKeys = {
       submitBatch: "ถอดเสียง ({count} ไฟล์)",
       progressLabel: "กำลังถอดเสียง",
       noSpeechDetected: "ไม่พบเสียงพูดในไฟล์นี้",
+    },
+    "stem-separation": {
+      modeLabel: "สเต็ม",
+      modeTwoStem: "เสียงร้อง + ดนตรีประกอบ",
+      modeFourStem: "เสียงร้อง กลอง เบส + อื่น ๆ",
+      modeHint:
+        "สองสเต็มจะได้อะแคปเปลลาและเพลงบรรเลง ส่วนสี่สเต็มจะแยกดนตรีประกอบออกเป็นกลอง เบส และอื่น ๆ เพิ่มด้วย",
+      modelLabel: "คุณภาพ",
+      modelStandard: "มาตรฐาน",
+      modelHigh: "คุณภาพสูง",
+      modelHint:
+        "คุณภาพสูงจะรันสี่โมเดลและใช้เวลานานกว่าประมาณสี่เท่า บน CPU เพลงหนึ่งเพลงอาจใช้เวลานานหลายเท่าของความยาวเพลง",
+      formatLabel: "รูปแบบสเต็ม",
+      submit: "แยกสเต็ม",
+      submitBatch: "แยกสเต็ม ({count} ไฟล์)",
+      progressLabel: "กำลังแยกสเต็ม",
     },
     "auto-subtitles": {
       language: "ภาษา",
@@ -7417,6 +7437,10 @@ export const th: TranslationKeys = {
     transcription: {
       name: "ถอดเสียง",
       description: "แปลงเสียงพูดเป็นข้อความสำหรับเสียงและวิดีโอ (คำบรรยาย)",
+    },
+    "stem-separation": {
+      name: "แยกสเต็ม",
+      description: "แยกเพลงเป็นเสียงร้อง กลอง เบส และสเต็มอื่น",
     },
   },
   commonUi: {

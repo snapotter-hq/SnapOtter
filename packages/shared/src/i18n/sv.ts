@@ -951,6 +951,10 @@ export const sv: TranslationKeys = {
       name: "Transkribera ljud",
       description: "Omvandla tal till text med AI-driven transkription",
     },
+    "stem-separation": {
+      name: "Stemseparering",
+      description: "Dela upp en låt i sång, trummor, bas och övriga stems med AI",
+    },
     "auto-subtitles": {
       name: "Automatiska undertexter",
       description: "Generera undertextfiler från videoers ljudspår",
@@ -3012,6 +3016,22 @@ export const sv: TranslationKeys = {
       submitBatch: "Transkribera ({count} filer)",
       progressLabel: "Transkriberar ljud",
       noSpeechDetected: "Inget tal upptäcktes i den här filen.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Sång + komp",
+      modeFourStem: "Sång, trummor, bas + övrigt",
+      modeHint:
+        "Med två stems får du en a cappella och en instrumental. Med fyra stems delas kompet också upp i trummor, bas och övrigt.",
+      modelLabel: "Kvalitet",
+      modelStandard: "Standard",
+      modelHigh: "Hög kvalitet",
+      modelHint:
+        "Hög kvalitet kör fyra modeller och tar ungefär fyra gånger så lång tid. På en CPU kan en låt ta flera gånger sin egen längd.",
+      formatLabel: "Stemformat",
+      submit: "Separera stems",
+      submitBatch: "Separera stems ({count} filer)",
+      progressLabel: "Separerar stems",
     },
     "auto-subtitles": {
       language: "Språk",
@@ -7639,6 +7659,10 @@ export const sv: TranslationKeys = {
     transcription: {
       name: "Transkribering",
       description: "Tal till text för ljud och video (undertexter)",
+    },
+    "stem-separation": {
+      name: "Stemseparering",
+      description: "Dela upp musik i sång, trummor, bas och övriga stems",
     },
   },
   commonUi: {

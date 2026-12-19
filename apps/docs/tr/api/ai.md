@@ -1,8 +1,8 @@
 ---
 description: "Tüm yerel ML araçlarını içeren AI motoru referansı. Arka plan kaldırma, büyütme, OCR, yüz algılama, fotoğraf onarımı ve daha fazlası."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 78999df153bf
+i18n_output_hash: b94010db00de
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA, onu destekleyen çalışma zamanları tarafından otomatik olarak a
 
 VA-API, Quick Sync veya OpenCL üzerinden Intel/AMD iGPU hızlandırma bugün AI çıkarımı için desteklenmiyor. `/dev/dri` öğesini bir konteynere eşlemek, CUDA yeteneğine sahip bir NVIDIA GPU mevcut olmadıkça bu Python sidecar araçlarını hızlandırmaz.
 
-Dört modalite (image, audio, video, document) genelinde 20 Python sidecar AI aracı, artı isteğe bağlı AI yetenekleri olan 2 araç. Tüm modeller yerel olarak çalışır; ilk model indirmesinden sonra internet gerekmez.
+Dört modalite (image, audio, video, document) genelinde 21 Python sidecar AI aracı, artı isteğe bağlı AI yetenekleri olan 2 araç. Tüm modeller yerel olarak çalışır; ilk model indirmesinden sonra internet gerekmez.
 
 ## Mimari {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker imajı, uygulamayı artı ortak çalışma zamanını içerir. Büyük mo
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB boş) | çizik onarımı ve restorasyon hattı | restore-photo |
 | `ocr` | ~208-234 MiB indirme / ~409-488 MiB kurulu | Yapılandırılmış 4 GiB etkin bellek (`fast` 2 GB ile çalışır) | İsteğe bağlı RapidOCR 3.9.1, ONNX Runtime 1.20.1 ve sabitlenmiş PP-OCR modelleri | ocr, ocr-pdf (yalnızca `balanced` ve `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB boş) | faster-whisper konuşmadan metne modelleri | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB boş) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Çapraz paket bağımlılıkları olan araçlar:
 
@@ -89,15 +91,16 @@ Paket arşivleri ve doğru OCR çalışma zamanı huggingface.co üzerinden indi
 
 Settings, AI Features bölümünde, ana bilgisayarın çalıştırabildiği her paketi sıraya koyan bir **Install All** düğmesi vardır. Zaten yüklü olan her şeyi atlar, ana bilgisayarla uyumsuz olarak bildirilen paketleri atlar ve başarısız olan bir paketi devam etmeden önce bir kez yeniden dener. Normal bir örnek için o düğme tek başına yeterlidir; aşağıdakilerin hiçbirine gerek yoktur.
 
-Önce disk bütçesini ayırın. Paketler kurulduğunda birlikte yaklaşık 20-25 GB yer kaplar ve imajın içine değil, veri biriminde `/data/ai` dizinine inerler; böylece `docker compose down` ve konteynerin yeniden oluşturulmasından sonra da kalırlar. Bunları yükseltme başına değil, ana bilgisayar başına bir kez yüklersiniz.
+Önce disk bütçesini ayırın. Paketler kurulduğunda birlikte yaklaşık 24-30 GB yer kaplar ve imajın içine değil, veri biriminde `/data/ai` dizinine inerler; böylece `docker compose down` ve konteynerin yeniden oluşturulmasından sonra da kalırlar. Bunları yükseltme başına değil, ana bilgisayar başına bir kez yüklersiniz.
 
-Kimsenin hiçbir şeye tıklamayacağı gözetimsiz sağlama için, her paketi bir yönetici API anahtarıyla yükleme uç noktasına POST edin. Sunucu bunları sıraya koyar, bu yüzden dokuzunu da beklemeden gönderin:
+Kimsenin hiçbir şeye tıklamayacağı gözetimsiz sağlama için, her paketi bir yönetici API anahtarıyla yükleme uç noktasına POST edin. Sunucu bunları sıraya koyar, bu yüzden onunu da beklemeden gönderin:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

@@ -951,6 +951,10 @@ export const ptBR: TranslationKeys = {
       name: "Transcrever áudio",
       description: "Converta fala em texto com transcrição baseada em IA",
     },
+    "stem-separation": {
+      name: "Separação de stems",
+      description: "Divida uma música em voz, bateria, baixo e outros stems com IA",
+    },
     "auto-subtitles": {
       name: "Legendas automáticas",
       description: "Gere arquivos de legenda a partir de faixas de áudio de vídeo",
@@ -3024,6 +3028,22 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Transcrever ({count} arquivos)",
       progressLabel: "Transcrevendo áudio",
       noSpeechDetected: "Nenhuma fala detectada neste arquivo.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Voz + acompanhamento",
+      modeFourStem: "Voz, bateria, baixo + outros",
+      modeHint:
+        "Com dois stems você recebe um a cappella e um instrumental. Com quatro stems, o acompanhamento também é dividido em bateria, baixo e outros.",
+      modelLabel: "Qualidade",
+      modelStandard: "Padrão",
+      modelHigh: "Alta qualidade",
+      modelHint:
+        "A alta qualidade executa quatro modelos e leva cerca de quatro vezes mais tempo. Em uma CPU, uma música pode levar várias vezes a sua duração.",
+      formatLabel: "Formato dos stems",
+      submit: "Separar stems",
+      submitBatch: "Separar stems ({count} arquivos)",
+      progressLabel: "Separando stems",
     },
     "auto-subtitles": {
       language: "Idioma",
@@ -7679,6 +7699,10 @@ export const ptBR: TranslationKeys = {
     transcription: {
       name: "Transcrição",
       description: "Fala para texto em áudio e vídeo (legendas)",
+    },
+    "stem-separation": {
+      name: "Separação de stems",
+      description: "Divida a música em voz, bateria, baixo e outros stems",
     },
   },
   commonUi: {

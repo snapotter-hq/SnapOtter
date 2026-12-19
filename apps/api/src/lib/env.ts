@@ -440,6 +440,9 @@ const validatedEnvSchema = z
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
     MAX_AUDIO_DURATION_S: z.coerce.number().default(0),
+    // Stem separation holds the whole track in memory several times over, so it
+    // has its own cap on top of MAX_AUDIO_DURATION_S; 0 = unlimited.
+    STEM_MAX_DURATION_S: z.coerce.number().min(0).default(1200),
     // Reverse holds the whole clip in memory while the filter buffers frames,
     // so it has a cap of its own; 0 = unlimited. MAX_VIDEO_DURATION_S and the
     // job deadline still apply on top of it.

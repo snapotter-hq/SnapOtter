@@ -166,6 +166,7 @@ import { registerSplitCsv } from "./split-csv.js";
 import { registerSplitPdf } from "./split-pdf.js";
 import { registerSpriteSheet } from "./sprite-sheet.js";
 import { registerStabilizeVideo } from "./stabilize-video.js";
+import { registerStemSeparation } from "./stem-separation.js";
 import { registerStitch } from "./stitch.js";
 import { registerStripMetadata } from "./strip-metadata.js";
 import { registerSvgToRaster } from "./svg-to-raster.js";
@@ -442,6 +443,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "red-eye-removal", register: registerRedEyeRemoval },
   { id: "restore-photo", register: registerRestorePhoto },
   { id: "transcribe-audio", register: registerTranscribeAudio },
+  { id: "stem-separation", register: registerStemSeparation },
   { id: "transparency-fixer", register: registerTransparencyFixer },
 ];
 

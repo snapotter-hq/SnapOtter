@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: 7034c1deec44
+i18n_source_hash: d7bcb41e7fb3
 i18n_provenance: human
-i18n_output_hash: f11b1dcde274
+i18n_output_hash: bb95e3aa5f4b
 i18n_hash_version: 2
 ---
 
@@ -343,6 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | 波形から音声 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音声メタデータ | `strip`（bool）, `title`, `artist`, `album` |
 | `transcribe-audio` | 音声の文字起こし（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）, `outputFormat`（txt/srt/vtt） |
+| `stem-separation` | ステム分離（AI） | `mode`（two-stem/four-stem）, `model`（htdemucs/htdemucs_ft）, `outputFormat`（mp3/wav/flac） |
 
 ### ドキュメントツール {#document-tools}
 

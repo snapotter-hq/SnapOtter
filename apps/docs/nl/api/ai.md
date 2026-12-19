@@ -1,8 +1,8 @@
 ---
 description: "AI-engine-referentie met alle lokale ML-tools. Achtergrondverwijdering, upscaling, OCR, gezichtsdetectie, fotorestauratie en meer."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 5b56fbef8409
+i18n_output_hash: 807462eb4204
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA wordt automatisch gedetecteerd en gebruikt door runtimes die dit ond
 
 Intel/AMD iGPU-versnelling via VA-API, Quick Sync of OpenCL wordt vandaag niet ondersteund voor AI-inferentie. Het toewijzen van `/dev/dri` aan een container versnelt deze Python-sidecar-tools niet, tenzij er een CUDA-compatibele NVIDIA-GPU beschikbaar is.
 
-20 Python-sidecar-AI-tools verdeeld over vier modaliteiten (afbeelding, audio, video, document), plus 2 tools met optionele AI-mogelijkheden. Alle modellen draaien lokaal: na de eerste modeldownload is er geen internet vereist.
+21 Python-sidecar-AI-tools verdeeld over vier modaliteiten (afbeelding, audio, video, document), plus 2 tools met optionele AI-mogelijkheden. Alle modellen draaien lokaal: na de eerste modeldownload is er geen internet vereist.
 
 ## Architectuur {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ De meeste AI-tools hebben een of meer functiebundels nodig voordat ze kunnen wor
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB vrij) | krasreparatie- en restauratiepijplijn | restore-photo |
 | `ocr` | ~208-234 MiB downloaden / ~409-488 MiB geïnstalleerd | 4 GiB effectief geheugen volgens de configuratie (`fast` draait op 2 GB) | Optionele RapidOCR 3.9.1-, ONNX Runtime 1.20.1- en vastgezette PP-OCR-modellen | ocr, ocr-pdf (alleen `balanced` en `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB vrij) | faster-whisper spraak-naar-tekst-modellen | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB vrij) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Tools met bundeloverschrijdende afhankelijkheden:
 
@@ -89,14 +91,15 @@ Bundelarchieven en de nauwkeurige OCR-runtime worden gedownload van huggingface.
 
 Onder Instellingen → AI-functies staat een knop **Alles installeren** die elke bundel in de wachtrij zet die de host kan draaien. Hij slaat alles over wat al geïnstalleerd is, slaat bundels over die als incompatibel met de host worden gemeld en probeert een mislukte bundel één keer opnieuw voordat hij verdergaat. Voor een normale instance is die knop het hele antwoord en is niets hieronder nodig.
 
-Begroot eerst de schijfruimte. Bij elkaar zijn de bundels ongeveer 20-25 GB geïnstalleerd, en ze belanden in `/data/ai` op het datavolume in plaats van in de image, dus ze overleven `docker compose down` en het opnieuw aanmaken van de container. Je installeert ze één keer per host, niet één keer per upgrade.
+Begroot eerst de schijfruimte. Bij elkaar zijn de bundels ongeveer 24-30 GB geïnstalleerd, en ze belanden in `/data/ai` op het datavolume in plaats van in de image, dus ze overleven `docker compose down` en het opnieuw aanmaken van de container. Je installeert ze één keer per host, niet één keer per upgrade.
 
-Voor onbeheerde provisioning waarbij niemand op een knop gaat klikken, POST je elke bundel naar het installatie-endpoint met een admin-API-sleutel. De server zet ze in de wachtrij, dus stuur alle negen zonder te wachten:
+Voor onbeheerde provisioning waarbij niemand op een knop gaat klikken, POST je elke bundel naar het installatie-endpoint met een admin-API-sleutel. De server zet ze in de wachtrij, dus stuur alle tien zonder te wachten:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

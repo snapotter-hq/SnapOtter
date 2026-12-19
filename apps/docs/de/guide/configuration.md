@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: 7028f9d1be7e
+i18n_source_hash: 512c56d91e2d
 i18n_provenance: human
-i18n_output_hash: d4421c4acb42
+i18n_output_hash: 5fa882d52674
 i18n_hash_version: 2
 ---
 
@@ -132,6 +132,7 @@ Hinweis zur Telemetrie: Der eingebettete Modus übernimmt den Analytics-Standard
 | `MAX_PDF_PAGES` | `0` (unbegrenzt) | Maximale Anzahl von PDF-Seiten für die Konvertierung von PDF in Bilder. Auf 0 setzen für unbegrenzt. |
 | `MAX_VIDEO_DURATION_S` | `0` (unbegrenzt) | Längstes Video, das die Video-Tools akzeptieren, in Sekunden. Längere Dateien werden vor der Verarbeitung abgelehnt, wobei der Fehler die Dauer und das Limit nennt. Auf 0 setzen für unbegrenzt. |
 | `MAX_AUDIO_DURATION_S` | `0` (unbegrenzt) | Dasselbe für die Audio-Tools. |
+| `STEM_MAX_DURATION_S` | `1200` | Längster Titel, den die Stem-Trennung akzeptiert, in Sekunden (standardmäßig 20 Minuten). Demucs hält den gesamten Titel mehrfach im Speicher, daher wächst der Speicherbedarf mit der Länge. Ein längerer Titel erhält ein `400`, das das Limit nennt. Mit 0 ist die Länge unbegrenzt; stelle dann sicher, dass der Container genug Speicher dafür hat. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (unbegrenzt) | Höchste Gesamtbitrate, die die Video-Tools akzeptieren, in Kilobit pro Sekunde. Auf 0 setzen für unbegrenzt. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Längster Clip, den Video umkehren akzeptiert, in Sekunden. Der Umkehrfilter puffert den gesamten Clip, bevor er Frames schreibt, daher kostet ein langer Upload Speicher, der in keinem Verhältnis zu seiner Größe steht. Ein längerer Clip erhält ein `400`, das die Cliplänge und das konfigurierte Limit nennt. Auf 0 setzen für kein umkehrspezifisches Limit; `MAX_VIDEO_DURATION_S` und die Job-Deadline gelten weiterhin. |
 | `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Längster Clip, den Video hochskalieren akzeptiert, in Sekunden. Jedes Bild läuft durch den KI-Hochskalierer, daher wachsen die Kosten mit der Clip-Länge. Ein längerer Clip erhält ein `400`, das seine Länge und das Limit nennt. Mit 0 gibt es kein Limit; `MAX_VIDEO_DURATION_S` und die Auftragsfrist gelten weiterhin. |

@@ -697,6 +697,10 @@ export const zhCN: TranslationKeys = {
       name: "音频转文字",
       description: "使用AI转录将语音转换为文字",
     },
+    "stem-separation": {
+      name: "音轨分离",
+      description: "用 AI 将歌曲拆分为人声、鼓、贝斯和其他音轨",
+    },
     "auto-subtitles": {
       name: "自动字幕",
       description: "从视频音轨生成字幕文件",
@@ -2672,6 +2676,21 @@ export const zhCN: TranslationKeys = {
       submitBatch: "转录 ({count} 个文件)",
       progressLabel: "正在转录音频",
       noSpeechDetected: "此文件中未检测到语音。",
+    },
+    "stem-separation": {
+      modeLabel: "音轨",
+      modeTwoStem: "人声 + 伴奏",
+      modeFourStem: "人声、鼓、贝斯 + 其他",
+      modeHint: "两轨模式会得到一份清唱和一份伴奏。四轨模式会把伴奏进一步拆成鼓、贝斯和其他。",
+      modelLabel: "质量",
+      modelStandard: "标准",
+      modelHigh: "高质量",
+      modelHint:
+        "高质量会运行四个模型，耗时约为标准的四倍。在 CPU 上，一首歌可能需要其时长的数倍。",
+      formatLabel: "音轨格式",
+      submit: "分离音轨",
+      submitBatch: "分离音轨（{count} 个文件）",
+      progressLabel: "正在分离音轨",
     },
     "auto-subtitles": {
       language: "语言",
@@ -7136,6 +7155,10 @@ export const zhCN: TranslationKeys = {
     transcription: {
       name: "语音转写",
       description: "将音频和视频中的语音转为文字（字幕）",
+    },
+    "stem-separation": {
+      name: "音轨分离",
+      description: "将音乐拆分为人声、鼓、贝斯和其他音轨",
     },
   },
   commonUi: {

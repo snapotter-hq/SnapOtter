@@ -300,7 +300,16 @@ export function isLocalFeatureInstalled(bundleId: string): boolean {
   return bundleId in data.bundles;
 }
 
+/**
+ * Bundles whose tools always run on the local sidecar (see LOCAL_ONLY_SCRIPTS in packages/ai/src/bridge.ts).
+ * A remote worker holding the bundle, or one that has not been updated to know
+ * about it, must not make the tool look installed here: the route answers 409
+ * when the bundle is not on this host.
+ */
+const LOCAL_ONLY_BUNDLES: ReadonlySet<string> = new Set(["stem-separation"]);
+
 export function isRemoteFeatureInstalled(bundleId: string): boolean {
+  if (LOCAL_ONLY_BUNDLES.has(bundleId)) return false;
   // Accurate OCR is a signed runtime, not a bundle in the worker's ledger.
   if (bundleId === "ocr") return safeGetRemoteOcrRuntime() !== undefined;
   return safeGetRemoteInstalledBundles().has(bundleId);
@@ -1770,7 +1779,9 @@ export function getFeatureStates(): FeatureBundleState[] {
     // compatible, healthy generation; an old Paddle entry must not unlock it.
     const installedBundle = bundle.id === "ocr" ? undefined : installed.bundles[bundle.id];
     const remoteBundle =
-      bundle.id === "ocr" || !remoteBundles ? undefined : remoteBundles[bundle.id];
+      bundle.id === "ocr" || LOCAL_ONLY_BUNDLES.has(bundle.id) || !remoteBundles
+        ? undefined
+        : remoteBundles[bundle.id];
     let status: FeatureStatus = "not_installed";
     let error: string | null = null;
     let progress: FeatureInstallProgress | null = null;

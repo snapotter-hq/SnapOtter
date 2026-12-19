@@ -276,6 +276,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   "extract-pdf-images": "extract",
   "extract-audio": "extract",
   "transcribe-audio": "extract",
+  "stem-separation": "extract",
   "auto-subtitles": "extract",
   "extract-subtitles": "extract",
   "video-to-frames": "extract",

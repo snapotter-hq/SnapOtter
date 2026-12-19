@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 54bbc2f009e3
+i18n_output_hash: 191cc366cc8c
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA est détecté automatiquement et utilisé par les environnements d'e
 
 L'accélération par iGPU Intel/AMD via VA-API, Quick Sync ou OpenCL n'est pas prise en charge pour l'inférence d'IA aujourd'hui. Le mappage de `/dev/dri` dans un conteneur n'accélère pas ces outils du sidecar Python à moins qu'un GPU NVIDIA compatible CUDA ne soit disponible.
 
-20 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
+21 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
 
 
 ## Architecture {#architecture}
@@ -46,6 +46,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -72,6 +73,7 @@ La plupart des outils d'IA nécessitent un ou plusieurs ensembles de fonctionnal
 | `photo-restoration` | 4-5 Go | 4 Go de RAM (~3 Go libres) | pipeline de réparation des rayures et de restauration | restore-photo |
 | `ocr` | ~208-234 MiB téléchargé / ~409-488 MiB installé | 4 GiB de mémoire effective configurée (`fast` fonctionne avec 2 Go) | Modèles RapidOCR 3.9.1, ONNX Runtime 1.20.1 et PP-OCR épinglés en option | ocr, ocr-pdf (`balanced` et `best` uniquement) |
 | `transcription` | 800-900 Mo | 4 Go de RAM (~2 Go libres) | modèles de reconnaissance vocale faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 Go de RAM (~4 Go libres) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Outils avec des dépendances multi-groupes :
 
@@ -90,14 +92,15 @@ Les archives des bundles et le runtime OCR précis se téléchargent depuis hugg
 
 Dans **Paramètres → Fonctionnalités IA**, le bouton **Tout installer** met en file d'attente tous les bundles que l'hôte peut exécuter. Il ignore tout ce qui est déjà installé, ignore les bundles signalés comme incompatibles avec l'hôte et réessaie une fois un bundle en échec avant de passer au suivant. Pour une instance normale, ce bouton est la réponse complète, et rien de ce qui suit n'est nécessaire.
 
-Prévoyez d'abord l'espace disque. Ensemble, les bundles occupent environ 20 à 25 Go une fois installés, et ils sont stockés dans `/data/ai` sur le volume de données plutôt que dans l'image, si bien qu'ils survivent à un `docker compose down` et à la recréation du conteneur. Vous les installez une fois par hôte, pas une fois par mise à niveau.
+Prévoyez d'abord l'espace disque. Ensemble, les bundles occupent environ 24 à 30 Go une fois installés, et ils sont stockés dans `/data/ai` sur le volume de données plutôt que dans l'image, si bien qu'ils survivent à un `docker compose down` et à la recréation du conteneur. Vous les installez une fois par hôte, pas une fois par mise à niveau.
 
-Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les neuf sans attendre :
+Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les dix sans attendre :
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

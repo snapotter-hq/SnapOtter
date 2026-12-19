@@ -259,6 +259,8 @@
 /tools/waveform-to-audio /tools/audio/waveform-to-audio/ 301
 /tools/audio-metadata/ /tools/audio/audio-metadata/ 301
 /tools/audio-metadata /tools/audio/audio-metadata/ 301
+/tools/stem-separation/ /tools/audio/stem-separation/ 301
+/tools/stem-separation /tools/audio/stem-separation/ 301
 /tools/merge-pdf/ /tools/pdf/merge-pdf/ 301
 /tools/merge-pdf /tools/pdf/merge-pdf/ 301
 /tools/split-pdf/ /tools/pdf/split-pdf/ 301

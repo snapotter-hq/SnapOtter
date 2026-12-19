@@ -2158,7 +2158,7 @@ describe("Composite state - getFeatureStates", () => {
     for (const state of states) {
       expect(state.status).toBe("not_installed");
     }
-    expect(states.length).toBe(9);
+    expect(states.length).toBe(10);
   });
 
   it("exposes pendingPublication only for bundles the manifest marks pending", () => {

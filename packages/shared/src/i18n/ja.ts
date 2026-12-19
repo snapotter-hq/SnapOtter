@@ -929,6 +929,10 @@ export const ja: TranslationKeys = {
       name: "音声文字起こし",
       description: "AI搭載の文字起こしで音声をテキストに変換",
     },
+    "stem-separation": {
+      name: "ステム分離",
+      description: "AIで曲をボーカル、ドラム、ベース、その他のステムに分けます",
+    },
     "auto-subtitles": {
       name: "自動字幕",
       description: "動画の音声トラックから字幕ファイルを生成",
@@ -2966,6 +2970,22 @@ export const ja: TranslationKeys = {
       submitBatch: "文字起こし ({count}ファイル)",
       progressLabel: "音声を文字起こし中",
       noSpeechDetected: "このファイルでは音声が検出されませんでした。",
+    },
+    "stem-separation": {
+      modeLabel: "ステム",
+      modeTwoStem: "ボーカル + 伴奏",
+      modeFourStem: "ボーカル、ドラム、ベース + その他",
+      modeHint:
+        "2ステムではアカペラとインストが得られます。4ステムでは伴奏をさらにドラム、ベース、その他に分けます。",
+      modelLabel: "品質",
+      modelStandard: "標準",
+      modelHigh: "高品質",
+      modelHint:
+        "高品質は4つのモデルを実行するため、約4倍の時間がかかります。CPUでは、1曲の長さの数倍かかることがあります。",
+      formatLabel: "ステムの形式",
+      submit: "ステムを分離",
+      submitBatch: "ステムを分離（{count}ファイル）",
+      progressLabel: "ステムを分離しています",
     },
     "auto-subtitles": {
       language: "言語",
@@ -7582,6 +7602,10 @@ export const ja: TranslationKeys = {
     transcription: {
       name: "文字起こし",
       description: "音声と動画の音声をテキストに変換します（字幕）",
+    },
+    "stem-separation": {
+      name: "ステム分離",
+      description: "音楽をボーカル、ドラム、ベース、その他のステムに分けます",
     },
   },
   commonUi: {

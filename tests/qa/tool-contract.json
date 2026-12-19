@@ -13144,6 +13144,32 @@
     ]
   },
   {
+    "id": "stem-separation",
+    "name": "Stem Separation",
+    "modality": "audio",
+    "section": "audio",
+    "acceptedInputs": [
+      ".mp3",
+      ".wav",
+      ".flac",
+      ".aac",
+      ".m4a",
+      ".ogg",
+      ".opus",
+      ".wma",
+      ".aiff",
+      ".aif",
+      ".amr",
+      ".ac3"
+    ],
+    "executionHint": "long",
+    "outputModality": "file",
+    "isAI": true,
+    "registered": false,
+    "axes": [],
+    "invalidProbes": []
+  },
+  {
     "id": "merge-pdf",
     "name": "Merge PDFs",
     "modality": "document",
