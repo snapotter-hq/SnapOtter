@@ -6,17 +6,21 @@
 
 use super::{elevate, host, lifetime, memory, resume, stream};
 use crate::backend::windows::cli::{RealWsl, WslCli};
-use crate::backend::windows::distro::{self, sparse_with_retry, Distro, DistroError};
+use crate::backend::windows::distro::{
+    self, sparse_with_retry, Distro, DistroError, ALREADY_INSTALLED, DISK_NOT_ATTACHED,
+    NOT_A_RUNTIME,
+};
 use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
 use crate::backend::windows::probe::{probe_host, to_prereq, HostFacts, HostStatus};
 use crate::backend::windows::runtime_life::{self, Recovery, Timing};
-use crate::backend::windows::setup_state::{after_install, SparseState, WslSetupState};
+use crate::backend::windows::setup_state::{after_install, DiskState, SparseState, WslSetupState};
+use crate::backend::windows::vhd::{self, AttachError};
 use crate::backend::windows::{DISTRO, LAUNCHER_VERSION};
 use crate::backend::{
     Backend, BackendContext, BackendError, BackendKind, BootRequest, ExitStatus, HostArch,
     HostFacts as CoreHostFacts, HostOs, InstallFormat, Prereq, PrereqOutcome, PrereqStatus,
-    RuntimeHandle, StopOutcome, VerifiedArtifact,
+    RuntimeHandle, StopOutcome, VerifiedArtifact, ARTIFACT_UNUSABLE,
 };
 use crate::manifest::{Platform, Role};
 use std::path::{Path, PathBuf};
@@ -412,15 +416,49 @@ impl WindowsBackend {
         })
     }
 
+    /// The prebuilt disk, until attaching one has failed here.
+    fn preferred_role(&self) -> Option<Role> {
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        match state.disk {
+            DiskState::Unusable { .. } => None,
+            DiskState::Untried | DiskState::Works => Some(Role::RootfsVhdx),
+        }
+    }
+
+    /// Remember that disks don't attach here and say so in the core's terms:
+    /// the core then installs the tar instead.
+    fn disk_unusable(&self, code: &str) -> BackendError {
+        self.with_state(|s| {
+            s.disk = DiskState::Unusable {
+                code: code.to_string(),
+            }
+        });
+        BackendError::new(
+            ARTIFACT_UNUSABLE,
+            format!("the runtime disk did not attach ({code}); using the tar from now on"),
+        )
+    }
+
+    /// The launcher's list, less disk runtimes whose file is gone or that
+    /// can no longer be attached: those need installing again.
     fn installed_runtimes(&self) -> Result<Vec<String>, BackendError> {
         let _guard = lock(&self.distro_lock);
         if !self.distro().exists().unwrap_or(false) {
             return Ok(Vec::new());
         }
-        self.distro()
+        let status = self
+            .distro()
             .status()
-            .map(|s| s.installed)
-            .map_err(distro_err("wsl_launcher_failed"))
+            .map_err(distro_err("wsl_launcher_failed"))?;
+        let disks_usable = self.preferred_role().is_some();
+        Ok(status
+            .installed
+            .into_iter()
+            .filter(|v| {
+                !status.disks.contains(v)
+                    || (disks_usable && vhd::disk_path(&self.root, v).is_file())
+            })
+            .collect())
     }
 
     fn install_runtime(
@@ -436,12 +474,95 @@ impl WindowsBackend {
                 format!("{} artifacts for linux-amd64", files.len()),
             ));
         };
-        if file.artifact.role != Role::RootfsTar {
+        match file.artifact.role {
+            Role::RootfsTar => self.install_tar(version, file, progress),
+            Role::RootfsVhdx => self.install_disk(version, file, progress),
+            other => Err(BackendError::new(
+                "manifest_invalid",
+                format!("windows installs a rootfs-tar or a rootfs-vhdx, not {other:?}"),
+            )),
+        }
+    }
+
+    /// Decode the disk next to the distro, attach it and let the launcher
+    /// mount it (mount.sh). Nothing is unpacked into the distro.
+    fn install_disk(
+        &self,
+        version: &str,
+        file: &VerifiedArtifact<'_>,
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+    ) -> Result<(), BackendError> {
+        let a = file.artifact;
+        let (Some(uuid), Some(sha)) = (a.fs_uuid.as_deref(), a.unpacked_sha256.as_deref()) else {
             return Err(BackendError::new(
                 "manifest_invalid",
-                "windows expects a rootfs-tar",
+                "the rootfs-vhdx has no fs_uuid or unpacked_sha256",
             ));
+        };
+        // What an install cut short left of this version may still be
+        // attached, and an attached file can't be replaced.
+        vhd::discard(self.cli.as_ref(), &self.root, version)
+            .map_err(|e| BackendError::new("extract_failed", e))?;
+        let disk = vhd::disk_path(&self.root, version);
+        std::fs::create_dir_all(vhd::disk_dir(&self.root, version))
+            .map_err(|e| BackendError::new("extract_failed", e.to_string()))?;
+        let total = a.unpacked_size;
+        let decoded = crate::decode::decode_to_file(file.path, &disk, total, sha, &mut |done| {
+            progress(done, total)
+        });
+        let result = decoded
+            .map_err(|e| BackendError::new(e.code, e.detail))
+            .and_then(|()| self.attach_and_mount(version, &disk, uuid));
+        if result.is_err() {
+            let _ = vhd::discard(self.cli.as_ref(), &self.root, version);
+            return result;
         }
+        self.with_state(|s| s.disk = DiskState::Works);
+        Ok(())
+    }
+
+    /// An account that may not attach disks gets the tar from now on.
+    /// Any other attach failure is an install failure Retry can clear, and
+    /// keeps the download for it.
+    fn attach_and_mount(&self, version: &str, disk: &Path, uuid: &str) -> Result<(), BackendError> {
+        match vhd::attach(self.cli.as_ref(), disk) {
+            Ok(()) => {}
+            Err(AttachError::Denied(code)) => return Err(self.disk_unusable(&code)),
+            Err(AttachError::Failed(code)) => {
+                return Err(BackendError::new("wsl_attach_failed", code))
+            }
+        }
+        let _guard = lock(&self.distro_lock);
+        match self.distro().mount_runtime(version, uuid) {
+            Ok(()) => Ok(()),
+            // An unpacked copy of this version is already there; it stays,
+            // and the caller discards the disk.
+            Err(DistroError::Launcher {
+                status: Some(ALREADY_INSTALLED),
+                ..
+            }) => Err(BackendError::new(
+                "already_installed",
+                format!("runtime {version} is already unpacked in the distro"),
+            )),
+            // Attached, yet the distro can't see it.
+            Err(DistroError::Launcher {
+                status: Some(DISK_NOT_ATTACHED),
+                ..
+            }) => Err(self.disk_unusable("disk_not_visible")),
+            Err(DistroError::Launcher {
+                status: Some(NOT_A_RUNTIME),
+                message,
+            }) => Err(BackendError::new("not_a_runtime", message)),
+            Err(e) => Err(BackendError::new("extract_failed", e.to_string())),
+        }
+    }
+
+    fn install_tar(
+        &self,
+        version: &str,
+        file: &VerifiedArtifact<'_>,
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+    ) -> Result<(), BackendError> {
         let total = file.artifact.unpacked_size;
         let compressed = std::fs::File::open(file.path)
             .map_err(|e| BackendError::new("extract_failed", e.to_string()))?;
@@ -472,14 +593,18 @@ impl WindowsBackend {
         }
     }
 
+    /// remove.sh first, which unmounts a disk runtime, then the disk itself.
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
-        let _guard = lock(&self.distro_lock);
-        if !self.distro().exists().unwrap_or(false) {
-            return Ok(());
+        {
+            let _guard = lock(&self.distro_lock);
+            if self.distro().exists().unwrap_or(false) {
+                self.distro()
+                    .remove_runtime(version)
+                    .map_err(distro_err("remove_failed"))?;
+            }
         }
-        self.distro()
-            .remove_runtime(version)
-            .map_err(distro_err("remove_failed"))
+        vhd::discard(self.cli.as_ref(), &self.root, version)
+            .map_err(|e| BackendError::new("remove_failed", e))
     }
 
     /// A runtime a crashed shell left behind (spec 4.2 Lifetime): stop it,
@@ -509,6 +634,25 @@ impl WindowsBackend {
 
     fn start(&self, req: &BootRequest<'_>) -> Result<Box<dyn RuntimeHandle>, BackendError> {
         self.stop_sparse.store(true, Ordering::SeqCst);
+        // A restart of the WSL VM (Windows, or wsl --shutdown) detaches the
+        // disk, so it's attached on every start; boot.sh mounts it.
+        let disk = vhd::disk_path(&self.root, req.runtime_version);
+        if disk.is_file() {
+            match vhd::attach(self.cli.as_ref(), &disk) {
+                Ok(()) => {}
+                // This account can't attach disks (any more): the runtime goes,
+                // and the core installs it again from the tar.
+                Err(AttachError::Denied(code)) => {
+                    // Best effort: what's left is filtered out of the
+                    // installed list and replaced by the next install.
+                    let _ = self.remove_runtime(req.runtime_version);
+                    return Err(self.disk_unusable(&code));
+                }
+                Err(AttachError::Failed(code)) => {
+                    return Err(BackendError::new("wsl_attach_failed", code));
+                }
+            }
+        }
         // Goes to boot.sh over stdin only (env_protocol), never on argv.
         let env: Vec<(String, String)> = req
             .env
@@ -585,6 +729,10 @@ impl Backend for Shared {
 
     fn platform(&self) -> Platform {
         Platform::LinuxAmd64
+    }
+
+    fn preferred_role(&self) -> Option<Role> {
+        self.0.preferred_role()
     }
 
     fn bind_loopback(&self) -> bool {
