@@ -45,6 +45,8 @@
 /tools/upscale /tools/image/upscale/ 301
 /tools/erase-object/ /tools/image/erase-object/ 301
 /tools/erase-object /tools/image/erase-object/ 301
+/tools/remove-text-watermark/ /tools/image/remove-text-watermark/ 301
+/tools/remove-text-watermark /tools/image/remove-text-watermark/ 301
 /tools/ocr/ /tools/image/ocr/ 301
 /tools/ocr /tools/image/ocr/ 301
 /tools/ocr-pdf/ /tools/pdf/ocr-pdf/ 301

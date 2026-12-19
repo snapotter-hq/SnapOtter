@@ -905,6 +905,11 @@ export const vi: TranslationKeys = {
       name: "Cắt thông minh",
       description: "Cắt thông minh theo chủ thể, khuôn mặt hoặc viền",
     },
+    "remove-text-watermark": {
+      name: "Xóa hình mờ văn bản",
+      description:
+        "Tự động xóa hình mờ văn bản từ các vùng cố định hoặc bằng cách phát hiện văn bản",
+    },
     "product-photo-finish": {
       name: "Hoàn thiện ảnh sản phẩm",
       description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và tăng độ phơi sáng",
@@ -2614,6 +2619,54 @@ export const vi: TranslationKeys = {
       maxDimensionExceeded: "Dùng kích thước từ 1 đến {max} px.",
       cropAreaExceeded:
         "Vùng cắt này vượt giới hạn {max} pixel. Giảm chiều rộng, chiều cao hoặc khoảng đệm.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Xóa văn bản hình mờ và lấp khoảng trống. Hãy đánh dấu vị trí hình mờ, để tính năng phát hiện tự tìm văn bản, hoặc dùng cả hai.",
+      regions: "Vùng",
+      regionsHint:
+        "Vị trí tính theo phần trăm của ảnh, nên một cấu hình đã lưu dùng được cho ảnh mọi kích thước.",
+      regionLabel: "Vùng {n}",
+      regionX: "Trái",
+      regionY: "Trên",
+      regionWidth: "Chiều rộng",
+      regionHeight: "Chiều cao",
+      addRegion: "Thêm vùng",
+      removeRegion: "Xóa vùng",
+      templateBottomStrip: "Dải dưới",
+      templateTopStrip: "Dải trên",
+      templateCenterBand: "Dải giữa",
+      templateBottomRight: "Góc dưới bên phải",
+      detect: "Tự động phát hiện văn bản",
+      detectHint:
+        "Tìm văn bản bằng OCR và chỉ xóa phần đó. Nếu đã đặt vùng, chỉ văn bản nằm trong vùng bị xóa.",
+      sensitivity: "Độ nhạy",
+      sensitivityHint: "Giá trị cao hơn cũng xóa cả văn bản mà bộ phát hiện kém chắc chắn hơn.",
+      padding: "Vùng đệm",
+      paddingHint:
+        "Khoảng trống thêm quanh mỗi đoạn văn bản, tính theo phần trăm chiều cao của đoạn đó.",
+      detector: "Bộ phát hiện",
+      detectorFast: "Nhanh",
+      detectorBalanced: "Cân bằng",
+      detectorBest: "Tốt nhất",
+      detectorHint: "Cân bằng và Tốt nhất cần gói OCR trong Cài đặt > Tính năng AI.",
+      language: "Ngôn ngữ văn bản",
+      languages: {
+        auto: "Tự động",
+        en: "Tiếng Anh",
+        de: "Tiếng Đức",
+        fr: "Tiếng Pháp",
+        es: "Tiếng Tây Ban Nha",
+        zh: "Tiếng Trung",
+        ja: "Tiếng Nhật",
+        ko: "Tiếng Hàn",
+        ar: "Tiếng Ả Rập",
+      },
+      outputFormat: "Định dạng đầu ra",
+      needsRegionOrDetect: "Hãy thêm một vùng hoặc bật tính năng phát hiện để tiếp tục.",
+      submit: "Xóa hình mờ",
+      submitBatch: "Xóa hình mờ ({count} tệp)",
+      progressLabel: "Đang xóa hình mờ",
     },
     "product-photo-finish": {
       margin: "Lề",

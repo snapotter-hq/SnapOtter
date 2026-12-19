@@ -145,7 +145,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     name: "Object Eraser & Colorize",
     description: "Erase objects from photos and colorize B&W images",
     estimatedSize: "1-2 GB",
-    enablesTools: ["erase-object", "colorize", "ai-canvas-expand"],
+    enablesTools: ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"],
     smokeImports: ["onnxruntime"],
   },
   "inpaint-hq": {
@@ -207,6 +207,9 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
 export const TOOL_OPTIONAL_BUNDLE_MAP: Readonly<Record<string, string>> = {
   ocr: "ocr",
   "ocr-pdf": "ocr",
+  // Detection on the Balanced and Best tiers reads line boxes from the OCR pack;
+  // the Fast tier and fixed regions need only the eraser bundle.
+  "remove-text-watermark": "ocr",
   // High-Quality (diffusion) inpainting upgrades Object Eraser without gating
   // it: the base LaMa model in `object-eraser-colorize` stays the tool's
   // required primary. `getRequiredBundlesForTool("erase-object")` is unchanged;

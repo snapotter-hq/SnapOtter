@@ -209,9 +209,9 @@ describe("the audio preset matrix answers the searches that found nothing (#1099
 });
 
 describe("a remove query doesn't rank the tools that add the thing (#4818)", () => {
-  it("remove watermark leads with the object eraser and shows no add-watermark tool", () => {
+  it("remove watermark leads with an eraser and shows no add-watermark tool", () => {
     const results = search("remove watermark");
-    expect(results[0]).toBe("erase-object");
+    expect(results.slice(0, 2).sort()).toEqual(["erase-object", "remove-text-watermark"]);
     expect(results.filter((id) => id.startsWith("watermark-"))).toEqual([]);
   });
 

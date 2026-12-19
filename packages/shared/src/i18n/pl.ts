@@ -901,6 +901,11 @@ export const pl: TranslationKeys = {
       name: "Inteligentne kadrowanie",
       description: "Inteligentne kadrowanie według obiektu, twarzy lub przycinania krawędzi",
     },
+    "remove-text-watermark": {
+      name: "Usuń tekstowy znak wodny",
+      description:
+        "Automatycznie usuwaj tekstowe znaki wodne ze stałych obszarów lub przez wykrywanie tekstu",
+    },
     "product-photo-finish": {
       name: "Wykończenie zdjęcia produktu",
       description: "Przycina studyjne zdjęcia produktów wokół obiektu i podnosi ekspozycję",
@@ -2649,6 +2654,55 @@ export const pl: TranslationKeys = {
       maxDimensionExceeded: "Użyj rozmiaru od 1 do {max} px.",
       cropAreaExceeded:
         "Ten kadr przekracza limit {max} pikseli. Zmniejsz szerokość, wysokość lub margines wewnętrzny.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Usuwa tekst znaku wodnego i wypełnia lukę. Zaznacz, gdzie znajduje się znak wodny, pozwól wykryć tekst albo połącz oba sposoby.",
+      regions: "Obszary",
+      regionsHint:
+        "Pozycje podano w procentach obrazu, więc zapisany preset pasuje do zdjęć w każdym rozmiarze.",
+      regionLabel: "Obszar {n}",
+      regionX: "Od lewej",
+      regionY: "Od góry",
+      regionWidth: "Szerokość",
+      regionHeight: "Wysokość",
+      addRegion: "Dodaj obszar",
+      removeRegion: "Usuń obszar",
+      templateBottomStrip: "Dolny pasek",
+      templateTopStrip: "Górny pasek",
+      templateCenterBand: "Pas środkowy",
+      templateBottomRight: "Prawy dolny róg",
+      detect: "Wykrywaj tekst automatycznie",
+      detectHint:
+        "Znajduje tekst za pomocą OCR i usuwa tylko jego. Gdy ustawisz obszary, usuwany jest tylko tekst wewnątrz nich.",
+      sensitivity: "Czułość",
+      sensitivityHint: "Wyższa wartość usuwa też tekst, co do którego detektor ma mniej pewności.",
+      padding: "Margines",
+      paddingHint:
+        "Dodatkowa przestrzeń wokół każdego fragmentu tekstu, w procentach jego wysokości.",
+      detector: "Detektor",
+      detectorFast: "Szybki",
+      detectorBalanced: "Zrównoważony",
+      detectorBest: "Najlepszy",
+      detectorHint:
+        "Tryby Zrównoważony i Najlepszy wymagają pakietu OCR z Ustawienia > Funkcje AI.",
+      language: "Język tekstu",
+      languages: {
+        auto: "Automatycznie",
+        en: "angielski",
+        de: "niemiecki",
+        fr: "francuski",
+        es: "hiszpański",
+        zh: "chiński",
+        ja: "japoński",
+        ko: "koreański",
+        ar: "arabski",
+      },
+      outputFormat: "Format wyjściowy",
+      needsRegionOrDetect: "Dodaj obszar lub włącz wykrywanie, aby kontynuować.",
+      submit: "Usuń znak wodny",
+      submitBatch: "Usuń znaki wodne ({count} plików)",
+      progressLabel: "Usuwanie znaku wodnego",
     },
     "product-photo-finish": {
       margin: "Margines",

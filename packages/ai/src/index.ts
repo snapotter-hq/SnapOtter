@@ -198,6 +198,8 @@ export {
   preparePdfOcrPages,
   runTesseractPdf,
 } from "./tesseract-pdf.js";
+export type { DetectedTextBoxes, DetectTextBoxesOptions, TextBox } from "./text-boxes.js";
+export { detectTextBoxes } from "./text-boxes.js";
 export type { TranscribeOptions, TranscriptionResult, TranscriptSegment } from "./transcription.js";
 export { transcribeAudio } from "./transcription.js";
 export type { UpscaleOptions, UpscaleResult } from "./upscaling.js";
