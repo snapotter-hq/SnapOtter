@@ -455,6 +455,31 @@ describe("remote AI worker 503s in the processor hooks (#6441)", () => {
     view.unmount();
   });
 
+  it("tool run: translates ai-remote-unauthorized instead of showing server English (#6495)", async () => {
+    const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
+    useFileStore.getState().setFiles([file]);
+    const view = await renderInDe(() => useToolProcessor("ocr-pdf"));
+    act(() => {
+      view.result.current.value.processFiles([file], { quality: "best" });
+    });
+
+    act(() =>
+      reply(
+        xhrs[0],
+        {
+          error: "Remote AI worker rejected authentication (check AI_REMOTE_TOKEN)",
+          code: "ai-remote-unauthorized",
+        },
+        false,
+        502,
+      ),
+    );
+
+    expect(useFileStore.getState().error).toBe(de.errors.remoteWorkerUnauthorized);
+    expect(useFileStore.getState().error).not.toContain("Remote AI worker");
+    view.unmount();
+  });
+
   it("pipeline run: translates OCR_RUNTIME_UNAVAILABLE instead of showing server English", async () => {
     const file = new File([new ArrayBuffer(16)], "scan.pdf", { type: "application/pdf" });
     useFileStore.getState().setFiles([file]);
