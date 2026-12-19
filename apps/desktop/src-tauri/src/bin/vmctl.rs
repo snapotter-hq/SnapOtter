@@ -180,6 +180,7 @@ mod mac {
             test_control: true,
             ignore_stop: args.iter().any(|a| a == "--ignore-stop"),
             memory_mib: number("--memory-mib"),
+            console_direct: true,
         };
         let token = random_hex(32);
         // Like the core: one rotated copy of the runtime log per boot.
