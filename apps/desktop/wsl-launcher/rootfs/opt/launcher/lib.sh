@@ -19,6 +19,41 @@ valid_version() {
   printf '%s\n' "$1" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+-r[1-9][0-9]*'
 }
 
+# A runtime installed from a disk (rootfs-vhdx) has $RUNTIMES/<ver>.disk,
+# holding its filesystem UUID, where an unpacked one has <ver>.complete.
+valid_uuid() {
+  printf '%s\n' "$1" | grep -Eqx '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+}
+
+# mount_disk VER UUID: mount the attached disk whose filesystem has UUID
+# read-only at $RUNTIMES/VER, and check it holds runtime VER. Already mounted
+# passes. The shell attaches the disk (wsl --mount --vhd --bare) before
+# every start, and a started distro has none of its last run's mounts, so
+# boot.sh calls this each time. Fails 67 when no attached disk has the UUID,
+# 65 when the disk holds something else.
+DISK_NOT_ATTACHED=67
+mount_disk() {
+  _mnt=$RUNTIMES/$1
+  if mountpoint -q "$_mnt" 2>/dev/null; then
+    return 0
+  fi
+  # No blkid cache: a cached answer can name a disk that has since gone.
+  _dev=$(blkid -c /dev/null -U "$2" 2>/dev/null) || return "$DISK_NOT_ATTACHED"
+  [ "$(blkid -c /dev/null -o value -s TYPE "$_dev" 2>/dev/null)" = ext4 ] || return 65
+  # Read-only at the block layer too, for the whole VM: a mount option alone
+  # gives way to a remount, and every distro sees the attached disk.
+  blockdev --setro "$_dev" || return 1
+  mkdir -p "$_mnt" || return 1
+  # noload: nothing to replay, and no write to the disk to replay it.
+  mount -t ext4 -o ro,noload "$_dev" "$_mnt" || return 1
+  if ! grep -qx "$1" "$_mnt/etc/snapotter/runtime-version" 2>/dev/null ||
+    [ ! -f "$_mnt/etc/snapotter/image-env" ] || [ ! -d "$_mnt/data" ] ||
+    [ ! -d "$_mnt/usr/lib/wsl" ]; then
+    umount "$_mnt" 2>/dev/null
+    return 65
+  fi
+}
+
 # Keys the shell may set. PUID and PGID never: entrypoint.sh would edit
 # /etc/passwd on the read-only runtime and silently do nothing (spike A3).
 valid_env_key() {

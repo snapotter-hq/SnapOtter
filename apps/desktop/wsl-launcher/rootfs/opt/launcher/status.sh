@@ -11,7 +11,15 @@ for _marker in "$RUNTIMES"/*.complete; do
   _v=${_marker##*/}
   _list="$_list${_list:+ }${_v%.complete}"
 done
-printf 'installed=%s\n' "$_list"
+# Runtimes on a disk the shell attaches (rootfs-vhdx), installed as well.
+_disks=
+for _marker in "$RUNTIMES"/*.disk; do
+  [ -e "$_marker" ] || continue
+  _v=${_marker##*/}
+  _disks="$_disks${_disks:+ }${_v%.disk}"
+done
+printf 'installed=%s\n' "$_list${_list:+${_disks:+ }}$_disks"
+printf 'disks=%s\n' "$_disks"
 # The two facts the shell would otherwise fetch with a wsl.exe call each (a
 # call costs about a second): what the distro's memory is, and whether a
 # runtime holds the boot lock (a missing lock file means none ever ran).

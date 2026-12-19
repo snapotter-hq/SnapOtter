@@ -22,6 +22,14 @@ for v in '' 2.3.0 2.3.0-r0 2.3-r1 ../2.3.0-r1 2.3.0-r1/x '2.3.0-r1 x' v2.3.0-r1;
   check "version '$v'" reject "$(result valid_version "$v")"
 done
 
+for u in 4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c 00000000-0000-0000-0000-000000000000; do
+  check "uuid $u" accept "$(result valid_uuid "$u")"
+done
+for u in '' 4B0C7A52-1F3E-5D6A-9B8C-0D1E2F3A4B5C 4b0c7a521f3e5d6a9b8c0d1e2f3a4b5c 4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5 \
+  '4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c x' '../4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c'; do
+  check "uuid '$u'" reject "$(result valid_uuid "$u")"
+done
+
 while IFS= read -r case_line; do
   case "$case_line" in '' | '#'*) continue ;; esac
   want=${case_line%%|*}
@@ -138,6 +146,50 @@ reclaim_init
 CACHE=1000000
 for n in 1 2 3 4 5; do tick 400 $((3000 + n * 30)); done
 check "a runtime that stays busy is never dropped on" 3 "$DROPS"
+
+# mount_disk, with the block tools replaced by functions that log what they
+# were asked. Run in subshells so the stubs stay there.
+D=$(mktemp -d)
+disk_case() {
+  # disk_case MOUNTED BLKID_DEV TYPE VERSION_IN_DISK: prints the status, then the calls.
+  (
+    RUNTIMES=$D/rt
+    rm -rf "$RUNTIMES" "$D/calls"
+    mkdir -p "$RUNTIMES"
+    mountpoint() { [ "$1" = -q ] && shift; [ "$MOUNTED" = yes ]; }
+    blkid() {
+      echo "blkid $*" >>"$D/calls"
+      case "$*" in
+        *-U*) [ -n "$DEV" ] && echo "$DEV" ;;
+        *TYPE*) echo "$TYPE" ;;
+      esac
+    }
+    blockdev() { echo "blockdev $*" >>"$D/calls"; }
+    mount() {
+      echo "mount $*" >>"$D/calls"
+      _at=$6
+      mkdir -p "$_at/etc/snapotter" "$_at/data" "$_at/usr/lib/wsl"
+      echo "$INSIDE" >"$_at/etc/snapotter/runtime-version"
+      : >"$_at/etc/snapotter/image-env"
+    }
+    umount() { echo "umount $*" >>"$D/calls"; }
+    MOUNTED=$1 DEV=$2 TYPE=$3 INSIDE=$4
+    rc=0
+    mount_disk 0.0.9-r2 4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c || rc=$?
+    printf '%s|%s\n' "$rc" "$(tr '\n' ';' <"$D/calls" 2>/dev/null)"
+  )
+}
+U=4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c
+check "a mounted disk is left as it is" "0|" "$(disk_case yes /dev/sdc ext4 0.0.9-r2)"
+check "a disk nobody attached" "$DISK_NOT_ATTACHED|blkid -c /dev/null -U $U;" "$(disk_case no '' ext4 0.0.9-r2)"
+check "a disk that is not ext4 is never mounted" "65|blkid -c /dev/null -U $U;blkid -c /dev/null -o value -s TYPE /dev/sdc;" \
+  "$(disk_case no /dev/sdc vfat 0.0.9-r2)"
+check "the disk is read-only below the mount, and mounted ro without a replay" \
+  "0|blkid -c /dev/null -U $U;blkid -c /dev/null -o value -s TYPE /dev/sdc;blockdev --setro /dev/sdc;mount -t ext4 -o ro,noload /dev/sdc $D/rt/0.0.9-r2;" \
+  "$(disk_case no /dev/sdc ext4 0.0.9-r2)"
+check "a disk of another version is unmounted again" 65 "$(disk_case no /dev/sdc ext4 0.0.9-r3 | cut -d '|' -f 1)"
+check "and the mount goes" yes "$(disk_case no /dev/sdc ext4 0.0.9-r3 | grep -q "umount $D/rt/0.0.9-r2;" && echo yes)"
+rm -rf "$D"
 
 # Extract-time reclaim, against files standing in for the cgroup and for
 # drop_caches.
