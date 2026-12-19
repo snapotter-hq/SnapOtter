@@ -18,6 +18,10 @@ const ALTERNATIVES = [
     metaDescription: "Self-hosted PDF tools.",
     intro: "Smallpdf is hosted. SnapOtter is self-hosted.",
     breadth: "One stack, five file types.",
+    category: "PDF tools",
+    whatYouDoToday: "You upload files to Smallpdf.",
+    whyRisky: "Files leave your network.",
+    sources: [{ label: "Smallpdf pricing", url: "https://smallpdf.com/pricing" }],
     rows: [{ feature: "Deployment", snapotter: "Self-hosted", competitor: "Hosted" }],
     faqs: [{ q: "Is it free?", a: "Yes, AGPLv3." }],
   },
@@ -44,6 +48,10 @@ describe("landing-seo adapter", () => {
     const ids = units.map((u: Unit) => u.id);
     expect(ids).toContain("alt:smallpdf:h1");
     expect(ids).toContain("alt:smallpdf:metaDescription");
+    expect(ids).toContain("alt:smallpdf:category");
+    expect(ids).toContain("alt:smallpdf:whatYouDoToday");
+    expect(ids).toContain("alt:smallpdf:whyRisky");
+    expect(ids).toContain("alt:smallpdf:sources.0.label");
     expect(ids).toContain("alt:smallpdf:rows.0.snapotter");
     expect(ids).toContain("alt:smallpdf:faqs.0.q");
     // Tool-detail pages are English-only, so no seo:* units are extracted.

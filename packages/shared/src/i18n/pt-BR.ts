@@ -1617,6 +1617,15 @@ export const ptBR: TranslationKeys = {
       nextPage: "Próxima página",
       inputNotPreviewable: "Pré-visualização não disponível para este tipo de arquivo",
     },
+    "remove-gif-background": {
+      name: "Remover fundo de GIF",
+      description: "Remoção de fundo com IA para GIFs animados, WebP e APNG",
+    },
+    "sign-pdf": {
+      name: "Assinar PDF",
+      description:
+        "Desenhe, digite ou envie uma assinatura e coloque-a em qualquer lugar de um PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

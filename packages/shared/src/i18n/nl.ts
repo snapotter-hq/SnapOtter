@@ -1621,6 +1621,14 @@ export const nl: TranslationKeys = {
       nextPage: "Volgende pagina",
       inputNotPreviewable: "Voorbeeld niet beschikbaar voor dit bestandstype",
     },
+    "remove-gif-background": {
+      name: "GIF-achtergrond verwijderen",
+      description: "AI-achtergrondverwijdering voor geanimeerde GIF's, WebP en APNG",
+    },
+    "sign-pdf": {
+      name: "PDF ondertekenen",
+      description: "Teken, typ of upload een handtekening en plaats die waar je wilt op een PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

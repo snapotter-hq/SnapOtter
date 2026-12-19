@@ -215,6 +215,12 @@
     "outputHash": "513a01483f01",
     "stale": false
   },
+  "altSlug.runItYourself": {
+    "sourceHash": "b3ab2275bdfe",
+    "provenance": "machine",
+    "outputHash": "1adf4b3e17c1",
+    "stale": false
+  },
   "altSlug.snapotterVs": {
     "sourceHash": "d2769a5b65cc",
     "provenance": "machine",
@@ -225,6 +231,18 @@
     "sourceHash": "855a8f3aaeb9",
     "provenance": "machine",
     "outputHash": "2e68c0f56507",
+    "stale": false
+  },
+  "altSlug.whatYouDoToday": {
+    "sourceHash": "66d3be816aff",
+    "provenance": "machine",
+    "outputHash": "d53e74ab5b5b",
+    "stale": false
+  },
+  "altSlug.whyRiskyTitle": {
+    "sourceHash": "5dce89170f8c",
+    "provenance": "machine",
+    "outputHash": "245d9286b85a",
     "stale": false
   },
   "banner.dismiss": {
@@ -399,6 +417,12 @@
     "sourceHash": "1c121c9cd5b7",
     "provenance": "machine",
     "outputHash": "3e2b40cfc297",
+    "stale": false
+  },
+  "common.breadcrumb": {
+    "sourceHash": "2bd873d6c734",
+    "provenance": "machine",
+    "outputHash": "7cb4db76c2e3",
     "stale": false
   },
   "common.deployWithDocker": {
@@ -585,6 +609,30 @@
     "sourceHash": "115e410f01dc",
     "provenance": "machine",
     "outputHash": "f86990597b0a",
+    "stale": false
+  },
+  "ctaBand.body": {
+    "sourceHash": "d2f612979b77",
+    "provenance": "machine",
+    "outputHash": "2c736b888c95",
+    "stale": false
+  },
+  "ctaBand.bookDemo": {
+    "sourceHash": "f149d8534427",
+    "provenance": "machine",
+    "outputHash": "2e851ac39e1b",
+    "stale": false
+  },
+  "ctaBand.heading": {
+    "sourceHash": "6f2ae3563a4a",
+    "provenance": "machine",
+    "outputHash": "88c75edc938b",
+    "stale": false
+  },
+  "ctaBand.seeFeatures": {
+    "sourceHash": "c75a66e47a00",
+    "provenance": "machine",
+    "outputHash": "24ac0199a991",
     "stale": false
   },
   "enterprise.breadcrumb": {
@@ -1227,6 +1275,18 @@
     "sourceHash": "a3d458e1bd1e",
     "provenance": "machine",
     "outputHash": "4663fcb25b2d",
+    "stale": false
+  },
+  "footer.badge.featured": {
+    "sourceHash": "5423e12d7ba4",
+    "provenance": "machine",
+    "outputHash": "f6d0ca3a6368",
+    "stale": false
+  },
+  "footer.badge.launched": {
+    "sourceHash": "7dcdd9cf981a",
+    "provenance": "machine",
+    "outputHash": "656470ca0a46",
     "stale": false
   },
   "footer.col.community": {
@@ -2895,6 +2955,24 @@
     "sourceHash": "5cd61dd41405",
     "provenance": "machine",
     "outputHash": "eb5f53d54a2d",
+    "stale": false
+  },
+  "quickstart.copyAria": {
+    "sourceHash": "8d6dd3828287",
+    "provenance": "machine",
+    "outputHash": "3d8e9971a4b8",
+    "stale": false
+  },
+  "quickstart.copyTitle": {
+    "sourceHash": "6fdb8f60b253",
+    "provenance": "machine",
+    "outputHash": "c6019f9ffb64",
+    "stale": false
+  },
+  "quickstart.curlLabel": {
+    "sourceHash": "13c3131a9ca5",
+    "provenance": "machine",
+    "outputHash": "b68675f3a9dc",
     "stale": false
   },
   "section.audio": {

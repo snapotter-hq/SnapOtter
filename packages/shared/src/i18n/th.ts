@@ -1585,6 +1585,14 @@ export const th: TranslationKeys = {
       nextPage: "หน้าถัดไป",
       inputNotPreviewable: "ไม่สามารถแสดงตัวอย่างไฟล์ประเภทนี้ได้",
     },
+    "remove-gif-background": {
+      name: "ลบพื้นหลัง GIF",
+      description: "ลบพื้นหลังด้วย AI สำหรับ GIF แบบเคลื่อนไหว WebP และ APNG",
+    },
+    "sign-pdf": {
+      name: "ลงนาม PDF",
+      description: "วาด พิมพ์ หรืออัปโหลดลายเซ็น แล้ววางที่ตำแหน่งใดก็ได้บน PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

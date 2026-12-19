@@ -1572,6 +1572,14 @@ export const ja: TranslationKeys = {
       nextPage: "次のページ",
       inputNotPreviewable: "このファイル形式のプレビューは利用できません",
     },
+    "remove-gif-background": {
+      name: "GIF 背景除去",
+      description: "アニメーション GIF、WebP、APNG の AI 背景除去",
+    },
+    "sign-pdf": {
+      name: "PDF 署名",
+      description: "署名を手書き・入力・アップロードして、PDF の任意の場所に配置",
+    },
   },
   toolSettings: {
     "alt-text": {

@@ -6,6 +6,13 @@
     "outputHash": "f6ffa665ffea",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "并非能替代每一种 Acrobat 工作流。当你需要自托管的 PDF 处理、转换、OCR、压缩、页面操作和自动化时，SnapOtter 最为合适。Acrobat 仍是功能深厚的桌面与云端文档平台。",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat 在线版",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "1609ae891c7e",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat 定价",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "04b59f4397ee",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe 在线 PDF 编辑器",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "be7a1658dacd",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "如果你的工作全是 PDF，并且希望处理留在每个人自己的设备上，请选 BentoPDF。它托管起来轻得多（只是静态文件），隐私方面的说法也比我们更简单。当 PDF 只是工作的一部分时，SnapOtter 较重的安装才物有所值：同一台服务器处理图像、视频、音频和文件转换，通过 REST API 接收任务，并在服务器硬件上运行耗时较长的 OCR 或编码任务，而不是占用浏览器标签页。",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "2c0a6d03a391",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "浏览器内 PDF 工具",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "2f7e5cacd477",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "120c0b7409e3",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF 许可",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "0852d825675f",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert 覆盖面广，且转换对 API 友好。SnapOtter 支持在图像、视频、音频、PDF 和文件格式之间转换，并加入压缩、编辑、OCR、转录和本地处理流水线。",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "20c9a3200d53",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "文件转换",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "9cb4bb7bb9d4",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert 产品",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "5bb050b2d357",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert 定价",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "02eebfccb2f3",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "你把文件发送到 CloudConvert 的云端，等待转换完成后下载结果；通常还要通过托管 API 将其接入应用，并按每次转换付费。",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "840acbdd0df4",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "每个经 API 处理的文件都会离开你的网络，账单还会随处理量增长。对于用户上传的文件或内部文档，等于由第三方处理你的数据，你还得接受他们的数据保留条款；这些在隔离网络或本地部署环境中都行不通。",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "79ec8459e53d",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "对于快速转换和开发者 API 使用，Convertio 很方便。SnapOtter 把转换保留在本地，并加入更广泛的文件处理：压缩、编辑、OCR、转录、PDF 操作和可复用的处理流水线。",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "bd9af27c0f25",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "文件转换",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "9cb4bb7bb9d4",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio 产品",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "3b6bc5a8f623",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio 免费版限制",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "8aeb905ba952",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX 是一款专注的转换器，能处理数量庞大的格式清单。SnapOtter 同样支持转换，并加入压缩、编辑、涂黑、OCR、转录和处理流水线，因此当转换只是众多步骤之一时，它更为合适。",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "61c49aed6fbb",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "自托管转换",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "8edb7896ee7b",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "b5141d3d19e9",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "对于跨多类文件的快速在线转换，FreeConvert 很好用。SnapOtter 同样覆盖转换，并加入本地图像工具、视频/音频工作流、PDF、压缩包、文件工具、API 和处理流水线。",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "186fcad03fac",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "文件转换",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "9cb4bb7bb9d4",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert 产品",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "340bb0f1cb9f",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert 定价",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "abdc6165adc6",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "如果你是开发者，要在自己的产品里用 HTML 生成发票或报告，请用 Gotenberg。这正是它的设计目标，同一个请求中还能完成 PDF/A 和 PDF/UA 修复、签名和表单填写。SnapOtter 既适合团队，也适合脚本：为人提供浏览器界面，为自动化提供 API，还有 Gotenberg 不涉及的图像、视频和音频工具。",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "c58bf39f49a9",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "文档转 PDF API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "bc65e589df1c",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "120c0b7409e3",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg 文档",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "d2ad64a3e028",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF 在在线 PDF 任务上表现出色。SnapOtter 将 PDF 工具与图像、视频、音频和文件工具结合在一起，因此同一次部署既能处理一份合同，也能处理一段屏幕录像和一次播客剪辑。",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "fae5e8fbc9d6",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF 工具",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "ef42ba06b30d",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF 定价",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "7af1b4e0c553",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "很多家庭实验室应该两个都运行。IT-Tools 是小巧的静态应用，一条 docker run 就能启动，擅长文本进、文本出的任务。SnapOtter 的安装要大得多，面向文件：调整照片尺寸、压缩视频、合并 PDF、转录音频。两者重叠不多，主要是二维码以及 JSON、YAML 和 CSV 转换。",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "f3d8fbf23d81",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "开发者工具",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "7521c50f0467",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "120c0b7409e3",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools 工具列表（来源）",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "35f049a10aa1",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert 覆盖多种转换类别，并通过 API2Convert 提供 API 生态。SnapOtter 面向私有部署而生，将转换、压缩、PDF 处理、音视频处理和本地 AI 工具集于一套技术栈。",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "2576a86bb972",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "文件转换",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "9cb4bb7bb9d4",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert 产品",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "d8f34ea52075",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert 定价",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "70cbd3dbb9b5",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai 围绕会议、笔记和协作构建。SnapOtter 专注于本地语音转文字，并覆盖音频工作流的其余部分：裁剪、标准化、降噪、格式转换、视频字幕，以及图像、PDF 和文件工具。",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "a2df43f25fbc",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "语音转写",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "dc4d60da1bcd",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai 产品",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "fc51bd6c65b8",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai 定价",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "f24239b04ee3",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai 免费方案",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "32b9a95ba230",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "你上传一段录音或连接一场会议，Otter.ai 会在云端进行转写，并把音频和转写文本保存在其服务器上，受你的套餐约束。",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "d1a8edf2e85b",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "会议音频中往往包含大量机密内容，而托管式转写服务会依据你无法设定的条款处理并保留这些内容。对于受监管或敏感的对话，这很难审计，也根本无法离线运行。",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "d1d0cb1b2a30",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg 专注于把一件事做好。SnapOtter 在本地运行背景去除的同时，还在同一次部署中加入了压缩、格式转换、放大、OCR 以及整套工具目录。",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "0479d2c907bc",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "背景移除",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "5c9b5646272e",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "a0eff7668fcf",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "你上传图片到 remove.bg 或其 API，它会返回一张抠图结果，并在其服务器上按每张图片扣除一次额度。",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "f5353bd81ba6",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "背景移除处理的往往是你最敏感的图片：未发布的产品图、头像、用户上传内容。把每张图都发送到按次计费的云端 API，意味着第三方能看到它们，而且当你想要批量处理数千张时，成本正好会随之攀升。",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "b5d8ca247143",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf 专注于 PDF，这正是许多人所需要的。SnapOtter 同样覆盖这一领域，提供合并、拆分、压缩、转换、涂黑、OCR 等功能，并在同一次部署中加入图像、视频、音频和文件处理流程。",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "32b3796d4b38",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF 工具",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "68d665d9164c",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf 工具",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "012ed8e6f450",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf 定价",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "2dddab801e18",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "如果只想压缩一张图片，同时观察每项编解码器设置如何改变结果，Squoosh 很难被超越，而且无需安装任何东西。当你有一整个文件夹的图片、希望每次都使用相同设置，或需要把压缩作为流水线中的一步（与调整尺寸、去除元数据和转换并列），并通过 REST API 由脚本调用时，SnapOtter 更合适。",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "9c3b82afd86f",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "图片压缩",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "c25eba072442",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "120c0b7409e3",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh 应用",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "1506a2b7a211",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "如果你只处理 PDF，Stirling-PDF 非常出色，在 PDF 方面做得更深入，还有桌面客户端和面向 AI 助手的内置 MCP 服务器，这些 SnapOtter 都没有。如果你还需要调整图片尺寸、转换视频、转录音频或批量处理文件，SnapOtter 可以在一次部署中全部搞定，而不必并行运行多个工具。",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "47ee1ecf2dcf",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "自托管 PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "9343ff9e726c",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "8afb40777720",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF 文档",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "f8ea191591f0",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP 服务器",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "17b4223d10b8",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "在图像压缩这件事上，TinyPNG 非常出色。SnapOtter 能压缩 PNG、JPEG、WebP 和 AVIF，并进一步提供调整尺寸、裁剪、格式转换、加水印、元数据工具，以及视频、音频、PDF 和文件处理流程。",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "ec097f23c270",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "图片压缩",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "c25eba072442",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "你把图片拖到 TinyPNG，或调用 Tinify API，它会在 Tinify 的服务器上压缩图片，每张图片都计入每月配额。",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "aefab61ddd02",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "原始图片会被上传到第三方进行压缩，而免费配额每月只允许处理几百张图片。对于商品图片，或画面中包含人物或数据的任何内容，这种上传可能并不是你想要的。",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "8a7dbecd8fa2",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "当你想用一个快速的浏览器工具、又不想安装任何东西时，TinyWow 很方便。SnapOtter 面向的是取舍的另一端：私有部署、内部工作流、可复用的处理流水线，以及跨图像、视频、音频、PDF 和文件的本地文件处理。",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "ca90ce88c240",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "托管式在线工具箱",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "feab2625a38f",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "dfb49851df48",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow 工具",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "1d9bf991bd8a",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow 支持方案",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "e330b1aa2a47",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow 文件删除政策",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "9d8f591dfa7f",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "如果转换就是你的全部需求，并且希望在每个人自己的设备上运行，请选 VERT。它托管起来更轻，界面也正是为此而设计。视频是例外：VERT 的 FAQ 说视频文件会上传到它的服务器，你也可以改为托管自己的 vertd 守护进程。SnapOtter 的所有任务都在你的服务器上运行，视频也不例外，并把转换与调整尺寸、压缩、脱敏、OCR 和流水线放在一起。",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "d9d5ba794147",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "文件转换",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "9cb4bb7bb9d4",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "120c0b7409e3",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT 常见问题",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "062daf19cf73",
     "stale": false
   }
 }

@@ -1612,6 +1612,14 @@ export const vi: TranslationKeys = {
       nextPage: "Trang sau",
       inputNotPreviewable: "Không thể xem trước loại tệp này",
     },
+    "remove-gif-background": {
+      name: "Xóa nền GIF",
+      description: "Xóa nền bằng AI cho GIF động, WebP và APNG",
+    },
+    "sign-pdf": {
+      name: "Ký PDF",
+      description: "Vẽ, nhập hoặc tải lên chữ ký rồi đặt nó ở bất kỳ đâu trên PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

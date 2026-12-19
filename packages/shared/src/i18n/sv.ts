@@ -1614,6 +1614,15 @@ export const sv: TranslationKeys = {
       nextPage: "Nästa sida",
       inputNotPreviewable: "Förhandsvisning inte tillgänglig för denna filtyp",
     },
+    "remove-gif-background": {
+      name: "Ta bort GIF-bakgrund",
+      description: "AI-driven bakgrundsborttagning för animerade GIF:ar, WebP och APNG",
+    },
+    "sign-pdf": {
+      name: "Signera PDF",
+      description:
+        "Rita, skriv eller ladda upp en signatur och placera den var som helst på en PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

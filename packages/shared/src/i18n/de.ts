@@ -1626,6 +1626,15 @@ export const de: TranslationKeys = {
       nextPage: "Nächste Seite",
       inputNotPreviewable: "Vorschau für diesen Dateityp nicht verfügbar",
     },
+    "remove-gif-background": {
+      name: "GIF-Hintergrund entfernen",
+      description: "AI-gestützte Hintergrundentfernung für animierte GIFs, WebP und APNG",
+    },
+    "sign-pdf": {
+      name: "PDF signieren",
+      description:
+        "Unterschrift zeichnen, tippen oder hochladen und beliebig auf einer PDF platzieren",
+    },
   },
   toolSettings: {
     "alt-text": {

@@ -35,7 +35,7 @@ function dismiss() {
   <div v-if="show" class="mt-banner" role="note">
     <span>{{ text }}</span>
     <a href="https://github.com/snapotter-hq/snapotter/blob/main/apps/docs/guide/translations.md">{{ cta }}</a>
-    <button type="button" class="mt-dismiss" aria-label="Dismiss" @click="dismiss">×</button>
+    <button type="button" class="mt-dismiss" :aria-label="t(locale, 'banner.dismiss')" @click="dismiss">×</button>
   </div>
 </template>
 

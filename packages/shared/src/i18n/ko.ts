@@ -1553,6 +1553,14 @@ export const ko: TranslationKeys = {
       nextPage: "다음 페이지",
       inputNotPreviewable: "이 파일 형식은 미리보기를 사용할 수 없습니다",
     },
+    "remove-gif-background": {
+      name: "GIF 배경 제거",
+      description: "애니메이션 GIF, WebP, APNG의 AI 배경 제거",
+    },
+    "sign-pdf": {
+      name: "PDF 서명",
+      description: "서명을 그리거나 입력하거나 업로드해 PDF 어디에든 배치",
+    },
   },
   toolSettings: {
     "alt-text": {

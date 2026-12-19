@@ -1321,6 +1321,14 @@ export const zhCN: TranslationKeys = {
       nextPage: "下一页",
       inputNotPreviewable: "此文件类型无法预览",
     },
+    "remove-gif-background": {
+      name: "移除 GIF 背景",
+      description: "AI 背景移除，支持动态 GIF、WebP 和 APNG",
+    },
+    "sign-pdf": {
+      name: "PDF 签名",
+      description: "绘制、输入或上传签名，并将其放置到 PDF 的任意位置",
+    },
   },
   toolSettings: {
     "alt-text": {

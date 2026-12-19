@@ -1615,6 +1615,14 @@ export const id: TranslationKeys = {
       nextPage: "Halaman berikutnya",
       inputNotPreviewable: "Pratinjau tidak tersedia untuk tipe file ini",
     },
+    "remove-gif-background": {
+      name: "Hapus Latar Belakang GIF",
+      description: "Penghapusan latar belakang dengan AI untuk GIF animasi, WebP, dan APNG",
+    },
+    "sign-pdf": {
+      name: "Tanda Tangani PDF",
+      description: "Gambar, ketik, atau unggah tanda tangan lalu tempatkan di mana saja pada PDF",
+    },
   },
   toolSettings: {
     "alt-text": {

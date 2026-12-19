@@ -35,13 +35,19 @@ const breadcrumbJsonLd = {
   ],
 };
 
+const cards = ALTERNATIVES.map((alt) => ({
+  ...alt,
+  category: seoText(locale, `alt:${alt.slug}:category`, alt.category),
+  intro: seoText(locale, `alt:${alt.slug}:intro`, alt.intro),
+}));
+
 const itemListJsonLd = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   itemListElement: ALTERNATIVES.map((alt, i) => ({
     "@type": "ListItem",
     position: i + 1,
-    name: alt.pageTitle,
+    name: seoText(locale, `alt:${alt.slug}:pageTitle`, alt.pageTitle),
     url: `https://snapotter.com/alternatives/${alt.slug}`,
   })),
 };
@@ -86,7 +92,7 @@ const formatReviewDate = (date: string) =>
     <!-- Cards -->
     <section class="mx-auto max-w-5xl px-6 pb-16">
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {ALTERNATIVES.map((alt) => (
+        {cards.map((alt) => (
           <a
             href={localizeHref(locale, `/alternatives/${alt.slug}`)}
             class="group flex flex-col rounded-xl border border-border bg-surface p-6 transition-all hover:border-primary hover:shadow-md"
@@ -98,7 +104,7 @@ const formatReviewDate = (date: string) =>
                 : t(locale, "altIndex.card.alternativeTo", { competitor: alt.competitor })}
             </span>
             <span class="mt-2 text-sm leading-relaxed text-muted">
-              {seoText(locale, `alt:${alt.slug}:intro`, alt.intro)}
+              {alt.intro}
             </span>
             <span class="mt-4 text-xs text-muted">
               {t(locale, "altIndex.card.reviewed", { date: formatReviewDate(alt.lastReviewed) })}

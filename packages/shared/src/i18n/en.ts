@@ -1565,6 +1565,14 @@ export const en = {
       nextPage: "Next page",
       inputNotPreviewable: "Preview not available for this file type",
     },
+    "remove-gif-background": {
+      name: "Remove GIF Background",
+      description: "AI background removal for animated GIFs, WebP, and APNG",
+    },
+    "sign-pdf": {
+      name: "Sign PDF",
+      description: "Draw, type, or upload a signature and place it anywhere on a PDF",
+    },
   },
   toolSettings: {
     "split-canvas": {

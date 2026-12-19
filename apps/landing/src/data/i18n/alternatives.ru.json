@@ -6,6 +6,13 @@
     "outputHash": "bb56f4786d3e",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "Инструменты для PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e920de2c7bc9",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "Не для каждого рабочего процесса Acrobat. SnapOtter хорош, когда нужны самостоятельно размещаемая обработка PDF, конвертация, OCR, сжатие, операции со страницами и автоматизация. Acrobat остаётся глубокой настольной и облачной платформой для документов.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Цены Adobe Acrobat",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "b94039d34fef",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Онлайн-редактор PDF Adobe",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "e711ffa05eac",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "Если вся работа сводится к PDF и вы хотите, чтобы обработка оставалась на устройстве каждого человека, выбирайте BentoPDF. Его гораздо проще размещать, поскольку это статические файлы, и с приватностью у него проще, чем у нас. Более тяжёлая установка SnapOtter оправдана, когда PDF составляют лишь часть работы: один и тот же сервер обрабатывает изображения, видео, аудио и конвертацию файлов, принимает задания через REST API и выполняет долгие задачи OCR или кодирования на серверном оборудовании, а не во вкладке браузера.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "eb20e1024957",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "Инструменты для PDF в браузере",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "b55a91b1536b",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "3e66eab0b85f",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "README BentoPDF",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "922f110a8898",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "Лицензирование BentoPDF",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "049b2765e708",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert широк и удобен для конвертации через API. SnapOtter конвертирует форматы изображений, видео, аудио, PDF и файлов, а затем добавляет сжатие, редактирование, OCR, транскрибацию и локальные конвейеры.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "53e9c90574d8",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "Конвертация файлов",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2197a171a567",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "Продукт CloudConvert",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "e5e25b8506cb",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "Цены CloudConvert",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "12061e5c0c90",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "Вы отправляете файлы в облако CloudConvert, ждёте завершения конвертации и скачиваете результат, часто подключая его к приложению через размещённый API и платя за каждую конвертацию.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "a125015fee33",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "Каждый файл, отправленный в API, покидает вашу сеть, а счёт растёт вместе с объёмом. При пользовательских загрузках или внутренних документах ваши данные обрабатывает третья сторона, и вы наследуете её условия хранения; ничего из этого не работает в изолированной сети или на собственных серверах.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "36a899bb2d3d",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio удобен для быстрых конвертаций и использования API разработчиками. SnapOtter выполняет конвертацию локально и добавляет более широкую обработку файлов: сжатие, редактирование, OCR, транскрибацию, операции с PDF и повторяемые конвейеры.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "b2ed1319b507",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "Конвертация файлов",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2197a171a567",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Продукт Convertio",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "090bcc043a19",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Ограничения бесплатного тарифа Convertio",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "2d11d18692de",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX это специализированный конвертер, который справляется с огромным списком форматов. SnapOtter тоже конвертирует, а затем добавляет сжатие, редактирование, сокрытие данных, OCR, транскрибацию и конвейеры, поэтому подходит, когда конвертация, лишь один из многих шагов.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "human",
     "outputHash": "1b71b31f302b",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "Конвертация на собственном хостинге",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "5ffa19838fbd",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "93e6073f9005",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX на GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "754cf46824b8",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert полезен для быстрых онлайн-конвертаций во многих категориях. SnapOtter тоже покрывает конвертацию, а затем добавляет локальные инструменты для изображений, рабочие процессы для видео и аудио, PDF, архивы, инструменты для файлов, API и конвейеры.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "ade7652007a8",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "Конвертация файлов",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2197a171a567",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "Продукт FreeConvert",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "75c248a08f92",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "Цены FreeConvert",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "0c886296d316",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "Если вы разработчик и создаёте счета или отчёты из HTML внутри собственного продукта, используйте Gotenberg. Он создан именно для этого: PDF/A и исправление PDF/UA, подпись и заполнение форм в одном запросе. SnapOtter подходит командам не меньше, чем скриптам: браузерный интерфейс для людей, API для автоматизации, а также инструменты для изображений, видео и аудио, которых у Gotenberg нет.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "5177174c8bd2",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "API для преобразования документов в PDF",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "63b1eb3ebb26",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "3e66eab0b85f",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "README Gotenberg",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "7f4d1cde5210",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Документация Gotenberg",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "db61d7042e16",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF хорош для онлайн-задач с PDF. SnapOtter объединяет инструменты PDF с инструментами для изображений, видео, аудио и файлов, так что одно развёртывание справляется и с договором, и с записью экрана, и с монтажом подкаста.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "627498c6b6f7",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "Инструменты для PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e920de2c7bc9",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "Инструменты iLovePDF",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "88d7d42dfc0b",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "Цены iLovePDF",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "0eac0f990c53",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "Многим домашним лабораториям стоит запускать оба. IT-Tools: небольшое статическое приложение, один docker run, и оно отлично справляется с задачами «текст на входе, текст на выходе». SnapOtter: гораздо более крупная установка, ориентированная на файлы: изменение размера фотографий, сжатие видео, объединение PDF, транскрибация аудио. Пересечение невелико, в основном QR-коды и конвертация JSON, YAML и CSV.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "c3ac6fc53d2e",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "Утилиты для разработчиков",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "34080c16d63c",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "3e66eab0b85f",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "README IT-Tools",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "f41144930c03",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "Список инструментов IT-Tools (источник)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "7bd2cb7984cb",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "Dockerfile IT-Tools",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "84e43134af8a",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert покрывает многие категории конвертации и располагает экосистемой API через API2Convert. SnapOtter создан для приватных развёртываний, где конвертация, сжатие, работа с PDF, обработка аудио и видео и локальные ИИ-инструменты объединены в одном стеке.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "39c4b7043c39",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "Конвертация файлов",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2197a171a567",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Продукт Online-Convert",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "eaa9a8f1f117",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Цены Online-Convert",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "c6f0feb4c207",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai построен вокруг встреч, заметок и совместной работы. SnapOtter сосредоточен на локальном распознавании речи плюс остальной работе с аудио: обрезка, нормализация, шумоподавление, конвертация форматов, субтитры к видео, а также инструменты для изображений, PDF и файлов.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "47b8aed5be81",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "Транскрибация",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "8ec16006a02e",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Продукт Otter.ai",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "7dc5ec05fb05",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Цены Otter.ai",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "1eb36c8b0f55",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Бесплатный тариф Otter.ai",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "5c65f73cb353",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "Вы загружаете запись или подключаете встречу, и Otter.ai транскрибирует её в облаке, сохраняя аудио и расшифровку на своих серверах в рамках вашего тарифа.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "0b18d3de591e",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "В аудио встреч много конфиденциальной информации, а облачный сервис транскрибации обрабатывает и хранит её на условиях, которые задаёте не вы. Для регулируемых или чувствительных разговоров это трудно проверить на соответствие и невозможно запустить офлайн.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "50eeca7cbe67",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg сосредоточен на одной задаче и справляется с ней отлично. SnapOtter выполняет удаление фона локально, а затем добавляет сжатие, конвертацию, увеличение разрешения, OCR и остальной каталог в рамках одного развёртывания.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "c8fcdac395c8",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "Удаление фона",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "3f3e245106f1",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "804f23bed17d",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "Вы загружаете изображение на remove.bg или в его API и получаете вырезанный объект, при этом за каждое обработанное на его серверах изображение списывается кредит.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "64961a852c75",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "Удаление фона часто применяется к самым деликатным изображениям: неопубликованным съёмкам товаров, портретам, пользовательским загрузкам. Отправка каждого из них в облачный API с оплатой за кредиты означает, что их видит третья сторона, а расходы растут как раз тогда, когда нужно обработать тысячи файлов пакетом.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "e8409b7725bd",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf сосредоточен на PDF, и многим именно это и нужно. SnapOtter закрывает это направление объединением, разделением, сжатием, конвертацией, редактированием с сокрытием, OCR и не только, а затем добавляет рабочие процессы для изображений, видео, аудио и файлов в том же развёртывании.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "b517cbcf0473",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "Инструменты для PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e920de2c7bc9",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Инструменты Smallpdf",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "4e49ae03455f",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Цены Smallpdf",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "af1f75b5a618",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "Чтобы сжать одно изображение, наблюдая, как каждый параметр кодека меняет результат, Squoosh трудно превзойти, и ничего устанавливать не нужно. SnapOtter подходит, когда у вас папка с изображениями, нужны одни и те же настройки каждый раз или сжатие является одним из шагов конвейера рядом с изменением размера, удалением метаданных и конвертацией, и вызывается из скрипта через REST API.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "84deea348371",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "Сжатие изображений",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "38b306eeba75",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "3e66eab0b85f",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "README Squoosh",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "fc5a180caddb",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Приложение Squoosh",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "3b0356aaa7f6",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "Если вы работаете только с PDF, Stirling-PDF превосходен и глубже проработан в этой области: у него есть настольный клиент и встроенный MCP-сервер для ИИ-ассистентов, которых нет у SnapOtter. Если вы также изменяете размер изображений, конвертируете видео, транскрибируете аудио или обрабатываете файлы пакетами, SnapOtter делает всё это в одном развёртывании, и не нужно запускать несколько инструментов рядом.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "01071eafb832",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "PDF на собственном хостинге",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "5ea08544b145",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "a67895ca0a62",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF на GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "144a59161801",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Документация Stirling-PDF",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "b23e0967b1df",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "MCP-сервер Stirling-PDF",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "8d95f88f6ec9",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG отлично справляется, когда задача, сжатие изображений. SnapOtter сжимает PNG, JPEG, WebP и AVIF, а затем идёт дальше: изменение размера, обрезка, конвертация, водяные знаки, инструменты для метаданных, а также работа с видео, аудио, PDF и файлами.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "human",
     "outputHash": "732f40817059",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "Сжатие изображений",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "38b306eeba75",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "Вы загружаете изображения в TinyPNG или вызываете API Tinify, а сжатие происходит на серверах Tinify: каждое изображение засчитывается в месячную квоту.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "02c4e52ebb5e",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "Оригиналы загружаются третьей стороне для сжатия, а бесплатная квота ограничивает вас несколькими сотнями изображений в месяц. Для фотографий товаров или кадров с людьми или данными такая загрузка может быть нежелательной.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "ffb0320fbcb2",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow удобен, когда нужен быстрый браузерный инструмент и не хочется ничего устанавливать. SnapOtter создан для обратной стороны этого выбора: приватные развёртывания, внутренние рабочие процессы, повторяемые конвейеры и локальная обработка файлов для изображений, видео, аудио, PDF и файлов.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "6ccead6012bb",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "Облачный набор онлайн-инструментов",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "f6dbfb609afb",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "692267601a98",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "Инструменты TinyWow",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "7627eb8812f3",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "Тарифы поддержки TinyWow",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "81086526fade",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "Политика удаления файлов TinyWow",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "47a0c0973bc3",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "Выбирайте VERT, если ваша задача конвертация и вы хотите, чтобы она выполнялась на устройстве каждого человека. Его проще размещать, а интерфейс создан именно для этого. Видео является исключением: в FAQ VERT сказано, что видеофайлы загружаются на его сервер, а вместо этого можно запустить собственный демон vertd. SnapOtter выполняет каждое задание на вашем сервере, включая видео, и ставит конвертацию рядом с изменением размера, сжатием, редактированием конфиденциальных данных, OCR и конвейерами.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "0884e4ccc346",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "Конвертация файлов",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "2197a171a567",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "3e66eab0b85f",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "README VERT",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "ef086a8a64b2",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "Частые вопросы о VERT",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "18695cf5f639",
     "stale": false
   }
 }

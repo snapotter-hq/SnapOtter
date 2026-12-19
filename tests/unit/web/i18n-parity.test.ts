@@ -17,7 +17,7 @@
  * English. Fixed by adding `export default` to both files.
  */
 
-import { en, loadTranslations, SUPPORTED_LOCALES } from "@snapotter/shared";
+import { en, loadTranslations, SUPPORTED_LOCALES, TOOLS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 const PLURAL_CATEGORY_KEYS = new Set(["zero", "one", "two", "few", "many", "other"]);
@@ -160,6 +160,22 @@ describe("i18n cross-locale parity", () => {
   it("en reference locale has keys", () => {
     expect(enKeys.size).toBeGreaterThan(100);
   });
+
+  it.each(SUPPORTED_LOCALES.map((l) => [l.code, l.name]))(
+    "%s (%s) localizes every tool name and description",
+    async (code) => {
+      const translations = await loadTranslations(code);
+      const tools = translations.tools as Record<string, { name?: string; description?: string }>;
+      for (const tool of TOOLS) {
+        const entry = tools[tool.id];
+        expect(entry?.name?.trim(), `${code} is missing tools.${tool.id}.name`).toBeTruthy();
+        expect(
+          entry?.description?.trim(),
+          `${code} is missing tools.${tool.id}.description`,
+        ).toBeTruthy();
+      }
+    },
+  );
 
   it("prunes unreferenced fragment keys left by the #907 tool-settings sweep (#911)", () => {
     const unreferencedSweepKeys = [

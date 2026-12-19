@@ -1602,6 +1602,14 @@ export const es: TranslationKeys = {
       nextPage: "Página siguiente",
       inputNotPreviewable: "Vista previa no disponible para este tipo de archivo",
     },
+    "remove-gif-background": {
+      name: "Eliminar fondo de GIF",
+      description: "Eliminación de fondo con IA para GIF animados, WebP y APNG",
+    },
+    "sign-pdf": {
+      name: "Firmar PDF",
+      description: "Dibuja, escribe o sube una firma y colócala en cualquier parte de un PDF",
+    },
   },
   toolSettings: {
     "alt-text": {
