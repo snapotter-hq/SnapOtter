@@ -178,7 +178,8 @@ jobs:
           fetch() {
             curl -fsSL --retry 3 -o "$tools/$1.zip" "https://api.nuget.org/v3-flatcontainer/$1/$2/$1.$2.nupkg"
             echo "$3  $tools/$1.zip" | sha256sum -c -
-            unzip -q -o "$tools/$1.zip" -d "$tools/$1"
+            # Git Bash on the Windows runner has no unzip; 7-Zip is on its PATH.
+            7z x -y -bso0 -o"$tools/$1" "$tools/$1.zip"
           }
           fetch microsoft.windows.sdk.buildtools 10.0.28000.2957 b7163fc6f636172726d0985963e4f7f11c41afe1c7fdfe78f8051877360ed696
           fetch microsoft.artifactsigning.client 1.0.151 35375a4bc4e1102da729fc3d8d9925f774c3baae6b8b7ff6398d948ca9ab0d8a
