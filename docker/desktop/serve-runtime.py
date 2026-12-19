@@ -13,6 +13,7 @@ import re
 import socket
 import sys
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
@@ -101,6 +102,9 @@ class Handler(BaseHTTPRequestHandler):
             # A short body behind a full Content-Length: the client sees the
             # connection close mid-transfer, as on a dropped network.
             self.wfile.flush()
+            # Let the client drain what was sent, so the resume point is the
+            # cut rather than whatever it had read when the close arrived.
+            time.sleep(0.25)
             self.close_connection = True
             self.connection.shutdown(socket.SHUT_RDWR)
 

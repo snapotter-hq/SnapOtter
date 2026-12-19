@@ -338,7 +338,9 @@ mod tests {
         let (_base, b) = rig("ad-facts");
         let facts = b.host_facts();
         assert_eq!((facts.os, facts.arch), (HostOs::Darwin, HostArch::Arm64));
-        assert!(facts.ram_bytes >= 8 << 30 && facts.cpus >= 4);
+        // A GitHub-hosted arm64 runner has 7 GB and 3 cores, so this checks the
+        // sysctl read is plausible rather than a developer-sized Mac.
+        assert!(facts.ram_bytes >= 4 << 30 && facts.cpus >= 2);
         assert!(b.free_disk_bytes().unwrap() > 0);
         assert!(!b.bind_loopback());
         assert_eq!(b.kind(), BackendKind::VzVfkit);

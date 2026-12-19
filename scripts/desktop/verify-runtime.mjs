@@ -10,20 +10,11 @@
 // parsed, and artifact names are derived from (runtime version, platform,
 // role), never read from the manifest, so it can't point at another path.
 import { createHash, createPublicKey, verify } from "node:crypto";
-import {
-  createWriteStream,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { open } from "node:fs/promises";
 import http from "node:http";
 import https from "node:https";
 import path from "node:path";
-import { Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { artifactFile, MANIFEST_FILE, sha256File, validateManifest } from "./runtime-manifest.mjs";
@@ -174,20 +165,27 @@ async function fetchInto(url, part, size, log) {
     throw new Error(`HTTP ${res.statusCode}`);
   }
   let written = offset;
-  const limiter = new Transform({
-    transform(chunk, _encoding, callback) {
-      written += chunk.length;
-      if (written > size) callback(fatal(new Error(`the server sent more than ${size} bytes`)));
-      else callback(null, chunk);
-    },
-  });
-  const out = createWriteStream(part, { flags: offset > 0 ? "a" : "w" });
+  // Each chunk is on disk before the next is read, so a connection that drops
+  // mid-transfer keeps every byte it delivered and the next attempt resumes
+  // from there. A piped write stream is destroyed on error with its buffered
+  // chunks unwritten, which made the resume point depend on timing.
+  const out = await open(part, offset > 0 ? "a" : "w");
   try {
-    await pipeline(res, limiter, out);
+    for await (const chunk of res) {
+      written += chunk.length;
+      if (written > size) {
+        res.destroy();
+        throw fatal(new Error(`the server sent more than ${size} bytes`));
+      }
+      await out.write(chunk);
+    }
   } catch (error) {
+    if (error.fatal) throw error;
     // Filesystem errors (ENOSPC, EACCES) carry a syscall and stop the run; a
     // dropped connection (premature close, reset) is worth a retry.
     throw error.syscall && !NETWORK_CODES.has(error.code) ? fatal(error) : error;
+  } finally {
+    await out.close();
   }
 }
 

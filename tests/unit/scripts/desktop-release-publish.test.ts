@@ -184,7 +184,8 @@ describe("r2-publish.sh", () => {
       expect(line).toContain("--endpoint-url https://acct123.r2.cloudflarestorage.com");
     }
     const index = (pattern: RegExp) => commands.findIndex((line) => pattern.test(line));
-    const lastIndex = (pattern: RegExp) => commands.findLastIndex((line) => pattern.test(line));
+    const lastIndex = (pattern: RegExp) =>
+      commands.map((line) => pattern.test(line)).lastIndexOf(true);
     const firstVersioned = index(/s3:\/\/snapotter-downloads\/desktop\/2\.4\.0\//);
     const lastVersioned = lastIndex(/s3:\/\/snapotter-downloads\/desktop\/2\.4\.0\/\S+$/);
     const firstAlias = index(/s3:\/\/snapotter-downloads\/latest\/SnapOtter-Setup\.exe$/);

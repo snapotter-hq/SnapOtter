@@ -78,7 +78,10 @@ test.describe("Download page", () => {
         await page.goto("/download/");
         const button = page.getByRole("link", { name: label });
         await expect(button).toBeVisible();
-        await expect(button).toHaveAttribute("href", new RegExp(`${file.replace(/\./g, "\\.")}$`));
+        await expect(button).toHaveAttribute(
+          "href",
+          new RegExp(`${file.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
+        );
         await expect(page.getByText("Version 2.3.0")).toBeVisible();
         await expect(page.getByRole("link", { name: "SHA256SUMS" })).toHaveAttribute(
           "href",

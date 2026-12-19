@@ -238,7 +238,7 @@ describe("desktop guard", () => {
       headers: { host: HOST },
     });
     const csp = String(res.headers["content-security-policy"]);
-    const script = /<script>([^<]*)<\/script>/u.exec(res.body)?.[1];
+    const script = /<script>([^<]*)<\/script>/iu.exec(res.body)?.[1];
     expect(script).toBe('location.replace("/")');
     const hash = createHash("sha256").update(String(script)).digest("base64");
     expect(csp).toContain(`script-src 'sha256-${hash}'`);

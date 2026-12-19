@@ -63,6 +63,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn host_memory_reads_sysctl() {
-        assert!(host_memory_bytes().unwrap() >= 8 * GIB);
+        // Hosted CI runners have 7 GB; the test only proves sysctl returns real memory.
+        assert!(host_memory_bytes().unwrap() >= 4 * GIB);
     }
 }
