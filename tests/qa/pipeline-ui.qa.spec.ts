@@ -5,8 +5,18 @@
  * Verifies: add steps, configure settings, run pipeline, progress UI,
  * downloadable result, and no console errors.
  */
+import fs from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { fixture, instrument, isClean, issuesSummary, uploadFiles } from "./qa-helpers";
+import {
+  fixture,
+  imageInfo,
+  imageSaturation,
+  instrument,
+  isClean,
+  issuesSummary,
+  magicMatches,
+  uploadFiles,
+} from "./qa-helpers";
 
 const FIXTURE_PNG = fixture("image", "formats", "sample.png");
 
@@ -71,13 +81,12 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Resize/ })
       .first();
     await step1Header.click();
-    await page.waitForTimeout(500);
 
-    // Find the Width input -- it should be labeled "Width" and be a number input
-    const widthInput = page.locator("input[placeholder='Auto']").first();
-    if (await widthInput.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await widthInput.fill("100");
-    }
+    // Set Width to 100px. The input's id is stable; its placeholder changes
+    // from "Auto" to the source width once a file is loaded.
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible({ timeout: 10_000 });
+    await widthInput.fill("100");
 
     // Expand step 2 (Adjust Colors)
     const step2Header = builderArea
@@ -85,16 +94,11 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Adjust Colors/ })
       .first();
     await step2Header.click();
-    await page.waitForTimeout(800);
 
-    // Set the Effect dropdown to grayscale
-    const effectSelect = page
-      .locator("select")
-      .filter({ has: page.locator("option[value='grayscale']") })
-      .first();
-    if (await effectSelect.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await effectSelect.selectOption("grayscale");
-    }
+    // Set the Effect to grayscale
+    const grayscaleBtn = page.getByRole("button", { name: /^grayscale$/i }).first();
+    await expect(grayscaleBtn).toBeVisible({ timeout: 10_000 });
+    await grayscaleBtn.click();
 
     // Expand step 3 (Convert)
     const step3Header = builderArea
@@ -102,16 +106,11 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Convert/ })
       .first();
     await step3Header.click();
-    await page.waitForTimeout(800);
 
     // Set format to webp
-    const formatSelect = page
-      .locator("select")
-      .filter({ has: page.locator("option[value='webp']") })
-      .first();
-    if (await formatSelect.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await formatSelect.selectOption("webp");
-    }
+    const formatSelect = page.locator("#convert-target-format");
+    await expect(formatSelect).toBeVisible({ timeout: 10_000 });
+    await formatSelect.selectOption("webp");
 
     // ---- Run the pipeline ----
     const processBtn = page.getByRole("button", { name: /Process/i }).first();
@@ -119,23 +118,36 @@ test.describe("Pipeline Builder UI", () => {
     await processBtn.click();
 
     // ---- Wait for completion ----
-    // Process button becomes enabled again after pipeline completes
-    await expect(processBtn).toBeEnabled({ timeout: 120_000 });
-    await page.waitForTimeout(1_000);
+    // Resolution is either a downloadable result or a surfaced pipeline error,
+    // so a rejected run fails immediately with the visible error text.
+    const downloadBtn = page.getByRole("button", { name: /^Download$/i }).first();
+    const pipelineError = page.locator(".text-destructive-ink").first();
+    await expect(downloadBtn.or(pipelineError).first()).toBeVisible({ timeout: 120_000 });
+    if (await pipelineError.isVisible().catch(() => false)) {
+      const text = await pipelineError.innerText().catch(() => "");
+      throw new Error(`Pipeline UI error displayed: ${text.trim()}`);
+    }
+    await expect(downloadBtn, "pipeline produces a downloadable result").toBeVisible();
+    await expect(page.locator(".text-destructive-ink"), "no pipeline error shown").toHaveCount(0);
 
     // ---- Verify the preview updated ----
     // After processing, the preview panel should show size info (arrow between sizes)
-    const sizeInfo = page.locator("text=/\\u2192|\\u2794|\\u279c/").first(); // right arrow chars
-    const hasPreview = await sizeInfo.isVisible({ timeout: 10_000 }).catch(() => false);
+    await expect(
+      page.locator("text=/\\u2192|\\u2794|\\u279c/").first(), // right arrow chars
+      "preview shows the before/after sizes",
+    ).toBeVisible({ timeout: 10_000 });
 
-    if (!hasPreview) {
-      // Also check for error
-      const errorEl = page.locator(".text-destructive-ink, .text-red-500").first();
-      const errorText = await errorEl.textContent().catch(() => null);
-      if (errorText) {
-        console.log(`Pipeline UI error displayed: ${errorText}`);
-      }
-    }
+    // ---- Verify the downloaded result ----
+    const dlPromise = page.waitForEvent("download", { timeout: 30_000 });
+    await downloadBtn.click();
+    const dl = await dlPromise;
+    const dlPath = await dl.path();
+    expect(dlPath, "downloaded result was saved").toBeTruthy();
+    const buf = fs.readFileSync(dlPath ?? "");
+    expect(magicMatches(buf, "webp"), `expected webp, got ${dl.suggestedFilename()}`).toBe(true);
+    const info = imageInfo(dlPath ?? "");
+    expect(info.width, "resize width applied").toBe(100);
+    expect(imageSaturation(dlPath ?? ""), "grayscale effect applied").toBeLessThan(15);
 
     // ---- Assert no console errors / 5xx ----
     const clean = isClean(issues);
