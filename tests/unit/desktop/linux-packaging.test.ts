@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,7 +12,7 @@ describe("Linux packaging", () => {
   it("installs bwrap and its profile at the paths the profile and the shell name", () => {
     expect(linuxConf.bundle.linux.deb.files).toEqual({
       "/usr/lib/snapotter/bwrap": "linux/bwrap",
-      "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor",
+      "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor",
     });
     expect(read("src-tauri/linux/snapotter-bwrap.apparmor")).toContain(
       "profile snapotter-bwrap /usr/lib/snapotter/bwrap ",
@@ -20,11 +21,26 @@ describe("Linux packaging", () => {
   });
 
   it("loads the profile on install and unloads it on removal", () => {
-    expect(read("src-tauri/linux/deb-postinst.sh")).toContain(
-      "apparmor_parser -r -W /etc/apparmor.d/snapotter-bwrap",
+    const postinst = read("src-tauri/linux/deb-postinst.sh");
+    const prerm = read("src-tauri/linux/deb-prerm.sh");
+    // Older AppArmor (Ubuntu 22.04 3.0.4, Debian 12 3.0.8) rejects the abi
+    // 4.0 include and the userns rule, so the profile only moves into
+    // /etc/apparmor.d when this system's parser accepts it.
+    expect(postinst).toContain("SOURCE=/usr/share/snapotter/snapotter-bwrap.apparmor");
+    expect(postinst).toContain("PROFILE=/etc/apparmor.d/snapotter-bwrap");
+    expect(postinst).toContain('if apparmor_parser -Q "$SOURCE"');
+    expect(postinst).toContain('install -m 0644 "$SOURCE" "$PROFILE"');
+    expect(postinst.indexOf("apparmor_parser -Q")).toBeLessThan(
+      postinst.indexOf("apparmor_parser -r -W"),
     );
-    expect(read("src-tauri/linux/deb-prerm.sh")).toContain(
-      "apparmor_parser -R /etc/apparmor.d/snapotter-bwrap",
+    expect(postinst).toContain('apparmor_parser -r -W "$PROFILE"');
+    expect(prerm).toContain('apparmor_parser -R "$PROFILE"');
+    expect(prerm).toContain('rm -f "$PROFILE"');
+    for (const sh of ["deb-postinst.sh", "deb-prerm.sh", "install-sandbox.sh"]) {
+      expect(spawnSync("/bin/sh", ["-n", resolve(D, "src-tauri/linux", sh)]).status, sh).toBe(0);
+    }
+    expect(read("src-tauri/linux/install-sandbox.sh")).toContain(
+      'apparmor_parser -Q "$PROFILE.new"',
     );
   });
 

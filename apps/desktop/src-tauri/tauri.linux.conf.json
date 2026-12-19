@@ -10,7 +10,7 @@
         "depends": ["libselinux1", "libcap2"],
         "files": {
           "/usr/lib/snapotter/bwrap": "linux/bwrap",
-          "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor"
+          "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor"
         },
         "postInstallScript": "linux/deb-postinst.sh",
         "preRemoveScript": "linux/deb-prerm.sh",

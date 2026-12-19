@@ -64,9 +64,13 @@ profile snapotter-bwrap-local /usr/local/lib/snapotter/bwrap flags=(unconfined) 
   include if exists <local/snapotter-bwrap-local>
 }
 PROFILE_EOF
-  mv -f "$PROFILE.new" "$PROFILE"
-  if apparmor_on; then
+  if apparmor_on && apparmor_parser -Q "$PROFILE.new" >/dev/null 2>&1; then
+    mv -f "$PROFILE.new" "$PROFILE"
     apparmor_parser -r -W "$PROFILE"
+  else
+    # Older AppArmor (Ubuntu 22.04, Debian 12) can't parse abi 4.0 or the
+    # userns rule, and those systems don't restrict the sandbox anyway.
+    rm -f "$PROFILE.new"
   fi
 }
 
