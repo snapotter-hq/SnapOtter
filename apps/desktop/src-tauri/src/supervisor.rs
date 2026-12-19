@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use crate::backend::{
     Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+    ARTIFACT_UNUSABLE,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -642,7 +643,7 @@ impl Supervisor {
             Err(e) => return self.fail_source(e),
         };
         let needs = {
-            let arts = m.artifacts_for(self.backend.platform());
+            let arts = m.install_set(self.backend.platform(), self.backend.preferred_role());
             if arts.is_empty() {
                 return self.fail(
                     FailedStage::Download,
@@ -679,8 +680,9 @@ impl Supervisor {
         let Some(m) = self.manifest.clone() else {
             return self.check_manifest(false);
         };
+        let prefer = self.backend.preferred_role();
         let arts: Vec<Artifact> = m
-            .artifacts_for(self.backend.platform())
+            .install_set(self.backend.platform(), prefer)
             .into_iter()
             .cloned()
             .collect();
@@ -775,6 +777,18 @@ impl Supervisor {
                 .install_runtime(&self.target, &verified, &mut progress)
         };
         if let Err(e) = result {
+            // The backend gave up on what it asked for (Windows: a disk it
+            // can't attach). Its download is no use; fetch the usual set.
+            if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role() != prefer {
+                self.log(&format!(
+                    "install: {}; installing the usual artifacts",
+                    e.detail
+                ));
+                for f in &files {
+                    let _ = fs::remove_file(f);
+                }
+                return self.install_and_boot();
+            }
             return self.fail(FailedStage::Extract, e.code, &e.detail);
         }
         self.cfg.installed_runtime = Some(self.target.clone());
@@ -875,6 +889,18 @@ impl Supervisor {
         });
         let mut handle = match started {
             Ok(h) => h,
+            // The installed runtime can't run here any more (Windows: its
+            // disk won't attach); the backend has removed it, so install the
+            // usual set and boot that.
+            Err(e) if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role().is_none() => {
+                self.log(&format!(
+                    "start: {}; installing the runtime again",
+                    e.detail
+                ));
+                self.cfg.installed_runtime = None;
+                self.save_cfg();
+                return self.check_manifest(true);
+            }
             Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
         let deadline = self.backend.boot_timeout();
@@ -1172,8 +1198,17 @@ mod tests {
         if cfg.installed_runtime.is_some() {
             backend.installed.lock().unwrap().push(V.to_string());
         }
-        let manifest =
+        let mut manifest =
             manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        // A Windows disk beside the tar, which only a backend that prefers
+        // it installs.
+        let mut disk = manifest.artifacts_for(manifest::Platform::LinuxAmd64)[0].clone();
+        disk.role = manifest::Role::RootfsVhdx;
+        disk.file = manifest::artifact_file(V, disk.platform, disk.role);
+        disk.size = 2_000_000_000;
+        disk.fs_uuid = Some("4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c".into());
+        disk.unpacked_sha256 = Some("a".repeat(64));
+        manifest.artifacts.insert(1, disk);
         let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
@@ -1516,6 +1551,97 @@ mod tests {
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
+        quit(&r);
+    }
+
+    fn installs(r: &Rig) -> Vec<String> {
+        let calls = r.calls.lock().unwrap();
+        calls
+            .log
+            .iter()
+            .filter(|l| l.starts_with("install "))
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn a_backend_that_prefers_the_disk_downloads_only_the_disk() {
+        let r = rig(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+        );
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    download_bytes: 2_000_000_000,
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsVhdx")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_disk_the_backend_cannot_use_is_replaced_by_the_tar_without_a_failure_card() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_unusable = true;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [
+                format!("install {V} files=1 roles=RootfsVhdx"),
+                format!("install {V} files=1 roles=RootfsTar"),
+            ]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 2);
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        // The disk's download goes once it's no use.
+        assert_eq!(fs::read_dir(&r.downloads).unwrap().count(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_installed_disk_that_wont_start_any_more_is_reinstalled_from_the_tar() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_wont_start = true;
+                b.from_preferred.lock().unwrap().push(V.into());
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
+        );
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         quit(&r);
     }
 

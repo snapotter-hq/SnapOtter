@@ -14,7 +14,14 @@ use serde::Serialize;
 
 use crate::config::GpuMode;
 use crate::launch_env::LaunchEnv;
-use crate::manifest::{Artifact, Platform};
+use crate::manifest::{Artifact, Platform, Role};
+
+/// A `BackendError` code: the backend can't use the artifact it asked for
+/// (`preferred_role`), has stopped asking for it, and wants the core to
+/// download and install the platform's usual set instead. From
+/// `install_runtime` the core retries the install; from `start` it installs
+/// the runtime again before booting.
+pub const ARTIFACT_UNUSABLE: &str = "artifact_unusable";
 
 #[cfg(target_os = "linux")]
 pub mod linux;
@@ -208,6 +215,12 @@ pub trait Backend: Send {
     fn install_format(&self) -> Option<InstallFormat>;
     /// Which manifest artifacts this backend installs.
     fn platform(&self) -> Platform;
+    /// One optional artifact to install in place of the platform's usual set
+    /// when the manifest has it (`Manifest::install_set`). Windows asks for
+    /// the prebuilt disk until attaching one has failed.
+    fn preferred_role(&self) -> Option<Role> {
+        None
+    }
     /// True where the API shares a network namespace with the host (bwrap,
     /// WSL2): the core then sets HOST=127.0.0.1. macOS keeps the default,
     /// since only gvproxy's loopback forward reaches the guest (§3.2).
