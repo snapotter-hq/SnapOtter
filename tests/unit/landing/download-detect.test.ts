@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { detect, formatSize, parseLatest } from "../../../apps/landing/src/lib/download";
 
@@ -76,5 +78,16 @@ describe("parseLatest", () => {
       }),
     ).toBeNull();
     expect(parseLatest(null)).toBeNull();
+  });
+});
+
+describe("download page update copy", () => {
+  it("names the SnapOtter menu, where the update toggle actually lives", () => {
+    const page = readFileSync(
+      resolve(import.meta.dirname, "../../../apps/landing/src/pages/download/index.astro"),
+      "utf8",
+    );
+    expect(page).toContain("turn that off in the SnapOtter menu");
+    expect(page).not.toContain("turn that off in Settings");
   });
 });
