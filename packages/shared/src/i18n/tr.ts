@@ -7493,6 +7493,103 @@ export const tr: TranslationKeys = {
       name: "Eski fotoğrafı onar",
       description: "Eski veya hasarlı bir fotoğrafı yapay zekâ ile onar, renklendir ve büyüt.",
     },
+    "anonymize-photo": {
+      name: "Fotoğrafı anonimleştir",
+      description:
+        "Algılanan her yüzü bulanıklaştırır, meta verileri kaldırır ve paylaşmadan önce sıkıştırır.",
+    },
+    "product-photo-white": {
+      name: "Beyaz zeminli ürün fotoğrafı",
+      description: "Arka planı beyazla değiştirir, 1600 px kareye kırpar ve sıkıştırır.",
+    },
+    "profile-avatar": {
+      name: "Profil avatarı",
+      description: "Yuvarlatılmış kare bir avatara kırpar ve saydam WebP olarak dışa aktarır.",
+    },
+    "scan-cleanup": {
+      name: "Belge taramasını temizle",
+      description:
+        "Sayfa kenarlarını kırpar, belge fotoğrafını iyileştirir, 2000 px'e ölçekler ve sıkıştırır.",
+    },
+    "gif-web-share": {
+      name: "GIF iyileştirici",
+      description: "Bir GIF'i iyileştirir ve daha küçük hareketli bir WebP'ye dönüştürür.",
+    },
+    "web-ready-video": {
+      name: "Web'e hazır video",
+      description: "MP4'e dönüştürür, 1080p'ye ölçekler ve web yüklemeleri için sıkıştırır.",
+    },
+    "vertical-social-video": {
+      name: "Dikey sosyal klip",
+      description:
+        "9:16 çerçeveyi bulanık arka planla doldurur, kullanıcı adı filigranı ekler ve sıkıştırır.",
+    },
+    "short-gif-clip": {
+      name: "Kısa GIF klip",
+      description:
+        "Her iki uçtan ikişer saniye keser, 480 px'e ölçekler ve 6 saniyelik GIF olarak dışa aktarır.",
+    },
+    "video-to-clean-mp3": {
+      name: "Videodan temiz sese",
+      description:
+        "Videodan sesi ayıklar, gürültü ve sessizliği kaldırır, normalleştirir ve küçük bir MP3 dışa aktarır.",
+    },
+    "muted-webm-loop": {
+      name: "Sessiz arka plan döngüsü",
+      description:
+        "Sesi kaldırır, klibi küçültüp sıkıştırır, ardından döngüler için WebM'ye dönüştürür.",
+    },
+    "voice-memo-cleanup": {
+      name: "Sesli notu temizle",
+      description:
+        "Arka plan gürültüsünü azaltır, boşlukları keser, ses düzeyini normalleştirir ve küçük bir MP3 dışa aktarır.",
+    },
+    "transcription-prep": {
+      name: "Sesi transkripsiyona hazırla",
+      description:
+        "Sessizliği keser, gürültüyü yumuşatır, ses düzeyini dengeler ve konuşmadan metne için 16 kHz WAV dışa aktarır.",
+    },
+    "web-ready-pdf": {
+      name: "Web'e hazır PDF",
+      description: "Bir PDF'yi sıkıştırır ve tarayıcıda hızlı görüntüleme için doğrusallaştırır.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Taranmış PDF'yi küçült",
+      description:
+        "Taranmış sayfaları gri tonlamaya çevirir, güçlü sıkıştırır ve paylaşım için doğrusallaştırır.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown raporu PDF",
+      description: "Markdown'ı PDF olarak oluşturur, sayfa numaraları ekler ve sonucu sıkıştırır.",
+    },
+    "print-booklet-pdf": {
+      name: "Yazdırmaya hazır kitapçık",
+      description: "Sayfa numaraları ekler ve PDF'yi katlayıp zımbalanacak kitapçık olarak dizer.",
+    },
+    "pdf-to-epub": {
+      name: "PDF'den EPUB'a",
+      description:
+        "Metin içeren bir PDF'yi Markdown'a çevirir ve e-okuyucular için EPUB olarak paketler.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Paylaşılabilir Word PDF'ye",
+      description:
+        "Bir Word belgesini PDF'ye çevirir, sıkıştırır ve kolay paylaşım için doğrusallaştırır.",
+    },
+    "csv-to-pdf": {
+      name: "CSV'den PDF'e",
+      description:
+        "Bir CSV dosyasını Excel'e çevirir, PDF olarak dışa aktarır ve paylaşım için sıkıştırır.",
+    },
+    "csv-to-xml": {
+      name: "CSV'den XML'e",
+      description: "Bir CSV dosyasını JSON'a, ardından XML'e dönüştürür.",
+    },
+    "chart-share-image": {
+      name: "Paylaşılabilir grafik görseli",
+      description:
+        "CSV veya JSON verilerini çubuk grafiğe çevirir ve sıkıştırılmış WebP dışa aktarır.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

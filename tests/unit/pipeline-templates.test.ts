@@ -38,6 +38,8 @@ describe("PIPELINE_TEMPLATES", () => {
     const byId = Object.fromEntries(PIPELINE_TEMPLATES.map((t) => [t.id, t]));
     expect(templateRequiredBundles(byId["web-optimize"])).toEqual([]);
     expect(templateRequiredBundles(byId["cut-out-subject"])).toEqual(["background-removal"]);
+    expect(templateRequiredBundles(byId["anonymize-photo"])).toEqual(["face-detection"]);
+    expect(templateRequiredBundles(byId["product-photo-white"])).toEqual(["background-removal"]);
     expect(new Set(templateRequiredBundles(byId["restore-old-photo"]))).toEqual(
       new Set(["photo-restoration", "object-eraser-colorize", "upscale-enhance"]),
     );

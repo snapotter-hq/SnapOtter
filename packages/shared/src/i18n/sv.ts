@@ -7487,6 +7487,101 @@ export const sv: TranslationKeys = {
       name: "Återställ gammalt foto",
       description: "Reparera, färglägg och skala upp ett gammalt eller skadat foto med AI.",
     },
+    "anonymize-photo": {
+      name: "Anonymisera foto",
+      description: "Suddar varje upptäckt ansikte, tar bort metadata och komprimerar före delning.",
+    },
+    "product-photo-white": {
+      name: "Produktfoto på vit bakgrund",
+      description: "Byt bakgrund till vitt, beskär kvadratiskt till 1600 px och komprimera.",
+    },
+    "profile-avatar": {
+      name: "Profilavatar",
+      description: "Beskär till en rundad kvadratisk avatar och exportera som transparent WebP.",
+    },
+    "scan-cleanup": {
+      name: "Rensa en dokumentskanning",
+      description:
+        "Beskär sidkanter, förbättra dokumentfotot, ändra storlek till 2000 px och komprimera.",
+    },
+    "gif-web-share": {
+      name: "GIF-optimerare",
+      description: "Optimera en GIF och konvertera till en mindre animerad WebP.",
+    },
+    "web-ready-video": {
+      name: "Webbfärdig video",
+      description:
+        "Konvertera till MP4, skala till 1080p och komprimera för uppladdning till webben.",
+    },
+    "vertical-social-video": {
+      name: "Vertikalt socialt klipp",
+      description:
+        "Fyll en 9:16-ruta med suddig bakgrund, lägg till en kontomarkering och komprimera.",
+    },
+    "short-gif-clip": {
+      name: "Kort GIF-klipp",
+      description:
+        "Klipp bort två sekunder i varje ände, skala till 480 px och exportera en GIF på 6 sekunder.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video till ren ljudfil",
+      description:
+        "Extrahera ljud från en video, ta bort brus och tystnad, normalisera och exportera en kompakt MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Tyst bakgrundsloop",
+      description:
+        "Ta bort ljud, förminska och komprimera ett klipp och konvertera sedan till WebM för loopar.",
+    },
+    "voice-memo-cleanup": {
+      name: "Rensa ett röstmemo",
+      description:
+        "Minska bakgrundsbrus, klipp bort tystnad, normalisera ljudnivån och exportera en liten MP3.",
+    },
+    "transcription-prep": {
+      name: "Förbered ljud för transkribering",
+      description:
+        "Klipp bort tystnad, dämpa brus, jämna ut ljudnivån och exportera en 16 kHz WAV för tal till text.",
+    },
+    "web-ready-pdf": {
+      name: "Webbfärdig PDF",
+      description: "Komprimera en PDF och linjärisera den för snabb visning i webbläsaren.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Krymp en skannad PDF",
+      description: "Gör skannade sidor gråskala, komprimera kraftigt och linjärisera för delning.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown-rapport som PDF",
+      description: "Rendera Markdown som PDF, lägg till sidnummer och komprimera resultatet.",
+    },
+    "print-booklet-pdf": {
+      name: "Tryckfärdigt häfte",
+      description: "Lägg till sidnummer och lägg upp PDF:en som ett häfte att vika och häfta.",
+    },
+    "pdf-to-epub": {
+      name: "PDF till EPUB",
+      description: "Konvertera en text-PDF till Markdown och packa som EPUB för e-läsare.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word till delbar PDF",
+      description:
+        "Konvertera ett Word-dokument till PDF, komprimera och linjärisera för enkel delning.",
+    },
+    "csv-to-pdf": {
+      name: "CSV till PDF",
+      description:
+        "Konvertera en CSV-fil till Excel, exportera som PDF och komprimera för delning.",
+    },
+    "csv-to-xml": {
+      name: "CSV till XML",
+      description: "Konvertera en CSV-fil till JSON och omvandla sedan till XML.",
+    },
+    "chart-share-image": {
+      name: "Diagram som delbar bild",
+      description:
+        "Gör CSV- eller JSON-data till ett stapeldiagram och exportera en komprimerad WebP.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

@@ -7586,6 +7586,105 @@ export const de: TranslationKeys = {
       name: "Altes Foto restaurieren",
       description: "Altes oder beschädigtes Foto per KI reparieren, kolorieren und hochskalieren.",
     },
+    "anonymize-photo": {
+      name: "Foto anonymisieren",
+      description:
+        "Alle erkannten Gesichter unkenntlich machen, Metadaten entfernen und vor dem Teilen komprimieren.",
+    },
+    "product-photo-white": {
+      name: "Produktfoto auf Weiß",
+      description:
+        "Hintergrund durch Weiß ersetzen, quadratisch auf 1600 px zuschneiden und komprimieren.",
+    },
+    "profile-avatar": {
+      name: "Profilavatar",
+      description:
+        "Zu einem abgerundeten quadratischen Avatar zuschneiden und als transparentes WebP exportieren.",
+    },
+    "scan-cleanup": {
+      name: "Scan eines Dokuments bereinigen",
+      description:
+        "Seitenränder zuschneiden, Dokumentfoto verbessern, auf 2000 px skalieren und komprimieren.",
+    },
+    "gif-web-share": {
+      name: "GIF optimieren",
+      description: "GIF optimieren und in ein kleineres animiertes WebP umwandeln.",
+    },
+    "web-ready-video": {
+      name: "Webfähiges Video",
+      description: "In MP4 umwandeln, auf 1080p skalieren und für Web-Uploads komprimieren.",
+    },
+    "vertical-social-video": {
+      name: "Vertikaler Social-Clip",
+      description:
+        "9:16-Rahmen mit unscharfem Hintergrund füllen, Handle-Wasserzeichen hinzufügen und komprimieren.",
+    },
+    "short-gif-clip": {
+      name: "Kurzer GIF-Clip",
+      description:
+        "An beiden Enden zwei Sekunden abschneiden, auf 480 px skalieren und als 6-Sekunden-GIF exportieren.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video zu sauberem Ton",
+      description:
+        "Ton aus einem Video extrahieren, Rauschen und Stille entfernen, normalisieren und als kompaktes MP3 exportieren.",
+    },
+    "muted-webm-loop": {
+      name: "Stummer Hintergrund-Loop",
+      description:
+        "Ton entfernen, Clip verkleinern und komprimieren, dann für Loops in WebM umwandeln.",
+    },
+    "voice-memo-cleanup": {
+      name: "Sprachnotiz bereinigen",
+      description:
+        "Hintergrundrauschen reduzieren, Leerstellen schneiden, Lautstärke normalisieren und als kleines MP3 exportieren.",
+    },
+    "transcription-prep": {
+      name: "Audio für Transkription vorbereiten",
+      description:
+        "Stille entfernen, Rauschen dämpfen, Lautstärke ausgleichen und als 16-kHz-WAV für Spracherkennung exportieren.",
+    },
+    "web-ready-pdf": {
+      name: "Webfähiges PDF",
+      description:
+        "PDF komprimieren und linearisieren, damit es im Browser schnell angezeigt wird.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Gescanntes PDF verkleinern",
+      description:
+        "Gescannte Seiten in Graustufen umwandeln, stark komprimieren und zum Teilen linearisieren.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown-Bericht als PDF",
+      description:
+        "Markdown als PDF darstellen, Seitenzahlen hinzufügen und das Ergebnis komprimieren.",
+    },
+    "print-booklet-pdf": {
+      name: "Druckfertiges Heft",
+      description: "Seitenzahlen hinzufügen und das PDF als Heft zum Falten und Heften anordnen.",
+    },
+    "pdf-to-epub": {
+      name: "PDF zu EPUB",
+      description: "Ein Text-PDF in Markdown umwandeln und als EPUB für E-Reader verpacken.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word zu teilbarem PDF",
+      description:
+        "Word-Dokument in PDF umwandeln, komprimieren und zum einfachen Teilen linearisieren.",
+    },
+    "csv-to-pdf": {
+      name: "CSV zu PDF",
+      description: "CSV-Datei in Excel umwandeln, als PDF exportieren und zum Teilen komprimieren.",
+    },
+    "csv-to-xml": {
+      name: "CSV zu XML",
+      description: "CSV-Datei in JSON umwandeln und dann in XML überführen.",
+    },
+    "chart-share-image": {
+      name: "Diagramm als Bild teilen",
+      description:
+        "CSV- oder JSON-Daten in ein Balkendiagramm umwandeln und als komprimiertes WebP exportieren.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

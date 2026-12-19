@@ -7482,6 +7482,91 @@ export const ar: TranslationKeys = {
       name: "ترميم صورة قديمة",
       description: "إصلاح صورة قديمة أو تالفة وتلوينها وتكبيرها باستخدام الذكاء الاصطناعي.",
     },
+    "anonymize-photo": {
+      name: "إخفاء هوية الصورة",
+      description: "تمويه كل وجه مكتشف وإزالة بيانات التعريف والضغط قبل المشاركة.",
+    },
+    "product-photo-white": {
+      name: "صورة منتج على خلفية بيضاء",
+      description: "استبدال الخلفية باللون الأبيض والقص إلى مربع 1600 بكسل ثم الضغط.",
+    },
+    "profile-avatar": {
+      name: "صورة الملف الشخصي",
+      description: "القص إلى صورة رمزية مربعة مستديرة وتصديرها بصيغة WebP شفافة.",
+    },
+    "scan-cleanup": {
+      name: "تنظيف مسح المستند",
+      description: "قص حواف الصفحة وتحسين صورة المستند وتغيير الحجم إلى 2000 بكسل ثم الضغط.",
+    },
+    "gif-web-share": {
+      name: "محسّن GIF",
+      description: "تحسين ملف GIF وتحويله إلى WebP متحرك أصغر.",
+    },
+    "web-ready-video": {
+      name: "فيديو جاهز للويب",
+      description: "التحويل إلى MP4 والتحجيم إلى 1080p والضغط لرفع الفيديو على الويب.",
+    },
+    "vertical-social-video": {
+      name: "مقطع اجتماعي عمودي",
+      description: "ملء إطار 9:16 بخلفية ضبابية وإضافة علامة مائية لاسم الحساب ثم الضغط.",
+    },
+    "short-gif-clip": {
+      name: "مقطع GIF قصير",
+      description: "قص ثانيتين من كل طرف والتحجيم إلى 480 بكسل وتصدير GIF بمدة 6 ثوانٍ.",
+    },
+    "video-to-clean-mp3": {
+      name: "فيديو إلى صوت نظيف",
+      description: "استخراج الصوت من الفيديو وإزالة الضوضاء والصمت والتطبيع وتصدير MP3 صغير.",
+    },
+    "muted-webm-loop": {
+      name: "حلقة خلفية صامتة",
+      description: "إزالة الصوت وتصغير المقطع وضغطه ثم تحويله إلى WebM للحلقات المتكررة.",
+    },
+    "voice-memo-cleanup": {
+      name: "تنظيف مذكرة صوتية",
+      description: "تقليل ضوضاء الخلفية وقطع الصمت وتطبيع مستوى الصوت وتصدير MP3 صغير.",
+    },
+    "transcription-prep": {
+      name: "تحضير الصوت للنسخ النصي",
+      description:
+        "قص الصمت وتلطيف الضوضاء وموازنة الصوت وتصدير WAV بتردد 16 كيلوهرتز للتعرف على الكلام.",
+    },
+    "web-ready-pdf": {
+      name: "PDF جاهز للويب",
+      description: "ضغط ملف PDF وتسويته خطيًا لعرض سريع في المتصفح.",
+    },
+    "shrink-scanned-pdf": {
+      name: "تصغير PDF ممسوح ضوئيًا",
+      description: "تحويل الصفحات الممسوحة إلى تدرج رمادي والضغط بقوة والتسوية الخطية للمشاركة.",
+    },
+    "markdown-report-pdf": {
+      name: "تقرير Markdown بصيغة PDF",
+      description: "تحويل Markdown إلى PDF وإضافة أرقام الصفحات وضغط الناتج.",
+    },
+    "print-booklet-pdf": {
+      name: "كتيب جاهز للطباعة",
+      description: "إضافة أرقام الصفحات ثم ترتيب PDF ككتيب للطي والتدبيس.",
+    },
+    "pdf-to-epub": {
+      name: "PDF إلى EPUB",
+      description: "تحويل PDF نصي إلى Markdown وتعبئته بصيغة EPUB لقارئات الكتب الإلكترونية.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word إلى PDF قابل للمشاركة",
+      description: "تحويل مستند Word إلى PDF وضغطه وتسويته خطيًا لسهولة المشاركة.",
+    },
+    "csv-to-pdf": {
+      name: "CSV إلى PDF",
+      description: "تحويل ملف CSV إلى Excel وتصديره بصيغة PDF وضغطه للمشاركة.",
+    },
+    "csv-to-xml": {
+      name: "CSV إلى XML",
+      description: "تحويل ملف CSV إلى JSON ثم إلى XML.",
+    },
+    "chart-share-image": {
+      name: "مخطط كصورة للمشاركة",
+      description: "تحويل بيانات CSV أو JSON إلى مخطط أعمدة وتصدير WebP مضغوط.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

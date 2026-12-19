@@ -7450,6 +7450,93 @@ export const vi: TranslationKeys = {
       name: "Phục hồi ảnh cũ",
       description: "Sửa chữa, tô màu và phóng to ảnh cũ hoặc hư hỏng bằng AI.",
     },
+    "anonymize-photo": {
+      name: "Ẩn danh ảnh",
+      description:
+        "Làm mờ mọi khuôn mặt được phát hiện, xóa siêu dữ liệu và nén trước khi chia sẻ.",
+    },
+    "product-photo-white": {
+      name: "Ảnh sản phẩm trên nền trắng",
+      description: "Thay nền bằng màu trắng, cắt vuông 1600 px và nén.",
+    },
+    "profile-avatar": {
+      name: "Ảnh đại diện hồ sơ",
+      description: "Cắt thành ảnh đại diện vuông bo góc và xuất WebP trong suốt.",
+    },
+    "scan-cleanup": {
+      name: "Làm sạch bản quét tài liệu",
+      description: "Cắt mép trang, cải thiện ảnh tài liệu, đổi kích thước thành 2000 px và nén.",
+    },
+    "gif-web-share": {
+      name: "Tối ưu GIF",
+      description: "Tối ưu GIF và chuyển sang WebP động nhỏ hơn.",
+    },
+    "web-ready-video": {
+      name: "Video sẵn sàng cho web",
+      description: "Chuyển sang MP4, đổi về 1080p và nén để tải lên web.",
+    },
+    "vertical-social-video": {
+      name: "Clip mạng xã hội dọc",
+      description: "Lấp khung 9:16 bằng nền mờ, thêm dấu mờ tên tài khoản và nén.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF ngắn",
+      description: "Cắt hai giây ở mỗi đầu, đổi về 480 px và xuất GIF dài 6 giây.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video sang âm thanh sạch",
+      description:
+        "Tách âm thanh từ video, loại bỏ tiếng ồn và khoảng lặng, chuẩn hóa và xuất MP3 gọn nhẹ.",
+    },
+    "muted-webm-loop": {
+      name: "Vòng lặp nền không tiếng",
+      description: "Bỏ âm thanh, thu nhỏ và nén clip rồi chuyển sang WebM cho vòng lặp.",
+    },
+    "voice-memo-cleanup": {
+      name: "Làm sạch ghi chú thoại",
+      description: "Giảm tiếng ồn nền, cắt khoảng lặng, chuẩn hóa âm lượng và xuất MP3 nhỏ.",
+    },
+    "transcription-prep": {
+      name: "Chuẩn bị âm thanh để gỡ băng",
+      description:
+        "Cắt khoảng lặng, làm dịu tiếng ồn, cân bằng âm lượng và xuất WAV 16 kHz cho chuyển giọng nói thành văn bản.",
+    },
+    "web-ready-pdf": {
+      name: "PDF sẵn sàng cho web",
+      description: "Nén PDF và tuyến tính hóa để xem nhanh trên trình duyệt.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Thu nhỏ PDF quét",
+      description: "Chuyển trang quét sang thang xám, nén mạnh và tuyến tính hóa để chia sẻ.",
+    },
+    "markdown-report-pdf": {
+      name: "Báo cáo Markdown dạng PDF",
+      description: "Hiển thị Markdown thành PDF, thêm số trang và nén kết quả.",
+    },
+    "print-booklet-pdf": {
+      name: "Tập sách sẵn sàng in",
+      description: "Thêm số trang rồi dàn PDF thành tập sách để gấp và đóng ghim.",
+    },
+    "pdf-to-epub": {
+      name: "PDF sang EPUB",
+      description: "Chuyển PDF văn bản sang Markdown và đóng gói thành EPUB cho máy đọc sách.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word sang PDF chia sẻ được",
+      description: "Chuyển tài liệu Word sang PDF, nén và tuyến tính hóa để chia sẻ dễ dàng.",
+    },
+    "csv-to-pdf": {
+      name: "CSV sang PDF",
+      description: "Chuyển tệp CSV sang Excel, xuất thành PDF và nén để chia sẻ.",
+    },
+    "csv-to-xml": {
+      name: "CSV sang XML",
+      description: "Chuyển tệp CSV sang JSON rồi chuyển tiếp thành XML.",
+    },
+    "chart-share-image": {
+      name: "Biểu đồ thành ảnh chia sẻ",
+      description: "Biến dữ liệu CSV hoặc JSON thành biểu đồ cột và xuất WebP đã nén.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

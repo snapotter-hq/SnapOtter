@@ -7567,6 +7567,100 @@ export const pl: TranslationKeys = {
       name: "Odnów stare zdjęcie",
       description: "Napraw, pokoloruj i powiększ stare lub uszkodzone zdjęcie za pomocą AI.",
     },
+    "anonymize-photo": {
+      name: "Anonimizuj zdjęcie",
+      description: "Rozmywa każdą wykrytą twarz, usuwa metadane i kompresuje przed udostępnieniem.",
+    },
+    "product-photo-white": {
+      name: "Zdjęcie produktu na białym tle",
+      description: "Zastępuje tło białym, przycina do kwadratu 1600 px i kompresuje.",
+    },
+    "profile-avatar": {
+      name: "Awatar profilowy",
+      description:
+        "Przycina do zaokrąglonego kwadratowego awatara i eksportuje jako przezroczysty WebP.",
+    },
+    "scan-cleanup": {
+      name: "Wyczyść skan dokumentu",
+      description:
+        "Przycina krawędzie strony, poprawia zdjęcie dokumentu, skaluje do 2000 px i kompresuje.",
+    },
+    "gif-web-share": {
+      name: "Optymalizator GIF",
+      description: "Optymalizuje GIF i konwertuje go na mniejszy animowany WebP.",
+    },
+    "web-ready-video": {
+      name: "Wideo gotowe do sieci",
+      description: "Konwertuje do MP4, skaluje do 1080p i kompresuje do publikacji w sieci.",
+    },
+    "vertical-social-video": {
+      name: "Pionowy klip społecznościowy",
+      description:
+        "Wypełnia ramkę 9:16 rozmytym tłem, dodaje znak wodny z nazwą konta i kompresuje.",
+    },
+    "short-gif-clip": {
+      name: "Krótki klip GIF",
+      description:
+        "Przycina po dwie sekundy z każdej strony, skaluje do 480 px i eksportuje 6-sekundowy GIF.",
+    },
+    "video-to-clean-mp3": {
+      name: "Wideo do czystego audio",
+      description:
+        "Wyodrębnia dźwięk z wideo, usuwa szum i ciszę, normalizuje i eksportuje kompaktowy MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Wyciszona pętla tła",
+      description:
+        "Usuwa dźwięk, zmniejsza i kompresuje klip, a następnie konwertuje do WebM do pętli.",
+    },
+    "voice-memo-cleanup": {
+      name: "Wyczyść notatkę głosową",
+      description: "Redukuje szum tła, wycina przerwy, normalizuje głośność i eksportuje mały MP3.",
+    },
+    "transcription-prep": {
+      name: "Przygotuj audio do transkrypcji",
+      description:
+        "Usuwa ciszę, łagodzi szum, wyrównuje głośność i eksportuje plik WAV 16 kHz do zamiany mowy na tekst.",
+    },
+    "web-ready-pdf": {
+      name: "PDF gotowy do sieci",
+      description: "Kompresuje PDF i linearyzuje go do szybkiego przeglądania w przeglądarce.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Zmniejsz zeskanowany PDF",
+      description:
+        "Zmienia zeskanowane strony na odcienie szarości, mocno kompresuje i linearyzuje do udostępniania.",
+    },
+    "markdown-report-pdf": {
+      name: "Raport Markdown jako PDF",
+      description: "Renderuje Markdown jako PDF, dodaje numery stron i kompresuje wynik.",
+    },
+    "print-booklet-pdf": {
+      name: "Broszura gotowa do druku",
+      description: "Dodaje numery stron i układa PDF jako broszurę do składania i zszywania.",
+    },
+    "pdf-to-epub": {
+      name: "PDF do EPUB",
+      description: "Konwertuje tekstowy PDF do Markdown i pakuje jako EPUB dla czytników e-booków.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word do udostępnialnego PDF",
+      description:
+        "Konwertuje dokument Word do PDF, kompresuje i linearyzuje do łatwego udostępniania.",
+    },
+    "csv-to-pdf": {
+      name: "CSV do PDF",
+      description:
+        "Konwertuje plik CSV do Excela, eksportuje jako PDF i kompresuje do udostępniania.",
+    },
+    "csv-to-xml": {
+      name: "CSV do XML",
+      description: "Konwertuje plik CSV do JSON, a następnie przekształca w XML.",
+    },
+    "chart-share-image": {
+      name: "Wykres jako obraz do udostępnienia",
+      description: "Zamienia dane CSV lub JSON na wykres słupkowy i eksportuje skompresowany WebP.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

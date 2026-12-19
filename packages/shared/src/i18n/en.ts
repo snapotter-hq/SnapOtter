@@ -7385,6 +7385,95 @@ export const en = {
       name: "Restore old photo",
       description: "Repair, colorize, and upscale an old or damaged photo with AI.",
     },
+    "anonymize-photo": {
+      name: "Anonymize photo",
+      description: "Blur every detected face, strip metadata, and compress before sharing.",
+    },
+    "product-photo-white": {
+      name: "Product photo on white",
+      description: "Remove the background onto white, square-crop to 1600px, and compress.",
+    },
+    "profile-avatar": {
+      name: "Profile avatar",
+      description: "Crop to a rounded square avatar and export a transparent WebP.",
+    },
+    "scan-cleanup": {
+      name: "Clean up a document scan",
+      description: "Trim page edges, enhance a document photo, resize to 2000px, and compress.",
+    },
+    "gif-web-share": {
+      name: "GIF optimizer",
+      description: "Optimize a GIF and convert it to a smaller animated WebP.",
+    },
+    "web-ready-video": {
+      name: "Web-ready video",
+      description: "Convert to MP4, scale to 1080p, and compress for web uploads.",
+    },
+    "vertical-social-video": {
+      name: "Vertical social clip",
+      description:
+        "Fill a 9:16 frame with a blurred backdrop, add a handle watermark, and compress.",
+    },
+    "short-gif-clip": {
+      name: "Short GIF clip",
+      description: "Trim two seconds from each end, scale to 480px, and export a 6-second GIF.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video to clean audio",
+      description:
+        "Extract audio from a video, remove noise and silence, normalize, and export a compact MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Muted background loop",
+      description:
+        "Remove audio, downscale and compress a clip, then convert it to WebM for loops.",
+    },
+    "voice-memo-cleanup": {
+      name: "Clean up a voice memo",
+      description:
+        "Reduce background noise, cut dead air, normalize loudness, and export a small MP3.",
+    },
+    "transcription-prep": {
+      name: "Prep audio for transcription",
+      description:
+        "Trim silence, soften noise, level loudness, and export a 16 kHz WAV for speech-to-text.",
+    },
+    "web-ready-pdf": {
+      name: "Web-ready PDF",
+      description: "Compress a PDF and linearize it for fast viewing in the browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Shrink a scanned PDF",
+      description: "Convert scanned pages to grayscale, compress hard, and linearize for sharing.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown report PDF",
+      description: "Render Markdown as a PDF, add page numbers, and compress the result.",
+    },
+    "print-booklet-pdf": {
+      name: "Print-ready booklet",
+      description: "Add page numbers, then impose the PDF as a fold-and-staple booklet.",
+    },
+    "pdf-to-epub": {
+      name: "PDF to EPUB",
+      description: "Convert a text PDF to Markdown and package it as an EPUB for e-readers.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word to shareable PDF",
+      description: "Convert a Word document to PDF, compress it, and linearize for easy sharing.",
+    },
+    "csv-to-pdf": {
+      name: "CSV to PDF",
+      description: "Convert a CSV file to Excel, export it as a PDF, and compress it for sharing.",
+    },
+    "csv-to-xml": {
+      name: "CSV to XML",
+      description: "Convert a CSV file to JSON, then transform it into XML.",
+    },
+    "chart-share-image": {
+      name: "Chart to shareable image",
+      description: "Turn CSV or JSON data into a bar chart and export a compressed WebP.",
+    },
   },
   featureBundles: {
     "background-removal": {

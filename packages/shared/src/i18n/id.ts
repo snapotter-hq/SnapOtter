@@ -7489,6 +7489,97 @@ export const id: TranslationKeys = {
       name: "Pulihkan foto lama",
       description: "Perbaiki, beri warna, dan perbesar foto lama atau rusak dengan AI.",
     },
+    "anonymize-photo": {
+      name: "Anonimkan foto",
+      description:
+        "Buramkan setiap wajah yang terdeteksi, hapus metadata, dan kompres sebelum dibagikan.",
+    },
+    "product-photo-white": {
+      name: "Foto produk berlatar putih",
+      description: "Ganti latar menjadi putih, pangkas persegi 1600 px, dan kompres.",
+    },
+    "profile-avatar": {
+      name: "Avatar profil",
+      description: "Pangkas menjadi avatar persegi membulat dan ekspor sebagai WebP transparan.",
+    },
+    "scan-cleanup": {
+      name: "Bersihkan pindaian dokumen",
+      description:
+        "Pangkas tepi halaman, tingkatkan foto dokumen, ubah ukuran ke 2000 px, dan kompres.",
+    },
+    "gif-web-share": {
+      name: "Pengoptimal GIF",
+      description: "Optimalkan GIF dan konversi menjadi WebP animasi yang lebih kecil.",
+    },
+    "web-ready-video": {
+      name: "Video siap web",
+      description: "Konversi ke MP4, skalakan ke 1080p, dan kompres untuk unggahan web.",
+    },
+    "vertical-social-video": {
+      name: "Klip sosial vertikal",
+      description:
+        "Isi bingkai 9:16 dengan latar buram, tambahkan tanda air nama akun, dan kompres.",
+    },
+    "short-gif-clip": {
+      name: "Klip GIF pendek",
+      description: "Potong dua detik di setiap ujung, skalakan ke 480 px, dan ekspor GIF 6 detik.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video ke audio bersih",
+      description:
+        "Ekstrak audio dari video, hapus noise dan jeda, normalkan, dan ekspor MP3 ringkas.",
+    },
+    "muted-webm-loop": {
+      name: "Loop latar tanpa suara",
+      description: "Hapus audio, perkecil dan kompres klip, lalu konversi ke WebM untuk loop.",
+    },
+    "voice-memo-cleanup": {
+      name: "Bersihkan memo suara",
+      description: "Kurangi noise latar, potong jeda, normalkan kenyaringan, dan ekspor MP3 kecil.",
+    },
+    "transcription-prep": {
+      name: "Siapkan audio untuk transkripsi",
+      description:
+        "Potong jeda, redam noise, ratakan kenyaringan, dan ekspor WAV 16 kHz untuk ucapan ke teks.",
+    },
+    "web-ready-pdf": {
+      name: "PDF siap web",
+      description: "Kompres PDF dan linierkan agar cepat dilihat di browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Perkecil PDF hasil pindaian",
+      description:
+        "Ubah halaman pindaian ke skala abu-abu, kompres kuat, dan linierkan untuk dibagikan.",
+    },
+    "markdown-report-pdf": {
+      name: "Laporan Markdown ke PDF",
+      description: "Render Markdown sebagai PDF, tambahkan nomor halaman, dan kompres hasilnya.",
+    },
+    "print-booklet-pdf": {
+      name: "Buklet siap cetak",
+      description:
+        "Tambahkan nomor halaman, lalu tata PDF sebagai buklet untuk dilipat dan distaples.",
+    },
+    "pdf-to-epub": {
+      name: "PDF ke EPUB",
+      description: "Konversi PDF teks ke Markdown dan kemas sebagai EPUB untuk pembaca digital.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word ke PDF siap bagikan",
+      description: "Konversi dokumen Word ke PDF, kompres, dan linierkan agar mudah dibagikan.",
+    },
+    "csv-to-pdf": {
+      name: "CSV ke PDF",
+      description: "Konversi file CSV ke Excel, ekspor sebagai PDF, dan kompres untuk dibagikan.",
+    },
+    "csv-to-xml": {
+      name: "CSV ke XML",
+      description: "Konversi file CSV ke JSON, lalu ubah menjadi XML.",
+    },
+    "chart-share-image": {
+      name: "Grafik menjadi gambar siap bagikan",
+      description: "Ubah data CSV atau JSON menjadi grafik batang dan ekspor WebP yang dikompresi.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

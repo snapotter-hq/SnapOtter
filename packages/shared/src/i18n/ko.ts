@@ -7374,6 +7374,92 @@ export const ko: TranslationKeys = {
       name: "오래된 사진 복원",
       description: "AI로 오래되거나 손상된 사진을 복구하고 색을 입히며 업스케일합니다.",
     },
+    "anonymize-photo": {
+      name: "사진 익명화",
+      description: "감지된 모든 얼굴을 흐리게 하고 메타데이터를 제거한 뒤 공유 전에 압축합니다.",
+    },
+    "product-photo-white": {
+      name: "흰 배경 제품 사진",
+      description: "배경을 흰색으로 바꾸고 1600px 정사각형으로 자른 뒤 압축합니다.",
+    },
+    "profile-avatar": {
+      name: "프로필 아바타",
+      description: "둥근 모서리 정사각형 아바타로 자르고 투명 WebP로 내보냅니다.",
+    },
+    "scan-cleanup": {
+      name: "문서 스캔 정리",
+      description: "페이지 가장자리를 다듬고 문서 사진을 개선한 뒤 2000px로 조정하고 압축합니다.",
+    },
+    "gif-web-share": {
+      name: "GIF 최적화",
+      description: "GIF를 최적화하고 더 작은 애니메이션 WebP로 변환합니다.",
+    },
+    "web-ready-video": {
+      name: "웹용 동영상",
+      description: "MP4로 변환하고 1080p로 조정한 뒤 웹 업로드용으로 압축합니다.",
+    },
+    "vertical-social-video": {
+      name: "세로 소셜 클립",
+      description: "9:16 프레임을 흐린 배경으로 채우고 계정 워터마크를 넣은 뒤 압축합니다.",
+    },
+    "short-gif-clip": {
+      name: "짧은 GIF 클립",
+      description: "양 끝에서 2초씩 잘라 480px로 조정하고 6초 GIF로 내보냅니다.",
+    },
+    "video-to-clean-mp3": {
+      name: "동영상에서 깔끔한 오디오로",
+      description:
+        "동영상에서 오디오를 추출하고 노이즈와 무음을 제거해 정규화한 뒤 가벼운 MP3로 내보냅니다.",
+    },
+    "muted-webm-loop": {
+      name: "무음 배경 루프",
+      description: "오디오를 제거하고 클립을 축소해 압축한 뒤 루프용 WebM으로 변환합니다.",
+    },
+    "voice-memo-cleanup": {
+      name: "음성 메모 정리",
+      description: "배경 노이즈를 줄이고 빈 구간을 자르고 음량을 정규화해 작은 MP3로 내보냅니다.",
+    },
+    "transcription-prep": {
+      name: "전사용 오디오 준비",
+      description:
+        "무음을 자르고 노이즈를 완화하고 음량을 고르게 한 뒤 음성 인식용 16kHz WAV로 내보냅니다.",
+    },
+    "web-ready-pdf": {
+      name: "웹용 PDF",
+      description: "PDF를 압축하고 브라우저에서 빠르게 보도록 선형화합니다.",
+    },
+    "shrink-scanned-pdf": {
+      name: "스캔한 PDF 축소",
+      description: "스캔 페이지를 회색조로 바꾸고 강하게 압축한 뒤 공유용으로 선형화합니다.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown 보고서 PDF",
+      description: "Markdown을 PDF로 렌더링하고 페이지 번호를 추가한 뒤 결과를 압축합니다.",
+    },
+    "print-booklet-pdf": {
+      name: "인쇄용 소책자",
+      description: "페이지 번호를 추가한 뒤 접어서 찍는 소책자로 PDF를 배열합니다.",
+    },
+    "pdf-to-epub": {
+      name: "PDF를 EPUB로",
+      description: "텍스트 PDF를 Markdown으로 변환하고 전자책 리더용 EPUB로 묶습니다.",
+    },
+    "word-to-shareable-pdf": {
+      name: "공유용 Word PDF",
+      description: "Word 문서를 PDF로 변환하고 압축한 뒤 쉽게 공유하도록 선형화합니다.",
+    },
+    "csv-to-pdf": {
+      name: "CSV를 PDF로",
+      description: "CSV 파일을 Excel로 변환하고 PDF로 내보낸 뒤 공유용으로 압축합니다.",
+    },
+    "csv-to-xml": {
+      name: "CSV를 XML로",
+      description: "CSV 파일을 JSON으로 변환한 다음 XML로 바꿉니다.",
+    },
+    "chart-share-image": {
+      name: "공유용 차트 이미지",
+      description: "CSV 또는 JSON 데이터를 막대 차트로 만들고 압축된 WebP로 내보냅니다.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

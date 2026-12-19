@@ -7530,6 +7530,102 @@ export const it: TranslationKeys = {
       name: "Restaura vecchia foto",
       description: "Ripara, colora e ingrandisci una foto vecchia o danneggiata con l'IA.",
     },
+    "anonymize-photo": {
+      name: "Anonimizza foto",
+      description: "Sfoca ogni volto rilevato, rimuovi i metadati e comprimi prima di condividere.",
+    },
+    "product-photo-white": {
+      name: "Foto prodotto su sfondo bianco",
+      description:
+        "Sostituisci lo sfondo con il bianco, ritaglia in quadrato a 1600 px e comprimi.",
+    },
+    "profile-avatar": {
+      name: "Avatar del profilo",
+      description: "Ritaglia in un avatar quadrato arrotondato ed esporta in WebP trasparente.",
+    },
+    "scan-cleanup": {
+      name: "Pulisci una scansione di documento",
+      description:
+        "Ritaglia i bordi della pagina, migliora la foto del documento, ridimensiona a 2000 px e comprimi.",
+    },
+    "gif-web-share": {
+      name: "Ottimizzatore GIF",
+      description: "Ottimizza una GIF e la converte in un WebP animato più leggero.",
+    },
+    "web-ready-video": {
+      name: "Video pronto per il web",
+      description: "Converti in MP4, porta a 1080p e comprimi per il caricamento sul web.",
+    },
+    "vertical-social-video": {
+      name: "Clip social verticale",
+      description: "Riempie un formato 9:16 con sfondo sfocato, aggiunge una filigrana e comprime.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF breve",
+      description:
+        "Taglia due secondi per lato, ridimensiona a 480 px ed esporta una GIF di 6 secondi.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video in audio pulito",
+      description:
+        "Estrai l'audio da un video, rimuovi rumore e silenzi, normalizza ed esporta un MP3 compatto.",
+    },
+    "muted-webm-loop": {
+      name: "Loop di sfondo senza audio",
+      description:
+        "Rimuovi l'audio, riduci e comprimi una clip, poi convertila in WebM per i loop.",
+    },
+    "voice-memo-cleanup": {
+      name: "Pulisci una nota vocale",
+      description:
+        "Riduci il rumore di fondo, taglia i silenzi, normalizza il volume ed esporta un MP3 leggero.",
+    },
+    "transcription-prep": {
+      name: "Prepara l'audio per la trascrizione",
+      description:
+        "Rimuovi i silenzi, attenua il rumore, uniforma il volume ed esporta un WAV a 16 kHz per la dettatura.",
+    },
+    "web-ready-pdf": {
+      name: "PDF pronto per il web",
+      description: "Comprimi un PDF e linearizzalo per una visualizzazione rapida nel browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Riduci un PDF scansionato",
+      description:
+        "Converti le pagine scansionate in scala di grigi, comprimi a fondo e linearizza per condividere.",
+    },
+    "markdown-report-pdf": {
+      name: "Report Markdown in PDF",
+      description:
+        "Trasforma il Markdown in PDF, aggiungi i numeri di pagina e comprimi il risultato.",
+    },
+    "print-booklet-pdf": {
+      name: "Opuscolo pronto per la stampa",
+      description:
+        "Aggiungi i numeri di pagina e impagina il PDF come opuscolo da piegare e spillare.",
+    },
+    "pdf-to-epub": {
+      name: "PDF in EPUB",
+      description:
+        "Converti un PDF testuale in Markdown e confezionalo come EPUB per gli e-reader.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word in PDF condivisibile",
+      description:
+        "Converti un documento Word in PDF, comprimilo e linearizzalo per condividerlo facilmente.",
+    },
+    "csv-to-pdf": {
+      name: "CSV in PDF",
+      description: "Converti un file CSV in Excel, esportalo in PDF e comprimilo per condividerlo.",
+    },
+    "csv-to-xml": {
+      name: "CSV in XML",
+      description: "Converti un file CSV in JSON e poi in XML.",
+    },
+    "chart-share-image": {
+      name: "Grafico come immagine da condividere",
+      description: "Trasforma dati CSV o JSON in un grafico a barre ed esporta un WebP compresso.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {

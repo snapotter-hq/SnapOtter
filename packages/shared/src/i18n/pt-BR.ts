@@ -7524,6 +7524,103 @@ export const ptBR: TranslationKeys = {
       name: "Restaurar foto antiga",
       description: "Repare, colorize e amplie uma foto antiga ou danificada com IA.",
     },
+    "anonymize-photo": {
+      name: "Anonimizar foto",
+      description:
+        "Desfoque todos os rostos detectados, remova os metadados e comprima antes de compartilhar.",
+    },
+    "product-photo-white": {
+      name: "Foto de produto em fundo branco",
+      description: "Remova o fundo para branco, recorte em quadrado de 1600 px e comprima.",
+    },
+    "profile-avatar": {
+      name: "Avatar de perfil",
+      description: "Recorte em um avatar quadrado arredondado e exporte como WebP transparente.",
+    },
+    "scan-cleanup": {
+      name: "Limpar digitalização de documento",
+      description:
+        "Corte as bordas da página, melhore a foto do documento, redimensione para 2000 px e comprima.",
+    },
+    "gif-web-share": {
+      name: "Otimizador de GIF",
+      description: "Otimize um GIF e converta para um WebP animado menor.",
+    },
+    "web-ready-video": {
+      name: "Vídeo pronto para a web",
+      description: "Converta para MP4, redimensione para 1080p e comprima para envio na web.",
+    },
+    "vertical-social-video": {
+      name: "Clipe social vertical",
+      description:
+        "Preencha um quadro 9:16 com fundo desfocado, adicione uma marca-d'água e comprima.",
+    },
+    "short-gif-clip": {
+      name: "Clipe GIF curto",
+      description:
+        "Corte dois segundos de cada ponta, redimensione para 480 px e exporte um GIF de 6 segundos.",
+    },
+    "video-to-clean-mp3": {
+      name: "Vídeo para áudio limpo",
+      description:
+        "Extraia o áudio de um vídeo, remova ruído e silêncios, normalize e exporte um MP3 compacto.",
+    },
+    "muted-webm-loop": {
+      name: "Loop de fundo sem áudio",
+      description: "Remova o áudio, reduza e comprima um clipe e converta para WebM para loops.",
+    },
+    "voice-memo-cleanup": {
+      name: "Limpar memorando de voz",
+      description:
+        "Reduza o ruído de fundo, corte silêncios, normalize o volume e exporte um MP3 pequeno.",
+    },
+    "transcription-prep": {
+      name: "Preparar áudio para transcrição",
+      description:
+        "Remova silêncios, suavize o ruído, nivele o volume e exporte um WAV de 16 kHz para reconhecimento de fala.",
+    },
+    "web-ready-pdf": {
+      name: "PDF pronto para a web",
+      description: "Comprima um PDF e linearize para visualização rápida no navegador.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Reduzir PDF digitalizado",
+      description:
+        "Converta páginas digitalizadas para escala de cinza, comprima fortemente e linearize para compartilhar.",
+    },
+    "markdown-report-pdf": {
+      name: "Relatório Markdown em PDF",
+      description:
+        "Renderize Markdown como PDF, adicione números de página e comprima o resultado.",
+    },
+    "print-booklet-pdf": {
+      name: "Livreto pronto para impressão",
+      description: "Adicione números de página e monte o PDF como livreto para dobrar e grampear.",
+    },
+    "pdf-to-epub": {
+      name: "PDF para EPUB",
+      description:
+        "Converta um PDF com texto para Markdown e empacote como EPUB para leitores digitais.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word para PDF compartilhável",
+      description:
+        "Converta um documento Word para PDF, comprima e linearize para compartilhar facilmente.",
+    },
+    "csv-to-pdf": {
+      name: "CSV para PDF",
+      description:
+        "Converta um arquivo CSV para Excel, exporte como PDF e comprima para compartilhar.",
+    },
+    "csv-to-xml": {
+      name: "CSV para XML",
+      description: "Converta um arquivo CSV para JSON e depois transforme em XML.",
+    },
+    "chart-share-image": {
+      name: "Gráfico como imagem para compartilhar",
+      description:
+        "Transforme dados CSV ou JSON em gráfico de barras e exporte um WebP comprimido.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
