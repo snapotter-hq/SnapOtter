@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: afb69c96cdf6
+i18n_source_hash: 2186d56b7996
+i18n_provenance: human
+i18n_output_hash: 444de93a9953
 i18n_hash_version: 2
 ---
 # SnapOtter Mac 版 {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI 工具运行在 Mac 的处理器上。Apple 不允许虚拟机访问 GPU，�
 
 ## 磁盘空间 {#disk-space}
 
-你的文件、设置和 AI 模型都存放在一个磁盘映像中，即 `~/Library/Application Support/SnapOtter/vm/data.img`。Finder 把它显示为 256 GB，但它实际只占用 SnapOtter 已写入的空间。请使用“显示简介”并查看“磁盘上”的大小。首次启动后约为 66 MiB，安装 OCR 模型后约为 855 MiB。在 SnapOtter 中删除文件会把空间还给你的 Mac。
+你的文件和 AI 模型都存放在一个磁盘映像中，即 `~/Library/Application Support/SnapOtter/vm/data.img`。Finder 把它显示为 256 GB，但它实际只占用 SnapOtter 已写入的空间。请使用“显示简介”并查看“磁盘上”的大小。首次启动后约为 430 MiB，安装 OCR 模型后约为 860 MiB。在 SnapOtter 中删除文件会把空间还给你的 Mac。SnapOtter 的设置保存在 `~/Library/Application Support/SnapOtter/shell.json` 中，保存的浏览器数据（签名、模板、编辑器自动保存）保存在 `~/Library/WebKit/com.snapotter.desktop` 中。
 
 SnapOtter 检查的是 Mac 的可用空间，而不是磁盘映像的，因为真正会耗尽的是前者。可用空间低于 5 GB 时会显示警告。低于 2 GB 时，它会在写入开始失败之前停止虚拟机，待你释放空间并选择 **Try again** 后再重新启动。
 
@@ -86,4 +86,4 @@ SnapOtter 在启动一分钟后检查 `dl.snapotter.com` 是否有新版本，�
 
 1. 退出 SnapOtter。
 2. 把 SnapOtter 从“应用程序”拖到废纸篓。
-3. 如果也要删除你的数据，请移除 `~/Library/Application Support/SnapOtter`。只把应用拖进废纸篓会保留这些数据。
+3. 如果也要删除你的数据，请移除 `~/Library/Application Support/SnapOtter`、`~/Library/WebKit/com.snapotter.desktop`、`~/Library/Caches/com.snapotter.desktop` 和 `~/Library/Preferences/com.snapotter.desktop.plist`。只把应用拖进废纸篓会保留这些数据。

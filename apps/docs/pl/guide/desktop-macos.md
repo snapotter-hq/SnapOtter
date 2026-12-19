@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 110a69a9ed1b
+i18n_source_hash: 2186d56b7996
+i18n_provenance: human
+i18n_output_hash: 931e8990d0c6
 i18n_hash_version: 2
 ---
 # SnapOtter dla Maca {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Narzędzia AI działają na procesorze Twojego Maca. Apple nie daje maszynom wir
 
 ## Miejsce na dysku {#disk-space}
 
-Twoje pliki, ustawienia i modele AI znajdują się w jednym obrazie dysku, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder pokazuje go jako 256 GB, ale zajmuje tylko tyle miejsca, ile SnapOtter zapisał. Użyj Uzyskaj informacje i spójrz na „na dysku". Po pierwszym uruchomieniu to około 66 MiB, a instalacja modeli OCR zwiększa to do około 855 MiB. Usunięcie plików w SnapOtter zwraca miejsce Twojemu Macowi.
+Twoje pliki i modele AI znajdują się w jednym obrazie dysku, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder pokazuje go jako 256 GB, ale zajmuje tylko tyle miejsca, ile SnapOtter zapisał. Użyj Uzyskaj informacje i spójrz na „na dysku". Po pierwszym uruchomieniu to około 430 MiB, a instalacja modeli OCR zwiększa to do około 860 MiB. Usunięcie plików w SnapOtter zwraca miejsce Twojemu Macowi. Ustawienia SnapOtter znajdują się w `~/Library/Application Support/SnapOtter/shell.json`, a zapisane dane przeglądarki (podpisy, szablony, autozapis edytora) w `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter sprawdza wolne miejsce na Macu, a nie w obrazie dysku, bo to ta liczba się kończy. Poniżej 5 GB wolnego miejsca pokazuje ostrzeżenie. Poniżej 2 GB zatrzymuje maszynę wirtualną, zanim zapisy zaczną się nie udawać, i uruchamia ją ponownie, gdy zwolnisz miejsce i wybierzesz **Try again**.
 
@@ -86,4 +86,4 @@ SnapOtter sprawdza `dl.snapotter.com` pod kątem nowej wersji minutę po uruchom
 
 1. Zamknij SnapOtter.
 2. Przeciągnij SnapOtter z Programów do Kosza.
-3. Aby usunąć także swoje dane, usuń `~/Library/Application Support/SnapOtter`. Samo przeciągnięcie aplikacji do Kosza zostawia je na miejscu.
+3. Aby usunąć także swoje dane, usuń `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` i `~/Library/Preferences/com.snapotter.desktop.plist`. Samo przeciągnięcie aplikacji do Kosza zostawia je na miejscu.

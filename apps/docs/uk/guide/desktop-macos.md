@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 4941eb850f06
+i18n_source_hash: 2186d56b7996
+i18n_provenance: human
+i18n_output_hash: d0939ec21323
 i18n_hash_version: 2
 ---
 # SnapOtter для Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI-інструменти працюють на процесорі вашого 
 
 ## Місце на диску {#disk-space}
 
-Ваші файли, налаштування й моделі AI лежать в одному образі диска, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder показує його як 256 ГБ, але він займає лише стільки місця, скільки записав SnapOtter. Скористайтеся «Відомості» і подивіться «на диску». Після першого запуску це близько 66 МіБ, а встановлення моделей OCR збільшує його приблизно до 855 МіБ. Видалення файлів у SnapOtter повертає місце вашому Mac.
+Ваші файли й моделі AI лежать в одному образі диска, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder показує його як 256 ГБ, але він займає лише стільки місця, скільки записав SnapOtter. Скористайтеся «Відомості» і подивіться «на диску». Після першого запуску це близько 430 МіБ, а встановлення моделей OCR збільшує його приблизно до 860 МіБ. Видалення файлів у SnapOtter повертає місце вашому Mac. Налаштування SnapOtter зберігаються в `~/Library/Application Support/SnapOtter/shell.json`, а збережені дані браузера (підписи, шаблони, автозбереження редактора) зберігаються в `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter перевіряє вільне місце на вашому Mac, а не в образі диска, бо саме це число закінчується. Коли вільного місця менше 5 ГБ, він показує попередження. Коли менше 2 ГБ, він зупиняє ВМ, перш ніж запис почне давати збої, і запускає її знову, щойно ви звільните місце й виберете **Try again**.
 
@@ -86,4 +86,4 @@ SnapOtter перевіряє `dl.snapotter.com` на наявність ново
 
 1. Закрийте SnapOtter.
 2. Перетягніть SnapOtter з «Програм» у «Смітник».
-3. Щоб видалити й свої дані, видаліть `~/Library/Application Support/SnapOtter`. Якщо лише перетягнути застосунок у «Смітник», вони залишаться на місці.
+3. Щоб видалити й свої дані, видаліть `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` і `~/Library/Preferences/com.snapotter.desktop.plist`. Якщо лише перетягнути застосунок у «Смітник», вони залишаться на місці.
