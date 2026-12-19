@@ -95,9 +95,11 @@ export function registerCompose(app: FastifyInstance) {
       const base = await imageHandler.prepare(baseBuffer, filename, {
         scratchDir: tmpdir(),
         outputFormat: (input) => inputOutputFormat(input, settings, filename),
+        log: request.log,
       });
       const overlay = await imageHandler.prepare(overlayBuffer, overlayFilename, {
         scratchDir: tmpdir(),
+        log: request.log,
       });
       baseBuffer = base.buffer;
       overlayBuffer = overlay.buffer;

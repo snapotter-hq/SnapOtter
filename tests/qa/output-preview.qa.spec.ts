@@ -23,11 +23,8 @@ import {
   isClean,
   issuesSummary,
   magicMatches,
-  probeMedia,
   processTool,
-  runTool,
   uploadFiles,
-  waitForResult,
 } from "./qa-helpers";
 
 // ---------------------------------------------------------------------------
@@ -42,7 +39,6 @@ const HTML = fixture("document", "formats", "tiny.html");
 const CSV = fixture("data", "valid", "tiny.csv");
 const MP4 = fixture("video", "formats", "tiny.mp4");
 const MP3 = fixture("audio", "formats", "tiny.mp3");
-const WAV = fixture("audio", "formats", "tiny.wav");
 
 // ---------------------------------------------------------------------------
 // Helpers for tools with non-standard submit/download flows
@@ -71,43 +67,6 @@ async function assertQrCanvasRendered(page: Page): Promise<void> {
   }));
   expect(dims.w, "QR canvas width > 0").toBeGreaterThan(0);
   expect(dims.h, "QR canvas height > 0").toBeGreaterThan(0);
-}
-
-/**
- * Assert a result image rendered by alt text (for custom results panels).
- */
-async function assertResultImageByAlt(page: Page, alt: string): Promise<void> {
-  const img = page.locator(`img[alt="${alt}"]`).first();
-  await expect(img, `result image [alt="${alt}"] visible`).toBeVisible({ timeout: 20_000 });
-  const w = await img.evaluate((el: HTMLImageElement) => el.naturalWidth);
-  expect(w, `result image [alt="${alt}"] naturalWidth > 0`).toBeGreaterThan(0);
-}
-
-/**
- * Assert the output preview is correct based on whether the output format
- * is browser-renderable. For non-renderable formats (tiff, heic), asserts
- * there are no broken images (which would be the F2 bug).
- */
-async function assertOutputPreviewForFormat(
-  page: Page,
-  format: string,
-  toolId: string,
-): Promise<{ rendered: boolean; broken: boolean }> {
-  // Give the UI time to settle after processing
-  await page.waitForTimeout(2_000);
-
-  // Check all images on the page
-  const broken = await page.evaluate(() =>
-    Array.from(document.images)
-      .filter((im) => im.complete && im.naturalWidth === 0 && !!im.currentSrc)
-      .map((im) => im.currentSrc),
-  );
-
-  const isBrowserRenderable = ["png", "jpg", "jpeg", "webp", "gif", "avif", "bmp", "ico"].includes(
-    format.toLowerCase(),
-  );
-
-  return { rendered: isBrowserRenderable, broken: broken.length > 0 };
 }
 
 /**

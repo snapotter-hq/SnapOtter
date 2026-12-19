@@ -24,9 +24,14 @@ Translation is a three-step handoff, not a headless API call. There is no
    `.i18n-batches/<surface>.<locale>.pending.json`. Each row is `{ id, masked }`.
 2. **Translate.** A human, or a Claude Code session, translates each pending file
    into `.i18n-batches/<surface>.<locale>.done.json`, a flat
-   `{ [id]: translatedMaskedText }` map. Every `⸤I18N…⸥` mask token must survive
-   verbatim; the import step validates this and rejects a unit that drops or
-   reorders one.
+   `{ [id]: translatedMaskedText }` map. Copy every `⸤I18N…⸥` (and, on docs,
+   `⟦DOCS…⟧`) mask token verbatim, exactly once, and keep each token next to the
+   span it labels. Each token embeds a short fingerprint of the literal it hides,
+   so import restores it to that literal even when the translation moves it: a
+   token moved with its sentence still restores to the literal it carries, and a
+   token dropped, duplicated, or invented is rejected. Never renumber a token or
+   edit the fingerprint, and do not reuse a token from an older batch file, which
+   has no fingerprint and is rejected.
 3. **Import.** `--import` reads the done files, restores each mask token to its
    original code/URL/placeholder, validates structure, and writes the result
    through the surface adapters (landing JSON + `.meta.json`, per-locale docs
@@ -45,6 +50,10 @@ pnpm i18n:translate --export
 
 # Scope by surface and/or locale (comma lists).
 pnpm i18n:translate --export --surface=docs --locale=de,fr
+
+# Also re-export stale human-provenance pages whose English source changed
+# (importing the refreshed output stamps them `machine`).
+pnpm i18n:translate --export --refresh-stale --surface=docs --locale=de,fr
 
 # 2. Translate each .pending.json into a .done.json (Claude Code session or human).
 
@@ -91,8 +100,11 @@ translation by the adapter, not in a central manifest. Per unit, on export:
 - Missing translation: include it in the pending batch.
 - Stored hash matches the current English hash: skip it.
 - Hash differs and the unit is machine-translated: include it (re-translate).
-- Hash differs and the unit was human-refined: mark it `stale` for review and
-  keep the human text. The pipeline never overwrites human work.
+- Hash differs and the unit was human-refined: by default, mark it `stale` for
+  review and keep the human text so the pipeline does not overwrite human work.
+  Pass `--refresh-stale` to override this and include stale `human`-provenance
+  units in the pending batch; importing the refreshed translation stamps the
+  unit `machine`.
 
 ## Resumability
 
@@ -111,12 +123,12 @@ guarantee, and it imports the same `adapters/registry.mjs` the CLI does.
 Run it before committing regenerated translations. `--surface=<key>` (or a comma
 list) checks only those surfaces, and an unknown key exits 2 instead of passing.
 
-CI runs `pnpm i18n:check --surface=api` as the required `API translations` job
-in `ci.yml`, on PRs that touch `apps/api/src/openapi*.yaml` or `scripts/i18n/`
-or the locale list. On other PRs the job skips at job level, which reports
-"skipped" and satisfies the required check (a workflow-level path filter would
-not; see the header of `.github/workflows/ci.yml`). Landing and docs still
-report problems on main, so they aren't gated. The job is a required context in
+CI runs `pnpm i18n:check --surface=api,docs` as the required `API translations`
+job in `ci.yml`, on PRs that touch `apps/api/src/openapi*.yaml`, `apps/docs/`,
+`scripts/i18n/` or the locale list. On other PRs the job skips at job level,
+which reports "skipped" and satisfies the required check (a workflow-level path
+filter would not; see the header of `.github/workflows/ci.yml`). Landing still
+reports problems on main, so it isn't gated. The job is a required context in
 the `main` ruleset, so renaming it needs the ruleset updated first.
 
 ## Deliberately no translation CI job

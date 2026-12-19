@@ -1,8 +1,8 @@
 ---
 description: "دليل تحصين الأمان لـ SnapOtter. أمان الحاويات، وعزل الشبكة، وأسرار Docker، والنشر على Kubernetes، وأدلة الامتثال."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 45a7ab071d4c
+i18n_output_hash: 30d52b55ce4e
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 ## تحصين الحاوية {#container-hardening}
 
-ملفا Compose المعتمدان لـ [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) و[GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) هما المرجع الأساسي. لا تنسخ مثالاً مختصراً إلى بيئة الإنتاج؛ انشر الملف من وسم الإصدار الذي تحققت منه.
+ملفا Compose المعتمدان لـ [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) و[GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) هما المرجع الأساسي. لا تنسخ مثالاً مختصراً إلى بيئة الإنتاج؛ انشر الملف من وسم الإصدار الذي تحققت منه.
 
 تطبق الحزمتان الضوابط التالية:
 
@@ -242,7 +242,7 @@ sha256sum backup/snapotter-*.tar.gz > backup/SHA256SUMS
 نزّل بيان موضوع الإصدار وتحقق من أن سير عمل الإصدار قد صدّق عليه:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ gh attestation verify snapotter-v2.3.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-تعكس SBOM وفحوص الصورة الصورة الخاصة بمعمارية معينة والمنشورة بالضبط لذلك الإصدار. أما SBOM وفحوص الأرشيف فتصف الأرشيف المبني مسبقاً بشكل منفصل. لا تُدرَج حزم نماذج الذكاء الاصطناعي المثبَّتة بعد النشر في هذه SBOM لأنها تُنزَّل أثناء التشغيل.
+تعكس SBOM وفحوص الصورة الصورة الخاصة بمعمارية معينة والمنشورة بالضبط لذلك الإصدار. أما SBOM وفحوص الأرشيف فتصف الأرشيف المبني مسبقاً بشكل منفصل. لا تُدرَج حزم نماذج الذكاء الاصطناعي المثبَّتة بعد النشر في هذه SBOM لأنها تُنزَّل أثناء التشغيل. Redis المضمَّن يُبنى من المصدر، لذا يظهر في SBOM الصورة ولكن ليس في تقرير Trivy. يقارن سير العمل المجدول Embedded Redis Freshness النسخة المثبَّتة مع المنبع، ويعمل كإنذار بالانحراف.
 :::

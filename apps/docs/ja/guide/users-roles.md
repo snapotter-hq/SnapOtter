@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter でユーザー、組み込みおよびカスタムロール、権限、API キー、チーム、セッション、監査ログを管理します。"
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 1175463d41d8
+i18n_output_hash: 0095119b778f
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ SnapOtter は 3 つの組み込みロール、17 の細粒度な権限、そし�
 
 デフォルト管理者は初回ログイン時にパスワードの変更を求められます。
 
+### パスワードのルール {#password-rules}
+
+新規インストールでは、空でなければ最大 1024 文字までのどんなパスワードも受け付けます。管理者は Settings > Security でルールを追加できます。最小文字数と、パスワードに大文字、小文字、数字、特殊文字を必須にするかどうかです。ルールは、ローカルパスワードを設定または変更するたびに適用されます。
+
+2.4.0 より前にすでにユーザーがいたインストールでは、それまで適用されていたルール（8 文字以上で、大文字、小文字、数字を含む）がそのまま維持され、管理者が保存したルールも変わりません。
+
 ### 認証プロバイダー {#authentication-providers}
 
 ユーザーはいくつかの方法で認証できます:
@@ -42,10 +48,10 @@ SnapOtter は 3 つの組み込みロール、17 の細粒度な権限、そし�
 
 ### 認証の無効化 {#disabling-authentication}
 
-`AUTH_ENABLED=false` を設定すると認証を完全に無効化できます。このモードでは、すべてのリクエストに対して `admin` ロールを持つ合成の匿名ユーザーが使用されます。ログインは不要です。
+`AUTH_ENABLED=false` を設定すると認証を完全に無効化できます。このモードでは、すべてのリクエストが `ANONYMOUS_ROLE`（既定は `admin`）から取得したロールを持つ合成の匿名ユーザーとして実行されます。ログインなしのインスタンスは 1 つの共有ユーザーなので、訪問者を区別できません。公開インスタンスでは `user` のような制限付きロールを設定してください。訪問者はツールを実行し、現在のタブで自分の実行を追跡できますが、共有ファイルライブラリ、保存済みパイプライン、スケジュール、API キー、ジョブ履歴、ジョブのキャンセルは提供されず、インスタンス設定はロールの権限に従います。保存済みパイプライン、スケジュール、API キー、ジョブ履歴、ジョブのキャンセルが必要な場合は認証を有効にしてください。どちらの場合もログインは不要です。
 
 ::: warning 
-認証を無効化すると、インスタンスに到達できる誰もが完全な管理者アクセスを得ます。信頼できる環境でのみ使用してください。
+`ANONYMOUS_ROLE` を `admin` のままにすると、インスタンスに到達できる誰もが完全な管理者アクセスを得ます。信頼できるネットワークでのみ使用してください。制限付きロールでも単一の ID を共有するため訪問者を区別できません。そのためこれらの機能は無効のままです。
 :::
 
 ## 組み込みロール {#built-in-roles}
@@ -254,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | ロール |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API キー |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | 設定 |
-| `FILE_UPLOADED`, `FILE_DELETED` | ファイル |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | ファイル |
 | `TOOL_EXECUTED` | ツール（オプトイン） |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

@@ -67,10 +67,39 @@ describe("validationErrorFields", () => {
     expect(validationErrorFields(inputValidationError())).toEqual({});
   });
 
-  it("keeps a server-fault SafeError's code and drops a bug's", () => {
+  it("keeps a server-fault SafeError's code and drops a statusless bug's", () => {
     const storage = new SafeError("Workspace full", { code: "workspace-cap", statusCode: 507 });
     expect(validationErrorFields(storage)).toEqual({ code: "workspace-cap" });
     expect(validationErrorFields(new SafeError("boom", { kind: "bug", code: "x" }))).toEqual({});
+  });
+
+  // #5505: the row is the only carrier of a worker failure, so a SafeError
+  // authored with a 4xx status has to keep the status and code the route
+  // answers with. INPUT_MISSING (410) used to land as a bare message, which
+  // the route turned into a generic 422.
+  it("keeps a 4xx SafeError's code and status", () => {
+    const missing = new SafeError("Input file is no longer available. Upload it again.", {
+      kind: "operational",
+      code: "INPUT_MISSING",
+      statusCode: 410,
+    });
+    expect(validationErrorFields(missing)).toEqual({ code: "INPUT_MISSING" });
+    expect(failureStatus(missing)).toEqual({ httpStatus: 410 });
+  });
+
+  it("keeps a 4xx SafeError's status when it has no code", () => {
+    const timeout = new SafeError("Processing timed out", {
+      kind: "operational",
+      statusCode: 422,
+    });
+    expect(validationErrorFields(timeout)).toEqual({});
+    expect(failureStatus(timeout)).toEqual({ httpStatus: 422 });
+  });
+
+  it("ignores a SafeError status outside the HTTP error range", () => {
+    const redirect = new SafeError("Follow this elsewhere", { code: "MOVED", statusCode: 302 });
+    expect(validationErrorFields(redirect)).toEqual({});
+    expect(failureStatus(redirect)).toEqual({});
   });
 
   it("adds nothing for a plain error", () => {

@@ -3,10 +3,57 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import AdmZip from "adm-zip";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
+
+// Every local FileHandle opened through fs/promises, with the path it names.
+// fd is >= 0 while open and -1 once closed; keeping the handle alive here
+// stops garbage collection from masking a leak (which Node 25 makes fatal).
+const fileHandles = vi.hoisted(() => [] as Array<{ path: string; fd: number }>);
+
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs/promises")>();
+  return {
+    ...actual,
+    open: async (...args: Parameters<typeof actual.open>) => {
+      const handle = await actual.open(...args);
+      const entry = { path: String(args[0]), fd: -1 };
+      Object.defineProperty(entry, "fd", { get: () => handle.fd });
+      fileHandles.push(entry);
+      return handle;
+    },
+  };
+});
+
+function zipHandles(): Array<{ path: string; fd: number }> {
+  return fileHandles.filter((handle) => handle.path.includes(".zip"));
+}
+
+// Hold the route's sync wait until the test has killed the client socket, so
+// the ZIP streaming branch always runs with the response already destroyed.
+// Without this the batch can finish and stream before the disconnect lands,
+// which is the healthy path, and the leak would go unexercised.
+const syncWaitGate = vi.hoisted(() => {
+  let release!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { opened, release: () => release() };
+});
+
+vi.mock("../../../apps/api/src/jobs/enqueue.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../apps/api/src/jobs/enqueue.js")>();
+  return {
+    ...actual,
+    waitForJob: async (...args: Parameters<typeof actual.waitForJob>) => {
+      const result = await actual.waitForJob(...args);
+      await syncWaitGate.opened;
+      return result;
+    },
+  };
+});
 
 // The jobs.progress column is typed without the batch counters the worker
 // persists into the same jsonb value; the cast lets a seed row carry them.
@@ -112,6 +159,21 @@ describe("batch survival and progress replay across client disconnects (#750)", 
     push(clientJobId);
     push(`\r\n--${boundary}--\r\n`);
     const body = Buffer.concat(parts);
+    fileHandles.length = 0;
+    // The connection listener is attached first so the request's own socket is
+    // the one whose close we wait for.
+    const serverSawClose = new Promise<void>((resolve, reject) => {
+      const deadline = setTimeout(
+        () => reject(new Error("the server never observed the client socket close")),
+        10_000,
+      );
+      testApp.app.server.once("connection", (socket) => {
+        socket.once("close", () => {
+          clearTimeout(deadline);
+          resolve();
+        });
+      });
+    });
 
     const req = http.request(`${baseUrl}/api/v1/tools/image/resize/batch`, {
       method: "POST",
@@ -134,6 +196,10 @@ describe("batch survival and progress replay across client disconnects (#750)", 
         }, 250);
       });
     });
+    // Only once the server has seen the socket close does the route resume and
+    // reach the ZIP stream, so this is deterministic rather than a race.
+    await serverSawClose;
+    syncWaitGate.release();
 
     const terminal = await waitForFrame(
       clientJobId,
@@ -147,6 +213,15 @@ describe("batch survival and progress replay across client disconnects (#750)", 
     const fileResults = result.fileResults as Record<string, string>;
     expect(fileResults["0"]).toContain("first");
     expect(fileResults["1"]).toContain("second");
+
+    // The dead socket must not cost the server the ZIP's descriptor (#5822).
+    // The route reaches this branch only after the batch finalizes, by which
+    // point the client's response is already destroyed; wait for it to open
+    // the stored ZIP, then require that handle closed rather than left for GC.
+    await vi.waitFor(() => expect(zipHandles().length).toBeGreaterThan(0), { timeout: 20_000 });
+    await vi.waitFor(() => expect(zipHandles().filter((handle) => handle.fd >= 0)).toEqual([]), {
+      timeout: 5_000,
+    });
 
     // The durable ZIP behind the frame's URL is complete and downloadable.
     const download = await testApp.app.inject({

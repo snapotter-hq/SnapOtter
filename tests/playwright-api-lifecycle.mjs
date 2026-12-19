@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
+import { realpathSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import {
   resolvePlaywrightBackingState,
   teardownPlaywrightBackingState,
@@ -159,7 +160,8 @@ async function main() {
 }
 
 const isCli =
-  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] !== undefined &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isCli) {
   main().catch((error) => {
     console.error("[e2e-lifecycle] failed:", error);

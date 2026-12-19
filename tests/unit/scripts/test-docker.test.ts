@@ -12,6 +12,7 @@ const compose = `docker compose -f ${composeFile}`;
 interface ComposeService {
   environment?: string[] | Record<string, string>;
   depends_on?: Record<string, unknown>;
+  command?: string[];
 }
 
 function composeServices(): Record<string, ComposeService> {
@@ -124,8 +125,86 @@ describe("scripts/test-docker.sh", () => {
   it("keeps the nightly Docker Container E2E job from creating test-e2e (#5001)", () => {
     const nightly = readFileSync(resolve(root, ".github/workflows/nightly.yml"), "utf8");
     expect(nightly).toContain(
-      "run: docker compose -f docker/docker-compose.test.yml up --build --exit-code-from test-unit test-unit\n",
+      "docker compose -f docker/docker-compose.test.yml up --no-build --exit-code-from test-unit test-unit\n",
     );
+  });
+});
+
+interface NightlyBuildStep {
+  name?: string;
+  uses?: string;
+  run?: string;
+  with?: Record<string, string | boolean>;
+}
+
+interface NightlyJob {
+  needs?: string | string[];
+  strategy?: { "fail-fast"?: boolean; matrix?: { shard?: number[] } };
+  steps?: NightlyBuildStep[];
+}
+
+function nightlyJob(name: string): NightlyJob {
+  const workflow = load(readFileSync(resolve(root, ".github/workflows/nightly.yml"), "utf8")) as {
+    jobs: Record<string, NightlyJob>;
+  };
+  const job = workflow.jobs[name];
+  if (!job) throw new Error(`nightly.yml has no ${name} job`);
+  return job;
+}
+
+// The single serial container outgrew its job budget every few months (#6302).
+// Three shards halve-and-then-some the critical path, and a build that runs
+// once keeps the shards from each paying the ~14 minute image build.
+describe("nightly Docker Container E2E sharding (#6302)", () => {
+  it("runs the suite as three shards without stopping early", () => {
+    const job = nightlyJob("docker-e2e");
+
+    expect(job.strategy?.["fail-fast"]).toBe(false);
+    expect(job.strategy?.matrix?.shard).toEqual([1, 2, 3]);
+  });
+
+  it("passes each shard to the compose service and never names test-e2e", () => {
+    const run =
+      nightlyJob("docker-e2e").steps?.find((step) => step.name === "Run container test suite")
+        ?.run ?? "";
+
+    // docker-compose.test.yml turns VITEST_SHARD into vitest's --shard.
+    expect(run).toContain("VITEST_SHARD=$" + "{{ matrix.shard }}/3");
+    expect(run).toContain("docker compose -f docker/docker-compose.test.yml up");
+    // The build job's image is already loaded; a shard must not build again.
+    expect(run).toContain("--no-build");
+    // Naming only test-unit keeps compose from creating test-e2e, which sat in
+    // Created and hung `up` once test-unit failed (#5001).
+    expect(run).toContain("--exit-code-from test-unit test-unit");
+    expect(run).not.toContain("test-e2e");
+  });
+
+  it("builds the image once and hands it to the shards through the build cache", () => {
+    const build = nightlyJob("docker-e2e-build");
+    const buildStep = build.steps?.find(
+      (step) => step.uses?.startsWith("docker/build-push-action@") === true,
+    );
+    const shardJob = nightlyJob("docker-e2e");
+    const loadStep = shardJob.steps?.find(
+      (step) => step.uses?.startsWith("docker/build-push-action@") === true,
+    );
+
+    // The shard waits for the build, so all three can't miss an empty cache and
+    // build the same image at the same time.
+    expect(shardJob.needs).toBe("docker-e2e-build");
+    expect(buildStep?.with?.["cache-to"]).toContain("type=gha");
+    expect(loadStep?.with?.["cache-from"]).toContain("type=gha");
+    expect(loadStep?.with?.load).toBe(true);
+    // Same tag on both sides, or `up --no-build` finds nothing.
+    expect(loadStep?.with?.tags).toBe(buildStep?.with?.tags);
+  });
+
+  it("gives the unsharded `pnpm test:docker` run every file", () => {
+    const command = composeServices()["test-unit"].command ?? [];
+
+    // Vitest's --shard is <index>/<count>; 1/1 is the one shard holding
+    // everything, so scripts/test-docker.sh needs no shard argument.
+    expect(command).toContain("--shard=$" + "{VITEST_SHARD:-1/1}");
   });
 });
 

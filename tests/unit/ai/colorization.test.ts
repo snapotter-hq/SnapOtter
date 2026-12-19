@@ -31,6 +31,13 @@ import { colorize } from "../../../packages/ai/src/colorization.js";
 const FAKE_INPUT = Buffer.from("fake-bw-image");
 const FAKE_OUTPUT_DIR = "/tmp/test-colorize";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readFile).mockResolvedValue(Buffer.from("mock-output-data"));
@@ -233,7 +240,7 @@ describe("colorize", () => {
     it("omits onProgress when not provided", async () => {
       await colorize(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 
@@ -426,18 +433,25 @@ for missing_err in (
     assert "Install the colorize feature, or use model=opencv for basic colorization." in msg, msg
     assert "Reinstall" not in msg, msg
 
-# 3) Broken runtime / dependency conflict -> repair guidance rather than install
-for broken_err in (
-    ImportError("cannot import name 'InferenceSession' from 'onnxruntime'"),
-    RuntimeError("InvalidProtobuf: Protobuf parsing failed"),
-    OSError(errno.EACCES, "Permission denied"),
-):
-    msg = mod.ddcolor_failure_message(broken_err)
-    assert msg.startswith("DDColor is not available:"), msg
-    assert "Install the colorize feature" not in msg, msg
-    assert "Reinstall it from Settings > AI Features" in msg, msg
-    assert "Reset AI Environment" in msg, msg
-    assert "use model=opencv for basic colorization." in msg, msg
+# 3) Broken runtime / dependency conflict -> repair guidance rather than install.
+# The fallback differs by install: only the official image can reseed the venv,
+# so a native install is told the environment needs rebuilding (#5769).
+import venv_state
+for can_reseed in (True, False):
+    venv_state.can_reseed_venv = lambda: can_reseed
+    for broken_err in (
+        ImportError("cannot import name 'InferenceSession' from 'onnxruntime'"),
+        RuntimeError("InvalidProtobuf: Protobuf parsing failed"),
+        OSError(errno.EACCES, "Permission denied"),
+    ):
+        msg = mod.ddcolor_failure_message(broken_err)
+        assert msg.startswith("DDColor is not available:"), msg
+        assert "Install the colorize feature" not in msg, msg
+        assert "Reinstall it from Settings > AI Features" in msg, msg
+        assert ("Reset AI Environment" in msg) is can_reseed, msg
+        assert ("AI Python environment needs rebuilding" in msg) is (not can_reseed), msg
+        assert "use model=opencv for basic colorization." in msg, msg
+venv_state.can_reseed_venv = lambda: False
 
 # 4) End-to-end main() behavior for OOM, missing model, and runtime failure
 def run_main_expecting_exit1(model_choice="ddcolor"):

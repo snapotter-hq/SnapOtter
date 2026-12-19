@@ -1,8 +1,9 @@
 ---
 description: "AI-aangedreven detectie en correctie van rode ogen veroorzaakt door de flitser van de camera."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 36decd520df6
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: d65c78636eee
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ AI-aangedreven detectie en correctie van rode ogen veroorzaakt door de flitser v
 
 **Verwerking:** Asynchroon (geeft 202 terug, poll `/api/v1/jobs/{jobId}/progress` voor status via SSE)
 
-**Modelbundel:** `face-detection` (200-300 MB)
+**Modelbundel:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- Vereist dat de modelbundel `face-detection` is geïnstalleerd (200-300 MB).
+- Vereist dat de modelbundel `face-detection` is geïnstalleerd (30-60 MB).
 - Detecteert eerst gezichten, lokaliseert vervolgens de oogregio's binnen elk gezicht en identificeert en corrigeert ten slotte de pixels met rode ogen.
 - Het aantal `facesDetected` geeft aan hoeveel gezichten er zijn gevonden; `eyesCorrected` is het totale aantal individuele ogen waarbij rode ogen zijn gecorrigeerd.
 - De uitvoer is altijd PNG voor maximaal behoud van kwaliteit.

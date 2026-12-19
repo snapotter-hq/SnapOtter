@@ -1,9 +1,10 @@
 ---
 description: "Instale o SnapOtter com Docker em um único comando, entre e abra sua primeira ferramenta. Inclui aceleração por GPU, máquinas pequenas, Docker Compose e compilação a partir do código-fonte."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 5090d18f37e9
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: 2a50786dd627
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Primeiros passos {#getting-started}
@@ -24,7 +25,7 @@ Depois abra [http://localhost:1349](http://localhost:1349) e entre com `admin` /
 
 Agora abra uma ferramenta. Escolha uma na barra lateral ou vá direto para [Redimensionar](http://localhost:1349/image/resize), solte uma imagem e baixe o resultado.
 
-Essa é a instalação inteira. Este único contêiner executa tudo de que precisa: sem [`DATABASE_URL`](/pt-BR/guide/configuration#env-database-url) definido, ele inicia o próprio PostgreSQL e o próprio Redis na interface de loopback (modo embutido) e mantém todos os dados no volume `SnapOtter-data`. É a forma mais rápida de experimentar o SnapOtter ou de hospedá-lo em um homelab. O modo embutido roda como root (o padrão) e é desativado automaticamente assim que você define `DATABASE_URL`. Para produção, use a [stack Docker Compose](#docker-compose), que mantém o PostgreSQL e o Redis em seus próprios contêineres.
+Essa é a instalação inteira. Este único contêiner executa tudo de que precisa: sem [`DATABASE_URL`](/pt-BR/guide/configuration#env-database-url) definido, ele inicia o próprio PostgreSQL e o próprio Redis na interface de loopback (modo embutido) e mantém todos os dados no volume `SnapOtter-data`. É a forma mais rápida de experimentar o SnapOtter ou de hospedá-lo em um homelab. O modo embutido roda como root (o padrão) e é desativado por serviço assim que você define `DATABASE_URL` ou `REDIS_URL`, então um PostgreSQL gerenciado pode ficar fora enquanto o Redis permanece aqui. Para produção, use a [stack Docker Compose](#docker-compose), que mantém o PostgreSQL e o Redis em seus próprios contêineres.
 
 Os resultados dos jobs não ficam no volume de dados, então desaparecem quando o contêiner é substituído (em uma atualização da imagem, por exemplo) e os links de download deixam de funcionar. [Manter a saída dos jobs](/pt-BR/guide/deployment#keeping-job-output) no guia de implantação explica como mantê-los.
 
@@ -95,7 +96,7 @@ Use o arquivo de produção mantido e testado a cada lançamento, em vez de copi
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +111,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Abra [http://localhost:1349](http://localhost:1349) e entre com `admin` / `admin`.
 
-O [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) canônico inclui os quatro volumes de runtime, verificações de integridade, limites de recursos, configuração durável do Redis, imagens de banco de dados/cache fixadas e o endurecimento atual do contêiner. Altere a senha padrão do administrador imediatamente após o primeiro login. Para uma implantação reproduzível, fixe a imagem do aplicativo SnapOtter na tag de release ou no digest que você verificou, em vez de seguir `latest`.
+O [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) canônico inclui os quatro volumes de runtime, verificações de integridade, limites de recursos, configuração durável do Redis, imagens de banco de dados/cache fixadas e o endurecimento atual do contêiner. Altere a senha padrão do administrador imediatamente após o primeiro login. Para uma implantação reproduzível, fixe a imagem do aplicativo SnapOtter na tag de release ou no digest que você verificou, em vez de seguir `latest`.
 
 Consulte [Configuração](/pt-BR/guide/configuration) para todas as variáveis de ambiente e [Segurança e hardening](/pt-BR/guide/security) para segredos, política de rede e orientações de backup.
 
@@ -143,11 +144,11 @@ pnpm dev
 
 | Modalidade | Quantidade | Exemplos de ferramentas |
 |----------|-------|---------------|
-| **Imagem** | 114 | Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato |
-| **Vídeo** | 63 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
-| **Áudio** | 57 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
-| **PDF / Documento** | 37 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Word para PDF, Excel para PDF, Girar, Proteger, Reparar |
-| **Arquivos** | 32 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, predefinições de formato |
+| **Imagem** | 122 | Extrair fotos, Redimensionar, Cortar, Comprimir, Converter, Remover fundo, Ampliar, OCR, Marca d'água, Colagem, Colorizar, Ferramentas de GIF, predefinições de formato, Anotar imagem |
+| **Vídeo** | 64 | Aparar, Cortar, Comprimir, Converter, Mesclar, Extrair áudio, Legendas automáticas, Vídeo para GIF, Redimensionar, Estabilizar, predefinições de formato |
+| **Áudio** | 58 | Aparar, Mesclar, Converter, Normalizar, Redução de ruído, Transcrever, Alterar tom, Fade, Criador de toques, predefinições de formato |
+| **PDF e documentos** | 41 | Mesclar, Dividir, Comprimir, OCR, Marca d'água, Redigir, Girar, Proteger, Reparar |
+| **Outros arquivos** | 35 | CSV para JSON, JSON para XML, Mesclar CSVs, Dividir CSV, Criar ZIP, Extrair ZIP, Criador de gráficos, YAML/JSON, Converter fonte, Calculadora de proporção, Base64, CSV / Excel para SQL, Word para PDF, Excel para PDF, predefinições de formato |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +190,14 @@ Ative vários usuários com controle de acesso baseado em papéis:
 Crie equipes em **Configurações → Equipes** para agrupar usuários.
 
 Defina [`AUTH_ENABLED=true`](/pt-BR/guide/configuration#env-auth-enabled) (ou `false` para uso individual/próprio, sem login).
+
+### Idiomas {#languages}
+
+A interface está disponível em 21 idiomas, incluindo suporte da direita para a esquerda para o árabe. Cada usuário escolhe um idioma nas configurações, no seletor de globo no rodapé ou na página de login. Os administradores definem o padrão da instância em Configurações → Sistema. O guia de tradução lista todos os idiomas suportados.
+
+### Plataformas {#platforms}
+
+A imagem do aplicativo é executada nativamente em x86-64 e arm64: servidores Intel e AMD, Macs com Apple Silicon e hosts ARM de 64 bits. ARM de 32 bits (armv7) não é compatível. Consulte os requisitos de hardware no guia de implantação antes de escolher uma máquina.
 
 ## Use no celular {#use-it-from-your-phone}
 

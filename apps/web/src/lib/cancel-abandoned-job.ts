@@ -3,6 +3,7 @@ import { captureHandledError } from "@/lib/analytics";
 import { formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
+import { isJobControlAvailable } from "@/lib/instance-capabilities";
 
 // SafeError messages are constants (packages/shared/src/tool-errors.ts), so
 // each tool that can call this has its own pair rather than an interpolated one.
@@ -129,6 +130,9 @@ export async function cancelAbandonedJob(
   clientJobId: string,
   toolId: AbandonedJobToolId,
 ): Promise<void> {
+  // A restricted no-login instance withholds job cancellation (#6115), so the
+  // best-effort stop is skipped instead of sending a request that 403s.
+  if (!isJobControlAvailable()) return;
   const messages = MESSAGES[toolId];
   try {
     let res: Response;

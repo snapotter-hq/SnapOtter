@@ -116,7 +116,7 @@ def run_download(
     saved_emit = installer.emit_progress
     saved_reporter = installer.make_download_reporter
     saved_monotonic = installer.time.monotonic
-    installer.emit_progress = lambda p, s: frames.append([p, s])
+    installer.emit_progress = lambda p, s, *rest: frames.append([p, s, *rest])
     if reporter is not None:
         installer.make_download_reporter = lambda *a, **k: reporter
     if clock is not None:
@@ -127,7 +127,7 @@ def run_download(
     os.makedirs(os.path.dirname(dest))
     try:
         ok = installer.download_with_hf_hub(
-            "deepsafe/feature-bundles", ARCHIVE, dest, expected_size, 2, 85
+            "SnapOtter/feature-bundles", ARCHIVE, dest, expected_size, 2, 85
         )
     finally:
         installer.emit_progress = saved_emit
@@ -153,8 +153,12 @@ def in_flight(frames):
     """The frames between the "starting" frame and the "downloaded" frame:
     the transfer itself. Raises if either boundary is missing, so a renamed
     stage text fails loudly instead of yielding an empty window."""
-    start = next(i for i, (_, s) in enumerate(frames) if "accelerated" in s.lower())
-    end = next(i for i, (_, s) in enumerate(frames) if s.startswith("Downloaded"))
+    start = next(
+        i for i, frame in enumerate(frames) if "accelerated" in frame[1].lower()
+    )
+    end = next(
+        i for i, frame in enumerate(frames) if frame[1].startswith("Downloaded")
+    )
     return frames[start + 1 : end]
 
 

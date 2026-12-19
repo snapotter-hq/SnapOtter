@@ -1,8 +1,9 @@
 ---
 description: "सीम-कार्विंग आकार बदलना जो प्रमुख सामग्री और चेहरों को संरक्षित करने के लिए कम-महत्व वाले पथों के साथ पिक्सेल जोड़ता या हटाता है।"
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 962e76c34219
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 23178749f042
+i18n_hash_version: 2
 ---
 
 # Content-Aware Resize {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: 962e76c34219
 
 **Processing:** असिंक्रोनस (202 लौटाता है, SSE के माध्यम से स्थिति के लिए `/api/v1/jobs/{jobId}/progress` पोल करें)
 
-**Model bundle:** बुनियादी संचालन के लिए कोई आवश्यक नहीं। सक्षम होने पर चेहरा सुरक्षा `face-detection` बंडल (200-300 MB) का उपयोग करती है।
+**Model bundle:** बुनियादी संचालन के लिए कोई आवश्यक नहीं। सक्षम होने पर चेहरा सुरक्षा `face-detection` बंडल (30-60 MB) का उपयोग करती है।
 
 ## Parameters {#parameters}
 

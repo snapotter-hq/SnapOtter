@@ -42,8 +42,8 @@ import { preparePdfOcrPages, runTesseractPdf } from "../../../packages/ai/src/te
 const INPUT = Buffer.from("full-resolution-image");
 const PNG = Buffer.from("lossless-png");
 const PDF_PAGES = [
-  { page: 1, path: "/tmp/job/ocr-pdf-pages/page-1.png" },
-  { page: 2, path: "/tmp/job/ocr-pdf-pages/page-2.png" },
+  { page: 1, path: "/tmp/job/ocr-pdf-pages/page-1.png", dpi: 300 },
+  { page: 2, path: "/tmp/job/ocr-pdf-pages/page-2.png", dpi: 300 },
 ];
 
 function runtimeResponse(result: Record<string, unknown>) {
@@ -126,6 +126,49 @@ describe("extractPdfText tier routing", () => {
       degraded: false,
       warnings: [],
     });
+  });
+
+  it("forwards the configured page cap to the Fast engine", async () => {
+    await extractPdfText("/tmp/job/document.pdf", { pages: "1", maxPages: 75 });
+
+    expect(runTesseractPdf).toHaveBeenCalledWith(
+      "/tmp/job/document.pdf",
+      "/tmp/job",
+      expect.objectContaining({ maxPages: 75 }),
+    );
+  });
+
+  it("forwards the configured page cap to the accurate engine", async () => {
+    vi.mocked(runOcrRuntime).mockResolvedValueOnce(
+      runtimeResponse({
+        success: true,
+        text: "Accurate PDF text",
+        pages: 2,
+        engine: "rapidocr-onnx",
+        requestedQuality: "balanced",
+        actualQuality: "balanced",
+        device: "cpu",
+        provider: "CPUExecutionProvider",
+        degraded: false,
+        warnings: [],
+      }),
+    );
+
+    await extractPdfText("/tmp/job/document.pdf", {
+      quality: "balanced",
+      pages: "1-2",
+      maxPages: 0,
+    });
+
+    expect(preparePdfOcrPages).toHaveBeenCalledWith(
+      "/tmp/job/document.pdf",
+      "/tmp/job",
+      expect.objectContaining({ maxPages: 0 }),
+    );
+    const runtimeOptions = JSON.parse(
+      vi.mocked(runOcrRuntime).mock.calls[0]?.[1][1] ?? "null",
+    ) as Record<string, unknown>;
+    expect(runtimeOptions.maxPages).toBe(0);
   });
 
   it("rejects explicit Korean Fast PDF OCR before native processing", async () => {
@@ -294,6 +337,7 @@ describe("extractPdfText tier routing", () => {
     const pages = Array.from({ length: 17 }, (_, index) => ({
       page: index + 1,
       path: `/tmp/job/page-${index + 1}.png`,
+      dpi: 300,
     }));
     vi.mocked(preparePdfOcrPages).mockResolvedValue({
       pages,
@@ -330,6 +374,7 @@ describe("extractPdfText tier routing", () => {
     const pages = Array.from({ length: 30 }, (_, index) => ({
       page: index + 1,
       path: `/tmp/job/page-${index + 1}.png`,
+      dpi: 300,
     }));
     vi.mocked(preparePdfOcrPages).mockResolvedValue({
       pages,

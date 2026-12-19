@@ -1,9 +1,10 @@
 ---
 description: "以單一指令透過 Docker 安裝 SnapOtter，登入並開啟您的第一個工具。內容涵蓋 GPU 加速、小型機器、Docker Compose，以及從原始碼建置。"
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 0d0d348fd86a
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: fcd8952af425
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # 快速入門 {#getting-started}
@@ -24,7 +25,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 現在開啟一個工具。您可以從側邊欄選一個，也可以直接前往[調整大小](http://localhost:1349/image/resize)，放入一張圖片，再下載結果。
 
-安裝就是這樣。這個單一容器包含執行所需的一切：未設定 [`DATABASE_URL`](/zh-TW/guide/configuration#env-database-url) 時，它會在 loopback 介面上啟動自己的 PostgreSQL 與 Redis（內嵌模式），並將所有資料保存在 `SnapOtter-data` 磁碟區中。這是試用 SnapOtter 或在家用伺服器自行架設最快的方式。內嵌模式以 root 身分執行（預設），一旦設定 `DATABASE_URL` 就會自動關閉。正式環境請使用 [Docker Compose 堆疊](#docker-compose)，它會把 PostgreSQL 與 Redis 放在各自的容器中。
+安裝就是這樣。這個單一容器包含執行所需的一切：未設定 [`DATABASE_URL`](/zh-TW/guide/configuration#env-database-url) 時，它會在 loopback 介面上啟動自己的 PostgreSQL 與 Redis（內嵌模式），並將所有資料保存在 `SnapOtter-data` 磁碟區中。這是試用 SnapOtter 或在家用伺服器自行架設最快的方式。內嵌模式以 root 身分執行（預設），並會在你設定 `DATABASE_URL` 或 `REDIS_URL` 時依服務關閉，因此託管 PostgreSQL 可以留在容器外，而 Redis 仍在這裡執行。正式環境請使用 [Docker Compose 堆疊](#docker-compose)，它會把 PostgreSQL 與 Redis 放在各自的容器中。
 
 工作結果不會儲存在資料磁碟區中，因此容器被替換時（例如升級映像檔）它們會消失，對應的下載連結也會失效。部署指南中的[保留工作輸出](/zh-TW/guide/deployment#keeping-job-output)說明了如何保留它們。
 
@@ -95,7 +96,7 @@ volumes:
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +111,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 開啟 [http://localhost:1349](http://localhost:1349)，並以 `admin` / `admin` 登入。
 
-標準的 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 包含全部四個執行階段磁碟區、健康檢查、資源限制、持久化的 Redis 設定、固定版本的資料庫與快取映像檔，以及目前的容器強化設定。首次登入後請立即變更預設的管理員密碼。若要取得可重現的部署，請將 SnapOtter 應用程式映像檔固定在您驗證過的發行標籤或摘要，而不是追蹤 `latest`。
+標準的 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 包含全部四個執行階段磁碟區、健康檢查、資源限制、持久化的 Redis 設定、固定版本的資料庫與快取映像檔，以及目前的容器強化設定。首次登入後請立即變更預設的管理員密碼。若要取得可重現的部署，請將 SnapOtter 應用程式映像檔固定在您驗證過的發行標籤或摘要，而不是追蹤 `latest`。
 
 所有環境變數請參閱[設定](/zh-TW/guide/configuration)，機密、網路原則與備份指引請參閱[安全性與強化](/zh-TW/guide/security)。
 
@@ -143,11 +144,11 @@ pnpm dev
 
 | 類型 | 數量 | 範例工具 |
 |----------|-------|---------------|
-| **圖片** | 114 | 調整大小、裁切、壓縮、轉換、去背、放大、OCR、浮水印、拼貼、上色、GIF 工具、格式預設 |
-| **影片** | 63 | 剪輯、裁切、壓縮、轉換、合併、擷取音訊、自動字幕、影片轉 GIF、調整大小、防震、格式預設 |
-| **音訊** | 57 | 剪輯、合併、轉換、正規化、降噪、轉錄、變調、淡入淡出、鈴聲製作、格式預設 |
-| **PDF / 文件** | 37 | 合併、分割、壓縮、OCR、浮水印、塗黑、Word 轉 PDF、Excel 轉 PDF、旋轉、保護、修復 |
-| **檔案** | 32 | CSV 轉 JSON、JSON 轉 XML、合併 CSV、分割 CSV、建立 ZIP、解壓縮 ZIP、圖表製作、YAML/JSON、轉換字型、比例計算機、Base64、格式預設 |
+| **圖片** | 122 | 擷取照片, 調整大小、裁切、壓縮、轉換、去背、放大、OCR、浮水印、拼貼、上色、GIF 工具、格式預設, 圖片標註 |
+| **影片** | 64 | 剪輯、裁切、壓縮、轉換、合併、擷取音訊、自動字幕、影片轉 GIF、調整大小、防震、格式預設 |
+| **音訊** | 58 | 剪輯、合併、轉換、正規化、降噪、轉錄、變調、淡入淡出、鈴聲製作、格式預設 |
+| **PDF 與文件** | 41 | 合併、分割、壓縮、OCR、浮水印、塗黑、旋轉、保護、修復 |
+| **其他檔案** | 35 | CSV 轉 JSON、JSON 轉 XML、合併 CSV、分割 CSV、建立 ZIP、解壓縮 ZIP、圖表製作、YAML/JSON、轉換字型、比例計算機、Base64、Word 轉 PDF、Excel 轉 PDF、格式預設 |
 
 ### 管線 {#pipelines}
 
@@ -189,6 +190,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 在 **設定 → 團隊** 下建立團隊，以將使用者分組。
 
 設定 [`AUTH_ENABLED=true`](/zh-TW/guide/configuration#env-auth-enabled)（或設定 `false`，供單人或自用且無須登入的情境）。
+
+### 語言 {#languages}
+
+介面提供 21 種語言，包括對阿拉伯語由右至左書寫的支援。每位使用者可以在設定中、頁尾的地球圖示選擇器中或登入頁上選擇語言。管理員可在設定 → 系統中設定執行個體範圍的預設語言。翻譯指南列出了所有支援的語言。
+
+### 平台 {#platforms}
+
+應用程式映像原生執行於 x86-64 和 arm64：Intel 和 AMD 伺服器、Apple Silicon Mac 以及 64 位元 ARM 主機。不支援 32 位元 ARM（armv7）。選擇機器前，請查看部署指南中的硬體需求。
 
 ## 在手機上使用 {#use-it-from-your-phone}
 

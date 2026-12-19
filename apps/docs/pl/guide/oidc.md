@@ -1,8 +1,8 @@
 ---
 description: "Skonfiguruj logowanie jednokrotne z OpenID Connect. Przewodniki krok po kroku dla Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta i innych dostawców OIDC."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 0a980a795fc3
+i18n_output_hash: 1b8932154547
 ---
 
 # OIDC / Logowanie jednokrotne {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Na przykład, jeśli `EXTERNAL_URL` to `https://photos.example.com`, skonfiguruj
 | `OIDC_PROVIDER_NAME` | | Wyświetlana nazwa na przycisku logowania (np. „Keycloak”, „Google”). Jeśli puste, przycisk pokazuje „SSO”. |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Tolerancja odchylenia zegara w sekundach przy walidacji tokenu. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Oświadczenie (claim) tokenu ID używane jako nazwa użytkownika dla nowych kont. |
+| `OIDC_RP_LOGOUT` | `true` | Kończy sesję u dostawcy, gdy użytkownik wylogowuje się z SnapOtter. Ustaw `false`, aby pozostawić sesję u dostawcy otwartą. Na współdzielonym komputerze pozostawienie jej otwartej pozwala następnej osobie zalogować się bezpośrednio na konto poprzedniego użytkownika. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Dokąd dostawca wysyła przeglądarkę po wylogowaniu. Zwykle trzeba zarejestrować ten adres u dostawcy jako URI przekierowania po wylogowaniu. |
 | `EXTERNAL_URL` | | Publiczny URL, pod którym SnapOtter jest osiągalny. Wymagany, aby OIDC zbudowało poprawne URI przekierowania. |
 | `COOKIE_SECRET` | generowany automatycznie | Sekret do podpisywania ciasteczek sesji. Ustaw go jawnie, gdy uruchamiasz wiele replik. |
 
@@ -132,6 +134,14 @@ Włączaj automatyczne łączenie tylko wtedy, gdy ufasz, że Twój dostawca OID
 ### Wyłączanie logowania lokalnego {#disabling-local-login}
 
 OIDC nie wyłącza lokalnego logowania nazwą użytkownika i hasłem. Obie metody pozostają dostępne. Administratorzy nadal mogą logować się przy użyciu danych lokalnych, jeśli dostawca OIDC jest nieosiągalny.
+
+## Wylogowywanie {#signing-out}
+
+Wylogowanie z SnapOtter zawsze usuwa lokalną sesję i czyści plik cookie sesji. Domyślnie SnapOtter wysyła też przeglądarkę do `end_session_endpoint` dostawcy, więc sesja u dostawcy tożsamości również się kończy.
+
+Ustaw `OIDC_RP_LOGOUT` na `false`, aby pominąć to wylogowanie u dostawcy. Lokalna sesja nadal zostaje zniszczona. To pasuje do prywatnego komputera, na którym wylogowanie z SnapOtter nie powinno cię też wylogowywać z Microsoft, Google ani portalu firmowego. Nie wyłączaj tego na komputerze współdzielonym ani w kiosku: sesja u dostawcy pozostaje ważna, więc następna osoba, która kliknie **Zaloguj się przez SSO**, trafi na konto poprzedniego użytkownika bez podawania danych logowania.
+
+`OIDC_POST_LOGOUT_URL` określa, dokąd dostawca wysyła przeglądarkę po zakończeniu swojej sesji. Domyślna wartość to `${EXTERNAL_URL}/login`. Większość dostawców przekierowuje tylko na URI zarejestrowany u nich, więc dodaj tam tę wartość, zanim ją ustawisz. Jeśli dostawca odrzuci URI, pokaże własną stronę błędu, a SnapOtter nie może jej przechwycić, ponieważ lokalne wylogowanie już się zakończyło.
 
 ## Certyfikaty samopodpisane {#self-signed-certificates}
 

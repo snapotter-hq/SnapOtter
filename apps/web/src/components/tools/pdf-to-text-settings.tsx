@@ -1,5 +1,6 @@
 import { ProgressCard } from "@/components/common/progress-card";
 import {
+  FailedScannedPdfOcrHandoff,
   ScannedPdfOcrHandoff,
   UnreadablePagesOcrHandoff,
 } from "@/components/common/scanned-pdf-ocr-handoff";
@@ -37,6 +38,13 @@ export function PdfToTextSettings() {
     <div className="space-y-4">
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
       <ScannedPdfOcrHandoff hint={s.scannedHint} label={s.runOcr} testId="pdf-to-text-run-ocr" />
+      {/* A mixed batch reports the scan per file, so the offer follows the
+          failed entry rather than the run-level error (#4199). */}
+      <FailedScannedPdfOcrHandoff
+        hint={s.scannedHint}
+        label={s.runOcr}
+        testId="pdf-to-text-run-ocr-failed"
+      />
 
       {unreadablePages && (
         <p className="text-xs text-muted-foreground" data-testid="pdf-to-text-unreadable-pages">

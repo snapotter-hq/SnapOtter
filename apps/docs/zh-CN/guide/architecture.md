@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的 monorepo 结构、应用与包架构、请求生命周期以及资源占用。"
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 0355ad03dbc7
+i18n_output_hash: fe82823ff9e6
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Node.js/Fastify 进程、PostgreSQL 和 Redis 均在运行。三个容器（Node
 |-----------|-------------|---------------------|
 | Fastify 服务器 + Postgres + Redis | 容器启动 | 合计约 200-300 MB |
 | BullMQ workers | 容器启动（进程内） | 每个池一个 worker（image、media、ai、docs、system） |
-| Python dispatcher | 首个 AI 工具请求 | Python 解释器 + 预导入的库（PIL、NumPy、MediaPipe、rembg），无模型权重 |
-| AI 模型权重 | 特定工具的请求期间 | 从磁盘加载，请求结束时释放 |
+| Python dispatcher | 首个 AI 工具请求 | Python 解释器 + 预导入的库（PIL、NumPy、MediaPipe、rembg），预热后约 1.3 GB，无模型权重。在没有请求的情况下，经过 [`AI_SIDECAR_IDLE_TIMEOUT`](/zh-CN/guide/configuration#env-ai-sidecar-idle-timeout)（600 秒）后退出 |
+| 精准 OCR 运行时 | 首个 `balanced` 或 `best` OCR 请求 | 预热后约 0.7 GB。同样在空闲后退出 |
+| AI 模型权重 | 特定工具的请求期间 | 从磁盘加载。在 GPU 主机上，它们可以在请求之间保持缓存（见下文） |
 
 ### 模型加载 {#model-loading}
 
-所有模型权重文件（合计数 GB）始终位于磁盘上的 `/opt/models/`。每个 AI 工具脚本仅在一次请求期间将其自身的模型加载到内存中，然后释放它们。有些脚本会在推理后显式调用 `del model` 和 `torch.cuda.empty_cache()`，以确保内存立即归还。
+模型权重文件位于磁盘上的 `/data/ai/models`（`MODELS_PATH`）。每个 AI 工具脚本仅将其自身的模型加载到内存中。
 
-请求之间没有模型缓存。连续运行同一个 AI 工具每次都会重新加载模型。这以每次 AI 请求都有一次模型加载延迟为代价，让空闲内存保持接近于零。
+在 GPU 主机上，已加载的模型会保留在会话缓存中，因此连续运行同一个工具时会跳过重新加载。缓存默认最多占用 40% 的 GPU 内存（[`AI_SESSION_CACHE_BYTES`](/zh-CN/guide/configuration#env-ai-session-cache-bytes)），模型闲置 [`AI_SESSION_IDLE_TIMEOUT`](/zh-CN/guide/configuration#env-ai-session-idle-timeout)（600 秒）后会被丢弃。在仅有 CPU 的主机上默认没有缓存，因此每个 AI 请求都会加载其模型并在之后释放。当 dispatcher 因空闲而退出时，所有缓存的模型也随之释放。
 
 ### 首个 AI 请求的冷启动 {#first-ai-request-cold-start}
 
-容器启动时 Python dispatcher 并未运行。首个 AI 请求会并行触发两件事：dispatcher 在后台开始预热，请求本身则回退到一次性的 Python 子进程生成。一旦 dispatcher 发出就绪信号，所有后续 AI 请求都会直接使用它，并跳过子进程生成的开销。
+容器启动时 Python dispatcher 并未运行。首个 AI 请求会启动它并等待其就绪，库的导入需要几秒钟。之后的请求会复用正在运行的 dispatcher，直到它空闲达到 `AI_SIDECAR_IDLE_TIMEOUT`；将其设为 `0` 可让它保持运行。文档工具的 Python 进程遵循相同的生命周期。

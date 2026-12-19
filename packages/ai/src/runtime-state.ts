@@ -23,6 +23,11 @@ import { hasOcrRuntimeMemory, type OcrRuntimeMemoryOptions } from "./runtime-res
 
 export type { OcrRuntimeTarget } from "./runtime-index.js";
 
+/** The OCR runtime targets this SnapOtter build knows how to run. */
+export function isRemoteOcrTarget(value: unknown): value is OcrRuntimeTarget {
+  return value === "linux-amd64-cpu-py312" || value === "linux-arm64-cpu-py312";
+}
+
 export type OcrRuntimeQuality = "balanced" | "best";
 
 export const OCR_RUNTIME_PROTOCOL_VERSION = 1;
@@ -62,6 +67,8 @@ export interface ActiveRuntimeDescriptor {
   capabilities: {
     qualities: readonly OcrRuntimeQuality[];
     providers: readonly string[];
+    /** Present and true only on runtimes that can draw a searchable text layer (#5891). */
+    searchablePdf?: boolean;
   };
   health: {
     status: "healthy";
@@ -132,6 +139,8 @@ export type OcrRuntimeCapability =
       qualities: readonly OcrRuntimeQuality[];
       providers: readonly string[];
       installedLanguages: readonly string[];
+      /** True when the installed pack can draw searchable-PDF text layers (#5891). */
+      searchablePdf: boolean;
       descriptor: ActiveRuntimeDescriptor;
     }
   | {
@@ -227,7 +236,7 @@ export function selectOcrRuntimeTarget(
 
   if (!officialContainer || platform !== "linux") return null;
   if (arch === "x64") return "linux-amd64-cpu-py312";
-  if (arch === "arm64") return "linux-arm64-cpu-py311";
+  if (arch === "arm64") return "linux-arm64-cpu-py312";
   return null;
 }
 
@@ -932,6 +941,7 @@ function parseOcrDescriptor(
     !hasRuntimeIntegrityFiles(runtime.integrityFiles) ||
     !hasOcrQualities(capabilities.qualities) ||
     !hasProviders(capabilities.providers) ||
+    (capabilities.searchablePdf !== undefined && typeof capabilities.searchablePdf !== "boolean") ||
     health.status !== "healthy" ||
     !isIsoTimestamp(health.checkedAt) ||
     (health.detail !== undefined && typeof health.detail !== "string")
@@ -1083,6 +1093,9 @@ function parseOcrDescriptor(
       capabilities: {
         qualities: [...capabilities.qualities],
         providers: [...capabilities.providers],
+        ...(typeof capabilities.searchablePdf === "boolean"
+          ? { searchablePdf: capabilities.searchablePdf }
+          : {}),
       },
       health: {
         status: "healthy",
@@ -1282,6 +1295,25 @@ export function getOcrRuntimeCapability(options: RuntimeStateOptions = {}): OcrR
     qualities: [...result.descriptor.capabilities.qualities],
     providers: [...result.descriptor.capabilities.providers],
     installedLanguages: installedOptionalLanguages(result.descriptor.artifact.models),
+    searchablePdf: result.descriptor.capabilities.searchablePdf === true,
     descriptor: result.descriptor,
   };
+}
+
+/**
+ * Whether an OCR runtime was activated on this data volume, usable or not.
+ * getOcrRuntimeCapability() can't answer that: it reports an unsupported host
+ * before it reads the volume, and an invalid runtime carries no descriptor
+ * (#6522).
+ */
+export function hasActiveOcrRuntimeDescriptor(options: RuntimeStateOptions = {}): boolean {
+  try {
+    lstatSync(join(resolveAiDataDir(options), "v3", "active", "ocr.json"));
+    return true;
+  } catch (error) {
+    // Anything but "not there" is a descriptor this host can't read, which is
+    // still an install to repair or remove.
+    const code = (error as NodeJS.ErrnoException).code;
+    return code !== "ENOENT" && code !== "ENOTDIR";
+  }
 }

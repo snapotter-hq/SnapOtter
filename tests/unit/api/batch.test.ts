@@ -9,7 +9,7 @@ import { dirname, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { SafeError } from "@snapotter/shared";
+import { SafeError, ToolInputError } from "@snapotter/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
@@ -22,7 +22,8 @@ interface FlowTree {
 }
 
 const mocks = vi.hoisted(() => ({
-  autoOrient: vi.fn(async (buf: Buffer) => buf),
+  assertOcrPdfPageSelection: vi.fn(),
+  autoOrient: vi.fn(async (buf: Buffer, _log?: unknown) => buf),
   deleteObject: vi.fn(async () => {}),
   failBatchJob: vi.fn(async () => true),
   flowAdd: vi.fn(async () => {}),
@@ -99,6 +100,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_MEGAPIXELS: 100,
     MAX_SVG_SIZE_MB: 10,
     MAX_BATCH_SIZE: 10,
+    BATCH_RATE_LIMIT_PER_MIN: 20,
     MAX_UPLOAD_SIZE_MB: 100,
     MAX_WORKSPACE_SIZE_GB: 0,
     FILE_MAX_AGE_HOURS: 24,
@@ -107,6 +109,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: vi.fn(() => true),
   getFirstMissingBundleForTool: mocks.getFirstMissingBundleForTool,
 }));
@@ -154,6 +157,14 @@ vi.mock("../../../apps/api/src/lib/ocr-pdf-ingress.js", async (importOriginal) =
     await importOriginal<typeof import("../../../apps/api/src/lib/ocr-pdf-ingress.js")>();
   return {
     ...actual,
+    assertOcrPdfPageSelection: async (
+      ...args: Parameters<typeof actual.assertOcrPdfPageSelection>
+    ) => {
+      if (mocks.assertOcrPdfPageSelection.getMockImplementation()) {
+        return mocks.assertOcrPdfPageSelection(...args);
+      }
+      return actual.assertOcrPdfPageSelection(...args);
+    },
     spoolMultipartFile: async (...args: Parameters<typeof actual.spoolMultipartFile>) => {
       if (mocks.spoolMultipartFile.getMockImplementation()) {
         return mocks.spoolMultipartFile(...args);
@@ -445,6 +456,8 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.spoolMultipartFile.mockReset();
+    mocks.assertOcrPdfPageSelection.mockReset();
+    mocks.assertOcrPdfPageSelection.mockResolvedValue(undefined);
     mocks.storeValidatedOcrPdf.mockReset();
     mocks.storeValidatedOcrPdf.mockImplementation(async () => 42);
     mocks.putObjectStream.mockReset();
@@ -473,6 +486,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   async function invokeBatchRoute(opts: {
     section: string;
     toolId: string;
+    headers?: Record<string, string>;
     log?: { error: ReturnType<typeof vi.fn>; warn: ReturnType<typeof vi.fn> };
     parts: Array<
       | { type: "file"; filename: string; content: Buffer }
@@ -488,7 +502,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
 
     const request = {
       params: { section: opts.section, toolId: opts.toolId },
-      headers: {},
+      headers: opts.headers ?? {},
       log: opts.log ?? { error: vi.fn(), warn: vi.fn() },
       raw: {
         aborted: false,
@@ -574,6 +588,52 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     for (const p of spooledPaths) {
       expect(existsSync(p)).toBe(false);
     }
+  });
+
+  // The size is what lets the storage layer sweep expired results before the
+  // route refuses: without it a full workspace answered 503 until the next
+  // interval sweep, though the per-write check would have made room (#5926).
+  it("asks for headroom with the upload's Content-Length, and refuses only on what comes back", async () => {
+    mocks.workspaceHeadroomBytes.mockResolvedValueOnce(4096);
+    const fits = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      headers: { "content-length": "4096" },
+      parts: [
+        { type: "file", filename: "first.png", content: Buffer.from("first-content") },
+        { type: "field", fieldname: "settings", value: "{}" },
+      ],
+    });
+    expect(mocks.workspaceHeadroomBytes).toHaveBeenLastCalledWith(4096);
+    expect(fits.statusCode).toBe(202);
+
+    mocks.workspaceHeadroomBytes.mockResolvedValueOnce(4095);
+    const tooBig = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      headers: { "content-length": "4096" },
+      parts: [{ type: "file", filename: "first.png", content: Buffer.from("first-content") }],
+    });
+    expect(tooBig.statusCode).toBe(503);
+    expect(tooBig.payload).toMatchObject({ code: "workspace-cap" });
+    expect(mocks.putObject).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects a non-finite number in batch settings with a 400 (#6265)", async () => {
+    const reply = await invokeBatchRoute({
+      section: "image",
+      toolId: "compress",
+      parts: [
+        { type: "file", filename: "first.png", content: Buffer.from("first-content") },
+        { type: "field", fieldname: "settings", value: '{"nested":{"x":1e999}}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(400);
+    expect(reply.payload).toEqual({
+      error: "Invalid settings",
+      details: "nested.x: Number must be finite",
+    });
   });
 
   // The batch parent id names everything GET /api/v1/download serves without
@@ -779,7 +839,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -787,9 +847,11 @@ describe("batch route spooled multipart ingress (#1239)", () => {
   });
 
   it("keeps ocr-pdf batches on storeValidatedOcrPdf without reading the PDF into a Buffer", async () => {
+    const log = { error: vi.fn(), warn: vi.fn() };
     const reply = await invokeBatchRoute({
       section: "pdf",
       toolId: "ocr-pdf",
+      log,
       parts: [
         { type: "file", filename: "scan.pdf", content: Buffer.from("%PDF-1.4 fake") },
         { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1"}' },
@@ -800,7 +862,145 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(reply.statusCode).toBe(202);
     expect(mocks.spoolMultipartFile).toHaveBeenCalledTimes(1);
     expect(mocks.storeValidatedOcrPdf).toHaveBeenCalledTimes(1);
+    // The qpdf-timeout skip must join to the request, not the process logger (#1621).
+    expect(mocks.storeValidatedOcrPdf.mock.calls[0]?.[2]).toMatchObject({ log });
     expect(mocks.readFile).not.toHaveBeenCalled();
+  });
+
+  it("passes the request logger into autoOrient for image batches (#1621)", async () => {
+    const log = { error: vi.fn(), warn: vi.fn() };
+    const reply = await invokeBatchRoute({
+      section: "image",
+      toolId: "resize",
+      log,
+      parts: [
+        { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+        { type: "field", fieldname: "settings", value: "{}" },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(202);
+    expect(mocks.autoOrient).toHaveBeenCalled();
+    expect(mocks.autoOrient.mock.calls[0]?.[1]).toBe(log);
+  });
+
+  it("passes the request logger into a document prepare for document batches (#1621)", async () => {
+    const inputHandler = await import("../../../apps/api/src/modality/input-handler.js");
+    const prepare = vi.fn(async (buffer: Buffer, filename: string, _opts?: unknown) => ({
+      buffer,
+      filename,
+    }));
+    const prepareSpy = vi
+      .spyOn(inputHandler, "inputHandlerForInput")
+      .mockReturnValue({ prepare } as never);
+    const log = { error: vi.fn(), warn: vi.fn() };
+    try {
+      const reply = await invokeBatchRoute({
+        section: "pdf",
+        toolId: "rotate-pdf",
+        log,
+        parts: [
+          { type: "file", filename: "doc.pdf", content: Buffer.from("%PDF-1.4 fake") },
+          { type: "field", fieldname: "settings", value: "{}" },
+        ],
+      });
+
+      expect(reply.statusCode).toBe(202);
+      expect(prepare).toHaveBeenCalled();
+      expect(prepare.mock.calls[0]?.[2]).toMatchObject({ log });
+    } finally {
+      prepareSpy.mockRestore();
+    }
+  });
+
+  it("records a pre-failure instead of queueing when the OCR page selection is over the cap (#5519)", async () => {
+    mocks.assertOcrPdfPageSelection.mockRejectedValueOnce(
+      new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+        code: "TOO_MANY_PAGES",
+      }),
+    );
+
+    const reply = await invokeBatchRoute({
+      section: "pdf",
+      toolId: "ocr-pdf",
+      parts: [
+        { type: "file", filename: "big.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1-51"}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toMatchObject({
+      errors: [
+        expect.objectContaining({
+          filename: "big.pdf",
+          error: "Too many pages for OCR (max 50), selection has 51",
+          code: "TOO_MANY_PAGES",
+        }),
+      ],
+    });
+    expect(mocks.assertOcrPdfPageSelection).toHaveBeenCalledWith(
+      expect.any(String),
+      "1-51",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(mocks.storeValidatedOcrPdf).not.toHaveBeenCalled();
+    const childInserts = mocks.insertValues.mock.calls
+      .map((call) => call[0] as Record<string, unknown>)
+      .filter((row) => row.type === "batch-child");
+    expect(childInserts).toHaveLength(0);
+    expect(mocks.flowAdd).not.toHaveBeenCalled();
+    expect(mocks.failBatchJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errors: [
+          expect.objectContaining({
+            filename: "big.pdf",
+            error: "Too many pages for OCR (max 50), selection has 51",
+            code: "TOO_MANY_PAGES",
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("queues the valid files and records the over-cap file as a pre-failure (#5519)", async () => {
+    mocks.assertOcrPdfPageSelection.mockRejectedValueOnce(
+      new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+        code: "TOO_MANY_PAGES",
+      }),
+    );
+
+    const reply = await invokeBatchRoute({
+      section: "pdf",
+      toolId: "ocr-pdf",
+      parts: [
+        { type: "file", filename: "big.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "file", filename: "ok.pdf", content: Buffer.from("%PDF-1.4 fake") },
+        { type: "field", fieldname: "settings", value: '{"quality":"fast","pages":"1-51"}' },
+      ],
+    });
+
+    expect(reply.statusCode).toBe(202);
+    expect(mocks.storeValidatedOcrPdf).toHaveBeenCalledTimes(1);
+    expect(mocks.flowAdd).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          settings: expect.objectContaining({
+            flowChildCount: 1,
+            fileIndexMap: [1],
+            preFailureFaults: [
+              expect.objectContaining({
+                originalIndex: 0,
+                filename: "big.pdf",
+                error: "Too many pages for OCR (max 50), selection has 51",
+                statusCode: 400,
+                code: "TOO_MANY_PAGES",
+              }),
+            ],
+          }),
+        }),
+      }),
+    );
   });
 
   it("calls deleteObject once for the failed upload and once for earlier committed uploads when storeValidatedOcrPdf fails after beforeStore (#2911)", async () => {
@@ -819,6 +1019,8 @@ describe("batch route spooled multipart ingress (#1239)", () => {
       });
     mocks.deleteObject.mockRejectedValue(deleteErr);
     const log = { error: vi.fn(), warn: vi.fn() };
+    // The store now forwards the request logger, so both cleanup warns land on
+    // it instead of the process logger (#1621).
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
     try {
@@ -840,12 +1042,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
         [`uploads/${lastBatchParentId()}-f1/second.pdf`],
         [`uploads/${lastBatchParentId()}-f0/first.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(2);
+      expect(log.warn).toHaveBeenCalledWith(
         { err: deleteErr, key: `uploads/${lastBatchParentId()}-f1/second.pdf` },
         "Failed to delete failed OCR PDF upload",
       );
-      expect(log.warn).toHaveBeenCalledTimes(1);
       expect(log.warn).toHaveBeenCalledWith(
         { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0/first.pdf` },
         "batch ingress cleanup failed",
@@ -878,8 +1080,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
       expect(mocks.deleteObject.mock.calls).toEqual([
         [`uploads/${lastBatchParentId()}-f0/mismatch.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(log.warn).not.toHaveBeenCalled();
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(1);
+      expect(log.warn).toHaveBeenCalledWith(
+        { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0/mismatch.pdf` },
+        "Failed to delete failed OCR PDF upload",
+      );
     } finally {
       warnSpy.mockRestore();
     }
@@ -1018,6 +1224,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(ocrReply.statusCode).toBe(413);
     expect(ocrReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
 
     const compressReply = await invokeBatchRoute({
@@ -1031,6 +1238,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
     expect(compressReply.statusCode).toBe(413);
     expect(compressReply.payload).toEqual({
       error: "File exceeds the 100 MB upload limit",
+      details: { maxUploadSizeMb: 100 },
     });
   });
 
@@ -1325,10 +1533,12 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [2],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "bad.svgz",
                 error: "SVGZ file does not contain valid SVG content after decompression",
               },
               {
+                originalIndex: 1,
                 filename: "too-many.svg",
                 error: "SVG exceeds maximum element count of 5000",
                 code: "SVG_TOO_LARGE",
@@ -1437,12 +1647,14 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -2061,6 +2273,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -2168,6 +2381,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "oom.png",
                   error: oomMessage,
                   statusCode: 503,
@@ -2213,6 +2427,7 @@ describe("batch route spooled multipart ingress (#1239)", () => {
               fileIndexMap: [1],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,

@@ -3,6 +3,13 @@
 // frontmatter at build time and refreshed by a scheduled rebuild. Both
 // fetchers degrade to a maintained constant if the upstream API is unreachable
 // (or rate-limited), so a build never ships an empty number.
+//
+// Node-only: this module writes a build-time report under .astro/ and must
+// never reach a client bundle. scripts/build.mjs turns that report into a
+// failed build, so a fallback that stands in for a live figure cannot ship
+// unnoticed. See #1113.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 // ghcr.io exposes no pull-count API. The REST packages endpoint does answer
 // for this account (under /users, not the /orgs path an earlier comment here
@@ -15,7 +22,6 @@
 // 176,180. A scheduled rebuild cannot refresh a number no build ever reads.
 const GHCR_PACKAGE_URL =
   "https://github.com/users/snapotter-hq/packages/container/package/snapotter";
-const GHCR_FALLBACK = 275_000;
 
 // Fallbacks for when an upstream fetch fails. These are a safety net, not a
 // source of truth: a successful build overwrites them with live values, and the
@@ -23,28 +29,82 @@ const GHCR_FALLBACK = 275_000;
 // "+", a stale constant understates rather than overstates, so a degraded build
 // is never a false claim, just a quieter one.
 //
-// REFRESHED 2026-09-29 (pulls) against the live APIs. They had drifted badly once
-// before (104K against a real 232K, understating pulls by ~55%), because a
-// failed fetch degraded silently and nothing ever surfaced the gap. `warnStale`
-// below now puts it in the build log. Re-check these whenever you touch this
-// file.
-const STAR_FALLBACK = 2_630; // live 2026-09-12: 2,636
-const DOCKER_FALLBACK = 728_000;
+// Refreshed 2026-12-08 against the live APIs, which had drifted about 30% since
+// the previous refresh. A build that has to use one of these now says so on the
+// Actions run summary, and scripts/check-stats-freshness.mjs fails when a
+// fallback drifts past DRIFT_LIMIT, so the constants cannot age out silently
+// again. Re-run `pnpm --filter @snapotter/landing check:stats` after editing
+// them.
+export const GHCR_FALLBACK = 395_000; // live 2026-12-08: 395,795
+export const STAR_FALLBACK = 3_070; // live 2026-12-08: 3,077
+export const DOCKER_FALLBACK = 1_029_000; // live 2026-12-08: 1,029,677
 
 const GITHUB_REPO = "snapotter-hq/SnapOtter";
 const DOCKERHUB_REPO = "snapotter/snapotter";
+
+/**
+ * How far a fallback may sit from the live figure before it is stale. A failed
+ * fetch ships the fallback, so it has to stay believable on an outage day. The
+ * scheduled freshness check fails past this distance.
+ */
+export const DRIFT_LIMIT = 0.25;
+
+export function fallbackIsStale(live: number, fallback: number, limit = DRIFT_LIMIT): boolean {
+  if (!Number.isFinite(live) || live <= 0 || !Number.isFinite(fallback)) return false;
+  return Math.abs(live - fallback) / live > limit;
+}
+
+export interface StatsProblem {
+  source: string;
+  reason: string;
+  fallback: number;
+  /** "error" means the source answered without its figure; "warning" is transient. */
+  severity: "warning" | "error";
+}
+
+const problems: StatsProblem[] = [];
 
 /**
  * Announce that a build is shipping a hardcoded constant instead of a live
  * figure. The fetches used to swallow every failure, so a rate-limited or down
  * upstream produced a quietly wrong number with nothing in the log to show for
  * it. That is how the fallbacks drifted ~55% out of date unnoticed.
+ *
+ * Unreachable is a warning: the next scheduled rebuild heals it. Unreadable is
+ * an error: the source answered but the figure was gone, so the constant is
+ * about to freeze in place. scripts/build.mjs reads the report and fails the
+ * build on the error case.
  */
-function warnStale(source: string, reason: string, value: number): void {
+function warnStale(
+  source: string,
+  reason: string,
+  value: number,
+  severity: StatsProblem["severity"],
+): void {
+  problems.push({ source, reason, fallback: value, severity });
   console.warn(
     `[stats] ${source} unavailable (${reason}); falling back to the hardcoded ${value.toLocaleString()}. ` +
       "This figure is probably stale; refresh the constant in apps/landing/src/lib/stats.ts.",
   );
+  persistProblems();
+}
+
+function persistProblems(): void {
+  const path = process.env.STATS_REPORT_PATH;
+  if (!path) return;
+  try {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${JSON.stringify({ problems }, null, 2)}\n`);
+  } catch (err) {
+    console.warn(
+      `[stats] could not write the stats report to ${path}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
+
+/** Problems recorded so far. Empty outside a build that had to fall back. */
+export function getStatsProblems(): readonly StatsProblem[] {
+  return problems;
 }
 
 /** Compact integer formatting: 1720 -> "1.7k", 2_300_000 -> "2.3M". */
@@ -75,13 +135,72 @@ export function formatPulls(total: number): string {
  *
  * Returns undefined rather than a guess when the label, the heading, or the
  * title attribute is missing, which is what a GitHub redesign looks like from
- * here. The caller then falls back to the constant and says so in the log.
+ * here. The caller then falls back to the constant and reports an error.
  */
 export function parseGhcrDownloads(html: string): number | undefined {
   const match = html.match(/Total downloads<\/span>\s*<h3[^>]*\stitle="(\d+)"/);
   if (!match) return undefined;
   const total = Number(match[1]);
   return Number.isFinite(total) && total > 0 ? total : undefined;
+}
+
+/**
+ * What a stat source said. A live figure is used as-is. An unreachable source
+ * (network error, non-2xx) is transient and heals on the next rebuild. An
+ * unreadable one answered 2xx but the figure was gone, which means the markup
+ * contract broke and no retry fixes it.
+ */
+export type StatOutcome =
+  | { status: "live"; value: number }
+  | { status: "unreachable"; reason: string }
+  | { status: "unreadable"; reason: string };
+
+export async function probeStarCount(): Promise<StatOutcome> {
+  try {
+    const token = process.env.GITHUB_TOKEN;
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": "SnapOtter-Landing",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    if (!res.ok) return { status: "unreachable", reason: `HTTP ${res.status}` };
+    const data = await res.json().catch(() => undefined);
+    if (data === undefined) return { status: "unreadable", reason: "response was not JSON" };
+    return typeof data.stargazers_count === "number"
+      ? { status: "live", value: data.stargazers_count }
+      : { status: "unreadable", reason: "response missing stargazers_count" };
+  } catch (err) {
+    return { status: "unreachable", reason: err instanceof Error ? err.message : "fetch threw" };
+  }
+}
+
+export async function probeDockerPulls(): Promise<StatOutcome> {
+  try {
+    const res = await fetch(`https://hub.docker.com/v2/repositories/${DOCKERHUB_REPO}/`);
+    if (!res.ok) return { status: "unreachable", reason: `HTTP ${res.status}` };
+    const data = await res.json().catch(() => undefined);
+    if (data === undefined) return { status: "unreadable", reason: "response was not JSON" };
+    return typeof data.pull_count === "number" && data.pull_count > 0
+      ? { status: "live", value: data.pull_count }
+      : { status: "unreadable", reason: "response missing pull_count" };
+  } catch (err) {
+    return { status: "unreachable", reason: err instanceof Error ? err.message : "fetch threw" };
+  }
+}
+
+export async function probeGhcrPulls(): Promise<StatOutcome> {
+  try {
+    const res = await fetch(GHCR_PACKAGE_URL, { headers: { "User-Agent": "SnapOtter-Landing" } });
+    if (!res.ok) return { status: "unreachable", reason: `HTTP ${res.status}` };
+    const total = parseGhcrDownloads(await res.text());
+    return total !== undefined
+      ? { status: "live", value: total }
+      : { status: "unreadable", reason: "response missing the Total downloads figure" };
+  } catch (err) {
+    return { status: "unreachable", reason: err instanceof Error ? err.message : "fetch threw" };
+  }
 }
 
 // Both stats are read from Astro frontmatter, and Navbar/TrustSignals render on
@@ -105,25 +224,14 @@ export function getStarCount(): Promise<number> {
 }
 
 async function fetchStarCount(): Promise<number> {
-  try {
-    const token = process.env.GITHUB_TOKEN;
-    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "SnapOtter-Landing",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.stargazers_count === "number") return data.stargazers_count;
-      warnStale("GitHub stars", "response missing stargazers_count", STAR_FALLBACK);
-    } else {
-      warnStale("GitHub stars", `HTTP ${res.status}`, STAR_FALLBACK);
-    }
-  } catch (err) {
-    warnStale("GitHub stars", err instanceof Error ? err.message : "fetch threw", STAR_FALLBACK);
-  }
+  const outcome = await probeStarCount();
+  if (outcome.status === "live") return outcome.value;
+  warnStale(
+    "GitHub stars",
+    outcome.reason,
+    STAR_FALLBACK,
+    outcome.status === "unreadable" ? "error" : "warning",
+  );
   return STAR_FALLBACK;
 }
 
@@ -145,37 +253,25 @@ async function fetchImagePulls(): Promise<{ total: number; display: string }> {
 }
 
 async function fetchDockerPulls(): Promise<number> {
-  try {
-    const res = await fetch(`https://hub.docker.com/v2/repositories/${DOCKERHUB_REPO}/`);
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.pull_count === "number" && data.pull_count > 0) return data.pull_count;
-      warnStale("Docker Hub pulls", "response missing pull_count", DOCKER_FALLBACK);
-    } else {
-      warnStale("Docker Hub pulls", `HTTP ${res.status}`, DOCKER_FALLBACK);
-    }
-  } catch (err) {
-    warnStale(
-      "Docker Hub pulls",
-      err instanceof Error ? err.message : "fetch threw",
-      DOCKER_FALLBACK,
-    );
-  }
+  const outcome = await probeDockerPulls();
+  if (outcome.status === "live") return outcome.value;
+  warnStale(
+    "Docker Hub pulls",
+    outcome.reason,
+    DOCKER_FALLBACK,
+    outcome.status === "unreadable" ? "error" : "warning",
+  );
   return DOCKER_FALLBACK;
 }
 
 async function fetchGhcrPulls(): Promise<number> {
-  try {
-    const res = await fetch(GHCR_PACKAGE_URL, { headers: { "User-Agent": "SnapOtter-Landing" } });
-    if (res.ok) {
-      const total = parseGhcrDownloads(await res.text());
-      if (total !== undefined) return total;
-      warnStale("GHCR downloads", "response missing the Total downloads figure", GHCR_FALLBACK);
-    } else {
-      warnStale("GHCR downloads", `HTTP ${res.status}`, GHCR_FALLBACK);
-    }
-  } catch (err) {
-    warnStale("GHCR downloads", err instanceof Error ? err.message : "fetch threw", GHCR_FALLBACK);
-  }
+  const outcome = await probeGhcrPulls();
+  if (outcome.status === "live") return outcome.value;
+  warnStale(
+    "GHCR downloads",
+    outcome.reason,
+    GHCR_FALLBACK,
+    outcome.status === "unreadable" ? "error" : "warning",
+  );
   return GHCR_FALLBACK;
 }

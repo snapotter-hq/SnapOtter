@@ -1,12 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import jsYaml from "js-yaml";
 import { z } from "zod";
+import { assertConversionInputSize } from "../../lib/conversion-input.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({});
-
-const TEN_MIB = 10 * 1024 * 1024;
 
 export function registerYamlJson(app: FastifyInstance) {
   createToolRoute(app, {
@@ -20,9 +19,7 @@ export function registerYamlJson(app: FastifyInstance) {
       const base = input.filename.replace(/\.[^.]+$/, "");
       const lower = input.filename.toLowerCase();
 
-      if (input.buffer.length > TEN_MIB) {
-        throw new InputValidationError("File too large for conversion (10 MB limit)");
-      }
+      assertConversionInputSize(input.buffer);
 
       const text = input.buffer.toString("utf8");
 

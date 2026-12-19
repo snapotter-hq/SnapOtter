@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 將影像背景替換為純色或漸層。"
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 51c11d8ea37f
+i18n_output_hash: d6ac196e6311
+i18n_hash_version: 2
 ---
 
 # Background Replace {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## Notes {#notes}
 
 - 這是一個 AI 驅動的工具，會回傳 `202 Accepted` 並以非同步方式處理。請連線至 SSE 端點以接收進度更新與最終結果。
-- 需要安裝 **background-removal** 功能套件。若套件不可用，會回傳 `501`。
+- 需要安裝 **background-removal** 功能套件。若套件不可用，會回傳 `409`。
 - HEIC、RAW、PSD 及 SVG 輸入會在處理前自動解碼。
 - 輸出預設為 PNG，以保留主體周圍的透明度。

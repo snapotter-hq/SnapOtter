@@ -1,0 +1,91 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.8/schema.json",
+  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "turborepo": "all"
+    },
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "noUnusedImports": "warn",
+        "useHookAtTopLevel": "warn",
+        "useExhaustiveDependencies": "warn"
+      },
+      "a11y": {
+        "useButtonType": "warn",
+        "useSemanticElements": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noLabelWithoutControl": "warn",
+        "noSvgWithoutTitle": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noAssignInExpressions": "warn",
+        "noArrayIndexKey": "warn",
+        "noImplicitAnyLet": "warn",
+        "noNonNullAssertedOptionalChain": "warn"
+      },
+      "complexity": {
+        "noForEach": "off"
+      },
+      "style": {
+        "noParameterAssign": "warn",
+        "noNonNullAssertion": "warn"
+      }
+    }
+  },
+  // VitePress components bind `<script setup>` values inside their `<template>`
+  // blocks and call `useData()` at module scope, which is legal there. Biome
+  // models neither, so these three rules only report false positives in that
+  // surface. Scoped to the docs theme's .vue files on purpose: the same
+  // noUnusedVariables rule still catches real dead code in src/ and tests/.
+  "overrides": [
+    {
+      "includes": ["apps/docs/**/*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off",
+            "useHookAtTopLevel": "off"
+          }
+        }
+      }
+    }
+  ],
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always"
+    }
+  },
+  "css": {
+    "parser": { "cssModules": true, "tailwindDirectives": true },
+    "formatter": { "enabled": false },
+    "linter": { "enabled": false }
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist/",
+      "!**/coverage/",
+      "!**/.turbo/",
+      "!**/data/",
+      "!**/tests/fixtures/ocr-real/annotations/*.json",
+      "!**/tmp/",
+      "!**/apps/api/drizzle/",
+      "!**/playwright-report/",
+      "!**/test-results/",
+      "!**/blob-report/"
+    ]
+  }
+}

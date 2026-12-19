@@ -1,8 +1,9 @@
 ---
 description: "Preencha as barras com uma cópia desfocada do vídeo."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 04228291a6b2
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: fe1d072a22b4
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Valores de desfoque mais altos produzem um plano de fundo mais suave e abstrato. Valores mais baixos mantêm mais detalhes visíveis.
-- Se o vídeo já corresponder à proporção alvo, o arquivo é retornado sem alteração.
+- Se a origem já corresponder à proporção alvo, não há barras a preencher e a saída mantém as dimensões da origem.
 - Para preenchimento de cor sólida, use a ferramenta Aspect Pad.

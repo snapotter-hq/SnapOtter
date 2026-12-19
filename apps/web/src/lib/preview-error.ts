@@ -7,10 +7,13 @@ import { format } from "@/lib/format";
  *   server's ffmpeg lacks (#1290).
  * - `engine-unavailable`: 503 `code: "ENGINE_UNAVAILABLE"`, sent when the
  *   server can't run ffmpeg at all (#4149).
+ * - `storage-full`: 503 `code: "storage-full"`, sent when the server runs out
+ *   of disk while encoding or converting the preview (#4546).
  */
 export type PreviewFailureReason =
   | { kind: "encoder-missing"; encoder: string }
-  | { kind: "engine-unavailable" };
+  | { kind: "engine-unavailable" }
+  | { kind: "storage-full" };
 
 /**
  * The reason a failed preview response gives, or null. Anything without one
@@ -30,6 +33,10 @@ export async function previewFailureReason(
     return { kind: "encoder-missing", encoder };
   }
   if (code === "ENGINE_UNAVAILABLE") return { kind: "engine-unavailable" };
+  // The storage faults are lowercase kebab, unlike the ENGINE_UNAVAILABLE
+  // family. Only a full disk is handled here; the other storage faults keep the
+  // generic message until they get their own wording (#4546).
+  if (code === "storage-full") return { kind: "storage-full" };
   return null;
 }
 
@@ -43,5 +50,6 @@ export function previewFailureMessage(
     return format(t.toolPage.previewEncoderMissing, { encoder: reason.encoder });
   }
   if (reason?.kind === "engine-unavailable") return t.toolPage.previewEngineUnavailable;
+  if (reason?.kind === "storage-full") return t.toolPage.previewStorageFull;
   return fallback;
 }

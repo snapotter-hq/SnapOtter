@@ -1,6 +1,6 @@
 ---
 description: "Genera un piccolo segnaposto immagine a bassa qualità con data URI Base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: b71af8bdf7b1
 ---
@@ -19,7 +19,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | Larghezza target in pixel (4-64) |
+| width | integer | No | `16` | Larghezza target in pixel (4-16383). L'output è limitato anche dal limite di pixel dell'output. |
 | blur | number | No | `2` | Raggio di sfocatura per la strategia di sfocatura (0-20) |
 | strategy | string | No | `"blur"` | Strategia del segnaposto: `blur`, `pixelate` o `solid` |
 | format | string | No | `"webp"` | Formato di output: `webp`, `png` o `jpeg` |

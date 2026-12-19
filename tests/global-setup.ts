@@ -1,10 +1,9 @@
-import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import os from "node:os";
 import { join } from "node:path";
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { RedisContainer, type StartedRedisContainer } from "@testcontainers/redis";
-import { dropRunLeftovers } from "./setup/fork-db.js";
+import { dropRunLeftovers, dropStaleRunLeftovers, newRunId } from "./setup/fork-db.js";
 import { removeOrphanedForkDirs } from "./setup/fork-dir.js";
 
 // pg and drizzle-orm live in the api workspace's node_modules. Global-setup
@@ -34,6 +33,12 @@ let redisContainer: StartedRedisContainer | undefined;
 const TEST_RUNTIME_ROLE = "snapotter_app_test";
 const TEST_RUNTIME_PASSWORD = "snapotter_app_test_pw";
 
+/** `names`, capped, so one warning can't print hundreds of leftovers. */
+function named(names: string[]): string {
+  const shown = names.slice(0, 10).join(", ");
+  return names.length > 10 ? `${shown}, and ${names.length - 10} more` : shown;
+}
+
 export async function setup(): Promise<void> {
   // Workers killed before their exit handler ran leave their workspace behind
   // (#1004); clear those from earlier runs before this one adds its own.
@@ -60,14 +65,48 @@ export async function setup(): Promise<void> {
     process.env.TEST_PG_CONTAINER_ID = container.getId();
   }
   // Scopes per-file database names to this run, so per-fork-env.ts only ever
-  // sweeps its own run's leftovers (tests/setup/fork-db.ts).
-  process.env.TEST_RUN_ID = crypto.randomBytes(4).toString("hex");
+  // sweeps its own run's leftovers (tests/setup/fork-db.ts). It carries the
+  // run's start time too, so a later run can age what a killed run left (#1369).
+  const runId = newRunId();
+  process.env.TEST_RUN_ID = runId;
   process.env.TEST_PG_BASE_URL = baseUrl; // forks inherit this
   // Setup files load outside Vite's transform pipeline (the reason for
   // createRequire above), so per-fork-env.ts reads these from env rather than
   // importing them.
   process.env.TEST_RUNTIME_ROLE = TEST_RUNTIME_ROLE;
   process.env.TEST_RUNTIME_PASSWORD = TEST_RUNTIME_PASSWORD;
+
+  // A run killed before teardown never reaches its own sweeps, and no later
+  // run shares its id, so on a server that outlives runs its per-file
+  // databases and roles stayed there forever (#1369). Drop another run's once
+  // its id says it started longer ago than any live run can be; this run has
+  // no per-file objects yet, so nothing of its own can match. Skipped on our
+  // own testcontainer, which takes everything with it.
+  if (!container) {
+    try {
+      const stale = await dropStaleRunLeftovers(baseUrl, TEST_RUNTIME_ROLE, runId);
+      if (stale.databases.length + stale.roles.length > 0) {
+        console.log(
+          `[global-setup] dropped ${stale.databases.length} stale test database(s) and ${stale.roles.length} login role(s) from earlier runs`,
+        );
+      }
+      if (stale.skipped.length > 0) {
+        console.warn(
+          `[global-setup] left ${stale.skipped.length} per-file test object(s) whose run id has no start time, so their age can't be checked: ${named(stale.skipped)}`,
+        );
+      }
+      if (stale.failed.length > 0) {
+        console.warn(
+          `[global-setup] could not drop these stale test databases and roles; remove them by hand: ${named(stale.failed)}`,
+        );
+      }
+    } catch (err) {
+      console.warn(
+        "[global-setup] could not clear stale test databases and roles from earlier runs",
+        err,
+      );
+    }
+  }
 
   // Build the migrated template database once; forks clone it.
   const admin = new pg.Client({ connectionString: baseUrl });

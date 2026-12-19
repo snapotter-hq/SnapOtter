@@ -20,7 +20,7 @@ export interface SignaturePadProps {
 }
 
 /** Trim transparent margins; returns a tightly-cropped PNG data URL or null. */
-function cropToInk(source: HTMLCanvasElement): string | null {
+export function cropToInk(source: HTMLCanvasElement): string | null {
   const ctx = source.getContext("2d");
   if (!ctx) return null;
   const { width, height } = source;

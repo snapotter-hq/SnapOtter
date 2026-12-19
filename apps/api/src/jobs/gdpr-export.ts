@@ -1,19 +1,30 @@
 /**
  * GDPR user data export job.
  *
- * Collects all user data (profile, files metadata, job history, audit log),
- * copies library file contents, and produces a ZIP archive stored in
- * object storage under `outputs/<jobId>/gdpr-export.zip`.
+ * Collects all user data (profile, files metadata, job history, audit log,
+ * preferences, saved pipelines, saved tool presets), copies library file
+ * contents, and produces a ZIP archive stored in object storage under
+ * `outputs/<jobId>/gdpr-export.zip`.
+ *
+ * The archive covers every table whose rows belong to the exporting user.
+ * Three user-owned tables stay out on purpose, following the same rule as the
+ * credential columns on `users`: `sessions` (`id_token` is a live login
+ * credential), `api_keys` (`key_hash` and `key_prefix` are credentials, and a
+ * metadata-only stub would describe a live key without being usable), and
+ * `result_shares` (`token_hash` and `password_hash` are credentials for a live
+ * share link). A subject-access archive is handed to the data subject or a
+ * regulator, so credential material never leaves Postgres.
  */
 import { PassThrough, Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { isSafeMessageError } from "@snapotter/shared";
 import archiver from "archiver";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { reportError } from "../lib/error-report.js";
 import { isStorageServiceFault, readStoredFile } from "../lib/file-storage.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 import {
   deletePrefix,
@@ -186,7 +197,10 @@ export async function gdprExportJob(
 
     // 2. Fetch all user's files metadata
     const files = await withTimeout(
-      db.select().from(schema.userFiles).where(eq(schema.userFiles.userId, userId)),
+      db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.userId, userId), liveFile())),
     );
 
     // 3. Fetch job metadata
@@ -199,7 +213,22 @@ export async function gdprExportJob(
       db.select().from(schema.auditLog).where(eq(schema.auditLog.actorId, userId)),
     );
 
-    // 5. Build a ZIP archive in memory via archiver
+    // 5. Fetch saved preferences, automation pipelines, and tool presets. Each is
+    // scoped to the exporting user; `pipelines.user_id` is nullable, so `eq`
+    // leaves orphaned rows out rather than exporting another account's data.
+    const preferences = await withTimeout(
+      db.select().from(schema.userPreferences).where(eq(schema.userPreferences.userId, userId)),
+    );
+
+    const pipelines = await withTimeout(
+      db.select().from(schema.pipelines).where(eq(schema.pipelines.userId, userId)),
+    );
+
+    const presets = await withTimeout(
+      db.select().from(schema.toolPresets).where(eq(schema.toolPresets.userId, userId)),
+    );
+
+    // 6. Build a ZIP archive in memory via archiver
     const archive = archiver("zip", { zlib: { level: 6 } });
     const chunks: Buffer[] = [];
     const passthrough = new PassThrough();
@@ -252,7 +281,44 @@ export async function gdprExportJob(
         { name: "audit-log.json" },
       );
 
-      // 6. Copy library file contents into the ZIP
+      archive.append(
+        JSON.stringify(
+          preferences.map((p) => ({
+            ...p,
+            updatedAt: p.updatedAt?.toISOString(),
+          })),
+          null,
+          2,
+        ),
+        { name: "preferences.json" },
+      );
+
+      archive.append(
+        JSON.stringify(
+          pipelines.map((p) => ({
+            ...p,
+            createdAt: p.createdAt?.toISOString(),
+          })),
+          null,
+          2,
+        ),
+        { name: "pipelines.json" },
+      );
+
+      archive.append(
+        JSON.stringify(
+          presets.map((p) => ({
+            ...p,
+            createdAt: p.createdAt?.toISOString(),
+            updatedAt: p.updatedAt?.toISOString(),
+          })),
+          null,
+          2,
+        ),
+        { name: "presets.json" },
+      );
+
+      // 7. Copy library file contents into the ZIP
       const missingFiles: Array<{ id: string; originalName: string; storedName: string }> = [];
       for (const file of files) {
         throwIfTimedOut();
@@ -345,7 +411,7 @@ export async function gdprExportJob(
       return { outputRef: null };
     }
 
-    // 7. Write ZIP to object storage. Staged and renamed (putObjectStream), not a
+    // 8. Write ZIP to object storage. Staged and renamed (putObjectStream), not a
     // direct write: stranded-job reconciliation adopts whatever archive sits in
     // outputs/<jobId>/ as the finished export, so a write that dies partway must
     // leave nothing there (#1441).

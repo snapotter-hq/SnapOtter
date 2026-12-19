@@ -14,7 +14,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  *
  * The route is a closure handed to createToolRoute, so the factory just records
  * the config. runMediaTool stays real; probeMedia and runFfmpeg are replaced,
- * since CI has no ffmpeg (the integration test covers the real binary).
+ * since the Unit Tests shards have no ffmpeg (the integration test covers the
+ * real binary).
  */
 
 type RouteConfig = {

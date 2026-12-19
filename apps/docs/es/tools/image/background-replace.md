@@ -1,8 +1,9 @@
 ---
 description: "Reemplaza el fondo de la imagen por un color sólido o un degradado usando IA."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 9467cbbb7ddd
+i18n_output_hash: d35890cf2edd
+i18n_hash_version: 2
 ---
 
 # Reemplazar fondo {#background-replace}
@@ -50,6 +51,6 @@ Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el
 ## Notes {#notes}
 
 - Esta es una herramienta impulsada por IA que devuelve `202 Accepted` y procesa de forma asíncrona. Conéctate al endpoint SSE para recibir las actualizaciones de progreso y el resultado final.
-- Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `501` si el paquete no está disponible.
+- Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `409` si el paquete no está disponible.
 - Las entradas HEIC, RAW, PSD y SVG se decodifican automáticamente antes del procesamiento.
 - La salida es PNG por defecto para conservar la transparencia alrededor del sujeto.

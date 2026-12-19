@@ -2,10 +2,12 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chmod } from "node:fs/promises";
 import { join } from "node:path";
+import AdmZip from "adm-zip";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { deletePrefix, objectExists, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { expectOutcome } from "../../helpers/response-oracle.js";
@@ -34,6 +36,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 403 for GET without enterprise license", async () => {
@@ -45,6 +48,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 401 for POST without auth", async () => {
@@ -117,6 +121,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 403 without enterprise license for team purge", async () => {
@@ -129,6 +134,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("requires confirmation body for purge", async () => {
@@ -231,6 +237,7 @@ describe("GDPR lifecycle without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
   });
 
@@ -669,6 +676,138 @@ describe("GDPR purge role hierarchy", () => {
     },
   );
 
+  it("exports preferences, pipelines, presets and library files for the target user only (#6119)", async () => {
+    const fileStorage = await import("../../../apps/api/src/lib/file-storage.js");
+    const { gdprExportJob } = await import("../../../apps/api/src/jobs/gdpr-export.js");
+    const { getObjectBuffer } = await import("../../../apps/api/src/lib/object-storage.js");
+    const targetId = await createTarget("user");
+    const otherId = await createTarget("user");
+    const exportJobId = randomUUID();
+    const targetFileId = randomUUID();
+    const targetPipelineId = randomUUID();
+    const otherPipelineId = randomUUID();
+    const targetPresetId = randomUUID();
+    const otherPresetId = randomUUID();
+    const targetStored = await fileStorage.saveFile(Buffer.from("target bytes"), "target.txt");
+    const otherStored = await fileStorage.saveFile(Buffer.from("other bytes"), "other.txt");
+
+    try {
+      await db.insert(schema.userFiles).values([
+        {
+          id: targetFileId,
+          userId: targetId,
+          originalName: "target.txt",
+          storedName: targetStored,
+          mimeType: "text/plain",
+          size: 12,
+        },
+        {
+          id: randomUUID(),
+          userId: otherId,
+          originalName: "other.txt",
+          storedName: otherStored,
+          mimeType: "text/plain",
+          size: 11,
+        },
+      ]);
+      await db.insert(schema.userPreferences).values([
+        { userId: targetId, key: "theme", value: { mode: "dark" } },
+        { userId: otherId, key: "theme", value: { mode: "light" } },
+      ]);
+      await db.insert(schema.pipelines).values([
+        {
+          id: targetPipelineId,
+          userId: targetId,
+          name: "Target pipeline",
+          steps: [{ toolId: "resize", settings: { width: 100 } }],
+        },
+        {
+          id: otherPipelineId,
+          userId: otherId,
+          name: "Other pipeline",
+          steps: [{ toolId: "resize", settings: { width: 200 } }],
+        },
+      ]);
+      await db.insert(schema.toolPresets).values([
+        {
+          id: targetPresetId,
+          userId: targetId,
+          toolId: "resize",
+          name: "Target preset",
+          settings: { width: 100 },
+        },
+        {
+          id: otherPresetId,
+          userId: otherId,
+          toolId: "resize",
+          name: "Other preset",
+          settings: { width: 200 },
+        },
+      ]);
+      await db.insert(schema.jobs).values({
+        id: exportJobId,
+        userId: targetId,
+        toolId: "gdpr-export",
+        pool: "system",
+        type: "system",
+        status: "queued",
+      });
+
+      await expect(gdprExportJob(targetId, exportJobId)).resolves.toEqual({
+        outputRef: `outputs/${exportJobId}/gdpr-export.zip`,
+      });
+
+      const zip = new AdmZip(await getObjectBuffer(`outputs/${exportJobId}/gdpr-export.zip`));
+      const preferences = JSON.parse(zip.readAsText("preferences.json"));
+      const pipelines = JSON.parse(zip.readAsText("pipelines.json"));
+      const presets = JSON.parse(zip.readAsText("presets.json"));
+      const files = JSON.parse(zip.readAsText("files.json"));
+
+      expect(preferences).toHaveLength(1);
+      expect(preferences[0]).toMatchObject({
+        userId: targetId,
+        key: "theme",
+        value: { mode: "dark" },
+      });
+      expect(pipelines).toHaveLength(1);
+      expect(pipelines[0]).toMatchObject({
+        id: targetPipelineId,
+        userId: targetId,
+        name: "Target pipeline",
+      });
+      expect(pipelines[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(presets).toHaveLength(1);
+      expect(presets[0]).toMatchObject({
+        id: targetPresetId,
+        userId: targetId,
+        name: "Target preset",
+      });
+      expect(presets[0].createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(presets[0].updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+      expect(files.map((file: { userId: string }) => file.userId)).toEqual([targetId]);
+      expect(zip.readAsText(`library-files/${targetFileId}_target.txt`)).toBe("target bytes");
+
+      // Nothing from the second account may cross into the archive.
+      const sections = ["preferences.json", "pipelines.json", "presets.json", "files.json"].map(
+        (name) => zip.readAsText(name),
+      );
+      const archiveText = sections.join("\n");
+      expect(archiveText).not.toContain(otherId);
+      expect(archiveText).not.toContain(otherPipelineId);
+      expect(archiveText).not.toContain(otherPresetId);
+      expect(archiveText).not.toContain("Other pipeline");
+      expect(archiveText).not.toContain("Other preset");
+      expect(archiveText).not.toContain("other.txt");
+    } finally {
+      await deletePrefix(`outputs/${exportJobId}/`).catch(() => {});
+      await fileStorage.deleteStoredFile(targetStored).catch(() => {});
+      await fileStorage.deleteStoredFile(otherStored).catch(() => {});
+      await db.delete(schema.jobs).where(eq(schema.jobs.id, exportJobId));
+      await db.delete(schema.users).where(eq(schema.users.id, targetId));
+      await db.delete(schema.users).where(eq(schema.users.id, otherId));
+    }
+  });
+
   it("does not write an export archive after its jobs row has been deleted (#1496)", async () => {
     const { gdprExportJob } = await import("../../../apps/api/src/jobs/gdpr-export.js");
     const targetId = await createTarget("user");
@@ -780,7 +919,7 @@ describe("GDPR purge role hierarchy", () => {
         headers: { authorization: `Bearer ${licensedAdminToken}` },
       });
       expect(statusRes.statusCode).toBe(404);
-      expect(JSON.parse(statusRes.body)).toEqual({ error: "Export job not found" });
+      expect(JSON.parse(statusRes.body)).toMatchObject({ error: "Export job not found" });
       const publicDownloadRes = await licensedApp.app.inject({
         method: "GET",
         url: `/api/v1/download/${exportJobId}/gdpr-export.zip`,
@@ -868,7 +1007,7 @@ describe("GDPR purge role hierarchy", () => {
     activeEnv.GDPR_EXPORT_TIMEOUT_MS = 100;
 
     // Hold the 100ms export deadline open until execution enters readStoredFile
-    // so the four initial Postgres metadata queries and archiver setup cannot
+    // so the seven initial Postgres metadata queries and archiver setup cannot
     // consume the budget under container or worker contention (#3093).
     const realTimeout = AbortSignal.timeout.bind(AbortSignal);
     let timeoutController: AbortController | undefined;
@@ -1117,6 +1256,158 @@ describe("GDPR purge role hierarchy", () => {
         await deletePrefix(`outputs/${exportJobId}/`).catch(() => {});
         await db.delete(schema.jobs).where(eq(schema.jobs.id, exportJobId));
       }
+      await db.delete(schema.users).where(eq(schema.users.id, targetId));
+    }
+  }, 30_000);
+
+  it("reports a GDPR export as processing with a start time while it runs, then completed or failed (#1499)", async () => {
+    const fileStorage = await import("../../../apps/api/src/lib/file-storage.js");
+    const { getQueue } = await import("../../../apps/api/src/jobs/queues.js");
+    const { SYSTEM_JOBS } = await import("../../../apps/api/src/jobs/system-jobs.js");
+    const targetId = await createTarget("user");
+    const fileId = randomUUID();
+    const storedName = await fileStorage.saveFile(Buffer.from("library bytes"), "export-me.png");
+    await db.insert(schema.userFiles).values({
+      id: fileId,
+      userId: targetId,
+      originalName: "export-me.png",
+      storedName,
+      mimeType: "image/png",
+      size: 13,
+    });
+
+    const runningId = randomUUID();
+    const queuedId = randomUUID();
+    const failingId = randomUUID();
+    for (const id of [runningId, queuedId, failingId]) {
+      await db.insert(schema.jobs).values({
+        id,
+        userId: targetId,
+        toolId: "gdpr-export",
+        pool: "system",
+        type: "system",
+        status: "queued",
+      });
+    }
+
+    // Gate the two successful exports inside their library-file read so the
+    // single-concurrency system worker holds the first one while the second is
+    // still queued, then fails the third so the failure path is covered too.
+    const realReadStoredFile = fileStorage.readStoredFile;
+    let readCount = 0;
+    let firstReading!: () => void;
+    const firstReadStarted = new Promise<void>((resolve) => {
+      firstReading = resolve;
+    });
+    let releaseFirst!: () => void;
+    const firstGate = new Promise<void>((resolve) => {
+      releaseFirst = resolve;
+    });
+    let secondReading!: () => void;
+    const secondReadStarted = new Promise<void>((resolve) => {
+      secondReading = resolve;
+    });
+    let releaseSecond!: () => void;
+    const secondGate = new Promise<void>((resolve) => {
+      releaseSecond = resolve;
+    });
+    const readSpy = vi.spyOn(fileStorage, "readStoredFile").mockImplementation(async (name) => {
+      readCount += 1;
+      if (readCount === 1) {
+        firstReading();
+        await firstGate;
+        return realReadStoredFile(name);
+      }
+      if (readCount === 2) {
+        secondReading();
+        await secondGate;
+        return realReadStoredFile(name);
+      }
+      throw Object.assign(new Error("EACCES: permission denied, open 'export-me.png'"), {
+        code: "EACCES",
+      });
+    });
+
+    const systemQueue = getQueue("system");
+    const readStatus = async (jobId: string) => {
+      const res = await licensedApp.app.inject({
+        method: "GET",
+        url: `/api/v1/enterprise/users/${targetId}/export/${jobId}`,
+        headers: { authorization: `Bearer ${licensedAdminToken}` },
+      });
+      expect(res.statusCode, res.body).toBe(200);
+      return JSON.parse(res.body) as { status: string; progress?: number; downloadUrl?: string };
+    };
+    const readRow = async (jobId: string) => {
+      const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
+      return row;
+    };
+
+    try {
+      // Same user and file for all three, so the worker runs them in order.
+      for (const jobId of [runningId, queuedId, failingId]) {
+        await systemQueue.add(SYSTEM_JOBS.gdprExport, { userId: targetId, jobId } as never, {
+          jobId,
+          attempts: 1,
+        });
+      }
+
+      await firstReadStarted;
+      // The running row reports processing with a start time, not "queued, 0%".
+      expect(await readStatus(runningId)).toEqual({ status: "processing", progress: 0 });
+      const runningRow = await readRow(runningId);
+      expect(runningRow?.status).toBe("processing");
+      expect(runningRow?.startedAt).toBeInstanceOf(Date);
+      // The one behind it has not been picked up yet.
+      expect(await readStatus(queuedId)).toEqual({ status: "queued", progress: 0 });
+      expect((await readRow(queuedId))?.startedAt).toBeNull();
+
+      releaseFirst();
+      await vi.waitFor(
+        async () => {
+          const body = await readStatus(runningId);
+          expect(body.status).toBe("completed");
+          expect(body.downloadUrl).toBe(`/api/v1/download/${runningId}/gdpr-export.zip`);
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+      const completedRow = await readRow(runningId);
+      expect(completedRow?.completedAt).toBeInstanceOf(Date);
+      expect(completedRow?.startedAt).toBeInstanceOf(Date);
+
+      await secondReadStarted;
+      expect(await readStatus(queuedId)).toEqual({ status: "processing", progress: 0 });
+      expect((await readRow(queuedId))?.startedAt).toBeInstanceOf(Date);
+
+      releaseSecond();
+      await vi.waitFor(
+        async () => {
+          expect((await readStatus(queuedId)).status).toBe("completed");
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+
+      // The export that faults on its library read still lands failed, and the
+      // dispatcher had already moved its row to processing.
+      await vi.waitFor(
+        async () => {
+          const body = await readStatus(failingId);
+          expect(body.status).toBe("failed");
+        },
+        { timeout: 10_000, interval: 50 },
+      );
+      expect((await readRow(failingId))?.startedAt).toBeInstanceOf(Date);
+    } finally {
+      releaseFirst();
+      releaseSecond();
+      readSpy.mockRestore();
+      for (const jobId of [runningId, queuedId, failingId]) {
+        await systemQueue.remove(jobId).catch(() => {});
+        await deletePrefix(`outputs/${jobId}/`).catch(() => {});
+        await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
+      }
+      await fileStorage.deleteStoredFile(storedName).catch(() => {});
+      await db.delete(schema.userFiles).where(eq(schema.userFiles.id, fileId));
       await db.delete(schema.users).where(eq(schema.users.id, targetId));
     }
   }, 30_000);

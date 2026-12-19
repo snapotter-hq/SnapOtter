@@ -1,4 +1,5 @@
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { runRecoveryMain } from "./admin-recovery.js";
 
 export {
@@ -17,6 +18,9 @@ export {
   unlockUser,
 } from "./admin-recovery.js";
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   void runRecoveryMain(process.argv.slice(2));
 }

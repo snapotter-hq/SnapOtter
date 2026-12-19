@@ -86,10 +86,10 @@ afterAll(async () => {
 });
 
 describe("Remove GIF Background (#496)", () => {
-  it("returns 501 naming background-removal when the bundle is not installed", async () => {
+  it("returns 409 naming background-removal when the bundle is not installed", async () => {
     setInstalled([]);
     const res = await post(GIF, "a.gif", "image/gif");
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("background-removal");

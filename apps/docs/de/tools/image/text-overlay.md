@@ -1,8 +1,9 @@
 ---
 description: "Formatierte Textüberlagerungen mit Schlagschatten und Hintergrundflächen hinzufügen."
-i18n_source_hash: 9f8e697188fc
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
-i18n_output_hash: ba2b534496b5
+i18n_output_hash: 0ea356a104d3
+i18n_hash_version: 2
 ---
 
 # Textüberlagerung {#text-overlay}
@@ -19,10 +20,14 @@ Nimmt Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `settings`
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| text | string | Ja | - | Zu überlagernder Text (1 bis 500 Zeichen) |
+| text | string | Ja | - | Zu überlagernder Text. Es gibt keine feste Längenbegrenzung; die Größe der Einstellungsnutzlast ist die Grenze. |
 | fontSize | number | Nein | `48` | Schriftgröße in Pixeln (8 bis 200) |
 | color | string | Nein | `"#FFFFFF"` | Textfarbe im Hexformat (`#RRGGBB`) |
-| position | string | Nein | `"bottom"` | Vertikale Platzierung: `top`, `center`, `bottom` |
+| position | string | Nein | `"bottom"` | Platzierung: `top`, `center`, `bottom` oder `custom`, um den Text bei `x` und `y` zu platzieren |
+| x | number | Nein | `50` | Horizontale Mitte des Textblocks als Prozentsatz der Bildbreite (0 bis 100). Wird nur verwendet, wenn `position` den Wert `custom` hat |
+| y | number | Nein | `50` | Vertikale Mitte des Textblocks als Prozentsatz der Bildhöhe (0 bis 100). Wird nur verwendet, wenn `position` den Wert `custom` hat |
+| wrap | boolean | Nein | `true` | Langen Text auf mehrere Zeilen umbrechen |
+| maxWidth | number | Nein | `90` | Maximale Breite einer umbrochenen Zeile als Prozentsatz der Bildbreite (10 bis 100) |
 | backgroundBox | boolean | Nein | `false` | Ein halbtransparentes Hintergrundrechteck hinter dem Text anzeigen |
 | backgroundColor | string | Nein | `"#000000"` | Farbe der Hintergrundfläche im Hexformat (`#RRGGBB`) |
 | shadow | boolean | Nein | `true` | Einen Schlagschatten hinter dem Text anwenden |
@@ -34,6 +39,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"text": "Hello World", "fontSize": 64, "color": "#FFFFFF", "position": "bottom", "shadow": true}'
+```
+
+An einer benutzerdefinierten Position platziert, auf die halbe Bildbreite umbrochen:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"text": "A longer caption that wraps", "fontSize": 40, "position": "custom", "x": 30, "y": 20, "maxWidth": 50}'
 ```
 
 Mit einer Hintergrundfläche:
@@ -58,9 +72,12 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 
 ## Hinweise {#notes}
 
-- Der Text ist innerhalb des Bildes immer horizontal zentriert.
+- Bei `top`, `center` und `bottom` wird der Text horizontal zentriert. `top` und `bottom` halten einen Randabstand zur Kante, der der Schriftgröße entspricht.
+- Bei `custom` wird der Block auf `x` und `y` zentriert und im Bild gehalten, sofern er hineinpasst.
+- Umbrochene Zeilen werden zentriert. Ein einzelnes Wort, das breiter als `maxWidth` ist, wird zwischen Zeichen umbrochen.
 - Der Schlagschatten verwendet einen Versatz von 2px mit 3px Weichzeichnung bei 70 % schwarzer Deckkraft.
-- Die Hintergrundfläche erstreckt sich über die gesamte Bildbreite bei 70 % Deckkraft, mit einer Höhe proportional zur Schriftgröße (1,8-fach).
-- Der Text wird über eine SVG-Komposition gerendert, daher wird die serifenlose Standardschriftart des Systems verwendet.
-- XML-Sonderzeichen im Text werden sicher maskiert.
+- Die Hintergrundfläche erstreckt sich über die gesamte Bildbreite bei 70 % Deckkraft und deckt den Textblock samt Abstand von 0,4-mal der Schriftgröße oberhalb und unterhalb ab.
+- Der Text wird mit der serifenlosen Standardschriftart des Servers gerendert.
+- Animierte GIF- und WebP-Eingaben erhalten den Text auf jedem Frame.
+- Text, der auf einer Seite größer als 32767 Pixel gerendert würde, wird mit einem 400 abgelehnt. Verwenden Sie eine kleinere Schriftgröße oder einen kürzeren Text.
 - Das Ausgabeformat entspricht dem Eingabeformat. HEIC-, RAW-, PSD- und SVG-Eingaben werden vor der Verarbeitung automatisch dekodiert.

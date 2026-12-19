@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 在保持主体清晰的同时模糊背景。"
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 9e168c490af4
+i18n_output_hash: 9eb26011aab6
+i18n_hash_version: 2
 ---
 
 # Blur Background {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## Notes {#notes}
 
 - 这是一个 AI 驱动的工具，返回 `202 Accepted` 并异步处理。连接到 SSE 端点以接收进度更新和最终结果。
-- 需要安装 **background-removal** 功能包。如果该包不可用，则返回 `501`。
+- 需要安装 **background-removal** 功能包。如果该包不可用，则返回 `409`。
 - 更高的强度值会产生更强的模糊效果。超过 80 的值会营造出明显的类似焦外虚化的分离感。
 - HEIC、RAW、PSD 和 SVG 输入在处理前会自动解码。

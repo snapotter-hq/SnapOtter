@@ -525,7 +525,7 @@ describe("role authority containment", () => {
     );
 
     expect(response.statusCode, response.body).toBe(403);
-    expect(JSON.parse(response.body)).toEqual({
+    expect(JSON.parse(response.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -576,7 +576,7 @@ describe("role authority containment", () => {
     );
 
     expect(response.statusCode, response.body).toBe(403);
-    expect(JSON.parse(response.body)).toEqual({
+    expect(JSON.parse(response.body)).toMatchObject({
       error: "Cannot update a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -612,7 +612,7 @@ describe("role authority containment", () => {
     );
 
     expect(symResponse.statusCode, symResponse.body).toBe(403);
-    expect(JSON.parse(symResponse.body)).toEqual({
+    expect(JSON.parse(symResponse.body)).toMatchObject({
       error: "Cannot update a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -674,7 +674,7 @@ describe("role authority containment", () => {
     );
 
     expect(response.statusCode, response.body).toBe(403);
-    expect(JSON.parse(response.body)).toEqual({
+    expect(JSON.parse(response.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -728,7 +728,7 @@ describe("role authority containment", () => {
     );
 
     expect(putRes.statusCode, putRes.body).toBe(403);
-    expect(JSON.parse(putRes.body)).toEqual({
+    expect(JSON.parse(putRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -765,7 +765,7 @@ describe("role authority containment", () => {
     );
 
     expect(delRes.statusCode, delRes.body).toBe(403);
-    expect(JSON.parse(delRes.body)).toEqual({
+    expect(JSON.parse(delRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -804,7 +804,7 @@ describe("role authority containment", () => {
     );
     await db.update(schema.users).set({ role: "admin" }).where(eq(schema.users.username, "admin"));
     expect(disabledAdminPutRes.statusCode, disabledAdminPutRes.body).toBe(403);
-    expect(JSON.parse(disabledAdminPutRes.body)).toEqual({
+    expect(JSON.parse(disabledAdminPutRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -829,7 +829,7 @@ describe("role authority containment", () => {
     );
     await db.update(schema.users).set({ role: "admin" }).where(eq(schema.users.username, "admin"));
     expect(disabledAdminDelRes.statusCode, disabledAdminDelRes.body).toBe(403);
-    expect(JSON.parse(disabledAdminDelRes.body)).toEqual({
+    expect(JSON.parse(disabledAdminDelRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -878,7 +878,7 @@ describe("role authority containment", () => {
     );
 
     expect(putRes.statusCode, putRes.body).toBe(403);
-    expect(JSON.parse(putRes.body)).toEqual({
+    expect(JSON.parse(putRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -913,7 +913,7 @@ describe("role authority containment", () => {
     );
 
     expect(delRes.statusCode, delRes.body).toBe(403);
-    expect(JSON.parse(delRes.body)).toEqual({
+    expect(JSON.parse(delRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -976,7 +976,7 @@ describe("role authority containment", () => {
     );
 
     expect(putRes.statusCode, putRes.body).toBe(403);
-    expect(JSON.parse(putRes.body)).toEqual({
+    expect(JSON.parse(putRes.body)).toMatchObject({
       error: "Cannot update a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1006,7 +1006,7 @@ describe("role authority containment", () => {
     );
 
     expect(delRes.statusCode, delRes.body).toBe(403);
-    expect(JSON.parse(delRes.body)).toEqual({
+    expect(JSON.parse(delRes.body)).toMatchObject({
       error: "Cannot reassign role members beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1046,7 +1046,7 @@ describe("role authority containment", () => {
           .where(eq(schema.users.id, actorRow.id)),
     );
     expect(widerPutRes.statusCode, widerPutRes.body).toBe(403);
-    expect(JSON.parse(widerPutRes.body)).toEqual({
+    expect(JSON.parse(widerPutRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1068,7 +1068,7 @@ describe("role authority containment", () => {
           .where(eq(schema.users.id, actorRow.id)),
     );
     expect(widerDelRes.statusCode, widerDelRes.body).toBe(403);
-    expect(JSON.parse(widerDelRes.body)).toEqual({
+    expect(JSON.parse(widerDelRes.body)).toMatchObject({
       error: "Cannot manage a role beyond your role authority",
       code: "ESCALATION_DENIED",
     });
@@ -1116,7 +1116,7 @@ describe("role authority containment", () => {
       payload: { role: uniqueName("missing-role") },
     });
     expect(unknownRoleRes.statusCode).toBe(400);
-    expect(JSON.parse(unknownRoleRes.body)).toEqual({
+    expect(JSON.parse(unknownRoleRes.body)).toMatchObject({
       error: "Role not found",
       code: "UNKNOWN_ROLE",
     });
@@ -1340,7 +1340,7 @@ describe("role authority containment", () => {
       payload: { role: subordinateRole, team: teamName },
     });
     expect(selfDemoteRes.statusCode).toBe(400);
-    expect(JSON.parse(selfDemoteRes.body)).toEqual({
+    expect(JSON.parse(selfDemoteRes.body)).toMatchObject({
       error: "Cannot remove your own admin role",
       code: "SELF_DEMOTE",
     });
@@ -1377,7 +1377,7 @@ describe("role authority containment", () => {
         payload: { role: teamLeadRole, team: "Default" },
       });
       expect(raceSelfDemoteRes.statusCode).toBe(400);
-      expect(JSON.parse(raceSelfDemoteRes.body)).toEqual({
+      expect(JSON.parse(raceSelfDemoteRes.body)).toMatchObject({
         error: "Cannot remove your own admin role",
         code: "SELF_DEMOTE",
       });
@@ -1777,7 +1777,7 @@ describe("API-key-scoped role authority", () => {
         headers: { authorization: `Bearer ${managerToken}` },
       });
       expect(delRoleRes.statusCode, delRoleRes.body).toBe(403);
-      expect(JSON.parse(delRoleRes.body)).toEqual({
+      expect(JSON.parse(delRoleRes.body)).toMatchObject({
         error: "Cannot reassign role members beyond your role authority",
         code: "ESCALATION_DENIED",
       });

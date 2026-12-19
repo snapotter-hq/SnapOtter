@@ -1,8 +1,9 @@
 ---
 description: "Восстановление и повышение резкости размытых или низкокачественных лиц на изображениях с помощью ИИ-моделей GFPGAN и CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 7472ebac6bc2
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 6b10379e21e7
+i18n_hash_version: 2
 ---
 
 # Улучшение лиц {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: 7472ebac6bc2
 
 **Обработка:** Асинхронная (возвращает 202, опрашивайте `/api/v1/jobs/{jobId}/progress` для получения статуса через SSE)
 
-**Пакеты моделей:** `upscale-enhance` (5-6 ГБ) и `face-detection` (200-300 МБ)
+**Пакеты моделей:** `upscale-enhance` (5-6 ГБ) и `face-detection` (30-60 МБ)
 
 ## Параметры {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Примечания {#notes}
 
-- Требует как пакета модели `upscale-enhance` (5-6 ГБ), так и пакета модели `face-detection` (200-300 МБ).
+- Требует как пакета модели `upscale-enhance` (5-6 ГБ), так и пакета модели `face-detection` (30-60 МБ).
 - GFPGAN даёт более агрессивное улучшение; CodeFormer лучше сохраняет идентичность. `auto` выбирает лучшую модель для входных данных.
 - Вывод всегда в формате PNG для максимального качества.
 - Наряду с полноразмерным выводом создаётся предпросмотр WebP для более быстрого отображения во фронтенде.

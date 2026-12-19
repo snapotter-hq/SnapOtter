@@ -21,10 +21,10 @@ vi.mock("@/hooks/use-tool-processor", () => ({
 import { AutoSubtitlesSettings } from "@/components/tools/auto-subtitles-settings";
 import { TranscribeAudioSettings } from "@/components/tools/transcribe-audio-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   useFileStore.getState().setFiles([new File(["x"], "tone.wav", { type: "audio/wav" })]);
 });
 
@@ -32,6 +32,7 @@ afterEach(() => {
   cleanup();
   processor.warning = null;
   useFileStore.getState().setFiles([]);
+  vi.unstubAllGlobals();
 });
 
 // The empty transcript of a file with no speech downloads with an explanation (#4923).

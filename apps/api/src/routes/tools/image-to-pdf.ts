@@ -3,7 +3,6 @@ import { extname } from "node:path";
 import { apiToolPath, hasServerErrorStatus, kbToBytes } from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
-import PDFDocument from "pdfkit";
 import sharp from "sharp";
 import { z } from "zod";
 import { autoOrient } from "../../lib/auto-orient.js";
@@ -12,6 +11,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { createUniqueNamer, sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -284,9 +284,7 @@ export function registerImageToPdfRoute(
             );
             return reply.status(422).send({
               error: `Failed to decode ${validation.format.toUpperCase()} file "${file.filename}"`,
-              details: stripInternalPaths(
-                decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-              ),
+              details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
             });
           }
         }
@@ -347,6 +345,7 @@ export function registerImageToPdfRoute(
       }
 
       async function buildPdf(buffers: Buffer[]): Promise<Buffer> {
+        const { default: PDFDocument } = await import("pdfkit");
         const doc = new PDFDocument({
           size: [pageW, pageH],
           margin,

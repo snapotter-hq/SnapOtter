@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { isSafeMessageError } from "@snapotter/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { settleClose } from "./helpers/fake-child.js";
 import { makeSpawnHelpers } from "./helpers/spawn-capture.js";
 
 vi.mock("node:child_process", () => ({ spawn: vi.fn() }));
@@ -148,6 +149,39 @@ describe("runGs error handling (via gsGrayscalePdf)", () => {
       await vi.advanceTimersByTimeAsync(120_000);
       await settled;
       expect(child.killSignals).toContain("SIGKILL");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("honors a provided timeoutMs instead of the 120s default", async () => {
+    const mod = await import("../src/ghostscript.js");
+    vi.useFakeTimers();
+    try {
+      const child = h.nextManual();
+      const settled = expect(
+        mod.gsGrayscalePdf("/in.pdf", "/out.pdf", { timeoutMs: 45_000 }),
+      ).rejects.toThrow("ghostscript timed out after 45s");
+      await vi.advanceTimersByTimeAsync(44_999);
+      expect(child.killSignals).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      await settled;
+      expect(child.killSignals).toContain("SIGKILL");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("treats timeoutMs 0 as no deadline (GS_TIMEOUT_S=0)", async () => {
+    const mod = await import("../src/ghostscript.js");
+    vi.useFakeTimers();
+    try {
+      const child = h.nextManual();
+      const pending = mod.gsGrayscalePdf("/in.pdf", "/out.pdf", { timeoutMs: 0 });
+      await vi.advanceTimersByTimeAsync(86_400_000);
+      expect(child.killSignals).toEqual([]);
+      settleClose(child, { code: 0 });
+      await expect(pending).resolves.toBeUndefined();
     } finally {
       vi.useRealTimers();
     }

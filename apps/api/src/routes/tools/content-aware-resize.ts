@@ -3,9 +3,11 @@ import { mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { seamCarve } from "@snapotter/ai";
-import { MAX_CONTENT_AWARE_RESIZE_PIXELS, MAX_RESIZE_OUTPUT_DIMENSION } from "@snapotter/shared";
+import { MAX_RESIZE_OUTPUT_DIMENSION, resolveContentAwareTarget } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
+import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { prepareRouteImage } from "../../lib/image-input-prep.js";
@@ -34,11 +36,12 @@ const settingsSchema = z
     }
     if (s.square || s.width === undefined || s.height === undefined) return;
     if (s.width > MAX_RESIZE_OUTPUT_DIMENSION || s.height > MAX_RESIZE_OUTPUT_DIMENSION) return;
-    if (s.width * s.height > MAX_CONTENT_AWARE_RESIZE_PIXELS) {
+    const maxPixels = env.CONTENT_AWARE_MAX_PIXELS;
+    if (maxPixels > 0 && s.width * s.height > maxPixels) {
       ctx.addIssue({
         code: "custom",
         path: ["width"],
-        message: `Target size ${s.width} x ${s.height} is over the ${MAX_CONTENT_AWARE_RESIZE_PIXELS} pixel limit`,
+        message: `Target size ${s.width} x ${s.height} is over the ${maxPixels} pixel limit`,
       });
     }
   });
@@ -54,6 +57,24 @@ export function registerContentAwareResize(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "content-aware-resize",
     settingsSchema,
+    // The pixel caps and the 2x enlargement ceiling depend on the decoded
+    // image, so they can only be checked after intake decodes it. Doing that
+    // here answers a 400 instead of enqueuing a job that cannot succeed
+    // (#4366). seamCarve runs the same check for pipelines and batch runs,
+    // which skip this hook.
+    preValidate: async ({ inputs, settings }) => {
+      let meta: Metadata;
+      try {
+        meta = await sharp(inputs[0].buffer).metadata();
+      } catch {
+        // Unreadable headers are the job's to classify (asInputErrorIfUndecodable).
+        return;
+      }
+      if (!meta.width || !meta.height) return;
+      resolveContentAwareTarget(meta.width, meta.height, settings as Settings, {
+        maxPixels: env.CONTENT_AWARE_MAX_PIXELS,
+      });
+    },
     process: withImageEncodeContext<unknown>(
       "Content-aware resize failed",
       (s) => ((s as Settings)?.square ? "square" : "custom"),
@@ -70,6 +91,7 @@ export function registerContentAwareResize(app: FastifyInstance) {
               : "png";
         const prepared = await prepareRouteImage(inputBuffer, filename, format, {
           signal: ctx?.signal,
+          log: ctx?.log,
         });
         const orientedBuffer = prepared.buffer;
         const scratchDir = ctx?.scratchDir ?? join(tmpdir(), "snapotter-scratch", randomUUID());
@@ -85,6 +107,8 @@ export function registerContentAwareResize(app: FastifyInstance) {
               blurRadius: s.blurRadius,
               sobelThreshold: s.sobelThreshold,
               square: s.square,
+              maxPixels: env.CONTENT_AWARE_MAX_PIXELS,
+              timeoutPerMegapixelS: env.CONTENT_AWARE_TIMEOUT_S_PER_MP,
               signal: ctx?.signal,
             });
           } catch (err) {

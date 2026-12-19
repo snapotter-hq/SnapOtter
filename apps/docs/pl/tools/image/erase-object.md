@@ -1,8 +1,9 @@
 ---
 description: "Usuwaj niechciane obiekty z obrazów za pomocą inpaintingu AI (LaMa), kierując się maską obszaru do wymazania."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: d57ffcc5291b
+i18n_output_hash: 070f9eb30698
+i18n_hash_version: 2
 ---
 
 # Wymazywanie obiektów {#object-eraser}
@@ -25,6 +26,7 @@ Usuwaj niechciane obiekty z obrazów za pomocą inpaintingu AI (model LaMa). Prz
 | mask | file | Tak | - | Obraz maski (biały = obszar do wymazania, czarny = zachowanie). Musi być przesłany z nazwą pola `mask` |
 | format | string | Nie | `"auto"` | Format wyjściowy: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Nie | `95` | Jakość wyjściowa (1-100) |
+| qualityMode | string | Nie | `"fast"` | `fast` używa LaMa. `hq` używa inpaintingu Stable Diffusion 1.5 i wymaga pakietu `inpaint-hq` (5-7 GB) |
 
 ## Przykładowe żądanie {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Wymaga zainstalowania pakietu modelu `object-eraser-colorize` (1-2 GB).
 - Maska musi mieć takie same wymiary jak obraz źródłowy. Białe piksele wskazują obszary do wymazania; AI wypełnia je wiarygodną treścią.
-- Wykorzystuje LaMa (Large Mask Inpainting) do wysokiej jakości usuwania obiektów.
+- Domyślnie wykorzystuje LaMa (Large Mask Inpainting).
+- `qualityMode=hq` najpierw wypełnia zamaskowany obszar na podstawie otoczenia, a następnie dopracowuje go inpaintingiem Stable Diffusion 1.5. Bez pakietu `inpaint-hq` odpowiada kodem `409` i `code: "FEATURE_NOT_INSTALLED"`. Na hoście z samym CPU, którego limit pamięci nie mieści modelu, odpowiada kodem `422` przed uruchomieniem. Ustawienia modelu to zmienne [`SD15_INPAINT_*`](/pl/guide/configuration#env-sd15-inpaint-dir).
 - W przypadku formatów wyjściowych, których nie można podejrzeć w przeglądarce, obok głównego wyniku generowany jest podgląd WebP.
 - Obsługuje formaty wejściowe HEIC/HEIF, RAW, TGA, PSD, EXR i HDR poprzez automatyczne dekodowanie.

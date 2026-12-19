@@ -12,7 +12,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import { load } from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -97,6 +97,34 @@ describe("ai-bundles.yml step scripts (#4452)", () => {
 });
 
 /**
+ * Resolve one real python3 before the suite runs. A python3 on PATH can be a
+ * wrapper that locates its interpreter under $HOME (the fleet hosts ship one),
+ * and the sandbox gives every script a temporary HOME, so asking the wrapper
+ * to start python3 would look for a venv under that temp HOME (#5503). Asking
+ * a candidate for its own executable needs the account home instead; the
+ * sandbox then puts a shim for the resolved path first on PATH.
+ */
+function resolvePython3(): string | null {
+  for (const candidate of [
+    "python3",
+    "/usr/bin/python3",
+    "/usr/local/bin/python3",
+    "/opt/homebrew/bin/python3",
+  ]) {
+    const res = spawnSync(candidate, ["-c", "import sys; print(sys.executable)"], {
+      encoding: "utf-8",
+      env: { ...process.env, HOME: homedir() },
+      timeout: 15_000,
+    });
+    const executable = res.status === 0 ? res.stdout.trim() : "";
+    if (executable) return executable;
+  }
+  return null;
+}
+
+const PYTHON3 = resolvePython3();
+
+/**
  * The behaviour tests run the real scripts with every absolute /tmp/ path
  * rebased into a scratch directory, the Hugging Face client replaced by a
  * recording stub, and git replaced by a stub that reports chosen commits.
@@ -104,6 +132,7 @@ describe("ai-bundles.yml step scripts (#4452)", () => {
  * Ed25519, python3). Off CI a host without it skips; in CI it fails.
  */
 const toolchainReady =
+  PYTHON3 !== null &&
   spawnSync(
     "bash",
     [
@@ -123,7 +152,7 @@ const HF_PUBLISHED = "d".repeat(40);
 const KEY_ID = "snapotter-ocr-test";
 const TARGETS = {
   "linux-amd64-cpu-py312": { arch: "amd64", imagePlatform: "linux-amd64" },
-  "linux-arm64-cpu-py311": { arch: "arm64", imagePlatform: "linux-arm64" },
+  "linux-arm64-cpu-py312": { arch: "arm64", imagePlatform: "linux-arm64" },
 } as const;
 type Target = keyof typeof TARGETS;
 const TARGET_NAMES = Object.keys(TARGETS) as Target[];
@@ -156,6 +185,10 @@ function canonical(value: unknown): string {
 
 function sha256(data: string | Buffer): string {
   return createHash("sha256").update(data).digest("hex");
+}
+
+function shQuote(value: string): string {
+  return `'${value.replaceAll("'", "'\\''")}'`;
 }
 
 const HF_STUB = `import json
@@ -269,17 +302,29 @@ class Sandbox {
   readonly publicKeyPem: string;
 
   constructor() {
+    if (!PYTHON3) throw new Error("ai-bundles-scripts tests need a working python3");
     for (const dir of [this.work, this.stubBin, this.scripts, this.tmp]) {
       mkdirSync(dir, { recursive: true });
     }
     mkdirSync(path.join(this.stubPython, "huggingface_hub"), { recursive: true });
     writeFileSync(path.join(this.stubPython, "huggingface_hub", "__init__.py"), HF_STUB);
     writeFileSync(path.join(this.stubBin, "git"), GIT_STUB, { mode: 0o755 });
+    // Pin python3 to the resolved interpreter so a wrapper on PATH that reads
+    // the script's temporary HOME is never reached (#5503).
+    writeFileSync(
+      path.join(this.stubBin, "python3"),
+      `#!/bin/sh\nexec ${shQuote(PYTHON3)} "$@"\n`,
+      {
+        mode: 0o755,
+      },
+    );
     // The publish steps call the hash-locked venv's interpreter by absolute
-    // path; the rebased path lands here and runs python3 against the stub.
+    // path; the rebased path lands here and runs the real interpreter.
     const venvBin = path.join(this.tmp, "hf-release-venv", "bin");
     mkdirSync(venvBin, { recursive: true });
-    writeFileSync(path.join(venvBin, "python"), '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o755 });
+    writeFileSync(path.join(venvBin, "python"), `#!/bin/sh\nexec ${shQuote(PYTHON3)} "$@"\n`, {
+      mode: 0o755,
+    });
     writeFileSync(this.githubEnv, "");
     writeFileSync(this.hfLog, "");
     writeFileSync(this.gitLog, "");
@@ -323,8 +368,9 @@ class Sandbox {
   baseEnv(): Record<string, string> {
     return {
       PATH: `${this.stubBin}:${process.env.PATH ?? ""}`,
-      // Keep the real HOME: python3 can be a shim that resolves its venv from it.
-      HOME: process.env.HOME ?? this.tmp,
+      // A temporary HOME keeps the scripts independent of the ambient one; the
+      // stub bin's absolute python3 shim means nothing resolves a venv from it.
+      HOME: this.tmp,
       PYTHONPATH: this.stubPython,
       PYTHONDONTWRITEBYTECODE: "1",
       GITHUB_ENV: this.githubEnv,
@@ -523,14 +569,14 @@ describeWithToolchain("sign-ocr-index scripts", () => {
   });
 
   it("refuses an archive whose bytes no longer match its metadata", () => {
-    const archive = box.path("ocr-artifacts", "ocr-linux-arm64-cpu-py311.tar.gz");
+    const archive = box.path("ocr-artifacts", "ocr-linux-arm64-cpu-py312.tar.gz");
     const bytes = readFileSync(archive);
     bytes[0] ^= 0xff;
     writeFileSync(archive, bytes);
 
     const result = box.run("create-unsigned-ocr-index.sh", indexEnv);
     expect(result.status).not.toBe(0);
-    expect(result.output).toContain("archive digest mismatch for linux-arm64-cpu-py311");
+    expect(result.output).toContain("archive digest mismatch for linux-arm64-cpu-py312");
   });
 
   it("refuses a missing attestation", () => {
@@ -722,12 +768,12 @@ describeWithToolchain("publish: upload only after every gate passed", () => {
     const result = run();
     expect(result.status, result.output).toBe(0);
     expect(result.output).toContain(
-      `Published: https://huggingface.co/deepsafe/feature-bundles/tree/${HF_PUBLISHED}/v${VERSION}`,
+      `Published: https://huggingface.co/SnapOtter/feature-bundles/tree/${HF_PUBLISHED}/v${VERSION}`,
     );
     expect(box.hfCalls("upload_folder")).toEqual([
       {
         call: "upload_folder",
-        repo_id: "deepsafe/feature-bundles",
+        repo_id: "SnapOtter/feature-bundles",
         path_in_repo: `v${VERSION}`,
         revision: "main",
         parent_commit: HF_SNAPSHOT,

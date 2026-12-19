@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { buildSourceText } from "./i18n/lib/docs-md-text.mjs";
+import { restampLocalizedDocsPage } from "./i18n/lib/docs-restamp.mjs";
+import { hash } from "./i18n/lib/hash.mjs";
 
 const SEMVER =
   /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
@@ -22,34 +25,69 @@ export function updateReleaseReferences(source, version) {
     .replace(/(snapotter\/snapotter:)[0-9][0-9A-Za-z.+-]*/g, `$1${version}`);
 }
 
-function releasePages(root) {
+// English pages and the localized copies that mirror them, with the English
+// source each localized page is translated from.
+function releasePageEntries(root) {
   const docsRoot = path.join(root, "apps/docs");
-  const pages = [
-    path.join(docsRoot, "guide/getting-started.md"),
-    path.join(docsRoot, "guide/security.md"),
-  ];
-  if (!existsSync(docsRoot)) return pages;
+  const rels = ["guide/getting-started.md", "guide/security.md"];
+  const entries = rels.map((rel) => ({
+    page: path.join(docsRoot, rel),
+    source: path.join(docsRoot, rel),
+    rel,
+    localized: false,
+  }));
+  if (!existsSync(docsRoot)) return entries.filter((entry) => existsSync(entry.page));
   for (const entry of readdirSync(docsRoot, { withFileTypes: true })) {
     if (!entry.isDirectory() || entry.name === "guide") continue;
-    pages.push(
-      path.join(docsRoot, entry.name, "guide/getting-started.md"),
-      path.join(docsRoot, entry.name, "guide/security.md"),
-    );
+    for (const rel of rels) {
+      entries.push({
+        page: path.join(docsRoot, entry.name, rel),
+        source: path.join(docsRoot, rel),
+        rel,
+        localized: true,
+      });
+    }
   }
-  return pages.filter(existsSync);
+  return entries.filter((entry) => existsSync(entry.page));
 }
 
 export function syncPublishedDocsVersion(root, version) {
   if (!SEMVER.test(version)) throw new Error(`Invalid semantic version: ${version}`);
+  const entries = releasePageEntries(root);
+
+  // Source hashes before the rewrite, so a localized page is only re-stamped
+  // when it was in sync with the previous English source. A page that was
+  // already stale for a prose reason keeps its old hash, so the release rewrite
+  // never hides unreviewed drift.
+  const previousSourceHashes = new Map();
+  for (const entry of entries) {
+    if (entry.localized) continue;
+    previousSourceHashes.set(entry.rel, hash(buildSourceText(readFileSync(entry.page, "utf8"))));
+  }
+
+  const previousText = new Map();
   let updated = 0;
-  for (const page of releasePages(root)) {
-    const source = readFileSync(page, "utf8");
+  for (const entry of entries) {
+    const source = readFileSync(entry.page, "utf8");
+    previousText.set(entry.page, source);
     const next = updateReleaseReferences(source, version);
     if (next !== source) {
-      writeFileSync(page, next);
+      writeFileSync(entry.page, next);
       updated++;
     }
   }
+
+  // English is final now. Advance each localized page's source and output
+  // hashes to match, preserving its provenance so human translations stay human
+  // (the rewrite only touches masked URLs and inline code).
+  for (const entry of entries) {
+    if (!entry.localized) continue;
+    restampLocalizedDocsPage(entry.page, entry.source, {
+      previousSourceHash: previousSourceHashes.get(entry.rel),
+      previousText: previousText.get(entry.page),
+    });
+  }
+
   return updated;
 }
 
@@ -65,5 +103,8 @@ function main() {
   console.log(`Updated ${updated} published documentation version file(s) -> ${version}`);
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url)
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+)
   main();

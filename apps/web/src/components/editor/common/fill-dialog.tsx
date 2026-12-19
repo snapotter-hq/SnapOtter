@@ -118,6 +118,7 @@ export function FillDialog({ open, onClose }: FillDialogProps) {
     opacity,
     addObject,
     onClose,
+    t.editor.ui.captureFailure,
   ]);
 
   if (!open) return null;

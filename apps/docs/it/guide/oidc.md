@@ -1,8 +1,8 @@
 ---
 description: "Configura il Single Sign-On con OpenID Connect. Guide passo passo per Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta e altri provider OIDC."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 7784e9aeafd3
+i18n_output_hash: 615cceb3d64a
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Ad esempio, se `EXTERNAL_URL` è `https://photos.example.com`, configura l'URI d
 | `OIDC_PROVIDER_NAME` | | Nome visualizzato mostrato sul pulsante di login (es. "Keycloak", "Google"). Se vuoto, il pulsante riporta "SSO". |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Tolleranza dello scarto dell'orologio in secondi per la validazione dei token. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Claim del token ID usato come username per i nuovi account. |
+| `OIDC_RP_LOGOUT` | `true` | Termina la sessione del provider quando un utente esce da SnapOtter. Imposta `false` per lasciare aperta la sessione del provider. Su una macchina condivisa, lasciarla aperta consente alla persona successiva di accedere direttamente all'account dell'utente precedente. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Dove il provider invia il browser dopo la disconnessione. Di solito deve essere registrata presso il provider come URI di reindirizzamento post-disconnessione. |
 | `EXTERNAL_URL` | | L'URL pubblico su cui SnapOtter è raggiungibile. Richiesto affinché OIDC costruisca l'URI di reindirizzamento corretto. |
 | `COOKIE_SECRET` | generato automaticamente | Segreto per firmare i cookie di sessione. Impostalo esplicitamente quando esegui più repliche. |
 
@@ -132,6 +134,14 @@ Abilita il collegamento automatico solo se ti fidi del tuo provider OIDC per la 
 ### Disattivazione del login locale {#disabling-local-login}
 
 OIDC non disattiva il login locale con username/password. Entrambi i metodi restano disponibili. Gli amministratori possono comunque accedere con credenziali locali se il provider OIDC è irraggiungibile.
+
+## Disconnessione {#signing-out}
+
+La disconnessione da SnapOtter elimina sempre la sessione locale e cancella il cookie di sessione. Per impostazione predefinita SnapOtter invia anche il browser all'`end_session_endpoint` del provider, così termina anche la sessione presso il provider di identità.
+
+Imposta `OIDC_RP_LOGOUT` su `false` per saltare quella disconnessione dal provider. La sessione locale viene comunque distrutta. È adatto a una macchina personale, dove disconnettersi da SnapOtter non dovrebbe disconnetterti anche da Microsoft, Google o dal portale aziendale. Non disattivarlo su una macchina condivisa o un chiosco: la sessione del provider resta valida, quindi la persona successiva che fa clic su **Accedi con SSO** entra nell'account dell'utente precedente senza inserire credenziali.
+
+`OIDC_POST_LOGOUT_URL` stabilisce dove il provider invia il browser al termine della sua sessione. Il valore predefinito è `${EXTERNAL_URL}/login`. La maggior parte dei provider reindirizza solo a un URI registrato presso di loro, quindi aggiungi il valore lì prima di impostarlo. Se il provider rifiuta l'URI, mostra la propria pagina di errore e SnapOtter non può intercettarla perché la disconnessione locale è già completata.
 
 ## Certificati autofirmati {#self-signed-certificates}
 

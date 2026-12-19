@@ -1,8 +1,9 @@
 ---
 description: "SnapOtter의 TypeScript로 강제되는 i18n 시스템을 사용해 지원되는 21개 언어와 번역을 만들거나 개선하는 방법."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 330b656dc65f
+i18n_output_hash: 779925fd11fe
+i18n_hash_version: 2
 ---
 
 # 번역 가이드 {#translation-guide}
@@ -202,7 +203,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
    - 웹사이트 UI 문자열: `apps/landing/src/i18n/<locale>.json`
    - 문서 페이지: `apps/docs/<locale>/**.md`
    - API 레퍼런스: `apps/api/src/openapi.<locale>.yaml`
-2. 텍스트를 편집하세요. 코드, 링크, `{placeholders}`, 그리고 모든 `⸤I18N…⸥` 마커는 정확히 그대로 유지하세요; 파이프라인의 검증기는 이를 누락하거나 순서를 바꾼 번역을 거부합니다.
+2. 텍스트를 편집하세요. 코드, 링크, `{placeholders}`, 그리고 모든 `⸤I18N…⸥` 마커는 글자 그대로 유지하고, 각 마커가 가리키는 구절 옆에 두세요. 파이프라인의 검증기는 누락되거나 중복되었거나 임의로 만들어졌거나 이전 배치 파일에서 가져온 마커를 거부하며, 순서가 바뀐 마커는 해당 마커가 담고 있는 원래 리터럴로 복원합니다.
 3. PR을 여세요. 단위를 편집하면 그 출처가 `machine`에서 `human`로 바뀌므로, 파이프라인은 이후 실행에서 **절대 덮어쓰지 않습니다**. 이후 영어 원본이 변경되면, 해당 단위는 조용히 교체되지 않고 검토를 위해 `stale`로 표시됩니다.
 
 코드를 제출하지 않고 오역을 신고하려면, 페이지 URL과 언어, 잘못된 텍스트, 제안하는 수정안을 담아 [GitHub Issue](https://github.com/snapotter-hq/SnapOtter/issues)를 열어 주세요.

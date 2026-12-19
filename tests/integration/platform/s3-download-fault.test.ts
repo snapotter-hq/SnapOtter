@@ -101,7 +101,7 @@ describe.skipIf(!minioAvailable)("S3-mode download fault classification", () => 
     try {
       const objects = await s3Client.send(new ListObjectsV2Command({ Bucket: BUCKET }));
       for (const obj of objects.Contents ?? []) {
-        await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key! }));
+        await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key }));
       }
       await s3Client.send(new DeleteBucketCommand({ Bucket: BUCKET }));
     } catch {
@@ -149,7 +149,7 @@ describe.skipIf(!minioAvailable)("S3-mode download fault classification", () => 
     });
 
     expect(thumbRes.statusCode).toBe(422);
-    expect(JSON.parse(thumbRes.body)).toEqual({ error: "Could not generate thumbnail" });
+    expect(JSON.parse(thumbRes.body)).toMatchObject({ error: "Could not generate thumbnail" });
   });
 
   // #937, #2808: an S3 service fault (rotated credentials, bucket-policy
@@ -191,7 +191,7 @@ describe.skipIf(!minioAvailable)("S3-mode download fault classification", () => 
     const { id } = await uploadLibraryFile("s3-bucket-gone.png");
     const objects = await s3Client.send(new ListObjectsV2Command({ Bucket: BUCKET }));
     for (const obj of objects.Contents ?? []) {
-      await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key! }));
+      await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key }));
     }
     await s3Client.send(new DeleteBucketCommand({ Bucket: BUCKET }));
 

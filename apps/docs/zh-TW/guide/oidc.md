@@ -1,8 +1,8 @@
 ---
 description: "使用 OpenID Connect 設定單一登入。針對 Keycloak、Authentik、Google、Microsoft Entra ID（Azure AD）、Okta 及其他 OIDC 供應商的逐步指南。"
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 0f8707e9765e
+i18n_output_hash: 9e85500420f1
 ---
 
 # OIDC / 單一登入 {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | 顯示在登入按鈕上的顯示名稱（例如「Keycloak」、「Google」）。若留空，按鈕會顯示「SSO」。 |
 | `OIDC_CLOCK_TOLERANCE` | `30` | 用於權杖驗證的時鐘偏差容忍度（秒）。 |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | 用作新帳號使用者名稱的 ID 權杖宣告（claim）。 |
+| `OIDC_RP_LOGOUT` | `true` | 使用者登出 SnapOtter 時結束提供者工作階段。設為 `false` 可保留提供者工作階段。在共用裝置上保留工作階段，下一個人可以直接登入上一個使用者的帳戶。 |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | 登出後提供者將瀏覽器導向的位址。通常需要在提供者註冊為登出後重新導向 URI。 |
 | `EXTERNAL_URL` | | SnapOtter 可被存取的公開 URL。OIDC 需要此值以建立正確的重新導向 URI。 |
 | `COOKIE_SECRET` | 自動產生 | 用於簽署工作階段 cookie 的密鑰。執行多個複本時請明確設定此值。 |
 
@@ -132,6 +134,14 @@ SnapOtter 不會將身分供應商的群組對應到角色。新的 SSO 使用�
 ### 停用本機登入 {#disabling-local-login}
 
 OIDC 不會停用本機使用者名稱／密碼登入。兩種方法都仍可使用。若 OIDC 供應商無法連線，管理員仍可使用本機憑證登入。
+
+## 登出 {#signing-out}
+
+登出 SnapOtter 時一定會刪除本機工作階段並清除工作階段 Cookie。根據預設，SnapOtter 也會將瀏覽器送往提供者的 `end_session_endpoint`，因此身分提供者端的工作階段也會結束。
+
+將 `OIDC_RP_LOGOUT` 設為 `false` 可略過提供者登出。本機工作階段仍會被銷毀。這適合個人裝置：登出 SnapOtter 不應同時讓你登出 Microsoft、Google 或公司入口網站。請勿在共用裝置或 kiosk 上停用：提供者工作階段仍然有效，下一個點擊 **使用 SSO 登入** 的人就能不輸入認證直接進入上一個使用者的帳戶。
+
+`OIDC_POST_LOGOUT_URL` 控制提供者在其工作階段結束後將瀏覽器送往何處。預設值為 `${EXTERNAL_URL}/login`。大多數提供者只會重新導向到你已在該處註冊的 URI，因此在設定前先將該值加入提供者。如果提供者拒絕該 URI，它會顯示自己的錯誤頁面，而 SnapOtter 無法攔截，因為本機登出已經完成。
 
 ## 自簽憑證 {#self-signed-certificates}
 

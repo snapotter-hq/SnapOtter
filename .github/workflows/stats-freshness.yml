@@ -1,0 +1,40 @@
+name: Stats Fallback Freshness
+
+# The landing page falls back to a hardcoded stat when a registry is down, and
+# that constant only matters on the outage day. This compares the three
+# fallbacks with the live figures, so one that has aged out turns into a red run
+# instead of a silently quiet number. It deliberately does not gate the deploy:
+# failing the deploy for a stale fallback would stop the scheduled rebuild that
+# keeps the live figures fresh. See #1113.
+
+on:
+  schedule:
+    - cron: "43 6 * * *" # 06:43 UTC, off the hour so it isn't dropped under load
+  workflow_dispatch:
+
+concurrency:
+  group: stats-freshness
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    name: Compare fallbacks with live figures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # The script imports stats.ts through Node's type stripping, so there is
+      # no workspace install to run here. The token lifts the 60 req/hr
+      # unauthenticated GitHub limit that would otherwise make the star count
+      # probe inconclusive.
+      - name: Check stat fallback freshness
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node --experimental-strip-types apps/landing/scripts/check-stats-freshness.mjs

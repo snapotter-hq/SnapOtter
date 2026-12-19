@@ -4,7 +4,7 @@
  * Tests the isPublic, generateLlmsTxt, and generateLlmsFullTxt helpers
  * that produce llms.txt and llms-full.txt content from the OpenAPI spec.
  */
-import { TOOLS } from "@snapotter/shared";
+import { APP_VERSION, TOOLS } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
 
 // ── Mocks ───────────────────────────────────────────────────────────────
@@ -21,11 +21,31 @@ import {
   generateLlmsTxt,
   isPublic,
   type OpenAPISpec,
+  withAppVersion,
 } from "../../../apps/api/src/routes/docs.js";
 
 // ── Tests ───────────────────────────────────────────────────────────────
 
 describe("docs route logic", () => {
+  describe("withAppVersion", () => {
+    const header = "openapi: 3.1.0\ninfo:\n  title: SnapOtter API\n  version: 2.0.0\n";
+    const body = "paths:\n  /api/v1/health:\n    get: {}\n";
+
+    it("serves the app version instead of the spec's API-major version", () => {
+      const out = withAppVersion(`${header}${body}`, "openapi.yaml");
+      expect(out).toContain(`  version: ${APP_VERSION}\n`);
+      expect(out).not.toContain("  version: 2.0.0\n");
+      // Only that line changes; the rest stays byte-stable.
+      expect(out.replace(`  version: ${APP_VERSION}`, "  version: 2.0.0")).toBe(`${header}${body}`);
+    });
+
+    it("fails loudly when a spec has no info.version entry", () => {
+      expect(() => withAppVersion("openapi: 3.1.0\n", "openapi.zz.yaml")).toThrow(
+        "openapi.zz.yaml has no info.version entry",
+      );
+    });
+  });
+
   describe("isPublic", () => {
     it("returns true for empty security array", () => {
       expect(isPublic({ security: [] })).toBe(true);
@@ -142,6 +162,10 @@ describe("docs route logic", () => {
                   schema: {
                     properties: {
                       file: { type: "string", description: "Image file to process" },
+                      storageQuota: {
+                        type: ["integer", "null"],
+                        description: "Team storage limit",
+                      },
                     },
                     required: ["file"],
                   },
@@ -198,6 +222,11 @@ describe("docs route logic", () => {
     it("includes request body section", () => {
       const result = generateLlmsFullTxt(fullSpec);
       expect(result).toContain("**Request:** `multipart/form-data`");
+    });
+
+    it("renders an array type as alternatives for a nullable property", () => {
+      const result = generateLlmsFullTxt(fullSpec);
+      expect(result).toContain("- `storageQuota`: integer or null: Team storage limit");
     });
 
     it("includes responses section and resolves $ref under components.responses", () => {

@@ -1,8 +1,9 @@
 ---
 description: "Cắt ảnh nhận biết chủ thể, khuôn mặt và entropy để đóng khung ảnh thông minh bằng Sharp và AI phát hiện khuôn mặt."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: 61a1c1077782
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 5cb9ceed357a
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -15,7 +16,7 @@ Cắt thông minh nhận biết chủ thể, nhận biết khuôn mặt, hoặc 
 
 **Xử lý:** Bất đồng bộ (trả về 202, poll `/api/v1/jobs/{jobId}/progress` để lấy trạng thái qua SSE)
 
-**Gói mô hình:** `face-detection` (200-300 MB) - chỉ bắt buộc cho chế độ `face`
+**Gói mô hình:** `face-detection` (30-60 MB) - chỉ bắt buộc cho chế độ `face`
 
 ## Tham số {#parameters}
 
@@ -26,12 +27,12 @@ Cắt thông minh nhận biết chủ thể, nhận biết khuôn mặt, hoặc 
 | strategy | string | Không | `"attention"` | Chiến lược cho chế độ subject: `attention` hoặc `entropy` |
 | width | integer | Không | - | Chiều rộng đích tính bằng pixel |
 | height | integer | Không | - | Chiều cao đích tính bằng pixel |
-| padding | integer | Không | `0` | Phần trăm khoảng đệm quanh chủ thể (0-50) |
+| padding | integer | Không | `0` | Phần trăm khoảng đệm quanh chủ thể (0-50). Ở chế độ `trim`, đây là lề giữ lại quanh nội dung đã cắt, lấy từ các pixel gốc |
 | facePreset | string | Không | `"head-shoulders"` | Preset đóng khung khuôn mặt: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Không | `0.5` | Độ nhạy phát hiện khuôn mặt (0-1) |
 | threshold | integer | Không | `30` | Ngưỡng chế độ trim để phát hiện nền (0-255) |
 | padToSquare | boolean | Không | `false` | Đệm kết quả đã trim thành hình vuông |
-| padColor | string | Không | `"#ffffff"` | Màu nền cho phần đệm |
+| padColor | string | Không | `"#ffffff"` | Màu nền cho phần đệm (`#rrggbb`) |
 | targetSize | integer | Không | - | Kích thước đích cho đầu ra đã đệm (pixel) |
 | quality | integer | Không | - | Chất lượng đầu ra (1-100) |
 
@@ -90,7 +91,7 @@ Loại bỏ viền/nền đồng nhất khỏi ảnh. Tùy chọn đệm kết q
 ## Ghi chú {#notes}
 
 - Công cụ này dùng factory `createToolRoute` với `executionHint: "long"`, nên nó trả về 202 với tiến trình SSE.
-- Chế độ face yêu cầu gói mô hình `face-detection` (200-300 MB).
+- Chế độ face yêu cầu gói mô hình `face-detection` (30-60 MB).
 - Chế độ subject và trim hoạt động mà không cần gói mô hình AI nào.
 - `facePreset` quyết định mức độ chặt của phần cắt quanh các khuôn mặt được phát hiện: `closeup` là chặt nhất, `half-body` là rộng nhất.
 - Nếu không chỉ định width/height, mặc định là 1080x1080.

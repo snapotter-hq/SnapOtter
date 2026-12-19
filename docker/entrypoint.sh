@@ -9,10 +9,12 @@ umask 0007
 # Shared permission helpers (dir_writable, ensure_writable, remap_user_ids,
 # verify_user_remap).
 # script in the image; sourcing only defines functions (no side effects).
+# shellcheck source=docker/entrypoint-lib.sh
 . /usr/local/bin/entrypoint-lib.sh
 # Embedded-mode helpers (decide_run_mode, embedded_requires_root,
 # embedded_setup_db_env, bootstrap_ai_venv, and the smaller steps those two
 # are built from) and constants. Sourcing it has no other side effects.
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 
 # --- Docker secret file convention (_FILE suffix) ---
@@ -21,7 +23,8 @@ umask 0007
 # passing credentials as plain-text environment variables.
 #
 # Supported: DEFAULT_PASSWORD, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY,
-#            OIDC_CLIENT_SECRET, COOKIE_SECRET, SNAPOTTER_LICENSE_KEY
+#            OIDC_CLIENT_SECRET, COOKIE_SECRET, SNAPOTTER_LICENSE_KEY,
+#            AI_REMOTE_TOKEN
 resolve_file_env() {
   var="$1"
   file_var="${var}_FILE"
@@ -52,22 +55,47 @@ resolve_file_env S3_SECRET_ACCESS_KEY
 resolve_file_env OIDC_CLIENT_SECRET
 resolve_file_env COOKIE_SECRET
 resolve_file_env SNAPOTTER_LICENSE_KEY
+resolve_file_env AI_REMOTE_TOKEN
 
 # Apply auth defaults at runtime so they are never baked into image layers.
 # Users can override any of these via -e flags at docker run time.
 export AUTH_ENABLED="${AUTH_ENABLED:-true}"
+export ANONYMOUS_ROLE="${ANONYMOUS_ROLE:-admin}"
 export DEFAULT_USERNAME="${DEFAULT_USERNAME:-admin}"
 export DEFAULT_PASSWORD="${DEFAULT_PASSWORD:-admin}"
 
-# Embedded mode detection (in-container Postgres + Redis). Decide the run mode
-# before any DB-dependent step. EMBEDDED_MODE is exported so later branches (the
-# wait loop, security warnings, chown, final exec) can key off it.
-RUN_MODE="$(decide_run_mode)" || exit $?   # exits 2 on ambiguous partial config
+# Embedded mode detection (an in-container Postgres, Redis, or both). Decide the
+# run mode before any DB-dependent step. Each service follows its own URL, so
+# DATABASE_URL alone gives external Postgres with the in-container Redis and the
+# reverse. EMBEDDED_MODE and the per-service flags are exported so later steps
+# (the wait loop, security warnings, chown, final exec) can key off them.
+RUN_MODE="$(decide_run_mode "$@")" || exit $?
+if [ "$RUN_MODE" = "ai-worker" ]; then
+  # Remote AI worker (#6352): no database, no queue, no Node app. The image's
+  # own CMD starts the API, so swap it for remote_server.py; an explicit command
+  # (remote_server.py with other flags, or a debugging shell) runs as given.
+  if ai_worker_is_default_command "$@"; then
+    set -- "${PYTHON_VENV_PATH:-/data/ai/venv}/bin/python3" "$AI_WORKER_SCRIPT" \
+      --host "${AI_REMOTE_HOST:-0.0.0.0}" --port "${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  fi
+  if ai_worker_command_requested "$@"; then
+    ai_worker_check_token "$@" || exit 1
+  fi
+  ai_worker_state_write "$AI_WORKER_STATE_FILE" "$(ai_worker_bind_port "$@")"
+fi
 if [ "$RUN_MODE" = "embedded" ]; then
   embedded_requires_root "$(id -u)" || exit 1
+  # The operator's URLs are the only record of which service is external:
+  # embedded_setup_db_env rewrites the embedded one to loopback below.
+  EMBEDDED_SERVICES="$(embedded_services_from_urls)"
   embedded_setup_db_env || exit 1
+  # s6-overlay compiles its service tree at container start, so detach the
+  # in-container database that an external URL replaces before handing over.
+  embedded_prune_s6_services /etc/s6-overlay/s6-rc.d || exit 1
+  embedded_service_state_write "$EMBEDDED_SERVICE_STATE_FILE" "$EMBEDDED_SERVICES"
   printf '\n  \033[1;33m🦦 SnapOtter embedded mode\033[0m\n' >&2
-  printf '  \033[2mRunning an in-container Postgres + Redis for quick start.\033[0m\n' >&2
+  printf '  \033[2mIn-container services: %s.\033[0m\n' \
+    "$(embedded_service_names "$EMBEDDED_SERVICES")" >&2
   printf '  \033[2mFor production, use the Compose 3-container stack. See docs.\033[0m\n\n' >&2
 fi
 
@@ -90,9 +118,26 @@ fi
 # Seed or refresh the AI venv from the image's base venv (first run or upgrade).
 bootstrap_ai_venv /opt/venv /data/ai /usr/local/bin/reseed-ai-venv.sh || exit 1
 
-# Wait for Postgres to be reachable before starting the app (external mode only;
-# in embedded mode s6 starts Postgres and gates the app on a pg_isready oneshot).
-if [ -z "${EMBEDDED_MODE:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+# The worker installs AI_PRELOAD_BUNDLES itself, before the server binds its
+# port: the API's preload path reserves progress rows in Postgres, which a
+# worker does not have. Runs as the app user, so the bundle files it writes
+# match the ones the API would have written.
+run_ai_worker_preload() {
+  if [ "$RUN_MODE" != "ai-worker" ] || ! ai_worker_command_requested "$@"; then
+    return 0
+  fi
+  _preload_python="${PYTHON_VENV_PATH:-/data/ai/venv}/bin/python3"
+  if [ "$(id -u)" = "0" ]; then
+    HOME="$DD/.home" ai_worker_preload gosu snapotter "$_preload_python" "$AI_WORKER_PRELOAD_SCRIPT"
+  else
+    HOME="$DD/.home" ai_worker_preload "$_preload_python" "$AI_WORKER_PRELOAD_SCRIPT"
+  fi
+}
+
+# Wait for Postgres to be reachable before starting the app (external Postgres
+# only; an in-container Postgres is gated by the s6 readiness oneshot). An AI
+# worker never talks to Postgres, even when a shared .env sets DATABASE_URL.
+if [ "$RUN_MODE" != "ai-worker" ] && [ "${EMBEDDED_POSTGRES:-0}" != "1" ] && [ -n "${DATABASE_URL:-}" ]; then
   echo "Waiting for Postgres..."
   i=0
   until node /app/docker/wait-for-postgres.mjs; do
@@ -103,29 +148,19 @@ if [ -z "${EMBEDDED_MODE:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
   echo "Postgres is reachable."
 fi
 
-print_security_warnings() {
-  if [ "${DEFAULT_PASSWORD}" = "admin" ]; then
-    printf '  \033[33mWARNING:%b Default admin password is still "admin". Change it for any non-local deployment.\n' '\033[0m' >&2
-  fi
-  # Embedded Postgres/Redis are loopback-only and never network-exposed, so the
-  # default-credential warnings below only apply to external (Compose) mode.
-  if [ -z "${EMBEDDED_MODE:-}" ]; then
-    # Both URLs, because the Compose stack now splits them: DATABASE_URL carries
-    # the runtime role (POSTGRES_APP_*) and DATABASE_MIGRATION_URL the owner
-    # (POSTGRES_*). Checking only the first would let a default owner password
-    # ship unwarned.
-    if printf '%s\n%s\n' "${DATABASE_URL:-}" "${DATABASE_MIGRATION_URL:-}" |
-      grep -qE "snapotter:snapotter@|snapotter_app:snapotter_app@"; then
-      printf '  \033[33mWARNING:%b Default Postgres credentials in use. Set POSTGRES_PASSWORD and POSTGRES_APP_PASSWORD for production.\n' '\033[0m' >&2
-    fi
-    if echo "${REDIS_URL:-}" | grep -q ":snapotter@"; then
-      printf '  \033[33mWARNING:%b Default Redis password in use. Set REDIS_PASSWORD for production.\n' '\033[0m' >&2
-    fi
-  fi
-}
-
 print_banner() {
   RST='\033[0m'
+  if [ "$RUN_MODE" = "ai-worker" ]; then
+    printf '\n'
+    printf '  \033[1;36m🦦 SnapOtter AI worker%b\n' "$RST"
+    printf '  \033[2m────────────────────────────────────────%b\n' "$RST"
+    printf '\n'
+    printf '  \033[32m➜%b  Listen  \033[1m%s:%s%b\n' "$RST" \
+      "$(ai_worker_bind_host "$@")" "$(ai_worker_bind_port "$@")" "$RST"
+    printf '  \033[33m➜%b  Point AI_REMOTE_URL on your SnapOtter instance at this host.%b\n' "$RST" "$RST"
+    printf '\n'
+    return 0
+  fi
   printf '\n'
   printf '  \033[1;36m🦦 SnapOtter%b\n' "$RST"
   printf '  \033[2m────────────────────────────────────────%b\n' "$RST"
@@ -151,16 +186,19 @@ if [ "$(id -u)" = "0" ]; then
     PGID=$(id -g snapotter)
   fi
 
-  remap_user_ids snapotter "$PUID" "$PGID"
-  # Stop before the chown below: a failed remap would otherwise re-own /data
-  # to the image's default 999:999 and lock the PUID user out of a bind mount.
+  # Stop before the chown below: a refused remap (a system id) and a failed one
+  # would otherwise re-own /data to the image's default 999:999 and lock the
+  # PUID user out of a bind mount.
+  if ! remap_user_ids snapotter "$PUID" "$PGID"; then
+    exit 1
+  fi
   if ! verify_user_remap snapotter "$PUID" "$PGID"; then
     exit 1
   fi
 
   # Ensure all writable subdirectories exist before chown
   mkdir -p /data/files /data/logs /data/ai/models /data/ai/pip-cache /data/ai/venv /tmp/workspace /data/.home
-  [ -n "${EMBEDDED_MODE:-}" ] && mkdir -p /data/redis
+  [ "${EMBEDDED_REDIS:-0}" = "1" ] && mkdir -p /data/redis
 
   # Chown writable directories (/data is the persistent volume, /tmp/workspace is
   # ephemeral). /app and /opt/venv are read-only at runtime, so no chown needed.
@@ -185,7 +223,8 @@ if [ "$(id -u)" = "0" ]; then
     exit 1
   fi
 
-  print_banner
+  run_ai_worker_preload "$@" || exit $?
+  print_banner "$@"
   if [ -n "${EMBEDDED_MODE:-}" ]; then
     # Hand off to s6-overlay as PID 1 (s6-overlay-suexec requires PID 1); it
     # supervises postgres + redis + the app and drops privileges per service.
@@ -204,6 +243,7 @@ fi
 # embedded mode requires root and exited earlier. tini becomes PID 1.
 # HOME points at the data volume (created and writability-checked in the
 # non-root preflight above) so ~-based caches land somewhere writable.
-print_banner
+run_ai_worker_preload "$@" || exit $?
+print_banner "$@"
 export HOME="$DD/.home"
 exec tini -- "$@"

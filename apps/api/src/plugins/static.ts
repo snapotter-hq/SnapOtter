@@ -1,14 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import fastifyStatic from "@fastify/static";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
+import { API_PACKAGE_ROOT } from "../lib/api-paths.js";
 
 export async function registerStatic(app: FastifyInstance, root?: string) {
-  // Resolve relative to this file's location
-  const __dirname = dirname(fileURLToPath(import.meta.url));
-  const webDistPath = root ?? resolve(__dirname, "../../../web/dist");
+  const webDistPath = root ?? resolve(API_PACKAGE_ROOT, "../web/dist");
 
   if (!existsSync(webDistPath)) {
     app.log.warn(`SPA dist not found at ${webDistPath}; skipping static file serving`);
@@ -25,8 +23,15 @@ export async function registerStatic(app: FastifyInstance, root?: string) {
     );
   }
   const html = builtHtml.replace('<base href="/"', `<base href="${env.BASE_PATH}/"`);
-  const sendHtml = (_request: FastifyRequest, reply: FastifyReply) =>
-    reply.header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(html);
+  const sendHtml = (request: FastifyRequest, reply: FastifyReply) => {
+    // A shared result page carries its capability token in the URL. Keep it out
+    // of search indexes and out of Referer headers sent to any external origin.
+    if (request.url.split(/[?#]/)[0].startsWith("/s/")) {
+      reply.header("X-Robots-Tag", "noindex, nofollow");
+      reply.header("Referrer-Policy", "no-referrer");
+    }
+    return reply.header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(html);
+  };
   app.get("/", sendHtml);
   app.get("/index.html", sendHtml);
 

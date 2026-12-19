@@ -7,7 +7,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Job } from "bullmq";
 import { eq, inArray, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { runMigrations } from "../../../apps/api/src/db/migrate.js";
@@ -989,6 +989,128 @@ describe("storageTtl clears deadlines no team override backs (#5121)", () => {
   });
 });
 
+// #1526: the deleteAfter sweep left delete_after set, so every finished job
+// past its deadline was selected and deleted again on every sweep, and the
+// "cleaned up N jobs" line recounted the same rows until retention pruned them.
+describe("storageTtl deleteAfter purge marker (#1526)", () => {
+  const testUserId = `purge-user-${randomUUID().slice(0, 8)}`;
+  const jobIds: string[] = [];
+  const dirs: string[] = [];
+
+  beforeAll(async () => {
+    await db.insert(schema.users).values({
+      id: testUserId,
+      username: `purge-${randomUUID().slice(0, 8)}`,
+      passwordHash: "hash",
+      role: "user",
+      team: "Default",
+      mustChangePassword: false,
+    });
+  });
+
+  afterAll(async () => {
+    vi.restoreAllMocks();
+    for (const d of dirs) await rm(d, { recursive: true, force: true }).catch(() => {});
+    if (jobIds.length > 0) await db.delete(schema.jobs).where(inArray(schema.jobs.id, jobIds));
+    await db
+      .delete(schema.users)
+      .where(eq(schema.users.id, testUserId))
+      .catch(() => {});
+  });
+
+  /** A finished job past its deadline with a fresh dir only the deadline can remove. */
+  async function insertExpiredJob(): Promise<{ id: string; dir: string }> {
+    const id = `purge-${randomUUID()}`;
+    jobIds.push(id);
+    await db.insert(schema.jobs).values({
+      id,
+      userId: testUserId,
+      toolId: "resize",
+      type: "single",
+      status: "completed",
+      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      deleteAfter: new Date(Date.now() - 60_000),
+    });
+    const dir = join(env.WORKSPACE_PATH, "uploads", id);
+    dirs.push(dir);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "f.bin"), "x");
+    return { id, dir };
+  }
+
+  async function purgedAtOf(id: string): Promise<Date | null> {
+    const [row] = await db
+      .select({ purgedAt: schema.jobs.purgedAt })
+      .from(schema.jobs)
+      .where(eq(schema.jobs.id, id));
+    return row.purgedAt;
+  }
+
+  function deleteAfterLogs(spy: { mock: { calls: unknown[][] } }): string[] {
+    return spy.mock.calls
+      .map((c) => String(c[0]))
+      .filter((m) => /cleaned up \d+ jobs by deleteAfter/.test(m));
+  }
+
+  it("deletes and counts once, then selects nothing on the next sweep", async () => {
+    const { id, dir } = await insertExpiredJob();
+    const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
+
+    try {
+      const first = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+      expect((first as { removed: number }).removed).toBeGreaterThanOrEqual(1);
+      expect(existsSync(dir)).toBe(false);
+      expect(await purgedAtOf(id)).not.toBeNull();
+      expect(deleteAfterLogs(infoSpy)).toEqual(["Storage TTL: cleaned up 1 jobs by deleteAfter"]);
+
+      const second = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+      // The row is still there (retention prunes it later) but not a candidate,
+      // so the deadline sweep neither deletes nor recounts it.
+      expect(await purgedAtOf(id)).not.toBeNull();
+      expect(deleteAfterLogs(infoSpy)).toHaveLength(1);
+      expect((second as { failed: number }).failed).toBe(0);
+    } finally {
+      infoSpy.mockRestore();
+    }
+  });
+
+  it("keeps a job retryable when one prefix fails, then marks it once the retry succeeds", async () => {
+    const { id, dir } = await insertExpiredJob();
+    const errSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
+    const realDeletePrefix = objectStorage.deletePrefix;
+    const spy = vi
+      .spyOn(objectStorage, "deletePrefix")
+      .mockImplementation(async (prefix: string) => {
+        if (prefix === `uploads/${id}`) throw new Error("S3 partial failure");
+        return realDeletePrefix(prefix);
+      });
+
+    try {
+      const first = await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+
+      expect((first as { failed: number }).failed).toBeGreaterThanOrEqual(1);
+      expect(existsSync(dir)).toBe(true);
+      expect(await purgedAtOf(id)).toBeNull();
+      const logged = errSpy.mock.calls.map((c) => String(c[0])).join("\n");
+      expect(logged).toContain(`uploads/${id}: S3 partial failure`);
+
+      spy.mockRestore();
+      const infoSpy = vi.spyOn(logger, "info").mockImplementation(() => {});
+      try {
+        await runSystemJob({ name: SYSTEM_JOBS.storageTtl } as unknown as Job);
+        expect(existsSync(dir)).toBe(false);
+        expect(await purgedAtOf(id)).not.toBeNull();
+        expect(deleteAfterLogs(infoSpy)).toEqual(["Storage TTL: cleaned up 1 jobs by deleteAfter"]);
+      } finally {
+        infoSpy.mockRestore();
+      }
+    } finally {
+      spy.mockRestore();
+      errSpy.mockRestore();
+    }
+  });
+});
+
 // -- scheduleSystemJobs -------------------------------------------------------
 
 describe("scheduleSystemJobs", () => {
@@ -1047,5 +1169,83 @@ describe("scheduleSystemJobs", () => {
     } finally {
       (env as Record<string, unknown>).CLEANUP_INTERVAL_MINUTES = orig;
     }
+  });
+});
+
+// -- on-demand sweep at the workspace cap (#5926) -----------------------------
+
+// scheduleSystemJobs is the only thing that hands the sweep to the cap check,
+// so these drive it the way boot does and then trip the cap for real.
+describe("a tripped workspace cap runs the storage sweep (#5926)", () => {
+  const MB = 1024 * 1024;
+  const originalCap = env.MAX_WORKSPACE_SIZE_GB;
+  const originalInterval = env.CLEANUP_INTERVAL_MINUTES;
+  let expiredDir = "";
+  let freshDir = "";
+  let writeId = "";
+
+  // An expired 2 MB result, a fresh 1 KB one, and a cap that leaves 1 MB free
+  // once the expired one is gone. Whatever earlier tests left in the workspace
+  // is counted into the cap, so only the expired result holds it over.
+  async function fillPastCap(): Promise<void> {
+    const leftover = await objectStorage.computeWorkspaceUsedBytes(env.WORKSPACE_PATH);
+    expiredDir = join(env.WORKSPACE_PATH, "outputs", `expired-${randomUUID().slice(0, 8)}`);
+    freshDir = join(env.WORKSPACE_PATH, "outputs", `fresh-${randomUUID().slice(0, 8)}`);
+    mkdirSync(expiredDir, { recursive: true });
+    writeFileSync(join(expiredDir, "big.bin"), Buffer.alloc(2 * MB));
+    const past = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    utimesSync(join(expiredDir, "big.bin"), past, past);
+    utimesSync(expiredDir, past, past);
+    mkdirSync(freshDir, { recursive: true });
+    writeFileSync(join(freshDir, "small.bin"), Buffer.alloc(1024));
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB =
+      (leftover + 1024 + MB) / 1024 ** 3;
+    // A delete drops the 30-second size cache, so the cap check measures the
+    // workspace as it is now.
+    await objectStorage.deletePrefix(`uploads/${randomUUID()}`);
+  }
+
+  afterEach(async () => {
+    objectStorage.setWorkspaceReclaimer(null);
+    (env as { MAX_WORKSPACE_SIZE_GB: number }).MAX_WORKSPACE_SIZE_GB = originalCap;
+    (env as { CLEANUP_INTERVAL_MINUTES: number }).CLEANUP_INTERVAL_MINUTES = originalInterval;
+    await rm(expiredDir, { recursive: true, force: true }).catch(() => {});
+    await rm(freshDir, { recursive: true, force: true }).catch(() => {});
+    if (writeId) await objectStorage.deletePrefix(`uploads/${writeId}`).catch(() => {});
+    writeId = "";
+  });
+
+  it("deletes the expired result and stores the write, leaving fresh results alone", async () => {
+    await scheduleSystemJobs();
+    await fillPastCap();
+    writeId = randomUUID();
+
+    await objectStorage.putObject(`uploads/${writeId}/in.bin`, Buffer.alloc(1024));
+
+    expect(existsSync(join(env.WORKSPACE_PATH, "uploads", writeId, "in.bin"))).toBe(true);
+    expect(existsSync(expiredDir)).toBe(false);
+    expect(existsSync(freshDir)).toBe(true);
+  });
+
+  it("makes room for an upload the batch pre-check would otherwise refuse", async () => {
+    await scheduleSystemJobs();
+    await fillPastCap();
+
+    expect(await objectStorage.workspaceHeadroomBytes(MB / 2)).toBeGreaterThanOrEqual(MB / 2);
+    expect(existsSync(expiredDir)).toBe(false);
+    expect(existsSync(freshDir)).toBe(true);
+  });
+
+  it("refuses the write and deletes nothing once CLEANUP_INTERVAL_MINUTES is 0", async () => {
+    await scheduleSystemJobs();
+    (env as { CLEANUP_INTERVAL_MINUTES: number }).CLEANUP_INTERVAL_MINUTES = 0;
+    await scheduleSystemJobs();
+    await fillPastCap();
+    writeId = randomUUID();
+
+    await expect(
+      objectStorage.putObject(`uploads/${writeId}/in.bin`, Buffer.alloc(1024)),
+    ).rejects.toMatchObject({ statusCode: 503, code: "workspace-cap" });
+    expect(existsSync(expiredDir)).toBe(true);
   });
 });

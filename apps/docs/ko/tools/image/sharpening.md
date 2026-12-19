@@ -1,6 +1,6 @@
 ---
 description: "적응형, 언샤프 마스크 또는 하이패스 방식으로 이미지를 선명하게 하며, 선택적 노이즈 감소를 지원합니다."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 8f49728a6c6f
 ---
@@ -26,7 +26,7 @@ i18n_output_hash: 8f49728a6c6f
 | x1 | number | No | `2.0` | 적응형: 평탄/들쭉날쭉 임계값 (0 ~ 10) |
 | y2 | number | No | `12` | 적응형: 최대 평탄 선명화 (0 ~ 50) |
 | y3 | number | No | `20` | 적응형: 최대 들쭉날쭉 선명화 (0 ~ 50) |
-| amount | number | No | `100` | 언샤프 마스크: 선명화 강도 (0 ~ 1000) |
+| amount | number | No | `100` | 언샤프 마스크: 선명화 강도 (0 ~ 100000000) |
 | radius | number | No | `1.0` | 언샤프 마스크: 픽셀 단위 블러 반경 (0.1 ~ 5) |
 | threshold | number | No | `0` | 언샤프 마스크: 선명화를 적용할 최소 밝기 차이 (0 ~ 255) |
 | strength | number | No | `50` | 하이패스: 필터 강도 (0 ~ 100) |

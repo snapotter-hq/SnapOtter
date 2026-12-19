@@ -1,8 +1,9 @@
 ---
 description: "การครอปที่รับรู้วัตถุ ใบหน้า และเอนโทรปี ซึ่งจัดเฟรมภาพอย่างชาญฉลาดด้วย Sharp และการตรวจจับใบหน้าด้วย AI"
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: bc9863725e0d
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: e5c57b18fb17
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -15,7 +16,7 @@ i18n_output_hash: bc9863725e0d
 
 **การประมวลผล:** แบบอะซิงโครนัส (คืนค่า 202, สำรวจ `/api/v1/jobs/{jobId}/progress` เพื่อดูสถานะผ่าน SSE)
 
-**ชุดโมเดล:** `face-detection` (200-300 MB) - จำเป็นเฉพาะสำหรับโหมด `face` เท่านั้น
+**ชุดโมเดล:** `face-detection` (30-60 MB) - จำเป็นเฉพาะสำหรับโหมด `face` เท่านั้น
 
 ## Parameters {#parameters}
 
@@ -26,12 +27,12 @@ i18n_output_hash: bc9863725e0d
 | strategy | string | No | `"attention"` | กลยุทธ์สำหรับโหมด subject: `attention` หรือ `entropy` |
 | width | integer | No | - | ความกว้างเป้าหมายเป็นพิกเซล |
 | height | integer | No | - | ความสูงเป้าหมายเป็นพิกเซล |
-| padding | integer | No | `0` | เปอร์เซ็นต์ระยะขอบรอบวัตถุ (0-50) |
+| padding | integer | No | `0` | เปอร์เซ็นต์ระยะขอบรอบวัตถุ (0-50) ในโหมด `trim` คือระยะขอบที่คงไว้รอบเนื้อหาที่ตัดแล้ว โดยนำมาจากพิกเซลต้นฉบับ |
 | facePreset | string | No | `"head-shoulders"` | พรีเซ็ตการจัดเฟรมใบหน้า: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | ความไวในการตรวจจับใบหน้า (0-1) |
 | threshold | integer | No | `30` | เกณฑ์โหมด trim สำหรับการตรวจจับพื้นหลัง (0-255) |
 | padToSquare | boolean | No | `false` | เติมขอบผลลัพธ์ที่ตัดแล้วให้เป็นสี่เหลี่ยมจัตุรัส |
-| padColor | string | No | `"#ffffff"` | สีพื้นหลังสำหรับการเติมขอบ |
+| padColor | string | No | `"#ffffff"` | สีพื้นหลังสำหรับการเติมขอบ (`#rrggbb`) |
 | targetSize | integer | No | - | ขนาดเป้าหมายสำหรับผลลัพธ์ที่เติมขอบ (พิกเซล) |
 | quality | integer | No | - | คุณภาพผลลัพธ์ (1-100) |
 
@@ -90,7 +91,7 @@ data: {"phase":"processing","percent":50}
 ## Notes {#notes}
 
 - เครื่องมือนี้ใช้ factory `createToolRoute` พร้อม `executionHint: "long"` จึงคืนค่า 202 พร้อมความคืบหน้าผ่าน SSE
-- โหมด face จำเป็นต้องใช้ชุดโมเดล `face-detection` (200-300 MB)
+- โหมด face จำเป็นต้องใช้ชุดโมเดล `face-detection` (30-60 MB)
 - โหมด subject และ trim ทำงานได้โดยไม่ต้องใช้ชุดโมเดล AI ใดๆ
 - `facePreset` กำหนดว่าการครอปจะจัดเฟรมใบหน้าที่ตรวจพบกระชับเพียงใด: `closeup` กระชับที่สุด ส่วน `half-body` กว้างที่สุด
 - หากไม่ระบุความกว้าง/ความสูง จะใช้ค่าเริ่มต้น 1080x1080

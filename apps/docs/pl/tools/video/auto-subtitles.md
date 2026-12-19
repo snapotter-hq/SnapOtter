@@ -1,8 +1,9 @@
 ---
 description: "Generuj pliki napisów ze ścieżek dźwiękowych filmów za pomocą AI."
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 0f22e0c5dfe6
+i18n_output_hash: ba7fed5afce4
+i18n_hash_version: 2
 ---
 
 # Auto Subtitles {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- To narzędzie AI, które wymaga zainstalowania pakietu funkcji **transcription**. Jeśli pakiet nie jest zainstalowany, API zwraca `501 Feature Not Installed` z instrukcjami instalacji przez interfejs administratora.
+- To narzędzie AI, które wymaga zainstalowania pakietu funkcji **transcription**. Jeśli pakiet nie jest zainstalowany, API zwraca `409 Feature Not Installed` z instrukcjami instalacji przez interfejs administratora.
 - Opcja języka `auto` używa wbudowanego wykrywania języka whisper. Jawne wskazanie języka poprawia dokładność i szybkość.
 - SRT jest najszerzej obsługiwanym formatem napisów. VTT (WebVTT) to standard dla internetowych odtwarzaczy wideo.
 - Aktualizacje postępu są dostępne przez SSE pod `GET /api/v1/jobs/{jobId}/progress` do momentu zakończenia zadania.

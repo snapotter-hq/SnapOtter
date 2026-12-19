@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理用户、内置角色与自定义角色、权限、API 密钥、团队、会话以及审计日志。"
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: e2a9cc1d9929
+i18n_output_hash: ba484cf485b9
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ SnapOtter 提供三个内置角色、17 项细粒度权限，并支持带可选�
 
 默认管理员在首次登录时必须更改密码。
 
+### 密码规则 {#password-rules}
+
+全新安装接受任何非空密码，最长 1024 个字符。管理员可以在“设置 > 安全”下添加规则：最小长度，以及密码是否需要大写字母、小写字母、数字或特殊字符。每当设置或更改本地密码时，这些规则都会生效。
+
+在 2.4.0 之前就已有用户的安装会保留其原有的规则（至少 8 个字符，包含大写字母、小写字母和数字），管理员保存过的任何规则也保持不变。
+
 ### 身份验证提供方 {#authentication-providers}
 
 用户可以通过多种方式进行身份验证：
@@ -42,10 +48,10 @@ SnapOtter 提供三个内置角色、17 项细粒度权限，并支持带可选�
 
 ### 禁用身份验证 {#disabling-authentication}
 
-设置 `AUTH_ENABLED=false` 以完全禁用身份验证。在此模式下，所有请求都会使用一个带 `admin` 角色的合成匿名用户。无需登录。
+设置 `AUTH_ENABLED=false` 可完全禁用身份验证。在此模式下，每个请求都以合成匿名用户运行，其角色来自 `ANONYMOUS_ROLE`（默认 `admin`）。无登录实例是唯一的共享用户，因此无法区分访客。对于公开实例，请设置像 `user` 这样的受限角色：访客可以运行工具并在当前标签页中查看自己的运行进度，但共享文件库、已保存的流水线、计划任务、API 密钥、作业历史和作业取消会被保留，实例设置遵循该角色的权限。需要已保存的流水线、计划任务、API 密钥、作业历史或作业取消的人应启用身份验证。两种情况下都无需登录。
 
 ::: warning 
-禁用身份验证会向任何能访问该实例的人授予完整的管理员权限。仅在受信任的环境中使用。
+将 `ANONYMOUS_ROLE` 保留为 `admin` 会向任何能访问该实例的人授予完整的管理员权限。请仅在受信任的网络中使用。受限角色仍共享同一身份，无法区分访客；因此这些界面保持关闭。
 :::
 
 ## 内置角色 {#built-in-roles}
@@ -254,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`、`ROLE_UPDATED`、`ROLE_DELETED` | 角色 |
 | `API_KEY_CREATED`、`API_KEY_DELETED` | API 密钥 |
 | `SETTINGS_UPDATED`、`IP_ALLOWLIST_UPDATED` | 设置 |
-| `FILE_UPLOADED`、`FILE_DELETED` | 文件 |
+| `FILE_UPLOADED`、`FILE_DELETED`、`FILE_RESTORED` | 文件 |
 | `TOOL_EXECUTED` | 工具（选择性开启） |
 | `SCIM_USER_PROVISIONED`、`SCIM_USER_UPDATED`、`SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

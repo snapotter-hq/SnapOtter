@@ -1,6 +1,6 @@
 ---
 description: "Pas helderheid, contrast, verzadiging, temperatuur, tint en kanalen aan en pas kleureffecten toe."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 474c66398755
 ---
@@ -25,7 +25,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON-veld `sett
 | saturation | number | Nee | `0` | Kleurverzadiging (-100 tot 100) |
 | temperature | number | Nee | `0` | Witbalans: koel/blauw tot warm/oranje (-100 tot 100) |
 | tint | number | Nee | `0` | Tintverschuiving: groen naar magenta (-100 tot 100) |
-| hue | number | Nee | `0` | Kleurtoonrotatie in graden (-180 tot 180) |
+| hue | number | Nee | `0` | Kleurtoonrotatie in graden. Elk geheel getal wordt geaccepteerd en teruggebracht naar -180 tot 180. |
 | sharpness | number | Nee | `0` | Verscherpingssterkte (0 tot 100) |
 | red | number | Nee | `100` | Niveau van het rode kanaal (0 tot 200, 100 = ongewijzigd) |
 | green | number | Nee | `100` | Niveau van het groene kanaal (0 tot 200, 100 = ongewijzigd) |

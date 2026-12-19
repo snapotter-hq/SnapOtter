@@ -9,7 +9,8 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { pythonBin } from "../../helpers/python-gate.js";
 
-// The container runs the installer on Python 3.11 (arm64) or 3.12 (amd64).
+// The container runs the installer on Python 3.12 on both arches; 3.11 stays the
+// floor here so a dev box on the older interpreter still runs the suite.
 function pythonVersion(): [number, number] | null {
   if (!pythonBin) return null;
   const res = spawnSync(pythonBin, ["-c", "import sys; print(*sys.version_info[:2])"], {

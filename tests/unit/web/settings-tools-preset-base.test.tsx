@@ -28,13 +28,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
   return { ...actual, apiGet, apiPut };
 });
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { ToolsSection } from "@/components/settings/settings-dialog";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
@@ -143,6 +136,6 @@ describe("Settings > Tools: presets follow their base tool (#4624)", () => {
     await renderTools();
 
     const footer = screen.getByRole("button", { name: s.saveButton }).parentElement as HTMLElement;
-    expect(within(footer).getByText(format(s.disabledCountOne, { count: 1 }))).toBeInTheDocument();
+    expect(within(footer).getByText(format(s.disabledCount.one, { count: 1 }))).toBeInTheDocument();
   });
 });

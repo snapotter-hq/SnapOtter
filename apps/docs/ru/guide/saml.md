@@ -1,6 +1,6 @@
 ---
 description: "Настройте единый вход SAML 2.0 для SnapOtter. Пошаговые руководства для Okta, Azure AD / Entra ID, Google Workspace и других поставщиков удостоверений SAML."
-i18n_source_hash: 49babb70ce2d
+i18n_source_hash: 8d63b7255b4a
 i18n_provenance: human
 i18n_output_hash: 65ac679afb0d
 i18n_hash_version: 2
@@ -114,6 +114,10 @@ services:
 5. В разделе **Set up SnapOtter** скопируйте **Login URL**.
 6. Задайте `SAML_IDP_SSO_URL` равным Login URL, а `SAML_IDP_CERTIFICATE` равным содержимому скачанного сертификата.
 7. Назначьте пользователей или группы приложению в разделе **Users and groups**.
+
+::: tip Бесплатная альтернатива OIDC
+SAML с Entra ID требует корпоративной лицензии, но обычный единый вход (SSO) через OIDC с Entra ID бесплатен. Если вам нужен только вход через Entra ID, а сам SAML не нужен, используйте [Azure AD / Entra ID](/ru/guide/oidc#azure-ad-entra-id) в руководстве по OIDC.
+:::
 
 ### Google Workspace {#google-workspace}
 

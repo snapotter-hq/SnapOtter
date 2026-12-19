@@ -5,18 +5,36 @@
  * default job options (retry policy, TTL-based cleanup).
  */
 import { Queue } from "bullmq";
+import type Redis from "ioredis";
 import { logger } from "../lib/logger.js";
-import { createBullMQConnection } from "./connection.js";
-import { POOLS, type Pool, queueName, type ToolJobData, type ToolJobResult } from "./types.js";
+import { createRedisConnection } from "./connection.js";
+import {
+  POOLS,
+  type Pool,
+  queueName,
+  scheduledRunsQueueName,
+  type ToolJobData,
+  type ToolJobResult,
+} from "./types.js";
 
 const queues = new Map<Pool, Queue<ToolJobData, ToolJobResult>>();
+let queueConnection: Redis | null = null;
+
+function getQueueConnection(): Redis {
+  if (!queueConnection) {
+    queueConnection = createRedisConnection("queues");
+  }
+  return queueConnection;
+}
 
 /** Get (or lazily create) the BullMQ Queue for a pool. */
 export function getQueue(pool: Pool): Queue<ToolJobData, ToolJobResult> {
   let q = queues.get(pool);
   if (!q) {
+    // BullMQ Queue only runs non-blocking commands, so all pools share one
+    // ioredis connection instead of opening five idle sockets (#2707).
     q = new Queue<ToolJobData, ToolJobResult>(queueName(pool), {
-      connection: createBullMQConnection(),
+      connection: getQueueConnection(),
       defaultJobOptions: {
         attempts: pool === "ai" ? 1 : 2,
         backoff: { type: "exponential", delay: 1000 },
@@ -32,11 +50,53 @@ export function getQueue(pool: Pool): Queue<ToolJobData, ToolJobResult> {
   return q;
 }
 
+let scheduledRunsQueue: Queue | null = null;
+
+/** Get (or lazily create) the queue that carries scheduled pipeline runs. */
+export function getScheduledRunsQueue(): Queue {
+  if (!scheduledRunsQueue) {
+    scheduledRunsQueue = new Queue(scheduledRunsQueueName(), {
+      connection: getQueueConnection(),
+      // The runner records its own outcome on the schedule row, so a retry
+      // would only re-scan the folder.
+      defaultJobOptions: {
+        attempts: 1,
+        removeOnComplete: { age: 3600, count: 1000 },
+        removeOnFail: { age: 24 * 3600, count: 1000 },
+      },
+    });
+    scheduledRunsQueue.on("error", (err) => {
+      logger.error({ err }, `[queue] ${scheduledRunsQueueName()} error`);
+    });
+  }
+  return scheduledRunsQueue;
+}
+
 /** Close all queue connections. */
 export async function closeQueues(): Promise<void> {
-  const entries = [...queues.values()];
+  const entries: Queue[] = [...queues.values()];
   queues.clear();
+  if (scheduledRunsQueue) {
+    entries.push(scheduledRunsQueue);
+    scheduledRunsQueue = null;
+  }
   await Promise.all(entries.map((q) => q.close()));
+  if (queueConnection) {
+    const conn = queueConnection;
+    queueConnection = null;
+    await conn.quit().catch(() => {});
+    conn.disconnect?.();
+    if (conn.status !== "end" && typeof conn.once === "function") {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 100);
+        timer.unref?.();
+        conn.once("end", () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+  }
 }
 
 /**
@@ -118,4 +178,57 @@ export async function perPoolHealth(): Promise<
     Pool,
     { active: number; waiting: number; failed: number; oldestWaitingMs: number | null }
   >;
+}
+
+/**
+ * How many waiting jobs a position lookup scans. A deeper backlog only needs
+ * the fact that the job is queued, not an exact spot in it.
+ */
+const QUEUE_POSITION_SCAN_LIMIT = 1000;
+
+/** 1-based place in a waiting list, or null when the job isn't in this page. */
+export function positionInWaiting(
+  waitingIds: ReadonlyArray<string | undefined>,
+  jobId: string,
+): number | null {
+  const index = waitingIds.indexOf(jobId);
+  return index === -1 ? null : index + 1;
+}
+
+/**
+ * Our queue connections retry forever (maxRetriesPerRequest: null), so a
+ * progress replay must not wait on Redis indefinitely just to place a job.
+ */
+const QUEUE_POSITION_TIMEOUT_MS = 2_000;
+
+/**
+ * Position of a still-waiting job in its pool's queue, 1 meaning next. Null
+ * when the job isn't waiting (it is active, finished, or past the scan limit)
+ * or the lookup failed or timed out; the caller still knows it is queued from
+ * its row.
+ */
+export async function queuePositionFor(pool: Pool, jobId: string): Promise<number | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), QUEUE_POSITION_TIMEOUT_MS);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([
+      getQueue(pool)
+        .getWaiting(0, QUEUE_POSITION_SCAN_LIMIT - 1)
+        .then((waiting) =>
+          positionInWaiting(
+            waiting.map((job) => job.id),
+            jobId,
+          ),
+        ),
+      timeout,
+    ]);
+  } catch (err) {
+    logger.warn({ err, pool, jobId }, "[queue] position lookup failed");
+    return null;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }

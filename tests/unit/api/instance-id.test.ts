@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const store = vi.hoisted(() => ({ rows: new Map<string, string>() }));
+const store = vi.hoisted(() => ({
+  rows: new Map<string, string>(),
+  /**
+   * Set to simulate the losing replica: by the time its insert lands another
+   * replica's row is already there, so the conflict clause must leave it and
+   * the caller must read the winner's value back.
+   */
+  raceWinner: undefined as { key: string; value: string } | undefined,
+}));
 
 vi.mock("drizzle-orm", () => ({
   eq: (col: unknown, val: unknown) => ({ op: "eq", col, val }),
@@ -10,16 +18,29 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
   db: {
     select: () => ({
       from: () => ({
-        where: async (pred: { val: string }) => {
-          const value = store.rows.get(pred.val);
-          return value === undefined ? [] : [{ key: pred.val, value }];
+        where: () => {
+          const rows = () => {
+            const value = store.rows.get("instance_id");
+            return value === undefined ? [] : [{ key: "instance_id", value }];
+          };
+          return {
+            limit: async () => rows(),
+          };
         },
       }),
     }),
     insert: () => ({
-      values: async (row: { key: string; value: string }) => {
-        store.rows.set(row.key, row.value);
-      },
+      values: (row: { key: string; value: string }) => ({
+        onConflictDoNothing: async () => {
+          const winner = store.raceWinner;
+          if (winner && winner.key === row.key) {
+            store.raceWinner = undefined;
+            store.rows.set(winner.key, winner.value);
+            return;
+          }
+          store.rows.set(row.key, row.value);
+        },
+      }),
     }),
   },
   schema: { settings: { key: "settings.key", value: "settings.value" } },
@@ -33,6 +54,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 
 beforeEach(() => {
   store.rows.clear();
+  store.raceWinner = undefined;
   vi.spyOn(logger, "warn").mockImplementation(() => {});
 });
 
@@ -77,5 +99,22 @@ describe("ensureInstanceId", () => {
     const id = await ensureInstanceId("");
     expect(id).toMatch(UUID_V4);
     expect(store.rows.get("instance_id")).toBe(id);
+  });
+
+  it("adopts the id a concurrent replica stored instead of crashing on the duplicate key (#4500)", async () => {
+    store.raceWinner = { key: "instance_id", value: "winner-id" };
+
+    expect(await ensureInstanceId("")).toBe("winner-id");
+    expect(store.rows.get("instance_id")).toBe("winner-id");
+  });
+
+  it("keeps the winner's id and warns when a concurrent replica won with a different id (#4500)", async () => {
+    store.raceWinner = { key: "instance_id", value: "winner-id" };
+
+    expect(await ensureInstanceId(SEED_ID)).toBe("winner-id");
+    expect(logger.warn).toHaveBeenCalledWith(
+      { storedId: "winner-id", seed: SEED_ID },
+      "SNAPOTTER_INSTANCE_ID differs from the instance id already stored; keeping the stored id",
+    );
   });
 });

@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ImageToBase64Results } from "@/components/tools/image-to-base64-results";
 import { useBase64Store } from "@/stores/base64-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const RESULT = {
   filename: "otter.png",
@@ -32,8 +33,8 @@ describe("image-to-base64 copy button on insecure contexts", () => {
 
   beforeEach(() => {
     // The component looks results up by the selected file's entry id, so the
-    // file store needs an entry for it. jsdom has no URL.createObjectURL.
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:otter" }));
+    // file store needs an entry for it.
+    stubBlobUrls({ createObjectURL: () => "blob:otter" });
     useFileStore.getState().addFiles([new File(["png"], "otter.png", { type: "image/png" })]);
     useBase64Store.setState({
       results: [{ ...RESULT, entryId: useFileStore.getState().entries[0].id }],

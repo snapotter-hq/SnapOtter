@@ -1,13 +1,13 @@
 ---
-description: "Kombinera flera bilder till rutnätscollage med 25+ mallar, justerbara mellanrum och hörn samt panorering och zoom per cell."
+description: "Kombinera flera bilder till rutnätscollage med många mallar, justerbara mellanrum och hörn samt panorering och zoom per cell."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: 8f2a14aa47e4
+i18n_output_hash: 4e2008e6fd2d
 ---
 
 # Collage & Rutnät {#collage-grid}
 
-Kombinera flera bilder till snygga rutnätscollage med 25+ mallar. Stöder layouter för 2-9 bilder med anpassningsbart mellanrum, hörnradie, bakgrundsfärg och kontroller för panorering/zoom per cell.
+Kombinera flera bilder till snygga rutnätscollage med många mallar. Stöder layouter för 2-9 bilder med anpassningsbart mellanrum, hörnradie, bakgrundsfärg och kontroller för panorering/zoom per cell.
 
 ## API-slutpunkt {#api-endpoint}
 

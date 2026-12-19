@@ -12,7 +12,7 @@ Seam carving resize that intelligently removes or adds pixels along paths of lea
 
 **Processing:** Asynchronous (returns 202, poll `/api/v1/jobs/{jobId}/progress` for status via SSE)
 
-**Model bundle:** None required for basic operation. Face protection uses the `face-detection` bundle (200-300 MB) if enabled.
+**Model bundle:** None required for basic operation. Face protection uses the `face-detection` bundle (30-60 MB) if enabled.
 
 ## Parameters {#parameters}
 

@@ -10,10 +10,14 @@ import {
   dropOrphanedForkDatabases,
   dropOrphanedForkRoles,
   dropRunLeftovers,
+  dropStaleRunLeftovers,
   forkDatabaseName,
   forkDatabaseOwner,
   forkRoleName,
   forkRoleOwner,
+  newRunId,
+  runStartTime,
+  STALE_RUN_AGE_MS,
 } from "../../setup/fork-db.js";
 import { forkDirOwner } from "../../setup/fork-dir.js";
 
@@ -31,6 +35,7 @@ import { forkDirOwner } from "../../setup/fork-dir.js";
 
 const baseUrl = process.env.TEST_PG_BASE_URL as string;
 const runId = process.env.TEST_RUN_ID as string;
+const runtimeRole = process.env.TEST_RUNTIME_ROLE as string;
 const ownDb = new URL(process.env.TEST_PRIVILEGED_DATABASE_URL as string).pathname.slice(1);
 
 /** A pid that just exited, so nothing can own a database or role named after it. */
@@ -164,8 +169,6 @@ describe("per-file database cleanup (#1277)", () => {
  * last files' databases, which only a later sweep of the same run would clear.
  */
 describe("per-file login role cleanup (#1315)", () => {
-  const runtimeRole = process.env.TEST_RUNTIME_ROLE as string;
-
   async function adminQuery<T extends pg.QueryResultRow>(sql: string, params: unknown[] = []) {
     const admin = new pg.Client({ connectionString: baseUrl });
     await admin.connect();
@@ -253,6 +256,122 @@ describe("per-file login role cleanup (#1315)", () => {
     } finally {
       for (const name of [otherRunDb, db, liveDb]) await dropForkDatabase(baseUrl, name);
       for (const name of [role, liveRole]) await adminQuery(`DROP ROLE IF EXISTS ${name}`);
+    }
+  });
+});
+
+/**
+ * #1369. A run killed before teardown never reaches its own sweeps, and no
+ * later run shares its id, so its last files' databases and roles stayed on a
+ * TEST_DATABASE_URL server forever. Startup now drops another run's per-file
+ * objects once the start time in its run id says it is older than any live run
+ * can be. Pids are deliberately not consulted: another run's pids may live in
+ * another pid namespace.
+ */
+describe("stale run cleanup (#1369)", () => {
+  const ownRole = decodeURIComponent(new URL(process.env.DATABASE_URL as string).username);
+
+  async function adminQuery<T extends pg.QueryResultRow>(sql: string, params: unknown[] = []) {
+    const admin = new pg.Client({ connectionString: baseUrl });
+    await admin.connect();
+    try {
+      return (await admin.query<T>(sql, params)).rows;
+    } finally {
+      await admin.end();
+    }
+  }
+
+  const roleExists = async (name: string) =>
+    (await adminQuery("SELECT 1 FROM pg_roles WHERE rolname = $1", [name])).length > 0;
+  const dbExists = async (name: string) =>
+    (await adminQuery("SELECT 1 FROM pg_database WHERE datname = $1", [name])).length > 0;
+
+  /** A run that started long enough ago that no live run could be it. */
+  const staleRunId = () => newRunId(Date.now() - STALE_RUN_AGE_MS - 60_000);
+
+  async function createRunObjects(run: string, pid: number) {
+    const db = forkDatabaseName(run, pid);
+    const role = forkRoleName(runtimeRole, run, pid);
+    await adminQuery(`CREATE DATABASE ${db}`);
+    await adminQuery(`CREATE ROLE ${role} LOGIN IN ROLE ${runtimeRole}`);
+    return { db, role };
+  }
+
+  async function dropRunObjects(objects: Array<{ db: string; role: string }>) {
+    for (const { db } of objects) await dropForkDatabase(baseUrl, db);
+    for (const { role } of objects) await adminQuery(`DROP ROLE IF EXISTS ${role}`);
+  }
+
+  it("gives this run's id a start time", () => {
+    // Without it a later run can never tell this run's leftovers from a live
+    // run's, which is the whole gap #1369 is about.
+    expect(runStartTime(runId)).not.toBeNull();
+  });
+
+  it("drops an old run's databases and roles and keeps a young run's", async () => {
+    const stale = await createRunObjects(staleRunId(), deadPid());
+    const young = await createRunObjects(newRunId(), deadPid());
+    try {
+      const swept = await dropStaleRunLeftovers(baseUrl, runtimeRole, runId);
+      expect(swept.failed).toEqual([]);
+      expect(swept.databases).toContain(stale.db);
+      expect(swept.roles).toContain(stale.role);
+      expect(await dbExists(stale.db)).toBe(false);
+      expect(await roleExists(stale.role)).toBe(false);
+      expect(await dbExists(young.db)).toBe(true);
+      expect(await roleExists(young.role)).toBe(true);
+      // The reaper must never touch the run that is asking.
+      expect(await dbExists(ownDb)).toBe(true);
+      expect(await roleExists(ownRole)).toBe(true);
+    } finally {
+      await dropRunObjects([stale, young]);
+    }
+  });
+
+  it("ages a run by its id, never by whether its pid is alive", async () => {
+    // The other run's pids can belong to another pid namespace, so "not
+    // running here" says nothing. The stale run here "owns" this live pid and
+    // still goes; the young run's owner just exited and still stays.
+    const stale = await createRunObjects(staleRunId(), process.pid);
+    const young = await createRunObjects(newRunId(), deadPid());
+    try {
+      await dropStaleRunLeftovers(baseUrl, runtimeRole, runId);
+      expect(await dbExists(stale.db)).toBe(false);
+      expect(await roleExists(stale.role)).toBe(false);
+      expect(await dbExists(young.db)).toBe(true);
+      expect(await roleExists(young.role)).toBe(true);
+    } finally {
+      await dropRunObjects([stale, young]);
+    }
+  });
+
+  it("leaves a run id without a start time in place, and reports it", async () => {
+    // Ids minted before #1369 carry no timestamp, so their age can't be
+    // checked. Dropping on a pid guess is exactly what the per-file sweeps
+    // must not do, so these are named instead of guessed at.
+    const legacy = await createRunObjects(otherRunId(), deadPid());
+    try {
+      const swept = await dropStaleRunLeftovers(baseUrl, runtimeRole, runId);
+      expect(swept.skipped).toContain(legacy.db);
+      expect(swept.skipped).toContain(legacy.role);
+      expect(await dbExists(legacy.db)).toBe(true);
+      expect(await roleExists(legacy.role)).toBe(true);
+    } finally {
+      await dropRunObjects([legacy]);
+    }
+  });
+
+  it("leaves pre-#1315 pid-only roles alone, and reports them", async () => {
+    // Before #1315 a file's role was `<runtimeRole>_<pid>`, with no run id.
+    // Nothing can age it, so it is named for the operator instead.
+    const legacy = `${runtimeRole}_${deadPid()}`;
+    await adminQuery(`CREATE ROLE ${legacy} LOGIN IN ROLE ${runtimeRole}`);
+    try {
+      const swept = await dropStaleRunLeftovers(baseUrl, runtimeRole, runId);
+      expect(swept.skipped).toContain(legacy);
+      expect(await roleExists(legacy)).toBe(true);
+    } finally {
+      await adminQuery(`DROP ROLE IF EXISTS ${legacy}`);
     }
   });
 });

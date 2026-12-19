@@ -9,7 +9,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared/i18n/en.js";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 // The jsdom env here has no working localStorage; the provider reads the
@@ -424,5 +424,49 @@ describe("the username shown and offered (#2317)", () => {
     await fillAndSubmit();
 
     expect(screen.getByLabelText(en.changePassword.usernameLabel)).toHaveValue("admin");
+  });
+});
+
+describe("a repeated copy restarts the message timer (#5492)", () => {
+  const originalClipboard = navigator.clipboard;
+  const writeText = vi.fn(async () => {});
+
+  beforeEach(() => {
+    Object.assign(navigator, { clipboard: { writeText } });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"], shouldAdvanceTime: true });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.assign(navigator, { clipboard: originalClipboard });
+    writeText.mockClear();
+  });
+
+  it("keeps the message up past the first click's reset", async () => {
+    render(
+      <I18nProvider>
+        <ChangePasswordPage />
+      </I18nProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.changePassword.generateForMeButton }));
+    const copyButton = screen.getByRole("button", { name: en.common.copy });
+    await act(async () => {
+      fireEvent.click(copyButton);
+    });
+    expect(copyButton).toHaveTextContent(en.common.copied);
+
+    await act(async () => {
+      vi.advanceTimersByTime(1500);
+    });
+    await act(async () => {
+      fireEvent.click(copyButton);
+    });
+
+    // The first click's 2 s timer is due 500 ms after the repeat click.
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    expect(copyButton).toHaveTextContent(en.common.copied);
+    expect(screen.getByRole("status")).toBeInTheDocument();
   });
 });

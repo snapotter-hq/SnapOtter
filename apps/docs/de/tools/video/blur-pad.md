@@ -1,8 +1,9 @@
 ---
 description: "Balken mit einer unscharfen Kopie des Videos füllen."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: ab60a31f1681
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 0248b342fd3c
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Höhere Weichzeichnen-Werte erzeugen einen weicheren, abstrakteren Hintergrund. Niedrigere Werte lassen mehr Details sichtbar.
-- Wenn das Video bereits dem Zielseitenverhältnis entspricht, wird die Datei unverändert zurückgegeben.
+- Wenn die Quelle bereits dem Zielverhältnis entspricht, gibt es keine Balken zu füllen und die Ausgabe behält die Abmessungen der Quelle.
 - Für einfarbige Auffüllung verwenden Sie stattdessen das Tool Aspect Pad.

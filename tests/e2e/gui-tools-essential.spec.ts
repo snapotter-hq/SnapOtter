@@ -43,8 +43,9 @@ test.describe("GUI Essential Tools", () => {
       await expect(page.getByRole("button", { name: "50%" })).toBeVisible();
       await expect(page.getByRole("button", { name: "75%" })).toBeVisible();
 
-      // Switch to Presets tab
-      await page.getByText("Presets").click();
+      // Switch to Presets tab. Scoped to the settings form: the saved-presets
+      // bar above every tool's settings is also titled "Presets" (#6254).
+      await page.locator("form").getByRole("button", { name: "Presets", exact: true }).click();
       await expect(page.getByText("Instagram").first()).toBeVisible();
 
       // Switch back to Custom Size
@@ -578,8 +579,7 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; switch to Quality mode first
-      await page.getByRole("button", { name: "Quality" }).click();
+      // Quality is the default, so the slider is showing on arrival.
       await expect(page.locator("#compress-quality")).toBeVisible();
       await expect(page.getByText("Smallest file")).toBeVisible();
       await expect(page.getByText("Best quality")).toBeVisible();
@@ -597,8 +597,7 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; switch to Quality mode first
-      await page.getByRole("button", { name: "Quality" }).click();
+      // Quality is the default, so the slider is interactive on arrival.
       const slider = page.locator("#compress-quality");
       await expect(slider).toBeVisible();
       await expect(slider).toHaveAttribute("type", "range");
@@ -623,16 +622,16 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; verify its input is visible
-      await expect(page.locator("#compress-target-size")).toBeVisible();
-
-      // Switch to Quality
-      await page.getByRole("button", { name: "Quality" }).click();
+      // Quality is the default, so its slider is visible.
       await expect(page.locator("#compress-quality")).toBeVisible();
 
-      // Switch back to Target Size
+      // Switch to Target Size
       await page.getByRole("button", { name: "Target Size" }).click();
       await expect(page.locator("#compress-target-size")).toBeVisible();
+
+      // Switch back to Quality
+      await page.getByRole("button", { name: "Quality" }).click();
+      await expect(page.locator("#compress-quality")).toBeVisible();
     });
 
     test("submit disabled without file, enabled with file in quality mode", async ({
@@ -644,8 +643,7 @@ test.describe("GUI Essential Tools", () => {
       await expect(page.getByTestId("compress-submit")).toHaveCount(0);
 
       await uploadTestImage(page);
-      // Default mode is Target Size (requires a value), switch to Quality mode
-      await page.getByRole("button", { name: "Quality" }).click();
+      // Quality is the default, so the loaded file can be compressed immediately.
       await expect(page.getByTestId("compress-submit")).toBeEnabled();
     });
 
@@ -655,8 +653,6 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; switch to Quality mode so submit is enabled
-      await page.getByRole("button", { name: "Quality" }).click();
       await page.getByTestId("compress-submit").click();
       await waitForProcessing(page);
 
@@ -754,8 +750,6 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; switch to Quality mode so submit is enabled
-      await page.getByRole("button", { name: "Quality" }).click();
       await page.getByTestId("compress-submit").click();
       await waitForProcessing(page);
 
@@ -822,8 +816,6 @@ test.describe("GUI Essential Tools", () => {
       await page.goto("/image/compress");
       await uploadTestImage(page);
 
-      // Default mode is Target Size; switch to Quality mode so submit is enabled
-      await page.getByRole("button", { name: "Quality" }).click();
       await page.getByTestId("compress-submit").click();
       await waitForProcessing(page);
 

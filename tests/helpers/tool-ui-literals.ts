@@ -21,11 +21,25 @@ import ts from "typescript";
  * as a member, `store.setError(...)`) or to confirm()/alert(), which reaches
  * the screen through state or a native dialog.
  *
+ * Two shapes that used to be invisible (#1253) are now followed, because both
+ * hid real hardcoded copy in files this scan covers:
+ *
+ * - A string returned from a same-file function and rendered through its call
+ *   site (`{formatTimeRemaining(ms)}`, or a local assigned from that call).
+ *   The walk descends into the function's own `return` expressions, skipping
+ *   nested functions, so `return "~1 minute left"` is reported where it is
+ *   written.
+ * - A string indexed out of a same-file `const X = ["..."]` array and rendered
+ *   (`{PROGRESS_MESSAGES[i]}`), including when the element access feeds a local.
+ *
  * Known limits: a literal that travels through two locals before rendering,
  * object keys used as display text (`Object.keys(PRESETS)`), a message thrown
- * or rejected as `new Error("...")` and shown later via `err.message`, and
- * strings built in .ts files are still invisible here. Those have to be caught
- * by review.
+ * or rejected as `new Error("...")` and shown later via `err.message`, strings
+ * built in .ts files, a helper's return value passed as an argument to
+ * another call (`format("{x}", { x: label(n) })`), strings returned from
+ * imported functions, and arrays read through a method (`.at(i)`, `.find()`)
+ * instead of an element access are still invisible here. Those have to be
+ * caught by review.
  */
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -76,24 +90,43 @@ function skip(s: string): boolean {
 }
 
 /**
- * Template arguments of the two i18n composition helpers. `format(template,
- * values)` substitutes into argument 0; `plural(count, one, other)` picks
- * between arguments 1 and 2. A literal in one of those slots renders verbatim,
- * so it has to be reported: this sweep made both helpers the standard way to
- * build a sentence that carries an expression.
+ * Template arguments of the i18n composition helpers. `format(template,
+ * values)` substitutes into argument 0; `plural(count, forms, locale)` picks a
+ * form from the `{ one, few, many, other }` object in argument 1. A literal in
+ * one of those slots renders verbatim, so it has to be reported: this sweep
+ * made both helpers the standard way to build a sentence that carries an
+ * expression.
  */
 function isComposedTemplateArgument(call: ts.CallExpression, arg: ts.Node): boolean {
   if (!ts.isIdentifier(call.expression)) return false;
   const index = call.arguments.indexOf(arg as ts.Expression);
   if (call.expression.text === "format") return index === 0;
-  if (call.expression.text === "plural") return index === 1 || index === 2;
+  if (call.expression.text === "plural") return index === 1;
   return false;
+}
+
+/** `plural(count, { one: "…", other: "…" }, locale)`: the inline forms object. */
+function isPluralFormsObject(node: ts.Node): boolean {
+  if (!ts.isObjectLiteralExpression(node)) return false;
+  const call = node.parent;
+  return (
+    !!call &&
+    ts.isCallExpression(call) &&
+    ts.isIdentifier(call.expression) &&
+    call.expression.text === "plural" &&
+    call.arguments[1] === node
+  );
 }
 
 /** Parent hops that keep a literal on its way to being rendered verbatim. */
 function transparentParent(cur: ts.Node, parent: ts.Node): ts.Node | null {
   if (ts.isParenthesizedExpression(parent)) return parent;
   if (ts.isTemplateSpan(parent) || ts.isTemplateExpression(parent)) return parent;
+  if (ts.isPropertyAssignment(parent)) {
+    const object = parent.parent;
+    return ts.isObjectLiteralExpression(object) && isPluralFormsObject(object) ? parent : null;
+  }
+  if (ts.isObjectLiteralExpression(parent)) return isPluralFormsObject(parent) ? parent : null;
   if (ts.isCallExpression(parent)) return isComposedTemplateArgument(parent, cur) ? parent : null;
   if (ts.isConditionalExpression(parent)) return parent.condition === cur ? null : parent;
   if (ts.isBinaryExpression(parent)) {
@@ -334,6 +367,53 @@ function relativeToRepo(file: string): string {
   return rel.startsWith("..") ? file : rel;
 }
 
+/** A same-file function with a body the scan can read its `return`s from. */
+type BodyFunction = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction;
+
+/**
+ * Same-file functions a rendered call can resolve into, keyed by the name the
+ * call site uses. Only `function` declarations and `const f = () => ...` /
+ * `const f = function () { ... }` are indexed: those are the shapes a helper
+ * takes in this app, and an imported helper is out of reach for a file-local
+ * scan anyway.
+ */
+function returningFunctions(sf: ts.SourceFile): Map<string, BodyFunction[]> {
+  const found = new Map<string, BodyFunction[]>();
+  const add = (name: string, fn: BodyFunction) => {
+    const list = found.get(name) ?? [];
+    list.push(fn);
+    found.set(name, list);
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionDeclaration(node) && node.name) add(node.name.text, node);
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
+    ) {
+      add(node.name.text, node.initializer);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+/** The expressions a function can return, excluding nested function bodies. */
+function returnedExpressions(fn: BodyFunction): ts.Expression[] {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found: ts.Expression[] = [];
+  const visit = (node: ts.Node) => {
+    if (node !== fn.body && ts.isFunctionLike(node)) return;
+    if (ts.isReturnStatement(node) && node.expression) found.push(node.expression);
+    ts.forEachChild(node, visit);
+  };
+  visit(fn.body);
+  return found;
+}
+
 function scanDirectory(dir: string, hits: LiteralHit[]): void {
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
     a.name.localeCompare(b.name),
@@ -358,16 +438,55 @@ function scanDirectory(dir: string, hits: LiteralHit[]): void {
       seen.add(key);
       hits.push({ file: display, line, kind, text: t });
     };
+    const helpers = returningFunctions(sf);
+
+    /**
+     * The strings `source` can render. Beyond literals that flow to it, this
+     * descends where a literal-only walk stopped: into the return expressions
+     * of a same-file helper the source calls, and into the elements of a
+     * same-file array literal the source indexes (#1253). `trail` breaks
+     * recursion through helpers that call themselves or each other.
+     */
+    const expandValue = (source: ts.Node, kind: string, trail: Set<ts.Node>): void => {
+      const visit = (node: ts.Node) => {
+        const text = literalText(node);
+        if (text != null) {
+          if (flowsTo(node, source)) add(kind, node.getStart(), text);
+        } else if (flowsTo(node, source)) {
+          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+            expandHelper(node.expression.text, trail);
+          } else if (ts.isElementAccessExpression(node) && ts.isIdentifier(node.expression)) {
+            expandArrayElements(node.expression, trail);
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+    };
+
+    /** Strings returned by a same-file helper the rendered value calls. */
+    const expandHelper = (name: string, trail: Set<ts.Node>): void => {
+      for (const fn of helpers.get(name) ?? []) {
+        if (trail.has(fn)) continue;
+        trail.add(fn);
+        for (const expr of returnedExpressions(fn)) expandValue(expr, "HELPER", trail);
+        trail.delete(fn);
+      }
+    };
+
+    /** Strings held in a same-file array literal the rendered value indexes. */
+    const expandArrayElements = (id: ts.Identifier, trail: Set<ts.Node>): void => {
+      for (const source of resolveLocalSources(id)) {
+        if (!ts.isArrayLiteralExpression(source) || trail.has(source)) continue;
+        trail.add(source);
+        for (const element of source.elements) expandValue(element, "ARRAY", trail);
+        trail.delete(source);
+      }
+    };
+
     /** Literals inside a local's initializer that the local renders verbatim. */
     const addViaLocal = (id: ts.Identifier) => {
-      for (const source of resolveLocalSources(id)) {
-        const visit = (node: ts.Node) => {
-          const text = literalText(node);
-          if (text != null && flowsTo(node, source)) add("LOCAL", node.getStart(), text);
-          ts.forEachChild(node, visit);
-        };
-        visit(source);
-      }
+      for (const source of resolveLocalSources(id)) expandValue(source, "LOCAL", new Set());
     };
     const walk = (node: ts.Node) => {
       if (ts.isJsxText(node)) add("TEXT", node.getStart(), node.text);
@@ -388,6 +507,11 @@ function scanDirectory(dir: string, hits: LiteralHit[]): void {
         } else if (isMessageSinkArgument(node)) add("SINK", node.getStart(), text);
       } else if (ts.isIdentifier(node) && (isRenderedString(node) || isUserFacingAttrExpr(node))) {
         addViaLocal(node);
+      } else if (
+        (ts.isCallExpression(node) || ts.isElementAccessExpression(node)) &&
+        (isRenderedString(node) || isUserFacingAttrExpr(node))
+      ) {
+        expandValue(node, "EXPR", new Set());
       }
       ts.forEachChild(node, walk);
     };

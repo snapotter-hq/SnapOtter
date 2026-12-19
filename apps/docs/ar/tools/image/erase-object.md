@@ -1,8 +1,9 @@
 ---
 description: "إزالة الكائنات غير المرغوبة من الصور بالطلاء التصحيحي بالذكاء الاصطناعي (LaMa)، بتوجيه من قناع للمنطقة المراد محوها."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: be557633a7a0
+i18n_output_hash: 47ff980bd198
+i18n_hash_version: 2
 ---
 
 # Object Eraser {#object-eraser}
@@ -25,6 +26,7 @@ i18n_output_hash: be557633a7a0
 | mask | file | Yes | - | صورة القناع (الأبيض = المنطقة المراد محوها، الأسود = الاحتفاظ). يجب رفعها باسم الحقل `mask` |
 | format | string | No | `"auto"` | صيغة الإخراج: `auto`، `png`، `jpg`، `jpeg`، `webp`، `tiff`، `gif`، `avif`، `heic`، `heif`، `jxl` |
 | quality | integer | No | `95` | جودة الإخراج (1-100) |
+| qualityMode | string | No | `"fast"` | يستخدم `fast` نموذج LaMa. يستخدم `hq` الطلاء التصحيحي بـ Stable Diffusion 1.5 ويتطلب حزمة `inpaint-hq` (5-7 غيغابايت) |
 
 ## Example Request {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - يتطلب تثبيت حزمة النموذج `object-eraser-colorize` (1-2 غيغابايت).
 - يجب أن يكون القناع بالأبعاد نفسها للصورة المصدر. البكسلات البيضاء تشير إلى المناطق المراد محوها؛ يملؤها الذكاء الاصطناعي بمحتوى معقول.
-- يستخدم LaMa (Large Mask Inpainting) لإزالة الكائنات بجودة عالية.
+- يستخدم LaMa (Large Mask Inpainting) افتراضيًا.
+- يملأ `qualityMode=hq` المنطقة المقنَّعة أولًا من محيطها، ثم يحسّنها بالطلاء التصحيحي بـ Stable Diffusion 1.5. من دون حزمة `inpaint-hq` يرد بـ `409` مع `code: "FEATURE_NOT_INSTALLED"`. وعلى مضيف بمعالج فقط لا يتّسع حدّ ذاكرته للنموذج، يرد بـ `422` قبل التشغيل. إعدادات النموذج هي متغيرات [`SD15_INPAINT_*`](/ar/guide/configuration#env-sd15-inpaint-dir).
 - لصيغ الإخراج غير القابلة للمعاينة في المتصفح، تُولَّد معاينة WebP إلى جانب الإخراج الرئيسي.
 - يدعم صيغ الإدخال HEIC/HEIF وRAW وTGA وPSD وEXR وHDR عبر فكّ الشفرة التلقائي.

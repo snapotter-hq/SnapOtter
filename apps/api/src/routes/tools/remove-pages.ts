@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { qpdfPageCount, qpdfPagesSpecUnchecked } from "@snapotter/doc-engine";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { compressPageRuns, parsePageSpec } from "../../lib/page-spec.js";
@@ -9,7 +10,7 @@ import { createToolRoute } from "../tool-factory.js";
 
 const rangeField = z
   .string()
-  .max(200)
+  .max(MAX_PAGE_SPEC_LENGTH)
   .regex(/^[0-9rz][0-9rz,-]*$/i, "Invalid page range");
 
 const CANNOT_REMOVE_ALL_PAGES = "CANNOT_REMOVE_ALL_PAGES";

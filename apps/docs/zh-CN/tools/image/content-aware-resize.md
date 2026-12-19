@@ -1,8 +1,9 @@
 ---
 description: "基于接缝裁剪的缩放，沿低重要性路径增删像素，以保留关键内容和人脸。"
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 2bc515137f68
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 65c6279fa7e8
+i18n_hash_version: 2
 ---
 
 # 内容感知缩放 {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: 2bc515137f68
 
 **处理方式：** 异步（返回 202，通过 SSE 轮询 `/api/v1/jobs/{jobId}/progress` 获取状态）
 
-**模型包：** 基本操作无需模型包。如果启用人脸保护，则使用 `face-detection` 模型包（200-300 MB）。
+**模型包：** 基本操作无需模型包。如果启用人脸保护，则使用 `face-detection` 模型包（30-60 MB）。
 
 ## 参数 {#parameters}
 

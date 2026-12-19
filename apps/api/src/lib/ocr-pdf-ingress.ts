@@ -1,6 +1,9 @@
 import { createReadStream } from "node:fs";
 import { join } from "node:path";
 import type { MultipartFile } from "@fastify/multipart";
+import { parsePdfPageSpec } from "@snapotter/ai";
+import { qpdfAvailable, qpdfPageCount } from "@snapotter/doc-engine";
+import { isToolInputError } from "@snapotter/shared";
 import type { FastifyBaseLogger } from "fastify";
 import { validatePdfPath } from "../modality/document-input.js";
 import { sanitizeFilename } from "./filename.js";
@@ -31,6 +34,46 @@ export async function spoolMultipartFile(
   return { path, filename, size };
 }
 
+/** Read the pages selection out of an ocr-pdf settings object, defaulting to all pages. */
+export function ocrPdfPagesSetting(settings: unknown): string {
+  if (typeof settings !== "object" || settings === null) return "all";
+  const pages = (settings as { pages?: unknown }).pages;
+  return typeof pages === "string" && pages.length > 0 ? pages : "all";
+}
+
+/**
+ * Resolve a page selection against the PDF's real page count before the job is
+ * queued, so an over-limit selection is a 400 instead of a 202 that fails in
+ * the worker. A qpdf probe failure leaves the cap to the worker's backstop; a
+ * rejected selection is rethrown as the caller's ToolInputError.
+ */
+export async function assertOcrPdfPageSelection(
+  filePath: string,
+  pages: string,
+  opts: {
+    maxPages?: number;
+    signal?: AbortSignal;
+    log?: Pick<FastifyBaseLogger, "warn">;
+  } = {},
+): Promise<void> {
+  if (!qpdfAvailable()) return;
+  try {
+    const totalPages = await qpdfPageCount(
+      filePath,
+      opts.signal ? { signal: opts.signal } : undefined,
+    );
+    parsePdfPageSpec(pages, totalPages, opts.maxPages);
+  } catch (err) {
+    if (isToolInputError(err)) throw err;
+    opts.signal?.throwIfAborted();
+    if (err instanceof Error && err.name === "AbortError") throw err;
+    (opts.log ?? logger).warn(
+      { err },
+      "PDF OCR page-count probe failed; leaving the selection cap to the worker",
+    );
+  }
+}
+
 /** Validate a spooled PDF by path, then stream the same bytes to its final object ref. */
 export async function storeValidatedOcrPdf(
   file: SpooledMultipartFile,
@@ -45,6 +88,7 @@ export async function storeValidatedOcrPdf(
   await validatePdfPath(file.path, {
     rejectPasswordProtected: true,
     signal: opts.signal,
+    log: opts.log,
   });
   await opts.beforeStore?.();
   const stream = createReadStream(file.path);

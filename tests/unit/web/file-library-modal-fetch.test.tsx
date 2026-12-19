@@ -377,7 +377,7 @@ describe("FileLibraryModal import (#1948)", () => {
     await act(async () => {
       vi.advanceTimersByTime(300);
     });
-    expect(await screen.findByText(en.files.noFilesFound)).toBeInTheDocument();
+    expect(await screen.findByText(en.files.noMatchingFiles)).toBeInTheDocument();
     fireEvent.click(selectAll);
 
     const importBtn = screen.getByRole("button", {

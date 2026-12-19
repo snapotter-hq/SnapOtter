@@ -42,7 +42,7 @@ async function loadQueuesModule() {
 
   vi.doMock("bullmq", () => ({ Queue: queueCtor }));
   vi.doMock("../../../apps/api/src/jobs/connection.js", () => ({
-    createBullMQConnection: vi.fn(() => ({ marker: "conn" })),
+    createRedisConnection: vi.fn(() => ({ marker: "conn", quit: vi.fn().mockResolvedValue("OK") })),
   }));
   vi.doMock("../../../apps/api/src/lib/logger.js", () => ({ logger: loggerMock }));
   for (const fn of Object.values(loggerMock)) fn.mockClear();
@@ -90,7 +90,7 @@ describe("queues.ts mutation coverage", () => {
       expect(queueCtor).toHaveBeenCalledTimes(1);
       const [, options] = queueCtor.mock.calls[0];
       expect(options).toEqual({
-        connection: { marker: "conn" },
+        connection: expect.objectContaining({ marker: "conn" }),
         defaultJobOptions: {
           attempts: 2,
           backoff: { type: "exponential", delay: 1000 },
@@ -115,7 +115,9 @@ describe("queues.ts mutation coverage", () => {
       getQueue("media");
 
       const [, options] = queueCtor.mock.calls[0];
-      expect((options as { connection: unknown }).connection).toEqual({ marker: "conn" });
+      expect((options as { connection: unknown }).connection).toEqual(
+        expect.objectContaining({ marker: "conn" }),
+      );
     });
 
     it("removeOnFail age is 24 hours in seconds, distinct from the 1 hour complete age", async () => {

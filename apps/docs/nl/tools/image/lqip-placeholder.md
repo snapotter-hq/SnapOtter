@@ -1,6 +1,6 @@
 ---
 description: "Genereer een kleine low-quality afbeeldingsplaceholder met base64 data-URI."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: b04cea872353
 ---
@@ -19,7 +19,7 @@ Accepteert multipart-formuliergegevens met een afbeeldingsbestand en een JSON-ve
 
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
-| width | integer | Nee | `16` | Doelbreedte in pixels (4-64) |
+| width | integer | Nee | `16` | Doelbreedte in pixels (4-16383). De uitvoer is ook beperkt door de uitvoerpixellimiet. |
 | blur | number | Nee | `2` | Vervagingsradius voor de vervagingsstrategie (0-20) |
 | strategy | string | Nee | `"blur"` | Placeholderstrategie: `blur`, `pixelate` of `solid` |
 | format | string | Nee | `"webp"` | Uitvoerformaat: `webp`, `png` of `jpeg` |

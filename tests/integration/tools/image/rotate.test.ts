@@ -18,6 +18,7 @@ import {
 
 const PNG = readFixture(fixtures.image.base.png200);
 const JPG = readFixture(fixtures.image.base.jpg100);
+const WEBP = readFixture(fixtures.image.base.webp50);
 const HEIC = readFixture(fixtures.image.base.heic200);
 const TINY = readFixture(fixtures.image.edge.px1);
 
@@ -35,8 +36,8 @@ afterAll(async () => {
   await testApp.cleanup();
 });
 
-/** Helper: POST to rotate, assert 200, download result, return sharp metadata. */
-async function rotateAndMeta(
+/** Helper: POST to rotate, assert 200, download result, return the encoded bytes. */
+async function rotateAndBuffer(
   settings: Record<string, unknown>,
   file = PNG,
   filename = "test.png",
@@ -68,7 +69,17 @@ async function rotateAndMeta(
   });
   expect(dlRes.statusCode).toBe(200);
 
-  return sharp(dlRes.rawPayload).metadata();
+  return dlRes.rawPayload;
+}
+
+/** Helper: POST to rotate, assert 200, download result, return sharp metadata. */
+async function rotateAndMeta(
+  settings: Record<string, unknown>,
+  file = PNG,
+  filename = "test.png",
+  fileCt = "image/png",
+) {
+  return sharp(await rotateAndBuffer(settings, file, filename, fileCt)).metadata();
 }
 
 describe("Rotate", () => {
@@ -169,6 +180,53 @@ describe("Rotate", () => {
     // 100x100 square stays 100x100 after any rotation
     expect(meta.width).toBe(100);
     expect(meta.height).toBe(100);
+  });
+
+  it("fills the expanded corners with transparency when asked (PNG)", async () => {
+    const out = await rotateAndBuffer({ angle: 45, transparent: true });
+    const { data, info } = await sharp(out)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.channels).toBe(4);
+    const alphaAt = (x: number, y: number) => data[(y * info.width + x) * info.channels + 3];
+    expect(alphaAt(0, 0)).toBe(0);
+    expect(alphaAt(info.width - 1, 0)).toBe(0);
+    expect(alphaAt(0, info.height - 1)).toBe(0);
+    expect(alphaAt(info.width - 1, info.height - 1)).toBe(0);
+  });
+
+  it("fills the expanded corners with transparency when asked (WebP)", async () => {
+    const out = await rotateAndBuffer(
+      { angle: 45, transparent: true },
+      WEBP,
+      "test.webp",
+      "image/webp",
+    );
+    const meta = await sharp(out).metadata();
+    expect(meta.format).toBe("webp");
+    const { data } = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect(data[3]).toBe(0);
+  });
+
+  it("keeps the expanded corners opaque black by default", async () => {
+    const out = await rotateAndBuffer({ angle: 45 });
+    const { data } = await sharp(out).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    // Opaque black, matching the pre-existing default.
+    expect([...data.slice(0, 4)]).toEqual([0, 0, 0, 255]);
+  });
+
+  it("keeps JPEG corners opaque when transparency is requested", async () => {
+    // JPEG has no alpha channel, so the request cannot take effect.
+    const out = await rotateAndBuffer(
+      { angle: 45, transparent: true },
+      JPG,
+      "test.jpg",
+      "image/jpeg",
+    );
+    const meta = await sharp(out).metadata();
+    expect(meta.hasAlpha).toBe(false);
+    expect(meta.format).toBe("jpeg");
   });
 
   it("handles HEIC input", { timeout: 120_000 }, async () => {

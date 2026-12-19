@@ -6,6 +6,7 @@ import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { openAnimated, readTiffPagesFor } from "../../lib/animated-image.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { getSecurityHeaders } from "../../lib/csp.js";
@@ -14,10 +15,12 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
@@ -39,20 +42,28 @@ import { emitInlineRequestAuditIfNeeded } from "../../lib/tool-audit.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { registerToolProcessFn } from "../tool-factory.js";
 
+// MAX_SPLIT_GRID bounds each axis; 0 removes the axis cap and leaves the
+// tile-product limit below as the only bound on one request.
+const gridAxis = () => {
+  const axis = z.number().int().min(1);
+  return env.MAX_SPLIT_GRID > 0 ? axis.max(env.MAX_SPLIT_GRID) : axis;
+};
+
 const settingsSchema = z.object({
-  columns: z.number().int().min(1).max(100).default(3),
-  rows: z.number().int().min(1).max(100).default(3),
+  columns: gridAxis().default(3),
+  rows: gridAxis().default(3),
   tileWidth: z.number().int().min(10).optional(),
   tileHeight: z.number().int().min(10).optional(),
   outputFormat: z.enum(["original", "png", "jpg", "webp", "avif", "jxl"]).default("original"),
   quality: z.number().int().min(1).max(100).default(90),
 });
 
-// Each axis is capped at 100, but 100x100 is 10,000 tiles: ~20s of Sharp
-// extracts and a 10,000-file ZIP from one request. Bound the product so a
-// single split cannot spin the worker; real grids, filmstrips, and sprite
-// sheets stay well under this.
+// MAX_SPLIT_GRID bounds each axis, but the defaults (100x100) are 10,000
+// tiles: ~20s of Sharp extracts and a 10,000-file ZIP from one request. Bound
+// the product so a single split cannot spin the worker; real grids,
+// filmstrips, and sprite sheets stay well under this.
 const MAX_OUTPUT_TILES = 400;
+const GRID_AXIS_CAP = env.MAX_SPLIT_GRID > 0 ? env.MAX_SPLIT_GRID : Number.POSITIVE_INFINITY;
 
 function resolveOutputFormat(
   outputFormat: string,
@@ -211,6 +222,7 @@ export function registerSplit(app: FastifyInstance) {
           if (fallbackFormat !== "svg") {
             await sharp(fileBuffer).resize(1).raw().toBuffer();
           }
+          noteDecoderFallback(decodeErr, validation.format, request.log);
         } catch (rawProbeErr) {
           const probeErr = asDecoderOutOfMemory(rawProbeErr);
           if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;
@@ -218,9 +230,7 @@ export function registerSplit(app: FastifyInstance) {
           request.log?.warn({ err: decodeErr, toolId: "split" }, "Decode failed");
           return reply.status(422).send({
             error: `Failed to decode ${validation.format.toUpperCase()} file`,
-            details: stripInternalPaths(
-              decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-            ),
+            details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
           });
         }
       }
@@ -300,8 +310,8 @@ export function registerSplit(app: FastifyInstance) {
         cols = Math.max(1, Math.ceil(fullW / settings.tileWidth));
         rows = Math.max(1, Math.ceil(fullH / settings.tileHeight));
       }
-      cols = Math.min(cols, 100);
-      rows = Math.min(rows, 100);
+      cols = Math.min(cols, GRID_AXIS_CAP);
+      rows = Math.min(rows, GRID_AXIS_CAP);
 
       if (cols * rows > MAX_OUTPUT_TILES) {
         return reply.status(400).send({
@@ -416,8 +426,8 @@ export function registerSplit(app: FastifyInstance) {
           cols = Math.max(1, Math.ceil(fullW / settings.tileWidth));
           rows = Math.max(1, Math.ceil(fullH / settings.tileHeight));
         }
-        cols = Math.min(cols, 100);
-        rows = Math.min(rows, 100);
+        cols = Math.min(cols, GRID_AXIS_CAP);
+        rows = Math.min(rows, GRID_AXIS_CAP);
 
         if (cols * rows > MAX_OUTPUT_TILES) {
           throw new InputValidationError(

@@ -12,6 +12,7 @@ export {
   softwareEncoderStatus,
   VAAPI_DEVICE,
   VAAPI_FILTER,
+  videoBitrateArgs,
   videoCodecArgs,
   withVaapiEncodeArgs,
 } from "./encoders.js";
@@ -26,3 +27,8 @@ export {
 } from "./ffprobe.js";
 export { type FontRef, resolveFontFile } from "./fonts.js";
 export { type FfmpegProgress, parseProgressBlock } from "./progress.js";
+export {
+  synthesizeWaveformWav,
+  type WaveformAudioOptions,
+  type WaveformCarrier,
+} from "./waveform-audio.js";

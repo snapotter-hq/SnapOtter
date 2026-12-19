@@ -100,7 +100,24 @@ export async function readCancelAnswer(
   toolId?: string,
 ): Promise<CancelAnswer> {
   if (res.status === 404) return isCurrentRun() ? "missing" : "stale";
-  if (!res.ok) throw refusedCancel(res.status, toolId);
+  if (!res.ok) {
+    // A restricted no-login instance withholds job cancellation (#6115). Treat
+    // that refusal as expected rather than a fault, and keep the logs quiet.
+    if (res.status === 403 && typeof res.clone === "function") {
+      const body: unknown = await res
+        .clone()
+        .json()
+        .catch(() => null);
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        (body as { code?: unknown }).code === "JOB_CONTROL_DISABLED"
+      ) {
+        throw new CancelRefusedError("notAllowed", res.status);
+      }
+    }
+    throw refusedCancel(res.status, toolId);
+  }
   const body: unknown = await res.json().catch(() => null);
   if (typeof body !== "object" || body === null) {
     console.warn("Cancel answer unreadable", res.status);

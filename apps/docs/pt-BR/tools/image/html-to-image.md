@@ -1,8 +1,8 @@
 ---
 description: "Capture páginas web ou trechos de HTML como imagens de alta qualidade com emulação de dispositivo."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: da6edd0a1142
+i18n_output_hash: dffa1dc40cce
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ A captura roda como um job em fila. Uma captura que termina dentro da janela de 
 
 Acompanhe `progressUrl` (Server-Sent Events) até o job terminar. O evento de conclusão traz o mesmo objeto de resultado da resposta `200`. Você pode cancelar o job com `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Alterado após a 2.3.0
+::: warning Alterado na 2.4.0
 Até a 2.3.0, este endpoint sempre mantinha a requisição aberta até a captura terminar e respondia `200`. Scripts que tratam apenas `200` devem tratar também `202`.
 :::
 

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -16,11 +17,17 @@ export function BookletPdfSettings() {
 
   const [perSheet, setPerSheet] = useState<PerSheet>(2);
 
+  const presetSettings = useMemo(() => ({ perSheet }), [perSheet]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.perSheet != null) setPerSheet(Number(next.perSheet) as PerSheet);
+  }, []);
+  useToolPresetBridge("booklet-pdf", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { perSheet };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

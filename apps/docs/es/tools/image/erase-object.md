@@ -1,8 +1,9 @@
 ---
 description: "Elimina objetos no deseados de imágenes con inpainting por IA (LaMa), guiado por una máscara de la región que se va a borrar."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 250500e08685
+i18n_output_hash: 65c7ff3be9f2
+i18n_hash_version: 2
 ---
 
 # Borrador de objetos {#object-eraser}
@@ -25,6 +26,7 @@ Elimina objetos no deseados de imágenes usando inpainting por IA (modelo LaMa).
 | mask | file | Sí | - | Imagen de máscara (blanco = área que se borra, negro = se conserva). Debe subirse con el nombre de campo `mask` |
 | format | string | No | `"auto"` | Formato de salida: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | No | `95` | Calidad de salida (1-100) |
+| qualityMode | string | No | `"fast"` | `fast` usa LaMa. `hq` usa el inpainting de Stable Diffusion 1.5 y necesita el paquete `inpaint-hq` (5-7 GB) |
 
 ## Ejemplo de solicitud {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Requiere que el paquete de modelo `object-eraser-colorize` esté instalado (1-2 GB).
 - La máscara debe tener las mismas dimensiones que la imagen de origen. Los píxeles blancos indican las áreas que se van a borrar; la IA las rellena con contenido plausible.
-- Usa LaMa (Large Mask Inpainting) para una eliminación de objetos de alta calidad.
+- Usa LaMa (Large Mask Inpainting) por defecto.
+- `qualityMode=hq` primero rellena el área enmascarada a partir de su entorno y luego la refina con el inpainting de Stable Diffusion 1.5. Sin el paquete `inpaint-hq` responde `409` con `code: "FEATURE_NOT_INSTALLED"`. En un host con CPU cuyo límite de memoria no admite el modelo, responde `422` antes de ejecutarse. Los ajustes del modelo son las variables [`SD15_INPAINT_*`](/es/guide/configuration#env-sd15-inpaint-dir).
 - Para los formatos de salida que no se pueden previsualizar en el navegador, se genera una vista previa WebP junto a la salida principal.
 - Admite los formatos de entrada HEIC/HEIF, RAW, TGA, PSD, EXR y HDR mediante decodificación automática.

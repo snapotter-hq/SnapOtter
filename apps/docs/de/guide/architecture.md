@@ -1,8 +1,8 @@
 ---
 description: "Monorepo-Struktur, App- und Paketarchitektur, Request-Lebenszyklus und Ressourcen-Footprint von SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 16dc53ed5d1b
+i18n_output_hash: 847b7a307120
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Der Node.js-/Fastify-Prozess, PostgreSQL und Redis laufen. Der typische Leerlauf
 |-----------|-------------|---------------------|
 | Fastify-Server + Postgres + Redis | Containerstart | ~200-300 MB gesamt |
 | BullMQ-Worker | Containerstart (im Prozess) | Ein Worker pro Pool (image, media, ai, docs, system) |
-| Python-Dispatcher | Erste KI-Werkzeuganfrage | Python-Interpreter + vorab importierte Bibliotheken (PIL, NumPy, MediaPipe, rembg) - keine Modellgewichte |
-| KI-Modellgewichte | Während der Anfrage des jeweiligen Werkzeugs | Von der Festplatte geladen, nach Abschluss der Anfrage freigegeben |
+| Python-Dispatcher | Erste KI-Werkzeuganfrage | Python-Interpreter + vorab importierte Bibliotheken (PIL, NumPy, MediaPipe, rembg), im aufgewärmten Zustand etwa 1,3 GB. Beendet sich nach [`AI_SIDECAR_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) ohne Anfragen |
+| Genaue OCR-Laufzeit | Erste OCR-Anfrage mit `balanced` oder `best` | Im aufgewärmten Zustand etwa 0,7 GB. Gleiches Beenden im Leerlauf |
+| KI-Modellgewichte | Während der Anfrage des jeweiligen Werkzeugs | Von der Festplatte geladen. Auf einem GPU-Host können sie zwischen Anfragen im Cache bleiben (siehe unten) |
 
 ### Modellladen {#model-loading}
 
-Alle Modellgewichtsdateien (insgesamt mehrere GB) liegen jederzeit auf der Festplatte in `/opt/models/`. Jedes KI-Werkzeug-Skript lädt nur seine eigenen Modelle für die Dauer einer Anfrage in den Speicher und gibt sie dann frei. Einige Skripte rufen nach der Inferenz explizit `del model` und `torch.cuda.empty_cache()` auf, um sicherzustellen, dass der Speicher sofort zurückgegeben wird.
+Die Modellgewichtsdateien liegen auf der Festplatte unter `/data/ai/models` (`MODELS_PATH`). Jedes KI-Werkzeug-Skript lädt nur seine eigenen Modelle in den Speicher.
 
-Es gibt keinen Modell-Cache zwischen Anfragen. Führt man dasselbe KI-Werkzeug direkt hintereinander aus, wird das Modell jedes Mal neu geladen. Das hält den Leerlaufspeicher nahe null, auf Kosten einer Modellladeverzögerung bei jeder KI-Anfrage.
+Auf einem GPU-Host bleiben geladene Modelle in einem Sitzungs-Cache, sodass direkt aufeinanderfolgende Läufe desselben Werkzeugs das Neuladen überspringen. Der Cache fasst standardmäßig bis zu 40 % des GPU-Speichers ([`AI_SESSION_CACHE_BYTES`](/de/guide/configuration#env-ai-session-cache-bytes)) und verwirft ein Modell, das [`AI_SESSION_IDLE_TIMEOUT`](/de/guide/configuration#env-ai-session-idle-timeout) (600 s) lang ungenutzt blieb. Auf einem reinen CPU-Host gibt es standardmäßig keinen Cache, daher lädt jede KI-Anfrage ihr Modell und gibt es danach wieder frei. Beendet sich der Dispatcher im Leerlauf, verschwindet jedes zwischengespeicherte Modell mit ihm.
 
 ### Kaltstart bei der ersten KI-Anfrage {#first-ai-request-cold-start}
 
-Der Python-Dispatcher läuft nicht, wenn der Container startet. Die erste KI-Anfrage löst zwei Dinge parallel aus: Der Dispatcher beginnt im Hintergrund aufzuwärmen, und die Anfrage selbst weicht auf einen einmaligen Python-Subprozess-Start aus. Sobald der Dispatcher bereit signalisiert, nutzen alle nachfolgenden KI-Anfragen ihn direkt und sparen sich die Kosten des Subprozess-Starts.
+Der Python-Dispatcher läuft nicht, wenn der Container startet. Die erste KI-Anfrage startet ihn und wartet, bis er bereit ist, was wegen der Bibliotheksimporte einige Sekunden dauert. Spätere Anfragen nutzen den laufenden Dispatcher weiter, bis er `AI_SIDECAR_IDLE_TIMEOUT` lang im Leerlauf war; setzen Sie den Wert auf `0`, damit er weiterläuft. Der Python-Prozess der Dokument-Werkzeuge folgt demselben Lebenszyklus.

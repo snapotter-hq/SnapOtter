@@ -172,11 +172,12 @@ export function useShapeTool() {
           layerId: activeLayerId,
           attrs: {
             points: [x, y, x, y],
-            fill,
+            // Arrowheads need a fill so hollow-shape defaults stay solid.
+            fill: fill ?? stroke,
             stroke,
             strokeWidth: shapeStrokeWidth,
-            pointerLength: 15,
-            pointerWidth: 12,
+            pointerLength: Math.max(15, shapeStrokeWidth * 3),
+            pointerWidth: Math.max(12, Math.round(shapeStrokeWidth * 2.4)),
             dash,
             rotation: 0,
             opacity: 1,
@@ -359,6 +360,11 @@ export function useShapeTool() {
       if ("width" in attrs && "height" in attrs) {
         isDegenerate =
           (attrs as { width: number }).width < 1 && (attrs as { height: number }).height < 1;
+      } else if ("points" in attrs && Array.isArray((attrs as { points: number[] }).points)) {
+        const pts = (attrs as { points: number[] }).points;
+        if (pts.length >= 4) {
+          isDegenerate = Math.hypot(pts[2] - pts[0], pts[3] - pts[1]) < 1;
+        }
       } else if ("radius" in attrs) {
         isDegenerate = (attrs as { radius: number }).radius < 1;
       } else if ("outerRadius" in attrs) {

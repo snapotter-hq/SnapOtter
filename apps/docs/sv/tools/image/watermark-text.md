@@ -1,6 +1,6 @@
 ---
 description: "Lägg till textvattenstämplar med konfigurerbar position, opacitet, rotation och plattläggning."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 55fc2bbf30bd
 ---
@@ -20,7 +20,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | Vattenstämpeltext (1 till 500 tecken) |
-| fontSize | number | No | `48` | Teckenstorlek i pixlar (8 till 1000) |
+| fontSize | number | No | `48` | Teckenstorlek i pixlar (8 till 16383) |
 | color | string | No | `"#000000"` | Textfärg i hex-format (`#RRGGBB`) |
 | opacity | number | No | `50` | Textopacitet i procent (0 till 100) |
 | position | string | No | `"center"` | Placering: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

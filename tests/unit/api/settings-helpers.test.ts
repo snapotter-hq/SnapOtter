@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import {
+  ensureSetting,
   getSettingNumber,
   getSettingStrict,
   getSettingString,
@@ -304,5 +305,34 @@ describe("setSettingIfAbsent", () => {
     const rows = await db.select().from(schema.settings).where(eq(schema.settings.key, key));
     expect(rows).toHaveLength(1);
     expect(rows[0].value).toBe("first");
+  });
+});
+
+describe("ensureSetting", () => {
+  it("creates the row on first boot and reuses it on later boots", async () => {
+    const key = uniqueKey();
+    keysToClean.push(key);
+
+    const generate = vi.fn(() => "first");
+
+    expect(await ensureSetting(key, generate)).toBe("first");
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect(await getSettingStrict(key)).toBe("first");
+
+    expect(await ensureSetting(key, () => "second")).toBe("first");
+    expect(await getSettingStrict(key)).toBe("first");
+  });
+
+  it("converges when two callers race to create the same key (#4500)", async () => {
+    const key = uniqueKey();
+    keysToClean.push(key);
+
+    const [a, b] = await Promise.all([
+      ensureSetting(key, () => "alpha"),
+      ensureSetting(key, () => "beta"),
+    ]);
+
+    expect(a).toBe(b);
+    expect(await getSettingStrict(key)).toBe(a);
   });
 });

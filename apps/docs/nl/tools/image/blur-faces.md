@@ -1,8 +1,9 @@
 ---
 description: "Detecteer en vervaag gezichten in afbeeldingen automatisch met AI-gezichtsdetectie voor privacy en AVG-conforme anonimisering."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 47020ab1bcc1
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 7dcdc22a44e6
+i18n_hash_version: 2
 ---
 
 # Gezichten & PII vervagen {#face-pii-blur}
@@ -15,7 +16,7 @@ Detecteer en vervaag gezichten in afbeeldingen automatisch met AI-gestuurde gezi
 
 **Verwerking:** Asynchroon (retourneert 202, poll `/api/v1/jobs/{jobId}/progress` voor de status via SSE)
 
-**Modelbundel:** `face-detection` (200-300 MB)
+**Modelbundel:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ Als er geen gezichten worden gevonden, bevat het resultaat een waarschuwing:
 
 ## Opmerkingen {#notes}
 
-- Vereist dat de modelbundel `face-detection` is geïnstalleerd (200-300 MB).
+- Vereist dat de modelbundel `face-detection` is geïnstalleerd (30-60 MB).
 - Het uitvoerformaat komt automatisch overeen met het invoerformaat.
 - De array `faces` bevat de coördinaten van de omkadering (x, y, breedte, hoogte) voor elk gedetecteerd gezicht.
 - Verhoog `sensitivity` (dichter bij 1.0) om meer gezichten te detecteren, waaronder gedeeltelijk bedekte.

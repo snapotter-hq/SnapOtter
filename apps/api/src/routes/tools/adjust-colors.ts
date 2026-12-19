@@ -11,7 +11,12 @@ import {
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -25,7 +30,9 @@ const settingsSchema = z.object({
   saturation: z.number().min(-100).max(100).default(0),
   temperature: z.number().min(-100).max(100).default(0),
   tint: z.number().min(-100).max(100).default(0),
-  hue: z.number().int().min(-180).max(180).default(0),
+  // Hue is periodic: 181 degrees is the same rotation as -179. Accept any
+  // integer and wrap it, instead of refusing values the engine handles (#4406).
+  hue: z.number().int().default(0),
   // Detail
   sharpness: z.number().min(0).max(100).default(0),
   // Channels
@@ -66,6 +73,16 @@ function readRecombMatrix(image: Sharp): Matrix3x3 | null {
     [flat[3], flat[4], flat[5]],
     [flat[6], flat[7], flat[8]],
   ];
+}
+
+/**
+ * Wrap a hue rotation into Sharp's -180..180 range. Hue is periodic, so 181 is
+ * -179 and 360 is 0; the route accepts any integer rather than refusing a value
+ * the engine applies unchanged (#4406).
+ */
+export function normalizeHue(hue: number): number {
+  const wrapped = ((hue % 360) + 360) % 360;
+  return wrapped > 180 ? wrapped - 360 : wrapped;
 }
 
 export function multiplyMatrix3x3(a: Matrix3x3, b: Matrix3x3): Matrix3x3 {
@@ -148,7 +165,15 @@ async function processColorAdjustments(
   // by frame; the rest keep the cheaper single pass over the whole animation
   // (#1083, #3120, #3133, #3469, #3473). TIFF output always materialises
   // through PNG at the end, so a multi-page TIFF goes page by page too (#4850).
-  if (settings.sharpness > 0 || needsRecombMaterialize || outputFormat.format === "tiff") {
+  // APNG never has a strip to pass over, so it always goes frame by frame
+  // (#1181).
+  const animation = await readAnimationFor(inputBuffer, outputFormat.format);
+  if (
+    settings.sharpness > 0 ||
+    needsRecombMaterialize ||
+    outputFormat.format === "tiff" ||
+    needsPerFrame(animation)
+  ) {
     try {
       const perFrame = await runPerFrame(inputBuffer, outputFormat, async (frame) => {
         const result = await processColorAdjustments(frame, settings, filename);
@@ -164,7 +189,7 @@ async function processColorAdjustments(
 
   let buffer: Buffer;
   try {
-    let image = openAnimated(inputBuffer, await readAnimationFor(inputBuffer, outputFormat.format));
+    let image = openAnimated(inputBuffer, animation);
 
     // Light
     if (settings.brightness !== 0) {
@@ -185,7 +210,7 @@ async function processColorAdjustments(
     if (hasColorModulate) {
       const modOpts: { saturation?: number; hue?: number } = {};
       if (settings.saturation !== 0) modOpts.saturation = 1 + settings.saturation / 100;
-      if (settings.hue !== 0) modOpts.hue = settings.hue;
+      if (settings.hue !== 0) modOpts.hue = normalizeHue(settings.hue);
       image = image.modulate(modOpts);
     }
 

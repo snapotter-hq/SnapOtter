@@ -13,14 +13,16 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isSafeMessageError } from "@snapotter/shared";
-import { afterAll, afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
+  __test_clearFallbackReported,
   asDecoderUnavailable,
   DecoderUnavailableError,
   decodeAnyFormat,
   decodeToSharpCompat,
   isDecoderUnavailable,
   noDecoderFound,
+  noteDecoderFallback,
 } from "../../../apps/api/src/lib/format-decoders.js";
 import { decodeHeic } from "../../../apps/api/src/lib/heic-converter.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
@@ -151,6 +153,48 @@ describe("noDecoderFound", () => {
     ]);
     expect(isDecoderUnavailable(err)).toBe(false);
     expect(err.cause).toBe(timeout);
+  });
+});
+
+describe("noteDecoderFallback (#1597, #4071)", () => {
+  it("warns on the caller's logger when the CLI decoder is unavailable", () => {
+    __test_clearFallbackReported();
+    const log = { warn: vi.fn() };
+    const err = new DecoderUnavailableError("No ImageMagick found.");
+
+    noteDecoderFallback(err, "raw", log);
+
+    expect(log.warn).toHaveBeenCalledWith(
+      { err, format: "raw" },
+      "CLI decoder unavailable, taking Sharp fallback",
+    );
+  });
+
+  it("stays quiet for a decoder that ran and rejected the file", () => {
+    __test_clearFallbackReported();
+    const log = { warn: vi.fn() };
+
+    noteDecoderFallback(new Error("Improper image header"), "raw", log);
+
+    expect(log.warn).not.toHaveBeenCalled();
+  });
+
+  it("warns once per format outside the test environment", () => {
+    __test_clearFallbackReported();
+    const log = { warn: vi.fn() };
+    const err = new DecoderUnavailableError("No ImageMagick found.");
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      noteDecoderFallback(err, "raw", log);
+      noteDecoderFallback(err, "raw", log);
+      noteDecoderFallback(err, "psd", log);
+    } finally {
+      if (previous === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previous;
+    }
+
+    expect(log.warn).toHaveBeenCalledTimes(2);
   });
 });
 

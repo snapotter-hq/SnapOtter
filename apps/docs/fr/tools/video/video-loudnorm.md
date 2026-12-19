@@ -1,13 +1,13 @@
 ---
-description: "Normalise le volume audio de la vidéo selon la norme de diffusion."
-i18n_source_hash: c7a53b5faf1b
+description: "Normaliser le volume audio de la vidéo vers une cible de streaming de -16 LUFS."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 0f0b60162fcf
+i18n_output_hash: 5add8b81b133
 ---
 
 # Normaliser l’audio de la vidéo {#normalize-audio}
 
-Normalise le volume audio de la vidéo selon la norme de sonie de diffusion EBU R128.
+Normalisez le volume audio de la vidéo à -16 LUFS, une cible pour le streaming et les podcasts, mesurée selon EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Accepte des données de formulaire multipart avec un fichier vidéo. Cet outil n
 
 ## Parameters {#parameters}
 
-Cet outil n'a aucun paramètre. Il applique la normalisation de sonie EBU R128 à la piste audio.
+Cet outil n'a aucun paramètre. Il applique la normalisation de sonie EBU R128 à -16 LUFS à la piste audio.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- Utilise le filtre `loudnorm` de FFmpeg ciblant une sonie intégrée de -16 LUFS avec un vrai pic de -1.5 dBTP et une plage de sonie de 11 LU (norme de diffusion EBU R128).
+- Utilise le filtre `loudnorm` de FFmpeg ciblant une sonie intégrée de -16 LUFS avec un vrai pic de -1.5 dBTP et une plage de sonie de 11 LU. EBU R128 est la mesure de sonie, et -16 LUFS est une cible pour le streaming et les podcasts.
 - La fréquence d'échantillonnage de l'audio source est conservée dans la sortie.
 - Si la vidéo n'a pas de piste audio, la requête renvoie une erreur 400.

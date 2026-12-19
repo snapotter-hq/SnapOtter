@@ -246,29 +246,6 @@ test.describe("A11y", () => {
     await page.waitForTimeout(600);
 
     // Open user avatar dropdown then click Settings
-    const avatarBtn = page
-      .locator("button")
-      .filter({ has: page.locator("svg") })
-      .first();
-    // Try to find the avatar/user button at top-right
-    const userBtn = page
-      .locator("[class*='avatar'], button:has(svg.lucide-user), button:has(svg.lucide-circle-user)")
-      .first();
-    const fallbackBtn = page.locator("button").filter({ hasText: /[A-Z]/ }).first();
-
-    // Attempt to open settings dialog via keyboard shortcut or avatar menu
-    // The app may have a keyboard shortcut; try the avatar dropdown approach
-    const settingsText = await page.evaluate(() => {
-      // Find button whose text includes the settings keyword
-      const btns = Array.from(document.querySelectorAll("button"));
-      for (const btn of btns) {
-        const text = btn.textContent || "";
-        if (/settings|einstellungen|parametres/i.test(text)) return text;
-      }
-      return "";
-    });
-
-    // Open settings via the gear in avatar dropdown
     // First click the avatar button to open dropdown
     const avatarTrigger = page
       .locator("button")

@@ -1,8 +1,9 @@
 ---
 description: "AI इनपेंटिंग (LaMa) के साथ छवियों से अवांछित वस्तुओं को हटाएँ, मिटाने वाले क्षेत्र के मास्क द्वारा निर्देशित।"
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: b95f28ea1761
+i18n_output_hash: 028a8ac8ec29
+i18n_hash_version: 2
 ---
 
 # Object Eraser {#object-eraser}
@@ -25,6 +26,7 @@ AI इनपेंटिंग (LaMa मॉडल) का उपयोग कर
 | mask | file | Yes | - | मास्क छवि (सफ़ेद = मिटाने का क्षेत्र, काला = रखें)। फ़ील्डनाम `mask` के साथ अपलोड किया जाना चाहिए |
 | format | string | No | `"auto"` | आउटपुट फ़ॉर्मेट: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | No | `95` | आउटपुट गुणवत्ता (1-100) |
+| qualityMode | string | No | `"fast"` | `fast` LaMa का उपयोग करता है। `hq` Stable Diffusion 1.5 इनपेंटिंग का उपयोग करता है और इसके लिए `inpaint-hq` बंडल (5-7 GB) चाहिए |
 
 ## Example Request {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - `object-eraser-colorize` मॉडल बंडल का स्थापित होना आवश्यक है (1-2 GB)।
 - मास्क का स्रोत छवि के समान आयाम होना चाहिए। सफ़ेद पिक्सेल मिटाने वाले क्षेत्रों को इंगित करते हैं; AI उन्हें प्रशंसनीय सामग्री से भरता है।
-- उच्च-गुणवत्ता वाली वस्तु हटाने के लिए LaMa (Large Mask Inpainting) का उपयोग करता है।
+- डिफ़ॉल्ट रूप से LaMa (Large Mask Inpainting) का उपयोग करता है।
+- `qualityMode=hq` पहले मास्क वाले क्षेत्र को उसके आसपास के हिस्से से भरता है, फिर Stable Diffusion 1.5 इनपेंटिंग से उसे परिष्कृत करता है। `inpaint-hq` बंडल के बिना यह `code: "FEATURE_NOT_INSTALLED"` के साथ `409` लौटाता है। जिस CPU होस्ट की मेमोरी सीमा में मॉडल नहीं समाता, वहाँ यह चलने से पहले `422` लौटाता है। मॉडल की सेटिंग [`SD15_INPAINT_*`](/hi/guide/configuration#env-sd15-inpaint-dir) वेरिएबल से तय होती हैं।
 - गैर-ब्राउज़र-पूर्वावलोकन योग्य आउटपुट फ़ॉर्मेट के लिए, मुख्य आउटपुट के साथ एक WebP पूर्वावलोकन उत्पन्न किया जाता है।
 - स्वचालित डिकोडिंग के माध्यम से HEIC/HEIF, RAW, TGA, PSD, EXR, और HDR इनपुट फ़ॉर्मेट का समर्थन करता है।

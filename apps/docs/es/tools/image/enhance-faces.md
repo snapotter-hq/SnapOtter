@@ -1,8 +1,9 @@
 ---
 description: "Restaura y enfoca caras borrosas o de baja calidad en imágenes con los modelos de IA GFPGAN y CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: a657abedb55e
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 7ffd00e46b33
+i18n_hash_version: 2
 ---
 
 # Mejora de caras {#face-enhancement}
@@ -15,7 +16,7 @@ Restaura y mejora caras en imágenes usando modelos de IA (GFPGAN/CodeFormer).
 
 **Procesamiento:** Asíncrono (devuelve 202, consulta `/api/v1/jobs/{jobId}/progress` para conocer el estado mediante SSE)
 
-**Paquetes de modelo:** `upscale-enhance` (5-6 GB) y `face-detection` (200-300 MB)
+**Paquetes de modelo:** `upscale-enhance` (5-6 GB) y `face-detection` (30-60 MB)
 
 ## Parámetros {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notas {#notes}
 
-- Requiere tanto el paquete de modelo `upscale-enhance` (5-6 GB) como el paquete de modelo `face-detection` (200-300 MB).
+- Requiere tanto el paquete de modelo `upscale-enhance` (5-6 GB) como el paquete de modelo `face-detection` (30-60 MB).
 - GFPGAN produce una mejora más agresiva; CodeFormer preserva mejor la identidad. `auto` selecciona el mejor modelo para la entrada.
 - La salida siempre está en formato PNG para máxima calidad.
 - Se genera una vista previa WebP junto a la salida de resolución completa para una visualización más rápida en el frontend.

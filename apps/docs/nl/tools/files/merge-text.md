@@ -1,14 +1,14 @@
 ---
-description: "Voeg meerdere tekst- of Markdown-bestanden in de door jou gekozen volgorde samen tot één bestand."
-i18n_source_hash: 9b3ddd1eba68
+description: "Voeg meerdere tekst-, Markdown- of e-mailbestanden in de door jou gekozen volgorde samen tot één bestand."
+i18n_source_hash: 8d6dfe233283
 i18n_provenance: machine
-i18n_output_hash: 90d2a9218df8
+i18n_output_hash: 113c241fdbf3
 i18n_hash_version: 2
 ---
 
 # Tekstbestanden samenvoegen {#merge-text}
 
-Voeg meerdere tekst- of Markdown-bestanden samen tot één bestand. De bestanden worden in uploadvolgorde aan elkaar gezet, dus wijzig de volgorde in de bestandslijst voordat je start als de volgorde ertoe doet.
+Voeg meerdere tekst-, Markdown- of e-mailbestanden samen tot één bestand. De bestanden worden in de volgorde van uploaden aan elkaar gezet, dus wijzig de volgorde in de bestandenlijst voordat je start als die ertoe doet.
 
 ## API-endpoint {#api-endpoint}
 
@@ -45,10 +45,11 @@ curl -X POST http://localhost:1349/api/v1/tools/files/merge-text \
 
 ## Opmerkingen {#notes}
 
-- Accepteert `.txt`-, `.md`-, `.markdown`-, `.csv`- en `.log`-bestanden, tussen 2 en 50 per aanvraag.
-- Elk bestand moet UTF-8-tekst zijn. Een binair bestand of een bestand zonder UTF-8 wordt geweigerd, met de naam in de foutmelding.
-- Als alle invoerbestanden dezelfde extensie hebben, behoudt de uitvoer die (`merged.md`, `merged.log`). Gemengde invoer levert `merged.txt` op.
+- Accepteert `.txt`-, `.md`-, `.markdown`-, `.csv`-, `.log`- en `.eml`-bestanden, tussen 2 en 50 per aanvraag.
+- Elk tekstbestand moet UTF-8-tekst zijn. Een binair bestand of een tekstbestand zonder UTF-8 wordt geweigerd, met de naam in de foutmelding.
+- Elk `.eml`-bestand wordt voor het samenvoegen afgevlakt: een kort blok met `From`, `To`, `Date` en `Subject` met alleen de kopregels die het bericht heeft, een `Attachments`-regel met de bestandsnamen van de bijlagen als die er zijn, en dan de berichttekst. De inhoud van bijlagen wordt niet meegenomen.
+- Het `text/plain`-deel van een e-mail gaat voor; een bericht met alleen HTML wordt omgezet naar leesbare tekst. Een `.eml`-bestand dat niet kan worden gelezen, wordt met de naam in de foutmelding geweigerd.
+- Als alle invoerbestanden dezelfde extensie hebben, behoudt de uitvoer die (`merged.md`, `merged.log`). Gemengde invoer en elke upload met een `.eml` leveren `merged.txt` op.
 - Met `filename-heading` gebruikt Markdown-uitvoer `# name.md`-koppen; platte-tekstuitvoer gebruikt `==> name.txt <==`-markeringsregels.
 - Lege regels aan het einde van elk bestand worden weggesneden, zodat het scheidingsteken netjes tussen de documenten staat. Een byte-order mark aan het begin wordt weggelaten.
 - CSV-bestanden worden als platte tekst samengevoegd. Gebruik [CSV's samenvoegen](./merge-csvs) om tabellen met één koprij te combineren.
-- `.eml`-e-mailbestanden worden nog niet ondersteund.

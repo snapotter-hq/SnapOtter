@@ -1,7 +1,10 @@
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { SafeError, ToolInputError, toolInputErrorCode } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import type { Config } from "svgo";
 import { z } from "zod";
+import { API_CODE_ROOT } from "../../lib/api-paths.js";
 import {
   runInWorker,
   WorkerOutOfMemoryError,
@@ -45,7 +48,7 @@ export const OPTIMIZE_SVG_TIMEOUT_MS = 30_000;
  */
 export const SLOW_HOST_TIMEOUT_MAX_BYTES = 1024 * 1024;
 const OPTIMIZE_SVG_WORKER_HEAP_MB = 512;
-const SVGO_WORKER_URL = new URL("../../lib/svgo-worker.mjs", import.meta.url);
+const SVGO_WORKER_URL = pathToFileURL(join(API_CODE_ROOT, "lib/svgo-worker.mjs"));
 const TOO_COMPLEX_MESSAGE = "SVG is too complex to optimize within the time limit";
 const BUSY_MESSAGE = "The server is too busy to optimize this SVG right now. Try again shortly";
 const TOO_LARGE_MESSAGE = `SVG exceeds the ${MAX_OPTIMIZE_SVG_BYTES / 1024 / 1024} MB optimize limit`;

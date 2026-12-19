@@ -17,6 +17,7 @@ All configuration is done through environment variables. Every variable has a se
 | `BASE_PATH` | (empty) | Public deployment path, e.g. `/snapotter`. Empty or `/` serves at the domain root. Applied at runtime; no image rebuild required. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Maximum requests per minute per IP. Set to 0 to disable rate limiting. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Maximum requests per minute per IP to the API key management endpoints (list, create, revoke). Keys in use for tool calls are not affected. Set to `0` for no limit. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Maximum batch requests per minute per IP to `/api/v1/tools/{section}/{toolId}/batch`. A batch carries many files, so it has its own ceiling. Set to `0` for no limit. |
 | `CORS_ORIGIN` | (empty) | Comma-separated allowed origins for CORS, or empty for same-origin only. |
 | `LOG_LEVEL` | `info` | Log verbosity. One of: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Which peers may set the client IP through `X-Forwarded-For`. The default believes only a private-network peer, so a reverse proxy on a Docker network or a LAN is trusted and a public client's forged header is not. Set `true` only when a proxy you control sits in front on a public address. |
@@ -24,11 +25,13 @@ All configuration is done through environment variables. Every variable has a se
 
 ### Authentication {#authentication}
 
-The two booleans below accept only `true` and `false`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
+The booleans below accept only `true` and `false`, except `AUTH_ENABLED`, which also takes `optional` and `sso`. Anything else, `1` or `yes` or `on`, fails validation and the server exits before it starts listening.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all, which grants every request admin rights, so keep that to a trusted network. |
+| `AUTH_ENABLED` | `true` | Require a login. Set to `false` to run with no accounts at all. The visitor then runs as the configured anonymous role, which defaults to admin, so keep the default only on a trusted network. Set to `optional` to keep the app open without a login while a sign-in entry in the top nav still lets an admin sign in and back out. Pair it with a restricted `ANONYMOUS_ROLE`, such as user, so anonymous visitors cannot change instance settings. Set to `sso` to disable local password sign-in and send the login page straight to the configured OIDC or SAML provider; it requires `OIDC_ENABLED` or `SAML_ENABLED` to be true, and the time-limited break-glass variable below is the only way back in if the provider breaks. |
+| `ANONYMOUS_ROLE` | `admin` | Role the synthetic anonymous user gets while authentication is off. The default `admin` keeps full access for every request, the historical behavior. A restricted role such as `user` can run tools but cannot change instance settings or manage users. A no-login instance is one shared user, so the shared file library, stored pipelines, schedules, API keys, job history, and job cancellation are withheld; visitors never see each other's data. Preferences stay one shared row. Anyone who needs stored pipelines, schedules, API keys, job history, or job cancellation should enable authentication. The role must exist and keep `tools:use` and `files:own`, or visitors cannot run anything. |
+| `SSO_BREAK_GLASS_UNTIL` | (empty) | `AUTH_ENABLED=sso` recovery window. Set it to a future ISO 8601 timestamp with a timezone, such as `2026-12-31T18:00:00Z`, to let admin accounts sign in with a local password until that moment at `/login?local=1`. Non-admin accounts stay blocked. The window expires on its own, needs a restart to change, and logs a warning at boot and on every use, so it cannot become a silent permanent bypass. Leave it empty once the provider works. |
 | `DEFAULT_USERNAME` | `admin` | Username for the initial admin account. Only used on first run. |
 | `DEFAULT_PASSWORD` | `admin` | Password for the initial admin account. Change this after first login. |
 | `MAX_USERS` | `0` (unlimited) | Maximum number of registered user accounts. Set to 0 for unlimited. |
@@ -43,7 +46,7 @@ The two booleans below accept only `true` and `false`. Anything else, `1` or `ye
 | Variable | Default | Description |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` or `s3`. S3 and MinIO need a license with the s3_storage feature plus the `S3_*` variables below. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL connection string, and the connection every request is served on. On 2.3.0 and later, set `DATABASE_MIGRATION_URL` too and this becomes the least-privilege runtime role, holding DML on the app's tables and nothing else. The Compose stack points it at its `postgres` service; leave it unset (together with `REDIS_URL`) to get embedded mode. To connect over a unix socket, name the socket directory in `host`, as in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, and mount that directory into the container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | PostgreSQL connection string, and the connection every request is served on. On 2.3.0 and later, set `DATABASE_MIGRATION_URL` too and this becomes the least-privilege runtime role, holding DML on the app's tables and nothing else. The Compose stack points it at its `postgres` service; leave it unset to start the in-container PostgreSQL. `REDIS_URL` decides Redis on its own, so one database can be external while the other runs here. To connect over a unix socket, name the socket directory in `host`, as in `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, and mount that directory into the container. |
 | `DATABASE_MIGRATION_URL` | (empty) | Privileged connection, used only during boot to run migrations and grant the runtime role, then closed before the first request. Leave it empty and SnapOtter runs single-role, with `DATABASE_URL` doing both jobs. See [Least-privilege roles](/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Redis connection string (used for BullMQ job queues). Compose points this at its `redis` service. For a unix socket, use `unix:///run/redis/redis.sock?db=5` (add `&password=...` if Redis needs one) and mount the socket into the container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Directory for temporary files during processing. Cleaned up automatically. The image sets `/tmp/workspace`. |
@@ -73,11 +76,11 @@ Only read when `STORAGE_MODE=s3`. Miss any of the three required ones and startu
 
 ### Embedded mode {#embedded-mode}
 
-Run the image with no `DATABASE_URL` and no `REDIS_URL` and it starts its own PostgreSQL 17 and Redis inside the container, bound to loopback, with all data on the `/data` volume. This restores the single-command `docker run` experience for quick start, homelab, and upgrades from 1.x. It is a convenience path, not a production deployment: for production, run the 3-container Compose stack with separate PostgreSQL and Redis. Embedded mode requires running the container as root and is incompatible with arbitrary-UID runtimes (OpenShift, Kubernetes `runAsNonRoot`); use Compose there.
+Run the image with neither `DATABASE_URL` nor `REDIS_URL` set and it starts its own PostgreSQL 17 and Redis inside the container, bound to loopback, with all data on the `/data` volume. Each service follows its own variable: set `DATABASE_URL` to a managed PostgreSQL and leave `REDIS_URL` unset to keep only Redis in the container, or the reverse. That is the shape a platform with SMB-mounted volumes needs, such as Azure Container Apps, where PostgreSQL cannot put its data directory but Redis has no such limit; the boot refuses an SMB/CIFS data directory with an error that names `DATABASE_URL`. This restores the single-command `docker run` experience for quick start, homelab, and upgrades from 1.x. It is a convenience path, not a production deployment: for production, run the 3-container Compose stack with separate PostgreSQL and Redis. Embedded mode requires running the container as root and is incompatible with arbitrary-UID runtimes (OpenShift, Kubernetes `runAsNonRoot`); use Compose there.
 
 | Variable | Default | Description |
 |---|---|---|
-| `EMBEDDED` | `auto` | Auto-enabled when both `DATABASE_URL` and `REDIS_URL` are unset. Set to `0` to disable it (the app then fails fast if no external `DATABASE_URL`/`REDIS_URL` is set, rather than silently starting an in-container database). |
+| `EMBEDDED` | `auto` | Starts the in-container database whose URL is unset, so leaving both unset runs both and setting one URL leaves the other service here. Set to `0` to disable both (the app then fails fast if no external `DATABASE_URL`/`REDIS_URL` is set, rather than silently starting an in-container database). |
 | `REDIS_MAXMEMORY` | `512mb` | Memory cap for the embedded Redis (embedded mode only). Lower it on memory-constrained hosts such as a Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Loopback port for the embedded PostgreSQL (embedded mode only). Change it only when the container shares a network where 5432 is taken, such as `--network host`. It must differ from `EMBEDDED_REDIS_PORT` and be above 1023, because PostgreSQL runs as an unprivileged user that can't bind a privileged port on the host network. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Same, for the embedded Redis, which also runs as an unprivileged user. |
@@ -95,8 +98,13 @@ Telemetry note: embedded mode inherits the image's analytics default like any ot
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (unlimited) | Maximum file size per upload in megabytes. Set to 0 for unlimited. The published image ships `0`; a source build starts at 100. |
 | `MAX_BATCH_SIZE` | `0` (unlimited) | Maximum number of files in a single batch request. Set to 0 for unlimited. The published image ships `0`; a source build starts at 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Largest number of URLs one URL-import request (`/api/v1/fetch-urls`) may fetch. A request over it gets a `400` that names the limit. Set to 0 for no limit. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Largest page `GET /api/v1/audit-log` accepts. A request over it gets a `400` that names the limit. Raise it for a bulk export, or set it to 0 for no limit. |
 | `CONCURRENT_JOBS` | `0` (auto) | Number of batch jobs that run in parallel. Set to 0 to auto-detect based on available CPU cores. |
 | `MAX_MEGAPIXELS` | `0` (no app limit) | Maximum image resolution allowed in megapixels. Set to 0 to remove SnapOtter's own limit. The image decoder still refuses anything above about 268 MP (16383 x 16383 pixels), so a value above 268 has no extra effect. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Largest image, in pixels, that image OCR accepts. A larger upload gets a `400` before the job is queued, and the error names the limit and the image's dimensions. Set to 0 to remove the OCR-specific cap; the image decoder still refuses anything above about 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Largest image or mask, in pixels, that Object Eraser accepts for inpainting. A larger upload gets a `400` with `IMAGE_TOO_LARGE` before the job is queued, and the worker refuses an over-limit queued job. Set to 0 to remove the inpainting-specific cap; the image decoder still refuses anything above about 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Most pages one PDF OCR request may select. A larger selection gets a `400` that names the limit. Set to 0 for no page limit; the aggregate output byte cap and the job deadline still apply. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Largest input, in megapixels, that AI upscaling takes on a host without a GPU. The upscaled output is also capped at 16 times this value (64 MP by default), so a high scale factor lowers the input limit further. A bigger image is reduced to fit before upscaling; if that would leave the result no bigger than the original, the request is refused instead. Lanczos skips the input limit but not the output cap. Set to 0 for no limit, which needs a lot of RAM: RealESRGAN always builds a 4x buffer internally. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (unlimited) | Cap in GB on the combined size of uploads and stored results in the workspace. Once it's passed, uploads and tool requests get a 503 until files expire after `FILE_MAX_AGE_HOURS`. Set to 0 for unlimited; local storage still refuses writes with a 503 once the disk has less than 0.5 GB free. The published image ships `0`; a source build starts at 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Maximum worker threads for image processing. Set to 0 to auto-detect based on available CPU cores. |
@@ -111,17 +119,26 @@ Telemetry note: embedded mode inherits the image's analytics default like any ot
 | `MAX_PIPELINE_STEPS` | `20` | Maximum number of steps in a pipeline. Set to 0 for no limit. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Largest output a pipeline step may ask for, as width times height in pixels (the default is 8192 x 8192). A step whose settings ask for more is rejected before the pipeline runs. Set to 0 for no limit. |
 | `MAX_CANVAS_PIXELS` | `0` (no limit) | Maximum canvas size in pixels for output images. Set to 0 for no limit. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Largest width times height, in pixels, the Resize tool may output (the default is 8192 x 8192). A larger output gets a `400` that names the limit. Set to 0 for no pixel limit; the per-side ceiling of 16383 still applies, so 0 tops out near 268 MP. A pipeline run also checks `MAX_PIPELINE_STEP_PIXELS`, so raise both when a step asks for more. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largest width times height, in pixels, Content-Aware Resize accepts as input or output (25 MP by default). A larger input or target gets a `400` that names the configured limit. Seam carving is much more expensive than a plain resize, so this is lower than `MAX_RESIZE_OUTPUT_PIXELS`. Set to 0 for no pixel limit; the per-side ceiling of 16383 and the 2x enlargement ceiling still apply. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Seconds added to the Content-Aware Resize timeout for each source megapixel, with a 120 s floor. The timeout error names the image's megapixels, the resulting budget, and this setting. Set to 0 for no per-image timeout; the long-job deadline (`JOB_TIMEOUT_LONG_S`) still applies. |
 | `MAX_SVG_SIZE_MB` | `50` | Largest SVG accepted before sanitizing, in megabytes. `0` behaves differently here than in the rows around it. It removes the pre-parse size cap entirely rather than raising it, so leave this one set. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Largest watermark image Watermark Image accepts, in kilobytes. A bigger file gets a `400` that names its size and the limit. Set to 0 for no limit. |
+| `MAX_SPLIT_GRID` | `100` | Largest number of columns or rows Image Split accepts on either axis. A grid over it gets a `400` that names the limit. One request is still capped at 400 tiles whatever this is set to. Set to 0 for no axis limit. |
 | `MAX_PDF_PAGES` | `0` (unlimited) | Maximum number of PDF pages for PDF-to-image conversion. Set to 0 for unlimited. |
 | `MAX_VIDEO_DURATION_S` | `0` (unlimited) | Longest video the video tools accept, in seconds. Longer files are rejected before processing, with the duration and the limit in the error. Set to 0 for unlimited. |
 | `MAX_AUDIO_DURATION_S` | `0` (unlimited) | Same, for the audio tools. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (unlimited) | Highest overall bitrate the video tools accept, in kilobits per second. Set to 0 for unlimited. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Longest clip Reverse Video accepts, in seconds. The reverse filter buffers the whole clip before writing frames, so a long upload costs memory out of proportion to its size. A longer clip gets a `400` that names the clip length and the configured limit. Set to 0 for no reverse-specific limit; `MAX_VIDEO_DURATION_S` and the job deadline still apply. |
 | `PREVIEW_TIMEOUT_S` | `300` | Time limit for encoding one in-browser preview clip of a video or audio file, in seconds. Document previews use `LIBREOFFICE_TIMEOUT_S` instead. Set to 0 for no limit. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Time limit for one LibreOffice conversion (Word, Excel and PowerPoint to PDF, the document converters, and document previews), in seconds. Set to `0` for no limit. |
+| `GS_TIMEOUT_S` | `120` | Time limit for one Ghostscript pass while converting PDFs in Grayscale PDF, PDF/A Convert and Compress PDF, in seconds. Set to `0` for no limit. The job deadline still applies too (`JOB_TIMEOUT_FAST_S` for Grayscale PDF and PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Most frames Remove GIF Background accepts in one animation. Longer animations get a `400` that names the frame count. Set to 0 for no frame limit; a separate pixel budget still applies. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (off) | Address-space cap, in megabytes, for each of these helper processes: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc and pdfcpu in the media and document engines, plus, for images, exiftool, the HEIF, JPEG XL and JPEG 2000 decoders and encoders, the RAW decoder and the ffmpeg fallback decoder. ImageMagick isn't capped, because it has memory limits of its own, and neither is the AI sidecar. A process that passes the cap is killed instead of pushing the whole container into the out-of-memory killer. It caps virtual memory, not resident memory, so set it well above what a process really uses. The JPEG XL encoder needs the most: a 24 MP image needed about 1.8 GB and failed at 1 GB, and more threads or CPUs don't change that much. While the cap is set, the HEIF encoder is held to two worker threads, which brings a 24 MP encode down to about 0.8 GB at the cost of a slower encode. Start at `2048` and lower it only after testing your largest files. Set to 0 to turn it off and rely on the container memory limit. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Largest `settings` field a tool request may carry, in kilobytes, counted in UTF-8 bytes. Requests over the limit get a `400`. Set to 0 for no limit. Real tool settings are far smaller than 64 KB, so raise this only if a client sends unusually large settings. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Largest subtitle file (`.srt`, `.vtt`, `.ass`) Burn Subtitles and Embed Subtitles accept, in megabytes. Larger files get a `400` that names the file size and the limit. Set to 0 for no limit. A feature-length subtitle file is usually well under 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Largest input YAML to JSON, JSON to YAML and XML to CSV accept, in megabytes. Larger files get a `400` that names the configured limit. Set to 0 for no conversion-specific limit; the shared upload limit (`MAX_UPLOAD_SIZE_MB`) still applies. |
+| `MAX_CHART_DATA_POINTS` | `100` | Most data points Chart Maker plots from one CSV or JSON input. A larger input gets a `400` that names the configured limit. Set to 0 for no limit; the SVG grows with the point count, so raise it only as far as your server can render. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Longest value Edit Metadata writes into a single tag (artist, description, keywords and so on), in characters. Longer values get a `400` that names the tag and the limit. Set to 0 for no limit. Raise it if you store long captions or descriptions. A tag value also has to fit inside `MAX_SETTINGS_PAYLOAD_KB` and the operating system's per-argument limit (128 KB on Linux). |
 
 ### AI tools {#ai-tools}
@@ -138,6 +155,48 @@ These are read by the Python sidecar. Set them in the container environment (or 
 | `SD15_INPAINT_PROMPT` | (empty) | Text describing what to paint into the erased area. Empty works best for removal, because the model then continues the surroundings. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Text describing what to keep out of the erased area. The default steers away from painting a new object in the gap. |
 | `SD15_INPAINT_SEED` | `0` | Random seed. A fixed seed makes the same image and mask erase the same way every time. Change it to get a different result. |
+| `AI_PRELOAD_BUNDLES` | (empty) | Install these AI feature bundles at boot, without an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). An unknown id stops the boot, and a bundle that is already installed is a no-op on the next boot. For a one-off install on a running server, run `snapotter-features preload --bundles all` inside the container. |
+
+### Remote AI worker {#remote-ai-worker}
+
+A small server, such as a NAS or a mini PC, can hand AI inference to a separate machine with a GPU. That machine runs the SnapOtter image as an AI worker: it serves the AI tools over HTTP and keeps loaded models in memory between requests. It runs no web interface, Postgres, or Redis. Files leave your SnapOtter server only for the duration of a job and are deleted on the worker before the result is sent back. Document tools always run on the SnapOtter server itself. Accurate OCR runs on the worker too when the worker has its own accurate OCR runtime installed for the same SnapOtter version.
+
+Set these on the SnapOtter server that sends jobs to the worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AI_REMOTE_URL` | (empty) | Address of the AI worker, for example `http://gpu-box.lan:13590`. Empty runs every AI tool on this server. Only http and https URLs without credentials, a query string, or a fragment are accepted. AI tools whose bundles are installed on the worker show as installed here, so the bundles don't need to be on this server too. |
+| `AI_REMOTE_TOKEN` | (empty) | Shared secret sent to the worker with every request. Required when `AI_REMOTE_URL` points at anything other than the loopback address. Use the same value as the worker, for example from `openssl rand -hex 32`. Also accepted as `AI_REMOTE_TOKEN_FILE` for Docker and Kubernetes secrets. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | How long to wait, in milliseconds, for the worker to accept a connection before giving up on it for that job. The default leaves time for a worker that wakes from sleep through Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | What happens when the worker doesn't answer in time. `local` runs the job on this server if its bundle is installed here. `none` fails the job with a 503 error. With either setting, a job whose bundle is installed only on the worker fails while the worker is unreachable. |
+
+Set these on the worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (empty) | Set to `ai-worker` to start the container as an AI worker instead of the SnapOtter app. The worker skips the database setup, still applies `PUID` and `PGID` and prepares the AI environment, and then starts the worker server. Any other value stops the container with an error. |
+| `AI_REMOTE_TOKEN` | (empty) | The same shared secret as on the SnapOtter server. The worker refuses to start without it, because it listens on all network interfaces. |
+| `AI_REMOTE_PORT` | `13590` | Port the worker listens on. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Address the worker listens on inside the container. Set `127.0.0.1` to accept only connections from the same machine, which also lifts the token requirement. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Largest request the worker accepts, in bytes, input files included. Larger requests get a 413 error. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Accurate OCR requests allowed to wait behind the one running on the worker. Past this the worker answers `503` before staging the upload, and the server falls back to its own runtime when `AI_REMOTE_FALLBACK` allows. Set to 0 for no queue limit. |
+| `AI_PRELOAD_BUNDLES` | (empty) | Installs these AI feature bundles on the worker before it accepts requests, without a database or an admin login. Set `all`, or a comma-separated list of ids from the [bundle table](/api/ai#feature-bundles). Bundles that are already installed are skipped. The worker skips `ocr`, because the accurate OCR runtime has its own installer, which this setting does not run. |
+
+To start a worker on an NVIDIA GPU machine, download `docker/docker-compose-ai-worker.yml` from the release you run, put `AI_REMOTE_TOKEN` and `AI_PRELOAD_BUNDLES` in a `.env` file next to it, and start it with `docker compose -f docker-compose-ai-worker.yml up -d`. Then set `AI_REMOTE_URL` and the same `AI_REMOTE_TOKEN` on your SnapOtter server and restart it. The worker answers `GET /livez` without a token, which is what its health check uses.
+
+**Accurate OCR on a worker.** The worker's `AI_PRELOAD_BUNDLES` skips `ocr`, because the accurate pack has its own signed installer. Install it once with the SnapOtter image at the same release as the worker, against the worker's data volume, while the worker is stopped:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+The one-off container runs the normal app with its embedded databases while the installer works, and the pack stays in the shared data volume. Start the worker again after the install finishes; `/v1/capabilities` then reports `ocrRuntime.available: true`. The runtime is tied to the SnapOtter version, so repeat this after upgrading the worker.
+
+The worker speaks plain HTTP. Keep it on a trusted network or a VPN, or put a reverse proxy with TLS in front of it, and never publish its port to the internet.
+
+**Wake-on-LAN.** A worker that sleeps between jobs can be woken by the first request. Enable Wake-on-LAN in the worker's firmware and operating system, and have your router or a small helper send the magic packet when traffic for the worker's address arrives. SnapOtter waits up to `AI_REMOTE_CONNECT_TIMEOUT_MS` for the worker to answer. Raise it if your machine takes longer to wake, and keep `AI_REMOTE_FALLBACK` at `local` if jobs should still run while the worker is asleep or off.
 
 ### Engines {#engines}
 
@@ -152,6 +211,8 @@ SnapOtter looks up each processing binary on `$PATH` inside the container, so th
 | `PDFCPU_PATH` | (empty) | Path to `pdfcpu`, used by some PDF tools. |
 | `GS_PATH` | (empty) | Path to Ghostscript's `gs`, used by the PDF tools and PDF OCR. |
 | `PANDOC_PATH` | (empty) | Path to `pandoc`, used by document conversions. |
+| `TESSERACT_PATH` | (empty) | Path to `tesseract`, used by the OCR tools and PDF OCR. |
+| `CAIRE_PATH` | (empty) | Path to `caire`, used by content-aware resize. |
 | `SNAPOTTER_FONT_FILE` | (empty) | Font file for text drawn onto video (burn subtitles, video watermark). Empty uses the first font the image finds. |
 | `SNAPOTTER_FONT_FAMILY` | (empty) | Family name of `SNAPOTTER_FONT_FILE`. Empty means `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (empty) | Hardware video encoder family, `nvenc` or `vaapi`. Empty encodes in software. |
@@ -182,13 +243,15 @@ The published Compose files pass all of them through from `.env`, so setting the
 | `DEFAULT_THEME` | `light` | Default theme for new sessions. `light`, `dark`, or `system`. |
 | `DEFAULT_LOCALE` | `en` | Default interface language. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Default tool layout. `sidebar` or `fullscreen`. |
+| `DISABLED_TOOLS` | (empty) | Comma-separated tool ids to hide at first boot, for example `resize,crop,convert`. Seeds the Settings > Tools value on first boot only, so an admin's later change wins; empty disables nothing. Unknown ids are ignored with a startup warning. Disabling a base tool also disables its conversion and compress presets. |
+| `DISABLE_AI_TOOLS` | `false` | Set to `true` to hide every AI tool from the grid and search, refuse its API route, and skip it in pipelines and batch runs. Read at startup, so restart after changing it. Settings > AI Features stops offering installs while it is on; an admin cannot override it from Settings > Tools. |
 
 ### Docker permissions {#docker-permissions}
 
 | Variable | Default | Description |
 |---|---|---|
-| `PUID` | `999` | Run the container process as this UID. Set to match your host user for bind mounts (`id -u`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Run the container process as this GID. Set to match your host group for bind mounts (`id -g`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Run the container process as this UID. Set to match your host user for bind mounts (`id -u`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). If the ID can't be applied, the container stops with an error rather than starting as 999. |
+| `PGID` | `999` | Run the container process as this GID. Set to match your host group for bind mounts (`id -g`). Needs a writable root filesystem; see the [security guide](/guide/security#why-read-only-is-not-set). If the ID can't be applied, the container stops with an error rather than starting as 999. |
 
 ## Docker example {#docker-example}
 

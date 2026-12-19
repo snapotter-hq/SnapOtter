@@ -1,7 +1,10 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -355,26 +358,18 @@ export function BorderControls({
       <div className="border-t border-border" />
 
       {/* Border */}
-      <div>
-        <div className="flex justify-between items-center">
-          <label htmlFor="border-width" className="text-xs text-muted-foreground">
-            {t.toolSettings.border.borderWidth}
-          </label>
-          <span className="text-xs font-mono text-foreground">{borderWidth}px</span>
-        </div>
-        <input
-          id="border-width"
-          type="range"
-          min={0}
-          max={200}
-          value={borderWidth}
-          onChange={(e) => {
-            setBorderWidth(Number(e.target.value));
-            clearPreset();
-          }}
-          className="w-full mt-1"
-        />
-      </div>
+      <NumberSlider
+        id="border-width"
+        label={t.toolSettings.border.borderWidth}
+        value={borderWidth}
+        onChange={(v) => {
+          setBorderWidth(v);
+          clearPreset();
+        }}
+        min={0}
+        max={TOOL_SETTING_LIMITS.border.borderWidth}
+        unit="px"
+      />
 
       <div>
         <label htmlFor="border-color" className="text-xs text-muted-foreground">
@@ -604,6 +599,7 @@ export function BorderSettings({
   const handleSettingsChange = useCallback((s: Record<string, unknown>) => {
     setSettings(s);
   }, []);
+  const { applyKey } = useToolPresetBridge("border", settings, handleSettingsChange);
 
   const hasFile = files.length > 0;
   const hasEffect =
@@ -628,7 +624,12 @@ export function BorderSettings({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <BorderControls onChange={handleSettingsChange} onImageStyle={onImageStyle} />
+      <BorderControls
+        key={applyKey}
+        settings={settings}
+        onChange={handleSettingsChange}
+        onImageStyle={onImageStyle}
+      />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

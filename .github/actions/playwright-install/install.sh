@@ -20,6 +20,17 @@ if [ "${RUNNER_ENVIRONMENT:-}" = "self-hosted" ]; then
   exit 0
 fi
 
+# The Ubuntu runner image configures packages.microsoft.com, which
+# intermittently answers 403 and makes `apt-get update` fail before
+# playwright's package list resolves (#6001). The browser libraries live in
+# the Ubuntu archive, so drop that source for this step.
+_apt_sources="${APT_SOURCES_DIR:-/etc/apt}"
+for _source in "$_apt_sources/sources.list" "$_apt_sources"/sources.list.d/*; do
+  if [ -f "$_source" ] && grep -q "packages.microsoft.com" "$_source" 2>/dev/null; then
+    sudo rm -f "$_source"
+  fi
+done
+
 attempts="${ATTEMPTS:-3}"
 for i in $(seq 1 "$attempts"); do
   if timeout -k 30 "${DEPS_TIMEOUT:-300}" pnpm playwright install-deps "${browsers[@]}"; then

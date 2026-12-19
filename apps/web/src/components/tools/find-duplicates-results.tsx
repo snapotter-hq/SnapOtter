@@ -34,7 +34,10 @@ function OverviewGrid() {
           <span className="text-muted-foreground">
             {t.toolSettings["find-duplicates-results"].duplicateGroups}
           </span>
-          <span className="text-amber-700 dark:text-amber-400 font-semibold">
+          <span
+            data-testid="find-duplicates-group-count"
+            className="text-amber-700 dark:text-amber-400 font-semibold"
+          >
             {results.duplicateGroups.length}
           </span>
         </div>
@@ -43,7 +46,12 @@ function OverviewGrid() {
           <span className="text-muted-foreground">
             {t.toolSettings["find-duplicates-results"].unique}
           </span>
-          <span className="text-success-ink font-semibold">{results.uniqueImages}</span>
+          <span
+            data-testid="find-duplicates-unique-count"
+            className="text-success-ink font-semibold"
+          >
+            {results.uniqueImages}
+          </span>
         </div>
         {results.spaceSaveable > 0 && (
           <>

@@ -14,6 +14,7 @@ vi.mock("@/components/tools/document-view", () => ({
 import { OrganizePdfCanvas } from "@/components/tools/organize-pdf-canvas";
 import { useFileStore } from "@/stores/file-store";
 import { useOrganizeStore } from "@/stores/organize-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 function pdfFile(name = "pages.pdf") {
   const f = new File(["%PDF-1.4"], name, { type: "application/pdf" });
@@ -42,10 +43,7 @@ function mockCardRect(el: HTMLElement, index: number) {
 describe("OrganizePdfCanvas touch and mouse reordering (#2256)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.stubGlobal(
-      "URL",
-      Object.assign(URL, { createObjectURL: vi.fn(() => "blob:pdf"), revokeObjectURL: vi.fn() }),
-    );
+    stubBlobUrls({ createObjectURL: () => "blob:pdf" });
     vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
       "data:image/jpeg;base64,stub",
     );

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/api", async (importOriginal) => ({
@@ -214,7 +215,7 @@ describe("useHtmlToImageStore", () => {
 
     fetchMock.mockRejectedValueOnce("offline");
     await state().capture();
-    expect(state().error).toBe("Network error");
+    expect(state().error).toBe(en.errors.networkFailed);
     expect(state().capturing).toBe(false);
   });
 
@@ -342,6 +343,20 @@ describe("useHtmlToImageStore", () => {
         error: null,
       });
       expect(cancelAbandonedJob).not.toHaveBeenCalled();
+    });
+
+    it("follows a tokenized progressUrl from the 202 answer (#6417)", async () => {
+      const { run } = await startQueued({
+        jobId: "run-cap",
+        progressJobId: "run-cap",
+        progressUrl: "/api/v1/jobs/run-cap/progress?token=capture-cap",
+      });
+      const es = FakeEventSource.instances[0];
+      expect(es.url).toBe("/api/v1/jobs/run-cap/progress?token=capture-cap");
+
+      es.emit({ type: "single", phase: "complete", result: { downloadUrl: "/out.png" } });
+      await run;
+      expect(state().resultUrl).toBe("/out.png");
     });
 
     it("falls back to its own clientJobId when the 202 names no job", async () => {

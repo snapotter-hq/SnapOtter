@@ -240,7 +240,7 @@ describe("POST /api/auth/login forced enrollment (licensed)", () => {
       payload: { enrollmentToken, code: generateTotpCode(uri) },
     });
     expect(res.statusCode).toBe(403);
-    expect(JSON.parse(res.body)).toEqual({
+    expect(JSON.parse(res.body)).toMatchObject({
       error: "User is disabled",
       code: "USER_DISABLED",
     });

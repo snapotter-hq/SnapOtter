@@ -1,8 +1,8 @@
 ---
 description: "Stel SCIM 2.0-provisioning in om gebruikers en groepen vanuit je identity provider naar SnapOtter te synchroniseren. Behandelt Okta, Azure AD / Entra ID en aangepaste integraties."
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: c1edf4de9ec8
+i18n_output_hash: 7f8287225d0c
 i18n_hash_version: 2
 ---
 
@@ -75,7 +75,7 @@ SCIM-eindpunten zijn per token beperkt tot 1000 verzoeken per minuut. Wie deze l
 | User | Gebruikersaccount | Ja | Ja | Ja | Soft delete |
 | Group | Team | Ja | Ja | Ja | Ja |
 
-::: warning  
+::: warning 
 SCIM-groepen worden gekoppeld aan SnapOtter-**teams**, niet aan rollen. SCIM kan de rol van een gebruiker niet instellen. Alle via SCIM aangemaakte gebruikers krijgen de `user`-rol. Gebruik de SnapOtter-beheerdersinterface om de rol van een gebruiker te wijzigen.
 :::
 
@@ -112,7 +112,7 @@ Geeft één gebruiker terug op basis van hun SnapOtter-gebruikers-ID.
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-Vervangt de attributen van de gebruiker. Ondersteunt `userName`, `externalId`, `emails` en `active`. Wijzigingen van de gebruikersnaam worden gecontroleerd op conflicten (409 als de nieuwe gebruikersnaam al door een andere gebruiker in gebruik is).
+Vervangt de attributen van de gebruiker. Ondersteunt `userName`, `externalId`, `emails` en `active`. Zowel `userName` als `externalId` worden gecontroleerd op conflicten met andere SCIM-gebruikers. Een gebruikersnaam die al door een andere gebruiker wordt gebruikt, geeft 409 met `detail: "userName already taken"`; een `externalId` die al door een andere gebruiker wordt gebruikt, geeft 409 met `detail: "externalId already assigned to another user"`. Beide bevatten `scimType: "uniqueness"`.
 
 ### Gebruiker patchen {#patch-user}
 
@@ -290,9 +290,11 @@ Het token heeft een onjuiste indeling, gebruikt het verouderde formaat zonder ve
 
 Er is nog geen SCIM-token gegenereerd. Gebruik het `POST /api/v1/enterprise/scim/token`-eindpunt om er een aan te maken.
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-Er bestaat al een gebruiker met dezelfde gebruikersnaam. Dit kan gebeuren wanneer een IdP een mislukte aanmaak opnieuw probeert. Controleer op dubbele gebruikersnamen in het SnapOtter-beheerdersvenster.
+Een aanmaak (`POST`) geeft 409 met `detail: "User already exists"` wanneer de gebruikersnaam of de `externalId` al is ingericht. Meestal betekent dit dat de IdP een aanmaak opnieuw probeert die al is geslaagd, dus zoek de bestaande gebruiker op voordat je het opnieuw verstuurt.
+
+Een update (`PUT` of `PATCH`) noemt het veld dat is gebotst. Een gebruikersnaam die al door een andere gebruiker wordt gebruikt, geeft 409 met `detail: "userName already taken"`; een `externalId` die al door een andere gebruiker wordt gebruikt, geeft 409 met `detail: "externalId already assigned to another user"`. Beide bevatten `scimType: "uniqueness"`. Zoek de gebruiker met de dubbele waarde in je IdP en wijzig of verwijder die voordat je het opnieuw probeert.
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

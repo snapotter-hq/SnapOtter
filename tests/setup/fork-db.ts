@@ -8,6 +8,42 @@ import { join } from "node:path";
 const pg = createRequire(join(process.cwd(), "apps/api/package.json"))("pg") as typeof import("pg");
 
 /**
+ * A run older than this is presumed dead, whatever its pids look like. Longer
+ * than any full run on the slowest host (well under an hour), so a live run
+ * cannot be reaped even when its pids live in another namespace; a run paused
+ * for longer than this one is the accepted cost, since its objects were about
+ * to be abandoned anyway (#1369).
+ */
+export const STALE_RUN_AGE_MS = 6 * 60 * 60 * 1000;
+
+// A timestamped run id is `<unix-seconds-hex>_<random hex>`. A start time
+// before the harness existed means the field is not a real timestamp (a
+// hand-made or corrupted id), and reading it as one would make a live run look
+// centuries old.
+const MIN_PLAUSIBLE_RUN_START_MS = Date.UTC(2020, 0, 1);
+const TIMESTAMPED_RUN_ID = /^([0-9a-f]{1,12})_[0-9a-f]{1,16}$/;
+
+/**
+ * Mint a run id that carries the time the run started, so a later run can tell
+ * this one's leftovers from a live run's when it died before teardown (#1369).
+ * The random half keeps two runs in the same second apart.
+ */
+export function newRunId(now = Date.now()): string {
+  return `${Math.floor(now / 1000).toString(16)}_${crypto.randomBytes(4).toString("hex")}`;
+}
+
+/**
+ * When `runId`'s run started, or null when the id has no usable timestamp
+ * (ids minted before #1369 were eight random hex characters).
+ */
+export function runStartTime(runId: string): number | null {
+  const match = TIMESTAMPED_RUN_ID.exec(runId);
+  if (!match) return null;
+  const started = Number.parseInt(match[1], 16) * 1000;
+  return Number.isSafeInteger(started) && started >= MIN_PLAUSIBLE_RUN_START_MS ? started : null;
+}
+
+/**
  * Per-file databases are named `snapotter_test_<run>_<pid>_<hex>`: the test
  * run (minted once in tests/global-setup.ts), the test process that cloned it,
  * and a random tag. Vitest runs each file in its own process, so once that pid
@@ -17,11 +53,19 @@ const pg = createRequire(join(process.cwd(), "apps/api/package.json"))("pg") as 
  * inside the sweeper's own pid namespace, so on a server two runs share (a
  * container and the host, say, through TEST_DATABASE_URL) a sweep keyed on pid
  * alone would drop the other run's live databases.
+ *
+ * The run id gained a timestamp in #1369; ids without one still parse, so a
+ * run on older code isn't invisible to the sweeps while it is still going.
  */
-const FORK_DB = /^snapotter_test_([0-9a-f]+)_(\d+)_[0-9a-f]+$/;
+const FORK_DB = /^snapotter_test_([0-9a-f]+(?:_[0-9a-f]+)?)_(\d+)_[0-9a-f]+$/;
 
 export function forkDatabaseName(runId: string, pid: number): string {
   return `snapotter_test_${runId}_${pid}_${crypto.randomUUID().slice(0, 8)}`;
+}
+
+/** The run `name` belongs to if it is a per-file database, else null. */
+export function forkDatabaseRunId(name: string): string | null {
+  return FORK_DB.exec(name)?.[1] ?? null;
 }
 
 /** The pid that owns `name` if it is one of this run's per-file databases, else null. */
@@ -39,6 +83,18 @@ export function forkDatabaseOwner(name: string, runId: string): number | null {
  */
 export function forkRoleName(runtimeRole: string, runId: string, pid: number): string {
   return `${runtimeRole}_${runId}_${pid}_${crypto.randomUUID().slice(0, 8)}`;
+}
+
+// `<run>_<pid>_<hex>`, with the run id in either its timestamped or its older
+// shape. One optional underscore keeps the split unambiguous: a pre-#1369 run
+// id is a single hex word, so it can never be read as a timestamped id's two.
+const ROLE_AFTER_RUNTIME = /^([0-9a-f]+(?:_[0-9a-f]+)?)_(\d+)_[0-9a-f]+$/;
+
+/** The run `name` belongs to if it is a per-file role, else null. */
+export function forkRoleRunId(name: string, runtimeRole: string): string | null {
+  const prefix = `${runtimeRole}_`;
+  if (!name.startsWith(prefix)) return null;
+  return ROLE_AFTER_RUNTIME.exec(name.slice(prefix.length))?.[1] ?? null;
 }
 
 /** The pid that owns `name` if it is one of this run's per-file roles, else null. */
@@ -204,6 +260,91 @@ export async function dropRunLeftovers(
     )
   ).filter((name) => forkRoleOwner(name, runtimeRole, runId) !== null);
   for (const name of roles) {
+    try {
+      await dropRole(baseUrl, name);
+      result.roles.push(name);
+    } catch {
+      result.failed.push(name);
+    }
+  }
+  return result;
+}
+
+export interface StaleRunSweep {
+  databases: string[];
+  roles: string[];
+  /** Objects left in place because their run id has no start time to age. */
+  skipped: string[];
+  /** Objects that should have gone but could not be dropped. */
+  failed: string[];
+}
+
+/**
+ * Drop the per-file databases and roles of any other run that started more
+ * than STALE_RUN_AGE_MS ago (#1369). A run killed before teardown never gets
+ * to its own sweeps, and no later run shares its id, so on a server that
+ * outlives runs those objects used to stay forever.
+ *
+ * Age comes from the run id, never from a pid: another run's pids may live in
+ * another pid namespace, where "not running here" proves nothing. This run's
+ * own objects and any run young enough to still be going are left alone.
+ * Objects under an id without a timestamp (minted before #1369) are named in
+ * `skipped` rather than guessed at. Databases go before roles, since a role
+ * cannot be dropped while it owns anything.
+ *
+ * A listing failure throws, so startup fails loudly rather than skipping the
+ * sweep unnoticed; a single failed drop is reported in `failed`.
+ */
+export async function dropStaleRunLeftovers(
+  baseUrl: string,
+  runtimeRole: string,
+  runId: string,
+  now = Date.now(),
+): Promise<StaleRunSweep> {
+  const result: StaleRunSweep = { databases: [], roles: [], skipped: [], failed: [] };
+  const isStale = (otherRunId: string): boolean => {
+    const started = runStartTime(otherRunId);
+    return started !== null && now - started >= STALE_RUN_AGE_MS;
+  };
+
+  const databases = await listNames(
+    baseUrl,
+    "SELECT datname AS name FROM pg_database WHERE datname LIKE 'snapotter\\_test\\_%'",
+  );
+  for (const name of databases) {
+    const other = forkDatabaseRunId(name);
+    if (other === null || other === runId) continue;
+    if (runStartTime(other) === null) {
+      result.skipped.push(name);
+      continue;
+    }
+    if (!isStale(other)) continue;
+    try {
+      await dropForkDatabase(baseUrl, name);
+      result.databases.push(name);
+    } catch {
+      result.failed.push(name);
+    }
+  }
+
+  const roles = await listNames(
+    baseUrl,
+    `SELECT rolname AS name FROM pg_roles WHERE starts_with(rolname, '${runtimeRole}_')`,
+  );
+  for (const name of roles) {
+    const other = forkRoleRunId(name, runtimeRole);
+    if (other === null) {
+      // Pre-#1315 roles are `<runtimeRole>_<pid>`, with no run id to age.
+      // Named for the operator instead of dropped on a pid guess.
+      if (new RegExp(`^${runtimeRole}_\\d+$`).test(name)) result.skipped.push(name);
+      continue;
+    }
+    if (other === runId) continue;
+    if (runStartTime(other) === null) {
+      result.skipped.push(name);
+      continue;
+    }
+    if (!isStale(other)) continue;
     try {
       await dropRole(baseUrl, name);
       result.roles.push(name);

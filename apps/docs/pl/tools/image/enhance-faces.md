@@ -1,8 +1,9 @@
 ---
 description: "Odrestauruj i wyostrz rozmyte lub niskiej jakości twarze na obrazach za pomocą modeli AI GFPGAN i CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 0467760d4ebc
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 6dbc469381d9
+i18n_hash_version: 2
 ---
 
 # Poprawa twarzy {#face-enhancement}
@@ -15,7 +16,7 @@ Odrestauruj i popraw twarze na obrazach za pomocą modeli AI (GFPGAN/CodeFormer)
 
 **Przetwarzanie:** asynchroniczne (zwraca 202, odpytuj `/api/v1/jobs/{jobId}/progress` o status przez SSE)
 
-**Pakiety modeli:** `upscale-enhance` (5-6 GB) oraz `face-detection` (200-300 MB)
+**Pakiety modeli:** `upscale-enhance` (5-6 GB) oraz `face-detection` (30-60 MB)
 
 ## Parametry {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Uwagi {#notes}
 
-- Wymaga zarówno pakietu modelu `upscale-enhance` (5-6 GB), jak i pakietu modelu `face-detection` (200-300 MB).
+- Wymaga zarówno pakietu modelu `upscale-enhance` (5-6 GB), jak i pakietu modelu `face-detection` (30-60 MB).
 - GFPGAN daje bardziej agresywną poprawę; CodeFormer lepiej zachowuje tożsamość. `auto` wybiera najlepszy model dla danego wejścia.
 - Wynik ma zawsze format PNG dla maksymalnej jakości.
 - Obok wyniku w pełnej rozdzielczości generowany jest podgląd WebP, aby przyspieszyć wyświetlanie w interfejsie.

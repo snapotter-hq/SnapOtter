@@ -4,6 +4,7 @@ import { gsCompressPdfTuned } from "@snapotter/doc-engine";
 import { kbToBytes } from "@snapotter/shared";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { scrubPdfProducerFile } from "../../lib/pdf-producer.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -16,7 +17,7 @@ const settingsSchema = z
   .object({
     mode: z.enum(["quality", "targetSize"]).default("quality"),
     quality: z.number().int().min(1).max(100).optional(),
-    targetSizeKb: z.number().positive().optional(),
+    targetSizeKb: z.number().positive().finite().optional(),
   })
   .refine((s) => s.mode !== "targetSize" || s.targetSizeKb !== undefined, {
     message: "targetSizeKb is required when mode is targetSize",
@@ -75,7 +76,10 @@ export function registerCompressPdf(app: FastifyInstance) {
           if (hit) return hit;
           const { dpi, qFactor } = paramsForQuality(key);
           const path = join(ctx.scratchDir, `cand-q${key}.pdf`);
-          await gsCompressPdfTuned(inPath, path, dpi, qFactor, { signal: ctx.signal });
+          await gsCompressPdfTuned(inPath, path, dpi, qFactor, {
+            timeoutMs: env.GS_TIMEOUT_S * 1000,
+            signal: ctx.signal,
+          });
           await scrubPdfProducerFile(path, { signal: ctx.signal });
           const entry = { path, size: (await stat(path)).size };
           cache.set(key, entry);
@@ -114,7 +118,10 @@ export function registerCompressPdf(app: FastifyInstance) {
       } else {
         ctx.report(10, "Compressing");
         const { dpi, qFactor } = paramsForQuality(settings.quality ?? 75);
-        await gsCompressPdfTuned(inPath, outPath, dpi, qFactor, { signal: ctx.signal });
+        await gsCompressPdfTuned(inPath, outPath, dpi, qFactor, {
+          timeoutMs: env.GS_TIMEOUT_S * 1000,
+          signal: ctx.signal,
+        });
         await scrubPdfProducerFile(outPath, { signal: ctx.signal });
         // A "Compress" tool must never enlarge the file.
         if ((await stat(outPath)).size >= input.buffer.length) {

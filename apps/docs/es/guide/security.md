@@ -1,8 +1,8 @@
 ---
 description: "Guía de endurecimiento de seguridad de SnapOtter. Seguridad de contenedores, aislamiento de red, secretos de Docker, despliegue en Kubernetes y artefactos de cumplimiento."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: bc7e893602fd
+i18n_output_hash: 39d8d1adc721
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ El contenedor se ejecuta como un usuario dedicado sin privilegios de root (`snap
 
 ## Endurecimiento del contenedor {#container-hardening}
 
-Los archivos de Compose canónicos para [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) y [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) son la fuente de verdad. No copie un ejemplo abreviado en producción; despliegue el archivo de la etiqueta de versión que haya verificado.
+Los archivos de Compose canónicos para [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) y [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) son la fuente de verdad. No copie un ejemplo abreviado en producción; despliegue el archivo de la etiqueta de versión que haya verificado.
 
 Ambos stacks aplican los siguientes controles:
 
@@ -242,7 +242,7 @@ Cada versión de SnapOtter incluye los siguientes artefactos de seguridad:
 Descargue el manifiesto del sujeto de la versión y verifique que fue atestado por el workflow de la versión:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ También puede analizar directamente un SBOM descargado o la imagen:
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-Los SBOM y los análisis de la imagen reflejan la imagen exacta, específica de cada arquitectura, publicada para esa versión. Los SBOM y los análisis del archivo describen por separado el archivo precompilado. Los bundles de modelos de IA instalados después del despliegue no se incluyen en estos SBOM porque se descargan en tiempo de ejecución.
+Los SBOM y los análisis de la imagen reflejan la imagen exacta, específica de cada arquitectura, publicada para esa versión. Los SBOM y los análisis del archivo describen por separado el archivo precompilado. Los bundles de modelos de IA instalados después del despliegue no se incluyen en estos SBOM porque se descargan en tiempo de ejecución. El Redis integrado se compila a partir del código fuente, por lo que aparece en el SBOM de la imagen pero no en el informe de Trivy. El workflow programado Embedded Redis Freshness compara su versión fijada con upstream y sirve como alarma de deriva.
 :::

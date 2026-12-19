@@ -24,13 +24,12 @@
  */
 
 import { and, eq, sql } from "drizzle-orm";
-import type Redis from "ioredis";
 import { db, schema } from "../db/index.js";
 import { logger } from "../lib/logger.js";
 import { cancelSingleJobGuarded } from "../routes/progress.js";
 import { batchAliasTarget } from "./batch-alias.js";
 import { markBatchCanceled } from "./batch-progress.js";
-import { createRedisSubscriberConnection, sharedRedis } from "./connection.js";
+import { sharedRedis, subscribeChannel, unsubscribeChannel } from "./connection.js";
 import { getQueue } from "./queues.js";
 import { bullPrefix, POOLS } from "./types.js";
 
@@ -125,27 +124,32 @@ async function claimCancel(jobId: string): Promise<boolean> {
 
 const CANCEL_CHANNEL = () => `${bullPrefix()}:cancel`;
 
-let subscriber: Redis | null = null;
+let cancelHandler: ((message: string) => void) | null = null;
+let cancelChannelName: string | null = null;
 
 export async function startCancelListener(): Promise<void> {
-  // createRedisSubscriberConnection already logs connection errors.
-  subscriber = createRedisSubscriberConnection("cancel");
-  await subscriber.subscribe(CANCEL_CHANNEL());
-  subscriber.on("message", (_channel: string, message: string) => {
+  if (cancelHandler) return;
+  const channel = CANCEL_CHANNEL();
+  const handler = (message: string) => {
     const ac = cancelables.get(message);
     if (ac) {
       userCancels.get(message)?.abort();
       ac.abort();
       cancelables.delete(message);
     }
-  });
+  };
+  await subscribeChannel(channel, handler);
+  cancelHandler = handler;
+  cancelChannelName = channel;
 }
 
 export async function stopCancelListener(): Promise<void> {
-  if (subscriber) {
-    await subscriber.unsubscribe(CANCEL_CHANNEL());
-    await subscriber.quit();
-    subscriber = null;
+  if (cancelHandler && cancelChannelName) {
+    const handler = cancelHandler;
+    const channel = cancelChannelName;
+    cancelHandler = null;
+    cancelChannelName = null;
+    await unsubscribeChannel(channel, handler);
   }
 }
 
@@ -204,9 +208,9 @@ export async function requestCancel(jobId: string): Promise<boolean> {
     .where(eq(schema.jobs.id, jobId));
   if (row && (row.settings as CancelRowSettings | null)?.featureInstall) {
     if (isTerminal(row.status)) return false;
-    // Imported on demand: the install queue lives in the API process with the
-    // feature routes, and worker-only processes never need them loaded.
-    const { cancelFeatureInstall } = await import("../routes/features.js");
+    // Imported on demand: the install queue lives in the API process, and
+    // worker-only processes never need it loaded.
+    const { cancelFeatureInstall } = await import("../lib/feature-install.js");
     return (await cancelFeatureInstall(jobId)).canceled;
   }
   // A batch started with a clientJobId runs under a server id; the client

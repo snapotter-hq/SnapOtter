@@ -217,7 +217,7 @@ test.describe("Pipeline execution", () => {
 // ─── Pipeline with AI Tools ─────────────────────────────────────────
 
 test.describe("Pipeline with AI tools", () => {
-  test("pipeline with AI tool returns 501 when feature not installed", async ({ request }) => {
+  test("pipeline with AI tool returns 409 when feature not installed", async ({ request }) => {
     const res = await request.post("/api/v1/pipeline/execute", {
       headers: { Authorization: `Bearer ${token}` },
       multipart: {
@@ -240,8 +240,8 @@ test.describe("Pipeline with AI tools", () => {
     const isInstalled = bgBundle?.status === "installed";
 
     if (!isInstalled) {
-      // Pipeline should fail at the AI step with 501
-      expect(res.status()).toBe(501);
+      // Pipeline should fail at the AI step with 409
+      expect(res.status()).toBe(409);
       const body = await res.json();
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     } else {
@@ -273,7 +273,7 @@ test.describe("Pipeline with AI tools", () => {
     const isInstalled = upscaleBundle?.status === "installed";
 
     if (!isInstalled) {
-      expect(res.status()).toBe(501);
+      expect(res.status()).toBe(409);
     } else {
       expect(res.ok()).toBe(true);
       const body = await res.json();

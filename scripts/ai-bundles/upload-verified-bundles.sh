@@ -9,7 +9,7 @@ from pathlib import Path, PurePosixPath
 
 from huggingface_hub import HfApi, hf_hub_download
 
-repo_id = "deepsafe/feature-bundles"
+repo_id = "SnapOtter/feature-bundles"
 token = os.environ["HF_TOKEN"]
 version = os.environ["VERSION"]
 parent_commit = os.environ["HF_PARENT_COMMIT"]

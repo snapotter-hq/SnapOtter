@@ -548,7 +548,8 @@ describe("validateImageBuffer", () => {
     // Need non-null bytes to avoid null-byte rejection
     jxlBuf[8] = 0x01;
     const result = await validateImageBuffer(jxlBuf);
-    // JXL is not in CLI_DECODED_FORMATS, so sharp metadata may fail
+    // JXL is in SKIPS_SHARP_METADATA, so the validator skips sharp's metadata
+    // read rather than rejecting the stub
     expect(result).toBeDefined();
     if (result.valid) {
       expect(result.format).toBe("jxl");
@@ -571,8 +572,6 @@ describe("validateImageBuffer", () => {
   // -- Exotic formats from fixture files ------------------------------------
 
   describe("validates exotic formats", () => {
-    const { readFileSync } = require("node:fs");
-
     it("accepts PBM file", async () => {
       const buf = readFixture(fixtures.image.formats("pbm"));
       const result = await validateImageBuffer(buf, "sample.pbm");
@@ -792,6 +791,16 @@ describe("loadEnv", () => {
     const keysToClean = [
       "PORT",
       "AUTH_ENABLED",
+      "ANONYMOUS_ROLE",
+      "SSO_BREAK_GLASS_UNTIL",
+      "OIDC_ENABLED",
+      "OIDC_ISSUER_URL",
+      "OIDC_CLIENT_ID",
+      "OIDC_CLIENT_SECRET",
+      "SAML_ENABLED",
+      "SAML_IDP_SSO_URL",
+      "SAML_IDP_CERTIFICATE",
+      "EXTERNAL_URL",
       "DEFAULT_USERNAME",
       "DEFAULT_PASSWORD",
       "STORAGE_MODE",
@@ -870,10 +879,109 @@ describe("loadEnv", () => {
     expect(loadEnv().AUTH_ENABLED).toBe(false);
   });
 
+  it("parses AUTH_ENABLED=optional as optional mode with login still available", async () => {
+    process.env.AUTH_ENABLED = "optional";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.AUTH_ENABLED).toBe(true);
+    expect(parsed.AUTH_MODE).toBe("optional");
+  });
+
+  it("parses AUTH_ENABLED=sso as SSO-only mode with auth still on", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    process.env.OIDC_ENABLED = "true";
+    process.env.OIDC_ISSUER_URL = "https://idp.example.com/realms/main";
+    process.env.OIDC_CLIENT_ID = "snapotter";
+    process.env.OIDC_CLIENT_SECRET = "secret";
+    process.env.EXTERNAL_URL = "https://photos.example.com";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.AUTH_ENABLED).toBe(true);
+    expect(parsed.AUTH_MODE).toBe("sso");
+  });
+
+  it("rejects AUTH_ENABLED=sso with no identity provider configured", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/AUTH_ENABLED=sso requires an identity provider/);
+  });
+
+  it("rejects an SSO break-glass window that is not an ISO 8601 timestamp", async () => {
+    process.env.SSO_BREAK_GLASS_UNTIL = "tomorrow at noon";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/SSO_BREAK_GLASS_UNTIL must be an ISO 8601 timestamp/);
+  });
+
+  it("accepts an SSO break-glass timestamp and reports it open only before it expires", async () => {
+    process.env.AUTH_ENABLED = "sso";
+    process.env.OIDC_ENABLED = "true";
+    process.env.OIDC_ISSUER_URL = "https://idp.example.com/realms/main";
+    process.env.OIDC_CLIENT_ID = "snapotter";
+    process.env.OIDC_CLIENT_SECRET = "secret";
+    process.env.EXTERNAL_URL = "https://photos.example.com";
+    process.env.SSO_BREAK_GLASS_UNTIL = "2999-01-01T00:00:00Z";
+    const { isSsoBreakGlassActive, loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    const parsed = loadEnv();
+    expect(parsed.SSO_BREAK_GLASS_UNTIL).toBe("2999-01-01T00:00:00Z");
+    expect(isSsoBreakGlassActive(parsed)).toBe(true);
+    expect(isSsoBreakGlassActive(parsed, Date.parse("2999-01-01T00:00:01Z"))).toBe(false);
+    expect(isSsoBreakGlassActive({ AUTH_MODE: "sso", SSO_BREAK_GLASS_UNTIL: "" })).toBe(false);
+    expect(
+      isSsoBreakGlassActive({
+        AUTH_MODE: "required",
+        SSO_BREAK_GLASS_UNTIL: "2999-01-01T00:00:00Z",
+      }),
+    ).toBe(false);
+  });
+
+  it("reports the auth mode for the two historical values", async () => {
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+
+    // Reflect rather than `delete process.env.X`, which trips the undeclared
+    // env var lint rule; this is the same unset the process starts with.
+    Reflect.deleteProperty(process.env, "AUTH_ENABLED");
+    expect(loadEnv().AUTH_MODE).toBe("required");
+
+    process.env.AUTH_ENABLED = "true";
+    expect(loadEnv().AUTH_MODE).toBe("required");
+
+    process.env.AUTH_ENABLED = "false";
+    expect(loadEnv().AUTH_MODE).toBe("disabled");
+  });
+
   it("rejects AUTH_ENABLED with a non-enum value", async () => {
     process.env.AUTH_ENABLED = "yes";
     const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
     expect(() => loadEnv()).toThrow();
+  });
+
+  it("defaults ANONYMOUS_ROLE to admin so existing no-login installs keep full access", async () => {
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("admin");
+  });
+
+  it("normalizes ANONYMOUS_ROLE casing and surrounding whitespace", async () => {
+    process.env.ANONYMOUS_ROLE = "  User ";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("user");
+  });
+
+  it("treats a blank ANONYMOUS_ROLE as unset", async () => {
+    process.env.ANONYMOUS_ROLE = "   ";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(loadEnv().ANONYMOUS_ROLE).toBe("admin");
+  });
+
+  it("rejects ANONYMOUS_ROLE with characters a role name cannot hold", async () => {
+    process.env.ANONYMOUS_ROLE = "guest role";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/ANONYMOUS_ROLE/);
+  });
+
+  it("rejects a disabled ANONYMOUS_ROLE", async () => {
+    process.env.ANONYMOUS_ROLE = "disabled:admin";
+    const { loadEnv } = await import("../../../apps/api/src/lib/env.js");
+    expect(() => loadEnv()).toThrow(/disabled/);
   });
 
   it("rejects STORAGE_MODE with an invalid enum value", async () => {

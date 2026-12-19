@@ -1,8 +1,9 @@
 ---
 description: "إعادة تحجيم بنحت الشقوق تضيف أو تزيل بكسلات على طول المسارات الأقل أهمية للحفاظ على المحتوى الأساسي والوجوه."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: fce766a119f9
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: b9a21759ecc0
+i18n_hash_version: 2
 ---
 
 # Content-Aware Resize {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: fce766a119f9
 
 **المعالجة:** غير متزامنة (تُرجع 202، استعلم عن `/api/v1/jobs/{jobId}/progress` لمعرفة الحالة عبر SSE)
 
-**حزمة النموذج:** لا حاجة إليها للتشغيل الأساسي. تستخدم حماية الوجوه حزمة `face-detection` (200-300 ميغابايت) إذا كانت مفعّلة.
+**حزمة النموذج:** لا حاجة إليها للتشغيل الأساسي. تستخدم حماية الوجوه حزمة `face-detection` (30-60 ميغابايت) إذا كانت مفعّلة.
 
 ## Parameters {#parameters}
 

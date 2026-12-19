@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { Permission } from "@snapotter/shared";
+import { FEATURE_BUNDLES, type FeatureBundleState, type Permission } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import { matchDemoRoute } from "../../../apps/demo/src/mock-api.js";
 
@@ -59,12 +59,48 @@ async function readJson(response: Response): Promise<unknown> {
 }
 
 describe("demo mock API", () => {
+  it("derives every feature bundle from the shared catalogue", async () => {
+    const response = matchDemoRoute("/api/v1/features", "GET");
+    const data = (await readJson(response as Response)) as { bundles: FeatureBundleState[] };
+    const shared = Object.values(FEATURE_BUNDLES);
+
+    expect(data.bundles.length).toBeGreaterThanOrEqual(6);
+    expect(data.bundles.map((bundle) => bundle.id)).toEqual(shared.map((bundle) => bundle.id));
+
+    for (const bundle of data.bundles) {
+      const expected = FEATURE_BUNDLES[bundle.id];
+      expect(expected).toBeDefined();
+      expect(bundle).toMatchObject({
+        id: expected.id,
+        name: expected.name,
+        description: expected.description,
+        estimatedSize: expected.estimatedSize,
+        enablesTools: expected.enablesTools,
+        status: "installed",
+        installedVersion: "1.0.0",
+        progress: null,
+        error: null,
+      });
+      // smokeImports is internal catalogue metadata, not part of the API shape.
+      expect(bundle).not.toHaveProperty("smokeImports");
+    }
+
+    expect(data.bundles.map((bundle) => bundle.id)).toEqual(
+      expect.arrayContaining(["inpaint-hq", "transcription"]),
+    );
+  });
+
   it("mirrors the built-in Fast tier and exact amd64 Accurate OCR estimates", async () => {
     const response = matchDemoRoute("/api/v1/features", "GET");
     const data = (await readJson(response as Response)) as {
       bundles: Array<{
         id: string;
+        status?: string;
+        installedVersion?: string;
         selectedTarget?: string;
+        compatibility?: string;
+        missingDownloadBytes?: number | null;
+        healthyGeneration?: string;
         availableQualities?: string[];
         downloadBytes?: number;
         installedBytes?: number;
@@ -74,7 +110,12 @@ describe("demo mock API", () => {
     const target = featureManifest.bundles.ocr.targets["linux-amd64-cpu-py312"];
 
     expect(ocr).toMatchObject({
+      status: "installed",
+      installedVersion: "1.0.0",
       selectedTarget: "linux-amd64-cpu-py312",
+      compatibility: "compatible",
+      missingDownloadBytes: 0,
+      healthyGeneration: "1.0.0-demo",
       availableQualities: ["fast", "balanced", "best"],
       downloadBytes: target.compressedSizeEstimate,
       installedBytes: target.extractedSizeEstimate,
@@ -307,6 +348,59 @@ describe("demo mock API", () => {
       files: Array<{ id: string }>;
     };
     expect(list.files.some((f) => f.id === "file_assets")).toBe(false);
+  });
+
+  it("saves, lists, renames, and deletes tool presets for the session", async () => {
+    const created = matchDemoRoute(
+      "/api/v1/tool-presets",
+      "POST",
+      JSON.stringify({
+        toolId: "resize",
+        name: "Demo preset",
+        settings: { width: 1200, height: 630 },
+      }),
+    );
+    expect(created?.status).toBe(201);
+    const { preset } = (await readJson(created as Response)) as {
+      preset: { id: string; name: string; settings: Record<string, unknown> };
+    };
+    expect(preset.settings).toEqual({ width: 1200, height: 630 });
+
+    const listed = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(listed.presets.some((row) => row.id === preset.id)).toBe(true);
+
+    const renamed = (await readJson(
+      matchDemoRoute(
+        `/api/v1/tool-presets/${preset.id}`,
+        "PATCH",
+        JSON.stringify({ name: "Renamed in demo" }),
+      ) as Response,
+    )) as { preset: { name: string } };
+    expect(renamed.preset.name).toBe("Renamed in demo");
+
+    const deleted = matchDemoRoute(`/api/v1/tool-presets/${preset.id}`, "DELETE");
+    expect(deleted?.status).toBe(200);
+    const after = (await readJson(
+      matchDemoRoute("/api/v1/tool-presets?toolId=resize", "GET") as Response,
+    )) as { presets: Array<{ id: string }> };
+    expect(after.presets.some((row) => row.id === preset.id)).toBe(false);
+  });
+
+  it("restores what the last delete removed so the Undo toast works (#5436)", async () => {
+    matchDemoRoute("/api/v1/files", "DELETE", JSON.stringify({ ids: ["file_mockup"] }));
+    const restored = matchDemoRoute(
+      "/api/v1/files/restore",
+      "POST",
+      JSON.stringify({ ids: ["file_mockup"] }),
+    );
+    expect(restored?.status).toBe(200);
+    expect(((await readJson(restored as Response)) as { restored: number }).restored).toBe(1);
+    const list = (await readJson(matchDemoRoute("/api/v1/files", "GET") as Response)) as {
+      files: Array<{ id: string }>;
+    };
+    expect(list.files.some((f) => f.id === "file_mockup")).toBe(true);
   });
 });
 

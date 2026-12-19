@@ -11,6 +11,7 @@ import { env } from "../../../apps/api/src/config.js";
 import { getObjectBuffer } from "../../../apps/api/src/lib/object-storage.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerColorAdjustments } from "../../../apps/api/src/routes/tools/adjust-colors.js";
+import { registerAnnotate } from "../../../apps/api/src/routes/tools/annotate.js";
 import { registerBeautify } from "../../../apps/api/src/routes/tools/beautify.js";
 import { registerBorder } from "../../../apps/api/src/routes/tools/border.js";
 import { registerCircleCrop } from "../../../apps/api/src/routes/tools/circle-crop.js";
@@ -18,6 +19,7 @@ import { registerColorBlindness } from "../../../apps/api/src/routes/tools/color
 import { registerCompress } from "../../../apps/api/src/routes/tools/compress.js";
 import { registerConvert } from "../../../apps/api/src/routes/tools/convert.js";
 import { registerCrop } from "../../../apps/api/src/routes/tools/crop.js";
+import { registerDocumentScanner } from "../../../apps/api/src/routes/tools/document-scanner.js";
 import { registerDuotone } from "../../../apps/api/src/routes/tools/duotone.js";
 import { registerEditMetadata } from "../../../apps/api/src/routes/tools/edit-metadata.js";
 import { registerGifTools } from "../../../apps/api/src/routes/tools/gif-tools.js";
@@ -32,6 +34,7 @@ import { registerResize } from "../../../apps/api/src/routes/tools/resize.js";
 import { registerRotate } from "../../../apps/api/src/routes/tools/rotate.js";
 import { registerRoundedCrop } from "../../../apps/api/src/routes/tools/rounded-crop.js";
 import { registerSharpening } from "../../../apps/api/src/routes/tools/sharpening.js";
+import { registerSignatureForForms } from "../../../apps/api/src/routes/tools/signature-for-forms.js";
 import { registerSmartCrop } from "../../../apps/api/src/routes/tools/smart-crop.js";
 import { registerSplit } from "../../../apps/api/src/routes/tools/split.js";
 import { registerStripMetadata } from "../../../apps/api/src/routes/tools/strip-metadata.js";
@@ -78,6 +81,7 @@ beforeAll(() => {
   registerCompress(app);
   registerConvert(app);
   registerCrop(app);
+  registerDocumentScanner(app);
   registerDuotone(app);
   registerEditMetadata(app);
   registerGifTools(app);
@@ -91,6 +95,8 @@ beforeAll(() => {
   registerRotate(app);
   registerRoundedCrop(app);
   registerSharpening(app);
+  registerAnnotate(app);
+  registerSignatureForForms(app);
   registerSmartCrop(app);
   registerSplit(app);
   registerStripMetadata(app);
@@ -116,6 +122,9 @@ beforeAll(() => {
  */
 const SETTINGS: Record<string, Record<string, unknown>> = {
   "adjust-colors": { sharpness: 80 },
+  annotate: {
+    annotations: [{ type: "arrow", x: 5, y: 5, x2: 50, y2: 50, color: "#008000", strokeWidth: 6 }],
+  },
   beautify: {},
   border: { borderWidth: 10, borderColor: "#008000" },
   "circle-crop": { borderWidth: 6, borderColor: "#008000" },
@@ -123,6 +132,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   compress: {},
   convert: { format: "png" },
   crop: { left: 0, top: 0, width: 90, height: 90 },
+  "document-scanner": {},
   duotone: { intensity: 100 },
   "edit-metadata": {},
   "gif-tools": { mode: "resize", percentage: 61 },
@@ -140,6 +150,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   rotate: { angle: 33 },
   "rounded-crop": { borderWidth: 6, borderColor: "#008000" },
   sharpening: { method: "unsharp-mask", amount: 400, radius: 2 },
+  "signature-for-forms": {},
   // In PYTHON_SIDECAR_TOOLS, but the trim strategy never reaches the sidecar
   // and owns seven of the intermediates this issue fixed, so it is driven
   // here rather than waved through with the model-backed tools.
@@ -183,10 +194,14 @@ const NOT_SINGLE_IMAGE: Record<string, string> = {
 /** Registered, single image in and out, but not runnable in a unit test. */
 const NOT_RUNNABLE: Record<string, string> = {
   "content-aware-resize": "shells out to the caire binary, absent in CI",
+  "image-dpi":
+    "refuses GIF and WebP on purpose: only PNG, JPEG and TIFF can carry a print resolution",
   split: "registered, but answers with a ZIP of tiles rather than one image",
+  "multi-photo-extract": "registered, but answers with a ZIP of crops rather than one image",
   histogram: "v2-only contract: no single-buffer process to call",
   "lqip-placeholder": "v2-only contract: no single-buffer process to call",
   "sprite-sheet": "v2-only contract: no single-buffer process to call",
+  "mockup-generator": "v2-only contract: no single-buffer process to call",
   ...Object.fromEntries(
     COMPRESS_PRESETS.filter((preset) => preset.base === "compress").map((preset) => [
       preset.id,

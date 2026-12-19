@@ -1,8 +1,9 @@
 ---
 description: "AI を使用して、被写体をシャープに保ちながら背景をぼかします。"
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 4539ec15578d
+i18n_output_hash: 66224977326f
+i18n_hash_version: 2
 ---
 
 # Blur Background {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## Notes {#notes}
 
 - これは `202 Accepted` を返し、非同期で処理する AI 対応ツールです。SSE エンドポイントに接続して進捗の更新と最終結果を受け取ってください。
-- **background-removal** 機能バンドルのインストールが必要です。バンドルが利用できない場合は `501` を返します。
+- **background-removal** 機能バンドルのインストールが必要です。バンドルが利用できない場合は `409` を返します。
 - 強度の値が高いほど、より強いぼかし効果が得られます。80 を超える値は、ボケのような際立った分離を作り出します。
 - HEIC、RAW、PSD、SVG の入力は処理前に自動的にデコードされます。

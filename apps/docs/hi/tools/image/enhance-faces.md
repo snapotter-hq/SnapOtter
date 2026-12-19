@@ -1,8 +1,9 @@
 ---
 description: "GFPGAN और CodeFormer AI मॉडल के साथ छवियों में धुंधले या निम्न-गुणवत्ता वाले चेहरों को पुनर्स्थापित और तीक्ष्ण करें।"
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: c7299bb94d61
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 9b93b958014b
+i18n_hash_version: 2
 ---
 
 # Face Enhancement {#face-enhancement}
@@ -15,7 +16,7 @@ AI मॉडल (GFPGAN/CodeFormer) का उपयोग करके छव�
 
 **Processing:** अतुल्यकालिक (202 लौटाता है, SSE के माध्यम से स्थिति के लिए `/api/v1/jobs/{jobId}/progress` पर पोल करें)
 
-**Model bundles:** `upscale-enhance` (5-6 GB) और `face-detection` (200-300 MB)
+**Model bundles:** `upscale-enhance` (5-6 GB) और `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notes {#notes}
 
-- `upscale-enhance` मॉडल बंडल (5-6 GB) और `face-detection` मॉडल बंडल (200-300 MB) दोनों आवश्यक हैं।
+- `upscale-enhance` मॉडल बंडल (5-6 GB) और `face-detection` मॉडल बंडल (30-60 MB) दोनों आवश्यक हैं।
 - GFPGAN अधिक आक्रामक उन्नयन उत्पन्न करता है; CodeFormer पहचान को बेहतर संरक्षित करता है। `auto` इनपुट के लिए सर्वोत्तम मॉडल का चयन करता है।
 - अधिकतम गुणवत्ता के लिए आउटपुट हमेशा PNG फ़ॉर्मेट होता है।
 - तेज़ फ़्रंटएंड प्रदर्शन के लिए पूर्ण-विभेदन आउटपुट के साथ एक WebP पूर्वावलोकन उत्पन्न किया जाता है।

@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { existsSync } from "node:fs";
 import { Writable } from "node:stream";
 import {
   type Context,
@@ -996,6 +997,9 @@ describe("bridge - getDispatcherStatus", () => {
       consecutiveCrashes: 0,
       consecutiveScriptFailures: 0,
       lastRecycleReason: null,
+      device: null,
+      gpuExpected: false,
+      gpuFallback: false,
     });
   });
 });
@@ -4162,6 +4166,61 @@ describe("bridge - per-request fallback edge cases", () => {
     expect(sink.warn.mock.calls.map((call) => call[0])).toEqual(["[python] fallback"]);
   });
 
+  it("keeps one warning entry per forwarded notice and ignores other stderr lines (#5699)", async () => {
+    const { extractSidecarWarnings } = await import("../../../packages/ai/src/bridge.js");
+
+    const stderr = [
+      "[doc_html_pdf] loading",
+      '{"warning": "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css"}',
+      '{"progress": 50, "stage": "layout"}',
+      '{"warning": "1 resource not fetched (remote access is disabled): file:///x.png"}',
+      "not json",
+      '{"info": "not a warning"}',
+    ].join("\n");
+
+    // The sidecar dedupes and caps its notice before printing it, so the comma
+    // separated URLs stay in one entry.
+    expect(extractSidecarWarnings(stderr)).toEqual([
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+      "1 resource not fetched (remote access is disabled): file:///x.png",
+    ]);
+  });
+
+  it("returns runDocsScriptWithWarnings stdout and warnings for a completed docs run (#5699)", async () => {
+    const mockDisp = createMockProcess();
+    const mockPerReq = createMockProcess();
+    let callCount = 0;
+
+    vi.mocked(spawn).mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) return mockDisp.process;
+      return mockPerReq.process;
+    });
+
+    const { runDocsScriptWithWarnings, shutdownDocsDispatcher } = await import(
+      "../../../packages/ai/src/bridge.js"
+    );
+    onTestFinished(async () => {
+      await shutdownDocsDispatcher();
+    });
+
+    const warning = "1 resource not fetched (remote access is disabled): https://cdn/cover.png";
+    const promise = runDocsScriptWithWarnings("doc_html_pdf", {
+      path: "/in.html",
+      out: "/out.pdf",
+      mode: "html",
+    });
+
+    mockPerReq.stderr.emit(
+      "data",
+      Buffer.from(`[doc_html_pdf] loading\n${JSON.stringify({ warning })}\n`),
+    );
+    mockPerReq.stdout.emit("data", Buffer.from('{"ok": true}\n'));
+    mockPerReq.emitEvent("close", 0, null);
+
+    await expect(promise).resolves.toEqual({ stdout: '{"ok": true}', warnings: [warning] });
+  });
+
   it("ignores late stderr chunks after abort and suppresses trailing onProgress on timeout while still logging diagnostics (issue #2568)", async () => {
     vi.useFakeTimers();
     onTestFinished(() => {
@@ -4787,11 +4846,13 @@ describe("bridge - pre-dispatch sidecar memory floor (issue #1162)", () => {
     expect(isNvidiaDevicePresent((p) => p === "/dev/nvidia0")).toBe(true);
     expect(isNvidiaDevicePresent(() => false)).toBe(false);
 
-    process.env.SNAPOTTER_GPU = " false ";
-    expect(isNvidiaDevicePresent(() => true)).toBe(false);
+    for (const val of ["0", "false", "no", " false ", " 0 ", "0 "]) {
+      process.env.SNAPOTTER_GPU = val;
+      expect(isNvidiaDevicePresent(() => true)).toBe(false);
+    }
     delete process.env.SNAPOTTER_GPU;
 
-    for (const val of ["", "-1", "NONE"]) {
+    for (const val of ["", "-1", "NONE", " none "]) {
       process.env.CUDA_VISIBLE_DEVICES = val;
       expect(isNvidiaDevicePresent(() => true)).toBe(false);
     }
@@ -5407,6 +5468,12 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
 
     // 1. Standard user cancel (5 consecutive cancels >= MAX_CONSECUTIVE_CRASHES across
     // default AbortError, string, null, and Error reasons) must NOT count as a crash
+    // and must leave the shared dispatcher alive for the next request.
+    const mockCancel = createMockProcess();
+    vi.mocked(spawn).mockReturnValueOnce(mockCancel.process);
+    const readyCancel = initDispatcher();
+    mockCancel.stderr.emit("data", Buffer.from('{"ready": true, "gpu": false}\n'));
+    await readyCancel;
     for (const cancelReason of [
       undefined,
       "job canceled",
@@ -5414,14 +5481,14 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
       new Error("user canceled"),
       "abort",
     ]) {
-      const mockCancel = createMockProcess();
-      vi.mocked(spawn).mockReturnValueOnce(mockCancel.process);
-      const readyCancel = initDispatcher();
-      mockCancel.stderr.emit("data", Buffer.from('{"ready": true, "gpu": false}\n'));
-      await readyCancel;
-
       const cancelAc = new AbortController();
       const cancelRun = runPythonWithProgress("test.py", [], { signal: cancelAc.signal });
+      const request = JSON.parse(mockCancel.stdinWrites.at(-1) ?? "{}") as {
+        id?: string;
+        _cancelFile?: string;
+      };
+      const cancelFile = request._cancelFile as string;
+      expect(typeof cancelFile).toBe("string");
 
       if (cancelReason === undefined) {
         cancelAc.abort();
@@ -5429,21 +5496,32 @@ describe("bridge - dispatcherRun onAbort timeout vs cancel crash accounting (iss
         cancelAc.abort(cancelReason);
       }
       await expect(cancelRun).rejects.toMatchObject({ name: "AbortError" });
-      expect(mockCancel.process.kill).toHaveBeenCalledWith("SIGTERM");
-      expect(getDispatcherStatus().running).toBe(false);
-      expect(getDispatcherStatus().ready).toBe(false);
+      expect(mockCancel.process.kill).not.toHaveBeenCalled();
+      expect(existsSync(cancelFile)).toBe(true);
+      expect(getDispatcherStatus()).toMatchObject({
+        running: true,
+        ready: true,
+        failed: false,
+        consecutiveCrashes: 0,
+      });
 
-      const cancelEpipe = new Error("write EPIPE") as NodeJS.ErrnoException;
-      cancelEpipe.code = "EPIPE";
-      mockCancel.stdin.emit("error", cancelEpipe);
-      const cancelEsrch = new Error("kill ESRCH") as NodeJS.ErrnoException;
-      cancelEsrch.code = "ESRCH";
-      mockCancel.emitEvent("error", cancelEsrch);
-      mockCancel.emitEvent("close", null, "SIGTERM");
-      expect(getDispatcherStatus().consecutiveCrashes).toBe(0);
-      expect(getDispatcherStatus().failed).toBe(false);
-      expect(sink.error).not.toHaveBeenCalled();
+      mockCancel.stdout.emit(
+        "data",
+        Buffer.from(
+          `${JSON.stringify({ id: request.id, exitCode: 1, stdout: '{"success":false,"error":"canceled"}' })}\n`,
+        ),
+      );
+      expect(existsSync(cancelFile)).toBe(false);
+      expect(getDispatcherStatus()).toMatchObject({
+        running: true,
+        ready: true,
+        failed: false,
+        consecutiveCrashes: 0,
+        consecutiveScriptFailures: 0,
+      });
     }
+    expect(sink.error).not.toHaveBeenCalled();
+    shutdownDispatcher();
 
     // 2. Pre-aborted timeout signal rejects before touching or killing a ready dispatcher
     const mockIdle = createMockProcess();

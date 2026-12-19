@@ -80,6 +80,32 @@ describe("operator recovery policy", () => {
     expect(drill).toContain("docker compose");
   });
 
+  it("provisions the runtime role before every fresh-cluster restore in the drill", () => {
+    const drill = source("tests/qa/backup-restore-drill.sh");
+
+    // pg_dump carries the GRANTs that name snapotter_app but not the role
+    // itself, so a restore into a fresh cluster stops on the first GRANT unless
+    // the drill creates the role first, as apps/docs/guide/database.md says.
+    const restores = [...drill.matchAll(/pg_restore --exit-on-error/g)].map((m) => m.index ?? 0);
+    const provisions = [...drill.matchAll(/ensure_runtime_role ["']/g)].map((m) => m.index ?? 0);
+    expect(restores, "both restore paths must be covered").toHaveLength(2);
+
+    let floor = 0;
+    for (const restore of restores) {
+      expect(
+        provisions.find((provision) => provision > floor && provision < restore),
+        `restore at byte ${restore} must create snapotter_app first`,
+      ).toBeDefined();
+      floor = restore;
+    }
+
+    expect(drill).toMatch(
+      /IF NOT EXISTS \(SELECT 1 FROM pg_roles WHERE rolname = 'snapotter_app'\)/,
+    );
+    expect(drill).toMatch(/CREATE ROLE snapotter_app LOGIN PASSWORD 'snapotter_app'/);
+    expect(drill).toContain("NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS");
+  });
+
   it("documents every snapotter-admin recovery subcommand and the admin-recovery.ts fallback in every locale", async () => {
     const cliSource = source("apps/api/src/scripts/admin-recovery.ts");
     const usageMatch = cliSource.match(/const USAGE = `([\s\S]*?)`;/);

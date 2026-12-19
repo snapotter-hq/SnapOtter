@@ -1,8 +1,9 @@
 ---
 description: "Dopełnij obraz do docelowych proporcji jednolitym kolorem, przezroczystym lub rozmytym tłem."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 47d27ff89e89
+i18n_output_hash: 532fcbb78db6
+i18n_hash_version: 2
 ---
 
 # Dopełnianie obrazu {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Uwagi {#notes}
 
 - Tryb tła `blur` tworzy rozmytą kopię oryginalnego obrazu jako wypełnienie dopełnienia, dając wizualnie spójny rezultat.
-- Podczas używania tła `transparent` wynik jest konwertowany na PNG w celu zachowania kanału alfa.
+- Przy użyciu tła `transparent` obrazy statyczne są konwertowane do PNG, a pliki animowane (takie jak GIF lub animowany WebP) do animowanego WebP, aby zachować zarówno 8-bitowy kanał alfa, jak i klatki animacji (APNG oraz wielostronicowy TIFF zachowują swój oryginalny format).
 - Format wyjściowy odpowiada formatowi wejściowemu, chyba że w grę wchodzi przezroczystość. Wejścia HEIC, RAW, PSD i SVG są automatycznie dekodowane przed przetwarzaniem.
 - Ustaw `target` na `custom` i podaj `ratioW` oraz `ratioH` dla dowolnych proporcji (np. `ratioW: 3, ratioH: 2` dla 3:2).

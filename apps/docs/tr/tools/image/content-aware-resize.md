@@ -1,8 +1,9 @@
 ---
 description: "Önemli içeriği ve yüzleri korumak için düşük önem taşıyan yollar boyunca piksel ekleyen veya kaldıran dikiş oyma yeniden boyutlandırma."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 8af6a2ee0fd9
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: dc47c1e8ff3b
+i18n_hash_version: 2
 ---
 
 # İçerik Duyarlı Yeniden Boyutlandırma {#content-aware-resize}
@@ -15,7 +16,7 @@ En az görsel öneme sahip yollar boyunca pikselleri akıllıca kaldıran veya e
 
 **İşleme:** Eşzamansız (202 döndürür, durum için SSE aracılığıyla `/api/v1/jobs/{jobId}/progress` sorgulayın)
 
-**Model paketi:** Temel işlem için gerekmez. Yüz koruması, etkinleştirilirse `face-detection` paketini (200-300 MB) kullanır.
+**Model paketi:** Temel işlem için gerekmez. Yüz koruması, etkinleştirilirse `face-detection` paketini (30-60 MB) kullanır.
 
 ## Parametreler {#parameters}
 

@@ -1,8 +1,9 @@
 ---
 description: "Sắp xếp nhiều trang PDF trên mỗi tờ (2-up, 4-up, v.v.)."
-i18n_source_hash: 972bf997c95c
+i18n_source_hash: 1035309b73d7
 i18n_provenance: human
-i18n_output_hash: 1012fd595786
+i18n_output_hash: fb4251f454fa
+i18n_hash_version: 2
 ---
 
 # Số trang mỗi tờ (N-up) {#n-up-pdf}
@@ -20,6 +21,8 @@ Chấp nhận dữ liệu biểu mẫu multipart với một tệp PDF và một
 | Tham số | Kiểu | Bắt buộc | Mặc định | Mô tả |
 |-----------|------|----------|---------|-------------|
 | perSheet | integer | Không | `2` | Số trang mỗi tờ: `2`, `3`, `4`, `8`, `9`, `12`, hoặc `16` |
+| border | boolean | Không | `true` | Vẽ đường viền quanh mỗi trang. Đặt thành `false` để in mà không có các đường giữa các trang |
+| margin | number | Không | `0` | Khoảng trống quanh mỗi trang đã sắp xếp, tính bằng point (0-72). `0` giữ bố cục mặc định |
 
 ## Example Request {#example-request}
 
@@ -46,3 +49,5 @@ curl -X POST http://localhost:1349/api/v1/tools/pdf/nup-pdf \
 - Các trang được sắp xếp theo thứ tự đọc (trái sang phải, trên xuống dưới).
 - Kích thước trang đầu ra khớp với bản gốc; các trang riêng lẻ được thu nhỏ để vừa với lưới.
 - Một tài liệu 20 trang với `perSheet: 4` tạo ra đầu ra 5 trang.
+- Đặt `"border": false` để bỏ khung quanh mỗi trang đã sắp xếp.
+- `margin` thêm khoảng trống quanh mỗi trang trên tờ, tính bằng point. Một point bằng 1/72 inch, nên `18` chừa khoảng cách một phần tư inch. Giá trị bị giới hạn tối đa 72 point.

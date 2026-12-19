@@ -4,12 +4,18 @@
 # data dir that already exists it guards the version, reapplies the per-install
 # passwords on secured installs, and fixes ownership.
 set -e
+# shellcheck source=docker/embedded-lib.sh
 . /usr/local/bin/embedded-lib.sh
 
 PGDATA=/data/postgres
 PGBIN=/usr/lib/postgresql/17/bin
 INSTALLED_MAJOR=17
 TMP=/data/postgres.bootstrapping   # same filesystem as PGDATA so the mv is atomic
+
+# An unsupported filesystem fails deep inside initdb with a message that never
+# names the cause or the way out. Check it first, on every boot, so a data
+# directory that appeared on a network mount is refused before it is written.
+check_pgdata_filesystem "$PGDATA" || exit 1
 
 # Clean any interrupted previous bootstrap.
 rm -rf "$TMP"
@@ -39,14 +45,21 @@ else
   # rows. So even the boot-time migration connection cannot reach
   # COPY ... FROM PROGRAM, and a SQL injection against the running app lands on a
   # role that has no path to the shell.
-  s6-setuidgid postgres "$PGBIN/initdb" -D "$TMP" \
+  # A subshell so exec_with_server_env's exec reaps only this child: initdb runs
+  # with the same allowlisted environment as the server it prepares.
+  ( exec_with_server_env s6-setuidgid postgres "$PGBIN/initdb" -D "$TMP" \
     --username=postgres --encoding=UTF8 --locale=C \
-    --auth-local=trust --auth-host=trust
+    --auth-local=trust --auth-host=trust )
 
-  # Loopback only, and avoid the 64MB /dev/shm for parallel workers.
+  # Loopback only, avoid the 64MB /dev/shm for parallel workers, and right-size
+  # memory defaults for the single in-container API (pool max 10) instead of
+  # stock 128MB shared_buffers / 100 max_connections (#2707).
   {
     echo "listen_addresses = '127.0.0.1'"
     echo "dynamic_shared_memory_type = mmap"
+    echo "shared_buffers = '${EMBEDDED_PG_SHARED_BUFFERS:-32MB}'"
+    echo "max_connections = ${EMBEDDED_PG_MAX_CONNECTIONS:-25}"
+    echo "wal_buffers = '${EMBEDDED_PG_WAL_BUFFERS:-1MB}'"
   } >> "$TMP/postgresql.conf"
 
   # Create the two app roles and the database via single-user mode: no socket, no
@@ -56,11 +69,11 @@ else
   # Passwords match what the entrypoint exports for unsecured installs; secured
   # installs overwrite them below.
   echo "CREATE ROLE snapotter LOGIN PASSWORD 'snapotter' NOSUPERUSER NOCREATEROLE NOCREATEDB;" | \
-    s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
+    exec_with_server_env s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
   echo "CREATE ROLE snapotter_app LOGIN PASSWORD 'snapotter_app' NOSUPERUSER NOCREATEROLE NOCREATEDB NOBYPASSRLS;" | \
-    s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
+    exec_with_server_env s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
   echo "CREATE DATABASE snapotter OWNER snapotter;" | \
-    s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
+    exec_with_server_env s6-setuidgid postgres "$PGBIN/postgres" --single -D "$TMP" postgres
 
   # Atomic publish: a crash before this leaves only the throwaway temp dir.
   mv "$TMP" "$PGDATA"
@@ -76,7 +89,7 @@ fi
 # boot with the DATABASE_URL password.
 set_role_password() {
   printf "ALTER ROLE %s PASSWORD '%s';\n" "$1" "$2" | \
-    s6-setuidgid postgres "$PGBIN/postgres" --single -D "$PGDATA" \
+    exec_with_server_env s6-setuidgid postgres "$PGBIN/postgres" --single -D "$PGDATA" \
       -c log_min_error_statement=panic -c log_statement=none \
       -c log_min_duration_statement=-1 -c log_min_duration_sample=-1 \
       -c log_transaction_sample_rate=0 postgres > /dev/null

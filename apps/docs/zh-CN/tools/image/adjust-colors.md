@@ -1,6 +1,6 @@
 ---
 description: "调整亮度、对比度、饱和度、色温、色相、通道，并应用色彩效果。"
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 9ced0c9b42f2
 ---
@@ -25,7 +25,7 @@ i18n_output_hash: 9ced0c9b42f2
 | saturation | number | 否 | `0` | 色彩饱和度（-100 到 100） |
 | temperature | number | 否 | `0` | 白平衡：冷/蓝到暖/橙（-100 到 100） |
 | tint | number | 否 | `0` | 着色偏移：绿到品红（-100 到 100） |
-| hue | number | 否 | `0` | 色相旋转（角度，-180 到 180） |
+| hue | number | 否 | `0` | 色相旋转（角度）。接受任意整数，并折算到 -180 到 180 的范围内。 |
 | sharpness | number | 否 | `0` | 锐化强度（0 到 100） |
 | red | number | 否 | `100` | 红色通道级别（0 到 200，100 = 不变） |
 | green | number | 否 | `100` | 绿色通道级别（0 到 200，100 = 不变） |

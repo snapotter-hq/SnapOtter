@@ -40,15 +40,19 @@ test.describe("Cross-tool navigation", () => {
     // Go to resize, upload, and process so a download/processed state exists
     await page.goto("/image/resize");
     await uploadTestImage(page);
-    await page.locator("input[placeholder='Auto']").first().fill("200");
+    await page.locator("#resize-width").fill("200");
     await page.getByTestId("resize-submit").click();
     await waitForProcessing(page);
     await expect(page.getByTestId("resize-download")).toBeVisible({ timeout: 15_000 });
 
-    // Navigate to a different tool. The tool page resets on toolId change,
-    // so the processed state must not carry over.
-    await page.goto("/image/convert");
-    await page.waitForLoadState("networkidle");
+    // Taking the result clears the navigation guard, so the catalog click is a
+    // plain in-app navigation.
+    await page.getByTestId("resize-download").click();
+
+    // Navigate to a different tool through the catalog. A plain upload is not
+    // a committed working image, so the tool page must reset (#784).
+    await page.getByRole("link", { name: "Tools", exact: true }).first().click();
+    await page.locator('[data-tool-id="rotate"]').first().click();
 
     // Fresh tool page: dropzone shown, no stale download affordance
     await expect(page.getByText("Upload from computer")).toBeVisible();
@@ -77,5 +81,36 @@ test.describe("Cross-tool navigation", () => {
 
     // Should return to the home page
     await expect(page).toHaveURL("/");
+  });
+
+  test("a committed result follows to another compatible tool (#784)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/rotate");
+    await uploadTestImage(page);
+    await page.getByTestId("rotate-right").click();
+    await page.getByTestId("rotate-submit").click();
+    await waitForProcessing(page);
+    await expect(page.getByTestId("use-result-as-input")).toBeVisible({ timeout: 15_000 });
+
+    // Commit the result as the current working image.
+    await page.getByTestId("use-result-as-input").click();
+    await expect(page.getByTestId("promoted-input-undo")).toBeVisible();
+
+    // Tool switching happens through the catalog, so the working image has to
+    // survive leaving the tool page as well as the tool change itself.
+    await page.getByRole("link", { name: "Tools", exact: true }).first().click();
+    await page.locator('[data-tool-id="compress"]').first().click();
+
+    // The working image is already loaded as this tool's input, and the page
+    // says so. No dropzone, no re-upload.
+    await expect(page.getByTestId("working-image-carried")).toBeVisible();
+    await expect(page.getByText("Upload from computer")).not.toBeVisible();
+
+    // A tool that cannot read a PNG starts clean instead of failing later.
+    await page.getByRole("link", { name: "Tools", exact: true }).first().click();
+    await page.locator('[data-tool-id="compress-pdf"]').first().click();
+    await expect(page.getByText("Upload from computer")).toBeVisible();
+    await expect(page.getByTestId("working-image-carried")).not.toBeVisible();
   });
 });

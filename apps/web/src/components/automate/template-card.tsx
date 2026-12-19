@@ -10,9 +10,10 @@ import { useFeaturesStore } from "@/stores/features-store";
 interface TemplateCardProps {
   template: PipelineTemplate;
   onUse: (template: PipelineTemplate) => void;
+  size?: "compact" | "gallery";
 }
 
-export function TemplateCard({ template, onUse }: TemplateCardProps) {
+export function TemplateCard({ template, onUse, size = "compact" }: TemplateCardProps) {
   const { t } = useTranslation();
   const bundles = useFeaturesStore((s) => s.bundles);
   const installing = useFeaturesStore((s) => s.installing);
@@ -25,7 +26,9 @@ export function TemplateCard({ template, onUse }: TemplateCardProps) {
   return (
     <div
       data-testid={`template-card-${template.id}`}
-      className="flex flex-col gap-1.5 p-2 rounded border border-border hover:border-primary/40 transition-colors"
+      className={`flex flex-col rounded border border-border transition-colors hover:border-primary/40 ${
+        size === "gallery" ? "gap-2 p-3" : "gap-1.5 p-2"
+      }`}
     >
       <button
         type="button"
@@ -33,9 +36,19 @@ export function TemplateCard({ template, onUse }: TemplateCardProps) {
         className="text-start"
         data-testid={`template-use-${template.id}`}
       >
-        <span className="text-xs font-medium text-foreground hover:text-primary-ink">{name}</span>
+        <span
+          className={`${size === "gallery" ? "text-sm" : "text-xs"} font-medium text-foreground hover:text-primary-ink`}
+        >
+          {name}
+        </span>
         {description ? (
-          <span className="block text-[11px] text-muted-foreground mt-0.5">{description}</span>
+          <span
+            className={`block text-muted-foreground ${
+              size === "gallery" ? "mt-1 text-xs" : "mt-0.5 text-[11px]"
+            }`}
+          >
+            {description}
+          </span>
         ) : null}
       </button>
 

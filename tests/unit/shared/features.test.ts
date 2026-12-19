@@ -1,10 +1,12 @@
 import {
   FEATURE_BUNDLES,
+  FEATURE_VERSION_MAX_CHARS,
   getBundleForTool,
   getOptionalBundleForTool,
   getRequiredBundlesForTool,
   getToolsForBundle,
   PYTHON_SIDECAR_TOOLS,
+  sanitizeFeatureVersion,
   TOOL_BUNDLE_MAP,
   TOOL_EXTRA_BUNDLES,
   TOOL_OPTIONAL_BUNDLE_MAP,
@@ -31,13 +33,14 @@ describe("Feature bundles", () => {
     expect(tools).not.toContain("upscale");
   });
 
-  it("all 8 bundles are defined", () => {
-    expect(Object.keys(FEATURE_BUNDLES)).toHaveLength(8);
+  it("all 9 bundles are defined", () => {
+    expect(Object.keys(FEATURE_BUNDLES)).toHaveLength(9);
     expect(FEATURE_BUNDLES["background-removal"]).toBeDefined();
     expect(FEATURE_BUNDLES["face-detection"]).toBeDefined();
     expect(FEATURE_BUNDLES["object-eraser-colorize"]).toBeDefined();
     expect(FEATURE_BUNDLES["inpaint-hq"]).toBeDefined();
     expect(FEATURE_BUNDLES["upscale-enhance"]).toBeDefined();
+    expect(FEATURE_BUNDLES["blip-image-captioning"]).toBeDefined();
     expect(FEATURE_BUNDLES["photo-restoration"]).toBeDefined();
     expect(FEATURE_BUNDLES.ocr).toBeDefined();
     expect(FEATURE_BUNDLES.transcription).toBeDefined();
@@ -62,6 +65,44 @@ describe("Feature bundles", () => {
         ).not.toBeNull();
       }
     }
+  });
+});
+
+describe("sanitizeFeatureVersion", () => {
+  it("keeps an ordinary version label unchanged", () => {
+    expect(sanitizeFeatureVersion("2.4.0-beta.1")).toBe("2.4.0-beta.1");
+  });
+
+  it("trims surrounding whitespace", () => {
+    expect(sanitizeFeatureVersion("  2.4.0  ")).toBe("2.4.0");
+  });
+
+  it("flattens control, format, and whitespace runs into a single space", () => {
+    expect(sanitizeFeatureVersion("1.2.3\u202e\n\t 4.5.6")).toBe("1.2.3 4.5.6");
+  });
+
+  it("caps labels at the shared maximum length", () => {
+    const cleaned = sanitizeFeatureVersion(`1.2.3 ${"x".repeat(500)}`);
+    expect(cleaned).toHaveLength(FEATURE_VERSION_MAX_CHARS);
+    expect(cleaned).toBe(`1.2.3 ${"x".repeat(FEATURE_VERSION_MAX_CHARS - 6)}`);
+  });
+
+  it("caps by code point without splitting a surrogate pair", () => {
+    const cleaned = sanitizeFeatureVersion(`${"a".repeat(FEATURE_VERSION_MAX_CHARS - 1)}😀`);
+    expect(cleaned).toBe(`${"a".repeat(FEATURE_VERSION_MAX_CHARS - 1)}😀`);
+    expect(cleaned).toHaveLength(FEATURE_VERSION_MAX_CHARS + 1);
+    expect(cleaned?.endsWith("😀")).toBe(true);
+  });
+
+  it("strips lone surrogates", () => {
+    expect(sanitizeFeatureVersion("1.2.3\uD800")).toBe("1.2.3");
+  });
+
+  it("returns undefined when nothing displayable remains", () => {
+    expect(sanitizeFeatureVersion(undefined)).toBeUndefined();
+    expect(sanitizeFeatureVersion(42)).toBeUndefined();
+    expect(sanitizeFeatureVersion("")).toBeUndefined();
+    expect(sanitizeFeatureVersion("\u202e\u200b\n")).toBeUndefined();
   });
 });
 

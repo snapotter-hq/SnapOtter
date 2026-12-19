@@ -1,8 +1,9 @@
 ---
 description: "Ridimensionamento con seam carving che aggiunge o rimuove pixel lungo i percorsi di minore importanza per preservare i contenuti chiave e i volti."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 81ab6ede5596
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 93851503f8cb
+i18n_hash_version: 2
 ---
 
 # Ridimensionamento consapevole del contenuto {#content-aware-resize}
@@ -15,7 +16,7 @@ Ridimensionamento con seam carving che rimuove o aggiunge in modo intelligente p
 
 **Elaborazione:** Asincrona (restituisce 202, esegui il polling su `/api/v1/jobs/{jobId}/progress` per lo stato tramite SSE)
 
-**Bundle del modello:** Nessuno richiesto per il funzionamento di base. La protezione dei volti usa il bundle `face-detection` (200-300 MB) se abilitata.
+**Bundle del modello:** Nessuno richiesto per il funzionamento di base. La protezione dei volti usa il bundle `face-detection` (30-60 MB) se abilitata.
 
 ## Parametri {#parameters}
 

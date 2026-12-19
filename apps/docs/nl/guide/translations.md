@@ -1,8 +1,9 @@
 ---
 description: "21 ondersteunde talen en hoe je vertalingen voor SnapOtter maakt of verbetert met het door TypeScript afgedwongen i18n-systeem."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: d9f7dd1568a9
+i18n_output_hash: 223c64854cf5
+i18n_hash_version: 2
 ---
 
 # Vertaalgids {#translation-guide}
@@ -215,8 +216,10 @@ je een app-locale verbetert: door het gegenereerde bestand te bewerken en een PR
    - een docs-pagina: `apps/docs/<locale>/**.md`
    - de API-referentie: `apps/api/src/openapi.<locale>.yaml`
 2. Bewerk de tekst. Houd code, links, `{placeholders}` en eventuele `⸤I18N…⸥`-markeringen
-   exact zoals ze zijn; de validator van de pipeline weigert een vertaling die ze weglaat
-   of herordent.
+   letterlijk intact en laat elke markering naast het fragment staan dat ze aanduidt; de validator
+   van de pipeline weigert een markering die is weggelaten, gedupliceerd, verzonnen of overgenomen
+   uit een ouder batchbestand, en herstelt een verplaatste markering naar de letterlijke tekst die ze
+   meedraagt.
 3. Open een PR. Het bewerken van een eenheid wijzigt de herkomst van `machine` naar `human`, zodat
    de pipeline die **nooit zal overschrijven** bij een latere run. Als de Engelse bron
    daarna verandert, wordt je eenheid gemarkeerd als `stale` voor revisie in plaats van

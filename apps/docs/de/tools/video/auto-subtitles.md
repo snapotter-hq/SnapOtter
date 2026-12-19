@@ -1,8 +1,9 @@
 ---
 description: "Untertiteldateien aus Video-Audiospuren mit KI erzeugen."
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 0ded5e0b7ef1
+i18n_output_hash: 29fc22075d16
+i18n_hash_version: 2
 ---
 
 # Automatische Untertitel {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- Dies ist ein KI-Tool, das die Installation des **transcription**-Feature-Bundles erfordert. Wenn das Bundle nicht installiert ist, gibt die API `501 Feature Not Installed` mit Anweisungen zur Installation über die Admin-Oberfläche zurück.
+- Dies ist ein KI-Tool, das die Installation des **transcription**-Feature-Bundles erfordert. Wenn das Bundle nicht installiert ist, gibt die API `409 Feature Not Installed` mit Anweisungen zur Installation über die Admin-Oberfläche zurück.
 - Die Sprachoption `auto` verwendet die integrierte Spracherkennung von whisper. Die explizite Angabe der Sprache verbessert Genauigkeit und Geschwindigkeit.
 - SRT ist das am weitesten unterstützte Untertitelformat. VTT (WebVTT) ist der Standard für Web-Videoplayer.
 - Fortschrittsaktualisierungen sind über SSE unter `GET /api/v1/jobs/{jobId}/progress` verfügbar, bis der Job abgeschlossen ist.

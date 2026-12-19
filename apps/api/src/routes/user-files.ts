@@ -6,16 +6,23 @@
  * GET    /api/v1/files/:id: File details + full version history
  * GET    /api/v1/files/:id/download: Stream file as attachment
  * GET    /api/v1/files/:id/thumbnail: 300px JPEG thumbnail on-the-fly
- * DELETE /api/v1/files: Bulk delete entire version chains
+ * DELETE /api/v1/files: Bulk delete entire version chains (soft: restorable for a grace period)
+ * POST   /api/v1/files/restore: Undo a delete (#5436)
  * POST   /api/v1/files/save-result: Save a tool processing result (new version)
  */
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { extname } from "node:path";
 import { PassThrough, type Readable } from "node:stream";
-import { hasServerErrorStatus, isSafeMessageError, mimeForExt, SafeError } from "@snapotter/shared";
+import {
+  hasServerErrorStatus,
+  IMAGE_EXT_TO_MIME,
+  isSafeMessageError,
+  mimeForExt,
+  SafeError,
+} from "@snapotter/shared";
 import archiver from "archiver";
-import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
@@ -33,6 +40,7 @@ import {
   streamStoredFile,
 } from "../lib/file-storage.js";
 import {
+  imageDecodes,
   type ValidationResult,
   validatedImageMime,
   validateImageBuffer,
@@ -44,10 +52,11 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { rasterizeSanitizedSvg } from "../lib/image-input-prep.js";
-import { deleteLibraryFileStorage } from "../lib/library-cleanup.js";
+import { liveFile, restoreFiles, selectChainRows, softDeleteFiles } from "../lib/library-trash.js";
 import { readFilePart } from "../lib/multipart-parts.js";
 import {
   isS3MissingShape,
@@ -69,7 +78,7 @@ import {
   pdfFirstPagePreview,
   videoPosterPreview,
 } from "../modality/preview.js";
-import { hasEffectivePermission, requireFileAccess } from "../permissions.js";
+import { hasEffectivePermission, requireLibraryAccess } from "../permissions.js";
 
 // ── Helpers ────────────────────────────────────────────────────────
 
@@ -93,10 +102,24 @@ export function extToMime(ext: string): string {
  * Only validateImageBuffer() can vouch for an image type, so an image/* claim
  * for bytes that failed it becomes application/octet-stream (#1349). Any other
  * claim is kept: video, audio, PDF and Office files have no sniff here, and
- * their previews branch on that type.
+ * their previews branch on that type. The upload route refuses an image claim
+ * outright (#4352); save-result still stores tool output of any modality, and
+ * this keeps an unverified image/* name there from claiming a type.
  */
 export function unverifiedMime(claimedMime: string): string {
   return claimedMime.startsWith("image/") ? "application/octet-stream" : claimedMime;
+}
+
+/**
+ * Whether a multipart part claims to be an image, by the type it declares or
+ * the extension it carries. The library keeps images, so such a part must
+ * validate and decode as one or it is refused (#4352). Non-image types
+ * (video, audio, PDF, Office) are still accepted with the type they claim.
+ */
+export function claimsImage(mimetype: string | undefined, filename: string): boolean {
+  if (mimetype?.toLowerCase().startsWith("image/")) return true;
+  const ext = extname(filename).toLowerCase().replace(/^\./, "");
+  return ext !== "" && Object.hasOwn(IMAGE_EXT_TO_MIME, ext);
 }
 
 export function thumbnailContentType(mimeType: string): "image/webp" | "image/png" | "image/jpeg" {
@@ -110,7 +133,7 @@ export function thumbnailContentType(mimeType: string): "image/webp" | "image/pn
  * actually measured.
  *
  * validateImageBuffer() reports {width: 0, height: 0} by design for
- * CLI_DECODED_FORMATS members (HEIC, RAW, PSD, TGA, ...): it intentionally
+ * SKIPS_SHARP_METADATA members (HEIC, RAW, PSD, TGA, ...): it intentionally
  * skips decoding on upload, so 0 there means "unknown", not a real size.
  * 0x0 is never a genuine image dimension, so treat it the same as an
  * invalid/failed validation and store null instead of the literal 0.
@@ -199,17 +222,20 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    *   search: filter on originalName (SQL LIKE)
    *   limit: default 50
    *   offset: default 0
+   *
+   * Library reads use the global RATE_LIMIT_PER_MIN limiter. A route limit
+   * here would replace it and pin a fixed cap regardless of the operator
+   * setting (#5623). Writes keep their own tighter limits.
    */
   app.get(
     "/api/v1/files",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (
       request: FastifyRequest<{
         Querystring: { search?: string; limit?: string; offset?: string };
       }>,
       reply: FastifyReply,
     ) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const limit = parseInt(request.query.limit ?? "50", 10) || 50;
@@ -223,7 +249,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       )`;
 
       // Build the where clauses
-      const conditions = [latestCondition];
+      const conditions = [latestCondition, liveFile()];
 
       // Users without files:all only see their own files
       if (!(await hasEffectivePermission(user, "files:all"))) {
@@ -261,16 +287,18 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
   /**
    * POST /api/v1/files/upload
    *
-   * Multipart form with one or more file parts. Each is checked as an image
-   * (magic bytes + dimensions); one that passes is stored with its sniffed
-   * type, one that doesn't is still kept, under a type from
-   * unverifiedMime(). Stores to disk, creates DB record.
+   * Multipart form with one or more file parts. A part that claims to be an
+   * image, by its declared type or filename, is validated (magic bytes,
+   * dimensions, and a one-pixel decode) and refused with 400 if it isn't one
+   * (#4352). Non-image media (video, audio, PDF, Office) is still kept under
+   * the type it claims, which is what its previews branch on. Stores to disk,
+   * creates DB record.
    */
   app.post(
     "/api/v1/files/upload",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
       const userId = user.id;
 
@@ -382,8 +410,8 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
 
           // Validated after sanitizing, so the type describes the bytes that
           // are stored: a hostile SVG that only decodes once it's clean is an
-          // SVG (#1550). Non-images fail here and keep a type from
-          // unverifiedMime().
+          // SVG (#1550). A non-image claim keeps a type from unverifiedMime();
+          // image claims are refused below (#4352).
           const validation = await validateImageBuffer(safeBuffer, safeName).catch((err) => {
             if (err instanceof DecoderOutOfMemoryError || hasServerErrorStatus(err)) throw err;
             request.log.warn({ err, filename: safeName }, "Image validation threw unexpectedly");
@@ -427,10 +455,33 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               }
             }
           }
+          const accepted = isValidImage ? (validation as ValidationResult) : null;
+          // A header can pass while the pixels can't decode (a truncated JPEG,
+          // say), which is the failure a tool answers (#949). The library
+          // refuses it rather than filing it as an image (#4352).
+          const decodeFailed =
+            accepted !== null && !(await imageDecodes(safeBuffer, accepted.format));
+          if (decodeFailed) {
+            request.log.warn(
+              { filename: safeName, format: accepted?.format },
+              "Uploaded image did not decode",
+            );
+          }
+          const storedAsImage = accepted !== null && !decodeFailed;
+          if (!storedAsImage && claimsImage(part.mimetype, safeName)) {
+            const reason =
+              validation?.valid === false
+                ? validation.reason
+                : decodeFailed
+                  ? "the file is corrupt or its image data can't be decoded"
+                  : "Unrecognized image format";
+            await discardStaged();
+            return reply.status(400).send({ error: `Not a supported image: ${reason}` });
+          }
           const mimeType =
-            (isValidImage && validatedImageMime(validation, safeName)) ||
+            (storedAsImage && accepted && validatedImageMime(accepted, safeName)) ||
             unverifiedMime(part.mimetype || "application/octet-stream");
-          const dimensions = measuredDimensions(isValidImage ? validation : null);
+          const dimensions = measuredDimensions(storedAsImage ? accepted : null);
 
           const storedName = await saveFile(safeBuffer, safeName);
           stagedBytes += safeBuffer.length;
@@ -530,14 +581,16 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get(
     "/api/v1/files/:id",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
 
-      const [file] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
+      const [file] = await db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.id, id), liveFile()));
 
       if (
         !file ||
@@ -622,14 +675,16 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    */
   app.get(
     "/api/v1/files/:id/download",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
 
-      const [file] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
+      const [file] = await db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.id, id), liveFile()));
 
       if (
         !file ||
@@ -678,7 +733,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
     "/api/v1/files/download",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const parsed = downloadFilesSchema.safeParse(request.body);
@@ -692,7 +747,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       const rows = await db
         .select()
         .from(schema.userFiles)
-        .where(inArray(schema.userFiles.id, ids));
+        .where(and(inArray(schema.userFiles.id, ids), liveFile()));
       const byId = new Map(rows.map((row) => [row.id, row]));
       const canReadAll = await hasEffectivePermission(user, "files:all");
       const files = ids.map((id) => byId.get(id));
@@ -813,17 +868,25 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    * GET /api/v1/files/:id/thumbnail
    *
    * Generate and return a 300px-wide JPEG thumbnail on the fly via Sharp.
+   *
+   * No route-level limit. It would replace the global RATE_LIMIT_PER_MIN
+   * limiter and pin 300/min regardless of the operator setting (#5623).
+   * Thumbnails are cached on disk and served with immutable headers, so only
+   * the first request for a file pays for the resize; the global limiter still
+   * caps a genuinely abusive rate.
    */
   app.get(
     "/api/v1/files/:id/thumbnail",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const { id } = request.params;
 
-      const [file] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
+      const [file] = await db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.id, id), liveFile()));
 
       if (
         !file ||
@@ -845,7 +908,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       if (cached) {
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(cached);
       }
 
@@ -884,7 +947,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           cacheThumbnail(poster);
           return reply
             .header("Content-Type", contentType)
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(poster);
         }
 
@@ -901,7 +964,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
           cacheThumbnail(page);
           return reply
             .header("Content-Type", contentType)
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(page);
         }
 
@@ -940,6 +1003,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
               if (fallbackFormat !== "svg") {
                 await sharp(rawBuffer).resize(1).raw().toBuffer();
               }
+              noteDecoderFallback(decodeErr, validation.format, request.log);
             } catch (err) {
               const probeErr = asDecoderOutOfMemory(err);
               if (probeErr instanceof DecoderOutOfMemoryError) {
@@ -967,7 +1031,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
 
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(thumbnail);
       } catch (err) {
         const decoderErr = asDecoderOutOfMemory(err);
@@ -995,13 +1059,16 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    * DELETE /api/v1/files
    *
    * Bulk delete. Body: { ids: string[] }
-   * For each id, deletes the entire version chain (all ancestors and descendants).
+   * For each id, trashes the entire version chain (all ancestors and
+   * descendants). The rows and blobs stay for TRASH_GRACE_MS so
+   * POST /api/v1/files/restore can undo it (#5436); the quota is released
+   * immediately.
    */
   app.delete(
     "/api/v1/files",
     { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = await requireFileAccess(request, reply);
+      const user = await requireLibraryAccess(request, reply);
       if (!user) return reply;
 
       const parsed = deleteFilesSchema.safeParse(request.body);
@@ -1019,7 +1086,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
       const candidates = await db
         .select({ id: schema.userFiles.id, userId: schema.userFiles.userId })
         .from(schema.userFiles)
-        .where(inArray(schema.userFiles.id, ids));
+        .where(and(inArray(schema.userFiles.id, ids), liveFile()));
 
       const validIds = candidates
         .filter((f) => f.userId === user.id || canDeleteAll)
@@ -1035,83 +1102,76 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
         return reply.send({ deleted: 0 });
       }
 
-      type DeleteChainRow = {
-        id: string;
-        stored_name: string;
-        size: number | null;
-        user_id: string | null;
-      };
-
-      // Single recursive CTE to collect all chain members for every valid ID
-      const seedIds = sql.join(
-        validIds.map((id) => sql`${id}`),
-        sql`, `,
-      );
-      const cteResult = await db.execute<DeleteChainRow>(sql`
-      WITH RECURSIVE
-      ancestors(id, parent_id) AS (
-        SELECT id, parent_id FROM user_files
-        WHERE id IN (${seedIds})
-        UNION ALL
-        SELECT uf.id, uf.parent_id FROM user_files uf
-        INNER JOIN ancestors a ON uf.id = a.parent_id
-      ),
-      chain(id, stored_name, size, user_id) AS (
-        SELECT f.id, f.stored_name, f.size, f.user_id FROM user_files f
-        WHERE f.id IN (
-          SELECT a.id FROM ancestors a
-          WHERE a.parent_id IS NULL
-             OR NOT EXISTS (SELECT 1 FROM user_files p WHERE p.id = a.parent_id)
-        )
-        UNION ALL
-        SELECT child.id, child.stored_name, child.size, child.user_id
-        FROM user_files child
-        INNER JOIN chain c ON child.parent_id = c.id
-      )
-      SELECT DISTINCT id, stored_name, size, user_id FROM chain
-    `);
-      const chainRows = cteResult.rows;
+      const chainRows = await selectChainRows(validIds);
       const deletableChainRows = canDeleteAll
         ? chainRows
         : chainRows.filter((row) => row.user_id === user.id);
 
-      // Filesystem deletes (must loop; cannot batch across the OS)
-      for (const row of deletableChainRows) {
-        await deleteLibraryFileStorage({ id: row.id, storedName: row.stored_name });
-      }
-
-      // Batch DB delete
-      const chainIds = deletableChainRows.map((r) => r.id);
-      if (chainIds.length > 0) {
-        await db.delete(schema.userFiles).where(inArray(schema.userFiles.id, chainIds));
-      }
-
-      // Decrement storageUsed per user (group by userId for files:all scenarios)
-      const perUserSizes = new Map<string, number>();
-      for (const row of deletableChainRows) {
-        if (row.user_id && row.size) {
-          perUserSizes.set(row.user_id, (perUserSizes.get(row.user_id) ?? 0) + row.size);
-        }
-      }
-      for (const [uid, totalSize] of perUserSizes) {
-        await db
-          .update(schema.users)
-          .set({
-            storageUsed: sql`GREATEST(0, ${schema.users.storageUsed} - ${totalSize})`,
-          })
-          .where(eq(schema.users.id, uid));
-      }
+      const deleted = await softDeleteFiles(deletableChainRows.map((r) => r.id));
 
       await auditFromRequest(request)("FILE_DELETED", {
         userId: user.id,
         username: user.username,
-        count: deletableChainRows.length,
+        count: deleted,
         ids,
       });
 
-      return reply.send({ deleted: deletableChainRows.length });
+      return reply.send({ deleted });
     },
   );
+
+  /**
+   * POST /api/v1/files/restore
+   *
+   * Undo a delete. Body: { ids: string[] }, the same ids the delete took.
+   * Restores the whole version chain each id belongs to, under the same
+   * ownership rule as delete. Answers 413 when charging the bytes back would
+   * put an owner over quota, and restores nothing in that case. It uses the
+   * global limiter: a route limit would replace it with a fixed cap (#5623).
+   */
+  app.post("/api/v1/files/restore", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await requireLibraryAccess(request, reply);
+    if (!user) return reply;
+
+    const parsed = deleteFilesSchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({
+        error: parsed.error.issues.map((i) => i.message).join("; "),
+      });
+    }
+    const { ids } = parsed.data;
+
+    const canRestoreAll = await hasEffectivePermission(user, "files:all");
+
+    const candidates = await db
+      .select({ id: schema.userFiles.id, userId: schema.userFiles.userId })
+      .from(schema.userFiles)
+      .where(and(inArray(schema.userFiles.id, ids), isNotNull(schema.userFiles.deletedAt)));
+
+    const validIds = candidates
+      .filter((f) => f.userId === user.id || canRestoreAll)
+      .map((f) => f.id);
+
+    let restored = 0;
+    if (validIds.length > 0) {
+      const chainRows = await selectChainRows(validIds);
+      const restorableRows = canRestoreAll
+        ? chainRows
+        : chainRows.filter((row) => row.user_id === user.id);
+      const result = await restoreFiles(restorableRows.map((r) => r.id));
+      if ("overQuota" in result) return sendOverQuota(reply, result.overQuota);
+      restored = result.restored;
+    }
+
+    await auditFromRequest(request)("FILE_RESTORED", {
+      userId: user.id,
+      username: user.username,
+      count: restored,
+      ids,
+    });
+
+    return reply.send({ restored });
+  });
 
   /**
    * POST /api/v1/files/save-result
@@ -1123,7 +1183,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
    *   toolId: the tool that produced this result
    */
   app.post("/api/v1/files/save-result", async (request: FastifyRequest, reply: FastifyReply) => {
-    const user = await requireFileAccess(request, reply);
+    const user = await requireLibraryAccess(request, reply);
     if (!user) return reply;
     const userId = user.id;
 
@@ -1160,7 +1220,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
     const [parent] = await db
       .select()
       .from(schema.userFiles)
-      .where(eq(schema.userFiles.id, parentId));
+      .where(and(eq(schema.userFiles.id, parentId), liveFile()));
 
     if (!parent) {
       return reply.status(404).send({ error: "Parent file not found" });
@@ -1293,7 +1353,7 @@ export async function userFileRoutes(app: FastifyInstance): Promise<void> {
         const [currentParent] = await tx
           .select({ id: schema.userFiles.id })
           .from(schema.userFiles)
-          .where(eq(schema.userFiles.id, parentId))
+          .where(and(eq(schema.userFiles.id, parentId), liveFile()))
           .limit(1)
           .for("no key update");
         if (!currentParent) return { parentDeleted: true };

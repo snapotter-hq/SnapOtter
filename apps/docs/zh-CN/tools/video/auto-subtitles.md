@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 从视频音轨生成字幕文件。"
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 7487846234fe
+i18n_output_hash: 7d6f72a918cb
+i18n_hash_version: 2
 ---
 
 # Auto Subtitles {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- 这是一个 AI 工具，需要安装 **transcription** 功能包。如果未安装该功能包，API 将返回 `501 Feature Not Installed`，并附带通过管理界面安装它的说明。
+- 这是一个 AI 工具，需要安装 **transcription** 功能包。如果未安装该功能包，API 将返回 `409 Feature Not Installed`，并附带通过管理界面安装它的说明。
 - `auto` 语言选项使用 whisper 内置的语言检测。显式指定语言可提高准确性和速度。
 - SRT 是支持最广泛的字幕格式。VTT（WebVTT）是网页视频播放器的标准格式。
 - 在作业完成之前，可通过 SSE 在 `GET /api/v1/jobs/{jobId}/progress` 获取进度更新。

@@ -4,13 +4,8 @@ import { access, constants, readdir, rm, statfs } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import {
-  engineCrashError,
-  engineCrashSignal,
-  isToolInputError,
-  ToolInputError,
-  wrapWithMemoryLimit,
-} from "@snapotter/shared";
+import { isToolInputError, ToolInputError } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveSoffice } from "./binaries.js";
 
 export interface ConvertOptions {

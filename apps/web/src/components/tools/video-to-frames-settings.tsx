@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,13 +21,25 @@ export function VideoToFramesSettings() {
   const [timestamps, setTimestamps] = useState("");
   const [imgFormat, setImgFormat] = useState<ImgFormat>("png");
 
+  const presetSettings = useMemo(() => {
+    const settings: Record<string, unknown> = { mode, format: imgFormat };
+    if (mode === "nth") settings.n = n;
+    if (mode === "timestamps") settings.timestamps = timestamps;
+    return settings;
+  }, [mode, imgFormat, n, timestamps]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.mode === "string") setMode(next.mode as Mode);
+    if (next.n != null) setN(Number(next.n));
+    if (typeof next.timestamps === "string") setTimestamps(next.timestamps);
+    if (typeof next.format === "string") setImgFormat(next.format as ImgFormat);
+  }, []);
+  useToolPresetBridge("video-to-frames", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings: Record<string, unknown> = { mode, format: imgFormat };
-    if (mode === "nth") settings.n = n;
-    if (mode === "timestamps") settings.timestamps = timestamps;
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

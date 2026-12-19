@@ -18,6 +18,7 @@ export type ScratchWrapper =
   | "blur-faces"
   | "detect-faces"
   | "face-landmarks"
+  | "alt-text"
   | "remove-bg-anim";
 
 type ScratchStep = "write-input" | "read-output";

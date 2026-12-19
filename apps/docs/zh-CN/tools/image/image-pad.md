@@ -1,8 +1,9 @@
 ---
 description: "使用纯色、透明或模糊背景将图像填充到目标宽高比。"
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 63814b238de5
+i18n_output_hash: 1ccf81bd0e41
+i18n_hash_version: 2
 ---
 
 # 图像填充 {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## 说明 {#notes}
 
 - `blur` 背景模式会创建原始图像的模糊副本作为填充，产生视觉上协调的效果。
-- 使用 `transparent` 背景时，输出会转换为 PNG 以保留 alpha 通道。
+- 使用 `transparent` 背景时，静态图像会转换为 PNG，动态输入（如 GIF 或动态 WebP）会转换为动态 WebP，以同时保留 8 位 alpha 通道和动画帧（APNG 和多页 TIFF 会保持原有格式）。
 - 除非涉及透明度，输出格式与输入格式一致。HEIC、RAW、PSD 和 SVG 输入会在处理前被自动解码。
 - 将 `target` 设为 `custom` 并提供 `ratioW` 和 `ratioH` 即可使用任意宽高比（例如 `ratioW: 3, ratioH: 2` 对应 3:2）。

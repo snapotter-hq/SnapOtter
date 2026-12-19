@@ -1,8 +1,9 @@
 ---
 description: "GFPGAN 및 CodeFormer AI 모델로 이미지에서 흐리거나 저품질인 얼굴을 복원하고 선명하게 합니다."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 04fb3590b879
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: a17150011b1a
+i18n_hash_version: 2
 ---
 
 # 얼굴 향상 {#face-enhancement}

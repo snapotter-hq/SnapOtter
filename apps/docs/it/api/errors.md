@@ -1,9 +1,9 @@
 ---
 title: "Codici di errore"
 description: "La struttura del corpo dell'errore, i codici stabili e cosa fare per ciascuno."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 733499307fae
+i18n_output_hash: 36691099338f
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ L'account amministratore del primo avvio è `admin` con la password `admin`, a m
 
 Un job che fallisce riporta il motivo nel job stesso, non nell'errore HTTP. Legga `error.code` e `error.message` da `GET /api/v1/jobs/{jobId}`. Vedere [Monitoraggio dell'avanzamento](/it/api/rest#progress-tracking).
 
-Un job fallito conserva `error.code` solo quando il fallimento è un errore di input o un guasto del server. Gli altri fallimenti riportano soltanto il messaggio.
+Un job fallito conserva `error.code` e `error.httpStatus` quando il worker ha prodotto il guasto: un errore di input dello strumento (400), un input scomparso (`INPUT_MISSING`, 410), un timeout di elaborazione (`PROCESSING_TIMEOUT`, 422), un nome di file salvato rifiutato (`INVALID_STORED_NAME`, 400) o un guasto del server (5xx). Anche la rotta che attende il job risponde con quello stato e quel codice. Gli altri fallimenti riportano solo il messaggio, e la rotta risponde `422 Processing failed`.
+
+::: info Nota di aggiornamento
+Prima di questa modifica, un worker che falliva con un errore 4xx conservava solo il messaggio, quindi `INPUT_MISSING`, `PROCESSING_TIMEOUT` e `INVALID_STORED_NAME` tornavano tutti come `422 Processing failed` senza `code`. Diramate su `code`, non sullo stato: ora lo stato definito viene trasmesso, insieme al codice.
+:::
 
 | `code` | Significato | Cosa fare |
 |--------|---------|------------|
@@ -89,6 +93,7 @@ Un job fallito conserva `error.code` solo quando il fallimento è un errore di i
 | `MFA_EXPIRED` | 401 | La sfida MFA o di registrazione è scaduta oppure non corrisponde. | Avvii di nuovo l'accesso. |
 | `MFA_NOT_CONFIGURED` | 401 | L'account non ha un segreto TOTP, quindi non è possibile verificare un codice. | Registri l'MFA prima di accedere con un codice. |
 | `MFA_ALREADY_ENABLED` | 409 | L'MFA è già attiva sull'account. | Non effettui di nuovo la registrazione. |
+| `NO_PHOTOS_FOUND` | 400 | Nessuna foto separata rilevata nella pagina. | Riduci la soglia dello sfondo o la dimensione minima della foto e riprova. |
 | `NO_PENDING_ENROLLMENT` | 400 | È arrivata una conferma di registrazione senza alcuna registrazione in sospeso. | Chiami prima l'endpoint di registrazione. |
 | `MFA_NOT_ENABLED` | 400 | L'azione richiede che l'MFA sia attiva, e per questo utente è disattivata. | Salti l'azione, oppure attivi prima l'MFA. |
 | `MFA_DECRYPTION_FAILED` | 500 | Il segreto TOTP memorizzato non può essere decifrato. | Intervento dell'operatore. Di solito significa che la chiave di crittografia è cambiata. Controlli `DATA_ENCRYPTION_KEY` e `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -116,7 +121,7 @@ Gli errori SAML non impostano un `code`. Un'asserzione fallita reindirizza alla 
 
 ## SCIM {#scim-codes}
 
-Le route SCIM rispondono con l'envelope di errore RFC 7644 (`schemas`, `detail`, `status` e a volte `scimType`). Non impostano `code`. Basi la logica sullo stato HTTP.
+Le route SCIM rispondono con l'involucro di errore RFC 7644 (`schemas`, `detail`, `status` e talvolta `scimType`). La maggior parte degli errori non imposta `code`; un rifiuto di licenza aggiunge `ENTERPRISE_REQUIRED`. Dirama sullo stato HTTP e, quando presente, su `code`.
 
 ## Team, ruoli e utenti {#team-role-codes}
 
@@ -132,15 +137,34 @@ I nomi duplicati di team o ruoli restituiscono il generico `CONFLICT`, e un team
 | `LAST_ADMIN` | 400 sulle route utente, 409 sulle route di eliminazione GDPR | La modifica non lascerebbe alcun amministratore, oppure eliminerebbe un team che contiene tutti gli amministratori. | Nomini prima amministratore un altro utente. |
 | `USER_LIMIT_REACHED` | 403 | L'istanza ha raggiunto il limite `MAX_USERS`. | Rimuova un utente, oppure aumenti `MAX_USERS`. |
 
+## Pipeline pianificate {#schedule-codes}
+
+Le route `/api/v1/schedules` usano questi codici. I percorsi delle cartelle sono relativi al `WATCH_FOLDERS_ROOT` dell'operatore.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Il server non ha `WATCH_FOLDERS_ROOT`, quindi le pianificazioni non possono essere create, modificate o eseguite. Elenco e pausa continuano a funzionare. | Chiedi a un amministratore di impostare `WATCH_FOLDERS_ROOT` e di riavviare. |
+| `INVALID_CRON` | 400 | L'espressione cron non ha cinque campi validi oppure indica una data che non esiste mai. | Usa `minute hour day-of-month month day-of-week`, per esempio `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Il fuso orario non è un nome IANA. | Usa un nome come `Europe/Berlin` oppure `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Una cartella è vuota, assoluta, nascosta, contiene `..` o non è una directory. | Invia un semplice percorso relativo come `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Le cartelle di input e di output sono la stessa, oppure una si trova dentro l'altra. | Scegli due cartelle separate. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Una cartella viene risolta fuori da `WATCH_FOLDERS_ROOT`. | Mantieni le cartelle dentro la radice. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Una cartella, o `.processed`, è un collegamento simbolico. | Usa una directory reale. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Una cartella non esiste e non è stato possibile crearla. | Controlla il percorso e i permessi sulla radice. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` non può essere creato, non esiste o non è una directory. | Chiedi a un amministratore di correggere il percorso e i permessi della radice. |
+| `SCHEDULE_RUNNING` | 409 | Un'esecuzione di questa pianificazione è già in corso. | Attendi che finisca, poi esegui di nuovo. |
+| `LIMIT_REACHED` | 400 | L'utente ha già il numero massimo di pianificazioni. | Elimina quella che non usi più. |
+
 ## Funzionalità e bundle AI {#feature-codes}
 
 Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opzionale usano questi codici.
 
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, oppure 400 dalla modalità volto di Smart Crop | Lo strumento, o un passaggio di una pipeline o di un batch, richiede un bundle che non è installato. Il corpo include `feature` (l'ID del bundle) e `featureName`. | Installi il bundle in Impostazioni, quindi riprovi. |
+| `FEATURE_NOT_INSTALLED` | 409, oppure 400 dalla modalità volto di Smart Crop | Lo strumento, o un passaggio di una pipeline o di un batch, richiede un bundle che non è installato. Il corpo include `feature` (l'ID del bundle) e `featureName`. | Installi il bundle in Impostazioni, quindi riprovi. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Un'installazione o un'importazione offline è stata rifiutata perché le librerie x86-64 del bundle richiedono AVX e la CPU di questo server non le supporta. Non è stato scaricato né installato nulla. Il corpo include `feature` (l'ID del bundle) e `reason` (`cpu-no-avx`). `GET /api/v1/features` riporta lo stesso bundle con `compatibility: "incompatible"` e `compatibilityReason: "cpu-no-avx"`. | Esegua SnapOtter su una CPU con AVX, oppure su arm64. Gli altri bundle si installano comunque. |
 | `FEATURE_INSTALL_BUSY` | 409 | Un annullamento è stato rifiutato perché il programma di installazione sta scrivendo nell'ambiente AI condiviso, e interromperlo in quel punto comprometterebbe ogni strumento AI installato. | Attenda il termine dell'installazione, quindi disinstalli il bundle se non lo desidera. |
+| `install-lock-perms` | 503 | Il file di lock dell'installazione IA sul volume dati appartiene a un altro utente ed è accessibile a tutti, quindi l'installer non acquisisce il lock. | Un amministratore corregge la proprietà del volume dati in modo che `PUID` e `PGID` corrispondano all'utente dell'app, oppure elimina `<data>/ai/install.flock`, poi riprova. |
 | `FEATURE_INCOMPATIBLE` | 501, oppure 400 quando Fast OCR riceve una lingua che non può leggere | La funzionalità installata non supporta la qualità o la lingua richiesta. | Modifichi l'impostazione, oppure installi un bundle che la supporti. |
 | `ENGINE_UNAVAILABLE` | 503 | Un motore necessario non è riuscito ad avviarsi, oppure un runtime OCR è stato rimosso dopo la validazione della richiesta. | Riprovi dopo che un amministratore ha riparato o reinstallato la funzionalità. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium non è installato, quindi HTML to image non può essere eseguito. | Chieda a un amministratore di installare il browser. |
@@ -160,11 +184,21 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `IMAGE_TOO_LARGE` | 400 | L'immagine ha più pixel di quanti il decoder ne accetti. | Invii un'immagine più piccola. |
 | `SVG_TOO_COMPLEX` | 400 | La rasterizzazione dell'SVG non è terminata entro `JOB_TIMEOUT_FAST_S`. La causa più comune sono i filtri sulle forme che `<use>` ripete, perché ogni copia ridisegna il filtro. | Semplifichi i filtri o le forme ripetute, oppure chieda a un amministratore di aumentare il limite. |
 | `RESULT_TOO_LARGE` | 400 | Le impostazioni produrrebbero un'immagine più grande di quanto consentano l'encoder o il limite di pixel. | Usi un'immagine più piccola o impostazioni che producano un risultato più piccolo. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Imposta DPI immagine ha ricevuto un file WebP, GIF, AVIF o JXL, e questi contenitori non possono memorizzare una risoluzione di stampa. | Converti prima l'immagine in PNG, JPEG o TIFF, poi imposta la DPI. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize ha superato il limite di tempo del motore per questa immagine. | Provate con un'immagine più piccola o una dimensione di destinazione maggiore. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice o pandoc non è riuscito ad aprire il documento. Potrebbe essere danneggiato, protetto da password o non essere nel formato indicato dalla sua estensione. | Verifichi che il file si apra in un'applicazione office, quindi lo invii di nuovo. |
 | `PDF_DAMAGED` | 400 | Il motore PDF ha trovato una struttura del documento danneggiata. | Passi il file in Repair PDF, quindi riprovi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | Il PDF è cifrato e questo strumento non può aprirlo. | Lo sblocchi prima con Unlock PDF. |
+| `PASSWORD_REQUIRED` | 400 | Il file Office è crittografato e non è stata fornita una password. | Inserisci la password usata per aprire il file, poi riprova. |
+| `NOT_OFFICE_PACKAGE` | 400 | Il file non è un pacchetto .xlsx, .docx o .pptx valido, oppure le sue voci sono danneggiate. | Verifica che il file si apra in un'app Office, mantieni l'estensione originale e caricalo di nuovo. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Il pacchetto Office supera il limite di 512 MB non compressi. | Invia un file più piccolo, oppure rimuovi i contenuti multimediali incorporati e riprova. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Lo schema di crittografia di questo file Office non è supportato. | Salvalo di nuovo come .xlsx, .docx o .pptx moderno in un'app Office, poi riprova. |
 | `NO_AUDIO_TRACK` | 400 | Il file non ha un flusso audio che uno strumento audio possa usare. | Invii un file che contenga audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg non è riuscito a leggere l'audio o il video: non ha trovato pacchetti, parametri del codec, l'atom `moov`, oppure ha trovato dati che non riesce ad analizzare. | Verifichi che il file venga riprodotto in un lettore multimediale, oppure lo riesporti, quindi riprovi. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Non è stato possibile leggere la frequenza di origine, quindi non è stato possibile risolvere un moltiplicatore. | Scegli una frequenza obiettivo invece di un moltiplicatore, oppure riesporta la clip con una frequenza leggibile. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Non è stato possibile leggere la durata dell'audio, quindi non si può pianificare una dimensione file obiettivo. | Usa invece la modalità bitrate, oppure riesporta il file e riprova. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | È stata richiesta una dimensione obiettivo per un formato di output la cui dimensione file non segue il bitrate: qui Vorbis è VBR, mentre FLAC e WAV sono lossless. | Scegli un output MP3 o M4A, oppure passa alla modalità bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | L'obiettivo è più piccolo di quanto l'audio possa raggiungere al bitrate più basso supportato. | Scegli un obiettivo più grande, oppure ritaglia prima la clip. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode ha ricevuto un input che non è Base64. Gli spazi vengono ignorati e sono accettati sia l'alfabeto standard sia quello URL-safe. | Controlli che nel testo non ci siano caratteri estranei o una fine troncata. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Il Base64 è valido ma si decodifica in dati binari, non in testo UTF-8. | Lo decodifichi con uno strumento che salva un file invece di mostrare il testo. |
 | `PAGE_OUT_OF_RANGE` | 400 | L'intervallo di pagine indica una pagina che il PDF non ha. | Controlli il numero di pagine e invii un intervallo al suo interno. |
@@ -173,11 +207,12 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 | `NESTING_TOO_DEEP` | 400 | Il JSON o l'XML è annidato per più di 100 livelli. | Appiattisca il documento, quindi lo converta. |
 | `IMAGE_UNDECODABLE` | 400 | L'immagine non può essere decodificata, oppure non è possibile leggerne le dimensioni. Il file potrebbe essere danneggiato o usare una codifica che il decoder non supporta. | Riesporti l'immagine da un'altra applicazione, oppure la converta prima in PNG o JPEG. |
 | `INVALID_SETTINGS` | 400 | Un'impostazione è fuori intervallo o non è adatta a questo file: un ritaglio fuori dall'immagine, un ridimensionamento a zero, un fotogramma GIF che l'animazione non ha, una specifica di foto tessera che non esiste. Il testo di `error` indica l'impostazione. | Corregga l'impostazione indicata in `error`, quindi riprovi. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker non è riuscito a leggere i dati del grafico dal file: il CSV o il JSON non viene analizzato, non ha colonne numeriche, ha più di 100 righe oppure contiene un valore negativo. Il testo di `error` indica quale. | Invii un CSV o un JSON con al massimo 100 righe, ciascuna con un'etichetta e un numero maggiore o uguale a zero. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker non è riuscito a leggere i dati del grafico dal file: il CSV o il JSON non viene analizzato, non ha colonne numeriche, ha più righe del limite di punti dati del server oppure contiene un valore negativo. Il testo di `error` indica quale. | Invii un CSV o un JSON con un numero di righe entro il limite, ciascuna con un'etichetta e un numero maggiore o uguale a zero. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo non ha trovato alcun volto nell'immagine. | Invii una foto nitida, frontale e ben illuminata. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | La compressione, o il limite di dimensione di una foto tessera, non riesce a portare il file sotto la dimensione richiesta, nemmeno riducendone la scala. | Richieda una dimensione di destinazione maggiore, oppure ritagli prima l'immagine. |
 | `TOO_MANY_PAGES` | 400 | All'OCR sono state richieste più pagine di quante ne elabori in un solo job. | Selezioni meno pagine con l'intervallo di pagine. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | L'OCR su un TIFF multipagina ha letto più di 1.000.000 di byte di testo tra le sue pagine, più di quanto un singolo risultato possa memorizzare. | Divida il TIFF in file più piccoli ed esegua l'OCR su ciascuno. |
+| `OCR_QUEUE_FAILED` | 503 | Il server non è riuscito ad aggiungere il lavoro OCR alla sua coda, di solito perché Redis o il servizio di coda non è raggiungibile. | Riprova tra poco. Se il problema persiste, verifica che Redis sia in esecuzione e raggiungibile. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata ha trovato danneggiati i dati EXIF esistenti dell'immagine, quindi non può riscriverli in sicurezza. | Rimuova prima i metadati con Remove Image Metadata, quindi li modifichi. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | La conversione da HTML o Markdown a PDF ha trovato un riferimento a un'immagine, un foglio di stile o un font in rete, che il server non recupera. | Incorpori la risorsa nel file (ad esempio come URI `data:`), quindi riprovi. |
 
@@ -185,12 +220,42 @@ Gli strumenti, le esecuzioni batch e le pipeline che richiedono un bundle AI opz
 
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Il salvataggio in File o il ripristino di un file eliminato supererebbe la quota di archiviazione dell'utente. | Elimini dei file, oppure chieda più spazio a un amministratore. |
 | `INVALID_STORED_NAME` | 400 | Il server ha rifiutato il nome di un file memorizzato. | Carichi di nuovo il file. |
+
+## Origini remote {#remote-source-codes}
+
+Le route `/api/v1/remote-sources` sfogliano un archivio Nextcloud, WebDAV o S3 configurato da un amministratore e ne scaricano un file. Un file oltre `MAX_UPLOAD_SIZE_MB` restituisce `PAYLOAD_TOO_LARGE` con stato 413. Sfogliare un'origine S3 su un'istanza senza la funzione di licenza `s3_storage` restituisce `ENTERPRISE_REQUIRED`.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Il percorso non è un semplice percorso relativo sotto l'origine, ad esempio perché contiene `..`, una barra rovesciata o un carattere di controllo, oppure indica un file dove era attesa una cartella. Anche il cursore di paginazione può essere malformato. | Invia un percorso preso da una risposta di esplorazione, senza modificarlo. |
+| `REMOTE_NOT_FOUND` | 404 | L'origine non è configurata su questa istanza, oppure la cartella o il file non esiste. | Elenca di nuovo le origini, poi sfoglia di nuovo fino al file. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | L'archivio remoto ha rifiutato la richiesta, respinto le credenziali configurate, reindirizzato fuori dalla cartella configurata o inviato un elenco che il server non riesce a leggere. | Riprova. Se continua a fallire, un amministratore controlla l'URL dell'origine e le credenziali nell'ambiente del server. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | L'archivio remoto non ha risposto in tempo. | Riprova dopo una breve attesa. |
+
+## Archiviazione {#storage-codes}
+
+Una route di uno strumento o di caricamento risponde 503 quando il server non riesce a memorizzare il caricamento o il risultato. `code` indica la condizione di archiviazione. Una 503 può anche riportare `ENGINE_UNAVAILABLE`, elencato in [Funzionalità e bundle AI](#feature-codes).
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | I caricamenti e i risultati memorizzati hanno raggiunto `MAX_WORKSPACE_SIZE_GB`. Contano sul limite finché non scadono dopo `FILE_MAX_AGE_HOURS`, quindi concludere un job non restituisce lo spazio. | Elimini i file memorizzati, oppure chieda a un amministratore di aumentare `MAX_WORKSPACE_SIZE_GB`. Il valore `0` rimuove il limite. |
+| `disk-free-floor` | 503 | Il disco del server ha meno spazio libero della sua soglia, quindi rifiuta le nuove scritture prima di tentarle. | Liberi spazio sul volume di archiviazione del server, poi riprovi. |
+| `storage-full` | 503 | La scrittura locale non è riuscita perché l'archiviazione ha segnalato che è piena: `ENOSPC` o `EDQUOT`. | Liberi spazio sul volume di archiviazione del server, poi riprovi. |
+| `storage-not-writable` | 503 | La scrittura locale non è riuscita perché l'archiviazione è di sola lettura o il server non può scrivervi: `EROFS`, `EACCES` o `EPERM`. | Chieda a un amministratore di correggere il mount o i permessi del volume, poi riprovi. |
+| `storage-write-failed` | 503 | Un'altra scrittura locale non è riuscita, ad esempio per un timeout o per un errore che non rientra nelle condizioni sopra. | Riprovi. Se continua a fallire, un amministratore controlla il volume di archiviazione. |
+| `storage-unavailable` | 503 | Il servizio di archiviazione non è raggiungibile. Il filesystem locale ha restituito un errore di I/O, oppure l'endpoint S3 non ha risposto. | Riprovi dopo una breve attesa. Se continua a fallire, un amministratore controlla l'endpoint e le credenziali S3. |
 
 ## Pipeline e batch {#pipeline-codes}
 
 Le richieste di pipeline e batch restituiscono i codici delle funzionalità indicati sopra per ogni passaggio che richiede un bundle. Un ID di job già in uso restituisce `CONFLICT` con stato 409. Invii un nuovo ID di job.
+
+Un batch che termina ma non trova uno dei suoi file elaborati al momento della creazione dell'archivio fa fallire il job di finalizzazione e non viene prodotto alcun ZIP.
+
+| `code` | Stato | Significato | Cosa fare |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Un file elaborato è scomparso prima che il batch fosse confezionato, di solito perché è stato eliminato mentre il batch era ancora in esecuzione. | Esegui di nuovo il batch. |
 
 ## Impostazioni {#settings-codes}
 
@@ -208,6 +273,7 @@ Per `VALIDATION_ERROR` su un'impostazione, `details` contiene i problemi dello s
 | `code` | Stato | Significato | Cosa fare |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | L'impostazione o il criterio richiede una licenza enterprise, ad esempio l'applicazione obbligatoria di SSO o il criterio MFA. | Usi un'istanza con licenza, oppure lasci l'impostazione disattivata. |
+| `ENTERPRISE_REQUIRED` | 403 | L'endpoint richiede una funzione di licenza enterprise per cui questa istanza non è licenziata. Il messaggio in `error` indica quale. | Attiva la funzione su un'istanza con licenza oppure usa un endpoint coperto dalla tua licenza. |
 | `IP_NOT_ALLOWED` | 403 | L'indirizzo IP della richiesta non è nella allowlist. | Si connetta da una rete consentita. |
 | `INVALID_CIDR` | 400 | Una voce della allowlist non è un CIDR valido. Il messaggio elenca le voci errate. | Corregga le voci e salvi di nuovo. |
 | `SELF_LOCKOUT` | 400 | Il salvataggio della allowlist bloccherebbe l'IP attuale del chiamante. | Aggiunga prima il suo IP attuale all'elenco. |

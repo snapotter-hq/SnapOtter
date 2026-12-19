@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 09dc05d1db70
+i18n_output_hash: 3a31d0858e3a
 i18n_hash_version: 2
 ---
 # 1.x から 2.0 へのアップグレード {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 テーブルごとの行数、ディスク上で見つかった保存済みライブラリのファイル数、正規化されるジョブのステータスが出力されます。実行中の Postgres は不要です。
+
+また、複数のユーザーが共有する SSO 識別情報があれば、それを保持する行と、それを外してインポートされるユーザーを報告します。この確認は 1.x ファイル内の重複だけを対象にします。2.0 データベースがすでに持つ識別情報は、インポートの実行後に報告されるため、ドライランが問題なさそうでもインポートログを確認してください。
 
 ## 引き継がれるもの、引き継がれないもの {#what-carries-over-and-what-does-not}
 

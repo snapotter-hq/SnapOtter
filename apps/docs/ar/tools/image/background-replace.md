@@ -1,8 +1,9 @@
 ---
 description: "استبدال خلفية الصورة بلون خالص أو تدرّج لوني باستخدام الذكاء الاصطناعي."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 4af778e4a89c
+i18n_output_hash: 63bb28b13763
+i18n_hash_version: 2
 ---
 
 # استبدال الخلفية {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## ملاحظات {#notes}
 
 - هذه أداة مدعومة بالذكاء الاصطناعي تُرجع `202 Accepted` وتعالج بشكل غير متزامن. اتّصل بنقطة نهاية SSE لتلقّي تحديثات التقدّم والنتيجة النهائية.
-- يتطلّب تثبيت حزمة ميزة **background-removal**. يُرجع `501` إذا لم تكن الحزمة متوفّرة.
+- يتطلّب تثبيت حزمة ميزة **background-removal**. يُرجع `409` إذا لم تكن الحزمة متوفّرة.
 - تُفكَّك مدخلات HEIC وRAW وPSD وSVG تلقائيًا قبل المعالجة.
 - تتخذ المخرجات صيغة PNG افتراضيًا للحفاظ على الشفافية حول الموضوع.

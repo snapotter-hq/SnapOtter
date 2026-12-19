@@ -2171,6 +2171,36 @@
     "outputHash": "9af9e7cfbd31",
     "stale": false
   },
+  "home.sponsors.cta": {
+    "sourceHash": "02c8e7b40482",
+    "provenance": "machine",
+    "outputHash": "cbfd71307e2d",
+    "stale": false
+  },
+  "home.sponsors.emptySubtitle": {
+    "sourceHash": "04cc58fe8b28",
+    "provenance": "machine",
+    "outputHash": "686ccfff4b0e",
+    "stale": false
+  },
+  "home.sponsors.emptyTitle": {
+    "sourceHash": "7c68ed0cad73",
+    "provenance": "machine",
+    "outputHash": "eb54a283afa7",
+    "stale": false
+  },
+  "home.sponsors.subtitle": {
+    "sourceHash": "c0cc22aec4fc",
+    "provenance": "machine",
+    "outputHash": "82522c399897",
+    "stale": false
+  },
+  "home.sponsors.title": {
+    "sourceHash": "2a428eee422c",
+    "provenance": "machine",
+    "outputHash": "310f7d2e12f6",
+    "stale": false
+  },
   "home.stats.languages.label": {
     "sourceHash": "318655cea4bd",
     "provenance": "machine",

@@ -1,13 +1,14 @@
 ---
-description: "Memperkecil ukuran file video dengan kontrol kualitas."
-i18n_source_hash: 9cc1f1acf74e
+description: "Perkecil ukuran file video dengan kontrol kualitas atau ke ukuran file target."
+i18n_source_hash: 6716a522c29c
 i18n_provenance: human
-i18n_output_hash: 211aa4a824b9
+i18n_output_hash: 6d467fbd9306
+i18n_hash_version: 2
 ---
 
 # Compress Video {#compress-video}
 
-Memperkecil ukuran file video menggunakan kekuatan kompresi yang dapat dikonfigurasi dan penurunan resolusi opsional.
+Perkecil ukuran file video menggunakan kekuatan kompresi yang dapat diatur dan penurunan resolusi opsional, atau kompres ke ukuran file target agar hasilnya muat dalam batas unggahan.
 
 ## API Endpoint {#api-endpoint}
 
@@ -19,16 +20,29 @@ Menerima multipart form data dengan file video dan field JSON `settings`. Ini ad
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| quality | string | No | `"balanced"` | Kekuatan kompresi: `light`, `balanced`, `strong` |
+| mode | string | No | `"quality"` | Mode kompresi: `quality` atau `targetSize` |
+| quality | string | No | `"balanced"` | Kekuatan kompresi: `light`, `balanced`, `strong`. Dipakai saat mode `quality` |
 | resolution | string | No | `"original"` | Resolusi keluaran: `original`, `1080p`, `720p`, `480p` |
+| targetSizeKb | number | No | - | Ukuran file target dalam KB (1 KB = 1000 byte). Wajib saat mode `targetSize` |
 
 ## Example Request {#example-request}
+
+Kompres dengan level kualitas dan resolusi:
 
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@clip.mp4" \
   -F 'settings={"quality": "strong", "resolution": "720p"}'
+```
+
+Kompres ke target 10 MB:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@clip.mp4" \
+  -F 'settings={"mode": "targetSize", "targetSizeKb": 10000}'
 ```
 
 ## Example Response {#example-response}
@@ -45,3 +59,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/compress-video \
 - Preset `light` mempertahankan kualitas mendekati aslinya. Preset `strong` mengurangi ukuran file secara agresif dengan mengorbankan ketepatan visual.
 - Menurunkan resolusi (mis. dari 4K ke 720p) berkombinasi dengan kompresi untuk pengurangan ukuran yang signifikan.
 - Pembaruan progres tersedia melalui SSE di `GET /api/v1/jobs/{jobId}/progress` hingga job selesai.
+- Dalam mode `targetSize`, alat menurunkan bitrate video dari target dan durasi video yang dipindai, mengurangi porsi trek audio, lalu mengenkode MP4 H.264. Alat mengukur hasilnya dan mencoba sekali lagi dengan bitrate lebih rendah jika file masih melebihi target; hasil job lalu menambahkan `targetKb` dan `targetMet: true`.
+- Mode target selalu menulis MP4 H.264. `quality` diabaikan dan `resolution` tetap berlaku.
+- Antarmuka web menawarkan preset Discord (10 MB), WhatsApp (16 MB), dan Email (25 MB), yang mengirim `targetSizeKb` sebesar 10000, 16000, dan 25000.
+- Target yang terlalu kecil untuk gambar yang layak ditonton ditolak dengan `TARGET_SIZE_EXCEEDED` alih-alih mengembalikan tayangan slide. Video yang durasinya tidak dapat dipindai gagal dengan `MEDIA_UNDECODABLE`.

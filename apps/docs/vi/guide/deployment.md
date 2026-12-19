@@ -1,8 +1,8 @@
 ---
 description: "Triển khai SnapOtter lên môi trường production bằng Docker. Yêu cầu phần cứng, thiết lập GPU và cấu hình reverse proxy cho Nginx, Traefik và Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 06f557bffd42
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 92f12b215c4b
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Cùng giá trị đó nằm ở `DEFAULT_PASSWORD` trong `/opt/snapotter_data/.env`. Biến này chỉ dùng để tạo tài khoản ở lần chạy đầu tiên, nên nếu sau đó bạn đã đổi mật khẩu trong ứng dụng thì tệp không còn khớp với mật khẩu hiện tại.
 
+## PostgreSQL được quản lý với Redis trong container {#managed-postgres-embedded-redis}
+
+Một số nền tảng không thể lưu trữ PostgreSQL nhúng: thư mục dữ liệu của nó cần hệ thống tệp POSIX cục bộ, và volume SMB hoặc NFS sẽ thất bại hoặc làm hỏng dữ liệu. Azure Container Apps là một trong số đó. Ở đó, hãy chạy container đơn với `DATABASE_URL` trỏ đến PostgreSQL được quản lý và để trống `REDIS_URL`: container chỉ khởi động Redis và ứng dụng, bỏ qua `initdb` và không bao giờ ghi `/data/postgres`.
+
 ## Yêu cầu phần cứng {#hardware-requirements}
 
 Các con số này đến từ các bài đo trên nhiều hệ thống, từ một máy trạm amd64 hiện đại với NVIDIA RTX 4070 cho đến một chiếc Raspberry Pi, chạy toàn bộ danh mục công cụ trên từng máy và quét các giới hạn tài nguyên Docker để tìm ngưỡng tối thiểu thực sự.
@@ -272,10 +280,12 @@ Các con số này đến từ các bài đo trên nhiều hệ thống, từ m�
 | Cấp | Trường hợp sử dụng | CPU | RAM | GPU | Lưu trữ |
 |------|----------|-----|-----|-----|---------|
 | Tối thiểu | Công cụ không dùng AI (ảnh, tệp, PDF nhẹ) cùng Fast OCR và nhận diện khuôn mặt tích hợp sẵn; một người dùng; lô nhỏ | 2 nhân | 2 GB | Không | ~7 GB |
-| Khuyến nghị | Cả năm nhóm, gồm video, PDF và các gói AI tiêu chuẩn trên CPU; xử lý theo lô; vài người dùng | 4 nhân | 4 GB (8 GB cho inpainting HQ) | Không | ~25 GB |
+| Khuyến nghị | Cả năm nhóm, gồm video, PDF và các gói AI tiêu chuẩn trên CPU; xử lý theo lô; vài người dùng | 4 nhân | 4 GB (8 GB cho inpainting HQ) | Không | ~27 GB |
 | Đầy đủ | Mọi thứ ở tốc độ cao, gồm AI trên GPU; lô lớn; nhiều người dùng | 6-8 nhân | 8 GB | NVIDIA 8 GB+ VRAM (12 GB là thoải mái) | ~35 GB |
 
 **Kiến trúc: chỉ 64-bit** (`linux/amd64` hoặc `linux/arm64`). SnapOtter chạy native trên máy chủ Intel/AMD, máy Mac Apple Silicon và các bo mạch ARM 64-bit, gồm cả **Raspberry Pi 4 và 5** (4-8 GB). Nó **không** chạy trên ARM 32-bit (`armv7`/`armhf`), vì không có image nào được build cho kiến trúc đó, cũng không chạy trên các bo mạch cỡ 512 MB như Pi Zero, vốn thấp hơn ngưỡng bộ nhớ (xem bên dưới).
+
+Từ 2.4.0, image `linux/arm64` chạy Ubuntu 24.04 với Python 3.12, giống `linux/amd64`. Nếu bạn đã cài các tính năng AI trên arm64, hãy cài lại chúng từ **Settings → AI Features** sau khi nâng cấp. Ứng dụng sẽ cảnh báo khi một tính năng cần làm vậy.
 
 ### Tối thiểu (công cụ ảnh, tệp và PDF nhẹ; không có AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Một số công cụ phụ thuộc vào nhiều hơn một gói dùng chung. V�
 
 Dung lượng lưu trữ gói AI tùy chọn và ngưỡng bộ nhớ CPU (SnapOtter kiểm tra bộ nhớ khả dụng trước khi điều phối sang Python sidecar và từ chối ngay các lần chạy dưới ngưỡng bộ nhớ trống của gói):
 
-| Gói | Dung lượng đĩa | Ngưỡng bộ nhớ CPU |
+| Gói | Dung lượng tải xuống | Ngưỡng bộ nhớ CPU |
 |---|---|---|
-| Nhận diện khuôn mặt | 200-300 MB | 2 GB RAM máy chủ (~0.5 GB trống) |
-| Transcription | ~600 MB | 4 GB RAM máy chủ (~2 GB trống) |
+| Nhận diện khuôn mặt | 30-60 MB | 2 GB RAM máy chủ (~0.5 GB trống) |
+| Transcription | 800-900 MB | 4 GB RAM máy chủ (~2 GB trống) |
 | Object eraser + Colorize | 1-2 GB | 4 GB RAM máy chủ (~2 GB trống) |
 | OCR chính xác (`balanced`/`best`) | tải về ~208-234 MiB / sau cài ~409-488 MiB | 4 GiB bộ nhớ hiệu dụng được cấu hình (`fast` chạy được trên 2 GB) |
 | Xóa nền | 4-5 GB | 4 GB RAM máy chủ (~2.5 GB trống) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB RAM máy chủ (~2.5 GB trống) |
 | Khôi phục ảnh | 4-5 GB | 4 GB RAM máy chủ (~3 GB trống) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting chất lượng cao (`inpaint-hq`) | 5-7 GB | 8 GB RAM máy chủ (~6 GB trống) |
-| **Tất cả các gói** | **~25 GB sau khi cài** | **4 GB (8 GB với `inpaint-hq`)** |
+| **Tất cả các gói** | **~27 GB sau khi cài** | **4 GB (8 GB với `inpaint-hq`)** |
 
 Fast OCR được tích hợp sẵn trong image thông qua Tesseract, thêm khoảng 25 MiB và không yêu cầu gói OCR tùy chọn hay yêu cầu bộ nhớ 4 GiB của nó. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`) hay tiếng Ả Rập (`ar`). Cả hai dùng `balanced` hoặc `best` nên yêu cầu gói chính xác. Gói chính xác có trong các container Linux amd64 và arm64 chính thức và chạy ONNX Runtime trên CPU. Máy chủ NVIDIA dùng cùng runtime OCR trên CPU đó, nên OCR không phụ thuộc vào phiên bản CUDA hay kiến trúc GPU. Runtime chính xác yêu cầu tối thiểu 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của container được cấu hình, nếu không thì là bộ nhớ máy chủ. SnapOtter từ chối các hệ thống dưới mức tối thiểu tương thích đã ký đó trước khi tải gói. Việc cài gói chính xác cũng bị từ chối trên các bản lưu trữ bare-metal/dựng sẵn mà libc và Python ABI không thể được đảm bảo. Trên các máy chủ không được hỗ trợ này, OCR tiếng Hàn và tiếng Ả Rập trả về lỗi không tương thích rõ ràng và không bao giờ âm thầm quay về Fast. Một yêu cầu Fast tường minh cho tiếng Hàn trả về `FEATURE_INCOMPATIBLE` với lý do `fast-korean-unsupported` trước khi tác vụ được đưa vào hàng đợi.
 
@@ -423,6 +434,10 @@ Xem [danh sách định dạng đầy đủ](/vi/guide/supported-formats) để 
 
 Chỉ thay đổi các gói AI khi chỉ có một replica đang chạy. Việc cài một gói, nhập gói ngoại tuyến hoặc đặt lại môi trường AI sẽ ghi đè môi trường Python dùng chung trong `/data/ai/venv`. Bản cài đặt chờ các job AI trên replica của chính nó, và mỗi thao tác này sau đó đều khởi động lại sidecar của replica đó, nhưng không thao tác nào thấy được job AI trên các replica khác. Sidecar của các replica kia vẫn giữ torch và ONNX Runtime đã nạp từ thư mục đó trong lúc nó bị ghi đè, và có thể bị sập giữa chừng một job. Hãy giảm quy mô triển khai xuống một replica (hoặc dừng các replica còn lại), thực hiện thay đổi, rồi mở rộng trở lại.
 
+### Gói AI sau khi nâng cấp image {#ai-bundles-after-an-image-upgrade}
+
+Các gói AI nằm trong môi trường Python tại `/data/ai/venv`, nơi vùng chứa nạp từ image trong lần khởi động đầu tiên. Khi một bản cập nhật thay đổi các gói Python nền của image, dấu `/opt/venv/.venv-version` (một hàm băm của phiên bản trình thông dịch và `pip freeze`) không còn khớp với bản sao trên ổ đĩa. Lần khởi động tiếp theo, SnapOtter dựng lại `/data/ai/venv` từ image và đặt lại `/data/ai/installed.json`, nên các gói đã cài sẽ ngừng hoạt động cho đến khi bạn cài lại chúng từ **Settings → AI Features**. Nếu có gói đã cài, nhật ký vùng chứa in ra `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, đây là điều dự kiến ở những bản phát hành đó và không phải lỗi. Các mô hình dưới `/data/ai/models` được giữ lại, và chỉ bản cập nhật làm thay đổi dấu mới kích hoạt điều này, nên hầu hết các lần nâng cấp để nguyên các gói của bạn.
+
 ## Volume {#volumes}
 
 | Mount / Volume | Mục đích | Bắt buộc? |
@@ -431,6 +446,8 @@ Chỉ thay đổi các gói AI khi chỉ có một replica đang chạy. Việc 
 | `/tmp/workspace` (app) | Tệp xử lý tạm thời và kết quả đầu ra của job (tự động dọn). Không được lưu trong `/data`, nên kết quả sẽ mất khi container được thay thế nếu thư mục này không được mount | Khuyến nghị |
 | `SnapOtter-pgdata` (postgres) | Thư mục dữ liệu PostgreSQL (người dùng, cài đặt, pipeline, tác vụ) | **Có** - mất dữ liệu nếu thiếu |
 | `SnapOtter-redisdata` (redis) | Tệp append-only của Redis cho hàng đợi tác vụ bền vững | Khuyến nghị |
+
+Nếu bạn lưu trữ riêng trạng thái AI thay vì mount toàn bộ `/data`, hãy mount toàn bộ `/data/ai` thay vì mount riêng lẻ `/data/ai/venv` và các thư mục cùng cấp.
 
 ### Giữ lại kết quả đầu ra của job với `docker run` {#keeping-job-output}
 
@@ -782,6 +799,8 @@ SnapOtter có phân tích sản phẩm ẩn danh (mẫu sử dụng công cụ, 
 ### Tắt phân tích {#disabling-analytics}
 
 Việc tắt khi chạy là một công tắc một cú nhấp chuột dành cho quản trị viên. Mở Settings > System > Privacy và tắt Anonymous Product Analytics. Nó dừng ngay lập tức cho toàn bộ instance, không cần build lại.
+
+Để khởi động một instance mới với phân tích đã tắt sẵn, hãy đặt [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/vi/guide/configuration#env-snapotter-analytics-default) trên dịch vụ ứng dụng trước lần khởi động đầu tiên. Nó chỉ đặt giá trị ban đầu, nên quản trị viên vẫn có thể bật phân tích lại sau đó.
 
 Với một image không bao giờ có thể phát phân tích, hãy đặt hard-off ở thời điểm build bằng cách clone kho mã nguồn và build lại:
 

@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 29c84d50c9f3
+i18n_output_hash: b84f5d4df09f
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Tài khoản quản trị viên chạy lần đầu là `admin` với mật kh�
 
 Một tác vụ thất bại sẽ báo lý do ngay trên tác vụ đó, không phải trong lỗi HTTP. Hãy đọc `error.code` và `error.message` từ `GET /api/v1/jobs/{jobId}`. Xem [Theo dõi tiến trình](/vi/api/rest#progress-tracking).
 
-Một tác vụ thất bại chỉ giữ lại `error.code` khi lỗi là lỗi đầu vào hoặc lỗi của máy chủ. Các lỗi khác chỉ mang thông báo.
+Một tác vụ thất bại giữ lại `error.code` và `error.httpStatus` khi worker tạo ra lỗi: lỗi đầu vào của công cụ (400), đầu vào biến mất (`INPUT_MISSING`, 410), quá thời gian xử lý (`PROCESSING_TIMEOUT`, 422), tên tệp đã lưu bị từ chối (`INVALID_STORED_NAME`, 400) hoặc lỗi máy chủ (5xx). Tuyến chờ tác vụ cũng trả về đúng trạng thái và mã đó. Các lỗi khác chỉ mang thông báo, và tuyến trả về `422 Processing failed`.
+
+::: info Ghi chú nâng cấp
+Trước thay đổi này, worker thất bại với lỗi 4xx chỉ giữ lại thông báo, nên `INPUT_MISSING`, `PROCESSING_TIMEOUT` và `INVALID_STORED_NAME` đều trả về `422 Processing failed` mà không có `code`. Hãy phân nhánh theo `code`, không theo trạng thái: trạng thái được chỉ định giờ được chuyển tiếp, cùng với mã.
+:::
 
 | `code` | Ý nghĩa | Cần làm gì |
 |--------|---------|------------|
@@ -89,6 +93,7 @@ Một tác vụ thất bại chỉ giữ lại `error.code` khi lỗi là lỗi 
 | `MFA_EXPIRED` | 401 | Thử thách MFA hoặc đăng ký đã hết hạn hoặc không khớp. | Bắt đầu đăng nhập lại. |
 | `MFA_NOT_CONFIGURED` | 401 | Tài khoản không có khóa bí mật TOTP, nên không thể kiểm tra mã. | Đăng ký MFA trước khi đăng nhập bằng mã. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA đã được kích hoạt trên tài khoản. | Không đăng ký lại. |
+| `NO_PHOTOS_FOUND` | 400 | Không phát hiện ảnh riêng nào trên trang. | Giảm ngưỡng nền hoặc kích thước ảnh tối thiểu rồi thử lại. |
 | `NO_PENDING_ENROLLMENT` | 400 | Một xác nhận đăng ký đến mà không có đăng ký nào đang chờ. | Hãy gọi endpoint đăng ký trước. |
 | `MFA_NOT_ENABLED` | 400 | Thao tác cần MFA đang bật, nhưng người dùng này đang tắt. | Bỏ qua thao tác, hoặc bật MFA trước. |
 | `MFA_DECRYPTION_FAILED` | 500 | Không thể giải mã khóa bí mật TOTP đã lưu. | Cần nhà vận hành xử lý. Thường điều này có nghĩa là khóa mã hóa đã thay đổi. Kiểm tra `DATA_ENCRYPTION_KEY` và `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -116,7 +121,7 @@ Lỗi SAML không đặt `code`. Một assertion thất bại sẽ chuyển hư�
 
 ## SCIM {#scim-codes}
 
-Các route SCIM trả lời bằng phong bì lỗi theo RFC 7644 (`schemas`, `detail`, `status`, và đôi khi `scimType`). Chúng không đặt `code`. Hãy rẽ nhánh theo trạng thái HTTP.
+Các tuyến SCIM trả về phong bì lỗi RFC 7644 (`schemas`, `detail`, `status`, và đôi khi `scimType`). Hầu hết lỗi không đặt `code`; từ chối do giấy phép sẽ thêm `ENTERPRISE_REQUIRED`. Phân nhánh theo trạng thái HTTP và, khi có, theo `code`.
 
 ## Nhóm, vai trò và người dùng {#team-role-codes}
 
@@ -132,15 +137,34 @@ Tên nhóm hoặc vai trò trùng lặp trả về `CONFLICT` chung, và nhóm h
 | `LAST_ADMIN` | 400 trên các route người dùng, 409 trên các route xóa vĩnh viễn GDPR | Thay đổi sẽ khiến không còn quản trị viên nào, hoặc xóa vĩnh viễn một nhóm chứa tất cả quản trị viên. | Hãy đặt một người dùng khác làm quản trị viên trước. |
 | `USER_LIMIT_REACHED` | 403 | Phiên bản đã đạt giới hạn `MAX_USERS`. | Xóa một người dùng, hoặc tăng `MAX_USERS`. |
 
+## Pipeline theo lịch {#schedule-codes}
+
+Các route `/api/v1/schedules` dùng những mã này. Đường dẫn thư mục tính tương đối theo `WATCH_FOLDERS_ROOT` của người vận hành.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Máy chủ không có `WATCH_FOLDERS_ROOT`, nên không thể tạo, sửa hoặc chạy lịch. Việc liệt kê và tạm dừng vẫn hoạt động. | Nhờ quản trị viên đặt `WATCH_FOLDERS_ROOT` rồi khởi động lại. |
+| `INVALID_CRON` | 400 | Biểu thức cron không đủ năm trường hợp lệ, hoặc chỉ ra một ngày không bao giờ xảy ra. | Dùng `minute hour day-of-month month day-of-week`, ví dụ `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Múi giờ không phải tên IANA. | Dùng tên như `Europe/Berlin` hoặc `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Một thư mục trống, là đường dẫn tuyệt đối, bị ẩn, chứa `..` hoặc không phải thư mục. | Gửi đường dẫn tương đối đơn giản như `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Thư mục đầu vào và đầu ra trùng nhau, hoặc một thư mục nằm trong thư mục kia. | Chọn hai thư mục riêng biệt. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Một thư mục trỏ ra ngoài `WATCH_FOLDERS_ROOT`. | Giữ các thư mục bên trong thư mục gốc. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Một thư mục, hoặc `.processed`, là liên kết tượng trưng. | Dùng thư mục thật. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Một thư mục không tồn tại và không thể tạo. | Kiểm tra đường dẫn và quyền trên thư mục gốc. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | Không thể tạo `WATCH_FOLDERS_ROOT`, nó không tồn tại hoặc không phải thư mục. | Nhờ quản trị viên sửa đường dẫn và quyền của thư mục gốc. |
+| `SCHEDULE_RUNNING` | 409 | Một lượt chạy của lịch này đang diễn ra. | Chờ nó hoàn tất rồi chạy lại. |
+| `LIMIT_REACHED` | 400 | Người dùng đã đạt số lượng lịch tối đa. | Xóa một lịch bạn không còn dùng. |
+
 ## Tính năng và gói AI {#feature-codes}
 
 Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy chọn sử dụng các mã này.
 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, hoặc 400 từ chế độ khuôn mặt của Smart Crop | Công cụ, hoặc một bước của pipeline hay lần chạy hàng loạt, cần một gói chưa được cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `featureName`. | Cài đặt gói trong Cài đặt, rồi thử lại. |
+| `FEATURE_NOT_INSTALLED` | 409, hoặc 400 từ chế độ khuôn mặt của Smart Crop | Công cụ, hoặc một bước của pipeline hay lần chạy hàng loạt, cần một gói chưa được cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `featureName`. | Cài đặt gói trong Cài đặt, rồi thử lại. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Việc cài đặt hoặc nhập ngoại tuyến bị từ chối vì các thư viện x86-64 của gói cần AVX mà CPU của máy chủ này không có. Chưa có gì được tải xuống hay cài đặt. Nội dung phản hồi gồm `feature` (ID của gói) và `reason` (`cpu-no-avx`). `GET /api/v1/features` báo cáo cùng gói đó với `compatibility: "incompatible"` và `compatibilityReason: "cpu-no-avx"`. | Chạy SnapOtter trên CPU có AVX, hoặc trên arm64. Các gói khác vẫn cài đặt được. |
 | `FEATURE_INSTALL_BUSY` | 409 | Yêu cầu hủy bị từ chối vì trình cài đặt đang ghi vào môi trường AI dùng chung, và việc dừng nó ở đó sẽ làm hỏng mọi công cụ AI đã cài đặt. | Chờ việc cài đặt hoàn tất, rồi gỡ cài đặt gói nếu bạn không muốn dùng nó. |
+| `install-lock-perms` | 503 | Tệp khóa cài đặt AI trên ổ dữ liệu thuộc về người dùng khác và mọi người đều truy cập được, nên trình cài đặt không lấy khóa. | Quản trị viên sửa quyền sở hữu ổ dữ liệu để `PUID` và `PGID` khớp với người dùng ứng dụng, hoặc xóa `<data>/ai/install.flock`, rồi thử lại. |
 | `FEATURE_INCOMPATIBLE` | 501, hoặc 400 khi Fast OCR nhận một ngôn ngữ mà nó không đọc được | Tính năng đã cài đặt không thể thực hiện chất lượng hoặc ngôn ngữ được yêu cầu. | Đổi thiết lập, hoặc cài đặt một gói hỗ trợ nó. |
 | `ENGINE_UNAVAILABLE` | 503 | Một engine cần thiết không thể khởi động, hoặc runtime OCR đã bị gỡ sau khi yêu cầu được xác thực. | Thử lại sau khi quản trị viên sửa chữa hoặc cài đặt lại tính năng. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium chưa được cài đặt, nên HTML sang ảnh không thể chạy. | Nhờ quản trị viên cài đặt trình duyệt. |
@@ -160,11 +184,21 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `IMAGE_TOO_LARGE` | 400 | Ảnh có nhiều điểm ảnh hơn mức bộ giải mã chấp nhận. | Gửi ảnh nhỏ hơn. |
 | `SVG_TOO_COMPLEX` | 400 | SVG không hoàn tất việc rasterize trong vòng `JOB_TIMEOUT_FAST_S`. Nguyên nhân thường gặp là các bộ lọc trên những hình mà `<use>` lặp lại, vì mỗi bản sao vẽ lại bộ lọc. | Đơn giản hóa các bộ lọc hoặc hình lặp lại, hoặc nhờ quản trị viên nâng giới hạn. |
 | `RESULT_TOO_LARGE` | 400 | Các thiết lập sẽ tạo ra ảnh lớn hơn mức bộ mã hóa hoặc giới hạn điểm ảnh cho phép. | Dùng ảnh nhỏ hơn hoặc các thiết lập cho kết quả nhỏ hơn. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Đặt DPI cho ảnh nhận được tệp WebP, GIF, AVIF hoặc JXL, và các vùng chứa này không lưu được độ phân giải in. | Hãy chuyển ảnh sang PNG, JPEG hoặc TIFF trước, rồi đặt DPI. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize vượt quá giới hạn thời gian của công cụ xử lý cho ảnh này. | Hãy thử ảnh nhỏ hơn hoặc kích thước đích lớn hơn. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice hoặc pandoc không mở được tài liệu. Tài liệu có thể bị hỏng, được bảo vệ bằng mật khẩu, hoặc không đúng định dạng như phần mở rộng cho biết. | Kiểm tra tệp mở được trong ứng dụng văn phòng, rồi gửi lại. |
 | `PDF_DAMAGED` | 400 | Engine PDF phát hiện cấu trúc tài liệu bị hỏng. | Chạy tệp qua Repair PDF, rồi thử lại. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF bị mã hóa và công cụ này không mở được. | Hãy mở khóa bằng Unlock PDF trước. |
+| `PASSWORD_REQUIRED` | 400 | Tệp Office được mã hóa nhưng không có mật khẩu nào được cung cấp. | Nhập mật khẩu dùng để mở tệp rồi thử lại. |
+| `NOT_OFFICE_PACKAGE` | 400 | Tệp không phải là gói .xlsx, .docx hoặc .pptx hợp lệ, hoặc các mục bên trong bị hỏng. | Kiểm tra tệp mở được trong ứng dụng Office, giữ nguyên phần mở rộng gốc rồi tải lên lại. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Gói Office vượt quá giới hạn 512 MB khi giải nén. | Gửi tệp nhỏ hơn, hoặc xóa phương tiện nhúng rồi thử lại. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Lược đồ mã hóa của tệp Office này không được hỗ trợ. | Lưu lại dưới dạng .xlsx, .docx hoặc .pptx hiện đại trong ứng dụng Office rồi thử lại. |
 | `NO_AUDIO_TRACK` | 400 | Tệp không có luồng âm thanh để công cụ âm thanh sử dụng. | Gửi tệp có âm thanh. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg không đọc được âm thanh hoặc video: không tìm thấy gói dữ liệu, không có tham số codec, không có atom `moov`, hoặc dữ liệu không phân tích được. | Kiểm tra tệp phát được trong trình phát media, hoặc xuất lại, rồi thử lại. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Không đọc được tốc độ khung hình nguồn nên không thể xác định hệ số nhân. | Chọn tốc độ đích thay vì hệ số nhân, hoặc xuất lại clip với tốc độ khung hình đọc được. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Không đọc được độ dài âm thanh, nên không thể lên kế hoạch kích thước tệp mục tiêu. | Hãy dùng chế độ bitrate thay thế, hoặc xuất lại tệp rồi thử lại. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Kích thước mục tiêu được yêu cầu cho định dạng đầu ra có kích thước tệp không theo bitrate: Vorbis là VBR ở đây, còn FLAC và WAV là không mất dữ liệu. | Chọn đầu ra MP3 hoặc M4A, hoặc chuyển sang chế độ bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Mục tiêu nhỏ hơn mức âm thanh có thể đạt ở bitrate thấp nhất được hỗ trợ. | Chọn mục tiêu lớn hơn, hoặc cắt đoạn trước. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode nhận đầu vào không phải Base64. Khoảng trắng bị bỏ qua và chấp nhận cả bảng chữ cái chuẩn lẫn an toàn cho URL. | Kiểm tra văn bản xem có ký tự lạ hoặc phần cuối bị cắt không. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 hợp lệ nhưng giải mã ra dữ liệu nhị phân, không phải văn bản UTF-8. | Giải mã bằng công cụ lưu thành tệp thay vì hiển thị văn bản. |
 | `PAGE_OUT_OF_RANGE` | 400 | Phạm vi trang nêu một trang mà PDF không có. | Kiểm tra số trang và gửi phạm vi nằm trong đó. |
@@ -173,11 +207,12 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `NESTING_TOO_DEEP` | 400 | JSON hoặc XML lồng nhau sâu hơn 100 cấp. | Làm phẳng tài liệu, rồi chuyển đổi. |
 | `IMAGE_UNDECODABLE` | 400 | Không giải mã được ảnh, hoặc không đọc được kích thước của ảnh. Tệp có thể bị hỏng hoặc dùng một kiểu mã hóa mà bộ giải mã không hỗ trợ. | Xuất lại ảnh từ ứng dụng khác, hoặc chuyển sang PNG hay JPEG trước. |
 | `INVALID_SETTINGS` | 400 | Một thiết lập nằm ngoài phạm vi hoặc không phù hợp với tệp này: vùng cắt nằm ngoài ảnh, thay đổi kích thước bằng không, một khung hình GIF mà ảnh động không có, một quy cách ảnh hộ chiếu không tồn tại. Văn bản `error` nêu rõ thiết lập đó. | Sửa thiết lập được nêu trong `error`, rồi thử lại. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker không đọc được dữ liệu biểu đồ từ tệp: CSV hoặc JSON không phân tích được, không có cột số, có hơn 100 dòng, hoặc có giá trị âm. Văn bản `error` cho biết lỗi cụ thể. | Gửi CSV hoặc JSON tối đa 100 dòng, mỗi dòng gồm một nhãn và một số không âm. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker không đọc được dữ liệu biểu đồ từ tệp: CSV hoặc JSON không phân tích được, không có cột số, có nhiều dòng hơn giới hạn điểm dữ liệu của máy chủ, hoặc có giá trị âm. Văn bản `error` cho biết lỗi cụ thể. | Gửi CSV hoặc JSON với số dòng trong giới hạn, mỗi dòng gồm một nhãn và một số không âm. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo không tìm thấy khuôn mặt trong ảnh. | Gửi ảnh chụp rõ, nhìn thẳng, đủ sáng. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Nén ảnh, hoặc giới hạn kích thước của ảnh hộ chiếu, không thể đưa tệp xuống dưới kích thước yêu cầu, ngay cả sau khi thu nhỏ. | Yêu cầu kích thước mục tiêu lớn hơn, hoặc cắt ảnh trước. |
 | `TOO_MANY_PAGES` | 400 | OCR được yêu cầu xử lý nhiều trang hơn mức nó xử lý trong một tác vụ. | Chọn ít trang hơn bằng phạm vi trang. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR trên TIFF nhiều trang đọc hơn 1,000,000 byte văn bản qua các trang của nó, nhiều hơn mức một kết quả có thể lưu. | Tách TIFF thành các tệp nhỏ hơn và chạy OCR trên từng tệp. |
+| `OCR_QUEUE_FAILED` | 503 | Máy chủ không thể thêm tác vụ OCR vào hàng đợi, thường là do Redis hoặc dịch vụ hàng đợi không thể truy cập. | Hãy thử lại sau ít phút. Nếu vẫn tiếp diễn, hãy kiểm tra Redis có đang chạy và truy cập được không. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata phát hiện dữ liệu EXIF hiện có của ảnh bị hỏng, nên không thể ghi lại an toàn. | Xóa metadata bằng Remove Image Metadata trước, rồi chỉnh sửa. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML hoặc Markdown sang PDF phát hiện tham chiếu đến ảnh, stylesheet hoặc phông chữ trên mạng, mà máy chủ không tải về. | Nhúng tài nguyên vào tệp (ví dụ dưới dạng URI `data:`), rồi thử lại. |
 
@@ -185,12 +220,42 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Lưu vào Files hoặc khôi phục tệp đã xóa sẽ vượt quá hạn mức dung lượng của người dùng. | Xóa bớt tệp, hoặc nhờ quản trị viên cấp thêm dung lượng. |
 | `INVALID_STORED_NAME` | 400 | Máy chủ từ chối tên của một tệp đã lưu. | Tải tệp lên lại. |
+
+## Nguồn từ xa {#remote-source-codes}
+
+Các route `/api/v1/remote-sources` duyệt một kho Nextcloud, WebDAV hoặc S3 do quản trị viên thiết lập và lấy một tệp từ đó. Tệp vượt quá `MAX_UPLOAD_SIZE_MB` trả về `PAYLOAD_TOO_LARGE` với trạng thái 413. Duyệt nguồn S3 trên một phiên bản không có tính năng giấy phép `s3_storage` trả về `ENTERPRISE_REQUIRED`.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Đường dẫn không phải đường dẫn tương đối đơn giản bên dưới nguồn, ví dụ chứa `..`, dấu gạch chéo ngược hoặc ký tự điều khiển, hoặc chỉ một tệp ở nơi cần một thư mục. Con trỏ phân trang cũng có thể sai định dạng. | Gửi đường dẫn lấy từ phản hồi duyệt, không chỉnh sửa. |
+| `REMOTE_NOT_FOUND` | 404 | Nguồn chưa được cấu hình trên phiên bản này, hoặc thư mục hay tệp không tồn tại trong đó. | Liệt kê lại các nguồn, rồi duyệt lại đến tệp. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Kho từ xa từ chối yêu cầu, từ chối thông tin xác thực đã cấu hình, chuyển hướng ra ngoài thư mục đã cấu hình hoặc gửi danh sách mà máy chủ không đọc được. | Thử lại. Nếu vẫn lỗi, quản trị viên kiểm tra URL nguồn và thông tin xác thực trong môi trường máy chủ. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Kho từ xa không phản hồi kịp thời. | Thử lại sau một lúc. |
+
+## Lưu trữ {#storage-codes}
+
+Một route của công cụ hoặc tải lên trả về 503 khi máy chủ không thể lưu tệp tải lên hoặc kết quả. `code` cho biết tình trạng lưu trữ. Phản hồi 503 cũng có thể mang `ENGINE_UNAVAILABLE`, được liệt kê trong [Tính năng và gói AI](#feature-codes).
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Các tệp tải lên và kết quả đã lưu đã đạt `MAX_WORKSPACE_SIZE_GB`. Chúng được tính vào hạn mức cho đến khi hết hạn sau `FILE_MAX_AGE_HOURS`, nên hoàn tất một job không trả lại dung lượng. | Xóa các tệp đã lưu, hoặc nhờ quản trị viên tăng `MAX_WORKSPACE_SIZE_GB`. Đặt thành `0` sẽ bỏ hạn mức. |
+| `disk-free-floor` | 503 | Đĩa của máy chủ có ít dung lượng trống hơn ngưỡng tối thiểu, nên nó từ chối các lần ghi mới trước khi thử. | Giải phóng dung lượng trên ổ lưu trữ của máy chủ, rồi thử lại. |
+| `storage-full` | 503 | Lần ghi cục bộ thất bại vì nơi lưu trữ báo đã đầy: `ENOSPC` hoặc `EDQUOT`. | Giải phóng dung lượng trên ổ lưu trữ của máy chủ, rồi thử lại. |
+| `storage-not-writable` | 503 | Lần ghi cục bộ thất bại vì nơi lưu trữ chỉ đọc hoặc máy chủ không được phép ghi ở đó: `EROFS`, `EACCES` hoặc `EPERM`. | Nhờ quản trị viên sửa điểm gắn kết hoặc quyền của ổ, rồi thử lại. |
+| `storage-write-failed` | 503 | Một lần ghi cục bộ khác thất bại, chẳng hạn do hết thời gian chờ hoặc lỗi không thuộc điều kiện nào ở trên. | Thử lại. Nếu vẫn thất bại, quản trị viên kiểm tra ổ lưu trữ. |
+| `storage-unavailable` | 503 | Không thể kết nối tới dịch vụ lưu trữ. Hệ thống tệp cục bộ trả về lỗi I/O, hoặc điểm cuối S3 không phản hồi. | Thử lại sau một lát. Nếu vẫn thất bại, quản trị viên kiểm tra điểm cuối và thông tin đăng nhập S3. |
 
 ## Pipeline và hàng loạt {#pipeline-codes}
 
 Yêu cầu pipeline và hàng loạt trả về các mã tính năng ở trên cho từng bước cần một gói. Một ID tác vụ đã được dùng sẽ trả về `CONFLICT` với trạng thái 409. Hãy gửi ID tác vụ mới.
+
+Một lô chạy xong nhưng không tìm thấy một trong các tệp đã xử lý khi đóng gói sẽ làm tác vụ hoàn tất thất bại, và không có tệp ZIP nào được tạo.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | Một tệp đã xử lý biến mất trước khi lô được đóng gói, thường là do bị xóa khi lô vẫn đang chạy. | Chạy lại lô. |
 
 ## Thiết lập {#settings-codes}
 
@@ -208,6 +273,7 @@ Với `VALIDATION_ERROR` trên một thiết lập, `details` chứa các vấn 
 | `code` | Trạng thái | Ý nghĩa | Cần làm gì |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Thiết lập hoặc chính sách cần giấy phép doanh nghiệp, chẳng hạn bắt buộc SSO hoặc chính sách MFA. | Dùng phiên bản có giấy phép, hoặc để thiết lập ở trạng thái tắt. |
+| `ENTERPRISE_REQUIRED` | 403 | Điểm cuối cần một tính năng giấy phép enterprise mà phiên bản này không có giấy phép. Thông báo `error` nêu tên tính năng. | Bật tính năng trên một phiên bản có giấy phép, hoặc dùng điểm cuối nằm trong phạm vi giấy phép của bạn. |
 | `IP_NOT_ALLOWED` | 403 | Địa chỉ IP của yêu cầu không nằm trong danh sách cho phép. | Kết nối từ một mạng được phép. |
 | `INVALID_CIDR` | 400 | Một mục trong danh sách cho phép không phải CIDR hợp lệ. Thông báo liệt kê các mục sai. | Sửa các mục rồi lưu lại. |
 | `SELF_LOCKOUT` | 400 | Lưu danh sách cho phép sẽ chặn IP hiện tại của người gọi. | Hãy thêm IP hiện tại của bạn vào danh sách trước. |

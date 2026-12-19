@@ -1,15 +1,23 @@
 name: Sync Docker Hub description
 
-# Publishes DOCKERHUB.md as the snapotter/snapotter repository overview (and sets the
-# short description) on Docker Hub when it changes on main (or on manual dispatch).
-# Secret DOCKER_HUB_README holds the
-# Docker Hub account password; DOCKERHUB_USERNAME already exists (used by release.yml).
+# Publishes DOCKERHUB.md as the snapotter/snapotter repository overview (and
+# sets the short description) on Docker Hub from the latest published release
+# tag rather than main (#1034), so the overview moves in lockstep with
+# snapotter/snapotter:latest. Secret DOCKER_HUB_README holds the Docker Hub
+# account password; DOCKERHUB_USERNAME already exists (used by release.yml).
 
 on:
-  push:
-    branches: [main]
-    paths: ["DOCKERHUB.md"]
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release tag to sync (for example v2.4.0); defaults to the latest published release"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -20,9 +28,44 @@ concurrency:
 
 jobs:
   sync:
+    if: >-
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)) &&
+      (github.event_name != 'release' || (!github.event.release.draft && !github.event.release.prerelease))
     runs-on: ubuntu-latest
     steps:
+      - name: Resolve published release tag
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_TAG}" ]]; then
+            tag="${INPUT_TAG#refs/tags/}"
+          else
+            tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          fi
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Refusing to sync Docker Hub overview from non-release tag: ${tag}"
+            exit 1
+          fi
+          state="$(
+            gh release view "${tag}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --json isDraft,isPrerelease \
+              --jq '"\(.isDraft):\(.isPrerelease)"'
+          )"
+          if [[ "${state}" != "false:false" ]]; then
+            echo "::error::Release ${tag} is not a published stable release (draft:prerelease=${state})"
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "ref=refs/tags/${tag}" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.release.outputs.ref }}
+
       - uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa # v5.0.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}

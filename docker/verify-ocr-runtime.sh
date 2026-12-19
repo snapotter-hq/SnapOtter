@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # the tsx -e snippets below are TypeScript in single quotes; shell expansion is not wanted
 set -euo pipefail
 
 # Verify an immutable OCR v3 artifact on its native Linux architecture. This
@@ -42,7 +43,7 @@ case "${TARGET}" in
   linux-amd64-cpu-py312)
     EXPECTED_MACHINE="x86_64"
     ;;
-  linux-arm64-cpu-py311)
+  linux-arm64-cpu-py312)
     EXPECTED_MACHINE="aarch64"
     ;;
   *)
@@ -111,6 +112,24 @@ if (
     raise SystemExit("OCR artifact identity does not match the native target")
 if artifact.get("capabilities", {}).get("providers") != ["CPUExecutionProvider"]:
     raise SystemExit("OCR artifact must declare only CPUExecutionProvider")
+if artifact.get("capabilities", {}).get("searchablePdf") is not True:
+    raise SystemExit("OCR artifact must declare the searchable-PDF text layer")
+if not any(
+    isinstance(record, dict) and record.get("path") == "ocr_pdf_layer.py"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the searchable-PDF layer writer")
+if not any(
+    isinstance(record, dict)
+    and record.get("path") == "models/ScheherazadeNew-Regular.ttf"
+    for record in artifact.get("files", [])
+):
+    raise SystemExit("OCR artifact is missing the Arabic text-layer font")
+if not any(
+    isinstance(material, dict) and material.get("id") == "ofl-1.1"
+    for material in artifact.get("legalMaterials", [])
+):
+    raise SystemExit("OCR artifact is missing the OFL-1.1 font license")
 resources = artifact.get("resources", {})
 if (
     not isinstance(resources, dict)
@@ -601,7 +620,6 @@ PY
 )
 RUNTIME_ROOT="${RUNTIME_PATHS[0]}"
 RUNTIME_PYTHON="${RUNTIME_PATHS[1]}"
-RUNTIME_ENTRYPOINT="${RUNTIME_PATHS[2]}"
 ARTIFACT_VERSION="${RUNTIME_PATHS[3]}"
 ARTIFACT_SHA="${RUNTIME_PATHS[4]}"
 MODEL_DIGESTS="${RUNTIME_PATHS[5]}"

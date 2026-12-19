@@ -7,6 +7,7 @@ import {
   TOOLS,
 } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 describe("modality metadata", () => {
   it("defines five modalities with UI metadata", () => {
@@ -41,11 +42,13 @@ describe("modality metadata", () => {
   });
 
   it("pdf-to-image is a document-modality tool", () => {
-    const pdfToImage = TOOLS.find((t) => t.id === "pdf-to-image");
-    expect(pdfToImage).toBeDefined();
-    expect(pdfToImage!.modality).toBe("document");
-    expect(pdfToImage!.category).toBe("pdf-organize");
-    expect(pdfToImage!.acceptedInputs).toEqual([".pdf"]);
+    const pdfToImage = required(
+      TOOLS.find((t) => t.id === "pdf-to-image"),
+      "the pdf-to-image tool",
+    );
+    expect(pdfToImage.modality).toBe("document");
+    expect(pdfToImage.category).toBe("pdf-organize");
+    expect(pdfToImage.acceptedInputs).toEqual([".pdf"]);
   });
 
   it("AI (sidecar) tools are hinted long (except pure-CV ones)", () => {

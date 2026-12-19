@@ -31,6 +31,7 @@ import { useCollageStore } from "@/stores/collage-store";
 import { useDuplicateStore } from "@/stores/duplicate-store";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 class FakeEventSource {
   static instances: FakeEventSource[] = [];
@@ -162,8 +163,7 @@ let blobCount = 0;
 beforeEach(() => {
   vi.useFakeTimers();
   blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   FakeEventSource.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);

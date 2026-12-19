@@ -26,13 +26,13 @@ import { runFfmpeg, softwareEncoder } from "@snapotter/media-engine";
 import {
   connectivityClass,
   isClientAbort,
-  isEngineCrash,
   isSafeMessageError,
   MEDIA_PREVIEW_AUDIO_EXTS,
   MEDIA_PREVIEW_VIDEO_EXTS,
   SafeError,
 } from "@snapotter/shared";
-import { eq } from "drizzle-orm";
+import { isEngineCrash } from "@snapotter/shared/server";
+import { and, eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
@@ -44,7 +44,9 @@ import {
   STORAGE_NOT_WRITABLE_CODES,
 } from "../lib/error-report.js";
 import { friendlyError } from "../lib/errors.js";
+import { FILE_LIBRARY_DISABLED_CODE, isFileLibraryEnabledFor } from "../lib/file-library.js";
 import { getStoredFilePath, isStorageServiceFault, streamStoredFile } from "../lib/file-storage.js";
+import { liveFile } from "../lib/library-trash.js";
 import { logger } from "../lib/logger.js";
 import { mp4TimescaleArgs } from "../lib/media-tool.js";
 import { readFilePart } from "../lib/multipart-parts.js";
@@ -364,12 +366,23 @@ const OFFICE_MIMES = new Set([
 ]);
 
 export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
+  // No route-level limit. It would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 60/min regardless of the operator setting (#5623). A
+  // generated preview is cached on disk and served with immutable headers, so
+  // only the first request for a file pays for the encode; the global limiter
+  // still caps a genuinely abusive rate.
   app.get(
     "/api/v1/files/:id/preview",
-    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = requireAuth(request, reply);
       if (!user) return reply;
+
+      if (!isFileLibraryEnabledFor(user)) {
+        return reply.status(403).send({
+          error: "The file library is disabled on this instance",
+          code: FILE_LIBRARY_DISABLED_CODE,
+        });
+      }
 
       const { id } = request.params;
 
@@ -380,7 +393,10 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(400).send({ error: "Invalid file id" });
       }
 
-      const [file] = await db.select().from(schema.userFiles).where(eq(schema.userFiles.id, id));
+      const [file] = await db
+        .select()
+        .from(schema.userFiles)
+        .where(and(eq(schema.userFiles.id, id), liveFile()));
 
       if (
         !file ||
@@ -417,7 +433,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         });
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(stream);
       }
 
@@ -428,7 +444,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
         if (await fileExists(cachedPath)) {
           return reply
             .header("Content-Type", "application/pdf")
-            .header("Cache-Control", "public, max-age=86400, immutable")
+            .header("Cache-Control", "private, max-age=86400, immutable")
             .send(createReadStream(cachedPath));
         }
 
@@ -510,7 +526,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
         return reply
           .header("Content-Type", "application/pdf")
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -523,7 +539,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
       if (await fileExists(cachedPath)) {
         return reply
           .header("Content-Type", contentType)
-          .header("Cache-Control", "public, max-age=86400, immutable")
+          .header("Cache-Control", "private, max-age=86400, immutable")
           .send(createReadStream(cachedPath));
       }
 
@@ -640,7 +656,7 @@ export async function filePreviewRoutes(app: FastifyInstance): Promise<void> {
 
       return reply
         .header("Content-Type", contentType)
-        .header("Cache-Control", "public, max-age=86400, immutable")
+        .header("Cache-Control", "private, max-age=86400, immutable")
         .send(createReadStream(cachedPath));
     },
   );

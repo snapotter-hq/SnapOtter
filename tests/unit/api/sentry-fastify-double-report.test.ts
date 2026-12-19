@@ -49,7 +49,9 @@ beforeAll(async () => {
   registerErrorHandler(app);
   app.get("/boom/:status", async (request) => {
     const status = Number((request.params as { status: string }).status);
-    throw Object.assign(new Error("storage unavailable"), { statusCode: status });
+    // Distinct messages: Sentry 11's Dedupe integration drops a second event
+    // with an identical exception value, which would hide the count here.
+    throw Object.assign(new Error(`storage unavailable ${status}`), { statusCode: status });
   });
   base = await app.listen({ port: 0, host: "127.0.0.1" });
 });

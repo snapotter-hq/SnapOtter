@@ -9,7 +9,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { db, schema } from "../../db/index.js";
 import { auditFromRequest } from "../../lib/audit.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { logger } from "../../lib/logger.js";
 import { requirePermission } from "../../permissions.js";
 import { isValidCidr, publishAllowlistRefresh } from "../../plugins/ip-allowlist.js";
@@ -57,9 +57,13 @@ export async function registerIpAllowlistRoutes(app: FastifyInstance): Promise<v
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("ip_allowlist");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error: "IP allowlisting requires an enterprise license with the ip_allowlist feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "IP allowlisting requires an enterprise license with the ip_allowlist feature",
+            ),
+          );
       }
 
       const [row] = await db
@@ -82,9 +86,13 @@ export async function registerIpAllowlistRoutes(app: FastifyInstance): Promise<v
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("ip_allowlist");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error: "IP allowlisting requires an enterprise license with the ip_allowlist feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "IP allowlisting requires an enterprise license with the ip_allowlist feature",
+            ),
+          );
       }
 
       const parsed = updateSchema.safeParse(request.body);

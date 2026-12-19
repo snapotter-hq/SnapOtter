@@ -1,8 +1,9 @@
 ---
 description: "Obracaj obrazy o dowolny kąt i odbijaj je w poziomie lub pionie."
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: 4e6c302679f5
+i18n_output_hash: a297619ea1f5
+i18n_hash_version: 2
 ---
 
 # Obróć i odbij obraz {#rotate-flip}
@@ -22,6 +23,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu i polem JSON `settings`.
 | angle | number | Nie | `0` | Kąt obrotu w stopniach (zgodnie z ruchem wskazówek zegara). Przyjmuje dowolną wartość liczbową. |
 | horizontal | boolean | Nie | `false` | Odbij obraz w poziomie (lustrzane odbicie) |
 | vertical | boolean | Nie | `false` | Odbij obraz w pionie |
+| transparent | boolean | Nie | `false` | Wypełnia przezroczystością narożniki dodane przez obrót o kąt, który nie jest wielokrotnością 90 stopni. Tylko formaty PNG, WebP, AVIF, TIFF i JXL mogą zachować kanał alfa; JPEG i GIF pozostają nieprzezroczystej czerni. Jawnie podany kolor tła nadal ma pierwszeństwo. |
 
 ## Przykładowe żądanie {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## Uwagi {#notes}
 
 - Najpierw stosowany jest obrót, potem operacje odbicia.
-- Obroty inne niż o 90 stopni (np. 45 stopni) powiększą płótno, aby zmieścić obrócony obraz, z wypełnieniem przezroczystym lub czarnym zależnie od formatu wyjściowego.
+- Obroty inne niż o 90 stopni (np. 45 stopni) powiększą płótno, aby zmieścić obrócony obraz. Odsłonięte narożniki są przezroczyste, gdy `transparent` ma wartość true, a format wyjściowy obsługuje alfa (PNG, WebP, AVIF, TIFF, JXL); JPEG i GIF zachowują nieprzezroczyste czarne narożniki.
 - Typowe wartości: 90, 180, 270 dla obrotów o ćwierć obrotu.
 - Orientacja EXIF jest automatycznie stosowana przed przetwarzaniem, więc obrót jest względny do orientacji wizualnej.

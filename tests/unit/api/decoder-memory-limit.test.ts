@@ -16,12 +16,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@snapotter/shared", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@snapotter/shared")>();
+vi.mock("@snapotter/shared/server", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/shared/server")>();
   return { ...actual, wrapWithMemoryLimit: vi.fn(actual.wrapWithMemoryLimit) };
 });
 
-const { wrapWithMemoryLimit } = await import("@snapotter/shared");
+const { wrapWithMemoryLimit } = await import("@snapotter/shared/server");
 const { DecoderUnavailableError, decodeToSharpCompat } = await import(
   "../../../apps/api/src/lib/format-decoders.js"
 );

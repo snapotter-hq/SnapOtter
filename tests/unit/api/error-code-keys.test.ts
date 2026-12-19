@@ -25,12 +25,13 @@ function sourceFiles(dir: string): string[] {
 
 // Every `code: "NAME"` literal the API can send, across all routes, helpers and engines,
 // plus self-named constants (`const NAME = "NAME"`) that routes hand to
-// InputValidationError's positional code argument.
+// InputValidationError's positional code argument. Lowercase dashed codes
+// (`ai-remote-unreachable`) count too (#5896).
 function emittedCodes(): Set<string> {
   const codes = new Set<string>();
   for (const file of CODE_SOURCES.flatMap(sourceFiles)) {
     const source = readFileSync(file, "utf8");
-    for (const match of source.matchAll(/code: "([A-Z_]+)"/g)) {
+    for (const match of source.matchAll(/code: "([A-Za-z][A-Za-z0-9_-]*)"/g)) {
       codes.add(match[1]);
     }
     for (const match of source.matchAll(/\bconst ([A-Z][A-Z_]+) = "\1"/g)) {

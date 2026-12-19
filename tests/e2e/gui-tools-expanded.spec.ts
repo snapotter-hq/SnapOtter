@@ -1,29 +1,16 @@
 import path from "node:path";
-import type { Page } from "@playwright/test";
 import {
   expect,
   mockAllAiFeaturesInstalled,
   test,
   uploadTestImage,
+  uploadViaDropzone,
   waitForProcessing,
 } from "./helpers";
 
 // Settings panels (and their submit buttons) mount only after a file is
 // uploaded. uploadTestImage handles PNGs; svg-to-raster and pdf-to-image need
-// their own file kinds, so this uploads an arbitrary fixture the same way.
-async function uploadFixture(page: Page, filePath: string): Promise<void> {
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
-  if (await uploadButton.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await uploadButton.click();
-  } else {
-    await page.locator("[class*='border-dashed']").first().click();
-  }
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(filePath);
-  await page.waitForTimeout(500);
-}
-
+// their own file kinds via uploadViaDropzone.
 const SVG_FIXTURE = path.join(
   process.cwd(),
   "tests",
@@ -384,15 +371,11 @@ test.describe("GUI Expanded Tool Coverage", () => {
     test("scan button shows file count when 2+ files uploaded", async ({ loggedInPage: page }) => {
       await page.goto("/image/find-duplicates");
 
-      const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.locator("[class*='border-dashed']").first().click();
-      const fileChooser = await fileChooserPromise;
       const fixturePath = path.join(process.cwd(), "tests", "fixtures", "image", "valid");
-      await fileChooser.setFiles([
+      await uploadViaDropzone(page, [
         path.join(fixturePath, "test-200x150.png"),
         path.join(fixturePath, "test-100x100.jpg"),
       ]);
-      await page.waitForTimeout(500);
 
       const scanBtn = page.getByTestId("find-duplicates-submit");
       await expect(scanBtn).toBeEnabled();
@@ -471,15 +454,11 @@ test.describe("GUI Expanded Tool Coverage", () => {
     test("shows multi-file scan count in submit button", async ({ loggedInPage: page }) => {
       await page.goto("/image/barcode-read");
 
-      const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.locator("[class*='border-dashed']").first().click();
-      const fileChooser = await fileChooserPromise;
       const fixturePath = path.join(process.cwd(), "tests", "fixtures", "image", "valid");
-      await fileChooser.setFiles([
+      await uploadViaDropzone(page, [
         path.join(fixturePath, "test-200x150.png"),
         path.join(fixturePath, "test-100x100.jpg"),
       ]);
-      await page.waitForTimeout(500);
 
       await expect(page.getByTestId("barcode-read-submit")).toHaveText(/Scan Barcodes \(2 files\)/);
     });
@@ -698,15 +677,11 @@ test.describe("GUI Expanded Tool Coverage", () => {
     test("processes stitch with 2 files and shows download", async ({ loggedInPage: page }) => {
       await page.goto("/image/stitch");
 
-      const fileChooserPromise = page.waitForEvent("filechooser");
-      await page.locator("[class*='border-dashed']").first().click();
-      const fileChooser = await fileChooserPromise;
       const fixturePath = path.join(process.cwd(), "tests", "fixtures", "image", "valid");
-      await fileChooser.setFiles([
+      await uploadViaDropzone(page, [
         path.join(fixturePath, "test-200x150.png"),
         path.join(fixturePath, "test-100x100.jpg"),
       ]);
-      await page.waitForTimeout(500);
 
       await page.getByTestId("stitch-submit").click();
       await waitForProcessing(page);
@@ -1035,7 +1010,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
   test.describe("SVG to Raster Expanded", () => {
     test("clicking Color background shows color presets", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Color" }).click();
       await expect(page.locator("button[aria-label='White background']")).toBeVisible();
@@ -1044,7 +1019,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("custom size mode shows aspect ratio lock button", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Custom Size" }).click();
       await expect(page.locator("#svg-custom-width")).toBeVisible();
@@ -1053,7 +1028,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("custom size width accepts values", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "Custom Size" }).click();
       await page.locator("#svg-custom-width").fill("512");
@@ -1062,7 +1037,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("DPI presets are interactive", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: "72" }).click();
       await page.getByRole("button", { name: "150" }).click();
@@ -1071,7 +1046,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("format buttons switch between png, jpg, webp", async ({ loggedInPage: page }) => {
       await page.goto("/image/svg-to-raster");
-      await uploadFixture(page, SVG_FIXTURE);
+      await uploadViaDropzone(page, SVG_FIXTURE);
 
       await page.getByRole("button", { name: /^png$/i }).click();
       await page.getByRole("button", { name: /^jpg$/i }).click();
@@ -1270,7 +1245,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
   test.describe("PDF to Image Expanded", () => {
     test("custom DPI shows input field when clicked", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await page.getByRole("button", { name: "Custom" }).first().click();
       // Custom DPI should show an input
@@ -1279,7 +1254,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("pages input accepts range values", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await page.locator("#pdf-pages").fill("1-5");
       await expect(page.locator("#pdf-pages")).toHaveValue("1-5");
@@ -1287,7 +1262,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("color mode buttons are interactive", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await page.getByRole("button", { name: "Grayscale" }).first().click();
       await page.getByRole("button", { name: "B&W" }).first().click();
@@ -1296,7 +1271,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("format buttons are interactive", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await page.getByRole("button", { name: "JPEG" }).first().click();
       await page.getByRole("button", { name: "WebP" }).first().click();
@@ -1305,7 +1280,7 @@ test.describe("GUI Expanded Tool Coverage", () => {
 
     test("DPI buttons switch active state", async ({ loggedInPage: page }) => {
       await page.goto("/pdf/pdf-to-image");
-      await uploadFixture(page, PDF_FIXTURE);
+      await uploadViaDropzone(page, PDF_FIXTURE);
 
       await page.getByRole("button", { name: "72" }).first().click();
       await page.getByRole("button", { name: "300" }).first().click();

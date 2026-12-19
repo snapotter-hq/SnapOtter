@@ -1,6 +1,6 @@
 ---
 description: "توليد الباركود بصيغ Code 128 وEAN-13 وUPC-A وCode 39 وITF-14 وData Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: a29a8594bb32
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: a29a8594bb32
 
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
-| text | string | نعم | - | النص المراد ترميزه في الباركود (1-256 حرفًا) |
+| text | string | نعم | - | النص المراد ترميزه في الباركود. لا يوجد حد ثابت للطول؛ كل تنسيق يرفض النص الذي لا يتسع له. |
 | type | string | لا | `"code128"` | صيغة الباركود: `code128`، `ean13`، `upca`، `code39`، `itf14`، `datamatrix` |
 | scale | integer | لا | `3` | عامل تكبير الصورة (1-8) |
 | includeText | boolean | لا | `true` | ما إذا كان يُصيَّر النص أسفل الباركود |

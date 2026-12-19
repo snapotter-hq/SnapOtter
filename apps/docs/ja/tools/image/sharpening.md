@@ -1,6 +1,6 @@
 ---
 description: "アダプティブ、アンシャープマスク、ハイパスの各手法で画像をシャープ化し、オプションでノイズ低減も行います。"
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: d5113ae4e40c
 ---
@@ -26,7 +26,7 @@ i18n_output_hash: d5113ae4e40c
 | x1 | number | No | `2.0` | アダプティブ: 平坦/ギザギザのしきい値（0〜10） |
 | y2 | number | No | `12` | アダプティブ: 平坦領域の最大シャープ化（0〜50） |
 | y3 | number | No | `20` | アダプティブ: ギザギザ領域の最大シャープ化（0〜50） |
-| amount | number | No | `100` | アンシャープマスク: シャープ化の強さ（0〜1000） |
+| amount | number | No | `100` | アンシャープマスク: シャープ化の強さ（0〜100000000） |
 | radius | number | No | `1.0` | アンシャープマスク: ぼかし半径（ピクセル、0.1〜5） |
 | threshold | number | No | `0` | アンシャープマスク: シャープ化する最小の明度差（0〜255） |
 | strength | number | No | `50` | ハイパス: フィルター強度（0〜100） |

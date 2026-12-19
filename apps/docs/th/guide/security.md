@@ -1,8 +1,8 @@
 ---
 description: "คู่มือการเสริมความปลอดภัยสำหรับ SnapOtter ครอบคลุมความปลอดภัยของคอนเทนเนอร์ การแยกเครือข่าย Docker secrets การติดตั้งบน Kubernetes และเอกสารด้านการปฏิบัติตามข้อกำหนด"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: a5fd58efd0b0
+i18n_output_hash: b51dbe64dcd6
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ SnapOtter ประมวลผลไฟล์ทั้งหมดบนโค�
 
 ## การเสริมความแข็งแกร่งของคอนเทนเนอร์ {#container-hardening}
 
-ไฟล์ Compose มาตรฐานสำหรับ [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) และ [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) เป็นแหล่งอ้างอิงที่ถูกต้องที่สุด อย่าคัดลอกตัวอย่างแบบย่อไปใช้งานจริง ให้ติดตั้งไฟล์จากแท็กรุ่นที่คุณตรวจสอบแล้ว
+ไฟล์ Compose มาตรฐานสำหรับ [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) และ [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) เป็นแหล่งอ้างอิงที่ถูกต้องที่สุด อย่าคัดลอกตัวอย่างแบบย่อไปใช้งานจริง ให้ติดตั้งไฟล์จากแท็กรุ่นที่คุณตรวจสอบแล้ว
 
 ทั้งสองสแต็กใช้มาตรการต่อไปนี้:
 
@@ -242,7 +242,7 @@ SnapOtter แต่ละรุ่นมีเอกสารด้านคว�
 ดาวน์โหลด manifest การผูกกับตัวตนของรุ่น แล้วตรวจสอบว่า workflow ของรุ่นเป็นผู้รับรอง:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ manifest บันทึก `releaseTag`, `releaseCommit` และ `workflowTri
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-SBOM และผลสแกนของอิมเมจสะท้อนอิมเมจเฉพาะสถาปัตยกรรมที่เผยแพร่จริงสำหรับรุ่นนั้น SBOM และผลสแกนของอาร์ไคฟ์อธิบายอาร์ไคฟ์ที่สร้างไว้ล่วงหน้าแยกต่างหาก บันเดิลโมเดล AI ที่ติดตั้งหลังการติดตั้งใช้งานไม่รวมอยู่ใน SBOM เหล่านี้ เพราะถูกดาวน์โหลดขณะรัน
+SBOM และผลสแกนของอิมเมจสะท้อนอิมเมจเฉพาะสถาปัตยกรรมที่เผยแพร่จริงสำหรับรุ่นนั้น SBOM และผลสแกนของอาร์ไคฟ์อธิบายอาร์ไคฟ์ที่สร้างไว้ล่วงหน้าแยกต่างหาก บันเดิลโมเดล AI ที่ติดตั้งหลังการติดตั้งใช้งานไม่รวมอยู่ใน SBOM เหล่านี้ เพราะถูกดาวน์โหลดขณะรัน Redis ที่ฝังในอิมเมจสร้างจากซอร์สโค้ด จึงปรากฏใน SBOM ของอิมเมจแต่ไม่ปรากฏในรายงาน Trivy ส่วน workflow Embedded Redis Freshness ที่ตั้งเวลาไว้จะเปรียบเทียบเวอร์ชันที่ตรึงไว้กับ upstream เพื่อเป็นสัญญาณเตือนการคลาดเคลื่อน
 :::

@@ -1,8 +1,9 @@
 ---
 description: "Aggiunge bordi, spaziatura, angoli arrotondati e ombre esterne alle immagini in un ordine prevedibile e controllabile."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 89bef5dab03b
+i18n_output_hash: ec2fd591d006
+i18n_hash_version: 2
 ---
 
 # Bordo e cornice {#border-frame}
@@ -17,7 +18,7 @@ Aggiunge bordi, spaziatura, angoli arrotondati e ombre esterne alle immagini. Lo
 
 | Parametro | Tipo | Obbligatorio | Predefinito | Descrizione |
 |-----------|------|----------|---------|-------------|
-| borderWidth | number | No | 10 | Spessore del bordo in pixel (da 0 a 2000) |
+| borderWidth | number | No | 10 | Spessore del bordo in pixel (da 0 a 16383). L'output è limitato anche dal limite di pixel dell'output. |
 | borderColor | string | No | `"#000000"` | Colore del bordo in esadecimale (ad es. `#FF0000`) |
 | padding | number | No | 0 | Spaziatura interna tra immagine e bordo in pixel (da 0 a 200) |
 | paddingColor | string | No | `"#FFFFFF"` | Colore di riempimento della spaziatura in esadecimale |
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Usa la factory standard `createToolRoute`. Accetta un singolo file immagine tramite caricamento multipart.
 - Supporta i formati di input HEIC, RAW, PSD e SVG (decodificati automaticamente).
 - Ordine di elaborazione: viene aggiunta prima la spaziatura, poi il bordo la avvolge, poi viene applicato il raggio degli angoli, poi viene composta l'ombra.
-- Quando `cornerRadius` o `shadow` è abilitato, l'output viene forzato a PNG (indipendentemente dal formato di input) per preservare la trasparenza. I formati che supportano l'alfa (PNG, WebP, AVIF) mantengono il loro formato originale.
+- Quando `cornerRadius` o `shadow` è attivo su un formato privo di canale alfa completo, le immagini fisse vengono convertite in PNG e gli input animati in WebP animato per preservare sia il canale alfa a 8 bit sia i fotogrammi dell'animazione. I formati che supportano già l'alfa (PNG, WebP, AVIF e TIFF multipagina) mantengono il formato originale.
 - L'ombra tiene conto della forma: segue gli angoli arrotondati anziché creare un'ombra rettangolare.
 - Impostando `borderWidth` a 0 e usando solo `cornerRadius` + `shadow` si crea un effetto di ombra arrotondata senza cornice.

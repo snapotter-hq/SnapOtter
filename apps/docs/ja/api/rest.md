@@ -1,8 +1,9 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_output_hash: 71ab2bceceda
-i18n_source_hash: 6c06af2e5547
-i18n_provenance: human
+i18n_source_hash: 735b9631d83a
+i18n_provenance: machine
+i18n_output_hash: 0ca67563fe04
+i18n_hash_version: 2
 ---
 
 # REST API リファレンス {#rest-api-reference}
@@ -13,6 +14,10 @@ i18n_provenance: human
 - `/api/v1/openapi.yaml` - OpenAPI 3.1 仕様
 - `/llms.txt` - LLM 向けのサマリー
 - `/llms-full.txt` - LLM 向けの完全なドキュメント
+
+## レート制限 {#rate-limits}
+
+すべてのオペレーションはグローバルなレートリミッターの対象です。そのため、オペレーション自体が制限を設定していなくても、クライアントがウィンドウを超えるとどのエンドポイントも `429` を返すことがあります。独自の制限を持つオペレーションは、レスポンスにも `429` を記載しています。`Retry-After` ヘッダーは再試行の時期を示します。
 
 ## 認証 {#authentication}
 
@@ -83,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | Admin（`users:manage`；対象への権限） | ユーザーのロールまたはチームを更新 |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin（`users:manage`；対象への権限） | ユーザーのパスワードをリセット |
 | `DELETE` | `/api/auth/users/:id` | Admin（`users:manage`；対象への権限） | ユーザーを削除 |
-| `GET` | `/api/v1/config/auth` | Public | 認証が有効かどうかを確認（`{ authEnabled: bool }`） |
+| `GET` | `/api/v1/config/auth` | Public | 認証が有効かどうかと、利用できる SSO 方式を確認 |
 | `POST` | `/api/auth/mfa/enroll` | Auth | TOTP MFA 登録を開始。エンタープライズの `mfa` 機能が必要 |
 | `POST` | `/api/auth/mfa/verify` | Auth | TOTP コードで MFA 登録を確定 |
 | `POST` | `/api/auth/mfa/complete` | Public | 保留中の MFA ログインチャレンジを完了 |
@@ -96,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | Public | SAML アサーションコンシューマーサービス |
 
 ユーザーに対して MFA が有効な場合、`POST /api/auth/login` はセッショントークンの代わりに `{"requiresMfa":true,"mfaToken":"..."}` を返します。その `mfaToken` と TOTP またはリカバリコードを `/api/auth/mfa/complete` に送信してください。
+
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### パーミッション {#permissions}
 
@@ -120,19 +127,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 すべてのツールは同じパターンに従います:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` は `image`、`video`、`audio`、`pdf`、`files` のいずれかです。
@@ -142,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` は、呼び出し元が指定する進捗相関のためのオプションのフォームフィールドです。
 - `fileId` は、既存のファイルライブラリ項目を参照するオプションのフォームフィールドです。存在する場合、処理された出力は新しいバージョンとして保存され、レスポンスに `savedFileId` が含まれます。
 - **高速ツール** は通常 200 JSON を返します: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`。処理されたファイルは `downloadUrl` から取得します。
-- **キューに入るツール** は、長時間実行される場合や同期待機ウィンドウを超える場合、202 JSON を返すことがあります: `{"jobId":"...","async":true}`。進捗のために SSE に接続し、完了したらダウンロードします（[進捗トラッキング](#progress-tracking) を参照）。
+- **キューに入るツール** は、長時間実行される場合や同期待機ウィンドウを超える場合、202 JSON を返すことがあります: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`。`Location` ヘッダーにも同じ `statusUrl` が入ります。進捗のために SSE に接続するか、[ジョブのステータス](#job-status) をポーリングし、完了したらダウンロードします（[進捗トラッキング](#progress-tracking) を参照）。
 - **バッチ** ルートは、汎用バッチレジストリに登録されたツールについて、ZIP アーカイブを直接ストリーミングして返します（`X-Job-Id` ヘッダー付き）。
 
 ## ツールリファレンス {#tools-reference}
@@ -155,17 +162,19 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 各プリセットは出力形式を固定し、`convert`、`convert-video`、`extract-audio`、`convert-audio`、`image-to-pdf`、`pdf-to-image`、`svg-to-raster`、`convert-spreadsheet` などのベースツールに委譲します。完全なルートテーブルとオプション設定については、[変換プリセット](/ja/tools/conversion-presets) を参照してください。
 
-圧縮プリセットも同じ仕組みです。`compress-image-to-20kb`、`compress-image-to-50kb`、`compress-image-to-100kb`、`compress-image-to-200kb`、`compress-image-to-500kb` は `compress` を実行し、`compress-pdf-to-100kb`、`compress-pdf-to-200kb`、`compress-pdf-to-500kb`、`compress-pdf-to-1mb`、`compress-pdf-to-2mb` は `compress-pdf` を実行します。どのプリセットも `mode` を `targetSize` に固定し、`targetSizeKb` を名前に含まれるサイズに固定します。
+圧縮プリセットも同じ仕組みです。`compress-image-to-20kb`、`compress-image-to-50kb`、`compress-image-to-100kb`、`compress-image-to-200kb`、`compress-image-to-500kb` は `compress` を実行し、`compress-pdf-to-100kb`、`compress-pdf-to-200kb`、`compress-pdf-to-500kb`、`compress-pdf-to-1mb`、`compress-pdf-to-2mb` は `compress-pdf` を実行します。どのプリセットも `mode` を `targetSize` に固定し、`targetSizeKb` を名前に含まれるサイズに固定します。 5 つの `compress-image-to-*kb` パスは非推奨ですが、引き続き動作します。代わりに `{"mode":"targetSize","targetSizeKb":N}` を指定して `compress` を呼び出してください。
 
 ### 基本ツール {#essentials}
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `resize` | リサイズ | `width`, `height`, `fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, 加えて 23 種類のソーシャルメディアプリセット |
+| `resize` | リサイズ | `width`、`height`（ピクセル、または `unit` が `cm`/`mm`/`in` の場合は物理サイズ）、`unit`（`px`/`cm`/`mm`/`in`）、`dpi`（1〜2400、デフォルト 300）、`fit`（cover/contain/fill/inside/outside）, `percentage`, `withoutEnlargement`, `preset`（23 種類のソーシャルメディアキャンバス ID）, `background`（contain 用の 16 進パディングカラー） |
 | `crop` | クロップ | `left`, `top`, `width`, `height`, `unit`（px/percent） |
-| `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool） |
+| `document-scanner` | 書類をスキャン | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | 回転と反転 | `angle`, `horizontal`（bool）, `vertical`（bool）, `transparent`（bool、PNG/WebP/AVIF/TIFF/JXL のみ、JPEG/GIF は黒のまま） |
 | `convert` | 変換 | `format`（jpg/png/webp/avif/tiff/gif/heic/heif）, `quality` |
 | `compress` | 圧縮 | `mode`（quality/targetSize）, `quality`（1–100）, `targetSizeKb` |
+| `signature-for-forms` | フォーム用署名 | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### 最適化 {#optimization}
 
@@ -175,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `optimize-svg` | SVG最適化 | `precision`（0-8）, `multipass`（bool）, `removeMetadata`（bool）, `pretty`（bool） |
 | `strip-metadata` | メタデータ削除 | - |
 | `edit-metadata` | メタデータ編集 | `title`, `description`, `author`, `copyright`, `keywords`, `gps`（lat/lon）, `dateTime` |
+| `image-dpi` | 画像のDPIを設定 | `dpi`（1-2400、プリセット 72/96/150/300/600）、`mode`（metadataOnly/resample） |
 | `bulk-rename` | 一括リネーム | `pattern`（`{n}`, `{date}`, `{original}` に対応）, `startIndex`, `padding` |
 | `image-to-pdf` | 画像から PDF | `pageSize`（A4/Letter/...）, `orientation`, `margin`, `targetSize`（{value, unit}） |
 | `favicon` | ファビコンジェネレーター | `padding`, `backgroundColor`, `borderRadius` - 標準サイズをすべて生成 |
@@ -204,9 +214,11 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `ocr` | OCR / テキスト抽出 | Tesseract (高速); RapidOCR + PP-OCR ONNX (バランス/ベスト) | `quality` (高速/バランス/最高)、`language`、`enhance` |
 | `blur-faces` | 顔 / PII ぼかし | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | スマートクロップ | MediaPipe + Sharp | `mode`（subject/face/trim）, `strategy`（attention/entropy）, `width`, `height`, `padding`, `facePreset`（closeup/head-shoulders/upper-body/half-body）, `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | 商品写真の仕上げ | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` （keep/color）, `backgroundColor`, `outputFormat` （png/jpeg/webp/avif）, `quality` |
 | `image-enhancement` | 画像の強調 | 解析ベース | `mode`（auto/exposure/contrast/color/sharpness）, `strength` |
 | `enhance-faces` | 顔の強調 | GFPGAN / CodeFormer | `model`（gfpgan/codeformer）, `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI カラー化 | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | ノイズ除去 | 段階的デノイズ | `tier`（quick/balanced/quality/maximum）, `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | 赤目除去 | 顔ランドマーク + 色解析 | `sensitivity`, `strength` |
 | `restore-photo` | 写真復元 | 複数ステップのパイプライン | `mode`（auto/light/heavy）, `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -226,6 +238,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `text-overlay` | テキストオーバーレイ | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | 画像合成 | `x`, `y`, `opacity`, `blend` - 2 番目のファイルが上にレイヤーされる |
 | `meme-generator` | ミームジェネレーター | `templateId`, `textLayout`（top-bottom/top-only/bottom-only/center/side-by-side）, `textBoxes`（[{id, text}]）, `fontFamily`（anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto）, `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`。テンプレートモード（`templateId` を含む JSON ボディ）またはカスタム画像モード（ファイル付きマルチパート）に対応。 |
+| `annotate` | 注釈 | 透過オーバーレイ用 `file`（任意の第 2 ファイル）または宣言的 `annotations`（`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`）、`format`（auto/png/jpeg/webp/avif/tiff）、`quality`（1-100） |
 
 ### ユーティリティ {#utilities}
 
@@ -248,11 +261,13 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `collage` | コラージュ / グリッド | `template`（25 以上のレイアウト）, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
+| `collage` | コラージュ / グリッド | `template`, `gap`, `backgroundColor`, `borderRadius` - 複数ファイル |
 | `stitch` | 連結 / 結合 | `direction`（horizontal/vertical/grid）, `gap`, `backgroundColor`, `alignment` - 複数ファイル |
 | `split` | 画像分割 | `mode`（grid/rows/cols）, `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | 写真を抽出 | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | ボーダーとフレーム | `width`, `color`, `style`（solid/gradient/pattern）, `borderRadius`, `padding`, `shadow` |
 | `beautify` | スクリーンショットの装飾 | `backgroundType`（solid/linear-gradient/radial-gradient/image/transparent）, `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame`（none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...）, `socialPreset`（none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt）, `watermarkText`, `outputFormat` |
+| `mockup-generator` | モックアップ生成 | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | 円形クロップ | `zoom`（1-5）, `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background`（transparent/hex）, `outputSize` |
 | `rounded-crop` | 角丸クロップ | `shape`（rounded-square/squircle）, `cornerRadius`（0-50、短辺に対する割合）, `zoom`（1-5）, `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background`（transparent/hex）, `outputSize` |
 | `image-pad` | 画像パディング | `target`（16:9/9:16/1:1/4:3/3:4/custom）, `ratioW`, `ratioH`, `background`（color/transparent/blur）, `color`（hex）, `padding`（0-50%） |
@@ -272,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
 | `convert-video` | 動画の変換 | `format`（mp4/mov/webm/avi/mkv）, `quality`（high/balanced/small） |
-| `compress-video` | 動画の圧縮 | `quality`（light/balanced/strong）, `resolution`（original/1080p/720p/480p） |
+| `compress-video` | 動画の圧縮 | `mode`（quality/targetSize）, `quality`（light/balanced/strong）, `resolution`（original/1080p/720p/480p）, `targetSizeKb` |
 | `trim-video` | 動画のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS`, `precise`（bool、フレーム精度のカット） |
 | `mute-video` | 動画のミュート | - |
 | `video-to-gif` | 動画から GIF | `fps`（1-30）, `width`, `startS`, `durationS`（最大 60 秒） |
@@ -280,11 +295,12 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `crop-video` | 動画のクロップ | `width`, `height`, `x`, `y` |
 | `rotate-video` | 動画の回転 | `transform`（cw90/ccw90/180/hflip/vflip） |
 | `change-fps` | FPS の変更 | `fps`（1-120） |
+| `interpolate-video` | 動画フレーム補間 | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | 動画の色調整 | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | 動画の速度 | `factor`（0.25-4）, `keepPitch`（bool） |
-| `reverse-video` | 動画の逆再生 | -（最大 5 分） |
+| `reverse-video` | 動画の逆再生 | -（既定で最大 5 分、`REVERSE_VIDEO_MAX_DURATION_S`） |
 | `video-loudnorm` | 音声のノーマライズ | -（EBU R128） |
-| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `color`（hex） |
+| `aspect-pad` | アスペクトパディング | `target`（16:9/9:16/1:1/4:5/4:3/3:4/custom）, `ratioW`, `ratioH`, `fill`（pad/blur/crop）, `color`（hex）, `blur`（2-50） |
 | `blur-pad` | ぼかしパディング | `target`（16:9/9:16/1:1/4:3/3:4）, `blur`（2-50） |
 | `watermark-video` | 動画のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | 動画の手ぶれ補正 | `smoothing`（5-60、フレーム単位） |
@@ -307,11 +323,11 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 | ツール ID | 名前 | 主な設定 |
 |---------|------|-------------|
-| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `bitrateKbps`（32-320） |
+| `convert-audio` | 音声の変換 | `format`（mp3/wav/ogg/flac/m4a）, `mode`（bitrate/targetSize）, `bitrateKbps`（32-320）, `targetSizeKb`, `sampleRate` |
 | `trim-audio` | 音声のトリミング | `mode`（range/ends）, `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | 音量調整 | `gainDb`（-30 から 30） |
 | `normalize-audio` | 音声のノーマライズ | -（EBU R128、-16 LUFS） |
-| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30） |
+| `fade-audio` | 音声のフェード | `fadeInS`（0-30）, `fadeOutS`（0-30）、少なくとも一方は 0 より大きくする必要があります |
 | `reverse-audio` | 音声の逆再生 | - |
 | `audio-speed` | 音声の速度 | `factor`（0.25-4） |
 | `pitch-shift` | ピッチシフト | `semitones`（-12 から 12） |
@@ -322,6 +338,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `split-audio` | 音声の分割 | `mode`（time/parts/silence）, `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | 着信音メーカー | `startS`, `durationS`（1-30） |
 | `waveform-image` | 波形画像 | `width`, `height`, `color`（hex） |
+| `waveform-to-audio` | 波形から音声 | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | 音声メタデータ | `strip`（bool）, `title`, `artist`, `album` |
 | `transcribe-audio` | 音声の文字起こし（AI） | `language`（auto/en/de/fr/es/zh/ja/ko/id/th/vi）, `outputFormat`（txt/srt/vtt） |
 
@@ -345,15 +362,19 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `pdfa-convert` | PDF/A 変換 | -（アーカイブ用 PDF/A-2） |
 | `crop-pdf` | PDF のクロップ | `mode`（uniform/sides/region）, `margin`（0-2000 ポイント）, `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | PDF ページサイズ変更 | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16） |
+| `nup-pdf` | N-up PDF | `perSheet`（2/3/4/8/9/12/16）, `border`（デフォルト: true）, `margin`（ポイント、0-72、デフォルト 0） |
 | `booklet-pdf` | ブックレット PDF | `perSheet`（2/4/6/8） |
 | `watermark-pdf` | PDF のウォーターマーク | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF ページ番号 | `position`（bl/bc/br/tl/tc/tr）, `fontSize` |
 | `flatten-pdf` | PDF のフラット化 | -（フォームと注釈を焼き込む） |
-| `redact-pdf` | PDF の墨消し | `terms`（string[]）, `caseSensitive`（bool） |
+| `fill-pdf-form` | PDFフォームに入力 | `fields` (object), `flatten` (bool) |
+| `redact-pdf` | PDF の墨消し | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | PDF 注釈 | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |
+| `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF から Word | - |
+| `extract-pdf-images` | PDFから画像を抽出 | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF から Markdown | -（`.md` ファイルを出力） |
 | `pdf-metadata` | PDF メタデータ | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | ドキュメントの変換 | `format`（docx/odt/rtf/txt） |
@@ -361,8 +382,10 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `convert-spreadsheet` | スプレッドシートの変換 | `format`（xlsx/ods/csv） |
 | `excel-to-pdf` | Excel から PDF | - |
 | `word-to-pdf` | Word から PDF | - |
+| `unlock-office` | Office ファイルのロック解除 | `password` (省略可) |
 | `powerpoint-to-pdf` | PowerPoint から PDF | - |
 | `html-to-pdf` | HTML から PDF | -（リモートリソースは無効） |
+| `docx-to-markdown` | Word から Markdown | -（文書に画像がある場合は ZIP） |
 | `markdown-to-docx` | Markdown から Word | - |
 | `markdown-to-html` | Markdown から HTML | - |
 | `markdown-to-pdf` | Markdown から PDF | -（リモートリソースは無効） |
@@ -381,6 +404,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `chart-maker` | チャートメーカー | `kind`（bar/line/pie）, `title`, `width`, `height` |
 | `csv-excel` | CSV から Excel | `sheet`（XLSX 入力のワークシート番号） - 双方向 |
 | `csv-json` | CSV から JSON | `pretty`（bool） - 双方向 |
+| `csv-to-sql` | CSV / Excel → SQL | `tableName`、`dialect` (postgres/mysql/sqlite)、`createTable` (bool)、`rowsPerInsert` (1-1000)、`sheet` (XLSX ワークシート) |
 | `json-xml` | JSON から XML | `pretty`（bool） - 双方向 |
 | `split-csv` | CSV の分割 | `rowsPerFile`（1-1000000）, `keepHeader`（bool） |
 | `merge-csvs` | CSV の結合 | -（複数ファイル、列が一致するもの） |
@@ -513,8 +537,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | 名前付きパイプラインを保存（`name`, `description`, `steps[]`） |
 | `GET` | `/api/v1/pipeline/list` | 保存済みパイプラインを一覧表示（管理者はすべて、ユーザーは自分のものを閲覧） |
+| `GET` | `/api/v1/pipeline/:id` | 保存済みパイプラインを取得（所有者、管理者、または所有者のない従来のパイプライン） |
+| `PUT` | `/api/v1/pipeline/:id` | パイプラインの名前、説明、ステップを更新（所有者または管理者） |
 | `DELETE` | `/api/v1/pipeline/:id` | 削除（所有者または管理者） |
-| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を一覧表示 |
+| `GET` | `/api/v1/pipeline/tools` | パイプラインステップに有効なツール ID を、ツールがカタログメタデータを持つ場合は名前、モダリティ、受け入れられる入力とともに一覧表示 |
 
 ## 進捗トラッキング {#progress-tracking}
 
@@ -531,7 +557,11 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
+
+一部のファイルが完了した後にバッチがキャンセルされると、ワーカーは完了済みのファイルをパッケージし、部分的な ZIP を `result` に載せた終端フレーム `status: "completed"` でストリームを閉じます。同じジョブは `GET /api/v1/jobs/:jobId` では `status: "canceled"` として返ります。この不一致は意図的なものです。ストリームは completed という語彙を再利用することで、終端の結果を待つクライアントが生成済みのものを確実にダウンロードできるようにし、ジョブエンドポイントだけがキャンセルされたバッチと最後まで実行されたバッチを区別できます。`completed` フレームは「完了。`result` があればダウンロード」と解釈し、「全ファイルが完了」とは解釈しないでください。
 
 `POST /api/v1/jobs/:jobId/cancel` を使って、キューに入っているまたは実行中のジョブのキャンセルをリクエストできます。レスポンスは `{"canceled":true|false}` です。
 
@@ -539,13 +569,44 @@ data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"to
 
 `GET /api/v1/jobs/:jobId` は、接続を開いたままにせずにジョブの保存済みの状態を返します。`202` レスポンスの後にポーリングするか、ストリームが切れたときの代替手段として使ってください。アクセスルールは進捗ストリームと同じです。
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。失敗したジョブには `error.message` が含まれ、ある場合は `error.code` も含まれます。キャンセルされたジョブでも、完了したファイルの ZIP などの部分的な `result` を持つことがあるため、`result` が存在する場合は常に読み取ってください。
+`status` は `queued`、`processing`、`completed`、`failed`、`canceled` のいずれかです。失敗したジョブには `error.message` が含まれ、ある場合は `error.code` も含まれます。キャンセルされたジョブでも、完了したファイルの ZIP などの部分的な `result` を持つことがあるため、`result` が存在する場合は常に読み取ってください。 進捗ストリームは同じジョブを同じ `result` 付きの `status: "completed"` として報告します（[進捗トラッキング](#progress-tracking)を参照）。バッチがキャンセルされたかどうかを知る必要があるときは、ストリームではなくここで `status` を読んでください。
+
+## 署名の引き継ぎ {#signature-handoff}
+
+`sign-pdf` ツールは電話から署名を取得できます。署名ジョブのハンドオフ セッションを作成し、`/sign/<token>` を QR コードとしてレンダリングし、電話機が PNG をアップロードするまでポーリングします。デスクトップ ルートにはセッション トークンが必要です。 2 つのパブリック ルートはハンドオフ トークンのみを受け取ります。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | `jobId` からセッションを作成します。セッション ID、トークン、モバイル パス、および有効期限を `201` で返します。 |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | セッションを確認してください。 pending ステータス、または署名付きの ready を返します。同じジョブをチェックしているクリエイターのみが読むことができます。 |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | 電話機はリンクをチェックします。 pending または used ステータスと有効期限を返します。 |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | 最大 1 MB の PNG 署名を 1 つアップロードします。 `{"ok":true}` を返します。 |
+
+トークンは、電話機が取得する機能全体です。これは 1 回有効で、5 分後に期限切れになり、ドキュメント、ジョブ行、またはユーザー データに到達しません。リンクは 1 つのアップロードを受け入れます。最初に署名を見つけたポーリングで署名が消費されます。 `404` はリンクが存在しなかったことを意味し、`409` はリンクがすでに使用されたことを意味し、`410` はリンクが期限切れになったことを意味します。 PNG 以外のアップロードは `415` を取得し、欠落または無効な画像は `400` を取得し、1 MB を超えるアップロードは `413` を取得します。これらのルートにはルートごとのレート制限が設定されていません。グローバル リミッターは引き続き適用されます。
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## ファイルライブラリ {#file-library}
 
@@ -562,6 +623,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | 300px の JPEG サムネイルを取得 |
 | `DELETE` | `/api/v1/files` | ファイルとそのバージョンチェーンを一括削除（ボディ: `{ ids: [...] }`） |
 | `POST` | `/api/v1/files/download` | 複数のファイルを 1 つの ZIP でダウンロード（ボディ: `{ ids: [...] }`） |
+| `POST` | `/api/v1/files/restore` | 削除後 1 時間以内に削除済みファイルとそのバージョンチェーンを復元（ボディ: `{ ids: [...] }`） |
 | `POST` | `/api/v1/fetch-urls` | URL ベースのインポートのためにリモート URL をワークスペースに取得 |
 | `POST` | `/api/v1/preview` | ブラウザ互換の WebP プレビューを生成（HEIC/HEIF/RAW 形式向け） |
 | `GET` | `/api/v1/files/:id/preview` | 保存済みの PDF、Office ドキュメント、動画、音声ファイルについて、キャッシュされたまたは生成されたブラウザ互換プレビューをストリーミング |
@@ -569,6 +631,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | ワークスペースから処理済みファイルをダウンロード |
 
 ツールの結果をライブラリに自動保存するには、既存のライブラリファイルを参照する `fileId` をマルチパートフォームフィールドとして含めます。処理結果は新しいバージョンとして保存されます。
+
+## 結果の共有 {#result-sharing}
+
+完成したツールの結果は、パブリック リンクで共有できます。リンクにより `/s/<token>` ページが開きます。このページにはアプリ シェルがなく、アカウントも必要ありません。URL 内のトークンが唯一の資格情報です。トークンは 43 文字の Base64url 値であり、作成時に 1 回返され、SHA-256 ダイジェストとして保存されるため、データベースの読み取りではリンクを再生できません。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | 呼び出し元が所有する 1 つの完成した出力へのリンクを作成します。本文 `{jobId,filename,expiresIn,password?}`; `201` は `{id,token,path,expiresAt,passwordProtected,clamped}` を返します |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | リンクを取り消します。取り消されたリンクはすぐに解決を停止します |
+| `GET` | `/api/v1/shares/:token` | Public | リンクのロックが解除されるまでメタデータ、または `{requiresPassword,expiresAt}` を解決します。 |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | パスワードを確認し、時間ごとのブラウザ許可を設定します |
+| `GET` | `/api/v1/shares/:token/content` | Public | プレビュー用のストリームバイト。ラスター画像はインライン、その他のタイプは強制的に添付される |
+| `GET` | `/api/v1/shares/:token/download` | Public | バイトを添付ファイルとしてストリームする |
+
+`expiresIn` は `1h`、`24h`、または `7d` です。有効期限が結果の保存期限を超えることはなく、`clamped: true` は期限によって短縮されたと述べています。オプションのパスワードは 4 ～ 128 文字です。 5 回間違えるとリンクが 15 分間ロックされ、`429` に `Retry-After` で応答します。正しいパスワードを使用すると、リンクの有効期限を上限とする時間単位の許可が設定されます。
+
+Create は、ジョブ、出力、または残りの保持がなくなった場合は `404` で応答し、共有が無効になっている場合は `403` で応答します。これは、すべての訪問者が同じ制限された匿名ユーザーであるインスタンス (#778) と、誰かがサインインするまでオプション認証インスタンス (#132) で発生します。不明、取り消し、期限切れ、スイープされたリンクはすべて `404` で応答しますが、トークンの存在を確認するような別のステータスが返されることはありません。パスワードで保護されたリンクは、`unlock` が成功するまで、コンテンツおよびダウンロード ルートから `401` で応答します。 `unlock` は、パスワードが間違っている場合は `401`、本文が不正な場合は `400`、リンクが無効である場合は `404` で応答します。 Revoke は、欠落リンクまたは外部リンクに対して `404` で応答します。
+
+メタデータ、コンテンツ、およびダウンロード ルートは、`Cache-Control: private, no-store`、`Referrer-Policy: no-referrer`、`X-Content-Type-Options: nosniff`、および `X-Robots-Tag: noindex, nofollow` を送信します。 `/s/<token>` ページでは、`robots` および `referrer` メタ タグも設定します。ルートごとのレート制限は設定されていないため、グローバル リミッターが適用されます。
+
 
 ## API キー管理 {#api-key-management}
 
@@ -607,6 +689,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | 現在のユーザーの環境設定を `{ "preferences": { ... } }` として取得 |
 | `PUT` | `/api/v1/preferences` | 現在のユーザーの 1 つ以上の環境設定キーをアップサート |
+
+## 保存されたツールプリセット {#saved-tool-presets}
+
+プリセットは 1 つのツールの 1 つの名前付き設定オブジェクトであり、ファイル ライブラリのようにスコープが設定されています。ユーザーは自分の行を表示および変更し、`files:all` はすべての所有者に届きます。ツール ページはその設定を保存し、同じフォームに再度読み込みます。そのため、`settings` はツール リクエストが受け入れるのと同じ JSON オブジェクトです。 16 KB に制限されています。
+
+| メソッド | パス | アクセス | 説明 |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | 1 つのツールのユーザーのプリセットを最新のものから順にリストします。 |
+| `POST` | `/api/v1/tool-presets` | Auth | `{toolId,name,settings}` を保存し、`201` で `{preset}` を返します |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | プリセットの名前を変更するか、その設定を置き換えるか、あるいはその両方を行います |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | プリセットを削除して `{ok:true}` を返す |
+
+名前はユーザーおよびツールごとに一意です。重複したものは `409` に `CONFLICT` で応答します。欠落しているプリセット、外部のプリセット、またはすでに削除されているプリセットは、`404` で `NOT_FOUND` を返しますが、`403` は返しません。検証では、不明なツール ID、空白または 80 文字を超える名前、`400` および `VALIDATION_ERROR` を含む非オブジェクトまたは 16 KB を超える設定ペイロードは拒否されます。これらのルートはグローバル リミッターを使用し、ルートごとの制限は設定しません。
+
 
 ## ロール {#roles}
 
@@ -674,7 +770,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-arm64 の `linux-arm64-cpu-py311` アーカイブを使用します。別のターゲットの署名付きアーティファクトはインストールされずに拒否されます。
+arm64 の `linux-arm64-cpu-py312` アーカイブを使用します。別のターゲットの署名付きアーティファクトはインストールされずに拒否されます。
 
 ## 管理者操作 {#admin-operations}
 
@@ -773,5 +869,6 @@ SCIM のディスカバリエンドポイントは公開されています。ユ
 | 413 | ファイルが大きすぎる（`MAX_UPLOAD_SIZE_MB` を参照） |
 | 422 | 検証後に処理が失敗 |
 | 429 | レート制限（`RATE_LIMIT_PER_MIN` を参照） |
-| 501 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
+| 409 | 必要な AI 機能バンドルがインストールされていない（`FEATURE_NOT_INSTALLED`） |
 | 500 | 内部サーバーエラー |
+| 503 | サーバーがアップロードまたは結果を保存できないか、必要なエンジンを実行できません。どちらかは`code`で示されます。ストレージ障害は`workspace-cap`（アップロードが残りのワークスペースストレージに収まらない）、`disk-free-floor`（ディスクの空き容量が下限を下回っている）、`storage-full`、`storage-not-writable`、`storage-write-failed`、`storage-unavailable`（ローカルファイルシステムまたは S3 サービスに到達できない）のいずれかです。`ENGINE_UNAVAILABLE`はデコーダー、ffprobe、または qpdf を実行できなかったことを意味します。しばらく待ってから再試行してください。ストレージ障害は容量が解放されるかストレージサービスが復旧すると解消されます。`ENGINE_UNAVAILABLE`は管理者がエンジンを修復または再インストールすると解消されます。 |

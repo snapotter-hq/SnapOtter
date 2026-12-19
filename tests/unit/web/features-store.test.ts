@@ -45,8 +45,8 @@ import type { FeatureBundleState } from "@snapotter/shared";
 import { useFeaturesStore } from "@/stores/features-store";
 
 function makeBundleState(
-  overrides: Partial<FeatureBundleState> & { id: string },
-): FeatureBundleState {
+  overrides: Partial<FeatureBundleState> & { id: string; pendingPublication?: boolean },
+): FeatureBundleState & { pendingPublication?: boolean } {
   return {
     name: overrides.id,
     description: "Test bundle",
@@ -72,7 +72,6 @@ describe("useFeaturesStore", () => {
       queued: [],
       canceling: [],
       installAllActive: false,
-      startTimes: {},
     });
     vi.clearAllMocks();
     FakeEventSource.reset();
@@ -146,6 +145,24 @@ describe("useFeaturesStore", () => {
       apiGetMock.mockResolvedValueOnce({ bundles: [] });
       await useFeaturesStore.getState().refresh();
       expect(useFeaturesStore.getState().upscaleCpuMaxMp).toBeNull();
+    });
+
+    it("keeps whether Reset can reseed the shared venv (#1137)", async () => {
+      useFeaturesStore.setState({ canReseedVenv: true });
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: false });
+      await useFeaturesStore.getState().fetch();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(false);
+
+      apiGetMock.mockResolvedValueOnce({ bundles: [], canReseedVenv: true });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
+
+      // An older server omits the flag; assume a full wipe rather than
+      // inventing a limitation this build knows nothing about.
+      useFeaturesStore.setState({ canReseedVenv: false });
+      apiGetMock.mockResolvedValueOnce({ bundles: [] });
+      await useFeaturesStore.getState().refresh();
+      expect(useFeaturesStore.getState().canReseedVenv).toBe(true);
     });
 
     it("sets loadError = true on failure", async () => {
@@ -338,6 +355,25 @@ describe("useFeaturesStore", () => {
       await promise;
     });
 
+    it("opens the install stream at the server-issued tokenized progressUrl (#6417)", async () => {
+      apiPostMock.mockResolvedValueOnce({
+        jobId: "job-cap",
+        progressUrl: "/api/v1/jobs/job-cap/progress?token=install-cap",
+      });
+
+      const promise = useFeaturesStore.getState().installBundle("test-bundle");
+
+      await vi.waitFor(() => {
+        expect(FakeEventSource.instances).toHaveLength(1);
+      });
+      expect(FakeEventSource.instances[0].url).toBe(
+        "/api/v1/jobs/job-cap/progress?token=install-cap",
+      );
+
+      FakeEventSource.instances[0].onmessage?.({ data: JSON.stringify({ phase: "complete" }) });
+      await promise;
+    });
+
     it("ignores SSE heartbeats without mutating install progress", async () => {
       apiPostMock.mockResolvedValueOnce({ jobId: "job-heartbeat" });
 
@@ -515,6 +551,102 @@ describe("useFeaturesStore", () => {
       expect(useFeaturesStore.getState().installing["background-removal"]).toBeUndefined();
       expect(useFeaturesStore.getState().installing["face-detection"]).toBeDefined();
       expect(FakeEventSource.instances[0].url).toBe("/api/v1/jobs/job-face/progress");
+    });
+
+    it("does nothing when the tool's only missing bundle is pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "blip-image-captioning",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installTool("alt-text");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("does nothing when any missing bundle of a multi-bundle tool is pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "face-detection", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installTool("passport-photo");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeUndefined();
+    });
+
+    it("installs sibling bundles when an installed pending bundle needs no download", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "face-detection", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValueOnce({
+        bundles: [
+          { bundleId: "background-removal", skipped: true },
+          { bundleId: "face-detection", jobId: "job-face", queued: false },
+        ],
+      });
+
+      await useFeaturesStore.getState().installTool("passport-photo");
+
+      expect(apiPostMock).toHaveBeenCalledWith(
+        "/v1/admin/tools/passport-photo/features/install",
+        {},
+      );
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeDefined();
+    });
+  });
+
+  describe("installBundle() pending publication", () => {
+    it("does not POST for a bundle pending publication", async () => {
+      useFeaturesStore.setState({
+        bundles: [
+          makeBundleState({
+            id: "blip-image-captioning",
+            status: "not_installed",
+            pendingPublication: true,
+          }),
+        ],
+        loaded: true,
+      });
+
+      await useFeaturesStore.getState().installBundle("blip-image-captioning");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("does not uninstall a pending bundle when repairing it", async () => {
+      useFeaturesStore.setState({
+        bundles: [
+          makeBundleState({
+            id: "blip-image-captioning",
+            status: "not_installed",
+            pendingPublication: true,
+          }),
+        ],
+        loaded: true,
+      });
+
+      await useFeaturesStore.getState().reinstallBundle("blip-image-captioning");
+
+      expect(apiPostMock).not.toHaveBeenCalled();
     });
   });
 
@@ -738,6 +870,93 @@ describe("useFeaturesStore", () => {
         {},
       );
       expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/low-memory-ocr/install", {});
+    });
+
+    it("skips bundles pending publication", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "blip-image-captioning",
+          status: "not_installed",
+          pendingPublication: true,
+        }),
+        makeBundleState({ id: "transcription", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValue({ jobId: "transcription-job" });
+
+      await useFeaturesStore.getState().installAll();
+
+      await vi.waitFor(() => {
+        expect(apiPostMock).toHaveBeenCalledWith("/v1/admin/features/transcription/install", {});
+      });
+      expect(apiPostMock).not.toHaveBeenCalledWith(
+        "/v1/admin/features/blip-image-captioning/install",
+        {},
+      );
+      expect(useFeaturesStore.getState().installing["blip-image-captioning"]).toBeUndefined();
+    });
+
+    it("skips bundles refused by the remote worker gate (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "face-detection",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+        }),
+        makeBundleState({
+          id: "ocr",
+          status: "not_installed",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+        }),
+        makeBundleState({ id: "transcription", status: "not_installed" }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+      apiPostMock.mockResolvedValue({ jobId: "transcription-job" });
+
+      await useFeaturesStore.getState().installAll();
+
+      await vi.waitFor(() => {
+        expect(apiPostMock).toHaveBeenCalledWith("/v1/admin/features/transcription/install", {});
+      });
+      expect(apiPostMock).not.toHaveBeenCalledWith(
+        "/v1/admin/features/background-removal/install",
+        {},
+      );
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/face-detection/install", {});
+      expect(apiPostMock).not.toHaveBeenCalledWith("/v1/admin/features/ocr/install", {});
+      expect(useFeaturesStore.getState().installing["background-removal"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing["face-detection"]).toBeUndefined();
+      expect(useFeaturesStore.getState().installing.ocr).toBeUndefined();
+    });
+
+    it("does nothing when every pending bundle is remote-gated (#6525)", async () => {
+      const bundles = [
+        makeBundleState({
+          id: "background-removal",
+          status: "not_installed",
+          compatibilityReason: "remote-unauthorized",
+        }),
+        makeBundleState({
+          id: "transcription",
+          status: "not_installed",
+          compatibilityReason: "remote-unreachable",
+        }),
+      ];
+      useFeaturesStore.setState({ bundles, loaded: true });
+
+      await useFeaturesStore.getState().installAll();
+
+      expect(apiPostMock).not.toHaveBeenCalled();
+      expect(useFeaturesStore.getState().installAllActive).toBe(false);
+      expect(useFeaturesStore.getState().installing).toEqual({});
     });
 
     it("reflects server-queued bundles in the queued pill during Install All", async () => {
@@ -1043,6 +1262,159 @@ describe("useFeaturesStore", () => {
       }
     });
 
+    it("falls back to polling when an open EventSource stops delivering progress frames (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-stalled" });
+        apiGetMock.mockResolvedValue({
+          bundles: [
+            makeBundleState({
+              id: "stalled-bundle",
+              status: "installing",
+              progress: { percent: 40, stage: "Downloading models..." },
+            }),
+          ],
+        });
+
+        await useFeaturesStore.getState().installBundle("stalled-bundle");
+        expect(FakeEventSource.instances).toHaveLength(1);
+        const es = FakeEventSource.instances[0];
+
+        // Heartbeats keep the connection alive but carry no progress, so they
+        // must not reset the inactivity watchdog.
+        await vi.advanceTimersByTimeAsync(5_000);
+        es.onmessage?.({ data: JSON.stringify({ type: "heartbeat" }) });
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        expect(es.closed).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(apiGetMock).toHaveBeenCalledWith("/v1/features");
+        expect(useFeaturesStore.getState().installing["stalled-bundle"]).toEqual({
+          percent: 40,
+          stage: "Downloading models...",
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the EventSource watchdog alive while progress frames arrive (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-active" });
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "active-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("active-bundle");
+        const es = FakeEventSource.instances[0];
+
+        await vi.advanceTimersByTimeAsync(6_000);
+        es.onmessage?.({
+          data: JSON.stringify({
+            phase: "downloading",
+            percent: 25,
+            stage: "Downloading models...",
+          }),
+        });
+        await vi.advanceTimersByTimeAsync(6_000);
+
+        expect(es.closed).toBe(false);
+        expect(apiGetMock).not.toHaveBeenCalled();
+
+        es.onmessage?.({
+          data: JSON.stringify({ phase: "complete", percent: 100, stage: "Done" }),
+        });
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(apiGetMock).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("clears the watchdog after failed frames, errors, and superseded streams (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock
+          .mockResolvedValueOnce({ jobId: "job-failed-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-error-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-old-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-new-watchdog" });
+
+        await useFeaturesStore.getState().installBundle("failed-watchdog-bundle");
+        const failedEs = FakeEventSource.instances[0];
+        expect(vi.getTimerCount()).toBe(1);
+        failedEs.onmessage?.({
+          data: JSON.stringify({ phase: "failed", error: "Checksum mismatch" }),
+        });
+        expect(vi.getTimerCount()).toBe(0);
+
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "error-watchdog-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("error-watchdog-bundle");
+        const errorEs = FakeEventSource.instances[1];
+        expect(vi.getTimerCount()).toBe(1);
+        errorEs.onerror?.();
+        // The watchdog is gone and only the fallback poller remains.
+        expect(vi.getTimerCount()).toBe(1);
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(vi.getTimerCount()).toBe(0);
+        expect(useFeaturesStore.getState().installing["error-watchdog-bundle"]).toBeUndefined();
+
+        apiGetMock.mockClear();
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "superseded-watchdog-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("superseded-watchdog-bundle");
+        await useFeaturesStore.getState().installBundle("superseded-watchdog-bundle");
+        expect(FakeEventSource.instances[2].closed).toBe(true);
+        expect(FakeEventSource.instances[3].closed).toBe(false);
+        // Superseding replaces the old timer instead of stacking a second one.
+        expect(vi.getTimerCount()).toBe(1);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(FakeEventSource.instances[3].closed).toBe(true);
+        expect(apiGetMock).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(apiGetMock).toHaveBeenCalledTimes(1);
+        expect(
+          useFeaturesStore.getState().installing["superseded-watchdog-bundle"],
+        ).toBeUndefined();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("shows a failure through polling when the SSE stream stops delivering frames (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-stalled-fail" });
+        apiGetMock.mockResolvedValue({
+          bundles: [
+            makeBundleState({
+              id: "stalled-fail-bundle",
+              status: "error",
+              error: "Checksum mismatch",
+            }),
+          ],
+        });
+
+        await useFeaturesStore.getState().installBundle("stalled-fail-bundle");
+        const es = FakeEventSource.instances[0];
+
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(es.closed).toBe(true);
+        await vi.advanceTimersByTimeAsync(3_000);
+
+        const state = useFeaturesStore.getState();
+        expect(state.installing["stalled-fail-bundle"]).toBeUndefined();
+        expect(state.errors["stalled-fail-bundle"]).toBe("Checksum mismatch");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("ignores queued SSE events on a superseded EventSource without disrupting the replacement (#3340)", async () => {
       apiPostMock
         .mockResolvedValueOnce({ jobId: "job-first" })
@@ -1166,7 +1538,8 @@ describe("useFeaturesStore", () => {
         const es = FakeEventSource.instances[0];
         expect(es.closed).toBe(false);
         expect(useFeaturesStore.getState().installAllActive).toBe(true);
-        expect(vi.getTimerCount()).toBe(1);
+        // One stream inactivity watchdog plus one status poller for the queued bundle.
+        expect(vi.getTimerCount()).toBe(2);
 
         await useFeaturesStore.getState().resetEnvironment();
 
@@ -1385,20 +1758,14 @@ describe("useFeaturesStore", () => {
     });
   });
 
-  describe("ETA clock for queued installs (#871)", () => {
-    it("restarts the bundle's start time when the server actually begins installing it", async () => {
-      // The ETA in the AI Features panel is a linear extrapolation from
-      // startTimes[bundleId]. A bundle queued behind other installs kept the
-      // time it was clicked, so once it finally started, its first real
-      // percent was divided by the whole queue wait and the ETA read as
-      // hundreds of minutes.
+  describe("queued installs", () => {
+    it("moves a bundle from the queued pill to installing when the server starts it", async () => {
       const clickedAt = 1_000;
       const startedAt = clickedAt + 40 * 60_000;
       const nowSpy = vi.spyOn(Date, "now").mockReturnValue(clickedAt);
       useFeaturesStore.setState({
         bundles: [makeBundleState({ id: "eta-bundle" })],
         loaded: true,
-        startTimes: {},
       });
       apiPostMock.mockResolvedValueOnce({ jobId: "job-eta", queued: true });
 
@@ -1418,10 +1785,9 @@ describe("useFeaturesStore", () => {
 
       await useFeaturesStore.getState().installBundle("eta-bundle");
       expect(useFeaturesStore.getState().queued).toContain("eta-bundle");
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(clickedAt);
 
       // Forty minutes later the queue reaches this bundle; the next poll
-      // moves it queued -> installing and must reset its clock.
+      // moves it queued -> installing.
       nowSpy.mockReturnValue(startedAt);
       status = "installing";
       await vi.waitFor(
@@ -1431,10 +1797,12 @@ describe("useFeaturesStore", () => {
         { timeout: 8000 },
       );
       expect(useFeaturesStore.getState().queued).not.toContain("eta-bundle");
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(startedAt);
+      expect(useFeaturesStore.getState().installing["eta-bundle"]).toMatchObject({
+        percent: 3,
+        stage: "Downloading...",
+      });
 
-      // Later polls of the same install must leave the clock alone, or the
-      // ETA would read "less than a minute" for the whole install.
+      // Later polls keep following the percent.
       nowSpy.mockReturnValue(startedAt + 3 * 60_000);
       percent = 10;
       await vi.waitFor(
@@ -1443,7 +1811,6 @@ describe("useFeaturesStore", () => {
         },
         { timeout: 8000 },
       );
-      expect(useFeaturesStore.getState().startTimes["eta-bundle"]).toBe(startedAt);
 
       // Let the poll observe the terminal state so it stops.
       status = "installed";

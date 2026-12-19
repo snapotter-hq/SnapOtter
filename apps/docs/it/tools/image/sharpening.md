@@ -1,6 +1,6 @@
 ---
 description: "Aumenta la nitidezza delle immagini con metodi adattivo, maschera di contrasto o passa-alto, con riduzione del rumore opzionale."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: 6d9118872bed
 ---
@@ -26,7 +26,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 | x1 | number | No | `2.0` | Adattivo: soglia piatto/frastagliato (da 0 a 10) |
 | y2 | number | No | `12` | Adattivo: nitidezza massima delle aree piatte (da 0 a 50) |
 | y3 | number | No | `20` | Adattivo: nitidezza massima delle aree frastagliate (da 0 a 50) |
-| amount | number | No | `100` | Maschera di contrasto: quantità di nitidezza (da 0 a 1000) |
+| amount | number | No | `100` | Maschera di contrasto: quantità di nitidezza (da 0 a 100000000) |
 | radius | number | No | `1.0` | Maschera di contrasto: raggio di sfocatura in pixel (da 0.1 a 5) |
 | threshold | number | No | `0` | Maschera di contrasto: differenza minima di luminosità per applicare la nitidezza (da 0 a 255) |
 | strength | number | No | `50` | Passa-alto: intensità del filtro (da 0 a 100) |

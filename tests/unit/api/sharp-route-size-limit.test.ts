@@ -9,7 +9,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import multipart from "@fastify/multipart";
 import { apiToolPath } from "@snapotter/shared";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,7 +33,7 @@ import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handle
 import { registerCollage } from "../../../apps/api/src/routes/tools/collage.js";
 import { registerStitch } from "../../../apps/api/src/routes/tools/stitch.js";
 
-async function buildApp(register: (app: ReturnType<typeof Fastify>) => void) {
+async function buildApp(register: (app: FastifyInstance) => void) {
   const app = Fastify();
   await app.register(multipart);
   registerErrorHandler(app);

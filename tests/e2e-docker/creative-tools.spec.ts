@@ -662,7 +662,7 @@ test.describe("Content-Aware Resize", () => {
     if (settled.status === 503) {
       const body = settled.body;
       expect(body.code).toBe("ENGINE_UNAVAILABLE");
-    } else if (settled.status === 501) {
+    } else if (settled.status === 409) {
       const body = settled.body;
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     } else {
@@ -685,7 +685,7 @@ test.describe("Content-Aware Resize", () => {
     if (settled.status === 503) {
       const body = settled.body;
       expect(body.code).toBe("ENGINE_UNAVAILABLE");
-    } else if (settled.status === 501) {
+    } else if (settled.status === 409) {
       const body = settled.body;
       expect(body.code).toBe("FEATURE_NOT_INSTALLED");
     } else {

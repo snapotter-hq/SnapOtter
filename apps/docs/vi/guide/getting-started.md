@@ -1,9 +1,10 @@
 ---
 description: "Cài đặt SnapOtter bằng Docker chỉ với một lệnh, đăng nhập và mở công cụ đầu tiên. Bao gồm tăng tốc GPU, máy cấu hình thấp, Docker Compose và build từ mã nguồn."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 91815b4eb693
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: 73abc8a1a383
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Bắt đầu {#getting-started}
@@ -24,7 +25,7 @@ Sau đó mở [http://localhost:1349](http://localhost:1349) và đăng nhập b
 
 Giờ hãy mở một công cụ. Chọn một công cụ từ thanh bên, hoặc vào thẳng [Resize](http://localhost:1349/image/resize), thả một ảnh vào và tải kết quả về.
 
-Vậy là xong phần cài đặt. Container duy nhất này chạy mọi thứ cần thiết: khi không đặt [`DATABASE_URL`](/vi/guide/configuration#env-database-url), nó tự khởi động PostgreSQL và Redis riêng trên giao diện loopback (chế độ nhúng) và lưu toàn bộ dữ liệu trong volume `SnapOtter-data`. Đây là cách nhanh nhất để thử SnapOtter hoặc tự lưu trữ trên homelab. Chế độ nhúng chạy với quyền root (mặc định) và tự động tắt ngay khi bạn đặt `DATABASE_URL`. Với môi trường production, hãy dùng [stack Docker Compose](#docker-compose), nơi PostgreSQL và Redis chạy trong các container riêng.
+Vậy là xong phần cài đặt. Container duy nhất này chạy mọi thứ cần thiết: khi không đặt [`DATABASE_URL`](/vi/guide/configuration#env-database-url), nó tự khởi động PostgreSQL và Redis riêng trên giao diện loopback (chế độ nhúng) và lưu toàn bộ dữ liệu trong volume `SnapOtter-data`. Đây là cách nhanh nhất để thử SnapOtter hoặc tự lưu trữ trên homelab. Chế độ nhúng chạy với quyền root (mặc định) và tắt theo từng dịch vụ khi bạn đặt `DATABASE_URL` hoặc `REDIS_URL`, nên PostgreSQL được quản lý có thể ở bên ngoài trong khi Redis vẫn ở đây. Với môi trường production, hãy dùng [stack Docker Compose](#docker-compose), nơi PostgreSQL và Redis chạy trong các container riêng.
 
 Kết quả của các job không được lưu trong volume dữ liệu, nên chúng biến mất khi container được thay thế (ví dụ khi nâng cấp image) và liên kết tải xuống của chúng ngừng hoạt động. Mục [Giữ lại kết quả job](/vi/guide/deployment#keeping-job-output) trong hướng dẫn Triển khai giải thích cách giữ lại chúng.
 
@@ -95,7 +96,7 @@ Hãy dùng tệp production được duy trì và kiểm thử cùng mỗi bản
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +111,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Mở [http://localhost:1349](http://localhost:1349) và đăng nhập bằng `admin` / `admin`.
 
-Tệp [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) chuẩn bao gồm đủ bốn volume runtime, health check, giới hạn tài nguyên, cấu hình Redis bền vững, các image cơ sở dữ liệu/cache đã cố định phiên bản và các biện pháp tăng cường bảo mật container hiện hành. Hãy đổi mật khẩu quản trị mặc định ngay sau lần đăng nhập đầu tiên. Để triển khai có thể tái lập, hãy cố định image ứng dụng SnapOtter theo tag hoặc digest bản phát hành mà bạn đã xác minh thay vì theo dõi `latest`.
+Tệp [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) chuẩn bao gồm đủ bốn volume runtime, health check, giới hạn tài nguyên, cấu hình Redis bền vững, các image cơ sở dữ liệu/cache đã cố định phiên bản và các biện pháp tăng cường bảo mật container hiện hành. Hãy đổi mật khẩu quản trị mặc định ngay sau lần đăng nhập đầu tiên. Để triển khai có thể tái lập, hãy cố định image ứng dụng SnapOtter theo tag hoặc digest bản phát hành mà bạn đã xác minh thay vì theo dõi `latest`.
 
 Xem [Cấu hình](/vi/guide/configuration) để biết tất cả biến môi trường và [Bảo mật và tăng cường](/vi/guide/security) để biết hướng dẫn về secret, chính sách mạng và sao lưu.
 
@@ -143,11 +144,11 @@ pnpm dev
 
 | Phương thức | Số lượng | Công cụ ví dụ |
 |----------|-------|---------------|
-| **Ảnh** | 114 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
-| **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
-| **Âm thanh** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF / Tài liệu** | 37 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **Tệp** | 32 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, format presets |
+| **Ảnh** | 122 | Tách ảnh, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, Chú thích ảnh |
+| **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
+| **Âm thanh** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
+| **PDF và tài liệu** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
+| **Tệp khác** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel sang SQL, Word to PDF, Excel to PDF, format presets |
 
 ### Pipeline {#pipelines}
 
@@ -189,6 +190,14 @@ Bật nhiều người dùng với kiểm soát truy cập theo vai trò:
 Tạo nhóm tại **Settings → Teams** để gom người dùng.
 
 Đặt [`AUTH_ENABLED=true`](/vi/guide/configuration#env-auth-enabled) (hoặc `false` cho trường hợp một người dùng/tự dùng, không cần đăng nhập).
+
+### Ngôn ngữ {#languages}
+
+Giao diện có sẵn bằng 21 ngôn ngữ, bao gồm hỗ trợ viết từ phải sang trái cho tiếng Ả Rập. Mỗi người dùng chọn ngôn ngữ trong Cài đặt, từ bộ chọn quả địa cầu ở chân trang hoặc trên trang đăng nhập. Quản trị viên đặt ngôn ngữ mặc định cho toàn bộ phiên bản trong Cài đặt → Hệ thống. Hướng dẫn dịch liệt kê mọi ngôn ngữ được hỗ trợ.
+
+### Nền tảng {#platforms}
+
+Ảnh ứng dụng chạy gốc trên x86-64 và arm64: máy chủ Intel và AMD, Mac Apple Silicon và máy chủ ARM 64-bit. ARM 32-bit (armv7) không được hỗ trợ. Hãy xem yêu cầu phần cứng trong hướng dẫn triển khai trước khi chọn máy.
 
 ## Dùng trên điện thoại {#use-it-from-your-phone}
 

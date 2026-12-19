@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadTranslations, SUPPORTED_LOCALES } from "@snapotter/shared";
 import yaml from "js-yaml";
@@ -124,6 +124,9 @@ describe("Korean OCR product contract", () => {
       for (const document of documents) {
         const content = readFileSync(join(root, "apps/docs", locale, document), "utf8");
         expect(content, `${locale}/${document}`).toContain("`fast-korean-unsupported`");
+        if (document === "api/ai.md" || document === "tools/pdf/ocr-pdf.md") {
+          expect(content, `${locale}/${document}`).toContain("`fast-arabic-unsupported`");
+        }
         expect(content, `${locale}/${document}`).toContain("`FEATURE_INCOMPATIBLE`");
         expect(content, `${locale}/${document}`).toContain(
           locale === "en" ? "Linux amd64" : "amd64",
@@ -135,17 +138,15 @@ describe("Korean OCR product contract", () => {
   });
 
   it("publishes the measured 25 MiB Fast OCR footprint without stale 24/29 MiB copy", () => {
-    // Reads root DOCKERHUB.md, which .dockerignore strips from the shipped image;
-    // this repo-content contract runs in PR CI, not inside the container.
-    if (existsSync("/.dockerenv")) return;
     const documents = [
       "api/ai.md",
       "guide/deployment.md",
       "tools/image/ocr.md",
       "tools/pdf/ocr-pdf.md",
     ];
+    // README is a short install guide since #4274 and no longer states the
+    // footprint. DOCKERHUB, the LLM summaries, and the docs keep the claim.
     const files = [
-      "README.md",
       "DOCKERHUB.md",
       "llms.txt",
       "apps/landing/public/llms.txt",
@@ -155,7 +156,7 @@ describe("Korean OCR product contract", () => {
       ),
     ];
 
-    expect(files).toHaveLength(88);
+    expect(files).toHaveLength(87);
     for (const file of files) {
       const footprintLines = readFileSync(join(root, file), "utf8")
         .split("\n")

@@ -17,7 +17,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | Watermark text (1 to 500 characters) |
-| fontSize | number | No | `48` | Font size in pixels (8 to 1000) |
+| fontSize | number | No | `48` | Font size in pixels (8 to 16383) |
 | color | string | No | `"#000000"` | Text color in hex format (`#RRGGBB`) |
 | opacity | number | No | `50` | Text opacity percentage (0 to 100) |
 | position | string | No | `"center"` | Placement: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

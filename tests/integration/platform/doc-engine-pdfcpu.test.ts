@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,6 +9,7 @@ import {
   pdfcpuCropMargin,
   pdfcpuNup,
   pdfcpuTextStamp,
+  qpdfAvailable,
 } from "@snapotter/doc-engine";
 import { describe, expect, it } from "vitest";
 import { fixtures } from "../../fixtures/index.js";
@@ -27,6 +29,34 @@ describe.skipIf(!pdfcpuAvailable())("doc-engine pdfcpu (requires pdfcpu binary)"
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it.skipIf(!qpdfAvailable())(
+    "nup border:false drops the per-sheet border stroke that border:true draws",
+    async () => {
+      const dir = mkdtempSync(join(tmpdir(), "pdfcpu-"));
+      try {
+        const on = join(dir, "nup-on.pdf");
+        const off = join(dir, "nup-off.pdf");
+        await pdfcpuNup(PDF, 2, on, { border: true });
+        await pdfcpuNup(PDF, 2, off, { border: false });
+
+        // qpdf --qdf uncompresses content streams so the border rectangle pdfcpu
+        // strokes with a 0.1pt line is visible as text, unlike the raw PDF.
+        const borderStrokes = async (file: string) => {
+          const qdf = file.replace(/\.pdf$/, "-qdf.pdf");
+          execFileSync("qpdf", ["--qdf", "--object-streams=disable", file, qdf]);
+          return ((await readFile(qdf, "latin1")).match(/0\.1 w/g) ?? []).length;
+        };
+        // pdfcpu strokes one rectangle per placed page, so border:true has one
+        // or more and border:false has none. The count itself depends on how
+        // pdfcpu pads the last sheet, so only presence matters here.
+        expect(await borderStrokes(on)).toBeGreaterThan(0);
+        expect(await borderStrokes(off)).toBe(0);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("crop preserves page count", async () => {
     const dir = mkdtempSync(join(tmpdir(), "pdfcpu-"));

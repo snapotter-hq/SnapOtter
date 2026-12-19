@@ -49,6 +49,8 @@ For example, if `EXTERNAL_URL` is `https://photos.example.com`, configure your p
 | `OIDC_PROVIDER_NAME` | | Display name shown on the login button (e.g. "Keycloak", "Google"). If empty, the button says "SSO". |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Clock skew tolerance in seconds for token validation. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | ID token claim used as the username for new accounts. |
+| `OIDC_RP_LOGOUT` | `true` | End the provider session when a user logs out of SnapOtter. Set `false` to leave the provider session open. On a shared machine, leaving it open lets the next person sign straight back into the previous account. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Where the provider sends the browser after logout. It usually has to be registered with the provider as a post-logout redirect URI. |
 | `EXTERNAL_URL` | | The public URL where SnapOtter is reachable. Required for OIDC to build the correct redirect URI. |
 | `COOKIE_SECRET` | auto-generated | Secret for signing session cookies. Set this explicitly when running multiple replicas. |
 
@@ -129,6 +131,14 @@ Only enable auto-link if you trust your OIDC provider to verify email addresses.
 ### Disabling local login {#disabling-local-login}
 
 OIDC does not disable local username/password login. Both methods remain available. Admins can still log in with local credentials if the OIDC provider is unreachable.
+
+## Signing out {#signing-out}
+
+Logging out of SnapOtter always deletes the local session and clears the session cookie. By default SnapOtter also sends the browser to the provider's `end_session_endpoint`, so the session at the identity provider ends too.
+
+Set `OIDC_RP_LOGOUT` to `false` to skip that provider logout. The local session is still destroyed. This suits a personal machine where signing out of SnapOtter should not also sign you out of Microsoft, Google, or your company portal. Do not disable it on a shared or kiosk machine: the provider session stays valid, so the next person who clicks **Sign in with SSO** lands in the previous user's account without entering credentials.
+
+`OIDC_POST_LOGOUT_URL` controls where the provider sends the browser after its session ends. It defaults to `${EXTERNAL_URL}/login`. Most providers only redirect to a URI you have registered with them, so add the value there before you set it. If the provider rejects the URI, it shows its own error page, and SnapOtter cannot intercept it because the local logout has already completed.
 
 ## Self-signed certificates {#self-signed-certificates}
 

@@ -1,6 +1,6 @@
 ---
 description: "Gere um placeholder de imagem de baixa qualidade minúsculo com data URI em base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: b4aa0b85c32e
 ---
@@ -19,7 +19,7 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| width | integer | Não | `16` | Largura alvo em pixels (4-64) |
+| width | integer | Não | `16` | Largura alvo em pixels (4-16383). A saída também é limitada pelo limite de pixels da saída. |
 | blur | number | Não | `2` | Raio de desfoque para a estratégia de desfoque (0-20) |
 | strategy | string | Não | `"blur"` | Estratégia de placeholder: `blur`, `pixelate` ou `solid` |
 | format | string | Não | `"webp"` | Formato de saída: `webp`, `png` ou `jpeg` |

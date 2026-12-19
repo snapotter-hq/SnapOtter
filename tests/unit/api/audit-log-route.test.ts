@@ -1,8 +1,10 @@
 /**
- * Unit tests for audit log route query parsing and response serialization.
+ * Unit tests for audit log route query validation, parsing, and response
+ * serialization.
  *
- * Tests pagination, action/IP/date range filtering, and the
- * response format for audit log entries from apps/api/src/routes/audit-log.ts.
+ * Tests pagination and date-range validation, action/IP filtering, and the
+ * response format for audit log entries from
+ * apps/api/src/routes/audit-log.ts.
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,9 +71,9 @@ vi.mock("../../../apps/api/src/permissions.js", () => ({
 
 import type { schema } from "../../../apps/api/src/db/index.js";
 import {
+  auditLogQuerySchema,
   auditLogRoutes,
   parseFilters,
-  parsePagination,
   serializeEntry,
 } from "../../../apps/api/src/routes/audit-log.js";
 
@@ -90,56 +92,60 @@ describe("audit log route logic", () => {
     );
   });
 
-  describe("pagination parsing (parsePagination)", () => {
+  describe("query validation (auditLogQuerySchema)", () => {
     it("defaults to page 1, limit 50", () => {
-      const result = parsePagination({});
-      expect(result).toEqual({ page: 1, limit: 50, offset: 0 });
-    });
-
-    it("parses valid page and limit", () => {
-      const result = parsePagination({ page: "3", limit: "20" });
-      expect(result).toEqual({ page: 3, limit: 20, offset: 40 });
-    });
-
-    it("clamps page to minimum 1", () => {
-      const result = parsePagination({ page: "0" });
+      const result = auditLogQuerySchema.parse({});
       expect(result.page).toBe(1);
-      expect(result.offset).toBe(0);
-    });
-
-    it("clamps negative page to 1", () => {
-      const result = parsePagination({ page: "-5" });
-      expect(result.page).toBe(1);
-    });
-
-    it("clamps limit to maximum 100", () => {
-      const result = parsePagination({ limit: "500" });
-      expect(result.limit).toBe(100);
-    });
-
-    it("clamps limit to minimum 1", () => {
-      const result = parsePagination({ limit: "0" });
-      expect(result.limit).toBe(50); // 0 falls through to default
-    });
-
-    it("handles non-numeric page", () => {
-      const result = parsePagination({ page: "abc" });
-      expect(result.page).toBe(1);
-    });
-
-    it("handles non-numeric limit", () => {
-      const result = parsePagination({ limit: "xyz" });
       expect(result.limit).toBe(50);
+      expect(result.from).toBeUndefined();
+      expect(result.to).toBeUndefined();
     });
 
-    it("calculates correct offset for page 2 with limit 25", () => {
-      const result = parsePagination({ page: "2", limit: "25" });
-      expect(result.offset).toBe(25);
+    it("coerces valid page and limit strings", () => {
+      const result = auditLogQuerySchema.parse({ page: "3", limit: "20" });
+      expect(result.page).toBe(3);
+      expect(result.limit).toBe(20);
     });
 
-    it("calculates correct offset for page 5 with limit 10", () => {
-      const result = parsePagination({ page: "5", limit: "10" });
-      expect(result.offset).toBe(40);
+    it("accepts the limit boundaries 1 and 100", () => {
+      expect(auditLogQuerySchema.parse({ limit: "1" }).limit).toBe(1);
+      expect(auditLogQuerySchema.parse({ limit: "100" }).limit).toBe(100);
+    });
+
+    it.each([["0"], ["-1"], ["-5"], ["abc"], ["1.5"], [""]])("rejects page=%s", (page) => {
+      expect(auditLogQuerySchema.safeParse({ page }).success).toBe(false);
+    });
+
+    it.each([["0"], ["-1"], ["101"], ["500"], ["abc"], ["1.5"], [""]])(
+      "rejects limit=%s",
+      (limit) => {
+        expect(auditLogQuerySchema.safeParse({ limit }).success).toBe(false);
+      },
+    );
+
+    it("rejects a malformed from date", () => {
+      const result = auditLogQuerySchema.safeParse({ from: "not-a-date" });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(["from"]);
+      }
+    });
+
+    it("rejects a malformed to date", () => {
+      const result = auditLogQuerySchema.safeParse({ to: "also-not-a-date" });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]?.path).toEqual(["to"]);
+      }
+    });
+
+    it("accepts and transforms valid from and to dates", () => {
+      const result = auditLogQuerySchema.parse({
+        from: "2025-01-01",
+        to: "2025-12-31T23:59:59.000Z",
+      });
+      expect(result.from).toEqual(new Date("2025-01-01"));
+      expect(result.to).toEqual(new Date("2025-12-31T23:59:59.000Z"));
     });
   });
 
@@ -160,14 +166,14 @@ describe("audit log route logic", () => {
     });
 
     it("adds from date filter", () => {
-      const conditions = parseFilters({ from: "2025-01-01" });
+      const conditions = parseFilters({ from: new Date("2025-01-01") });
       expect(conditions).toEqual([
         { op: "gte", col: "audit_log.created_at", val: new Date("2025-01-01") },
       ]);
     });
 
     it("adds to date filter", () => {
-      const conditions = parseFilters({ to: "2025-12-31" });
+      const conditions = parseFilters({ to: new Date("2025-12-31") });
       expect(conditions).toEqual([
         { op: "lte", col: "audit_log.created_at", val: new Date("2025-12-31") },
       ]);
@@ -177,35 +183,13 @@ describe("audit log route logic", () => {
       const conditions = parseFilters({
         action: "USER_CREATED",
         ip: "10.0.0.1",
-        from: "2025-01-01",
-        to: "2025-12-31",
+        from: new Date("2025-01-01"),
+        to: new Date("2025-12-31"),
       });
       expect(conditions).toEqual([
         { op: "eq", col: "audit_log.action", val: "USER_CREATED" },
         { op: "eq", col: "audit_log.ip_address", val: "10.0.0.1" },
         { op: "gte", col: "audit_log.created_at", val: new Date("2025-01-01") },
-        { op: "lte", col: "audit_log.created_at", val: new Date("2025-12-31") },
-      ]);
-    });
-
-    it("ignores invalid from date", () => {
-      const conditions = parseFilters({ from: "not-a-date" });
-      expect(conditions).toHaveLength(0);
-    });
-
-    it("ignores invalid to date", () => {
-      const conditions = parseFilters({ to: "also-not-a-date" });
-      expect(conditions).toHaveLength(0);
-    });
-
-    it("keeps valid filters even when one is invalid", () => {
-      const conditions = parseFilters({
-        action: "LOGIN_SUCCESS",
-        from: "bad-date",
-        to: "2025-12-31",
-      });
-      expect(conditions).toEqual([
-        { op: "eq", col: "audit_log.action", val: "LOGIN_SUCCESS" },
         { op: "lte", col: "audit_log.created_at", val: new Date("2025-12-31") },
       ]);
     });
@@ -300,6 +284,22 @@ describe("audit log route logic", () => {
       await auditLogRoutes(fakeApp as never);
     });
 
+    function makeReply() {
+      const reply = {
+        statusCode: 200,
+        payload: undefined as unknown,
+        status(code: number) {
+          reply.statusCode = code;
+          return reply;
+        },
+        send(body: unknown) {
+          reply.payload = body;
+          return reply;
+        },
+      };
+      return reply;
+    }
+
     it("applies pagination, filters (including ip), and serializes entries with requestId", async () => {
       mocks.entriesRows = [
         {
@@ -318,14 +318,7 @@ describe("audit log route logic", () => {
       ];
       mocks.countRows = [{ count: 1 }];
 
-      let sentPayload: unknown;
-      const reply = {
-        send: vi.fn((body: unknown) => {
-          sentPayload = body;
-          return reply;
-        }),
-      };
-
+      const reply = makeReply();
       await getHandler(
         {
           query: {
@@ -338,6 +331,7 @@ describe("audit log route logic", () => {
         reply,
       );
 
+      expect(reply.statusCode).toBe(200);
       expect(mocks.limitSpy).toHaveBeenCalledWith(10);
       expect(mocks.offsetSpy).toHaveBeenCalledWith(10);
       expect(mocks.whereArgs[0]).toEqual({
@@ -347,7 +341,7 @@ describe("audit log route logic", () => {
           { op: "eq", col: "audit_log.ip_address", val: "10.0.0.5" },
         ],
       });
-      expect(sentPayload).toEqual({
+      expect(reply.payload).toEqual({
         entries: [
           {
             id: "entry-1",
@@ -366,6 +360,31 @@ describe("audit log route logic", () => {
         page: 2,
         limit: 10,
       });
+    });
+
+    it.each([
+      ["malformed from", { from: "notadate" }, "from"],
+      ["page 0", { page: "0" }, "page"],
+      ["negative page", { page: "-1" }, "page"],
+      ["non-integer page", { page: "1.5" }, "page"],
+      ["non-numeric page", { page: "abc" }, "page"],
+      ["limit above 100", { limit: "101" }, "limit"],
+      ["limit 0", { limit: "0" }, "limit"],
+      ["non-numeric limit", { limit: "abc" }, "limit"],
+      ["malformed to", { to: "notadate" }, "to"],
+    ])("returns 400 for %s without querying", async (_label, query, field) => {
+      const reply = makeReply();
+      await getHandler({ query }, reply);
+
+      expect(reply.statusCode).toBe(400);
+      expect(reply.payload).toMatchObject({
+        error: "Invalid query parameters",
+        code: "VALIDATION_ERROR",
+      });
+      expect((reply.payload as { details: string }).details).toContain(`${field}:`);
+      expect(mocks.limitSpy).not.toHaveBeenCalled();
+      expect(mocks.offsetSpy).not.toHaveBeenCalled();
+      expect(mocks.whereArgs).toHaveLength(0);
     });
   });
 });

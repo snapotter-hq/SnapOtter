@@ -1,6 +1,6 @@
 {
   "name": "@snapotter/web",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -34,7 +34,7 @@
     "react-image-crop": "^11.1.2",
     "react-konva": "~19.2.5",
     "react-router": "^8.5.0",
-    "sonner": "2.0.7",
+    "sonner": "2.0.8",
     "tailwind-merge": "^2.6.0",
     "use-image": "^1",
     "wavesurfer.js": "^7.12.12",

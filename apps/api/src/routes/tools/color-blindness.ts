@@ -2,7 +2,12 @@ import { colorBlindness } from "@snapotter/image-engine";
 import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor, runPerFrame } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -32,9 +37,10 @@ export function registerColorBlindness(app: FastifyInstance) {
       (s) => s?.simulationType ?? "deuteranomaly",
       async (inputBuffer, settings, filename) => {
         const outputFormat = await resolveOutputFormat(inputBuffer, filename);
+        const animation = await readAnimationFor(inputBuffer, outputFormat.format);
         const simulate = async (source: Buffer): Promise<Buffer> => {
-          const animation = await readAnimationFor(source, outputFormat.format);
-          const result = await colorBlindness(openAnimated(source, animation), {
+          const sourceAnimation = await readAnimationFor(source, outputFormat.format);
+          const result = await colorBlindness(openAnimated(source, sourceAnimation), {
             type: settings.simulationType,
           });
           // vips_recomb outputs 32-bit float bands (0..255), which LZW tiffsave
@@ -50,9 +56,10 @@ export function registerColorBlindness(app: FastifyInstance) {
         let buffer: Buffer;
         try {
           // That PNG step would also flatten a multi-page TIFF's page stack into
-          // one tall page, so TIFF goes a page at a time (#4850).
+          // one tall page, so TIFF goes a page at a time (#4850). APNG has no
+          // strip to run over at all, so it does too (#1181).
           const perPage =
-            outputFormat.format === "tiff"
+            outputFormat.format === "tiff" || needsPerFrame(animation)
               ? await runPerFrame(inputBuffer, outputFormat, simulate)
               : undefined;
           buffer = perPage ?? (await simulate(inputBuffer));

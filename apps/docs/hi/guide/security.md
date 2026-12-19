@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter के लिए सुरक्षा hardening गाइड। Container सुरक्षा, network isolation, Docker secrets, Kubernetes deployment, और compliance artifacts।"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 327a1907efc4
+i18n_output_hash: cd874dcac7c3
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Container एक समर्पित non-root उपयोगकर्ता (
 
 ## Container Hardening {#container-hardening}
 
-Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) और [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose फ़ाइलें ही सत्य का स्रोत हैं। संक्षिप्त उदाहरण को production में कॉपी न करें; उस release tag की फ़ाइल deploy करें जिसे आपने सत्यापित किया है।
+Canonical [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) और [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose फ़ाइलें ही सत्य का स्रोत हैं। संक्षिप्त उदाहरण को production में कॉपी न करें; उस release tag की फ़ाइल deploy करें जिसे आपने सत्यापित किया है।
 
 दोनों stacks ये नियंत्रण लागू करते हैं:
 
@@ -242,7 +242,7 @@ Application से पहले Redis को दोबारा शुरू क
 Release-subject manifest डाउनलोड करें और सत्यापित करें कि release workflow ने उसे attest किया था:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ Manifest `releaseTag`, `releaseCommit`, और `workflowTriggerCommit` को �
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-Image SBOMs और scans उस release के लिए प्रकाशित सटीक architecture-विशिष्ट image को दर्शाते हैं। Archive SBOMs और scans पहले से बने archive का अलग से वर्णन करते हैं। Deployment के बाद इंस्टॉल किए गए AI model bundles इन SBOMs में शामिल नहीं हैं क्योंकि वे runtime पर डाउनलोड होते हैं।
+Image SBOMs और scans उस release के लिए प्रकाशित सटीक architecture-विशिष्ट image को दर्शाते हैं। Archive SBOMs और scans पहले से बने archive का अलग से वर्णन करते हैं। Deployment के बाद इंस्टॉल किए गए AI model bundles इन SBOMs में शामिल नहीं हैं क्योंकि वे runtime पर डाउनलोड होते हैं। एम्बेडेड Redis स्रोत से बनाया जाता है, इसलिए यह image SBOM में दिखता है लेकिन Trivy रिपोर्ट में नहीं। निर्धारित Embedded Redis Freshness workflow इसकी पिन की गई version की तुलना upstream से करता है और drift अलार्म के रूप में काम करता है।
 :::

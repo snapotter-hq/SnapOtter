@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   buildInstallerEnv,
@@ -72,9 +74,17 @@ describe("HQ erase tuning variables", () => {
     for (const name of names) expect(env[name]).toBe(`value-of-${name}`);
   });
 
-  it("forwards the SNAPOTTER_GPU CPU override the docs describe", () => {
+  it("does not forward the dispatcher-only session cache flag to spawned scripts", () => {
+    vi.stubEnv("AI_SESSION_CACHE_DISPATCHER", "1");
+    expect(buildMinimalEnv().AI_SESSION_CACHE_DISPATCHER).toBeUndefined();
+  });
+
+  it("hands the sidecar a canonical 0 for the SNAPOTTER_GPU CPU override the docs describe (#4501)", () => {
     vi.stubEnv("SNAPOTTER_GPU", "false");
-    expect(buildMinimalEnv().SNAPOTTER_GPU).toBe("false");
+    expect(buildMinimalEnv().SNAPOTTER_GPU).toBe("0");
+
+    vi.stubEnv("SNAPOTTER_GPU", "1");
+    expect(buildMinimalEnv().SNAPOTTER_GPU).toBe("1");
   });
 });
 
@@ -137,6 +147,23 @@ describe("bundle installer environment", () => {
     }).stdout;
     expect(out).not.toContain("hunter2");
     expect(JSON.parse(out)).not.toHaveProperty("DATABASE_URL");
+  });
+
+  it("is the ceiling for what the remote worker's preload hands its installer", () => {
+    // worker_preload.py runs the same installer with no API in front of it, so
+    // it keeps its own copy of the allowlist. A name added there that the API
+    // would not pass is how a worker secret reaches third-party wheel code.
+    const source = readFileSync(
+      resolve(import.meta.dirname, "../../../packages/ai/python/worker_preload.py"),
+      "utf-8",
+    );
+    const block = source.match(/^INSTALLER_ENV_PASSTHROUGH = \(\n([\s\S]*?)^\)/mu);
+    const names = [...(block?.[1] ?? "").matchAll(/"([^"]+)"/gu)].map((m) => m[1]);
+    expect(names.length).toBeGreaterThan(20);
+
+    for (const name of names) vi.stubEnv(name, name === "SNAPOTTER_GPU" ? "1" : `value-${name}`);
+    const env = buildInstallerEnv();
+    expect(names.filter((name) => !(name in env))).toEqual([]);
   });
 });
 

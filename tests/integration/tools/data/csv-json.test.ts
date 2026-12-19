@@ -36,6 +36,25 @@ async function runTool(filename: string, content: Buffer, settings: Record<strin
   });
 }
 
+async function csvToJson(
+  filename: string,
+  content: Buffer,
+  settings: Record<string, unknown> = {},
+): Promise<Record<string, unknown>[]> {
+  const res = await runTool(filename, content, settings);
+  expect(res.statusCode).toBe(200);
+  const dl = await testApp.app.inject({
+    method: "GET",
+    url: JSON.parse(res.body).downloadUrl,
+  });
+  expect(dl.statusCode).toBe(200);
+  return JSON.parse(dl.payload);
+}
+
+const TYPED_CSV = Buffer.from(
+  "name,age,active,code,big,note,ratio\nAda,36,true,007,9007199254740993,,3.5\n",
+);
+
 describe("csv-json (pure JS, no skipIf)", () => {
   it("converts CSV to JSON with the Ada row present", async () => {
     const res = await runTool("tiny.csv", CSV, { pretty: true });
@@ -91,6 +110,74 @@ describe("csv-json (pure JS, no skipIf)", () => {
     const first = data[0] as Record<string, string>;
     expect(first.id).toBe("1");
     expect(first.name).toBe("alpha");
+  }, 30_000);
+
+  it("keeps every CSV cell a string by default (#4384)", async () => {
+    const data = await csvToJson("typed.csv", TYPED_CSV, { pretty: false });
+    expect(data).toEqual([
+      {
+        name: "Ada",
+        age: "36",
+        active: "true",
+        code: "007",
+        big: "9007199254740993",
+        note: "",
+        ratio: "3.5",
+      },
+    ]);
+  }, 30_000);
+
+  it("infers numbers, booleans, and null when typed is on (#4384)", async () => {
+    const data = await csvToJson("typed.csv", TYPED_CSV, { pretty: false, typed: true });
+    expect(data).toEqual([
+      {
+        name: "Ada",
+        age: 36,
+        active: true,
+        code: "007",
+        big: "9007199254740993",
+        note: null,
+        ratio: 3.5,
+      },
+    ]);
+    expect(typeof data[0].age).toBe("number");
+    expect(typeof data[0].active).toBe("boolean");
+  }, 30_000);
+
+  it("keeps leading-zero identifiers as strings when typed is on (#4384)", async () => {
+    const data = await csvToJson("zips.csv", Buffer.from("zip,total\n007,10\n012,20\n"), {
+      pretty: false,
+      typed: true,
+    });
+    expect(data).toEqual([
+      { zip: "007", total: 10 },
+      { zip: "012", total: 20 },
+    ]);
+  }, 30_000);
+
+  it("keeps integers beyond MAX_SAFE_INTEGER as strings when typed is on (#4384)", async () => {
+    const data = await csvToJson(
+      "big.csv",
+      Buffer.from(
+        "safe,tooBig,wayTooBig\n9007199254740991,9007199254740992,12345678901234567890\n",
+      ),
+      { pretty: false, typed: true },
+    );
+    expect(data).toEqual([
+      {
+        safe: 9007199254740991,
+        tooBig: "9007199254740992",
+        wayTooBig: "12345678901234567890",
+      },
+    ]);
+  }, 30_000);
+
+  it("applies typed inference to TSV input too (#4384)", async () => {
+    const data = await csvToJson("typed.tsv", Buffer.from("id\tcount\tok\n1\t42\ttrue\n"), {
+      pretty: false,
+      typed: true,
+    });
+    expect(data).toEqual([{ id: 1, count: 42, ok: true }]);
   }, 30_000);
 
   it("unwraps a single-key {data: [...]} wrapper for JSON-to-CSV (#1159)", async () => {

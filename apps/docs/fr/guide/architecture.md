@@ -1,8 +1,8 @@
 ---
 description: "Structure du monorepo, architecture des applications et des packages, cycle de vie des requêtes et empreinte de ressources de SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 0990d35dbd0f
+i18n_output_hash: b6e8a2282f2a
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Le processus Node.js/Fastify, PostgreSQL et Redis sont en cours d'exécution. La
 |-----------|-------------|---------------------|
 | Serveur Fastify + Postgres + Redis | Démarrage du conteneur | ~200 à 300 Mo au total |
 | Workers BullMQ | Démarrage du conteneur (en cours de processus) | Un worker par pool (image, media, ai, docs, system) |
-| Dispatcher Python | Première requête d'outil d'IA | Interpréteur Python + bibliothèques pré-importées (PIL, NumPy, MediaPipe, rembg) - aucun poids de modèle |
-| Poids des modèles d'IA | Pendant la requête de l'outil concerné | Chargés depuis le disque, libérés à la fin de la requête |
+| Dispatcher Python | Première requête d'outil d'IA | Interpréteur Python + bibliothèques pré-importées (PIL, NumPy, MediaPipe, rembg), environ 1,3 Go une fois chaud. Se termine après [`AI_SIDECAR_IDLE_TIMEOUT`](/fr/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) sans requête |
+| Runtime d'OCR précis | Première requête d'OCR `balanced` ou `best` | Environ 0,7 Go une fois chaud. Même arrêt à l'inactivité |
+| Poids des modèles d'IA | Pendant la requête de l'outil concerné | Chargés depuis le disque. Sur un hôte avec GPU, ils peuvent rester en cache entre les requêtes (voir ci-dessous) |
 
 ### Chargement des modèles {#model-loading}
 
-Tous les fichiers de poids des modèles (totalisant plusieurs Go) résident en permanence sur le disque dans `/opt/models/`. Chaque script d'outil d'IA charge en mémoire uniquement son ou ses modèles pour la durée d'une requête, puis les libère. Certains scripts appellent explicitement `del model` et `torch.cuda.empty_cache()` après l'inférence pour garantir la restitution immédiate de la mémoire.
+Les fichiers de poids des modèles résident sur le disque sous `/data/ai/models` (`MODELS_PATH`). Chaque script d'outil d'IA charge en mémoire uniquement son ou ses modèles.
 
-Il n'y a pas de cache de modèles entre les requêtes. Exécuter le même outil d'IA de manière consécutive recharge le modèle à chaque fois. Cela maintient la mémoire au repos proche de zéro au prix d'un délai de chargement du modèle à chaque requête d'IA.
+Sur un hôte avec GPU, les modèles chargés restent dans un cache de session : des exécutions consécutives du même outil évitent donc le rechargement. Le cache contient par défaut jusqu'à 40 % de la mémoire du GPU ([`AI_SESSION_CACHE_BYTES`](/fr/guide/configuration#env-ai-session-cache-bytes)) et abandonne un modèle resté inutilisé pendant [`AI_SESSION_IDLE_TIMEOUT`](/fr/guide/configuration#env-ai-session-idle-timeout) (600 s). Sur un hôte sans GPU, il n'y a pas de cache par défaut : chaque requête d'IA charge son modèle puis le libère. Quand le dispatcher se termine à l'inactivité, tous les modèles en cache disparaissent avec lui.
 
 ### Démarrage à froid de la première requête d'IA {#first-ai-request-cold-start}
 
-Le dispatcher Python n'est pas en cours d'exécution au démarrage du conteneur. La première requête d'IA déclenche deux choses en parallèle : le dispatcher commence à se préchauffer en arrière-plan, et la requête elle-même se rabat sur le lancement ponctuel d'un sous-processus Python. Une fois que le dispatcher signale qu'il est prêt, toutes les requêtes d'IA suivantes l'utilisent directement et évitent le coût du lancement d'un sous-processus.
+Le dispatcher Python n'est pas en cours d'exécution au démarrage du conteneur. La première requête d'IA le démarre et attend qu'il soit prêt, ce qui prend quelques secondes pour l'import des bibliothèques. Les requêtes suivantes réutilisent le dispatcher en cours d'exécution jusqu'à ce qu'il soit resté inactif pendant `AI_SIDECAR_IDLE_TIMEOUT` ; réglez-le sur `0` pour le garder actif. Le processus Python des outils de documents suit le même cycle de vie.

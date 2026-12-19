@@ -28,6 +28,7 @@ PACKAGES=(
   "packages/image-engine/package.json"
   "packages/media-engine/package.json"
   "packages/ai/package.json"
+  "packages/cli/package.json"
 )
 
 for pkg in "${PACKAGES[@]}"; do
@@ -87,6 +88,10 @@ fi
 # aligned with the tag and immutable artifact names created by this release.
 node "$ROOT/scripts/sync-published-docs-version.mjs" "$VERSION"
 
+# Keep the Docker Hub overview banner and tag table aligned with the tagged
+# release commit before tagging (dockerhub-description.yml syncs from the tag).
+node "$ROOT/scripts/sync-dockerhub-version.mjs" "$VERSION"
+
 # Archive optional custom notes under their immutable release version before the
 # semantic-release git plugin commits and tags them. This makes a tag-only retry
 # able to reconstruct the exact draft body and published docs changelog.
@@ -99,6 +104,34 @@ if [ -f "$ROOT/.release-notes/v$VERSION.md" ]; then
   fi
   node "$ROOT/scripts/manage-release-notes.mjs" sync-docs "$VERSION" "${PREVIOUS_TAG#v}" \
     --root "$ROOT" >/dev/null
+
+  # sync-docs inserts the new English section into apps/docs/changelog.md only.
+  # Every localized changelog now has a stale i18n_source_hash, which the docs
+  # parity gate in CI would reject on the next docs PR. Stop here with the
+  # handoff instead of letting semantic-release commit a stale tree (#5548).
+  TSX="$ROOT/apps/api/node_modules/.bin/tsx"
+  if [ ! -x "$TSX" ]; then
+    echo "Cannot check the translated changelogs: $TSX is missing. Run pnpm install first." >&2
+    exit 1
+  fi
+  if ! "$TSX" "$ROOT/scripts/i18n/check-release-changelog.mjs" --root "$ROOT/apps/docs"; then
+    cat >&2 <<EOF
+
+The release added v$VERSION to apps/docs/changelog.md but the localized
+changelogs were not translated with it. Translate the new prose before the
+release is tagged:
+
+  pnpm i18n:translate --export --surface=docs
+  # translate .i18n-batches/docs.<locale>.pending.json into
+  # .i18n-batches/docs.<locale>.done.json, keeping every mask token
+  pnpm i18n:translate --import --surface=docs
+  pnpm i18n:check --surface=api,docs
+
+Do not restamp the changelog hashes to silence the check. The new section is
+English prose, and a restamp would record it as a finished translation.
+EOF
+    exit 1
+  fi
 fi
 
 echo "All versions synced to $VERSION"

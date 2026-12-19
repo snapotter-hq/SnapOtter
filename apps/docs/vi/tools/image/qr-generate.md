@@ -1,6 +1,6 @@
 ---
 description: "Tạo mã QR với màu tùy chỉnh và các mức sửa lỗi."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 297a4b35b999
 ---
@@ -19,7 +19,7 @@ Chấp nhận một **JSON body** (không phải multipart). Không cần tải 
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Nội dung cần mã hóa trong mã QR (1 đến 2000 ký tự) |
+| text | string | Yes | - | Nội dung cần mã hóa trong mã QR (1 đến 7089 ký tự) |
 | size | number | No | `400` | Chiều rộng/chiều cao ảnh đầu ra tính bằng pixel (100 đến 10000) |
 | errorCorrection | string | No | `"M"` | Mức sửa lỗi: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | No | `"#000000"` | Màu nền trước/mô-đun của mã QR dạng hex (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Tên tệp đầu ra luôn là `qrcode.png`.
 - `originalSize` luôn bằng 0 vì công cụ này tạo ảnh từ đầu.
 - Một vùng lặng 2 mô-đun (lề) được thêm quanh mã QR.
-- Độ dài văn bản tối đa là 2000 ký tự. Dung lượng thực tế phụ thuộc vào mức sửa lỗi và mã hóa ký tự.
+- Độ dài văn bản tối đa là 7089 ký tự. Dung lượng thực tế phụ thuộc vào mức sửa lỗi và mã hóa ký tự.
 - Các mức sửa lỗi cao hơn cho phép mã QR vẫn quét được ngay cả khi bị che một phần nhưng giảm dung lượng dữ liệu.
 - Khi cung cấp `logoDataUri`, sửa lỗi tự động bị buộc thành `H` (30%) để mã QR vẫn quét được dù logo che phần giữa.

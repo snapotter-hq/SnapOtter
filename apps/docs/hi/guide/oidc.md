@@ -1,8 +1,8 @@
 ---
 description: "OpenID Connect के साथ Single Sign-On सेटअप करें। Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta, और अन्य OIDC providers के लिए चरण-दर-चरण गाइड।"
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 02d341718711
+i18n_output_hash: dd193b2bc343
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | login बटन पर दिखाया गया display नाम (उदा. "Keycloak", "Google")। यदि खाली हो, तो बटन "SSO" कहता है। |
 | `OIDC_CLOCK_TOLERANCE` | `30` | token validation के लिए सेकंड में clock skew सहनशीलता। |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | नए accounts के लिए username के रूप में उपयोग किया जाने वाला ID token claim। |
+| `OIDC_RP_LOGOUT` | `true` | जब कोई उपयोगकर्ता SnapOtter से लॉग आउट करता है तो प्रोवाइडर सत्र समाप्त करें। प्रोवाइडर सत्र खुला रखने के लिए इसे `false` पर सेट करें। साझा मशीन पर इसे खुला छोड़ने से अगला व्यक्ति सीधे पिछले उपयोगकर्ता के खाते में साइन इन कर सकता है। |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | लॉग आउट के बाद प्रोवाइडर ब्राउज़र को कहाँ भेजता है। इसे आम तौर पर प्रोवाइडर के पास पोस्ट-लॉगआउट रीडायरेक्ट URI के रूप में पंजीकृत करना पड़ता है। |
 | `EXTERNAL_URL` | | वह सार्वजनिक URL जहाँ SnapOtter पहुँच योग्य है। सही redirect URI बनाने के लिए OIDC के लिए आवश्यक। |
 | `COOKIE_SECRET` | स्वतः-जनरेटेड | session cookies पर हस्ताक्षर करने के लिए secret। अनेक replicas चलाते समय इसे स्पष्ट रूप से सेट करें। |
 
@@ -132,6 +134,14 @@ auto-link केवल तभी सक्षम करें जब आप अ�
 ### स्थानीय login को अक्षम करना {#disabling-local-login}
 
 OIDC स्थानीय username/password login को अक्षम नहीं करता। दोनों विधियाँ उपलब्ध रहती हैं। यदि OIDC provider पहुँच से बाहर हो तो Admins अब भी स्थानीय credentials से login कर सकते हैं।
+
+## लॉग आउट करना {#signing-out}
+
+SnapOtter से लॉग आउट करने पर स्थानीय सत्र हमेशा हटाया जाता है और सत्र कुकी साफ़ की जाती है। डिफ़ॉल्ट रूप से SnapOtter ब्राउज़र को प्रोवाइडर के `end_session_endpoint` पर भी भेजता है, इसलिए पहचान प्रदाता पर सत्र भी समाप्त हो जाता है।
+
+उस प्रोवाइडर लॉग आउट को छोड़ने के लिए `OIDC_RP_LOGOUT` को `false` पर सेट करें। स्थानीय सत्र फिर भी नष्ट हो जाता है। यह निजी मशीन के लिए उपयुक्त है, जहाँ SnapOtter से लॉग आउट करने पर आपको Microsoft, Google या कंपनी पोर्टल से भी लॉग आउट नहीं होना चाहिए। साझा मशीन या कियोस्क पर इसे बंद न करें: प्रोवाइडर सत्र वैध रहता है, इसलिए **SSO से साइन इन करें** पर क्लिक करने वाला अगला व्यक्ति बिना क्रेडेंशियल डाले पिछले उपयोगकर्ता के खाते में पहुँच जाता है।
+
+`OIDC_POST_LOGOUT_URL` तय करता है कि प्रोवाइडर अपना सत्र समाप्त होने के बाद ब्राउज़र को कहाँ भेजता है। इसका डिफ़ॉल्ट `${EXTERNAL_URL}/login` है। अधिकांश प्रोवाइडर केवल उसी URI पर रीडायरेक्ट करते हैं जिसे आपने उनके पास पंजीकृत किया है, इसलिए मान सेट करने से पहले उसे वहाँ जोड़ें। यदि प्रोवाइडर URI अस्वीकार करता है, तो वह अपना त्रुटि पृष्ठ दिखाता है, और SnapOtter उसे रोक नहीं सकता क्योंकि स्थानीय लॉग आउट पहले ही पूरा हो चुका है।
 
 ## Self-signed certificates {#self-signed-certificates}
 

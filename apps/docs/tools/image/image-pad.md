@@ -46,6 +46,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Notes {#notes}
 
 - The `blur` background mode creates a blurred copy of the original image as the pad fill, producing a visually cohesive result.
-- When using `transparent` background, the output is converted to PNG to preserve alpha.
+- When using `transparent` background, still images are converted to PNG and animated inputs (such as GIF or animated WebP) are converted to animated WebP so both 8-bit alpha and animation frames are preserved (APNG and multi-page TIFF keep their original format).
 - Output format matches the input format unless transparency is involved. HEIC, RAW, PSD, and SVG inputs are automatically decoded before processing.
 - Set `target` to `custom` and provide `ratioW` and `ratioH` for arbitrary aspect ratios (e.g., `ratioW: 3, ratioH: 2` for 3:2).

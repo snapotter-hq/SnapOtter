@@ -1,8 +1,9 @@
 ---
 description: "اكتشاف الوجوه وتمويهها تلقائيًا في الصور بكشف الوجوه بالذكاء الاصطناعي حفاظًا على الخصوصية والتجهيل المتوافق مع GDPR."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 285d3d7226d6
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 83d583bedd49
+i18n_hash_version: 2
 ---
 
 # تمويه الوجوه والمعلومات الحساسة {#face-pii-blur}
@@ -15,7 +16,7 @@ i18n_output_hash: 285d3d7226d6
 
 **المعالجة:** غير متزامنة (تُرجع 202، استعلِم عن `/api/v1/jobs/{jobId}/progress` لمعرفة الحالة عبر SSE)
 
-**حزمة النموذج:** `face-detection` (200-300 ميغابايت)
+**حزمة النموذج:** `face-detection` (30-60 ميغابايت)
 
 ## المعاملات {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## ملاحظات {#notes}
 
-- يتطلّب تثبيت حزمة النموذج `face-detection` (200-300 ميغابايت).
+- يتطلّب تثبيت حزمة النموذج `face-detection` (30-60 ميغابايت).
 - تطابِق صيغة المخرجات صيغة الإدخال تلقائيًا.
 - تحتوي المصفوفة `faces` على إحداثيات مربّع الإحاطة (x، y، width، height) لكل وجه مكتشَف.
 - ارفع قيمة `sensitivity` (أقرب إلى 1.0) لاكتشاف مزيد من الوجوه، بما فيها الوجوه المحجوبة جزئيًا.

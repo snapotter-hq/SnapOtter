@@ -71,7 +71,7 @@ describe("a failing request on a diagnostic instance, tracing off (#1880)", () =
       data?: Record<string, unknown>;
     }>;
     const http = crumbs.filter((b) => b.category === "http");
-    expect(http.some((b) => b.data?.["http.method"] === "GET")).toBe(true);
+    expect(http.some((b) => b.data?.["http.request.method"] === "GET")).toBe(true);
     for (const b of http) {
       expect(b.data?.["http.query"]).toBeUndefined();
       expect(b.data?.["http.fragment"]).toBeUndefined();

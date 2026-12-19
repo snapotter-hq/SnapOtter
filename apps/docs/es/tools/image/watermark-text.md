@@ -1,6 +1,6 @@
 ---
 description: "Añade marcas de agua de texto con posición, opacidad, rotación y mosaico configurables."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 8e4c47f60543
 ---
@@ -20,7 +20,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo `settin
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | text | string | Sí | - | Texto de la marca de agua (1 a 500 caracteres) |
-| fontSize | number | No | `48` | Tamaño de fuente en píxeles (8 a 1000) |
+| fontSize | number | No | `48` | Tamaño de fuente en píxeles (8 a 16383) |
 | color | string | No | `"#000000"` | Color del texto en formato hexadecimal (`#RRGGBB`) |
 | opacity | number | No | `50` | Porcentaje de opacidad del texto (0 a 100) |
 | position | string | No | `"center"` | Ubicación: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

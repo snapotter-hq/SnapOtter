@@ -1,8 +1,9 @@
 ---
 description: "Ajoutez une marge à une image jusqu'à un rapport d'aspect cible avec un fond de couleur unie, transparent ou flouté."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 7d866a30e05c
+i18n_output_hash: 1b1a79ef4edf
+i18n_hash_version: 2
 ---
 
 # Marge d'image {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Notes {#notes}
 
 - Le mode de fond `blur` crée une copie floutée de l'image d'origine comme remplissage de marge, produisant un résultat visuellement cohérent.
-- Lors de l'utilisation du fond `transparent`, la sortie est convertie en PNG pour préserver la couche alpha.
+- Avec l'arrière-plan `transparent`, les images fixes sont converties en PNG et les entrées animées (telles que GIF ou WebP animé) sont converties en WebP animé afin de préserver à la fois le canal alpha 8 bits et les images de l'animation (APNG et TIFF multipage conservent leur format d'origine).
 - Le format de sortie correspond au format d'entrée, sauf en cas de transparence. Les entrées HEIC, RAW, PSD et SVG sont automatiquement décodées avant le traitement.
 - Définissez `target` sur `custom` et fournissez `ratioW` et `ratioH` pour des rapports d'aspect arbitraires (par exemple, `ratioW: 3, ratioH: 2` pour 3:2).

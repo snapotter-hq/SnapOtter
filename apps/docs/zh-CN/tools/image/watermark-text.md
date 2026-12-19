@@ -1,6 +1,6 @@
 ---
 description: "添加文字水印，可配置位置、不透明度、旋转和平铺。"
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 471457a79ffa
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: 471457a79ffa
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
 | text | string | 是 | - | 水印文字（1 到 500 个字符） |
-| fontSize | number | 否 | `48` | 字体大小（像素，8 到 1000） |
+| fontSize | number | 否 | `48` | 字体大小（像素，8 到 16383） |
 | color | string | 否 | `"#000000"` | 文字颜色，十六进制格式（`#RRGGBB`） |
 | opacity | number | 否 | `50` | 文字不透明度百分比（0 到 100） |
 | position | string | 否 | `"center"` | 位置：`center`、`top-left`、`top-right`、`bottom-left`、`bottom-right`、`tiled` |

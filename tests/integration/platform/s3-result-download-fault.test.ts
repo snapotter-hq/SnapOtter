@@ -99,7 +99,7 @@ describe.skipIf(!minioAvailable)("S3-mode tool-result download fault classificat
     try {
       const objects = await s3Client.send(new ListObjectsV2Command({ Bucket: BUCKET }));
       for (const obj of objects.Contents ?? []) {
-        await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key! }));
+        await s3Client.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: obj.Key }));
       }
       await s3Client.send(new DeleteBucketCommand({ Bucket: BUCKET }));
     } catch {

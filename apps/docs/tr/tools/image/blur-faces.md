@@ -1,8 +1,9 @@
 ---
 description: "Gizlilik ve GDPR uyumlu anonimleştirme için AI yüz algılamayla görsellerdeki yüzleri otomatik algılayıp bulanıklaştırın."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: bd0aa1e11901
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 1f2b601dfbab
+i18n_hash_version: 2
 ---
 
 # Yüzleri ve Kişisel Bilgileri Bulanıklaştır {#face-pii-blur}
@@ -15,7 +16,7 @@ AI destekli yüz algılama (MediaPipe) kullanarak görsellerdeki yüzleri otomat
 
 **İşleme:** Eşzamansız (202 döndürür, durum için `/api/v1/jobs/{jobId}/progress` SSE üzerinden yoklanır)
 
-**Model paketi:** `face-detection` (200-300 MB)
+**Model paketi:** `face-detection` (30-60 MB)
 
 ## Parametreler {#parameters}
 
@@ -89,7 +90,7 @@ Hiç yüz bulunmazsa, sonuç bir uyarı içerir:
 
 ## Notlar {#notes}
 
-- `face-detection` model paketinin yüklü olmasını gerektirir (200-300 MB).
+- `face-detection` model paketinin yüklü olmasını gerektirir (30-60 MB).
 - Çıktı biçimi giriş biçimiyle otomatik olarak eşleşir.
 - `faces` dizisi, algılanan her yüz için sınırlayıcı kutu koordinatlarını (x, y, genişlik, yükseklik) içerir.
 - Kısmen örtülü olanlar dahil daha fazla yüz algılamak için `sensitivity` değerini artırın (1.0'a yaklaştırın).

@@ -1,8 +1,9 @@
 ---
 description: "添加带投影和背景框的样式化文字叠加。"
-i18n_source_hash: 9f8e697188fc
+i18n_source_hash: b4ee89d77bca
 i18n_provenance: human
-i18n_output_hash: d0640359fbc4
+i18n_output_hash: 2fc56e36fe45
+i18n_hash_version: 2
 ---
 
 # 文字叠加 {#text-overlay}
@@ -19,10 +20,14 @@ i18n_output_hash: d0640359fbc4
 
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| text | string | 是 | - | 要叠加的文字（1 到 500 个字符） |
+| text | string | 是 | - | 要叠加的文字。没有固定长度上限；设置负载的大小是上限。 |
 | fontSize | number | 否 | `48` | 字体大小（像素，8 到 200） |
 | color | string | 否 | `"#FFFFFF"` | 文字颜色，十六进制格式（`#RRGGBB`） |
-| position | string | 否 | `"bottom"` | 垂直位置：`top`、`center`、`bottom` |
+| position | string | 否 | `"bottom"` | 位置：`top`、`center`、`bottom`，或 `custom`（将文字放在 `x` 和 `y` 处） |
+| x | number | 否 | `50` | 文字块水平中心，以图像宽度的百分比表示（0 到 100）。仅在 `position` 为 `custom` 时使用 |
+| y | number | 否 | `50` | 文字块垂直中心，以图像高度的百分比表示（0 到 100）。仅在 `position` 为 `custom` 时使用 |
+| wrap | boolean | 否 | `true` | 将长文字换行为多行 |
+| maxWidth | number | 否 | `90` | 换行后每行的最大宽度，以图像宽度的百分比表示（10 到 100） |
 | backgroundBox | boolean | 否 | `false` | 在文字后显示半透明背景矩形 |
 | backgroundColor | string | 否 | `"#000000"` | 背景框颜色，十六进制格式（`#RRGGBB`） |
 | shadow | boolean | 否 | `true` | 在文字后应用投影 |
@@ -34,6 +39,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"text": "Hello World", "fontSize": 64, "color": "#FFFFFF", "position": "bottom", "shadow": true}'
+```
+
+放置在自定义位置，并换行到图像宽度的一半：
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"text": "A longer caption that wraps", "fontSize": 40, "position": "custom", "x": 30, "y": 20, "maxWidth": 50}'
 ```
 
 带背景框：
@@ -58,9 +72,12 @@ curl -X POST http://localhost:1349/api/v1/tools/image/text-overlay \
 
 ## 说明 {#notes}
 
-- 文字在图像中始终水平居中。
+- 使用 `top`、`center` 或 `bottom` 时，文字水平居中。`top` 和 `bottom` 与边缘保持等于字体大小的边距。
+- 使用 `custom` 时，文字块以 `x` 和 `y` 为中心，并在能容纳时保持在图像内。
+- 换行后的各行居中。单个宽于 `maxWidth` 的词会在字符之间断开。
 - 投影使用 2px 偏移、3px 模糊，黑色不透明度为 70%。
-- 背景框跨越整个图像宽度，不透明度为 70%，高度与字体大小成比例（1.8 倍）。
-- 文字通过 SVG 合成渲染，因此使用系统默认的无衬线字体。
-- 文字中的 XML 特殊字符会被安全转义。
+- 背景框跨越整个图像宽度，不透明度为 70%，覆盖文字块，并在上下各加 0.4 倍字体大小的内边距。
+- 文字使用服务器默认的无衬线字体渲染。
+- 动画 GIF 和 WebP 输入的每一帧都会加上文字。
+- 渲染后任一边超过 32767 像素的文字会被拒绝并返回 400。请使用更小的字体大小或更短的文字。
 - 输出格式与输入格式一致。HEIC、RAW、PSD 和 SVG 输入在处理前会自动解码。

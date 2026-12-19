@@ -6,14 +6,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { resolveFfmpeg } from "@snapotter/media-engine";
-import {
-  hasServerErrorStatus,
-  isSafeMessageError,
-  SafeError,
-  wrapWithMemoryLimit,
-} from "@snapotter/shared";
+import { hasServerErrorStatus, isSafeMessageError, SafeError } from "@snapotter/shared";
+import { wrapWithMemoryLimit } from "@snapotter/shared/server";
 import sharp from "sharp";
 import { isBinarySpawnFailure } from "./binary-overrides.js";
+import { friendlyError } from "./errors.js";
 import { isRawExtension } from "./file-validation.js";
 import { logger } from "./logger.js";
 import { normalizeOperationalWriteError } from "./object-storage.js";
@@ -66,7 +63,7 @@ export const __test_clearFallbackReported = () => fallbackReported.clear();
 export function noteDecoderFallback(
   err: unknown,
   format: string,
-  log: { warn: (obj: object, msg: string) => void },
+  log?: { warn: (obj: object, msg: string) => void },
 ): void {
   if (isDecoderUnavailable(err)) {
     const key = `${format}-fallback`;
@@ -75,6 +72,30 @@ export function noteDecoderFallback(
       fallbackReported.add(key);
     }
   }
+}
+
+const MAX_CAUSE_MESSAGE = 240;
+
+function decodeCauseMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : err == null ? "" : String(err);
+  const cleaned = friendlyError(message).replace(/\s+/g, " ").trim();
+  if (cleaned.length <= MAX_CAUSE_MESSAGE) return cleaned;
+  return `${cleaned.slice(0, MAX_CAUSE_MESSAGE).trimEnd()}...`;
+}
+
+/**
+ * The user-facing `details` for a CLI-decoded format whose decoder and Sharp
+ * fallback both failed (#4072). Both causes matter: the decoder's error says
+ * why the format failed, and the probe's says why reading it directly did not
+ * work. Without the second, a 422 hides that a fallback was even attempted.
+ * Each cause is path-scrubbed and bounded so raw stderr and stack traces never
+ * reach the client.
+ */
+export function cliDecodeFailureDetails(decodeErr: unknown, probeErr?: unknown): string {
+  const decoder = decodeCauseMessage(decodeErr) || "unknown error";
+  const details = `CLI decoder failed: ${decoder}`;
+  const fallback = decodeCauseMessage(probeErr);
+  return fallback ? `${details} Fallback also failed: ${fallback}` : details;
 }
 
 /**
@@ -623,8 +644,20 @@ async function writeTempExclusive(filePath: string, buffer: Buffer): Promise<voi
   }
 }
 
-/** Formats that need external CLI tools (not decodable by Sharp). */
-const CLI_DECODED_FORMATS = new Set([
+/**
+ * Formats that need external CLI tools to decode; Sharp cannot handle them on
+ * its own.
+ *
+ * `heif` is deliberately absent. HEIC/HEIF is decoded by `decodeHeic()` before
+ * any caller asks `needsCliDecode()`, and `decodeToSharpCompat()` has no heif
+ * case to route to. `file-validation.ts` keeps a second list,
+ * `SKIPS_SHARP_METADATA`, that is this set plus `heif`: the prebuilt Sharp
+ * cannot read HEVC bitstreams, so the upload validator's metadata probe has to
+ * skip the format even though decoding never reaches here.
+ * `tests/unit/api/cli-decoded-formats-parity.test.ts` pins the gap at exactly
+ * `heif`.
+ */
+export const CLI_DECODED_FORMATS: ReadonlySet<string> = new Set([
   "raw",
   "ico",
   "tga",
@@ -1043,8 +1076,8 @@ async function decodePsd(buffer: Buffer, options: DecodeSafetyOptions): Promise<
 }
 
 /**
- * Decode TGA to PNG. ImageMagick 6.9.11 (Debian bookworm, the arm64 image)
- * keeps a bottom-left TGA's rows as stored and only reports the origin as
+ * Decode TGA to PNG. ImageMagick 6.9.11 (Debian bookworm, which the arm64 image
+ * ran on before it moved to Ubuntu 24.04) keeps a bottom-left TGA's rows as stored and only reports the origin as
  * orientation, so without -auto-orient the PNG comes out upside down (#4400).
  * Newer versions flip while reading and report TopLeft, making it a no-op.
  */

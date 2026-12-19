@@ -1,8 +1,9 @@
 ---
 description: "Converta fala em texto com transcrição por IA."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 5d605f2aff6c
+i18n_output_hash: bf106da55d62
+i18n_hash_version: 2
 ---
 
 # Transcrever Áudio {#transcribe-audio}
@@ -20,6 +21,7 @@ Aceita dados de formulário multipart com um arquivo de áudio e um campo JSON `
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
 | language | string | Não | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | Não | `"small"` | Tamanho do modelo Whisper: `tiny`, `base`, `small`, `medium`. Apenas `small` vem no pacote de transcrição; os outros tamanhos precisam de um diretório em `<MODELS_PATH>/faster-whisper-<size>` ou `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, e são mais lentos em CPU |
 | outputFormat | string | Não | `"txt"` | Formato de saída: `txt`, `srt`, `vtt` |
 
 ## Exemplo de Requisição {#example-request}
@@ -46,7 +48,7 @@ Acompanhe o progresso via SSE em `GET /api/v1/jobs/{jobId}/progress`. Quando o j
 
 ## Notas {#notes}
 
-- Requer que o pacote de recursos **transcription** esteja instalado. Retorna `501` com o código `FEATURE_NOT_INSTALLED`, o `feature` ausente, `featureName` e `estimatedSize` se o pacote não estiver disponível.
+- Requer que o pacote de recursos **transcription** esteja instalado. Retorna `409` com o código `FEATURE_NOT_INSTALLED`, o `feature` ausente, `featureName` e `estimatedSize` se o pacote não estiver disponível.
 - Usa faster-whisper para a transcrição. O idioma `auto` detecta o idioma falado automaticamente.
 - Os formatos `srt` e `vtt` incluem marcações de tempo para cada segmento, adequados para legendas.
 - O formato `txt` retorna texto simples sem marcações de tempo.

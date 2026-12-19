@@ -4,13 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Stub the docs dispatcher so we control exactly what stdout the helpers parse.
 const runDocsScript = vi.fn();
+const runDocsScriptWithWarnings = vi.fn(async (...args: unknown[]) => ({
+  stdout: await runDocsScript(...args),
+  warnings: [] as string[],
+}));
 vi.mock("@snapotter/ai", () => ({
   runDocsScript: (...args: unknown[]) => runDocsScript(...args),
+  runDocsScriptWithWarnings: (...args: unknown[]) => runDocsScriptWithWarnings(...args),
 }));
 
 import { isSafeMessageError, isToolInputError, SafeError } from "@snapotter/shared";
 import {
   htmlToPdfPy,
+  pdfAnnotatePy,
+  pdfExtractImagesPy,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
@@ -48,10 +55,11 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(isToolInputError(e)).toBe(true);
-      expect(e.message).toContain("This PDF is damaged");
-      expect(e.cause).toBe(err);
+      const error = e as SafeError;
+      expect(error.message).toContain("This PDF is damaged");
+      expect(error.cause).toBe(err);
     }
   });
 
@@ -64,7 +72,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });
@@ -78,7 +86,7 @@ describe("withDamageClassification (nonzero exit from sidecar)", () => {
     try {
       await pdfFlattenPy("/in.pdf", "/out.pdf");
       expect.fail("Should have thrown");
-    } catch (e: any) {
+    } catch (e) {
       expect(e).toBe(err);
     }
   });
@@ -115,6 +123,102 @@ describe("python-docs sidecar JSON parsing", () => {
   it("parses valid JSON output normally", async () => {
     runDocsScript.mockResolvedValue(JSON.stringify({ found: 3, verified: true }));
     await expect(pdfRedactPy("/in.pdf", "/out.pdf", ["x"], false)).resolves.toEqual({ found: 3 });
+  });
+
+  it("maps an extract-pdf-images code to a ToolInputError", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({ error: "No embedded images", code: "NO_EMBEDDED_IMAGES" }),
+    );
+    const err = await pdfExtractImagesPy("/in.pdf", "/out", {
+      pages: null,
+      minSize: 0,
+      format: "original",
+    }).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as { code?: string }).code).toBe("NO_EMBEDDED_IMAGES");
+  });
+
+  it("maps a coded redact page-range error to a ToolInputError", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({ error: "page index 3 out of range (0..2)", code: "PAGE_OUT_OF_RANGE" }),
+    );
+    const err = await pdfRedactPy("/in.pdf", "/out.pdf", [], false, {
+      areas: [{ page: 3, x: 0, y: 0, w: 0.1, h: 0.1 }],
+    }).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as { code?: string }).code).toBe("PAGE_OUT_OF_RANGE");
+    expect((err as Error).message).toBe("page index 3 out of range (0..2)");
+  });
+
+  it.each([
+    ["page index 3 out of range (0..2)", "PAGE_OUT_OF_RANGE"],
+    ["text does not fit in its box; make the box larger", "INVALID_SETTINGS"],
+  ])("maps a coded annotate error %s to a ToolInputError", async (message, code) => {
+    runDocsScript.mockResolvedValue(JSON.stringify({ error: message, code }));
+    const err = await pdfAnnotatePy("/in.pdf", "/out.pdf", [
+      {
+        kind: "text",
+        page: 3,
+        x: 0,
+        y: 0,
+        w: 0.1,
+        h: 0.1,
+        text: "x",
+        fontSize: 12,
+        font: "helv",
+        bold: false,
+        color: "#000000",
+      },
+    ]).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as { code?: string }).code).toBe(code);
+    expect((err as Error).message).toBe(message);
+  });
+
+  it("maps a coded sign page-range error to a ToolInputError", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({ error: "page index 5 out of range (0..2)", code: "PAGE_OUT_OF_RANGE" }),
+    );
+    const err = await pdfSignPy(
+      "/in.pdf",
+      "/out.pdf",
+      ["/sig.png"],
+      [{ sig: 0, page: 5, x: 0, y: 0, w: 0.1, h: 0.1 }],
+    ).catch((e: unknown) => e);
+    expect(isToolInputError(err)).toBe(true);
+    expect((err as { code?: string }).code).toBe("PAGE_OUT_OF_RANGE");
+    expect((err as Error).message).toBe("page index 5 out of range (0..2)");
+  });
+
+  it("returns the extraction report and its skip counts", async () => {
+    runDocsScript.mockResolvedValue(
+      JSON.stringify({
+        ok: true,
+        pages: 2,
+        selectedPages: [1, 2],
+        images: [{ page: 1, name: "page-1-img-1.jpg", width: 300, height: 200, size: 638 }],
+        skippedSmall: 2,
+        skippedLarge: 0,
+        skippedMasks: 0,
+        duplicates: 1,
+      }),
+    );
+    await expect(
+      pdfExtractImagesPy("/in.pdf", "/out", { pages: [1, 2], minSize: 0, format: "original" }),
+    ).resolves.toMatchObject({
+      pages: 2,
+      selectedPages: [1, 2],
+      skippedSmall: 2,
+      duplicates: 1,
+      images: [{ name: "page-1-img-1.jpg", width: 300, height: 200 }],
+    });
+  });
+
+  it("refuses a malformed image list instead of reporting an empty success", async () => {
+    runDocsScript.mockResolvedValue(JSON.stringify({ ok: true, images: [{ name: 1 }] }));
+    await expect(
+      pdfExtractImagesPy("/in.pdf", "/out", { pages: null, minSize: 0, format: "png" }),
+    ).rejects.toThrow("doc_extract_images failed");
   });
 
   it("throws a safe, diagnosable error (not a bare SyntaxError) when stdout is not JSON", async () => {
@@ -313,6 +417,24 @@ describe("python-docs sidecar JSON parsing", () => {
     ["pdfFlattenPy", "doc_flatten", () => pdfFlattenPy("/in.pdf", "/out.pdf")],
     ["pdfScrubProducerPy", "doc_scrub_meta", () => pdfScrubProducerPy("/in.pdf", "/out.pdf")],
     ["pdfRedactPy", "doc_redact", () => pdfRedactPy("/in.pdf", "/out.pdf", ["secret"], false)],
+    [
+      "pdfAnnotatePy",
+      "doc_annotate",
+      () =>
+        pdfAnnotatePy("/in.pdf", "/out.pdf", [
+          {
+            kind: "rect",
+            page: 0,
+            x: 0,
+            y: 0,
+            w: 0.1,
+            h: 0.1,
+            color: "#000000",
+            fill: null,
+            strokeWidth: 2,
+          },
+        ]),
+    ],
     ["pdfTextPy", "doc_text", () => pdfTextPy("/in.pdf", "/out.txt")],
     ["pdfToWordPy", "doc_to_word", () => pdfToWordPy("/in.pdf", "/out.docx")],
     ["pdfMetadataGetPy", "doc_metadata get", () => pdfMetadataGetPy("/in.pdf")],
@@ -359,6 +481,8 @@ const EMPTY_EXCEPTION_DRIVER = `
 import contextlib, importlib.util, io, json, os, sys, tempfile, types
 
 PYTHON_DIR = sys.argv[1]
+# Scripts run from their own directory, so sibling modules (doc_place) import.
+sys.path.insert(0, PYTHON_DIR)
 
 pymupdf = types.ModuleType("pymupdf")
 pymupdf.set_messages = lambda **k: None
@@ -608,6 +732,7 @@ with tempfile.TemporaryDirectory() as scratch:
     redact_closed = []
 
     class RedactPage:
+        rotation = 0
         def __init__(self, fail_stage=None, text=""):
             self.fail_stage = fail_stage
             self._text = text
@@ -685,17 +810,20 @@ with tempfile.TemporaryDirectory() as scratch:
         "doc_redact.py",
         {"path": in_pdf, "out": out_pdf, "terms": ["secret"], "caseSensitive": True},
     )
-    check("doc_redact.py", code == 0 and json.loads(stdout) == {"found": 1, "verified": True} and redact_closed == ["doc", "check"], f"normal redact: {code} {stdout} {redact_closed}")
+    check("doc_redact.py", code == 0 and json.loads(stdout) == {"found": 1, "areas": 0, "verified": True} and redact_closed == ["doc", "check"], f"normal redact: {code} {stdout} {redact_closed}")
 
-    # 4. doc_sign.py (including early sys.exit(1) on out-of-range page/signature index, missing sig file, insert_image, and save)
+    # 4. doc_sign.py (including early coded exit on out-of-range page/signature index, missing sig file, insert_image, and save)
     sign_mod = load_script("doc_sign.py", "3765")
     sign_closed = []
 
     class SignPage:
+        rotation = 0
+        def set_rotation(self, _r):
+            pass
         def __init__(self, fail_stage=None):
             self.rect = types.SimpleNamespace(x0=0.0, y0=0.0, width=100.0, height=200.0)
             self.fail_stage = fail_stage
-        def insert_image(self, _rect, stream=None, keep_proportion=False):
+        def insert_image(self, _rect, stream=None, keep_proportion=False, rotate=0):
             if self.fail_stage == "insert_image":
                 raise RuntimeError("insert_image failed")
 
@@ -711,7 +839,7 @@ with tempfile.TemporaryDirectory() as scratch:
         def close(self):
             sign_closed.append(True)
 
-    # Out-of-range page index (sys.exit(1))
+    # Out-of-range page index (coded answer, exit 0)
     sign_closed.clear()
     fitz.open = lambda _p: SignDoc()
     code, stdout, _ = run_main(
@@ -724,10 +852,10 @@ with tempfile.TemporaryDirectory() as scratch:
             "placements": [{"sig": 0, "page": 5, "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}],
         },
     )
-    check("doc_sign.py", code == 1 and "page index 5 out of range" in json.loads(stdout)["error"], f"out-of-range page output: {code} {stdout}")
+    check("doc_sign.py", code == 0 and "page index 5 out of range" in json.loads(stdout)["error"] and json.loads(stdout).get("code") == "PAGE_OUT_OF_RANGE", f"out-of-range page output: {code} {stdout}")
     check("doc_sign.py", sign_closed == [True], f"leaked doc on out-of-range page index: {sign_closed}")
 
-    # Out-of-range signature index (sys.exit(1))
+    # Out-of-range signature index (coded answer, exit 0)
     sign_closed.clear()
     fitz.open = lambda _p: SignDoc()
     code, stdout, _ = run_main(
@@ -740,7 +868,7 @@ with tempfile.TemporaryDirectory() as scratch:
             "placements": [{"sig": 3, "page": 0, "x": 0.1, "y": 0.1, "w": 0.2, "h": 0.2}],
         },
     )
-    check("doc_sign.py", code == 1 and "signature index 3 out of range" in json.loads(stdout)["error"], f"out-of-range sig output: {code} {stdout}")
+    check("doc_sign.py", code == 0 and "signature index 3 out of range" in json.loads(stdout)["error"] and json.loads(stdout).get("code") == "INVALID_SETTINGS", f"out-of-range sig output: {code} {stdout}")
     check("doc_sign.py", sign_closed == [True], f"leaked doc on out-of-range sig index: {sign_closed}")
 
     # Missing signature file, insert_image failure, save failure
@@ -844,5 +972,131 @@ describe.skipIf(!hasPython)("PyMuPDF fitz.open handle cleanup (#3765)", () => {
       "doc_sign.py": [],
       "doc_text.py": [],
     });
+  });
+});
+
+const DOC_INPUT_CODE_DRIVER = `
+import contextlib, importlib.util, io, json, os, sys, tempfile, types
+
+PYTHON_DIR = sys.argv[1]
+sys.path.insert(0, PYTHON_DIR)
+
+pymupdf = types.ModuleType("pymupdf")
+pymupdf.set_messages = lambda **k: None
+sys.modules["pymupdf"] = pymupdf
+
+fitz = types.ModuleType("fitz")
+fitz.Rect = lambda *coords: coords
+fitz.TEXT_DEHYPHENATE = 1
+fitz.Font = lambda _name: types.SimpleNamespace(has_glyph=lambda _c: True)
+sys.modules["fitz"] = fitz
+
+class Shape:
+    def insert_textbox(self, *a, **k):
+        return -1.0
+    def commit(self):
+        pass
+
+class Page:
+    rotation = 0
+    def __init__(self):
+        self.rect = types.SimpleNamespace(x0=0.0, y0=0.0, width=200.0, height=200.0)
+    def new_shape(self):
+        return Shape()
+    def set_rotation(self, _rotation):
+        pass
+
+class Doc:
+    page_count = 2
+    def __getitem__(self, _index):
+        return Page()
+    def save(self, *a, **k):
+        pass
+    def close(self):
+        pass
+
+fitz.open = lambda _path: Doc()
+
+def load_script(filename, suffix):
+    script_path = os.path.join(PYTHON_DIR, filename)
+    spec = importlib.util.spec_from_file_location(f"{filename[:-3]}_{suffix}", script_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def run_main(mod, filename, payload):
+    sys.argv = [filename, json.dumps(payload)]
+    out_buf = io.StringIO()
+    exit_code = 0
+    try:
+        with contextlib.redirect_stdout(out_buf):
+            mod.main()
+    except SystemExit as exc:
+        exit_code = exc.code if isinstance(exc.code, int) else 1
+    return exit_code, json.loads(out_buf.getvalue().strip())
+
+rows = {}
+with tempfile.TemporaryDirectory() as scratch:
+    in_pdf = os.path.join(scratch, "in.pdf")
+    out_pdf = os.path.join(scratch, "out.pdf")
+    with open(in_pdf, "wb") as fh:
+        fh.write(b"%PDF-1.4")
+
+    redact = load_script("doc_redact.py", "input_codes")
+    rows["redact_page"] = run_main(redact, "doc_redact.py", {
+        "path": in_pdf, "out": out_pdf, "terms": [],
+        "areas": [{"page": 5, "x": 0, "y": 0, "w": 0.1, "h": 0.1}],
+        "caseSensitive": False,
+    })
+
+    annotate = load_script("doc_annotate.py", "input_codes")
+    rows["annotate_page"] = run_main(annotate, "doc_annotate.py", {
+        "input": in_pdf, "output": out_pdf,
+        "items": [{"kind": "rect", "page": 5, "x": 0, "y": 0, "w": 0.1, "h": 0.1}],
+    })
+    rows["annotate_fit"] = run_main(annotate, "doc_annotate.py", {
+        "input": in_pdf, "output": out_pdf,
+        "items": [{
+            "kind": "text", "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1,
+            "text": "x", "fontSize": 12, "font": "helv", "color": "#000000",
+        }],
+    })
+
+    sign = load_script("doc_sign.py", "input_codes")
+    rows["sign_page"] = run_main(sign, "doc_sign.py", {
+        "input": in_pdf, "output": out_pdf, "signatures": ["/unused.png"],
+        "placements": [{"sig": 0, "page": 5, "x": 0, "y": 0, "w": 0.1, "h": 0.1}],
+    })
+    rows["sign_sig"] = run_main(sign, "doc_sign.py", {
+        "input": in_pdf, "output": out_pdf, "signatures": ["/unused.png"],
+        "placements": [{"sig": 5, "page": 0, "x": 0, "y": 0, "w": 0.1, "h": 0.1}],
+    })
+
+print(json.dumps(rows))
+`;
+
+describe.skipIf(!hasPython)("PyMuPDF doc scripts emit input-error codes", () => {
+  it("codes out-of-range pages, an oversized text box and an out-of-range signature", () => {
+    const pythonDir = join(process.cwd(), "packages", "ai", "python");
+    const res = spawnSync(pythonBin as string, ["-c", DOC_INPUT_CODE_DRIVER, pythonDir], {
+      encoding: "utf8",
+      timeout: 30_000,
+    });
+    expect(res.status, res.stderr).toBe(0);
+    const rows = JSON.parse(res.stdout.trim()) as Record<
+      string,
+      [number, { error?: string; code?: string }]
+    >;
+    for (const key of ["redact_page", "annotate_page", "sign_page"]) {
+      expect(rows[key]?.[0], key).toBe(0);
+      expect(rows[key]?.[1].code, key).toBe("PAGE_OUT_OF_RANGE");
+    }
+    expect(rows.annotate_fit?.[0]).toBe(0);
+    expect(rows.annotate_fit?.[1]).toMatchObject({
+      code: "INVALID_SETTINGS",
+      error: "text does not fit in its box; make the box larger",
+    });
+    expect(rows.sign_sig?.[0]).toBe(0);
+    expect(rows.sign_sig?.[1]).toMatchObject({ code: "INVALID_SETTINGS" });
   });
 });

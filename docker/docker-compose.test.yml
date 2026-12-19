@@ -9,25 +9,38 @@ services:
       context: ..
       dockerfile: docker/Dockerfile.test
     container_name: SnapOtter-test-unit
+    # The nightly Docker Container E2E job builds this image once, loads it, and
+    # runs three shard containers against it with --no-build, so the tag here is
+    # the tag that job builds (docker/docker-compose.test.yml is the one place
+    # that names it). `pnpm test:docker` builds the same tag locally.
+    image: snapotter-test-unit:test
     # Functional gate: run the suite without --coverage. The lean test image
     # skips binary-gated tools (AI models need on-demand bundles, etc.), so it
     # cannot meet the host-calibrated coverage thresholds; coverage stays
     # enforced on host CI where every tool is present.
     #
     # Repo-audit specs are excluded: they audit the git checkout and dev host,
-    # not the running product. Dockerfile.test.dockerignore prunes *.md and
-    # .git, and /tmp is a noexec tmpfs, so in this image they can only report
-    # the build context's own stripping (missing DOCKERHUB.md / CONTRIBUTING.md
-    # / third-party notices, no `git ls-files`, a non-executable fake binary).
+    # not the running product. Dockerfile.test.dockerignore prunes .git and
+    # /tmp is a noexec tmpfs, so in this image they can only report the build
+    # context's own stripping (no `git ls-files`, a non-executable fake binary).
     # The lazy-chunk build check is out too: it production-builds apps/demo,
     # whose dependencies Dockerfile.test never installs.
     # Host CI runs all of them on every PR.
+    #
+    # Sharding: VITEST_SHARD=<index>/<count> runs one slice of the test files.
+    # The nightly Docker Container E2E job sets it to 1/3, 2/3 and 3/3 across
+    # three containers so the suite stops growing linearly in one serial run.
+    # `pnpm test:docker` leaves it unset, and vitest treats 1/1 as the single
+    # shard holding every file, so the local stack stays one serial container.
+    # VITEST_COST_PROFILE=docker makes vitest.config.ts's CostAwareSequencer
+    # partition with the container-measured weights instead of host CI weights.
     command:
       [
         "pnpm",
         "vitest",
         "run",
         "--reporter=verbose",
+        "--shard=${VITEST_SHARD:-1/1}",
         "--exclude",
         "**/tests/unit/infra/public-tool-counts.test.ts",
         "--exclude",
@@ -54,8 +67,8 @@ services:
         "--exclude",
         "**/tests/unit/scripts/node-test-suites.test.ts",
         # More repo-audit specs (#4921): the first four list tracked files or
-        # resolve the git dir, the last two read *.md files the dockerignore
-        # prunes. tests/unit/infra/docker-test-excludes.test.ts keeps the git
+        # resolve the git dir, the last two were excluded when the dockerignore
+        # still pruned root *.md files. tests/unit/infra/docker-test-excludes.test.ts keeps the git
         # and testcontainer cases on this list.
         "--exclude",
         "**/tests/unit/docs/no-em-dashes.test.ts",
@@ -67,11 +80,20 @@ services:
         "**/tests/unit/agent-hooks/hooks.test.mjs",
         "--exclude",
         "**/tests/unit/docs/aio-workspace-docs.test.ts",
+        # Resolves vitepress from apps/docs, which the lean test image never
+        # installs because Dockerfile.test does not copy apps/docs/package.json
+        # before pnpm install. Host CI runs this render test on every PR (#5499).
+        "--exclude",
+        "**/tests/unit/docs/env-anchors.test.ts",
         "--exclude",
         "**/tests/unit/infra/release-version-policy.test.ts",
         # Checks the desktop overlay scripts' executable bit with git ls-files.
         "--exclude",
         "**/tests/unit/docker/desktop-runtime-overlay.test.ts",
+        # Lists tracked files with git to prove every production Dockerfile
+        # COPY source exists in the checkout. The lean test image prunes .git.
+        "--exclude",
+        "**/tests/unit/infra/production-build-context.test.ts",
         # Starts its own Redis testcontainer, and there is no Docker socket in
         # this container. Host CI runs it.
         "--exclude",
@@ -104,13 +126,20 @@ services:
       # One vitest fork bounds peak memory on a 7GB CI runner; the 90-minute
       # job budget absorbs the slower serial run.
       - VITEST_MAX_FORKS=1
-      # Dockerfile.test bakes PyMuPDF, pikepdf and pdf2docx into /app/.venv.
-      # These turn a suite that can't find one into a failure, not a lane of
-      # silently skipped tests (#1610, #1612). Setting PYTHON_VENV_PATH here
-      # would point the suite away from that venv.
+      # Selects the container-measured weights in CostAwareSequencer so the
+      # shards balance by time, not just by file count. Host CI keeps host costs.
+      - VITEST_COST_PROFILE=docker
+      # Dockerfile.test bakes PyMuPDF, pikepdf, pdf2docx, WeasyPrint and the
+      # markdown module into /app/.venv, and installs pandoc. Each REQUIRE_*
+      # turns a suite that can't find its module into a failure, not a lane of
+      # silently skipped tests (#1610, #1612, #1174). Setting PYTHON_VENV_PATH
+      # here would point the suite away from that venv.
       - REQUIRE_PYTHON_FITZ=1
       - REQUIRE_PYTHON_PIKEPDF=1
       - REQUIRE_PYTHON_PDF2DOCX=1
+      - REQUIRE_PYTHON_WEASYPRINT=1
+      - REQUIRE_PYTHON_MARKDOWN=1
+      - REQUIRE_PYTHON_MSOFFCRYPTO=1
     # No tmpfs: the tools write multi-megapixel encodes and video transcodes to
     # WORKSPACE_PATH and /tmp, and a RAM-backed mount made that scratch count
     # against the 7GB runner alongside the app, Postgres, and Redis, which

@@ -1,8 +1,9 @@
 ---
 description: "Genereer ondertitelbestanden uit de audiotracks van video's met AI."
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 24377bd16df5
+i18n_output_hash: 9e05582dc003
+i18n_hash_version: 2
 ---
 
 # Auto Subtitles {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Notes {#notes}
 
-- Dit is een AI-hulpmiddel dat vereist dat de **transcription**-functiebundel is geïnstalleerd. Als de bundel niet is geïnstalleerd, geeft de API `501 Feature Not Installed` terug met instructies om deze via de admin-UI te installeren.
+- Dit is een AI-hulpmiddel dat vereist dat de **transcription**-functiebundel is geïnstalleerd. Als de bundel niet is geïnstalleerd, geeft de API `409 Feature Not Installed` terug met instructies om deze via de admin-UI te installeren.
 - De taaloptie `auto` gebruikt de ingebouwde taaldetectie van whisper. Het expliciet opgeven van de taal verbetert de nauwkeurigheid en snelheid.
 - SRT is het meest breed ondersteunde ondertitelformaat. VTT (WebVTT) is de standaard voor webvideospelers.
 - Voortgangsupdates zijn beschikbaar via SSE op `GET /api/v1/jobs/{jobId}/progress` totdat de taak is voltooid.

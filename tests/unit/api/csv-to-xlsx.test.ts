@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type ExcelJSType from "exceljs";
 import { describe, expect, it } from "vitest";
-import { rowsToXlsx } from "../../../apps/api/src/lib/csv-to-xlsx.js";
+import { rowsToXlsx, sheetsToXlsx } from "../../../apps/api/src/lib/csv-to-xlsx.js";
 
 const API_DIR = resolve(__dirname, "../../../apps/api");
 const HELPER = resolve(API_DIR, "src/lib/csv-to-xlsx.ts");
@@ -46,7 +46,6 @@ describe("rowsToXlsx", () => {
     expect(sheets).toHaveLength(1);
     expect(sheets[0].rowCount).toBe(0);
   });
-
   it("converts 200k rows inside a 256 MB heap", () => {
     // The in-memory Workbook needed several hundred MB of heap for this many rows
     // and died with "Reached heap limit"; the streaming writer stays far below it.
@@ -66,4 +65,29 @@ describe("rowsToXlsx", () => {
     expect(result.status).toBe(0);
     expect(Number(result.stdout)).toBeGreaterThan(1_000_000);
   }, 150_000);
+});
+
+describe("sheetsToXlsx", () => {
+  it("writes one worksheet per entry, in order, with the given names", async () => {
+    const sheets = await readSheet(
+      await sheetsToXlsx([
+        {
+          name: "Page 1 Table 1",
+          rows: [
+            ["id", "name"],
+            ["1", "Ada"],
+          ],
+        },
+        { name: "Page 1 Table 2", rows: [["total"], ["42"]] },
+        { name: "Page 2", rows: [["line one"]] },
+      ]),
+    );
+    expect(sheets.map((ws) => ws.name)).toEqual(["Page 1 Table 1", "Page 1 Table 2", "Page 2"]);
+    expect(sheets[1].getCell("A2").value).toBe("42");
+    expect(sheets[2].getCell("A1").value).toBe("line one");
+  });
+
+  it("refuses to build a workbook with no sheets", async () => {
+    await expect(sheetsToXlsx([])).rejects.toThrow(/at least one sheet/);
+  });
 });

@@ -1,8 +1,9 @@
 ---
 description: "Gesichter in Bildern per KI-Gesichtserkennung automatisch erkennen und weichzeichnen, für Datenschutz und DSGVO-konforme Anonymisierung."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: b1283a5f8b45
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 308c2064d90b
+i18n_hash_version: 2
 ---
 
 # Gesichter & PII weichzeichnen {#face-pii-blur}
@@ -15,7 +16,7 @@ Erkennt und zeichnet Gesichter in Bildern automatisch mithilfe KI-gestützter Ge
 
 **Verarbeitung:** Asynchron (gibt 202 zurück, `/api/v1/jobs/{jobId}/progress` per SSE nach dem Status abfragen)
 
-**Modellpaket:** `face-detection` (200-300 MB)
+**Modellpaket:** `face-detection` (30-60 MB)
 
 ## Parameter {#parameters}
 
@@ -89,7 +90,7 @@ Werden keine Gesichter gefunden, enthält das Ergebnis eine Warnung:
 
 ## Hinweise {#notes}
 
-- Erfordert die Installation des Modellpakets `face-detection` (200-300 MB).
+- Erfordert die Installation des Modellpakets `face-detection` (30-60 MB).
 - Das Ausgabeformat entspricht automatisch dem Eingabeformat.
 - Das Array `faces` enthält die Koordinaten des Begrenzungsrahmens (x, y, width, height) für jedes erkannte Gesicht.
 - Erhöhen Sie `sensitivity` (näher an 1.0), um mehr Gesichter zu erkennen, einschließlich teilweise verdeckter.

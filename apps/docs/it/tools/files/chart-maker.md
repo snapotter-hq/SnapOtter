@@ -1,8 +1,9 @@
 ---
 description: "Crea grafici a barre, a linee o a torta da dati CSV o JSON."
-i18n_source_hash: d3c39384457b
-i18n_provenance: human
-i18n_output_hash: f2f921e4fb62
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: d6cc7b6a770d
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- L'input deve essere un file `.csv` o `.json`. I file CSV dovrebbero avere una riga di intestazione con i nomi delle colonne.
-- La prima colonna viene usata come etichetta di categoria; la seconda colonna deve essere numerica e fornisce i valori dei dati. Vengono usate solo due colonne.
-- L'input JSON dovrebbe essere un array di oggetti `{label, value}`, oppure un oggetto semplice le cui chiavi diventano etichette e i cui valori diventano punti dati.
-- Massimo 100 punti dati. Tutti i valori devono essere maggiori o uguali a zero.
+- Carica un file `.csv` o `.json`. Il formato dei dati viene letto dal contenuto del file, quindi un file CSV chiamato `.json` viene comunque analizzato.
+- La colonna dei valori è la colonna più a destra che contiene numeri in più della metà delle sue righe. Una colonna all'estrema destra con valori negativi viene ignorata, perché i valori del grafico non possono essere negativi.
+- La colonna delle etichette è la colonna più a sinistra che non contiene numeri in più della metà delle sue righe.
+- Quando ogni colonna è numerica, la prima colonna viene usata per le etichette e l'ultima per i valori.
+- Una singola colonna di numeri viene rappresentata con le righe numerate 1, 2, 3.
+- La prima riga viene trattata come intestazione quando nessuna delle sue celle è un numero.
+- L'input JSON può essere un array di oggetti (`label` e `value` se presenti, altrimenti le colonne vengono rilevate come per il CSV), un oggetto da nome a numero, oppure un array racchiuso in una proprietà, come `{"data": [...]}`.
+- I numeri scritti per la visualizzazione, come `"1,200"` e `$40`, vengono letti come numeri.
+- Fino a 100 punti dati per impostazione predefinita, aumentabili con `MAX_CHART_DATA_POINTS` (0 rimuove il limite). Tutti i valori devono essere maggiori o uguali a zero.
 - L'output è sempre un'immagine PNG indipendentemente dal formato di input.

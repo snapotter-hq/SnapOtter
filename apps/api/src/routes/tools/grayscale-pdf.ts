@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { gsGrayscalePdf } from "@snapotter/doc-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({});
@@ -22,7 +23,10 @@ export function registerGrayscalePdf(app: FastifyInstance) {
 
       const outPath = join(ctx.scratchDir, `${base}_grayscale.pdf`);
       ctx.report(10, "Converting to grayscale");
-      await gsGrayscalePdf(inPath, outPath, { signal: ctx.signal });
+      await gsGrayscalePdf(inPath, outPath, {
+        timeoutMs: env.GS_TIMEOUT_S * 1000,
+        signal: ctx.signal,
+      });
       ctx.report(90, "Done");
 
       return {

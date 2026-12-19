@@ -1,8 +1,8 @@
 ---
 description: "Zarządzaj użytkownikami, wbudowanymi i niestandardowymi rolami, uprawnieniami, kluczami API, zespołami, sesjami i dziennikiem audytu w SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 6835c8975705
+i18n_output_hash: 30f8a5b83e8f
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Przy pierwszym uruchomieniu SnapOtter tworzy domyślne konto administratora. Dan
 
 Domyślny administrator jest zobowiązany do zmiany hasła przy pierwszym logowaniu.
 
+### Zasady haseł {#password-rules}
+
+Nowa instalacja akceptuje dowolne niepuste hasło do 1024 znaków. Administrator może dodać zasady w Settings > Security: minimalną długość oraz to, czy hasło musi zawierać wielką literę, małą literę, cyfrę lub znak specjalny. Zasady obowiązują za każdym razem, gdy ustawiane lub zmieniane jest hasło lokalne.
+
+Instalacje, które miały już użytkowników przed wersją 2.4.0, zachowują dotychczas egzekwowane zasady (co najmniej 8 znaków, z wielką literą, małą literą i cyfrą), a zasady zapisane przez administratora pozostają bez zmian.
+
 ### Dostawcy uwierzytelniania {#authentication-providers}
 
 Użytkownicy mogą uwierzytelniać się kilkoma metodami:
@@ -42,10 +48,10 @@ Użytkownicy mogą uwierzytelniać się kilkoma metodami:
 
 ### Wyłączanie uwierzytelniania {#disabling-authentication}
 
-Ustaw `AUTH_ENABLED=false`, aby całkowicie wyłączyć uwierzytelnianie. W tym trybie dla wszystkich żądań używany jest syntetyczny anonimowy użytkownik z rolą `admin`. Logowanie nie jest wymagane.
+Ustaw `AUTH_ENABLED=false`, aby całkowicie wyłączyć uwierzytelnianie. W tym trybie każde żądanie działa jako syntetyczny anonimowy użytkownik, którego rola pochodzi z `ANONYMOUS_ROLE` (domyślnie `admin`). Instancja bez logowania to jeden współdzielony użytkownik, więc gości nie da się odróżnić. Dla publicznej instancji użyj ograniczonej roli, takiej jak `user`: goście mogą uruchamiać narzędzia i śledzić własne uruchomienie w bieżącej karcie, ale współdzielona biblioteka plików, zapisane potoki, harmonogramy, klucze API, historia zadań i anulowanie zadań są ukryte, a ustawienia instancji podlegają uprawnieniom roli. Osoby potrzebujące zapisanych potoków, harmonogramów, kluczy API, historii zadań lub anulowania zadań powinny włączyć uwierzytelnianie. W obu przypadkach logowanie nie jest wymagane.
 
 ::: warning 
-Wyłączenie uwierzytelniania przyznaje pełny dostęp administratora każdemu, kto może dotrzeć do instancji. Używaj tego wyłącznie w zaufanych środowiskach.
+Pozostawienie `ANONYMOUS_ROLE` na `admin` przyznaje pełny dostęp administratora każdemu, kto może dotrzeć do instancji. Używaj tego tylko w zaufanej sieci. Ograniczona rola nadal dzieli jedną tożsamość, więc nie potrafi rozróżnić gości; dlatego te powierzchnie pozostają wyłączone.
 :::
 
 ## Wbudowane role {#built-in-roles}
@@ -254,7 +260,7 @@ Ustaw [`AUDIT_RETENTION_DAYS`](/pl/guide/configuration#env-audit-retention-days)
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Role |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Klucze API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Ustawienia |
-| `FILE_UPLOADED`, `FILE_DELETED` | Pliki |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Pliki |
 | `TOOL_EXECUTED` | Narzędzia (opcjonalne) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

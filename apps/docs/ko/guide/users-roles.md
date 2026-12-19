@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter에서 사용자, 기본 및 커스텀 역할, 권한, API 키, 팀, 세션, 감사 로그를 관리합니다."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: af42529b5f3a
+i18n_output_hash: 6cc73659f56b
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ SnapOtter는 기본 역할 3개, 세분화된 권한 17개, 그리고 선택적 
 
 기본 관리자는 첫 로그인 시 비밀번호를 변경해야 합니다.
 
+### 비밀번호 규칙 {#password-rules}
+
+새로 설치하면 비어 있지 않은 모든 비밀번호를 최대 1024자까지 허용합니다. 관리자는 Settings > Security에서 규칙을 추가할 수 있습니다. 최소 길이와, 비밀번호에 대문자, 소문자, 숫자, 특수 문자가 필요한지 여부입니다. 규칙은 로컬 비밀번호를 설정하거나 변경할 때마다 적용됩니다.
+
+2.4.0 이전에 이미 사용자가 있던 설치는 그동안 적용하던 규칙(8자 이상, 대문자, 소문자, 숫자 포함)을 유지하며, 관리자가 저장한 규칙도 그대로 유지됩니다.
+
 ### 인증 제공자 {#authentication-providers}
 
 사용자는 여러 방법으로 인증할 수 있습니다:
@@ -42,10 +48,10 @@ SnapOtter는 기본 역할 3개, 세분화된 권한 17개, 그리고 선택적 
 
 ### 인증 비활성화 {#disabling-authentication}
 
-인증을 완전히 비활성화하려면 `AUTH_ENABLED=false`을 설정하세요. 이 모드에서는 `admin` 역할을 가진 가상의 익명 사용자가 모든 요청에 사용됩니다. 로그인이 필요하지 않습니다.
+인증을 완전히 비활성화하려면 `AUTH_ENABLED=false`을 설정하세요. 이 모드에서는 모든 요청이 `ANONYMOUS_ROLE`(기본값 `admin`)에서 가져온 역할을 가진 가상의 익명 사용자로 실행됩니다. 로그인 없는 인스턴스는 하나의 공유 사용자이므로 방문자를 구분할 수 없습니다. 공개 인스턴스에는 `user` 같은 제한된 역할을 설정하세요. 방문자는 도구를 실행하고 현재 탭에서 자신의 실행을 추적할 수 있지만 공유 파일 라이브러리, 저장된 파이프라인, 일정, API 키, 작업 기록, 작업 취소는 보류되고 인스턴스 설정은 역할의 권한을 따릅니다. 저장된 파이프라인, 일정, API 키, 작업 기록 또는 작업 취소가 필요한 사람은 인증을 활성화해야 합니다. 두 경우 모두 로그인이 필요하지 않습니다.
 
 ::: warning 
-인증을 비활성화하면 인스턴스에 접근할 수 있는 누구에게나 전체 관리자 권한이 부여됩니다. 신뢰할 수 있는 환경에서만 사용하세요.
+`ANONYMOUS_ROLE`을 `admin`으로 두면 인스턴스에 접근할 수 있는 누구에게나 전체 관리자 권한이 부여됩니다. 신뢰할 수 있는 네트워크에서만 사용하세요. 제한된 역할도 하나의 ID를 공유하므로 방문자를 구분할 수 없습니다. 그래서 이러한 기능은 꺼진 상태로 유지됩니다.
 :::
 
 ## 기본 역할 {#built-in-roles}
@@ -254,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`, `FILE_DELETED` | Files |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

@@ -1,4 +1,9 @@
-import type { FeatureBundleState, Tool, TranslationKeys } from "@snapotter/shared";
+import {
+  type FeatureBundleState,
+  type FeatureInstallProgress,
+  sanitizeFeatureVersion,
+  type Tool,
+} from "@snapotter/shared";
 import {
   AlertTriangle,
   Clock,
@@ -15,31 +20,21 @@ import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { apiGet, failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
-import { bundleDescription, bundleName } from "@/lib/bundle-i18n";
+import {
+  bundleDescription,
+  bundleName,
+  isRemoteGateReason,
+  remoteOcrCompatibilityMessage,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { readyToolsForBundle } from "@/lib/bundle-install-handoff";
+import { formatTimeRemaining } from "@/lib/feature-eta";
 import { format, formatFileSize } from "@/lib/format";
 import { getToolName } from "@/lib/tool-i18n";
 import { useFeaturesStore } from "@/stores/features-store";
+import { useSettingsStore } from "@/stores/settings-store";
 
-export function formatTimeRemaining(ms: number, t: TranslationKeys, locale: string): string {
-  if (ms < 60000) return t.features.lessThanMinute;
-  const mins = Math.round(ms / 60000);
-
-  let rule = "other";
-  try {
-    rule = new Intl.PluralRules(locale).select(mins);
-  } catch (err) {
-    // If the locale is invalid or unsupported, fallback to default 'other' behavior
-    console.error(`Invalid locale for PluralRules: ${locale}`, err);
-  }
-
-  if (rule === "one" && t.features.oneMinuteLeft) return format(t.features.oneMinuteLeft, { mins });
-  if (rule === "two" && t.features.minutesLeftTwo)
-    return format(t.features.minutesLeftTwo, { mins });
-  if (rule === "few" && t.features.minutesLeftFew)
-    return format(t.features.minutesLeftFew, { mins });
-  return format(t.features.minutesLeft, { mins });
-}
+export { formatTimeRemaining } from "@/lib/feature-eta";
 
 export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = {}) {
   const { t } = useTranslation();
@@ -52,7 +47,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     queued,
     canceling,
     installAllActive,
-    startTimes,
+    downloadEtaMs,
     installBundle,
     uninstallBundle,
     cancelInstall,
@@ -61,9 +56,16 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     resetEnvironment,
     resetError,
     resetVenvKept,
+    canReseedVenv,
   } = useFeaturesStore();
+  const aiToolsDisabled = useSettingsStore((s) => s.settings.disableAiTools === "true");
   const [diskUsage, setDiskUsage] = useState<number | null>(null);
-  const installableBundles = bundles.filter((bundle) => bundle.compatibility !== "incompatible");
+  const installableBundles = bundles.filter(
+    (bundle) =>
+      bundle.compatibility !== "incompatible" &&
+      !bundle.pendingPublication &&
+      !isRemoteGateReason(bundle.compatibilityReason),
+  );
 
   const loadDiskUsage = useCallback(async () => {
     try {
@@ -73,9 +75,10 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
   }, []);
 
   useEffect(() => {
-    fetch();
-    loadDiskUsage();
-  }, [fetch, loadDiskUsage]);
+    if (aiToolsDisabled) return;
+    void fetch();
+    void loadDiskUsage();
+  }, [aiToolsDisabled, fetch, loadDiskUsage]);
 
   const prevInstallingKeys = useRef(new Set(Object.keys(installing)));
   useEffect(() => {
@@ -88,6 +91,19 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
     }
     prevInstallingKeys.current = currentKeys;
   }, [installing, loadDiskUsage]);
+
+  if (aiToolsDisabled) {
+    return (
+      <div className="space-y-5">
+        <div>
+          <h3 className="text-lg font-semibold text-foreground">{t.settings.aiFeatures.title}</h3>
+          <p role="status" className="text-sm text-muted-foreground mt-1">
+            {t.settings.aiFeatures.disabledByEnv}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -128,7 +144,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
             isInstalling={!!installing[bundle.id]}
             isQueued={queued.includes(bundle.id)}
             isCanceling={canceling.includes(bundle.id)}
-            startTime={startTimes[bundle.id] ?? null}
+            etaMs={downloadEtaMs(bundle.id)}
             readyTools={readyToolsForBundle(bundle.id, bundles)}
             onNavigate={onNavigate}
           />
@@ -152,6 +168,7 @@ export function AiFeaturesSection({ onNavigate }: { onNavigate?: () => void } = 
         onReset={resetEnvironment}
         error={resetError}
         venvKept={resetVenvKept}
+        canReseedVenv={canReseedVenv}
         onResetDone={loadDiskUsage}
       />
     </div>
@@ -162,11 +179,13 @@ function ResetEnvironmentSection({
   onReset,
   error,
   venvKept,
+  canReseedVenv,
   onResetDone,
 }: {
   onReset: () => Promise<void>;
   error: string | null;
   venvKept: boolean;
+  canReseedVenv: boolean;
   onResetDone: () => void;
 }) {
   const { t } = useTranslation();
@@ -193,7 +212,9 @@ function ResetEnvironmentSection({
             {t.settings.aiFeatures.resetTitle}
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {t.settings.aiFeatures.resetDescription}
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetDescription
+              : t.settings.aiFeatures.resetDescriptionPartial}
           </p>
         </div>
       </div>
@@ -216,7 +237,11 @@ function ResetEnvironmentSection({
 
       {confirming && (
         <div className="space-y-2">
-          <p className="text-xs text-destructive">{t.settings.aiFeatures.resetConfirmMessage}</p>
+          <p className="text-xs text-destructive">
+            {canReseedVenv
+              ? t.settings.aiFeatures.resetConfirmMessage
+              : t.settings.aiFeatures.resetConfirmMessagePartial}
+          </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -437,11 +462,6 @@ function ImportBundleSection({ onImported }: { onImported: () => void }) {
   );
 }
 
-interface BundleProgress {
-  percent: number;
-  stage: string;
-}
-
 function BundleCard({
   bundle,
   progress,
@@ -453,12 +473,12 @@ function BundleCard({
   isInstalling,
   isQueued,
   isCanceling,
-  startTime,
+  etaMs,
   readyTools,
   onNavigate,
 }: {
   bundle: FeatureBundleState;
-  progress: BundleProgress | null;
+  progress: FeatureInstallProgress | null;
   error: string | null;
   onInstall: () => void;
   onUninstall: () => void;
@@ -467,7 +487,7 @@ function BundleCard({
   isInstalling: boolean;
   isQueued: boolean;
   isCanceling: boolean;
-  startTime: number | null;
+  etaMs: number | null;
   readyTools: Tool[];
   onNavigate?: () => void;
 }) {
@@ -475,32 +495,75 @@ function BundleCard({
   const [confirming, setConfirming] = useState(false);
   const incompatible = bundle.compatibility === "incompatible";
   const cpuUnsupported = incompatible && bundle.compatibilityReason === "cpu-no-avx";
+  const remoteOcrReason = incompatible
+    ? remoteOcrCompatibilityMessage(t, bundle.compatibilityReason)
+    : null;
+  const remoteGateReason = isRemoteGateReason(bundle.compatibilityReason)
+    ? bundle.compatibilityReason
+    : null;
+  const remoteGateMessage = remoteGateReason
+    ? remoteWorkerGateMessage(t, remoteGateReason, bundle)
+    : null;
+  const pendingPublication = bundle.pendingPublication === true;
   const cpuReasonId = `bundle-${bundle.id}-cpu-reason`;
-  const displayedError = error ?? bundle.error;
+  const remoteOcrReasonId = `bundle-${bundle.id}-remote-ocr-reason`;
+  const remoteGateReasonId = `bundle-${bundle.id}-remote-gate-reason`;
+  const pendingReasonId = `bundle-${bundle.id}-pending-reason`;
+  const disabledReasonIds =
+    [
+      cpuUnsupported ? cpuReasonId : null,
+      remoteOcrReason ? remoteOcrReasonId : null,
+      remoteGateMessage ? remoteGateReasonId : null,
+      pendingPublication ? pendingReasonId : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
+  const displayedError = error ?? (remoteGateReason ? null : bundle.error);
   const [messageIndex, setMessageIndex] = useState(() =>
     Math.floor(Math.random() * t.features.progressMessages.length),
   );
-  const [now, setNow] = useState(Date.now());
   const status = isQueued ? "queued" : isInstalling ? "installing" : bundle.status;
   const cancelable = status === "queued" || status === "installing";
+  const remoteInstalledVersion = sanitizeFeatureVersion(bundle.remoteInstalledVersion) ?? null;
+  const localInstalledVersion = sanitizeFeatureVersion(bundle.localInstalledVersion) ?? null;
+  const servesFromWorker = bundle.remoteInstalled ?? remoteInstalledVersion !== null;
+  // A local install that cannot run has no version but is still there to
+  // repair or remove (#6522). Older responses omit both fields, so only a
+  // known absence hides local actions.
+  const showLocalControls = bundle.localInstallPresent ?? bundle.localInstalledVersion !== null;
+  // A non-OCR bundle can also lack a version while its install is fine, so the
+  // broken-local-copy line is keyed on OCR (#6534). It explains the local
+  // controls, which only sit on an installed card.
+  const localOcrCopyUnusable =
+    status === "installed" &&
+    bundle.id === "ocr" &&
+    bundle.localInstallPresent === true &&
+    localInstalledVersion === null;
+  const localUninstallLabel = servesFromWorker
+    ? t.settings.aiFeatures.uninstallLocal
+    : t.settings.aiFeatures.uninstall;
+
+  useEffect(() => {
+    if (!showLocalControls || (status !== "installed" && status !== "error")) {
+      setConfirming(false);
+    }
+  }, [showLocalControls, status]);
 
   useEffect(() => {
     if (!isInstalling) return;
     const interval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % t.features.progressMessages.length);
-      setNow(Date.now());
     }, 3000);
     return () => clearInterval(interval);
   }, [isInstalling, t]);
 
-  const eta = (() => {
-    if (!progress || !startTime || progress.percent <= 2) return null;
-    const elapsed = now - startTime;
-    const rate = progress.percent / elapsed;
-    if (rate <= 0) return null;
-    const remaining = (100 - progress.percent) / rate;
-    return formatTimeRemaining(remaining, t, locale);
-  })();
+  // The stage text is the only real information once the download ends; a
+  // parked stage percent cannot be extrapolated into a time (#1050).
+  const progressLine =
+    progress?.bytes !== undefined
+      ? t.features.progressMessages[messageIndex]
+      : progress?.stage || t.features.progressMessages[messageIndex];
+  const eta = etaMs === null ? null : formatTimeRemaining(etaMs, t, locale);
 
   return (
     <div className="rounded-lg border border-border p-4">
@@ -517,9 +580,46 @@ function BundleCard({
               : ""}
             )
           </p>
+          {servesFromWorker && status !== "installed" && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {t.settings.aiFeatures.installedOnWorker}
+            </p>
+          )}
+          {remoteInstalledVersion !== null && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {format(t.settings.aiFeatures.workerVersion, { version: remoteInstalledVersion })}
+            </p>
+          )}
+          {localInstalledVersion !== null && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {format(t.settings.aiFeatures.localVersion, { version: localInstalledVersion })}
+            </p>
+          )}
+          {localOcrCopyUnusable && (
+            <p className="text-xs text-muted-foreground mt-1">
+              {bundle.localInstallBlocked === true
+                ? t.settings.aiFeatures.localCopyUnusableBlocked
+                : t.settings.aiFeatures.localCopyUnusable}
+            </p>
+          )}
           {cpuUnsupported && (
             <p id={cpuReasonId} className="text-xs text-muted-foreground mt-1">
               {t.errors.codes.FEATURE_CPU_UNSUPPORTED}
+            </p>
+          )}
+          {remoteOcrReason && (
+            <p id={remoteOcrReasonId} className="text-xs text-muted-foreground mt-1">
+              {remoteOcrReason}
+            </p>
+          )}
+          {remoteGateMessage && (
+            <p id={remoteGateReasonId} className="text-xs text-muted-foreground mt-1">
+              {remoteGateMessage}
+            </p>
+          )}
+          {pendingPublication && (
+            <p id={pendingReasonId} className="text-xs text-muted-foreground mt-1">
+              {t.settings.aiFeatures.notPublished}
             </p>
           )}
         </div>
@@ -529,7 +629,9 @@ function BundleCard({
               <>
                 <span className="bg-green-500 rounded-full h-2 w-2" />
                 <span className="text-xs text-muted-foreground">
-                  {t.settings.aiFeatures.installed}
+                  {servesFromWorker
+                    ? t.settings.aiFeatures.installedOnWorker
+                    : t.settings.aiFeatures.installed}
                 </span>
               </>
             )}
@@ -558,59 +660,72 @@ function BundleCard({
             {(status === "error" || displayedError) && (
               <>
                 <span className="bg-destructive rounded-full h-2 w-2" />
-                <span className="text-xs text-destructive truncate max-w-[120px]">
-                  {displayedError}
-                </span>
+                {displayedError && (
+                  <span className="text-xs text-destructive truncate max-w-[120px]">
+                    {displayedError}
+                  </span>
+                )}
               </>
             )}
           </div>
 
-          {status === "not_installed" && !displayedError && cpuUnsupported && (
-            <button
-              type="button"
-              disabled
-              aria-describedby={cpuReasonId}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium opacity-50 cursor-not-allowed"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.settings.aiFeatures.install}
-            </button>
-          )}
-          {status === "not_installed" && !displayedError && !incompatible && (
-            <button
-              type="button"
-              onClick={onInstall}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {t.settings.aiFeatures.install}
-            </button>
-          )}
-          {status === "installed" && !confirming && (
+          {status === "not_installed" &&
+            !displayedError &&
+            (cpuUnsupported || remoteOcrReason || remoteGateMessage || pendingPublication) && (
+              <button
+                type="button"
+                disabled
+                aria-describedby={disabledReasonIds}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium opacity-50 cursor-not-allowed"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.settings.aiFeatures.install}
+              </button>
+            )}
+          {status === "not_installed" &&
+            !displayedError &&
+            !incompatible &&
+            !remoteGateMessage &&
+            !pendingPublication && (
+              <button
+                type="button"
+                onClick={onInstall}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {t.settings.aiFeatures.install}
+              </button>
+            )}
+          {status === "installed" && !confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               {/* Repair reinstalls, and the server refuses that install here,
-                  so it would only leave the bundle uninstalled (#4680). */}
-              {!cpuUnsupported && (
-                <button
-                  type="button"
-                  onClick={onReinstall}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  {t.settings.aiFeatures.repair}
-                </button>
-              )}
+                  so it would only leave the bundle uninstalled (#4680, #6522). */}
+              {!cpuUnsupported &&
+                !remoteGateReason &&
+                !pendingPublication &&
+                bundle.localInstallBlocked !== true && (
+                  <button
+                    type="button"
+                    onClick={onReinstall}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted transition-colors"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    {servesFromWorker
+                      ? t.settings.aiFeatures.repairLocal
+                      : t.settings.aiFeatures.repair}
+                  </button>
+                )}
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                {t.settings.aiFeatures.uninstall}
+                {localUninstallLabel}
               </button>
             </div>
           )}
-          {status === "installed" && confirming && (
+          {(status === "installed" || status === "error") && confirming && showLocalControls && (
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -660,7 +775,11 @@ function BundleCard({
           {(status === "error" || displayedError) &&
             !isInstalling &&
             !isQueued &&
-            !incompatible && (
+            !confirming &&
+            !incompatible &&
+            !remoteGateReason &&
+            !pendingPublication &&
+            bundle.localInstallBlocked !== true && (
               <button
                 type="button"
                 onClick={onInstall}
@@ -670,6 +789,16 @@ function BundleCard({
                 {t.common.retry}
               </button>
             )}
+          {status === "error" && !confirming && showLocalControls && (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-sm text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              {localUninstallLabel}
+            </button>
+          )}
         </div>
       </div>
       {status === "installed" && readyTools.length > 0 && (
@@ -684,9 +813,7 @@ function BundleCard({
             />
           </div>
           <div className="flex items-center justify-between">
-            <p className="text-xs text-muted-foreground italic">
-              {t.features.progressMessages[messageIndex]}
-            </p>
+            <p className="text-xs text-muted-foreground italic">{progressLine}</p>
             {eta && <p className="text-xs text-muted-foreground shrink-0 ms-2">{eta}</p>}
           </div>
         </div>

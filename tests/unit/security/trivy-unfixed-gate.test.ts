@@ -119,9 +119,11 @@ describe("trivy unfixed gate", () => {
       .map((line) => line.replace(/#.*$/, "").trim())
       .filter(Boolean);
 
-    expect(ids.length).toBeGreaterThan(0);
+    // Empty is valid: nothing has been allowed since arm64 left Debian 12. The
+    // gate still has to load the file, so run it against the committed copy too.
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(id).toMatch(/^(?:CVE|GHSA|PYSEC|DLA|DSA|TEMP|OSV)-[\w.-]+$/);
+    expect(run(report([]), allowFile).status).toBe(0);
   });
 
   it("is wired into both release scan jobs", () => {

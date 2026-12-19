@@ -5,7 +5,6 @@
 // crop, menu bar, rulers/guides, options bar.
 // Console-error instrumented via qa-helpers.ts.
 
-import path from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { instrument, isClean, issuesSummary, type PageIssues } from "./qa-helpers";
 
@@ -19,7 +18,7 @@ async function gotoEditor(page: Page): Promise<PageIssues> {
   return issues;
 }
 
-async function createNewDocument(page: Page, width = 1920, height = 1080): Promise<void> {
+async function createNewDocument(page: Page, _width = 1920, _height = 1080): Promise<void> {
   const newDocBtn = page.getByText("New Document");
   if (await newDocBtn.isVisible().catch(() => false)) {
     await newDocBtn.click();
@@ -27,10 +26,6 @@ async function createNewDocument(page: Page, width = 1920, height = 1080): Promi
     await page.locator('button:has-text("Create")').click();
     await page.waitForTimeout(2000);
   }
-}
-
-async function waitForCanvas(page: Page): Promise<void> {
-  await page.locator("canvas").first().waitFor({ state: "visible", timeout: 10_000 });
 }
 
 async function selectTool(page: Page, toolName: string): Promise<void> {
@@ -156,14 +151,14 @@ test.describe("Editor Layers", () => {
     const layersPanel = page.locator("[data-testid='layers-panel']");
     await expect(layersPanel).toBeVisible();
     await expect(layersPanel.getByText("Layer 1")).toBeVisible();
-    const layerRows = layersPanel.locator("[role='option']");
+    const layerRows = layersPanel.locator("[data-layer-id]");
     await expect(layerRows).toHaveCount(1);
   });
 
   test("add layer creates new layer", async ({ page }) => {
     await page.locator("[data-testid='add-layer-btn']").click();
     await page.waitForTimeout(300);
-    const layerRows = page.locator("[data-testid='layers-panel'] [role='option']");
+    const layerRows = page.locator("[data-testid='layers-panel'] [data-layer-id]");
     await expect(layerRows).toHaveCount(2);
   });
 
@@ -178,7 +173,7 @@ test.describe("Editor Layers", () => {
   });
 
   test("eye icon toggles visibility", async ({ page }) => {
-    const layerRow = page.locator("[data-testid='layers-panel'] [role='option']").first();
+    const layerRow = page.locator("[data-testid='layers-panel'] [data-layer-id]").first();
     const hideBtn = layerRow.locator("button[aria-label='Hide layer']");
     await expect(hideBtn).toBeVisible();
     await hideBtn.click();
@@ -190,7 +185,7 @@ test.describe("Editor Layers", () => {
   });
 
   test("lock icon toggles lock state", async ({ page }) => {
-    const layerRow = page.locator("[data-testid='layers-panel'] [role='option']").first();
+    const layerRow = page.locator("[data-testid='layers-panel'] [data-layer-id]").first();
     await layerRow.locator("button[aria-label='Lock layer']").click();
     await page.waitForTimeout(300);
     await expect(layerRow.locator("button[aria-label='Unlock layer']")).toBeVisible();
@@ -217,7 +212,7 @@ test.describe("Editor Layers", () => {
 
   test("double-click layer name enters rename mode", async ({ page }) => {
     const nameBtn = page
-      .locator("[data-testid='layers-panel'] [role='option']")
+      .locator("[data-testid='layers-panel'] [data-layer-id]")
       .first()
       .locator("button")
       .filter({ hasText: "Layer 1" });
@@ -286,7 +281,7 @@ test.describe("Editor Drawing Tools", () => {
   });
 
   test("brush tool activates and draws", async ({ page }) => {
-    const issues = instrument(page);
+    instrument(page);
     await selectTool(page, "brush");
     await expect(page.locator("[data-tool='brush']")).toHaveAttribute("data-tool-active", "true");
 
@@ -1067,7 +1062,8 @@ test.describe("Editor Autosave", () => {
       localStorage.getItem("snapotter-editor-autosave"),
     );
     expect(autosaveData).not.toBeNull();
-    const parsed = JSON.parse(autosaveData!);
+    if (!autosaveData) throw new Error("editor autosave data is missing");
+    const parsed = JSON.parse(autosaveData);
     expect(parsed.version).toBe(1);
     expect(parsed.timestamp).toBeGreaterThan(0);
     expect(parsed.state.canvasSize.width).toBeGreaterThan(0);

@@ -9,6 +9,40 @@ const FOCUSABLE_SELECTOR = [
   "[tabindex]:not([tabindex='-1'])",
 ].join(", ");
 
+// Every active trap registers while it is mounted. A confirm opened inside
+// Settings renders inside the mobile layout trap, and both used to answer the
+// same Tab. Only the innermost trap may now, so a nested dialog owns the keys
+// and the layout behind it stays inert (#5686).
+const activeTraps = new Set<HTMLElement>();
+
+function isTopmost(container: HTMLElement): boolean {
+  for (const other of activeTraps) {
+    if (other !== container && container.contains(other)) return false;
+  }
+  return true;
+}
+
+function getTabbableElements(container: HTMLElement): HTMLElement[] {
+  const focusable = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.closest("[aria-hidden='true']"),
+  );
+
+  // Native Tab stops once per radio group, on the checked radio (or the first
+  // when nothing is checked). Owning Tab means mirroring that, or the trap
+  // would walk every radio in the group.
+  const radioToKeep = new Map<string, HTMLElement>();
+  for (const el of focusable) {
+    if (!(el instanceof HTMLInputElement) || el.type !== "radio" || !el.name) continue;
+    if (!radioToKeep.has(el.name) || el.checked) radioToKeep.set(el.name, el);
+  }
+  return focusable.filter((el) => {
+    if (el instanceof HTMLInputElement && el.type === "radio" && el.name) {
+      return radioToKeep.get(el.name) === el;
+    }
+    return true;
+  });
+}
+
 export function useFocusTrap(containerRef: React.RefObject<HTMLElement | null>, active: boolean) {
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -17,43 +51,38 @@ export function useFocusTrap(containerRef: React.RefObject<HTMLElement | null>, 
 
     returnFocusRef.current = document.activeElement as HTMLElement;
     const container = containerRef.current;
-
-    const getFocusableElements = () =>
-      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (el) => !el.closest("[aria-hidden='true']"),
-      );
+    activeTraps.add(container);
 
     const focusFirst = () => {
-      const elements = getFocusableElements();
+      if (!isTopmost(container)) return;
+      const elements = getTabbableElements(container);
       if (elements.length > 0) {
         elements[0].focus();
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || !isTopmost(container)) return;
 
-      const elements = getFocusableElements();
+      const elements = getTabbableElements(container);
       if (elements.length === 0) return;
 
-      const first = elements[0];
-      const last = elements[elements.length - 1];
-
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      // Move focus ourselves instead of trusting the browser's default. With a
+      // dialog laid over another one, the native destination can fall through
+      // to the controls behind it (#5686).
+      e.preventDefault();
+      const index = elements.indexOf(document.activeElement as HTMLElement);
+      if (index === -1) {
+        (e.shiftKey ? elements[elements.length - 1] : elements[0]).focus();
+        return;
       }
+      const step = e.shiftKey ? -1 : 1;
+      elements[(index + step + elements.length) % elements.length].focus();
     };
 
     const observer = new MutationObserver(() => {
-      const elements = getFocusableElements();
+      if (!isTopmost(container)) return;
+      const elements = getTabbableElements(container);
       if (elements.length > 0 && !container.contains(document.activeElement)) {
         elements[0].focus();
       }
@@ -65,6 +94,7 @@ export function useFocusTrap(containerRef: React.RefObject<HTMLElement | null>, 
     requestAnimationFrame(focusFirst);
 
     return () => {
+      activeTraps.delete(container);
       container.removeEventListener("keydown", handleKeyDown);
       observer.disconnect();
       if (returnFocusRef.current?.isConnected) {

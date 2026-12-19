@@ -105,6 +105,26 @@ export const FEEDBACK_DISCOVERY_SOURCE_VALUES = [
 ] as const;
 export type FeedbackDiscoverySource = (typeof FEEDBACK_DISCOVERY_SOURCE_VALUES)[number];
 
+/** Which feedback prompt variant was shown, shared so the client event shape
+ * and the UI cannot drift. */
+export const FEEDBACK_PROMPT_VARIANT_VALUES = [
+  "nav-v1",
+  "inline-v1",
+  "failed-button-v1",
+  "settings-card-v1",
+  "search-empty-v1",
+  "search-results-v1",
+  // onboarding-overlay-v1 was the blocking full-screen version. It is retained
+  // so historical events stay typed; the live prompt is the non-blocking card.
+  "onboarding-overlay-v1",
+  "onboarding-card-v1",
+] as const;
+export type FeedbackPromptVariant = (typeof FEEDBACK_PROMPT_VARIANT_VALUES)[number];
+
+/** How a feedback prompt was dismissed without submitting. */
+export const FEEDBACK_DISMISS_KIND_VALUES = ["close", "dont_ask_again", "snooze"] as const;
+export type FeedbackDismissKind = (typeof FEEDBACK_DISMISS_KIND_VALUES)[number];
+
 export const FEEDBACK_IMPORTANT_AREA_VALUES = [
   "images",
   "pdf_docs",

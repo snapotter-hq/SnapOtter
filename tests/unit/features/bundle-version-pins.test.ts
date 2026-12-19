@@ -27,7 +27,7 @@ const SHARED_PINS = [
 
 // faster-whisper 1.2.1 calls av.open(metadata_errors=...), which av 19 removed.
 // Unpinned, an amd64 rebuild (Python 3.12) took av 19.0.2 and transcription
-// failed on every file; arm64 (Python 3.11) can't install av 19 at all.
+// failed on every file. arm64 also ran Python 3.11 then, which av 19 doesn't support.
 const TRANSCRIPTION_PINS = ["av==18.0.0", "ctranslate2==4.8.1", "faster-whisper==1.2.1"];
 
 describe("bundle version pins", () => {

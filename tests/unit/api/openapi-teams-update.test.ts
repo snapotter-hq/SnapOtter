@@ -213,7 +213,8 @@ describe("PUT /api/v1/teams/:id in the REST guide (#2006, #3338)", () => {
       const loaded = await docsAdapter.load(locale);
       const entry = loaded.get("api/rest.md");
       expect(entry).toBeDefined();
-      expect(entry?.provenance).toBe("human");
+      // A --refresh-stale batch stamps a re-translated page `machine` (#6080).
+      expect(["human", "machine"]).toContain(entry?.provenance);
       expect(entry?.sourceHash).toBe(expectedRestDocSourceHash);
       expect(entry?.outputHash).toBe(hash(entry?.text ?? ""));
       expect(entry?.stale).toBe(false);

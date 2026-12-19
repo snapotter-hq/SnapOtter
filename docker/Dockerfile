@@ -31,10 +31,11 @@ RUN go mod download all && go mod verify && \
 # packages.redis.io build killed redis-server AND redis-cli on 16 KiB hosts
 # (Asahi Linux, some Apple-silicon VMs) and 64 KiB hosts (aarch64 RHEL), hanging
 # the container in the redis-ready probe (#734). The official images are no help
-# either: redis:8-bookworm is frozen on 8.4.0, and redis:8-trixie needs glibc
-# 2.38 against this base's 2.36. Page flags follow Debian's jemalloc rules, the
-# same ones docker-library/redis copies: 4 KiB on x86, which is always 4 KiB
-# paged, and 64 KiB elsewhere so one arm64 binary covers 4/16/64 KiB kernels.
+# either: redis:8-bookworm is frozen on 8.4.0, and redis:8-trixie needed glibc
+# 2.38 back when the arm64 runtime was Debian 12 (2.36). Page flags follow
+# Debian's jemalloc rules, the same ones docker-library/redis copies: 4 KiB on
+# x86, which is always 4 KiB paged, and 64 KiB elsewhere so one arm64 binary
+# covers 4/16/64 KiB kernels.
 # Tarball pinned and checksum-verified against the upstream release asset.
 # Deliberately no --platform=$BUILDPLATFORM, unlike the frontend builder above:
 # these binaries ship inside the runtime image, so they must be built for
@@ -42,6 +43,11 @@ RUN go mod download all && go mod verify && \
 # redis-server in the image, which fails the same way #734 did.
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS redis-builder
 ARG REDIS_VERSION=8.10.1
+# The local deb carries Ubuntu's redis epoch so Trivy compares 8.10.1 above the
+# 7.0.15 fixes in the 24.04 tracker. Without it every already-patched CVE would
+# look unfixed and fail the release gate. Revision is ours, not Debian's.
+ARG REDIS_DEB_EPOCH=5
+ARG REDIS_DEB_REVISION=1
 RUN set -eux; \
     for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $((i * 15)); done; \
     apt-get install -y --no-install-recommends ca-certificates gcc g++ libc6-dev make; \
@@ -77,6 +83,31 @@ RUN set -eux; \
     test -x /usr/local/bin/redis-server; \
     test -x /usr/local/bin/redis-cli
 
+# Package the verified binaries into a local deb. A bare COPY left Trivy with
+# no package database to read, so the embedded Redis had no CVE findings
+# (#5878). The package name and Source match Ubuntu's so the tracker lookup
+# lands on the redis source package; no maintainer scripts run redis-server.
+RUN set -eux; \
+    redisDebArch="$(dpkg --print-architecture)"; \
+    install -d /tmp/redis-deb/DEBIAN /tmp/redis-deb/usr/local/bin; \
+    cp /usr/local/bin/redis-server /usr/local/bin/redis-cli /tmp/redis-deb/usr/local/bin/; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-aof; \
+    ln -s redis-server /tmp/redis-deb/usr/local/bin/redis-check-rdb; \
+    printf '%s\n' \
+      "Package: redis-server" \
+      "Source: redis" \
+      "Version: ${REDIS_DEB_EPOCH}:${REDIS_VERSION}-${REDIS_DEB_REVISION}" \
+      "Architecture: ${redisDebArch}" \
+      "Maintainer: SnapOtter <snapotter.hq@gmail.com>" \
+      "Section: database" \
+      "Priority: optional" \
+      "Description: Embedded Redis server built from the upstream release" \
+      " Redis from the source build the image has shipped since #734. The" \
+      " package exists so dpkg, syft and Trivy can see the version." \
+      > /tmp/redis-deb/DEBIAN/control; \
+    dpkg-deb --build --root-owner-group /tmp/redis-deb /tmp/redis.deb; \
+    dpkg-deb --info /tmp/redis.deb
+
 # ============================================
 # Stage 1: Build the frontend (Vite + React)
 # ============================================
@@ -101,6 +132,8 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
+COPY packages/enterprise/package.json packages/enterprise/tsconfig.json ./packages/enterprise/
 
 # pnpm patchedDependencies (package.json) needs the patch files present before
 # install, or `pnpm install` aborts with ENOENT on the patch.
@@ -131,10 +164,10 @@ RUN SNAPOTTER_POSTHOG_PROJECT_ID="${SNAPOTTER_POSTHOG_PROJECT_ID}" \
     SNAPOTTER_SENTRY_DSN_WEB="${SNAPOTTER_SENTRY_DSN_WEB}" \
     node scripts/bake-analytics.mjs ${SNAPOTTER_ANALYTICS}
 
-# Build only the web frontend (API runs from TS source via tsx). When a
-# SENTRY_AUTH_TOKEN build secret is supplied (the published image build does),
-# the Sentry Vite plugin uploads source maps for SENTRY_RELEASE; without it the
-# plugin is a no-op and no maps are emitted.
+# Build the web frontend first so API/engine changes keep the Vite build cached.
+# When a SENTRY_AUTH_TOKEN build secret is supplied (the published image build
+# does), the Sentry Vite plugin uploads source maps for SENTRY_RELEASE; without
+# it the plugin is a no-op and no maps are emitted.
 ARG SENTRY_RELEASE=
 RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
     --mount=type=secret,id=sentry_auth_token,required=false \
@@ -142,6 +175,18 @@ RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
     SENTRY_RELEASE="${SENTRY_RELEASE}" \
     VITE_SENTRY_RELEASE="${SENTRY_RELEASE}" \
     pnpm --filter @snapotter/web build
+
+# Compile workspace packages and bundle @snapotter/api with esbuild so
+# production runs compact pre-bundled JS under Node instead of tsx (#2707, #4805).
+COPY scripts/bundle-api.mjs ./scripts/
+COPY packages/image-engine/src ./packages/image-engine/src
+COPY packages/media-engine/src ./packages/media-engine/src
+COPY packages/doc-engine/src ./packages/doc-engine/src
+COPY packages/ai/src ./packages/ai/src
+COPY packages/enterprise/src ./packages/enterprise/src
+COPY apps/api/src ./apps/api/src
+RUN --mount=type=cache,id=turbo-cache,target=/app/.turbo \
+    pnpm --filter @snapotter/api... build
 
 # ============================================
 # Stage 2: Build caire (content-aware resize)
@@ -217,7 +262,7 @@ RUN set -e; \
 # files with multiple auxiliary images (depth maps, HDR gain maps).
 # Build libheif >= 1.19 from source for the fix (GitHub #183).
 # Base images match production to avoid shared-library ABI mismatches.
-FROM debian:bookworm@sha256:813017f3d62be4b5891a7acca6a01bdcd4b8513daa81b1ab99d3a50385b26931 AS libheif-base-arm64
+FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 AS libheif-base-arm64
 FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 AS libheif-base-amd64
 
 ARG TARGETARCH
@@ -233,9 +278,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # libde265 is the HEVC decoder libheif hands every .heic and .heif upload to, so
 # attacker-controlled bitstreams reach it directly through heif-dec (decodeHeic in
-# apps/api/src/lib/heic-converter.ts). Debian 12 ships 1.0.11, which the tracker
-# marks vulnerable to twelve unfixed advisories, mostly heap overflows, and
-# trixie's 1.0.15 is still vulnerable to most of them. Upstream cleared them in
+# apps/api/src/lib/heic-converter.ts). Debian 12's 1.0.11 is marked vulnerable
+# to twelve unfixed advisories, mostly heap overflows, and the 1.0.15 line that
+# trixie and Ubuntu 24.04 (the runtime base on both arches) package is still
+# marked vulnerable to most of them in Debian's tracker. Upstream cleared them in
 # the 1.1.x line, so build that from source into the same prefix as libheif and
 # let LD_LIBRARY_PATH shadow the distro copy. Built BEFORE libheif so libheif
 # links this one rather than the distro headers.
@@ -284,7 +330,8 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # five unfixed advisories with no backport planned: CVE-2026-20884,
 # CVE-2026-24450 and CVE-2026-24660 (arbitrary code execution, CVSS 9.8) plus
 # CVE-2026-20889 and CVE-2026-21413. Trixie's 0.21.4 is still marked vulnerable,
-# so a base bump would not clear them; upstream fixed the set in 0.22.1.
+# so a base bump would not clear them, and Ubuntu 24.04 (the runtime base on
+# both arches) packages the 0.21 line too; upstream fixed the set in 0.22.1.
 # dcraw_emu is the first-choice decoder for user-supplied camera RAW uploads
 # (decodeRaw in apps/api/src/lib/format-decoders.ts), which puts attacker bytes
 # straight into LibRaw, so both architectures build the fixed line from source
@@ -318,15 +365,18 @@ RUN curl --fail --location --silent --show-error --retry 3 \
 # Stage 3: Platform-specific base images
 # Pin tags to a stable upstream series; release digests provide artifact provenance.
 # ============================================
-FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS base-linux-arm64
-# CUDA base must match the remaining GPU AI bundles' torch/onnxruntime wheels
-# (cu126) and the libcublas-12-6 install below. It also sets the NVIDIA_REQUIRE_CUDA
-# driver gate enforced by nvidia-container-toolkit at container start: a 12.6 base
-# needs driver R560+, vs 12.9 which needs R575+ and fails to start on common
-# production drivers (e.g. 570.x / CUDA 12.8). Keep this at 12.6.x.
-FROM nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04@sha256:8aef630a54bc5c5146ae5ce68e6af5caa3df0fb690bb91544175c91f307e4356 AS base-linux-amd64
+FROM ubuntu:24.04@sha256:786a8b558f7be160c6c8c4a54f9a57274f3b4fb1491cf65146521ae77ff1dc54 AS base-linux-arm64
+# CUDA base must match the GPU AI bundles' torch/onnxruntime wheels (cu128) and
+# the libcublas-12-8 install below. CUDA 12.8 is the first toolkit whose cuBLAS
+# and cuFFT ship Blackwell (sm_100/sm_120) kernels, and PyTorch's 2.7.0+cu128
+# wheels carry sm_120 SASS. This also sets NVIDIA_REQUIRE_CUDA, the driver gate
+# nvidia-container-toolkit enforces at container start: the 12.8 GA toolkit
+# ships with driver R570.26 and Blackwell needs R570+ regardless, while a 12.9
+# base raises the floor to R575 and fails to start on common 570.x production
+# drivers. Keep this at 12.8.x; dependabot blocks 12.9+.
+FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc AS base-linux-amd64
 
-# Node.js donor: provides Node binaries for the CUDA amd64 image without
+# Node.js donor: provides Node binaries for both Ubuntu runtime images without
 # relying on NodeSource apt repos or Ubuntu mirrors (which are flaky on CI).
 FROM node:22.23.4-bookworm@sha256:7702d8aa4d5910871692af4480eb3ba86f23047a6417a44d857d06c95d060d3f AS node-bins
 
@@ -353,8 +403,9 @@ ENV SNAPOTTER_OFFICIAL_CONTAINER=${SNAPOTTER_OFFICIAL_CONTAINER}
 # browser installation so pnpm is not part of the production runtime surface.
 ENV COREPACK_HOME=/usr/local/share/corepack
 
-# Install Node.js on amd64 by copying from the official node image.
-# This avoids flaky Ubuntu/NodeSource apt mirrors that frequently fail on CI.
+# Install Node.js by copying it from the official node image. Both arches run on
+# a base with no Node (CUDA Ubuntu on amd64, plain Ubuntu on arm64), and this
+# avoids flaky Ubuntu/NodeSource apt mirrors that frequently fail on CI.
 COPY --from=node-bins /usr/local/bin/node /usr/local/bin/
 COPY --from=node-bins /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -sf ../lib/node_modules/corepack/dist/corepack.js /usr/local/bin/corepack && \
@@ -367,6 +418,10 @@ RUN corepack enable && corepack prepare pnpm@9.15.4 --activate && \
 # Fontconfig alias that maps Aptos to Carlito (#4879). It sits in conf.d before
 # fontconfig is installed so the apt layer's fc-match guard below can check it.
 COPY docker/fontconfig/35-snapotter-aptos.conf /etc/fonts/conf.d/
+
+# Shared with CI and the test image: the EXR coder and libx265 probes, fallback
+# order and bounded installs live in one script (#4191).
+COPY scripts/install-image-codecs.sh /usr/local/bin/install-image-codecs.sh
 
 # System dependencies (all platforms)
 # Split into runtime deps and build deps to minimize final image size.
@@ -412,21 +467,10 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Cambria | grep -q Caladea \
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
-    && if apt-cache show libmagickcore-6.q16-7-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-7-extra; \
-       elif apt-cache show libmagickcore-6.q16-6-extra >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libmagickcore-6.q16-6-extra; \
-       else \
-         echo "No supported ImageMagick EXR coder package found" >&2; exit 1; \
-       fi \
-    && convert -list format | grep -Eq '^[[:space:]]*EXR([*[:space:]]|$)' \
-    && if apt-cache show libx265-199 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-199; \
-       elif apt-cache show libx265-209 >/dev/null 2>&1; then \
-         timeout -k 30 300 apt-get install -y --no-install-recommends libx265-209; \
-       fi \
-    && if apt-cache show libcublas-12-6 >/dev/null 2>&1; then \
-         apt-get install -y --no-install-recommends libcublas-12-6; \
+    && install-image-codecs.sh all \
+    && if ! dpkg -s libcublas-12-8 >/dev/null 2>&1 \
+          && apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
+         apt-get install -y --no-install-recommends libcublas-12-8; \
        fi \
     && case "$TARGETARCH" in \
          amd64) PANDOC_ARCH=amd64; PANDOC_SHA256=d502599878eb29af3ae5f0cb5d559134df96534125d452c7a0674a5bad2c5ecf ;; \
@@ -473,16 +517,23 @@ RUN install -d /usr/share/postgresql-common/pgdg \
 # to drag in. Nothing here executes redis-server: PR #519 removed the one step
 # that did, because a cross-build emulates it and jemalloc is what falls over.
 #
-# Being a source build rather than a deb has two costs worth knowing. Redis
-# carries no package metadata now, so it drops out of the syft SBOM and Trivy's
-# package findings, and Dependabot only bumps FROM digests, never REDIS_VERSION.
-# Nothing will tell us the embedded Redis is stale; that needs a bump (#961).
-COPY --from=redis-builder /usr/local/bin/redis-server /usr/local/bin/redis-cli /usr/local/bin/
-# redis-server dispatches on argv[0], so these cost a symlink each. --appendonly
-# is on, and a truncated AOF makes redis-server tell the operator to run
-# redis-check-aof; the apt package used to supply it. COPY would deref them.
-RUN ln -s redis-server /usr/local/bin/redis-check-aof \
-    && ln -s redis-server /usr/local/bin/redis-check-rdb
+# The redis-builder stage packs the same verified binaries into a local deb,
+# and this stage installs it instead of copying them. The deb is the whole
+# point of #5878: dpkg now owns /usr/local/bin/redis-server and redis-cli, so
+# syft reads them from the package database and Trivy matches them against
+# Ubuntu's redis advisories. A bare binary has no data source in Trivy, so the
+# previous COPY left Redis out of the CVE report entirely. The version carries
+# Ubuntu's epoch, so the pin sorts above the distro's patched 7.0.15 builds and
+# only real findings survive.
+#
+# The release workflow asserts the SBOM names this package at the pin, so a
+# syft or packaging change cannot drop it silently (#5834). The archive SBOM
+# has no Redis entry because the archive ships no Redis. Dependabot only bumps
+# FROM digests, never REDIS_VERSION, so the scheduled Embedded Redis Freshness
+# workflow stays the drift alarm (#961); a bump changes the ARG, the checksum
+# literal above, and the deb version together.
+COPY --from=redis-builder /tmp/redis.deb /tmp/redis.deb
+RUN dpkg -i /tmp/redis.deb && rm -f /tmp/redis.deb
 
 # s6-overlay supervises the embedded service tree (postgres + redis + app).
 # Pinned and checksum-verified against repository-controlled literal hashes.
@@ -556,7 +607,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     python3 -m venv /opt/venv && \
     SITE_PACKAGES=$(/opt/venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])') && \
     /opt/venv/bin/pip install --upgrade "pip==26.1.2" && \
-    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==78.1.1" "jaraco.context==6.1.0" && \
+    /opt/venv/bin/pip install --upgrade "wheel==0.47.0" "setuptools==83.0.0" "jaraco.context==6.1.0" && \
     /opt/venv/bin/pip install \
         Pillow==13.0.0 \
         numpy==1.26.4 \
@@ -566,7 +617,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         PyMuPDF==1.27.2.3 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
-        markdown==3.10.2 && \
+        markdown==3.10.2 \
+        msoffcrypto-tool==6.1.0 && \
     # Trivy scans setuptools' vendored dist-info metadata, so replace the
     # vulnerable vendored copies with the fixed packages pinned above.
     rm -rf "$SITE_PACKAGES/setuptools/_vendor/wheel" \
@@ -582,8 +634,14 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 # Stamp the venv so the entrypoint can detect base-package upgrades.
 # If the frozen package list changes, the hash changes, and containers
-# with a stale /data/ai/venv will get a fresh copy on next start.
-RUN /opt/venv/bin/pip freeze | sha256sum | cut -d' ' -f1 > /opt/venv/.venv-version
+# with a stale /data/ai/venv will get a fresh copy on next start, which
+# resets /data/ai/installed.json and asks the user to reinstall every AI
+# bundle. Bundle a pin bump with another venv change when possible (#1019). The
+# interpreter's major.minor is hashed too: identical pins on a new Python
+# (arm64 went from 3.11 to 3.12) freeze the same, and a copy built for the old
+# interpreter would otherwise be kept even though it can no longer run.
+RUN { /opt/venv/bin/python -c 'import sys; print("python=%d.%d" % sys.version_info[:2])' \
+      && /opt/venv/bin/pip freeze; } | sha256sum | cut -d' ' -f1 > /opt/venv/.venv-version
 
 # On-demand AI feature installer and manifest
 COPY docker/feature-manifest.json /app/docker/feature-manifest.json
@@ -616,6 +674,7 @@ COPY packages/image-engine/package.json packages/image-engine/tsconfig.json ./pa
 COPY packages/media-engine/package.json packages/media-engine/tsconfig.json ./packages/media-engine/
 COPY packages/doc-engine/package.json packages/doc-engine/tsconfig.json ./packages/doc-engine/
 COPY packages/ai/package.json packages/ai/tsconfig.json ./packages/ai/
+COPY packages/cli/package.json packages/cli/tsconfig.json ./packages/cli/
 # packages/enterprise is required for ALL commercial features (license validation,
 # SAML/SCIM/MFA gates, S3 storage, OTel tracing gate, GDPR/audit/SIEM routes).
 # Without it, apps/api's `@snapotter/enterprise: workspace:*` link dangles and every
@@ -696,12 +755,25 @@ RUN apt-get purge -y --auto-remove \
     # (libgomp1, liblcms2-2) with it. Re-assert the decoder still runs.
     && dcraw_emu 2>&1 | grep -q 'dcraw emulator'
 
-# Copy source code for API (tsx runs TS directly - no build step needed)
+# Copy compiled API and workspace packages from builder (production runs node
+# --conditions=snapotter-prod against dist/, avoiding tsx/esbuild at runtime, #2707).
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+COPY --from=builder /app/packages/image-engine/dist ./packages/image-engine/dist
+COPY --from=builder /app/packages/media-engine/dist ./packages/media-engine/dist
+COPY --from=builder /app/packages/doc-engine/dist ./packages/doc-engine/dist
+COPY --from=builder /app/packages/ai/dist ./packages/ai/dist
+COPY --from=builder /app/packages/enterprise/dist ./packages/enterprise/dist
+
+# Copy source code for API and workspace packages (used by verify-ocr-runtime.sh).
 COPY apps/api/src ./apps/api/src
 # Offline recovery CLI (see apps/api/src/scripts/admin-recovery.ts). pnpm is not in
 # the runtime image, so this wraps the direct tsx invocation.
 COPY docker/snapotter-admin /usr/local/bin/snapotter-admin
 RUN chmod +x /usr/local/bin/snapotter-admin
+# Unattended AI bundle preload CLI (see apps/api/src/scripts/preload-features.ts).
+COPY docker/snapotter-features /usr/local/bin/snapotter-features
+RUN chmod +x /usr/local/bin/snapotter-features
 COPY apps/api/drizzle ./apps/api/drizzle
 COPY apps/api/static ./apps/api/static
 
@@ -742,6 +814,8 @@ ENV PORT=1349 \
     DEFAULT_THEME=light \
     DEFAULT_LOCALE=en \
     DEFAULT_TOOL_VIEW=sidebar \
+    DISABLED_TOOLS= \
+    DISABLE_AI_TOOLS=false \
     FILE_MAX_AGE_HOURS=72 \
     CLEANUP_INTERVAL_MINUTES=60 \
     MAX_UPLOAD_SIZE_MB=0 \
@@ -760,9 +834,11 @@ ENV PORT=1349 \
     MAX_PIPELINE_STEPS=20 \
     MAX_CANVAS_PIXELS=0 \
     MAX_SVG_SIZE_MB=50 \
+    MAX_LOGO_SIZE_KB=2048 \
     MAX_SPLIT_GRID=100 \
     MAX_PDF_PAGES=0 \
     SESSION_DURATION_HOURS=168 \
+    ANONYMOUS_ROLE=admin \
     LOGIN_ATTEMPT_LIMIT=30 \
     LOG_LEVEL=info \
     LOG_DIR=/data/logs \
@@ -834,12 +910,18 @@ WORKDIR /app/apps/api
 
 EXPOSE 1349
 
+# An AI worker (SNAPOTTER_ROLE=ai-worker or a remote_server.py command, #6352)
+# serves remote_server.py instead of the API. The entrypoint records the mode and
+# bound port in AI_WORKER_STATE_FILE so the probe follows the command's --port
+# flag; without a record (a non-root container that could not write /run) it
+# falls back to the environment variables.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=3 \
-    CMD curl -sf --max-time 5 "http://localhost:${PORT:-1349}/api/v1/health" || exit 1
+    CMD . /usr/local/bin/embedded-lib.sh && \
+        curl -sf --max-time 5 "$(ai_worker_healthcheck_url)" || exit 1
 
 # entrypoint.sh runs as PID 1 and re-execs the right init: `tini` for external
 # mode (zombie reaping + signal forwarding for the gosu-dropped app, same end
 # state as before), or s6-overlay's /init as PID 1 for embedded mode (which
 # s6-overlay-suexec requires).
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["./node_modules/.bin/tsx", "--import", "./src/tracing.ts", "--import", "./src/instrument.ts", "src/index.ts"]
+CMD ["node", "--conditions=snapotter-prod", "--enable-source-maps", "--import", "./dist/tracing.js", "--import", "./dist/instrument.js", "dist/index.js"]

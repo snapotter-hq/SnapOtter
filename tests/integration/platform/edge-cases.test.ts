@@ -293,7 +293,9 @@ describe("Settings field edge cases", () => {
     expect(res.statusCode).toBe(400);
     const json = JSON.parse(res.body);
     expect(json.error).toBe("Invalid settings");
-    expect(json.details).toContain("At least one of width, height, or percentage is required");
+    expect(json.details).toContain(
+      "At least one of width, height, percentage, or preset is required",
+    );
   });
 
   it("rejects resize with 400 when settings is an empty JSON object", async () => {
@@ -314,7 +316,9 @@ describe("Settings field edge cases", () => {
     expect(res.statusCode).toBe(400);
     const json = JSON.parse(res.body);
     expect(json.error).toBe("Invalid settings");
-    expect(json.details).toContain("At least one of width, height, or percentage is required");
+    expect(json.details).toContain(
+      "At least one of width, height, percentage, or preset is required",
+    );
   });
 
   it("populates default settings when no settings field is provided", async () => {
@@ -817,7 +821,9 @@ describe("Settings with extreme values", () => {
     expect(res.statusCode).toBe(400);
     const json = JSON.parse(res.body);
     expect(json.error).toBe("Invalid settings");
-    expect(json.details).toContain("At least one of width, height, or percentage is required");
+    expect(json.details).toContain(
+      "At least one of width, height, percentage, or preset is required",
+    );
   });
 
   it("handles settings with very large JSON string (100KB)", async () => {

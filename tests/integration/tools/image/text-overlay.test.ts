@@ -379,9 +379,9 @@ describe("text-overlay", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  // ── Rejects text exceeding max length ────────────────────────────
+  // ── Text past the old 500-character cap ───────────────────────────
 
-  it("rejects text exceeding max length (>500 chars)", async () => {
+  it("accepts text past the old 500-character cap", async () => {
     const longText = "B".repeat(501);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -395,7 +395,7 @@ describe("text-overlay", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
   // ── WebP input ───────────────────────────────────────────────────
@@ -951,9 +951,9 @@ describe("text-overlay", () => {
     expect(json.downloadUrl).toBeDefined();
   });
 
-  // ── Text at max length (500 chars) ─────────────────────────────
+  // ── Text at 500 chars ───────────────────────────────────────────
 
-  it("accepts text at exactly max length (500 chars)", async () => {
+  it("accepts text at 500 chars", async () => {
     const maxText = "X".repeat(500);
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
@@ -1163,5 +1163,38 @@ describe("text-overlay", () => {
       body,
     });
     expect(res.statusCode).toBe(400);
+  });
+
+  it("renders a 10000-char caption at fontSize 24 deterministically within Cairo bounds (#6227)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
+      {
+        name: "settings",
+        content: JSON.stringify({ text: "B".repeat(10000), fontSize: 24 }),
+      },
+    ]);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/text-overlay",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+    expect(res.statusCode, res.body).toBe(200);
+  });
+
+  it("renders deterministic horizontal bounds for a known caption (#6227)", async () => {
+    const out = await overlayDownload({
+      text: "B".repeat(10),
+      fontSize: 24,
+      shadow: false,
+      wrap: false,
+      position: "center",
+    });
+    const { cols } = await changedColumns(out);
+    // Liberation Sans 24 renders 10 'B's at 158px wide, centred on a 200px canvas (left = 21).
+    expect(cols[0]).toBeGreaterThanOrEqual(21);
+    expect(cols[0]).toBeLessThanOrEqual(22);
+    expect(cols.at(-1)).toBeGreaterThanOrEqual(177);
+    expect(cols.at(-1)).toBeLessThanOrEqual(179);
   });
 });

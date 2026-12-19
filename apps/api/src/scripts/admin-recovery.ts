@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { DEFAULT_PASSWORD_MIN_LENGTH } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
 import { env } from "../config.js";
@@ -658,6 +659,9 @@ export async function runRecoveryMain(argv: string[]): Promise<void> {
 // Run only when executed directly (tsx/node), not when imported by tests.
 // Set process.exitCode and let the process end naturally after the pool drains,
 // rather than process.exit(), so a piped confirmation line is never truncated.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   void runRecoveryMain(process.argv.slice(2));
 }

@@ -1,11 +1,41 @@
-import { TOOLS } from "@snapotter/shared";
 import { useCallback, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { isApplePlatform } from "@/lib/platform";
+import { routeOf } from "@/lib/tool-route";
+import { useCommandPaletteStore } from "@/stores/command-palette-store";
 import { useTheme } from "./use-theme";
 
-/** A tool's section-prefixed page route (e.g. "/image/resize"), or "/" if unknown. */
-const routeOf = (id: string): string => TOOLS.find((t) => t.id === id)?.route ?? "/";
+/**
+ * Fired on window when "?" asks for the shortcuts list. The layout that owns
+ * the Help dialog listens and calls preventDefault() to say it opened it, so a
+ * page with no Help dialog lets the key through untouched.
+ */
+export const OPEN_HELP_EVENT = "snapotter:open-help";
+
+/** Process the loaded file. Hints on screen read these, so they name the bound key. */
+export const PROCESS_SHORTCUT = "mod+enter";
+/** Download the result. */
+export const DOWNLOAD_SHORTCUT = "mod+s";
+
+/** The key that opens the Help dialog. Shift is folded into the key by the layout. */
+export const HELP_SHORTCUT = "?";
+
+/** Is focus somewhere that a typed "?" belongs to: a field or editable content? */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return (
+    target.isContentEditable ||
+    target.closest('[contenteditable]:not([contenteditable="false"])') !== null
+  );
+}
+
+/** Opens the Help dialog if a layout on this page owns one. Returns whether it did. */
+function requestHelp(): boolean {
+  const event = new Event(OPEN_HELP_EVENT, { cancelable: true });
+  return !window.dispatchEvent(event);
+}
 
 interface ShortcutDef {
   /** Keys: "mod" = Cmd on Mac, Ctrl on others. Plus key names separated by "+" */
@@ -54,17 +84,19 @@ export function useKeyboardShortcuts() {
   const { toggleTheme } = useTheme();
 
   const focusSearchBar = useCallback(() => {
-    const searchInput = document.querySelector<HTMLInputElement>(
-      '[data-search-input], input[placeholder*="Search"]',
-    );
+    // The palette is already the search surface; Cmd+K should not pull focus
+    // back to a box behind its overlay.
+    if (useCommandPaletteStore.getState().open) return;
+    const searchInput = document.querySelector<HTMLInputElement>("[data-search-input]");
     if (searchInput) {
       searchInput.focus();
       searchInput.select();
-    } else {
-      // Navigate to home with focus param so the search input gets focused on mount
-      navigate("/?focus=search");
+      return;
     }
-  }, [navigate]);
+    // No inline search box on this page: open the palette over it instead of
+    // navigating to the home page and losing the work in progress (#5442).
+    useCommandPaletteStore.getState().openPalette();
+  }, []);
 
   const triggerProcess = useCallback(() => {
     // Try submitting a form inside the settings panel first
@@ -94,8 +126,8 @@ export function useKeyboardShortcuts() {
       { keys: "mod+k", description: "Focus search bar", action: focusSearchBar },
       { keys: "mod+/", description: "Go to tools", action: () => navigate("/") },
       { keys: "mod+shift+d", description: "Toggle theme", action: toggleTheme },
-      { keys: "mod+enter", description: "Process file", action: triggerProcess },
-      { keys: "mod+s", description: "Download result", action: triggerDownload },
+      { keys: PROCESS_SHORTCUT, description: "Process file", action: triggerProcess },
+      { keys: DOWNLOAD_SHORTCUT, description: "Download result", action: triggerDownload },
       { keys: "mod+alt+1", description: "Go to Resize", action: () => navigate(routeOf("resize")) },
       { keys: "mod+alt+2", description: "Go to Crop", action: () => navigate(routeOf("crop")) },
       {
@@ -131,9 +163,23 @@ export function useKeyboardShortcuts() {
     ];
 
     // Shortcuts that should work even when focused on an input/textarea
-    const inputSafeKeys = new Set(["mod+k", "mod+s", "mod+enter"]);
+    const inputSafeKeys = new Set(["mod+k", DOWNLOAD_SHORTCUT, PROCESS_SHORTCUT]);
 
     function handler(e: KeyboardEvent) {
+      if (
+        e.key === HELP_SHORTCUT &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.isComposing &&
+        !isTypingTarget(e.target) &&
+        requestHelp()
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
       // Don't intercept when typing in inputs/textareas (except input-safe shortcuts)
       const tag = (e.target as HTMLElement)?.tagName;
       const isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -175,4 +221,22 @@ export function formatShortcut(keys: string, mac: boolean = isApplePlatform()): 
       return k.trim().toUpperCase();
     })
     .join(mac ? "" : "+");
+}
+
+/**
+ * The same shortcut in the `aria-keyshortcuts` form (`Control+S`, `Meta+Enter`),
+ * so assistive tech announces the key that the handler listens for.
+ */
+export function ariaKeyShortcuts(keys: string, mac: boolean = isApplePlatform()): string {
+  return keys
+    .split("+")
+    .map((k) => {
+      const lk = k.trim().toLowerCase();
+      if (lk === "mod") return mac ? "Meta" : "Control";
+      if (lk === "shift") return "Shift";
+      if (lk === "alt") return "Alt";
+      if (lk === "enter") return "Enter";
+      return k.trim().length === 1 ? k.trim().toUpperCase() : k.trim();
+    })
+    .join("+");
 }

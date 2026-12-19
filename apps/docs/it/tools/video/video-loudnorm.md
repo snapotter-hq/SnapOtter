@@ -1,13 +1,13 @@
 ---
-description: "Normalizza il volume audio del video allo standard broadcast."
-i18n_source_hash: c7a53b5faf1b
+description: "Normalizza il volume audio del video a un obiettivo di streaming di -16 LUFS."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: abb116be018e
+i18n_output_hash: 578967474fda
 ---
 
 # Normalizza Audio del Video {#normalize-audio}
 
-Normalizza il volume audio del video allo standard di loudness broadcast EBU R128.
+Normalizza il volume audio del video a -16 LUFS, un obiettivo per streaming e podcast, con misurazione della loudness EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Accetta dati form multipart con un file video. Questo strumento non ha impostazi
 
 ## Parameters {#parameters}
 
-Questo strumento non ha parametri. Applica la normalizzazione di loudness EBU R128 alla traccia audio.
+Questo strumento non ha parametri. Applica la normalizzazione di loudness EBU R128 a -16 LUFS alla traccia audio.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- Usa il filtro `loudnorm` di FFmpeg puntando a -16 LUFS di loudness integrata con true peak di -1.5 dBTP e un intervallo di loudness di 11 LU (standard broadcast EBU R128).
+- Usa il filtro `loudnorm` di FFmpeg puntando a -16 LUFS di loudness integrata con true peak di -1.5 dBTP e un intervallo di loudness di 11 LU. EBU R128 è la misurazione della loudness; -16 LUFS è un obiettivo per streaming e podcast.
 - La frequenza di campionamento dell'audio sorgente viene conservata nell'output.
 - Se il video non ha una traccia audio, la richiesta restituisce un errore 400.

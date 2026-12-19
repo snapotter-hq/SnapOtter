@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 安全加固指南。容器安全、网络隔离、Docker 密钥、Kubernetes 部署以及合规产物。"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 7cf42ecf4ce4
+i18n_output_hash: 3f6c77315dfb
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ SnapOtter 完全在你的基础设施上处理文件。它可以发送匿名且�
 
 ## 容器加固 {#container-hardening}
 
-标准的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 和 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose 文件是权威来源。不要将简化的示例复制到生产环境中；请部署你验证过的发布标签中的文件。
+标准的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 和 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose 文件是权威来源。不要将简化的示例复制到生产环境中；请部署你验证过的发布标签中的文件。
 
 两个堆栈都应用了以下控制：
 
@@ -242,7 +242,7 @@ sha256sum backup/snapotter-*.tar.gz > backup/SHA256SUMS
 下载发布主体清单，并验证它是否由发布工作流证明：
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ gh attestation verify snapotter-v2.3.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-镜像 SBOM 和扫描结果反映的是该发布所发布的、特定于架构的确切镜像。归档 SBOM 和扫描结果则单独描述预构建归档。部署后安装的 AI 模型捆绑包不包含在这些 SBOM 中，因为它们是在运行时下载的。
+镜像 SBOM 和扫描结果反映的是该发布所发布的、特定于架构的确切镜像。归档 SBOM 和扫描结果则单独描述预构建归档。部署后安装的 AI 模型捆绑包不包含在这些 SBOM 中，因为它们是在运行时下载的。内置 Redis 从源码构建，因此会出现在镜像 SBOM 中，但不会出现在 Trivy 报告中。定时运行的 Embedded Redis Freshness workflow 会将固定的版本与上游比较，作为版本漂移警报。
 :::

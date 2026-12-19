@@ -5,7 +5,6 @@ import { expect, test } from "@playwright/test";
 // is sent to PostHog or Sentry, and tool functionality is unaffected.
 
 const FIXTURES_DIR = path.join(process.cwd(), "tests", "fixtures", "image", "valid");
-// biome-ignore lint/suspicious/noUndeclaredEnvVars: e2e test env var
 const BASE_URL = process.env.API_URL ?? "http://localhost:1349";
 
 const ANALYTICS_DOMAINS = [

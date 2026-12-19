@@ -1,10 +1,11 @@
-import { dirname, join } from "node:path";
+import { stat } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { SafeError, ToolInputError } from "@snapotter/shared";
 import sharp from "sharp";
 import { type ProgressCallback, toSidecarError } from "./bridge.js";
 import { runOcrRuntime } from "./ocr-runtime-dispatcher.js";
 import { runAdaptiveTesseract, type TesseractLanguage } from "./tesseract.js";
-import { preparePdfOcrPages, runTesseractPdf } from "./tesseract-pdf.js";
+import { MAX_SEARCHABLE_PDF_BYTES, preparePdfOcrPages, runTesseractPdf } from "./tesseract-pdf.js";
 
 export type OcrQuality = "fast" | "balanced" | "best";
 export const FAST_KOREAN_UNSUPPORTED_REASON =
@@ -40,6 +41,13 @@ export interface OcrOptions {
   quality?: OcrQuality;
   language?: string;
   enhance?: boolean;
+  /**
+   * Largest input in pixels. Omitted keeps MAX_OCR_INPUT_PIXELS; 0 lifts the
+   * OCR-specific cap, though the decoder's own ceiling still applies.
+   */
+  maxPixels?: number;
+  /** Longest side in pixels. Omitted keeps MAX_OCR_INPUT_DIMENSION; 0 lifts it. */
+  maxDimension?: number;
   /** @deprecated Use quality instead. Kept for backward compat. */
   engine?: "tesseract" | "paddleocr";
   signal?: AbortSignal;
@@ -199,15 +207,17 @@ export async function extractText(
       code: "IMAGE_UNDECODABLE",
     });
   }
-  if (width > MAX_OCR_INPUT_DIMENSION || height > MAX_OCR_INPUT_DIMENSION) {
+  const maxDimension = options.maxDimension ?? MAX_OCR_INPUT_DIMENSION;
+  if (maxDimension > 0 && (width > maxDimension || height > maxDimension)) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_DIMENSION.toLocaleString("en-US")} pixel dimension safety limit`,
+      `OCR input exceeds the ${maxDimension.toLocaleString("en-US")} pixel dimension safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }
-  if (pixels > MAX_OCR_INPUT_PIXELS) {
+  const maxPixels = options.maxPixels ?? MAX_OCR_INPUT_PIXELS;
+  if (maxPixels > 0 && pixels > maxPixels) {
     throw new ToolInputError(
-      `OCR input exceeds the ${MAX_OCR_INPUT_PIXELS.toLocaleString("en-US")} pixel safety limit`,
+      `OCR input exceeds the ${maxPixels.toLocaleString("en-US")} pixel safety limit`,
       { code: "IMAGE_TOO_LARGE" },
     );
   }
@@ -372,7 +382,13 @@ export interface PdfOcrOptions {
   language?: string;
   pages?: string;
   enhance?: boolean;
+  /** Most pages a selection may span. Omitted keeps the 50-page default; 0 lifts it. */
+  maxPages?: number;
   signal?: AbortSignal;
+  /** "pdf" also renders each page with an invisible, selectable text layer (#1044). */
+  outputFormat?: "text" | "pdf";
+  /** Directory receiving the per-page searchable PDFs, required with outputFormat "pdf". */
+  pdfOutputDir?: string;
   /**
    * Called once the accurate runtime's budget is known, just before it starts,
    * with how long the rest of the call may take. The worker moves the job
@@ -408,6 +424,65 @@ export function accuratePdfRuntimeTimeoutMs(
 export interface PdfOcrResult extends OcrExecutionMetadata {
   text: string;
   pages: number;
+  /** One-page searchable PDFs in document order, set with outputFormat "pdf". */
+  pdfPages?: Array<{ page: number; path: string }>;
+}
+
+/** Accurate text layers need a pack that declares the capability (#5891). */
+export const SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK =
+  "Searchable PDF output on the accurate tiers needs a current Accurate OCR pack. Update it in Settings > AI Features, or choose Fast quality.";
+
+/**
+ * The accurate runtime writes one searchable PDF per selected page into the
+ * output directory it was given. Trust only regular files under that directory,
+ * one per prepared page, and keep the aggregate under the Fast tier's limit.
+ */
+async function readAccuratePdfPages(
+  value: unknown,
+  expectedPages: number,
+  outputDir: string | undefined,
+): Promise<Array<{ page: number; path: string }>> {
+  const invalid = (detail: string) =>
+    new SafeError(`Accurate OCR returned invalid searchable PDF pages: ${detail}`, {
+      kind: "bug",
+      code: "PDF_OCR_PAGE_MISMATCH",
+      statusCode: 500,
+    });
+  if (outputDir === undefined) throw invalid("no output directory was requested");
+  if (!Array.isArray(value) || value.length !== expectedPages) {
+    throw invalid(`expected ${expectedPages} page files, received ${String(value)}`);
+  }
+  const root = `${resolve(outputDir)}${sep}`;
+  const seen = new Set<number>();
+  const pages: Array<{ page: number; path: string }> = [];
+  let totalBytes = 0;
+  for (const entry of value) {
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+      throw invalid("a page entry is not an object");
+    }
+    const { page, path } = entry as { page?: unknown; path?: unknown };
+    if (typeof page !== "number" || !Number.isInteger(page) || page < 1 || seen.has(page)) {
+      throw invalid("a page number is missing, repeated, or not a positive integer");
+    }
+    if (typeof path !== "string" || !resolve(path).startsWith(root)) {
+      throw invalid("a page path is outside the requested output directory");
+    }
+    seen.add(page);
+    let size: number;
+    try {
+      size = (await stat(path)).size;
+    } catch {
+      throw invalid("a page file is missing");
+    }
+    totalBytes += size;
+    if (totalBytes > MAX_SEARCHABLE_PDF_BYTES) {
+      throw new Error(
+        `Searchable PDF exceeded the ${MAX_SEARCHABLE_PDF_BYTES} byte aggregate output limit`,
+      );
+    }
+    pages.push({ page, path });
+  }
+  return pages.sort((left, right) => left.page - right.page);
 }
 
 export async function extractPdfText(
@@ -424,7 +499,10 @@ export async function extractPdfText(
           pages: opts.pages ?? "all",
           language: (opts.language ?? "auto") as TesseractLanguage,
           enhance: opts.enhance ?? false,
+          maxPages: opts.maxPages,
           signal: opts.signal,
+          outputFormat: opts.outputFormat,
+          pdfOutputDir: opts.pdfOutputDir,
           onProgress: heartbeatProgress,
         }),
       onProgress,
@@ -434,6 +512,7 @@ export async function extractPdfText(
     return {
       text: result.text,
       pages: result.pages,
+      ...(result.pdfPages && { pdfPages: result.pdfPages }),
       engine: result.engine,
       provider: result.provider,
       device: result.device,
@@ -448,6 +527,7 @@ export async function extractPdfText(
     (heartbeatProgress) =>
       preparePdfOcrPages(inputPath, dirname(inputPath), {
         pages: opts.pages ?? "all",
+        maxPages: opts.maxPages,
         signal: opts.signal,
         onProgress: heartbeatProgress,
       }),
@@ -463,6 +543,7 @@ export async function extractPdfText(
     );
     opts.onTimeBudget?.(runtimeTimeoutMs + RUNTIME_SETTLE_MS);
     onProgress?.(50, "Starting accurate PDF OCR");
+    const wantsPdf = opts.outputFormat === "pdf";
     const { result } = await withProgressHeartbeat(
       () =>
         runOcrRuntime(
@@ -473,6 +554,11 @@ export async function extractPdfText(
               quality,
               language: opts.language ?? "auto",
               enhance: opts.enhance ?? quality === "best",
+              maxPages: opts.maxPages,
+              ...(wantsPdf && {
+                includeLines: true,
+                pdfOutputDir: opts.pdfOutputDir,
+              }),
             }),
           ],
           { timeoutMs: runtimeTimeoutMs, signal: opts.signal },
@@ -493,10 +579,14 @@ export async function extractPdfText(
         },
       );
     }
+    const pdfPages = wantsPdf
+      ? await readAccuratePdfPages(resultRecord.pdfPages, prepared.pages.length, opts.pdfOutputDir)
+      : undefined;
     onProgress?.(100, "Accurate PDF OCR complete");
     return {
       ...ocr,
       pages: resultRecord.pages as number,
+      ...(pdfPages && { pdfPages }),
     };
   } finally {
     await prepared.cleanup();

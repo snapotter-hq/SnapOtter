@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createDocsAdapter } from "../../../../scripts/i18n/adapters/docs-md.mjs";
+import { maskDocs, restoreDocs } from "../../../../scripts/i18n/lib/docs-md-text.mjs";
 import { hash } from "../../../../scripts/i18n/lib/hash.mjs";
 
 type Unit = { id: string; sourceText: string };
@@ -282,6 +283,23 @@ describe("docs-md adapter", () => {
     expect(src).not.toContain(":::");
     expect(src).not.toContain("[[toc]]");
     expect(src).toContain("Try before installing"); // title label stays for the model
+  });
+
+  it("anchors docs tokens to their literal so a renumbered token restores correctly (#5892)", () => {
+    const body = "# Title {#title}\n\n::: tip Note\nBody.\n:::\n";
+    const { masked, tokens } = maskDocs(body);
+    // A tool that assigns indices from the localized order can hand the anchor
+    // token the container marker's index. The fingerprint still recovers it.
+    const renumbered = masked.replace(
+      /⟦DOCS(\d+):([0-9a-f]{8})⟧/,
+      (_m: string, _i: string, fp: string) => `⟦DOCS1:${fp}⟧`,
+    );
+    expect(restoreDocs(renumbered, tokens)).toBe(body);
+  });
+
+  it("leaves a docs token from an old unanchored batch in place instead of guessing", () => {
+    const { tokens } = maskDocs("::: tip Note\nBody.\n:::\n");
+    expect(restoreDocs("::: tip Note\nBody.\n⟦DOCS1⟧\n", tokens)).toContain("⟦DOCS1⟧");
   });
 });
 

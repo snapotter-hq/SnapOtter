@@ -21,7 +21,7 @@ export function FileUploadArea() {
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
     setDragging(false);
-    const files = Array.from(e.dataTransfer.files);
+    const files = Array.from(e.dataTransfer?.files ?? []);
     if (files.length > 0) uploadFiles(files, t);
   }
 

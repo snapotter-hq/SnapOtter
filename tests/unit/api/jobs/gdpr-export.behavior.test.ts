@@ -107,7 +107,9 @@ async function loadGdprExport() {
   written.length = 0;
 
   vi.doMock("drizzle-orm", () => ({
+    and: vi.fn(() => "and"),
     eq: vi.fn(() => "eq"),
+    isNull: vi.fn(() => "isNull"),
   }));
 
   vi.doMock("../../../../apps/api/src/db/index.js", () => ({
@@ -136,9 +138,12 @@ async function loadGdprExport() {
         totpSecret: "users.totp_secret",
         recoveryCodesHash: "users.recovery_codes_hash",
       },
-      userFiles: { userId: "userFiles.userId" },
+      userFiles: { userId: "userFiles.userId", deletedAt: "userFiles.deletedAt" },
       jobs: { id: "jobs.id", userId: "jobs.userId", status: "jobs.status" },
       auditLog: { actorId: "auditLog.actorId" },
+      userPreferences: { userId: "userPreferences.userId", key: "userPreferences.key" },
+      pipelines: { userId: "pipelines.userId" },
+      toolPresets: { userId: "toolPresets.userId" },
     },
   }));
 
@@ -372,6 +377,83 @@ describe("GDPR export job behavior", () => {
       },
       "gdpr export: stored library blob missing, skipping",
     );
+  });
+
+  it("writes preferences, pipelines and tool presets with ISO timestamps (#6119)", async () => {
+    const { gdprExportJob } = await loadGdprExport();
+    selectMock
+      .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(
+        queryChain([
+          {
+            userId: "user-1",
+            key: "theme",
+            value: { mode: "dark" },
+            updatedAt: new Date("2026-06-06T00:00:00.000Z"),
+          },
+        ]),
+      )
+      .mockReturnValueOnce(
+        queryChain([
+          {
+            id: "pipe-1",
+            userId: "user-1",
+            name: "Resize then compress",
+            steps: [{ toolId: "resize", settings: { width: 800 } }],
+            createdAt: new Date("2026-06-07T00:00:00.000Z"),
+          },
+        ]),
+      )
+      .mockReturnValueOnce(
+        queryChain([
+          {
+            id: "preset-1",
+            userId: "user-1",
+            toolId: "resize",
+            name: "Web hero",
+            settings: { width: 1600 },
+            createdAt: new Date("2026-06-08T00:00:00.000Z"),
+            updatedAt: new Date("2026-06-09T00:00:00.000Z"),
+          },
+        ]),
+      );
+
+    await expect(gdprExportJob("user-1", "export-user-data")).resolves.toEqual({
+      outputRef: "outputs/export-user-data/gdpr-export.zip",
+    });
+
+    const zip = new AdmZip(written[0].body);
+    expect(JSON.parse(zip.readAsText("preferences.json"))).toEqual([
+      {
+        userId: "user-1",
+        key: "theme",
+        value: { mode: "dark" },
+        updatedAt: "2026-06-06T00:00:00.000Z",
+      },
+    ]);
+    expect(JSON.parse(zip.readAsText("pipelines.json"))).toEqual([
+      {
+        id: "pipe-1",
+        userId: "user-1",
+        name: "Resize then compress",
+        steps: [{ toolId: "resize", settings: { width: 800 } }],
+        createdAt: "2026-06-07T00:00:00.000Z",
+      },
+    ]);
+    expect(JSON.parse(zip.readAsText("presets.json"))).toEqual([
+      {
+        id: "preset-1",
+        userId: "user-1",
+        toolId: "resize",
+        name: "Web hero",
+        settings: { width: 1600 },
+        createdAt: "2026-06-08T00:00:00.000Z",
+        updatedAt: "2026-06-09T00:00:00.000Z",
+      },
+    ]);
   });
 
   it("normalizes S3 storage service faults mid-archive into a 503 storage-unavailable SafeError without writing a partial ZIP (#3306)", async () => {
@@ -666,6 +748,9 @@ describe("GDPR export job behavior", () => {
       )
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]));
 
     await expect(gdprExportJob("user-3", "export-empty")).resolves.toEqual({
@@ -680,6 +765,9 @@ describe("GDPR export job behavior", () => {
     expect(JSON.parse(zip.readAsText("files.json"))).toEqual([]);
     expect(JSON.parse(zip.readAsText("jobs.json"))).toEqual([]);
     expect(JSON.parse(zip.readAsText("audit-log.json"))).toEqual([]);
+    expect(JSON.parse(zip.readAsText("preferences.json"))).toEqual([]);
+    expect(JSON.parse(zip.readAsText("pipelines.json"))).toEqual([]);
+    expect(JSON.parse(zip.readAsText("presets.json"))).toEqual([]);
     expect(zip.getEntry("missing-files.json")).toBeNull();
     const profile = JSON.parse(zip.readAsText("profile.json"));
     expect(profile).toMatchObject({ id: "user-3", email: "empty@example.test" });
@@ -690,6 +778,9 @@ describe("GDPR export job behavior", () => {
     const { gdprExportJob } = await loadGdprExport();
     selectMock
       .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
@@ -713,6 +804,9 @@ describe("GDPR export job behavior", () => {
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([{ id: "export-canceled", status: "canceled" }]));
 
     await expect(gdprExportJob("user-1", "export-canceled")).resolves.toEqual({
@@ -729,6 +823,9 @@ describe("GDPR export job behavior", () => {
     const { gdprExportJob } = await loadGdprExport();
     selectMock
       .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
@@ -751,6 +848,9 @@ describe("GDPR export job behavior", () => {
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([{ id: "export-raced-cancel", status: "processing" }]))
       .mockReturnValueOnce(queryChain([{ id: "export-raced-cancel", status: "canceled" }]));
 
@@ -768,6 +868,9 @@ describe("GDPR export job behavior", () => {
     const dbFault = new Error("connection terminated unexpectedly");
     selectMock
       .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
@@ -799,6 +902,9 @@ describe("GDPR export job behavior", () => {
           },
         ]),
       )
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([{ id: "export-purged-midloop", status: "canceled" }]));
@@ -901,6 +1007,9 @@ describe("GDPR export job behavior", () => {
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([{ id: "export-stream-abort", status: "queued" }]));
 
     putObjectStreamMock.mockImplementationOnce(async () => {
@@ -926,6 +1035,9 @@ describe("GDPR export job behavior", () => {
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockImplementationOnce(() => {
         ac.abort();
         return queryChain([{ id: "export-signal-during-check", status: "processing" }]);
@@ -943,6 +1055,9 @@ describe("GDPR export job behavior", () => {
     const { gdprExportJob } = await loadGdprExport();
     selectMock
       .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
+      .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
       .mockReturnValueOnce(queryChain([]))
@@ -1043,6 +1158,9 @@ describe("GDPR export job behavior", () => {
       try {
         selectMock
           .mockReturnValueOnce(queryChain([{ id: "user-1", email: "ada@example.test" }]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
@@ -1149,6 +1267,9 @@ describe("GDPR export job behavior", () => {
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([{ id: "export-post-write-timeout", status: "queued" }]))
           .mockReturnValueOnce({
             from: vi.fn().mockReturnThis(),
@@ -1237,6 +1358,9 @@ describe("GDPR export job behavior", () => {
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
+          .mockReturnValueOnce(queryChain([]))
           .mockReturnValueOnce(queryChain([{ id: "export-cleanup-fault", status: "processing" }]));
 
         const cleanupFault = new Error("S3 cleanup failed");
@@ -1293,7 +1417,9 @@ describe("GDPR export job behavior", () => {
       written.length = 0;
 
       vi.doMock("drizzle-orm", () => ({
+        and: vi.fn(() => "and"),
         eq: vi.fn(() => "eq"),
+        isNull: vi.fn(() => "isNull"),
       }));
 
       vi.doMock("../../../../apps/api/src/db/index.js", () => ({
@@ -1316,9 +1442,12 @@ describe("GDPR export job behavior", () => {
             createdAt: "users.created_at",
             updatedAt: "users.updated_at",
           },
-          userFiles: { userId: "userFiles.userId" },
+          userFiles: { userId: "userFiles.userId", deletedAt: "userFiles.deletedAt" },
           jobs: { id: "jobs.id", userId: "jobs.userId", status: "jobs.status" },
           auditLog: { actorId: "auditLog.actorId" },
+          userPreferences: { userId: "userPreferences.userId", key: "userPreferences.key" },
+          pipelines: { userId: "pipelines.userId" },
+          toolPresets: { userId: "toolPresets.userId" },
         },
       }));
 

@@ -1,8 +1,11 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { Check, Copy, X } from "lucide-react";
-import { useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { useCallback, useMemo, useState } from "react";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
@@ -25,10 +28,28 @@ export function LqipPlaceholderSettings() {
   const [format, setFormat] = useState<Format>("webp");
   const [quality, setQuality] = useState(50);
   const [copyResult, setCopyResult] = useState<{ label: string; ok: boolean } | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
+  const presetSettings = useMemo(
+    () => ({ width, blur, strategy, format, quality }),
+    [width, blur, strategy, format, quality],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.width != null) setWidth(Number(next.width));
+    if (next.blur != null) setBlur(Number(next.blur));
+    if (next.strategy === "blur" || next.strategy === "pixelate" || next.strategy === "solid") {
+      setStrategy(next.strategy);
+    }
+    if (next.format === "webp" || next.format === "png" || next.format === "jpeg") {
+      setFormat(next.format);
+    }
+    if (next.quality != null) setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("lqip-placeholder", presetSettings, applyPreset);
+
   const handleProcess = () => {
-    const settings = { width, blur, strategy, format, quality };
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {
@@ -47,6 +68,7 @@ export function LqipPlaceholderSettings() {
   const handleCopy = async (text: string, label: string) => {
     const ok = await copyToClipboard(text);
     setCopyResult({ label, ok });
+    bumpCopyNonce();
     later(() => setCopyResult(null), 1500, "copyResult");
   };
 
@@ -88,23 +110,15 @@ export function LqipPlaceholderSettings() {
       </div>
 
       {/* Width */}
-      <div>
-        <div className="flex justify-between items-center">
-          <label htmlFor="lqip-width" className="text-xs text-muted-foreground">
-            {t.toolSettings["lqip-placeholder"].width}
-          </label>
-          <span className="text-xs font-mono text-foreground">{width}px</span>
-        </div>
-        <input
-          id="lqip-width"
-          type="range"
-          min={4}
-          max={64}
-          value={width}
-          onChange={(e) => setWidth(Number(e.target.value))}
-          className="w-full mt-1"
-        />
-      </div>
+      <NumberSlider
+        id="lqip-width"
+        label={t.toolSettings["lqip-placeholder"].width}
+        value={width}
+        onChange={setWidth}
+        min={4}
+        max={TOOL_SETTING_LIMITS["lqip-placeholder"].width}
+        unit="px"
+      />
 
       {/* Blur (only for blur strategy) */}
       {strategy === "blur" && (
@@ -223,6 +237,7 @@ export function LqipPlaceholderSettings() {
             label="Data URI"
             value={dataUri}
             status={statusOf("dataUri")}
+            nonce={copyNonce}
             onCopy={() => handleCopy(dataUri, "dataUri")}
           />
 
@@ -232,6 +247,7 @@ export function LqipPlaceholderSettings() {
               label="HTML"
               value={resultHtml}
               status={statusOf("html")}
+              nonce={copyNonce}
               onCopy={() => handleCopy(resultHtml, "html")}
             />
           )}
@@ -242,6 +258,7 @@ export function LqipPlaceholderSettings() {
               label="CSS"
               value={resultCss}
               status={statusOf("css")}
+              nonce={copyNonce}
               onCopy={() => handleCopy(resultCss, "css")}
             />
           )}
@@ -255,11 +272,13 @@ function CopyBlock({
   label,
   value,
   status,
+  nonce,
   onCopy,
 }: {
   label: string;
   value: string;
   status: CopyStatus;
+  nonce: number;
   onCopy: () => void;
 }) {
   const { t } = useTranslation();
@@ -282,7 +301,7 @@ function CopyBlock({
           )}
           {t.common.copy}
         </button>
-        <CopyFeedback status={status} />
+        <CopyFeedback status={status} nonce={nonce} />
       </div>
       <div className="p-2 rounded bg-muted text-xs font-mono text-foreground overflow-hidden text-ellipsis whitespace-nowrap">
         {value}

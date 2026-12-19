@@ -3,17 +3,16 @@ import { randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { SafeError, ToolInputError } from "@snapotter/shared";
+import {
+  resolveContentAwareTarget,
+  resolveContentAwareTimeoutMs,
+  SafeError,
+  ToolInputError,
+} from "@snapotter/shared";
 import sharp from "sharp";
 import { readScratchOutput, writeScratchInput } from "./scratch-io.js";
 
 const execFileAsync = promisify(execFile);
-
-function formatExceededMp(actual: number, limit: number): string {
-  const oneDec = actual.toFixed(1);
-  if (Number(oneDec) > limit) return oneDec;
-  return Math.max(limit + 0.01, Math.round(actual * 100) / 100).toFixed(2);
-}
 
 export interface SeamCarveOptions {
   width?: number;
@@ -22,6 +21,10 @@ export interface SeamCarveOptions {
   blurRadius?: number;
   sobelThreshold?: number;
   square?: boolean;
+  /** Largest input/output width x height in pixels; 0 lifts the cap (#4365). */
+  maxPixels?: number;
+  /** Seconds added to the caire timeout per source megapixel; 0 disables it (#4365). */
+  timeoutPerMegapixelS?: number;
   /** Kills the caire process when the job is canceled. */
   signal?: AbortSignal;
 }
@@ -31,6 +34,13 @@ export interface SeamCarveResult {
   width: number;
   height: number;
 }
+
+/** Smallest side caire can produce without panicking while the other side grows. */
+const CAIRE_MIN_SIDE_WHEN_ENLARGING = 2;
+// With -face, caire also panics on a 1 x 1 target even when only shrinking (#6300).
+const CAIRE_MIN_SIDE_FOR_FACE_1X1 = 2;
+/** The line caire prints when -face cannot honour the requested size. */
+const CAIRE_FACE_DEFORMATION_REASON = "without face deformation";
 
 const CAIRE_UNAVAILABLE_MESSAGE =
   "caire binary not found. Install via: go install github.com/esimov/caire/cmd/caire@v1.5.0";
@@ -88,43 +98,9 @@ export async function seamCarve(
     const meta = await sharp(inputBuffer).metadata();
     const width = meta.width ?? 0;
     const height = meta.height ?? 0;
-    const megapixels = (width * height) / 1_000_000;
-
-    const MAX_MP = 25;
-    if (megapixels > MAX_MP) {
-      throw new ToolInputError(
-        `Image is too large for content-aware resize (${formatExceededMp(megapixels, MAX_MP)} MP, max ${MAX_MP} MP). Resize the image to a smaller size first.`,
-        { code: "IMAGE_TOO_LARGE" },
-      );
-    }
-
-    let targetW = options.width ?? width;
-    let targetH = options.height ?? height;
-
-    if (options.square) {
-      const shortest = Math.min(options.width ?? width, options.height ?? height, width, height);
-      targetW = shortest;
-      targetH = shortest;
-    }
-
-    const MAX_PIXELS = MAX_MP * 1_000_000;
-    if (targetW * targetH > MAX_PIXELS) {
-      throw new ToolInputError(
-        `Target size ${targetW} x ${targetH} is over the ${MAX_PIXELS} pixel (${MAX_MP} MP) limit for content-aware resize`,
-        { code: "RESULT_TOO_LARGE" },
-      );
-    }
-
-    const MAX_ENLARGE_RATIO = 2;
-    if (
-      (width > 0 && targetW > width * MAX_ENLARGE_RATIO) ||
-      (height > 0 && targetH > height * MAX_ENLARGE_RATIO)
-    ) {
-      throw new ToolInputError(
-        `Content-aware resize can enlarge each side by at most ${MAX_ENLARGE_RATIO}x (requested ${targetW} x ${targetH} from ${width} x ${height})`,
-        { code: "INVALID_SETTINGS" },
-      );
-    }
+    const { width: targetW, height: targetH } = resolveContentAwareTarget(width, height, options, {
+      maxPixels: options.maxPixels,
+    });
 
     const wRatio = targetW / width;
     const hRatio = targetH / height;
@@ -156,28 +132,53 @@ export async function seamCarve(
     await writeScratchInput("seam-carve", inputPath, processBuffer);
 
     const args = ["-in", inputPath, "-out", outputPath, "-preview=false"];
+    let needsFlatten = false;
 
     if (options.square) {
       const shortest = Math.min(currentW, currentH);
-      const caireTarget = Math.min(shortest, targetW);
+      let caireTarget = Math.min(shortest, targetW);
+      if (options.protectFaces && caireTarget < CAIRE_MIN_SIDE_FOR_FACE_1X1) {
+        needsFlatten = true;
+        caireTarget = CAIRE_MIN_SIDE_FOR_FACE_1X1;
+      }
       args.push("-square", "-width", String(caireTarget), "-height", String(caireTarget));
     } else {
-      if (options.width) {
-        args.push("-width", String(options.width));
-      }
-      if (options.height) {
-        args.push("-height", String(options.height));
-      }
+      // caire panics (exit 2, no output) when one side is asked for at 1 px
+      // while the other side grows. 2 px is its floor in that case, so ask for
+      // 2 and flatten the strip to 1 afterwards (#6293).
+      const enlarges = targetW > width || targetH > height;
+      const faceOneByOne = Boolean(options.protectFaces) && targetW < 2 && targetH < 2;
+      const caireSide = (side: number | undefined) => {
+        if (side === undefined) return undefined;
+        if ((enlarges || faceOneByOne) && side < CAIRE_MIN_SIDE_WHEN_ENLARGING) {
+          needsFlatten = true;
+          return CAIRE_MIN_SIDE_WHEN_ENLARGING;
+        }
+        return side;
+      };
+      const caireW = caireSide(options.width);
+      const caireH = caireSide(options.height);
+      if (caireW) args.push("-width", String(caireW));
+      if (caireH) args.push("-height", String(caireH));
     }
 
     if (options.protectFaces) args.push("-face");
     if (options.blurRadius !== undefined) args.push("-blur", String(options.blurRadius));
     if (options.sobelThreshold !== undefined) args.push("-sobel", String(options.sobelThreshold));
 
-    const currentMp = (currentW * currentH) / 1_000_000;
-    const timeoutMs = Math.ceil(Math.max(120_000, currentMp * 10_000));
+    // caire removes a seam at a time and recomputes its energy map each pass,
+    // so the carve gets dearer with every seam and every source pixel. The
+    // budget is documented per *source* megapixel, so use the source here:
+    // measuring the pre-resized carve underfunded a width-only request by the
+    // ratio of the two sizes (#6137).
+    const sourcePixels = width * height;
+    const sourceMp = sourcePixels / 1_000_000;
+    const timeoutMs = resolveContentAwareTimeoutMs(sourcePixels, options.timeoutPerMegapixelS);
     try {
-      await execFileAsync(cairePath, args, { timeout: timeoutMs, signal: options.signal });
+      await execFileAsync(cairePath, args, {
+        ...(timeoutMs > 0 ? { timeout: timeoutMs } : {}),
+        signal: options.signal,
+      });
     } catch (err) {
       // A cancel kills the child too, so it must be checked before the
       // timeout branch or it would read as "timed out on this image".
@@ -186,8 +187,9 @@ export async function seamCarve(
       // Replace the raw caire terminal output (ANSI/spinner control chars) with
       // an actionable message; keep the original as `cause` for server logs.
       if ((err as { killed?: boolean }).killed) {
+        const budgetS = Math.round(timeoutMs / 1000);
         throw new SafeError(
-          "Content-aware resize timed out on this image. Try a smaller image or a larger target size.",
+          `Content-aware resize timed out after ${budgetS}s on this ${sourceMp.toFixed(1)} MP image. Raise CONTENT_AWARE_TIMEOUT_S_PER_MP for a longer budget, or use a smaller image.`,
           { kind: "operational", code: "PROCESSING_TIMEOUT", statusCode: 422, cause: err },
         );
       }
@@ -201,10 +203,24 @@ export async function seamCarve(
           cause: err,
         });
       }
+      // Whether a face sits in the way depends on the picture, so caire's
+      // refusal is the caller's input to change, not a server fault (#6294).
+      if (
+        options.protectFaces &&
+        String((err as { stderr?: unknown }).stderr ?? "").includes(CAIRE_FACE_DEFORMATION_REASON)
+      ) {
+        throw new ToolInputError(
+          `Protect faces can't resize this image to ${targetW} x ${targetH} without distorting a face. Turn off Protect faces or choose a larger size.`,
+          { code: "INVALID_SETTINGS", cause: err },
+        );
+      }
       throw err;
     }
 
-    const buffer = await readScratchOutput("seam-carve", outputPath);
+    let buffer = await readScratchOutput("seam-carve", outputPath);
+    if (needsFlatten) {
+      buffer = await sharp(buffer).resize(targetW, targetH, { fit: "fill" }).png().toBuffer();
+    }
     const outMeta = await sharp(buffer).metadata();
 
     return {

@@ -1,8 +1,9 @@
 ---
 description: "Ta bort oönskade objekt från bilder med AI-inpainting (LaMa), styrt av en mask över området som ska raderas."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 6799409ece49
+i18n_output_hash: 2a30e7d558ef
+i18n_hash_version: 2
 ---
 
 # Objektradering {#object-eraser}
@@ -25,6 +26,7 @@ Ta bort oönskade objekt från bilder med AI-inpainting (LaMa-modellen). Tar emo
 | mask | file | Ja | - | Maskbild (vit = område att radera, svart = behåll). Måste laddas upp med fältnamnet `mask` |
 | format | string | Nej | `"auto"` | Utdataformat: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Nej | `95` | Utdatakvalitet (1-100) |
+| qualityMode | string | Nej | `"fast"` | `fast` använder LaMa. `hq` använder Stable Diffusion 1.5-inpainting och kräver paketet `inpaint-hq` (5-7 GB) |
 
 ## Exempelbegäran {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Kräver att modellpaketet `object-eraser-colorize` är installerat (1-2 GB).
 - Masken måste ha samma dimensioner som källbilden. Vita pixlar anger områden att radera; AI:n fyller dem med troligt innehåll.
-- Använder LaMa (Large Mask Inpainting) för objektborttagning av hög kvalitet.
+- Använder LaMa (Large Mask Inpainting) som standard.
+- `qualityMode=hq` fyller först det maskerade området utifrån omgivningen och förfinar det sedan med Stable Diffusion 1.5-inpainting. Utan paketet `inpaint-hq` svarar det med `409` och `code: "FEATURE_NOT_INSTALLED"`. På en CPU-värd vars minnesgräns inte rymmer modellen svarar det med `422` innan körningen startar. Modellinställningarna är variablerna [`SD15_INPAINT_*`](/sv/guide/configuration#env-sd15-inpaint-dir).
 - För utdataformat som inte kan förhandsgranskas i webbläsaren genereras en WebP-förhandsgranskning vid sidan av huvudutdatan.
 - Stöder indataformaten HEIC/HEIF, RAW, TGA, PSD, EXR och HDR via automatisk avkodning.

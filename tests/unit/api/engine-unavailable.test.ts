@@ -142,6 +142,28 @@ describe("sharedServerFault (#1432)", () => {
     });
   });
 
+  it("keeps every distinct message and hint under one code (#2214)", async () => {
+    const { sharedServerFault } = await helpers();
+    const decoder = {
+      error: "HEIC decoder unavailable",
+      statusCode: 503,
+      code: "ENGINE_UNAVAILABLE",
+      details: "Install libheif",
+    };
+    const oom = {
+      error: "The decoder ran out of memory",
+      statusCode: 503,
+      code: "ENGINE_UNAVAILABLE",
+      details: "Give the container more memory",
+    };
+    expect(sharedServerFault([decoder, oom])).toEqual({
+      statusCode: 503,
+      code: "ENGINE_UNAVAILABLE",
+      error: "HEIC decoder unavailable; The decoder ran out of memory",
+      details: "Install libheif; Give the container more memory",
+    });
+  });
+
   it("returns null when the files failed for different reasons", async () => {
     const { sharedServerFault } = await helpers();
     expect(sharedServerFault([down, { error: "corrupt", statusCode: 400 }])).toBeNull();

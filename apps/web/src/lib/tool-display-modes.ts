@@ -18,6 +18,7 @@ export type DisplayMode =
   | "interactive-sign"
   | "interactive-text"
   | "interactive-split"
+  | "interactive-annotate"
   | "no-dropzone"
   | "custom-results"
   | "media-player"
@@ -27,11 +28,14 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   // Essentials
   resize: "side-by-side",
   crop: "interactive-crop",
+  "document-scanner": "side-by-side",
   rotate: "side-by-side",
   convert: "no-comparison",
   compress: "before-after",
+  "signature-for-forms": "before-after",
   "strip-metadata": "no-comparison",
   "edit-metadata": "no-comparison",
+  "image-dpi": "no-comparison",
 
   // Color adjustments
   "adjust-colors": "live-preview",
@@ -43,9 +47,11 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "text-overlay": "interactive-text",
   compose: "before-after",
   "meme-generator": "no-dropzone",
+  annotate: "interactive-annotate",
 
   // Utilities
   info: "no-comparison",
+  "alt-text": "no-comparison",
   compare: "before-after",
   "find-duplicates": "custom-results",
   "color-palette": "no-comparison",
@@ -60,6 +66,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   collage: "no-dropzone",
   stitch: "no-comparison",
   split: "interactive-split",
+  "multi-photo-extract": "no-comparison",
   border: "live-preview",
   beautify: "live-preview",
   "circle-crop": "live-preview",
@@ -73,6 +80,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   histogram: "no-comparison",
   "lqip-placeholder": "no-comparison",
   "sprite-sheet": "no-comparison",
+  "mockup-generator": "no-comparison",
 
   // Format & conversion
   "svg-to-raster": "before-after",
@@ -100,6 +108,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "enhance-faces": "before-after",
   "erase-object": "interactive-eraser",
   "smart-crop": "before-after",
+  "product-photo-finish": "before-after",
   "image-enhancement": "before-after",
   colorize: "before-after",
   "noise-removal": "before-after",
@@ -125,6 +134,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "crop-video": "media-player",
   "rotate-video": "media-player",
   "change-fps": "media-player",
+  "interpolate-video": "media-player",
   "video-color": "media-player",
   "video-speed": "media-player",
   "reverse-video": "media-player",
@@ -164,6 +174,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "trim-audio": "media-player",
   "volume-adjust": "media-player",
   "waveform-image": "no-comparison",
+  "waveform-to-audio": "media-player",
 
   // PDF & Document tools
   "convert-document": "no-comparison",
@@ -181,6 +192,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "multi-tool-pdf": "document",
   "protect-pdf": "no-comparison",
   "unlock-pdf": "document",
+  "unlock-office": "no-comparison",
   "repair-pdf": "document",
   "crop-pdf": "document",
   "resize-pdf-pages": "document",
@@ -192,15 +204,20 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "grayscale-pdf": "document",
   "pdfa-convert": "no-comparison",
   "flatten-pdf": "document",
+  "fill-pdf-form": "document",
   "redact-pdf": "document",
+  "annotate-pdf": "document",
   "sign-pdf": "interactive-sign",
+  "pdf-to-excel": "no-comparison",
   "pdf-to-text": "no-comparison",
   "pdf-to-markdown": "no-comparison",
   "pdf-to-word": "no-comparison",
+  "extract-pdf-images": "no-comparison",
   "pdf-metadata": "no-comparison",
   "powerpoint-to-pdf": "document",
   "html-to-pdf": "document",
   "markdown-to-docx": "no-comparison",
+  "docx-to-markdown": "no-comparison",
   "markdown-to-html": "no-comparison",
   "markdown-to-pdf": "document",
   "epub-convert": "no-comparison",
@@ -210,6 +227,7 @@ export const TOOL_DISPLAY_MODES: Record<string, DisplayMode> = {
   "chart-maker": "no-comparison",
   "csv-excel": "no-comparison",
   "csv-json": "no-comparison",
+  "csv-to-sql": "no-comparison",
   "json-xml": "no-comparison",
   "split-csv": "no-comparison",
   "merge-csvs": "no-comparison",
@@ -268,6 +286,7 @@ const multiFileTools = new Set<string>([
   "embed-subtitles",
   "images-to-video",
   "sprite-sheet",
+  "mockup-generator",
   "image-to-pdf",
 ]);
 for (const preset of CONVERSION_PRESETS) {

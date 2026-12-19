@@ -1,9 +1,10 @@
 ---
 description: "Docker로 명령 한 줄에 SnapOtter를 설치하고, 로그인한 뒤 첫 번째 도구를 열어 봅니다. GPU 가속, 저사양 장비, Docker Compose, 소스 빌드도 다룹니다."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: f8fa7b258dec
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: 07f61299ec2d
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # 시작하기 {#getting-started}
@@ -16,6 +17,7 @@ i18n_hash_version: 2
 
 명령 하나를 실행합니다.
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -24,7 +26,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 이제 도구를 열어 보세요. 사이드바에서 하나를 고르거나 [크기 조정](http://localhost:1349/image/resize)으로 바로 이동해 이미지를 넣고 결과를 내려받으면 됩니다.
 
-설치는 이게 전부입니다. 이 컨테이너 하나로 필요한 모든 것이 실행됩니다. [`DATABASE_URL`](/ko/guide/configuration#env-database-url)를 설정하지 않으면 루프백 인터페이스에서 자체 PostgreSQL과 Redis를 시작하고(내장 모드) 모든 데이터를 `SnapOtter-data` 볼륨에 보관합니다. SnapOtter를 가장 빠르게 사용해 보거나 홈랩에서 셀프 호스팅하기에 좋은 방법입니다. 내장 모드는 root(기본값)로 실행되며 `DATABASE_URL`를 설정하는 즉시 자동으로 꺼집니다. 프로덕션에서는 PostgreSQL과 Redis를 각자의 컨테이너에 두는 [Docker Compose 스택](#docker-compose)을 사용하세요.
+설치는 이게 전부입니다. 이 컨테이너 하나로 필요한 모든 것이 실행됩니다. [`DATABASE_URL`](/ko/guide/configuration#env-database-url)를 설정하지 않으면 루프백 인터페이스에서 자체 PostgreSQL과 Redis를 시작하고(내장 모드) 모든 데이터를 `SnapOtter-data` 볼륨에 보관합니다. SnapOtter를 가장 빠르게 사용해 보거나 홈랩에서 셀프 호스팅하기에 좋은 방법입니다. 내장 모드는 root(기본값)로 실행되며 `DATABASE_URL` 또는 `REDIS_URL`을 설정하면 서비스별로 꺼집니다. 따라서 관리형 PostgreSQL은 외부에 두고 Redis만 여기서 실행할 수 있습니다. 프로덕션에서는 PostgreSQL과 Redis를 각자의 컨테이너에 두는 [Docker Compose 스택](#docker-compose)을 사용하세요.
 
 작업 결과는 데이터 볼륨에 보관되지 않으므로 컨테이너가 교체되면 (예: 이미지 업그레이드) 사라지고, 다운로드 링크도 더 이상 작동하지 않습니다. 배포 가이드의 [작업 출력 보존](/ko/guide/deployment#keeping-job-output)에서 보존하는 방법을 안내합니다.
 
@@ -46,6 +48,7 @@ SnapOtter에는 기본적으로 익명 제품 분석이 포함되어 있습니�
 
 NVIDIA GPU를 사용하면 무거운 AI 도구가 훨씬 빨라집니다. 업스케일(약 47배), 얼굴 보정(약 12배), 받아쓰기, 배경 제거(각각 약 4배)가 해당합니다. OCR, 얼굴 감지, 사진 복원은 계속 CPU에 의존하므로 GPU가 도움이 되지 않습니다. 같은 이미지로 둘 다 처리할 수 있으며, `--gpus all`를 추가하세요.
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### Compose로 단일 컨테이너 실행 {#single-container-compose}
 
 빠른 시작과 같은 내장 모드 컨테이너를 Compose 파일로 작성한 것으로, 관리하고 수정하기 더 쉽습니다. `docker-compose.yml`로 저장하고 `docker compose up -d`를 실행하세요.
+
 
 ```yaml
 services:
@@ -92,10 +96,11 @@ Podman에서 SELinux를 사용한다면 [Podman과 SELinux](/ko/guide/deployment
 
 이 페이지의 축약된 Compose 예시를 복사하는 대신, 릴리스마다 관리하고 테스트하는 프로덕션 파일을 사용하세요.
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,13 +115,14 @@ docker compose -f docker-compose.yml up -d --no-build
 
 [http://localhost:1349](http://localhost:1349)에 접속한 뒤 `admin` / `admin`(으)로 로그인합니다.
 
-표준 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml)에는 런타임 볼륨 네 개 전부, 상태 확인, 리소스 제한, 내구성 있는 Redis 구성, 고정된 데이터베이스/캐시 이미지, 현재의 컨테이너 보안 강화 설정이 들어 있습니다. 첫 로그인 직후 기본 관리자 비밀번호를 변경하세요. 재현 가능한 배포를 위해 `latest`를 따르는 대신 SnapOtter 애플리케이션 이미지를 확인한 릴리스 태그나 다이제스트로 고정하세요.
+표준 [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml)에는 런타임 볼륨 네 개 전부, 상태 확인, 리소스 제한, 내구성 있는 Redis 구성, 고정된 데이터베이스/캐시 이미지, 현재의 컨테이너 보안 강화 설정이 들어 있습니다. 첫 로그인 직후 기본 관리자 비밀번호를 변경하세요. 재현 가능한 배포를 위해 `latest`를 따르는 대신 SnapOtter 애플리케이션 이미지를 확인한 릴리스 태그나 다이제스트로 고정하세요.
 
 모든 환경 변수는 [구성](/ko/guide/configuration)을, 시크릿, 네트워크 정책, 백업 안내는 [보안 및 강화](/ko/guide/security)를 참고하세요.
 
 ### GitHub Container Registry {#ghcr}
 
 Docker Hub와 GHCR 모두 릴리스마다 동일한 이미지를 게시합니다. GHCR에서 받으려면 이미지 이름을 바꾸세요.
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### 소스에서 빌드 {#build-from-source}
 
 **사전 요구 사항:** Node.js 22.22+, pnpm 9+, Docker(Postgres + Redis용), Python 3.11+(AI 기능용), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,11 +150,11 @@ pnpm dev
 
 | 유형 | 개수 | 예시 도구 |
 |----------|-------|---------------|
-| **이미지** | 114 | 크기 조정, 자르기, 압축, 변환, 배경 제거, 업스케일, OCR, 워터마크, 콜라주, 컬러화, GIF 도구, 형식 프리셋 |
-| **비디오** | 63 | 자르기, 크롭, 압축, 변환, 병합, 오디오 추출, 자동 자막, 비디오를 GIF로, 크기 조정, 흔들림 보정, 형식 프리셋 |
-| **오디오** | 57 | 자르기, 병합, 변환, 노멀라이즈, 노이즈 감소, 받아쓰기, 피치 변경, 페이드, 벨소리 만들기, 형식 프리셋 |
-| **PDF / 문서** | 37 | 병합, 분할, 압축, OCR, 워터마크, 가림 처리, Word를 PDF로, Excel을 PDF로, 회전, 보호, 복구 |
-| **파일** | 32 | CSV를 JSON으로, JSON을 XML로, CSV 병합, CSV 분할, ZIP 만들기, ZIP 풀기, 차트 만들기, YAML/JSON, 글꼴 변환, 비율 계산기, Base64, 형식 프리셋 |
+| **이미지** | 122 | 사진 추출, 크기 조정, 자르기, 압축, 변환, 배경 제거, 업스케일, OCR, 워터마크, 콜라주, 컬러화, GIF 도구, 형식 프리셋, 주석 추가 |
+| **비디오** | 64 | 자르기, 크롭, 압축, 변환, 병합, 오디오 추출, 자동 자막, 비디오를 GIF로, 크기 조정, 흔들림 보정, 형식 프리셋 |
+| **오디오** | 58 | 자르기, 병합, 변환, 노멀라이즈, 노이즈 감소, 받아쓰기, 피치 변경, 페이드, 벨소리 만들기, 형식 프리셋 |
+| **PDF 및 문서** | 41 | 병합, 분할, 압축, OCR, 워터마크, 가림 처리, 회전, 보호, 복구 |
+| **기타 파일** | 35 | CSV를 JSON으로, JSON을 XML로, CSV 병합, CSV 분할, ZIP 만들기, ZIP 풀기, 차트 만들기, YAML/JSON, 글꼴 변환, 비율 계산기, Base64, CSV / Excel에서 SQL로, Word를 PDF로, Excel을 PDF로, 형식 프리셋 |
 
 ### 파이프라인 {#pipelines}
 
@@ -170,6 +177,7 @@ pnpm dev
 
 모든 도구는 HTTP로 사용할 수 있습니다.
 
+
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_<your-api-key>" \
@@ -189,6 +197,14 @@ API 키는 **설정 → API 키**에서 생성합니다. 모든 엔드포인트�
 **설정 → 팀**에서 팀을 만들어 사용자를 묶을 수 있습니다.
 
 [`AUTH_ENABLED=true`](/ko/guide/configuration#env-auth-enabled)를 설정하세요(로그인 없이 혼자 사용하는 경우에는 `false`).
+
+### 언어 {#languages}
+
+인터페이스는 아랍어의 오른쪽에서 왼쪽 쓰기 지원을 포함해 21개 언어로 제공됩니다. 각 사용자는 설정, 바닥글의 지구본 선택기 또는 로그인 페이지에서 언어를 선택할 수 있습니다. 관리자는 설정 → 시스템에서 인스턴스 전체 기본값을 지정합니다. 지원되는 모든 언어는 번역 가이드에 나열되어 있습니다.
+
+### 플랫폼 {#platforms}
+
+앱 이미지는 x86-64와 arm64에서 네이티브로 실행됩니다. Intel 및 AMD 서버, Apple Silicon Mac, 64비트 ARM 호스트를 지원합니다. 32비트 ARM(armv7)은 지원되지 않습니다. 머신을 선택하기 전에 배포 가이드의 하드웨어 요구 사항을 확인하세요.
 
 ## 휴대폰에서 사용하기 {#use-it-from-your-phone}
 

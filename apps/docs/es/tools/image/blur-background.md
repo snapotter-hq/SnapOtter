@@ -1,8 +1,9 @@
 ---
 description: "Desenfoca el fondo manteniendo el sujeto nítido usando IA."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 7be502479467
+i18n_output_hash: f886cc68f42a
+i18n_hash_version: 2
 ---
 
 # Desenfocar fondo {#blur-background}
@@ -46,6 +47,6 @@ Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el
 ## Notes {#notes}
 
 - Esta es una herramienta impulsada por IA que devuelve `202 Accepted` y procesa de forma asíncrona. Conéctate al endpoint SSE para recibir las actualizaciones de progreso y el resultado final.
-- Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `501` si el paquete no está disponible.
+- Requiere que esté instalado el paquete de funciones **background-removal**. Devuelve `409` si el paquete no está disponible.
 - Los valores de intensidad más altos producen un efecto de desenfoque más fuerte. Los valores superiores a 80 crean una separación pronunciada de tipo bokeh.
 - Las entradas HEIC, RAW, PSD y SVG se decodifican automáticamente antes del procesamiento.

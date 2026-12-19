@@ -17,15 +17,20 @@ import { useEditorStore } from "@/stores/editor-store";
  * so we temporarily normalize the stage to the document size with an identity
  * transform, render, capture, then restore.
  *
+ * The selection transformer is hidden for the same reason (issue #6102): it is
+ * a child of the object layer, so without this an export with a selected object
+ * bakes the orange handles into the file and the pixel tools sample them.
+ *
  * This runs synchronously inside the calling event handler, so the browser
  * never paints the intermediate (resized) state; there is no visible flicker.
  * The stage is always restored, even if the capture throws.
  */
-export function captureDocumentCanvas(
+function captureStageWithHidden(
   stage: Konva.Stage,
   width: number,
   height: number,
-  pixelRatio = 1,
+  pixelRatio: number,
+  hiddenSelectors: readonly string[],
 ): HTMLCanvasElement {
   const prev = {
     width: stage.width(),
@@ -35,18 +40,53 @@ export function captureDocumentCanvas(
     x: stage.x(),
     y: stage.y(),
   };
+  const hiddenEntries = hiddenSelectors.flatMap((selector) =>
+    stage.find(selector).map((node) => ({ node, visible: node.visible() })),
+  );
   try {
+    for (const entry of hiddenEntries) {
+      entry.node.visible(false);
+    }
     stage.size({ width, height });
     stage.scale({ x: 1, y: 1 });
     stage.position({ x: 0, y: 0 });
     stage.draw();
     return stage.toCanvas({ pixelRatio, x: 0, y: 0, width, height });
   } finally {
+    for (const entry of hiddenEntries) {
+      entry.node.visible(entry.visible);
+    }
     stage.size({ width: prev.width, height: prev.height });
     stage.scale({ x: prev.scaleX, y: prev.scaleY });
     stage.position({ x: prev.x, y: prev.y });
     stage.draw();
   }
+}
+
+export function captureDocumentCanvas(
+  stage: Konva.Stage,
+  width: number,
+  height: number,
+  pixelRatio = 1,
+): HTMLCanvasElement {
+  return captureStageWithHidden(stage, width, height, pixelRatio, [".editor-transformer"]);
+}
+
+/**
+ * Capture only user-drawn annotations on a transparent canvas at document
+ * resolution by hiding the source image, selection transformer, and grid.
+ */
+export function captureAnnotationsOverlayCanvas(
+  stage: Konva.Stage,
+  width: number,
+  height: number,
+  pixelRatio = 1,
+): HTMLCanvasElement {
+  return captureStageWithHidden(stage, width, height, pixelRatio, [
+    ".editor-transformer",
+    ".editor-source-image",
+    ".editor-grid-layer",
+  ]);
 }
 
 /** Why a pixel tool couldn't read the document. */

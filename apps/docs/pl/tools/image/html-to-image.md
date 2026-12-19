@@ -1,8 +1,8 @@
 ---
 description: "Przechwytuj strony internetowe lub fragmenty HTML jako obrazy wysokiej jakości z emulacją urządzeń."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: a035a4f87f70
+i18n_output_hash: 3eaad8bab589
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Przechwytywanie działa jako zadanie w kolejce. Zrzut, który zakończy się w o
 
 Śledź `progressUrl` (Server-Sent Events) do zakończenia zadania. Zdarzenie zakończenia niesie ten sam obiekt wyniku co odpowiedź `200`. Zadanie możesz anulować przez `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Zmiana po wersji 2.3.0
+::: warning Zmiana w wersji 2.4.0
 Do wersji 2.3.0 ten punkt końcowy zawsze trzymał żądanie otwarte do zakończenia przechwytywania i zwracał `200`. Skrypty obsługujące tylko `200` powinny obsługiwać także `202`.
 :::
 

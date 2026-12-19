@@ -1,6 +1,8 @@
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
+import AdmZip from "adm-zip";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({
@@ -27,6 +29,7 @@ vi.mock("../../../apps/api/src/config.js", () => ({
     MAX_UPLOAD_SIZE_MB: 50,
     RATE_LIMIT_PER_MIN: 0,
     LIBREOFFICE_TIMEOUT_S: 120,
+    GS_TIMEOUT_S: 120,
   },
 }));
 
@@ -39,17 +42,21 @@ vi.mock("../../../apps/api/src/lib/object-storage.js", async (importOriginal) =>
 }));
 
 vi.mock("@snapotter/doc-engine", () => ({
+  MAX_NUP_MARGIN_POINTS: 72,
   assertCropFits: vi.fn(),
   convertDocument: vi.fn(),
+  docxToMarkdown: vi.fn(),
   gsCompressPdfTuned: vi.fn(),
   gsGrayscalePdf: vi.fn(),
   gsPdfaConvert: vi.fn(),
-  htmlToPdfPy: vi.fn(),
+  htmlToPdfPy: vi.fn(async () => ({ warnings: [] as string[] })),
+  pdfAnnotatePy: vi.fn(async () => ({ placed: 1 })),
   pdfcpuBooklet: vi.fn(),
   pdfcpuCrop: vi.fn(),
   pdfcpuNup: vi.fn(),
   pdfcpuPageSizes: vi.fn(async () => [{ width: 612, height: 792 }]),
   pdfcpuTextStamp: vi.fn(),
+  pdfFillFormPy: vi.fn(),
   pdfFlattenPy: vi.fn(),
   pdfMetadataGetPy: vi.fn(async () => ({ Title: "Updated" })),
   pdfMetadataSetPy: vi.fn(),
@@ -99,15 +106,18 @@ import { writeFile } from "node:fs/promises";
 import {
   assertCropFits,
   convertDocument,
+  docxToMarkdown,
   gsCompressPdfTuned,
   gsGrayscalePdf,
   gsPdfaConvert,
   htmlToPdfPy,
+  pdfAnnotatePy,
   pdfcpuBooklet,
   pdfcpuCrop,
   pdfcpuNup,
   pdfcpuPageSizes,
   pdfcpuTextStamp,
+  pdfFillFormPy,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
@@ -139,15 +149,18 @@ import type { ToolJobData } from "../../../apps/api/src/jobs/types.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { getObjectBuffer } from "../../../apps/api/src/lib/object-storage.js";
 import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
+import { registerAnnotatePdf } from "../../../apps/api/src/routes/tools/annotate-pdf.js";
 import { registerBookletPdf } from "../../../apps/api/src/routes/tools/booklet-pdf.js";
 import { registerCompressPdf } from "../../../apps/api/src/routes/tools/compress-pdf.js";
 import { registerConvertDocument } from "../../../apps/api/src/routes/tools/convert-document.js";
 import { registerConvertPresentation } from "../../../apps/api/src/routes/tools/convert-presentation.js";
 import { registerConvertSpreadsheet } from "../../../apps/api/src/routes/tools/convert-spreadsheet.js";
 import { registerCropPdf } from "../../../apps/api/src/routes/tools/crop-pdf.js";
+import { registerDocxToMarkdown } from "../../../apps/api/src/routes/tools/docx-to-markdown.js";
 import { registerEpubConvert } from "../../../apps/api/src/routes/tools/epub-convert.js";
 import { registerExcelToPdf } from "../../../apps/api/src/routes/tools/excel-to-pdf.js";
 import { registerExtractPages } from "../../../apps/api/src/routes/tools/extract-pages.js";
+import { registerFillPdfForm } from "../../../apps/api/src/routes/tools/fill-pdf-form.js";
 import { registerFlattenPdf } from "../../../apps/api/src/routes/tools/flatten-pdf.js";
 import { registerGrayscalePdf } from "../../../apps/api/src/routes/tools/grayscale-pdf.js";
 import { registerHtmlToPdf } from "../../../apps/api/src/routes/tools/html-to-pdf.js";
@@ -356,6 +369,58 @@ describe("document route processors", () => {
     });
   });
 
+  it("fills AcroForm fields through pdfFillFormPy and reports the counters", async () => {
+    vi.mocked(pdfFillFormPy).mockResolvedValueOnce({
+      filled: 2,
+      unmatched: [],
+      readOnly: ["reference"],
+    });
+    registerFillPdfForm(createMockApp());
+    const config = getToolConfig("fill-pdf-form");
+
+    await withScratch(async (scratchDir) => {
+      const ctx = {
+        ...createCtx(scratchDir, "application.pdf"),
+        settings: { fields: { full_name: "Jane Doe", subscribed: true }, flatten: false },
+      };
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfFillFormPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-application.pdf"),
+        join(scratchDir, "application_filled.pdf"),
+        { full_name: "Jane Doe", subscribed: true },
+        false,
+        { signal: ctx.signal },
+      );
+      expect(ctx.report).toHaveBeenNthCalledWith(1, 10, "Filling");
+      expect(ctx.report).toHaveBeenNthCalledWith(2, 90, "Done");
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "application_filled.pdf"),
+        filename: "application_filled.pdf",
+        contentType: "application/pdf",
+        resultPayload: { filled: 2, unmatched: [], readOnly: ["reference"] },
+      });
+    });
+  });
+
+  it("bounds the fill-pdf-form field map and accepts defaults", () => {
+    registerFillPdfForm(createMockApp());
+    const schema = getToolConfig("fill-pdf-form")?.settingsSchema;
+    if (!schema) throw new Error("fill-pdf-form is not registered");
+
+    expect(schema.safeParse({})).toEqual({ success: true, data: { fields: {}, flatten: true } });
+    expect(
+      schema.safeParse({ fields: { name: "Jane", subscribed: true, tags: ["a"] } }).success,
+    ).toBe(true);
+    expect(schema.safeParse({ fields: { count: 3 } }).success).toBe(false);
+    expect(schema.safeParse({ flatten: "yes" }).success).toBe(false);
+
+    const tooMany = Object.fromEntries(
+      Array.from({ length: 201 }, (_, index) => [`field${index}`, "value"]),
+    );
+    expect(schema.safeParse({ fields: tooMany }).success).toBe(false);
+  });
+
   it("flattens PDFs through pdfFlattenPy", async () => {
     registerFlattenPdf(createMockApp());
     const config = getToolConfig("flatten-pdf");
@@ -454,7 +519,66 @@ describe("document route processors", () => {
     });
   });
 
-  it("epub-convert passes selfContained only for html and forwards ctx.signal for html, docx, and md", async () => {
+  it("passes refused-resource warnings from htmlToPdfPy onto the HTML-to-PDF result (#5699)", async () => {
+    registerHtmlToPdf(createMockApp());
+    const config = getToolConfig("html-to-pdf");
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+    ];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "page.html");
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "page.pdf"),
+        filename: "page.pdf",
+        contentType: "application/pdf",
+        warnings,
+      });
+    });
+  });
+
+  it("passes refused-resource warnings through the Markdown-to-PDF result (#5699)", async () => {
+    registerMarkdownToPdf(createMockApp());
+    const config = getToolConfig("markdown-to-pdf");
+    const warnings = ["1 resource not fetched (remote access is disabled): https://cdn/cover.png"];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createCtx(scratchDir, "notes.md");
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "notes.pdf"),
+        filename: "notes.pdf",
+        contentType: "application/pdf",
+        warnings,
+      });
+    });
+  });
+
+  it("passes refused-resource warnings through the EPUB-to-PDF result (#5699)", async () => {
+    registerEpubConvert(createMockApp());
+    const config = getToolConfig("epub-convert");
+    const warnings = ["1 resource not fetched (remote access is disabled): https://cdn/cover.png"];
+    vi.mocked(htmlToPdfPy).mockResolvedValueOnce({ warnings });
+
+    await withScratch(async (scratchDir) => {
+      const ctx = { ...createCtx(scratchDir, "book.epub"), settings: { format: "pdf" } };
+      const result = await config?.processV2?.(ctx);
+
+      expect(result).toEqual({
+        scratchPath: join(scratchDir, "book.pdf"),
+        filename: "book.pdf",
+        contentType: "application/pdf",
+        warnings,
+      });
+    });
+  });
+
+  it("epub-convert passes selfContained only for html, uses the anchor-free gfm writer for md, and forwards ctx.signal", async () => {
     registerEpubConvert(createMockApp());
     const config = getToolConfig("epub-convert");
 
@@ -480,7 +604,7 @@ describe("document route processors", () => {
       expect(runPandoc).toHaveBeenLastCalledWith(
         join(scratchDir, "in-novel.epub"),
         join(scratchDir, "novel.md"),
-        { signal: mdCtx.signal },
+        { extraArgs: ["-t", "gfm-raw_html"], signal: mdCtx.signal },
       );
     });
   });
@@ -597,6 +721,66 @@ describe("document route processors", () => {
         report: vi.fn(),
       }),
     ).rejects.toThrow("markdown-to-html is v2-only");
+  });
+
+  it("docx-to-markdown returns a single .md, or a ZIP when pandoc extracted images", async () => {
+    registerDocxToMarkdown(createMockApp());
+    const config = getToolConfig("docx-to-markdown");
+
+    await withScratch(async (scratchDir) => {
+      vi.mocked(docxToMarkdown).mockImplementationOnce(async (_in, workDir) => {
+        const markdownPath = join(workDir, "out.md");
+        await writeFile(markdownPath, "SnapOtter test document\n");
+        return { markdownPath, mediaDir: join(workDir, "media"), mediaFiles: [] };
+      });
+      const plainCtx = createCtx(scratchDir, "Report.docx");
+      const plainResult = await config?.processV2?.(plainCtx);
+      expect(docxToMarkdown).toHaveBeenLastCalledWith(
+        join(scratchDir, "in-Report.docx"),
+        scratchDir,
+        {
+          signal: plainCtx.signal,
+        },
+      );
+      expect(await readFile(join(scratchDir, "in-Report.docx"))).toEqual(Buffer.from("input"));
+      expect(plainResult).toEqual({
+        scratchPath: join(scratchDir, "out.md"),
+        filename: "Report.md",
+        contentType: "text/markdown",
+      });
+    });
+
+    await withScratch(async (scratchDir) => {
+      vi.mocked(docxToMarkdown).mockImplementationOnce(async (_in, workDir) => {
+        const markdownPath = join(workDir, "out.md");
+        const mediaDir = join(workDir, "media");
+        await mkdir(join(mediaDir, "media"), { recursive: true });
+        await writeFile(join(mediaDir, "media", "rId9.png"), "png");
+        await writeFile(markdownPath, "# Report\n\n![dot](media/rId9.png)\n");
+        return { markdownPath, mediaDir, mediaFiles: ["media/rId9.png"] };
+      });
+      const zipCtx = createCtx(scratchDir, "Report.docx");
+      const zipResult = await config?.processV2?.(zipCtx);
+      expect(zipResult).toEqual({
+        scratchPath: join(scratchDir, "Report.zip"),
+        filename: "Report.zip",
+        contentType: "application/zip",
+      });
+      const entries = new AdmZip(join(scratchDir, "Report.zip"))
+        .getEntries()
+        .map((entry) => entry.entryName)
+        .sort();
+      expect(entries).toEqual(["Report.md", "media/rId9.png"]);
+      expect(zipCtx.report).toHaveBeenCalledWith(75, "Packing images");
+    });
+
+    await expect(
+      config?.process?.(Buffer.from("x"), {}, "Report.docx", {
+        signal: new AbortController().signal,
+        scratchDir: "/tmp",
+        report: vi.fn(),
+      }),
+    ).rejects.toThrow("docx-to-markdown is v2-only");
   });
 
   it("converts PDFs to Word through pdfToWordPy with ctx.signal", async () => {
@@ -1021,6 +1205,83 @@ describe("sign-pdf AI job handler", () => {
   });
 });
 
+describe("annotate-pdf route processor (no PyMuPDF)", () => {
+  function createAnnotateCtx(scratchDir: string, settings: Record<string, unknown>) {
+    return {
+      inputs: [{ buffer: Buffer.from("pdf bytes"), filename: "doc.pdf", ref: "uploads/job/input" }],
+      settings,
+      scratchDir,
+      signal: new AbortController().signal,
+      report: vi.fn(),
+    };
+  }
+
+  it("draws an item with a positive text box and returns the placed count", async () => {
+    registerAnnotatePdf(createMockApp());
+    const config = getToolConfig("annotate-pdf");
+    const items = [
+      {
+        kind: "text",
+        page: 0,
+        x: 0.1,
+        y: 0.1,
+        w: 0.2,
+        h: 0.1,
+        text: "Hello",
+        color: "#ff0000",
+      },
+    ];
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createAnnotateCtx(scratchDir, { items });
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfAnnotatePy).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        join(scratchDir, "doc_annotated.pdf"),
+        [
+          {
+            ...items[0],
+            fontSize: 12,
+            font: "helv",
+            bold: false,
+          },
+        ],
+        { signal: ctx.signal },
+      );
+      expect(result?.resultPayload).toEqual({ placed: 1 });
+    });
+  });
+
+  it.each([
+    ["width", { w: 0 }],
+    ["height", { h: 0 }],
+  ])("rejects a text item with zero %s before the sidecar runs", async (_axis, zero) => {
+    registerAnnotatePdf(createMockApp());
+    const config = getToolConfig("annotate-pdf");
+    vi.mocked(pdfAnnotatePy).mockClear();
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createAnnotateCtx(scratchDir, {
+        items: [
+          {
+            kind: "text",
+            page: 0,
+            x: 0.1,
+            y: 0.1,
+            w: 0.2,
+            h: 0.1,
+            ...zero,
+            text: "Hello",
+          },
+        ],
+      });
+      await expect(config?.processV2?.(ctx)).rejects.toThrow();
+      expect(pdfAnnotatePy).not.toHaveBeenCalled();
+    });
+  });
+});
+
 describe("redact-pdf route processor (no PyMuPDF)", () => {
   function createRedactCtx(
     scratchDir: string,
@@ -1053,7 +1314,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "annual report_redacted.pdf"),
         ["Alice", "SSN"],
         true,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
       // The buffer actually landed on disk at the sanitized path.
       expect(await readFile(join(scratchDir, "in-annual_report.pdf"))).toEqual(
@@ -1065,7 +1326,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         scratchPath: join(scratchDir, "annual report_redacted.pdf"),
         filename: "annual report_redacted.pdf",
         contentType: "application/pdf",
-        resultPayload: { found: 3 },
+        resultPayload: { found: 3, areas: 0 },
       });
     });
   });
@@ -1083,7 +1344,7 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "doc_redacted.pdf"),
         ["confidential"],
         false,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
     });
   });
@@ -1106,10 +1367,33 @@ describe("redact-pdf route processor (no PyMuPDF)", () => {
         join(scratchDir, "My Secret (v2)/../evil_redacted.pdf"),
         ["x"],
         false,
-        { signal: ctx.signal },
+        { signal: ctx.signal, areas: [], fill: "black" },
       );
       // base is filename with the final extension stripped, unsanitized.
       expect(result?.filename).toBe("My Secret (v2)/../evil_redacted.pdf");
+    });
+  });
+
+  it("forwards drawn areas and the fill colour, and counts them in the payload", async () => {
+    registerRedactPdf(createMockApp());
+    const config = getToolConfig("redact-pdf");
+    const areas = [
+      { page: 0, x: 0.1, y: 0.2, w: 0.3, h: 0.05 },
+      { page: 2, x: 0, y: 0, w: 1, h: 0.1 },
+    ];
+
+    await withScratch(async (scratchDir) => {
+      const ctx = createRedactCtx(scratchDir, "doc.pdf", { areas, fill: "white" });
+      const result = await config?.processV2?.(ctx);
+
+      expect(pdfRedactPy).toHaveBeenCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        join(scratchDir, "doc_redacted.pdf"),
+        [],
+        false,
+        { signal: ctx.signal, areas, fill: "white" },
+      );
+      expect(result?.resultPayload).toEqual({ found: 3, areas: 2 });
     });
   });
 
@@ -1436,7 +1720,7 @@ describe("compress-pdf route processor (#1373)", () => {
         expectedOut,
         expect.any(Number),
         expect.any(Number),
-        { signal: qualityCtx.signal },
+        { timeoutMs: 120_000, signal: qualityCtx.signal },
       );
       expect(pdfScrubProducerPy).toHaveBeenCalledWith(expectedOut, `${expectedOut}.scrub.pdf`, {
         signal: qualityCtx.signal,
@@ -1459,7 +1743,7 @@ describe("compress-pdf route processor (#1373)", () => {
         expectedCand,
         expect.any(Number),
         expect.any(Number),
-        { signal: targetCtx.signal },
+        { timeoutMs: 120_000, signal: targetCtx.signal },
       );
       expect(pdfScrubProducerPy).toHaveBeenCalledWith(expectedCand, `${expectedCand}.scrub.pdf`, {
         signal: targetCtx.signal,
@@ -1571,7 +1855,7 @@ describe("compress-pdf route processor (#1373)", () => {
 });
 
 describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3305)", () => {
-  it("forwards ctx.signal in grayscale-pdf and pdfa-convert", async () => {
+  it("forwards ctx.signal and GS_TIMEOUT_S in grayscale-pdf and pdfa-convert", async () => {
     registerGrayscalePdf(createMockApp());
     registerPdfaConvert(createMockApp());
 
@@ -1581,7 +1865,7 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
       expect(gsGrayscalePdf).toHaveBeenCalledWith(
         join(scratchDir, "in-scan.pdf"),
         join(scratchDir, "scan_grayscale.pdf"),
-        { signal: grayCtx.signal },
+        { timeoutMs: 120_000, signal: grayCtx.signal },
       );
 
       const pdfaCtx = createCtx(scratchDir, "archive.pdf");
@@ -1589,8 +1873,63 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
       expect(gsPdfaConvert).toHaveBeenCalledWith(
         join(scratchDir, "in-archive.pdf"),
         join(scratchDir, "archive_pdfa.pdf"),
-        { signal: pdfaCtx.signal },
+        { timeoutMs: 120_000, signal: pdfaCtx.signal },
       );
+    });
+  });
+
+  it("passes GS_TIMEOUT_S to every Ghostscript call site, and 0 as no deadline (#5409)", async () => {
+    registerGrayscalePdf(createMockApp());
+    registerPdfaConvert(createMockApp());
+    registerCompressPdf(createMockApp());
+    vi.mocked(gsCompressPdfTuned).mockImplementation(async (_inPath, outPath) => {
+      // Keep the output under the input so compress-pdf does not fall back.
+      await writeFile(outPath, Buffer.alloc(10, 0x41));
+    });
+
+    await withScratch(async (scratchDir) => {
+      env.GS_TIMEOUT_S = 45;
+      try {
+        const grayCtx = createCtx(scratchDir, "scan.pdf");
+        await getToolConfig("grayscale-pdf")?.processV2?.(grayCtx);
+        expect(gsGrayscalePdf).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-scan.pdf"),
+          join(scratchDir, "scan_grayscale.pdf"),
+          { timeoutMs: 45_000, signal: grayCtx.signal },
+        );
+
+        const pdfaCtx = createCtx(scratchDir, "archive.pdf");
+        await getToolConfig("pdfa-convert")?.processV2?.(pdfaCtx);
+        expect(gsPdfaConvert).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-archive.pdf"),
+          join(scratchDir, "archive_pdfa.pdf"),
+          { timeoutMs: 45_000, signal: pdfaCtx.signal },
+        );
+
+        const compressCtx = {
+          ...createCtx(scratchDir, "book.pdf"),
+          settings: { mode: "quality", quality: 75 },
+        };
+        await getToolConfig("compress-pdf")?.processV2?.(compressCtx);
+        expect(gsCompressPdfTuned).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-book.pdf"),
+          join(scratchDir, "book_compressed.pdf"),
+          expect.any(Number),
+          expect.any(Number),
+          { timeoutMs: 45_000, signal: compressCtx.signal },
+        );
+
+        env.GS_TIMEOUT_S = 0;
+        const unlimitedCtx = createCtx(scratchDir, "huge.pdf");
+        await getToolConfig("grayscale-pdf")?.processV2?.(unlimitedCtx);
+        expect(gsGrayscalePdf).toHaveBeenLastCalledWith(
+          join(scratchDir, "in-huge.pdf"),
+          join(scratchDir, "huge_grayscale.pdf"),
+          { timeoutMs: 0, signal: unlimitedCtx.signal },
+        );
+      } finally {
+        env.GS_TIMEOUT_S = 120;
+      }
     });
   });
 
@@ -1781,7 +2120,19 @@ describe("ghostscript, libreoffice, pdfcpu, and qpdf route signal forwarding (#3
         join(scratchDir, "in-doc.pdf"),
         4,
         join(scratchDir, "doc_nup.pdf"),
-        { signal: nupCtx.signal },
+        { signal: nupCtx.signal, border: true, margin: 0 },
+      );
+
+      const nupMarginCtx = {
+        ...createCtx(scratchDir, "doc.pdf"),
+        settings: { perSheet: 4, border: false, margin: 12 },
+      };
+      await getToolConfig("nup-pdf")?.processV2?.(nupMarginCtx);
+      expect(pdfcpuNup).toHaveBeenLastCalledWith(
+        join(scratchDir, "in-doc.pdf"),
+        4,
+        join(scratchDir, "doc_nup.pdf"),
+        { signal: nupMarginCtx.signal, border: false, margin: 12 },
       );
 
       const bookletCtx = { ...createCtx(scratchDir, "doc.pdf"), settings: { perSheet: 2 } };
@@ -2052,6 +2403,35 @@ describe("qpdf routes reject the user's own input as coded 400s", () => {
       expect(qpdfPagesSpecUnchecked).not.toHaveBeenCalled();
     });
   });
+
+  it.each([
+    ["extract-pages", "range"],
+    ["organize-pdf", "order"],
+    ["rotate-pdf", "range"],
+    ["split-pdf", "range"],
+    ["remove-pages", "pages"],
+  ])(
+    "%s accepts 70 single pages and rejects a spec over MAX_PAGE_SPEC_LENGTH (#4440)",
+    (toolId, field) => {
+      registerExtractPages(createMockApp());
+      registerOrganizePdf(createMockApp());
+      registerRotatePdf(createMockApp());
+      registerSplitPdf(createMockApp());
+      registerRemovePages(createMockApp());
+
+      const schema = getToolConfig(toolId)?.settingsSchema;
+      expect(schema).toBeDefined();
+      if (!schema) return;
+
+      const seventy = Array.from({ length: 70 }, (_, i) => i * 2 + 1).join(",");
+      expect(seventy.length).toBe(224);
+      const base = toolId === "split-pdf" ? { mode: "range" } : {};
+      expect(schema.safeParse({ ...base, [field]: seventy }).success).toBe(true);
+
+      const overCap = `1${",1".repeat(MAX_PAGE_SPEC_LENGTH / 2)}`;
+      expect(schema.safeParse({ ...base, [field]: overCap }).success).toBe(false);
+    },
+  );
 
   it("remove-pages refuses to remove every page with its own code", async () => {
     registerRemovePages(createMockApp());

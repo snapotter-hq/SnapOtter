@@ -7,6 +7,8 @@
 //
 // It imports the SAME adapter registry the CLI uses (adapters/registry.mjs), so
 // the surface list is defined once and never drifts from translate.mjs.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { ADAPTERS, resolveSurfaces } from "./adapters/registry.mjs";
 import { hash } from "./lib/hash.mjs";
 import { localeCodes } from "./lib/shared-i18n.mjs";
@@ -88,7 +90,10 @@ export async function runParityCheck({ log = () => {}, surfaces = Object.keys(AD
 }
 
 // Only run the CLI body when invoked directly, not when imported by tests.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   // --surface=api (or a comma list) gates one surface. An unknown key is an
   // error, not a silent pass, so a typo in a workflow can't turn the gate off.
   const flag = process.argv.slice(2).find((a) => a.startsWith("--surface="));
@@ -100,21 +105,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     );
     process.exit(2);
   }
-  runParityCheck({ log: (m) => process.stdout.write(`${m}\n`), surfaces })
-    .then((report) => {
-      if (!report.ok) {
-        process.stderr.write("\nTranslation parity check FAILED:\n");
-        for (const p of report.problems) process.stderr.write(`  - ${p}\n`);
-        process.stderr.write(
-          "\nExport the affected surface/locale (pnpm i18n:translate --export), translate the\n" +
-            "pending batch, then import it (--import) and commit the regenerated files.\n",
-        );
-        process.exit(1);
-      }
-      process.stdout.write("Translation parity check passed.\n");
-    })
-    .catch((err) => {
-      console.error(err);
-      process.exit(1);
+  try {
+    const report = await runParityCheck({
+      log: (m) => process.stdout.write(`${m}\n`),
+      surfaces,
     });
+    if (!report.ok) {
+      process.stderr.write("\nTranslation parity check FAILED:\n");
+      for (const p of report.problems) process.stderr.write(`  - ${p}\n`);
+      process.stderr.write(
+        "\nExport the affected surface/locale (pnpm i18n:translate --export), translate the\n" +
+          "pending batch, then import it (--import) and commit the regenerated files.\n",
+      );
+      process.exit(1);
+    }
+    process.stdout.write("Translation parity check passed.\n");
+  } catch (err) {
+    console.error(err);
+    process.exit(1);
+  }
 }

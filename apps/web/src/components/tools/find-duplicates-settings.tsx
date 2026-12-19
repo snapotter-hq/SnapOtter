@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, FolderArchive, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
@@ -90,7 +91,7 @@ function isDuplicateResult(value: unknown): value is DuplicateResult {
 }
 
 export function FindDuplicatesSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { files } = useFileStore();
   const {
     results,
@@ -105,6 +106,20 @@ export function FindDuplicatesSettings() {
 
   const [preset, setPreset] = useState<Preset | null>("similar");
   const [threshold, setThreshold] = useState(8);
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({ preset, threshold }),
+    [preset, threshold],
+  );
+  const applySavedPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.preset === "exact" || next.preset === "similar" || next.preset === "loose") {
+      setPreset(next.preset);
+    } else if (next.preset === null) {
+      setPreset(null);
+    }
+    if (next.threshold != null) setThreshold(Number(next.threshold));
+  }, []);
+  useToolPresetBridge("find-duplicates", presetSettings, applySavedPreset);
   const [uploadProgress, setUploadProgress] = useState(0);
   const mountedRef = useRef(false);
 
@@ -541,14 +556,13 @@ export function FindDuplicatesSettings() {
           {results.skippedFiles && results.skippedFiles.length > 0 && (
             <details className="text-xs">
               <summary className="text-amber-700 dark:text-amber-400 cursor-pointer">
-                {plural(
-                  results.skippedFiles.length,
-                  format(t.toolSettings["find-duplicates"].skippedFileOne, {
-                    count: results.skippedFiles.length,
-                  }),
-                  format(t.toolSettings["find-duplicates"].skippedFileOther, {
-                    count: results.skippedFiles.length,
-                  }),
+                {format(
+                  plural(
+                    results.skippedFiles.length,
+                    t.toolSettings["find-duplicates"].skippedFile,
+                    locale,
+                  ),
+                  { count: results.skippedFiles.length },
                 )}
               </summary>
               <ul className="mt-1.5 space-y-0.5 text-muted-foreground">

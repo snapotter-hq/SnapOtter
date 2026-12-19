@@ -7,6 +7,7 @@ import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PdfToWordSettings } from "@/components/tools/pdf-to-word-settings";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const SCANNED_MESSAGE = "This PDF has no extractable text layer.";
 const UNREADABLE_MESSAGE =
@@ -35,10 +36,7 @@ function renderPanel() {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, { createObjectURL: () => "blob:test", revokeObjectURL: () => {} }),
-  );
+  stubBlobUrls({ createObjectURL: () => "blob:test" });
   useFileStore.getState().reset();
 });
 

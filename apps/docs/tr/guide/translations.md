@@ -1,8 +1,9 @@
 ---
 description: "Desteklenen 21 dil ve TypeScript ile zorunlu kılınan i18n sistemini kullanarak SnapOtter için nasıl çeviri oluşturulacağı veya iyileştirileceği."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 94aa2d346a74
+i18n_output_hash: 705af47ade1c
+i18n_hash_version: 2
 ---
 
 # Çeviri kılavuzu {#translation-guide}
@@ -218,8 +219,9 @@ bir PR açarak.
    - bir belge sayfası: `apps/docs/<locale>/**.md`
    - API referansı: `apps/api/src/openapi.<locale>.yaml`
 2. Metni düzenleyin. Kodu, bağlantıları, `{placeholders}` ve tüm `⸤I18N…⸥` işaretlerini
-   tam olduğu gibi tutun; işlem hattının doğrulayıcısı, bunları düşüren veya
-   yeniden sıralayan bir çeviriyi reddeder.
+   birebir koruyun ve her işareti etiketlediği bölümün yanında tutun; işlem hattının doğrulayıcısı
+   eksik, yinelenmiş, uydurulmuş veya daha eski bir toplu iş dosyasından taşınmış işaretleri reddeder,
+   yeri değiştirilmiş bir işareti ise taşıdığı asıl metne geri yükler.
 3. Bir PR açın. Bir birimi düzenlemek, kaynağını `machine` konumundan `human`
    konumuna çevirir, böylece işlem hattı daha sonraki bir çalıştırmada onun
    **asla üzerine yazmaz**. İngilizce kaynak sonradan değişirse, biriminiz

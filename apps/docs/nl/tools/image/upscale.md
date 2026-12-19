@@ -1,8 +1,9 @@
 ---
 description: "Afbeeldingen 2x tot 4x opschalen met Real-ESRGAN AI-superresolutie met behoud van fijne details."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: f795cf5f2bc2
+i18n_output_hash: 26953eda7016
+i18n_hash_version: 2
 ---
 
 # Afbeelding Opschalen {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Vereist dat de modelbundel `upscale-enhance` is geïnstalleerd (5-6 GB).
 - Gebruikt Real-ESRGAN indien beschikbaar; valt terug op Lanczos-interpolatie als het AI-model niet beschikbaar is.
+- Op een host zonder GPU wordt een invoer groter dan [`MAX_CPU_UPSCALE_MP`](/nl/guide/configuration#env-max-cpu-upscale-mp) (standaard 4 MP) eerst met Lanczos verkleind tot de grootste afmeting die de CPU-limieten toelaten, en daarna opgeschaald. Het resultaat bevat dan `inputResizedTo` (`{"width":...,"height":...}`). Als het verkleinde resultaat niet groter zou zijn dan het origineel, wordt het verzoek geweigerd.
 - De optie `faceEnhance` past GFPGAN-gezichtsherstel toe tijdens het opschalen voor een betere gezichtskwaliteit.
 - Voor uitvoerformaten die niet in de browser kunnen worden bekeken (HEIC, JXL, TIFF) wordt naast de hoofduitvoer een WebP-voorbeeld gegenereerd.
 - Ondersteunt HEIC-/HEIF-, RAW-, TGA-, PSD-, EXR- en HDR-invoerformaten via automatische decodering.

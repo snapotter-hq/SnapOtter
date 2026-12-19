@@ -1,8 +1,8 @@
 ---
 description: "Fånga webbsidor eller HTML-utdrag som högkvalitativa bilder med enhetsemulering."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 38ecfe192391
+i18n_output_hash: efdda927035d
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Fångsten körs som ett köat jobb. En fångst som blir klar inom det synkrona v
 
 Följ `progressUrl` (Server-Sent Events) tills jobbet är klart. Händelsen för slutfört jobb innehåller samma resultatobjekt som svaret `200`. Du kan avbryta jobbet med `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Ändrat efter 2.3.0
+::: warning Ändrat i 2.4.0
 Till och med 2.3.0 höll den här slutpunkten alltid begäran öppen tills fångsten var klar och svarade `200`. Skript som bara hanterar `200` bör också hantera `202`.
 :::
 

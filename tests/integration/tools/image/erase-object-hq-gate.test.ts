@@ -3,7 +3,7 @@
  *
  * erase-object always requires its base bundle (object-eraser-colorize, LaMa).
  * The optional qualityMode=hq additionally requires the inpaint-hq bundle. The
- * route must 501 loudly for the missing HQ pack (never silently fall back to
+ * route must 409 loudly for the missing HQ pack (never silently fall back to
  * the fast path), while qualityMode=fast keeps working with only the base
  * bundle installed.
  *
@@ -73,19 +73,19 @@ afterAll(async () => {
 });
 
 describe("Object Eraser HQ (inpaint-hq) feature gate", () => {
-  it("501s naming the base bundle when nothing is installed", async () => {
+  it("409s naming the base bundle when nothing is installed", async () => {
     setInstalled([]);
     const res = await postErase("fast");
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("object-eraser-colorize");
   });
 
-  it("501s naming inpaint-hq when HQ is requested but only the base is installed", async () => {
+  it("409s naming inpaint-hq when HQ is requested but only the base is installed", async () => {
     setInstalled(["object-eraser-colorize"]);
     const res = await postErase("hq");
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("inpaint-hq");
@@ -95,15 +95,15 @@ describe("Object Eraser HQ (inpaint-hq) feature gate", () => {
   it("accepts fast mode with only the base bundle installed (no HQ needed)", async () => {
     setInstalled(["object-eraser-colorize"]);
     const res = await postErase("fast");
-    // The route enqueues and returns 202; it never 501s in fast mode.
-    expect(res.statusCode).not.toBe(501);
+    // The route enqueues and returns 202; it never 409s in fast mode.
+    expect(res.statusCode).not.toBe(409);
     expect(res.statusCode).toBe(202);
   });
 
   it("accepts HQ mode once both the base and inpaint-hq bundles are installed", async () => {
     setInstalled(["object-eraser-colorize", "inpaint-hq"]);
     const res = await postErase("hq");
-    expect(res.statusCode).not.toBe(501);
+    expect(res.statusCode).not.toBe(409);
     expect(res.statusCode).toBe(202);
   });
 

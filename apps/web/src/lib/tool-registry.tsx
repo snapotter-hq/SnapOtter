@@ -107,8 +107,16 @@ const AiCanvasExpandSettings = lazy(() =>
     default: m.AiCanvasExpandSettings,
   })),
 );
+const AltTextSettings = lazy(() =>
+  import("@/components/tools/alt-text-settings").then((m) => ({ default: m.AltTextSettings })),
+);
 const CropSettings = lazy(() =>
   import("@/components/tools/crop-settings").then((m) => ({ default: m.CropSettings })),
+);
+const DocumentScannerSettings = lazy(() =>
+  import("@/components/tools/document-scanner-settings").then((m) => ({
+    default: m.DocumentScannerSettings,
+  })),
 );
 const RotateSettings = lazy(() =>
   import("@/components/tools/rotate-settings").then((m) => ({ default: m.RotateSettings })),
@@ -118,6 +126,11 @@ const ConvertSettings = lazy(() =>
 );
 const CompressSettings = lazy(() =>
   import("@/components/tools/compress-settings").then((m) => ({ default: m.CompressSettings })),
+);
+const SignatureForFormsSettings = lazy(() =>
+  import("@/components/tools/signature-for-forms-settings").then((m) => ({
+    default: m.SignatureForFormsSettings,
+  })),
 );
 const CompressPresetSettings = lazy(() =>
   import("@/components/tools/compress-preset-settings").then((m) => ({
@@ -142,6 +155,11 @@ const StripMetadataSettings = lazy(() =>
 const EditMetadataSettings = lazy(() =>
   import("@/components/tools/edit-metadata-settings").then((m) => ({
     default: m.EditMetadataSettings,
+  })),
+);
+const ImageDpiSettings = lazy(() =>
+  import("@/components/tools/image-dpi-settings").then((m) => ({
+    default: m.ImageDpiSettings,
   })),
 );
 const ColorSettings = lazy(() =>
@@ -241,6 +259,11 @@ const SplitSettings = lazy(() =>
 const SplitCanvas = lazy(() =>
   import("@/components/tools/split-canvas").then((m) => ({ default: m.SplitCanvas })),
 );
+const MultiPhotoExtractSettings = lazy(() =>
+  import("@/components/tools/multi-photo-extract-settings").then((m) => ({
+    default: m.MultiPhotoExtractSettings,
+  })),
+);
 const BorderSettings = lazy(() =>
   import("@/components/tools/border-settings").then((m) => ({ default: m.BorderSettings })),
 );
@@ -332,6 +355,11 @@ const SmartCropSettings = lazy(() =>
     default: m.SmartCropSettings,
   })),
 );
+const ProductPhotoFinishSettings = lazy(() =>
+  import("@/components/tools/product-photo-finish-settings").then((m) => ({
+    default: m.ProductPhotoFinishSettings,
+  })),
+);
 const ImageEnhancementSettings = lazy(() =>
   import("@/components/tools/image-enhancement-settings").then((m) => ({
     default: m.ImageEnhancementSettings,
@@ -380,6 +408,11 @@ const MemeGeneratorSettings = lazy(() =>
 const MemeGeneratorPreview = lazy(() =>
   import("@/components/tools/meme-generator-preview").then((m) => ({
     default: m.MemeGeneratorPreview,
+  })),
+);
+const AnnotateSettings = lazy(() =>
+  import("@/components/tools/annotate-settings").then((m) => ({
+    default: m.AnnotateSettings,
   })),
 );
 const ColorBlindnessSettings = lazy(() =>
@@ -450,6 +483,11 @@ const RotateVideoSettings = lazy(() =>
 const ChangeFpsSettings = lazy(() =>
   import("@/components/tools/change-fps-settings").then((m) => ({
     default: m.ChangeFpsSettings,
+  })),
+);
+const InterpolateVideoSettings = lazy(() =>
+  import("@/components/tools/interpolate-video-settings").then((m) => ({
+    default: m.InterpolateVideoSettings,
   })),
 );
 const VideoColorSettings = lazy(() =>
@@ -637,6 +675,11 @@ const WaveformImageSettings = lazy(() =>
     default: m.WaveformImageSettings,
   })),
 );
+const WaveformToAudioSettings = lazy(() =>
+  import("@/components/tools/waveform-to-audio-settings").then((m) => ({
+    default: m.WaveformToAudioSettings,
+  })),
+);
 const MergePdfSettings = lazy(() =>
   import("@/components/tools/merge-pdf-settings").then((m) => ({
     default: m.MergePdfSettings,
@@ -675,6 +718,11 @@ const CsvExcelSettings = lazy(() =>
 const CsvJsonSettings = lazy(() =>
   import("@/components/tools/csv-json-settings").then((m) => ({
     default: m.CsvJsonSettings,
+  })),
+);
+const CsvToSqlSettings = lazy(() =>
+  import("@/components/tools/csv-to-sql-settings").then((m) => ({
+    default: m.CsvToSqlSettings,
   })),
 );
 const JsonXmlSettings = lazy(() =>
@@ -725,6 +773,11 @@ const ProtectPdfSettings = lazy(() =>
 const UnlockPdfSettings = lazy(() =>
   import("@/components/tools/unlock-pdf-settings").then((m) => ({
     default: m.UnlockPdfSettings,
+  })),
+);
+const UnlockOfficeSettings = lazy(() =>
+  import("@/components/tools/unlock-office-settings").then((m) => ({
+    default: m.UnlockOfficeSettings,
   })),
 );
 const RepairPdfSettings = lazy(() =>
@@ -782,13 +835,28 @@ const FlattenPdfSettings = lazy(() =>
     default: m.FlattenPdfSettings,
   })),
 );
+const FillPdfFormSettings = lazy(() =>
+  import("@/components/tools/fill-pdf-form-settings").then((m) => ({
+    default: m.FillPdfFormSettings,
+  })),
+);
 const RedactPdfSettings = lazy(() =>
   import("@/components/tools/redact-pdf-settings").then((m) => ({
     default: m.RedactPdfSettings,
   })),
 );
+const AnnotatePdfSettings = lazy(() =>
+  import("@/components/tools/annotate-pdf-settings").then((m) => ({
+    default: m.AnnotatePdfSettings,
+  })),
+);
 const SignPdfSettings = lazy(() =>
   import("@/components/tools/sign-pdf-settings").then((m) => ({ default: m.SignPdfSettings })),
+);
+const PdfToExcelSettings = lazy(() =>
+  import("@/components/tools/pdf-to-excel-settings").then((m) => ({
+    default: m.PdfToExcelSettings,
+  })),
 );
 const PdfToTextSettings = lazy(() =>
   import("@/components/tools/pdf-to-text-settings").then((m) => ({
@@ -855,6 +923,11 @@ const MarkdownToDocxSettings = lazy(() =>
     default: m.MarkdownToDocxSettings,
   })),
 );
+const DocxToMarkdownSettings = lazy(() =>
+  import("@/components/tools/docx-to-markdown-settings").then((m) => ({
+    default: m.DocxToMarkdownSettings,
+  })),
+);
 const EpubConvertSettings = lazy(() =>
   import("@/components/tools/epub-convert-settings").then((m) => ({
     default: m.EpubConvertSettings,
@@ -915,6 +988,11 @@ const ExtractZipSettings = lazy(() =>
     default: m.ExtractZipSettings,
   })),
 );
+const ExtractPdfImagesSettings = lazy(() =>
+  import("@/components/tools/extract-pdf-images-settings").then((m) => ({
+    default: m.ExtractPdfImagesSettings,
+  })),
+);
 
 // Wave 5a: Image gap-fill tools
 const AspectRatioCalculatorSettings = lazy(() =>
@@ -972,6 +1050,11 @@ const PixelateSettings = lazy(() =>
     default: m.PixelateSettings,
   })),
 );
+const MockupGeneratorSettings = lazy(() =>
+  import("@/components/tools/mockup-generator-settings").then((m) => ({
+    default: m.MockupGeneratorSettings,
+  })),
+);
 const SpriteSheetSettings = lazy(() =>
   import("@/components/tools/sprite-sheet-settings").then((m) => ({
     default: m.SpriteSheetSettings,
@@ -1026,9 +1109,11 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   // Essentials
   ["resize", { Settings: ResizeSettings }],
   ["crop", { Settings: CropSettingsWrapper as never }],
+  ["document-scanner", { Settings: DocumentScannerSettings }],
   ["rotate", { livePreview: true, Settings: RotateSettings as never }],
   ["convert", { Settings: ConvertSettings }],
   ["compress", { Settings: CompressSettings }],
+  ["signature-for-forms", { Settings: SignatureForFormsSettings }],
   ["compress-image-to-20kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-50kb", { Settings: CompressPresetSettings }],
   ["compress-image-to-100kb", { Settings: CompressPresetSettings }],
@@ -1036,6 +1121,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["compress-image-to-500kb", { Settings: CompressPresetSettings }],
   ["strip-metadata", { Settings: StripMetadataSettings }],
   ["edit-metadata", { Settings: EditMetadataSettings }],
+  ["image-dpi", { Settings: ImageDpiSettings }],
 
   // Color adjustments (consolidated)
   [
@@ -1052,6 +1138,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["text-overlay", { Settings: TextOverlaySettings }],
   ["compose", { Settings: ComposeSettings }],
   ["meme-generator", { Settings: MemeGeneratorSettings, ResultsPanel: MemeGeneratorPreview }],
+  ["annotate", { Settings: AnnotateSettings }],
 
   // Utilities
   ["info", { Settings: InfoSettings }],
@@ -1069,6 +1156,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["collage", { Settings: CollageSettings, ResultsPanel: CollagePreview }],
   ["stitch", { Settings: StitchSettings }],
   ["split", { Settings: SplitSettings, ResultsPanel: SplitCanvas }],
+  ["multi-photo-extract", { Settings: MultiPhotoExtractSettings }],
   ["border", { livePreview: true, Settings: BorderSettings as never }],
   ["beautify", { livePreview: true, Settings: BeautifySettings as never }],
   ["circle-crop", { livePreview: true, Settings: CircleCropSettings }],
@@ -1077,6 +1165,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["image-pad", { livePreview: true, Settings: ImagePadSettings }],
   ["pixelate", { livePreview: true, Settings: PixelateSettings }],
   ["sprite-sheet", { Settings: SpriteSheetSettings }],
+  ["mockup-generator", { Settings: MockupGeneratorSettings }],
   ["vignette", { livePreview: true, Settings: VignetteSettings }],
 
   // Image utilities (wave 5a)
@@ -1105,6 +1194,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["color-blindness", { Settings: ColorBlindnessSettings }],
 
   // AI Tools
+  ["alt-text", { Settings: AltTextSettings }],
   ["remove-background", { Settings: RemoveBgSettings }],
   ["remove-gif-background", { Settings: RemoveGifBackgroundSettings }],
   ["upscale", { Settings: UpscaleSettings }],
@@ -1114,6 +1204,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["enhance-faces", { Settings: EnhanceFacesSettings }],
   ["erase-object", { Settings: EraseObjectSettingsWrapper as never }],
   ["smart-crop", { Settings: SmartCropSettings }],
+  ["product-photo-finish", { Settings: ProductPhotoFinishSettings }],
   ["image-enhancement", { livePreview: true, Settings: ImageEnhancementSettings as never }],
   ["colorize", { Settings: ColorizeSettings }],
   ["noise-removal", { Settings: NoiseRemovalSettings }],
@@ -1138,6 +1229,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["crop-video", { accept: VIDEO_INPUTS.join(","), Settings: CropVideoSettings }],
   ["rotate-video", { accept: VIDEO_INPUTS.join(","), Settings: RotateVideoSettings }],
   ["change-fps", { accept: VIDEO_INPUTS.join(","), Settings: ChangeFpsSettings }],
+  ["interpolate-video", { accept: VIDEO_INPUTS.join(","), Settings: InterpolateVideoSettings }],
   ["video-color", { accept: VIDEO_INPUTS.join(","), Settings: VideoColorSettings }],
   ["video-speed", { accept: VIDEO_INPUTS.join(","), Settings: VideoSpeedSettings }],
   ["reverse-video", { accept: VIDEO_INPUTS.join(","), Settings: ReverseVideoSettings }],
@@ -1197,6 +1289,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["split-audio", { accept: AUDIO_INPUTS.join(","), Settings: SplitAudioSettings }],
   ["volume-adjust", { accept: AUDIO_INPUTS.join(","), Settings: VolumeAdjustSettings }],
   ["waveform-image", { accept: AUDIO_INPUTS.join(","), Settings: WaveformImageSettings }],
+  ["waveform-to-audio", { accept: IMAGE_INPUTS.join(","), Settings: WaveformToAudioSettings }],
 
   // PDF & Document tools
   ["merge-pdf", { accept: ".pdf", Settings: MergePdfSettings }],
@@ -1215,6 +1308,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["convert-spreadsheet", { accept: ".xlsx,.xls,.ods,.csv", Settings: ConvertSpreadsheetSettings }],
   ["convert-presentation", { accept: ".pptx,.ppt,.odp", Settings: ConvertPresentationSettings }],
   ["markdown-to-html", { accept: ".md,.markdown", Settings: MarkdownToHtmlSettings }],
+  ["docx-to-markdown", { accept: ".docx", Settings: DocxToMarkdownSettings }],
   ["markdown-to-docx", { accept: ".md,.markdown", Settings: MarkdownToDocxSettings }],
   ["epub-convert", { accept: ".epub", Settings: EpubConvertSettings }],
   ["to-epub", { accept: ".docx,.md,.html,.txt", Settings: ToEpubSettings }],
@@ -1232,6 +1326,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ],
   ["protect-pdf", { accept: ".pdf", Settings: ProtectPdfSettings }],
   ["unlock-pdf", { accept: ".pdf", Settings: UnlockPdfSettings }],
+  ["unlock-office", { accept: ".xlsx,.docx,.pptx", Settings: UnlockOfficeSettings }],
   ["repair-pdf", { accept: ".pdf", Settings: RepairPdfSettings }],
   ["crop-pdf", { accept: ".pdf", Settings: CropPdfSettings }],
   ["resize-pdf-pages", { accept: ".pdf", Settings: ResizePdfPagesSettings }],
@@ -1245,11 +1340,15 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["grayscale-pdf", { accept: ".pdf", Settings: GrayscalePdfSettings }],
   ["pdfa-convert", { accept: ".pdf", Settings: PdfaConvertSettings }],
   ["flatten-pdf", { accept: ".pdf", Settings: FlattenPdfSettings }],
+  ["fill-pdf-form", { accept: ".pdf", Settings: FillPdfFormSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
+  ["annotate-pdf", { accept: ".pdf", Settings: AnnotatePdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
+  ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],
   ["pdf-to-markdown", { accept: ".pdf", Settings: PdfToMarkdownSettings }],
   ["pdf-to-word", { accept: ".pdf", Settings: PdfToWordSettings }],
+  ["extract-pdf-images", { accept: ".pdf", Settings: ExtractPdfImagesSettings }],
   ["pdf-metadata", { accept: ".pdf", Settings: PdfMetadataSettings }],
   ["html-to-pdf", { accept: ".html,.htm", Settings: HtmlToPdfSettings }],
   ["markdown-to-pdf", { accept: ".md,.markdown", Settings: MarkdownToPdfSettings }],
@@ -1258,10 +1357,11 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["chart-maker", { accept: ".csv,.json", Settings: ChartMakerSettings }],
   ["csv-excel", { accept: ".csv,.tsv,.xlsx", Settings: CsvExcelSettings }],
   ["csv-json", { accept: ".csv,.tsv,.json", Settings: CsvJsonSettings }],
+  ["csv-to-sql", { accept: ".csv,.tsv,.xlsx", Settings: CsvToSqlSettings }],
   ["json-xml", { accept: ".json,.xml", Settings: JsonXmlSettings }],
   ["split-csv", { accept: ".csv,.tsv", Settings: SplitCsvSettings }],
   ["merge-csvs", { accept: ".csv,.tsv", Settings: MergeCsvsSettings }],
-  ["merge-text", { accept: ".txt,.md,.markdown,.csv,.log", Settings: MergeTextSettings }],
+  ["merge-text", { accept: ".txt,.md,.markdown,.csv,.log,.eml", Settings: MergeTextSettings }],
   ["yaml-json", { accept: ".yaml,.yml,.json", Settings: YamlJsonSettings }],
   ["xml-to-csv", { accept: ".xml", Settings: XmlToCsvSettings }],
   ["convert-font", { accept: ".ttf,.otf,.woff,.woff2", Settings: ConvertFontSettings }],

@@ -745,7 +745,7 @@ describe("pdf-to-image batch storage fault (#1443)", () => {
     });
 
     expect(res.statusCode).toBe(422);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "All files failed processing",
       details: ["bad1.pdf: Invalid or corrupt PDF file", "bad2.pdf: Invalid or corrupt PDF file"],
       errors: [

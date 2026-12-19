@@ -143,7 +143,7 @@ describe.each([
     expect((await firstBatchFrame(clientJobId, userToken)).statusCode).toBe(404);
     const foreign = await post(clientJobId, userToken);
     expect(foreign.statusCode, foreign.body.slice(0, 300)).toBe(409);
-    expect(foreign.json()).toEqual({ error: "Job ID already in use", code: "CONFLICT" });
+    expect(foreign.json()).toMatchObject({ error: "Job ID already in use", code: "CONFLICT" });
 
     // The owner resending the same POST attaches instead of running twice.
     const replay = await post(clientJobId, adminToken);

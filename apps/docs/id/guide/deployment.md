@@ -1,8 +1,8 @@
 ---
 description: "Deploy SnapOtter ke produksi dengan Docker. Kebutuhan perangkat keras, pengaturan GPU, dan konfigurasi reverse proxy untuk Nginx, Traefik, dan Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 7a1f8bf73e4d
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: bc5f3aa56af3
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Nilai yang sama ada di `DEFAULT_PASSWORD` pada `/opt/snapotter_data/.env`. Variabel itu hanya mengisi akun saat pertama kali dijalankan, jadi jika Anda sudah mengganti kata sandi di aplikasi, isi file tersebut tidak lagi cocok.
 
+## PostgreSQL terkelola dengan Redis di dalam container {#managed-postgres-embedded-redis}
+
+Sebagian platform tidak dapat menjalankan PostgreSQL embedded: direktori datanya memerlukan filesystem POSIX lokal, dan volume SMB atau NFS gagal atau merusaknya. Azure Container Apps adalah salah satunya. Di sana, jalankan container tunggal dengan `DATABASE_URL` mengarah ke PostgreSQL terkelola dan biarkan `REDIS_URL` tidak diatur: container lalu hanya menjalankan Redis dan aplikasi, melewati `initdb`, dan tidak pernah menulis `/data/postgres`.
+
 ## Kebutuhan Perangkat Keras {#hardware-requirements}
 
 Angka-angka ini berasal dari benchmark pada berbagai sistem, mulai dari workstation amd64 modern dengan NVIDIA RTX 4070 hingga Raspberry Pi, dengan menjalankan seluruh katalog alat pada masing-masing sistem dan menyapu batas sumber daya Docker untuk menemukan batas bawah yang sebenarnya.
@@ -272,10 +280,12 @@ Menjalankan di ujung bawah tier ini (Pi, laptop lama, VPS 2 GB)? [Pengaturan Sum
 | Tier | Kasus Penggunaan | CPU | RAM | GPU | Penyimpanan |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Alat non-AI (gambar, file, PDF ringan) ditambah Fast OCR bawaan dan deteksi wajah; satu pengguna; batch kecil | 2 core | 2 GB | Tidak ada | ~7 GB |
-| Direkomendasikan | Kelima modalitas termasuk video, PDF, dan bundel AI standar di CPU; batch; beberapa pengguna | 4 core | 4 GB (8 GB untuk inpainting HQ) | Tidak ada | ~25 GB |
+| Direkomendasikan | Kelima modalitas termasuk video, PDF, dan bundel AI standar di CPU; batch; beberapa pengguna | 4 core | 4 GB (8 GB untuk inpainting HQ) | Tidak ada | ~27 GB |
 | Penuh | Semuanya dengan cepat termasuk AI GPU; batch besar; banyak pengguna | 6-8 core | 8 GB | NVIDIA VRAM 8 GB+ (12 GB nyaman) | ~35 GB |
 
 **Arsitektur: hanya 64-bit** (`linux/amd64` atau `linux/arm64`). SnapOtter berjalan secara native di server Intel/AMD, Mac Apple Silicon, dan board ARM 64-bit termasuk **Raspberry Pi 4 dan 5** (4-8 GB). SnapOtter **tidak** berjalan di ARM 32-bit (`armv7`/`armhf`), karena tidak ada image yang dibuat untuknya, dan juga tidak di board kelas 512 MB seperti Pi Zero, yang berada di bawah batas memori (lihat di bawah).
+
+Sejak 2.4.0, image `linux/arm64` berjalan di Ubuntu 24.04 dengan Python 3.12, sama seperti `linux/amd64`. Jika Anda memasang fitur AI di arm64, pasang ulang dari **Settings → AI Features** setelah upgrade. Aplikasi akan memberi peringatan saat sebuah fitur memerlukannya.
 
 ### Minimum (alat gambar, file, dan PDF ringan; tanpa AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Beberapa alat bergantung pada lebih dari satu bundel bersama. Misalnya, Passport
 
 Penyimpanan paket AI opsional dan batas bawah memori CPU (SnapOtter memeriksa memori yang tersedia sebelum mengirim ke sidecar Python dan langsung menolak proses di bawah batas memori bebas bundel):
 
-| Bundel | Ukuran Disk | Batas Bawah Memori CPU |
+| Bundel | Ukuran Unduhan | Batas Bawah Memori CPU |
 |---|---|---|
-| Deteksi wajah | 200-300 MB | RAM host 2 GB (~0,5 GB bebas) |
-| Transkripsi | ~600 MB | RAM host 4 GB (~2 GB bebas) |
+| Deteksi wajah | 30-60 MB | RAM host 2 GB (~0,5 GB bebas) |
+| Transkripsi | 800-900 MB | RAM host 4 GB (~2 GB bebas) |
 | Object eraser + Colorize | 1-2 GB | RAM host 4 GB (~2 GB bebas) |
 | OCR akurat (`balanced`/`best`) | unduhan ~208-234 MiB / terpasang ~409-488 MiB | Memori efektif terkonfigurasi 4 GiB (`fast` berjalan di 2 GB) |
 | Penghapusan latar belakang | 4-5 GB | RAM host 4 GB (~2,5 GB bebas) |
 | Upscale + Peningkatan wajah + Penghilangan noise | 5-6 GB | RAM host 4 GB (~2,5 GB bebas) |
 | Restorasi foto | 4-5 GB | RAM host 4 GB (~3 GB bebas) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting Kualitas Tinggi (`inpaint-hq`) | 5-7 GB | RAM host 8 GB (~6 GB bebas) |
-| **Semua bundel** | **~25 GB terpasang** | **4 GB (8 GB dengan `inpaint-hq`)** |
+| **Semua bundel** | **~27 GB terpasang** | **4 GB (8 GB dengan `inpaint-hq`)** |
 
 Fast OCR sudah tertanam di image melalui Tesseract, menambah sekitar 25 MiB, dan tidak memerlukan paket OCR opsional maupun kebutuhan memori 4 GiB-nya. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`) atau Arab (`ar`). Keduanya menggunakan `balanced` atau `best` sehingga memerlukan paket akurat. Paket akurat tersedia di kontainer Linux amd64 dan arm64 resmi dan menjalankan ONNX Runtime di CPU. Host NVIDIA menggunakan runtime OCR CPU yang sama, sehingga OCR tidak bergantung pada versi CUDA atau arsitektur GPU. Runtime akurat membutuhkan memori efektif minimal 4 GiB: batas cgroup kontainer yang dikonfigurasi, atau jika tidak ada, memori host. SnapOtter menolak sistem di bawah minimum kompatibilitas bertanda tangan tersebut sebelum mengunduh paket. Instalasi paket akurat juga ditolak pada arsip bare-metal/prebuilt yang libc dan ABI Python-nya tidak dapat dijamin. Pada host yang tidak didukung itu, OCR Korea dan Arab mengembalikan error inkompatibilitas yang eksplisit dan tidak pernah diam-diam beralih ke Fast. Permintaan Fast eksplisit untuk bahasa Korea mengembalikan `FEATURE_INCOMPATIBLE` dengan alasan `fast-korean-unsupported` sebelum job diantrekan.
 
@@ -423,6 +434,10 @@ Lihat [daftar format lengkap](/id/guide/supported-formats) untuk detail setiap f
 
 Ubah bundel AI hanya saat satu replika berjalan. Menginstal bundel, mengimpornya secara offline, atau mereset lingkungan AI akan menulis ulang lingkungan Python bersama di `/data/ai/venv`. Instalasi menunggu job AI di replikanya sendiri, dan setiap tindakan ini kemudian me-restart sidecar replika tersebut, tetapi tidak satu pun dapat melihat job AI di replika lain. Sidecar di replika itu tetap memuat torch dan ONNX Runtime dari direktori tersebut saat direktori ditulis ulang, sehingga dapat crash di tengah job. Turunkan skala deployment menjadi satu replika (atau hentikan yang lain), lakukan perubahan, lalu naikkan skala kembali.
 
+### Bundel AI setelah upgrade image {#ai-bundles-after-an-image-upgrade}
+
+Bundel AI berada di dalam lingkungan Python pada `/data/ai/venv`, yang diisi kontainer dari image saat pertama kali dijalankan. Saat pembaruan mengubah paket Python dasar image, stempel `/opt/venv/.venv-version` (hash dari versi interpreter dan `pip freeze`) tidak lagi cocok dengan salinan di volume. Saat start berikutnya, SnapOtter membangun ulang `/data/ai/venv` dari image dan mereset `/data/ai/installed.json`, sehingga bundel yang terpasang berhenti berfungsi sampai Anda memasangnya kembali dari **Settings → AI Features**. Jika ada bundel yang terpasang, log kontainer mencetak `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, yang memang diharapkan pada rilis tersebut dan bukan kegagalan. Model di `/data/ai/models` tetap disimpan, dan hanya pembaruan yang menggeser stempel yang memicunya, jadi sebagian besar upgrade membiarkan bundel Anda tetap ada.
+
 ## Volume {#volumes}
 
 | Mount / Volume | Tujuan | Wajib? |
@@ -431,6 +446,8 @@ Ubah bundel AI hanya saat satu replika berjalan. Menginstal bundel, mengimpornya
 | `/tmp/workspace` (app) | File pemrosesan sementara dan keluaran job (dibersihkan otomatis). Tidak disimpan di `/data`, jadi hasil hilang saat container diganti kecuali direktori ini di-mount | Direkomendasikan |
 | `SnapOtter-pgdata` (postgres) | Direktori data PostgreSQL (pengguna, pengaturan, pipeline, job) | **Ya** - data hilang tanpa ini |
 | `SnapOtter-redisdata` (redis) | File append-only Redis untuk antrean job yang tahan lama | Direkomendasikan |
+
+Jika Anda menyimpan status AI secara terpisah alih-alih me-mount seluruh `/data`, mount `/data/ai` secara keseluruhan daripada me-mount `/data/ai/venv` dan direktori sejajarnya satu per satu.
 
 ### Menyimpan keluaran job dengan `docker run` {#keeping-job-output}
 
@@ -781,6 +798,8 @@ SnapOtter menyertakan analitik produk anonim (pola penggunaan alat, laporan erro
 ### Menonaktifkan analitik {#disabling-analytics}
 
 Opt-out saat runtime berupa toggle admin satu klik. Buka Settings > System > Privacy dan matikan Anonymous Product Analytics. Analitik berhenti seketika untuk seluruh instance, tanpa perlu rebuild.
+
+Untuk memulai instance baru dengan analitik sudah mati, atur [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/id/guide/configuration#env-snapotter-analytics-default) pada layanan app sebelum boot pertamanya. Ini hanya menentukan nilai awal, sehingga admin tetap dapat menyalakan analitik kembali nanti.
 
 Untuk image yang tidak pernah dapat mengirim analitik, atur hard-off saat build dengan meng-clone repositori dan melakukan rebuild:
 

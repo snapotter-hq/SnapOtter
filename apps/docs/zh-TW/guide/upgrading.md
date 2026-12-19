@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: bf9a277a8d60
+i18n_output_hash: 485e2c8aa438
 i18n_hash_version: 2
 ---
 # 從 1.x 升級到 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 它會列出每個資料表的資料列數、在磁碟上找到多少個已儲存的檔案庫檔案，以及它將正規化的任何工作狀態。它不需要執行中的 Postgres。
+
+它也會回報由多位使用者共用的 SSO 身分：哪一列保留該身分，以及哪些使用者會在沒有它的情況下匯入。這項檢查只涵蓋 1.x 檔案內的重複項目。2.0 資料庫中已存在的身分會在匯入執行後回報，因此即使試執行看起來沒有問題，也請查看匯入記錄。
 
 ## 哪些會轉移，哪些不會 {#what-carries-over-and-what-does-not}
 

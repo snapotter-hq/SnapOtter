@@ -1,8 +1,9 @@
 ---
 description: "Xóa các đối tượng không mong muốn khỏi ảnh bằng AI inpainting (LaMa), được dẫn hướng bởi một mặt nạ của vùng cần xóa."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: e6923f4fe16b
+i18n_output_hash: 224ea1a07056
+i18n_hash_version: 2
 ---
 
 # Xóa đối tượng {#object-eraser}
@@ -25,6 +26,7 @@ Xóa các đối tượng không mong muốn khỏi ảnh bằng AI inpainting (
 | mask | file | Có | - | Ảnh mặt nạ (trắng = vùng cần xóa, đen = giữ lại). Phải được tải lên với fieldname `mask` |
 | format | string | Không | `"auto"` | Định dạng đầu ra: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Không | `95` | Chất lượng đầu ra (1-100) |
+| qualityMode | string | Không | `"fast"` | `fast` dùng LaMa. `hq` dùng inpainting Stable Diffusion 1.5 và cần gói `inpaint-hq` (5-7 GB) |
 
 ## Ví dụ yêu cầu {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Yêu cầu cài đặt bộ mô hình `object-eraser-colorize` (1-2 GB).
 - Mặt nạ phải có cùng kích thước với ảnh nguồn. Các pixel trắng chỉ định vùng cần xóa; AI sẽ lấp đầy chúng bằng nội dung hợp lý.
-- Sử dụng LaMa (Large Mask Inpainting) để xóa đối tượng chất lượng cao.
+- Mặc định sử dụng LaMa (Large Mask Inpainting).
+- `qualityMode=hq` trước tiên lấp vùng mặt nạ từ phần xung quanh, rồi tinh chỉnh bằng inpainting Stable Diffusion 1.5. Nếu thiếu gói `inpaint-hq`, nó trả lời `409` với `code: "FEATURE_NOT_INSTALLED"`. Trên máy chủ CPU có giới hạn bộ nhớ không đủ chứa mô hình, nó trả lời `422` trước khi chạy. Các thiết lập mô hình là các biến [`SD15_INPAINT_*`](/vi/guide/configuration#env-sd15-inpaint-dir).
 - Với các định dạng đầu ra không xem trước được trên trình duyệt, một bản xem trước WebP được tạo cùng với đầu ra chính.
 - Hỗ trợ định dạng đầu vào HEIC/HEIF, RAW, TGA, PSD, EXR và HDR thông qua giải mã tự động.

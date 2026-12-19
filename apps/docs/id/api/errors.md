@@ -1,9 +1,9 @@
 ---
 title: "Kode error"
 description: "Bentuk isi error, kode-kode yang stabil, dan apa yang perlu dilakukan untuk masing-masing kode."
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 0d30a61b68ff
+i18n_output_hash: e7f0bacda7fe
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ Akun admin pertama adalah `admin` dengan kata sandi `admin` kecuali `DEFAULT_USE
 
 Job yang gagal melaporkan alasannya pada job itu sendiri, bukan pada error HTTP. Baca `error.code` dan `error.message` dari `GET /api/v1/jobs/{jobId}`. Lihat [Pelacakan Progres](/id/api/rest#progress-tracking).
 
-Job yang gagal hanya menyimpan `error.code` ketika kegagalannya berupa error input atau kesalahan server. Kegagalan lainnya hanya membawa pesan.
+Job yang gagal menyimpan `error.code` dan `error.httpStatus` ketika worker menghasilkan kegagalan: error input alat (400), input yang hilang (`INPUT_MISSING`, 410), waktu proses habis (`PROCESSING_TIMEOUT`, 422), nama file tersimpan yang ditolak (`INVALID_STORED_NAME`, 400), atau kesalahan server (5xx). Rute yang menunggu job juga menjawab dengan status dan kode tersebut. Kegagalan lain hanya membawa pesan, dan rute menjawab `422 Processing failed`.
+
+::: info Catatan peningkatan
+Sebelum perubahan ini, worker yang gagal karena error 4xx hanya menyimpan pesan, sehingga `INPUT_MISSING`, `PROCESSING_TIMEOUT`, dan `INVALID_STORED_NAME` semuanya kembali sebagai `422 Processing failed` tanpa `code`. Bercabanglah pada `code`, bukan pada status: status yang ditetapkan kini diteruskan, bersama kodenya.
+:::
 
 | `code` | Arti | Yang perlu dilakukan |
 |--------|---------|------------|
@@ -89,6 +93,7 @@ Job yang gagal hanya menyimpan `error.code` ketika kegagalannya berupa error inp
 | `MFA_EXPIRED` | 401 | Tantangan MFA atau pendaftaran sudah kedaluwarsa atau tidak cocok. | Mulai proses masuk lagi. |
 | `MFA_NOT_CONFIGURED` | 401 | Akun tidak memiliki secret TOTP, sehingga kode tidak dapat diperiksa. | Daftarkan MFA sebelum masuk dengan kode. |
 | `MFA_ALREADY_ENABLED` | 409 | MFA sudah aktif pada akun. | Jangan mendaftar lagi. |
+| `NO_PHOTOS_FOUND` | 400 | Tidak ada foto terpisah yang terdeteksi di halaman. | Turunkan ambang latar atau ukuran foto minimum lalu coba lagi. |
 | `NO_PENDING_ENROLLMENT` | 400 | Konfirmasi pendaftaran diterima tanpa pendaftaran yang tertunda. | Panggil endpoint pendaftaran terlebih dahulu. |
 | `MFA_NOT_ENABLED` | 400 | Tindakan ini memerlukan MFA aktif, dan MFA nonaktif untuk pengguna ini. | Lewati tindakan tersebut, atau aktifkan MFA terlebih dahulu. |
 | `MFA_DECRYPTION_FAILED` | 500 | Secret TOTP yang tersimpan tidak dapat didekripsi. | Tindakan operator. Ini biasanya berarti kunci enkripsi berubah. Periksa `DATA_ENCRYPTION_KEY` dan `DATA_ENCRYPTION_KEY_PREVIOUS`. |
@@ -116,7 +121,7 @@ Kegagalan SAML tidak menetapkan `code`. Assertion yang gagal dialihkan ke halama
 
 ## SCIM {#scim-codes}
 
-Rute SCIM menjawab dengan envelope error RFC 7644 (`schemas`, `detail`, `status`, dan kadang-kadang `scimType`). Rute ini tidak menetapkan `code`. Gunakan status HTTP untuk percabangan logika.
+Rute SCIM menjawab dengan amplop kesalahan RFC 7644 (`schemas`, `detail`, `status`, dan terkadang `scimType`). Sebagian besar kegagalan tidak menyetel `code`; penolakan lisensi menambahkan `ENTERPRISE_REQUIRED`. Bercabanglah pada status HTTP dan, bila ada, pada `code`.
 
 ## Tim, peran, dan pengguna {#team-role-codes}
 
@@ -132,15 +137,34 @@ Nama tim atau peran yang duplikat mengembalikan `CONFLICT` yang umum, dan tim at
 | `LAST_ADMIN` | 400 pada rute pengguna, 409 pada rute purge GDPR | Perubahan ini akan menyisakan nol admin, atau membersihkan tim yang berisi semua admin. | Jadikan pengguna lain sebagai admin terlebih dahulu. |
 | `USER_LIMIT_REACHED` | 403 | Instans telah mencapai batas `MAX_USERS`. | Hapus pengguna, atau naikkan `MAX_USERS`. |
 
+## Pipeline terjadwal {#schedule-codes}
+
+Rute `/api/v1/schedules` menggunakan kode berikut. Path folder bersifat relatif terhadap `WATCH_FOLDERS_ROOT` milik operator.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | Server tidak memiliki `WATCH_FOLDERS_ROOT`, sehingga jadwal tidak dapat dibuat, diubah, atau dijalankan. Menampilkan daftar dan menjeda tetap berfungsi. | Minta administrator untuk mengatur `WATCH_FOLDERS_ROOT` lalu memulai ulang. |
+| `INVALID_CRON` | 400 | Ekspresi cron tidak terdiri dari lima kolom yang valid, atau menyebut tanggal yang tidak pernah ada. | Gunakan `minute hour day-of-month month day-of-week`, misalnya `0 2 * * *`. |
+| `INVALID_TIMEZONE` | 400 | Zona waktu bukan nama IANA. | Gunakan nama seperti `Europe/Berlin`, atau `UTC`. |
+| `INVALID_WATCH_FOLDER` | 400 | Sebuah folder kosong, absolut, tersembunyi, mengandung `..`, atau bukan direktori. | Kirim path relatif biasa seperti `incoming`. |
+| `WATCH_FOLDERS_OVERLAP` | 400 | Folder input dan output sama, atau salah satunya berada di dalam yang lain. | Pilih dua folder yang terpisah. |
+| `WATCH_FOLDER_ESCAPE` | 400 | Sebuah folder mengarah ke luar `WATCH_FOLDERS_ROOT`. | Simpan folder di dalam root. |
+| `WATCH_FOLDER_SYMLINK` | 400 | Sebuah folder, atau `.processed`, adalah symlink. | Gunakan direktori asli. |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | Sebuah folder tidak ada dan tidak dapat dibuat. | Periksa path dan izin pada root. |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` tidak dapat dibuat, tidak ada, atau bukan direktori. | Minta administrator memperbaiki path dan izin root. |
+| `SCHEDULE_RUNNING` | 409 | Satu proses dari jadwal ini sedang berjalan. | Tunggu hingga selesai, lalu jalankan lagi. |
+| `LIMIT_REACHED` | 400 | Pengguna sudah mencapai jumlah jadwal maksimum. | Hapus satu jadwal yang tidak lagi digunakan. |
+
 ## Fitur dan bundel AI {#feature-codes}
 
 Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan kode-kode ini.
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501, atau 400 dari mode wajah Smart Crop | Alat, atau satu langkah dari pipeline atau batch, memerlukan bundel yang belum terpasang. Isi respons menyertakan `feature` (ID bundel) dan `featureName`. | Pasang bundel di Pengaturan, lalu coba lagi. |
+| `FEATURE_NOT_INSTALLED` | 409, atau 400 dari mode wajah Smart Crop | Alat, atau satu langkah dari pipeline atau batch, memerlukan bundel yang belum terpasang. Isi respons menyertakan `feature` (ID bundel) dan `featureName`. | Pasang bundel di Pengaturan, lalu coba lagi. |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | Pemasangan atau impor offline ditolak karena pustaka x86-64 milik bundel memerlukan AVX dan CPU server ini tidak memilikinya. Tidak ada yang diunduh atau dipasang. Isi respons menyertakan `feature` (ID bundel) dan `reason` (`cpu-no-avx`). `GET /api/v1/features` melaporkan bundel yang sama dengan `compatibility: "incompatible"` dan `compatibilityReason: "cpu-no-avx"`. | Jalankan SnapOtter di CPU dengan AVX, atau di arm64. Bundel lain tetap dapat dipasang. |
 | `FEATURE_INSTALL_BUSY` | 409 | Pembatalan ditolak karena penginstal sedang menulis ke lingkungan AI bersama, dan menghentikannya di tengah proses akan merusak semua alat AI yang terpasang. | Tunggu pemasangan selesai, lalu copot bundel jika Anda tidak menginginkannya. |
+| `install-lock-perms` | 503 | File kunci pemasangan AI pada volume data dimiliki pengguna lain dan dapat diakses semua orang, jadi pemasang tidak mengambil kunci itu. | Administrator memperbaiki kepemilikan volume data agar `PUID` dan `PGID` cocok dengan pengguna aplikasi, atau menghapus `<data>/ai/install.flock`, lalu mencoba lagi. |
 | `FEATURE_INCOMPATIBLE` | 501, atau 400 saat Fast OCR mendapat bahasa yang tidak dapat dibacanya | Fitur yang terpasang tidak dapat menangani kualitas atau bahasa yang diminta. | Ubah pengaturan, atau pasang bundel yang mendukungnya. |
 | `ENGINE_UNAVAILABLE` | 503 | Engine yang diperlukan tidak dapat dijalankan, atau runtime OCR dihapus setelah permintaan divalidasi. | Coba lagi setelah administrator memperbaiki atau memasang ulang fitur. |
 | `BROWSER_NOT_AVAILABLE` | 503 | Chromium belum terpasang, sehingga HTML ke gambar tidak dapat berjalan. | Minta administrator memasang browser tersebut. |
@@ -160,11 +184,21 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `IMAGE_TOO_LARGE` | 400 | Gambar memiliki lebih banyak piksel daripada yang diterima decoder. | Kirim gambar yang lebih kecil. |
 | `SVG_TOO_COMPLEX` | 400 | SVG tidak selesai dirasterisasi dalam `JOB_TIMEOUT_FAST_S`. Filter pada bentuk yang diulang oleh `<use>` biasanya penyebabnya, karena setiap salinan menggambar ulang filter tersebut. | Sederhanakan filter atau bentuk yang diulang, atau minta administrator menaikkan batasnya. |
 | `RESULT_TOO_LARGE` | 400 | Pengaturan tersebut akan menghasilkan gambar yang lebih besar daripada yang diizinkan batas encoder atau piksel. | Gunakan gambar yang lebih kecil atau pengaturan yang menghasilkan hasil lebih kecil. |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | Atur DPI Gambar menerima berkas WebP, GIF, AVIF, atau JXL, dan wadah tersebut tidak dapat menyimpan resolusi cetak. | Ubah gambar ke PNG, JPEG, atau TIFF terlebih dahulu, lalu atur DPI. |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize melewati batas waktu mesin untuk gambar ini. | Coba gambar yang lebih kecil atau ukuran target yang lebih besar. |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice atau pandoc tidak dapat membuka dokumen. Dokumen mungkin rusak, dilindungi kata sandi, atau bukan format yang disebutkan ekstensinya. | Pastikan file dapat dibuka di aplikasi office, lalu kirim lagi. |
 | `PDF_DAMAGED` | 400 | Engine PDF menemukan struktur dokumen yang rusak. | Jalankan file melalui Repair PDF, lalu coba lagi. |
 | `PDF_PASSWORD_PROTECTED` | 400 | PDF terenkripsi dan alat ini tidak dapat membukanya. | Buka kuncinya dengan Unlock PDF terlebih dahulu. |
+| `PASSWORD_REQUIRED` | 400 | File Office terenkripsi dan tidak ada kata sandi yang diberikan. | Masukkan kata sandi yang dipakai untuk membuka file, lalu coba lagi. |
+| `NOT_OFFICE_PACKAGE` | 400 | File ini bukan paket .xlsx, .docx, atau .pptx yang valid, atau entrinya rusak. | Pastikan file terbuka di aplikasi Office, pertahankan ekstensi aslinya, lalu unggah lagi. |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Paket Office melebihi batas 512 MB tanpa kompresi. | Kirim file yang lebih kecil, atau hapus media tersemat lalu coba lagi. |
+| `ENCRYPTION_UNSUPPORTED` | 400 | Skema enkripsi file Office ini tidak didukung. | Simpan ulang sebagai .xlsx, .docx, atau .pptx modern di aplikasi Office, lalu coba lagi. |
 | `NO_AUDIO_TRACK` | 400 | File tidak memiliki aliran audio yang dapat digunakan alat audio. | Kirim file yang memiliki audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg tidak dapat membaca audio atau video: tidak menemukan paket, parameter codec, atom `moov`, atau data yang dapat diurai. | Pastikan file dapat diputar di pemutar media, atau ekspor ulang, lalu coba lagi. |
+| `SOURCE_FPS_UNKNOWN` | 400 | Laju bingkai sumber tidak bisa dibaca, jadi pengali tidak bisa dihitung. | Pilih laju target daripada pengali, atau ekspor ulang klip dengan laju bingkai yang terbaca. |
+| `AUDIO_DURATION_UNKNOWN` | 400 | Durasi audio tidak dapat dibaca, jadi ukuran file target tidak dapat direncanakan. | Gunakan mode bitrate sebagai gantinya, atau ekspor ulang file lalu coba lagi. |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Ukuran target diminta untuk format keluaran yang ukuran filenya tidak mengikuti bitrate: Vorbis bersifat VBR di sini, dan FLAC serta WAV bersifat lossless. | Pilih keluaran MP3 atau M4A, atau beralih ke mode bitrate. |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | Target lebih kecil daripada yang dapat dicapai audio pada bitrate terendah yang didukung. | Pilih target yang lebih besar, atau pangkas klip terlebih dahulu. |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 Encode / Decode menerima input yang bukan Base64. Spasi kosong diabaikan dan alfabet standar maupun URL-safe diterima. | Periksa teks dari karakter nyasar atau ujung yang terpotong. |
 | `DECODED_DATA_NOT_TEXT` | 400 | Base64 valid tetapi didekode menjadi data biner, bukan teks UTF-8. | Dekode dengan alat yang menyimpan file alih-alih menampilkan teks. |
 | `PAGE_OUT_OF_RANGE` | 400 | Rentang halaman menyebut halaman yang tidak dimiliki PDF. | Periksa jumlah halaman dan kirim rentang di dalamnya. |
@@ -173,11 +207,12 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 | `NESTING_TOO_DEEP` | 400 | JSON atau XML bersarang lebih dari 100 tingkat. | Ratakan dokumen, lalu konversi. |
 | `IMAGE_UNDECODABLE` | 400 | Gambar tidak dapat didekode, atau dimensinya tidak dapat dibaca. File mungkin rusak atau menggunakan encoding yang tidak didukung decoder. | Ekspor ulang gambar dari aplikasi lain, atau konversi ke PNG atau JPEG terlebih dahulu. |
 | `INVALID_SETTINGS` | 400 | Sebuah pengaturan di luar rentang atau tidak cocok dengan file ini: pemotongan di luar gambar, perubahan ukuran menjadi nol, frame GIF yang tidak ada pada animasi, spesifikasi paspor yang tidak ada. Teks `error` menyebutkan pengaturannya. | Perbaiki pengaturan yang disebutkan di `error`, lalu coba lagi. |
-| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih dari 100 baris, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan hingga 100 baris, masing-masing berisi label dan angka nol atau lebih. |
+| `CHART_DATA_INVALID` | 400 | Chart Maker tidak dapat membaca data grafik dari file: CSV atau JSON tidak dapat di-parse, tidak memiliki kolom numerik, memiliki lebih banyak baris daripada batas titik data server, atau memiliki nilai negatif. Teks `error` menjelaskan yang mana. | Kirim CSV atau JSON dengan jumlah baris di bawah batas, masing-masing berisi label dan angka nol atau lebih. |
 | `NO_FACE_DETECTED` | 400 | Passport Photo tidak menemukan wajah pada gambar. | Kirim foto yang jelas, menghadap ke depan, dengan pencahayaan yang baik. |
 | `TARGET_SIZE_UNREACHABLE` | 400 | Kompresi, atau batas ukuran foto paspor, tidak dapat membuat file lebih kecil dari ukuran yang diminta, bahkan setelah diperkecil. | Minta ukuran target yang lebih besar, atau potong gambar terlebih dahulu. |
 | `TOO_MANY_PAGES` | 400 | OCR diminta memproses lebih banyak halaman daripada yang diproses dalam satu job. | Pilih lebih sedikit halaman dengan rentang halaman. |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | OCR pada TIFF multi-halaman membaca lebih dari 1.000.000 byte teks di seluruh halamannya, melebihi yang dapat disimpan satu hasil. | Pisahkan TIFF menjadi file-file yang lebih kecil dan jalankan OCR pada masing-masing. |
+| `OCR_QUEUE_FAILED` | 503 | Server tidak dapat menambahkan tugas OCR ke antreannya, biasanya karena Redis atau layanan antrean tidak dapat dijangkau. | Coba lagi sebentar lagi. Jika tetap terjadi, periksa apakah Redis berjalan dan dapat dijangkau. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata menemukan data EXIF gambar yang ada rusak, sehingga tidak dapat menulis ulang dengan aman. | Hapus metadata dengan Remove Image Metadata terlebih dahulu, lalu edit. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML atau Markdown ke PDF menemukan referensi ke gambar, stylesheet, atau font di jaringan, yang tidak diambil oleh server. | Sematkan sumber daya tersebut di dalam file (misalnya sebagai URI `data:`), lalu coba lagi. |
 
@@ -185,12 +220,42 @@ Alat, proses batch, dan pipeline yang memerlukan bundel AI opsional menggunakan 
 
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | Menyimpan ke Files atau memulihkan file yang dihapus akan melebihi kuota penyimpanan pengguna. | Hapus file, atau minta ruang tambahan kepada administrator. |
 | `INVALID_STORED_NAME` | 400 | Server menolak nama file yang tersimpan. | Unggah file lagi. |
+
+## Sumber jarak jauh {#remote-source-codes}
+
+Rute `/api/v1/remote-sources` menjelajahi penyimpanan Nextcloud, WebDAV, atau S3 yang disiapkan administrator dan mengambil satu file darinya. File yang melebihi `MAX_UPLOAD_SIZE_MB` mengembalikan `PAYLOAD_TOO_LARGE` dengan status 413. Menjelajahi sumber S3 pada instance tanpa fitur lisensi `s3_storage` mengembalikan `ENTERPRISE_REQUIRED`.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | Jalur bukan jalur relatif biasa di bawah sumber, misalnya berisi `..`, garis miring terbalik, atau karakter kontrol, atau menyebut file di tempat yang seharusnya folder. Kursor paginasi juga bisa tidak valid. | Kirim jalur yang diambil dari respons penjelajahan, tanpa mengubahnya. |
+| `REMOTE_NOT_FOUND` | 404 | Sumber tidak dikonfigurasi pada instance ini, atau folder atau file tidak ada di dalamnya. | Tampilkan daftar sumber lagi, lalu jelajahi kembali sampai ke file. |
+| `REMOTE_UPSTREAM_ERROR` | 502 | Penyimpanan jarak jauh menolak permintaan, menolak kredensial yang dikonfigurasi, mengalihkan ke luar folder yang dikonfigurasi, atau mengirim daftar yang tidak bisa dibaca server. | Coba lagi. Jika terus gagal, administrator memeriksa URL sumber dan kredensial di lingkungan server. |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | Penyimpanan jarak jauh tidak menjawab tepat waktu. | Coba lagi setelah menunggu sebentar. |
+
+## Penyimpanan {#storage-codes}
+
+Rute alat atau unggahan menjawab 503 ketika server tidak dapat menyimpan unggahan atau hasil. `code` menunjukkan kondisi penyimpanan. Respons 503 juga dapat membawa `ENGINE_UNAVAILABLE`, yang tercantum di [Fitur dan bundel AI](#feature-codes).
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | Unggahan dan hasil yang disimpan telah mencapai `MAX_WORKSPACE_SIZE_GB`. Keduanya dihitung terhadap batas hingga kedaluwarsa setelah `FILE_MAX_AGE_HOURS`, jadi menyelesaikan pekerjaan tidak mengembalikan ruangnya. | Hapus file yang tersimpan, atau minta administrator menaikkan `MAX_WORKSPACE_SIZE_GB`. Nilai `0` menghapus batas. |
+| `disk-free-floor` | 503 | Disk server memiliki ruang kosong kurang dari batas bawahnya, jadi server menolak penulisan baru sebelum mencobanya. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-full` | 503 | Penulisan lokal gagal karena penyimpanan melaporkan penuh: `ENOSPC` atau `EDQUOT`. | Kosongkan ruang pada volume penyimpanan server, lalu coba lagi. |
+| `storage-not-writable` | 503 | Penulisan lokal gagal karena penyimpanan hanya-baca atau server tidak diizinkan menulis di sana: `EROFS`, `EACCES`, atau `EPERM`. | Minta administrator memperbaiki mount atau izin volume, lalu coba lagi. |
+| `storage-write-failed` | 503 | Penulisan lokal lain gagal, misalnya karena waktu tunggu habis atau kesalahan yang bukan salah satu kondisi di atas. | Coba lagi. Jika terus gagal, administrator memeriksa volume penyimpanan. |
+| `storage-unavailable` | 503 | Layanan penyimpanan tidak dapat dijangkau. Sistem berkas lokal mengembalikan kesalahan I/O, atau endpoint S3 tidak menjawab. | Coba lagi setelah beberapa saat. Jika terus gagal, administrator memeriksa endpoint dan kredensial S3. |
 
 ## Pipeline dan batch {#pipeline-codes}
 
 Permintaan pipeline dan batch mengembalikan kode fitur di atas untuk setiap langkah yang memerlukan bundel. ID job yang sudah digunakan mengembalikan `CONFLICT` dengan status 409. Kirim ID job yang baru.
+
+Batch yang selesai tetapi tidak menemukan salah satu file yang diproses saat pengemasan membuat tugas finalisasi gagal, dan tidak ada ZIP yang dihasilkan.
+
+| `code` | Status | Arti | Yang perlu dilakukan |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | File yang diproses hilang sebelum batch dikemas, biasanya karena dihapus saat batch masih berjalan. | Jalankan batch lagi. |
 
 ## Pengaturan {#settings-codes}
 
@@ -208,6 +273,7 @@ Untuk `VALIDATION_ERROR` pada sebuah pengaturan, `details` berisi masalah skema.
 | `code` | Status | Arti | Yang perlu dilakukan |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | Pengaturan atau kebijakan memerlukan lisensi enterprise, seperti penerapan SSO atau kebijakan MFA. | Gunakan instans berlisensi, atau biarkan pengaturan nonaktif. |
+| `ENTERPRISE_REQUIRED` | 403 | Endpoint memerlukan fitur lisensi enterprise yang tidak dilisensikan untuk instans ini. Pesan `error` menyebutkan fiturnya. | Aktifkan fitur di instans berlisensi, atau gunakan endpoint yang tercakup lisensi Anda. |
 | `IP_NOT_ALLOWED` | 403 | Alamat IP permintaan tidak ada dalam allowlist. | Hubungkan dari jaringan yang diizinkan. |
 | `INVALID_CIDR` | 400 | Entri allowlist bukan CIDR yang valid. Pesan mencantumkan entri yang salah. | Perbaiki entri lalu simpan lagi. |
 | `SELF_LOCKOUT` | 400 | Menyimpan allowlist akan memblokir IP pemanggil saat ini. | Tambahkan IP Anda saat ini ke daftar terlebih dahulu. |

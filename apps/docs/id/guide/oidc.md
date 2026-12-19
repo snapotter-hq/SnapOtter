@@ -1,8 +1,8 @@
 ---
 description: "Siapkan Single Sign-On dengan OpenID Connect. Panduan langkah demi langkah untuk Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta, dan penyedia OIDC lainnya."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 5e6d2a00ca73
+i18n_output_hash: edb073f162b3
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Misalnya, jika `EXTERNAL_URL` adalah `https://photos.example.com`, konfigurasika
 | `OIDC_PROVIDER_NAME` | | Nama tampilan yang ditunjukkan pada tombol login (mis. "Keycloak", "Google"). Jika kosong, tombol bertuliskan "SSO". |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Toleransi selisih jam dalam detik untuk validasi token. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Klaim ID token yang digunakan sebagai username untuk akun baru. |
+| `OIDC_RP_LOGOUT` | `true` | Akhiri sesi penyedia saat pengguna keluar dari SnapOtter. Setel ke `false` untuk membiarkan sesi penyedia tetap terbuka. Di mesin bersama, membiarkannya terbuka membuat orang berikutnya bisa langsung masuk ke akun pengguna sebelumnya. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Tujuan penyedia mengirim browser setelah logout. Biasanya nilai ini harus didaftarkan di penyedia sebagai URI pengalihan pasca-logout. |
 | `EXTERNAL_URL` | | URL publik tempat SnapOtter dapat dijangkau. Diperlukan agar OIDC membangun redirect URI yang benar. |
 | `COOKIE_SECRET` | dihasilkan otomatis | Secret untuk menandatangani cookie sesi. Setel ini secara eksplisit saat menjalankan beberapa replika. |
 
@@ -132,6 +134,14 @@ Hanya aktifkan tautan otomatis jika Anda memercayai penyedia OIDC Anda untuk mem
 ### Menonaktifkan login lokal {#disabling-local-login}
 
 OIDC tidak menonaktifkan login username/kata sandi lokal. Kedua metode tetap tersedia. Admin masih dapat login dengan kredensial lokal jika penyedia OIDC tidak dapat dijangkau.
+
+## Keluar {#signing-out}
+
+Keluar dari SnapOtter selalu menghapus sesi lokal dan membersihkan cookie sesi. Secara default SnapOtter juga mengirim browser ke `end_session_endpoint` penyedia, sehingga sesi di penyedia identitas ikut berakhir.
+
+Setel `OIDC_RP_LOGOUT` ke `false` untuk melewati logout penyedia itu. Sesi lokal tetap dihapus. Ini cocok untuk mesin pribadi di mana keluar dari SnapOtter tidak seharusnya juga mengeluarkan Anda dari Microsoft, Google, atau portal perusahaan. Jangan menonaktifkannya di mesin bersama atau kios: sesi penyedia tetap valid, sehingga orang berikutnya yang mengeklik **Masuk dengan SSO** akan masuk ke akun pengguna sebelumnya tanpa memasukkan kredensial.
+
+`OIDC_POST_LOGOUT_URL` mengatur ke mana penyedia mengirim browser setelah sesinya berakhir. Nilai defaultnya `${EXTERNAL_URL}/login`. Sebagian besar penyedia hanya mengalihkan ke URI yang Anda daftarkan pada mereka, jadi tambahkan nilainya di sana sebelum menyetelnya. Jika penyedia menolak URI tersebut, penyedia menampilkan halaman errornya sendiri, dan SnapOtter tidak dapat mencegatnya karena logout lokal sudah selesai.
 
 ## Sertifikat self-signed {#self-signed-certificates}
 

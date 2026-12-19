@@ -17,25 +17,25 @@ const putSchema = z.record(z.string(), z.unknown());
 
 export async function preferencesRoutes(app: FastifyInstance): Promise<void> {
   // GET /api/v1/preferences - the current user's preferences as a key->value map
-  app.get(
-    "/api/v1/preferences",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const user = requireAuth(request, reply);
-      if (!user) return reply;
+  //
+  // No route-level limit: it would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 300/min regardless of the operator setting (#5623). The
+  // PUT below is a write and keeps its tighter limit.
+  app.get("/api/v1/preferences", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = requireAuth(request, reply);
+    if (!user) return reply;
 
-      const rows = await db
-        .select()
-        .from(schema.userPreferences)
-        .where(eq(schema.userPreferences.userId, user.id));
+    const rows = await db
+      .select()
+      .from(schema.userPreferences)
+      .where(eq(schema.userPreferences.userId, user.id));
 
-      const preferences: Record<string, unknown> = {};
-      for (const row of rows) {
-        preferences[row.key] = (row.value as { value: unknown }).value;
-      }
-      return reply.send({ preferences });
-    },
-  );
+    const preferences: Record<string, unknown> = {};
+    for (const row of rows) {
+      preferences[row.key] = (row.value as { value: unknown }).value;
+    }
+    return reply.send({ preferences });
+  });
 
   // PUT /api/v1/preferences - upsert one or more of the current user's preferences
   app.put(

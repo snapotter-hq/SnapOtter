@@ -10,6 +10,11 @@ import { LIBRARY_SAVE_MODES, type LibrarySaveMode } from "@snapotter/shared";
 export const POOLS = ["image", "media", "ai", "docs", "system"] as const;
 export type Pool = (typeof POOLS)[number];
 
+/** Whether a value names one of the processing pools. */
+export function isPool(value: unknown): value is Pool {
+  return typeof value === "string" && (POOLS as readonly string[]).includes(value);
+}
+
 /** Redis key prefix for all BullMQ data. */
 export function bullPrefix(): string {
   return process.env.BULLMQ_PREFIX ?? "snapotter";
@@ -18,6 +23,17 @@ export function bullPrefix(): string {
 /** Canonical BullMQ queue name for a pool. */
 export function queueName(pool: Pool): string {
   return `${bullPrefix()}-${pool}`;
+}
+
+/**
+ * Queue for scheduled pipeline runs (#6378). Not a Pool: a run is a long
+ * pipeline over a watch folder, so on the single-concurrency system queue it
+ * held back batch finalizing, job reconciliation and the GDPR export.
+ */
+export const SCHEDULED_RUNS_QUEUE = "scheduled-runs";
+
+export function scheduledRunsQueueName(): string {
+  return `${bullPrefix()}-${SCHEDULED_RUNS_QUEUE}`;
 }
 
 /** Payload stored in each BullMQ job. */
@@ -102,6 +118,13 @@ export interface ToolJobResult {
   previewRef?: string;
   savedFileId?: string;
   autoSaveError?: string;
+  /**
+   * Non-fatal notices the tool wants the person to see beside the result: a
+   * document conversion that refused remote images, say (#5699). Any tool can
+   * return these without failing the job; they reach the result payload and
+   * the client renders one line per entry.
+   */
+  warnings?: string[];
   resultPayload?: Record<string, unknown>;
   audited?: boolean;
 }

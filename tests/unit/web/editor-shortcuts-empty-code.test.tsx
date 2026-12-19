@@ -168,6 +168,48 @@ describe("editor shortcuts with an empty event.code (#4764)", () => {
     expect(sendToBack).toHaveBeenCalledWith("obj-1");
   });
 
+  it("selects every object on Cmd+Option+A with an empty code (#5381)", () => {
+    onDevice("MacIntel", SAFARI_MAC);
+    useEditorStore.setState({
+      objects: [{ id: "obj-1" }, { id: "obj-2" }] as never,
+      selectedObjectIds: [],
+    });
+    renderHook(() => useEditorShortcuts());
+
+    // macOS Option changes event.key: Option+A reports "å".
+    fireEvent.keyDown(document.body, { key: "å", code: "", metaKey: true, altKey: true });
+
+    expect(useEditorStore.getState().selectedObjectIds).toEqual(["obj-1", "obj-2"]);
+  });
+
+  it("opens free transform on Cmd+Option+T with an empty code (#5381)", () => {
+    onDevice("MacIntel", SAFARI_MAC);
+    useEditorStore.setState({ activeTool: "move" });
+    renderHook(() => useEditorShortcuts());
+
+    // Option+T reports "†".
+    fireEvent.keyDown(document.body, { key: "†", code: "", metaKey: true, altKey: true });
+
+    expect(useEditorStore.getState().activeTool).toBe("transform");
+  });
+
+  it("adds a layer on Cmd+Option+Shift+N with an empty code (#5381)", () => {
+    onDevice("MacIntel", SAFARI_MAC);
+    const layerCount = useEditorStore.getState().layers.length;
+    renderHook(() => useEditorShortcuts());
+
+    // Shift+Option+N reports "˜".
+    fireEvent.keyDown(document.body, {
+      key: "˜",
+      code: "",
+      metaKey: true,
+      altKey: true,
+      shiftKey: true,
+    });
+
+    expect(useEditorStore.getState().layers.length).toBe(layerCount + 1);
+  });
+
   it("undoes on mod+Z with an empty code", () => {
     onWindows();
     useEditorStore.temporal.getState().clear();

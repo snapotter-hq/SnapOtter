@@ -13,6 +13,7 @@ vi.mock("../../../apps/web/node_modules/sonner/dist/index.mjs", () => ({
 import { FileList } from "@/components/files/file-list";
 import type { UserFile } from "@/lib/api";
 import { useFilesPageStore } from "@/stores/files-page-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 // #4505: WebKit keeps only the last of several <a download> clicks made in one
 // task, so ticking three files and pressing Download saved one. A selection of
@@ -62,10 +63,7 @@ beforeEach(() => {
   ) {
     clicks.push({ href: this.href, download: this.download });
   });
-  Object.assign(URL, {
-    createObjectURL: vi.fn(() => "blob:zip"),
-    revokeObjectURL: vi.fn(),
-  });
+  stubBlobUrls({ createObjectURL: () => "blob:zip" });
   // String bodies, not jsdom Blobs: Node 22's Response can't read a jsdom Blob.
   fetchMock = vi.fn(
     async () =>

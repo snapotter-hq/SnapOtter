@@ -1,8 +1,9 @@
 ---
 description: "Redimensionamento por corte de costura (seam carving) que adiciona ou remove pixels ao longo de caminhos de baixa importância para preservar o conteúdo principal e os rostos."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: c52d50f322c7
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: a5182ff70711
+i18n_hash_version: 2
 ---
 
 # Redimensionamento com Reconhecimento de Conteúdo {#content-aware-resize}
@@ -15,7 +16,7 @@ Redimensionamento por corte de costura (seam carving) que remove ou adiciona pix
 
 **Processamento:** Assíncrono (retorna 202, consulte `/api/v1/jobs/{jobId}/progress` para o status via SSE)
 
-**Pacote do modelo:** Nenhum necessário para a operação básica. A proteção de rostos usa o pacote `face-detection` (200-300 MB) se ativada.
+**Pacote do modelo:** Nenhum necessário para a operação básica. A proteção de rostos usa o pacote `face-detection` (30-60 MB) se ativada.
 
 ## Parâmetros {#parameters}
 

@@ -1,8 +1,8 @@
 ---
 description: "SCIM 2.0 프로비저닝을 설정하여 사용자와 그룹을 아이덴티티 공급자에서 SnapOtter로 동기화합니다. Okta, Azure AD / Entra ID, 사용자 지정 통합을 다룹니다."
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: 3699c311de1e
+i18n_output_hash: 4519c38ca929
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ SnapOtter 사용자 ID로 단일 사용자를 반환합니다.
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-사용자의 속성을 교체합니다. `userName`, `externalId`, `emails`, `active`를 지원합니다. 사용자 이름 변경 시 충돌 여부를 확인합니다(새 사용자 이름이 다른 사용자가 사용 중이면 409).
+사용자의 속성을 교체합니다. `userName`, `externalId`, `emails`, `active`를 지원합니다. `userName`과 `externalId` 모두 다른 SCIM 사용자와의 충돌 여부를 확인합니다. 다른 사용자가 이미 사용 중인 사용자 이름은 409와 `detail: "userName already taken"`을 반환합니다. 다른 사용자가 이미 사용 중인 `externalId`는 409와 `detail: "externalId already assigned to another user"`를 반환합니다. 둘 다 `scimType: "uniqueness"`를 포함합니다.
 
 ### 사용자 패치 {#patch-user}
 
@@ -290,9 +290,11 @@ SCIM 요청에 `Authorization: Bearer <token>` 헤더가 포함되지 않았습�
 
 아직 SCIM 토큰이 생성되지 않았습니다. `POST /api/v1/enterprise/scim/token` 엔드포인트를 사용해 토큰을 생성하세요.
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-동일한 사용자 이름을 가진 사용자가 이미 존재합니다. IdP가 실패한 생성을 재시도할 때 발생할 수 있습니다. SnapOtter 관리자 패널에서 중복된 사용자 이름을 확인하세요.
+생성(`POST`)은 409와 `detail: "User already exists"`를 반환합니다. 사용자 이름이나 `externalId`가 이미 프로비저닝된 경우입니다. 보통 IdP가 이미 성공한 생성을 다시 시도하고 있다는 뜻이므로 다시 보내기 전에 기존 사용자를 찾아보세요.
+
+업데이트(`PUT` 또는 `PATCH`)는 충돌한 필드를 알려줍니다. 다른 사용자가 이미 사용 중인 사용자 이름은 409와 `detail: "userName already taken"`을 반환합니다. 다른 사용자가 이미 사용 중인 `externalId`는 409와 `detail: "externalId already assigned to another user"`를 반환합니다. 둘 다 `scimType: "uniqueness"`를 포함합니다. IdP에서 중복 값을 가진 사용자를 찾아 다시 시도하기 전에 변경하거나 지우세요.
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

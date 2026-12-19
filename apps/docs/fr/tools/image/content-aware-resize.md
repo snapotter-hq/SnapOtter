@@ -1,8 +1,9 @@
 ---
 description: "Redimensionnement par découpe de coutures qui ajoute ou retire des pixels le long des chemins de faible importance afin de préserver le contenu clé et les visages."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: d24ce2495c64
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: a50f3a9a7362
+i18n_hash_version: 2
 ---
 
 # Redimensionnement adapté au contenu {#content-aware-resize}
@@ -15,7 +16,7 @@ Redimensionnement par découpe de coutures qui retire ou ajoute intelligemment d
 
 **Traitement :** asynchrone (renvoie 202, interrogez `/api/v1/jobs/{jobId}/progress` pour connaître l'état via SSE)
 
-**Bundle de modèle :** aucun requis pour le fonctionnement de base. La protection des visages utilise le bundle `face-detection` (200-300 Mo) si elle est activée.
+**Bundle de modèle :** aucun requis pour le fonctionnement de base. La protection des visages utilise le bundle `face-detection` (30-60 Mo) si elle est activée.
 
 ## Parameters {#parameters}
 

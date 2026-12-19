@@ -1,8 +1,9 @@
 ---
 description: "تكبير الصور من 2x إلى 4x بدقة فائقة من Real-ESRGAN بالذكاء الاصطناعي مع الحفاظ على التفاصيل الدقيقة."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: f469cd14aa46
+i18n_output_hash: f11f06784eca
+i18n_hash_version: 2
 ---
 
 # تكبير الصورة {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - يتطلب تثبيت حزمة النموذج `upscale-enhance` (5-6 غيغابايت).
 - يستخدم Real-ESRGAN عند توفره؛ ويعود إلى استيفاء Lanczos إذا لم يكن نموذج الذكاء الاصطناعي متاحًا.
+- على مضيف بلا GPU، يُصغَّر أولًا أي إدخال أكبر من [`MAX_CPU_UPSCALE_MP`](/ar/guide/configuration#env-max-cpu-upscale-mp) (4 ميغابكسل افتراضيًا) بـ Lanczos إلى أكبر حجم تسمح به حدود المعالج، ثم يُكبَّر. وتتضمن النتيجة عندئذٍ `inputResizedTo` (`{"width":...,"height":...}`). وإذا كانت النتيجة المصغَّرة لن تتجاوز الأصل حجمًا، يُرفض الطلب بدلًا من ذلك.
 - يطبّق خيار `faceEnhance` استعادة الوجه بـ GFPGAN أثناء التكبير للحصول على جودة وجه أفضل.
 - بالنسبة لصيغ المخرجات التي يتعذّر معاينتها في المتصفح (HEIC، JXL، TIFF)، تُولَّد معاينة WebP إلى جانب المخرجات الرئيسية.
 - يدعم صيغ المدخلات HEIC/HEIF وRAW وTGA وPSD وEXR وHDR عبر فك الترميز التلقائي.

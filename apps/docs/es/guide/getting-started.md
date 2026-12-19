@@ -1,9 +1,10 @@
 ---
 description: "Instale SnapOtter con Docker en un solo comando, inicie sesión y abra su primera herramienta. Cubre la aceleración por GPU, las máquinas pequeñas, Docker Compose y la compilación desde el código fuente."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 9a06c2001837
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: c7fdb3208f7a
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Primeros pasos {#getting-started}
@@ -16,6 +17,7 @@ Explore la interfaz completa en [demo.snapotter.com](https://demo.snapotter.com)
 
 Ejecute un solo comando:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -24,7 +26,7 @@ Después abra [http://localhost:1349](http://localhost:1349) e inicie sesión co
 
 Ahora abra una herramienta. Elija una en la barra lateral o vaya directamente a [Redimensionar](http://localhost:1349/image/resize), suelte una imagen y descargue el resultado.
 
-Esa es toda la instalación. Este único contenedor ejecuta todo lo que necesita: sin [`DATABASE_URL`](/es/guide/configuration#env-database-url) definido, inicia su propio PostgreSQL y Redis en la interfaz loopback (modo integrado) y guarda todos los datos en el volumen `SnapOtter-data`. Es la forma más rápida de probar SnapOtter o de alojarlo usted mismo en un homelab. El modo integrado se ejecuta como root (el valor predeterminado) y se desactiva automáticamente en cuanto define `DATABASE_URL`. Para producción, utilice el [stack de Docker Compose](#docker-compose), que mantiene PostgreSQL y Redis en sus propios contenedores.
+Esa es toda la instalación. Este único contenedor ejecuta todo lo que necesita: sin [`DATABASE_URL`](/es/guide/configuration#env-database-url) definido, inicia su propio PostgreSQL y Redis en la interfaz loopback (modo integrado) y guarda todos los datos en el volumen `SnapOtter-data`. Es la forma más rápida de probar SnapOtter o de alojarlo usted mismo en un homelab. El modo integrado se ejecuta como root (el valor predeterminado) y se desactiva por servicio en cuanto define `DATABASE_URL` o `REDIS_URL`, así que un PostgreSQL gestionado puede quedar fuera mientras Redis sigue aquí. Para producción, utilice el [stack de Docker Compose](#docker-compose), que mantiene PostgreSQL y Redis en sus propios contenedores.
 
 Los resultados de los trabajos no se guardan en el volumen de datos, así que desaparecen cuando se reemplaza el contenedor (al actualizar la imagen, por ejemplo) y sus enlaces de descarga dejan de funcionar. [Conservar la salida de los trabajos](/es/guide/deployment#keeping-job-output) en la guía de despliegue explica cómo conservarlos.
 
@@ -46,6 +48,7 @@ Para obtener detalles sobre lo que se recopila, consulte [Qué recopila SnapOtte
 
 Una GPU NVIDIA acelera mucho las herramientas de IA más pesadas: ampliación (unas 47 veces), mejora de rostros (unas 12 veces), transcripción y eliminación de fondo (unas 4 veces cada una). El OCR, la detección de rostros y la restauración de fotos siguen usando la CPU, así que una GPU no les ayuda. La misma imagen sirve para ambos casos; añada `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ Requiere el [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-
 ### Contenedor único con Compose {#single-container-compose}
 
 El mismo contenedor en modo integrado que en el inicio rápido, escrito como archivo Compose para que sea más fácil de seguir y de modificar. Guárdelo como `docker-compose.yml` y ejecute `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -92,10 +96,11 @@ En Podman con SELinux, consulte [Podman y SELinux](/es/guide/deployment#podman-s
 
 Utilice el archivo de producción que se mantiene y prueba con cada versión, en lugar de copiar un ejemplo abreviado de Compose de esta página:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,13 +115,14 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Abra [http://localhost:1349](http://localhost:1349) e inicie sesión con `admin` / `admin`.
 
-El [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) canónico incluye los cuatro volúmenes de runtime, comprobaciones de estado, límites de recursos, una configuración de Redis duradera, imágenes de base de datos y caché fijadas y el endurecimiento actual de los contenedores. Cambie la contraseña de administrador predeterminada inmediatamente después del primer inicio de sesión. Para un despliegue reproducible, fije la imagen de la aplicación SnapOtter a la etiqueta de versión o al digest que haya verificado, en lugar de seguir `latest`.
+El [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) canónico incluye los cuatro volúmenes de runtime, comprobaciones de estado, límites de recursos, una configuración de Redis duradera, imágenes de base de datos y caché fijadas y el endurecimiento actual de los contenedores. Cambie la contraseña de administrador predeterminada inmediatamente después del primer inicio de sesión. Para un despliegue reproducible, fije la imagen de la aplicación SnapOtter a la etiqueta de versión o al digest que haya verificado, en lugar de seguir `latest`.
 
 Consulte [Configuración](/es/guide/configuration) para ver todas las variables de entorno y [Seguridad y endurecimiento](/es/guide/security) para obtener orientación sobre secretos, política de red y copias de seguridad.
 
 ### GitHub Container Registry {#ghcr}
 
 Docker Hub y GHCR publican la misma imagen en cada versión. Para descargarla de GHCR, cambie el nombre de la imagen:
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### Compilar desde el código fuente {#build-from-source}
 
 **Requisitos previos:** Node.js 22.22+, pnpm 9+, Docker (para Postgres + Redis), Python 3.11+ (para las funciones de IA), Git.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,11 +150,11 @@ pnpm dev
 
 | Modalidad | Cantidad | Herramientas de ejemplo |
 |----------|-------|---------------|
-| **Imagen** | 114 | Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato |
-| **Vídeo** | 63 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
-| **Audio** | 57 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
-| **PDF / Documento** | 37 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Word a PDF, Excel a PDF, Rotar, Proteger, Reparar |
-| **Archivos** | 32 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, preajustes de formato |
+| **Imagen** | 122 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
+| **Vídeo** | 64 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
+| **Audio** | 58 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
+| **PDF y documentos** | 41 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |
+| **Otros archivos** | 35 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, Word a PDF, Excel a PDF, preajustes de formato |
 
 ### Pipelines {#pipelines}
 
@@ -170,6 +177,7 @@ El guardado es explícito: los resultados que guarda en la biblioteca se conserv
 
 Todas las herramientas son accesibles mediante HTTP:
 
+
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_<your-api-key>" \
@@ -189,6 +197,14 @@ Habilite varios usuarios con control de acceso basado en roles:
 Cree equipos en **Settings → Teams** para agrupar usuarios.
 
 Defina [`AUTH_ENABLED=true`](/es/guide/configuration#env-auth-enabled) (o `false` para uso individual o personal sin inicio de sesión).
+
+### Idiomas {#languages}
+
+La interfaz está disponible en 21 idiomas, incluida la compatibilidad de derecha a izquierda con el árabe. Cada usuario elige un idioma en Ajustes, desde el selector de globo del pie de página o en la página de inicio de sesión. Los administradores establecen el idioma predeterminado de la instancia en Ajustes → Sistema. La guía de traducción enumera todos los idiomas admitidos.
+
+### Plataformas {#platforms}
+
+La imagen de la aplicación se ejecuta de forma nativa en x86-64 y arm64: servidores Intel y AMD, Macs con Apple Silicon y hosts ARM de 64 bits. ARM de 32 bits (armv7) no es compatible. Consulte los requisitos de hardware en la guía de despliegue antes de elegir una máquina.
 
 ## Úselo desde su teléfono {#use-it-from-your-phone}
 

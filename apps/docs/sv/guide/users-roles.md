@@ -1,8 +1,8 @@
 ---
 description: "Hantera användare, inbyggda och anpassade roller, behörigheter, API-nycklar, team, sessioner och granskningsloggen i SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: a1dcb4154651
+i18n_output_hash: 03a9ff7b84c2
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Vid första uppstart skapar SnapOtter ett standardadministratörskonto. Inloggni
 
 Standardadministratören måste byta lösenord vid första inloggningen.
 
+### Lösenordsregler {#password-rules}
+
+En ny installation godkänner vilket icke-tomt lösenord som helst, upp till 1024 tecken. En administratör kan lägga till regler under Settings > Security: en minsta längd, och om ett lösenord måste innehålla en versal, en gemen, en siffra eller ett specialtecken. Reglerna gäller varje gång ett lokalt lösenord anges eller ändras.
+
+Installationer som hade användare före 2.4.0 behåller de regler de tillämpade (minst 8 tecken, med en versal, en gemen och en siffra), och alla regler som en administratör har sparat förblir som de var.
+
 ### Autentiseringsleverantörer {#authentication-providers}
 
 Användare kan autentisera sig via flera metoder:
@@ -42,10 +48,10 @@ Användare kan autentisera sig via flera metoder:
 
 ### Inaktivera autentisering {#disabling-authentication}
 
-Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget används en syntetisk anonym användare med rollen `admin` för alla förfrågningar. Ingen inloggning krävs.
+Ange `AUTH_ENABLED=false` för att inaktivera autentisering helt. I det här läget körs varje förfrågan som en syntetisk anonym användare vars roll kommer från `ANONYMOUS_ROLE` (standard `admin`). En no-login-instans är en delad användare, så besökare kan inte skiljas åt. Använd en begränsad roll som `user` för en offentlig instans: besökare kan köra verktyg och följa sin egen körning i den aktuella fliken, men det delade filbiblioteket, sparade pipelines, scheman, API-nycklar, jobbhistorik och jobbavbrutande hålls tillbaka, och instansens inställningar följer rollens behörigheter. Den som behöver sparade pipelines, scheman, API-nycklar, jobbhistorik eller jobbavbrutande bör aktivera autentisering. Ingen inloggning krävs i något av fallen.
 
 ::: warning 
-Att inaktivera autentisering ger full administratörsåtkomst till alla som kan nå instansen. Använd endast detta i betrodda miljöer.
+Om `ANONYMOUS_ROLE` lämnas på `admin` får alla som kan nå instansen full administratörsåtkomst. Använd det bara i ett betrott nätverk. En begränsad roll delar fortfarande en identitet och kan därför inte skilja besökare åt; därför förblir dessa ytor avstängda.
 :::
 
 ## Inbyggda roller {#built-in-roles}
@@ -254,7 +260,7 @@ Ange [`AUDIT_RETENTION_DAYS`](/sv/guide/configuration#env-audit-retention-days) 
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-nycklar |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Inställningar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Filer |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Filer |
 | `TOOL_EXECUTED` | Verktyg (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

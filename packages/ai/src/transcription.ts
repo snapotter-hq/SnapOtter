@@ -1,3 +1,4 @@
+import { DEFAULT_WHISPER_MODEL, type WhisperModelSize } from "@snapotter/shared";
 import {
   type ProgressCallback,
   parseStdoutJson,
@@ -24,6 +25,8 @@ export interface TranscriptionResult {
 
 export interface TranscribeOptions {
   language: string;
+  /** Whisper size to load. Defaults to the bundled small model. */
+  model?: WhisperModelSize;
   signal?: AbortSignal;
   toolId?: string;
 }
@@ -33,8 +36,10 @@ export async function transcribeAudio(
   opts: TranscribeOptions,
   onProgress?: ProgressCallback,
 ): Promise<TranscriptionResult> {
+  const model = opts.model ?? DEFAULT_WHISPER_MODEL;
   const optionsJson = JSON.stringify({
     language: opts.language,
+    model,
     task: "transcribe",
   });
 
@@ -42,6 +47,8 @@ export async function transcribeAudio(
     timeout: 30 * 60_000,
     onProgress,
     signal: opts.signal,
+    // The memory gate sizes the CPU floor by the model faster-whisper loads (#5865).
+    memoryOptions: { modelSize: model },
     ...(opts.toolId ? { toolId: opts.toolId } : {}),
   });
 

@@ -1,8 +1,9 @@
 ---
 description: "使用 Real-ESRGAN AI 超分辨率将图像放大 2 到 4 倍，同时保留细节。"
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 464013380e6f
+i18n_output_hash: 140b0881acea
+i18n_hash_version: 2
 ---
 
 # 图像放大 {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - 需要安装 `upscale-enhance` 模型包（5-6 GB）。
 - 可用时使用 Real-ESRGAN；如果 AI 模型不可用，则回退到 Lanczos 插值。
+- 在没有 GPU 的主机上，大于 [`MAX_CPU_UPSCALE_MP`](/zh-CN/guide/configuration#env-max-cpu-upscale-mp)（默认 4 MP）的输入会先用 Lanczos 缩小到 CPU 限制允许的最大尺寸，然后再放大。此时结果会包含 `inputResizedTo`（`{"width":...,"height":...}`）。如果缩小后的结果不会比原图更大，则请求会被拒绝。
 - `faceEnhance` 选项在放大过程中应用 GFPGAN 人脸修复，以获得更好的人脸质量。
 - 对于非浏览器可预览的输出格式（HEIC、JXL、TIFF），会在主输出之外生成 WebP 预览。
 - 通过自动解码支持 HEIC/HEIF、RAW、TGA、PSD、EXR 和 HDR 输入格式。

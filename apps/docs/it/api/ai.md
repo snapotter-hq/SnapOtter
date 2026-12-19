@@ -1,8 +1,8 @@
 ---
 description: "Riferimento del motore AI con tutti gli strumenti ML locali. Rimozione dello sfondo, upscaling, OCR, rilevamento dei volti, restauro fotografico e altro ancora."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: d1f1ccd8caab
+i18n_output_hash: e024d886d284
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA viene rilevato automaticamente e utilizzato dai runtime che lo suppo
 
 Oggi l'accelerazione tramite iGPU Intel/AMD con VA-API, Quick Sync o OpenCL non è supportata per l'inferenza AI. Mappare `/dev/dri` in un container non accelera questi strumenti del sidecar Python a meno che non sia disponibile una GPU NVIDIA compatibile con CUDA.
 
-19 strumenti AI del sidecar Python distribuiti su quattro modalità (immagine, audio, video, documento), più 2 strumenti con funzionalità AI opzionali. Tutti i modelli vengono eseguiti in locale, senza bisogno di connessione a internet dopo il download iniziale del modello.
+20 strumenti AI del sidecar Python distribuiti su quattro modalità (immagine, audio, video, documento), più 2 strumenti con funzionalità AI opzionali. Tutti i modelli vengono eseguiti in locale, senza bisogno di connessione a internet dopo il download iniziale del modello.
 
 ## Architettura {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,13 +63,14 @@ La maggior parte degli strumenti di intelligenza artificiale richiedono uno o pi
 | Bundle | Dimensione | RAM minima su CPU | Gruppo di dipendenze condivise | Strumenti che lo usano |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB di RAM (~2,5 GB liberi) | rembg / matting dello sfondo BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB di RAM (~0,5 GB liberi) | rilevamento dei volti e landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB di RAM (~0,5 GB liberi) | rilevamento dei volti e landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB di RAM (~2 GB liberi) | inpainting/outpainting LaMa e DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB di RAM (~6 GB liberi) | inpainting di alta qualità con Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB di RAM (~2,5 GB liberi) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB di RAM (~3 GB liberi) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB di RAM (~3 GB liberi) | pipeline di riparazione dei graffi e restauro | restore-photo |
 | `ocr` | ~208-234 MiB scaricato / ~409-488 MiB installato | 4 GiB di memoria effettiva configurata (`fast` funziona con 2 GB) | RapidOCR 3.9.1, ONNX Runtime 1.20.1 e modelli PP-OCR bloccati opzionali | ocr, ocr-pdf (solo `balanced` e `best`) |
-| `transcription` | ~600 MB | 4 GB di RAM (~2 GB liberi) | modelli speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB di RAM (~2 GB liberi) | modelli speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
 
 Strumenti con dipendenze tra più bundle:
 
@@ -77,7 +79,7 @@ Strumenti con dipendenze tra più bundle:
 | `passport-photo` | `background-removal`, `face-detection` | Rimuove lo sfondo, poi usa i landmark del volto per inquadrare il ritaglio secondo le regole delle foto per passaporto e documenti di identità. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Rileva i volti prima di eseguire il miglioramento GFPGAN o CodeFormer sulle regioni facciali selezionate. |
 
-Uno strumento è disponibile solo quando sono installati tutti i bundle richiesti, ad eccezione di OCR: il livello `fast` integrato rimane disponibile senza il pacchetto OCR opzionale. Le installazioni parziali sono valide e vengono gestite in modo incrementale: i bundle installati vengono riutilizzati, i bundle mancanti vengono visualizzati come download e le installazioni in coda vengono eseguite una alla volta in modo che l'ambiente Python condiviso non venga modificato contemporaneamente.
+Uno strumento è disponibile solo quando sono installati tutti i bundle richiesti. Due bundle sono opzionali anziché obbligatori: il livello `fast` integrato di OCR rimane disponibile senza il pacchetto OCR, e `erase-object` viene eseguito sul modello LaMa in `object-eraser-colorize` indipendentemente dall'installazione di `inpaint-hq`; il pacchetto opzionale `inpaint-hq` lo aggiorna soltanto alla modalità alta qualità basata su diffusion. Le installazioni parziali sono valide e vengono gestite in modo incrementale: i bundle installati vengono riutilizzati, i bundle mancanti vengono visualizzati come download e le installazioni in coda vengono eseguite una alla volta in modo che l'ambiente Python condiviso non venga modificato contemporaneamente.
 
 ### Download tramite mirror {#downloading-through-a-mirror}
 
@@ -89,12 +91,12 @@ In Impostazioni → Funzionalità AI è presente un pulsante **Installa tutto** 
 
 Fai prima i conti con il disco. Nell'insieme i bundle occupano circa 20-25 GB installati e finiscono in `/data/ai` sul volume dei dati anziché nell'immagine, quindi sopravvivono a `docker compose down` e alla ricreazione del container. Si installano una volta per host, non a ogni aggiornamento.
 
-Per un provisioning non presidiato, in cui nessuno cliccherà nulla, invia ogni bundle all'endpoint di installazione con una chiave API admin. Il server li mette in coda, quindi puoi inviare tutti e otto senza attendere:
+Per un provisioning non presidiato, in cui nessuno cliccherà nulla, invia ogni bundle all'endpoint di installazione con una chiave API admin. Il server li mette in coda, quindi puoi inviare tutti e nove senza attendere:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,9 +106,11 @@ Ogni chiamata restituisce `202` con un `jobId` e un flag `queued`: `false` per q
 
 Due cose da aspettarsi. Il bundle `ocr` esegue un preflight di compatibilità con l'host e rifiuta gli host al di sotto del minimo firmato, quindi può fallire mentre gli altri sette riescono (vedi [Installazione runtime OCR accurata](#accurate-ocr-runtime-installation)). Inoltre `POST /api/v1/admin/features/reset` restituisce `409` mentre è in corso un'installazione, quindi un'esecuzione a metà deve terminare oppure il container deve essere riavviato prima che l'ambiente possa essere azzerato.
 
+`AI_PRELOAD_BUNDLES` sul contenitore dell'app accoda le stesse installazioni all'avvio, e `snapotter-features preload --bundles all` le esegue una volta in un contenitore in esecuzione, entrambi senza chiave admin (vedi [Strumenti IA](/it/guide/configuration#ai-tools)).
+
 ### Installazione runtime OCR accurata {#accurate-ocr-runtime-installation}
 
-Il pacchetto OCR accurato è un runtime specifico della piattaforma per il contenitore ufficiale Linux amd64 o Linux arm64. La build amd64 utilizza Python 3.12; la build arm64 utilizza Python 3.11. Entrambe le build eseguono RapidOCR tramite `CPUExecutionProvider` di ONNX Runtime, quindi lo stesso pacchetto funziona sia su host solo CPU sia su host Docker NVIDIA. Il runtime accurato richiede almeno 4 GiB di memoria effettiva: il limite cgroup del contenitore configurato, altrimenti memoria host. Un sistema al di sotto del minimo di compatibilità firmato viene rifiutato prima del download. Questo requisito non si applica al modello Fast OCR integrato. Le build Bare-metal vengono rifiutate perché i relativi libc e Python ABI non possono essere dedotti in modo sicuro; OCR veloce rimane disponibile quando l'host fornisce Tesseract e Ghostscript. Fast supporta `auto`, `en`, `de`, `es`, `fr`, `zh` e `ja`, ma non il coreano (`ko`). Il coreano richiede quindi un runtime accurato supportato e un livello `balanced` o `best`; gli host non supportati ricevono una risposta esplicita di incompatibilità invece di un ripiego silenzioso su Fast.
+Il pacchetto OCR accurato è un runtime specifico della piattaforma per il contenitore ufficiale Linux amd64 o Linux arm64. Entrambe le build utilizzano Python 3.12. Entrambe le build eseguono RapidOCR tramite `CPUExecutionProvider` di ONNX Runtime, quindi lo stesso pacchetto funziona sia su host solo CPU sia su host Docker NVIDIA. Il runtime accurato richiede almeno 4 GiB di memoria effettiva: il limite cgroup del contenitore configurato, altrimenti memoria host. Un sistema al di sotto del minimo di compatibilità firmato viene rifiutato prima del download. Questo requisito non si applica al modello Fast OCR integrato. Le build Bare-metal vengono rifiutate perché i relativi libc e Python ABI non possono essere dedotti in modo sicuro; OCR veloce rimane disponibile quando l'host fornisce Tesseract e Ghostscript. Fast supporta `auto`, `en`, `de`, `es`, `fr`, `zh` e `ja`, ma non il coreano (`ko`) né l'arabo (`ar`). Il coreano e l'arabo richiedono quindi un runtime accurato supportato e un livello `balanced` o `best`; gli host non supportati ricevono una risposta esplicita di incompatibilità invece di un ripiego silenzioso su Fast.
 
 L'artefatto opzionale è di circa 208-234 MiB compresso e 409-488 MiB estratto, a seconda dell'architettura. L'indice firmato associa l'esatto conteggio dei byte compressi ed estratti imposti dal programma di installazione. Tesseract integrato aggiunge circa 25 MiB all'immagine ufficiale e non necessita di file in `/data/ai`.
 
@@ -193,7 +197,7 @@ Sfoca lo sfondo mantenendo nitido il soggetto.
 | `enhance` | boolean | Dipendente dal livello | Migliora il contrasto locale. Fast lo applica direttamente; i livelli accurati mantengono la variante solo quando il punteggio calibrato migliora OCR. L'impostazione predefinita è Migliore |
 | `engine` | string | - | Alias di compatibilità deprecato. Mappa `tesseract` su `fast` e il valore `paddleocr` legacy su `balanced`; non carica PaddlePaddle |
 
-Restituisce il testo estratto più i metadati di provenienza: motore, qualità richiesta ed effettiva, dispositivo, provider, stato di degrado, avvisi e versioni runtime/modello accurate, ove applicabile. Le richieste esplicite di qualità non ricadono mai su un altro livello. Se `balanced` o `best` non è disponibile, l'API restituisce `FEATURE_NOT_INSTALLED` o `FEATURE_INCOMPATIBLE` invece di eseguire silenziosamente `fast`. Fast esplicito o `tesseract` legacy con il coreano restituisce `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` e le indicazioni sul pacchetto accurato prima che un job venga messo in coda.
+Restituisce il testo estratto più i metadati di provenienza: motore, qualità richiesta ed effettiva, dispositivo, provider, stato di degrado, avvisi e versioni runtime/modello accurate, ove applicabile. Le richieste esplicite di qualità non ricadono mai su un altro livello. Se `balanced` o `best` non è disponibile, l'API restituisce `FEATURE_NOT_INSTALLED` o `FEATURE_INCOMPATIBLE` invece di eseguire silenziosamente `fast`. Fast esplicito o `tesseract` legacy con il coreano o l'arabo restituisce `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` o `fast-arabic-unsupported` e le indicazioni sul pacchetto accurato prima che un job venga messo in coda.
 
 ## OCR di PDF {#pdf-ocr}
 
@@ -210,7 +214,7 @@ Estrae il testo dai documenti PDF scansionati usando l'OCR basato su AI, pagina 
 | `enhance` | boolean | Dipendente dal livello | Migliora il contrasto locale. Fast lo applica direttamente; i livelli accurati mantengono la variante solo quando il punteggio calibrato migliora OCR. L'impostazione predefinita è Migliore |
 | `engine` | string | - | Alias di compatibilità deprecato. Mappa `tesseract` su `fast` e il valore `paddleocr` legacy su `balanced`; non carica PaddlePaddle |
 
-La stessa regola di non downgrade e le stesse regole di compatibilità per il coreano e l'arabo si applicano a PDF OCR. Le pagine PDF vengono rasterizzate prima del riconoscimento e una richiesta può selezionare un massimo di 50 pagine.
+La stessa regola di non downgrade e le stesse regole di compatibilità per il coreano e l'arabo si applicano a PDF OCR. Le pagine PDF vengono rasterizzate prima del riconoscimento e una richiesta può selezionare un massimo di `MAX_OCR_PDF_PAGES` pagine (50 per impostazione predefinita; 0 significa illimitato).
 
 ## Sfocatura di volti / PII {#face-pii-blur}
 
@@ -406,6 +410,7 @@ Converte il parlato in testo. Supporta i formati di output testo semplice, SRT e
 | Parametro | Tipo | Predefinito | Descrizione |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Lingua: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Dimensione del modello Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` è incluso nel bundle di trascrizione; le altre dimensioni richiedono una directory in `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1` e sono più lente su CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Formato di output |
 
 ## Sottotitoli automatici {#auto-subtitles}

@@ -33,10 +33,16 @@ async function buildApp(opts: { cors?: boolean } = {}) {
   // Production runs cors with origin: false unless CORS_ORIGIN is set; its OPTIONS *
   // catch-all route is still registered and matches every preflight.
   if (opts.cors) await app.register(cors, { origin: false });
-  const record = (type: string) => (_request: unknown, body: string | Buffer, done: Function) => {
-    seen.push({ type, length: body.length });
-    done(null, body.length > 0 && type === "json" ? JSON.parse(body.toString()) : body);
-  };
+  const record =
+    (type: string) =>
+    (
+      _request: unknown,
+      body: string | Buffer,
+      done: (error: Error | null, body?: unknown) => void,
+    ) => {
+      seen.push({ type, length: body.length });
+      done(null, body.length > 0 && type === "json" ? JSON.parse(body.toString()) : body);
+    };
   app.removeContentTypeParser("application/json");
   app.addContentTypeParser("application/json", { parseAs: "string" }, record("json"));
   app.addContentTypeParser(

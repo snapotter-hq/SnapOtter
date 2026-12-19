@@ -1,8 +1,8 @@
 ---
 description: "device emulation के साथ वेबपेजों या HTML स्निपेट को उच्च-गुणवत्ता वाली छवियों के रूप में कैप्चर करें।"
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 9d95c8ddd989
+i18n_output_hash: d500a9f81b00
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 जॉब पूरा होने तक `progressUrl` (Server-Sent Events) को फ़ॉलो करें। completed इवेंट में वही परिणाम ऑब्जेक्ट होता है जो `200` उत्तर में होता है। आप जॉब को `POST /api/v1/jobs/{jobId}/cancel` से रद्द कर सकते हैं।
 
-::: warning 2.3.0 के बाद बदला गया
+::: warning 2.4.0 में बदला गया
 2.3.0 तक यह endpoint हमेशा कैप्चर पूरा होने तक अनुरोध को खुला रखता था और `200` लौटाता था। जो स्क्रिप्ट केवल `200` को संभालती हैं, उन्हें `202` भी संभालना चाहिए।
 :::
 

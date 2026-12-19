@@ -52,7 +52,7 @@ describe.each(["", "/snapotter", "/apps/snapotter"])("deployment at '%s'", (base
     expect(res.statusCode).toBe(401);
     // The global middleware omits code; a per-route fallback adds AUTH_REQUIRED.
     // A bare 401 would hide auth reading originalUrl and treating the prefix as public.
-    expect(res.json()).toEqual({ error: "Authentication required" });
+    expect(res.json()).toMatchObject({ error: "Authentication required" });
   });
 
   it.each(["resize", "favicon"])("enforces the tool-access gate for %s", async (tool) => {
@@ -62,7 +62,7 @@ describe.each(["", "/snapotter", "/apps/snapotter"])("deployment at '%s'", (base
       headers: { authorization: `Bearer ${noToolsToken}` },
     });
     expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: "You don't have permission to use this tool" });
+    expect(res.json()).toMatchObject({ error: "You don't have permission to use this tool" });
   });
 
   it("sets and clears the same session cookie path and invalidates logout", async () => {

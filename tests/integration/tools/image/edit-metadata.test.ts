@@ -985,7 +985,7 @@ describe("SVG and SVGZ sanitization (#3095, #3505)", () => {
       headers: { "content-type": nonGzipCt, authorization: `Bearer ${adminToken}` },
     });
     expect(nonGzipRes.statusCode).toBe(400);
-    expect(JSON.parse(nonGzipRes.body)).toEqual({ error: "Invalid SVGZ file" });
+    expect(JSON.parse(nonGzipRes.body)).toMatchObject({ error: "Invalid SVGZ file" });
 
     const overCapSvg = Buffer.from(
       `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">${"<rect/>".repeat(5001)}</svg>`,

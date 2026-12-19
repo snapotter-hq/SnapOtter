@@ -67,7 +67,8 @@ export function blockCentre(
   image: Size,
 ): { x: number; y: number } {
   if (layout.position === "custom") return clampCentre({ x: layout.x, y: layout.y }, block);
-  const margin = (layout.fontSize / image.height) * 100;
+  // The server rounds the pixel margin so composite offsets stay integral.
+  const margin = (Math.round(layout.fontSize) / image.height) * 100;
   switch (layout.position) {
     case "top":
       return { x: 50, y: margin + block.height / 2 };

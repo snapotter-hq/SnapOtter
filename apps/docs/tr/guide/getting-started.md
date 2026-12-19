@@ -1,9 +1,10 @@
 ---
 description: "SnapOtter'ı Docker ile tek komutta kurun, giriş yapın ve ilk aracınızı açın. GPU hızlandırmayı, küçük makineleri, Docker Compose kurulumunu ve kaynak koddan derlemeyi kapsar."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 3c40a737e4b7
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: be73a6b5c5a7
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Başlangıç {#getting-started}
@@ -24,7 +25,7 @@ Ardından [http://localhost:1349](http://localhost:1349) adresini açın ve `adm
 
 Şimdi bir araç açın. Kenar çubuğundan birini seçin ya da doğrudan [Resize](http://localhost:1349/image/resize) aracına gidin, bir görsel bırakın ve sonucu indirin.
 
-Kurulum bu kadar. Bu tek kapsayıcı ihtiyaç duyduğu her şeyi çalıştırır: [`DATABASE_URL`](/tr/guide/configuration#env-database-url) ayarlanmadığında kendi PostgreSQL ve Redis'ini loopback arayüzünde başlatır (gömülü mod) ve tüm verileri `SnapOtter-data` biriminde tutar. SnapOtter'ı denemenin ya da bir homelab'da kendi sunucunuzda barındırmanın en hızlı yoludur. Gömülü mod root olarak çalışır (varsayılan) ve `DATABASE_URL` ayarlandığı anda otomatik olarak kapanır. Üretim için PostgreSQL ve Redis'i kendi kapsayıcılarında tutan [Docker Compose yığınını](#docker-compose) kullanın.
+Kurulum bu kadar. Bu tek kapsayıcı ihtiyaç duyduğu her şeyi çalıştırır: [`DATABASE_URL`](/tr/guide/configuration#env-database-url) ayarlanmadığında kendi PostgreSQL ve Redis'ini loopback arayüzünde başlatır (gömülü mod) ve tüm verileri `SnapOtter-data` biriminde tutar. SnapOtter'ı denemenin ya da bir homelab'da kendi sunucunuzda barındırmanın en hızlı yoludur. Gömülü mod root olarak çalışır (varsayılan) ve `DATABASE_URL` veya `REDIS_URL` ayarlandığında hizmet bazında kapanır; böylece yönetilen bir PostgreSQL dışarıda kalırken Redis burada çalışmaya devam eder. Üretim için PostgreSQL ve Redis'i kendi kapsayıcılarında tutan [Docker Compose yığınını](#docker-compose) kullanın.
 
 İş sonuçları veri biriminde tutulmaz, bu yüzden kapsayıcı değiştirildiğinde (örneğin bir imaj yükseltmesinde) kaybolur ve indirme bağlantıları çalışmaz hale gelir. Dağıtım kılavuzundaki [İş çıktısını saklama](/tr/guide/deployment#keeping-job-output) bölümü bunları nasıl koruyacağınızı açıklar.
 
@@ -95,7 +96,7 @@ Bu sayfadaki kısaltılmış bir Compose örneğini kopyalamak yerine, her sür�
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +111,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 [http://localhost:1349](http://localhost:1349) adresini açın ve `admin` / `admin` ile giriş yapın.
 
-Kanonik [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) dosyası dört çalışma zamanı birimini, sağlık kontrollerini, kaynak sınırlarını, kalıcı Redis yapılandırmasını, sabitlenmiş veritabanı/önbellek imajlarını ve güncel kapsayıcı sıkılaştırmasını içerir. İlk girişten hemen sonra varsayılan yönetici parolasını değiştirin. Tekrarlanabilir bir dağıtım için `latest` etiketini izlemek yerine, doğruladığınız sürüm etiketine veya digest değerine SnapOtter uygulama imajını sabitleyin.
+Kanonik [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) dosyası dört çalışma zamanı birimini, sağlık kontrollerini, kaynak sınırlarını, kalıcı Redis yapılandırmasını, sabitlenmiş veritabanı/önbellek imajlarını ve güncel kapsayıcı sıkılaştırmasını içerir. İlk girişten hemen sonra varsayılan yönetici parolasını değiştirin. Tekrarlanabilir bir dağıtım için `latest` etiketini izlemek yerine, doğruladığınız sürüm etiketine veya digest değerine SnapOtter uygulama imajını sabitleyin.
 
 Tüm ortam değişkenleri için [Yapılandırma](/tr/guide/configuration), gizli bilgiler, ağ politikası ve yedekleme önerileri için [Güvenlik ve Sıkılaştırma](/tr/guide/security) sayfasına bakın.
 
@@ -143,11 +144,11 @@ pnpm dev
 
 | Kategori | Sayı | Örnek Araçlar |
 |----------|-------|---------------|
-| **Görsel** | 114 | Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları |
-| **Video** | 63 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
-| **Ses** | 57 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
-| **PDF / Belge** | 37 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Word'den PDF'e, Excel'den PDF'e, Döndür, Koru, Onar |
-| **Dosyalar** | 32 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, biçim ön ayarları |
+| **Görsel** | 122 | Fotoğrafları çıkar, Yeniden Boyutlandır, Kırp, Sıkıştır, Dönüştür, Arka Planı Kaldır, Büyüt, OCR, Filigran, Kolaj, Renklendir, GIF Araçları, biçim ön ayarları, Açıklama Ekle |
+| **Video** | 64 | Kırp, Kes, Sıkıştır, Dönüştür, Birleştir, Ses Çıkar, Otomatik Altyazı, Videodan GIF'e, Yeniden Boyutlandır, Stabilize Et, biçim ön ayarları |
+| **Ses** | 58 | Kırp, Birleştir, Dönüştür, Normalleştir, Gürültü Azaltma, Yazıya Dök, Perde Değiştir, Solma, Zil Sesi Oluşturucu, biçim ön ayarları |
+| **PDF ve belgeler** | 41 | Birleştir, Böl, Sıkıştır, OCR, Filigran, Karartma, Döndür, Koru, Onar |
+| **Diğer dosyalar** | 35 | CSV'den JSON'a, JSON'dan XML'e, CSV Birleştir, CSV Böl, ZIP Oluştur, ZIP Çıkar, Grafik Oluşturucu, YAML/JSON, Yazı Tipi Dönüştür, Oran Hesaplayıcı, Base64, CSV / Excel'den SQL'e, Word'den PDF'e, Excel'den PDF'e, biçim ön ayarları |
 
 ### İş Hatları {#pipelines}
 
@@ -189,6 +190,14 @@ Rol tabanlı erişim denetimiyle birden çok kullanıcıyı etkinleştirin:
 Kullanıcıları gruplamak için **Ayarlar → Ekipler** altında ekipler oluşturun.
 
 [`AUTH_ENABLED=true`](/tr/guide/configuration#env-auth-enabled) ayarlayın (oturum açmadan tek kullanıcılı/kişisel kullanım için `false`).
+
+### Diller {#languages}
+
+Arayüz 21 dilde kullanılabilir; Arapça için sağdan sola yazım desteği de vardır. Her kullanıcı dili Ayarlar bölümünden, alt bilgideki dünya simgesinden veya oturum açma sayfasından seçer. Yöneticiler örnek genelindeki varsayılanı Ayarlar → Sistem altında belirler. Çeviri kılavuzu desteklenen tüm dilleri listeler.
+
+### Platformlar {#platforms}
+
+Uygulama imajı x86-64 ve arm64 üzerinde yerel olarak çalışır: Intel ve AMD sunucuları, Apple Silicon Mac'ler ve 64 bit ARM ana makineler. 32 bit ARM (armv7) desteklenmez. Bir makine seçmeden önce dağıtım kılavuzundaki donanım gereksinimlerine bakın.
 
 ## Telefonunuzdan Kullanın {#use-it-from-your-phone}
 

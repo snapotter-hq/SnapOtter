@@ -1,7 +1,10 @@
 import type { OcrRuntimeCapability } from "@snapotter/ai";
 import { OCR_FAST_UNSUPPORTED_LANGUAGES } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
-import { resolveOcrIngressSettings } from "../../../apps/api/src/lib/ocr-capability.js";
+import {
+  ocrRuntimeUnavailable,
+  resolveOcrIngressSettings,
+} from "../../../apps/api/src/lib/ocr-capability.js";
 
 const missingCapability: OcrRuntimeCapability = {
   available: false,
@@ -19,9 +22,18 @@ const incompatibleCapability: OcrRuntimeCapability = {
   providers: [],
 };
 
+const artifactIncompatibleCapability: OcrRuntimeCapability = {
+  available: false,
+  status: "incompatible",
+  reason: "artifact-incompatible",
+  qualities: [],
+  providers: [],
+};
+
 function readyCapability(
   qualities: readonly ("balanced" | "best")[],
   installedLanguages: readonly string[] = ["ar"],
+  searchablePdf = true,
 ): OcrRuntimeCapability {
   return {
     available: true,
@@ -29,6 +41,7 @@ function readyCapability(
     qualities,
     providers: ["CPUExecutionProvider"],
     installedLanguages,
+    searchablePdf,
     descriptor: {} as never,
   };
 }
@@ -383,5 +396,130 @@ describe("resolveOcrIngressSettings", () => {
       reason: "quality-not-supported",
       requestedQuality: "best",
     });
+  });
+
+  it("gates an accurate searchable PDF on the pack's text-layer capability", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "best", outputFormat: "pdf" },
+        { readCapability: () => readyCapability(["balanced", "best"], ["ar"], false) },
+      ),
+    ).toEqual({
+      ok: false,
+      code: "FEATURE_INCOMPATIBLE",
+      reason: "ocr-pack-update-required",
+      requestedQuality: "best",
+      guidance: expect.stringContaining("Update the Accurate OCR pack"),
+    });
+  });
+
+  it("admits an accurate searchable PDF when the pack declares the text layer", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "balanced", outputFormat: "pdf" },
+        { readCapability: () => readyCapability(["balanced", "best"]) },
+      ),
+    ).toEqual({
+      ok: true,
+      settings: { quality: "balanced", outputFormat: "pdf" },
+    });
+  });
+
+  it("leaves an accurate transcript request independent of the text-layer flag", () => {
+    expect(
+      resolveOcrIngressSettings(
+        "ocr-pdf",
+        { quality: "balanced" },
+        { readCapability: () => readyCapability(["balanced"], [], false) },
+      ),
+    ).toEqual({
+      ok: true,
+      settings: { quality: "balanced" },
+    });
+  });
+});
+
+describe("ocrRuntimeUnavailable (#2214)", () => {
+  const reasons = [
+    ["descriptor-missing", "missing"],
+    ["descriptor-invalid", "invalid"],
+    ["artifact-incompatible", "incompatible"],
+    ["insufficient-memory", "invalid"],
+    ["memory-capacity-unknown", "invalid"],
+    ["unsupported-host", "missing"],
+  ] as const;
+
+  const unavailable = (
+    status: "missing" | "invalid" | "incompatible",
+    reason: Extract<OcrRuntimeCapability, { available: false }>["reason"],
+  ): OcrRuntimeCapability => ({ available: false, status, reason, qualities: [], providers: [] });
+
+  it.each(reasons)("names the %s reason on a 503 with its own code", (reason, status) => {
+    const err = ocrRuntimeUnavailable("best", unavailable(status, reason));
+
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_RUNTIME_UNAVAILABLE" });
+    expect(err.message).toContain(reason);
+    expect(err.details).toBeTruthy();
+  });
+
+  it("gives each reason its own hint", () => {
+    const hints = reasons.map(
+      ([reason, status]) => ocrRuntimeUnavailable("best", unavailable(status, reason)).details,
+    );
+    expect(new Set(hints).size).toBe(reasons.length);
+  });
+
+  it("gives a remote worker without a runtime its own hint (#6425)", () => {
+    const err = ocrRuntimeUnavailable("balanced", {
+      available: false,
+      status: "missing",
+      reason: "remote-runtime-missing",
+      qualities: [],
+      providers: [],
+    });
+
+    expect(err).toMatchObject({
+      statusCode: 503,
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR balanced runtime is unavailable (remote-runtime-missing)",
+    });
+    expect(err.details).toContain("AI_REMOTE_FALLBACK=none");
+    expect(err.details).not.toBe(ocrRuntimeUnavailable("balanced", missingCapability).details);
+  });
+
+  it("reports a remote worker outage under the dispatcher's code, not as a pack fault (#6425)", () => {
+    const err = ocrRuntimeUnavailable("best", {
+      available: false,
+      status: "missing",
+      reason: "remote-unreachable",
+      qualities: [],
+      providers: [],
+    });
+
+    expect(err).toMatchObject({
+      statusCode: 503,
+      code: "ai-remote-unreachable",
+      message: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+    });
+    expect(err.details).toMatch(/AI_REMOTE_URL/);
+  });
+
+  it("distinguishes a missing pack from an artifact mismatch in the message", () => {
+    const missing = ocrRuntimeUnavailable("best", missingCapability);
+    const artifact = ocrRuntimeUnavailable("best", artifactIncompatibleCapability);
+
+    expect(missing.message).toContain("descriptor-missing");
+    expect(artifact.message).toContain("artifact-incompatible");
+    expect(missing.details).not.toBe(artifact.details);
+  });
+
+  it("names the missing tier when the runtime is healthy without it", () => {
+    const err = ocrRuntimeUnavailable("best", readyCapability(["balanced"]));
+
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_RUNTIME_UNAVAILABLE" });
+    expect(err.message).toContain("quality-not-supported");
+    expect(err.details).toMatch(/tier/i);
   });
 });

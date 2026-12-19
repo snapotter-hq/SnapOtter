@@ -141,7 +141,7 @@ jobs:
     # skipping it.
     timeout-minutes: 10
     needs: validate-inputs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -176,7 +176,7 @@ jobs:
           - target: linux-amd64-cpu-py312
             image_platform: linux-amd64
             runner: ubuntu-latest
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -273,7 +273,7 @@ jobs:
             runner: ubuntu-latest
             gpu_visible: none
             cuda_visible: ""
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
             gpu_visible: none
@@ -662,10 +662,10 @@ jobs:
           name: ocr-linux-amd64-cpu-py312
           path: /tmp/ocr-artifacts
 
-      - name: Download verified artifact ocr-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-linux-arm64-cpu-py311
+          name: ocr-linux-arm64-cpu-py312
           path: /tmp/ocr-artifacts
 
       - name: Download verified artifact ocr-security-linux-amd64-cpu-py312
@@ -674,10 +674,10 @@ jobs:
           name: ocr-security-linux-amd64-cpu-py312
           path: /tmp/ocr-attestations
 
-      - name: Download verified artifact ocr-security-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-security-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-security-linux-arm64-cpu-py311
+          name: ocr-security-linux-arm64-cpu-py312
           path: /tmp/ocr-attestations
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312
@@ -686,10 +686,10 @@ jobs:
           name: ocr-quality-linux-amd64-cpu-py312
           path: /tmp/ocr-attestations
 
-      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-quality-linux-arm64-cpu-py311
+          name: ocr-quality-linux-arm64-cpu-py312
           path: /tmp/ocr-attestations
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312-nvidia
@@ -737,7 +737,7 @@ jobs:
           - target: linux-amd64-cpu-py312
             image_platform: linux-amd64
             runner: ubuntu-latest
-          - target: linux-arm64-cpu-py311
+          - target: linux-arm64-cpu-py312
             image_platform: linux-arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
@@ -810,7 +810,7 @@ jobs:
                 .sort();
               const expectedTargets = [
                 "linux-amd64-cpu-py312",
-                "linux-arm64-cpu-py311",
+                "linux-arm64-cpu-py312",
               ];
               if (JSON.stringify(targets) !== JSON.stringify(expectedTargets)) {
                 throw new Error(`Final OCR runtime index target set is invalid: ${JSON.stringify(targets)}`);
@@ -835,7 +835,7 @@ jobs:
     # a package PyPI no longer lists) instead of skipping it.
     timeout-minutes: 10
     needs: validate-inputs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -868,7 +868,7 @@ jobs:
     concurrency:
       group: snapotter-hf-feature-bundles-publish
       cancel-in-progress: false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -907,11 +907,11 @@ jobs:
           name: ocr-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-linux-arm64-cpu-py311
+          name: ocr-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-security-linux-amd64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -919,11 +919,11 @@ jobs:
           name: ocr-security-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-security-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-security-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-security-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-security-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-security-linux-arm64-cpu-py311
+          name: ocr-security-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-security-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -931,11 +931,11 @@ jobs:
           name: ocr-quality-linux-amd64-cpu-py312
           path: /tmp/artifacts/ocr-quality-linux-amd64-cpu-py312
 
-      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py311
+      - name: Download verified artifact ocr-quality-linux-arm64-cpu-py312
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ocr-quality-linux-arm64-cpu-py311
-          path: /tmp/artifacts/ocr-quality-linux-arm64-cpu-py311
+          name: ocr-quality-linux-arm64-cpu-py312
+          path: /tmp/artifacts/ocr-quality-linux-arm64-cpu-py312
 
       - name: Download verified artifact ocr-quality-linux-amd64-cpu-py312-nvidia
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -950,9 +950,12 @@ jobs:
           path: /tmp/artifacts/ocr-runtime-metadata
 
       - name: Install hash-locked hf CLI
+        # --without-pip keeps CPython's bundled pip (24.0 on 3.11.14, which the
+        # hash-locked audit never sees) out of the token-bearing job (#1947).
+        # The outer interpreter's pip installs into the venv instead.
         run: |
-          python -m venv /tmp/hf-release-venv
-          /tmp/hf-release-venv/bin/python -m pip install \
+          python -m venv --without-pip /tmp/hf-release-venv
+          python -m pip --python /tmp/hf-release-venv/bin/python install \
             --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \
             --requirement docker/hf-release-requirements.txt
           echo "/tmp/hf-release-venv/bin" >> "$GITHUB_PATH"

@@ -95,13 +95,14 @@ pr_body() {
   echo
   case "${UPDATE_SNAPSHOTS:-changed}" in
     all)
-      echo "Mode \`all\`: each file listed here is new or came out with different bytes, including changes"
-      echo "under the \`maxDiffPixelRatio\` budget that \`changed\` mode lets through. Expect a few files that"
-      echo "differ only by render noise of a handful of pixels."
+      echo "Mode \`all\`: each file listed here is new or came out with different bytes, so this"
+      echo "includes changes under the per-pixel color \`threshold\` (0.2) that \`changed\` mode skips."
+      echo "Expect a few files that differ only by render noise of a handful of pixels."
       ;;
     changed)
-      echo "Mode \`changed\`: only new baselines and ones that failed their comparison were written, so one"
-      echo "that's stale by less than the \`maxDiffPixelRatio\` budget stays as it was. Dispatch with"
+      echo "Mode \`changed\`: only new baselines and ones that failed their comparison were written,"
+      echo "meaning any file with even one pixel over the per-pixel color \`threshold\` (0.2). A change"
+      echo "under that threshold, like faint color shifts, stays as it was. Dispatch with"
       echo "\`update_snapshots: all\` to refresh those too."
       ;;
     *) echo "Mode \`${UPDATE_SNAPSHOTS}\`." ;;

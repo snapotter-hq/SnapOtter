@@ -134,6 +134,7 @@ vi.mock("../../../apps/api/src/lib/svg-sanitize.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: vi.fn(() => ({})),
   getFirstMissingBundleForTool: vi.fn(() => null),
   isToolInstalled: vi.fn(() => true),
 }));
@@ -172,6 +173,7 @@ vi.mock("sharp", () => ({
 
 // ── Imports ─────────────────────────────────────────────────────────────
 
+import { probeMedia } from "@snapotter/media-engine";
 import { apiToolPath } from "@snapotter/shared";
 import { env } from "../../../apps/api/src/config.js";
 import { db } from "../../../apps/api/src/db/index.js";
@@ -184,6 +186,7 @@ import { auditFromRequest, isToolAuditEnabled } from "../../../apps/api/src/lib/
 import { autoOrient } from "../../../apps/api/src/lib/auto-orient.js";
 import { classifyError, reportError } from "../../../apps/api/src/lib/error-report.js";
 import {
+  featureGateErrorFields,
   getFirstMissingBundleForTool,
   isToolInstalled,
 } from "../../../apps/api/src/lib/feature-status.js";
@@ -269,6 +272,7 @@ function createMockRequest(opts: {
   fileBuffer?: Buffer;
   filename?: string;
   settings?: string;
+  settingsAsFile?: string;
   fileId?: string;
   saveMode?: string;
   clientJobId?: string;
@@ -286,9 +290,21 @@ function createMockRequest(opts: {
   for (let i = 0; i < count; i++) {
     parts.push({
       type: "file",
+      fieldname: "file",
       filename: opts.filename ?? "test.png",
       file: (async function* () {
         if (opts.fileBuffer) yield opts.fileBuffer;
+      })(),
+    });
+  }
+
+  if (opts.settingsAsFile !== undefined) {
+    parts.push({
+      type: "file",
+      fieldname: "settings",
+      filename: "settings.json",
+      file: (async function* () {
+        yield Buffer.from(opts.settingsAsFile as string);
       })(),
     });
   }
@@ -454,6 +470,51 @@ describe("createToolRoute", () => {
       );
     });
 
+    it("names the settings field when the settings JSON arrives as a file part", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settingsAsFile: JSON.stringify({ width: 100 }),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "The settings field must be a form value, not a file upload",
+      });
+      // The settings part is not an input, so it must not trip the file cap.
+      expect(reply.send).not.toHaveBeenCalledWith(
+        expect.objectContaining({ error: expect.stringContaining("Too many files") }),
+      );
+      // The rejected request's real upload is still the route's to remove.
+      expect(deletePrefix).toHaveBeenCalledWith(expect.stringMatching(/^uploads\/[^/]+\/$/));
+    });
+
+    it("keeps the max-files error for a real extra file", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        fileCount: 2,
+        settings: JSON.stringify({ width: 100 }),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "Too many files (max 1)",
+      });
+    });
+
     it("returns 400 when image validation fails", async () => {
       vi.mocked(validateImageBuffer).mockResolvedValueOnce({
         valid: false,
@@ -474,6 +535,68 @@ describe("createToolRoute", () => {
           error: expect.stringContaining("Invalid image"),
         }),
       );
+    });
+
+    it("returns 415 when a preset's upload is not its source format (#4412)", async () => {
+      vi.mocked(probeMedia).mockResolvedValueOnce({
+        container: "mp3",
+        durationS: 1,
+        bitrateKbps: 128,
+        streams: [{ type: "audio", codec: "mp3" }],
+      });
+      vi.mocked(receiveUpload).mockResolvedValueOnce({
+        key: "uploads/job/tiny.mp3",
+        filename: "tiny.mp3",
+        size: 9,
+      });
+      const app = createMockApp();
+      const id = "m4a-to-mp3";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("mp3-bytes"),
+        filename: "tiny.mp3",
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(415);
+      expect(reply.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: "UNSUPPORTED_SOURCE_FORMAT",
+          error: expect.stringContaining(".m4a"),
+        }),
+      );
+      expect(enqueueToolJob).not.toHaveBeenCalled();
+    });
+
+    it("leaves generic convert-audio accepting any decodable audio", async () => {
+      vi.mocked(probeMedia).mockResolvedValueOnce({
+        container: "mp3",
+        durationS: 1,
+        bitrateKbps: 128,
+        streams: [{ type: "audio", codec: "mp3" }],
+      });
+      vi.mocked(receiveUpload).mockResolvedValueOnce({
+        key: "uploads/job/tiny.mp3",
+        filename: "tiny.mp3",
+        size: 9,
+      });
+      const app = createMockApp();
+      const id = "convert-audio";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("mp3-bytes"),
+        filename: "tiny.mp3",
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).not.toHaveBeenCalledWith(415);
+      expect(enqueueToolJob).toHaveBeenCalled();
     });
 
     it("returns 400 when settings JSON is invalid", async () => {
@@ -599,6 +722,31 @@ describe("createToolRoute", () => {
       );
     });
 
+    it("returns 400 for a non-finite number in an unbounded settings field (#6265)", async () => {
+      const app = createMockApp();
+      const id = "resize";
+      // Accepts anything, like an unbounded z.number() does for Infinity.
+      const acceptAll = {
+        safeParse: (data: unknown) => ({ success: true as const, data }),
+        parse: (data: unknown) => data,
+      };
+      createToolRoute(app as never, makeMockConfig(id, acceptAll));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settings: '{"nested":{"x":1e999}}',
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(400);
+      expect(reply.send).toHaveBeenCalledWith({
+        error: "Invalid settings",
+        details: "nested.x: Number must be finite",
+      });
+    });
+
     it("returns 400 for an invalid saveMode field", async () => {
       const app = createMockApp();
       const id = "resize";
@@ -658,7 +806,7 @@ describe("createToolRoute", () => {
       expect(vi.mocked(enqueueToolJob).mock.calls[0][0].saveMode).toBeUndefined();
     });
 
-    it("returns 501 when AI feature bundle is not installed", async () => {
+    it("returns 409 when AI feature bundle is not installed", async () => {
       vi.mocked(isToolInstalled).mockReturnValueOnce(false);
       const app = createMockApp();
       const id = "resize";
@@ -673,12 +821,12 @@ describe("createToolRoute", () => {
       await handler(req, reply);
 
       // If TOOL_BUNDLE_MAP doesn't contain this tool, the guard is skipped.
-      // For real AI tools with a mapping, it would return 501.
+      // For real AI tools with a mapping, it would return 409.
       // Since our test tool ID isn't in TOOL_BUNDLE_MAP, process continues.
       // This validates the guard code path exists without false positives.
     });
 
-    it("answers 501 for a bundle the settings need, and skips the job (#4303)", async () => {
+    it("answers 409 for a bundle the settings need, and skips the job (#4303)", async () => {
       const app = createMockApp();
       const id = "resize";
       const missingBundle = vi.fn((s: unknown) =>
@@ -695,7 +843,7 @@ describe("createToolRoute", () => {
         }),
         faceReply,
       );
-      expect(faceReply.status).toHaveBeenCalledWith(501);
+      expect(faceReply.status).toHaveBeenCalledWith(409);
       expect(faceReply.send).toHaveBeenCalledWith(
         expect.objectContaining({
           code: "FEATURE_NOT_INSTALLED",
@@ -713,11 +861,11 @@ describe("createToolRoute", () => {
         }),
         trimReply,
       );
-      expect(trimReply.status).not.toHaveBeenCalledWith(501);
+      expect(trimReply.status).not.toHaveBeenCalledWith(409);
       expect(enqueueToolJob).toHaveBeenCalledTimes(1);
     });
 
-    it("returns 501 naming the first missing extra bundle for multi-bundle AI tools", async () => {
+    it("returns 409 naming the first missing extra bundle for multi-bundle AI tools", async () => {
       vi.mocked(isToolInstalled).mockReturnValueOnce(false);
       vi.mocked(getFirstMissingBundleForTool).mockReturnValueOnce("face-detection");
       const app = createMockApp();
@@ -732,12 +880,42 @@ describe("createToolRoute", () => {
 
       await handler(req, reply);
 
-      expect(reply.status).toHaveBeenCalledWith(501);
+      expect(reply.status).toHaveBeenCalledWith(409);
       expect(reply.send).toHaveBeenCalledWith(
         expect.objectContaining({
           code: "FEATURE_NOT_INSTALLED",
           feature: "face-detection",
           featureName: "Face Detection",
+        }),
+      );
+    });
+
+    it("forwards the remote worker reason and guidance on a bundle 409", async () => {
+      vi.mocked(isToolInstalled).mockReturnValueOnce(false);
+      vi.mocked(getFirstMissingBundleForTool).mockReturnValueOnce("upscale-enhance");
+      vi.mocked(featureGateErrorFields).mockReturnValueOnce({
+        compatibilityReason: "remote-unreachable",
+        guidance: "The remote AI worker is unreachable.",
+      });
+      const app = createMockApp();
+      const id = "upscale";
+      createToolRoute(app as never, makeMockConfig(id));
+      const handler = app.routes[apiToolPath(id)];
+      const reply = createMockReply();
+      const req = createMockRequest({
+        fileBuffer: Buffer.from("png-data"),
+        settings: JSON.stringify({}),
+      });
+
+      await handler(req, reply);
+
+      expect(reply.status).toHaveBeenCalledWith(409);
+      expect(reply.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: "FEATURE_NOT_INSTALLED",
+          feature: "upscale-enhance",
+          compatibilityReason: "remote-unreachable",
+          guidance: "The remote AI worker is unreachable.",
         }),
       );
     });

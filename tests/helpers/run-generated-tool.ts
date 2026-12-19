@@ -3,6 +3,7 @@ import { access, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { isToolInputError, type Modality } from "@snapotter/shared";
+import { findNonFiniteNumber } from "../../apps/api/src/lib/non-finite.js";
 import { InputValidationError } from "../../apps/api/src/modality/contract.js";
 import { inputHandlerForInput } from "../../apps/api/src/modality/input-handler.js";
 import type {
@@ -36,6 +37,8 @@ const EXTENSIONS_BY_KIND: Record<InputKind, ReadonlySet<string>> = {
 interface GeneratedInputConfig {
   minInputs?: number;
   inputKinds?: readonly InputKind[];
+  /** A route that edits the SVG source opts out of the PNG rasterization. */
+  keepSvgVector?: boolean;
 }
 
 interface GeneratedPrerequisiteEnvironment {
@@ -78,7 +81,7 @@ export async function findMissingGeneratedPrerequisite(
 
 /**
  * The route answers a case whose settings need an uninstalled optional bundle
- * (smart-crop's face mode) with a 501 before any job runs. runGeneratedTool
+ * (smart-crop's face mode) with a 409 before any job runs. runGeneratedTool
  * calls processV2 directly and never meets that check, so generated lanes ask
  * missingBundle themselves: a skip reason in ordinary runs, a failure when the
  * campaign declares its AI features installed.
@@ -135,7 +138,13 @@ export async function buildGeneratedProcessInputs(
       let filename = fixture.filename;
       if (modality && preparationDir) {
         const handler = inputHandlerForInput(modality, config.inputKinds, index);
-        const prepared = await handler.prepare(buffer, filename, { scratchDir: preparationDir });
+        const prepared = await handler.prepare(buffer, filename, {
+          scratchDir: preparationDir,
+          // The API route hands optimize-svg the sanitized vector; the
+          // generated harness must do the same or the tool gets a PNG and
+          // rejects it as IMAGE_UNDECODABLE (#5483).
+          keepSvgVector: config.keepSvgVector,
+        });
         buffer = prepared.buffer;
         filename = prepared.filename;
       }
@@ -160,6 +169,21 @@ export async function runGeneratedTool(
 ): Promise<Buffer> {
   if (!config.processV2) throw new Error(`No processV2 for ${config.toolId}`);
   if (inputs.length === 0) throw new Error(`No generated inputs for ${config.toolId}`);
+
+  // The route rejects a non-finite settings number before the schema sees it
+  // (#6265): JSON.parse turns 1e999 into Infinity and an unbounded z.number()
+  // accepts that, so this is the one value a request cannot deliver that a
+  // schema-derived arbitrary still generates. Generated lanes call processV2
+  // directly and skip that parse, so apply the boundary's own helper here
+  // instead of letting a tool fail on a case HTTP would have refused (#6291).
+  const nonFinitePath = findNonFiniteNumber(settings);
+  if (nonFinitePath !== null) {
+    throw new InputValidationError(
+      "Invalid settings",
+      400,
+      `${nonFinitePath}: Number must be finite`,
+    );
+  }
 
   const scratchDir = await mkdtemp(join(tmpdir(), "snapotter-generated-"));
   try {

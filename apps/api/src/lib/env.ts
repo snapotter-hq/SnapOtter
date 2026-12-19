@@ -1,14 +1,93 @@
 import { isIP } from "node:net";
 import { availableParallelism } from "node:os";
-import { SUPPORTED_LOCALES } from "@snapotter/shared";
+import {
+  FEATURE_BUNDLES,
+  isValidRoleName,
+  normalizeRoleName,
+  SUPPORTED_LOCALES,
+  TOOLS,
+} from "@snapotter/shared";
 import { z } from "zod";
 import { DEFAULT_TRUST_PROXY, parseTrustProxy } from "./trust-proxy.js";
 
-let supportedLocaleCodes: ReadonlySet<string> | undefined;
+// Operators type these by hand, so trim, casing, and `_` versus `-` are
+// normalised before matching. A supported code keeps its canonical spelling
+// (`zh_TW` becomes `zh-TW`). A near-miss such as `en-US` matches no supported
+// code and falls back like any typo (#4265).
+function normalizeLocaleCode(value: string): string {
+  return value.trim().replace(/_/g, "-").toLowerCase();
+}
 
-function isSupportedLocale(value: string): boolean {
-  supportedLocaleCodes ??= new Set(SUPPORTED_LOCALES.map((locale) => locale.code));
-  return supportedLocaleCodes.has(value);
+let supportedLocalesByNormalizedCode: ReadonlyMap<string, string> | undefined;
+
+function supportedLocaleMap(): ReadonlyMap<string, string> {
+  supportedLocalesByNormalizedCode ??= new Map(
+    SUPPORTED_LOCALES.map((locale) => [normalizeLocaleCode(locale.code), locale.code]),
+  );
+  return supportedLocalesByNormalizedCode;
+}
+
+export type ResolvedDefaultLocale = { locale: string; unsupported: boolean };
+
+export type ParsedDisabledTools = { ids: string[]; unknown: string[] };
+
+let knownToolIds: ReadonlySet<string> | undefined;
+
+/**
+ * Split DISABLED_TOOLS into the ids of tools that exist. The value is a
+ * comma-separated list; surrounding whitespace, blanks, and repeated ids are
+ * dropped. Ids that name no tool in the canonical TOOLS registry go to
+ * `unknown` instead of failing the boot: a typo, or an id an upgrade removed,
+ * must not stop the server. TOOLS includes the generated conversion and
+ * compress presets, so a preset id is accepted as well as its base tool.
+ */
+export function parseDisabledToolsEnv(raw: string): ParsedDisabledTools {
+  knownToolIds ??= new Set(TOOLS.map((tool) => tool.id));
+  const ids: string[] = [];
+  const unknown: string[] = [];
+  const seen = new Set<string>();
+  for (const entry of raw.split(",")) {
+    const id = entry.trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    if (knownToolIds.has(id)) ids.push(id);
+    else unknown.push(id);
+  }
+  return { ids, unknown };
+}
+
+/**
+ * Parse AI_PRELOAD_BUNDLES for both the boot preload and the `features:preload`
+ * CLI. Empty disables it, "all" selects every bundle, and anything else is a
+ * comma-separated list of ids. An unknown id throws, so a typo fails loudly
+ * instead of quietly installing nothing (#1048).
+ */
+export function parsePreloadBundleIds(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.toLowerCase() === "all") return Object.keys(FEATURE_BUNDLES);
+  const ids = trimmed.split(",").map((id) => id.trim());
+  const unknown = ids.filter((id) => !FEATURE_BUNDLES[id]);
+  if (unknown.length > 0) {
+    const listed = unknown.map((id) => (id === "" ? '""' : `"${id}"`)).join(", ");
+    throw new Error(
+      `AI_PRELOAD_BUNDLES names unknown bundle id(s) ${listed}; use "all" or a comma-separated list from: ${Object.keys(FEATURE_BUNDLES).join(", ")}`,
+    );
+  }
+  return [...new Set(ids)];
+}
+
+/**
+ * The supported locale code for a configured DEFAULT_LOCALE (#4265). A blank
+ * value counts as unset, and an unknown or misspelled value falls back to `en`
+ * with `unsupported` set so the boot can warn. The interface language is
+ * cosmetic, so an unsupported value must not stop the server.
+ */
+export function resolveDefaultLocale(raw: string): ResolvedDefaultLocale {
+  const normalized = normalizeLocaleCode(raw);
+  if (!normalized) return { locale: "en", unsupported: false };
+  const locale = supportedLocaleMap().get(normalized);
+  return locale ? { locale, unsupported: false } : { locale: "en", unsupported: true };
 }
 
 /**
@@ -36,6 +115,16 @@ function isHttpOrHttpsUrl(value: string): boolean {
   } catch {
     return false;
   }
+}
+
+function isLoopbackHostname(hostname: string): boolean {
+  let cleaned = hostname.trim().toLowerCase();
+  if (cleaned.startsWith("[") && cleaned.endsWith("]")) {
+    cleaned = cleaned.slice(1, -1);
+  }
+  if (cleaned === "localhost" || cleaned === "::1") return true;
+  if (isIP(cleaned) === 4 && cleaned.startsWith("127.")) return true;
+  return false;
 }
 
 /**
@@ -70,7 +159,16 @@ function normalizeExternalUrl(raw: string): string {
 // Lowercase only, so one instance never shows up in analytics under two spellings.
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const envSchema = z
+// A timestamp an operator can read back without guessing which timezone it
+// meant. Date.parse alone accepts "2026" and other ambiguous shapes.
+const ISO_TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isIsoTimestamp(value: string): boolean {
+  return ISO_TIMESTAMP.test(value) && Number.isFinite(Date.parse(value));
+}
+
+const validatedEnvSchema = z
   .object({
     PORT: z.coerce.number().default(1349),
     // The address the API binds. Containers keep 0.0.0.0 so published ports
@@ -118,10 +216,28 @@ const envSchema = z
       .refine((value) => !/^\/(api|assets)(\/|$)/.test(value), {
         message: "BASE_PATH cannot start with /api or /assets; those are SnapOtter's own paths",
       }),
-    AUTH_ENABLED: z
-      .enum(["true", "false"])
-      .default("true")
-      .transform((v) => v === "true"),
+    // true requires a login; false runs every request as the anonymous user;
+    // optional lets anyone use the app as that anonymous user while a visible
+    // sign-in entry still reaches an admin account (#132); sso disables local
+    // password sign-in and sends the login page straight to the identity
+    // provider (#781).
+    AUTH_ENABLED: z.enum(["true", "false", "optional", "sso"]).default("true"),
+    // The role the synthetic anonymous user gets while AUTH_ENABLED=false, and
+    // while nobody is signed in on an AUTH_ENABLED=optional instance. The
+    // default keeps every existing no-login install on admin; a restricted role
+    // lets a public instance run tools without handing out instance settings or
+    // a shared file library (#778). Blank counts as unset.
+    ANONYMOUS_ROLE: z
+      .string()
+      .default("admin")
+      .transform((value) => normalizeRoleName(value) || "admin")
+      .refine(isValidRoleName, {
+        message:
+          "ANONYMOUS_ROLE must be a role name (2-30 lowercase letters, digits, hyphens, or underscores)",
+      })
+      .refine((value) => value !== "disabled" && !value.startsWith("disabled:"), {
+        message: "ANONYMOUS_ROLE cannot name a disabled role",
+      }),
     DEFAULT_USERNAME: z.string().default("admin"),
     DEFAULT_PASSWORD: z.string().default("admin"),
     SKIP_MUST_CHANGE_PASSWORD: z
@@ -139,20 +255,72 @@ const envSchema = z
       .default("false")
       .transform((v) => v === "true"),
     S3_PREFIX: z.string().default(""),
+    WEBDAV_SOURCE_URL: z.string().trim().default(""),
+    WEBDAV_SOURCE_USERNAME: z.string().default(""),
+    WEBDAV_SOURCE_PASSWORD: z.string().default(""),
+    WEBDAV_SOURCE_NAME: z
+      .string()
+      .trim()
+      .default("Nextcloud / WebDAV")
+      .transform((v) => v || "Nextcloud / WebDAV"),
+    S3_SOURCE_BUCKET: z.string().trim().default(""),
+    S3_SOURCE_REGION: z
+      .string()
+      .trim()
+      .default("us-east-1")
+      .transform((v) => v || "us-east-1"),
+    S3_SOURCE_ENDPOINT: z.string().trim().default(""),
+    S3_SOURCE_ACCESS_KEY_ID: z.string().default(""),
+    S3_SOURCE_SECRET_ACCESS_KEY: z.string().default(""),
+    S3_SOURCE_FORCE_PATH_STYLE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    S3_SOURCE_PREFIX: z.string().trim().default(""),
+    S3_SOURCE_NAME: z
+      .string()
+      .trim()
+      .default("S3")
+      .transform((v) => v || "S3"),
     SNAPOTTER_LICENSE_KEY: z.string().default(""),
     FILE_MAX_AGE_HOURS: z.coerce.number().default(72),
     CLEANUP_INTERVAL_MINUTES: z.coerce.number().default(60),
+    // How old a library blob with no user_files row must be before the orphan
+    // sweep may delete it. The default covers an in-flight upload between the
+    // blob write and the row insert. 0 disables the sweep.
+    LIBRARY_ORPHAN_SWEEP_GRACE_HOURS: z.coerce.number().default(24),
+    // Log the orphan sweep's candidates without deleting them.
+    LIBRARY_ORPHAN_SWEEP_DRY_RUN: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
     // These two defaults apply only to source and dev runs. docker/Dockerfile and
     // the published Compose files set both to 0 (unlimited), which is what the
     // image ships. apps/docs/guide/configuration.md states both values, so change
     // the docs too if either side moves.
     MAX_UPLOAD_SIZE_MB: z.coerce.number().default(100),
     MAX_BATCH_SIZE: z.coerce.number().default(100),
+    // Most URLs one fetch-urls request may import. 0 = unlimited.
+    MAX_URLS_PER_REQUEST: z.coerce.number().int().min(0).default(50),
     CONCURRENT_JOBS: z.coerce.number().default(0),
     MAX_MEGAPIXELS: z.coerce.number().default(0),
+    // Largest image the OCR tools accept, in pixels. 0 removes the OCR-specific
+    // cap; the image decoder's own ceiling still applies.
+    MAX_OCR_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
+    // Largest image or mask Object Eraser accepts for inpainting, in pixels.
+    // 0 removes the inpainting-specific cap; the image decoder's own ceiling
+    // still applies.
+    MAX_INPAINT_INPUT_PIXELS: z.coerce.number().int().min(0).default(40_000_000),
+    // Most PDF pages one ocr-pdf request may select, across both the Fast
+    // Tesseract path and the accurate runtime. 0 = unlimited; the aggregate
+    // output byte cap and the job deadline still bound a run.
+    MAX_OCR_PDF_PAGES: z.coerce.number().int().min(0).default(50),
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
     RATE_LIMIT_PER_MIN: z.coerce.number().default(1000),
     API_KEYS_RATE_LIMIT_PER_MIN: z.coerce.number().default(30),
+    // Batch requests carry many files each, so they get a lower ceiling than
+    // single-tool calls. 0 = no batch-specific limit.
+    BATCH_RATE_LIMIT_PER_MIN: z.coerce.number().default(20),
     DATABASE_URL: z.string().default("postgres://snapotter:snapotter@localhost:5432/snapotter"),
     // Privileged connection used only during boot, for migrations and for
     // granting the runtime role. When empty the app runs single-role: DATABASE_URL
@@ -167,14 +335,35 @@ const envSchema = z
     DATA_DIR: z.string().default("./data"),
     FILES_STORAGE_PATH: z.string().default("./data/files"),
     WORKSPACE_PATH: z.string().default("./tmp/workspace"),
+    // Operator-configured root directory for scheduled pipeline watch folders.
+    // Empty (default) disables watch-folder schedules so API callers cannot point
+    // a schedule at arbitrary host or container paths.
+    WATCH_FOLDERS_ROOT: z.string().trim().default(""),
     DEFAULT_THEME: z.enum(["light", "dark", "system"]).default("light"),
     DEFAULT_LOCALE: z
       .string()
       .default("en")
-      .refine(isSupportedLocale, () => ({
-        message: `Must be a supported locale (${SUPPORTED_LOCALES.map((locale) => locale.code).join(", ")})`,
-      })),
+      .transform((value) => resolveDefaultLocale(value).locale),
     DEFAULT_TOOL_VIEW: z.enum(["sidebar", "fullscreen"]).default("sidebar"),
+    // Comma-separated tool ids seeded into the disabledTools setting on first
+    // boot only; an admin's later Settings -> Tools choice always stands.
+    // Unknown ids are dropped with a boot warning, never a fatal parse error.
+    DISABLED_TOOLS: z
+      .string()
+      .default("")
+      .transform((value) => parseDisabledToolsEnv(value).ids),
+    // Operator switch that disables every Python sidecar tool at boot. Unlike
+    // DISABLED_TOOLS this is not a setting an admin can override.
+    DISABLE_AI_TOOLS: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((value) => value === "true"),
+    // Opt-in strict GPU mode: AI_REQUIRE_GPU=1 fails an AI job with GPU_REQUIRED
+    // when CUDA is unusable instead of letting it run on CPU.
+    AI_REQUIRE_GPU: z
+      .string()
+      .default("")
+      .transform((value) => ["1", "true", "yes", "on"].includes(value.trim().toLowerCase())),
     CORS_ORIGIN: z.string().default(""),
     MAX_USERS: z.coerce.number().default(0),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
@@ -182,34 +371,93 @@ const envSchema = z
     // Only the AI sidecar bridge honors this (packages/ai/src/bridge.ts reads it
     // from process.env). Worker job deadlines are JOB_TIMEOUT_FAST_S/_LONG_S.
     PROCESSING_TIMEOUT_S: z.coerce.number().default(0),
+    // Optional remote AI worker running packages/ai/python/remote_server.py (#189).
+    // Empty keeps all AI inference local. Non-loopback URLs require AI_REMOTE_TOKEN.
+    AI_REMOTE_URL: z.string().default("").transform(normalizeExternalUrl),
+    AI_REMOTE_TOKEN: z.string().trim().default(""),
+    AI_REMOTE_CONNECT_TIMEOUT_MS: z.coerce.number().int().min(50).max(300_000).default(15_000),
+    AI_REMOTE_FALLBACK: z.enum(["local", "none"]).default("local"),
     MAX_PIPELINE_STEPS: z.coerce.number().default(20),
     MAX_PIPELINE_STEP_PIXELS: z.coerce.number().default(67_108_864),
+    // Largest width x height the resize-style tools and other raster-output
+    // tools may produce, in pixels. 0 lifts the pixel cap; the
+    // 16383-per-side ceiling still applies. Pipeline runs also check
+    // MAX_PIPELINE_STEP_PIXELS, so raise both there.
+    MAX_RESIZE_OUTPUT_PIXELS: z.coerce.number().int().min(0).default(67_108_864),
+    // Largest width x height content-aware resize accepts as input or output,
+    // in pixels (25 MP). 0 lifts the pixel cap; the 16383-per-side ceiling and
+    // the 2x enlargement ceiling still apply. See
+    // packages/shared/src/content-aware-limits.ts.
+    CONTENT_AWARE_MAX_PIXELS: z.coerce.number().int().min(0).default(25_000_000),
+    // Seconds added to caire's timeout per source megapixel, with a 120 s
+    // floor. 0 removes the per-image timeout; JOB_TIMEOUT_LONG_S still bounds
+    // the job. caire recomputes its energy map per seam, so a deep carve on a
+    // slow host needs far more than the old 10 s/MP (#6137).
+    CONTENT_AWARE_TIMEOUT_S_PER_MP: z.coerce.number().min(0).default(80),
     MAX_CANVAS_PIXELS: z.coerce.number().default(0),
     MAX_SVG_SIZE_MB: z.coerce.number().default(50),
     MAX_SETTINGS_PAYLOAD_KB: z.coerce.number().int().min(0).default(64),
     MAX_SUBTITLE_SIZE_MB: z.coerce.number().min(0).default(1),
+    // Largest input yaml-json and xml-to-csv accept, in MB; 0 = unlimited. The
+    // shared upload limit still applies when this is 0.
+    MAX_CONVERSION_INPUT_SIZE_MB: z.coerce.number().min(0).default(10),
+    // Points Chart Maker will plot. 0 = no cap; the SVG grows with the point
+    // count, so a large value costs memory and render time.
+    MAX_CHART_DATA_POINTS: z.coerce.number().int().min(0).default(100),
     // Longest value edit-metadata writes into one tag, in characters. 0 = unlimited.
     MAX_METADATA_TAG_LENGTH: z.coerce.number().int().min(0).default(10_000),
-    MAX_SPLIT_GRID: z.coerce.number().default(100),
+    // Each axis of the split grid; 0 lifts the cap (the tile-product limit
+    // still bounds one request).
+    MAX_SPLIT_GRID: z.coerce.number().int().min(0).default(100),
+    // Largest watermark image the Watermark Image tool accepts, in KB; 0 = no limit.
+    MAX_LOGO_SIZE_KB: z.coerce.number().int().min(0).default(2048),
     MAX_STORAGE_PER_USER_MB: z.coerce.number().default(5000),
     MAX_WORKSPACE_SIZE_GB: z.coerce.number().default(10),
     // Max single-file AI jobs one user may have queued/processing at once. The
     // AI pool runs at concurrency 1, so this stops one user from starving it.
     // 0 = unlimited. Batch/pipeline AI are bounded separately and not counted.
     MAX_AI_JOBS_PER_USER: z.coerce.number().default(5),
+    // Queue these AI bundles at boot, with no admin session or API key. Empty
+    // (default) does nothing, which keeps an unattended host from downloading
+    // 20+ GB nobody asked for. "all" selects every bundle; the preload skips a
+    // host-incompatible OCR before queueing it. A typo fails the parse (#1048).
+    AI_PRELOAD_BUNDLES: z
+      .string()
+      .default("")
+      .transform((value, ctx) => {
+        try {
+          return parsePreloadBundleIds(value);
+        } catch (error) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: error instanceof Error ? error.message : String(error),
+          });
+          return z.NEVER;
+        }
+      }),
     // Optional per-process address-space cap (MB) for the native media/doc
     // engines (ffmpeg, ghostscript, qpdf, libreoffice, pandoc, pdfcpu). 0 =
     // disabled (the container memory limit is the primary backstop). Not applied
     // to the AI sidecar (torch/CUDA reserve huge virtual space). See
-    // packages/shared/src/subprocess-limit.ts.
+    // packages/shared/src/server/subprocess-limit.ts.
     SUBPROCESS_MEMORY_LIMIT_MB: z.coerce.number().default(0),
     MAX_PDF_PAGES: z.coerce.number().default(0),
     MAX_VIDEO_DURATION_S: z.coerce.number().default(0),
     MAX_AUDIO_DURATION_S: z.coerce.number().default(0),
+    // Reverse holds the whole clip in memory while the filter buffers frames,
+    // so it has a cap of its own; 0 = unlimited. MAX_VIDEO_DURATION_S and the
+    // job deadline still apply on top of it.
+    REVERSE_VIDEO_MAX_DURATION_S: z.coerce.number().min(0).default(300),
     MAX_VIDEO_BITRATE_KBPS: z.coerce.number().default(0),
+    // Per-pass deadline for Ghostscript PDF tools (grayscale, PDF/A, compress).
+    // 0 lifts it, matching LIBREOFFICE_TIMEOUT_S.
+    GS_TIMEOUT_S: z.coerce.number().default(120),
     LIBREOFFICE_TIMEOUT_S: z.coerce.number().default(120),
     PREVIEW_TIMEOUT_S: z.coerce.number().default(300),
     SESSION_DURATION_HOURS: z.coerce.number().default(168),
+    // Requests per minute per client IP on POST /api/auth/login. This is the
+    // per-IP limiter (RATE_LIMITED), not the failed-password lockout, which
+    // keys on the username via LOGIN_THROTTLE_MAX_FAILURES (LOGIN_THROTTLED).
     LOGIN_ATTEMPT_LIMIT: z.coerce.number().default(10),
     // Per-username sliding-window throttle on failed password logins: once a
     // username accumulates LOGIN_THROTTLE_MAX_FAILURES failures within
@@ -226,6 +474,19 @@ const envSchema = z
     // dev` and a bare `node` deployment cannot end up on a different
     // authentication boundary than a container. See lib/trust-proxy.ts.
     TRUST_PROXY: z.string().default(DEFAULT_TRUST_PROXY),
+    // Break-glass for AUTH_ENABLED=sso (#781). When set to a future ISO 8601
+    // timestamp, admin accounts may still sign in with a local password until
+    // that moment, so a misconfigured identity provider cannot lock the owner
+    // out for good. Empty disables it. It is time-limited on purpose and needs a
+    // restart to change, so it cannot become a silent permanent bypass.
+    SSO_BREAK_GLASS_UNTIL: z
+      .string()
+      .trim()
+      .default("")
+      .refine((value) => value === "" || isIsoTimestamp(value), {
+        message:
+          "SSO_BREAK_GLASS_UNTIL must be an ISO 8601 timestamp with a timezone, such as 2026-12-31T18:00:00Z, or empty",
+      }),
     OIDC_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -258,6 +519,19 @@ const envSchema = z
       .trim()
       .default("preferred_username")
       .transform((v) => v || "preferred_username"),
+    // RP-initiated logout at the provider. On by default so logging out of
+    // SnapOtter also ends the IdP session. Turning it off keeps that session
+    // alive, which suits a personal machine but not a shared one, where the
+    // next person would land in the previous user's account (#1057).
+    OIDC_RP_LOGOUT: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((v) => v === "true"),
+    // Where the provider sends the browser after ending its session. Empty
+    // means the app's login page under EXTERNAL_URL, the historical default.
+    // The value usually has to be pre-registered with the provider, so a bad
+    // one fails on the IdP's error page rather than here (#1057).
+    OIDC_POST_LOGOUT_URL: z.string().trim().default(""),
     SAML_ENABLED: z
       .enum(["true", "false"])
       .default("false")
@@ -305,12 +579,25 @@ const envSchema = z
     INSTALL_MAX_MS: z.coerce.number().default(7_200_000),
     JOBS_RETENTION_DAYS: z.coerce.number().default(30),
     AUDIT_RETENTION_DAYS: z.coerce.number().default(0),
+    // Largest page GET /api/v1/audit-log returns. A request over it gets a 400
+    // that names the bound. 0 = unlimited, matching the other MAX_* vars.
+    AUDIT_LOG_MAX_LIMIT: z.coerce.number().int().min(0).default(100),
     LOG_DIR: z.string().default("./data/logs"),
     SCRATCH_PATH: z.string().default(""),
     DATA_ENCRYPTION_KEY: z.string().default(""),
     DATA_ENCRYPTION_KEY_PREVIOUS: z.string().default(""),
   })
   .superRefine((data, ctx) => {
+    // SSO-only mode has no local fallback, so booting it without a provider
+    // would leave the login page with nothing to redirect to (#781).
+    if (data.AUTH_ENABLED === "sso" && !data.OIDC_ENABLED && !data.SAML_ENABLED) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["AUTH_ENABLED"],
+        message:
+          "AUTH_ENABLED=sso requires an identity provider: set OIDC_ENABLED=true or SAML_ENABLED=true",
+      });
+    }
     if (data.STORAGE_MODE === "s3") {
       if (!data.S3_BUCKET) {
         ctx.addIssue({
@@ -331,6 +618,56 @@ const envSchema = z
           code: z.ZodIssueCode.custom,
           message: "S3_SECRET_ACCESS_KEY is required when STORAGE_MODE=s3",
           path: ["S3_SECRET_ACCESS_KEY"],
+        });
+      }
+    }
+    if (data.WEBDAV_SOURCE_URL) {
+      if (!isHttpOrHttpsUrl(data.WEBDAV_SOURCE_URL) || /[?#]/.test(data.WEBDAV_SOURCE_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            "WEBDAV_SOURCE_URL must be an http(s) URL with no query string or fragment, such as https://cloud.example.com/remote.php/dav/files/alice",
+          path: ["WEBDAV_SOURCE_URL"],
+        });
+      } else {
+        const parsed = new URL(data.WEBDAV_SOURCE_URL);
+        if (parsed.username || parsed.password) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message:
+              "WEBDAV_SOURCE_URL must not contain a username or password; set WEBDAV_SOURCE_USERNAME and WEBDAV_SOURCE_PASSWORD instead",
+            path: ["WEBDAV_SOURCE_URL"],
+          });
+        }
+      }
+    }
+    if (data.WEBDAV_SOURCE_PASSWORD && !data.WEBDAV_SOURCE_USERNAME) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "WEBDAV_SOURCE_USERNAME is required when WEBDAV_SOURCE_PASSWORD is set",
+        path: ["WEBDAV_SOURCE_USERNAME"],
+      });
+    }
+    if (data.S3_SOURCE_BUCKET) {
+      if (!data.S3_SOURCE_ACCESS_KEY_ID) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_ACCESS_KEY_ID is required when S3_SOURCE_BUCKET is set",
+          path: ["S3_SOURCE_ACCESS_KEY_ID"],
+        });
+      }
+      if (!data.S3_SOURCE_SECRET_ACCESS_KEY) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_SECRET_ACCESS_KEY is required when S3_SOURCE_BUCKET is set",
+          path: ["S3_SOURCE_SECRET_ACCESS_KEY"],
+        });
+      }
+      if (data.S3_SOURCE_ENDPOINT && !isHttpOrHttpsUrl(data.S3_SOURCE_ENDPOINT)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "S3_SOURCE_ENDPOINT must be an http(s) URL such as https://s3.example.com",
+          path: ["S3_SOURCE_ENDPOINT"],
         });
       }
     }
@@ -369,6 +706,16 @@ const envSchema = z
           code: z.ZodIssueCode.custom,
           message: "EXTERNAL_URL is required when OIDC_ENABLED=true",
           path: ["EXTERNAL_URL"],
+        });
+      }
+      // The IdP compares this against its registered post-logout redirect
+      // URIs; a non-http(s) value can never be one, and a typo would only
+      // surface as an IdP error page after the local session is gone (#1057).
+      if (data.OIDC_POST_LOGOUT_URL && !isHttpOrHttpsUrl(data.OIDC_POST_LOGOUT_URL)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "OIDC_POST_LOGOUT_URL must be an http(s) URL such as https://example.com/login",
+          path: ["OIDC_POST_LOGOUT_URL"],
         });
       }
     }
@@ -487,6 +834,42 @@ const envSchema = z
           "SNAPOTTER_DESKTOP_TOKEN must be 43 to 128 URL-safe characters when SNAPOTTER_DESKTOP=1",
       });
     }
+    if (data.AI_REMOTE_URL) {
+      let remoteHost: string | null = null;
+      try {
+        const url = new URL(data.AI_REMOTE_URL);
+        if (
+          (url.protocol === "http:" || url.protocol === "https:") &&
+          url.host.length > 0 &&
+          !url.username &&
+          !url.password &&
+          !/[?#]/.test(data.AI_REMOTE_URL)
+        ) {
+          remoteHost = url.hostname;
+        } else {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["AI_REMOTE_URL"],
+            message:
+              "AI_REMOTE_URL must be an http(s) URL with no credentials, query string, or fragment, such as http://gpu-host.lan:13590",
+          });
+        }
+      } catch {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["AI_REMOTE_URL"],
+          message:
+            "AI_REMOTE_URL must be an absolute http(s) URL such as http://gpu-host.lan:13590",
+        });
+      }
+      if (remoteHost !== null && !isLoopbackHostname(remoteHost) && !data.AI_REMOTE_TOKEN) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["AI_REMOTE_TOKEN"],
+          message: "AI_REMOTE_TOKEN is required when AI_REMOTE_URL points to a non-loopback host",
+        });
+      }
+    }
     // Reject a hop-count TRUST_PROXY here, before anything connects, rather
     // than letting it throw out of Fastify() after migrations and Redis are
     // already up. parseTrustProxy stays the single source of truth.
@@ -501,7 +884,59 @@ const envSchema = z
     }
   });
 
+export type AuthMode = "required" | "optional" | "disabled" | "sso";
+
+const envSchema = validatedEnvSchema.transform((data) => {
+  const mode: AuthMode =
+    data.AUTH_ENABLED === "false"
+      ? "disabled"
+      : data.AUTH_ENABLED === "optional"
+        ? "optional"
+        : data.AUTH_ENABLED === "sso"
+          ? "sso"
+          : "required";
+  return {
+    ...data,
+    // The rest of the API keeps reading one boolean: true whenever a session
+    // can exist (required or optional), false only when auth is off.
+    AUTH_ENABLED: data.AUTH_ENABLED !== "false",
+    AUTH_MODE: mode,
+  };
+});
+
 export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Whether anyone may use the app without a session while a visible sign-in
+ * entry still reaches an account. A partial test mock without AUTH_MODE reads
+ * as required, matching the historical behavior.
+ */
+export function isAuthOptional(parsed: Pick<Env, "AUTH_ENABLED" | "AUTH_MODE">): boolean {
+  return parsed.AUTH_ENABLED && parsed.AUTH_MODE === "optional";
+}
+
+/**
+ * Whether AUTH_ENABLED=sso turned off local password sign-in and made the
+ * identity provider the only way in (#781). A partial test mock without
+ * AUTH_MODE reads as required.
+ */
+export function isSsoOnly(parsed: Pick<Env, "AUTH_MODE">): boolean {
+  return parsed.AUTH_MODE === "sso";
+}
+
+/**
+ * Whether the time-limited break-glass window is open (#781). Only admin
+ * accounts may use it, and only until SSO_BREAK_GLASS_UNTIL passes. An expired,
+ * empty, or unparseable value reads as closed. `now` lets tests move the clock.
+ */
+export function isSsoBreakGlassActive(
+  parsed: Pick<Env, "AUTH_MODE" | "SSO_BREAK_GLASS_UNTIL">,
+  now = Date.now(),
+): boolean {
+  if (!isSsoOnly(parsed) || !parsed.SSO_BREAK_GLASS_UNTIL) return false;
+  const until = Date.parse(parsed.SSO_BREAK_GLASS_UNTIL);
+  return Number.isFinite(until) && now < until;
+}
 
 /** Whether a field's schema parses a number, looking through default/optional/effects wrappers. */
 function parsesNumber(field: z.ZodTypeAny): boolean {
@@ -523,7 +958,7 @@ function parsesNumber(field: z.ZodTypeAny): boolean {
 }
 
 // Read from the schema, so a new numeric variable is covered without a second list.
-const NUMERIC_ENV_KEYS = Object.entries(envSchema.innerType().shape)
+const NUMERIC_ENV_KEYS = Object.entries(validatedEnvSchema.innerType().shape)
   .filter(([, field]) => parsesNumber(field))
   .map(([name]) => name);
 
@@ -556,6 +991,53 @@ export function publishSidecarEnv(parsed: Env, target: NodeJS.ProcessEnv = proce
   if (!target.PROCESSING_TIMEOUT_S?.trim()) {
     target.PROCESSING_TIMEOUT_S = String(parsed.PROCESSING_TIMEOUT_S);
   }
+  if (!target.AI_REMOTE_CONNECT_TIMEOUT_MS?.trim()) {
+    target.AI_REMOTE_CONNECT_TIMEOUT_MS = String(parsed.AI_REMOTE_CONNECT_TIMEOUT_MS);
+  }
+  if (!target.AI_REMOTE_FALLBACK?.trim()) {
+    target.AI_REMOTE_FALLBACK = parsed.AI_REMOTE_FALLBACK;
+  }
+  if (!target.AI_REQUIRE_GPU?.trim()) {
+    target.AI_REQUIRE_GPU = parsed.AI_REQUIRE_GPU ? "1" : "0";
+  }
+}
+
+/**
+ * Log once at boot when DEFAULT_LOCALE names a locale SnapOtter doesn't ship
+ * (#4265). Env parsing already fell back to `en`, so this only makes the typo
+ * visible. A blank value counts as unset and stays quiet, like a blank numeric
+ * variable.
+ */
+export function warnIfDefaultLocaleUnsupported(
+  log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+  rawEnv: NodeJS.ProcessEnv = process.env,
+): void {
+  const configured = rawEnv.DEFAULT_LOCALE;
+  if (configured === undefined) return;
+  if (!resolveDefaultLocale(configured).unsupported) return;
+  log.warn(
+    { configuredDefaultLocale: configured, fallbackLocale: "en" },
+    `DEFAULT_LOCALE ${JSON.stringify(configured)} is not a supported locale; using "en". Supported codes: ${SUPPORTED_LOCALES.map((locale) => locale.code).join(", ")}.`,
+  );
+}
+
+/**
+ * Log once at boot when DISABLED_TOOLS names ids the tool registry doesn't
+ * have, mirroring DEFAULT_LOCALE's warning. Parsing already dropped them, so
+ * this only makes the typo, or an id an upgrade removed, visible.
+ */
+export function warnIfDisabledToolsUnknown(
+  log: { warn: (obj: Record<string, unknown>, msg: string) => void },
+  rawEnv: NodeJS.ProcessEnv = process.env,
+): void {
+  const configured = rawEnv.DISABLED_TOOLS;
+  if (!configured?.trim()) return;
+  const { unknown } = parseDisabledToolsEnv(configured);
+  if (unknown.length === 0) return;
+  log.warn(
+    { unknownDisabledTools: unknown },
+    `DISABLED_TOOLS names ${unknown.length} id(s) that are not in the tool registry: ${unknown.join(", ")}. They are ignored. Known ids are still disabled at first boot.`,
+  );
 }
 
 /**
@@ -593,4 +1075,13 @@ export function resolveWorkerThreads(env: Env): number {
     return Math.floor(env.MAX_WORKER_THREADS);
   }
   return Math.max(2, availableParallelism() - 1);
+}
+
+export function resolveSharpCacheOptions(
+  env: Env,
+): false | { memory: number; files: number; items: number } {
+  if (resolveConcurrency(env) === 1) {
+    return false;
+  }
+  return { memory: 16, files: 0, items: 20 };
 }

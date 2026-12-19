@@ -1,8 +1,8 @@
 ---
 description: "Quản lý người dùng, vai trò tích hợp sẵn và tùy chỉnh, quyền, khóa API, nhóm, phiên và nhật ký kiểm toán trong SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: ad51b33a1ff9
+i18n_output_hash: 2d06d26f515f
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Quản trị viên có thể tạo người dùng qua bảng điều khiển qu�
 
 Admin mặc định buộc phải đổi mật khẩu ở lần đăng nhập đầu tiên.
 
+### Quy tắc mật khẩu {#password-rules}
+
+Một bản cài đặt mới chấp nhận mọi mật khẩu không rỗng, tối đa 1024 ký tự. Quản trị viên có thể thêm quy tắc trong Settings > Security: độ dài tối thiểu, và việc mật khẩu có cần chữ hoa, chữ thường, chữ số hoặc ký tự đặc biệt hay không. Các quy tắc áp dụng mỗi khi đặt hoặc đổi mật khẩu cục bộ.
+
+Các bản cài đặt đã có người dùng trước 2.4.0 giữ nguyên các quy tắc đã áp dụng (ít nhất 8 ký tự, kèm một chữ hoa, một chữ thường và một chữ số), và mọi quy tắc quản trị viên đã lưu vẫn giữ nguyên.
+
 ### Nhà cung cấp xác thực {#authentication-providers}
 
 Người dùng có thể xác thực qua nhiều phương thức:
@@ -42,10 +48,10 @@ Người dùng có thể xác thực qua nhiều phương thức:
 
 ### Tắt xác thực {#disabling-authentication}
 
-Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, một người dùng ẩn danh giả lập với vai trò `admin` được dùng cho mọi yêu cầu. Không cần đăng nhập.
+Đặt `AUTH_ENABLED=false` để tắt hoàn toàn xác thực. Ở chế độ này, mọi yêu cầu chạy dưới một người dùng ẩn danh giả lập có vai trò lấy từ `ANONYMOUS_ROLE` (mặc định `admin`). Phiên bản không đăng nhập là một người dùng dùng chung duy nhất, nên không thể phân biệt khách truy cập. Với một phiên bản công khai, hãy đặt vai trò hạn chế như `user`: khách truy cập có thể chạy công cụ và theo dõi lần chạy của riêng mình trong tab hiện tại, nhưng thư viện tệp dùng chung, quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ và hủy tác vụ bị giữ lại, và cài đặt phiên bản tuân theo quyền của vai trò. Ai cần quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ hoặc hủy tác vụ nên bật xác thực. Cả hai trường hợp đều không cần đăng nhập.
 
 ::: warning 
-Tắt xác thực cấp quyền truy cập admin đầy đủ cho bất kỳ ai có thể tiếp cận phiên bản. Chỉ dùng điều này trong các môi trường tin cậy.
+Để `ANONYMOUS_ROLE` là `admin` sẽ cấp toàn quyền quản trị cho bất kỳ ai tiếp cận được phiên bản. Chỉ dùng điều đó trên một mạng đáng tin cậy. Vai trò hạn chế vẫn dùng chung một danh tính nên không thể phân biệt khách truy cập; vì vậy các bề mặt đó vẫn tắt.
 :::
 
 ## Vai trò tích hợp sẵn {#built-in-roles}
@@ -254,7 +260,7 @@ Khi được bật, mỗi mục nhật ký kiểm toán được ký bằng mộ
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Vai trò |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Khóa API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Cài đặt |
-| `FILE_UPLOADED`, `FILE_DELETED` | Tệp |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Tệp |
 | `TOOL_EXECUTED` | Công cụ (tùy chọn bật) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

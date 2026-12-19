@@ -1,4 +1,4 @@
-import { SafeError } from "@snapotter/shared";
+import { isSafeMessageError, SafeError } from "@snapotter/shared";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +6,12 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { captureHandledError } from "@/lib/analytics";
 import { format } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { isHexColor, useEditorStore } from "@/stores/editor-store";
+import {
+  EDITOR_TAINTED,
+  EDITOR_TOO_LARGE,
+  isHexColor,
+  useEditorStore,
+} from "@/stores/editor-store";
 import type { AnchorPosition } from "@/types/editor";
 
 // ---------------------------------------------------------------------------
@@ -87,7 +92,14 @@ export function CanvasResizeDialog({ open, onClose }: { open: boolean; onClose: 
         new SafeError("Editor could not resize the canvas", { kind: "operational", cause: err }),
         { error_class: "operational" },
       );
-      toast.error(t.common.somethingWentWrong);
+      const code = isSafeMessageError(err) ? err.code : undefined;
+      toast.error(
+        code === EDITOR_TOO_LARGE
+          ? t.editor.errors.imageTooLarge
+          : code === EDITOR_TAINTED
+            ? t.editor.errors.corsBlocked
+            : t.common.somethingWentWrong,
+      );
     } finally {
       setApplying(false);
     }

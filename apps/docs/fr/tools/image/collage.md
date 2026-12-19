@@ -1,13 +1,13 @@
 ---
-description: "Combinez plusieurs images en collages en grille avec plus de 25 modèles, des espacements et coins réglables, ainsi qu'un panoramique et un zoom par cellule."
+description: "Combinez plusieurs images en collages en grille avec de nombreux modèles, des espacements et coins réglables, ainsi qu'un panoramique et un zoom par cellule."
 i18n_source_hash: ea97ca9060ed
 i18n_provenance: human
-i18n_output_hash: d23b0c41aa81
+i18n_output_hash: 8ed0c90ff4cf
 ---
 
 # Collage et grille {#collage-grid}
 
-Combinez plusieurs images en superbes collages en grille avec plus de 25 modèles. Prend en charge les dispositions de 2 à 9 images avec espacement, rayon des coins, couleur d'arrière-plan et contrôles de panoramique/zoom par cellule personnalisables.
+Combinez plusieurs images en superbes collages en grille avec de nombreux modèles. Prend en charge les dispositions de 2 à 9 images avec espacement, rayon des coins, couleur d'arrière-plan et contrôles de panoramique/zoom par cellule personnalisables.
 
 ## API Endpoint {#api-endpoint}
 

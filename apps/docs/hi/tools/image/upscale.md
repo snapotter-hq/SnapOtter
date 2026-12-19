@@ -1,8 +1,9 @@
 ---
 description: "बारीक विवरण को संरक्षित करते हुए Real-ESRGAN AI सुपर-रिज़ॉल्यूशन के साथ छवियों को 2x से 4x तक अपस्केल करें।"
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: cab014c91ae8
+i18n_output_hash: aba7ecb3b391
+i18n_hash_version: 2
 ---
 
 # Image Upscaling {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - `upscale-enhance` मॉडल बंडल (5-6 GB) इंस्टॉल होना आवश्यक है।
 - उपलब्ध होने पर Real-ESRGAN का उपयोग करता है; यदि AI मॉडल अनुपलब्ध है तो Lanczos इंटरपोलेशन पर वापस चला जाता है।
+- GPU के बिना होस्ट पर, [`MAX_CPU_UPSCALE_MP`](/hi/guide/configuration#env-max-cpu-upscale-mp) (डिफ़ॉल्ट रूप से 4 MP) से बड़े इनपुट को पहले Lanczos से उस सबसे बड़े आकार तक घटाया जाता है जिसकी CPU सीमाएँ अनुमति देती हैं, फिर अपस्केल किया जाता है। परिणाम में तब `inputResizedTo` (`{"width":...,"height":...}`) शामिल होता है। यदि घटाया गया परिणाम मूल से बड़ा न होता, तो अनुरोध अस्वीकार कर दिया जाता है।
 - बेहतर फ़ेस गुणवत्ता के लिए `faceEnhance` विकल्प अपस्केलिंग के दौरान GFPGAN फ़ेस रीस्टोरेशन लागू करता है।
 - गैर-ब्राउज़र-पूर्वावलोकन योग्य आउटपुट फ़ॉर्मेट (HEIC, JXL, TIFF) के लिए, मुख्य आउटपुट के साथ एक WebP पूर्वावलोकन उत्पन्न किया जाता है।
 - स्वचालित डिकोडिंग के माध्यम से HEIC/HEIF, RAW, TGA, PSD, EXR, और HDR इनपुट फ़ॉर्मेट का समर्थन करता है।

@@ -1,8 +1,9 @@
 ---
 description: "كشف وتصحيح العين الحمراء الناتجة عن فلاش الكاميرا مدعوم بالذكاء الاصطناعي."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: b549adab4fa6
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 7fe4fa912c62
+i18n_hash_version: 2
 ---
 
 # إزالة العين الحمراء {#red-eye-removal}
@@ -15,7 +16,7 @@ i18n_output_hash: b549adab4fa6
 
 **المعالجة:** غير متزامنة (تُرجع 202، استعلم عن `/api/v1/jobs/{jobId}/progress` لمعرفة الحالة عبر SSE)
 
-**حزمة النموذج:** `face-detection` (200-300 ميغابايت)
+**حزمة النموذج:** `face-detection` (30-60 ميغابايت)
 
 ## المعاملات {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## ملاحظات {#notes}
 
-- يتطلب تثبيت حزمة النموذج `face-detection` (200-300 ميغابايت).
+- يتطلب تثبيت حزمة النموذج `face-detection` (30-60 ميغابايت).
 - يكشف الوجوه أولًا، ثم يحدد مناطق العينين داخل كل وجه، وأخيرًا يحدد بكسلات العين الحمراء ويصححها.
 - يشير عدد `facesDetected` إلى عدد الوجوه التي عُثر عليها؛ و `eyesCorrected` هو إجمالي عدد العيون المفردة التي صُحِّح فيها الاحمرار.
 - الإخراج دائمًا PNG للحفاظ على أقصى جودة.

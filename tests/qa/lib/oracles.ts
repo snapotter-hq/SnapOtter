@@ -137,6 +137,39 @@ async function sha256(data: Buffer): Promise<string> {
   return createHash("sha256").update(data).digest("hex");
 }
 
+/**
+ * True when an ISO BMFF buffer declares the AVIF sequence brand.
+ *
+ * An animated AVIF is a valid artifact but sharp cannot read an AVIF sequence,
+ * so the image decoder reports "unsupported image format" on a good file
+ * (#5415). The `ftyp` box names `avis` as its major brand, and encoders that
+ * keep `avif` major also list `avis` among the compatible brands.
+ */
+export function isAnimatedAvif(data: Buffer): boolean {
+  if (data.length < 12) return false;
+  if (data.subarray(4, 8).toString("latin1") !== "ftyp") return false;
+  const boxSize = data.readUInt32BE(0);
+  const end = Math.min(boxSize > 0 ? boxSize : data.length, data.length);
+  const brand = (offset: number): string => data.subarray(offset, offset + 4).toString("latin1");
+  if (brand(8) === "avis") return true;
+  for (let offset = 16; offset + 4 <= end; offset += 4) {
+    if (brand(offset) === "avis") return true;
+  }
+  return false;
+}
+
+/** Decodes an AVIF sequence through ffprobe, which sharp cannot read. */
+async function decodeAnimatedAvif(
+  data: Buffer,
+  filename: string,
+  facts: OutputFacts,
+): Promise<void> {
+  await decodeMedia(data, filename, facts);
+  if (!facts.decodeError && !facts.media?.streams.some((stream) => stream.type === "video")) {
+    facts.decodeError = "animated AVIF container has no video stream";
+  }
+}
+
 /** Decodes an artifact into assertable facts. Never throws. */
 export async function inspectOutput(
   data: Buffer,
@@ -151,6 +184,13 @@ export async function inspectOutput(
   };
   if (facts.kind === "empty") {
     facts.decodeError = "zero-byte output";
+    return facts;
+  }
+
+  // sharp decodes still AVIF but not an AVIF sequence, so route an animated
+  // one through ffprobe instead of calling a valid artifact corrupt.
+  if (facts.kind === "image" && isAnimatedAvif(data)) {
+    await decodeAnimatedAvif(data, filename, facts);
     return facts;
   }
 
@@ -410,6 +450,12 @@ export const SEMANTIC_ORACLES: Record<string, SemanticOracle> = {
       : "extract-audio output is not audio-only",
   "video-to-gif": (out) =>
     out.image?.format === "gif" ? null : `expected gif, got ${out.image?.format}`,
+  // An animated AVIF is decoded by the container-level ffprobe path, so a still
+  // image here means the route kept only the first frame.
+  "video-to-avif": (out) =>
+    out.media?.streams.some((stream) => stream.type === "video")
+      ? null
+      : `expected an animated AVIF with a video stream, got ${out.kind}`,
   favicon: (out) =>
     out.zip && out.zip.count >= 2 ? null : "favicon archive has fewer than 2 members",
   "audio-channels": (out) =>

@@ -48,7 +48,10 @@ vi.mock("../../../apps/api/src/lib/logger.js", () => ({ logger: loggerMock }));
 
 vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
   sharedRedis: () => redisMocks,
-  createRedisSubscriberConnection: vi.fn(() => subscriberMocks),
+  subscribeChannel: vi.fn(async (_channel: string, handler: (msg: string) => void) => {
+    await subscriberMocks.subscribe();
+    subscriberMocks.on("message", (_ch: string, msg: string) => handler(msg));
+  }),
 }));
 
 vi.mock("../../../apps/api/src/plugins/auth.js", () => ({
@@ -105,6 +108,14 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
 
 vi.mock("../../../apps/api/src/config.js", () => ({
   env: { WORKSPACE_PATH: "/tmp/test" },
+}));
+
+const queueMocks = vi.hoisted(() => ({
+  position: null as number | null,
+}));
+
+vi.mock("../../../apps/api/src/jobs/queues.js", () => ({
+  queuePositionFor: vi.fn(async () => queueMocks.position),
 }));
 
 import type { JobProgress } from "../../../apps/api/src/routes/progress.js";
@@ -953,6 +964,7 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
     authMocks.user = { id: "user-1", username: "admin", role: "admin" };
     authMocks.filesAll = true;
     authMocks.permissionError = null;
+    queueMocks.position = null;
   });
 
   afterEach(() => {
@@ -966,8 +978,10 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
       | ((req: Record<string, unknown>, rep: Record<string, unknown>) => Promise<unknown>)
       | undefined;
     await registerProgressRoutes({
-      get: (_url: string, _opts: unknown, handler: typeof routeHandler) => {
-        routeHandler = handler;
+      // The route takes no options object, so the handler is the second
+      // argument (#5418).
+      get: (_url: string, handlerOrOpts: unknown, optsHandler?: typeof routeHandler) => {
+        routeHandler = (optsHandler ?? handlerOrOpts) as typeof routeHandler;
       },
     } as never);
 
@@ -1009,6 +1023,97 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
       },
     };
   }
+
+  it("replays a queued row with its queue position when the pool knows it (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-position-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = 3;
+
+    const stream = await openStream("queued-position-job");
+
+    expect(stream.writes).toEqual([
+      `data: ${JSON.stringify({
+        jobId: "queued-position-job",
+        type: "single",
+        phase: "processing",
+        percent: 0,
+        queued: true,
+        queuePosition: 3,
+      })}\n\n`,
+    ]);
+    stream.disconnect();
+  });
+
+  it("replays a queued row without a position when the queue cannot place it (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-no-position-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = null;
+
+    const stream = await openStream("queued-no-position-job");
+
+    expect(stream.writes).toEqual([
+      `data: ${JSON.stringify({
+        jobId: "queued-no-position-job",
+        type: "single",
+        phase: "processing",
+        percent: 0,
+        queued: true,
+      })}\n\n`,
+    ]);
+    stream.disconnect();
+  });
+
+  it("refreshes a queued job's position on each keepalive (#4470)", async () => {
+    dbMocks.existing = [
+      {
+        id: "queued-refresh-job",
+        userId: "user-1",
+        type: "single",
+        pool: "ai",
+        status: "queued",
+        progress: null,
+        settings: {},
+      },
+    ];
+    queueMocks.position = 3;
+
+    const stream = await openStream("queued-refresh-job");
+    expect(stream.writes).toHaveLength(1);
+
+    // The job ahead finished while this one waited: the next keepalive has to
+    // move it up rather than leave the old spot on screen.
+    queueMocks.position = 1;
+    await vi.advanceTimersByTimeAsync(20_000);
+
+    expect(stream.writes).toHaveLength(2);
+    expect(JSON.parse(stream.writes[1].slice("data: ".length))).toEqual({
+      jobId: "queued-refresh-job",
+      type: "single",
+      phase: "processing",
+      percent: 0,
+      queued: true,
+      queuePosition: 1,
+    });
+    stream.disconnect();
+  });
 
   it("closes an idle stream after the pre-upload grace window when no job row or frame appears for an admin or non-admin caller", async () => {
     for (const filesAll of [true, false]) {
@@ -1052,6 +1157,7 @@ describe("registerProgressRoutes idle unknown-job stream closure (#3853)", () =>
         phase: "processing",
         percent: 15,
         stage: "Queued",
+        queued: true,
       })}\n\n`,
     ]);
 
@@ -1253,14 +1359,14 @@ describe("progress fault logging (#4177)", () => {
     await vi.waitFor(() =>
       expect(loggerMock.error).toHaveBeenCalledWith({ err }, "SSE progress subscribe failed"),
     );
-    // createRedisSubscriberConnection already logs every connection error
-    // through the logger; a second listener here would double each line.
+    // subscribeChannel routes through the shared pubsub subscriber, which
+    // already logs connection errors once (#4552, #2707).
     expect(subscriberMocks.on.mock.calls.map(([event]) => event)).not.toContain("error");
-    // The shared listener labels its lines with this name (#4552).
-    const { createRedisSubscriberConnection } = await import(
-      "../../../apps/api/src/jobs/connection.js"
+    const { subscribeChannel } = await import("../../../apps/api/src/jobs/connection.js");
+    expect(subscribeChannel).toHaveBeenCalledWith(
+      expect.stringContaining(":progress"),
+      expect.any(Function),
     );
-    expect(createRedisSubscriberConnection).toHaveBeenCalledWith("sse-progress");
     expect(consoleSpy).not.toHaveBeenCalled();
   });
 });

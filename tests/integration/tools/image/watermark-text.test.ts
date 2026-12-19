@@ -645,9 +645,9 @@ describe("watermark-text", () => {
     expect(res.statusCode).toBe(400);
   });
 
-  // ── Rejects fontSize above maximum ──────────────────────────────
+  // ── fontSize past the old 1000 cap ─────────────────────────────
 
-  it("rejects fontSize above maximum (>1000)", async () => {
+  it("accepts fontSize past the old 1000 cap", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
       {
@@ -663,7 +663,7 @@ describe("watermark-text", () => {
       body,
     });
 
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 
   // ── TIFF input format ───────────────────────────────────────────

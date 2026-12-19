@@ -925,7 +925,7 @@ test.describe("Focus After File Upload", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
 

@@ -1,8 +1,9 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_output_hash: 108de18a5ae3
-i18n_source_hash: 6c06af2e5547
-i18n_provenance: human
+i18n_source_hash: 735b9631d83a
+i18n_provenance: machine
+i18n_output_hash: 4a1c020363e3
+i18n_hash_version: 2
 ---
 
 # Tài liệu tham khảo REST API {#rest-api-reference}
@@ -13,6 +14,10 @@ Tài liệu API tương tác kèm ví dụ request/response có sẵn tại [htt
 - `/api/v1/openapi.yaml` - đặc tả OpenAPI 3.1
 - `/llms.txt` - bản tóm tắt thân thiện với LLM
 - `/llms-full.txt` - tài liệu đầy đủ thân thiện với LLM
+
+## Giới hạn tần suất {#rate-limits}
+
+Mọi thao tác đều đi qua bộ giới hạn tần suất toàn cục, nên bất kỳ endpoint nào cũng có thể trả về `429` khi máy khách vượt quá cửa sổ của mình, kể cả khi thao tác không đặt giới hạn riêng. Các thao tác có giới hạn riêng cũng liệt kê `429` trong phản hồi. Tiêu đề `Retry-After` cho biết khi nào nên thử lại.
 
 ## Xác thực {#authentication}
 
@@ -83,7 +88,7 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Cập nhật vai trò hoặc nhóm của người dùng |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Đặt lại mật khẩu của người dùng |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; thẩm quyền với mục tiêu) | Xóa một người dùng |
-| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Công khai | Kiểm tra xác thực có được bật hay không và những phương thức SSO nào được cung cấp |
 | `POST` | `/api/auth/mfa/enroll` | Xác thực | Bắt đầu đăng ký TOTP MFA. Yêu cầu tính năng enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Xác thực | Xác nhận đăng ký MFA bằng mã TOTP |
 | `POST` | `/api/auth/mfa/complete` | Công khai | Hoàn tất thử thách đăng nhập MFA đang chờ |
@@ -96,6 +101,8 @@ Khóa có tiền tố `si_` và được lưu dưới dạng hash scrypt - khóa
 | `POST` | `/api/auth/saml/callback` | Công khai | Dịch vụ tiêu thụ khẳng định SAML |
 
 Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả về `{"requiresMfa":true,"mfaToken":"..."}` thay vì token phiên. Gửi `mfaToken` đó cùng mã TOTP hoặc mã khôi phục tới `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Quyền hạn {#permissions}
 
@@ -120,19 +127,19 @@ Khi MFA được bật cho một người dùng, `POST /api/auth/login` trả v�
 
 Mọi công cụ đều theo cùng một mẫu:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` là một trong `image`, `video`, `audio`, `pdf`, hoặc `files`.
@@ -142,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` là một trường form tùy chọn để đối chiếu tiến trình do bên gọi cung cấp.
 - `fileId` là một trường form tùy chọn tham chiếu đến một mục có sẵn trong thư viện tệp. Khi có mặt, đầu ra đã xử lý được lưu thành phiên bản mới và response bao gồm `savedFileId`.
 - **Công cụ nhanh** thường trả về 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Tải tệp đã xử lý từ `downloadUrl`.
-- **Bất kỳ công cụ nào được xếp hàng** có thể trả về 202 JSON nếu chạy lâu hoặc vượt quá khung chờ đồng bộ: `{"jobId":"...","async":true}`. Kết nối SSE để theo dõi tiến trình, rồi tải xuống khi hoàn tất (xem [Theo dõi tiến trình](#progress-tracking)).
+- **Bất kỳ công cụ nào được xếp hàng** có thể trả về 202 JSON nếu chạy lâu hoặc vượt quá khung chờ đồng bộ: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Header `Location` mang cùng `statusUrl` đó. Kết nối SSE để theo dõi tiến trình, hoặc thăm dò [Trạng thái tác vụ](#job-status), rồi tải xuống khi hoàn tất (xem [Theo dõi tiến trình](#progress-tracking)).
 - **Route hàng loạt** trả về một kho lưu trữ ZIP được stream trực tiếp (kèm header `X-Job-Id`) cho các công cụ được đăng ký trong registry hàng loạt tổng quát.
 
 ## Tham khảo công cụ {#tools-reference}
@@ -155,17 +162,19 @@ Danh mục dùng chung bao gồm 121 endpoint cấu hình chuyển đổi chuyê
 
 Mỗi cấu hình sẵn khóa định dạng đầu ra và ủy thác cho một công cụ nền tảng như `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, hoặc `convert-spreadsheet`. Xem [Cấu hình chuyển đổi sẵn](/vi/tools/conversion-presets) để biết bảng route đầy đủ và các cài đặt tùy chọn.
 
-Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` và `compress-image-to-500kb` chạy `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` và `compress-pdf-to-2mb` chạy `compress-pdf`. Mỗi preset cố định `mode` là `targetSize` và `targetSizeKb` là dung lượng ghi trong tên của nó.
+Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` và `compress-image-to-500kb` chạy `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` và `compress-pdf-to-2mb` chạy `compress-pdf`. Mỗi preset cố định `mode` là `targetSize` và `targetSizeKb` là dung lượng ghi trong tên của nó. Năm đường dẫn `compress-image-to-*kb` đã bị đánh dấu lỗi thời nhưng vẫn hoạt động. Hãy gọi `compress` với `{"mode":"targetSize","targetSizeKb":N}` thay thế.
 
 ### Cơ bản {#essentials}
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `resize` | Đổi kích thước | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, cùng 23 cấu hình mạng xã hội sẵn |
+| `resize` | Đổi kích thước | `width`, `height` (pixel, hoặc kích thước vật lý khi `unit` là `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, mặc định 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID canvas mạng xã hội), `background` (màu đệm hex cho contain) |
 | `crop` | Cắt | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Quét tài liệu | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Xoay & Lật | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; chỉ PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF vẫn đen) |
 | `convert` | Chuyển đổi | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Nén | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Chữ ký cho biểu mẫu | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Tối ưu hóa {#optimization}
 
@@ -175,6 +184,7 @@ Các preset nén hoạt động theo cách tương tự. `compress-image-to-20kb
 | `optimize-svg` | Tối ưu SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Xóa Metadata | - |
 | `edit-metadata` | Sửa Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Đặt DPI cho ảnh | `dpi` (1-2400, cài sẵn 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Đổi tên hàng loạt | `pattern` (hỗ trợ `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Ảnh sang PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Trình tạo Favicon | `padding`, `backgroundColor`, `borderRadius` - tạo mọi kích thước tiêu chuẩn |
@@ -204,9 +214,11 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `ocr` | OCR / Trích xuất văn bản | Tesseract (nhanh); RapidOCR + PP-OCR ONNX (cân bằng/tốt nhất) | `quality` (nhanh/cân bằng/tốt nhất), `language`, `enhance` |
 | `blur-faces` | Làm mờ khuôn mặt / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Cắt thông minh | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Hoàn thiện ảnh sản phẩm | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Nâng cao ảnh | Dựa trên phân tích | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Nâng cao khuôn mặt | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | Tô màu bằng AI | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Khử nhiễu | Khử nhiễu phân tầng | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Xóa mắt đỏ | Điểm mốc khuôn mặt + phân tích màu | `sensitivity`, `strength` |
 | `restore-photo` | Phục hồi ảnh | Pipeline nhiều bước | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -226,6 +238,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `text-overlay` | Lớp phủ văn bản | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Ghép ảnh | `x`, `y`, `opacity`, `blend` - tệp thứ hai được xếp lớp lên trên |
 | `meme-generator` | Trình tạo Meme | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Hỗ trợ chế độ mẫu (thân JSON với `templateId`) hoặc chế độ ảnh tùy chỉnh (multipart kèm tệp). |
+| `annotate` | Chú thích ảnh | `file` thứ hai dạng lớp phủ PNG trong suốt (tùy chọn) hoặc `annotations` khai báo (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Tiện ích {#utilities}
 
@@ -248,11 +261,13 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `collage` | Ghép ảnh / Lưới | `template` (25+ bố cục), `gap`, `backgroundColor`, `borderRadius` - đa tệp |
+| `collage` | Ghép ảnh / Lưới | `template`, `gap`, `backgroundColor`, `borderRadius` - đa tệp |
 | `stitch` | Ghép nối / Kết hợp | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - đa tệp |
 | `split` | Chia ảnh | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Tách ảnh | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Viền & Khung | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Làm đẹp ảnh chụp màn hình | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Trình tạo mockup | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Cắt tròn | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Cắt bo tròn | `shape` (rounded-square/squircle), `cornerRadius` (0-50, phần trăm của cạnh ngắn hơn), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Đệm ảnh | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -272,7 +287,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
 | `convert-video` | Chuyển đổi Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Nén Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Nén Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Cắt Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, cắt chính xác từng khung hình) |
 | `mute-video` | Tắt tiếng Video | - |
 | `video-to-gif` | Video sang GIF | `fps` (1-30), `width`, `startS`, `durationS` (tối đa 60 giây) |
@@ -280,11 +295,12 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `crop-video` | Cắt xén Video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Xoay Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Đổi FPS | `fps` (1-120) |
+| `interpolate-video` | Nội suy video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Đảo ngược Video | - (tối đa 5 phút) |
+| `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Chuẩn hóa âm thanh | - (EBU R128) |
-| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Đệm tỷ lệ khung hình | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Đệm mờ | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Đóng dấu Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Ổn định Video | `smoothing` (5-60, theo khung hình) |
@@ -307,11 +323,11 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 
 | ID công cụ | Tên | Cài đặt chính |
 |---------|------|-------------|
-| `convert-audio` | Chuyển đổi âm thanh | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Chuyển đổi âm thanh | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Cắt âm thanh | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Điều chỉnh âm lượng | `gainDb` (-30 đến 30) |
 | `normalize-audio` | Chuẩn hóa âm thanh | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Làm mờ dần âm thanh | `fadeInS` (0-30), `fadeOutS` (0-30); ít nhất một trong hai phải lớn hơn 0 |
 | `reverse-audio` | Đảo ngược âm thanh | - |
 | `audio-speed` | Tốc độ âm thanh | `factor` (0.25-4) |
 | `pitch-shift` | Dịch cao độ | `semitones` (-12 đến 12) |
@@ -322,6 +338,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `split-audio` | Chia âm thanh | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Trình tạo nhạc chuông | `startS`, `durationS` (1-30) |
 | `waveform-image` | Ảnh dạng sóng | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Dạng sóng thành âm thanh | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadata âm thanh | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Chuyển giọng nói thành văn bản (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -345,15 +362,19 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `pdfa-convert` | Chuyển đổi PDF/A | - (PDF/A-2 lưu trữ) |
 | `crop-pdf` | Cắt PDF | `mode` (uniform/sides/region), `margin` (0-2000 điểm), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Đổi kích thước trang PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (mặc định: true), `margin` (point, 0-72, mặc định 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Đóng dấu PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Đánh số trang PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Làm phẳng PDF | - (nướng biểu mẫu và chú thích) |
-| `redact-pdf` | Che thông tin PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `fill-pdf-form` | Điền biểu mẫu PDF | `fields` (object), `flatten` (bool) |
+| `redact-pdf` | Che thông tin PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Chú thích PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Ký PDF | Route multipart tùy chỉnh với PDF `file`, tệp chữ ký `sig0`, `sig1`, và mảng JSON `placements` |
 | `pdf-to-text` | PDF sang Text | - |
+| `pdf-to-excel` | PDF sang Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF sang Word | - |
+| `extract-pdf-images` | Trích xuất ảnh từ PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF sang Markdown | - (trả về tệp `.md`) |
 | `pdf-metadata` | Metadata PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Chuyển đổi tài liệu | `format` (docx/odt/rtf/txt) |
@@ -361,8 +382,10 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `convert-spreadsheet` | Chuyển đổi bảng tính | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel sang PDF | - |
 | `word-to-pdf` | Word sang PDF | - |
+| `unlock-office` | Mở khóa tệp Office | `password` (tùy chọn) |
 | `powerpoint-to-pdf` | PowerPoint sang PDF | - |
 | `html-to-pdf` | HTML sang PDF | - (tài nguyên từ xa bị tắt) |
+| `docx-to-markdown` | Word sang Markdown | - (ZIP khi tài liệu có hình ảnh) |
 | `markdown-to-docx` | Markdown sang Word | - |
 | `markdown-to-html` | Markdown sang HTML | - |
 | `markdown-to-pdf` | Markdown sang PDF | - (tài nguyên từ xa bị tắt) |
@@ -381,6 +404,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `chart-maker` | Trình tạo biểu đồ | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV sang Excel | `sheet` (số trang tính cho đầu vào XLSX) - hai chiều |
 | `csv-json` | CSV sang JSON | `pretty` (bool) - hai chiều |
+| `csv-to-sql` | CSV / Excel sang SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (trang tính XLSX) |
 | `json-xml` | JSON sang XML | `pretty` (bool) - hai chiều |
 | `split-csv` | Chia CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Ghép CSV | - (đa tệp, cột khớp nhau) |
@@ -513,8 +537,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Lưu một pipeline có tên (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Liệt kê pipeline đã lưu (admin thấy tất cả; người dùng thấy của riêng mình) |
+| `GET` | `/api/v1/pipeline/:id` | Đọc một pipeline đã lưu (chủ sở hữu, admin hoặc pipeline cũ không có chủ sở hữu) |
+| `PUT` | `/api/v1/pipeline/:id` | Cập nhật tên, mô tả và các bước của một pipeline (chủ sở hữu hoặc admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Xóa (chủ sở hữu hoặc admin) |
-| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Liệt kê các ID công cụ hợp lệ cho các bước pipeline, kèm tên, phương thức và đầu vào được chấp nhận khi công cụ có siêu dữ liệu danh mục |
 
 ## Theo dõi tiến trình {#progress-tracking}
 
@@ -531,7 +557,11 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
+
+Khi một lô bị hủy sau khi một số tệp đã xong, worker đóng gói các tệp đã hoàn thành và đóng luồng bằng khung cuối `status: "completed"` mang ZIP một phần trong `result`. Cùng tác vụ đó được đọc là `status: "canceled"` từ `GET /api/v1/jobs/:jobId`. Sự khác biệt này là có chủ đích: luồng dùng lại từ vựng completed để các ứng dụng khách chờ kết quả cuối vẫn tải được phần đã tạo ra, và endpoint tác vụ là nơi duy nhất phân biệt lô bị hủy với lô chạy đến cùng. Hãy coi khung `completed` là "xong, tải `result` nếu có", không phải "mọi tệp đã xong".
 
 Bạn có thể yêu cầu hủy một tác vụ đang xếp hàng hoặc đang chạy bằng `POST /api/v1/jobs/:jobId/cancel`. Response là `{"canceled":true|false}`.
 
@@ -539,13 +569,44 @@ Bạn có thể yêu cầu hủy một tác vụ đang xếp hàng hoặc đang 
 
 `GET /api/v1/jobs/:jobId` trả về trạng thái đã lưu của một tác vụ mà không giữ kết nối mở. Hãy thăm dò nó sau phản hồi `202`, hoặc dùng nó làm phương án dự phòng khi luồng bị ngắt. Quy tắc truy cập giống như luồng tiến trình.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện.
+`status` là một trong các giá trị `queued`, `processing`, `completed`, `failed` hoặc `canceled`. Tác vụ thất bại có `error.message`, kèm `error.code` nếu có. Tác vụ đã hủy vẫn có thể mang `result` một phần, chẳng hạn một tệp ZIP gồm các tệp đã xong, vì vậy hãy đọc `result` bất cứ khi nào nó xuất hiện. Luồng tiến trình báo cùng tác vụ đó là `status: "completed"` với cùng `result` (xem [Theo dõi tiến trình](#progress-tracking)), vì vậy hãy đọc `status` tại đây, không phải từ luồng, khi cần biết lô có bị hủy hay không.
+
+## Chuyển giao chữ ký {#signature-handoff}
+
+Công cụ `sign-pdf` có thể lấy chữ ký từ điện thoại. Tạo phiên chuyển giao cho công việc ký, hiển thị `/sign/<token>` dưới dạng mã QR và thăm dò ý kiến ​​cho đến khi điện thoại tải lên PNG. Các tuyến trên máy tính để bàn cần mã thông báo phiên; hai tuyến công cộng chỉ lấy mã thông báo chuyển giao.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Xác thực | Tạo phiên từ `jobId`. Trả về ID phiên, mã thông báo, đường dẫn di động và thời hạn sử dụng với `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Xác thực | Kiểm tra phiên. Trả về trạng thái pending hoặc ready kèm theo chữ ký. Chỉ người sáng tạo đang kiểm tra cùng một công việc mới có thể đọc được nó. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Công khai | Điện thoại kiểm tra liên kết. Trả về trạng thái pending hoặc used và thời hạn sử dụng. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Công khai | Tải lên một chữ ký PNG, tối đa 1 MB. Trả về `{"ok":true}`. |
+
+Mã thông báo là toàn bộ khả năng mà điện thoại có được. Nó có hiệu lực một lần, hết hạn sau năm phút và không tiếp cận được tài liệu, hàng công việc hoặc dữ liệu người dùng. Một liên kết chấp nhận một lần tải lên; cuộc thăm dò đầu tiên tìm thấy chữ ký sẽ sử dụng nó. `404` có nghĩa là liên kết chưa từng tồn tại, `409` có nghĩa là liên kết đã được sử dụng và `410` có nghĩa là liên kết đã hết hạn. Tải lên không phải PNG sẽ nhận được `415`, hình ảnh bị thiếu hoặc không hợp lệ sẽ nhận được `400` và tải lên trên 1 MB sẽ nhận được `413`. Các tuyến này không đặt giới hạn tốc độ trên mỗi tuyến; giới hạn toàn cầu vẫn được áp dụng.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Thư viện tệp {#file-library}
 
@@ -562,6 +623,7 @@ Lưu trữ tệp bền vững kèm lịch sử phiên bản.
 | `GET` | `/api/v1/files/:id/thumbnail` | Lấy hình thu nhỏ JPEG 300px |
 | `DELETE` | `/api/v1/files` | Xóa hàng loạt tệp và chuỗi phiên bản của chúng (thân: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Tải xuống nhiều tệp dưới dạng một tệp ZIP (thân: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Khôi phục các tệp đã xóa và chuỗi phiên bản của chúng trong vòng một giờ sau khi xóa (thân: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Tải URL từ xa vào không gian làm việc cho các lần nhập dựa trên URL |
 | `POST` | `/api/v1/preview` | Tạo bản xem trước WebP tương thích trình duyệt (cho định dạng HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Stream bản xem trước tương thích trình duyệt được cache hoặc tạo mới cho một tệp PDF, tài liệu văn phòng, video hoặc âm thanh đã lưu |
@@ -569,6 +631,26 @@ Lưu trữ tệp bền vững kèm lịch sử phiên bản.
 | `GET` | `/api/v1/download/:jobId/:filename` | Tải một tệp đã xử lý từ không gian làm việc |
 
 Để tự động lưu kết quả công cụ vào thư viện, hãy đưa vào `fileId` làm một trường form multipart tham chiếu đến một tệp có sẵn trong thư viện. Kết quả đã xử lý sẽ được lưu thành phiên bản mới.
+
+## Chia sẻ kết quả {#result-sharing}
+
+Kết quả công cụ đã hoàn thiện có thể được chia sẻ bằng một liên kết công khai. Liên kết mở ra trang `/s/<token>`, không có vỏ ứng dụng và không cần tài khoản: mã thông báo trong URL là thông tin xác thực duy nhất. Mã thông báo là các giá trị base64url gồm 43 ký tự, được trả về một lần khi tạo và được lưu trữ dưới dạng thông báo SHA-256, do đó, việc đọc cơ sở dữ liệu không thể phát lại một liên kết.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Xác thực | Tạo liên kết cho một đầu ra đã hoàn thành mà người gọi sở hữu. Cơ thể `{jobId,filename,expiresIn,password?}`; `201` trả về `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Xác thực | Thu hồi một liên kết. Liên kết bị thu hồi sẽ dừng giải quyết ngay lập tức |
+| `GET` | `/api/v1/shares/:token` | Công khai | Giải quyết siêu dữ liệu hoặc `{requiresPassword,expiresAt}` cho đến khi liên kết được mở khóa |
+| `POST` | `/api/v1/shares/:token/unlock` | Công khai | Kiểm tra mật khẩu và đặt cấp trình duyệt hàng giờ |
+| `GET` | `/api/v1/shares/:token/content` | Công khai | Truyền phát byte để xem trước. Hình ảnh raster nội tuyến, các loại khác buộc phải đính kèm |
+| `GET` | `/api/v1/shares/:token/download` | Công khai | Truyền byte dưới dạng tệp đính kèm |
+
+`expiresIn` là `1h`, `24h` hoặc `7d`. Thời hạn hết hạn không bao giờ vượt quá thời hạn lưu giữ kết quả và `clamped: true` cho biết thời hạn đã rút ngắn thời hạn đó. Mật khẩu tùy chọn là 4 đến 128 ký tự. Năm lần thử sai sẽ khóa liên kết trong mười lăm phút và trả lời `429` bằng `Retry-After`; mật khẩu chính xác sẽ đặt ra giới hạn trợ cấp hàng giờ khi hết hạn liên kết.
+
+Tạo phản hồi bằng `404` khi công việc, đầu ra hoặc mức lưu giữ còn lại không còn nữa và `403` khi tính năng chia sẻ bị tắt. Điều đó xảy ra trên một phiên bản mà mọi khách truy cập đều là người dùng ẩn danh bị hạn chế (#778) và trên các phiên bản xác thực tùy chọn cho đến khi có ai đó đăng nhập (#132). Tất cả các liên kết không xác định, bị thu hồi, hết hạn và bị quét đều phản hồi với `404`, không bao giờ có trạng thái khác xác nhận mã thông báo tồn tại. Liên kết được bảo vệ bằng mật khẩu phản hồi với `401` từ nội dung và các tuyến tải xuống cho đến khi `unlock` thành công. `unlock` phản hồi bằng `401` đối với mật khẩu sai, `400` đối với nội dung không đúng định dạng và `404` đối với liên kết chết. Thu hồi phản hồi bằng `404` đối với liên kết bị thiếu hoặc liên kết nước ngoài.
+
+Siêu dữ liệu, nội dung và tuyến tải xuống gửi `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` và `X-Robots-Tag: noindex, nofollow`. Trang `/s/<token>` cũng đặt các thẻ meta `robots` và `referrer`. Không có giới hạn tốc độ trên mỗi tuyến đường được đặt nên giới hạn toàn cầu sẽ được áp dụng.
+
 
 ## Quản lý khóa API {#api-key-management}
 
@@ -607,6 +689,20 @@ Tùy chọn theo từng người dùng tách biệt với cài đặt instance. 
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Lấy tùy chọn của người dùng hiện tại dưới dạng `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Chèn/cập nhật một hoặc nhiều khóa tùy chọn cho người dùng hiện tại |
+
+## Cài đặt trước công cụ đã lưu {#saved-tool-presets}
+
+Giá trị đặt trước là một đối tượng cài đặt được đặt tên cho một công cụ, có phạm vi giống như thư viện tệp: người dùng xem và thay đổi các hàng của riêng họ và `files:all` tiếp cận mọi chủ sở hữu. Trang công cụ lưu các cài đặt mà nó có và tải chúng trở lại cùng một biểu mẫu, vì vậy `settings` chính là đối tượng JSON mà yêu cầu công cụ chấp nhận. Nó được giới hạn ở 16 KB.
+
+| Phương thức | Đường dẫn | Quyền truy cập | Mô tả |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Xác thực | Liệt kê các cài đặt trước của người dùng cho một công cụ, mới nhất trước tiên |
+| `POST` | `/api/v1/tool-presets` | Xác thực | Lưu `{toolId,name,settings}` và trả về `{preset}` với `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Xác thực | Đổi tên cài đặt trước, thay thế cài đặt của nó hoặc cả hai |
+| `DELETE` | `/api/v1/tool-presets/:id` | Xác thực | Xóa giá trị đặt trước và quay lại `{ok:true}` |
+
+Tên là duy nhất cho mỗi người dùng và công cụ; một câu trả lời trùng lặp `409` với `CONFLICT`. Câu trả lời đặt trước bị thiếu, ngoại lệ hoặc đã bị xóa `404` với `NOT_FOUND`, không bao giờ `403`. Quá trình xác thực sẽ từ chối ID công cụ không xác định, tên trống hoặc tên dài hơn 80 ký tự và tải trọng cài đặt không phải đối tượng hoặc trên 16 KB với `400` và `VALIDATION_ERROR`. Các tuyến này sử dụng bộ giới hạn toàn cầu và không đặt giới hạn cho mỗi tuyến.
+
 
 ## Vai trò {#roles}
 
@@ -674,7 +770,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Sử dụng kho lưu trữ `linux-arm64-cpu-py311` trên arm64. Một tạo phẩm đã được ký cho một mục tiêu khác sẽ bị từ chối thay vì được cài đặt.
+Sử dụng kho lưu trữ `linux-arm64-cpu-py312` trên arm64. Một tạo phẩm đã được ký cho một mục tiêu khác sẽ bị từ chối thay vì được cài đặt.
 
 ## Thao tác quản trị {#admin-operations}
 
@@ -773,5 +869,6 @@ Mọi lỗi đều trả về JSON:
 | 413 | Tệp quá lớn (xem `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Xử lý thất bại sau khi xác thực |
 | 429 | Bị giới hạn tốc độ (xem `RATE_LIMIT_PER_MIN`) |
-| 501 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
+| 409 | Bundle tính năng AI cần thiết chưa được cài đặt (`FEATURE_NOT_INSTALLED`) |
 | 500 | Lỗi máy chủ nội bộ |
+| 503 | Máy chủ không thể lưu tệp tải lên hoặc kết quả, hoặc không thể chạy công cụ xử lý cần thiết. `code` cho biết trường hợp nào. Lỗi lưu trữ là một trong các mã `workspace-cap` (tệp tải lên không vừa với dung lượng lưu trữ còn lại của không gian làm việc), `disk-free-floor` (đĩa dưới ngưỡng dung lượng trống), `storage-full`, `storage-not-writable`, `storage-write-failed` hoặc `storage-unavailable` (không thể kết nối tới hệ thống tệp cục bộ hoặc dịch vụ S3). `ENGINE_UNAVAILABLE` nghĩa là bộ giải mã, ffprobe hoặc qpdf không thể chạy. Hãy thử lại sau một lát. Lỗi lưu trữ sẽ hết khi dung lượng được giải phóng hoặc dịch vụ lưu trữ phục hồi; `ENGINE_UNAVAILABLE` sẽ hết khi quản trị viên sửa chữa hoặc cài đặt lại công cụ xử lý. |

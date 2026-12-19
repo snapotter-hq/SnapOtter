@@ -15,6 +15,13 @@ import { transcribeAudio } from "../../../packages/ai/src/transcription.js";
 
 const FAKE_AUDIO = "/tmp/test-audio/input.wav";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(runPythonWithProgress).mockResolvedValue({
@@ -41,7 +48,7 @@ describe("transcribeAudio", () => {
 
       expect(runPythonWithProgress).toHaveBeenCalledWith(
         "transcribe.py",
-        [FAKE_AUDIO, JSON.stringify({ language: "auto", task: "transcribe" })],
+        [FAKE_AUDIO, JSON.stringify({ language: "auto", model: "small", task: "transcribe" })],
         expect.objectContaining({ timeout: 30 * 60_000 }),
       );
     });
@@ -50,7 +57,44 @@ describe("transcribeAudio", () => {
       await transcribeAudio(FAKE_AUDIO, { language: "de" });
 
       const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
-      expect(JSON.parse(args[1])).toEqual({ language: "de", task: "transcribe" });
+      expect(JSON.parse(args[1])).toEqual({ language: "de", model: "small", task: "transcribe" });
+    });
+
+    it("defaults the model to the bundled small size", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto" });
+
+      const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
+      expect(JSON.parse(args[1]).model).toBe("small");
+    });
+
+    it("serializes a selected model size", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto", model: "medium" });
+
+      const args = vi.mocked(runPythonWithProgress).mock.calls[0][1];
+      expect(JSON.parse(args[1]).model).toBe("medium");
+    });
+
+    it("passes the selected model to the sidecar memory gate", async () => {
+      await transcribeAudio(FAKE_AUDIO, {
+        language: "auto",
+        model: "medium",
+        toolId: "transcribe-audio",
+      });
+
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
+      expect(options).toEqual(
+        expect.objectContaining({
+          toolId: "transcribe-audio",
+          memoryOptions: { modelSize: "medium" },
+        }),
+      );
+    });
+
+    it("passes the bundled small model to the memory gate by default", async () => {
+      await transcribeAudio(FAKE_AUDIO, { language: "auto" });
+
+      const options = vi.mocked(runPythonWithProgress).mock.calls[0]?.[2];
+      expect(options?.memoryOptions).toEqual({ modelSize: "small" });
     });
 
     it("always includes task: transcribe", async () => {
@@ -64,7 +108,7 @@ describe("transcribeAudio", () => {
     it("uses 30 minute timeout", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "auto" });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.timeout).toBe(30 * 60_000);
     });
   });
@@ -282,7 +326,7 @@ describe("transcribeAudio", () => {
     it("omits onProgress when not provided", async () => {
       await transcribeAudio(FAKE_AUDIO, { language: "auto" });
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 
@@ -310,6 +354,9 @@ import importlib.util, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 gpu_mod = types.ModuleType("gpu")
+gpu_mod.record_execution_device = lambda _device: None
+gpu_mod.ensure_execution_allowed = lambda _device: None
+gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 gpu_mod.ctranslate2_gpu_available = lambda: False
 sys.modules["gpu"] = gpu_mod
 spec = importlib.util.spec_from_file_location("transcribe_mod", os.path.join(py_dir, "transcribe.py"))
@@ -344,5 +391,64 @@ print("COMPUTE_TYPE_OK")
     });
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain("COMPUTE_TYPE_OK");
+  });
+
+  it("retries on the CPU after a CUDA out-of-memory error and nowhere else", () => {
+    const script = `
+import importlib.util, os, sys, types
+
+py_dir = ${JSON.stringify(pyDir)}
+sys.path.insert(0, py_dir)
+gpu_mod = types.ModuleType("gpu")
+gpu_mod.record_execution_device = lambda _device: None
+gpu_mod.ensure_execution_allowed = lambda _device: None
+gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
+gpu_mod.ctranslate2_gpu_available = lambda: True
+sys.modules["gpu"] = gpu_mod
+spec = importlib.util.spec_from_file_location("transcribe_mod", os.path.join(py_dir, "transcribe.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+def runner(cuda_error):
+    calls = []
+    def run(device, compute_type):
+        calls.append((device, compute_type))
+        if device == "cuda" and cuda_error:
+            raise cuda_error
+        return "segments-on-" + device
+    return run, calls
+
+# The allocator and cuBLAS failures CTranslate2 raises on a full card.
+for err in (RuntimeError("CUDA failed with error out of memory"),
+            RuntimeError("cuBLAS failed with status CUBLAS_STATUS_ALLOC_FAILED")):
+    run, calls = runner(err)
+    assert mod.run_with_cpu_fallback(run, "cuda", "float16", "int8") == "segments-on-cpu"
+    assert calls == [("cuda", "float16"), ("cpu", "int8")], calls
+
+# Success on the GPU runs once.
+run, calls = runner(None)
+assert mod.run_with_cpu_fallback(run, "cuda", "float16", "int8") == "segments-on-cuda"
+assert calls == [("cuda", "float16")]
+
+# Any other GPU error, or an OOM already on the CPU, is not retried.
+for device, err in (("cuda", RuntimeError("Unsupported model binary version")),
+                    ("cpu", RuntimeError("out of memory"))):
+    def run(d, c, err=err):
+        raise err
+    try:
+        mod.run_with_cpu_fallback(run, device, "int8", "int8")
+    except RuntimeError as e:
+        assert e is err
+    else:
+        raise AssertionError("expected the error to propagate")
+print("CPU_FALLBACK_OK")
+`;
+    const res = spawnSync(pythonBin as string, ["-c", script], {
+      encoding: "utf8",
+      timeout: 15_000,
+    });
+    expect(res.status, res.stderr).toBe(0);
+    expect(res.stdout).toContain("CPU_FALLBACK_OK");
+    expect(res.stderr).toContain("retrying on the CPU");
   });
 });

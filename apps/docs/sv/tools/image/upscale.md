@@ -1,8 +1,9 @@
 ---
 description: "Skala upp bilder 2x till 4x med Real-ESRGAN AI-superupplösning samtidigt som fina detaljer bevaras."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: de16014e5636
+i18n_output_hash: 40c4e111a735
+i18n_hash_version: 2
 ---
 
 # Bilduppskalning {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Kräver att modellpaketet `upscale-enhance` är installerat (5-6 GB).
 - Använder Real-ESRGAN när det är tillgängligt; faller tillbaka till Lanczos-interpolation om AI-modellen inte är tillgänglig.
+- På en värd utan GPU förminskas först en indatabild som är större än [`MAX_CPU_UPSCALE_MP`](/sv/guide/configuration#env-max-cpu-upscale-mp) (4 MP som standard) med Lanczos till den största storlek som CPU-gränserna tillåter, och skalas sedan upp. Resultatet innehåller då `inputResizedTo` (`{"width":...,"height":...}`). Om det förminskade resultatet inte skulle bli större än originalet avvisas förfrågan i stället.
 - Alternativet `faceEnhance` tillämpar GFPGAN-ansiktsåterställning under uppskalning för bättre ansiktskvalitet.
 - För utdataformat som inte kan förhandsgranskas i webbläsare (HEIC, JXL, TIFF) genereras en WebP-förhandsvisning tillsammans med huvudutdatan.
 - Stöder indataformaten HEIC/HEIF, RAW, TGA, PSD, EXR och HDR via automatisk avkodning.

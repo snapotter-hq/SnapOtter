@@ -1,8 +1,9 @@
 ---
 description: "Wypełnij pasy rozmytą kopią filmu."
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: 19580016b336
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 74389695cc39
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - Wyższe wartości rozmycia dają bardziej miękkie, bardziej abstrakcyjne tło. Niższe wartości zachowują więcej widocznych szczegółów.
-- Jeśli film już odpowiada docelowym proporcjom obrazu, plik jest zwracany bez zmian.
+- Jeśli źródło już odpowiada docelowym proporcjom, nie ma pasów do wypełnienia, a wynik zachowuje wymiary źródła.
 - Aby uzyskać jednolite kolorowe wypełnienie, użyj zamiast tego narzędzia Aspect Pad.

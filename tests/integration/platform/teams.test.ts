@@ -80,6 +80,40 @@ describe("GET /api/v1/teams", () => {
     });
     expect(res.statusCode).toBe(401);
   });
+
+  it("reports members assigned to a team that no longer exists (#1518)", async () => {
+    const userId = randomUUID();
+    await db.insert(schema.users).values({
+      id: userId,
+      username: "orphaned-team-member",
+      role: "user",
+      team: "team-that-does-not-exist",
+    });
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: "/api/v1/teams",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const body = JSON.parse(res.body);
+      expect(body.orphanedMembers.count).toBeGreaterThanOrEqual(1);
+      expect(body.orphanedMembers.usernames).toContain("orphaned-team-member");
+    } finally {
+      await db.delete(schema.users).where(eq(schema.users.id, userId));
+    }
+  });
+
+  it("reports no orphans when every member points at a real team", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/teams",
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const body = JSON.parse(res.body);
+    expect(body.orphanedMembers).toEqual({ count: 0, usernames: [] });
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -156,7 +190,7 @@ describe("POST /api/v1/teams", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -188,7 +222,7 @@ describe("POST /api/v1/teams", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -440,7 +474,7 @@ describe("PUT /api/v1/teams/:id", () => {
       );
 
       expect(res.statusCode).toBe(404);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Team not found",
         code: "NOT_FOUND",
       });
@@ -472,7 +506,7 @@ describe("PUT /api/v1/teams/:id", () => {
     expect(statuses).toEqual([200, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Team name already exists",
       code: "CONFLICT",
     });
@@ -762,7 +796,7 @@ describe("DELETE /api/v1/teams/:id", () => {
 
       expect(assignRes.statusCode).toBe(200);
       expect(deletePutRes.statusCode).toBe(400);
-      expect(JSON.parse(deletePutRes.body)).toEqual({
+      expect(JSON.parse(deletePutRes.body)).toMatchObject({
         error: "Cannot delete a team that has members",
         code: "VALIDATION_ERROR",
       });
@@ -806,7 +840,7 @@ describe("DELETE /api/v1/teams/:id", () => {
 
       expect(registerRes.statusCode).toBe(201);
       expect(deleteRegRes.statusCode).toBe(400);
-      expect(JSON.parse(deleteRegRes.body)).toEqual({
+      expect(JSON.parse(deleteRegRes.body)).toMatchObject({
         error: "Cannot delete a team that has members",
         code: "VALIDATION_ERROR",
       });
@@ -846,7 +880,7 @@ describe("DELETE /api/v1/teams/:id", () => {
       );
 
       expect(res.statusCode).toBe(400);
-      expect(JSON.parse(res.body)).toEqual({
+      expect(JSON.parse(res.body)).toMatchObject({
         error: "Cannot delete the Default team",
         code: "VALIDATION_ERROR",
       });
@@ -884,7 +918,7 @@ describe("DELETE /api/v1/teams/:id", () => {
     const statuses = results.map((r) => r.statusCode).sort();
     expect(statuses).toEqual([200, 404]);
     const notFound = results.find((r) => r.statusCode === 404);
-    expect(JSON.parse(notFound?.body ?? "{}")).toEqual({
+    expect(JSON.parse(notFound?.body ?? "{}")).toMatchObject({
       error: "Team not found",
       code: "NOT_FOUND",
     });

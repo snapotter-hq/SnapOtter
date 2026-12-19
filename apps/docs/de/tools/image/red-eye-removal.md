@@ -1,8 +1,9 @@
 ---
 description: "KI-gestützte Erkennung und Korrektur von roten Augen durch Kamerablitz."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 42014e0da50b
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 3da3c27e1312
+i18n_hash_version: 2
 ---
 
 # Rote-Augen-Entfernung {#red-eye-removal}
@@ -15,7 +16,7 @@ KI-gestützte Erkennung und Korrektur von roten Augen durch Kamerablitz.
 
 **Verarbeitung:** Asynchron (gibt 202 zurück, Status über SSE per `/api/v1/jobs/{jobId}/progress` abfragen)
 
-**Modell-Bundle:** `face-detection` (200-300 MB)
+**Modell-Bundle:** `face-detection` (30-60 MB)
 
 ## Parameter {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Hinweise {#notes}
 
-- Erfordert das installierte Modell-Bundle `face-detection` (200-300 MB).
+- Erfordert das installierte Modell-Bundle `face-detection` (30-60 MB).
 - Erkennt zunächst Gesichter, lokalisiert dann die Augenbereiche innerhalb jedes Gesichts und identifiziert und korrigiert schließlich die Rote-Augen-Pixel.
 - Die Anzahl `facesDetected` gibt an, wie viele Gesichter gefunden wurden; `eyesCorrected` ist die Gesamtzahl der einzelnen Augen, bei denen die roten Augen korrigiert wurden.
 - Die Ausgabe ist zur maximalen Qualitätserhaltung immer PNG.

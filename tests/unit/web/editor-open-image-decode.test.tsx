@@ -59,6 +59,7 @@ import { captureHandledError } from "@/lib/analytics";
 import { EditorPage } from "@/pages/editor-page";
 import { useEditorStore } from "@/stores/editor-store";
 import type { CanvasObject } from "@/types/editor";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const SOURCE_IMAGE_FAILED = en.editor.ui.captureFailure.sourceImageFailed;
 
@@ -178,8 +179,7 @@ beforeEach(() => {
   }) as typeof document.createElement);
 
   let blobCounter = 0;
-  URL.createObjectURL = vi.fn(() => `blob:opened-${++blobCounter}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:opened-${++blobCounter}` });
 });
 
 afterEach(() => {
@@ -236,6 +236,21 @@ async function dropFileOnWelcomeScreen(file: File) {
       dataTransfer: { files: [file] },
     });
   });
+}
+
+/**
+ * React 19 reports an error thrown in an event handler as a global error event
+ * instead of rethrowing it from fireEvent, so listen for that instead.
+ */
+function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+  const onError = vi.fn();
+  window.addEventListener("error", onError);
+  try {
+    fire();
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  return onError;
 }
 
 describe("EditorPage Open Image server decode (#2530)", () => {
@@ -1628,6 +1643,19 @@ describe("EditorPage Open Image server decode (#2530)", () => {
   });
 
   describe("WelcomeScreen file intake (#2552)", () => {
+    it("ignores a drop with a null dataTransfer without loading an image (#4205)", () => {
+      renderEditor();
+      const dropZone = screen.getByRole("region", { name: en.a11y.imageDropZone });
+
+      const onError = captureEventErrors(() => {
+        fireEvent.drop(dropZone, { dataTransfer: null });
+      });
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(loadImageSpy).not.toHaveBeenCalled();
+      expect(toastError).not.toHaveBeenCalled();
+    });
+
     it.each(["psd", "tga", "exr", "hdr"] as const)(
       "accepts .%s in the welcome Open Image file picker and decodes it via the server",
       async (ext) => {

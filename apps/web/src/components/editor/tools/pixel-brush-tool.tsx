@@ -114,36 +114,33 @@ export function usePixelBrushTool(stageRef: React.RefObject<Konva.Stage | null>)
     [stageRef, captureMessages],
   );
 
-  const handleMouseMove = useCallback(
-    (e: Konva.KonvaEventObject<MouseEvent>) => {
-      if (!strokeRef.current) return;
+  const handleMouseMove = useCallback((e: Konva.KonvaEventObject<MouseEvent>) => {
+    if (!strokeRef.current) return;
 
-      const { canvasSize, zoom, panOffset } = useEditorStore.getState();
+    const { canvasSize, zoom, panOffset } = useEditorStore.getState();
 
-      const stage = e.target.getStage();
-      if (!stage) return;
+    const stage = e.target.getStage();
+    if (!stage) return;
 
-      const pointer = stage.getPointerPosition();
-      if (!pointer) return;
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
 
-      const x = Math.floor((pointer.x - panOffset.x) / zoom);
-      const y = Math.floor((pointer.y - panOffset.y) / zoom);
+    const x = Math.floor((pointer.x - panOffset.x) / zoom);
+    const y = Math.floor((pointer.y - panOffset.y) / zoom);
 
-      const { strokeCtx, sourceSnapshot, canvas, objectId } = strokeRef.current;
+    const { strokeCtx, sourceSnapshot, canvas, objectId } = strokeRef.current;
 
-      applyPixelBrush(strokeCtx, sourceSnapshot, x, y, canvasSize);
+    applyPixelBrush(strokeCtx, sourceSnapshot, x, y, canvasSize);
 
-      strokeRef.current.lastX = x;
-      strokeRef.current.lastY = y;
+    strokeRef.current.lastX = x;
+    strokeRef.current.lastY = y;
 
-      // Use canvas element directly as image source during the stroke instead of
-      // converting to a data URL on every mouse move (major perf fix).
-      useEditorStore
-        .getState()
-        .updateObject(objectId, { image: canvas } as unknown as Record<string, unknown>);
-    },
-    [captureMessages],
-  );
+    // Use canvas element directly as image source during the stroke instead of
+    // converting to a data URL on every mouse move (major perf fix).
+    useEditorStore
+      .getState()
+      .updateObject(objectId, { image: canvas } as unknown as Record<string, unknown>);
+  }, []);
 
   const handleMouseUp = useCallback(() => {
     const stroke = strokeRef.current;

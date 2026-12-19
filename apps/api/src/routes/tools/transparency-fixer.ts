@@ -24,7 +24,7 @@ import {
 import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { availableMemoryBytes, hrMattingMemoryRefusal } from "../../lib/hq-memory-gate.js";
@@ -256,17 +256,6 @@ export function registerTransparencyFixer(app: FastifyInstance) {
   app.post(
     "/api/v1/tools/image/transparency-fixer",
     async (request: FastifyRequest, reply: FastifyReply) => {
-      if (!isToolInstalled(TOOL_ID)) {
-        const bundle = getBundleForTool(TOOL_ID);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[TOOL_ID],
-          featureName: bundle?.name ?? TOOL_ID,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let fileBuffer: Buffer | null = null;
@@ -351,6 +340,18 @@ export function registerTransparencyFixer(app: FastifyInstance) {
           settings = result.data;
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
+        }
+
+        if (!isToolInstalled(TOOL_ID)) {
+          const bundle = getBundleForTool(TOOL_ID);
+          return reply.status(409).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[TOOL_ID],
+            featureName: bundle?.name ?? TOOL_ID,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[TOOL_ID]),
+          });
         }
 
         // The HR matting model always takes a 2048x2048 input, so a CPU host short

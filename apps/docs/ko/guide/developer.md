@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter의 로컬 개발 환경 설정, 명령어, 코드 규칙, 새 도구를 추가하는 방법."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 2a0610100adf
+i18n_output_hash: b8f364593d68
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ e2e 테스트가 안정적으로 대상을 지정할 수 있도록 액션 버튼
 
 스크린샷 테스트는 변경된 픽셀을 하나도 허용하지 않으며, 새 도구는 테스트가 렌더링하는 내용을 바꿉니다. 홈 페이지와 카탈로그의 도구 수, 그리드의 새 카드, 그리고 베이스라인이 생길 때까지 `tests/e2e/gui-visual-tools.spec.ts`가 "snapshot doesn't exist"로 실패하는 도구 자체 페이지가 그렇습니다. 야간 시각 비교가 계속 통과하도록 도구와 같은 PR에서 베이스라인을 갱신하세요.
 
-CI는 `linux`(`ubuntu-latest`)와 `darwin`(`macos-latest`) 베이스라인을 모두 생성합니다. 브랜치를 푸시한 다음 해당 브랜치에서 갱신을 실행하세요:
+CI는 `linux`(`ubuntu-24.04`)와 `darwin`(`macos-latest`) 베이스라인을 모두 생성합니다. 브랜치를 푸시한 다음 해당 브랜치에서 갱신을 실행하세요:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

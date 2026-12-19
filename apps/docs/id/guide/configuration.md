@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 0500fb7dadcc
+i18n_output_hash: 03d7ea6367ae
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 | `BASE_PATH` | (kosong) | Path deployment publik, mis. `/snapotter`. Kosong atau `/` melayani di root domain. Diterapkan saat runtime; tidak perlu membangun ulang image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Jumlah maksimum permintaan per menit per IP. Atur ke 0 untuk menonaktifkan rate limiting. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Jumlah maksimum permintaan per menit per IP ke endpoint pengelolaan API key (daftar, buat, cabut). Key yang dipakai untuk panggilan tool tidak terpengaruh. Atur ke `0` untuk tanpa batas. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Jumlah maksimum permintaan batch per menit per IP ke `/api/v1/tools/{section}/{toolId}/batch`. Satu batch memuat banyak file, jadi punya batasnya sendiri. Atur ke `0` untuk tanpa batas. |
 | `CORS_ORIGIN` | (kosong) | Origin yang diizinkan untuk CORS, dipisahkan koma, atau kosong untuk same-origin saja. |
 | `LOG_LEVEL` | `info` | Tingkat detail log. Salah satu dari: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Peer mana yang boleh mengatur IP klien lewat `X-Forwarded-For`. Defaultnya hanya memercayai peer jaringan privat, sehingga reverse proxy di jaringan Docker atau LAN dipercaya dan header palsu dari klien publik tidak. Atur `true` hanya jika proxy yang Anda kendalikan berada di depan pada alamat publik. |
@@ -28,11 +29,13 @@ Semua konfigurasi dilakukan melalui environment variable. Setiap variabel punya 
 
 ### Authentication {#authentication}
 
-Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
+Boolean di bawah hanya menerima `true` dan `false`, kecuali `AUTH_ENABLED`, yang juga menerima `optional`, `sso`. Nilai lain apa pun, `1` atau `yes` atau `on`, gagal validasi dan server keluar sebelum mulai mendengarkan.
 
 | Variable | Default | Description |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali, yang memberi setiap permintaan hak admin, jadi batasi hanya untuk jaringan tepercaya. |
+| `AUTH_ENABLED` | `true` | Wajibkan login. Atur ke `false` untuk berjalan tanpa akun sama sekali. Pengunjung lalu berjalan dengan peran anonim yang dikonfigurasi, defaultnya admin, jadi pertahankan default itu hanya di jaringan tepercaya. Atur ke `optional` agar aplikasi tetap terbuka tanpa login sementara entri login di bilah atas tetap memungkinkan admin masuk dan keluar. Padukan dengan `ANONYMOUS_ROLE` terbatas, seperti user, agar pengunjung anonim tidak dapat mengubah pengaturan instans.  Setel `sso` untuk menonaktifkan login kata sandi lokal dan mengarahkan halaman login langsung ke penyedia OIDC atau SAML yang dikonfigurasi; ini memerlukan `OIDC_ENABLED` atau `SAML_ENABLED` bernilai true, dan variabel akses darurat berbatas waktu di bawah adalah satu-satunya jalan masuk kembali jika penyedia bermasalah. |
+| `SSO_BREAK_GLASS_UNTIL` | (kosong) | Jendela pemulihan untuk `AUTH_ENABLED=sso`. Setel ke stempel waktu ISO 8601 di masa depan dengan zona waktu, misalnya `2026-12-31T18:00:00Z`, agar akun admin dapat masuk dengan kata sandi lokal sampai saat itu di `/login?local=1`. Akun non-admin tetap diblokir. Jendela berakhir sendiri, perlu restart untuk mengubah, dan mencatat peringatan saat boot serta setiap penggunaan, jadi tidak bisa menjadi jalan pintas permanen yang senyap. Biarkan kosong setelah penyedia berfungsi. |
+| `ANONYMOUS_ROLE` | `admin` | Peran yang diterima pengguna anonim sintetis saat autentikasi mati. Default `admin` mempertahankan akses penuh untuk setiap permintaan, perilaku sebelumnya. Peran terbatas seperti `user` dapat menjalankan alat, tetapi tidak dapat mengubah pengaturan instans atau mengelola pengguna. Instans tanpa login adalah satu pengguna bersama, jadi pustaka file bersama, pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, dan pembatalan pekerjaan ditahan. Preferensi tetap satu baris bersama. Siapa pun yang membutuhkan pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, atau pembatalan pekerjaan harus mengaktifkan autentikasi. Peran harus ada dan mempertahankan `tools:use` serta `files:own`, atau pengunjung tidak dapat menjalankan apa pun. |
 | `DEFAULT_USERNAME` | `admin` | Username untuk akun admin awal. Hanya dipakai pada proses pertama. |
 | `DEFAULT_PASSWORD` | `admin` | Password untuk akun admin awal. Ganti setelah login pertama. |
 | `MAX_USERS` | `0` (tanpa batas) | Jumlah maksimum akun pengguna terdaftar. Atur ke 0 untuk tanpa batas. |
@@ -47,7 +50,7 @@ Kedua boolean di bawah hanya menerima `true` dan `false`. Nilai lain apa pun, `1
 | Variable | Default | Description |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` atau `s3`. S3 dan MinIO memerlukan lisensi dengan fitur s3_storage plus variabel `S3_*` di bawah. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur (bersama `REDIS_URL`) untuk mendapatkan mode embedded. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Connection string PostgreSQL, dan koneksi yang melayani setiap permintaan. Pada 2.3.0 dan yang lebih baru, atur `DATABASE_MIGRATION_URL` juga dan ini menjadi role runtime dengan hak istimewa minimum, yang memegang DML pada tabel aplikasi dan tidak ada yang lain. Stack Compose mengarahkannya ke service `postgres`-nya; biarkan tidak diatur agar PostgreSQL di dalam container berjalan; `REDIS_URL` menentukan Redis secara terpisah. Untuk terhubung lewat unix socket, sebutkan direktori socket di `host`, seperti pada `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, lalu mount direktori itu ke dalam container. |
 | `DATABASE_MIGRATION_URL` | (kosong) | Koneksi istimewa, hanya dipakai saat boot untuk menjalankan migrasi dan memberi grant ke role runtime, lalu ditutup sebelum permintaan pertama. Biarkan kosong dan SnapOtter berjalan dengan satu role, dengan `DATABASE_URL` mengerjakan kedua tugas. Lihat [Least-privilege roles](/id/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Connection string Redis (dipakai untuk antrean job BullMQ). Compose mengarahkannya ke service `redis`-nya. Untuk unix socket, gunakan `unix:///run/redis/redis.sock?db=5` (tambahkan `&password=...` jika Redis memerlukannya) dan mount socket ke dalam container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Direktori untuk file sementara selama pemrosesan. Dibersihkan otomatis. Image mengatur `/tmp/workspace`. |
@@ -77,11 +80,11 @@ Hanya dibaca saat `STORAGE_MODE=s3`. Jika salah satu dari tiga yang wajib tidak 
 
 ### Embedded mode {#embedded-mode}
 
-Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
+Jalankan image tanpa `DATABASE_URL` dan tanpa `REDIS_URL` dan ia memulai PostgreSQL 17 dan Redis sendiri di dalam container, terikat ke loopback, dengan semua data di volume `/data`. Setiap service mengikuti variabelnya sendiri: arahkan `DATABASE_URL` ke PostgreSQL terkelola dan biarkan `REDIS_URL` tidak diatur agar hanya Redis yang berjalan di container, atau sebaliknya. Inilah bentuk yang dibutuhkan platform dengan volume SMB, seperti Azure Container Apps, tempat PostgreSQL tidak dapat menaruh direktori datanya tetapi Redis tidak punya batasan itu; boot menolak direktori data di SMB/CIFS dengan error yang menyebut `DATABASE_URL`. Ini mengembalikan pengalaman `docker run` satu perintah untuk quick start, homelab, dan upgrade dari 1.x. Ini adalah jalur kemudahan, bukan deployment produksi: untuk produksi, jalankan stack Compose 3 container dengan PostgreSQL dan Redis terpisah. Embedded mode mengharuskan container berjalan sebagai root dan tidak kompatibel dengan runtime UID sembarang (OpenShift, Kubernetes `runAsNonRoot`); gunakan Compose di sana.
 
 | Variable | Default | Description |
 |---|---|---|
-| `EMBEDDED` | `auto` | Aktif otomatis saat `DATABASE_URL` dan `REDIS_URL` sama-sama tidak diatur. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
+| `EMBEDDED` | `auto` | Menjalankan database di dalam container yang URL-nya tidak diatur: tanpa keduanya, keduanya berjalan, dan dengan satu diatur, service lainnya tetap di sini. Atur ke `0` untuk menonaktifkannya (aplikasi lalu gagal cepat jika tidak ada `DATABASE_URL`/`REDIS_URL` eksternal yang diatur, alih-alih diam-diam memulai database di dalam container). |
 | `REDIS_MAXMEMORY` | `512mb` | Batas memori untuk Redis tertanam (hanya embedded mode). Turunkan pada host dengan memori terbatas seperti Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Port loopback untuk PostgreSQL tertanam (hanya embedded mode). Ubah hanya jika container berbagi jaringan tempat port 5432 sudah dipakai, seperti `--network host`. Nilainya harus berbeda dari `EMBEDDED_REDIS_PORT` dan di atas 1023, karena PostgreSQL berjalan sebagai user tanpa hak istimewa yang tidak dapat melakukan bind ke port istimewa di jaringan host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Sama, untuk Redis tertanam, yang juga berjalan sebagai user tanpa hak istimewa. |
@@ -99,8 +102,13 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (tanpa batas) | Ukuran file maksimum per unggahan dalam megabyte. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
 | `MAX_BATCH_SIZE` | `0` (tanpa batas) | Jumlah file maksimum dalam satu permintaan batch. Atur ke 0 untuk tanpa batas. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Jumlah URL maksimum yang dapat diambil satu permintaan impor URL (`/api/v1/fetch-urls`). Permintaan yang melebihinya mendapat `400` yang menyebutkan batasnya. Atur ke 0 untuk tanpa batas. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Halaman terbesar yang diterima `GET /api/v1/audit-log`. Permintaan di atasnya mendapat `400` yang menyebutkan batasnya. Naikkan untuk ekspor massal, atau atur ke 0 tanpa batas. |
 | `CONCURRENT_JOBS` | `0` (otomatis) | Jumlah job batch yang berjalan paralel. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
 | `MAX_MEGAPIXELS` | `0` (tanpa batas aplikasi) | Resolusi gambar maksimum yang diizinkan dalam megapiksel. Atur ke 0 untuk menghapus batas milik SnapOtter sendiri. Decoder gambar tetap menolak apa pun di atas sekitar 268 MP (16383 x 16383 piksel), sehingga nilai di atas 268 tidak berpengaruh tambahan. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Gambar terbesar, dalam piksel, yang diterima OCR gambar. Unggahan yang lebih besar mendapat `400` sebelum pekerjaan dimasukkan ke antrean, dan pesan galat menyebutkan batas serta dimensi gambar. Atur ke 0 untuk menghapus batas khusus OCR; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Gambar atau masker terbesar, dalam piksel, yang diterima Object Eraser untuk inpainting. Unggahan yang lebih besar mendapat `400` dengan `IMAGE_TOO_LARGE` sebelum pekerjaan dimasukkan ke antrean, dan pekerjaan dalam antrean yang melebihi batas ditolak oleh worker. Atur ke 0 untuk menghapus batas khusus inpainting; decoder gambar tetap menolak apa pun di atas sekitar 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Jumlah maksimum halaman yang dapat dipilih oleh permintaan OCR PDF. Pilihan yang lebih besar akan menerima `400` yang menyebutkan batasnya. Setel ke 0 untuk tanpa batas halaman; batas byte keluaran dan tenggat tugas tetap berlaku. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Input terbesar, dalam megapiksel, yang diterima upscaling AI pada host tanpa GPU. Output hasil upscale juga dibatasi 16 kali nilai ini (64 MP secara default), sehingga faktor skala yang tinggi menurunkan batas input lebih jauh. Gambar yang lebih besar diperkecil agar muat sebelum upscaling; jika itu membuat hasilnya tidak lebih besar dari aslinya, permintaan ditolak. Lanczos melewati batas input tetapi tidak batas output. Atur ke 0 untuk tanpa batas, yang membutuhkan banyak RAM: RealESRGAN selalu membuat buffer 4x secara internal. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (tanpa batas) | Batas dalam GB untuk gabungan ukuran unggahan dan hasil tersimpan di workspace. Setelah terlampaui, unggahan dan permintaan tool mendapat 503 sampai file kedaluwarsa setelah `FILE_MAX_AGE_HOURS`. Atur ke 0 untuk tanpa batas; penyimpanan lokal tetap menolak penulisan dengan 503 saat disk memiliki ruang kosong kurang dari 0,5 GB. Image yang dipublikasikan dikirim dengan `0`; build dari source dimulai di 10. |
 | `MAX_WORKER_THREADS` | `0` (otomatis) | Worker thread maksimum untuk pemrosesan gambar. Atur ke 0 untuk mendeteksi otomatis berdasarkan core CPU yang tersedia. |
@@ -115,17 +123,26 @@ Catatan telemetri: embedded mode mewarisi default analytics dari image seperti k
 | `MAX_PIPELINE_STEPS` | `20` | Jumlah langkah maksimum dalam sebuah pipeline. Atur ke 0 untuk tanpa batas. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Output terbesar yang boleh diminta satu langkah pipeline, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Langkah yang pengaturannya meminta lebih besar ditolak sebelum pipeline berjalan. Atur ke 0 untuk tanpa batas. |
 | `MAX_CANVAS_PIXELS` | `0` (tanpa batas) | Ukuran canvas maksimum dalam piksel untuk gambar output. Atur ke 0 untuk tanpa batas. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Output terbesar yang boleh dihasilkan alat Resize, sebagai lebar kali tinggi dalam piksel (defaultnya 8192 x 8192). Output yang lebih besar mendapat `400` yang menyebut batasnya. Atur ke 0 untuk tanpa batas piksel; batas 16383 per sisi tetap berlaku, jadi 0 berhenti di sekitar 268 MP. Menjalankan pipeline juga memeriksa `MAX_PIPELINE_STEP_PIXELS`, jadi naikkan keduanya saat sebuah langkah meminta lebih. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Lebar kali tinggi maksimum, dalam piksel, yang diterima Pengubahan Ukuran Sadar-Konten sebagai masukan atau keluaran (25 MP secara default). Masukan atau target yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Seam carving jauh lebih mahal daripada pengubahan ukuran biasa, jadi nilai ini lebih rendah dari `MAX_RESIZE_OUTPUT_PIXELS`. Setel ke 0 untuk tanpa batas piksel; batas 16383 per sisi dan batas pembesaran 2x tetap berlaku. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Detik yang ditambahkan ke batas waktu Pengubahan Ukuran Sadar-Konten untuk setiap megapiksel sumber, dengan lantai 120 s. Pesan batas waktu menyebutkan megapiksel gambar, anggaran yang dihasilkan, dan setelan ini. Setel ke 0 untuk tanpa batas waktu per gambar; tenggat tugas panjang (`JOB_TIMEOUT_LONG_S`) tetap berlaku. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG terbesar yang diterima sebelum disanitasi, dalam megabyte. `0` berperilaku berbeda di sini dibanding baris-baris di sekitarnya. Nilai itu menghapus batas ukuran pra-parse sepenuhnya, bukan menaikkannya, jadi biarkan yang satu ini tetap diatur. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Gambar tanda air terbesar yang diterima Watermark Image, dalam kilobyte. File yang lebih besar mendapat `400` yang menyebut ukurannya dan batasnya. Setel ke 0 untuk tanpa batas. |
+| `MAX_SPLIT_GRID` | `100` | Jumlah kolom atau baris terbesar yang diterima Image Split pada tiap sumbu. Kisi yang lebih besar mendapat `400` yang menyebut batasnya. Satu permintaan tetap dibatasi 400 ubin berapa pun nilainya. Setel ke 0 untuk tanpa batas sumbu. |
 | `MAX_PDF_PAGES` | `0` (tanpa batas) | Jumlah halaman PDF maksimum untuk konversi PDF-ke-gambar. Atur ke 0 untuk tanpa batas. |
 | `MAX_VIDEO_DURATION_S` | `0` (tanpa batas) | Video terpanjang yang diterima tool video, dalam detik. File yang lebih panjang ditolak sebelum diproses, dengan durasi dan batasnya di dalam pesan error. Atur ke 0 untuk tanpa batas. |
 | `MAX_AUDIO_DURATION_S` | `0` (tanpa batas) | Sama, untuk tool audio. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (tanpa batas) | Bitrate keseluruhan tertinggi yang diterima tool video, dalam kilobit per detik. Atur ke 0 untuk tanpa batas. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Klip terpanjang yang diterima Reverse Video, dalam detik. Filter reverse menampung seluruh klip sebelum menulis frame, jadi unggahan panjang memakai memori jauh melebihi ukurannya. Klip yang lebih panjang mendapat `400` yang menyebut durasi klip dan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus reverse; `MAX_VIDEO_DURATION_S` dan tenggat job tetap berlaku. |
 | `PREVIEW_TIMEOUT_S` | `300` | Batas waktu untuk meng-encode satu klip pratinjau di browser dari file video atau audio, dalam detik. Pratinjau dokumen memakai `LIBREOFFICE_TIMEOUT_S`. Atur ke 0 untuk tanpa batas. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Batas waktu untuk satu konversi LibreOffice (Word, Excel, dan PowerPoint ke PDF, konverter dokumen, dan pratinjau dokumen), dalam detik. Atur ke `0` untuk tanpa batas. |
+| `GS_TIMEOUT_S` | `120` | Batas waktu untuk satu proses Ghostscript saat mengonversi PDF di Grayscale PDF, PDF/A Convert, dan Compress PDF, dalam detik. Atur ke `0` untuk tanpa batas. Batas waktu tugas juga berlaku (`JOB_TIMEOUT_FAST_S` untuk Grayscale PDF dan PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Jumlah frame terbanyak yang diterima Remove GIF Background dalam satu animasi. Animasi yang lebih panjang mendapat `400` yang menyebutkan jumlah frame. Atur ke 0 untuk tanpa batas frame; anggaran piksel terpisah tetap berlaku. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (nonaktif) | Batas address space, dalam megabyte, untuk setiap proses pembantu berikut: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc, dan pdfcpu di engine media dan dokumen, ditambah, untuk gambar, exiftool, decoder dan encoder HEIF, JPEG XL, dan JPEG 2000, decoder RAW, dan decoder fallback ffmpeg. ImageMagick tidak dibatasi, karena sudah punya batas memorinya sendiri, begitu pula sidecar AI. Proses yang melampaui batas dihentikan, alih-alih mendorong seluruh container ke out-of-memory killer. Ini membatasi memori virtual, bukan memori resident, jadi atur jauh di atas yang sebenarnya dipakai sebuah proses. Encoder JPEG XL membutuhkan paling banyak: gambar 24 MP membutuhkan sekitar 1,8 GB dan gagal pada 1 GB, dan menambah thread atau CPU tidak banyak mengubahnya. Selama batas ini diatur, encoder HEIF dibatasi pada dua worker thread, yang menurunkan encode 24 MP menjadi sekitar 0,8 GB dengan konsekuensi encode yang lebih lambat. Mulailah dari `2048` dan turunkan hanya setelah menguji file terbesar Anda. Atur ke 0 untuk menonaktifkannya dan mengandalkan batas memori container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Field `settings` terbesar yang boleh dibawa permintaan tool, dalam kilobyte, dihitung dalam byte UTF-8. Permintaan yang melebihi batas mendapat `400`. Atur ke 0 untuk tanpa batas. Setting tool yang sebenarnya jauh lebih kecil dari 64 KB, jadi naikkan ini hanya jika klien mengirim setting yang luar biasa besar. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | File subtitle terbesar (`.srt`, `.vtt`, `.ass`) yang diterima Burn Subtitles dan Embed Subtitles, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan ukuran file dan batasnya. Atur ke 0 untuk tanpa batas. File subtitle film berdurasi penuh biasanya jauh di bawah 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Input terbesar yang diterima oleh YAML ke JSON, JSON ke YAML, dan XML ke CSV, dalam megabyte. File yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas khusus konversi; batas unggah bersama (`MAX_UPLOAD_SIZE_MB`) tetap berlaku. |
+| `MAX_CHART_DATA_POINTS` | `100` | Jumlah maksimum titik data yang digambar Chart Maker dari satu input CSV atau JSON. Input yang lebih besar mendapat `400` yang menyebutkan batas yang dikonfigurasi. Atur ke 0 untuk tanpa batas; SVG membesar seiring jumlah titik, jadi naikkan hanya sejauh server Anda dapat membuat PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Nilai terpanjang yang ditulis Edit Metadata ke satu tag (artist, description, keywords, dan seterusnya), dalam karakter. Nilai yang lebih panjang mendapat `400` yang menyebutkan tag dan batasnya. Atur ke 0 untuk tanpa batas. Naikkan jika Anda menyimpan caption atau deskripsi panjang. Nilai tag juga harus muat dalam `MAX_SETTINGS_PAYLOAD_KB` dan batas per argumen sistem operasi (128 KB di Linux). |
 
 ### Alat AI {#ai-tools}
@@ -142,6 +159,48 @@ Variabel ini dibaca oleh Python sidecar. Atur di environment container (atau di 
 | `SD15_INPAINT_PROMPT` | (kosong) | Teks yang menjelaskan apa yang dilukis ke area yang dihapus. Dibiarkan kosong paling baik untuk penghapusan, karena model lalu melanjutkan area sekitarnya. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Teks yang menjelaskan apa yang harus dijauhkan dari area yang dihapus. Default mengarahkan model agar tidak melukis objek baru di celah itu. |
 | `SD15_INPAINT_SEED` | `0` | Seed acak. Seed tetap membuat gambar dan mask yang sama terhapus dengan cara yang sama setiap kali. Ubah untuk mendapatkan hasil berbeda. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Menginstal bundel fitur AI ini saat boot, tanpa login admin. Setel `all` atau daftar id yang dipisahkan koma dari [tabel bundel](/id/api/ai#feature-bundles). Id yang tidak dikenal menghentikan boot, dan bundel yang sudah terinstal dilewati pada boot berikutnya. Untuk instalasi sekali jalan di server yang berjalan, jalankan `snapotter-features preload --bundles all` di dalam kontainer. |
+
+### Worker AI jarak jauh {#remote-ai-worker}
+
+Server kecil, seperti NAS atau mini PC, dapat menyerahkan inferensi AI ke mesin terpisah yang memiliki GPU. Mesin itu menjalankan image SnapOtter sebagai worker AI: ia menyajikan alat AI melalui HTTP dan menyimpan model yang dimuat di memori di antara permintaan. Ia tidak menjalankan antarmuka web, Postgres, maupun Redis. File hanya meninggalkan server SnapOtter Anda selama sebuah job berlangsung dan dihapus di worker sebelum hasilnya dikirim kembali. Alat dokumen selalu berjalan di server SnapOtter itu sendiri. OCR akurat juga berjalan di worker jika worker memiliki runtime OCR akurat sendiri yang terpasang untuk versi SnapOtter yang sama.
+
+Atur variabel ini di server SnapOtter yang mengirim job ke worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `AI_REMOTE_URL` | (kosong) | Alamat worker AI, misalnya `http://gpu-box.lan:13590`. Kosong menjalankan semua alat AI di server ini. Hanya URL http dan https tanpa kredensial, query string, atau fragmen yang diterima. Alat AI yang bundle-nya terpasang di worker tampil sebagai terpasang di sini, sehingga bundle tidak perlu dipasang juga di server ini. |
+| `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang dikirim ke worker bersama setiap permintaan. Wajib bila `AI_REMOTE_URL` mengarah ke alamat selain alamat loopback. Gunakan nilai yang sama dengan worker, misalnya dari `openssl rand -hex 32`. Juga diterima sebagai `AI_REMOTE_TOKEN_FILE` untuk secret Docker dan Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Berapa lama, dalam milidetik, menunggu worker menerima koneksi sebelum melewatinya untuk job tersebut. Nilai default memberi waktu bagi worker yang bangun dari mode tidur melalui Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Apa yang terjadi bila worker tidak menjawab tepat waktu. `local` menjalankan job di server ini jika bundle-nya terpasang di sini. `none` menggagalkan job dengan galat 503. Dengan kedua pengaturan, job yang bundle-nya hanya terpasang di worker akan gagal selama worker tidak dapat dijangkau. |
+
+Atur variabel ini di worker:
+
+| Variable | Default | Description |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (kosong) | Atur ke `ai-worker` untuk memulai container sebagai worker AI, bukan aplikasi SnapOtter. Worker melewati penyiapan database, tetap menerapkan `PUID` dan `PGID`, menyiapkan lingkungan AI, lalu memulai server worker. Nilai lain apa pun menghentikan container dengan galat. |
+| `AI_REMOTE_TOKEN` | (kosong) | Rahasia bersama yang sama seperti di server SnapOtter. Worker menolak mulai tanpanya, karena ia mendengarkan di semua antarmuka jaringan. |
+| `AI_REMOTE_PORT` | `13590` | Port tempat worker mendengarkan. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Alamat tempat worker mendengarkan di dalam container. Atur `127.0.0.1` agar hanya menerima koneksi dari mesin yang sama, yang juga menghapus kewajiban token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Ukuran permintaan terbesar, dalam byte, yang diterima worker, termasuk file masukan. Permintaan yang lebih besar mendapat galat 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Jumlah permintaan Accurate OCR yang boleh menunggu di belakang permintaan yang sedang berjalan di worker. Melebihi ini, worker menjawab `503` sebelum menyimpan unggahan dan server beralih ke runtime sendiri saat `AI_REMOTE_FALLBACK` mengizinkan. Atur ke 0 agar antrean tanpa batas. |
+| `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena runtime OCR akurat memiliki penginstal sendiri yang tidak dijalankan oleh pengaturan ini. |
+
+Untuk memulai worker di mesin dengan GPU NVIDIA, unduh `docker/docker-compose-ai-worker.yml` dari rilis yang Anda jalankan, isi `AI_REMOTE_TOKEN` dan `AI_PRELOAD_BUNDLES` di file `.env` di sebelahnya, lalu mulai dengan `docker compose -f docker-compose-ai-worker.yml up -d`. Setelah itu atur `AI_REMOTE_URL` dan `AI_REMOTE_TOKEN` yang sama di server SnapOtter Anda, lalu mulai ulang server tersebut. Worker menjawab `GET /livez` tanpa token, dan itulah yang dipakai pemeriksaan kesehatannya.
+
+**OCR akurat di worker.** `AI_PRELOAD_BUNDLES` worker melewati `ocr`, karena paket akurat memiliki penginstal bertanda tangan sendiri. Pasang sekali dengan image SnapOtter pada rilis yang sama dengan worker, pada volume data worker, saat worker dihentikan:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Kontainer sekali pakai menjalankan aplikasi normal dengan basis data bawaannya selama penginstal bekerja, dan paket tetap tersimpan di volume data bersama. Jalankan worker lagi setelah instalasi selesai; `/v1/capabilities` kemudian melaporkan `ocrRuntime.available: true`. Runtime terkait dengan versi SnapOtter, jadi ulangi langkah ini setelah meningkatkan worker.
+
+Worker menggunakan HTTP tanpa enkripsi. Simpan di jaringan tepercaya atau VPN, atau pasang reverse proxy dengan TLS di depannya, dan jangan pernah membuka port-nya ke internet.
+
+**Wake-on-LAN.** Worker yang tidur di antara job dapat dibangunkan oleh permintaan pertama. Aktifkan Wake-on-LAN di firmware dan sistem operasi worker, lalu biarkan router atau utilitas kecil mengirim magic packet saat ada lalu lintas ke alamat worker. SnapOtter menunggu jawaban worker hingga `AI_REMOTE_CONNECT_TIMEOUT_MS`. Naikkan nilainya bila mesin Anda butuh waktu lebih lama untuk bangun, dan biarkan `AI_REMOTE_FALLBACK` tetap `local` bila job harus tetap berjalan saat worker tidur atau mati.
 
 ### Engines {#engines}
 
@@ -156,6 +215,8 @@ SnapOtter mencari setiap binary pemrosesan di `$PATH` di dalam container, jadi v
 | `PDFCPU_PATH` | (kosong) | Path ke `pdfcpu`, dipakai oleh beberapa tool PDF. |
 | `GS_PATH` | (kosong) | Path ke `gs` milik Ghostscript, dipakai oleh tool PDF dan OCR PDF. |
 | `PANDOC_PATH` | (kosong) | Path ke `pandoc`, dipakai oleh konversi dokumen. |
+| `TESSERACT_PATH` | (kosong) | Path ke `tesseract`, dipakai oleh alat OCR dan OCR PDF. |
+| `CAIRE_PATH` | (kosong) | Path ke `caire`, dipakai oleh pengubahan ukuran sadar konten. |
 | `SNAPOTTER_FONT_FILE` | (kosong) | File font untuk teks yang digambar ke video (burn subtitle, watermark video). Kosong memakai font pertama yang ditemukan image. |
 | `SNAPOTTER_FONT_FAMILY` | (kosong) | Nama family dari `SNAPOTTER_FONT_FILE`. Kosong berarti `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (kosong) | Keluarga encoder video hardware, `nvenc` atau `vaapi`. Kosong berarti encode dengan software. |
@@ -186,13 +247,15 @@ File Compose yang dipublikasikan meneruskan semuanya dari `.env`, jadi mengaturn
 | `DEFAULT_THEME` | `light` | Tema default untuk sesi baru. `light`, `dark`, atau `system`. |
 | `DEFAULT_LOCALE` | `en` | Bahasa antarmuka default. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Tata letak tool default. `sidebar` atau `fullscreen`. |
+| `DISABLED_TOOLS` | (kosong) | ID alat yang dipisahkan koma untuk disembunyikan saat boot pertama, misalnya `resize,crop,convert`. Hanya menetapkan nilai Pengaturan > Alat saat boot pertama, jadi perubahan Administrator di kemudian hari tetap menang; kosong tidak menonaktifkan apa pun. ID yang tidak dikenal diabaikan dengan peringatan saat startup. Menonaktifkan alat dasar juga menonaktifkan preset konversi dan kompresinya. |
+| `DISABLE_AI_TOOLS` | `false` | Atur ke `true` untuk menyembunyikan setiap alat AI dari kisi dan pencarian, menolak rute API-nya, dan melewatinya di pipeline serta eksekusi batch. Dibaca saat startup, jadi mulai ulang setelah mengubahnya. Pengaturan > Fitur AI berhenti menawarkan pemasangan selama aktif; administrator tidak dapat menimpanya dari Pengaturan > Alat. |
 
 ### Docker permissions {#docker-permissions}
 
 | Variable | Default | Description |
 |---|---|---|
-| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Jalankan proses container sebagai UID ini. Atur agar sesuai dengan user host Anda untuk bind mount (`id -u`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
+| `PGID` | `999` | Jalankan proses container sebagai GID ini. Atur agar sesuai dengan grup host Anda untuk bind mount (`id -g`). Memerlukan root filesystem yang dapat ditulis; lihat [panduan keamanan](/id/guide/security#why-read-only-is-not-set). Jika ID tidak dapat diterapkan, container berhenti dengan error alih-alih dimulai sebagai 999. |
 
 ## Docker example {#docker-example}
 

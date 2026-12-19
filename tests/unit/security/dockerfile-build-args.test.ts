@@ -55,6 +55,21 @@ describe("Dockerfile build args", () => {
     }
   });
 
+  it("runs both runtime arches, and the libraries copied into them, on Ubuntu 24.04", () => {
+    // arm64 on Debian 12 was the sole source of every unfixed HIGH the release
+    // gate allowed (IMG-20260726-005, #4279). A builder stage on bookworm is
+    // fine; a runtime or ABI-matched library base going back to Debian is not.
+    const fromLine = (stage: string) =>
+      dockerfile.split(/\r?\n/).find((line) => new RegExp(`\\sAS\\s+${stage}$`).test(line)) ?? "";
+    for (const stage of ["base-linux-arm64", "libheif-base-arm64", "libheif-base-amd64"]) {
+      expect(fromLine(stage), stage).toMatch(/^FROM ubuntu:24\.04@sha256:[a-f0-9]{64} AS /);
+    }
+    expect(fromLine("base-linux-amd64")).toMatch(/^FROM nvidia\/cuda:[^ ]+-ubuntu24\.04@sha256:/);
+    // Neither base has Node, so the production stage must copy it in for both.
+    const production = stageBody("production");
+    expect(production).toContain("COPY --from=node-bins /usr/local/bin/node /usr/local/bin/");
+  });
+
   it("builds every Node stage on the patched 22.23.4 release (CVE-2026-111497)", () => {
     for (const [name, source] of [
       ["Dockerfile", dockerfile],
@@ -145,8 +160,8 @@ describe("Dockerfile build args", () => {
       expect(source, `${name} must pin libheif bytes`).toContain(
         "d0c02b4b0e978f34a1974b6f3eea7975a537bf7a9195ffeea38e7242ff316fdd",
       );
-      // libde265 is built from source too: Debian 12's 1.0.11 is the decoder a
-      // .heic upload actually reaches, and it carries twelve unfixed advisories.
+      // libde265 is built from source too: it is the decoder a .heic upload
+      // actually reaches, and the distro 1.0.x lines carry unfixed advisories.
       expect(source, `${name} must pin libde265 bytes`).toContain(
         "554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905",
       );
@@ -175,9 +190,10 @@ describe("Dockerfile build args", () => {
   });
 
   it("decodes camera RAW with the source-built LibRaw, never the distro package", () => {
-    // Debian 12's libraw 0.20.2 carries unfixed arbitrary-code-execution CVEs
-    // and dcraw_emu runs on user-supplied uploads, so the distro package must
-    // not be installed and /usr/local/bin must win the PATH lookup.
+    // The distro libraw (0.20 on Debian 12, 0.21 on Ubuntu 24.04) predates the
+    // upstream fix for arbitrary-code-execution CVEs and dcraw_emu runs on
+    // user-supplied uploads, so the distro package must not be installed and
+    // /usr/local/bin must win the PATH lookup.
     expect(stageBody("libraw-builder")).toContain("LibRaw-${LIBRAW_VERSION}.tar.gz");
 
     const production = stageBody("production");
@@ -221,14 +237,35 @@ describe("Dockerfile build args", () => {
     );
   });
 
-  it("keeps the amd64 CUDA base on the cu126 runtime family", () => {
+  it("keeps the amd64 CUDA base on the cu128 runtime family for Blackwell", () => {
     const baseLine = dockerfile
       .split(/\r?\n/)
       .find((line) => line.includes(" AS base-linux-amd64"));
 
-    expect(baseLine).toContain("nvidia/cuda:12.6.");
+    // CUDA 12.8 is the first toolkit with sm_120 kernels and matches the
+    // cu128 torch/torchvision pins in docker/feature-manifest.json. CUDA 12.9
+    // raises the driver floor to R575, which strands common 570.x hosts.
+    expect(baseLine).toContain("nvidia/cuda:12.8.");
     expect(baseLine).toContain("cudnn-runtime-ubuntu24.04");
     expect(baseLine).not.toContain("nvidia/cuda:12.9.");
+  });
+
+  it("never asks apt to upgrade a held libcublas-12-8 from the CUDA base (#6553)", () => {
+    const production = stageBody("production");
+
+    // The 12.8 CUDA base ships libcublas-12-8 and marks it held. NVIDIA's apt
+    // repo carries a newer build, so an unconditional install asks apt to
+    // change a held package and fails the amd64 build. Keep the base's copy
+    // (the hold matches its CUDA 12.8.1 libraries) and only install when absent.
+    expect(production).not.toContain("--allow-change-held-packages");
+    const install = production.match(
+      /&& if ([^;]*\blibcublas-12-8\b[^;]*); then \\\n\s+apt-get install -y --no-install-recommends libcublas-12-8;/,
+    );
+    const condition = install?.[1]?.trim() ?? "";
+    expect(condition, "libcublas-12-8 install must require the package to be missing").toMatch(
+      /^!\s*dpkg -s libcublas-12-8\b[\s\S]*&&\s*apt-cache show libcublas-12-8\b/,
+    );
+    expect(condition, "an || fallback would bypass the missing-package guard").not.toContain("||");
   });
 
   it("avoids secret-scanner build arg names for public PostHog browser config", () => {
@@ -274,7 +311,7 @@ describe("Dockerfile build args", () => {
   it("pins the Python venv setuptools package to the fixed CVE version", () => {
     const production = stageBody("production");
 
-    expect(production).toContain('"setuptools==78.1.1"');
+    expect(production).toContain('"setuptools==83.0.0"');
     expect(production).toContain('"wheel==0.47.0"');
     expect(production).toContain('"jaraco.context==6.1.0"');
     expect(production).toContain("setuptools/_vendor/wheel-*.dist-info");
@@ -287,9 +324,9 @@ describe("Dockerfile build args", () => {
 
     expect(production).toContain("corepack disable pnpm");
     expect(production).not.toContain('CMD ["pnpm"');
-    expect(production).toContain('CMD ["./node_modules/.bin/tsx"');
+    expect(production).toContain('CMD ["node", "--conditions=snapotter-prod"');
     expect(snapotterRun).not.toContain("pnpm");
-    expect(snapotterRun).toContain("exec s6-setuidgid snapotter ./node_modules/.bin/tsx");
+    expect(snapotterRun).toContain("exec s6-setuidgid snapotter node --conditions=snapotter-prod");
   });
 
   it("removes build-time Node package managers from the production runtime", () => {
@@ -369,6 +406,25 @@ describe("Dockerfile build args", () => {
     expect(dockerfile, "Dockerfile must chmod +x snapotter/finish").toContain(
       "/etc/s6-overlay/s6-rc.d/snapotter/finish",
     );
+  });
+
+  it("ships the unattended bundle preload CLI with the embedded database URLs (#1048)", () => {
+    expect(dockerfile).toContain(
+      "COPY docker/snapotter-features /usr/local/bin/snapotter-features",
+    );
+    expect(dockerfile).toContain("chmod +x /usr/local/bin/snapotter-features");
+
+    const dest = dockerfile.match(/^COPY docker\/embedded-lib\.sh (\S+)$/m)?.[1];
+    expect(dest).toBeDefined();
+    const features = readFileSync(resolve(root, "docker/snapotter-features"), "utf8");
+    // Same `docker exec` problem the recovery CLI has: the queue writes job
+    // rows, so it needs the embedded database URL the entrypoint exported.
+    expect(features).toContain(`. ${dest}`);
+    expect(features).toMatch(/decide_run_mode/);
+    expect(features).toContain(
+      "cd /app/apps/api && exec node --conditions=snapotter-prod --enable-source-maps",
+    );
+    expect(features).toContain('dist/scripts/preload-features.js "$@"');
   });
 
   it("gives snapotter-admin the embedded database URLs the entrypoint exports", () => {
@@ -455,7 +511,9 @@ describe("Dockerfile build args", () => {
       ["docker-compose.yml", composeCpu],
       ["docker-compose-gpu.yml", composeGpu],
     ] as const) {
-      const fallback = compose.match(/RATE_LIMIT_PER_MIN:-(\d+)/);
+      // Anchored to a live list item: BATCH_RATE_LIMIT_PER_MIN also ends in
+      // RATE_LIMIT_PER_MIN, and an unanchored match read its fallback instead.
+      const fallback = compose.match(/^\s*- RATE_LIMIT_PER_MIN=\$\{RATE_LIMIT_PER_MIN:-(\d+)\}/m);
       expect(fallback, `${name} should set a RATE_LIMIT_PER_MIN fallback`).not.toBeNull();
       expect(Number(fallback?.[1])).toBeGreaterThanOrEqual(dockerfileDefault);
     }
@@ -476,6 +534,76 @@ describe("Dockerfile build args", () => {
       expect(line, `${name} pg_isready must target POSTGRES_DB with -d`).toContain(
         "-d ${POSTGRES_DB",
       );
+    }
+  });
+
+  it("pre-compiles workspace packages and runs production Node with snapotter-prod exports", () => {
+    const workspacePackages = [
+      "packages/shared",
+      "packages/ai",
+      "packages/doc-engine",
+      "packages/enterprise",
+      "packages/image-engine",
+      "packages/media-engine",
+    ];
+
+    for (const pkgDir of workspacePackages) {
+      const pkg = JSON.parse(readFileSync(resolve(root, pkgDir, "package.json"), "utf8")) as {
+        scripts?: Record<string, string>;
+        exports?: Record<string, Record<string, string>>;
+      };
+      expect(pkg.scripts?.build, `${pkgDir} must define build: tsc`).toBe("tsc");
+      expect(pkg.exports?.["."]?.["snapotter-prod"], `${pkgDir} root prod export`).toBe(
+        "./dist/index.js",
+      );
+      expect(pkg.exports?.["."]?.default, `${pkgDir} root dev export`).toBe("./src/index.ts");
+    }
+
+    const apiPkg = JSON.parse(readFileSync(resolve(root, "apps/api/package.json"), "utf8")) as {
+      scripts?: Record<string, string>;
+    };
+    expect(apiPkg.scripts?.build).toContain("bundle-api.mjs");
+
+    const builder = stageBody("builder");
+    expect(builder).toContain("pnpm --filter @snapotter/api... build");
+    const builderInstallIdx = builder.indexOf("pnpm install --frozen-lockfile");
+    const builderApiBuildIdx = builder.indexOf("pnpm --filter @snapotter/api... build");
+    expect(builderInstallIdx).toBeGreaterThan(0);
+    expect(builderApiBuildIdx).toBeGreaterThan(builderInstallIdx);
+    for (const dir of ["apps/api", ...workspacePackages]) {
+      expect(
+        builder.slice(0, builderInstallIdx),
+        `builder must copy ${dir}/package.json before pnpm install`,
+      ).toContain(`${dir}/package.json`);
+      expect(
+        builder.slice(0, builderApiBuildIdx),
+        `builder must copy ${dir}/src before compiling @snapotter/api...`,
+      ).toContain(`COPY ${dir}/src ./${dir}/src`);
+    }
+    expect(builder.slice(0, builderApiBuildIdx)).toContain(
+      "COPY scripts/bundle-api.mjs ./scripts/",
+    );
+
+    const production = stageBody("production");
+    for (const dir of ["apps/api", ...workspacePackages]) {
+      expect(production, `production stage must copy ${dir}/dist`).toContain(
+        `COPY --from=builder /app/${dir}/dist ./${dir}/dist`,
+      );
+    }
+    expect(production).toContain('"--conditions=snapotter-prod"');
+    expect(production).toContain('"dist/index.js"');
+
+    const adminScript = readFileSync(resolve(root, "docker/snapotter-admin"), "utf8");
+    const featuresScript = readFileSync(resolve(root, "docker/snapotter-features"), "utf8");
+    for (const [name, content] of [
+      ["s6/snapotter/run", snapotterRun],
+      ["snapotter-admin", adminScript],
+      ["snapotter-features", featuresScript],
+    ] as const) {
+      expect(content, `${name} should use compiled Node runtime`).toContain(
+        "--conditions=snapotter-prod",
+      );
+      expect(content, `${name} should not boot via tsx`).not.toContain("./node_modules/.bin/tsx");
     }
   });
 });

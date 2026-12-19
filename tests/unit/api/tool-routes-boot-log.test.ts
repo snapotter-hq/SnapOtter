@@ -1,9 +1,12 @@
-import { apiToolPath, CONVERSION_PRESETS, TOOLS } from "@snapotter/shared";
+import { apiToolPath, CONVERSION_PRESETS, PYTHON_SIDECAR_TOOLS, TOOLS } from "@snapotter/shared";
 import { eq } from "drizzle-orm";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
+import { ensureDefaultSettings } from "../../../apps/api/src/lib/settings-helpers.js";
+import { getToolConfig } from "../../../apps/api/src/routes/tool-factory.js";
 import { registerToolRoutes } from "../../../apps/api/src/routes/tools/index.js";
 
 describe("tool routes boot log", () => {
@@ -140,6 +143,71 @@ describe("tool routes boot log", () => {
     expect(Number(validBootLine?.match(/(\d+) skipped/)?.[1])).toBe(experimentalCount + 1);
   });
 
+  describe("DISABLED_TOOLS env seeding (#123)", () => {
+    it("disables the seeded tool through the normal registry path", async () => {
+      const original = env.DISABLED_TOOLS;
+      env.DISABLED_TOOLS = ["resize"];
+      try {
+        await ensureDefaultSettings();
+
+        const app = Fastify({ logger: true });
+        await registerToolRoutes(app);
+        await app.ready();
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("resize") })).toBe(false);
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("crop") })).toBe(true);
+        await app.close();
+      } finally {
+        env.DISABLED_TOOLS = original;
+      }
+    });
+
+    it("does not override a disabledTools row an admin already has", async () => {
+      const original = env.DISABLED_TOOLS;
+      env.DISABLED_TOOLS = ["resize"];
+      try {
+        await db
+          .insert(schema.settings)
+          .values({ key: "disabledTools", value: JSON.stringify(["crop"]) })
+          .onConflictDoUpdate({
+            target: schema.settings.key,
+            set: { value: JSON.stringify(["crop"]), updatedAt: new Date() },
+          });
+        await ensureDefaultSettings();
+
+        const app = Fastify({ logger: true });
+        await registerToolRoutes(app);
+        await app.ready();
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("resize") })).toBe(true);
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("crop") })).toBe(false);
+        await app.close();
+      } finally {
+        env.DISABLED_TOOLS = original;
+      }
+    });
+  });
+
+  describe("DISABLE_AI_TOOLS (#6090)", () => {
+    it("skips every Python sidecar tool's route and pipeline config", async () => {
+      const original = env.DISABLE_AI_TOOLS;
+      env.DISABLE_AI_TOOLS = true;
+      try {
+        const app = Fastify({ logger: true });
+        await registerToolRoutes(app);
+        await app.ready();
+
+        for (const toolId of PYTHON_SIDECAR_TOOLS) {
+          expect(app.hasRoute({ method: "POST", url: apiToolPath(toolId) }), toolId).toBe(false);
+          expect(getToolConfig(toolId), toolId).toBeUndefined();
+        }
+        expect(app.hasRoute({ method: "POST", url: apiToolPath("resize") })).toBe(true);
+        expect(getToolConfig("resize")).toBeDefined();
+        await app.close();
+      } finally {
+        env.DISABLE_AI_TOOLS = original;
+      }
+    });
+  });
+
   describe("disabledTools covers conversion presets (#4288)", () => {
     async function bootWithDisabled(ids: string[]) {
       const value = JSON.stringify(ids);
@@ -156,7 +224,7 @@ describe("tool routes boot log", () => {
       return app;
     }
 
-    const hasRoute = (app: ReturnType<typeof Fastify>, id: string) =>
+    const hasRoute = (app: FastifyInstance, id: string) =>
       app.hasRoute({ method: "POST", url: apiToolPath(id) });
 
     it("registers every preset route when nothing is disabled", async () => {

@@ -13,15 +13,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Counts toBuffer() calls made through the engine's own `import sharp`. The
 // test's `require("sharp")` below resolves image-engine's own install, a
 // different copy from the one the engine imports, so its calls don't count.
-const encodes = vi.hoisted(() => ({ n: 0 }));
+// `animated` counts only encodes opened with { animated: true }, so a
+// single-frame WebP search probe doesn't look like a full animated encode.
+const encodes = vi.hoisted(() => ({ n: 0, animated: 0 }));
 vi.mock("sharp", async (importOriginal) => {
   type Instance = { toBuffer: (...args: unknown[]) => unknown };
   const real = ((await importOriginal()) as { default: (...args: unknown[]) => Instance }).default;
   const counted = (...args: unknown[]) => {
     const instance = real(...args);
+    const isAnimated = (args[1] as { animated?: boolean } | undefined)?.animated === true;
     const toBuffer = instance.toBuffer.bind(instance);
     instance.toBuffer = (...a: unknown[]) => {
       encodes.n++;
+      if (isAnimated) encodes.animated++;
       return toBuffer(...a);
     };
     return instance;
@@ -59,8 +63,22 @@ async function noisyGif(size: number, frames: number): Promise<Buffer> {
     .toBuffer();
 }
 
+/** The most aggressive GIF palette settings, used to find a real size floor. */
+async function aggressiveGif(gif: Buffer): Promise<Buffer> {
+  return sharp(gif, { animated: true })
+    .gif({
+      reuse: false,
+      colours: 2,
+      dither: 0,
+      interFrameMaxError: 32,
+      interPaletteMaxError: 128,
+    })
+    .toBuffer();
+}
+
 beforeEach(() => {
   encodes.n = 0;
+  encodes.animated = 0;
 });
 
 describe("GIF target-size compression (#1183)", () => {
@@ -72,7 +90,7 @@ describe("GIF target-size compression (#1183)", () => {
     expect(low.equals(high)).toBe(true);
   });
 
-  it("encodes once per size step instead of searching quality", async () => {
+  it("probes the palette floor once per size step instead of searching quality", async () => {
     const gif = await noisyGif(64, 3);
 
     await expect(
@@ -83,9 +101,11 @@ describe("GIF target-size compression (#1183)", () => {
       }),
     ).rejects.toBeInstanceOf(ToolInputError);
 
-    // 1 full-size try plus at most 8 downscale steps.
+    // Richest and most aggressive presets at full size, then the most
+    // aggressive preset at each of the 8 downscale steps. A reachable step
+    // costs a few more encodes to pick the richest palette that fits.
     expect(encodes.n).toBeGreaterThan(0);
-    expect(encodes.n).toBeLessThanOrEqual(9);
+    expect(encodes.n).toBeLessThanOrEqual(10);
   });
 
   it("applies to a still GIF too", async () => {
@@ -96,7 +116,7 @@ describe("GIF target-size compression (#1183)", () => {
     ).rejects.toBeInstanceOf(ToolInputError);
 
     expect(encodes.n).toBeGreaterThan(0);
-    expect(encodes.n).toBeLessThanOrEqual(9);
+    expect(encodes.n).toBeLessThanOrEqual(10);
   });
 
   it("still reports no resize when the full-size GIF already fits", async () => {
@@ -116,9 +136,37 @@ describe("GIF target-size compression (#1183)", () => {
     expect((await sharp(out).metadata()).pages).toBe(3);
   });
 
-  it("still downscales a GIF that doesn't fit, keeping every frame", async () => {
+  it("uses GIF's palette levers at full size instead of scaling down (#1380)", async () => {
     const gif = await noisyGif(64, 3);
-    const target = Math.round(gif.length / 3);
+    const fullSize = await sharp(gif, { animated: true }).gif({ reuse: false }).toBuffer();
+    const paletteFloor = await aggressiveGif(gif);
+    expect(paletteFloor.length).toBeLessThan(fullSize.length);
+
+    // Reachable with a reduced palette, not with the richest one, so the old
+    // code had no choice but to shrink the image.
+    const target = Math.floor((fullSize.length + paletteFloor.length) / 2);
+
+    const result = await compressDetailed(sharp(gif, { animated: true }), {
+      targetSizeBytes: target,
+      format: "gif",
+      animated: true,
+    });
+
+    expect(result.resizedTo).toBeUndefined();
+    const out = result.buffer as Buffer;
+    expect(out.length).toBeLessThanOrEqual(target);
+    expect(out.length).toBeLessThan(fullSize.length);
+    // The lazy pipeline must produce the bytes the search measured, not the
+    // richest preset it started from.
+    expect((await result.image.toBuffer()).equals(out)).toBe(true);
+    const meta = await sharp(out, { animated: true }).metadata();
+    expect(meta.pages).toBe(3);
+    expect(meta.width).toBe(64);
+  });
+
+  it("still downscales a GIF when even the palette floor can't reach the target", async () => {
+    const gif = await noisyGif(64, 3);
+    const target = Math.floor((await aggressiveGif(gif)).length / 4);
 
     const result = await compressDetailed(sharp(gif, { animated: true }), {
       targetSizeBytes: target,
@@ -129,27 +177,53 @@ describe("GIF target-size compression (#1183)", () => {
     expect(result.resizedTo).toBeDefined();
     expect(result.buffer).toBeInstanceOf(Buffer);
     expect(encodes.n).toBeGreaterThan(1);
-    expect(encodes.n).toBeLessThanOrEqual(9);
+    expect(encodes.n).toBeLessThanOrEqual(12);
     const out = result.buffer as Buffer;
     expect(out.length).toBeLessThanOrEqual(target);
-    const meta = await sharp(out).metadata();
+    const meta = await sharp(out, { animated: true }).metadata();
     expect(meta.pages).toBe(3);
     expect(meta.width).toBe(result.resizedTo?.width);
   });
 
-  it("keeps the quality search for animated WebP, where quality matters", async () => {
-    const webp = await sharp(await noisyGif(64, 3), { animated: true })
+  it("searches animated WebP quality on one frame, not every frame (#1380)", async () => {
+    const webp = await sharp(await noisyGif(64, 6), { animated: true })
       .webp({ quality: 90 })
       .toBuffer();
+    const target = Math.round(webp.length / 2);
 
-    await compressDetailed(sharp(webp, { animated: true }), {
-      targetSizeBytes: Math.round(webp.length / 2),
+    const result = await compressDetailed(sharp(webp, { animated: true }), {
+      targetSizeBytes: target,
       format: "webp",
       animated: true,
-    }).catch(() => undefined);
+    });
 
-    // A binary search over 1..100 takes several encodes before it settles.
-    expect(encodes.n).toBeGreaterThan(3);
+    const out = result.buffer as Buffer;
+    expect(out.length).toBeLessThanOrEqual(target);
+    // At most one verified full encode plus a few correction passes, rather
+    // than a full animated encode per binary-search step.
+    expect(encodes.animated).toBeGreaterThan(0);
+    expect(encodes.animated).toBeLessThanOrEqual(4);
+    expect((await sharp(out, { animated: true }).metadata()).pages).toBe(6);
+  });
+
+  it("bounds full animated WebP encodes when the target needs downscaling (#1380)", async () => {
+    const webp = await sharp(await noisyGif(64, 6), { animated: true })
+      .webp({ quality: 90 })
+      .toBuffer();
+    const target = Math.round(webp.length / 10);
+
+    const result = await compressDetailed(sharp(webp, { animated: true }), {
+      targetSizeBytes: target,
+      format: "webp",
+      animated: true,
+    });
+
+    const out = result.buffer as Buffer;
+    expect(out.length).toBeLessThanOrEqual(target);
+    expect(result.resizedTo).toBeDefined();
+    // A binary search on every frame would be roughly 7 encodes per size step.
+    expect(encodes.animated).toBeLessThanOrEqual(16);
+    expect((await sharp(out, { animated: true }).metadata()).pages).toBe(6);
   });
 
   it("encodes LZW TIFF once per size step and preserves 4-channel alpha (#2607)", async () => {

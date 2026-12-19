@@ -1,8 +1,8 @@
 ---
 description: "การตั้งค่าสภาพแวดล้อมการพัฒนาในเครื่อง คำสั่ง แนวทางการเขียนโค้ด และวิธีเพิ่มเครื่องมือใหม่ใน SnapOtter"
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: d67ed30a2344
+i18n_output_hash: 7e343a52ebbf
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 เทสต์ภาพหน้าจอไม่ยอมให้มีพิกเซลเปลี่ยนแม้แต่พิกเซลเดียว และเครื่องมือใหม่จะเปลี่ยนสิ่งที่เทสต์เรนเดอร์ ได้แก่ จำนวนเครื่องมือในหน้าแรกและแคตตาล็อก การ์ดใหม่ในกริด และหน้าของเครื่องมือเองที่ `tests/e2e/gui-visual-tools.spec.ts` จะล้มเหลวด้วย "snapshot doesn't exist" จนกว่าหน้านั้นจะมี baseline ให้รีเฟรช baseline ใน PR เดียวกับเครื่องมือ เพื่อให้การเทียบภาพทุกคืนยังผ่านอยู่
 
-CI สร้าง baseline ทั้งของ `linux` (`ubuntu-latest`) และ `darwin` (`macos-latest`) ให้ push branch ของคุณ แล้วสั่งรีเฟรชบน branch นั้น:
+CI สร้าง baseline ทั้งของ `linux` (`ubuntu-24.04`) และ `darwin` (`macos-latest`) ให้ push branch ของคุณ แล้วสั่งรีเฟรชบน branch นั้น:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

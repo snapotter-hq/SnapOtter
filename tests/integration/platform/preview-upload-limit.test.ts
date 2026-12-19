@@ -6,7 +6,7 @@
  * limit is a client error and must answer 413.
  *
  * The request fails while the body is still being read, before ffmpeg is
- * spawned, so this runs on CI shards that have no ffmpeg.
+ * spawned, so this runs even where ffmpeg is absent.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resolveFfmpeg } from "../../../packages/media-engine/src/binaries.js";
@@ -51,13 +51,12 @@ describe("POST /api/v1/preview/generate upload limit", () => {
     });
 
     expect(res.statusCode).toBe(413);
-    // The test app doesn't install plugins/error-handler.ts (#1243), so the
-    // body is Fastify's default shape ({ error: "Payload Too Large", message:
-    // "request file too large" }). Production's handler answers the way the
-    // tool routes do, { error: "File exceeds the 10 MB upload limit" } (#2225;
-    // tests/unit/api/error-handler.test.ts pins it). Once the test app
-    // installs the handler, assert that exact body here.
-    expect(res.body).toMatch(/file too large/i);
+    // The production handler answers an over-limit file the way the tool routes
+    // do: the multipart failure body naming the cap that fired (#2225, #1243).
+    expect(JSON.parse(res.body)).toMatchObject({
+      error: "File exceeds the 10 MB upload limit",
+      details: { maxUploadSizeMb: 10 },
+    });
   });
 
   it("still reads a file under the limit (the 413 is not a blanket rejection)", async () => {

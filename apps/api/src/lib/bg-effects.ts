@@ -137,8 +137,8 @@ export async function createGradientBackground(
   color2: string,
   angle = 180,
 ): Promise<Buffer> {
-  color1 = normalizeHexColor(color1);
-  color2 = normalizeHexColor(color2);
+  const startColor = normalizeHexColor(color1);
+  const endColor = normalizeHexColor(color2);
   const rad = (angle * Math.PI) / 180;
   const x1 = 50 - Math.sin(rad) * 50;
   const y1 = 50 + Math.cos(rad) * 50;
@@ -149,8 +149,8 @@ export async function createGradientBackground(
     `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="g" x1="${x1}%" y1="${y1}%" x2="${x2}%" y2="${y2}%">
-          <stop offset="0%" stop-color="${color1}"/>
-          <stop offset="100%" stop-color="${color2}"/>
+          <stop offset="0%" stop-color="${startColor}"/>
+          <stop offset="100%" stop-color="${endColor}"/>
         </linearGradient>
       </defs>
       <rect width="100%" height="100%" fill="url(#g)"/>

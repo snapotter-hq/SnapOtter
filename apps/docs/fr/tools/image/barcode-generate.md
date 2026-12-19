@@ -1,6 +1,6 @@
 ---
 description: "Génère des codes-barres aux formats Code 128, EAN-13, UPC-A, Code 39, ITF-14 et Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 24b390066428
 ---
@@ -19,7 +19,7 @@ Accepte un corps `application/json` (et non multipart). Le code-barres est gén�
 
 | Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| text | chaîne | Oui | - | Texte à encoder dans le code-barres (1 à 256 caractères) |
+| text | chaîne | Oui | - | Texte à encoder dans le code-barres. Il n'y a pas de limite de longueur fixe ; chaque format rejette le texte qu'il ne peut pas contenir. |
 | type | chaîne | Non | `"code128"` | Format du code-barres : `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | entier | Non | `3` | Facteur d'échelle de l'image (1 à 8) |
 | includeText | booléen | Non | `true` | Indique si le texte doit être affiché sous le code-barres |

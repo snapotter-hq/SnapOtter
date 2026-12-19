@@ -31,17 +31,34 @@ vi.mock("@/lib/utils", async (importOriginal) => {
   return { ...actual, copyToClipboard: vi.fn(async () => clipboard.ok) };
 });
 
+import { CollageSettings } from "@/components/tools/collage-settings";
+import { FindDuplicatesSettings } from "@/components/tools/find-duplicates-settings";
+import { HtmlToImageResults } from "@/components/tools/html-to-image-results";
 import { ImageToBase64Results } from "@/components/tools/image-to-base64-results";
+import { MemeGeneratorSettings } from "@/components/tools/meme-generator-settings";
+import { PassportPhotoSettings } from "@/components/tools/passport-photo-settings";
 import { PdfToImagePreview } from "@/components/tools/pdf-to-image-preview";
 import { PdfToImageSettings } from "@/components/tools/pdf-to-image-settings";
 import { SplitSettings } from "@/components/tools/split-settings";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { useWorkInFlight } from "@/hooks/use-work-in-flight";
 import { useBase64Store } from "@/stores/base64-store";
+import { useCollageStore } from "@/stores/collage-store";
+import { useDuplicateStore } from "@/stores/duplicate-store";
 import { useFileStore } from "@/stores/file-store";
+import { useHtmlToImageStore } from "@/stores/html-to-image-store";
+import { useMemeStore } from "@/stores/meme-store";
+import { usePassportPhotoStore } from "@/stores/passport-photo-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useSplitStore } from "@/stores/split-store";
-import { useToolResultClaims } from "@/stores/tool-result-claims";
+import {
+  collageResultKey,
+  duplicateResultKey,
+  htmlToImageResultKey,
+  memeResultKey,
+  passportPhotoResultKey,
+  useToolResultClaims,
+} from "@/stores/tool-result-claims";
 
 /**
  * The download controls themselves, driven through a real click.
@@ -129,6 +146,11 @@ beforeEach(() => {
   useSplitStore.getState().reset();
   usePdfToImageStore.getState().reset();
   useBase64Store.getState().reset();
+  useCollageStore.getState().reset();
+  useDuplicateStore.getState().reset();
+  useHtmlToImageStore.getState().reset();
+  useMemeStore.getState().reset();
+  usePassportPhotoStore.getState().reset();
 });
 
 afterEach(() => {
@@ -754,6 +776,212 @@ describe("image-to-base64 download controls", () => {
     const [a, b] = useFileStore.getState().entries;
     useBase64Store.setState({
       results: [base64Result("a.png", a.id), base64Result("b.png", b.id)],
+    });
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+  });
+});
+
+describe("collage download controls", () => {
+  const ROUTE = routeFor("collage");
+  const RESULT_URL = "/api/v1/download/job-1/collage.png";
+
+  it("claims the collage url the guard is looking at", () => {
+    useCollageStore.setState({ images: [], phase: "result", resultUrl: RESULT_URL });
+    const { getByTestId } = renderPanel(<CollageSettings />);
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+
+    fireEvent.click(getByTestId("collage-download"));
+
+    expect(workAt(ROUTE)).toBeNull();
+    expect(useToolResultClaims.getState().claimed.collage).toEqual([collageResultKey(RESULT_URL)]);
+  });
+});
+
+describe("html-to-image download controls", () => {
+  const ROUTE = routeFor("html-to-image");
+  const RESULT_URL = "/api/v1/download/job-2/screenshot.png";
+
+  it("claims the screenshot url the guard is looking at", () => {
+    useHtmlToImageStore.setState({ resultUrl: RESULT_URL, capturing: false });
+    const { getByRole } = renderPanel(<HtmlToImageResults />);
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+
+    fireEvent.click(getByRole("button", { name: /download/i }));
+
+    expect(workAt(ROUTE)).toBeNull();
+    expect(useToolResultClaims.getState().claimed["html-to-image"]).toEqual([
+      htmlToImageResultKey(RESULT_URL),
+    ]);
+  });
+});
+
+describe("meme-generator download controls", () => {
+  const ROUTE = routeFor("meme-generator");
+  const RESULT_URL = "/api/v1/download/job-3/meme.png";
+
+  it("claims the meme url the guard is looking at", () => {
+    useMemeStore.setState({ phase: "result", resultUrl: RESULT_URL });
+    const { getByTestId } = renderPanel(<MemeGeneratorSettings />);
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+
+    fireEvent.click(getByTestId("sidebar-download-meme"));
+
+    expect(workAt(ROUTE)).toBeNull();
+    expect(useToolResultClaims.getState().claimed["meme-generator"]).toEqual([
+      memeResultKey(RESULT_URL),
+    ]);
+  });
+});
+
+describe("find-duplicates download controls", () => {
+  const ROUTE = routeFor("find-duplicates");
+
+  /**
+   * The report a scan lands. A factory, not a constant, so a second test would
+   * not share an object the claim map is keyed on.
+   */
+  function makeResult() {
+    return {
+      totalImages: 2,
+      uniqueImages: 1,
+      spaceSaveable: 100,
+      duplicateGroups: [
+        {
+          groupId: 1,
+          files: [
+            {
+              filename: "dup1.png",
+              similarity: 100,
+              width: 10,
+              height: 10,
+              fileSize: 100,
+              format: "png",
+              isBest: true,
+              thumbnail: null,
+            },
+            {
+              filename: "dup2.png",
+              similarity: 100,
+              width: 10,
+              height: 10,
+              fileSize: 100,
+              format: "png",
+              isBest: false,
+              thumbnail: null,
+            },
+          ],
+        },
+      ],
+    };
+  }
+
+  function renderWithResults() {
+    useFileStore
+      .getState()
+      .setFiles([
+        new File(["a"], "dup1.png", { type: "image/png" }),
+        new File(["b"], "dup2.png", { type: "image/png" }),
+      ]);
+    const view = renderPanel(<FindDuplicatesSettings />);
+    // The mount effect clears the store with the file set, so the scan lands
+    // after the panel is up, which is the order it happens in the app too.
+    act(() => {
+      useDuplicateStore.setState({ results: makeResult() });
+    });
+    return view;
+  }
+
+  it("claims the duplicate report the guard is looking at", async () => {
+    const { getByRole } = renderWithResults();
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+
+    // The handler imports fflate and reads every file before it claims, so the
+    // click settles a few microtasks after it returns.
+    fireEvent.click(getByRole("button", { name: /download grouped/i }));
+
+    await vi.waitFor(() => {
+      expect(useToolResultClaims.getState().claimed["find-duplicates"]).toHaveLength(1);
+    });
+
+    expect(workAt(ROUTE)).toBeNull();
+    const [claim] = useToolResultClaims.getState().claimed["find-duplicates"];
+    expect((claim as WeakRef<object>).deref()).toBe(
+      duplicateResultKey(useDuplicateStore.getState().results),
+    );
+  });
+});
+
+describe("passport-photo download controls", () => {
+  const ROUTE = routeFor("passport-photo");
+  const DOWNLOAD_URL = "/api/v1/download/j-1/passport.jpg";
+
+  function makeGenerateResult() {
+    return {
+      downloadUrl: DOWNLOAD_URL,
+      dimensions: { width: 600, height: 600 },
+      spec: { country: "US", document: "passport" },
+    };
+  }
+
+  function renderGenerated(result = makeGenerateResult()) {
+    const face = new File(["face"], "face.jpg", { type: "image/jpeg" });
+    useFileStore.getState().setFiles([face]);
+    const entryId = useFileStore.getState().entries[0].id;
+    usePassportPhotoStore.setState({
+      // Matches what the panel computes on mount, so its auto-analyze effect
+      // leaves the seeded result alone.
+      analyzedFileKey: `${entryId}:face.jpg-${face.size}-${face.lastModified}`,
+      analyzeResult: {
+        jobId: "j-1",
+        filename: "face.jpg",
+        preview: "",
+        imageWidth: 800,
+        imageHeight: 1000,
+        landmarks: {
+          leftEye: { x: 0, y: 0 },
+          rightEye: { x: 0, y: 0 },
+          eyeCenter: { x: 0, y: 0 },
+          chin: { x: 0, y: 0 },
+          forehead: { x: 0, y: 0 },
+          crown: { x: 0, y: 0 },
+          nose: { x: 0, y: 0 },
+          faceCenterX: 0,
+        },
+      },
+      generateResult: result,
+    });
+    return renderPanel(<PassportPhotoSettings />);
+  }
+
+  it("claims the generated photo the guard is looking at", () => {
+    const { getByRole } = renderGenerated();
+
+    expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });
+
+    fireEvent.click(getByRole("link", { name: /download photo/i }));
+
+    expect(workAt(ROUTE)).toBeNull();
+    const [claim] = useToolResultClaims.getState().claimed["passport-photo"];
+    expect((claim as WeakRef<object>).deref()).toBe(
+      passportPhotoResultKey(usePassportPhotoStore.getState().generateResult),
+    );
+  });
+
+  // Generate writes under the job id the upload was analyzed as, so nudging
+  // the crop hands back the same url for a different photo. A key on the url
+  // would leave the first claim standing over the second photo.
+  it("warns again when a regeneration lands under the same url", () => {
+    const { getByRole } = renderGenerated();
+    fireEvent.click(getByRole("link", { name: /download photo/i }));
+    expect(workAt(ROUTE)).toBeNull();
+
+    act(() => {
+      usePassportPhotoStore.setState({ generateResult: makeGenerateResult() });
     });
 
     expect(workAt(ROUTE)).toEqual({ kind: "unsaved", downloads: [] });

@@ -1,8 +1,8 @@
 ---
 description: "Richten Sie Single Sign-On mit OpenID Connect ein. Schritt-für-Schritt-Anleitungen für Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta und andere OIDC-Anbieter."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 8f5a0caeda80
+i18n_output_hash: cf576e6b7075
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ Wenn `EXTERNAL_URL` beispielsweise `https://photos.example.com` ist, konfigurier
 | `OIDC_PROVIDER_NAME` | | Auf der Anmeldeschaltfläche angezeigter Anzeigename (z. B. "Keycloak", "Google"). Wenn leer, zeigt die Schaltfläche "SSO" an. |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Toleranz für Uhrenabweichungen in Sekunden bei der Token-Validierung. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | ID-Token-Claim, der als Benutzername für neue Konten verwendet wird. |
+| `OIDC_RP_LOGOUT` | `true` | Beendet die Sitzung beim Identitätsanbieter, wenn sich ein Benutzer bei SnapOtter abmeldet. Auf `false` gesetzt bleibt die Anbietersitzung offen. Auf einem gemeinsam genutzten Gerät kann sich die nächste Person dann ohne Anmeldung wieder im Konto der vorherigen Person befinden. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Wohin der Anbieter den Browser nach der Abmeldung schickt. Der Wert muss beim Anbieter meist als Post-Logout-Redirect-URI registriert sein. |
 | `EXTERNAL_URL` | | Die öffentliche URL, unter der SnapOtter erreichbar ist. Erforderlich, damit OIDC die korrekte Weiterleitungs-URI erstellen kann. |
 | `COOKIE_SECRET` | automatisch generiert | Secret zum Signieren von Sitzungscookies. Setzen Sie dies explizit, wenn Sie mehrere Replikate betreiben. |
 
@@ -132,6 +134,14 @@ Aktivieren Sie das automatische Verknüpfen nur, wenn Sie Ihrem OIDC-Anbieter zu
 ### Lokale Anmeldung deaktivieren {#disabling-local-login}
 
 OIDC deaktiviert die lokale Benutzername/Passwort-Anmeldung nicht. Beide Methoden bleiben verfügbar. Admins können sich weiterhin mit lokalen Anmeldedaten anmelden, falls der OIDC-Anbieter nicht erreichbar ist.
+
+## Abmelden {#signing-out}
+
+Beim Abmelden von SnapOtter wird immer die lokale Sitzung gelöscht und das Sitzungscookie entfernt. Standardmäßig schickt SnapOtter den Browser zusätzlich zum `end_session_endpoint` des Anbieters, sodass auch die Sitzung beim Identitätsanbieter endet.
+
+Setzen Sie `OIDC_RP_LOGOUT` auf `false`, um diese Abmeldung beim Anbieter zu überspringen. Die lokale Sitzung wird trotzdem gelöscht. Das passt zu einem privaten Rechner, auf dem die Abmeldung von SnapOtter Sie nicht auch bei Microsoft, Google oder dem Firmenportal abmelden soll. Auf einem gemeinsam genutzten Rechner oder Kiosk darf die Option nicht deaktiviert werden: Die Anbietersitzung bleibt gültig, und die nächste Person, die auf **Mit SSO anmelden** klickt, landet ohne Zugangsdaten im Konto der vorherigen Person.
+
+`OIDC_POST_LOGOUT_URL` legt fest, wohin der Anbieter den Browser nach dem Ende seiner Sitzung schickt. Voreingestellt ist `${EXTERNAL_URL}/login`. Die meisten Anbieter leiten nur auf eine bei ihnen registrierte URI weiter, tragen Sie den Wert also dort ein, bevor Sie ihn setzen. Lehnt der Anbieter die URI ab, zeigt er seine eigene Fehlerseite. SnapOtter kann sie nicht abfangen, weil die lokale Abmeldung bereits abgeschlossen ist.
 
 ## Selbstsignierte Zertifikate {#self-signed-certificates}
 

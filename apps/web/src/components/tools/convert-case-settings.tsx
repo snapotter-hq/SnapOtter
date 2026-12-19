@@ -1,7 +1,7 @@
 import { ANALYTICS_EVENTS, CONVERT_CASE_MAX_CHARS } from "@snapotter/shared";
 import { Check, Copy, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -45,6 +45,7 @@ export function ConvertCaseSettings() {
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState<Mode | null>(null);
   const [copy, setCopy] = useState<{ ok: boolean } | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
   const abortRef = useRef<AbortController | null>(null);
 
@@ -98,6 +99,7 @@ export function ConvertCaseSettings() {
     if (result === null) return;
     const ok = await copyToClipboard(result);
     setCopy({ ok });
+    bumpCopyNonce();
     later(() => setCopy(null), 1500, "copy");
   };
 
@@ -172,7 +174,7 @@ export function ConvertCaseSettings() {
               )}
               {t.common.copy}
             </button>
-            <CopyFeedback status={copy} />
+            <CopyFeedback status={copy} nonce={copyNonce} />
           </div>
           <textarea
             id={resultId}

@@ -5,8 +5,9 @@ on:
     branches: [main]
     paths:
       - "apps/landing/**"
-      # What the site captures lives in shared; a change there must go live too.
+      # What the site captures and displays from shared; a change there must go live too.
       - "packages/shared/src/analytics/public-site.ts"
+      - "packages/shared/src/sponsors.ts"
   # Daily rebuild so the build-time GitHub stars / Docker Hub / GHCR fetches
   # refresh even when no landing files changed.
   #
@@ -85,8 +86,11 @@ jobs:
       # Audit the page a visitor receives and fail the run if it loads anything
       # else from an origin we did not choose. PostHog loads at runtime from
       # inline script, so it never shows up as a tag here.
+      # Cloudflare Email Obfuscation injects email-decode.min.js under /cdn-cgi/
+      # in this zone. It is a known, deliberate exception while the feature stays
+      # on; turning it off in Scrape Shield is the stronger fix (#1017).
       - name: Verify the live site loads nothing third-party
-        run: node scripts/check-live-egress.mjs https://snapotter.com/ --allow https://static.cloudflareinsights.com
+        run: node scripts/check-live-egress.mjs https://snapotter.com/ --allow https://static.cloudflareinsights.com --allow-edge /cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js
 
       # The build emits PostHog only when PUBLIC_POSTHOG_KEY reaches it, and
       # that gate once failed silently for months (the secret was missing from

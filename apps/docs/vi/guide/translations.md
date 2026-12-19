@@ -1,8 +1,9 @@
 ---
 description: "21 ngôn ngữ được hỗ trợ và cách tạo hoặc cải thiện bản dịch cho SnapOtter bằng hệ thống i18n được TypeScript đảm bảo tính đầy đủ."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 9b59059ad355
+i18n_output_hash: 27344ce7602a
+i18n_hash_version: 2
 ---
 
 # Hướng dẫn dịch thuật {#translation-guide}
@@ -214,9 +215,10 @@ cải thiện một locale của ứng dụng: bằng cách chỉnh sửa tệp 
    - các chuỗi giao diện website: `apps/landing/src/i18n/<locale>.json`
    - một trang tài liệu: `apps/docs/<locale>/**.md`
    - tham chiếu API: `apps/api/src/openapi.<locale>.yaml`
-2. Chỉnh sửa văn bản. Giữ nguyên mã, liên kết, `{placeholders}` và mọi dấu `⸤I18N…⸥`
-   y hệt như cũ; bộ kiểm chứng của pipeline sẽ từ chối một bản dịch làm mất
-   hoặc sắp xếp lại chúng.
+2. Chỉnh sửa văn bản. Giữ nguyên văn mã, liên kết, `{placeholders}` và mọi dấu `⸤I18N…⸥`,
+   đồng thời đặt mỗi dấu ngay cạnh phần văn bản mà nó gắn nhãn; bộ kiểm chứng của pipeline sẽ từ chối
+   các dấu bị bỏ sót, lặp lại, tự tạo hoặc mang sang từ một tệp lô cũ hơn, và khôi phục dấu bị đổi
+   thứ tự về đúng chuỗi gốc mà nó mang theo.
 3. Mở một PR. Việc chỉnh sửa một đơn vị sẽ chuyển nguồn gốc của nó từ `machine` sang `human`, nhờ đó
    pipeline sẽ **không bao giờ ghi đè nó** ở lần chạy về sau. Nếu nguồn tiếng Anh
    thay đổi sau đó, đơn vị của bạn được gắn cờ `stale` để rà soát thay vì bị

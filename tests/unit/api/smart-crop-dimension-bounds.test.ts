@@ -25,6 +25,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@snapotter/ai", () => ({ detectFaces: mocks.detectFaces }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isFeatureInstalled: () => true,
 }));
 

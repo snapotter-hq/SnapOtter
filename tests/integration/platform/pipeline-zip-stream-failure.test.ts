@@ -159,11 +159,11 @@ describe("Pipeline batch ZIP delivery", () => {
     expect(res.statusCode).toBe(500);
     expect(res.headers["content-type"]).toContain("application/json");
     expect(res.rawPayload.includes(ZIP_EOCD)).toBe(false);
-    // The settled reason, not the error handler's mask, and no storage code:
-    // only a storage fault answers 503 (#2180).
+    // The settled reason, not the error handler's mask, and only the status
+    // fallback code: only a storage fault answers 503 (#2180).
     const failure = JSON.parse(res.body);
     expect(failure.error).toBe("Failed to package batch results");
-    expect(failure.code).toBeUndefined();
+    expect(failure.code).toBe("INTERNAL_ERROR");
 
     // The failure is durable: the parent row replays a terminal failed frame,
     // which is what settles a client that degraded to the SSE path.

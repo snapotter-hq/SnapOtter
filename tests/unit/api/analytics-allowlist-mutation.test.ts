@@ -1,5 +1,14 @@
+import {
+  AI_BUNDLE_ACTIONS,
+  AI_INSTALL_ERROR_KINDS,
+  AUTH_LOGIN_FAILURE_REASONS,
+  TOOL_USED_STEPS,
+} from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
-import { sanitizeEventProperties } from "../../../apps/api/src/lib/analytics-allowlist.js";
+import {
+  ANALYTICS_ALLOWLIST,
+  sanitizeEventProperties,
+} from "../../../apps/api/src/lib/analytics-allowlist.js";
 
 // Mutation-focused coverage for analytics-allowlist.ts. This is the egress
 // allow-list: only these exact keys per event may reach PostHog. The strategy
@@ -7,6 +16,10 @@ import { sanitizeEventProperties } from "../../../apps/api/src/lib/analytics-all
 // output equals exactly the allow-listed keys. That pins every string literal in
 // the sets (L5-L31): drop or rename any member and the near-miss/exact-match
 // assertions break. isAllowedValue (L34-L40) is pinned per value shape.
+//
+// The mirror is also compared to ANALYTICS_ALLOWLIST exactly (#4503): the
+// equality is bidirectional, so a key the source gains but the copy lacks (or
+// the reverse) fails, which the per-event assertions alone cannot see.
 
 // The full allow-list, mirrored here so a drift in the source set is caught.
 const ALLOWED: Record<string, string[]> = {
@@ -24,28 +37,50 @@ const ALLOWED: Record<string, string[]> = {
     "execution_hint",
     "error_code",
     "error_kind",
+    "step",
+    "app_version",
   ],
-  pipeline_executed: ["step_count", "tool_ids", "is_batch", "file_count", "duration_ms", "status"],
-  ai_bundle_action: ["bundle_id", "action", "duration_ms"],
-  instance_started: ["arch", "os_platform", "deploy_mode", "gpu_present"],
-  auth_login: ["method"],
-  auth_login_failed: ["method"],
+  pipeline_executed: [
+    "step_count",
+    "tool_ids",
+    "is_batch",
+    "file_count",
+    "duration_ms",
+    "status",
+    "error_code",
+    "app_version",
+  ],
+  ai_bundle_action: ["bundle_id", "action", "duration_ms", "error_kind", "app_version"],
+  instance_started: ["arch", "os_platform", "deploy_mode", "gpu_present", "app_version"],
+  auth_login: ["method", "app_version"],
+  auth_login_failed: ["method", "reason", "app_version"],
 };
 
 // A primitive value each allowed key accepts (tool_ids must stay an array).
-function sampleValue(key: string): unknown {
+// Closed-set keys need a real member, or the sanitizer drops them by design.
+function sampleValue(event: string, key: string): unknown {
   if (key === "tool_ids") return ["resize", "crop"];
   if (key.endsWith("_count") || key.endsWith("_ms") || key.startsWith("bytes_")) return 1;
   if (key.startsWith("is_") || key === "gpu_present") return true;
-  if (key === "action") return "installed";
+  if (event === "ai_bundle_action" && key === "action") return AI_BUNDLE_ACTIONS[0];
+  if (event === "ai_bundle_action" && key === "error_kind") return AI_INSTALL_ERROR_KINDS[0];
+  if (event === "tool_used" && key === "step") return TOOL_USED_STEPS[0];
+  if (event === "auth_login_failed" && key === "reason") return AUTH_LOGIN_FAILURE_REASONS[0];
   return "x";
 }
 
 describe("sanitizeEventProperties allow-list per event", () => {
+  it("mirrors the source allowlist exactly, in both directions", () => {
+    expect(Object.keys(ALLOWED).sort()).toEqual(Object.keys(ANALYTICS_ALLOWLIST).sort());
+    for (const [event, keys] of Object.entries(ALLOWED)) {
+      expect([...keys].sort()).toEqual([...(ANALYTICS_ALLOWLIST[event] ?? [])].sort());
+    }
+  });
+
   for (const [event, keys] of Object.entries(ALLOWED)) {
     it(`passes exactly the allow-listed keys for ${event} and drops a near-miss`, () => {
       const input: Record<string, unknown> = {};
-      for (const key of keys) input[key] = sampleValue(key);
+      for (const key of keys) input[key] = sampleValue(event, key);
       // A near-miss that must NOT survive: real key with a typo suffix.
       input[`${keys[0]}_x`] = "leak";
       input.filename = "/uploads/secret.docx";
@@ -53,7 +88,7 @@ describe("sanitizeEventProperties allow-list per event", () => {
       const out = sanitizeEventProperties(event, input);
 
       const expected: Record<string, unknown> = {};
-      for (const key of keys) expected[key] = sampleValue(key);
+      for (const key of keys) expected[key] = sampleValue(event, key);
       expect(out).toEqual(expected);
       expect(out).not.toHaveProperty(`${keys[0]}_x`);
       expect(out).not.toHaveProperty("filename");
@@ -63,8 +98,8 @@ describe("sanitizeEventProperties allow-list per event", () => {
     // deletes exactly one literal from the set.
     for (const key of keys) {
       it(`forwards ${event}.${key} on its own`, () => {
-        const out = sanitizeEventProperties(event, { [key]: sampleValue(key) });
-        expect(out).toEqual({ [key]: sampleValue(key) });
+        const out = sanitizeEventProperties(event, { [key]: sampleValue(event, key) });
+        expect(out).toEqual({ [key]: sampleValue(event, key) });
       });
     }
   }

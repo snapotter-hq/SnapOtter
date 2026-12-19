@@ -27,6 +27,9 @@ test.describe("Landing Homepage", () => {
   });
 
   test("navbar renders Book a Demo CTA", async ({ page }) => {
+    // The desktop Book a Demo button only appears from 2xl (see Navbar.astro),
+    // because the full localized desktop row needs that much room (#4521).
+    await page.setViewportSize({ width: 1536, height: 800 });
     await expect(page.getByRole("link", { name: "Book a Demo" }).first()).toBeVisible();
   });
 
@@ -40,13 +43,13 @@ test.describe("Landing Homepage", () => {
     ).toBeVisible();
   });
 
-  test("hero renders the milestone banner linking to the v2.3.0 release", async ({ page }) => {
+  test("hero renders the milestone banner linking to the v2.4.0 release", async ({ page }) => {
     const banner = page.locator("[data-milestone-banner]");
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText("SnapOtter v2.3.0 is out.");
+    await expect(banner).toContainText("SnapOtter v2.4.0 is out.");
     await expect(banner).toHaveAttribute(
       "href",
-      "https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.3.0",
+      "https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0",
     );
   });
 
@@ -173,11 +176,11 @@ test.describe("Landing Homepage", () => {
   test("tool command center shows multiple starting points for a selected modality", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: /Video 63/ }).click();
+    await page.getByRole("button", { name: /Video 64/ }).click();
 
     const results = page.locator("#tool-command-results");
     await expect(page.getByText("Video starting points")).toBeVisible();
-    await expect(page.getByText(/12 of 63 tools/)).toBeVisible();
+    await expect(page.getByText(/12 of 64 tools/)).toBeVisible();
     await expect(results.getByRole("link", { name: /Convert Video/ })).toBeVisible();
     await expect(results.getByRole("link", { name: /Compress Video/ })).toBeVisible();
     await expect(results.getByRole("link", { name: /Trim Video/ })).toBeVisible();
@@ -217,6 +220,23 @@ test.describe("Landing Homepage", () => {
     await expect(ghLink).toHaveAttribute("href", "https://github.com/snapotter-hq/snapotter");
   });
 
+  test("sponsors slot renders inside open-source section with localized heading and safe link", async ({
+    page,
+  }) => {
+    const sponsors = page.locator("#sponsors");
+    await expect(sponsors).toBeVisible();
+    await expect(sponsors.getByRole("heading", { level: 3, name: "Sponsors" })).toBeVisible();
+    const sponsorLink = sponsors.locator('a[href="https://github.com/sponsors/snapotter-hq"]');
+    await expect(sponsorLink).toBeVisible();
+    await expect(sponsorLink).toHaveAttribute("target", "_blank");
+    await expect(sponsorLink).toHaveAttribute("rel", /noopener/);
+
+    await page.goto("/de/");
+    await expect(
+      page.locator("#sponsors").getByRole("heading", { level: 3, name: "Sponsoren" }),
+    ).toBeVisible();
+  });
+
   test("footer renders all column titles", async ({ page }) => {
     const footer = page.locator("footer");
     for (const col of ["Product", "Solutions", "Resources", "Community", "Legal"]) {
@@ -227,6 +247,53 @@ test.describe("Landing Homepage", () => {
   test("footer renders copyright with current year", async ({ page }) => {
     const year = new Date().getFullYear();
     await expect(page.getByText(new RegExp(`${year}.*Chocolate Wafers`))).toBeVisible();
+  });
+});
+
+test.describe("Navbar layout at the desktop breakpoint", () => {
+  const locales = [
+    { name: "English", path: "/" },
+    { name: "German", path: "/de/" },
+    { name: "Spanish", path: "/es/" },
+    { name: "Russian", path: "/ru/" },
+    { name: "Ukrainian", path: "/uk/" },
+  ];
+
+  for (const { name, path } of locales) {
+    test(`fits the nav row at 1024px in ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 800 });
+      await page.goto(path);
+      await expect(page.locator("[data-nav-links]")).toBeVisible();
+      await expect(page.locator("[data-nav-ctas]")).toBeVisible();
+      await expect
+        .poll(() =>
+          page.locator("[data-nav-row]").evaluate((row) => row.scrollWidth - row.clientWidth),
+        )
+        .toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("keeps every desktop link and CTA at 1280px in Ukrainian", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/uk/");
+
+    const links = page.locator("[data-nav-links]");
+    await expect(links.getByRole("button", { name: "Продукт" })).toBeVisible();
+    for (const name of ["Enterprise", "Ціни", "Документація", "Поспілкуватися з людиною"]) {
+      await expect(links.getByRole("link", { name })).toBeVisible();
+    }
+
+    const ctas = page.locator("[data-nav-ctas]");
+    await expect(ctas.locator("[data-star-button]")).toBeVisible();
+    await expect(ctas.getByRole("link", { name: "Встановити" })).toBeVisible();
+  });
+
+  test("returns Book a Demo to the desktop nav on very wide screens", async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 800 });
+    await page.goto("/uk/");
+    await expect(
+      page.locator("[data-nav-ctas]").getByRole("link", { name: "Замовити демо" }),
+    ).toBeVisible();
   });
 });
 
@@ -241,23 +308,27 @@ test.describe("Navbar Star button", () => {
     await expect(star).toHaveAccessibleName(/^Star on GitHub \(.+\)$/);
   });
 
-  // The Ukrainian nav has no room for the label at the 1024px desktop breakpoint, so it drops to
-  // octocat + count. The row can still overflow without the label (#4521, and
-  // wider on Linux fonts), so assert only that the label is what gives way.
   test("drops the label when a localized nav would overflow", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 800 });
     await page.goto("/uk/");
     const star = page.locator("[data-star-button]");
+    await expect(star.getByText("Зірка", { exact: true })).toBeVisible();
+
+    // No real locale overflows at 1024 any more (#4521), so force the row wider
+    // than its container to exercise the resize fallback itself.
+    await page
+      .locator("[data-nav-links] > a")
+      .first()
+      .evaluate((el) => {
+        el.textContent = "Поспілкуватися з людиною ".repeat(8);
+      });
+    const row = page.locator("[data-nav-row]");
+    await expect
+      .poll(() => row.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeGreaterThan(0);
+
+    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
     await expect(star).toHaveAttribute("data-compact", "");
     await expect(star.getByText("Зірка", { exact: true })).toBeHidden();
-    const fullOverflow = await page.locator("[data-nav-row]").evaluate((row) => {
-      const button = row.querySelector<HTMLElement>("[data-star-button]");
-      if (!button) return 0;
-      delete button.dataset.compact;
-      const overflow = row.scrollWidth - row.clientWidth;
-      button.dataset.compact = "";
-      return overflow;
-    });
-    expect(fullOverflow).toBeGreaterThan(0);
   });
 });

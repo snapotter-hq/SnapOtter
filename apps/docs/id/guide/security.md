@@ -1,8 +1,8 @@
 ---
 description: "Panduan hardening keamanan untuk SnapOtter. Keamanan container, isolasi jaringan, Docker secrets, deployment Kubernetes, dan artefak kepatuhan."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 857b443963f5
+i18n_output_hash: 7c52258efe07
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Container berjalan sebagai pengguna non-root khusus (`snapotter`) dengan semua k
 
 ## Hardening Container {#container-hardening}
 
-File Compose [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) dan [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) kanonis adalah sumber kebenaran. Jangan menyalin contoh ringkas ke produksi; deploy file dari tag rilis yang sudah Anda verifikasi.
+File Compose [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) dan [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) kanonis adalah sumber kebenaran. Jangan menyalin contoh ringkas ke produksi; deploy file dari tag rilis yang sudah Anda verifikasi.
 
 Kedua stack menerapkan kontrol berikut:
 
@@ -242,7 +242,7 @@ Setiap rilis SnapOtter menyertakan artefak keamanan berikut:
 Unduh manifes release-subject dan verifikasi bahwa manifes itu diatestasi oleh workflow rilis:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ Anda juga dapat memindai SBOM yang diunduh atau image secara langsung:
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-SBOM dan pemindaian image mencerminkan image spesifik arsitektur persis yang diterbitkan untuk rilis tersebut. SBOM dan pemindaian arsip menggambarkan arsip prebuilt secara terpisah. Bundle model AI yang diinstal setelah deployment tidak disertakan dalam SBOM ini karena diunduh saat runtime.
+SBOM dan pemindaian image mencerminkan image spesifik arsitektur persis yang diterbitkan untuk rilis tersebut. SBOM dan pemindaian arsip menggambarkan arsip prebuilt secara terpisah. Bundle model AI yang diinstal setelah deployment tidak disertakan dalam SBOM ini karena diunduh saat runtime. Redis tertanam dibangun dari sumber, sehingga muncul di SBOM image tetapi tidak di laporan Trivy. Workflow terjadwal Embedded Redis Freshness membandingkan versi yang dipatok dengan upstream dan berfungsi sebagai alarm penyimpangan.
 :::

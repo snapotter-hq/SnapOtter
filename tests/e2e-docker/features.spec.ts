@@ -220,7 +220,7 @@ test.describe("Optional OCR runtime", () => {
           degraded: false,
         });
       } else {
-        expect(response.status).toBe(501);
+        expect(response.status).toBe(body.code === "FEATURE_NOT_INSTALLED" ? 409 : 501);
         expect(["FEATURE_NOT_INSTALLED", "FEATURE_INCOMPATIBLE"]).toContain(body.code);
         expect(body).toMatchObject({ feature: "ocr", requestedQuality: quality });
       }
@@ -268,8 +268,8 @@ test.describe("Optional OCR runtime", () => {
         settings: JSON.stringify({ width: 100, height: 100, method: "fit" }),
       },
     });
-    // Should succeed or fail with a processing error, NOT 501
-    expect(response.status()).not.toBe(501);
+    // Should succeed or fail with a processing error, NOT 409
+    expect(response.status()).not.toBe(409);
   });
 
   test("Fast OCR batch is not gated by the optional pack", async ({ request }) => {
@@ -283,7 +283,7 @@ test.describe("Optional OCR runtime", () => {
         settings: JSON.stringify({ quality: "fast" }),
       },
     });
-    expect(response.status()).not.toBe(501);
+    expect(response.status()).not.toBe(409);
     expect(response.ok()).toBeTruthy();
   });
 

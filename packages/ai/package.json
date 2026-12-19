@@ -1,17 +1,18 @@
 {
   "name": "@snapotter/ai",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "tsc",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist",
     "lint": "biome check src/"
   },
   "dependencies": {
-    "@opentelemetry/api": "~1.9.1",
+    "@opentelemetry/api": "~1.10.0",
     "@snapotter/shared": "workspace:*",
     "sharp": "^0.35.5"
   },
@@ -19,5 +20,11 @@
     "@types/node": "^22.20.5",
     "typescript": "^5.7.0"
   },
-  "license": "AGPL-3.0"
+  "license": "AGPL-3.0",
+  "exports": {
+    ".": {
+      "snapotter-prod": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  }
 }

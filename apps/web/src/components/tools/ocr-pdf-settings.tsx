@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -20,17 +21,42 @@ export function OcrPdfSettings() {
   const [pages, setPages] = useState("all");
   const [enhance, setEnhance] = useState(quality === "best");
   const [enhanceManuallySet, setEnhanceManuallySet] = useState(false);
+  // The packed OCR runtime draws an accurate text layer itself once the pack
+  // declares the capability; older packs answer with an update prompt (#5891).
+  const [outputFormat, setOutputFormat] = useState<"text" | "pdf">("text");
 
   useEffect(() => {
     if (!enhanceManuallySet) setEnhance(quality === "best");
   }, [enhanceManuallySet, quality]);
 
+  const presetSettings = useMemo(
+    () => ({ quality, language, pages, enhance, outputFormat }),
+    [quality, language, pages, enhance, outputFormat],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.quality === "string") setQuality(next.quality as typeof quality);
+      if (typeof next.language === "string") setLanguage(next.language);
+      if (typeof next.pages === "string") setPages(next.pages);
+      if (next.enhance != null) {
+        setEnhanceManuallySet(true);
+        setEnhance(Boolean(next.enhance));
+      }
+      if (next.outputFormat === "text" || next.outputFormat === "pdf") {
+        setOutputFormat(next.outputFormat);
+      }
+    },
+    [setQuality],
+  );
+  useToolPresetBridge("ocr-pdf", presetSettings, applyPreset);
+
   const ts = t.toolSettings["ocr-pdf"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
+  const wantsPdf = outputFormat === "pdf";
 
   const handleProcess = () => {
-    const settings = { quality, language, pages, enhance };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -105,6 +131,22 @@ export function OcrPdfSettings() {
         <p className="mt-1 text-xs text-muted-foreground">{ts.pagesHint}</p>
       </div>
 
+      {/* Output format */}
+      <div>
+        <label htmlFor="ocrpdf-output" className="mb-1.5 block text-sm font-medium">
+          {ts.outputFormat}
+        </label>
+        <select
+          id="ocrpdf-output"
+          value={outputFormat}
+          onChange={(e) => setOutputFormat(e.target.value as "text" | "pdf")}
+          className="border-border bg-background w-full rounded-md border px-3 py-2 text-sm"
+        >
+          <option value="text">{ts.outputText}</option>
+          <option value="pdf">{ts.outputPdf}</option>
+        </select>
+      </div>
+
       {/* Progress / Submit */}
       {processing && progress ? (
         <ProgressCard
@@ -121,7 +163,11 @@ export function OcrPdfSettings() {
           disabled={!hasFile || processing || !canRun}
           className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:bg-muted w-full rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed"
         >
-          {hasMultiple ? format(ts.submitBatch, { count: files.length }) : ts.submit}
+          {hasMultiple
+            ? format(wantsPdf ? ts.submitBatchPdf : ts.submitBatch, { count: files.length })
+            : wantsPdf
+              ? ts.submitPdf
+              : ts.submit}
         </button>
       )}
 

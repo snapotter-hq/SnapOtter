@@ -136,9 +136,9 @@ describe.skipIf(!qpdfAvailable())("remove-pages (requires qpdf)", () => {
   }, 60_000);
 
   it("removes page 1 from a 96-page pdf (large keepSpec path)", async () => {
-    // The keep-spec for 95 pages as a raw comma list would be ~280 chars,
-    // exceeding the 200-char assertValidRange cap. compressPageRuns compresses
-    // it to "2-96" and qpdfPagesSpecUnchecked handles the residual case.
+    // The keep-spec for 95 pages as a raw comma list is ~280 chars.
+    // compressPageRuns compresses it to "2-96" and qpdfPagesSpecUnchecked
+    // handles any residual spec that exceeds MAX_PAGE_SPEC_LENGTH.
     const { body: reqBody, contentType } = createMultipartPayload([
       { name: "file", filename: "big.pdf", contentType: "application/pdf", content: bigPdfBuffer },
       { name: "settings", content: JSON.stringify({ pages: "1" }) },

@@ -75,6 +75,52 @@ afterEach(() => {
 });
 
 describe("InfoSettings (#2688)", () => {
+  it("reports the density in DPI with the print size it implies (#1062)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (!String(input).endsWith(INFO_URL)) {
+          return new Response("{}", { status: 200 });
+        }
+        return new Response(JSON.stringify(makeInfo({ density: 72 })), { status: 200 });
+      }),
+    );
+
+    useFileStore.getState().setFiles([imageFile("a.png", "image/png")]);
+    render(
+      <I18nProvider>
+        <InfoSettings />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId("info-submit"));
+    await waitFor(() => expect(screen.getByText("72 DPI")).toBeInTheDocument());
+    expect(screen.getByText("11.1 x 8.3 in (28.2 x 21.2 cm)")).toBeInTheDocument();
+  });
+
+  it("shows no print size when the file carries no density (#1062)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (!String(input).endsWith(INFO_URL)) {
+          return new Response("{}", { status: 200 });
+        }
+        return new Response(JSON.stringify(makeInfo({ density: null })), { status: 200 });
+      }),
+    );
+
+    useFileStore.getState().setFiles([imageFile("a.png", "image/png")]);
+    render(
+      <I18nProvider>
+        <InfoSettings />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId("info-submit"));
+    await waitFor(() => expect(useFileStore.getState().processing).toBe(false));
+    expect(screen.queryByText("Print size")).not.toBeInTheDocument();
+  });
+
   it("clears previous metadata and fetches the new file when a single file replaces another", async () => {
     const uploadedNames: string[] = [];
     vi.stubGlobal(

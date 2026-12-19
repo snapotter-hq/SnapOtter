@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 보안 강화 가이드. 컨테이너 보안, 네트워크 격리, Docker 시크릿, Kubernetes 배포, 규정 준수 산출물."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 42050937d64e
+i18n_output_hash: d2ac0e596a4f
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ SnapOtter는 파일을 전적으로 사용자의 인프라 안에서 처리합�
 
 ## 컨테이너 강화 {#container-hardening}
 
-표준 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 및 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose 파일이 기준입니다. 축약된 예시를 프로덕션에 복사하지 말고, 확인한 릴리스 태그의 파일을 배포하세요.
+표준 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 및 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose 파일이 기준입니다. 축약된 예시를 프로덕션에 복사하지 말고, 확인한 릴리스 태그의 파일을 배포하세요.
 
 두 스택 모두 다음 제어를 적용합니다.
 
@@ -242,7 +242,7 @@ SnapOtter 릴리스마다 다음 보안 산출물이 포함됩니다.
 릴리스 주체 매니페스트를 다운로드하고 릴리스 워크플로가 증명한 것인지 검증하세요.
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ gh attestation verify snapotter-v2.3.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-이미지 SBOM과 스캔은 해당 릴리스에 게시된 아키텍처별 이미지를 그대로 반영합니다. 아카이브 SBOM과 스캔은 사전 빌드된 아카이브를 별도로 설명합니다. 배포 후 설치되는 AI 모델 번들은 런타임에 다운로드되므로 이 SBOM에 포함되지 않습니다.
+이미지 SBOM과 스캔은 해당 릴리스에 게시된 아키텍처별 이미지를 그대로 반영합니다. 아카이브 SBOM과 스캔은 사전 빌드된 아카이브를 별도로 설명합니다. 배포 후 설치되는 AI 모델 번들은 런타임에 다운로드되므로 이 SBOM에 포함되지 않습니다. 내장 Redis는 소스에서 빌드되므로 이미지 SBOM에는 포함되지만 Trivy 보고서에는 포함되지 않습니다. 예약된 Embedded Redis Freshness workflow가 고정된 버전을 upstream과 비교하여 드리프트 경보 역할을 합니다.
 :::

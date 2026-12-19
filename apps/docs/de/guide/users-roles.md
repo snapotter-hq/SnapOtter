@@ -1,8 +1,8 @@
 ---
 description: "Verwalte Benutzer, integrierte und benutzerdefinierte Rollen, Berechtigungen, API-Schlüssel, Teams, Sitzungen und das Audit-Log in SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 99869cc5a5fd
+i18n_output_hash: 64989dad4e66
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Beim ersten Start erstellt SnapOtter ein Standard-Administratorkonto. Die Zugang
 
 Der Standard-Administrator muss beim ersten Login sein Passwort ändern.
 
+### Passwortregeln {#password-rules}
+
+Eine neue Installation akzeptiert jedes nicht leere Passwort mit bis zu 1024 Zeichen. Ein Administrator kann unter Einstellungen > Sicherheit Regeln hinzufügen: eine Mindestlänge sowie ob ein Passwort einen Großbuchstaben, einen Kleinbuchstaben, eine Ziffer oder ein Sonderzeichen enthalten muss. Die Regeln gelten, sobald ein lokales Passwort gesetzt oder geändert wird.
+
+Installationen, die vor 2.4.0 bereits Benutzer hatten, behalten die Regeln, die sie bisher durchgesetzt haben (mindestens 8 Zeichen, mit Großbuchstabe, Kleinbuchstabe und Ziffer), und jede von einem Administrator gespeicherte Regel bleibt unverändert.
+
 ### Authentifizierungsanbieter {#authentication-providers}
 
 Benutzer können sich über mehrere Methoden authentifizieren:
@@ -42,10 +48,10 @@ Benutzer können sich über mehrere Methoden authentifizieren:
 
 ### Authentifizierung deaktivieren {#disabling-authentication}
 
-Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus wird für alle Anfragen ein synthetischer anonymer Benutzer mit der Rolle `admin` verwendet. Es ist kein Login erforderlich.
+Setze `AUTH_ENABLED=false`, um die Authentifizierung vollständig zu deaktivieren. In diesem Modus läuft jede Anfrage als synthetischer anonymer Benutzer, dessen Rolle aus `ANONYMOUS_ROLE` kommt (Standard `admin`). Eine No-Login-Instanz ist ein gemeinsamer Benutzer, Besucher lassen sich also nicht unterscheiden. Setze für eine öffentliche Instanz eine eingeschränkte Rolle wie `user`: Besucher können Werkzeuge ausführen und ihren eigenen Lauf im aktuellen Tab verfolgen, aber die gemeinsame Dateibibliothek, gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf und Auftragsabbruch werden zurückgehalten, und die Instanzeinstellungen folgen den Berechtigungen der Rolle. Wer gespeicherte Pipelines, Zeitpläne, API-Schlüssel, Jobverlauf oder Auftragsabbruch benötigt, sollte die Authentifizierung aktivieren. Ein Login ist in beiden Fällen nicht erforderlich.
 
 ::: warning 
-Das Deaktivieren der Authentifizierung gewährt jedem, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende dies nur in vertrauenswürdigen Umgebungen.
+Wenn `ANONYMOUS_ROLE` auf `admin` bleibt, erhält jeder, der die Instanz erreichen kann, vollen Administratorzugriff. Verwende das nur in einem vertrauenswürdigen Netzwerk. Eine eingeschränkte Rolle teilt weiterhin eine Identität und kann Besucher daher nicht unterscheiden; deshalb bleiben diese Oberflächen aus.
 :::
 
 ## Integrierte Rollen {#built-in-roles}
@@ -254,7 +260,7 @@ Setzen Sie [`AUDIT_RETENTION_DAYS`](/de/guide/configuration#env-audit-retention-
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rollen |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-Schlüssel |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Einstellungen |
-| `FILE_UPLOADED`, `FILE_DELETED` | Dateien |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Dateien |
 | `TOOL_EXECUTED` | Werkzeuge (Opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

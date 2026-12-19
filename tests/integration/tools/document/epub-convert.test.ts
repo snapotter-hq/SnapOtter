@@ -1,6 +1,7 @@
 // epub-convert integration suite.
-// Requires pandoc (and weasyprint for the pdf case). Skips locally
-// (pandoc absent on dev Macs); the Docker compose smoke is the real proof.
+// Requires pandoc (and WeasyPrint for the pdf case). docker/Dockerfile.test
+// installs both and the lane sets REQUIRE_PYTHON_WEASYPRINT=1, so
+// `pnpm test:docker` runs this; dev Macs skip the cases they lack.
 
 import { pandocAvailable } from "@snapotter/doc-engine";
 import AdmZip from "adm-zip";
@@ -180,6 +181,18 @@ describe.skipIf(!pandocAvailable())("epub-convert (requires pandoc)", () => {
     const dl = await convertAndDownload("tiny.epub", EPUB, { format: "md" });
     expect(dl.payload.length).toBeGreaterThan(0);
     expect(dl.payload).toContain("SnapOtter");
+  }, 90_000);
+
+  it("converts epub to Markdown without pandoc anchor artifacts", async () => {
+    // Pandoc's EPUB reader wraps each chapter in a span whose id is the
+    // chapter href. The default markdown writer turns it into
+    // `[]{#chapter.xhtml}` (or a raw <span id=...>) at the top of the file
+    // (#4381). The output should be plain Markdown with the body intact.
+    const dl = await convertAndDownload("tiny.epub", EPUB, { format: "md" });
+    expect(dl.payload).toContain("SnapOtter test epub");
+    expect(dl.payload).not.toMatch(/\[\]\{#[^}]*\}/);
+    expect(dl.payload).not.toMatch(/<span\b[^>]*\bid=/);
+    expect(dl.payload).not.toMatch(/^#+ .*\{#[^}]*\}$/m);
   }, 90_000);
 
   it("inlines embedded EPUB images as data: URIs in HTML output without fetching remote refs", async () => {

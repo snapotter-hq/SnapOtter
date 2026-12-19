@@ -1,6 +1,6 @@
 ---
 description: "Özel renkler ve hata düzeltme seviyeleriyle QR kodları oluşturun."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 6e888be32809
 ---
@@ -19,7 +19,7 @@ Bir **JSON gövdesi** kabul eder (çok parçalı değil). Dosya yüklemeye gerek
 
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
-| text | string | Evet | - | QR koduna kodlanacak içerik (1 ile 2000 karakter arası) |
+| text | string | Evet | - | QR koduna kodlanacak içerik (1 ile 7089 karakter arası) |
 | size | number | Hayır | `400` | Piksel cinsinden çıktı görseli genişliği/yüksekliği (100 ile 10000 arası) |
 | errorCorrection | string | Hayır | `"M"` | Hata düzeltme seviyesi: `L` (%7), `M` (%15), `Q` (%25), `H` (%30) |
 | foreground | string | Hayır | `"#000000"` | Hex cinsinden QR kodu ön plan/modül rengi (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - Çıktı dosya adı her zaman `qrcode.png` şeklindedir.
 - Bu araç görselleri sıfırdan oluşturduğundan `originalSize` her zaman 0'dır.
 - QR kodunun etrafında 2 modüllük bir sessiz bölge (kenar boşluğu) bulunur.
-- Maksimum metin uzunluğu 2000 karakterdir. Gerçek kapasite, hata düzeltme seviyesine ve karakter kodlamasına bağlıdır.
+- Maksimum metin uzunluğu 7089 karakterdir. Gerçek kapasite, hata düzeltme seviyesine ve karakter kodlamasına bağlıdır.
 - Daha yüksek hata düzeltme seviyeleri, QR kodunun kısmen gizlenmiş olsa bile taranabilir kalmasını sağlar ancak veri kapasitesini azaltır.
 - Bir `logoDataUri` sağlandığında, logonun ortayı kapatmasına rağmen QR kodunun taranabilir kalması için hata düzeltmesi otomatik olarak `H` (%30) değerine zorlanır.

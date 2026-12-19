@@ -26,6 +26,7 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "resize",
   "compress",
   "crop",
+  "document-scanner",
   "rotate",
   "adjust-colors",
   "sharpening",
@@ -48,6 +49,10 @@ const FACTORY_SINGLE_IMAGE_TOOLS = [
   "image-enhancement",
   "strip-metadata",
   "vectorize",
+  "image-dpi",
+  "signature-for-forms",
+  "annotate",
+  "mockup-generator",
 ] as const;
 
 // Non-preset image tools in TOOLS that are NOT in FACTORY_SINGLE_IMAGE_TOOLS:
@@ -60,6 +65,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "meme-generator",
   "beautify",
   "split",
+  "multi-photo-extract",
   // executionHint "long": answers 202, so it has its own queued block below
   "content-aware-resize",
   // Input-agnostic / metadata-only / generator / custom-contract routes
@@ -84,6 +90,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "optimize-svg",
   // AI bundle-gated routes (tested at worker/registry level in image-error.test.ts)
   "smart-crop",
+  "alt-text",
   "remove-background",
   "remove-gif-background",
   "upscale",
@@ -100,6 +107,7 @@ const EXEMPT_IMAGE_TOOLS = new Set([
   "transparency-fixer",
   "background-replace",
   "blur-background",
+  "product-photo-finish",
 ]);
 
 describe("Undecodable image input matrix (#949)", () => {
@@ -225,7 +233,7 @@ describe("Undecodable image input matrix (#949)", () => {
     });
 
     expect(res.statusCode, res.body).toBe(422);
-    expect(res.json()).toEqual({
+    expect(res.json()).toMatchObject({
       error: "Collage creation failed",
       details: UNDECODABLE_IMAGE_MESSAGE,
     });

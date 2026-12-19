@@ -117,3 +117,10 @@ export function hasServerErrorStatus(err: unknown): err is Error & { statusCode:
  * message is prose and gets reworded or translated.
  */
 export const NO_TEXT_LAYER_CODE = "NO_TEXT_LAYER";
+
+/**
+ * The `code` the image-extraction tool answers with when a PDF has no image
+ * objects left after the page range and minimum-size filter. A panel can key
+ * its next step (render the pages instead) on it, since the message is prose.
+ */
+export const NO_EMBEDDED_IMAGES_CODE = "NO_EMBEDDED_IMAGES";

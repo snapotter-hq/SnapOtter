@@ -446,9 +446,15 @@ test.describe("Tool Page - Settings and Process Flow", () => {
 // Automate Page (/automate)
 // ---------------------------------------------------------------------------
 test.describe("Automate Page", () => {
-  test("shows pipeline builder with empty state", async ({ loggedInPage: page }) => {
+  test("automate opens on the template gallery", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
 
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+  });
+
+  test("start from scratch shows the empty builder state", async ({ loggedInPage: page }) => {
+    await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
     await expect(page.getByText("Pipeline Builder")).toBeVisible();
     await expect(page.getByText("No steps yet")).toBeVisible();
     // t.automate.addToolsPrompt renders both in the canvas header subtitle and in
@@ -467,6 +473,7 @@ test.describe("Automate Page", () => {
     loggedInPage: page,
   }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     const processBtn = page.getByRole("button", { name: /process/i }).first();
     await expect(processBtn).toBeDisabled();
@@ -484,20 +491,14 @@ test.describe("Automate Page", () => {
 
   test("clicking a tool in palette adds it as a pipeline step", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // The empty state should be shown
     await expect(page.getByText("No steps yet")).toBeVisible();
 
-    // Click a tool in the palette to add it as a step
-    const resizeTool = page.locator("[data-tool-id='resize']").first();
-    if (await resizeTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await resizeTool.click();
-    } else {
-      // Fallback: click the Resize text in the palette area
-      await page.getByText("Resize").first().click();
-    }
-
-    await page.waitForTimeout(500);
+    // Palette entries expose palette-tool-<id>, the tool id contract (#4702),
+    // so a display-name or locale change cannot break this click.
+    await page.getByTestId("palette-tool-resize").click();
 
     // Empty state should be gone - step should be added
     await expect(page.getByText("No steps yet")).not.toBeVisible();
@@ -505,18 +506,13 @@ test.describe("Automate Page", () => {
 
   test("Save button appears when pipeline has steps", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // Save button should not be visible before adding steps
     await expect(page.getByRole("button", { name: /^Save$/i })).not.toBeVisible();
 
     // Add a tool step
-    const resizeTool = page.locator("[data-tool-id='resize']").first();
-    if (await resizeTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await resizeTool.click();
-    } else {
-      await page.getByText("Resize").first().click();
-    }
-    await page.waitForTimeout(500);
+    await page.getByTestId("palette-tool-resize").click();
 
     // Save button should now be visible
     await expect(page.getByRole("button", { name: /^Save$/i })).toBeVisible();
@@ -524,15 +520,10 @@ test.describe("Automate Page", () => {
 
   test("process button remains disabled with steps but no file", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // Add a tool step
-    const resizeTool = page.locator("[data-tool-id='resize']").first();
-    if (await resizeTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await resizeTool.click();
-    } else {
-      await page.getByText("Resize").first().click();
-    }
-    await page.waitForTimeout(500);
+    await page.getByTestId("palette-tool-resize").click();
 
     // Process button should still be disabled without a file
     const processBtn = page.getByRole("button", { name: /process/i }).first();
@@ -876,7 +867,7 @@ test.describe("Browser Back/Forward Navigation", () => {
 
     await page.reload();
     await expect(page).toHaveURL("/automate");
-    await expect(page.getByText("Pipeline Builder")).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
   });
 
   test("page refresh preserves route on tool page", async ({ loggedInPage: page }) => {
@@ -906,7 +897,8 @@ test.describe("Browser Back/Forward Navigation", () => {
 test.describe("Mobile Navigation", () => {
   // Removed: 2.0 deleted the mobile hamburger sidebar overlay (and its backdrop).
   // Mobile navigation is a fixed bottom nav (nav.fixed) with Tools, Automate,
-  // Editor, Files, and a Settings button; the tests below cover it.
+  // Files, and a Settings button; the desktop-only Editor is omitted (#6309).
+  // The tests below cover it.
 
   test("bottom nav navigates between all main sections", async ({ browser }) => {
     const context = await browser.newContext({
@@ -936,7 +928,7 @@ test.describe("Mobile Navigation", () => {
     await context.close();
   });
 
-  test("bottom nav has Editor link", async ({ browser }) => {
+  test("bottom nav omits the desktop-only Editor link (#6309)", async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 375, height: 667 },
     });
@@ -948,10 +940,8 @@ test.describe("Mobile Navigation", () => {
     await page.waitForURL("/", { timeout: 15_000 });
 
     const bottomNav = page.locator("nav.fixed");
-    await expect(bottomNav.getByText("Editor")).toBeVisible();
-
-    await bottomNav.getByText("Editor").click();
-    await expect(page).toHaveURL("/editor");
+    await expect(bottomNav.getByText("Editor")).toHaveCount(0);
+    await expect(bottomNav.getByRole("link", { name: "Editor" })).toHaveCount(0);
 
     await context.close();
   });
@@ -1128,12 +1118,15 @@ test.describe("Home Catalog - AI Tool Visibility", () => {
   test("tool cards display an icon and name", async ({ loggedInPage: page }) => {
     await page.goto("/");
 
-    // A tool card should have visible text for its name
-    const resizeLink = page.getByRole("link", { name: /^Resize/ }).first();
-    await expect(resizeLink).toBeVisible();
+    // The Recent row above the catalog renders text-only shortcut links. Match
+    // the catalog card by tool id so this asserts the card, not the shortcut
+    // (#5816).
+    const resizeCard = page.locator("[data-tool-id='resize']").first();
+    await expect(resizeCard).toBeVisible();
+    await expect(resizeCard).toContainText("Resize Image");
 
     // And it should contain an SVG icon
-    await expect(resizeLink.locator("svg").first()).toBeVisible();
+    await expect(resizeCard.locator("svg").first()).toBeVisible();
   });
 });
 
@@ -1145,20 +1138,14 @@ test.describe("Automate Page - Pipeline Management", () => {
     await page.goto("/automate");
 
     // Add a tool step
-    const resizeTool = page.locator("[data-tool-id='resize']").first();
-    if (await resizeTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await resizeTool.click();
-    } else {
-      await page.getByText("Resize").first().click();
-    }
-    await page.waitForTimeout(500);
+    await page.getByTestId("palette-tool-resize").click();
 
     // Step should be added
     await expect(page.getByText("No steps yet")).not.toBeVisible();
 
     // Each step card has a Remove button (title="Remove" -> t.automate.removeStep).
     // Removing the only step returns the builder to its empty state.
-    await page.locator("button[title='Remove']").first().click();
+    await page.getByTitle("Remove").first().click();
     await expect(page.getByText("No steps yet")).toBeVisible();
   });
 
@@ -1166,26 +1153,17 @@ test.describe("Automate Page - Pipeline Management", () => {
     await page.goto("/automate");
 
     // Add first tool
-    const resizeTool = page.locator("[data-tool-id='resize']").first();
-    if (await resizeTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await resizeTool.click();
-    } else {
-      await page.getByText("Resize").first().click();
-    }
-    await page.waitForTimeout(300);
+    await page.getByTestId("palette-tool-resize").click();
+    await expect(page.getByTitle("Remove")).toHaveCount(1);
 
     // Add second tool
-    const compressTool = page.locator("[data-tool-id='compress']").first();
-    if (await compressTool.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await compressTool.click();
-    } else {
-      await page.getByText("Compress").first().click();
-    }
-    await page.waitForTimeout(300);
+    await page.getByTestId("palette-tool-compress").click();
+    await expect(page.getByTitle("Remove")).toHaveCount(2);
 
     // Both tools should be listed as steps
-    await expect(page.getByText("Resize").first()).toBeVisible();
-    await expect(page.getByText("Compress").first()).toBeVisible();
+    await expect(page.getByText("2 steps configured")).toBeVisible();
+    const stepRows = page.locator("div[role='button']").filter({ hasText: /Resize|Compress/ });
+    await expect(stepRows).toHaveCount(2);
   });
 });
 
@@ -1233,7 +1211,7 @@ test.describe("Routing - Additional Edge Cases", () => {
     await expect(page).toHaveURL("/automate");
 
     // Page should still work correctly
-    await expect(page.getByText("Pipeline Builder")).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
   });
 
   test("navigating from a legacy redirect to another page works", async ({

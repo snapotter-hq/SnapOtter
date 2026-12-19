@@ -103,7 +103,7 @@ describe("inline tool routes emit tool_used (#4819)", () => {
 
     await emitInlineRequestAuditIfNeeded(
       req as never,
-      501,
+      409,
       JSON.stringify({
         error: "Feature not installed",
         code: "FEATURE_NOT_INSTALLED",
@@ -182,7 +182,7 @@ describe("inline tool routes emit tool_used (#4819)", () => {
     enter(missing, "passport-photo", { subRoute: "analyze" });
     await emitInlineRequestAuditIfNeeded(
       missing as never,
-      501,
+      409,
       JSON.stringify({ error: "Feature not installed", code: "FEATURE_NOT_INSTALLED" }),
     );
 

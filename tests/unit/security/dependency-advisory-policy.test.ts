@@ -22,7 +22,7 @@ describe("production dependency advisory policy", () => {
     const api = packageJson("apps/api/package.json");
 
     expect(api.dependencies?.["@fastify/static"]).toBe("^10.1.7");
-    expect(api.dependencies?.tar).toBe("^7.5.21");
+    expect(api.dependencies?.tar).toBe("^8.0.5");
   });
 
   it("uses the patched non-RSC React Router release without the compatibility wrapper", () => {
@@ -61,11 +61,15 @@ describe("production dependency advisory policy", () => {
     expect(lockfile).toContain("brace-expansion@5.0.12");
     expect(lockfile).not.toContain("brace-expansion@5.0.8:");
     expect(lockfile).toContain("react-router@8.5.1");
-    expect(lockfile).toContain("tar@7.5.22");
+    expect(lockfile).toContain("tar@8.0.5");
     expect(lockfile).not.toContain("'@fastify/static@9.3.0'");
     expect(lockfile).not.toMatch(/\n {2}brace-expansion@5\.0\.7:\n/);
     expect(lockfile).not.toContain("react-router@7.18.1");
     expect(lockfile).not.toContain("tar@7.5.20");
+    expect(lockfile).not.toContain("tar@7.5.22");
+    expect(lockfile).toContain("ws@8.23.0");
+    expect(lockfile).not.toContain("ws@8.21.3");
+    expect(lockfile).not.toContain("minimatch@11.0.3");
   });
 
   it("keeps the vulnerable tinypool 1.x out of the lockfile", () => {

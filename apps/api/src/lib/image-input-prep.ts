@@ -19,6 +19,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "./format-decoders.js";
 import { decodeHeic } from "./heic-converter.js";
 import { asInputErrorIfUndecodable } from "./image-error.js";
@@ -50,6 +51,12 @@ export interface PrepareRouteImageOptions {
   rasterizeToPng?: boolean;
   /** Cancels an SVG render when the client disconnects. */
   signal?: AbortSignal;
+  /**
+   * Largest decoded image, in pixels, for formats this helper decodes or
+   * rasterizes (HEIF, CLI-decoded formats, SVG). Omitted leaves each decoder
+   * at its own default.
+   */
+  maxPixels?: number;
 }
 
 export interface PreparedRouteImage {
@@ -150,10 +157,14 @@ export async function prepareRouteImage(
 
   if (format === "heif") {
     try {
-      buf = await decodeHeic(buf);
+      buf =
+        opts.maxPixels !== undefined
+          ? await decodeHeic(buf, { maxPixels: opts.maxPixels })
+          : await decodeHeic(buf);
       convertedToPng = true;
     } catch (rawErr) {
       const err = normalizeOperationalWriteError(asDecoderOutOfMemory(rawErr));
+      if (isPixelSafetyError(err)) throw pixelLimitImageError(err);
       if (isDecoderUnavailable(err) || hasServerErrorStatus(err)) throw err;
       opts.log?.warn({ err }, "Decode failed");
       throw err instanceof Error
@@ -166,10 +177,14 @@ export async function prepareRouteImage(
   if (needsCliDecode(format)) {
     const fileExt = extname(filename).toLowerCase().replace(/^\./, "") || undefined;
     try {
-      buf = await decodeToSharpCompat(buf, format, fileExt);
+      buf =
+        opts.maxPixels !== undefined
+          ? await decodeToSharpCompat(buf, format, fileExt, { maxPixels: opts.maxPixels })
+          : await decodeToSharpCompat(buf, format, fileExt);
       convertedToPng = true;
     } catch (rawDecodeErr) {
       const decodeErr = normalizeOperationalWriteError(asDecoderOutOfMemory(rawDecodeErr));
+      if (isPixelSafetyError(decodeErr)) throw pixelLimitImageError(decodeErr);
       if (
         decodeErr instanceof DecoderOutOfMemoryError ||
         (hasServerErrorStatus(decodeErr) && !isDecoderUnavailable(decodeErr))
@@ -182,6 +197,7 @@ export async function prepareRouteImage(
         if (fallbackFormat !== "svg") {
           await sharp(buf).resize(1).raw().toBuffer();
         }
+        noteDecoderFallback(decodeErr, format, opts.log);
       } catch (err) {
         const probeErr = asDecoderOutOfMemory(err);
         if (probeErr instanceof DecoderOutOfMemoryError) {
@@ -235,7 +251,10 @@ export async function prepareRouteImage(
       throw asDecoderOutOfMemory(err);
     }
     try {
-      buf = await renderSvgToPng(buf, { signal: opts.signal });
+      buf = await renderSvgToPng(buf, {
+        signal: opts.signal,
+        ...(opts.maxPixels !== undefined && { maxPixels: opts.maxPixels }),
+      });
       convertedToPng = true;
     } catch (err) {
       opts.signal?.throwIfAborted();

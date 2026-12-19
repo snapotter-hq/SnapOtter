@@ -28,6 +28,9 @@ if (!API) throw new Error("API_URL was not initialized by playwright.config.ts")
 // it every time someone looks.
 const UID = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
 
+/** The licence gate's code, kept as a literal so this spec needs no app import. */
+const ENTERPRISE_REQUIRED_CODE = "ENTERPRISE_REQUIRED";
+
 interface Probe {
   permission: string;
   method: "GET" | "PUT" | "POST";
@@ -46,8 +49,10 @@ interface Probe {
   deniedError?: RegExp;
   /**
    * Enterprise routes check the permission first and the licence second, so a
-   * permitted caller on an unlicensed instance still gets 403. The permission
-   * gate stays observable because only the permission denial carries FORBIDDEN.
+   * permitted caller on an unlicensed instance still gets 403. The licence gate
+   * now answers with its own code, `ENTERPRISE_REQUIRED`, so it is
+   * distinguishable from the permission guard's `FORBIDDEN` without parsing
+   * the message (#5557).
    */
   licenceGated?: boolean;
 }
@@ -170,12 +175,13 @@ test.describe("RBAC permission matrix", () => {
         granted.status,
       );
       if (entry.licenceGated) {
-        // Same status, different reason. Without this the granted case would be
-        // indistinguishable from the denied one.
+        // Same status, different reason. The licence gate carries its own code,
+        // so a client can tell it apart from a permission denial without
+        // parsing the message (#5557).
         expect(
           granted.code,
           "an unlicensed instance must refuse on the licence, not the permission",
-        ).not.toBe("FORBIDDEN");
+        ).toBe(ENTERPRISE_REQUIRED_CODE);
       }
     });
   }

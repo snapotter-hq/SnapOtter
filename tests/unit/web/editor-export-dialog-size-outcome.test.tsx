@@ -118,6 +118,7 @@ import { ExportDialog } from "@/components/editor/common/export-dialog";
 import { editorStageRefHolder } from "@/components/editor/editor-canvas";
 import { captureHandledError, track } from "@/lib/analytics";
 import { useEditorStore } from "@/stores/editor-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 // Mirrors ESTIMATE_DEBOUNCE_MS in export-dialog.tsx. Kept literal so the file still
 // loads (and fails on behaviour) against code that has no debounce at all.
@@ -158,8 +159,7 @@ beforeEach(() => {
       json: async () => ({ downloadUrl: "/api/v1/download/job/export.avif" }),
     })),
   );
-  URL.createObjectURL = vi.fn(() => "blob:export");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => "blob:export" });
 });
 
 afterEach(() => {

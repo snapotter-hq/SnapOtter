@@ -29,6 +29,7 @@ const SVG = () => readFixture(fixtures.image.base.svg100);
 const VID = () => readFixture(fixtures.video.tiny("mp4"));
 const AUD = () => readFixture(fixtures.audio.tiny("mp3"));
 const PDF = () => readFixture(fixtures.document.pdf3);
+const PDF_IMAGES = () => readFixture(fixtures.document.pdfWithImages);
 const CSV = () => readFixture(fixtures.data.csv);
 const JSON_F = () => readFixture(fixtures.data.json);
 const DOCX = () => readFixture(fixtures.document.tiny("docx"));
@@ -47,6 +48,10 @@ const IMAGE_FIX: FixtureSpec = { buffer: IMG, filename: "test.png" };
 const VIDEO_FIX: FixtureSpec = { buffer: VID, filename: "test.mp4" };
 const AUDIO_FIX: FixtureSpec = { buffer: AUD, filename: "test.mp3" };
 const PDF_FIX: FixtureSpec = { buffer: PDF, filename: "test.pdf" };
+const PDF_IMAGES_FIX: FixtureSpec = {
+  buffer: PDF_IMAGES,
+  filename: "pdf-with-images.pdf",
+};
 const CSV_FIX: FixtureSpec = { buffer: CSV, filename: "test.csv" };
 
 const TOOL_FIXTURE: Record<string, FixtureSpec> = {
@@ -91,6 +96,7 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "crop-video": VIDEO_FIX,
   "rotate-video": VIDEO_FIX,
   "change-fps": VIDEO_FIX,
+  "interpolate-video": VIDEO_FIX,
   "video-color": VIDEO_FIX,
   "video-speed": VIDEO_FIX,
   "stabilize-video": VIDEO_FIX,
@@ -138,8 +144,10 @@ const TOOL_FIXTURE: Record<string, FixtureSpec> = {
   "pdf-metadata": PDF_FIX,
   "pdf-page-numbers": PDF_FIX,
   "pdf-to-image": PDF_FIX,
+  "extract-pdf-images": PDF_IMAGES_FIX,
   "watermark-pdf": PDF_FIX,
   "unlock-pdf": PDF_FIX,
+  "unlock-office": { buffer: XLSX, filename: "test.xlsx" },
   "convert-document": { buffer: DOCX, filename: "test.docx" },
   "convert-spreadsheet": { buffer: XLSX, filename: "test.xlsx" },
   "convert-presentation": { buffer: PPTX, filename: "test.pptx" },
@@ -194,6 +202,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "percentage 25", settings: { percentage: 25 } },
     { label: "percentage 50", settings: { percentage: 50 } },
     { label: "percentage 200", settings: { percentage: 200 } },
+    { label: "social preset cover", settings: { preset: "instagram-story" } },
+    {
+      label: "social preset contain",
+      settings: { preset: "linkedin-banner", fit: "contain", background: "#ffffff" },
+    },
+    { label: "social preset fill", settings: { preset: "youtube-thumbnail", fit: "fill" } },
   ],
 
   compress: [
@@ -751,6 +765,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "fps max", settings: { fps: 120 } },
   ],
 
+  "interpolate-video": [
+    { label: "target 60", settings: { mode: "fps", fps: 60 } },
+    { label: "2x standard", settings: { mode: "multiplier", multiplier: 2 } },
+    { label: "4x high", settings: { mode: "multiplier", multiplier: 4, quality: "high" } },
+  ],
+
   "video-color": [
     { label: "brightness min", settings: { brightness: -1 } },
     { label: "brightness max", settings: { brightness: 1 } },
@@ -813,9 +833,13 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "target 16:9", settings: { target: "16:9" } },
     { label: "target 9:16", settings: { target: "9:16" } },
     { label: "target 1:1", settings: { target: "1:1" } },
+    { label: "target 4:5", settings: { target: "4:5" } },
     { label: "target 4:3", settings: { target: "4:3" } },
     { label: "target 3:4", settings: { target: "3:4" } },
     { label: "custom color", settings: { target: "1:1", color: "#ff0000" } },
+    { label: "custom ratio", settings: { target: "custom", ratioW: 21, ratioH: 9 } },
+    { label: "blur fill", settings: { target: "9:16", fill: "blur", blur: 24 } },
+    { label: "crop fill", settings: { target: "9:16", fill: "crop" } },
   ],
 
   "blur-pad": [
@@ -1076,6 +1100,12 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "4 per sheet", settings: { perSheet: 4 } },
     { label: "9 per sheet", settings: { perSheet: 9 } },
     { label: "16 per sheet", settings: { perSheet: 16 } },
+    { label: "4 per sheet without borders", settings: { perSheet: 4, border: false } },
+    { label: "2 per sheet with 12pt margin", settings: { perSheet: 2, margin: 12 } },
+    {
+      label: "4 per sheet, no borders, 10pt margin",
+      settings: { perSheet: 4, border: false, margin: 10 },
+    },
   ],
 
   "booklet-pdf": [
@@ -1142,6 +1172,17 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "pages first", settings: { pages: "1" } },
   ],
 
+  "extract-pdf-images": [
+    { label: "format original", settings: { format: "original" } },
+    { label: "format png", settings: { format: "png" } },
+    { label: "format jpg", settings: { format: "jpg" } },
+    { label: "min size 0", settings: { minSize: 0 } },
+    { label: "min size 32", settings: { minSize: 32 } },
+    { label: "min size max", settings: { minSize: 16383 } },
+    { label: "pages first", settings: { pages: "1" } },
+    { label: "pages all", settings: { pages: "all" } },
+  ],
+
   "watermark-pdf": [
     { label: "position c", settings: { text: "TEST", position: "c" } },
     { label: "position tl", settings: { text: "TEST", position: "tl" } },
@@ -1156,6 +1197,11 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
   ],
 
   "unlock-pdf": [{ label: "with password", settings: { password: "testpass" } }],
+
+  "unlock-office": [
+    { label: "without password", settings: {} },
+    { label: "with password", settings: { password: "testpass" } },
+  ],
 
   "convert-document": [
     { label: "format docx", settings: { format: "docx" } },
@@ -1189,6 +1235,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
     { label: "language en", settings: { language: "en" } },
     { label: "language auto", settings: { language: "auto" } },
     { label: "pages first", settings: { pages: "1" } },
+    { label: "output pdf", settings: { quality: "fast", outputFormat: "pdf" } },
   ],
 
   // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1203,6 +1250,8 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
   "csv-json": [
     { label: "pretty true", settings: { pretty: true } },
     { label: "pretty false", settings: { pretty: false } },
+    { label: "typed true", settings: { typed: true } },
+    { label: "typed false", settings: { typed: false } },
   ],
 
   "json-xml": [
@@ -1232,7 +1281,7 @@ const SETTINGS_VARIATIONS: Record<string, Variation[]> = {
 
 // ---------------------------------------------------------------------------
 // Tools that are AI-gated (need an installed bundle). These tools will
-// return 501 FEATURE_NOT_INSTALLED when their prerequisite is absent.
+// return 409 FEATURE_NOT_INSTALLED when their prerequisite is absent.
 // Default campaigns report that as a skip; installed-feature campaigns fail.
 // ---------------------------------------------------------------------------
 const AI_GATED_TOOLS = new Set([
@@ -1254,6 +1303,7 @@ const AI_GATED_TOOLS = new Set([
   "red-eye-removal",
   "blur-faces",
   "smart-crop",
+  "product-photo-finish",
 ]);
 
 // OCR's Fast tier is the bundled Tesseract, and with no pack an omitted tier
@@ -1352,7 +1402,7 @@ describe("settings variation matrix", () => {
           });
           accounting.attempt();
 
-          if (res.statusCode === 501 && AI_GATED_TOOLS.has(toolId)) {
+          if ((res.statusCode === 409 || res.statusCode === 501) && AI_GATED_TOOLS.has(toolId)) {
             const payload = JSON.parse(res.body) as { code?: unknown };
             const disposition = featureUnavailableDisposition({
               toolId,
@@ -1367,8 +1417,8 @@ describe("settings variation matrix", () => {
           }
 
           // A host without ffmpeg cannot run media tools at all. That is the
-          // operator's container, not a product failure, and CI shards ship
-          // without ffmpeg by design, so record it and move on.
+          // operator's container, not a product failure, and a local run need
+          // not have one, so record it and move on.
           if (isEngineUnavailableResponse(res.statusCode, res.body)) {
             accounting.skip("missing-host-binary", `engine unavailable for ${label}`);
             return;

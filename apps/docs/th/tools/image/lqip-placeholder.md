@@ -1,6 +1,6 @@
 ---
 description: "สร้าง placeholder ภาพคุณภาพต่ำขนาดเล็กพร้อม base64 data URI"
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: a2ae5a3853e7
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: a2ae5a3853e7
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | ความกว้างเป้าหมายเป็นพิกเซล (4-64) |
+| width | integer | No | `16` | ความกว้างเป้าหมายเป็นพิกเซล (4-16383) เอาต์พุตยังถูกจำกัดด้วยขีดจำกัดพิกเซลของเอาต์พุต |
 | blur | number | No | `2` | รัศมีการเบลอสำหรับกลยุทธ์การเบลอ (0-20) |
 | strategy | string | No | `"blur"` | กลยุทธ์ placeholder: `blur`, `pixelate`, หรือ `solid` |
 | format | string | No | `"webp"` | รูปแบบผลลัพธ์: `webp`, `png`, หรือ `jpeg` |

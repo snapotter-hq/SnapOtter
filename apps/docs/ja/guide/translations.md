@@ -1,8 +1,9 @@
 ---
 description: "サポートされている21言語と、TypeScriptで整合性が保証されたi18nシステムを使ってSnapOtterの翻訳を作成・改善する方法。"
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 58b093c7f100
+i18n_output_hash: fa938317676d
+i18n_hash_version: 2
 ---
 
 # 翻訳ガイド {#translation-guide}
@@ -202,7 +203,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
    - ウェブサイトのUI文字列: `apps/landing/src/i18n/<locale>.json`
    - ドキュメントページ: `apps/docs/<locale>/**.md`
    - APIリファレンス: `apps/api/src/openapi.<locale>.yaml`
-2. テキストを編集します。コード、リンク、`{placeholders}`、および `⸤I18N…⸥` マーカーはそのままに保ってください。パイプラインのバリデーターは、これらを削除または並べ替えた翻訳を拒否します。
+2. テキストを編集します。コード、リンク、`{placeholders}`、および `⸤I18N…⸥` マーカーは一字一句そのまま保ち、各マーカーが示す箇所のそばに置いてください。パイプラインのバリデーターは、欠落・重複・捏造されたマーカーや古いバッチファイルから持ち込まれたマーカーを拒否し、並べ替えられたマーカーについてはそのマーカーが持つ元のリテラルに復元します。
 3. PRを作成します。ユニットを編集すると、その来歴が `machine` から `human` に切り替わるため、後の実行でパイプラインが**それを上書きすることは決してありません**。その後で英語ソースが変わった場合、あなたのユニットは無言で置き換えられるのではなく、レビュー対象として `stale` のフラグが立てられます。
 
 コードを提出せずに誤訳を報告するには、ページのURL、言語、誤ったテキスト、修正案を添えて [GitHub Issue](https://github.com/snapotter-hq/SnapOtter/issues) を作成してください。

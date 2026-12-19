@@ -239,7 +239,11 @@ test.describe("Multi-file upload", () => {
   test("upload 3+ files via drag-and-drop and all appear", async ({ loggedInPage: page }) => {
     await page.goto("/image/resize");
 
-    const dropzone = page.locator("[class*='border-dashed']").first();
+    // The tool route loads lazily. dispatchEvent fires regardless of the
+    // target's visibility, so it can land on a node the lazy route is about to
+    // replace. Wait for the real dropzone to render before dropping.
+    const dropzone = page.locator("section[aria-label='File drop zone']");
+    await expect(dropzone).toBeVisible();
 
     // Playwright dispatchEvent simulates a drop by creating a DataTransfer
     // with the specified files. The Dropzone component uses onDrop to call onFiles.
@@ -261,7 +265,6 @@ test.describe("Multi-file upload", () => {
     );
 
     await dropzone.dispatchEvent("drop", { dataTransfer });
-    await page.waitForTimeout(1000);
 
     // All 3 files should be registered
     await expect(page.getByText("Files (3)")).toBeVisible();
@@ -307,6 +310,35 @@ test.describe("Multi-file upload", () => {
 // Batch processing tests
 // ---------------------------------------------------------------------------
 test.describe("Batch processing", () => {
+  test("batch resize dimension input stays editable once files are loaded", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/resize");
+
+    const fileChooserPromise = page.waitForEvent("filechooser");
+    const dropzone = page.locator("[class*='border-dashed']").first();
+    await dropzone.click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles([FIXTURE_JPG, FIXTURE_PNG]);
+    await expect(page.getByText("Files (2)")).toBeVisible();
+
+    // Once a file is loaded the width field shows the selected image's size as
+    // its placeholder instead of "Auto", so select it by its stable id. It must
+    // stay visible, enabled, and editable in batch mode (#5605).
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible();
+    await expect(widthInput).toBeEnabled();
+    await expect(widthInput).toBeEditable();
+    await widthInput.fill("50");
+    await expect(widthInput).toHaveValue("50");
+
+    await page.getByRole("button", { name: /resize.*2 files/i }).click();
+    await waitForProcessing(page, 30_000);
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
   test("upload 3 images, process resize, all 3 results available", async ({
     loggedInPage: page,
   }) => {
@@ -323,7 +355,7 @@ test.describe("Batch processing", () => {
     await expect(page.getByText("Files (3)")).toBeVisible();
 
     // Set resize width to 50px
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Click the batch process button (should mention file count)
     const processBtn = page.getByRole("button", { name: /resize.*3 files/i });
@@ -350,7 +382,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -377,7 +409,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -412,7 +444,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -456,7 +488,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -491,7 +523,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -523,7 +555,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -562,7 +594,7 @@ test.describe("Batch processing", () => {
     await page.waitForTimeout(1000);
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -651,7 +683,7 @@ test.describe("Mixed formats", () => {
     await expect(page.getByText("Files (3)")).toBeVisible();
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch with mixed formats
     await page.getByRole("button", { name: /resize.*3 files/i }).click();
@@ -874,6 +906,41 @@ test.describe("Batch processing - Rotate tool", () => {
     // Navigate to second result
     await page.getByRole("button", { name: "Next file" }).click();
     await expect(page.getByText("2 / 2")).toBeVisible();
+  });
+
+  test("a batch child result becomes its own next input (#6087)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/image/rotate");
+
+    const fileChooserPromise = page.waitForEvent("filechooser");
+    await page.locator("[class*='border-dashed']").first().click();
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles([FIXTURE_JPG, FIXTURE_PNG]);
+    await expect(page.getByText("Files (2)")).toBeVisible();
+
+    await page.locator("[data-testid='rotate-right']").click();
+    await page.getByRole("button", { name: /apply.*2 files/i }).click();
+    await waitForProcessing(page, 30_000);
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // The button names the unit it acts on: this one result, not the batch ZIP.
+    const useAsInput = page.getByTestId("use-result-as-input");
+    await expect(useAsInput).toBeVisible();
+    await expect(useAsInput).toHaveText(/use this result as input/i);
+    await useAsInput.click();
+
+    // The promoted child now starts from its own output, undoably.
+    await expect(page.getByTestId("promoted-input-undo")).toBeVisible();
+    await expect(page.getByTestId("use-result-as-input")).not.toBeVisible();
+
+    // The sibling keeps its result and offers the same affordance.
+    await page.locator("button[title='test-200x150.png']").click();
+    await expect(page.getByText("2 / 2")).toBeVisible();
+    await expect(page.getByTestId("use-result-as-input")).toBeVisible();
+    await expect(page.locator("section[aria-label='Preview area'] img").first()).toBeVisible();
   });
 
   test("batch rotate 3 images with flip and Download All available", async ({

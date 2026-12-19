@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -40,26 +40,26 @@ const localStorageMock = {
 };
 
 // The page resets the file store on arrival, so the run settles after mount.
-function completedSingleRun(resultNotes: ResultNotes | null) {
+function completedSingleRun(resultNotes: ResultNotes | null, processedSize: number | null = 900) {
   arrive();
   act(() => {
-    settle(resultNotes);
+    settle(resultNotes, processedSize);
   });
 }
 
-function settle(resultNotes: ResultNotes | null) {
+function settle(resultNotes: ResultNotes | null, processedSize: number | null = 900) {
   useFileStore.getState().setFiles([new File(["x"], "doc.pdf", { type: "application/pdf" })]);
   useFileStore.getState().updateEntry(0, {
     processedUrl: "blob:result",
     processedFilename: "doc_compressed.pdf",
-    processedSize: 900,
+    processedSize,
     status: "completed",
     resultNotes,
   });
 }
 
 function arrive() {
-  return render(
+  const view = render(
     <I18nProvider>
       <MemoryRouter initialEntries={["/automate"]}>
         <Routes>
@@ -68,6 +68,8 @@ function arrive() {
       </MemoryRouter>
     </I18nProvider>,
   );
+  fireEvent.click(screen.getByTestId("automate-start-from-scratch"));
+  return view;
 }
 
 beforeEach(() => {
@@ -121,5 +123,11 @@ describe("AutomatePage single-file result warning (#4542)", () => {
     completedSingleRun({ targetKb: 50, targetMet: true });
     expect(screen.queryByTestId("result-warning")).toBeNull();
     expect(screen.getAllByText(/→/).length).toBeGreaterThan(0);
+  });
+
+  it("omits the size line instead of claiming 0 KB when the result has no size", () => {
+    completedSingleRun(null, null);
+    expect(screen.queryByText(/· 0 KB/)).toBeNull();
+    expect(screen.getAllByText(/doc_compressed\.pdf/).length).toBeGreaterThan(0);
   });
 });

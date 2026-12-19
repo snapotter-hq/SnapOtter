@@ -1,5 +1,4 @@
 import {
-  hasServerErrorStatus,
   isSafeMessageError,
   isToolInputError,
   SafeError,
@@ -42,10 +41,26 @@ export function buildLegacyResultPayload(
   if (jobResult.autoSaveError) {
     payload.autoSaveError = jobResult.autoSaveError;
   }
+  if (jobResult.warnings && jobResult.warnings.length > 0) {
+    payload.warnings = jobResult.warnings;
+  }
   if (jobResult.resultPayload) {
     Object.assign(payload, jobResult.resultPayload);
   }
   return payload;
+}
+
+/**
+ * The 4xx or 5xx status a SafeError names for a client-visible failure.
+ * Undefined when the error is not a SafeError or carries no such status, so a
+ * statusless SafeError and a plain error still fall through to the old rules.
+ */
+function authoredErrorStatus(err: unknown): number | undefined {
+  if (!isSafeMessageError(err)) return undefined;
+  const statusCode = (err as { statusCode?: unknown }).statusCode;
+  return typeof statusCode === "number" && statusCode >= 400 && statusCode <= 599
+    ? statusCode
+    : undefined;
 }
 
 /**
@@ -55,10 +70,11 @@ export function buildLegacyResultPayload(
  * "Check QPDF_PATH" hint the route would have sent (#1403).
  */
 export function validationErrorFields(err: unknown): { code?: string; details?: string } {
-  // A storage fault raised as a SafeError (the workspace cap, a full or
-  // unwritable volume) keeps its code too, so a route reading the row answers
-  // it as the fault it is (#2210).
-  if (isSafeMessageError(err) && hasServerErrorStatus(err)) {
+  // An authored SafeError keeps its code whether its status is 5xx or 4xx, so
+  // a route reading the row answers the fault it names: a storage fault
+  // (#2210) or a vanished queued input (#5505). A SafeError with no status is
+  // left out as before, so the sidecar's stderr-derived errors stay bare.
+  if (isSafeMessageError(err) && authoredErrorStatus(err) !== undefined) {
     return typeof err.code === "string" ? { code: err.code } : {};
   }
   // An engine package can't import InputValidationError, so its input faults
@@ -84,9 +100,10 @@ export function failureStatus(err: unknown): { httpStatus?: number } {
     const statusCode = (err as { statusCode?: unknown }).statusCode;
     return { httpStatus: typeof statusCode === "number" ? statusCode : 400 };
   }
-  // Any other error that already says it is the server's (a storage fault, a
-  // failed write) keeps its status instead of reading as a bad file (#2210).
-  if (hasServerErrorStatus(err)) return { httpStatus: err.statusCode };
+  // An authored SafeError keeps its 4xx or 5xx status instead of reading as a
+  // generic 422: a storage fault (#2210) or a vanished queued input (#5505).
+  const authored = authoredErrorStatus(err);
+  if (authored !== undefined) return { httpStatus: authored };
   return isToolInputError(err) ? { httpStatus: 400 } : {};
 }
 

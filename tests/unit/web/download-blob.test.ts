@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { downloadBlob } from "@/lib/download";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -32,9 +33,7 @@ describe("downloadBlob", () => {
     // Fake timers so the deferred revoke is discarded with the clock rather
     // than firing after afterEach has put the real URL global back.
     vi.useFakeTimers();
-    const createObjectURL = vi.fn(() => "blob:fake");
-    const revokeObjectURL = vi.fn();
-    vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }));
+    stubBlobUrls({ createObjectURL: () => "blob:fake" });
 
     const clicked = captureAnchorClicks();
 
@@ -47,11 +46,7 @@ describe("downloadBlob", () => {
 
   it("revokes the object URL only after the current tick", () => {
     vi.useFakeTimers();
-    const revokeObjectURL = vi.fn();
-    vi.stubGlobal(
-      "URL",
-      Object.assign(class extends URL {}, { createObjectURL: () => "blob:fake", revokeObjectURL }),
-    );
+    const { revokeObjectURL } = stubBlobUrls({ createObjectURL: () => "blob:fake" });
 
     captureAnchorClicks();
 

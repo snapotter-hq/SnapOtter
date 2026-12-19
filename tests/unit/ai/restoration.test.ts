@@ -31,6 +31,13 @@ import { restorePhoto } from "../../../packages/ai/src/restoration.js";
 const FAKE_INPUT = Buffer.from("fake-old-photo");
 const FAKE_OUTPUT_DIR = "/tmp/test-restore";
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(readFile).mockResolvedValue(Buffer.from("mock-output-data"));
@@ -297,7 +304,7 @@ describe("restorePhoto", () => {
     it("omits onProgress when not provided", async () => {
       await restorePhoto(FAKE_INPUT, FAKE_OUTPUT_DIR);
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 
@@ -767,6 +774,17 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
+
+class FakeCudaSession:
+    def get_providers(self):
+        return ["CUDAExecutionProvider"]
+
+def fake_safe_onnx_session(_path, providers=None):
+    gpu.record_execution_device("cuda")
+    return FakeCudaSession(), "cuda"
+gpu.safe_onnx_session = fake_safe_onnx_session
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -788,7 +806,7 @@ mod.cv2 = types.SimpleNamespace(
 mod.is_grayscale = lambda _img: True
 mod.DDCOLOR_MODEL_PATH = os.path.join(py_dir, "restore.py")
 colorize_calls = []
-def fake_colorize_bw(img, intensity=0.85):
+def fake_colorize_bw(img, intensity=0.85, session=None):
     colorize_calls.append(intensity)
     return img, True
 mod.colorize_bw = fake_colorize_bw
@@ -840,6 +858,125 @@ print("RESTORE_ONNX_GPU_GATE_OK")
         expect(res.stdout).toContain("RESTORE_ONNX_GPU_GATE_OK");
       });
 
+      it("reports the CPU device and applies the 2 MP CPU colorization ceiling after safe_onnx_session falls back from a CUDA probe (issue #6576)", () => {
+        const res = runPy(`
+import contextlib, importlib.util, io, json, os, sys, types
+
+py_dir = ${JSON.stringify(pyDir)}
+sys.path.insert(0, py_dir)
+import gpu
+gpu.reset_runtime_state()
+gpu.gpu_available = lambda: True
+gpu._nvidia_device_visible = lambda: True
+gpu.onnx_gpu_available = lambda: True
+
+class CpuOnlySession:
+    def get_providers(self):
+        return ["CPUExecutionProvider"]
+
+session_calls = []
+def fake_safe_onnx_session(path, providers=None):
+    session_calls.append(path)
+    gpu.record_execution_device("cpu")
+    return CpuOnlySession(), "cpu"
+gpu.safe_onnx_session = fake_safe_onnx_session
+
+spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+current_shape = (2000, 2500, 3)
+class FakeImg:
+    def __init__(self, shape):
+        self.shape = shape
+    def copy(self):
+        return self
+
+mod._IMPORT_ERROR = None
+mod.cv2 = types.SimpleNamespace(
+    IMREAD_COLOR=1,
+    imread=lambda _p, _f: FakeImg(current_shape),
+    imwrite=lambda _p, _img: True,
+)
+mod.is_grayscale = lambda _img: True
+mod.DDCOLOR_MODEL_PATH = os.path.join(py_dir, "restore.py")
+
+colorize_calls = []
+def fake_colorize_bw(img, intensity=0.85, session=None):
+    if session is None:
+        session, _ = gpu.safe_onnx_session(mod.DDCOLOR_MODEL_PATH)
+    colorize_calls.append((intensity, session.get_providers()))
+    return img, True
+mod.colorize_bw = fake_colorize_bw
+
+settings_colorize = json.dumps({
+    "scratchRemoval": False,
+    "faceEnhancement": False,
+    "denoise": False,
+    "colorize": True,
+})
+sys.argv = ["restore.py", "/tmp/in.png", "/tmp/out.png", settings_colorize]
+
+# Case 1: Colorize-only 5 MP image. The probe says CUDA, but the DDColor session
+# falls back to CPU, so the 2 MP CPU ceiling must skip colorization and the
+# payload must report cpu.
+out_buf, err_buf = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+    mod.main()
+payload_cpu = json.loads(out_buf.getvalue().strip())
+assert payload_cpu["success"] is True, payload_cpu
+assert payload_cpu["device"] == "cpu", payload_cpu
+assert payload_cpu["colorized"] is False, payload_cpu
+assert colorize_calls == [], colorize_calls
+assert "Colorization skipped: image too large for CPU (5.0MP, max 2MP)" in err_buf.getvalue(), err_buf.getvalue()
+
+# Case 2: Face enhancement creates the first session and falls back to CPU; the
+# later 5 MP colorization step must use the CPU ceiling and the payload cpu.
+colorize_calls.clear()
+def fake_enhance_faces(img, fidelity=0.7):
+    gpu.safe_onnx_session("codeformer.onnx")
+    return img, 1
+mod.enhance_faces = fake_enhance_faces
+settings_faces_colorize = json.dumps({
+    "scratchRemoval": False,
+    "faceEnhancement": True,
+    "denoise": False,
+    "colorize": True,
+})
+sys.argv = ["restore.py", "/tmp/in.png", "/tmp/out.png", settings_faces_colorize]
+out_buf, err_buf = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+    mod.main()
+payload_faces = json.loads(out_buf.getvalue().strip())
+assert payload_faces["success"] is True, payload_faces
+assert payload_faces["facesEnhanced"] == 1, payload_faces
+assert payload_faces["device"] == "cpu", payload_faces
+assert payload_faces["colorized"] is False, payload_faces
+assert colorize_calls == [], colorize_calls
+assert "Colorization skipped: image too large for CPU (5.0MP, max 2MP)" in err_buf.getvalue(), err_buf.getvalue()
+
+# Case 3: A 1 MP image within the CPU ceiling still colorizes on the fallback
+# session and reports the actual device.
+colorize_calls.clear()
+current_shape = (1000, 1000, 3)
+mod.enhance_faces = lambda img, fidelity=0.7: (img, 0)
+sys.argv = ["restore.py", "/tmp/in.png", "/tmp/out.png", settings_colorize]
+out_buf, err_buf = io.StringIO(), io.StringIO()
+with contextlib.redirect_stdout(out_buf), contextlib.redirect_stderr(err_buf):
+    mod.main()
+payload_small = json.loads(out_buf.getvalue().strip())
+assert payload_small["success"] is True, payload_small
+assert payload_small["device"] == "cpu", payload_small
+assert payload_small["colorized"] is True, payload_small
+assert len(colorize_calls) == 1, colorize_calls
+assert colorize_calls[0][1] == ["CPUExecutionProvider"], colorize_calls
+
+print("RESTORE_DEVICE_FALLBACK_OK")
+`);
+        expect(res.status, res.stderr).toBe(0);
+        expect(res.stdout).toContain("RESTORE_DEVICE_FALLBACK_OK");
+      });
+
       it("enforces the 8 MP GPU colorization ceiling and emits structured stderr warnings on step skips and failures (issue #3078)", () => {
         const res = runPy(`
 import contextlib, importlib.util, io, json, os, sys, types
@@ -847,6 +984,19 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
+
+class FakeCudaSession:
+    def get_providers(self):
+        return ["CUDAExecutionProvider"]
+
+session_calls = []
+def fake_safe_onnx_session(path, providers=None):
+    session_calls.append(path)
+    gpu.record_execution_device("cuda")
+    return FakeCudaSession(), "cuda"
+gpu.safe_onnx_session = fake_safe_onnx_session
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -870,7 +1020,7 @@ mod.is_grayscale = lambda _img: True
 mod.DDCOLOR_MODEL_PATH = os.path.join(py_dir, "restore.py")
 
 colorize_calls = []
-def ok_colorize_bw(img, intensity=0.85):
+def ok_colorize_bw(img, intensity=0.85, session=None):
     colorize_calls.append(intensity)
     return img, True
 
@@ -898,6 +1048,7 @@ assert payload_12mp["device"] == "cuda", payload_12mp
 assert payload_12mp["colorized"] is False, payload_12mp
 assert "colorize" not in payload_12mp["steps"], payload_12mp
 assert colorize_calls == [], colorize_calls
+assert session_calls == [], session_calls
 assert {"warning": "[restore] Colorization skipped: image too large for GPU (12.0MP, max 8MP)"} in events_12mp, events_12mp
 assert {"progress": 92, "stage": "Colorization skipped: image too large for GPU (12.0MP, max 8MP)"} in events_12mp, events_12mp
 
@@ -1056,6 +1207,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -1340,6 +1493,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)
@@ -1393,6 +1548,8 @@ import contextlib, importlib.util, io, json, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 os.environ["SNAPOTTER_ALLOW_MODEL_DOWNLOAD"] = "0"
 os.environ["MODELS_PATH"] = "/tmp/nonexistent-models-3626"
 
@@ -1547,6 +1704,8 @@ import importlib.util, os, sys, types
 py_dir = ${JSON.stringify(pyDir)}
 sys.path.insert(0, py_dir)
 import gpu
+gpu.gpu_available = lambda: False
+gpu._nvidia_device_visible = lambda: False
 
 spec = importlib.util.spec_from_file_location("restore_mod_3654", os.path.join(py_dir, "restore.py"))
 mod = importlib.util.module_from_spec(spec)

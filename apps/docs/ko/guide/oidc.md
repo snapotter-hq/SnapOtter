@@ -1,8 +1,8 @@
 ---
 description: "OpenID Connect로 싱글 사인온을 설정하세요. Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta 및 기타 OIDC 공급자에 대한 단계별 가이드입니다."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: cb2481dcd32f
+i18n_output_hash: 220f6cf528e6
 ---
 
 # OIDC / Single Sign-On {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | 로그인 버튼에 표시되는 이름(예: "Keycloak", "Google"). 비어 있으면 버튼에 "SSO"라고 표시됩니다. |
 | `OIDC_CLOCK_TOLERANCE` | `30` | 토큰 검증을 위한 시계 오차 허용 범위(초 단위). |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | 새 계정의 사용자 이름으로 사용되는 ID 토큰 클레임. |
+| `OIDC_RP_LOGOUT` | `true` | 사용자가 SnapOtter에서 로그아웃할 때 공급자 세션을 종료합니다. 공급자 세션을 유지하려면 `false`로 설정합니다. 공유 기기에서는 세션을 유지하면 다음 사람이 이전 사용자의 계정으로 바로 로그인할 수 있습니다. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | 로그아웃 후 공급자가 브라우저를 보낼 위치입니다. 보통 공급자에 로그아웃 후 리디렉션 URI로 등록해야 합니다. |
 | `EXTERNAL_URL` | | SnapOtter에 접근할 수 있는 공개 URL. OIDC가 올바른 리디렉션 URI를 구성하려면 필요합니다. |
 | `COOKIE_SECRET` | auto-generated | 세션 쿠키 서명을 위한 시크릿. 여러 레플리카를 실행할 때 명시적으로 설정하세요. |
 
@@ -132,6 +134,14 @@ OIDC 공급자가 이메일 주소를 검증한다고 신뢰하는 경우에만 
 ### Disabling local login {#disabling-local-login}
 
 OIDC는 로컬 사용자 이름/비밀번호 로그인을 비활성화하지 않습니다. 두 방식 모두 계속 사용할 수 있습니다. OIDC 공급자에 접근할 수 없는 경우에도 관리자는 로컬 자격 증명으로 로그인할 수 있습니다.
+
+## 로그아웃 {#signing-out}
+
+SnapOtter에서 로그아웃하면 항상 로컬 세션이 삭제되고 세션 쿠키가 지워집니다. 기본적으로 SnapOtter는 브라우저를 공급자의 `end_session_endpoint`로도 보내므로 ID 공급자의 세션도 종료됩니다.
+
+공급자 로그아웃을 건너뛰려면 `OIDC_RP_LOGOUT`을 `false`로 설정합니다. 로컬 세션은 그래도 삭제됩니다. SnapOtter에서 로그아웃할 때 Microsoft, Google 또는 회사 포털에서도 로그아웃되기를 원하지 않는 개인 기기에 적합합니다. 공유 기기나 키오스크에서는 비활성화하지 마세요. 공급자 세션이 유효하게 남아 있어 다음 사람이 **SSO로 로그인**을 클릭하면 자격 증명 없이 이전 사용자의 계정으로 들어갑니다.
+
+`OIDC_POST_LOGOUT_URL`은 공급자가 세션을 끝낸 뒤 브라우저를 보낼 위치를 정합니다. 기본값은 `${EXTERNAL_URL}/login`입니다. 대부분의 공급자는 등록된 URI로만 리디렉션하므로 설정하기 전에 해당 값을 공급자에 추가하세요. 공급자가 URI를 거부하면 공급자 자체 오류 페이지가 표시되며, 로컬 로그아웃은 이미 완료되었기 때문에 SnapOtter가 개입할 수 없습니다.
 
 ## Self-signed certificates {#self-signed-certificates}
 

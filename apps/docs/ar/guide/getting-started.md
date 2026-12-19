@@ -1,9 +1,10 @@
 ---
 description: "ثبّت SnapOtter باستخدام Docker بأمر واحد، وسجّل الدخول، وافتح أول أداة. يشمل تسريع GPU والأجهزة الصغيرة وDocker Compose والبناء من المصدر."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 9bb462f6b94b
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: 0150caeec608
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # البدء {#getting-started}
@@ -16,6 +17,7 @@ i18n_hash_version: 2
 
 شغّل أمراً واحداً:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -24,7 +26,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 الآن افتح أداة. اختر واحدة من الشريط الجانبي، أو انتقل مباشرة إلى [تغيير الحجم](http://localhost:1349/image/resize)، وأفلت صورة، ونزّل النتيجة.
 
-هذا هو التثبيت كله. تشغّل هذه الحاوية الواحدة كل ما تحتاج إليه: عند عدم ضبط [`DATABASE_URL`](/ar/guide/configuration#env-database-url)، تبدأ PostgreSQL وRedis الخاصتين بها على واجهة loopback (الوضع المضمَّن) وتحفظ جميع البيانات في وحدة التخزين `SnapOtter-data`. وهي أسرع طريقة لتجربة SnapOtter أو استضافته ذاتياً على خادم منزلي. يعمل الوضع المضمَّن بصلاحيات root (الافتراضي) ويتوقف تلقائياً بمجرد ضبط `DATABASE_URL`. للإنتاج، استخدم [حزمة Docker Compose](#docker-compose) التي تُبقي PostgreSQL وRedis في حاويتيهما الخاصتين.
+هذا هو التثبيت كله. تشغّل هذه الحاوية الواحدة كل ما تحتاج إليه: عند عدم ضبط [`DATABASE_URL`](/ar/guide/configuration#env-database-url)، تبدأ PostgreSQL وRedis الخاصتين بها على واجهة loopback (الوضع المضمَّن) وتحفظ جميع البيانات في وحدة التخزين `SnapOtter-data`. وهي أسرع طريقة لتجربة SnapOtter أو استضافته ذاتياً على خادم منزلي. يعمل الوضع المضمَّن بصلاحيات root (الافتراضي) ويتوقف لكل خدمة على حدة عند ضبط `DATABASE_URL` أو `REDIS_URL`، لذا يمكن أن تكون PostgreSQL المُدارة خارج الحاوية بينما تبقى Redis هنا. للإنتاج، استخدم [حزمة Docker Compose](#docker-compose) التي تُبقي PostgreSQL وRedis في حاويتيهما الخاصتين.
 
 لا تُحفظ نتائج المهام في وحدة تخزين البيانات، لذا تختفي عند استبدال الحاوية (عند ترقية الصورة مثلًا) وتتوقف روابط تنزيلها عن العمل. يشرح قسم [الاحتفاظ بمخرجات المهام](/ar/guide/deployment#keeping-job-output) في دليل النشر كيفية الاحتفاظ بها.
 
@@ -46,6 +48,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 تجعل وحدة NVIDIA GPU أدوات الذكاء الاصطناعي الثقيلة أسرع بكثير: التكبير (نحو 47 مرة)، وتحسين الوجوه (نحو 12 مرة)، والتفريغ النصي، وإزالة الخلفية (نحو 4 مرات لكل منهما). أما OCR وكشف الوجوه واستعادة الصور فتبقى معتمدة على CPU، ولا يفيدها GPU. الصورة نفسها تخدم الحالتين؛ أضف `--gpus all`:
 
+
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data snapotter/snapotter:latest
 ```
@@ -61,6 +64,7 @@ docker run -d --name SnapOtter -p 1349:1349 --gpus all -v SnapOtter-data:/data s
 ### حاوية واحدة مع Compose {#single-container-compose}
 
 هي حاوية الوضع المضمَّن نفسها الواردة في البدء السريع، لكنها مكتوبة بصيغة ملف Compose ليسهل تتبعها وتعديلها. احفظها باسم `docker-compose.yml` ثم شغّل `docker compose up -d`:
+
 
 ```yaml
 services:
@@ -92,10 +96,11 @@ volumes:
 
 استخدم ملف الإنتاج الذي يُصان ويُختبر مع كل إصدار بدلاً من نسخ مثال Compose مختصر من هذه الصفحة:
 
+
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,13 +115,14 @@ docker compose -f docker-compose.yml up -d --no-build
 
 افتح [http://localhost:1349](http://localhost:1349) وسجّل الدخول باستخدام `admin` / `admin`.
 
-يتضمن [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) المعتمد جميع وحدات التخزين الأربع الخاصة بالتشغيل، وفحوص السلامة، وحدود الموارد، وإعداد Redis الدائم، وصور قاعدة البيانات/الذاكرة المؤقتة المثبَّتة، وتحصين الحاوية الحالي. غيّر كلمة مرور المسؤول الافتراضية فور تسجيل الدخول الأول. للحصول على نشر قابل لإعادة الإنتاج، ثبّت صورة تطبيق SnapOtter على وسم الإصدار أو digest الذي تحققت منه بدلاً من اتباع `latest`.
+يتضمن [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) المعتمد جميع وحدات التخزين الأربع الخاصة بالتشغيل، وفحوص السلامة، وحدود الموارد، وإعداد Redis الدائم، وصور قاعدة البيانات/الذاكرة المؤقتة المثبَّتة، وتحصين الحاوية الحالي. غيّر كلمة مرور المسؤول الافتراضية فور تسجيل الدخول الأول. للحصول على نشر قابل لإعادة الإنتاج، ثبّت صورة تطبيق SnapOtter على وسم الإصدار أو digest الذي تحققت منه بدلاً من اتباع `latest`.
 
 راجع [الإعدادات](/ar/guide/configuration) لجميع متغيرات البيئة، و[الأمان والتحصين](/ar/guide/security) للأسرار وسياسة الشبكة وإرشادات النسخ الاحتياطي.
 
 ### GitHub Container Registry {#ghcr}
 
 يُنشر كل من Docker Hub وGHCR الصورة نفسها مع كل إصدار. للسحب من GHCR، بدّل اسم الصورة:
+
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snapotter-hq/snapotter:latest
@@ -125,6 +131,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data ghcr.io/snap
 ### البناء من المصدر {#build-from-source}
 
 **المتطلبات:** Node.js 22.22+ وpnpm 9+ وDocker (لـ Postgres وRedis) وPython 3.11+ (لميزات الذكاء الاصطناعي) وGit.
+
 
 ```bash
 git clone https://github.com/snapotter-hq/SnapOtter.git
@@ -143,11 +150,11 @@ pnpm dev
 
 | النوع | العدد | أمثلة على الأدوات |
 |----------|-------|---------------|
-| **صور** | 114 | تغيير الحجم، القص، الضغط، التحويل، إزالة الخلفية، التكبير، OCR، العلامة المائية، الكولاج، التلوين، أدوات GIF، إعدادات مسبقة للصيغ |
-| **فيديو** | 63 | القص الزمني، الاقتصاص، الضغط، التحويل، الدمج، استخراج الصوت، الترجمة التلقائية، فيديو إلى GIF، تغيير الحجم، التثبيت، إعدادات مسبقة للصيغ |
-| **صوت** | 57 | القص الزمني، الدمج، التحويل، التسوية، تقليل الضوضاء، التفريغ النصي، تغيير النغمة، التلاشي، صانع النغمات، إعدادات مسبقة للصيغ |
-| **PDF / مستندات** | 37 | الدمج، التقسيم، الضغط، OCR، العلامة المائية، التنقيح، Word إلى PDF، Excel إلى PDF، التدوير، الحماية، الإصلاح |
-| **ملفات** | 32 | CSV إلى JSON، JSON إلى XML، دمج ملفات CSV، تقسيم CSV، إنشاء ZIP، استخراج ZIP، صانع المخططات، YAML/JSON، تحويل الخطوط، حاسبة النسب، Base64، إعدادات مسبقة للصيغ |
+| **صور** | 122 | استخراج الصور, تغيير الحجم، القص، الضغط، التحويل، إزالة الخلفية، التكبير، OCR، العلامة المائية، الكولاج، التلوين، أدوات GIF، إعدادات مسبقة للصيغ, إضافة تعليقات توضيحية |
+| **فيديو** | 64 | القص الزمني، الاقتصاص، الضغط، التحويل، الدمج، استخراج الصوت، الترجمة التلقائية، فيديو إلى GIF، تغيير الحجم، التثبيت، إعدادات مسبقة للصيغ |
+| **صوت** | 58 | القص الزمني، الدمج، التحويل، التسوية، تقليل الضوضاء، التفريغ النصي، تغيير النغمة، التلاشي، صانع النغمات، إعدادات مسبقة للصيغ |
+| **PDF والمستندات** | 41 | الدمج، التقسيم، الضغط، OCR، العلامة المائية، التنقيح، التدوير، الحماية، الإصلاح |
+| **ملفات أخرى** | 35 | CSV إلى JSON، JSON إلى XML، دمج ملفات CSV، تقسيم CSV، إنشاء ZIP، استخراج ZIP، صانع المخططات، YAML/JSON، تحويل الخطوط، حاسبة النسب، Base64، CSV / Excel إلى SQL، Word إلى PDF، Excel إلى PDF، إعدادات مسبقة للصيغ |
 
 ### خطوط المعالجة (Pipelines) {#pipelines}
 
@@ -170,6 +177,7 @@ pnpm dev
 
 كل أداة متاحة عبر HTTP:
 
+
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_<your-api-key>" \
@@ -189,6 +197,14 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 أنشئ الفرق من **Settings → Teams** لتجميع المستخدمين.
 
 اضبط [`AUTH_ENABLED=true`](/ar/guide/configuration#env-auth-enabled) (أو `false` للاستخدام الفردي/الذاتي دون تسجيل دخول).
+
+### اللغات {#languages}
+
+الواجهة متاحة بـ 21 لغة، بما في ذلك دعم الكتابة من اليمين إلى اليسار للغة العربية. يختار كل مستخدم لغته من الإعدادات، أو من محدد الكرة الأرضية في التذييل، أو من صفحة تسجيل الدخول. يضبط المسؤولون اللغة الافتراضية للنظام من الإعدادات → النظام. يسرد دليل الترجمة جميع اللغات المدعومة.
+
+### المنصات {#platforms}
+
+تعمل صورة التطبيق أصلاً على x86-64 وarm64: خوادم Intel وAMD، وأجهزة Mac المزودة بـ Apple Silicon، ومضيفات ARM 64 بت. لا يتم دعم ARM 32 بت (armv7). راجع متطلبات الأجهزة في دليل النشر قبل اختيار الجهاز.
 
 ## استخدمه من هاتفك {#use-it-from-your-phone}
 

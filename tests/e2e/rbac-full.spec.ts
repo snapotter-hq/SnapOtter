@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { authFile } from "../../playwright.config";
-import { login, openSettings } from "./helpers";
+import { login, openSettings, settingsTab } from "./helpers";
 
 const API = process.env.API_URL || "http://localhost:13490";
 
@@ -310,7 +310,7 @@ base.describe("RBAC Full: Custom Role User", () => {
     // Usage requires audit:read, AI Features requires features:manage, Tools requires settings:write.
     await expect(page.getByRole("button", { name: /^usage$/i })).not.toBeVisible();
     await expect(page.getByRole("button", { name: /ai features/i })).not.toBeVisible();
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
 
     // Exactly 3 nav buttons for this custom role.
     expect(await page.locator(".w-48 button").count()).toBe(3);

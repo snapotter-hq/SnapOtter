@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'da kullanıcıları, yerleşik ve özel rolleri, izinleri, API anahtarlarını, ekipleri, oturumları ve denetim günlüğünü yönetin."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: c7a2073a2ccb
+i18n_output_hash: af5af83924ee
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Yöneticiler, yönetici paneli veya `POST /api/auth/register` uç noktası arac�
 
 Varsayılan yöneticinin ilk girişte parolasını değiştirmesi gerekir.
 
+### Parola kuralları {#password-rules}
+
+Yeni bir kurulum, 1024 karaktere kadar boş olmayan her parolayı kabul eder. Bir yönetici Settings > Security altında kural ekleyebilir: en düşük uzunluk ve parolanın büyük harf, küçük harf, rakam veya özel karakter içermesinin gerekip gerekmediği. Kurallar, yerel bir parola ayarlandığında veya değiştirildiğinde her seferinde uygulanır.
+
+2.4.0 öncesinde kullanıcıları olan kurulumlar uyguladıkları kuralları korur (en az 8 karakter; büyük harf, küçük harf ve rakam içermeli) ve bir yöneticinin kaydettiği kurallar olduğu gibi kalır.
+
 ### Kimlik doğrulama sağlayıcıları {#authentication-providers}
 
 Kullanıcılar birkaç yöntemle kimlik doğrulaması yapabilir:
@@ -42,10 +48,10 @@ Kullanıcılar birkaç yöntemle kimlik doğrulaması yapabilir:
 
 ### Kimlik doğrulamayı devre dışı bırakma {#disabling-authentication}
 
-Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda, tüm istekler için `admin` rolüne sahip yapay bir anonim kullanıcı kullanılır. Giriş gerekmez.
+Kimlik doğrulamayı tamamen devre dışı bırakmak için `AUTH_ENABLED=false` ayarını yapın. Bu modda her istek, rolü `ANONYMOUS_ROLE` değerinden gelen (varsayılan `admin`) yapay bir anonim kullanıcı olarak çalışır. Oturumsuz bir örnek tek paylaşılan kullanıcıdır, bu yüzden ziyaretçiler birbirinden ayırt edilemez. Herkese açık bir örnek için `user` gibi kısıtlı bir rol ayarlayın: ziyaretçiler araçları çalıştırabilir ve kendi çalıştırmalarını geçerli sekmede izleyebilir, ancak paylaşılan dosya kitaplığı, kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi ve iş iptali geri tutulur ve örnek ayarları rolün izinlerine bağlıdır. Kayıtlı ardışık düzenler, zamanlamalar, API anahtarları, iş geçmişi veya iş iptali gerekenler kimlik doğrulamayı etkinleştirmelidir. Her iki durumda da giriş gerekmez.
 
 ::: warning 
-Kimlik doğrulamayı devre dışı bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir ortamlarda kullanın.
+`ANONYMOUS_ROLE` değerini `admin` olarak bırakmak, örneğe ulaşabilen herkese tam yönetici erişimi verir. Bunu yalnızca güvenilir bir ağda kullanın. Kısıtlı bir rol yine tek bir kimliği paylaşır ve ziyaretçileri ayırt edemez; bu yüzden bu yüzeyler kapalı kalır.
 :::
 
 ## Yerleşik roller {#built-in-roles}
@@ -254,7 +260,7 @@ Eski girdileri otomatik olarak temizlemek için [`AUDIT_RETENTION_DAYS`](/tr/gui
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roller |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API anahtarları |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Ayarlar |
-| `FILE_UPLOADED`, `FILE_DELETED` | Dosyalar |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Dosyalar |
 | `TOOL_EXECUTED` | Araçlar (katılımlı) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

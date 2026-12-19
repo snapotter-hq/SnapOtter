@@ -50,6 +50,43 @@ describe("runTranslation", () => {
     expect((adapter._store.get("de") as Map<string, any>).get("a").text).toBe("menschlich");
   });
 
+  // README.md "How gating works": --refresh-stale re-translates a stale human
+  // unit and the import stamps it machine. The docs stamp tests accept either
+  // provenance because of this; keep the flow itself pinned (#6080).
+  it("re-translates a human unit and stamps it machine under refreshStale", async () => {
+    const units = [{ id: "a", sourceText: "hi" }];
+    const adapter = makeFakeAdapter(units);
+    await adapter.write(
+      "de",
+      new Map([
+        [
+          "a",
+          {
+            text: "menschlich",
+            sourceHash: hash("hi"),
+            provenance: "human",
+            outputHash: hash("menschlich"),
+          },
+        ],
+      ]),
+    );
+    units[0].sourceText = "hello";
+    const summary = await runTranslation({
+      adapter,
+      locales: ["de"],
+      translate: echo,
+      refreshStale: true,
+    });
+    expect(summary.de.translated).toBe(1);
+    expect((await adapter.load("de")).get("a")).toMatchObject({
+      text: "de:hello",
+      sourceHash: hash("hello"),
+      provenance: "machine",
+      outputHash: hash("de:hello"),
+      stale: false,
+    });
+  });
+
   it("records a failed unit and keeps prior text when validation fails", async () => {
     const adapter = makeFakeAdapter([{ id: "a", sourceText: "keep `code` here" }]);
     // Translator drops the code span -> validator rejects.
@@ -97,6 +134,43 @@ describe("collectPending", () => {
     expect(pending).toEqual([]);
     expect(stats.stale).toBe(1);
     expect(merged.get("a")).toMatchObject({ provenance: "human", stale: true, text: "menschlich" });
+  });
+
+  it("marks an explicit human-provenance unit stale by default when source changes", () => {
+    const units = [{ id: "a", sourceText: "hello" }];
+    const stored = new Map([
+      [
+        "a",
+        {
+          text: "menschlich",
+          sourceHash: hash("hi"),
+          provenance: "human",
+          outputHash: hash("menschlich"),
+        },
+      ],
+    ]);
+    const { pending, merged, stats } = collectPending(units, stored);
+    expect(pending).toEqual([]);
+    expect(stats.stale).toBe(1);
+    expect(merged.get("a")).toMatchObject({ provenance: "human", stale: true, text: "menschlich" });
+  });
+
+  it("marks a stale human-provenance unit pending when refreshStale is true", () => {
+    const units = [{ id: "a", sourceText: "hello" }];
+    const stored = new Map([
+      [
+        "a",
+        {
+          text: "menschlich",
+          sourceHash: hash("hi"),
+          provenance: "human",
+          outputHash: hash("menschlich"),
+        },
+      ],
+    ]);
+    const { pending, stats } = collectPending(units, stored, { refreshStale: true });
+    expect(pending.map((p: { unit: { id: string } }) => p.unit.id)).toEqual(["a"]);
+    expect(stats.stale).toBe(0);
   });
 });
 

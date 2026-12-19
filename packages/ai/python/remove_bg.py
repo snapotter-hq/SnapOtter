@@ -4,6 +4,8 @@ import sys
 import json
 import os
 
+from venv_state import broken_install_remedy
+
 
 _OOM_MARKERS = (
     "out of memory",
@@ -49,12 +51,13 @@ def background_removal_import_message(detail):
 
     The dispatcher only runs this script once the bundle is recorded as
     installed, so a failed import means the install is partial or broken, not
-    missing (NODE-4W). Reinstalling is the fix the user can act on.
+    missing (NODE-4W). Reinstalling is the fix the user can act on, and
+    venv_state says what to try when that does not help on this install.
     """
     return (
         f"Background removal is installed but its libraries did not load ({detail}). "
-        "Reinstall Background Removal from Settings > AI Features, or use Reset AI "
-        "Environment if that does not help."
+        + broken_install_remedy("Reinstall Background Removal from Settings > AI Features")
+        + "."
     )
 
 
@@ -321,7 +324,7 @@ def main():
     try:
         from rembg import remove, new_session
         from rembg.sessions import sessions_class
-        from gpu import onnx_providers
+        from gpu import onnx_providers, record_execution_device
 
         # Register BiRefNet-matting (Ultra quality) if not already present
         _register_matting_session(sessions_class)
@@ -343,6 +346,7 @@ def main():
         from session_cache import evict_all, get_session, session_cost
 
         providers, device = onnx_providers()
+        record_execution_device(device)
         model_path = os.path.join(model_home, f"{model}.onnx")
         shortfall = _gpu_memory_shortfall(model, providers)
         if shortfall is not None:
@@ -377,8 +381,9 @@ def main():
                     except Exception as retry_err:
                         e = retry_err
                 if session is None:
-                    from gpu import emit_info
+                    from gpu import emit_info, ensure_execution_allowed
                     emit_info(f"GPU session failed ({e}), falling back to CPU")
+                    ensure_execution_allowed("cpu")
                     cpu_providers = ["CPUExecutionProvider"]
                     session = get_session(
                         model,
@@ -402,6 +407,8 @@ def main():
                 from session_cache import forget
 
                 forget(model, providers, "onnxruntime dropped CUDA")
+
+        record_execution_device(device)
 
         emit_progress(25, "Model loaded")
 
@@ -487,6 +494,10 @@ def main():
         )
     except Exception as e:
         result = json.dumps({"success": False, "error": str(e).strip() or type(e).__name__})
+    except BaseException:
+        os.dup2(stdout_fd, 1)
+        os.close(stdout_fd)
+        raise
 
     # Restore original stdout and write only our JSON result
     os.dup2(stdout_fd, 1)

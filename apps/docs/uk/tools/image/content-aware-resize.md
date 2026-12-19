@@ -1,8 +1,9 @@
 ---
 description: "Зміна розміру методом швів, що додає або видаляє пікселі вздовж малозначущих шляхів для збереження ключового вмісту та облич."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 14bb55de3c4b
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 9fd960b81a2a
+i18n_hash_version: 2
 ---
 
 # Content-Aware Resize {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: 14bb55de3c4b
 
 **Processing:** Асинхронна (повертає 202, опитуйте `/api/v1/jobs/{jobId}/progress` для отримання статусу через SSE)
 
-**Model bundle:** Не потрібен для базової роботи. Захист облич використовує пакет `face-detection` (200-300 MB), якщо увімкнено.
+**Model bundle:** Не потрібен для базової роботи. Захист облич використовує пакет `face-detection` (30-60 MB), якщо увімкнено.
 
 ## Parameters {#parameters}
 

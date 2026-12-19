@@ -29,6 +29,13 @@ import { detectFaceLandmarks } from "../../../packages/ai/src/face-landmarks.js"
 
 const FAKE_INPUT = Buffer.from("fake-image-data");
 
+/** The options argument of a bridge mock call, or a failure when the call never happened. */
+function bridgeOptions(callIndex = 0) {
+  const options = vi.mocked(runPythonWithProgress).mock.calls[callIndex]?.[2];
+  if (!options) throw new Error(`runPythonWithProgress call ${callIndex} had no options`);
+  return options;
+}
+
 const FULL_LANDMARKS = {
   leftEye: { x: 100, y: 150 },
   rightEye: { x: 200, y: 150 },
@@ -265,7 +272,7 @@ describe("detectFaceLandmarks", () => {
     it("omits onProgress when not provided", async () => {
       await detectFaceLandmarks(FAKE_INPUT);
 
-      const options = vi.mocked(runPythonWithProgress).mock.calls[0][2]!;
+      const options = bridgeOptions();
       expect(options.onProgress).toBeUndefined();
     });
 

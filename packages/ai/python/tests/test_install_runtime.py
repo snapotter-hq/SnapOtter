@@ -560,9 +560,65 @@ class InstallRuntimeTests(unittest.TestCase):
     def test_install_keeps_signed_modes_under_an_owner_only_umask(self) -> None:
         self._assert_install_keeps_signed_modes_under_umask(0o077)
 
+    def test_extraction_falls_back_when_chmod_rejects_no_follow_symlinks(self) -> None:
+        # QNAP QTS and ACL-enabled shared folders reject
+        # fchmodat(AT_SYMLINK_NOFOLLOW) with EFAULT even for regular files
+        # (#5313). The installer must retry without the flag, not fail.
+        real_chmod = os.chmod
+        nofollow_calls: list[str] = []
+
+        def qnap_chmod(path, mode, *args, **kwargs):
+            if kwargs.get("follow_symlinks", True) is False:
+                nofollow_calls.append(str(path))
+                raise OSError(errno.EFAULT, os.strerror(errno.EFAULT), str(path))
+            return real_chmod(path, mode, *args, **kwargs)
+
+        with mock.patch.object(install_runtime.os, "chmod", side_effect=qnap_chmod):
+            result = self._install()
+
+        self.assertTrue(nofollow_calls, "the no-follow chmod was never attempted")
+        for relative_path, (_contents, mode) in self.fixture.files.items():
+            with self.subTest(path=relative_path):
+                info = (result.generation_root / relative_path).lstat()
+                self.assertEqual(stat.S_IMODE(info.st_mode), mode)
+
+    def test_chmod_fallback_never_changes_a_symlink_target(self) -> None:
+        target = self.root / "mode-target"
+        target.write_bytes(b"x")
+        target.chmod(0o644)
+        link = self.root / "mode-link"
+        link.symlink_to(target)
+        real_chmod = os.chmod
+
+        def qnap_chmod(path, mode, *args, **kwargs):
+            if kwargs.get("follow_symlinks", True) is False:
+                raise OSError(errno.EFAULT, os.strerror(errno.EFAULT), str(path))
+            return real_chmod(path, mode, *args, **kwargs)
+
+        with mock.patch.object(install_runtime.os, "chmod", side_effect=qnap_chmod):
+            with self.assertRaises(OSError) as caught:
+                install_runtime._chmod_without_following_symlinks(link, 0o600)
+
+        self.assertEqual(caught.exception.errno, errno.EFAULT)
+        self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o644)
+
+    def test_chmod_fallback_does_not_swallow_unrelated_errors(self) -> None:
+        target = self.root / "mode-plain"
+        target.write_bytes(b"x")
+
+        with mock.patch.object(
+            install_runtime.os,
+            "chmod",
+            side_effect=OSError(errno.EPERM, os.strerror(errno.EPERM)),
+        ):
+            with self.assertRaises(OSError) as caught:
+                install_runtime._chmod_without_following_symlinks(target, 0o600)
+
+        self.assertEqual(caught.exception.errno, errno.EPERM)
+
     def test_target_preflight_fails_before_creating_v3_state(self) -> None:
         artifact = self.fixture.artifact()
-        artifact["target"] = "linux-arm64-cpu-py311"
+        artifact["target"] = "linux-arm64-cpu-py312"
         artifact["arch"] = "arm64"
 
         with self.assertRaisesRegex(install_runtime.PreflightError, "target"):
@@ -650,6 +706,71 @@ class InstallRuntimeTests(unittest.TestCase):
             Path, "read_text", new=read_from(host_files)
         ):
             self.assertEqual(self._real_effective_memory_bytes(), 5 * gib)
+
+    def test_effective_memory_uses_the_v1_mount_on_a_hybrid_hierarchy(self) -> None:
+        # Hybrid host: a v1 memory controller plus the unified v2 hierarchy
+        # whose mount root is longer than the v1 mount root. The API reads the
+        # v1 limit because v1 owns memory; the installer used to pick the
+        # deeper-root v2 mount, find no memory.max there, and report physical
+        # RAM (#1678).
+        gib = 1024 * 1024 * 1024
+        files = {
+            "/proc/self/cgroup": "4:memory:/docker/abc\n0::/docker/abc\n",
+            "/proc/self/mountinfo": (
+                "30 23 0:27 / /sys/fs/cgroup/memory rw,nosuid,nodev,noexec,relatime "
+                "- cgroup cgroup rw,memory\n"
+                "29 23 0:26 /docker/abc /sys/fs/cgroup/unified "
+                "rw,nosuid,nodev,noexec,relatime - cgroup2 cgroup2 rw\n"
+            ),
+            "/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes": str(3 * gib),
+            "/sys/fs/cgroup/memory/docker/memory.limit_in_bytes": str(4 * gib),
+            "/sys/fs/cgroup/memory/memory.limit_in_bytes": str(6 * gib),
+            # The unified tree has no memory.max, only cgroup.controllers.
+            "/sys/fs/cgroup/unified/cgroup.controllers": "cpuset cpu io pids\n",
+        }
+
+        def read_text(path, *args, **kwargs):
+            value = files.get(str(path))
+            if value is None:
+                raise FileNotFoundError(path)
+            return value
+
+        with mock.patch.object(os, "sysconf", side_effect=[8 * gib, 1]), mock.patch.object(
+            Path, "read_text", new=read_text
+        ):
+            self.assertEqual(self._real_effective_memory_bytes(), 3 * gib)
+
+    def test_effective_memory_refuses_a_cgroup_path_shadowed_by_another_mount(
+        self,
+    ) -> None:
+        # A tmpfs over the v1 cgroup directory means the limit file the path
+        # resolves to is not the cgroup's. The API refuses that path, so the
+        # installer must too (#1678).
+        gib = 1024 * 1024 * 1024
+        files = {
+            "/proc/self/cgroup": "4:memory:/docker/abc\n",
+            "/proc/self/mountinfo": (
+                "30 23 0:27 / /sys/fs/cgroup/memory rw,nosuid,nodev,noexec,relatime "
+                "- cgroup cgroup rw,memory\n"
+                "31 30 0:99 / /sys/fs/cgroup/memory/docker rw,relatime "
+                "- tmpfs tmpfs rw\n"
+            ),
+            "/sys/fs/cgroup/memory/docker/abc/memory.limit_in_bytes": str(3 * gib),
+            "/sys/fs/cgroup/memory/docker/memory.limit_in_bytes": str(4 * gib),
+            "/sys/fs/cgroup/memory/memory.limit_in_bytes": str(6 * gib),
+        }
+
+        def read_text(path, *args, **kwargs):
+            value = files.get(str(path))
+            if value is None:
+                raise FileNotFoundError(path)
+            return value
+
+        with mock.patch.object(os, "sysconf", side_effect=[8 * gib, 1]), mock.patch.object(
+            Path, "read_text", new=read_text
+        ):
+            with self.assertRaisesRegex(install_runtime.PreflightError, "cgroup memory"):
+                self._real_effective_memory_bytes()
 
     def test_effective_memory_treats_levels_without_the_memory_controller_as_unlimited(
         self,

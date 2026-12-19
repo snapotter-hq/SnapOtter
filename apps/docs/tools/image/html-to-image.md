@@ -83,7 +83,7 @@ The capture runs as a queued job. A capture that finishes inside the synchronous
 
 Follow `progressUrl` (Server-Sent Events) until the job completes. The completed event carries the same result object as the `200` answer. You can cancel the job with `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Changed after 2.3.0
+::: warning Changed in 2.4.0
 Up to 2.3.0 this endpoint always held the request open until the capture finished and answered `200`. Scripts that only handle `200` should also handle `202`.
 :::
 

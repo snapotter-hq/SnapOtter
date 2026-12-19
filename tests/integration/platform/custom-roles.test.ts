@@ -44,9 +44,21 @@ describe("custom roles", () => {
     expect(res.statusCode).toBe(200);
     const body = JSON.parse(res.body);
     expect(body.roles.length).toBeGreaterThanOrEqual(3);
-    expect(body.roles.some((r: any) => r.name === "admin" && r.isBuiltin)).toBe(true);
-    expect(body.roles.some((r: any) => r.name === "editor" && r.isBuiltin)).toBe(true);
-    expect(body.roles.some((r: any) => r.name === "user" && r.isBuiltin)).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "admin" && r.isBuiltin,
+      ),
+    ).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "editor" && r.isBuiltin,
+      ),
+    ).toBe(true);
+    expect(
+      body.roles.some(
+        (r: { name: string; isBuiltin?: boolean }) => r.name === "user" && r.isBuiltin,
+      ),
+    ).toBe(true);
   });
 
   it("creates a custom role", async () => {
@@ -96,7 +108,7 @@ describe("custom roles", () => {
     expect(statuses).toEqual([201, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Role name already exists",
       code: "CONFLICT",
     });
@@ -192,7 +204,7 @@ describe("custom roles", () => {
     expect(statuses).toEqual([200, 409]);
 
     const conflict = results.find((r) => r.statusCode === 409);
-    expect(JSON.parse(conflict?.body ?? "{}")).toEqual({
+    expect(JSON.parse(conflict?.body ?? "{}")).toMatchObject({
       error: "Role name already exists",
       code: "CONFLICT",
     });
@@ -292,7 +304,7 @@ describe("custom roles", () => {
       (tx) => tx.delete(schema.roles).where(eq(schema.roles.id, roleId)),
     );
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Role not found", code: "NOT_FOUND" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Role not found", code: "NOT_FOUND" });
 
     const auditRows = await db
       .select()
@@ -377,7 +389,7 @@ describe("custom roles", () => {
       (tx) => tx.delete(schema.roles).where(eq(schema.roles.id, roleId)),
     );
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "Role not found", code: "NOT_FOUND" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Role not found", code: "NOT_FOUND" });
 
     const auditRows = await db
       .select()
@@ -443,7 +455,9 @@ describe("custom roles", () => {
       url: "/api/v1/roles",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const builtinRole = JSON.parse(listRes.body).roles.find((r: any) => r.name === "admin");
+    const builtinRole = JSON.parse(listRes.body).roles.find(
+      (r: { name: string; isBuiltin?: boolean }) => r.name === "admin",
+    );
     const res = await testApp.app.inject({
       method: "PUT",
       url: `/api/v1/roles/${builtinRole.id}`,
@@ -459,7 +473,9 @@ describe("custom roles", () => {
       url: "/api/v1/roles",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    const builtinRole = JSON.parse(listRes.body).roles.find((r: any) => r.name === "admin");
+    const builtinRole = JSON.parse(listRes.body).roles.find(
+      (r: { name: string; isBuiltin?: boolean }) => r.name === "admin",
+    );
     const res = await testApp.app.inject({
       method: "DELETE",
       url: `/api/v1/roles/${builtinRole.id}`,

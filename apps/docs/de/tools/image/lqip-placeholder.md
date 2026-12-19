@@ -1,6 +1,6 @@
 ---
 description: "Erzeugt einen winzigen Platzhalter in niedriger Qualität mit Base64-Data-URI."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: a18e4151550b
 ---
@@ -19,7 +19,7 @@ Akzeptiert Multipart-Formulardaten mit einer Bilddatei und einem JSON-Feld `sett
 
 | Parameter | Typ | Erforderlich | Standard | Beschreibung |
 |-----------|------|----------|---------|-------------|
-| width | integer | Nein | `16` | Zielbreite in Pixeln (4-64) |
+| width | integer | Nein | `16` | Zielbreite in Pixeln (4-16383). Die Ausgabe ist außerdem durch das Ausgabepixel-Limit begrenzt. |
 | blur | number | Nein | `2` | Unschärferadius für die Unschärfe-Strategie (0-20) |
 | strategy | string | Nein | `"blur"` | Platzhalter-Strategie: `blur`, `pixelate` oder `solid` |
 | format | string | Nein | `"webp"` | Ausgabeformat: `webp`, `png` oder `jpeg` |

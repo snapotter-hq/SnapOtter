@@ -1,8 +1,8 @@
 ---
 description: "Driftsätt SnapOtter i produktion med Docker. Maskinvarukrav, GPU-konfiguration och reverse proxy-konfigurationer för Nginx, Traefik och Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: af6611aec95a
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 75c5768feb50
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Samma värde finns i `DEFAULT_PASSWORD` i `/opt/snapotter_data/.env`. Den variabeln skapar bara kontot vid första körningen, så om du sedan har ändrat lösenordet i appen stämmer filen inte längre med det.
 
+## Hanterad PostgreSQL med Redis i containern {#managed-postgres-embedded-redis}
+
+Vissa plattformar kan inte vara värd för den inbäddade PostgreSQL: dess datakatalog kräver ett lokalt POSIX-filsystem, och en SMB- eller NFS-volym misslyckas eller förstör den. Azure Container Apps är en av dem. Kör där den enda containern med `DATABASE_URL` mot en hanterad PostgreSQL och lämna `REDIS_URL` osatt: containern startar då bara Redis och appen, hoppar över `initdb` och skriver aldrig `/data/postgres`.
+
 ## Maskinvarukrav {#hardware-requirements}
 
 Siffrorna kommer från prestandatester på en rad system, från en modern amd64-arbetsstation med NVIDIA RTX 4070 ned till en Raspberry Pi. Hela verktygskatalogen kördes på varje system och Docker-resursgränserna varierades för att hitta den verkliga miniminivån.
@@ -272,10 +280,12 @@ Kör du på den lägre änden av nivåerna (en Pi, en gammal bärbar dator, en V
 | Nivå | Användningsfall | CPU | RAM | GPU | Lagring |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Verktyg utan AI (bild, filer, lätt PDF) plus inbyggd Fast OCR och ansiktsdetektering; en användare; små batchar | 2 kärnor | 2 GB | Ingen | ~7 GB |
-| Rekommenderad | Alla fem modaliteter inklusive video, PDF och standardpaket för AI på CPU; batchar; några användare | 4 kärnor | 4 GB (8 GB för HQ-inpainting) | Ingen | ~25 GB |
+| Rekommenderad | Alla fem modaliteter inklusive video, PDF och standardpaket för AI på CPU; batchar; några användare | 4 kärnor | 4 GB (8 GB för HQ-inpainting) | Ingen | ~27 GB |
 | Full | Allt i full fart inklusive GPU-AI; stora batchar; många användare | 6-8 kärnor | 8 GB | NVIDIA 8 GB+ VRAM (12 GB bekvämt) | ~35 GB |
 
 **Arkitektur: endast 64-bit** (`linux/amd64` eller `linux/arm64`). SnapOtter körs nativt på Intel/AMD-servrar, Apple Silicon-Mac och 64-bitars ARM-kort, inklusive **Raspberry Pi 4 och 5** (4-8 GB). Det körs **inte** på 32-bitars ARM (`armv7`/`armhf`), eftersom ingen avbild byggs för det, och inte heller på kort i 512 MB-klassen som Pi Zero, som ligger under minnesgränsen (se nedan).
+
+Från och med 2.4.0 kör `linux/arm64`-avbilden Ubuntu 24.04 med Python 3.12, precis som `linux/amd64`. Om du hade AI-funktioner installerade på arm64 ska du installera om dem under **Settings → AI Features** efter uppgraderingen. Appen varnar dig när en funktion behöver det.
 
 ### Minimum (bild-, fil- och lätta PDF-verktyg, ingen AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Vissa verktyg beror på mer än ett delat paket. Till exempel behöver Passport 
 
 Lagring för valfria AI-paket och minnesgränser för CPU (SnapOtter kontrollerar tillgängligt minne innan körning skickas till Python-sidecaren och avvisar direkt körningar under paketets gräns för ledigt minne):
 
-| Paket | Diskstorlek | Minnesgräns för CPU |
+| Paket | Nedladdningsstorlek | Minnesgräns för CPU |
 |---|---|---|
-| Ansiktsdetektering | 200-300 MB | 2 GB värd-RAM (~0,5 GB ledigt) |
-| Transkribering | ~600 MB | 4 GB värd-RAM (~2 GB ledigt) |
+| Ansiktsdetektering | 30-60 MB | 2 GB värd-RAM (~0,5 GB ledigt) |
+| Transkribering | 800-900 MB | 4 GB värd-RAM (~2 GB ledigt) |
 | Object eraser + Colorize | 1-2 GB | 4 GB värd-RAM (~2 GB ledigt) |
 | Exakt OCR (`balanced`/`best`) | ~208-234 MiB nedladdning / ~409-488 MiB installerat | 4 GiB konfigurerat effektivt minne (`fast` körs på 2 GB) |
 | Bakgrundsborttagning | 4-5 GB | 4 GB värd-RAM (~2,5 GB ledigt) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB värd-RAM (~2,5 GB ledigt) |
 | Fotorestaurering | 4-5 GB | 4 GB värd-RAM (~3 GB ledigt) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Inpainting av hög kvalitet (`inpaint-hq`) | 5-7 GB | 8 GB värd-RAM (~6 GB ledigt) |
-| **Alla paket** | **~25 GB installerat** | **4 GB (8 GB med `inpaint-hq`)** |
+| **Alla paket** | **~27 GB installerat** | **4 GB (8 GB med `inpaint-hq`)** |
 
 Fast OCR är inbyggt i avbilden via Tesseract, tar ungefär 25 MiB och kräver varken det valfria OCR-paketet eller dess minneskrav på 4 GiB. Fast stöder `auto`, `en`, `de`, `es`, `fr`, `zh` och `ja`, men inte koreanska (`ko`) eller arabiska (`ar`). Båda använder `balanced` eller `best` och kräver därför det exakta paketet. Det exakta paketet finns i de officiella Linux-containrarna för amd64 och arm64 och kör ONNX Runtime på CPU. NVIDIA-värdar använder samma CPU-runtime för OCR, så OCR beror inte på CUDA-versionen eller GPU-arkitekturen. Den exakta runtimen kräver minst 4 GiB effektivt minne: den konfigurerade cgroup-gränsen för containern, annars värdminnet. SnapOtter avvisar system under det signerade kompatibilitetsminimumet innan paketet laddas ned. Installation av det exakta paketet avvisas också på bare-metal-/förbyggda arkiv där libc och Python-ABI inte kan garanteras. På dessa värdar som inte stöds ger koreansk och arabisk OCR ett tydligt inkompatibilitetsfel och faller aldrig tyst tillbaka på Fast. En uttrycklig Fast-begäran för koreanska returnerar `FEATURE_INCOMPATIBLE` med orsaken `fast-korean-unsupported` innan jobbet köas.
 
@@ -423,6 +434,10 @@ Se den [fullständiga formatlistan](/sv/guide/supported-formats) för detaljer o
 
 Ändra AI-paket bara när en enda replik körs. Att installera ett paket, importera ett offline eller återställa AI-miljön skriver om den delade Python-miljön i `/data/ai/venv`. En installation väntar på AI-jobb på den egna repliken, och varje sådan åtgärd startar därefter om den replikens sidecar, men ingen av dem ser AI-jobb på de andra replikerna. Deras sidecars har torch och ONNX Runtime laddade från den katalogen medan den skrivs om och kan krascha mitt i ett jobb. Skala ned driftsättningen till en replik (eller stoppa de andra), gör ändringen och skala sedan upp igen.
 
+### AI-paket efter en avbildsuppgradering {#ai-bundles-after-an-image-upgrade}
+
+AI-paket ligger i Python-miljön under `/data/ai/venv`, som containern fyller från avbilden vid första starten. När en uppdatering ändrar avbildens bas-Pythonpaket matchar inte stämpeln `/opt/venv/.venv-version` (en hash av tolkversionen och `pip freeze`) längre kopian på volymen. Vid nästa start bygger SnapOtter om `/data/ai/venv` från avbilden och nollställer `/data/ai/installed.json`, så installerade paket slutar fungera tills du installerar om dem under **Settings → AI Features**. Om paket var installerade skriver containerloggen `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, vilket är väntat i sådana utgåvor och inte ett fel. Modeller under `/data/ai/models` behålls, och bara en uppdatering som flyttar stämpeln utlöser detta, så de flesta uppgraderingar lämnar dina paket kvar.
+
 ## Volymer {#volumes}
 
 | Monteringspunkt / volym | Syfte | Krävs? |
@@ -431,6 +446,8 @@ Se den [fullständiga formatlistan](/sv/guide/supported-formats) för detaljer o
 | `/tmp/workspace` (app) | Temporära bearbetningsfiler och jobbutdata (rensas automatiskt). Lagras inte under `/data`, så resultaten går förlorade när containern byts ut om den här katalogen inte är monterad | Rekommenderas |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL-datakatalog (användare, inställningar, pipelines, jobb) | **Ja** - dataförlust utan den |
 | `SnapOtter-redisdata` (redis) | Redis append-only-fil för beständiga jobbköer | Rekommenderas |
+
+Om du lagrar AI-tillstånd separat i stället för att montera hela `/data` bör du montera `/data/ai` som helhet i stället för att montera `/data/ai/venv` och dess syskonkataloger var för sig.
 
 ### Behålla jobbutdata med `docker run` {#keeping-job-output}
 
@@ -782,6 +799,8 @@ SnapOtter innehåller anonym produktanalys (användningsmönster för verktyg, f
 ### Inaktivera analys {#disabling-analytics}
 
 Avanmälan vid körning är ett administratörsreglage med ett klick. Öppna Settings > System > Privacy och stäng av Anonymous Product Analytics. Det slutar gälla omedelbart för hela instansen, ingen ombyggnad behövs.
+
+För att starta en ny instans med analys redan avstängd, ange [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/sv/guide/configuration#env-snapotter-analytics-default) på appens tjänst före dess första start. Det anger bara startvärdet, så en administratör kan slå på analys senare.
 
 För en avbild som aldrig kan skicka analys, ange det hårda avstängningsläget vid bygget genom att klona förvaret och bygga om:
 

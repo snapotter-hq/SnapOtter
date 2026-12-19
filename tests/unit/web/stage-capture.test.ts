@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  captureAnnotationsOverlayCanvas,
+  captureDocumentCanvas,
   captureDocumentContext,
   captureHasPixels,
   classifyCaptureError,
@@ -23,6 +25,7 @@ function fakeStage(toCanvas: () => unknown): Stage {
     scale: vi.fn(),
     position: vi.fn(),
     draw: vi.fn(),
+    find: vi.fn(() => []),
     toCanvas,
   };
   return stage as unknown as Stage;
@@ -258,5 +261,117 @@ describe("strokeToDataUrl (#2141)", () => {
       throw new TypeError("boom");
     });
     expect(() => strokeToDataUrl(canvas)).toThrow(TypeError);
+  });
+});
+
+// The Transformer is a child of the object layer, so a capture that does not
+// hide it bakes the orange handles into exports and pixel-tool samples (#6102).
+function fakeOverlayStage(toCanvas: () => unknown) {
+  let visible = true;
+  const node = {
+    visible: vi.fn((next?: boolean) => {
+      if (next === undefined) return visible;
+      visible = next;
+      return node;
+    }),
+  };
+  const stage = {
+    width: () => 800,
+    height: () => 600,
+    scaleX: () => 2,
+    scaleY: () => 2,
+    x: () => 10,
+    y: () => 20,
+    size: vi.fn(),
+    scale: vi.fn(),
+    position: vi.fn(),
+    draw: vi.fn(),
+    find: vi.fn((selector: string) => (selector === ".editor-transformer" ? [node] : [])),
+    toCanvas,
+  };
+  return { stage: stage as unknown as Stage, node, isVisible: () => visible };
+}
+
+describe("captureDocumentCanvas", () => {
+  it("hides the selection transformer while it captures", () => {
+    const { stage, node, isVisible } = fakeOverlayStage(() => {
+      expect(isVisible()).toBe(false);
+      return { width: 800, height: 600 };
+    });
+
+    const canvas = captureDocumentCanvas(stage, 800, 600);
+
+    expect(canvas).toEqual({ width: 800, height: 600 });
+    expect(node.visible).toHaveBeenCalledWith(false);
+    expect(node.visible).toHaveBeenCalledWith(true);
+    expect(isVisible()).toBe(true);
+  });
+
+  it("puts the transformer back when the capture throws", () => {
+    const { stage, isVisible } = fakeOverlayStage(() => {
+      throw new RangeError("Invalid array length");
+    });
+
+    expect(() => captureDocumentCanvas(stage, 800, 600)).toThrow(RangeError);
+    expect(isVisible()).toBe(true);
+  });
+
+  it("keeps a transformer that was already hidden hidden", () => {
+    const { stage, node } = fakeOverlayStage(() => ({ width: 800, height: 600 }));
+    node.visible(false);
+
+    captureDocumentCanvas(stage, 800, 600);
+
+    expect(node.visible()).toBe(false);
+  });
+});
+
+describe("captureAnnotationsOverlayCanvas", () => {
+  it("hides transformer, source image, and grid layer during capture and restores them", () => {
+    const vis = new Map([
+      [".editor-transformer", true],
+      [".editor-source-image", true],
+      [".editor-grid-layer", true],
+    ]);
+    const nodes = new Map(
+      [...vis.keys()].map((selector) => [
+        selector,
+        {
+          visible: vi.fn((next?: boolean) => {
+            if (typeof next === "boolean") vis.set(selector, next);
+            return vis.get(selector);
+          }),
+        },
+      ]),
+    );
+    const stage = {
+      width: () => 500,
+      height: () => 400,
+      scaleX: () => 0.5,
+      scaleY: () => 0.5,
+      x: () => 12,
+      y: () => 24,
+      size: vi.fn(),
+      scale: vi.fn(),
+      position: vi.fn(),
+      draw: vi.fn(),
+      find: vi.fn((selector: string) => {
+        const n = nodes.get(selector);
+        return n ? [n] : [];
+      }),
+      toCanvas: vi.fn(() => {
+        expect(vis.get(".editor-transformer")).toBe(false);
+        expect(vis.get(".editor-source-image")).toBe(false);
+        expect(vis.get(".editor-grid-layer")).toBe(false);
+        return { width: 1000, height: 800 };
+      }),
+    } as unknown as Stage;
+
+    const canvas = captureAnnotationsOverlayCanvas(stage, 1000, 800);
+    expect(canvas).toEqual({ width: 1000, height: 800 });
+    expect(vis.get(".editor-transformer")).toBe(true);
+    expect(vis.get(".editor-source-image")).toBe(true);
+    expect(vis.get(".editor-grid-layer")).toBe(true);
+    expect(stage.size).toHaveBeenCalledWith({ width: 500, height: 400 });
   });
 });

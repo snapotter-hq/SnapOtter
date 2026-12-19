@@ -1,6 +1,6 @@
 ---
 description: "Dodawaj tekstowe znaki wodne z konfigurowalną pozycją, nieprzezroczystością, obrotem i kafelkowaniem."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 94060d4844a7
 ---
@@ -20,7 +20,7 @@ Przyjmuje dane formularza multipart z plikiem obrazu i polem JSON `settings`.
 | Parametr | Typ | Wymagany | Domyślny | Opis |
 |-----------|------|----------|---------|-------------|
 | text | string | Tak | - | Tekst znaku wodnego (1 do 500 znaków) |
-| fontSize | number | Nie | `48` | Rozmiar czcionki w pikselach (8 do 1000) |
+| fontSize | number | Nie | `48` | Rozmiar czcionki w pikselach (8 do 16383) |
 | color | string | Nie | `"#000000"` | Kolor tekstu w formacie hex (`#RRGGBB`) |
 | opacity | number | Nie | `50` | Procent nieprzezroczystości tekstu (0 do 100) |
 | position | string | Nie | `"center"` | Umieszczenie: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

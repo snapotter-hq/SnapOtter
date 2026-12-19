@@ -15,4 +15,12 @@ describe("gpuBootLine", () => {
   it("keeps the plain no-GPU warning for hosts without a GPU", () => {
     expect(gpuBootLine(false)).toBe("[WARN] No GPU detected -- AI tools will use CPU (slower)");
   });
+
+  it("says the override forces CPU instead of promising CUDA after a bundle install (#4501)", () => {
+    const line = gpuBootLine(false, true);
+    expect(line).toContain("disabled by SNAPOTTER_GPU or CUDA_VISIBLE_DEVICES");
+    expect(line).toContain("will use CPU");
+    expect(line).not.toContain("uses CUDA");
+    expect(line).not.toContain("No GPU detected");
+  });
 });

@@ -2,7 +2,7 @@
 description: "Remoção de fundo com IA e efeitos opcionais (desfoque, sombra, gradiente, fundo personalizado)."
 i18n_source_hash: 0814cd471fc1
 i18n_provenance: human
-i18n_output_hash: d09f1a45f019
+i18n_output_hash: 853df27926ae
 ---
 
 # Remover Fundo {#remove-background}
@@ -33,7 +33,7 @@ A Fase 1 remove o fundo e armazena em cache a máscara PNG transparente e a imag
 ```bash
 curl -X POST http://localhost:1349/api/v1/tools/image/remove-background \
   -F "file=@photo.jpg" \
-  -F 'settings={"backgroundType":"transparent","edgeRefine":2,"outputFormat":"png"}'
+  -F 'settings={"model":"birefnet-portrait","edgeRefine":2,"decontaminate":true}'
 ```
 
 ## Resposta {#response}

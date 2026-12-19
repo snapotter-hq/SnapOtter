@@ -1,8 +1,9 @@
 ---
 description: "การปรับขนาดแบบ seam-carving ที่เพิ่มหรือลบพิกเซลตามเส้นทางที่มีความสำคัญต่ำ เพื่อรักษาเนื้อหาหลักและใบหน้าเอาไว้"
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 633984bbc194
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: fc4dc2f511df
+i18n_hash_version: 2
 ---
 
 # Content-Aware Resize {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: 633984bbc194
 
 **การประมวลผล:** แบบอะซิงโครนัส (คืนค่า 202, poll `/api/v1/jobs/{jobId}/progress` เพื่อดูสถานะผ่าน SSE)
 
-**ชุดโมเดล:** ไม่จำเป็นสำหรับการทำงานพื้นฐาน การปกป้องใบหน้าใช้ชุด `face-detection` (200-300 MB) หากเปิดใช้งาน
+**ชุดโมเดล:** ไม่จำเป็นสำหรับการทำงานพื้นฐาน การปกป้องใบหน้าใช้ชุด `face-detection` (30-60 MB) หากเปิดใช้งาน
 
 ## Parameters {#parameters}
 

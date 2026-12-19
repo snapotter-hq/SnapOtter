@@ -8,10 +8,12 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import { imageSizeLimitError } from "../../lib/image-error.js";
@@ -244,6 +246,7 @@ export function registerColorPalette(app: FastifyInstance) {
           if (fallbackFormat !== "svg") {
             await sharp(fileBuffer).resize(1).raw().toBuffer();
           }
+          noteDecoderFallback(decodeErr, validation.format, request.log);
         } catch (rawProbeErr) {
           const probeErr = asDecoderOutOfMemory(rawProbeErr);
           if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;
@@ -251,9 +254,7 @@ export function registerColorPalette(app: FastifyInstance) {
           request.log?.warn({ err: decodeErr, toolId: "color-palette" }, "Decode failed");
           return reply.status(422).send({
             error: `Failed to decode ${validation.format.toUpperCase()} file`,
-            details: stripInternalPaths(
-              decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-            ),
+            details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
           });
         }
       }

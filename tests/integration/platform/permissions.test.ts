@@ -381,8 +381,8 @@ describe("API key ownership scoping", () => {
       headers: { authorization: `Bearer ${userAToken}` },
     });
     const body = JSON.parse(res.body);
-    expect(body.apiKeys.every((k: any) => k.name === "A-key")).toBe(true);
-    expect(body.apiKeys.some((k: any) => k.name === "B-key")).toBe(false);
+    expect(body.apiKeys.every((k: { name: string }) => k.name === "A-key")).toBe(true);
+    expect(body.apiKeys.some((k: { name: string }) => k.name === "B-key")).toBe(false);
   });
 
   it("admin can see all API keys", async () => {
@@ -393,8 +393,8 @@ describe("API key ownership scoping", () => {
     });
     const body = JSON.parse(res.body);
     // Admin should see keys from both users
-    expect(body.apiKeys.some((k: any) => k.name === "A-key")).toBe(true);
-    expect(body.apiKeys.some((k: any) => k.name === "B-key")).toBe(true);
+    expect(body.apiKeys.some((k: { name: string }) => k.name === "A-key")).toBe(true);
+    expect(body.apiKeys.some((k: { name: string }) => k.name === "B-key")).toBe(true);
   });
 
   it("user A cannot delete user B's API key", async () => {
@@ -568,7 +568,7 @@ describe("escalation prevention", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const users = JSON.parse(listRes.body).users;
-    const adminUser = users.find((u: any) => u.username === "admin");
+    const adminUser = users.find((u: { username: string }) => u.username === "admin");
 
     const res = await testApp.app.inject({
       method: "PUT",
@@ -600,7 +600,7 @@ describe("escalation prevention", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const users = JSON.parse(listRes.body).users;
-    const secondAdmin = users.find((u: any) => u.username === "admin2esc");
+    const secondAdmin = users.find((u: { username: string }) => u.username === "admin2esc");
 
     const res = await testApp.app.inject({
       method: "PUT",
@@ -652,7 +652,7 @@ describe("pipeline ownership scoping", () => {
       headers: { authorization: `Bearer ${userToken}` },
     });
     const body = JSON.parse(listRes.body);
-    expect(body.pipelines.some((p: any) => p.name === "My Pipeline")).toBe(true);
+    expect(body.pipelines.some((p: { name: string }) => p.name === "My Pipeline")).toBe(true);
   });
 
   it("admin can see all users' pipelines", async () => {
@@ -662,6 +662,6 @@ describe("pipeline ownership scoping", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const body = JSON.parse(listRes.body);
-    expect(body.pipelines.some((p: any) => p.name === "My Pipeline")).toBe(true);
+    expect(body.pipelines.some((p: { name: string }) => p.name === "My Pipeline")).toBe(true);
   });
 });

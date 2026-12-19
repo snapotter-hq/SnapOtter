@@ -1,15 +1,13 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { hexColor } from "../../lib/hex-color.js";
 import { runMediaTool } from "../../lib/media-tool.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
   width: z.number().int().min(256).max(3840).default(1024),
   height: z.number().int().min(64).max(1080).default(256),
-  color: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .default("#4f46e5"),
+  color: hexColor.default("#4f46e5"),
 });
 
 export function registerWaveformImage(app: FastifyInstance) {

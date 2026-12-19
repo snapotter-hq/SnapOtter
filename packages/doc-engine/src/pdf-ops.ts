@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import { rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import { type QpdfOptions, runQpdf } from "./qpdf.js";
 
 // qpdf page ranges: digits, commas, hyphens, r-prefixed (r1 = last), and z (last page).
 const RANGE_RE = /^[0-9rz][0-9rz,-]*$/i;
 
 export function assertValidRange(range: string): void {
-  if (!RANGE_RE.test(range) || range.length > 200) {
+  if (!RANGE_RE.test(range) || range.length > MAX_PAGE_SPEC_LENGTH) {
     throw new Error(`Invalid page range: ${range.slice(0, 50)}`);
   }
 }
@@ -71,11 +72,11 @@ export async function qpdfRotate(
  * in qpdf's error text.
  *
  * The `=`-joined flag form (`--encrypt --user-password=...`) also avoids this, but
- * only on qpdf 11.7 and newer. The arm64 image (Debian bookworm) carries 11.3, which
- * rejects it outright; the amd64 image is built on Ubuntu 24.04 and takes whatever
- * version that release packages, so it is not pinned to 11.3 and is not verified here. Job JSON is accepted by both (verified against 11.3.0 and 12.1.0) and
- * has the side benefit of keeping the passwords out of /proc/<pid>/cmdline, which
- * the note above asks for.
+ * only on qpdf 11.7 and newer. Both images now run on Ubuntu 24.04 (qpdf 11.9), but
+ * the arm64 image carried Debian bookworm's 11.3 until that move, which rejects the
+ * flag form outright, and a self-hosted or dev install can still be on 11.3. Job JSON
+ * is accepted by both (verified against 11.3.0 and 12.1.0) and has the side benefit
+ * of keeping the passwords out of /proc/<pid>/cmdline, which the note above asks for.
  */
 export async function qpdfEncrypt(
   inputPath: string,
@@ -135,9 +136,9 @@ export async function qpdfPagesSpec(
 
 /**
  * Internal variant of qpdfPagesSpec that validates the grammar (charset) but
- * NOT the 200-character length cap. Use ONLY for specs built programmatically
- * from validated integers (e.g. keepPages derived from parsePageSpec output),
- * never for raw user input.
+ * NOT the MAX_PAGE_SPEC_LENGTH length cap. Use ONLY for specs built
+ * programmatically from validated integers (e.g. keepPages derived from
+ * parsePageSpec output), never for raw user input.
  *
  * Trust boundary: the caller guarantees every number in the spec originated
  * from parsePageSpec (which validates bounds against the real page count).
@@ -258,7 +259,7 @@ export async function qpdfAssemblePages(
   // pairs need 11.9+. Ranges are comma-joined plain page numbers; runs longer
   // than the plan item stay consecutive, so runs of an ascending same-doc
   // sequence could collapse to "a-b", but there is no argv length pressure
-  // where the 200-character pages-spec cap applied.
+  // where the MAX_PAGE_SPEC_LENGTH pages-spec cap applied.
   const runs: Array<{ doc: number; spec: string[] }> = [];
   for (const item of plan) {
     const last = runs[runs.length - 1];

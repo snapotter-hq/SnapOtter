@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({
   db: {
@@ -158,7 +159,7 @@ describe("tool-factory registry functions", () => {
     it("stored process function returns expected output", async () => {
       const id = uniqueId();
       registerToolProcessFn(makeMockConfig(id));
-      const config = getToolConfig(id)!;
+      const config = required(getToolConfig(id), "the registered tool config");
       const input = Buffer.from("test-data");
       const result = await config.process(input, {}, "photo.png");
       expect(result.buffer).toBe(input);
@@ -211,7 +212,7 @@ describe("tool-factory registry functions", () => {
         settingsSchema: strictSchema as never,
         process: async (buf, _s, fn) => ({ buffer: buf, filename: fn, contentType: "image/png" }),
       });
-      const config = getToolConfig(id)!;
+      const config = required(getToolConfig(id), "the registered tool config");
       const valid = config.settingsSchema.safeParse({ quality: 50 });
       expect(valid.success).toBe(true);
       const invalid = config.settingsSchema.safeParse({ quality: 200 });

@@ -3,6 +3,7 @@ import { getDistinctId } from "@/lib/analytics";
 import { appUrl } from "@/lib/app-url";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { currentTranslations } from "@/lib/current-translations";
+import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { createXhrWatchdog } from "@/lib/xhr-watchdog";
 import { useConnectionStore } from "@/stores/connection-store";
 
@@ -13,6 +14,11 @@ export interface FeatureNotInstalledError {
   feature: string;
   featureName: string;
   estimatedSize: string;
+  /**
+   * "remote-unreachable", "remote-unauthorized", "remote-runtime-missing", or
+   * "remote-bundle-missing" when the AI worker is the cause.
+   */
+  compatibilityReason: string;
 }
 
 export interface FeatureIncompatibleError {
@@ -45,6 +51,8 @@ export function parseApiError(
       feature,
       featureName,
       estimatedSize: typeof record.estimatedSize === "string" ? record.estimatedSize : "",
+      compatibilityReason:
+        typeof record.compatibilityReason === "string" ? record.compatibilityReason : "",
     };
   }
   if (record.code === "FEATURE_INCOMPATIBLE" && (feature.length > 0 || featureName.length > 0)) {
@@ -107,6 +115,7 @@ export function parseApiError(
  * parse. A 413 reads as the translated file-too-large message whatever the
  * body: the API's own 413 and a reverse proxy's HTML body-size page mean the
  * same thing to the user, as they do in useToolProcessor (#1341, #1916). A
+ * body that names the limit in `details` still gets it named (#5435). A
  * caller on a route whose 413 means something else (the storage quota's
  * STORAGE_QUOTA_EXCEEDED) handles it before calling this, as review-panel.tsx
  * does.
@@ -118,7 +127,7 @@ export function failedAnswerMessage(
   fallback: string,
   toolName?: string,
 ): string {
-  if (status === 413) return t.errors.fileTooLarge;
+  if (status === 413) return fileTooLargeMessage(t, body);
   if (!body || typeof body !== "object" || Array.isArray(body)) return fallback;
   const record = body as Record<string, unknown>;
   if (record.canceled === true) return t.errors.canceled;
@@ -196,6 +205,7 @@ export function translatedCodeMessage(
 ): string | undefined {
   const table: Partial<Record<string, string>> = {
     ...t.errors.codes,
+    "ai-remote-unauthorized": t.errors.remoteWorkerUnauthorized,
     AUTH_REQUIRED: t.errors.sessionEnded,
     FORBIDDEN: t.errors.forbidden,
     IP_NOT_ALLOWED: t.auth.ipNotAllowed,
@@ -262,11 +272,12 @@ export async function throwWithMessage(res: Response): Promise<never> {
   );
 }
 
-export async function apiGet<T>(path: string): Promise<T> {
+export async function apiGet<T>(path: string, options?: { signal?: AbortSignal }): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
       headers: formatHeaders(),
+      ...(options?.signal ? { signal: options.signal } : {}),
     });
   } catch (error) {
     if (error instanceof TypeError) {
@@ -305,6 +316,24 @@ export async function apiPut<T>(path: string, body?: unknown): Promise<T> {
       method: "PUT",
       headers: formatHeaders({ "Content-Type": "application/json" }),
       body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      useConnectionStore.getState().setDisconnected();
+    }
+    throw error;
+  }
+  if (!res.ok) await throwWithMessage(res);
+  return res.json();
+}
+
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method: "PATCH",
+      headers: formatHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify(body),
     });
   } catch (error) {
     if (error instanceof TypeError) {
@@ -525,6 +554,25 @@ export async function apiDeleteUserFiles(ids: string[]): Promise<{ deleted: numb
   return res.json();
 }
 
+/** Undo apiDeleteUserFiles: restores each id's whole version chain (#5436). */
+export async function apiRestoreUserFiles(ids: string[]): Promise<{ restored: number }> {
+  let res: Response;
+  try {
+    res = await fetch(appUrl("/api/v1/files/restore"), {
+      method: "POST",
+      headers: formatHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ ids }),
+    });
+  } catch (error) {
+    if (error instanceof TypeError) {
+      useConnectionStore.getState().setDisconnected();
+    }
+    throw error;
+  }
+  if (!res.ok) throw new Error(`Restore failed: ${res.status}`);
+  return res.json();
+}
+
 /** Fetch several library files as one ZIP, in the order given. */
 export async function apiDownloadUserFiles(ids: string[]): Promise<Blob> {
   let res: Response;
@@ -550,6 +598,60 @@ export function getFileThumbnailUrl(id: string): string {
 
 export function getFileDownloadUrl(id: string): string {
   return appUrl(`/api/v1/files/${id}/download`);
+}
+
+export type RemoteSourceId = "webdav" | "s3";
+
+export interface RemoteSource {
+  id: RemoteSourceId;
+  type: RemoteSourceId;
+  name: string;
+}
+
+export interface RemoteEntry {
+  name: string;
+  path: string;
+  type: "directory" | "file";
+  size: number;
+  lastModified: string | null;
+  contentType: string | null;
+}
+
+export interface RemoteListing {
+  sourceId: RemoteSourceId;
+  path: string;
+  entries: RemoteEntry[];
+  nextCursor: string | null;
+}
+
+/**
+ * The dropzone asks for this on every tool page, so it stays quiet: no
+ * connection-banner side effect, and any failure reads as "no sources".
+ */
+export async function apiListRemoteSources(): Promise<RemoteSource[]> {
+  try {
+    const res = await fetch(`${API_BASE}/v1/remote-sources`, { headers: formatHeaders() });
+    if (!res.ok) return [];
+    const body = (await res.json()) as { sources?: RemoteSource[] };
+    return Array.isArray(body.sources) ? body.sources : [];
+  } catch {
+    return [];
+  }
+}
+
+export function apiBrowseRemoteSource(
+  sourceId: RemoteSourceId,
+  path: string,
+  cursor?: string,
+): Promise<RemoteListing> {
+  const params = new URLSearchParams({ path });
+  if (cursor) params.set("cursor", cursor);
+  return apiGet(`/v1/remote-sources/${sourceId}/browse?${params.toString()}`);
+}
+
+export function getRemoteSourceDownloadUrl(sourceId: RemoteSourceId, path: string): string {
+  const params = new URLSearchParams({ path });
+  return appUrl(`/api/v1/remote-sources/${sourceId}/download?${params.toString()}`);
 }
 
 export function getFilePreviewUrl(id: string): string {

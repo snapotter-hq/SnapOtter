@@ -13,6 +13,7 @@ import {
   llmsSidebar,
   stripHeadingIdsFromLlmsOutputs,
 } from "./llms-sidebar.mjs";
+import { copySponsorLogos, sponsorAssetsPlugin } from "./sponsors-assets.mjs";
 
 const NON_EN = SUPPORTED_LOCALES.filter((l) => l.code !== "en");
 const HOSTNAME = "https://docs.snapotter.com";
@@ -89,8 +90,10 @@ const SIDEBAR_KEY: Record<string, string> = {
   "API reference": "sidebar.sec.apiReference",
   Project: "sidebar.sec.project",
   "REST API": "home.card.restApi",
+  CLI: "sidebar.page.cli",
   "Image engine": "sidebar.page.imageEngine",
   "AI engine": "sidebar.page.aiEngine",
+  "OpenWebUI & OpenAPI": "sidebar.page.openwebui",
   Changelog: "nav.changelog",
   "Getting started": "sidebar.guide.gettingStarted",
   Architecture: "sidebar.guide.architecture",
@@ -137,6 +140,7 @@ function localizeSidebar(items: any[], locale: string): any[] {
 export default defineConfig({
   async buildEnd(siteConfig) {
     await stripHeadingIdsFromLlmsOutputs(siteConfig.outDir);
+    await copySponsorLogos(siteConfig.outDir);
   },
   title: "SnapOtter",
   description:
@@ -280,6 +284,7 @@ export default defineConfig({
       },
     },
     plugins: [
+      sponsorAssetsPlugin(),
       pagefindPlugin({
         btnPlaceholder: "Search",
         placeholder: "Search tools, guides, and the API…",
@@ -436,9 +441,11 @@ function buildBaseTheme() {
                 items: [
                   { text: "Resize Image", link: "/tools/image/resize" },
                   { text: "Crop Image", link: "/tools/image/crop" },
+                  { text: "Scan Document", link: "/tools/image/document-scanner" },
                   { text: "Rotate & Flip Image", link: "/tools/image/rotate" },
                   { text: "Convert Image", link: "/tools/image/convert" },
                   { text: "Compress Image", link: "/tools/image/compress" },
+                  { text: "Signature for Forms", link: "/tools/image/signature-for-forms" },
                 ],
               },
               {
@@ -448,6 +455,7 @@ function buildBaseTheme() {
                   { text: "Optimize SVG", link: "/tools/image/optimize-svg" },
                   { text: "Remove Image Metadata", link: "/tools/image/strip-metadata" },
                   { text: "Edit Image Metadata", link: "/tools/image/edit-metadata" },
+                  { text: "Set Image DPI", link: "/tools/image/image-dpi" },
                   { text: "Bulk Rename", link: "/tools/image/bulk-rename" },
                   { text: "Image to PDF", link: "/tools/image/image-to-pdf" },
                   { text: "Favicon Generator", link: "/tools/image/favicon" },
@@ -471,6 +479,7 @@ function buildBaseTheme() {
                   { text: "Text Watermark", link: "/tools/image/watermark-text" },
                   { text: "Image Watermark", link: "/tools/image/watermark-image" },
                   { text: "Text Overlay", link: "/tools/image/text-overlay" },
+                  { text: "Annotate Image", link: "/tools/image/annotate" },
                   { text: "Image Composition", link: "/tools/image/compose" },
                   { text: "Meme Generator", link: "/tools/image/meme-generator" },
                 ],
@@ -500,6 +509,7 @@ function buildBaseTheme() {
                   { text: "Split Image", link: "/tools/image/split" },
                   { text: "Border & Frame", link: "/tools/image/border" },
                   { text: "Beautify Screenshot", link: "/tools/image/beautify" },
+                  { text: "Mockup Generator", link: "/tools/image/mockup-generator" },
                   { text: "Circle Crop", link: "/tools/image/circle-crop" },
                   { text: "Image Pad", link: "/tools/image/image-pad" },
                   { text: "Sprite Sheet", link: "/tools/image/sprite-sheet" },
@@ -517,12 +527,14 @@ function buildBaseTheme() {
               {
                 text: "AI Tools",
                 items: [
+                  { text: "AI Alt Text", link: "/tools/image/alt-text" },
                   { text: "Remove Background", link: "/tools/image/remove-background" },
                   { text: "Image Upscaling", link: "/tools/image/upscale" },
                   { text: "Object Eraser", link: "/tools/image/erase-object" },
                   { text: "Extract Text from Image (OCR)", link: "/tools/image/ocr" },
                   { text: "Blur Faces & PII", link: "/tools/image/blur-faces" },
                   { text: "Smart Crop", link: "/tools/image/smart-crop" },
+                  { text: "Product Photo Finish", link: "/tools/image/product-photo-finish" },
                   { text: "Image Enhancement", link: "/tools/image/image-enhancement" },
                   { text: "Face Enhancement", link: "/tools/image/enhance-faces" },
                   { text: "AI Colorization", link: "/tools/image/colorize" },
@@ -551,6 +563,7 @@ function buildBaseTheme() {
               { text: "Crop Video", link: "/tools/video/crop-video" },
               { text: "Rotate Video", link: "/tools/video/rotate-video" },
               { text: "Change FPS", link: "/tools/video/change-fps" },
+              { text: "Interpolate Video", link: "/tools/video/interpolate-video" },
               { text: "Video Color", link: "/tools/video/video-color" },
               { text: "Video Speed", link: "/tools/video/video-speed" },
               { text: "Reverse Video", link: "/tools/video/reverse-video" },
@@ -593,6 +606,7 @@ function buildBaseTheme() {
               { text: "Split Audio", link: "/tools/audio/split-audio" },
               { text: "Ringtone Maker", link: "/tools/audio/ringtone-maker" },
               { text: "Waveform Image", link: "/tools/audio/waveform-image" },
+              { text: "Waveform to Audio", link: "/tools/audio/waveform-to-audio" },
               { text: "Audio Metadata", link: "/tools/audio/audio-metadata" },
               { text: "Transcribe Audio", link: "/tools/audio/transcribe-audio" },
             ],
@@ -601,6 +615,10 @@ function buildBaseTheme() {
             text: "PDF",
             items: [
               { text: "PDF to Image", link: "/tools/pdf/pdf-to-image" },
+              {
+                text: "Extract Images from PDF",
+                link: "/tools/pdf/extract-pdf-images",
+              },
               { text: "Merge PDFs", link: "/tools/pdf/merge-pdf" },
               { text: "Split PDF", link: "/tools/pdf/split-pdf" },
               { text: "Compress PDF", link: "/tools/pdf/compress-pdf" },
@@ -621,10 +639,13 @@ function buildBaseTheme() {
               { text: "Booklet PDF", link: "/tools/pdf/booklet-pdf" },
               { text: "Watermark PDF", link: "/tools/pdf/watermark-pdf" },
               { text: "PDF Page Numbers", link: "/tools/pdf/pdf-page-numbers" },
+              { text: "Fill PDF Form", link: "/tools/pdf/fill-pdf-form" },
               { text: "Flatten PDF", link: "/tools/pdf/flatten-pdf" },
               { text: "Redact PDF", link: "/tools/pdf/redact-pdf" },
+              { text: "Annotate PDF", link: "/tools/pdf/annotate-pdf" },
               { text: "Sign PDF", link: "/tools/pdf/sign-pdf" },
               { text: "PDF to Text", link: "/tools/pdf/pdf-to-text" },
+              { text: "PDF to Excel", link: "/tools/pdf/pdf-to-excel" },
               { text: "PDF to Markdown", link: "/tools/pdf/pdf-to-markdown" },
               { text: "PDF to Word", link: "/tools/pdf/pdf-to-word" },
               { text: "PDF Metadata", link: "/tools/pdf/pdf-metadata" },
@@ -639,9 +660,11 @@ function buildBaseTheme() {
               { text: "Convert Spreadsheet", link: "/tools/files/convert-spreadsheet" },
               { text: "Excel to PDF", link: "/tools/files/excel-to-pdf" },
               { text: "Word to PDF", link: "/tools/files/word-to-pdf" },
+              { text: "Unlock Office File", link: "/tools/files/unlock-office" },
               { text: "PowerPoint to PDF", link: "/tools/files/powerpoint-to-pdf" },
               { text: "HTML to PDF", link: "/tools/files/html-to-pdf" },
               { text: "Markdown to Word", link: "/tools/files/markdown-to-docx" },
+              { text: "Word to Markdown", link: "/tools/files/docx-to-markdown" },
               { text: "Markdown to HTML", link: "/tools/files/markdown-to-html" },
               { text: "Markdown to PDF", link: "/tools/files/markdown-to-pdf" },
               { text: "Convert from EPUB", link: "/tools/files/epub-convert" },
@@ -649,6 +672,7 @@ function buildBaseTheme() {
               { text: "Chart Maker", link: "/tools/files/chart-maker" },
               { text: "CSV to Excel", link: "/tools/files/csv-excel" },
               { text: "CSV to JSON", link: "/tools/files/csv-json" },
+              { text: "CSV / Excel to SQL", link: "/tools/files/csv-to-sql" },
               { text: "JSON to XML", link: "/tools/files/json-xml" },
               { text: "Split CSV", link: "/tools/files/split-csv" },
               { text: "Merge CSVs", link: "/tools/files/merge-csvs" },
@@ -669,6 +693,8 @@ function buildBaseTheme() {
         text: "API reference",
         items: [
           { text: "REST API", link: "/api/rest" },
+          { text: "CLI", link: "/api/cli" },
+          { text: "OpenWebUI & OpenAPI", link: "/api/openwebui" },
           { text: "Error codes", link: "/api/errors" },
           { text: "Image engine", link: "/api/image-engine" },
           { text: "AI engine", link: "/api/ai" },

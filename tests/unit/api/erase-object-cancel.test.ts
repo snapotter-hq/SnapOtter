@@ -24,10 +24,14 @@ const mocks = vi.hoisted(() => ({
   requestCancel: vi.fn(),
 }));
 
-vi.mock("@snapotter/ai", () => ({
-  inpaint: mocks.inpaint,
-  gpuMayBeAvailable: mocks.gpuMayBeAvailable,
-}));
+vi.mock("@snapotter/ai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/ai")>();
+  return {
+    ...actual,
+    inpaint: mocks.inpaint,
+    gpuMayBeAvailable: mocks.gpuMayBeAvailable,
+  };
+});
 
 vi.mock("../../../apps/api/src/lib/hq-memory-gate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../apps/api/src/lib/hq-memory-gate.js")>()),
@@ -48,6 +52,7 @@ vi.mock("../../../apps/api/src/routes/progress.js", () => ({
 }));
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isFeatureInstalled: vi.fn(() => true),
   isToolInstalled: mocks.isToolInstalled,
 }));
@@ -125,7 +130,7 @@ describe("erase-object honors a job cancel (#2092)", () => {
       SCRATCH_DIR,
       expect.any(Function),
       "fast",
-      { signal: ctx.signal },
+      { signal: ctx.signal, maxPixels: 40_000_000 },
     );
   });
 

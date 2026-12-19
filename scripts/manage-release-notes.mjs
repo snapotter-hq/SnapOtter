@@ -5,12 +5,13 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const SEMVER =
   /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
@@ -48,11 +49,13 @@ export function materializeReleaseNotes(root, version, output) {
 
   const changelog = readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   const escapedVersion = version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const heading = new RegExp(`^# \\[${escapedVersion}\\](?:\\(|\\s|$)`, "m");
+  // The angular preset wrote level 1 for major and minor releases and level 2
+  // for patches. The conventionalcommits preset writes level 2 for all of them.
+  const heading = new RegExp(`^#{1,2} \\[${escapedVersion}\\](?:\\(|\\s|$)`, "m");
   const match = heading.exec(changelog);
   if (!match) throw new Error(`CHANGELOG.md has no generated notes for v${version}`);
   const tail = changelog.slice(match.index);
-  const nextHeading = /\n# \[[0-9]/.exec(tail);
+  const nextHeading = /\n#{1,2} \[[0-9]/.exec(tail);
   const notes = tail.slice(0, nextHeading?.index ?? tail.length).trimEnd();
   writeFileSync(output, `${notes}\n`);
   return false;
@@ -145,5 +148,8 @@ function main() {
   );
 }
 
-if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url)
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+)
   main();

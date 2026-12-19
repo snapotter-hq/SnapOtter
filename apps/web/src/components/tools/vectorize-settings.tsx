@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -118,8 +119,8 @@ export function VectorizeSettings() {
     };
   };
 
-  const handleProcess = () => {
-    const settings = {
+  const presetSettings = useMemo(
+    () => ({
       colorMode,
       threshold,
       colorPrecision,
@@ -128,7 +129,35 @@ export function VectorizeSettings() {
       pathMode,
       cornerThreshold,
       invert,
-    };
+    }),
+    [
+      colorMode,
+      threshold,
+      colorPrecision,
+      layerDifference,
+      filterSpeckle,
+      pathMode,
+      cornerThreshold,
+      invert,
+    ],
+  );
+  const applySavedPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.colorMode === "bw" || next.colorMode === "color") setColorMode(next.colorMode);
+    if (next.threshold != null) setThreshold(Number(next.threshold));
+    if (next.colorPrecision != null) setColorPrecision(Number(next.colorPrecision));
+    if (next.layerDifference != null) setLayerDifference(Number(next.layerDifference));
+    if (next.filterSpeckle != null) setFilterSpeckle(Number(next.filterSpeckle));
+    if (next.pathMode === "none" || next.pathMode === "polygon" || next.pathMode === "spline") {
+      setPathMode(next.pathMode);
+    }
+    if (next.cornerThreshold != null) setCornerThreshold(Number(next.cornerThreshold));
+    if (next.invert != null) setInvert(Boolean(next.invert));
+    setPreset("custom");
+  }, []);
+  useToolPresetBridge("vectorize", presetSettings, applySavedPreset);
+
+  const handleProcess = () => {
+    const settings = presetSettings;
     if (files.length > 1) {
       processAllFiles(files, settings);
     } else {

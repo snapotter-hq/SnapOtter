@@ -11,8 +11,10 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-// Every label is resolved server-side and handed to the script, so the client
-// never needs a second request or a translation table of its own.
+// Every label is resolved server-side and rendered into the badge's markup, so
+// the client never needs a second request or a translation table of its own.
+// A data attribute rather than Astro's define:vars: the checker cannot see the
+// global define:vars injects, and the script parses the attribute instead.
 const labels = {
   checking: t(locale, "footer.status.checking"),
   operational: t(locale, "footer.status.operational"),
@@ -25,6 +27,7 @@ const labels = {
   class="flex items-center gap-2 text-xs text-muted"
   data-status-indicator
   data-status="checking"
+  data-labels={JSON.stringify(labels)}
   title="snapotter.com, demo.snapotter.com, docs.snapotter.com"
 >
   <span class="status-dot" data-status-dot aria-hidden="true"></span>
@@ -61,10 +64,12 @@ const labels = {
   }
 </style>
 
-<script is:inline define:vars={{ labels }}>
+<script is:inline>
   (() => {
     const root = document.querySelector("[data-status-indicator]");
     if (!root) return;
+    // Server-rendered labels; a missing attribute leaves the badge grey.
+    const labels = root.dataset.labels ? JSON.parse(root.dataset.labels) : {};
     fetch("/api/status")
       .then((res) => (res.ok ? res.json() : null))
       // Route unreachable or body unparseable: stay grey rather than guess.
@@ -76,7 +81,11 @@ const labels = {
         const status = data?.status ?? "";
         // Own properties only. A payload of {"status":"toString"} would
         // otherwise resolve up the prototype chain and render the function.
-        const label = Object.hasOwn(labels, status) ? labels[status] : null;
+        // Object.hasOwn arrived in Chrome 93 and this inline script is served
+        // untranspiled, so use the form every engine has.
+        const label = Object.prototype.hasOwnProperty.call(labels, status)
+          ? labels[status]
+          : null;
         // An unknown or absent verdict leaves the grey default alone. The badge
         // never claims a state nothing told it.
         if (!label) return;

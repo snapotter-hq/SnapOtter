@@ -1,8 +1,8 @@
 ---
 description: "设置 SCIM 2.0 预配以将用户和组从你的身份提供商同步到 SnapOtter。涵盖 Okta、Azure AD / Entra ID 以及自定义集成。"
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: a4afb0662487
+i18n_output_hash: 61f6e9d100dc
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ SCIM Group 映射到 SnapOtter **团队**，而非角色。SCIM 无法设置用�
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-替换用户的属性。支持 `userName`、`externalId`、`emails` 和 `active`。用户名更改会检查冲突（如果新用户名已被另一用户占用，则返回 409）。
+替换用户的属性。支持 `userName`、`externalId`、`emails` 和 `active`。`userName` 和 `externalId` 都会检查是否与其他 SCIM 用户冲突。已被其他用户占用的用户名返回 409 和 `detail: "userName already taken"`；已被其他用户占用的 `externalId` 返回 409 和 `detail: "externalId already assigned to another user"`。两者都带有 `scimType: "uniqueness"`。
 
 ### 修补用户 {#patch-user}
 
@@ -290,9 +290,11 @@ SCIM 请求未包含 `Authorization: Bearer <token>` 标头。请检查你的 Id
 
 尚未生成任何 SCIM 令牌。请使用 `POST /api/v1/enterprise/scim/token` 端点创建一个。
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-已存在同名用户名的用户。当 IdP 重试失败的创建操作时，可能会发生这种情况。请在 SnapOtter 管理面板中检查是否有重复的用户名。
+创建 (`POST`) 返回 409 和 `detail: "User already exists"`，条件是用户名或 `externalId` 已经被预配。这通常意味着 IdP 正在重试一个已经成功的创建，因此再次发送前请先查找现有用户。
+
+更新 (`PUT` 或 `PATCH`) 会指明发生冲突的字段。已被其他用户占用的用户名返回 409 和 `detail: "userName already taken"`；已被其他用户占用的 `externalId` 返回 409 和 `detail: "externalId already assigned to another user"`。两者都带有 `scimType: "uniqueness"`。在 IdP 中找到持有重复值的用户，并在重试前更改或清除该值。
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

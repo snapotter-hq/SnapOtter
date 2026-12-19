@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter in der Produktion mit Docker bereitstellen. Hardwareanforderungen, GPU-Einrichtung und Reverse-Proxy-Konfigurationen für Nginx, Traefik und Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 5b748f97f878
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 32c8a77ebe62
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Derselbe Wert steht in `DEFAULT_PASSWORD` in `/opt/snapotter_data/.env`. Diese Variable legt das Konto nur beim ersten Start an. Wenn Sie das Passwort inzwischen in der App geändert haben, stimmt die Datei daher nicht mehr damit überein.
 
+## Verwaltetes PostgreSQL mit Redis im Container {#managed-postgres-embedded-redis}
+
+Manche Plattformen können das eingebettete PostgreSQL nicht hosten: Sein Datenverzeichnis braucht ein lokales POSIX-Dateisystem, und ein SMB- oder NFS-Volume schlägt fehl oder beschädigt es. Azure Container Apps ist eine davon. Betreiben Sie dort den einzelnen Container mit `DATABASE_URL` auf ein verwaltetes PostgreSQL und ohne `REDIS_URL`: Dann laufen nur Redis und die App, `initdb` entfällt, und `/data/postgres` wird nie geschrieben.
+
 ## Hardwareanforderungen {#hardware-requirements}
 
 Diese Zahlen stammen aus Benchmarks auf einer Reihe von Systemen, von einer modernen amd64-Workstation mit NVIDIA RTX 4070 bis hinunter zu einem Raspberry Pi. Auf jedem wurde der gesamte Tool-Katalog ausgeführt, und die Docker-Ressourcenlimits wurden variiert, um die tatsächliche Untergrenze zu finden.
@@ -272,10 +280,12 @@ Sie betreiben SnapOtter am unteren Ende dieser Stufen (ein Pi, ein alter Laptop,
 | Stufe | Einsatzzweck | CPU | RAM | GPU | Speicher |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Tools ohne KI (Bild, Dateien, leichtes PDF) plus integrierte schnelle OCR und Gesichtserkennung; ein Benutzer; kleine Batches | 2 Kerne | 2 GB | Keine | ~7 GB |
-| Empfohlen | Alle fünf Modalitäten inkl. Video, PDF und Standard-KI-Bundles auf der CPU; Batches; einige Benutzer | 4 Kerne | 4 GB (8 GB für HQ-Inpainting) | Keine | ~25 GB |
+| Empfohlen | Alle fünf Modalitäten inkl. Video, PDF und Standard-KI-Bundles auf der CPU; Batches; einige Benutzer | 4 Kerne | 4 GB (8 GB für HQ-Inpainting) | Keine | ~27 GB |
 | Voll | Alles mit voller Geschwindigkeit inkl. GPU-KI; große Batches; viele Benutzer | 6-8 Kerne | 8 GB | NVIDIA mit 8 GB+ VRAM (12 GB komfortabel) | ~35 GB |
 
 **Architektur: nur 64 Bit** (`linux/amd64` oder `linux/arm64`). SnapOtter läuft nativ auf Intel/AMD-Servern, Apple-Silicon-Macs und 64-Bit-ARM-Boards, darunter der **Raspberry Pi 4 und 5** (4-8 GB). Es läuft **nicht** auf 32-Bit-ARM (`armv7`/`armhf`), da dafür kein Image gebaut wird, und auch nicht auf Boards der 512-MB-Klasse wie dem Pi Zero, die unter der Speichergrenze liegen (siehe unten).
+
+Seit 2.4.0 läuft das `linux/arm64`-Image wie `linux/amd64` auf Ubuntu 24.04 mit Python 3.12. Wenn Sie auf arm64 KI-Funktionen installiert hatten, installieren Sie sie nach dem Upgrade unter **Einstellungen → KI-Funktionen** neu. Die App weist Sie darauf hin, wenn eine Funktion das braucht.
 
 ### Minimum (Bild-, Datei- und leichte PDF-Tools; keine KI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Manche Tools hängen von mehr als einem gemeinsamen Bundle ab. Passbild benötig
 
 Speicherbedarf der optionalen KI-Pakete und CPU-Speichergrenzen (SnapOtter prüft den verfügbaren Speicher, bevor es an den Python-Sidecar übergibt, und lehnt Läufe unterhalb der Freispeichergrenze des Bundles sofort ab):
 
-| Bundle | Größe auf der Festplatte | CPU-Speichergrenze |
+| Bundle | Downloadgröße | CPU-Speichergrenze |
 |---|---|---|
-| Gesichtserkennung | 200-300 MB | 2 GB Host-RAM (~0,5 GB frei) |
-| Transkription | ~600 MB | 4 GB Host-RAM (~2 GB frei) |
+| Gesichtserkennung | 30-60 MB | 2 GB Host-RAM (~0,5 GB frei) |
+| Transkription | 800-900 MB | 4 GB Host-RAM (~2 GB frei) |
 | Objektradierer + Kolorieren | 1-2 GB | 4 GB Host-RAM (~2 GB frei) |
 | Genaue OCR (`balanced`/`best`) | ~208-234 MiB Download / ~409-488 MiB installiert | 4 GiB konfigurierter effektiver Speicher (`fast` läuft mit 2 GB) |
 | Hintergrundentfernung | 4-5 GB | 4 GB Host-RAM (~2,5 GB frei) |
 | Hochskalierung + Gesichtsverbesserung + Rauschentfernung | 5-6 GB | 4 GB Host-RAM (~2,5 GB frei) |
 | Fotorestaurierung | 4-5 GB | 4 GB Host-RAM (~3 GB frei) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Hochwertiges Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB Host-RAM (~6 GB frei) |
-| **Alle Bundles** | **~25 GB installiert** | **4 GB (8 GB mit `inpaint-hq`)** |
+| **Alle Bundles** | **~27 GB installiert** | **4 GB (8 GB mit `inpaint-hq`)** |
 
 Die schnelle OCR ist über Tesseract in das Image integriert, benötigt etwa 25 MiB zusätzlich und erfordert weder das optionale OCR-Paket noch dessen 4-GiB-Speicheranforderung. Die schnelle OCR unterstützt `auto`, `en`, `de`, `es`, `fr`, `zh` und `ja`, aber nicht Koreanisch (`ko`) oder Arabisch (`ar`). Beide verwenden `balanced` oder `best` und erfordern daher das genaue Paket. Das genaue Paket ist in den offiziellen Linux-Containern für amd64 und arm64 verfügbar und führt ONNX Runtime auf der CPU aus. NVIDIA-Hosts nutzen dieselbe CPU-OCR-Laufzeit, daher hängt die OCR weder von der CUDA-Version noch von der GPU-Architektur ab. Die genaue Laufzeit benötigt mindestens 4 GiB effektiven Speicher: das konfigurierte cgroup-Limit des Containers, sonst den Hostspeicher. SnapOtter weist Systeme unterhalb dieses signierten Kompatibilitätsminimums ab, bevor das Paket heruntergeladen wird. Die Installation des genauen Pakets wird außerdem auf Bare-Metal- und vorgebauten Archiven abgelehnt, bei denen libc und Python-ABI nicht garantiert werden können. Auf diesen nicht unterstützten Hosts geben Koreanisch- und Arabisch-OCR einen expliziten Inkompatibilitätsfehler zurück und weichen nie stillschweigend auf die schnelle OCR aus. Eine explizite Anfrage an die schnelle OCR für Koreanisch gibt `FEATURE_INCOMPATIBLE` mit dem Grund `fast-korean-unsupported` zurück, bevor der Job in die Warteschlange gestellt wird.
 
@@ -423,6 +434,10 @@ Die [vollständige Formatliste](/de/guide/supported-formats) enthält Details zu
 
 Ändern Sie KI-Bundles nur, wenn genau ein Replikat läuft. Das Installieren eines Bundles, der Offline-Import eines Bundles oder das Zurücksetzen der KI-Umgebung schreibt die gemeinsame Python-Umgebung in `/data/ai/venv` neu. Eine Installation wartet auf KI-Aufträge des eigenen Replikats, und jede dieser Aktionen startet danach den Sidecar dieses Replikats neu, doch keine davon sieht KI-Aufträge auf den anderen Replikaten. Deren Sidecars halten torch und ONNX Runtime weiter aus diesem Verzeichnis geladen, während es neu geschrieben wird, und können mitten im Auftrag abstürzen. Skalieren Sie das Deployment auf ein Replikat herunter (oder stoppen Sie die anderen), nehmen Sie die Änderung vor und skalieren Sie dann wieder hoch.
 
+### KI-Bundles nach einem Image-Upgrade {#ai-bundles-after-an-image-upgrade}
+
+KI-Bundles liegen in der Python-Umgebung unter `/data/ai/venv`, die der Container beim ersten Start aus dem Image befüllt. Ändert ein Update die Python-Basispakete des Images, passt der Stempel `/opt/venv/.venv-version` (ein Hash aus Interpreterversion und `pip freeze`) nicht mehr zur Kopie auf dem Volume. Beim nächsten Start baut SnapOtter `/data/ai/venv` aus dem Image neu auf und setzt `/data/ai/installed.json` zurück, sodass installierte Bundles nicht mehr funktionieren, bis Sie sie unter **Einstellungen → KI-Funktionen** neu installieren. Waren Bundles installiert, gibt das Container-Log `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.` aus; das ist bei solchen Releases zu erwarten und kein Fehler. Modelle unter `/data/ai/models` bleiben erhalten, und nur ein Update, das den Stempel verschiebt, löst das aus, sodass die meisten Upgrades Ihre Bundles unangetastet lassen.
+
 ## Volumes {#volumes}
 
 | Mount / Volume | Zweck | Erforderlich? |
@@ -431,6 +446,8 @@ Die [vollständige Formatliste](/de/guide/supported-formats) enthält Details zu
 | `/tmp/workspace` (app) | Temporäre Verarbeitungsdateien und Auftragsausgaben (werden automatisch bereinigt). Nicht unter `/data` gespeichert, daher gehen Ergebnisse beim Ersetzen des Containers verloren, wenn dieses Verzeichnis nicht eingebunden ist | Empfohlen |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL-Datenverzeichnis (Benutzer, Einstellungen, Pipelines, Jobs) | **Ja**, ohne es gehen Daten verloren |
 | `SnapOtter-redisdata` (redis) | Redis-Append-only-Datei für dauerhafte Job-Warteschlangen | Empfohlen |
+
+Wenn Sie den KI-Status separat persistent speichern, statt ganz `/data` einzubinden, binden Sie `/data/ai` als Ganzes ein, statt `/data/ai/venv` und seine Geschwisterverzeichnisse einzeln einzubinden.
 
 ### Auftragsausgaben mit `docker run` behalten {#keeping-job-output}
 
@@ -781,6 +798,8 @@ SnapOtter enthält anonyme Produktanalysen (Nutzungsmuster der Tools, Fehlerberi
 ### Analytics deaktivieren {#disabling-analytics}
 
 Das Abschalten zur Laufzeit ist ein Administratorschalter mit einem Klick. Öffnen Sie Einstellungen > System > Datenschutz und schalten Sie Anonyme Produktanalysen aus. Es wirkt sofort für die gesamte Instanz, ein Neubau ist nicht nötig.
+
+Wenn Sie eine neue Instanz mit bereits ausgeschalteten Analytics starten möchten, setzen Sie [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/de/guide/configuration#env-snapotter-analytics-default) beim App-Dienst vor dem ersten Start. Das legt nur den Startwert fest, ein Administrator kann Analytics später also wieder einschalten.
 
 Für ein Image, das nie Analysen senden kann, setzen Sie das feste Abschalten zur Build-Zeit, indem Sie das Repository klonen und neu bauen:
 

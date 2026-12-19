@@ -12,6 +12,7 @@ import { ffmpegAvailable, probeMedia } from "@snapotter/media-engine";
 import { apiToolPath } from "@snapotter/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -135,9 +136,11 @@ describe.skipIf(!ffmpegAvailable())("Audio depth: convert-audio real speech", ()
 
     const payload = await download(envelope.downloadUrl);
     const info = await probeBuffer(payload, "flac");
-    const audio = info.streams.find((s) => s.type === "audio");
-    expect(audio).toBeDefined();
-    expect(audio!.codec).toMatch(/flac/i);
+    const audio = required(
+      info.streams.find((s) => s.type === "audio"),
+      "an audio stream in the output",
+    );
+    expect(audio.codec).toMatch(/flac/i);
     expect(info.durationS).toBeGreaterThan(0);
   }, 60_000);
 });

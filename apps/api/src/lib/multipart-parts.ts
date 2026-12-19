@@ -93,7 +93,7 @@ export function formatLimit(bytes: number): string {
 export function multipartFailure(
   err: unknown,
 ):
-  | { status: 413; body: { error: string } }
+  | { status: 413; body: { error: string; details?: { maxUploadSizeMb: number } } }
   | { status: 400; body: { error: string; details: string } } {
   const oom = asDecoderOutOfMemory(err);
   if (oom instanceof DecoderOutOfMemoryError) throw oom;
@@ -109,6 +109,9 @@ export function multipartFailure(
           limitBytes > 0
             ? `File exceeds the ${formatLimit(limitBytes)} upload limit`
             : "File exceeds the upload limit",
+        // Machine-readable for API clients and the web app's translated
+        // message (#5435). Omitted when the instance sets no limit.
+        ...(limitBytes > 0 ? { details: { maxUploadSizeMb: limitBytes / MIB } } : {}),
       },
     };
   }

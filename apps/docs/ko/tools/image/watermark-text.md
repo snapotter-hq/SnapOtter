@@ -1,6 +1,6 @@
 ---
 description: "구성 가능한 위치, 불투명도, 회전, 타일링으로 텍스트 워터마크를 추가합니다."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 99f9b8d3da11
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: 99f9b8d3da11
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | 워터마크 텍스트 (1 ~ 500자) |
-| fontSize | number | No | `48` | 글꼴 크기(픽셀) (8 ~ 1000) |
+| fontSize | number | No | `48` | 글꼴 크기(픽셀) (8 ~ 16383) |
 | color | string | No | `"#000000"` | 텍스트 색상(hex 형식, `#RRGGBB`) |
 | opacity | number | No | `50` | 텍스트 불투명도 백분율 (0 ~ 100) |
 | position | string | No | `"center"` | 배치: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

@@ -8,10 +8,9 @@ import {
   enableLazyAiDispatcher,
   enableLazyDocsDispatcher,
   getDispatcherStatus,
-  isGpuAvailable,
 } from "@snapotter/ai";
-import { configureSharpConcurrency } from "@snapotter/image-engine";
-import { APP_VERSION, SafeError } from "@snapotter/shared";
+import { configureSharpCache, configureSharpConcurrency } from "@snapotter/image-engine";
+import { APP_VERSION, gpuDisabledByEnv, type Permission, SafeError } from "@snapotter/shared";
 import { eq, sql } from "drizzle-orm";
 import Fastify from "fastify";
 import sharp from "sharp";
@@ -24,23 +23,41 @@ import {
   runMigrations,
 } from "./db/migrate.js";
 import { startCancelListener, stopCancelListener } from "./jobs/cancel.js";
-import { assertRedisCompatible, closeRedis, pingRedis } from "./jobs/connection.js";
+import {
+  assertRedisCompatible,
+  closeRedis,
+  closeSharedSubscriber,
+  pingRedis,
+} from "./jobs/connection.js";
 import { closeFlowProducer, closeQueueEvents, warmQueueEvents } from "./jobs/enqueue.js";
 import {
   reconcileOrphanedJobsAtStartup,
   reconcileStrandedJobs,
 } from "./jobs/job-reconciliation.js";
 import { closeQueues, perPoolHealth, queueCounts } from "./jobs/queues.js";
+import { syncAllScheduledPipelines } from "./jobs/scheduled-pipelines.js";
 import { enqueueSystemJob, SYSTEM_JOBS, scheduleSystemJobs } from "./jobs/system-jobs.js";
 import { closeWorkers, startWorkers } from "./jobs/worker.js";
+import { aiGpuHealth, publicHealthWarning } from "./lib/ai-gpu-health.js";
 import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
 import { initAnalytics, shutdownAnalytics } from "./lib/analytics.js";
 import { stripBasePath } from "./lib/base-path.js";
 import { shouldRunStartupCleanup } from "./lib/cleanup.js";
+import { ensureCookieSecret } from "./lib/cookie-secret.js";
 import { buildCsp } from "./lib/csp.js";
 import { isEnterpriseFeatureEnabled } from "./lib/enterprise-feature.js";
-import { resolveWorkerThreads, warnIfExternalUrlCanonicalized } from "./lib/env.js";
+import {
+  isAuthOptional,
+  isSsoBreakGlassActive,
+  isSsoOnly,
+  resolveSharpCacheOptions,
+  resolveWorkerThreads,
+  warnIfDefaultLocaleUnsupported,
+  warnIfDisabledToolsUnknown,
+  warnIfExternalUrlCanonicalized,
+} from "./lib/env.js";
 import { setSentryInstanceTag } from "./lib/error-report.js";
+import { preloadBundles, reinstallPendingBundles } from "./lib/feature-preload.js";
 import {
   acquireInstallLock,
   ensureAiDirs,
@@ -56,6 +73,7 @@ import { HEALTH_PROBE_ROUTE } from "./lib/health-probe.js";
 import { ensureInstanceId } from "./lib/instance-id.js";
 import { trackInstanceStarted } from "./lib/instance-started.js";
 import { logger } from "./lib/logger.js";
+import { mediaHealth } from "./lib/media-health.js";
 import { requestDuration } from "./lib/metrics.js";
 import { purgeOcrRuntimeDownloads, runOcrRuntimeMaintenance } from "./lib/ocr-runtime-install.js";
 import { posthogProxyEnabled } from "./lib/posthog-proxy.js";
@@ -65,9 +83,10 @@ import { requestsInFlight, trackRequestsInFlight } from "./lib/requests-in-fligh
 import { ensureDefaultSettings } from "./lib/settings-helpers.js";
 import { assertStorageWritable } from "./lib/storage-writable.js";
 import { gatherSystemProperties } from "./lib/system-info.js";
+import { findOrphanedTeamMembers } from "./lib/team-orphans.js";
 import { parseTrustProxy } from "./lib/trust-proxy.js";
 import { waitForService } from "./lib/wait-for-service.js";
-import { requirePermission } from "./permissions.js";
+import { getPermissions, requirePermission } from "./permissions.js";
 import {
   authMiddleware,
   authRoutes,
@@ -81,9 +100,8 @@ import { registerDesktopGuard } from "./plugins/desktop-guard.js";
 import { registerErrorHandler } from "./plugins/error-handler.js";
 import { registerMfa } from "./plugins/mfa.js";
 import { oidcRoutes } from "./plugins/oidc.js";
-import { registerPostHogProxy } from "./plugins/posthog-proxy.js";
 import { registerSaml } from "./plugins/saml.js";
-import { registerStatic } from "./plugins/static.js";
+import { sharedSurfaceAccessMiddleware } from "./plugins/shared-surface-access.js";
 import { toolAccessMiddleware } from "./plugins/tool-access.js";
 import { skipUnmatchedRequestBodies } from "./plugins/unmatched-body.js";
 import { registerUpload } from "./plugins/upload.js";
@@ -101,13 +119,19 @@ import { registerFetchUrlsRoute } from "./routes/fetch-urls.js";
 import { filePreviewRoutes } from "./routes/file-preview.js";
 import { fileRoutes } from "./routes/files.js";
 import { registerJobRoutes } from "./routes/jobs.js";
+import { registerMcpRoutes } from "./routes/mcp.js";
 import { registerMemeTemplates } from "./routes/meme-templates.js";
 import { registerPipelineRoutes } from "./routes/pipeline.js";
 import { preferencesRoutes } from "./routes/preferences.js";
 import { registerProgressRoutes } from "./routes/progress.js";
+import { registerRemoteSourcesRoutes } from "./routes/remote-sources.js";
 import { rolesRoutes } from "./routes/roles.js";
+import { scheduleRoutes } from "./routes/schedules.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { registerShareRoutes } from "./routes/shares.js";
+import { registerSignPdfHandoff } from "./routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "./routes/teams.js";
+import { toolPresetRoutes } from "./routes/tool-presets.js";
 import { registerToolRoutes } from "./routes/tools/index.js";
 import { userFileRoutes } from "./routes/user-files.js";
 import { shutdownTracing } from "./tracing.js";
@@ -118,6 +142,9 @@ routeAiLogsToPino();
 const bootWorkerThreads = resolveWorkerThreads(env);
 sharp.concurrency(bootWorkerThreads);
 configureSharpConcurrency(bootWorkerThreads);
+const bootSharpCache = resolveSharpCacheOptions(env);
+sharp.cache(bootSharpCache);
+configureSharpCache(bootSharpCache);
 
 // Run before anything else, and before the retry loop below: a rejected
 // DATABASE_URL / DATABASE_MIGRATION_URL pair fails the same way on every attempt,
@@ -245,13 +272,46 @@ await ensureDefaultTeam();
 try {
   if (env.AUTH_ENABLED) {
     await ensureDefaultAdmin();
-  } else {
+  }
+  if (!env.AUTH_ENABLED || isAuthOptional(env)) {
+    // Optional auth keeps the anonymous row too: a visitor can use the app
+    // before signing in, and the sign-in entry upgrades that same browser (#132).
     await ensureAnonymousUser();
   }
 } catch (err) {
   console.error(`FATAL: ${(err as Error).message}`);
   console.error(err);
   process.exit(1);
+}
+
+if (!env.AUTH_ENABLED || isAuthOptional(env)) {
+  // A no-login instance is only usable when the configured anonymous role can
+  // stage an input and run a tool. A typo or a role row that no longer exists
+  // would otherwise leave every visitor with 403s and no explanation (#778).
+  const anonymousPermissions = await getPermissions(env.ANONYMOUS_ROLE);
+  const missing = ["tools:use", "files:own"].filter(
+    (permission) => !anonymousPermissions.includes(permission as Permission),
+  );
+  if (missing.length > 0) {
+    logger.warn(
+      `ANONYMOUS_ROLE '${env.ANONYMOUS_ROLE}' lacks ${missing.join(", ")}; anonymous visitors cannot run tools. Give that role those permissions or use a built-in role.`,
+    );
+  }
+}
+
+if (isSsoOnly(env)) {
+  // SSO-only mode has no local sign-in, so say at boot how recovery works
+  // instead of leaving the escape hatch discoverable only from the docs (#781).
+  if (isSsoBreakGlassActive(env)) {
+    logger.warn(
+      { breakGlassUntil: env.SSO_BREAK_GLASS_UNTIL },
+      `AUTH_ENABLED=sso: local password sign-in is limited to admin accounts until ${env.SSO_BREAK_GLASS_UNTIL}. Clear SSO_BREAK_GLASS_UNTIL once the identity provider works.`,
+    );
+  } else {
+    logger.info(
+      "AUTH_ENABLED=sso: local password sign-in is disabled; users sign in through the identity provider.",
+    );
+  }
 }
 
 // Tag every Sentry event with the anonymized instance id so triage can tell one
@@ -262,17 +322,7 @@ await setSentryInstanceTag(await ensureInstanceId(env.SNAPOTTER_INSTANCE_ID));
 await ensureDefaultSettings();
 
 if (!env.COOKIE_SECRET) {
-  const [existing] = await db
-    .select()
-    .from(schema.settings)
-    .where(eq(schema.settings.key, "cookie_secret"));
-  if (existing) {
-    (env as Record<string, unknown>).COOKIE_SECRET = existing.value;
-  } else {
-    const generated = randomUUID() + randomUUID();
-    await db.insert(schema.settings).values({ key: "cookie_secret", value: generated });
-    (env as Record<string, unknown>).COOKIE_SECRET = generated;
-  }
+  (env as Record<string, unknown>).COOKIE_SECRET = await ensureCookieSecret();
 }
 
 await initAnalytics();
@@ -334,7 +384,9 @@ startInterruptedInstallRecovery({
     const reconciliation = (async () => {
       try {
         await runOcrRuntimeMaintenance("reconcile", { aiDataDir: getAiDir(), installLockFd });
-        if (isFeatureInstalled("ocr")) {
+        // A runtime on the remote worker says nothing about this host's
+        // own download cache.
+        if (isFeatureInstalled("ocr", { includeRemote: false })) {
           await purgeOcrRuntimeDownloads(getAiDir(), installLockFd);
         }
         return true;
@@ -379,6 +431,12 @@ const app = Fastify({
 // connections. Set a generous default; per-route overrides disable it entirely.
 app.server.requestTimeout = 30 * 60 * 1000;
 app.server.headersTimeout = 60 * 1000;
+
+// A cosmetic default language must not take the instance down over a typo.
+// Env parsing already resolved it to `en`; this makes the typo visible (#4265).
+warnIfDefaultLocaleUnsupported(app.log, process.env);
+// Same for DISABLED_TOOLS: unknown ids are dropped, and the boot log names them.
+warnIfDisabledToolsUnknown(app.log, process.env);
 
 // First, so a request refused by a later hook is counted and released too.
 trackRequestsInFlight(app);
@@ -496,6 +554,9 @@ await authMiddleware(app);
 // have to remember the check themselves.
 await toolAccessMiddleware(app);
 
+// Shared-owner surfaces are refused on a restricted no-login instance (#6115).
+await sharedSurfaceAccessMiddleware(app);
+
 // Per-user rate limiting (after auth so request.user is populated)
 await registerPerUserRateLimit(app);
 
@@ -528,6 +589,9 @@ await fileRoutes(app);
 // User file library routes (persistent file management with versioning)
 await userFileRoutes(app);
 
+// Saved per-user tool presets (own rows, or `files:all`)
+await toolPresetRoutes(app);
+
 // File preview routes (server-side video/audio preview generation)
 await filePreviewRoutes(app);
 
@@ -537,14 +601,24 @@ await registerMemeTemplates(app);
 // Tool routes (generic factory-based)
 await registerToolRoutes(app);
 
+// QR signature handoff for sign-pdf: the phone's public pair plus the
+// desktop's authenticated poll, which is gated with the tool's own route.
+registerSignPdfHandoff(app);
+
 // Batch processing routes (must be after tool routes so the registry is populated)
 await registerBatchRoutes(app);
 
 // URL fetch routes (server-side image fetching with SSRF protection)
 await registerFetchUrlsRoute(app);
 
+// Remote input source browsing routes (WebDAV / Nextcloud and enterprise S3)
+await registerRemoteSourcesRoutes(app);
+
 // Pipeline routes (must be after tool routes so the registry is populated)
 await registerPipelineRoutes(app);
+
+// Scheduled pipelines over watch folders (#180)
+await scheduleRoutes(app);
 
 // Progress SSE routes
 await registerProgressRoutes(app);
@@ -562,6 +636,7 @@ await analyticsRoutes(app);
 // through this origin so ad blockers don't drop it. On by default; the
 // break-glass env (SNAPOTTER_POSTHOG_PROXY=off) keeps the client on the direct host.
 if (posthogProxyEnabled()) {
+  const { registerPostHogProxy } = await import("./plugins/posthog-proxy.js");
   await registerPostHogProxy(app);
 }
 
@@ -611,9 +686,11 @@ app.get(HEALTH_PROBE_ROUTE, async (_request, reply) => {
 
   const status = dbOk ? "healthy" : "unhealthy";
   const code = dbOk ? 200 : 503;
+  const warning = publicHealthWarning();
   return reply.code(code).send({
     status,
     version: APP_VERSION,
+    ...(warning ? { warning } : {}),
   });
 });
 
@@ -677,7 +754,8 @@ app.get("/api/v1/admin/health", async (request, reply) => {
     pools,
     libraryStorage,
     lastBackup,
-    ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+    ai: { ...aiGpuHealth(), dispatcher: getDispatcherStatus() },
+    media: mediaHealth(),
     enterprise: enterpriseLicense
       ? { active: true, org: enterpriseLicense.org, plan: enterpriseLicense.plan }
       : { active: false },
@@ -725,9 +803,12 @@ app.get("/api/v1/readyz", async (_request, reply) => {
 
 // Cancel a job (authenticated; owner or files:all only)
 registerJobRoutes(app);
+registerShareRoutes(app);
+await registerMcpRoutes(app);
 
 // Serve SPA in production
 if (process.env.NODE_ENV === "production") {
+  const { registerStatic } = await import("./plugins/static.js");
   await registerStatic(app);
 }
 
@@ -736,9 +817,30 @@ await scheduleSystemJobs();
 if (await shouldRunStartupCleanup()) {
   await enqueueSystemJob(SYSTEM_JOBS.storageTtl);
 }
+// One BullMQ scheduler per enabled scheduled pipeline, rebuilt from the table.
+// A failure here must not stop boot: the routes re-sync each row they touch.
+await syncAllScheduledPipelines().catch((err) =>
+  app.log.warn({ err }, "Failed to sync scheduled pipelines"),
+);
 
 // Start BullMQ worker pools (after route registration so the tool registry is full)
 startWorkers();
+
+// Warn when users.team points at a team that no longer exists. There is no
+// foreign key on the column (#1518), so an admin who set a quota or a legal hold
+// on "their" team has no way to learn that a member is no longer covered. The
+// Teams settings page shows the same data; the log is for installs nobody opens
+// that page on. Non-blocking: boot must not wait on a diagnostic.
+void findOrphanedTeamMembers()
+  .then(({ count, usernames }) => {
+    if (count > 0) {
+      app.log.warn(
+        { count, usernames },
+        "Users are assigned to a team that no longer exists; team quotas, retention, and legal holds skip them",
+      );
+    }
+  })
+  .catch((err) => app.log.warn({ err }, "Orphaned team-member check failed"));
 
 // Reconcile orphaned job rows. A jobs row created without a tool_id/pool (e.g. an
 // SSE-progress placeholder for a clientJobId whose client then disconnected) is
@@ -789,7 +891,7 @@ try {
   // Python process.
   enableLazyAiDispatcher();
   enableLazyDocsDispatcher();
-  const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present);
+  const gpuLine = gpuBootLine(gatherSystemProperties().gpu_present, gpuDisabledByEnv(process.env));
   // One entry per line: pino escapes newlines, so a joined banner would print
   // as a single unreadable JSON string.
   for (const line of [
@@ -805,6 +907,28 @@ try {
   ]) {
     logger.info(line);
   }
+
+  // Queue AI bundles that were installed before a base-venv image upgrade
+  // (#5798) and any bundles requested via AI_PRELOAD_BUNDLES. Fire and forget:
+  // the downloads are tens of GB and must not hold the health endpoint down.
+  // install_feature.py keeps its own disk pre-check and checksum/signature
+  // verification, so this path is the same one the admin route uses.
+  const startupBundleTasks = (async () => {
+    const pendingResults = await reinstallPendingBundles();
+    if (pendingResults.length > 0) {
+      app.log.info(
+        { results: pendingResults },
+        "Queued previously installed AI bundles for reinstall after base venv upgrade",
+      );
+    }
+    if (env.AI_PRELOAD_BUNDLES.length > 0) {
+      const results = await preloadBundles(env.AI_PRELOAD_BUNDLES);
+      app.log.info({ results }, "AI bundle preload finished queueing");
+    }
+  })();
+  void startupBundleTasks.catch((err) =>
+    app.log.warn({ err }, "AI bundle startup queueing failed; install the bundles from Settings"),
+  );
 } catch (err) {
   app.log.error(err);
   process.exit(1);
@@ -879,6 +1003,7 @@ async function shutdown(signal: string) {
     await stopCancelListener();
     const { stopAnalyticsGateListener } = await import("./lib/analytics-gate.js");
     await stopAnalyticsGateListener();
+    await closeSharedSubscriber();
     await closeRedis();
     logger.info("Redis connections closed");
   } catch (err) {

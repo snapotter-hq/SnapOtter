@@ -2,7 +2,7 @@
  * Integration tests for the red-eye-removal tool (/api/v1/tools/image/red-eye-removal).
  *
  * This tool requires the Python sidecar (MediaPipe face-detection bundle).
- * Tests accept both 200 (sidecar running) and 501 (not installed) for the
+ * Tests accept both 200 (sidecar running) and 409 (not installed) for the
  * processing path while fully testing validation paths that don't depend on
  * the sidecar.
  */
@@ -55,7 +55,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts default settings", async (context) => {
@@ -74,7 +74,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
 
     if (res.statusCode === 202) {
       const result = JSON.parse(res.body);
@@ -82,7 +82,7 @@ describe("Red Eye Removal", () => {
       expect(result.async).toBe(true);
     }
 
-    if (res.statusCode === 501) {
+    if (res.statusCode === 409) {
       const result = JSON.parse(res.body);
       expect(result.code).toBe("FEATURE_NOT_INSTALLED");
     }
@@ -107,7 +107,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("accepts explicit format and quality", async (context) => {
@@ -129,7 +129,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("processes JPEG input", async (context) => {
@@ -148,7 +148,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   }, 60_000);
 
   it("handles HEIC input", { timeout: 120_000 }, async (context) => {
@@ -167,7 +167,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [202, 501], context);
+    expectOutcomeOrSkip(res, [202, 409], context);
   });
 
   it("handles 1x1 pixel input", async (context) => {
@@ -186,8 +186,8 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    // AI tool may return 200, 501 (not installed), or 422 (processing error on tiny image)
-    expectOutcomeOrSkip(res, [202, 422, 501], context);
+    // AI tool may return 200, 409 (not installed), or 422 (processing error on tiny image)
+    expectOutcomeOrSkip(res, [202, 422, 409], context);
   }, 60_000);
 
   // ── Validation (always testable) ─────────────────────────────────
@@ -207,8 +207,8 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    // 400 (file check runs before tool-installed check) or 501 (tool-installed check first)
-    expectOutcomeOrSkip(res, [400, 501], context);
+    // 400 (file check runs before tool-installed check) or 409 (tool-installed check first)
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/no image/i);
@@ -231,7 +231,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/json/i);
@@ -257,7 +257,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -283,7 +283,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);
@@ -309,7 +309,7 @@ describe("Red Eye Removal", () => {
       body,
     });
 
-    expectOutcomeOrSkip(res, [400, 501], context);
+    expectOutcomeOrSkip(res, [400, 409], context);
     if (res.statusCode === 400) {
       const result = JSON.parse(res.body);
       expect(result.error).toMatch(/invalid settings/i);

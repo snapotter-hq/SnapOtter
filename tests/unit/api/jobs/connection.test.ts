@@ -130,6 +130,12 @@ describe("Redis connection factory", () => {
   });
 
   afterEach(() => {
+    // A subscriber connection starts an unref'd ping interval that runs until
+    // the connection emits "end". A stub that is never ended leaves that timer
+    // alive past the test, so a later mock reset can turn ping() into a
+    // non-promise and the callback throws an unhandled TypeError (#4481).
+    // Emitting "end" is the same stop path a real ioredis client takes.
+    for (const stub of stubs) stub.emitOnce("end");
     vi.restoreAllMocks();
   });
 

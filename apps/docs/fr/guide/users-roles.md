@@ -1,8 +1,8 @@
 ---
 description: "Gérez les utilisateurs, les rôles intégrés et personnalisés, les permissions, les clés API, les équipes, les sessions et le journal d'audit dans SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 54072a14f520
+i18n_output_hash: 450af6ebbbf5
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Au premier démarrage, SnapOtter crée un compte administrateur par défaut. Les
 
 L'administrateur par défaut doit obligatoirement changer son mot de passe à la première connexion.
 
+### Règles de mot de passe {#password-rules}
+
+Une nouvelle installation accepte tout mot de passe non vide, jusqu'à 1024 caractères. Un administrateur peut ajouter des règles dans Paramètres > Sécurité : une longueur minimale, et si un mot de passe doit contenir une majuscule, une minuscule, un chiffre ou un caractère spécial. Les règles s'appliquent chaque fois qu'un mot de passe local est défini ou modifié.
+
+Les installations qui avaient déjà des utilisateurs avant la version 2.4.0 conservent les règles qu'elles appliquaient (au moins 8 caractères, avec une majuscule, une minuscule et un chiffre), et toute règle enregistrée par un administrateur reste inchangée.
+
 ### Fournisseurs d'authentification {#authentication-providers}
 
 Les utilisateurs peuvent s'authentifier par plusieurs méthodes :
@@ -42,10 +48,10 @@ Les utilisateurs peuvent s'authentifier par plusieurs méthodes :
 
 ### Désactiver l'authentification {#disabling-authentication}
 
-Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, un utilisateur anonyme synthétique doté du rôle `admin` est utilisé pour toutes les requêtes. Aucune connexion n'est requise.
+Définissez `AUTH_ENABLED=false` pour désactiver entièrement l'authentification. Dans ce mode, chaque requête s'exécute en tant qu'utilisateur anonyme synthétique dont le rôle vient de `ANONYMOUS_ROLE` (`admin` par défaut). Une instance sans connexion est un utilisateur unique et partagé : il n'est pas possible de distinguer les visiteurs. Pour une instance publique, utilisez un rôle restreint comme `user` : les visiteurs peuvent exécuter des outils et suivre leur propre exécution dans l'onglet courant, mais la bibliothèque de fichiers partagée, les pipelines enregistrés, les planifications, les clés API, l'historique des tâches et l'annulation des tâches sont retenus, et les paramètres de l'instance suivent les permissions du rôle. Toute personne ayant besoin de pipelines enregistrés, de planifications, de clés API, de l'historique des tâches ou de l'annulation des tâches doit activer l'authentification. Aucune connexion n'est requise dans les deux cas.
 
 ::: warning 
-Désactiver l'authentification accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que dans des environnements de confiance.
+Laisser `ANONYMOUS_ROLE` sur `admin` accorde un accès administrateur complet à toute personne pouvant atteindre l'instance. À n'utiliser que sur un réseau de confiance. Un rôle restreint partage toujours une seule identité et ne peut donc pas distinguer les visiteurs ; c'est pourquoi ces surfaces restent désactivées.
 :::
 
 ## Rôles intégrés {#built-in-roles}
@@ -254,7 +260,7 @@ Définissez [`AUDIT_RETENTION_DAYS`](/fr/guide/configuration#env-audit-retention
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rôles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Clés API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Paramètres |
-| `FILE_UPLOADED`, `FILE_DELETED` | Fichiers |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Fichiers |
 | `TOOL_EXECUTED` | Outils (activation au choix) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

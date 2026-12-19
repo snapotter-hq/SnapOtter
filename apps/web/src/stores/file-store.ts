@@ -61,8 +61,15 @@ export function displayStoredError(
  */
 export interface ResultNotes {
   resizedTo?: { width: number; height: number };
+  /** Compress kept fewer frames of an animated PNG to fit its target (#5930). */
+  frames?: { kept: number; original: number };
   targetKb?: number;
   targetMet?: boolean;
+  /** Compress's minimum-size mode: the floor it aimed for, and what it did (#1065). */
+  minSizeKb?: number;
+  minSizeAlreadyAbove?: boolean;
+  minSizeUpscaledTo?: { width: number; height: number };
+  minSizePadded?: boolean;
   /** Image Enhancement's requested Deep Enhance pass didn't run, and why (#1303). */
   deepEnhanceSkipped?: "failed" | "unavailable" | "animated";
   /** Chart Maker left rows out because their value wasn't a number (#2060). */
@@ -71,6 +78,14 @@ export interface ResultNotes {
   unreadablePages?: { count: number; total: number };
   /** PDF to Text pages that read, but also hold text in a font that didn't (#4947). */
   partlyUnreadablePages?: { count: number; total: number };
+  /** PDF to Excel pages with no text at all, skipped rather than sheeted blank (#1067). */
+  scannedPages?: { count: number; total: number };
+  /**
+   * Non-fatal notices the tool attached to this result, one line each (#5699).
+   * A document conversion that refused to fetch remote images reports them
+   * here instead of failing the job.
+   */
+  warnings?: string[];
 }
 
 export interface FileEntry {
@@ -108,9 +123,33 @@ export interface FileEntry {
    * a re-run can't inherit the last failure's category.
    */
   errorCategory?: FeedbackErrorCategory | null;
+  /**
+   * The server's machine-readable code for `error` when this file failed inside
+   * a batch, such as NO_TEXT_LAYER. A panel keys its next step on the code, not
+   * the message, which may be translated (#4199). Cleared by the same patch
+   * that sets `error` without naming a code, like `errorCategory`.
+   */
+  errorCode?: string | null;
   serverFileId?: string;
+  /** True when loaded by reopening an operation from Jobs history (#138). */
+  restoredFromJob?: boolean;
+  /** True when the original input was already reclaimed (e.g. batch ZIP). */
+  restoredWithoutInput?: boolean;
   modality: Modality;
   previewKind: PreviewKind;
+}
+
+export interface RestoredJobEntryInput {
+  file: File;
+  processedUrl?: string | null;
+  processedPreviewUrl?: string | null;
+  processedFilename?: string | null;
+  originalSize?: number | null;
+  processedSize?: number | null;
+  resultNotes?: ResultNotes | null;
+  status?: FileEntry["status"];
+  error?: string | null;
+  restoredWithoutInput?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -145,10 +184,24 @@ function createEntry(file: File): FileEntry {
 
 function revokeEntries(entries: FileEntry[]): void {
   for (const entry of entries) {
-    URL.revokeObjectURL(entry.blobUrl);
+    if (entry.blobUrl) URL.revokeObjectURL(entry.blobUrl);
     if (entry.processedUrl) URL.revokeObjectURL(entry.processedUrl);
     if (entry.processedPreviewUrl) URL.revokeObjectURL(entry.processedPreviewUrl);
   }
+}
+
+/**
+ * One step of the "use result as input" history: the entry exactly as it was
+ * before its result became the source. Undo restores it wholesale, so the
+ * previous source bytes and its result come back together (#5411).
+ */
+export interface PromotionStep {
+  entryId: string;
+  entry: FileEntry;
+}
+
+function revokePromotionSteps(steps: PromotionStep[]): void {
+  for (const step of steps) revokeEntries([step.entry]);
 }
 
 // ---------------------------------------------------------------------------
@@ -184,6 +237,41 @@ function deriveFiles(entries: FileEntry[]): File[] {
   }
   prevFiles = entries.map((e) => e.file);
   return prevFiles;
+}
+
+type StoreGet = () => FileState;
+type StoreSet = (patch: Partial<FileState>) => void;
+
+/**
+ * Formats the browser cannot decode get a renderable preview and true pixel
+ * dimensions from the server. Runs after the entry lands so the raw file is
+ * usable immediately; a result that no longer matches its entry is dropped
+ * and its object URL released.
+ */
+function loadServerPreview(entryId: string, file: File, get: StoreGet, set: StoreSet): void {
+  fetchDecodedPreview(file).then((result) => {
+    const state = get();
+    const index = state.entries.findIndex((entry) => entry.id === entryId && entry.file === file);
+    if (index === -1) {
+      if (result?.url) revokePreviewUrl(result.url);
+      return;
+    }
+    const updated = [...state.entries];
+    const oldBlobUrl = updated[index].blobUrl;
+    updated[index] = {
+      ...updated[index],
+      previewLoading: false,
+      ...(result
+        ? {
+            blobUrl: result.url,
+            originalWidth: result.originalWidth,
+            originalHeight: result.originalHeight,
+          }
+        : {}),
+    };
+    if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
+    set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -222,6 +310,14 @@ interface FileState {
    * user leaves the tool, even if the next route keeps the files (#1994).
    */
   stopCount: number;
+  /** Every promotion still undoable, oldest first; see `promoteResult`. */
+  promotionStack: PromotionStep[];
+  /**
+   * The file set followed the person from another tool after they committed a
+   * result as the working image (#784). Only the tool page reads it, to show
+   * the file as loaded on arrival; any new file set clears it.
+   */
+  workingImageCarried: boolean;
 
   // Derived from entries (selected entry fields)
   readonly files: File[];
@@ -236,6 +332,7 @@ interface FileState {
 
   // Actions
   setFiles: (files: File[]) => void;
+  restoreJobEntries: (items: RestoredJobEntryInput[], savedLibraryFileId?: string | null) => void;
   addFiles: (files: File[]) => void;
   removeFile: (index: number) => void;
   reorderFiles: (from: number, to: number) => void;
@@ -264,6 +361,12 @@ interface FileState {
   setJobId: (id: string) => void;
   setProcessedUrl: (url: string | null, previewUrl?: string | null) => void;
   setSizes: (original: number, processed: number) => void;
+  /** Swap the result for the source so the same tool can run again on it. */
+  promoteResult: (entryId: string, file: File, opts?: { serverFileId?: string }) => void;
+  /** Restore the entry as it was before its latest promotion. */
+  undoPromotion: (entryId?: string) => void;
+  /** Keep the committed working image as-is and mark it as carried. */
+  carryWorkingImage: () => void;
   undoProcessing: () => void;
   stopRuns: () => void;
   reset: () => void;
@@ -283,6 +386,8 @@ export const useFileStore = create<FileState>((set, get) => ({
   librarySaveMode: "new",
   lastSavedLibraryFileId: null,
   stopCount: 0,
+  promotionStack: [],
+  workingImageCarried: false,
 
   // Initial derived values (empty state)
   files: [],
@@ -297,6 +402,7 @@ export const useFileStore = create<FileState>((set, get) => ({
       file_count: files.length,
     });
     revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
     const entries = files.map(createEntry);
     set({
       entries,
@@ -305,6 +411,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       error: null,
       activeJobId: null,
       cancelCurrentJob: null,
+      promotionStack: [],
+      workingImageCarried: false,
       // The previous run's zip describes files that are no longer loaded.
       batchZipBlob: null,
       batchZipFilename: null,
@@ -317,33 +425,77 @@ export const useFileStore = create<FileState>((set, get) => ({
       ...deriveSelected(entries, 0),
     });
     // Async: decode HEIC/HEIF files for browser preview
-    for (let i = 0; i < entries.length; i++) {
-      if (needsServerPreview(entries[i].file)) {
-        const entryId = entries[i].id;
-        const file = entries[i].file;
-        fetchDecodedPreview(file).then((result) => {
-          const state = get();
-          const idx = state.entries.findIndex((e) => e.id === entryId && e.file === file);
-          if (idx === -1) {
-            if (result?.url) revokePreviewUrl(result.url);
-            return;
-          }
-          const updated = [...state.entries];
-          const oldBlobUrl = updated[idx].blobUrl;
-          updated[idx] = {
-            ...updated[idx],
-            previewLoading: false,
-            ...(result
-              ? {
-                  blobUrl: result.url,
-                  originalWidth: result.originalWidth,
-                  originalHeight: result.originalHeight,
-                }
-              : {}),
-          };
-          if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
-          set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
-        });
+    for (const entry of entries) {
+      if (needsServerPreview(entry.file)) loadServerPreview(entry.id, entry.file, get, set);
+    }
+  },
+
+  restoreJobEntries: (items, savedLibraryFileId = null) => {
+    revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
+    const entries: FileEntry[] = items.map((item) => {
+      const withoutInput = Boolean(item.restoredWithoutInput);
+      const base = withoutInput
+        ? (() => {
+            const modality = detectModalityFromMime(item.file.type);
+            return {
+              id: `entry-${++nextEntryId}`,
+              file: item.file,
+              blobUrl: "",
+              previewLoading: false,
+              processedUrl: null,
+              processedPreviewUrl: null,
+              processedFilename: null,
+              processedSize: null,
+              resultNotes: null,
+              originalSize: item.file.size,
+              originalWidth: null,
+              originalHeight: null,
+              status: "pending" as const,
+              claimed: false,
+              error: null,
+              serverFileId: undefined,
+              modality,
+              previewKind: previewKindFor(modality),
+            };
+          })()
+        : createEntry(item.file);
+      return {
+        ...base,
+        processedUrl: item.processedUrl ?? null,
+        processedPreviewUrl: item.processedPreviewUrl ?? null,
+        processedFilename: item.processedFilename ?? null,
+        processedSize: item.processedSize ?? null,
+        originalSize: item.originalSize ?? item.file.size,
+        resultNotes: item.resultNotes ?? null,
+        status: item.status ?? (item.processedUrl ? "completed" : "pending"),
+        claimed: true,
+        error: item.error ?? null,
+        restoredFromJob: true,
+        restoredWithoutInput: withoutInput,
+      };
+    });
+    set({
+      entries,
+      selectedIndex: 0,
+      processing: false,
+      error: null,
+      errorCode: null,
+      activeJobId: null,
+      cancelCurrentJob: null,
+      promotionStack: [],
+      workingImageCarried: false,
+      batchZipBlob: null,
+      batchZipFilename: null,
+      batchZipClaimed: false,
+      librarySaveMode: "new",
+      lastSavedLibraryFileId: savedLibraryFileId ?? null,
+      files: deriveFiles(entries),
+      ...deriveSelected(entries, 0),
+    });
+    for (const entry of entries) {
+      if (!entry.restoredWithoutInput && needsServerPreview(entry.file)) {
+        loadServerPreview(entry.id, entry.file, get, set);
       }
     }
   },
@@ -365,40 +517,16 @@ export const useFileStore = create<FileState>((set, get) => ({
             batchZipBlob: null,
             batchZipFilename: null,
             batchZipClaimed: false,
+            // Adding a file ends the carried working image (#784).
+            workingImageCarried: false,
           }
         : {}),
       files: deriveFiles(entries),
       ...deriveSelected(entries, idx),
     });
     // Async: decode HEIC/HEIF files for browser preview
-    for (let j = 0; j < newEntries.length; j++) {
-      if (needsServerPreview(newEntries[j].file)) {
-        const entryId = newEntries[j].id;
-        const file = newEntries[j].file;
-        fetchDecodedPreview(file).then((result) => {
-          const state = get();
-          const foundIdx = state.entries.findIndex((e) => e.id === entryId && e.file === file);
-          if (foundIdx === -1) {
-            if (result?.url) revokePreviewUrl(result.url);
-            return;
-          }
-          const updated = [...state.entries];
-          const oldBlobUrl = updated[foundIdx].blobUrl;
-          updated[foundIdx] = {
-            ...updated[foundIdx],
-            previewLoading: false,
-            ...(result
-              ? {
-                  blobUrl: result.url,
-                  originalWidth: result.originalWidth,
-                  originalHeight: result.originalHeight,
-                }
-              : {}),
-          };
-          if (result && oldBlobUrl) URL.revokeObjectURL(oldBlobUrl);
-          set({ entries: updated, ...deriveSelected(updated, state.selectedIndex) });
-        });
-      }
+    for (const entry of newEntries) {
+      if (needsServerPreview(entry.file)) loadServerPreview(entry.id, entry.file, get, set);
     }
   },
 
@@ -410,6 +538,8 @@ export const useFileStore = create<FileState>((set, get) => ({
     URL.revokeObjectURL(removed.blobUrl);
     if (removed.processedUrl) URL.revokeObjectURL(removed.processedUrl);
     if (removed.processedPreviewUrl) URL.revokeObjectURL(removed.processedPreviewUrl);
+    const removedSteps = get().promotionStack.filter((step) => step.entryId === removed.id);
+    revokePromotionSteps(removedSteps);
 
     const newEntries = entries.filter((_, i) => i !== index);
     let newIndex = selectedIndex;
@@ -423,6 +553,8 @@ export const useFileStore = create<FileState>((set, get) => ({
     set({
       entries: newEntries,
       selectedIndex: newIndex,
+      promotionStack: get().promotionStack.filter((step) => step.entryId !== removed.id),
+      workingImageCarried: false,
       // Removing a file means the previous batch zip no longer matches the file set (#1806).
       batchZipBlob: null,
       batchZipFilename: null,
@@ -496,11 +628,16 @@ export const useFileStore = create<FileState>((set, get) => ({
     const entries = [...get().entries];
     if (!entries[index]) return;
     // Enforces the claim invariant; see the `claimed` field on FileEntry.
-    const claimReset = "processedUrl" in patch ? { claimed: false } : null;
-    // Same shape for the error's category; see `errorCategory` on FileEntry.
+    const claimReset =
+      "processedUrl" in patch
+        ? { claimed: false, restoredFromJob: false, restoredWithoutInput: false }
+        : null;
+    // Same shape for the error's category and code; see `errorCategory` and
+    // `errorCode` on FileEntry. A re-run must not inherit the last failure's.
     const categoryReset =
       "error" in patch && !("errorCategory" in patch) ? { errorCategory: null } : null;
-    entries[index] = { ...entries[index], ...patch, ...claimReset, ...categoryReset };
+    const codeReset = "error" in patch && !("errorCode" in patch) ? { errorCode: null } : null;
+    entries[index] = { ...entries[index], ...patch, ...claimReset, ...categoryReset, ...codeReset };
     const idx = get().selectedIndex;
     set({ entries, files: deriveFiles(entries), ...deriveSelected(entries, idx) });
   },
@@ -579,6 +716,8 @@ export const useFileStore = create<FileState>((set, get) => ({
         processedFilename: null,
         status: "completed",
         claimed: false,
+        restoredFromJob: false,
+        restoredWithoutInput: false,
       };
     } else {
       updated[selectedIndex] = {
@@ -590,6 +729,8 @@ export const useFileStore = create<FileState>((set, get) => ({
         resultNotes: null,
         status: "pending",
         claimed: false,
+        restoredFromJob: false,
+        restoredWithoutInput: false,
       };
     }
     set({ entries: updated, ...deriveSelected(updated, selectedIndex) });
@@ -611,6 +752,94 @@ export const useFileStore = create<FileState>((set, get) => ({
 
   setLastSavedLibraryFileId: (id) => set({ lastSavedLibraryFileId: id }),
 
+  promoteResult: (entryId, file, opts) => {
+    const { entries, selectedIndex, promotionStack } = get();
+    const index = entries.findIndex((entry) => entry.id === entryId);
+    if (index === -1) return;
+    const previous = entries[index];
+    const modality = detectModalityFromMime(file.type);
+    const updated = [...entries];
+    updated[index] = {
+      ...previous,
+      file,
+      blobUrl: URL.createObjectURL(file),
+      previewLoading: needsServerPreview(file),
+      processedUrl: null,
+      processedPreviewUrl: null,
+      processedFilename: null,
+      processedSize: null,
+      resultNotes: null,
+      originalSize: file.size,
+      originalWidth: null,
+      originalHeight: null,
+      status: "pending",
+      claimed: false,
+      restoredFromJob: false,
+      restoredWithoutInput: false,
+      error: null,
+      errorCategory: null,
+      errorCode: null,
+      // A saved result becomes the file the next auto-save derives from; an
+      // unsaved one must not keep the old source's library id.
+      serverFileId: opts?.serverFileId,
+      modality,
+      previewKind: previewKindFor(modality),
+    };
+    set({
+      entries: updated,
+      promotionStack: [...promotionStack, { entryId, entry: previous }],
+      // The previous batch zip describes results that are no longer the output.
+      batchZipBlob: null,
+      batchZipFilename: null,
+      batchZipClaimed: false,
+      processing: false,
+      lastSavedLibraryFileId: null,
+      files: deriveFiles(updated),
+      ...deriveSelected(updated, selectedIndex),
+    });
+    // A result in a browser-undecodable format (HEIC, TIFF, ...) still needs a
+    // renderable preview and its true pixel dimensions for the next tool.
+    if (needsServerPreview(file)) loadServerPreview(entryId, file, get, set);
+  },
+
+  undoPromotion: (entryId) => {
+    const { entries, selectedIndex, promotionStack } = get();
+    const targetId = entryId ?? entries[selectedIndex]?.id;
+    if (!targetId) return;
+    let latest = -1;
+    for (let i = 0; i < promotionStack.length; i++) {
+      if (promotionStack[i].entryId === targetId) latest = i;
+    }
+    if (latest === -1) return;
+    const step = promotionStack[latest];
+    const nextStack = promotionStack.filter((_, i) => i !== latest);
+    const index = entries.findIndex((entry) => entry.id === step.entryId);
+    if (index === -1) {
+      revokePromotionSteps([step]);
+      set({ promotionStack: nextStack });
+      return;
+    }
+    const current = entries[index];
+    if (current.blobUrl) URL.revokeObjectURL(current.blobUrl);
+    if (current.processedUrl) URL.revokeObjectURL(current.processedUrl);
+    if (current.processedPreviewUrl) URL.revokeObjectURL(current.processedPreviewUrl);
+    const updated = [...entries];
+    updated[index] = step.entry;
+    set({
+      entries: updated,
+      promotionStack: nextStack,
+      files: deriveFiles(updated),
+      ...deriveSelected(updated, selectedIndex),
+    });
+  },
+
+  carryWorkingImage: () => {
+    if (get().entries.length !== 1) return;
+    // The next tool starts from the source, not from the last tool's result.
+    get().undoProcessing();
+    set({ workingImageCarried: true });
+  },
+
   undoProcessing: () => {
     const { entries, selectedIndex } = get();
     for (const entry of entries) {
@@ -627,8 +856,11 @@ export const useFileStore = create<FileState>((set, get) => ({
       resultNotes: null,
       status: "pending" as const,
       claimed: false,
+      restoredFromJob: false,
+      restoredWithoutInput: false,
       error: null,
       errorCategory: null,
+      errorCode: null,
     }));
     set({
       entries: resetEntries,
@@ -649,6 +881,7 @@ export const useFileStore = create<FileState>((set, get) => ({
 
   reset: () => {
     revokeEntries(get().entries);
+    revokePromotionSteps(get().promotionStack);
     prevFiles = [];
     set({
       entries: [],
@@ -662,6 +895,8 @@ export const useFileStore = create<FileState>((set, get) => ({
       cancelCurrentJob: null,
       librarySaveMode: "new",
       lastSavedLibraryFileId: null,
+      promotionStack: [],
+      workingImageCarried: false,
       files: [],
       ...deriveSelected([], 0),
     });

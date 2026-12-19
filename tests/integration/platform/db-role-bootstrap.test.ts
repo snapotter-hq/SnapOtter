@@ -143,6 +143,36 @@ async function backendCount(): Promise<number> {
   return rows[0].open;
 }
 
+/** Identities of the backends currently attached to this fork's database. */
+async function backendPids(): Promise<number[]> {
+  const { rows } = await owner.query<{ pid: number }>(
+    "SELECT pid FROM pg_stat_activity WHERE datname = $1",
+    [database],
+  );
+  return rows.map((row) => row.pid);
+}
+
+/**
+ * Backends attached to this fork's database that `seen` did not contain, polled
+ * for up to about five seconds in case one is still on its way out.
+ *
+ * Identity, not a count. A backend leaves pg_stat_activity shortly after its
+ * client socket closes, so one that was already draining when `seen` was read
+ * takes the count *below* the baseline with nothing leaked, and an equality
+ * check on it goes red for no reason. That is what happened on a loaded runner
+ * (#5799). A connection the boot opened and never closed is not in `seen`, so
+ * it stays in the list and still fails the spec.
+ */
+async function backendPidsNotIn(seen: Set<number>): Promise<number[]> {
+  let strangers: number[] = [];
+  for (let attempt = 0; attempt < 100; attempt++) {
+    strangers = (await backendPids()).filter((pid) => !seen.has(pid));
+    if (strangers.length === 0) return strangers;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  return strangers;
+}
+
 /**
  * Poll until `read` reports `want`, giving up after about two seconds. A backend
  * leaves pg_stat_activity shortly after its client socket closes, not the
@@ -542,11 +572,10 @@ describe("runtime role restrictions", () => {
 });
 
 describe("split-mode boot that succeeds", () => {
-  let backendsBefore = 0;
-  let backendsAfter = 0;
+  let backendsBefore: Set<number> = new Set();
 
   beforeAll(async () => {
-    backendsBefore = await backendCount();
+    backendsBefore = new Set(await backendPids());
     // The owner migrates, and the runtime role does not exist yet: an existing
     // install being switched to the split for the first time.
     await withSplitEnv(urlAs(bootRole, password), privilegedUrl, () => runMigrations());
@@ -554,8 +583,6 @@ describe("split-mode boot that succeeds", () => {
     // Standing default privileges are the only thing that can make it reachable,
     // which is the hand-run `drizzle-kit migrate` case.
     await owner.query("CREATE TABLE probe_after_boot_table (id serial PRIMARY KEY, note text)");
-    await settleTo(backendCount, backendsBefore);
-    backendsAfter = await backendCount();
   });
 
   it("provisions the runtime role as a non-superuser that can log in", async () => {
@@ -609,7 +636,13 @@ describe("split-mode boot that succeeds", () => {
       [MIGRATION_LOCK_KEY],
     );
     expect(rows[0].held).toBe(0);
-    expect(backendsAfter).toBe(backendsBefore);
+    // The boot's own client closes before runMigrations() returns, but its
+    // backend can linger in pg_stat_activity for a moment. Wait for that to
+    // pass, then assert by identity: no backend attached now was missing from
+    // the set taken before the boot. A count would settle below that set when
+    // an unrelated backend was already draining at capture time (#5799).
+    const strangers = await backendPidsNotIn(backendsBefore);
+    expect(strangers, "backends still attached after the boot").toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { waitForRevealsSettled } from "./helpers.js";
+import { waitForEntranceSettled } from "./helpers.js";
 
 /**
  * Color-contrast smoke for the landing site (issue #557). The landing shares
@@ -35,7 +35,7 @@ for (const path of PAGES) {
     test.slow();
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    await waitForRevealsSettled(page);
+    await waitForEntranceSettled(page);
     const results = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
     const contrast = results.violations.filter((v) => v.id === "color-contrast");
     const offenders = contrast.flatMap((v) =>
@@ -57,14 +57,41 @@ for (const path of WCAG_PAGES) {
     test.slow();
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    await waitForRevealsSettled(page);
-    const results = await new AxeBuilder({ page })
+    await waitForEntranceSettled(page);
+    // AxeBuilder#withRules overwrites withTags (they cannot be chained on one
+    // builder), so run the WCAG A/AA tag pass and the best-practice heading-order
+    // rule in separate analyze() calls, matching the #sponsors check below.
+    const wcagResults = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .withRules(["heading-order"])
       .analyze();
-    const offenders = results.violations.map(
+    // Guard against AxeBuilder#withRules silently overwriting withTags again.
+    expect(wcagResults.passes.length, `WCAG A/AA rules executed on ${path}`).toBeGreaterThan(5);
+    const headingResults = await new AxeBuilder({ page }).withRules(["heading-order"]).analyze();
+    const offenders = [...wcagResults.violations, ...headingResults.violations].map(
       (v) => `${v.id} [${v.impact}] ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
     );
     expect(offenders, `axe violations on ${path}`).toEqual([]);
   });
 }
+
+test("landing #sponsors slot passes WCAG contrast after reveal scroll", async ({ page }) => {
+  test.slow();
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const sponsors = page.locator("#sponsors");
+  await sponsors.scrollIntoViewIfNeeded();
+  await expect(sponsors).toHaveClass(/visible/);
+  await waitForEntranceSettled(page);
+  const wcagResults = await new AxeBuilder({ page })
+    .include("#sponsors")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  const headingResults = await new AxeBuilder({ page })
+    .include("#open-source")
+    .withRules(["heading-order"])
+    .analyze();
+  const offenders = [...wcagResults.violations, ...headingResults.violations].map(
+    (v) => `${v.id} [${v.impact}] ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+  );
+  expect(offenders, "axe violations on #sponsors").toEqual([]);
+});

@@ -1,15 +1,21 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Lasso, Loader2, Paintbrush, Redo, Sparkles, Trash2, Zap } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { formatShortcut } from "@/hooks/use-keyboard-shortcuts";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
-import { bundleName } from "@/lib/bundle-i18n";
+import {
+  bundleName,
+  featureIncompatibleMessage,
+  isRemoteGateReason,
+  remoteWorkerGateMessage,
+} from "@/lib/bundle-i18n";
 import { cancelAbandonedJob, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import {
   FeedbackCategoryError,
@@ -17,6 +23,7 @@ import {
   feedbackCategoryOf,
 } from "@/lib/feedback";
 import { format, formatFileSize } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   frameFailure,
@@ -70,6 +77,8 @@ export interface ProgressSubscription {
    * (#1959). Does nothing once the subscription has ended.
    */
   touch: () => void;
+  /** Move the stream to the server's progress URL (a per-job token, #6417). */
+  retarget: (progressUrl: string) => void;
 }
 
 /**
@@ -92,6 +101,7 @@ export function subscribeEraseObjectJobProgress(
 ): ProgressSubscription {
   let es: EventSource | null = null;
   let stall: ReturnType<typeof setTimeout> | null = null;
+  let streamUrl = `/api/v1/jobs/${clientJobId}/progress`;
   let done = false;
 
   const onVisible = () => {
@@ -126,7 +136,7 @@ export function subscribeEraseObjectJobProgress(
     if (es && es.readyState === EventSource.OPEN) return;
     if (es) es.close();
     try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${clientJobId}/progress`));
+      es = new EventSource(jobProgressUrl(clientJobId, streamUrl));
     } catch {
       return;
     }
@@ -200,7 +210,20 @@ export function subscribeEraseObjectJobProgress(
   document.addEventListener("visibilitychange", onVisible);
   open();
   resetStall();
-  return { stop: cleanup, touch: resetStall };
+  return {
+    stop: cleanup,
+    touch: resetStall,
+    retarget: (progressUrl) => {
+      if (done || progressUrl === streamUrl) return;
+      streamUrl = progressUrl;
+      if (es) {
+        es.close();
+        es = null;
+      }
+      open();
+      resetStall();
+    },
+  };
 }
 
 /**
@@ -258,6 +281,19 @@ export function EraseObjectSettings({
   const [quality, setQuality] = useState(95);
   const [qualityMode, setQualityMode] = useState<QualityMode>("fast");
 
+  const presetSettings = useMemo(
+    () => ({ outputFormat, quality, qualityMode }),
+    [outputFormat, quality, qualityMode],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat);
+    if (next.quality != null) setQuality(Number(next.quality));
+    if (next.qualityMode === "fast" || next.qualityMode === "hq") {
+      setQualityMode(next.qualityMode);
+    }
+  }, []);
+  useToolPresetBridge("erase-object", presetSettings, applyPreset);
+
   // High-Quality (diffusion) mode is backed by the optional inpaint-hq bundle.
   // Mirrors the OCR quality control: pick the mode, and if the pack is missing
   // show the standard install prompt instead of silently running the fast path.
@@ -268,7 +304,16 @@ export function EraseObjectSettings({
   const hqInstalling = useFeaturesStore((s) => s.installing[HQ_BUNDLE_ID]);
   const hqQueued = useFeaturesStore((s) => s.queued.includes(HQ_BUNDLE_ID));
   const hqInstallError = useFeaturesStore((s) => s.errors[HQ_BUNDLE_ID]);
-  const hqDisplayedError = hqInstallError ?? hqBundle?.error;
+  const hqIncompatible = hqBundle?.compatibility === "incompatible";
+  const hqRemoteGateReason = isRemoteGateReason(hqBundle?.compatibilityReason)
+    ? hqBundle.compatibilityReason
+    : null;
+  const hqRemoteGateMessage =
+    hqBundle && hqRemoteGateReason
+      ? remoteWorkerGateMessage(t, hqRemoteGateReason, hqBundle)
+      : null;
+  const hqDisplayedError =
+    hqInstallError ?? (!hqIncompatible && !hqRemoteGateReason ? hqBundle?.error : null);
   const needsHqPack = qualityMode === "hq" && !hqInstalled;
   const isAdmin = hasPermission("features:manage");
   const hqSizeBytes = hqBundle?.missingDownloadBytes ?? hqBundle?.downloadBytes;
@@ -391,7 +436,11 @@ export function EraseObjectSettings({
       };
       xhr.onload = () => {
         watchdog.clear();
-        if (xhr.status === 202) abandonedJob.onAccepted();
+        if (xhr.status === 202) {
+          abandonedJob.onAccepted();
+          const progressUrl = progressUrlFromResponseText(xhr.responseText);
+          if (progressUrl) subscription.retarget(progressUrl);
+        }
         if (abandoned || settled || xhr.status === 202) return;
         stopProgress();
         if (xhr.status >= 200 && xhr.status < 300) {
@@ -780,7 +829,11 @@ export function EraseObjectSettings({
     xhr.onload = () => {
       watchdog?.clear();
       // 202 = async: the progress subscription drives completion via SSE.
-      if (xhr.status === 202) abandonedJob.onAccepted();
+      if (xhr.status === 202) {
+        abandonedJob.onAccepted();
+        const progressUrl = progressUrlFromResponseText(xhr.responseText);
+        if (progressUrl) subscription.retarget(progressUrl);
+      }
       if (abandoned || settled || xhr.status === 202) return;
 
       endWatch();
@@ -1246,35 +1299,48 @@ export function EraseObjectSettings({
         {needsHqPack && (
           <div className="mt-2 rounded-lg border border-border bg-muted/40 p-3 text-start">
             <p className="text-xs text-muted-foreground">
-              {format(t.features.requiresDownload, { size: hqSize })}
+              {hqRemoteGateMessage ??
+                (hqIncompatible
+                  ? (hqBundle?.error ??
+                    featureIncompatibleMessage(t, {
+                      feature: hqBundle?.id ?? HQ_BUNDLE_ID,
+                      featureName: hqBundle?.name ?? t.featureBundles["inpaint-hq"].name,
+                      compatibilityReason: hqBundle?.compatibilityReason ?? undefined,
+                    }))
+                  : format(t.features.requiresDownload, { size: hqSize }))}
             </p>
-            {isAdmin ? (
-              <button
-                type="button"
-                data-testid="eraser-install-hq"
-                onClick={() => installBundle(HQ_BUNDLE_ID)}
-                disabled={!!hqInstalling || hqQueued}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
-              >
-                {hqInstalling || hqQueued ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Download className="h-3.5 w-3.5" />
-                )}
-                {hqInstalling || hqQueued
-                  ? t.settings.aiFeatures.installing
-                  : format(t.features.enableButton, {
-                      name: bundleName(
-                        t,
-                        hqBundle ?? { id: HQ_BUNDLE_ID, name: t.featureBundles["inpaint-hq"].name },
-                      ),
-                    })}
-              </button>
-            ) : (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t.features.notEnabledDescription}
-              </p>
-            )}
+            {!hqIncompatible &&
+              !hqRemoteGateMessage &&
+              (isAdmin ? (
+                <button
+                  type="button"
+                  data-testid="eraser-install-hq"
+                  onClick={() => installBundle(HQ_BUNDLE_ID)}
+                  disabled={!!hqInstalling || hqQueued}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                >
+                  {hqInstalling || hqQueued ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  {hqInstalling || hqQueued
+                    ? t.settings.aiFeatures.installing
+                    : format(t.features.enableButton, {
+                        name: bundleName(
+                          t,
+                          hqBundle ?? {
+                            id: HQ_BUNDLE_ID,
+                            name: t.featureBundles["inpaint-hq"].name,
+                          },
+                        ),
+                      })}
+                </button>
+              ) : (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t.features.notEnabledDescription}
+                </p>
+              ))}
             {hqDisplayedError && (
               <p className="mt-1 text-xs text-destructive">{hqDisplayedError}</p>
             )}

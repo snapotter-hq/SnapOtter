@@ -58,21 +58,13 @@ interface StrykerConfig {
 }
 
 /**
- * Does a Vitest exclude glob swallow everything under `directory`? Only the two
- * shapes the exclude list actually uses are handled: "<dir>/**" and a leading
- * "**\/" variant, with a single trailing "*" wildcard allowed on the directory
- * segment.
+ * Does one of Vitest's include globs collect a test file inside `directory`?
+ * Probes with a nested `tests/unit` path, which is what a Stryker sandbox copy
+ * of the project would contain.
  */
-function excludesDirectory(patterns: string[], directory: string): boolean {
-  return patterns.some((pattern) => {
-    const glob = pattern.replace(/^\*\*\//, "");
-    if (!glob.endsWith("/**")) return false;
-    const segment = glob.slice(0, -"/**".length);
-    if (segment.includes("/")) return false;
-    return segment.endsWith("*")
-      ? directory.startsWith(segment.slice(0, -1))
-      : directory === segment;
-  });
+function collectsUnder(patterns: string[], directory: string): boolean {
+  const probe = `${directory}/sandbox-1/tests/unit/probe.test.ts`;
+  return patterns.some((glob) => path.matchesGlob(probe, glob));
 }
 
 function readStrykerConfig(file: string): StrykerConfig {
@@ -193,14 +185,14 @@ describe("root Stryker lanes see only source", () => {
   });
 
   it("keeps every Stryker sandbox out of Vitest's file discovery", () => {
-    const exclude = vitestConfig.test?.exclude ?? [];
+    const include = vitestConfig.test?.include ?? [];
     for (const file of ALL_STRYKER_CONFIGS) {
       // Stryker's own default when a config omits tempDirName.
       const tempDirName = readStrykerConfig(file).tempDirName ?? ".stryker-tmp";
       expect(
-        excludesDirectory(exclude, tempDirName),
-        `vitest.config.ts must exclude ${tempDirName} (from ${file}); a live sandbox otherwise turns into phantom "Cannot find module" failures`,
-      ).toBe(true);
+        collectsUnder(include, tempDirName),
+        `vitest.config.ts must not collect ${tempDirName} (from ${file}); a live sandbox otherwise turns into phantom "Cannot find module" failures`,
+      ).toBe(false);
     }
   });
 

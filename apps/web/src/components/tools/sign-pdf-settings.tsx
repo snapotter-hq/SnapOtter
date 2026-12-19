@@ -1,4 +1,5 @@
 import { ANALYTICS_EVENTS, type FeedbackErrorCategory, SafeError } from "@snapotter/shared";
+import { Smartphone } from "lucide-react";
 import type React from "react";
 import { useRef, useState } from "react";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
@@ -9,6 +10,7 @@ import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api"
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { type AbandonedJobTracker, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { format } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   frameFailure,
@@ -30,6 +32,7 @@ import { safeRandomUUID } from "@/lib/uuid";
 import { createXhrWatchdog, type XhrWatchdog } from "@/lib/xhr-watchdog";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
 import type { SignCanvasRef } from "./sign-canvas";
+import { SignPdfHandoff } from "./sign-pdf-handoff";
 import { SignaturePad } from "./signature-pad";
 
 const SSE_STALL_TIMEOUT_MS = 5 * 60_000;
@@ -55,6 +58,8 @@ export interface ProgressSubscription {
    * (#1968). Does nothing once the subscription has ended.
    */
   touch: () => void;
+  /** Move the stream to the server's progress URL (a per-job token, #6417). */
+  retarget: (progressUrl: string) => void;
 }
 
 /**
@@ -72,6 +77,7 @@ export function subscribeSignPdfJobProgress(
 ): ProgressSubscription {
   let es: EventSource | null = null;
   let stall: ReturnType<typeof setTimeout> | null = null;
+  let streamUrl = `/api/v1/jobs/${clientJobId}/progress`;
   let done = false;
 
   const onVisible = () => {
@@ -106,7 +112,7 @@ export function subscribeSignPdfJobProgress(
     if (es && es.readyState === EventSource.OPEN) return;
     if (es) es.close();
     try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${clientJobId}/progress`));
+      es = new EventSource(jobProgressUrl(clientJobId, streamUrl));
     } catch {
       return;
     }
@@ -181,7 +187,20 @@ export function subscribeSignPdfJobProgress(
   document.addEventListener("visibilitychange", onVisible);
   open();
   resetStall();
-  return { stop: cleanup, touch: resetStall };
+  return {
+    stop: cleanup,
+    touch: resetStall,
+    retarget: (progressUrl) => {
+      if (done || progressUrl === streamUrl) return;
+      streamUrl = progressUrl;
+      if (es) {
+        es.close();
+        es = null;
+      }
+      open();
+      resetStall();
+    },
+  };
 }
 
 /**
@@ -227,6 +246,7 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
   const { currentEntry, error: storeError } = useFileStore();
   const [sigs, setSigs] = useState<SavedSignature[]>(() => listSignatures());
   const [padOpen, setPadOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [localError, setLocalError] = useState<{
@@ -298,6 +318,14 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
     signProps?.canvasRef.current?.addSignature(sig);
     markPlacementsEdited();
     setPadOpen(false);
+  };
+
+  // A signature captured on the phone is a one-off like an unremembered pad
+  // signature: it goes straight onto the page and never into saved signatures.
+  const handlePhoneSignature = (signature: SavedSignature) => {
+    signProps?.canvasRef.current?.addSignature(signature);
+    markPlacementsEdited();
+    setPhoneOpen(false);
   };
 
   const handleApply = async () => {
@@ -621,7 +649,11 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
     xhr.onload = () => {
       watchdog?.clear();
       // 202 = async: the progress subscription drives completion via SSE.
-      if (xhr.status === 202) abandonedJob.onAccepted();
+      if (xhr.status === 202) {
+        abandonedJob.onAccepted();
+        const progressUrl = progressUrlFromResponseText(xhr.responseText);
+        if (progressUrl) subscription.retarget(progressUrl);
+      }
       // Once the stream has settled the run (landed the result, failed, or
       // stalled) or unmount abandoned it, a late sync answer must not touch the
       // panel, report a second malformed response, or clear a retry's flag (#1940).
@@ -770,6 +802,26 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
           </button>
         </div>
         <p className="mt-1 text-[11px] text-muted-foreground">{sp.clickToPlace}</p>
+        {currentEntry && (
+          <div className="mt-2">
+            {phoneOpen ? (
+              <SignPdfHandoff
+                jobId={currentEntry.id}
+                onSignature={handlePhoneSignature}
+                onClose={() => setPhoneOpen(false)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPhoneOpen(true)}
+                className="flex items-center gap-1.5 rounded border border-border px-2 py-1 text-xs text-muted-foreground"
+              >
+                <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+                {sp.handoff.open}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="border-t border-border" />

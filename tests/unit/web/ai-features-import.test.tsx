@@ -34,7 +34,6 @@ function renderSection(overrides: Partial<ReturnType<typeof useFeaturesStore.get
     errors: {},
     queued: [],
     installAllActive: false,
-    startTimes: {},
     fetch: vi.fn(async () => {}),
     installBundle: vi.fn(async () => {}),
     uninstallBundle: vi.fn(async () => {}),
@@ -316,11 +315,10 @@ describe("bundle install progress", () => {
       bundles: [bundle],
       loaded: true,
       loadError: false,
-      installing: { [bundle.id]: { percent: 50, stage: "Downloading" } },
+      installing: { [bundle.id]: { percent: 50, stage: "" } },
       errors: {},
       queued: [],
       installAllActive: false,
-      startTimes: { [bundle.id]: Date.now() - 30_000 },
       fetch: vi.fn(async () => {}),
     });
 

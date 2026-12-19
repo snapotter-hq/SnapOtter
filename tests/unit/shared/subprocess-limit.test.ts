@@ -1,18 +1,63 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ENGINE_CRASHED_CODE,
   engineCrashError,
   engineCrashSignal,
   isEngineCrash,
   wrapWithMemoryLimit,
-} from "../../../packages/shared/src/subprocess-limit.js";
+} from "../../../packages/shared/src/server/subprocess-limit.js";
 import { SafeError } from "../../../packages/shared/src/tool-errors.js";
 
 const KEY = "SUBPROCESS_MEMORY_LIMIT_MB";
 const orig = process.env[KEY];
+
+/**
+ * The preflight calls fs directly, so the test substitutes the two probes with
+ * wrappers that delegate to the real built-in unless an override is installed.
+ * That surfaces an errno a real filesystem will not produce on demand.
+ */
+const fsState = vi.hoisted(() => ({
+  statSync: null as null | ((path: string) => { isFile: () => boolean }),
+  accessSync: null as null | ((path: string, mode?: number) => void),
+}));
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  return {
+    ...actual,
+    statSync: ((...args: Parameters<typeof actual.statSync>) =>
+      fsState.statSync
+        ? fsState.statSync(String(args[0]))
+        : actual.statSync(...args)) as typeof actual.statSync,
+    accessSync: ((...args: Parameters<typeof actual.accessSync>) =>
+      fsState.accessSync
+        ? fsState.accessSync(String(args[0]), args[1])
+        : actual.accessSync(...args)) as typeof actual.accessSync,
+  };
+});
+
+interface FsOverrides {
+  statSync?: (path: string) => { isFile: () => boolean };
+  accessSync?: (path: string, mode?: number) => void;
+}
+
+function fakeFs(overrides: FsOverrides = {}) {
+  const previous = {
+    statSync: fsState.statSync,
+    accessSync: fsState.accessSync,
+  };
+  fsState.statSync = overrides.statSync ?? (() => ({ isFile: () => true }));
+  fsState.accessSync = overrides.accessSync ?? (() => {});
+  return {
+    mockRestore() {
+      fsState.statSync = previous.statSync;
+      fsState.accessSync = previous.accessSync;
+    },
+  };
+}
 
 /**
  * #1310: under the shim the shell starts fine and a bad binary path only
@@ -48,6 +93,70 @@ describe("wrapWithMemoryLimit preflight", () => {
       expect.objectContaining({ code: "EACCES" }),
     );
     expect(() => wrapWithMemoryLimit(dir, [])).toThrow(expect.objectContaining({ code: "EACCES" }));
+  });
+
+  /**
+   * #1396: a symlink loop is not a missing file or a permission problem. The
+   * preflight has to surface the errno a direct spawn would so the operator
+   * looks in the right place.
+   */
+  it("throws ELOOP for a symlink loop, as a direct spawn would", () => {
+    const loop = join(dir, "loop");
+    symlinkSync("loop", loop);
+    expect(() => wrapWithMemoryLimit(loop, [])).toThrow(
+      expect.objectContaining({ code: "ELOOP", message: expect.stringContaining(loop) }),
+    );
+  });
+
+  /**
+   * #1396: the execute probe used to flatten every failure to EACCES. A real
+   * symlink loop fails statSync first, so stub the builtin fs to reach the
+   * probe and give it an I/O error.
+   */
+  it("propagates the errno of a failed execute probe instead of always saying EACCES", () => {
+    const ioError = Object.assign(new Error("EIO: i/o error, access"), { code: "EIO" });
+    const spy = fakeFs({
+      accessSync: () => {
+        throw ioError;
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "EIO" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to EACCES when the execute probe fails without a code", () => {
+    const spy = fakeFs({
+      accessSync: () => {
+        throw new Error("probe failed without an errno");
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "EACCES" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("falls back to ENOENT when the stat fails without a code", () => {
+    const spy = fakeFs({
+      statSync: () => {
+        throw new Error("stat failed without an errno");
+      },
+    });
+    try {
+      expect(() => wrapWithMemoryLimit(join(dir, "qpdf"), [])).toThrow(
+        expect.objectContaining({ code: "ENOENT" }),
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("wraps an executable path", () => {

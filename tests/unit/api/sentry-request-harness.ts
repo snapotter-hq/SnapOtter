@@ -68,6 +68,8 @@ export interface Sent {
   event: Payload;
   /** Every transaction the transport received for the request. */
   transactions: Payload[];
+  /** Every envelope item type the transport received for the request. */
+  itemTypes: string[];
   /**
    * `request` on each event and transaction as the SDK built it, before our
    * beforeSend hooks ran: what the integrations alone collected.
@@ -127,7 +129,14 @@ export async function startHarness({
   const beforeSendTransaction = buildBeforeSendTransaction(sentryActive, diagnostic);
   Sentry.init({
     dsn: "https://0123456789abcdef0123456789abcdef@o1.ingest.sentry.io/1",
-    sendDefaultPii: false,
+    dataCollection: {
+      httpBodies: [],
+      cookies: false,
+      urlQueryParams: false,
+      userInfo: false,
+    },
+    traceLifecycle: "static",
+    enableOpenTelemetrySetup: false,
     integrations: buildSentryIntegrations(Sentry, tracing, sentryActive),
     ...(tracing ? { tracesSampler: buildTracesSampler(1) as never } : {}),
     sendClientReports: false,
@@ -166,8 +175,13 @@ export async function startHarness({
     (_request, body, done) => done(null, parseQs(String(body))),
   );
   registerErrorHandler(app);
+  let failCount = 0;
   const fail = (what: string) => {
-    throw new Error(`${what} failed: database unavailable`);
+    // A fresh message each time: Sentry 11's Dedupe integration drops an event
+    // whose exception value repeats within its window, which would make the
+    // per-request assertions below depend on test order.
+    failCount++;
+    throw new Error(`${what} failed: database unavailable (#${failCount})`);
   };
   app.post("/api/auth/login", async (request) => {
     // The route really did get the secret, so the SDK had the chance to keep it.
@@ -226,6 +240,7 @@ export async function startHarness({
       resetThrottleForTests();
       events.length = 0;
       transactions.length = 0;
+      itemTypes.length = 0;
       rawRequests.length = 0;
       webhookRequests.length = 0;
       // With tracing on, arrive inside a sampled upstream trace: the production
@@ -250,6 +265,7 @@ export async function startHarness({
       return {
         event: events[0] as Payload,
         transactions: [...transactions],
+        itemTypes: [...itemTypes],
         rawRequests: [...rawRequests],
         rawWebhookRequests: [...webhookRequests],
       };
@@ -322,6 +338,16 @@ export function expectNothingCollected(rawRequests: Payload[]): void {
     expect(request.cookies).toBeUndefined();
     expect(request.query_string).toBeUndefined();
   }
+}
+
+/**
+ * Every `data` bag a sent transaction carries: the root span's and each child
+ * span's. What the scrub hooks left on the wire.
+ */
+export function spanData(payload: Payload): Payload[] {
+  const trace = (payload.contexts as { trace?: { data?: Payload } })?.trace?.data;
+  const spans = (payload.spans as Array<{ data?: Payload }> | undefined) ?? [];
+  return [trace ?? {}, ...spans.map((s) => s.data ?? {})];
 }
 
 /** The three failing requests every harness file runs. */

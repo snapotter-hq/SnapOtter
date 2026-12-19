@@ -6,9 +6,9 @@
  */
 import { Readable } from "node:stream";
 import { gzipSync } from "node:zlib";
-import { PIPELINE_TEMPLATES, SafeError } from "@snapotter/shared";
+import { PIPELINE_TEMPLATES, SafeError, ToolInputError } from "@snapotter/shared";
 import Fastify, { type FastifyRequest } from "fastify";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 const onConflictDoUpdateMock = vi.hoisted(() =>
@@ -37,6 +37,7 @@ const reportErrorMock = vi.hoisted(() => vi.fn());
 const readFileSpy = vi.hoisted(() => vi.fn());
 const rmSpy = vi.hoisted(() => vi.fn());
 const spoolMultipartFileSpy = vi.hoisted(() => vi.fn());
+const assertOcrPdfPageSelectionSpy = vi.hoisted(() => vi.fn());
 const storeValidatedOcrPdfSpy = vi.hoisted(() => vi.fn());
 const recordChildOutcomeMock = vi.hoisted(() => vi.fn(async () => {}));
 const clearBatchCanceledMock = vi.hoisted(() => vi.fn(async () => {}));
@@ -159,6 +160,7 @@ vi.mock("../../../apps/api/src/lib/svg-sanitize.js", async (importOriginal) => {
 });
 
 vi.mock("../../../apps/api/src/lib/feature-status.js", () => ({
+  featureGateErrorFields: () => ({}),
   isToolInstalled: vi.fn(() => true),
   getFirstMissingBundleForTool: vi.fn(() => null),
 }));
@@ -206,6 +208,16 @@ vi.mock("../../../apps/api/src/lib/ocr-pdf-ingress.js", async (importOriginal) =
     await importOriginal<typeof import("../../../apps/api/src/lib/ocr-pdf-ingress.js")>();
   return {
     ...actual,
+    assertOcrPdfPageSelection: async (
+      ...args: Parameters<typeof actual.assertOcrPdfPageSelection>
+    ) => {
+      if (assertOcrPdfPageSelectionSpy.getMockImplementation()) {
+        return assertOcrPdfPageSelectionSpy(...args);
+      }
+      // Route tests use placeholder bytes, so keep the qpdf probe out of them;
+      // the page-cap tests override this and the helper has its own suite.
+      return undefined;
+    },
     spoolMultipartFile: async (...args: Parameters<typeof actual.spoolMultipartFile>) => {
       if (spoolMultipartFileSpy.getMockImplementation()) {
         return spoolMultipartFileSpy(...args);
@@ -536,6 +548,7 @@ async function invokePipelineExecuteRoute(
       if (url === "/api/v1/pipeline/execute") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);
@@ -612,6 +625,7 @@ async function invokePipelineBatchRoute(
       if (url === "/api/v1/pipeline/batch") handler = fn;
     }),
     get: vi.fn(),
+    put: vi.fn(),
     delete: vi.fn(),
     log: { info: vi.fn() },
   } as never);
@@ -668,6 +682,80 @@ async function invokePipelineBatchRoute(
   await handler(request, reply);
   return { statusCode: reply.statusCode, payload: reply.payload, log: reply.log };
 }
+
+describe("OCR PDF page cap at ingress (#5519)", () => {
+  afterEach(() => {
+    assertOcrPdfPageSelectionSpy.mockReset();
+    flowAddMock.mockClear();
+  });
+
+  const overCap = new ToolInputError("Too many pages for OCR (max 50), selection has 51", {
+    code: "TOO_MANY_PAGES",
+  });
+
+  it("rejects an over-cap selection on /api/v1/pipeline/execute before queueing", async () => {
+    assertOcrPdfPageSelectionSpy.mockRejectedValueOnce(overCap);
+
+    const reply = await invokePipelineExecuteRoute([
+      { type: "file", filename: "big.pdf", content: Buffer.alloc(42, 0x25) },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({ steps: [{ toolId: "ocr-pdf", settings: { pages: "1-51" } }] }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(400);
+    expect(reply.payload).toMatchObject({
+      error: "Too many pages for OCR (max 50), selection has 51",
+      code: "TOO_MANY_PAGES",
+    });
+    expect(assertOcrPdfPageSelectionSpy).toHaveBeenCalledWith(
+      expect.any(String),
+      "1-51",
+      expect.objectContaining({ signal: expect.anything() }),
+    );
+    expect(storeValidatedOcrPdfSpy).not.toHaveBeenCalled();
+    expect(flowAddMock).not.toHaveBeenCalled();
+  });
+
+  it("records a pre-failure instead of queueing on /api/v1/pipeline/batch", async () => {
+    assertOcrPdfPageSelectionSpy.mockRejectedValueOnce(overCap);
+
+    const reply = await invokePipelineBatchRoute([
+      { type: "file", filename: "big.pdf", content: Buffer.alloc(42, 0x25) },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({ steps: [{ toolId: "ocr-pdf", settings: { pages: "1-51" } }] }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toMatchObject({
+      errors: [
+        expect.objectContaining({
+          filename: "big.pdf",
+          error: "Too many pages for OCR (max 50), selection has 51",
+          code: "TOO_MANY_PAGES",
+        }),
+      ],
+    });
+    expect(storeValidatedOcrPdfSpy).not.toHaveBeenCalled();
+    expect(flowAddMock).not.toHaveBeenCalled();
+    expect(failBatchJobMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        errors: [
+          expect.objectContaining({
+            filename: "big.pdf",
+            error: "Too many pages for OCR (max 50), selection has 51",
+            code: "TOO_MANY_PAGES",
+          }),
+        ],
+      }),
+    );
+  });
+});
 
 describe("pipeline step error message formatting", () => {
   const stepErrorTestToolId = `pipeline-step-err-${Math.random().toString(36).slice(2, 8)}`;
@@ -865,7 +953,7 @@ describe("pipeline step error message formatting", () => {
           }),
         },
       ]);
-      expect(missingBundleReply.statusCode).toBe(501);
+      expect(missingBundleReply.statusCode).toBe(409);
       expect(missingBundleReply.payload).toEqual({
         error: `Step 2 (${stepErrorTestToolId}): Feature "Background Removal" is not installed`,
         code: "FEATURE_NOT_INSTALLED",
@@ -1293,6 +1381,31 @@ describe("pipeline step error message formatting", () => {
       await app.close();
       vi.mocked(hasEffectiveToolAccess).mockReset().mockResolvedValue(true);
       envMock.MAX_PIPELINE_STEP_PIXELS = prevMaxPixels;
+    }
+  });
+
+  it("rejects a non-finite step setting on /api/v1/pipeline/save (#6265)", async () => {
+    vi.clearAllMocks();
+
+    const app = Fastify({ logger: false });
+    registerErrorHandler(app);
+    await registerPipelineRoutes(app);
+    await app.ready();
+
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/pipeline/save",
+        headers: { "content-type": "application/json" },
+        payload: `{"name":"Infinite","steps":[{"toolId":"${stepErrorTestToolId}","settings":{"width":1e999}}]}`,
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toMatchObject({
+        error: `Step 1 (${stepErrorTestToolId}): Invalid settings`,
+        details: [{ path: "width", message: "Number must be finite" }],
+      });
+    } finally {
+      await app.close();
     }
   });
 
@@ -1797,7 +1910,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
           settings: expect.objectContaining({
             flowChildCount: 1,
             fileIndexMap: [1],
-            preFailureFaults: [{ filename: "empty.png", error: "File is empty" }],
+            preFailureFaults: [{ originalIndex: 0, filename: "empty.png", error: "File is empty" }],
           }),
         }),
       }),
@@ -2068,6 +2181,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(ocrReply.statusCode).toBe(413);
       expect(ocrReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[0]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
 
@@ -2084,6 +2198,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(resizeReply.statusCode).toBe(413);
       expect(resizeReply.payload).toEqual({
         error: "File exceeds the 100 MB upload limit",
+        details: { maxUploadSizeMb: 100 },
       });
       expect(spoolMultipartFileSpy.mock.calls[1]?.[3]?.maxBytes).toBe(100 * 1024 * 1024);
     } finally {
@@ -2261,10 +2376,12 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [0, 3],
               preFailureFaults: [
                 {
+                  originalIndex: 1,
                   filename: "bad.svgz",
                   error: "SVGZ file does not contain valid SVG content after decompression",
                 },
                 {
+                  originalIndex: 2,
                   filename: "too-many.svg",
                   error: "SVG exceeds maximum element count of 5000",
                   code: "SVG_TOO_LARGE",
@@ -2448,12 +2565,14 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "decompress-oom.svgz",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "sanitize-oom.svg",
                   error: oomMessage,
                   statusCode: 503,
@@ -2938,54 +3057,69 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
         throw storeErr;
       });
     deleteObjectMock.mockRejectedValue(deleteErr);
+    const log = { error: vi.fn(), warn: vi.fn() };
+    // The store now forwards the request logger, so the cleanup warn lands on
+    // it instead of the process logger (#1621).
     const warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
 
     try {
       await expect(
-        invokePipelineBatchRoute([
-          { type: "file", filename: "first.pdf", content: pdfBytes },
-          { type: "file", filename: "second.pdf", content: pdfBytes },
-          {
-            type: "field",
-            fieldname: "pipeline",
-            value: JSON.stringify({
-              steps: [{ toolId: "ocr-pdf", settings: { quality: "fast", pages: "1" } }],
-            }),
-          },
-          { type: "field", fieldname: "clientJobId", value: "pipeline-batch-2911" },
-        ]),
+        invokePipelineBatchRoute(
+          [
+            { type: "file", filename: "first.pdf", content: pdfBytes },
+            { type: "file", filename: "second.pdf", content: pdfBytes },
+            {
+              type: "field",
+              fieldname: "pipeline",
+              value: JSON.stringify({
+                steps: [{ toolId: "ocr-pdf", settings: { quality: "fast", pages: "1" } }],
+              }),
+            },
+            { type: "field", fieldname: "clientJobId", value: "pipeline-batch-2911" },
+          ],
+          log,
+        ),
       ).rejects.toBe(storeErr);
 
       expect(deleteObjectMock.mock.calls).toEqual([
         [`uploads/${lastBatchParentId()}-f1-s0/second.pdf`],
         [`uploads/${lastBatchParentId()}-f0-s0/first.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
-      expect(warnSpy).toHaveBeenCalledWith(
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(2);
+      expect(log.warn).toHaveBeenCalledWith(
         { err: deleteErr, key: `uploads/${lastBatchParentId()}-f1-s0/second.pdf` },
         "Failed to delete failed OCR PDF upload",
+      );
+      expect(log.warn).toHaveBeenCalledWith(
+        { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0-s0/first.pdf` },
+        "pipeline batch ingress cleanup failed",
       );
 
       // Post-write size mismatch inside storeValidatedOcrPdf also cleans up only once
       deleteObjectMock.mockClear();
       warnSpy.mockClear();
+      log.warn.mockClear();
       putObjectStreamMock.mockImplementationOnce(async (_key: string, stream: Readable) => {
         stream.destroy();
         return pdfBytes.length - 1;
       });
 
       await expect(
-        invokePipelineBatchRoute([
-          { type: "file", filename: "mismatch.pdf", content: pdfBytes },
-          {
-            type: "field",
-            fieldname: "pipeline",
-            value: JSON.stringify({
-              steps: [{ toolId: "ocr-pdf", settings: { quality: "fast", pages: "1" } }],
-            }),
-          },
-          { type: "field", fieldname: "clientJobId", value: "pipeline-batch-2911-size" },
-        ]),
+        invokePipelineBatchRoute(
+          [
+            { type: "file", filename: "mismatch.pdf", content: pdfBytes },
+            {
+              type: "field",
+              fieldname: "pipeline",
+              value: JSON.stringify({
+                steps: [{ toolId: "ocr-pdf", settings: { quality: "fast", pages: "1" } }],
+              }),
+            },
+            { type: "field", fieldname: "clientJobId", value: "pipeline-batch-2911-size" },
+          ],
+          log,
+        ),
       ).rejects.toThrow(
         `OCR PDF scratch file changed size (${pdfBytes.length} to ${pdfBytes.length - 1} bytes)`,
       );
@@ -2993,7 +3127,12 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
       expect(deleteObjectMock.mock.calls).toEqual([
         [`uploads/${lastBatchParentId()}-f0-s0/mismatch.pdf`],
       ]);
-      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(warnSpy).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledTimes(1);
+      expect(log.warn).toHaveBeenCalledWith(
+        { err: deleteErr, key: `uploads/${lastBatchParentId()}-f0-s0/mismatch.pdf` },
+        "Failed to delete failed OCR PDF upload",
+      );
     } finally {
       warnSpy.mockRestore();
       storeValidatedOcrPdfSpy.mockReset();
@@ -3261,6 +3400,7 @@ describe("POST /api/v1/pipeline/batch ingress (#2684, #2685, #2879)", () => {
             fileIndexMap: [1],
             preFailureFaults: [
               {
+                originalIndex: 0,
                 filename: "broken.pdf",
                 error: "PDF engine is not available",
                 statusCode: 503,
@@ -3387,7 +3527,10 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         },
       ]);
       expect(reply.statusCode).toBe(413);
-      expect(reply.payload).toEqual({ error: "File exceeds the 512 MB upload limit" });
+      expect(reply.payload).toEqual({
+        error: "File exceeds the 512 MB upload limit",
+        details: { maxUploadSizeMb: 512 },
+      });
       expect(
         rmSpy.mock.calls.some((call: unknown[]) => String(call[0]).endsWith("/0-scan.pdf")),
       ).toBe(true);
@@ -4532,7 +4675,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         expect(badFileReply.statusCode).toBe(422);
         expect(badFileReply.payload).toEqual({
           error: "Failed to decode raw file",
-          details: "dcraw failed at [internal]",
+          details:
+            "CLI decoder failed: dcraw failed at [internal] Fallback also failed: Input buffer contains unsupported image format",
         });
         expect(putObjectMock).not.toHaveBeenCalled();
         expect(insertValuesMock).not.toHaveBeenCalled();
@@ -4575,7 +4719,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
         expect(stringErrReply.statusCode).toBe(422);
         expect(stringErrReply.payload).toEqual({
           error: "Failed to decode raw file",
-          details: "dcraw string error at [internal]",
+          details:
+            "CLI decoder failed: dcraw string error at [internal] Fallback also failed: Input buffer contains unsupported image format",
         });
         expect(putObjectMock).not.toHaveBeenCalled();
         expect(insertValuesMock).not.toHaveBeenCalled();
@@ -4726,12 +4871,14 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
               fileIndexMap: [2],
               preFailureFaults: [
                 {
+                  originalIndex: 0,
                   filename: "validate-oom.png",
                   error: oomMessage,
                   statusCode: 503,
                   code: "ENGINE_UNAVAILABLE",
                 },
                 {
+                  originalIndex: 1,
                   filename: "orient-oom.png",
                   error: oomMessage,
                   statusCode: 503,
@@ -4939,7 +5086,8 @@ describe("POST /api/v1/pipeline/execute upload faults (#1642, #2860)", () => {
 
         expect(docPrepReply.statusCode).toBe(503);
         expect(docPrepReply.payload).toEqual({
-          error: "PDF processing is unavailable on this server because qpdf could not be started.",
+          error:
+            "Step 1 (rotate-pdf): PDF processing is unavailable on this server because qpdf could not be started.",
           details:
             "Check QPDF_PATH: it must point at an executable qpdf binary, or be unset to use the one in the container.",
           code: "ENGINE_UNAVAILABLE",
@@ -5140,5 +5288,205 @@ describe("pipeline input validation honours the first step's inputKinds (#5165)"
         }),
       }),
     );
+  });
+});
+
+// ── Validation logger binding (#1621) ─────────────────────────────────
+//
+// The qpdf-timeout skip and the autoOrient warns must reach the request
+// logger, not the process logger, so they can be joined to the upload.
+
+describe("pipeline validation logger binding (#1621)", () => {
+  const imageToolId = `pipeline-logger-image-${Math.random().toString(36).slice(2, 8)}`;
+  registerToolProcessFn({
+    toolId: imageToolId,
+    settingsSchema: {
+      safeParse: (d: unknown) => ({ success: true, data: d ?? {} }),
+      parse: (d: unknown) => d ?? {},
+    } as never,
+    process: async (buf: Buffer) => ({
+      buffer: buf,
+      filename: "out.png",
+      contentType: "image/png",
+    }),
+  });
+
+  function log() {
+    return { error: vi.fn(), warn: vi.fn() };
+  }
+
+  it("passes the request logger into a document prepare on execute and batch", async () => {
+    const { inputHandlerFor } = await import("../../../apps/api/src/modality/input-handler.js");
+    const prepare = vi
+      .spyOn(inputHandlerFor("document"), "prepare")
+      .mockImplementation(async (buffer: Buffer, filename: string) => ({ buffer, filename }));
+    const requestLog = log();
+    const parts = [
+      { type: "file" as const, filename: "doc.pdf", content: Buffer.from("%PDF-1.4") },
+      {
+        type: "field" as const,
+        fieldname: "pipeline",
+        value: JSON.stringify({
+          steps: [{ toolId: "rotate-pdf", settings: { angle: 90, range: "1-z" } }],
+        }),
+      },
+    ];
+    try {
+      const executeReply = await invokePipelineExecuteRoute(parts, requestLog);
+      expect(executeReply.statusCode).toBe(202);
+      expect(prepare).toHaveBeenCalled();
+      expect(prepare.mock.calls[0]?.[2]).toMatchObject({ log: requestLog });
+
+      prepare.mockClear();
+      const batchReply = await invokePipelineBatchRoute(parts, requestLog);
+      expect(batchReply.statusCode).toBe(202);
+      expect(prepare).toHaveBeenCalled();
+      expect(prepare.mock.calls[0]?.[2]).toMatchObject({ log: requestLog });
+    } finally {
+      prepare.mockRestore();
+    }
+  });
+
+  it("passes the request logger into autoOrient on execute and batch", async () => {
+    const requestLog = log();
+    const parts = [
+      { type: "file" as const, filename: "photo.png", content: Buffer.from("png-bytes") },
+      {
+        type: "field" as const,
+        fieldname: "pipeline",
+        value: JSON.stringify({ steps: [{ toolId: imageToolId, settings: {} }] }),
+      },
+    ];
+
+    vi.mocked(autoOrient).mockClear();
+    const executeReply = await invokePipelineExecuteRoute(parts, requestLog);
+    expect(executeReply.statusCode).toBe(202);
+    expect(autoOrient).toHaveBeenCalled();
+    expect(vi.mocked(autoOrient).mock.calls[0]?.[1]).toBe(requestLog);
+
+    vi.mocked(autoOrient).mockClear();
+    const batchReply = await invokePipelineBatchRoute(parts, requestLog);
+    expect(batchReply.statusCode).toBe(202);
+    expect(autoOrient).toHaveBeenCalled();
+    expect(vi.mocked(autoOrient).mock.calls[0]?.[1]).toBe(requestLog);
+  });
+
+  it("passes the request logger into storeValidatedOcrPdf on execute and batch", async () => {
+    storeValidatedOcrPdfSpy.mockReset();
+    storeValidatedOcrPdfSpy.mockImplementation(
+      async (_file: unknown, _key: unknown, opts: { beforeStore?: () => Promise<void> }) => {
+        await opts.beforeStore?.();
+        return 8;
+      },
+    );
+    const requestLog = log();
+    const parts = [
+      { type: "file" as const, filename: "scan.pdf", content: Buffer.from("%PDF-1.4") },
+      {
+        type: "field" as const,
+        fieldname: "pipeline",
+        value: JSON.stringify({
+          steps: [{ toolId: "ocr-pdf", settings: { quality: "fast", pages: "1" } }],
+        }),
+      },
+    ];
+    try {
+      const executeReply = await invokePipelineExecuteRoute(parts, requestLog);
+      expect(executeReply.statusCode).toBe(202);
+      expect(storeValidatedOcrPdfSpy).toHaveBeenCalled();
+      expect(storeValidatedOcrPdfSpy.mock.calls[0]?.[2]).toMatchObject({ log: requestLog });
+
+      storeValidatedOcrPdfSpy.mockClear();
+      const batchReply = await invokePipelineBatchRoute(parts, requestLog);
+      expect(batchReply.statusCode).toBe(202);
+      expect(storeValidatedOcrPdfSpy).toHaveBeenCalled();
+      expect(storeValidatedOcrPdfSpy.mock.calls[0]?.[2]).toMatchObject({ log: requestLog });
+    } finally {
+      storeValidatedOcrPdfSpy.mockReset();
+    }
+  });
+});
+
+// ── Step 1 input error attribution (#4344) ─────────────────────────────
+
+describe("pipeline step attribution for step 1 input errors (#4344)", () => {
+  const imageToolId = `pipeline-4344-image-${Math.random().toString(36).slice(2, 8)}`;
+  registerToolProcessFn({
+    toolId: imageToolId,
+    settingsSchema: {
+      safeParse: (d: unknown) => ({ success: true, data: d ?? {} }),
+      parse: (d: unknown) => d ?? {},
+    } as never,
+    process: async (buf: Buffer) => ({
+      buffer: buf,
+      filename: "out.png",
+      contentType: "image/png",
+    }),
+  });
+
+  it("names the step and tool when step 1 rejects its input", async () => {
+    vi.clearAllMocks();
+    const { InputValidationError } = await import("../../../apps/api/src/modality/contract.js");
+    const { inputHandlerFor } = await import("../../../apps/api/src/modality/input-handler.js");
+    const prepare = vi
+      .spyOn(inputHandlerFor("video"), "prepare")
+      .mockRejectedValueOnce(new InputValidationError("File is a still image, not a video"));
+    try {
+      const reply = await invokePipelineExecuteRoute([
+        { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+        {
+          type: "field",
+          fieldname: "pipeline",
+          value: JSON.stringify({
+            steps: [{ toolId: "trim-video", settings: { startS: 0, endS: 1 } }],
+          }),
+        },
+      ]);
+
+      expect(reply.statusCode).toBe(400);
+      expect(reply.payload).toEqual({
+        error: "Step 1 (trim-video): File is a still image, not a video",
+      });
+      expect(putObjectMock).not.toHaveBeenCalled();
+      expect(flowAddMock).not.toHaveBeenCalled();
+    } finally {
+      prepare.mockRestore();
+    }
+  });
+
+  it("keeps the later-step failure shape unchanged", async () => {
+    vi.clearAllMocks();
+    waitForJobMock.mockResolvedValueOnce({
+      outputRefs: [],
+      filename: "photo.png",
+      contentType: "",
+      originalSize: 9,
+      processedSize: 0,
+      resultPayload: {
+        error: "Step 2: Could not determine video duration",
+        stepsCompleted: 1,
+        steps: [{ step: 1, toolId: imageToolId, size: 9 }],
+      },
+    });
+
+    const reply = await invokePipelineExecuteRoute([
+      { type: "file", filename: "photo.png", content: Buffer.from("png-bytes") },
+      {
+        type: "field",
+        fieldname: "pipeline",
+        value: JSON.stringify({
+          steps: [
+            { toolId: imageToolId, settings: {} },
+            { toolId: imageToolId, settings: {} },
+          ],
+        }),
+      },
+    ]);
+
+    expect(reply.statusCode).toBe(422);
+    expect(reply.payload).toEqual({
+      error: "Step 2: Could not determine video duration",
+      completedSteps: [{ step: 1, toolId: imageToolId, size: 9 }],
+    });
   });
 });

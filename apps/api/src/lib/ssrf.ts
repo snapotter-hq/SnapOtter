@@ -121,7 +121,6 @@ export async function validateFetchUrl(url: string): Promise<{ resolvedIp: strin
 export const MAX_REDIRECTS = 5;
 export const FETCH_TIMEOUT_MS = 30_000;
 export const MAX_URL_FETCH_SIZE = 50 * 1024 * 1024;
-export const MAX_URLS_PER_REQUEST = 50;
 export const URL_FETCH_CONCURRENCY = 4;
 
 export interface SafeFetchOptions {

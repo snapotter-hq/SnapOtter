@@ -5,10 +5,11 @@ import {
   type TranslationKeys,
 } from "@snapotter/shared";
 import { Check, CheckCircle2, ChevronDown, ChevronRight, Copy, Download, Info } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useTimeouts } from "@/hooks/use-timeouts";
 import { track } from "@/lib/analytics";
@@ -16,6 +17,7 @@ import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { format } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import { failedFrameMessage, type ProgressFrame } from "@/lib/progress-frames";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { useRunProgress } from "@/lib/run-progress";
@@ -132,75 +134,82 @@ export function ocrOneFile(
       }, OCR_ASYNC_STALL_TIMEOUT_MS);
     };
 
-    try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${clientJobId}/progress`));
-    } catch {
-      rejectOnce(new Error(messages.networkError ?? "Unable to subscribe to OCR progress"));
-      return;
-    }
-    es.onmessage = (event) => {
-      if (settled) return;
-      // Only an unparseable frame is ignorable. A throw past the parse is our
-      // own handling failing, and it must end the run (#1287).
-      let data: ProgressFrame;
+    let streamUrl = `/api/v1/jobs/${clientJobId}/progress`;
+    const connect = (): boolean => {
+      es?.close();
       try {
-        data = resolveServerUrls(JSON.parse(event.data));
+        es = new EventSource(jobProgressUrl(clientJobId, streamUrl));
       } catch {
-        return;
+        es = null;
+        rejectOnce(new Error(messages.networkError ?? "Unable to subscribe to OCR progress"));
+        return false;
       }
-      try {
-        if (data.type === "heartbeat") {
-          if (asyncMode) armStallTimer();
+      es.onmessage = (event) => {
+        if (settled) return;
+        // Only an unparseable frame is ignorable. A throw past the parse is our
+        // own handling failing, and it must end the run (#1287).
+        let data: ProgressFrame;
+        try {
+          data = resolveServerUrls(JSON.parse(event.data));
+        } catch {
           return;
         }
-        if (data.type !== "single") return;
-        watchdog?.onUploadLoad();
-        armStallTimer();
-        if (data.phase === "complete" && data.result) {
-          resolveOnce({
-            text: typeof data.result.text === "string" ? data.result.text : "",
-            savedFileId:
-              typeof data.result.savedFileId === "string" ? data.result.savedFileId : undefined,
-          });
-          return;
-        }
-        if (data.phase === "failed") {
-          rejectOnce(
-            new Error(
-              failedFrameMessage(
-                data,
-                messages.processingFailed ?? (messages.t ?? en).errors.processingFailedNoDetail,
-                (messages.t ?? en).errors.canceled,
-              ),
-            ),
-          );
-          return;
-        }
-        abandonedJob.onAccepted();
-        if (typeof data.percent === "number") {
-          callbacks.onProcessingProgress(data.percent, data.stage ?? "");
-        }
-      } catch (err) {
-        if (!settled) {
-          abandonedJob.cancelOnStall();
-          try {
+        try {
+          if (data.type === "heartbeat") {
+            if (asyncMode) armStallTimer();
+            return;
+          }
+          if (data.type !== "single") return;
+          watchdog?.onUploadLoad();
+          armStallTimer();
+          if (data.phase === "complete" && data.result) {
+            resolveOnce({
+              text: typeof data.result.text === "string" ? data.result.text : "",
+              savedFileId:
+                typeof data.result.savedFileId === "string" ? data.result.savedFileId : undefined,
+            });
+            return;
+          }
+          if (data.phase === "failed") {
             rejectOnce(
               new Error(
-                messages.t
-                  ? messages.t.errors.jobTrackingFailed
-                  : (messages.processingFailed ?? en.errors.jobTrackingFailed),
+                failedFrameMessage(
+                  data,
+                  messages.processingFailed ?? (messages.t ?? en).errors.processingFailedNoDetail,
+                  (messages.t ?? en).errors.canceled,
+                ),
               ),
             );
-          } finally {
-            xhr.abort();
+            return;
           }
+          abandonedJob.onAccepted();
+          if (typeof data.percent === "number") {
+            callbacks.onProcessingProgress(data.percent, data.stage ?? "");
+          }
+        } catch (err) {
+          if (!settled) {
+            abandonedJob.cancelOnStall();
+            try {
+              rejectOnce(
+                new Error(
+                  messages.t
+                    ? messages.t.errors.jobTrackingFailed
+                    : (messages.processingFailed ?? en.errors.jobTrackingFailed),
+                ),
+              );
+            } finally {
+              xhr.abort();
+            }
+          }
+          throw err;
         }
-        throw err;
-      }
+      };
+      // EventSource reconnects automatically. The progress endpoint replays the
+      // terminal frame, so transient network loss must not discard a queued OCR.
+      es.onerror = () => {};
+      return true;
     };
-    // EventSource reconnects automatically. The progress endpoint replays the
-    // terminal frame, so transient network loss must not discard a queued OCR.
-    es.onerror = () => {};
+    if (!connect()) return;
 
     const formData = new FormData();
     formData.append("file", file);
@@ -236,6 +245,11 @@ export function ocrOneFile(
         asyncMode = true;
         abandonedJob.onAccepted();
         if (settled) return;
+        const progressUrl = progressUrlFromResponseText(xhr.responseText);
+        if (progressUrl && progressUrl !== streamUrl) {
+          streamUrl = progressUrl;
+          if (!connect()) return;
+        }
         armStallTimer();
         return;
       }
@@ -379,6 +393,23 @@ export function OcrSettings() {
   const [enhanceManuallySet, setEnhanceManuallySet] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
 
+  const presetSettings = useMemo(
+    () => ({ quality, language, enhance }),
+    [quality, language, enhance],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.quality === "string") setQuality(next.quality as OcrQuality);
+      if (typeof next.language === "string") setLanguage(next.language);
+      if (next.enhance != null) {
+        setEnhanceManuallySet(true);
+        setEnhance(Boolean(next.enhance));
+      }
+    },
+    [setQuality],
+  );
+  useToolPresetBridge("ocr", presetSettings, applyPreset);
+
   // Shared across a bare panel unmount so closing the mobile settings sheet or
   // crossing the 768px breakpoint keeps the extracted text and library save
   // confirmation visible (#2889).
@@ -388,6 +419,7 @@ export function OcrSettings() {
     getOcrResultSnapshot,
   );
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const later = useTimeouts();
 
   useEffect(() => {
@@ -746,6 +778,7 @@ export function OcrSettings() {
         useFileStore.getState().markClaimedById(entryId, expectedUrl);
       }
       setCopyStatus(ok ? "copied" : "failed");
+      bumpCopyNonce();
       later(() => setCopyStatus(null), 2000, "copyStatus");
     }
   };
@@ -900,7 +933,7 @@ export function OcrSettings() {
                     ? t.common.copyFailed
                     : t.common.copy}
               </button>
-              <CopyFeedback status={copyStatus} />
+              <CopyFeedback status={copyStatus} nonce={copyNonce} />
             </div>
           </div>
           {text.length > 0 ? (

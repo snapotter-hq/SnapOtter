@@ -68,4 +68,22 @@ test.describe("docs homepage (Two Doors)", () => {
     await page.getByRole("link", { name: "Guide" }).first().click();
     await expect(page.getByRole("heading", { name: "Getting Started" })).toBeVisible();
   });
+
+  test("sponsors slot renders on docs homepage in English and localized pages", async ({
+    page,
+  }) => {
+    const sponsors = page.locator("#sponsors");
+    await expect(sponsors).toBeVisible();
+    await expect(sponsors.getByRole("heading", { level: 2, name: "Sponsors" })).toBeVisible();
+    const sponsorLink = sponsors.locator('a[href="https://github.com/sponsors/snapotter-hq"]');
+    await expect(sponsorLink).toBeVisible();
+    await expect(sponsorLink).toHaveAttribute("target", "_blank");
+    await expect(sponsorLink).toHaveAttribute("rel", /noopener/);
+
+    await page.goto("/de/");
+    await waitForHydration(page);
+    await expect(
+      page.locator("#sponsors").getByRole("heading", { level: 2, name: "Sponsoren" }),
+    ).toBeVisible();
+  });
 });

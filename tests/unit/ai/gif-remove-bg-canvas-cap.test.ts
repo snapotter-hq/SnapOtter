@@ -160,7 +160,7 @@ print("OK")
     // them so the run needs nothing but Pillow.
     const res = runPython(`${PRELUDE}${MAKE_GIFS}
 import json, types
-gpu = types.ModuleType("gpu"); gpu.onnx_providers = lambda: ([], "cpu")
+gpu = types.ModuleType("gpu"); gpu.onnx_providers = lambda: ([], "cpu"); gpu.record_execution_device = lambda _device: None
 mp = types.ModuleType("model_paths"); mp.ensure_rembg_model_home = lambda: None
 rb = types.ModuleType("remove_bg"); rb.ALLOWED_MODELS = {"u2net"}
 sys.modules.update({"gpu": gpu, "model_paths": mp, "remove_bg": rb})

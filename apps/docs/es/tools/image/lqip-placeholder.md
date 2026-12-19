@@ -1,6 +1,6 @@
 ---
 description: "Genera un marcador de posición de imagen de baja calidad diminuto con URI de datos en base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 91cc8380aa64
 ---
@@ -19,7 +19,7 @@ Acepta datos de formulario multipart con un archivo de imagen y un campo JSON `s
 
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | `16` | Ancho objetivo en píxeles (4-64) |
+| width | integer | No | `16` | Ancho objetivo en píxeles (4-16383). La salida también está limitada por el límite de píxeles de salida. |
 | blur | number | No | `2` | Radio de difuminado para la estrategia de difuminado (0-20) |
 | strategy | string | No | `"blur"` | Estrategia del marcador de posición: `blur`, `pixelate` o `solid` |
 | format | string | No | `"webp"` | Formato de salida: `webp`, `png` o `jpeg` |

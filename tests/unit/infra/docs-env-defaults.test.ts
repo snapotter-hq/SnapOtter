@@ -8,6 +8,7 @@ import {
   MAX_CPU_UPSCALE_OUTPUT_MP,
 } from "../../../packages/ai/src/upscaling.js";
 import { HW_ACCEL_FAMILIES } from "../../../packages/media-engine/src/encoders.js";
+import { dockerfileEnv, zodSchema } from "../../helpers/env-defaults.js";
 
 /**
  * The guide's env-var tables are promises, and they drifted quietly. AUTH_ENABLED
@@ -24,65 +25,6 @@ const ROOT = path.resolve(__dirname, "../../..");
 // Both pages carry an env-var table with the same shape. deployment.md kept
 // TRUST_PROXY=true in three places after the default moved to a trust list.
 const DOCS = ["apps/docs/guide/configuration.md", "apps/docs/guide/deployment.md"];
-
-interface Declared {
-  default?: string;
-  /** Set when a `.default(...)` exists but its value could not be read. */
-  unresolvedDefault?: string;
-  enum?: string[];
-}
-
-/**
- * Every `NAME: z...` entry in the env schema, with its default and enum members.
- * A default can be a literal or an imported const (TRUST_PROXY holds its own in
- * lib/trust-proxy.ts), so named constants are resolved rather than skipped.
- */
-function zodSchema(): Map<string, Declared> {
-  const src = readFileSync(path.join(ROOT, "apps/api/src/lib/env.ts"), "utf8");
-  const libSrc = globSync("apps/api/src/lib/*.ts", { cwd: ROOT })
-    .map((f) => readFileSync(path.join(ROOT, f), "utf8"))
-    .join("\n");
-  const starts = [...src.matchAll(/^ {4}([A-Z][A-Z0-9_]*):\s*z\b/gm)];
-  const out = new Map<string, Declared>();
-  starts.forEach((match, i) => {
-    const from = match.index ?? 0;
-    const to = i + 1 < starts.length ? (starts[i + 1].index ?? src.length) : src.length;
-    const chunk = src.slice(from, to);
-    const def = chunk.match(/\.default\(\s*("([^"]*)"|[\d_]+|[A-Z][A-Z0-9_]*)\s*\)/);
-    const members = chunk.match(/\.enum\(\[([^\]]*)\]\)/);
-    let value: string | undefined;
-    if (def) {
-      if (def[2] !== undefined) value = def[2];
-      else if (/^[\d_]+$/.test(def[1])) value = def[1].replace(/_/g, "");
-      else value = libSrc.match(new RegExp(`export const ${def[1]} = "([^"]*)"`))?.[1];
-    }
-    out.set(match[1], {
-      default: value,
-      unresolvedDefault: def !== null && value === undefined ? def[1] : undefined,
-      enum: members ? [...members[1].matchAll(/"([^"]*)"/g)].map((m) => m[1]) : undefined,
-    });
-  });
-  return out;
-}
-
-/** Values baked into the shipped image, which override the schema defaults. */
-function dockerfileEnv(): Map<string, string> {
-  const lines = readFileSync(path.join(ROOT, "docker/Dockerfile"), "utf8").split("\n");
-  const out = new Map<string, string>();
-  let inEnv = false;
-  for (const raw of lines) {
-    const line = raw.trim();
-    if (line.startsWith("ENV ")) inEnv = true;
-    else if (!inEnv) continue;
-    // Docker drops comment lines inside a continued instruction, so the ENV
-    // block carries on past one. Stopping here hid LOGIN_ATTEMPT_LIMIT=30.
-    if (line.startsWith("#")) continue;
-    const assign = line.replace(/^ENV\s+/, "").match(/^([A-Z][A-Z0-9_]*)=(.*?)\s*\\?$/);
-    if (assign) out.set(assign[1], assign[2].replace(/^["']|["']$/g, ""));
-    if (!raw.trimEnd().endsWith("\\")) inEnv = false;
-  }
-  return out;
-}
 
 function readAll(patterns: string[]): string {
   return patterns
@@ -113,14 +55,15 @@ const PYTHON_SRC = globSync("packages/ai/python/**/*.py", {
   .join("\n");
 
 /**
- * Declared is not the same as wired. MAX_SPLIT_GRID sat in the schema and in the
- * docs for releases while the split tool used a hardcoded 100, so a reader could
- * set it and nothing happened.
+ * Declared is not the same as wired. MAX_SPLIT_GRID once sat in the schema and
+ * in the docs for releases while the split tool used a hardcoded 100, so a
+ * reader could set it and nothing happened.
  */
 function isRead(name: string): boolean {
-  // doc-engine reads its binary overrides through resolveBin("QPDF_PATH", ...).
+  // doc-engine reads its binary overrides through resolveBin("QPDF_PATH", ...),
+  // and the remote AI client parses an injectable rawEnv (packages/ai/src/remote-client.ts).
   const inApp = new RegExp(
-    `\\b(?:env|config)\\.${name}\\b|process\\.env\\.${name}\\b|resolveBin\\(\\s*"${name}"`,
+    `\\b(?:env|config|rawEnv)\\.${name}\\b|process\\.env\\.${name}\\b|resolveBin\\(\\s*"${name}"`,
   );
   return (
     inApp.test(APP_SRC) ||
@@ -165,8 +108,8 @@ function valueTokens(cell: string): string[] {
     .filter((t) => !/^[A-Z][A-Z0-9_*]*$/.test(t) && !/[/.:]/.test(t));
 }
 
-const SCHEMA = zodSchema();
-const IMAGE = dockerfileEnv();
+const SCHEMA = zodSchema(ROOT);
+const IMAGE = dockerfileEnv(ROOT);
 const ROWS = documentedRows();
 
 describe("guide env-var tables", () => {
@@ -175,7 +118,10 @@ describe("guide env-var tables", () => {
     expect(SCHEMA.size).toBeGreaterThan(80);
     expect(IMAGE.size).toBeGreaterThan(20);
     expect(ROWS.length).toBeGreaterThan(50);
-    expect(SCHEMA.get("AUTH_ENABLED")).toEqual({ default: "true", enum: ["true", "false"] });
+    expect(SCHEMA.get("AUTH_ENABLED")).toEqual({
+      default: "true",
+      enum: ["true", "false", "optional", "sso"],
+    });
     expect(APP_SRC.length).toBeGreaterThan(1_000_000);
   });
 
@@ -325,9 +271,30 @@ const OFF_THE_REFERENCE_PAGES = new Map([
   ["INSTALL_MAX_MS", "AI bundle installer watchdog"],
   ["GDPR_EXPORT_TIMEOUT_MS", "internal deadline for the data export job"],
   ["SNAPOTTER_INSTANCE_ID", "for provisioning tools, set before first boot"],
-  ["MAX_SPLIT_GRID", "nothing reads it; see the isRead note above"],
   ["SNAPOTTER_DESKTOP", "set by the desktop app's launcher, never by an admin"],
   ["SNAPOTTER_DESKTOP_TOKEN", "per-launch secret the desktop app's launcher passes"],
+  // Documented in .env.example and the system job header. A Configuration guide
+  // row would make every localized copy stale until the next docs translation
+  // batch, which this library-maintenance change does not need.
+  [
+    "LIBRARY_ORPHAN_SWEEP_GRACE_HOURS",
+    "library orphan sweep grace period; documented in .env.example",
+  ],
+  ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
+  ["AI_REQUIRE_GPU", "opt-in strict GPU mode for the AI sidecar; documented in .env.example"],
+  ["WEBDAV_SOURCE_URL", "remote input WebDAV base URL; documented in .env.example"],
+  ["WEBDAV_SOURCE_USERNAME", "remote input WebDAV username; documented in .env.example"],
+  ["WEBDAV_SOURCE_PASSWORD", "remote input WebDAV password; documented in .env.example"],
+  ["WEBDAV_SOURCE_NAME", "remote input WebDAV display label; documented in .env.example"],
+  ["S3_SOURCE_BUCKET", "remote input S3 bucket; documented in .env.example"],
+  ["S3_SOURCE_REGION", "remote input S3 region; documented in .env.example"],
+  ["S3_SOURCE_ENDPOINT", "remote input S3 endpoint; documented in .env.example"],
+  ["S3_SOURCE_ACCESS_KEY_ID", "remote input S3 access key id; documented in .env.example"],
+  ["S3_SOURCE_SECRET_ACCESS_KEY", "remote input S3 secret access key; documented in .env.example"],
+  ["S3_SOURCE_FORCE_PATH_STYLE", "remote input S3 path-style toggle; documented in .env.example"],
+  ["S3_SOURCE_PREFIX", "remote input S3 key prefix; documented in .env.example"],
+  ["S3_SOURCE_NAME", "remote input S3 display label; documented in .env.example"],
+  ["WATCH_FOLDERS_ROOT", "watch-folder root for scheduled pipelines; documented in .env.example"],
 ]);
 
 describe("schema coverage", () => {

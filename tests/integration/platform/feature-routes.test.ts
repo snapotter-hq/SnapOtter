@@ -213,6 +213,11 @@ const craftedManifest = {
       models: [],
       targets: { "linux-amd64-cpu-py312": { minimumMemoryBytes: 4 * 1024 ** 3 } },
     },
+    "blip-image-captioning": {
+      models: [],
+      pendingPublication: true,
+      archives: {},
+    },
   },
 };
 
@@ -260,6 +265,7 @@ interface FeatureRow {
   missingDownloadBytes?: number | null;
   healthyGeneration?: string | null;
   availableQualities?: string[];
+  pendingPublication?: boolean;
 }
 
 describe("feature bundle route contracts", () => {
@@ -441,6 +447,44 @@ describe("feature bundle route contracts", () => {
   };
 
   // ── Install short-circuits ───────────────────────────────────────
+
+  it("lists pendingPublication on the pending bundle only", async () => {
+    expect((await getBundleRow("blip-image-captioning"))?.pendingPublication).toBe(true);
+    expect((await getBundleRow("face-detection"))?.pendingPublication).toBeUndefined();
+  });
+
+  it("returns 409 without queueing when installing a bundle pending publication", async () => {
+    const res = await postInstall("blip-image-captioning");
+
+    expect(res.statusCode).toBe(409);
+    expect(JSON.parse(res.body).error).toBe('Bundle "blip-image-captioning" is not published yet');
+    expect(queue.getQueuedBundleIds()).toHaveLength(0);
+    expect(hoisted.spawnMock).not.toHaveBeenCalled();
+  });
+
+  it("returns 409 without queueing when a tool requires a bundle pending publication", async () => {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/admin/tools/alt-text/features/install",
+      headers: auth(),
+    });
+
+    expect(res.statusCode).toBe(409);
+    expect(JSON.parse(res.body).error).toBe('Bundle "blip-image-captioning" is not published yet');
+    expect(queue.getQueuedBundleIds()).toHaveLength(0);
+    expect(hoisted.spawnMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the already-installed shortcut for an installed pending bundle", async () => {
+    markInstalled("blip-image-captioning", "1.0.0", []);
+
+    const res = await postInstall("blip-image-captioning");
+
+    expect(res.statusCode).toBe(409);
+    expect(JSON.parse(res.body).error).toBe('Bundle "blip-image-captioning" is already installed');
+    expect(queue.getQueuedBundleIds()).toHaveLength(0);
+    expect(hoisted.spawnMock).not.toHaveBeenCalled();
+  });
 
   it("returns 409 when the bundle is already installed and its models verify", async () => {
     mkdirSync(join(modelsDir, "fd"), { recursive: true });
@@ -679,6 +723,8 @@ describe("feature bundle route contracts", () => {
       const res = await postInstall("transcription");
 
       expect(res.statusCode).toBe(500);
+      // This spec runs its routes on a bespoke Fastify app with no production
+      // error handler, so Fastify's default body carries the message.
       expect(JSON.parse(res.body).message).toMatch(/Unable to acquire the AI install lock/);
       expect(hoisted.spawnMock).not.toHaveBeenCalled();
 

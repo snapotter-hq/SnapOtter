@@ -4,12 +4,20 @@
 // under test rewrites those two paths to scratch locations.
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SCRIPT = resolve("docker/verify-bundle-compatibility.sh");
+const HELPER = resolve("docker/bundle-archive-name.sh");
 const INSTALLER = resolve("packages/ai/python/install_feature.py");
 const FIXTURE = "snapotter-verify-fixture";
 
@@ -25,6 +33,14 @@ interface Fixture {
   /** Bundle archives to layer: id -> site-packages distributions, same shape. */
   bundles?: Record<string, Array<[string, string, Record<string, string>, boolean]>>;
   basePackages?: string[];
+  /** Python minor directory under venv/lib for the fixture's site-packages. */
+  pythonDir?: string;
+  /** A second lib/<dir>/site-packages, which leaves the venv ambiguous. */
+  extraPythonDir?: string;
+  /** Revision suffix for every fixture archive: 1 (or omitted) leaves it off. */
+  archiveRevision?: number;
+  /** Extra archives, keyed by filename without .tar.gz. */
+  extraArchives?: Record<string, Array<[string, string, Record<string, string>, boolean]>>;
 }
 
 function writeRecordedDist(
@@ -52,14 +68,20 @@ function writeRecordedDist(
 function buildFixture(opts: Fixture) {
   const dir = mkdtempSync(join(tmpdir(), "verify-bundle-compat-"));
   const venv = join(dir, "venv");
-  const sitePackages = join(venv, "lib", "python3.11", "site-packages");
+  const sitePackages = join(venv, "lib", opts.pythonDir ?? "python3.12", "site-packages");
   mkdirSync(join(venv, "bin"), { recursive: true });
   mkdirSync(sitePackages, { recursive: true });
+  if (opts.extraPythonDir) {
+    mkdirSync(join(venv, "lib", opts.extraPythonDir, "site-packages"), { recursive: true });
+  }
 
   // The script runs "${VENV}/bin/python3"; this wrapper points it at the
   // scratch site-packages so importlib.metadata sees only the fixture packages.
+  // -S keeps the host's own site-packages (dist-packages, user site) off
+  // sys.path: a real venv never sees them, and a runner whose apt packages
+  // pulled in python3-protobuf otherwise leaks a second protobuf in (#6009).
   const python = join(venv, "bin", "python3");
-  writeFileSync(python, `#!/bin/sh\nPYTHONPATH="${sitePackages}" exec python3 "$@"\n`);
+  writeFileSync(python, `#!/bin/sh\nPYTHONPATH="${sitePackages}" exec python3 -S "$@"\n`);
   chmodSync(python, 0o755);
 
   for (const [name, version] of opts.installed ?? []) {
@@ -75,10 +97,20 @@ function buildFixture(opts: Fixture) {
 
   const bundlesDir = join(dir, "bundles");
   mkdirSync(bundlesDir);
+  const revision = (opts.archiveRevision ?? 1) >= 2 ? `-r${opts.archiveRevision}` : "";
   for (const [id, dists] of Object.entries(opts.bundles ?? {})) {
     const build = join(dir, `build-${id}`);
     for (const d of dists) writeRecordedDist(join(build, "site-packages"), d);
-    execFileSync("tar", ["czf", join(bundlesDir, `${id}-amd64-gpu.tar.gz`), "-C", build, "."], {
+    execFileSync(
+      "tar",
+      ["czf", join(bundlesDir, `${id}-amd64-gpu${revision}.tar.gz`), "-C", build, "."],
+      { env: { ...process.env, COPYFILE_DISABLE: "1" } },
+    );
+  }
+  for (const [name, dists] of Object.entries(opts.extraArchives ?? {})) {
+    const build = join(dir, `build-${name}`);
+    for (const d of dists) writeRecordedDist(join(build, "site-packages"), d);
+    execFileSync("tar", ["czf", join(bundlesDir, `${name}.tar.gz`), "-C", build, "."], {
       env: { ...process.env, COPYFILE_DISABLE: "1" },
     });
   }
@@ -106,15 +138,19 @@ function buildFixture(opts: Fixture) {
   }
   writeFileSync(script, source);
   chmodSync(script, 0o755);
+  // The script sources its archive-naming helper from its own directory.
+  copyFileSync(HELPER, join(dir, "bundle-archive-name.sh"));
 
   return { dir, script };
 }
 
-function runVerify(opts: Fixture) {
+function runVerify(opts: Fixture, revision?: number, env: NodeJS.ProcessEnv = {}) {
   const { dir, script } = buildFixture(opts);
-  const result = spawnSync("bash", [script, "amd64-gpu", join(dir, "bundles")], {
+  const args = [script, "amd64-gpu", join(dir, "bundles")];
+  if (revision !== undefined) args.push(String(revision));
+  const result = spawnSync("bash", args, {
     encoding: "utf8",
-    env: { ...process.env, INSTALL_FEATURE_PY: INSTALLER },
+    env: { ...process.env, INSTALL_FEATURE_PY: INSTALLER, ...env },
   });
   return { status: result.status, output: `${result.stdout}${result.stderr}` };
 }
@@ -234,6 +270,106 @@ describe("verify-bundle-compatibility.sh exit codes", () => {
     expect(run.output).toContain(
       "No package is shipped at more than one version across the bundles",
     );
+  });
+
+  it("finds site-packages under whichever Python minor the venv was built with", () => {
+    for (const pythonDir of ["python3.11", "python3.12"]) {
+      const run = runVerify({
+        installed: [[FIXTURE, "1.0.0"]],
+        constraints: [`${FIXTURE}==1.0.0`],
+        pythonDir,
+      });
+      expect(run.status, run.output).toBe(0);
+      expect(run.output).toContain(`lib/${pythonDir}/site-packages`);
+    }
+  });
+
+  it("exits 1 when the venv has more than one site-packages to choose from", () => {
+    const run = runVerify({ extraPythonDir: "python3.11" });
+    expect(run.status).toBe(1);
+    expect(run.output).toContain("Expected exactly one");
+  });
+
+  it("layers a revision-suffixed archive (#4315)", () => {
+    const run = runVerify({
+      archiveRevision: 3,
+      bundles: {
+        "background-removal": [
+          ["protobuf", "7.36.2", { "google/protobuf/__init__.py": "# 7.36.2" }, true],
+        ],
+      },
+    });
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("Installed background-removal");
+    expect(run.output).not.toContain("SKIP background-removal");
+  });
+
+  it("exits 1 instead of guessing when a bundle/arch has two revisions", () => {
+    const dist: [string, string, Record<string, string>, boolean] = [
+      "protobuf",
+      "7.36.2",
+      { "google/protobuf/__init__.py": "# 7.36.2" },
+      true,
+    ];
+    const run = runVerify({
+      archiveRevision: 3,
+      bundles: { "background-removal": [dist] },
+      extraArchives: { "background-removal-amd64-gpu-r4": [dist] },
+    });
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain("more than one archive for background-removal (amd64-gpu)");
+  });
+
+  it("reads only the requested revision when one is given", () => {
+    const run = runVerify(
+      {
+        archiveRevision: 3,
+        bundles: {
+          "background-removal": [
+            ["protobuf", "7.36.2", { "google/protobuf/__init__.py": "# 7.36.2" }, true],
+          ],
+        },
+        extraArchives: {
+          "background-removal-amd64-gpu-r4": [
+            ["protobuf", "9.9.9", { "google/protobuf/__init__.py": "# 9.9.9" }, true],
+          ],
+        },
+        constraints: ["protobuf==7.36.2"],
+      },
+      3,
+    );
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("Installed background-removal");
+    expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
+  });
+
+  it("sees only the fixture venv, not packages the host Python has (#6009)", (ctx) => {
+    // Stand in for a runner whose system Python carries its own protobuf
+    // (Debian's python3-protobuf): a user site the host python3 would load.
+    const userBase = mkdtempSync(join(tmpdir(), "verify-bundle-host-"));
+    const env = { ...process.env, PYTHONUSERBASE: userBase };
+    const hostPython = (code: string) =>
+      execFileSync("python3", ["-c", code], { encoding: "utf8", env }).trim();
+    writeRecordedDist(hostPython("import site; print(site.getusersitepackages())"), [
+      "protobuf",
+      "4.21.12",
+      {},
+      false,
+    ]);
+    // A python3 that is itself a venv has no user site, so nothing leaks and
+    // the run below would prove nothing.
+    const hostSees = hostPython(
+      "import importlib.metadata as m; print([d.version for d in m.distributions() if d.metadata['Name'] == 'protobuf'])",
+    );
+    if (!hostSees.includes("4.21.12")) ctx.skip();
+
+    const run = runVerify(
+      { installed: [["protobuf", "7.36.2"]], constraints: ["protobuf==7.36.2"] },
+      undefined,
+      env,
+    );
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("protobuf: version(s) ['7.36.2']");
   });
 
   it("exits 1 when the manifest is missing (integrity failure)", () => {

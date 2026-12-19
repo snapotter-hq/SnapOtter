@@ -1,6 +1,6 @@
 ---
 description: "base64 データ URI を含む、極小の低品質画像プレースホルダーを生成します。"
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: cf7966b1c20b
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: cf7966b1c20b
 
 | パラメーター | 型 | 必須 | デフォルト | 説明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | いいえ | `16` | 目標の幅（ピクセル、4〜64） |
+| width | integer | いいえ | `16` | 目標の幅（ピクセル、4〜16383）。出力は出力ピクセル上限によっても制限されます。 |
 | blur | number | いいえ | `2` | ぼかし戦略のぼかし半径（0〜20） |
 | strategy | string | いいえ | `"blur"` | プレースホルダー戦略: `blur`、`pixelate`、または `solid` |
 | format | string | いいえ | `"webp"` | 出力形式: `webp`、`png`、または `jpeg` |

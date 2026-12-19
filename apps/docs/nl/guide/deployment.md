@@ -1,8 +1,8 @@
 ---
 description: "Implementeer SnapOtter in productie met Docker. Hardwarevereisten, GPU-installatie en reverse proxy-configuraties voor Nginx, Traefik en Cloudflare."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: f0d8fa946332
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 179b75485b41
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Dezelfde waarde staat in `DEFAULT_PASSWORD` in `/opt/snapotter_data/.env`. Die variabele vult het account alleen bij de eerste start, dus als u het wachtwoord inmiddels in de app hebt gewijzigd, komt het bestand er niet meer mee overeen.
 
+## Beheerde PostgreSQL met Redis in de container {#managed-postgres-embedded-redis}
+
+Sommige platforms kunnen de embedded PostgreSQL niet hosten: de datamap vereist een lokaal POSIX-bestandssysteem, en een SMB- of NFS-volume faalt of beschadigt hem. Azure Container Apps is er een. Draai daar de enkele container met `DATABASE_URL` naar een beheerde PostgreSQL en laat `REDIS_URL` ongedefinieerd: de container start dan alleen Redis en de app, slaat `initdb` over en schrijft nooit `/data/postgres`.
+
 ## Hardwarevereisten {#hardware-requirements}
 
 Deze cijfers komen uit benchmarks op uiteenlopende systemen, van een moderne amd64-werkstation met een NVIDIA RTX 4070 tot een Raspberry Pi. Op elk systeem is de hele toolcatalogus gedraaid en zijn de Docker-resourcelimieten doorlopen om de werkelijke ondergrens te vinden.
@@ -272,10 +280,12 @@ Draait u aan de kleine kant van deze niveaus (een Pi, een oude laptop, een VPS m
 | Niveau | Toepassing | CPU | RAM | GPU | Opslag |
 |------|----------|-----|-----|-----|---------|
 | Minimaal | Niet-AI-tools (afbeelding, bestanden, lichte PDF) plus ingebouwde Fast OCR en gezichtsdetectie; één gebruiker; kleine batches | 2 cores | 2 GB | Geen | ~7 GB |
-| Aanbevolen | Alle vijf de modaliteiten, incl. video, PDF en standaard AI-bundels op CPU; batches; enkele gebruikers | 4 cores | 4 GB (8 GB voor HQ-inpainting) | Geen | ~25 GB |
+| Aanbevolen | Alle vijf de modaliteiten, incl. video, PDF en standaard AI-bundels op CPU; batches; enkele gebruikers | 4 cores | 4 GB (8 GB voor HQ-inpainting) | Geen | ~27 GB |
 | Volledig | Alles op snelheid, incl. GPU-AI; grote batches; veel gebruikers | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortabel) | ~35 GB |
 
 **Architectuur: alleen 64-bit** (`linux/amd64` of `linux/arm64`). SnapOtter draait native op Intel/AMD-servers, Apple Silicon-Macs en 64-bit ARM-borden, waaronder de **Raspberry Pi 4 en 5** (4-8 GB). Het draait **niet** op 32-bit ARM (`armv7`/`armhf`), want daarvoor wordt geen image gebouwd, en ook niet op borden van de 512 MB-klasse zoals de Pi Zero, die onder de geheugenondergrens vallen (zie hieronder).
+
+Sinds 2.4.0 draait de `linux/arm64`-image op Ubuntu 24.04 met Python 3.12, net als `linux/amd64`. Als je op arm64 AI-functies had geïnstalleerd, installeer ze dan na het upgraden opnieuw via **Instellingen → AI-functies**. De app waarschuwt je wanneer een functie dat nodig heeft.
 
 ### Minimaal (afbeeldings-, bestands- en lichte PDF-tools; geen AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Sommige tools hangen van meer dan één gedeelde bundel af. Pasfoto heeft bijvoo
 
 Opslag en CPU-geheugenondergrens van optionele AI-pakketten (SnapOtter controleert het beschikbare geheugen voordat het naar de Python-sidecar stuurt en weigert uitvoeringen onder de ondergrens voor vrij geheugen van de bundel onmiddellijk):
 
-| Bundel | Schijfgrootte | CPU-geheugenondergrens |
+| Bundel | Downloadgrootte | CPU-geheugenondergrens |
 |---|---|---|
-| Gezichtsdetectie | 200-300 MB | 2 GB host-RAM (~0,5 GB vrij) |
-| Transcriptie | ~600 MB | 4 GB host-RAM (~2 GB vrij) |
+| Gezichtsdetectie | 30-60 MB | 2 GB host-RAM (~0,5 GB vrij) |
+| Transcriptie | 800-900 MB | 4 GB host-RAM (~2 GB vrij) |
 | Objectwisser + Inkleuren | 1-2 GB | 4 GB host-RAM (~2 GB vrij) |
 | Nauwkeurige OCR (`balanced`/`best`) | ~208-234 MiB download / ~409-488 MiB geïnstalleerd | 4 GiB geconfigureerd effectief geheugen (`fast` draait op 2 GB) |
 | Achtergrondverwijdering | 4-5 GB | 4 GB host-RAM (~2,5 GB vrij) |
 | Upscaling + Gezichtsverbetering + Ruisverwijdering | 5-6 GB | 4 GB host-RAM (~2,5 GB vrij) |
 | Fotorestauratie | 4-5 GB | 4 GB host-RAM (~3 GB vrij) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Hoogwaardige inpainting (`inpaint-hq`) | 5-7 GB | 8 GB host-RAM (~6 GB vrij) |
-| **Alle bundels** | **~25 GB geïnstalleerd** | **4 GB (8 GB met `inpaint-hq`)** |
+| **Alle bundels** | **~27 GB geïnstalleerd** | **4 GB (8 GB met `inpaint-hq`)** |
 
 Fast OCR is via Tesseract in de image ingebouwd, voegt ongeveer 25 MiB toe en heeft het optionele OCR-pakket en de bijbehorende geheugenvereiste van 4 GiB niet nodig. Fast ondersteunt `auto`, `en`, `de`, `es`, `fr`, `zh` en `ja`, maar niet Koreaans (`ko`) of Arabisch (`ar`). Beide gebruiken `balanced` of `best` en vereisen dus het nauwkeurige pakket. Het nauwkeurige pakket is beschikbaar in de officiële Linux amd64- en arm64-containers en draait ONNX Runtime op CPU. NVIDIA-hosts gebruiken dezelfde CPU-OCR-runtime, dus OCR is niet afhankelijk van de CUDA-versie of GPU-architectuur. De nauwkeurige runtime vereist minstens 4 GiB effectief geheugen: de geconfigureerde cgroup-limiet van de container, anders het hostgeheugen. SnapOtter weigert systemen onder dat ondertekende compatibiliteitsminimum voordat het pakket wordt gedownload. Installatie van het nauwkeurige pakket wordt ook geweigerd op bare-metal/vooraf gebouwde archieven waarvan de libc en Python-ABI niet kunnen worden gegarandeerd. Op die niet-ondersteunde hosts geven Koreaanse en Arabische OCR een expliciete incompatibiliteitsfout en vallen ze nooit stilzwijgend terug op Fast. Een expliciet Fast-verzoek voor Koreaans geeft `FEATURE_INCOMPATIBLE` terug met de reden `fast-korean-unsupported` voordat de taak in de wachtrij wordt geplaatst.
 
@@ -423,6 +434,10 @@ Zie de [volledige formatenlijst](/nl/guide/supported-formats) voor details over 
 
 Wijzig AI-bundels alleen als er één replica draait. Een bundel installeren, offline importeren of de AI-omgeving resetten herschrijft de gedeelde Python-omgeving in `/data/ai/venv`. Een installatie wacht op AI-taken van de eigen replica en elk van deze acties herstart daarna de sidecar van die replica, maar geen ervan ziet AI-taken op de andere replica's. Hun sidecars houden torch en ONNX Runtime geladen vanuit die map terwijl die wordt herschreven en kunnen midden in een taak crashen. Schaal de deployment terug naar één replica (of stop de andere), voer de wijziging door en schaal daarna weer op.
 
+### AI-bundels na een image-upgrade {#ai-bundles-after-an-image-upgrade}
+
+AI-bundels staan in de Python-omgeving onder `/data/ai/venv`, die de container bij de eerste start uit de image vult. Als een update de basis-Pythonpakketten van de image wijzigt, komt de stempel `/opt/venv/.venv-version` (een hash van de interpreterversie en `pip freeze`) niet meer overeen met de kopie op het volume. Bij de volgende start bouwt SnapOtter `/data/ai/venv` opnieuw op uit de image en zet `/data/ai/installed.json` terug, zodat geïnstalleerde bundels niet meer werken tot je ze opnieuw installeert via **Instellingen → AI-functies**. Als er bundels waren geïnstalleerd, toont het containerlog `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, wat bij zulke releases normaal is en geen storing. Modellen onder `/data/ai/models` blijven bewaard, en alleen een update die de stempel verplaatst veroorzaakt dit, dus de meeste upgrades laten je bundels staan.
+
 ## Volumes {#volumes}
 
 | Mount / Volume | Doel | Vereist? |
@@ -431,6 +446,8 @@ Wijzig AI-bundels alleen als er één replica draait. Een bundel installeren, of
 | `/tmp/workspace` (app) | Tijdelijke verwerkingsbestanden en taakuitvoer (automatisch opgeschoond). Niet opgeslagen onder `/data`, dus resultaten gaan verloren wanneer de container wordt vervangen, tenzij deze map is gekoppeld | Aanbevolen |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL-datamap (gebruikers, instellingen, pipelines, taken) | **Ja** - gegevensverlies zonder |
 | `SnapOtter-redisdata` (redis) | Redis append-only-bestand voor duurzame taakwachtrijen | Aanbevolen |
+
+Als je de AI-status apart bewaart in plaats van heel `/data` te koppelen, koppel dan `/data/ai` als geheel in plaats van `/data/ai/venv` en naastliggende mappen afzonderlijk te koppelen.
 
 ### Taakuitvoer bewaren met `docker run` {#keeping-job-output}
 
@@ -779,6 +796,8 @@ SnapOtter bevat anonieme productanalyse (gebruikspatronen van tools, foutrapport
 ### Analytics uitschakelen {#disabling-analytics}
 
 De runtime-opt-out is een beheerdersschakelaar met één klik. Open Instellingen > Systeem > Privacy en schakel Anonieme productanalyse uit. Het stopt direct voor de hele instantie, zonder rebuild.
+
+Wilt u een nieuwe instantie starten met analytics al uitgeschakeld, stel dan vóór de eerste start [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/nl/guide/configuration#env-snapotter-analytics-default) in op de app-service. Dit bepaalt alleen de beginwaarde, dus een beheerder kan analytics later alsnog inschakelen.
 
 Voor een image die nooit analytics kan versturen, stelt u de hard-off tijdens het bouwen in door de repository te klonen en opnieuw te bouwen:
 

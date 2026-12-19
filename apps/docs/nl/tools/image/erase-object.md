@@ -1,8 +1,9 @@
 ---
 description: "Verwijder ongewenste objecten uit afbeeldingen met AI-inpainting (LaMa), gestuurd door een masker van het te wissen gebied."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 17e88f9db53f
+i18n_output_hash: 21193bd47256
+i18n_hash_version: 2
 ---
 
 # Objectgum {#object-eraser}
@@ -25,6 +26,7 @@ Verwijder ongewenste objecten uit afbeeldingen met AI-inpainting (LaMa-model). A
 | mask | file | Ja | - | Maskerafbeelding (wit = te wissen gebied, zwart = behouden). Moet worden geüpload met veldnaam `mask` |
 | format | string | Nee | `"auto"` | Uitvoerformaat: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Nee | `95` | Uitvoerkwaliteit (1-100) |
+| qualityMode | string | Nee | `"fast"` | `fast` gebruikt LaMa. `hq` gebruikt Stable Diffusion 1.5-inpainting en vereist de `inpaint-hq`-bundel (5-7 GB) |
 
 ## Voorbeeldverzoek {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Vereist dat de modelbundel `object-eraser-colorize` is geïnstalleerd (1-2 GB).
 - Het masker moet dezelfde afmetingen hebben als de bronafbeelding. Witte pixels geven te wissen gebieden aan; de AI vult ze op met plausibele inhoud.
-- Gebruikt LaMa (Large Mask Inpainting) voor objectverwijdering van hoge kwaliteit.
+- Gebruikt standaard LaMa (Large Mask Inpainting).
+- `qualityMode=hq` vult het gemaskeerde gebied eerst op basis van de omgeving en verfijnt het daarna met Stable Diffusion 1.5-inpainting. Zonder de `inpaint-hq`-bundel antwoordt het met `409` en `code: "FEATURE_NOT_INSTALLED"`. Op een CPU-host waarvan de geheugenlimiet het model niet kan bevatten, antwoordt het met `422` voordat het draait. De modelinstellingen zijn de [`SD15_INPAINT_*`](/nl/guide/configuration#env-sd15-inpaint-dir)-variabelen.
 - Voor uitvoerformaten die niet in de browser kunnen worden bekeken, wordt naast de hoofduitvoer een WebP-voorbeeld gegenereerd.
 - Ondersteunt de invoerformaten HEIC/HEIF, RAW, TGA, PSD, EXR en HDR via automatische decodering.

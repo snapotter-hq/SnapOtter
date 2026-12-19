@@ -1,8 +1,9 @@
 ---
 description: "SnapOtter 支持的 21 种语言，以及如何使用受 TypeScript 强制约束的 i18n 系统创建或改进翻译。"
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: b82813334f15
+i18n_output_hash: 0649707ef0d5
+i18n_hash_version: 2
 ---
 
 # 翻译指南 {#translation-guide}
@@ -202,7 +203,7 @@ DEFAULT_LOCALE: "de"  # German as the default for all new users
    - 网站 UI 字符串：`apps/landing/src/i18n/<locale>.json`
    - 文档页面：`apps/docs/<locale>/**.md`
    - API 参考：`apps/api/src/openapi.<locale>.yaml`
-2. 编辑文本。将代码、链接、`{placeholders}` 以及任何 `⸤I18N…⸥` 标记完全原样保留；流水线的验证器会拒绝丢弃或重新排序它们的翻译。
+2. 编辑文本。将代码、链接、`{placeholders}` 以及任何 `⸤I18N…⸥` 标记原字保留，并将每个标记放在其所标注片段的旁边；流水线的验证器会拒绝被丢弃、重复、凭空编造或从旧批处理文件沿用过来的标记，而对于重新排序的标记，则会将其还原为它所携带的原始字面量。
 3. 提交 PR。编辑一个单元会将其来源从 `machine` 翻转为 `human`，因此流水线在后续运行时**绝不会覆盖它**。如果之后英语源发生变化，你的单元会被标记为 `stale` 以待审阅，而不是被悄悄替换。
 
 若要在不提交代码的情况下报告误译，请提交一个 [GitHub Issue](https://github.com/snapotter-hq/SnapOtter/issues)，附上页面 URL、语言、错误的文本以及你建议的修正。

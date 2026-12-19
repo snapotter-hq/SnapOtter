@@ -23,6 +23,7 @@ import { CollagePreview } from "@/components/tools/collage-preview";
 import { CollageSettings } from "@/components/tools/collage-settings";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { beginCollageRun, useCollageStore } from "@/stores/collage-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const png = (name: string) => new File([new ArrayBuffer(64)], name, { type: "image/png" });
 const txt = (name: string) => new File(["hello"], name, { type: "text/plain" });
@@ -49,16 +50,29 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
   beforeEach(() => {
     toastErrorSpy.mockClear();
     toastInfoSpy.mockClear();
-    URL.createObjectURL ??= () => "";
-    URL.revokeObjectURL ??= () => {};
-    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:c");
-    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    stubBlobUrls({ createObjectURL: () => "blob:c" });
     useCollageStore.getState().reset();
   });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
+
+  /**
+   * React 19 reports an error thrown in an event handler as a global error event
+   * instead of rethrowing it from fireEvent, so listen for that instead.
+   */
+  function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+    const onError = vi.fn();
+    window.addEventListener("error", onError);
+    try {
+      fire();
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+    return onError;
+  }
 
   const renderPreview = () =>
     render(
@@ -121,6 +135,19 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
     expect(toastErrorSpy).toHaveBeenCalledWith(en.dropzone.unsupportedFileType, {
       id: "intake-unsupported-file-type",
     });
+  });
+
+  it("ignores a drop with a null dataTransfer (#4205)", () => {
+    renderPreview();
+    const zone = screen.getByRole("region", { name: en.a11y.fileDropZone });
+
+    const onError = captureEventErrors(() => {
+      fireEvent.drop(zone, { dataTransfer: null });
+    });
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(useCollageStore.getState().images).toHaveLength(0);
+    expect(toastErrorSpy).not.toHaveBeenCalled();
   });
 
   it("does not show the toast when cancelling the picker or dropping an empty file list", () => {

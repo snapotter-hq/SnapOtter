@@ -22,6 +22,7 @@ import { analyticsEnabled } from "../lib/analytics-gate.js";
 import { isBinarySpawnFailure } from "../lib/binary-overrides.js";
 import { classifyError, reportError, safeFormatTag } from "../lib/error-report.js";
 import { friendlyError } from "../lib/errors.js";
+import { isFileLibraryEnabledForJobUser } from "../lib/file-library.js";
 import { logger } from "../lib/logger.js";
 import { jobDuration, jobsTotal } from "../lib/metrics.js";
 import { deletePrefix, putObject, putObjectStream } from "../lib/object-storage.js";
@@ -300,6 +301,10 @@ export async function processToolJob(
         onProgress?.(percent, stage);
       });
 
+      // Job-scoped logger: validation warns carry the BullMQ job id and tool
+      // instead of landing on the process logger (#1621).
+      const jobLog = logger.child({ jobId, toolId: data.toolId });
+
       // Check for cancellation before dispatching
       if (signal.aborted) throw new Error("Canceled");
 
@@ -308,6 +313,7 @@ export async function processToolJob(
         signal,
         scratchDir,
         report,
+        log: jobLog,
         extendDeadline: deadline.extend,
       };
 
@@ -320,6 +326,7 @@ export async function processToolJob(
       let resultFilename: string;
       let resultContentType: string;
       let resultPayload: Record<string, unknown> | undefined;
+      let resultWarnings: string[] | undefined;
       let extraOutputs:
         | Array<{ name: string; buffer?: Buffer; scratchPath?: string; contentType: string }>
         | undefined;
@@ -366,6 +373,7 @@ export async function processToolJob(
           scratchDir,
           signal,
           report,
+          log: jobLog,
         });
         handlerReturned = true;
 
@@ -384,6 +392,9 @@ export async function processToolJob(
         resultFilename = result.filename;
         resultContentType = result.contentType;
         resultPayload = result.resultPayload;
+        if (result.warnings && result.warnings.length > 0) {
+          resultWarnings = result.warnings;
+        }
 
         // Resolve extra outputs with the same buffer/scratchPath duality
         if (result.extraOutputs) {
@@ -514,7 +525,8 @@ export async function processToolJob(
       // completion-commit fault rolls back the version row and storage charge
       // with the job (#2350).
       let stagedSave: StagedAutoSave = {};
-      if (resultBuffer) {
+      const libraryEnabled = isFileLibraryEnabledForJobUser(data.userId);
+      if (resultBuffer && libraryEnabled) {
         // Re-check just before the library overwrite, the one write a cancel is
         // most costly to lose to (#2092). The save checks again up to its
         // finalize claim (#2143, #2349).
@@ -533,6 +545,11 @@ export async function processToolJob(
         if (stagedSave.finalizeClaimed) {
           finalizeClaimed = true;
         }
+      } else if (data.fileId && !libraryEnabled) {
+        logger.info(
+          { jobId, toolId: data.toolId },
+          "file library is disabled; skipping library auto-save",
+        );
       } else if (data.fileId) {
         logger.info(
           { jobId, toolId: data.toolId, bytes: resultSize },
@@ -552,6 +569,7 @@ export async function processToolJob(
         previewRef,
         ...(stagedSave.fileId && { savedFileId: stagedSave.fileId }),
         ...(stagedSave.error && { autoSaveError: stagedSave.error }),
+        ...(resultWarnings && { warnings: resultWarnings }),
         resultPayload,
       };
       const legacyResult = buildLegacyResultPayload(jobResult, jobId);

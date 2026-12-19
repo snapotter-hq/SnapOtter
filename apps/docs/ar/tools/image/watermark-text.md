@@ -1,6 +1,6 @@
 ---
 description: "إضافة علامات مائية نصية بموضع وعتامة ودوران وتبليط قابلة للتهيئة."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 73811ce50f43
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: 73811ce50f43
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
 | text | string | نعم | - | نص العلامة المائية (1 إلى 500 حرف) |
-| fontSize | number | لا | `48` | حجم الخط بالبكسل (8 إلى 1000) |
+| fontSize | number | لا | `48` | حجم الخط بالبكسل (8 إلى 16383) |
 | color | string | لا | `"#000000"` | لون النص بصيغة hex (`#RRGGBB`) |
 | opacity | number | لا | `50` | نسبة عتامة النص (0 إلى 100) |
 | position | string | لا | `"center"` | الموضع: `center`، `top-left`، `top-right`، `bottom-left`، `bottom-right`، `tiled` |

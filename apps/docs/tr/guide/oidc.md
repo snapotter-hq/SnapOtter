@@ -1,8 +1,8 @@
 ---
 description: "OpenID Connect ile Çoklu Oturum Açma kurulumu yapın. Keycloak, Authentik, Google, Microsoft Entra ID (Azure AD), Okta ve diğer OIDC sağlayıcıları için adım adım kılavuzlar."
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: d14739acc1c3
+i18n_output_hash: 8e1845442218
 ---
 
 # OIDC / Çoklu Oturum Açma {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | Oturum açma düğmesinde gösterilen görünen ad (örn. "Keycloak", "Google"). Boşsa düğmede "SSO" yazar. |
 | `OIDC_CLOCK_TOLERANCE` | `30` | Token doğrulaması için saniye cinsinden saat kayması toleransı. |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | Yeni hesaplar için kullanıcı adı olarak kullanılan ID token istem değeri. |
+| `OIDC_RP_LOGOUT` | `true` | Kullanıcı SnapOtter'dan çıktığında sağlayıcı oturumunu sonlandırır. Sağlayıcı oturumunu açık bırakmak için `false` yapın. Paylaşılan bir makinede açık bırakmak, sonraki kişinin önceki kullanıcının hesabına doğrudan girmesini sağlar. |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | Çıkıştan sonra sağlayıcının tarayıcıyı gönderdiği adres. Genellikle sağlayıcıda çıkış sonrası yönlendirme URI'si olarak kayıtlı olması gerekir. |
 | `EXTERNAL_URL` | | SnapOtter'ın erişilebilir olduğu genel URL. Doğru yönlendirme URI'sini oluşturmak için OIDC tarafından gereklidir. |
 | `COOKIE_SECRET` | otomatik oluşturulur | Oturum çerezlerini imzalamak için gizli anahtar. Birden fazla kopya çalıştırırken bunu açıkça ayarlayın. |
 
@@ -132,6 +134,14 @@ Yalnızca OIDC sağlayıcınızın e-posta adreslerini doğrulamasına güveniyo
 ### Yerel oturum açmayı devre dışı bırakma {#disabling-local-login}
 
 OIDC, yerel kullanıcı adı/parola oturum açmayı devre dışı bırakmaz. Her iki yöntem de kullanılabilir kalır. OIDC sağlayıcısı erişilemez durumdaysa, yöneticiler yine de yerel kimlik bilgileriyle oturum açabilir.
+
+## Çıkış yapma {#signing-out}
+
+SnapOtter'dan çıkmak her zaman yerel oturumu siler ve oturum çerezini temizler. Varsayılan olarak SnapOtter tarayıcıyı sağlayıcının `end_session_endpoint` adresine de gönderir, böylece kimlik sağlayıcıdaki oturum da sona erer.
+
+Bu sağlayıcı çıkışını atlamak için `OIDC_RP_LOGOUT` değerini `false` yapın. Yerel oturum yine de yok edilir. Bu, SnapOtter'dan çıkmanın sizi Microsoft, Google veya şirket portalından da çıkarmaması gereken kişisel bir makine için uygundur. Paylaşılan bir makinede veya kioskta devre dışı bırakmayın: sağlayıcı oturumu geçerli kalır, bu yüzden **SSO ile oturum aç** düğmesine tıklayan sonraki kişi kimlik bilgilerini girmeden önceki kullanıcının hesabına girer.
+
+`OIDC_POST_LOGOUT_URL`, sağlayıcının kendi oturumu sona erdikten sonra tarayıcıyı nereye göndereceğini belirler. Varsayılan değeri `${EXTERNAL_URL}/login` adresidir. Çoğu sağlayıcı yalnızca sizin onlarda kaydettiğiniz bir URI'ye yönlendirir, bu yüzden değeri ayarlamadan önce oraya ekleyin. Sağlayıcı URI'yi reddederse kendi hata sayfasını gösterir ve yerel çıkış zaten tamamlandığı için SnapOtter buna müdahale edemez.
 
 ## Kendinden imzalı sertifikalar {#self-signed-certificates}
 

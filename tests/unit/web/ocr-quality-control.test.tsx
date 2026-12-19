@@ -74,7 +74,6 @@ beforeEach(() => {
     errors: {},
     queued: [],
     installAllActive: false,
-    startTimes: {},
     installBundle: vi.fn(),
   });
 });
@@ -288,6 +287,138 @@ describe("OCR optional accurate pack control", () => {
     fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
 
     expect(screen.getByText("OCR runtime descriptor is invalid")).toBeInTheDocument();
+  });
+
+  it("names the worker and offers no download when the remote AI worker is unreachable", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unreachable",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker is unreachable; check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN",
+        }),
+      ],
+      installBundle,
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnreachable)).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.queryByText(/remote AI worker is unreachable; check/)).toBeNull();
+    expect(screen.getByTestId("can-run")).toHaveTextContent("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Fast" }));
+    expect(screen.getByTestId("quality")).toHaveTextContent("fast");
+    expect(screen.getByTestId("can-run")).toHaveTextContent("true");
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("names the rejected token and offers no download when the worker rejects AI_REMOTE_TOKEN", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-unauthorized",
+          missingDownloadBytes: 0,
+          error: "The remote AI worker rejected AI_REMOTE_TOKEN; Fast OCR remains available",
+        }),
+      ],
+      installBundle,
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.queryByText(/rejected AI_REMOTE_TOKEN; Fast/)).toBeNull();
+    expect(screen.getByTestId("can-run")).toHaveTextContent("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Fast" }));
+    expect(screen.getByTestId("quality")).toHaveTextContent("fast");
+    expect(screen.getByTestId("can-run")).toHaveTextContent("true");
+    expect(installBundle).not.toHaveBeenCalled();
+  });
+
+  it("names the rejected token ahead of a broken local runtime (#6526)", () => {
+    const installBundle = vi.fn();
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "invalid",
+          compatibilityReason: "remote-unauthorized",
+          error: "OCR runtime descriptor is invalid",
+        }),
+      ],
+      installBundle,
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(en.errors.remoteWorkerUnauthorized)).toBeInTheDocument();
+    expect(screen.queryByText("OCR runtime descriptor is invalid")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.getByTestId("can-run")).toHaveTextContent("false");
+  });
+
+  it("still offers the local pack when the worker is down and fallback allows local installs", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          compatibility: "compatible",
+          compatibilityReason: "descriptor-missing",
+          error: "The remote AI worker is unreachable; check the worker",
+        }),
+      ],
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Balanced" }));
+
+    expect(screen.getByText(/requires an additional download/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Enable OCR/ })).toBeEnabled();
+    expect(screen.queryByText(en.errors.remoteWorkerUnreachable)).toBeNull();
+  });
+
+  it("names the worker and offers no download when the worker lacks the OCR runtime", () => {
+    useFeaturesStore.setState({
+      bundles: [
+        ocrBundle({
+          status: "error",
+          compatibility: "compatible",
+          compatibilityReason: "remote-bundle-missing",
+          missingDownloadBytes: 0,
+          error:
+            "The remote AI worker has no Accurate OCR runtime and AI_REMOTE_FALLBACK=none blocks local fallback; Fast OCR remains available",
+        }),
+      ],
+    });
+
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Best" }));
+
+    expect(
+      screen.getByText(
+        format(en.errors.remoteWorkerBundleMissing, {
+          feature: en.settings.aiFeatures.importOcr,
+        }),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/requires an additional download/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Enable OCR/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Fast" })).toBeEnabled();
   });
 
   it("prefers local installError over server bundle.error and avoids duplicating bundle.error when incompatible (#3997)", () => {

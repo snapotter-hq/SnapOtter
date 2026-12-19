@@ -400,9 +400,9 @@ describe("Unsharp mask boundary parameters", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("rejects amount out of range (>1000)", async () => {
+  it("accepts amount past the old 1000 cap", async () => {
     const res = await postTool({ method: "unsharp-mask", amount: 1001 });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(200);
   });
 });
 

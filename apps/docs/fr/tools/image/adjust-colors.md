@@ -1,6 +1,6 @@
 ---
 description: "Ajuste la luminosité, le contraste, la saturation, la température, la teinte, les canaux et applique des effets de couleur."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: ef7ea26bbba7
 ---
@@ -25,7 +25,7 @@ Accepte des données de formulaire multipart contenant un fichier image et un ch
 | saturation | nombre | Non | `0` | Saturation des couleurs (-100 à 100) |
 | temperature | nombre | Non | `0` | Balance des blancs : froid/bleu à chaud/orange (-100 à 100) |
 | tint | nombre | Non | `0` | Décalage de tonalité : vert à magenta (-100 à 100) |
-| hue | nombre | Non | `0` | Rotation de teinte en degrés (-180 à 180) |
+| hue | nombre | Non | `0` | Rotation de teinte en degrés. Tout entier est accepté et ramené dans la plage -180 à 180. |
 | sharpness | nombre | Non | `0` | Force de la netteté (0 à 100) |
 | red | nombre | Non | `100` | Niveau du canal rouge (0 à 200, 100 = inchangé) |
 | green | nombre | Non | `100` | Niveau du canal vert (0 à 200, 100 = inchangé) |

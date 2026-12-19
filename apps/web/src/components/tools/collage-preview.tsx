@@ -112,7 +112,7 @@ function UploadArea() {
       e.preventDefault();
       e.stopPropagation();
       setIsDragging(false);
-      const dropped = Array.from(e.dataTransfer.files);
+      const dropped = Array.from(e.dataTransfer?.files ?? []);
       const files = dropped.filter(isImageFile);
       if (files.length > 0) {
         if (!allowCollageIntake(t.dropzone.ignoredWhileRunning)) return;

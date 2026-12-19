@@ -13,7 +13,7 @@ function formatSize(bytes: number): string {
 }
 
 export function PdfToImagePreview() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const store = usePdfToImageStore();
 
   // No file uploaded
@@ -47,14 +47,13 @@ export function PdfToImagePreview() {
         <div className="flex items-center gap-2 mb-3">
           <Loader2 className="h-4 w-4 text-primary animate-spin" />
           <p className="text-sm text-muted-foreground">
-            {plural(
-              store.selectedPages.size,
-              format(t.toolSettings["pdf-to-image"].convertingSelected, {
-                count: store.selectedPages.size,
-              }),
-              format(t.toolSettings["pdf-to-image"].convertingSelectedPlural, {
-                count: store.selectedPages.size,
-              }),
+            {format(
+              plural(
+                store.selectedPages.size,
+                t.toolSettings["pdf-to-image"].convertingSelected,
+                locale,
+              ),
+              { count: store.selectedPages.size },
             )}
           </p>
         </div>
@@ -98,14 +97,9 @@ export function PdfToImagePreview() {
       <div className="h-full w-full overflow-y-auto p-4">
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm font-medium text-foreground">
-            {plural(
-              store.results.length,
-              format(t.toolSettings["pdf-to-image"].pagesConverted, {
-                count: store.results.length,
-              }),
-              format(t.toolSettings["pdf-to-image"].pagesConvertedPlural, {
-                count: store.results.length,
-              }),
+            {format(
+              plural(store.results.length, t.toolSettings["pdf-to-image"].pagesConverted, locale),
+              { count: store.results.length },
             )}
             {totalSize > 0 && (
               <span className="text-muted-foreground font-normal ms-1">
@@ -188,16 +182,12 @@ export function PdfToImagePreview() {
       <div className="h-full w-full overflow-y-auto p-4">
         <div className="flex items-center justify-between mb-3">
           <p className="text-sm text-muted-foreground">
-            {plural(
-              store.pageCount ?? 0,
-              format(t.toolSettings["pdf-to-image"].selectedOfPages, {
+            {format(
+              plural(store.pageCount ?? 0, t.toolSettings["pdf-to-image"].selectedOfPages, locale),
+              {
                 selected: store.selectedPages.size,
                 total: store.pageCount ?? "",
-              }),
-              format(t.toolSettings["pdf-to-image"].selectedOfPagesPlural, {
-                selected: store.selectedPages.size,
-                total: store.pageCount ?? "",
-              }),
+              },
             )}
           </p>
           <div className="flex gap-2">

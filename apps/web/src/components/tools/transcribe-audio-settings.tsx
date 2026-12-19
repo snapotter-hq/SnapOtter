@@ -1,6 +1,12 @@
-import { useState } from "react";
+import {
+  DEFAULT_WHISPER_MODEL,
+  WHISPER_MODEL_SIZES,
+  type WhisperModelSize,
+} from "@snapotter/shared";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -21,14 +27,26 @@ export function TranscribeAudioSettings() {
     useToolProcessor("transcribe-audio");
 
   const [language, setLanguage] = useState("auto");
+  const [model, setModel] = useState<WhisperModelSize>(DEFAULT_WHISPER_MODEL);
   const [outputFormat, setOutputFormat] = useState("txt");
+
+  const presetSettings = useMemo(
+    () => ({ language, model, outputFormat }),
+    [language, model, outputFormat],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.language === "string") setLanguage(next.language);
+    if (typeof next.model === "string") setModel(next.model as WhisperModelSize);
+    if (typeof next.outputFormat === "string") setOutputFormat(next.outputFormat);
+  }, []);
+  useToolPresetBridge("transcribe-audio", presetSettings, applyPreset);
 
   const ts = t.toolSettings["transcribe-audio"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { language, outputFormat };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {
@@ -61,6 +79,27 @@ export function TranscribeAudioSettings() {
             </option>
           ))}
         </select>
+      </div>
+
+      {/* Model */}
+      <div>
+        <label htmlFor="ta-model" className="mb-1.5 block text-sm font-medium">
+          {ts.model}
+        </label>
+        <select
+          id="ta-model"
+          data-testid="transcribe-audio-model"
+          value={model}
+          onChange={(e) => setModel(e.target.value as WhisperModelSize)}
+          className="border-border bg-background w-full rounded-md border px-3 py-2 text-sm"
+        >
+          {WHISPER_MODEL_SIZES.map((size) => (
+            <option key={size} value={size}>
+              {size.charAt(0).toUpperCase() + size.slice(1)}
+            </option>
+          ))}
+        </select>
+        <p className="text-muted-foreground mt-1.5 text-xs">{ts.modelHelp}</p>
       </div>
 
       {/* Output Format */}

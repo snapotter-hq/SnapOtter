@@ -17,13 +17,6 @@ vi.mock("@/lib/image-preview", () => ({
   fetchDecodedPreview: vi.fn(() => Promise.resolve(null)),
   revokePreviewUrl: vi.fn(),
 }));
-vi.mock("qr-code-styling", () => ({
-  default: class FakeQRCodeStyling {
-    download = vi.fn();
-    append = vi.fn();
-    update = vi.fn();
-  },
-}));
 
 import { BarcodeGenerateSettings } from "@/components/tools/barcode-generate-settings";
 import { BarcodeReadSettings, resetBarcodeResults } from "@/components/tools/barcode-read-settings";
@@ -60,6 +53,7 @@ import { usePassportPhotoStore } from "@/stores/passport-photo-store";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 import { useQrStore } from "@/stores/qr-store";
 import { useSplitStore } from "@/stores/split-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_SRC = path.resolve(HERE, "../../../apps/web/src");
@@ -186,11 +180,7 @@ describe("tool_started funnel coverage (#1160)", () => {
     vi.stubGlobal("XMLHttpRequest", MockXhr);
     vi.stubGlobal("EventSource", FakeEventSource);
     let blobSeq = 0;
-    class MockURL extends URL {
-      static createObjectURL = vi.fn(() => `blob:fake-${++blobSeq}`);
-      static revokeObjectURL = vi.fn();
-    }
-    vi.stubGlobal("URL", MockURL);
+    stubBlobUrls({ createObjectURL: () => `blob:fake-${++blobSeq}` });
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => new Response(JSON.stringify({ downloadUrl: "/api/v1/download/j/o.png" }))),

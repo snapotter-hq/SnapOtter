@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 7e48ef36024d
+i18n_source_hash: 454cd0904629
 i18n_provenance: machine
-i18n_output_hash: 3bfc629a5fc8
+i18n_output_hash: ee4ebd6a0855
 i18n_hash_version: 2
 ---
 
@@ -69,7 +69,11 @@ i18n_hash_version: 2
 
 失败的任务会在任务本身上报告原因，而不是通过 HTTP 错误。请读取 `error.code` 和 `error.message`，它们位于 `GET /api/v1/jobs/{jobId}` 中。参见[进度跟踪](/zh-CN/api/rest#progress-tracking)。
 
-只有当失败属于输入错误或服务器故障时，失败的任务才会保留 `error.code`。其他失败只携带消息。
+当失败由 worker 产生时，失败的任务会保留 `error.code` 和 `error.httpStatus`：工具输入错误（400）、输入已消失（`INPUT_MISSING`，410）、处理超时（`PROCESSING_TIMEOUT`，422）、存储名称被拒绝（`INVALID_STORED_NAME`，400），或服务器故障（5xx）。等待该任务的路由也会返回相同的状态和 code。其他失败只携带消息，路由返回 `422 Processing failed`。
+
+::: info 升级说明
+在此更改之前，因 4xx 错误而失败的 worker 只保留消息，因此 `INPUT_MISSING`、`PROCESSING_TIMEOUT` 和 `INVALID_STORED_NAME` 都会以 `422 Processing failed` 返回，且没有 `code`。请根据 `code` 而不是状态进行判断：现在会传递作者设定的状态，以及相应的 code。
+:::
 
 | `code` | 含义 | 处理方式 |
 |--------|--------|------------|
@@ -89,6 +93,7 @@ i18n_hash_version: 2
 | `MFA_EXPIRED` | 401 | MFA 或注册质询已过期或不匹配。 | 重新开始登录。 |
 | `MFA_NOT_CONFIGURED` | 401 | 该账户没有 TOTP 密钥，因此无法校验验证码。 | 在使用验证码登录之前先注册 MFA。 |
 | `MFA_ALREADY_ENABLED` | 409 | 该账户已启用 MFA。 | 请勿再次注册。 |
+| `NO_PHOTOS_FOUND` | 400 | 页面中未检测到独立照片。 | 请降低背景阈值或照片最小尺寸，然后重试。 |
 | `NO_PENDING_ENROLLMENT` | 400 | 收到了注册确认，但没有待处理的注册。 | 请先调用注册端点。 |
 | `MFA_NOT_ENABLED` | 400 | 该操作需要开启 MFA，而此用户未开启。 | 跳过该操作，或先启用 MFA。 |
 | `MFA_DECRYPTION_FAILED` | 500 | 已存储的 TOTP 密钥无法解密。 | 需要运维人员处理。这通常意味着加密密钥已更改。请检查 `DATA_ENCRYPTION_KEY` 和 `DATA_ENCRYPTION_KEY_PREVIOUS`。 |
@@ -116,7 +121,7 @@ SAML 失败不会设置 `code`。断言失败时会重定向到登录页并附�
 
 ## SCIM {#scim-codes}
 
-SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、`status`，有时还有 `scimType`）。它们不会设置 `code`。请根据 HTTP 状态码进行分支处理。
+SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有时还有 `scimType`）。大多数故障不设置 `code`；许可拒绝会添加 `ENTERPRISE_REQUIRED`。请根据 HTTP 状态以及存在时的 `code` 进行分支。
 
 ## 团队、角色和用户 {#team-role-codes}
 
@@ -132,15 +137,34 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `LAST_ADMIN` | 用户路由为 400，GDPR 清除路由为 409 | 该更改会导致没有任何管理员，或清除了包含所有管理员的团队。 | 请先将另一位用户设为管理员。 |
 | `USER_LIMIT_REACHED` | 403 | 实例已达到其 `MAX_USERS` 上限。 | 移除一位用户，或调高 `MAX_USERS`。 |
 
+## 计划管道 {#schedule-codes}
+
+`/api/v1/schedules` 路由使用以下代码。文件夹路径相对于运维人员设置的 `WATCH_FOLDERS_ROOT`。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `WATCH_FOLDERS_DISABLED` | 409 | 服务器未设置 `WATCH_FOLDERS_ROOT`，因此无法创建、编辑或运行计划。列出和暂停仍可使用。 | 请管理员设置 `WATCH_FOLDERS_ROOT` 并重启。 |
+| `INVALID_CRON` | 400 | cron 表达式不是五个有效字段，或指定了一个永远不会出现的日期。 | 使用 `minute hour day-of-month month day-of-week`，例如 `0 2 * * *`。 |
+| `INVALID_TIMEZONE` | 400 | 时区不是 IANA 名称。 | 使用 `Europe/Berlin` 这样的名称，或 `UTC`。 |
+| `INVALID_WATCH_FOLDER` | 400 | 文件夹为空、是绝对路径、是隐藏文件夹、包含 `..`，或不是目录。 | 发送普通的相对路径，例如 `incoming`。 |
+| `WATCH_FOLDERS_OVERLAP` | 400 | 输入和输出文件夹相同，或其中一个位于另一个内部。 | 选择两个相互独立的文件夹。 |
+| `WATCH_FOLDER_ESCAPE` | 400 | 文件夹解析到了 `WATCH_FOLDERS_ROOT` 之外。 | 请把文件夹放在根目录之内。 |
+| `WATCH_FOLDER_SYMLINK` | 400 | 文件夹或 `.processed` 是符号链接。 | 请使用真实目录。 |
+| `WATCH_FOLDER_NOT_FOUND` | 400 | 文件夹不存在，且无法创建。 | 请检查路径和根目录的权限。 |
+| `WATCH_FOLDERS_UNAVAILABLE` | 503 | `WATCH_FOLDERS_ROOT` 无法创建、不存在，或不是目录。 | 请管理员修正根目录的路径和权限。 |
+| `SCHEDULE_RUNNING` | 409 | 此计划已有一次运行正在进行。 | 等待其完成后再运行。 |
+| `LIMIT_REACHED` | 400 | 该用户的计划数量已达上限。 | 删除一个不再使用的计划。 |
+
 ## 功能与 AI 功能包 {#feature-codes}
 
 需要可选 AI 功能包的工具、批处理运行和流水线会使用这些错误码。
 
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
-| `FEATURE_NOT_INSTALLED` | 501，或来自智能裁剪人脸模式的 400 | 该工具，或流水线或批处理中的某一步，需要尚未安装的功能包。响应体包含 `feature`（功能包 ID）和 `featureName`。 | 在设置中安装该功能包，然后重试。 |
+| `FEATURE_NOT_INSTALLED` | 409，或来自智能裁剪人脸模式的 400 | 该工具，或流水线或批处理中的某一步，需要尚未安装的功能包。响应体包含 `feature`（功能包 ID）和 `featureName`。 | 在设置中安装该功能包，然后重试。 |
 | `FEATURE_CPU_UNSUPPORTED` | 409 | 安装或离线导入被拒绝，因为该功能包的 x86-64 库需要 AVX，而此服务器的 CPU 不支持。没有下载或安装任何内容。响应体包含 `feature`（功能包 ID）和 `reason`（`cpu-no-avx`）。`GET /api/v1/features` 会用 `compatibility: "incompatible"` 和 `compatibilityReason: "cpu-no-avx"` 报告同一个功能包。 | 在支持 AVX 的 CPU 或 arm64 上运行 SnapOtter。其他功能包仍可安装。 |
 | `FEATURE_INSTALL_BUSY` | 409 | 取消请求被拒绝，因为安装程序正在写入共享的 AI 环境，在此时停止会破坏所有已安装的 AI 工具。 | 等待安装完成，如果不想要该功能包，再将其卸载。 |
+| `install-lock-perms` | 503 | 数据卷上的 AI 安装锁文件属于其他用户，且任何人都可访问，因此安装程序不会获取该锁。 | 由管理员调整数据卷的所有权，使 `PUID` 和 `PGID` 与应用用户一致，或删除 `<data>/ai/install.flock`，然后重试。 |
 | `FEATURE_INCOMPATIBLE` | 501，或在快速 OCR 收到无法识别的语言时为 400 | 已安装的功能无法满足所请求的质量或语言。 | 更改设置，或安装支持它的功能包。 |
 | `ENGINE_UNAVAILABLE` | 503 | 所需的引擎无法启动，或在请求通过校验后 OCR 运行时被移除。 | 请在管理员修复或重新安装该功能后重试。 |
 | `BROWSER_NOT_AVAILABLE` | 503 | 未安装 Chromium，因此 HTML 转图片无法运行。 | 请管理员安装该浏览器。 |
@@ -160,11 +184,21 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `IMAGE_TOO_LARGE` | 400 | 图片的像素数超过了解码器可接受的范围。 | 发送更小的图片。 |
 | `SVG_TOO_COMPLEX` | 400 | SVG 未能在 `JOB_TIMEOUT_FAST_S` 内完成栅格化。常见原因是对 `<use>` 重复的形状应用了滤镜，因为每个副本都会重绘一次滤镜。 | 简化滤镜或重复的形状，或请管理员调高该上限。 |
 | `RESULT_TOO_LARGE` | 400 | 这些设置会生成超出编码器或像素限制所允许的更大图片。 | 使用更小的图片，或能生成更小结果的设置。 |
+| `DPI_UNSUPPORTED_FORMAT` | 400 | 设置图片 DPI 收到了 WebP、GIF、AVIF 或 JXL 文件，而这些容器无法保存打印分辨率。 | 请先将图片转换为 PNG、JPEG 或 TIFF，再设置 DPI。 |
+| `PROCESSING_TIMEOUT` | 422 | Content-aware resize 处理此图片时超过了引擎的时间限制。 | 尝试使用更小的图片或更大的目标尺寸。 |
 | `DOCUMENT_UNREADABLE` | 400 | LibreOffice 或 pandoc 无法打开该文档。它可能已损坏、受密码保护，或实际格式与扩展名不符。 | 确认该文件能在办公软件中打开，然后重新发送。 |
 | `PDF_DAMAGED` | 400 | PDF 引擎发现文档结构已损坏。 | 先用修复 PDF 处理该文件，然后重试。 |
 | `PDF_PASSWORD_PROTECTED` | 400 | 该 PDF 已加密，此工具无法打开。 | 先用解锁 PDF 将其解锁。 |
+| `PASSWORD_REQUIRED` | 400 | Office 文件已加密，但未提供密码。 | 输入用于打开文件的密码，然后重试。 |
+| `NOT_OFFICE_PACKAGE` | 400 | 文件不是有效的 .xlsx、.docx 或 .pptx 包，或其条目已损坏。 | 确认文件能在 Office 应用中打开，保留原始扩展名后重新上传。 |
+| `OFFICE_PACKAGE_TOO_LARGE` | 400 | Office 包解压后超过 512 MB 的限制。 | 发送更小的文件，或删除嵌入的媒体后重试。 |
+| `ENCRYPTION_UNSUPPORTED` | 400 | 不支持此 Office 文件的加密方案。 | 在 Office 应用中另存为现代的 .xlsx、.docx 或 .pptx，然后重试。 |
 | `NO_AUDIO_TRACK` | 400 | 该文件没有可供音频工具使用的音频流。 | 发送包含音频的文件。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 无法读取该音频或视频：找不到数据包、找不到编解码器参数、没有 `moov` atom，或遇到无法解析的数据。 | 确认该文件能在媒体播放器中播放，或重新导出，然后重试。 |
+| `SOURCE_FPS_UNKNOWN` | 400 | 无法读取源帧率，因此无法计算倍数。 | 请改用目标帧率，或将片段以可读取的帧率重新导出。 |
+| `AUDIO_DURATION_UNKNOWN` | 400 | 无法读取音频时长，因此无法规划目标文件大小。 | 请改用比特率模式，或重新导出文件后重试。 |
+| `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 为文件大小不随比特率变化的输出格式请求了目标大小：此处 Vorbis 为 VBR，FLAC 和 WAV 为无损。 | 请选择 MP3 或 M4A 输出，或切换到比特率模式。 |
+| `AUDIO_TARGET_UNREACHABLE` | 400 | 目标小于音频在支持的最低比特率下能达到的大小。 | 请选择更大的目标，或先裁剪片段。 |
 | `ENCODED_TEXT_INVALID` | 400 | Base64 编码 / 解码收到了不是 Base64 的输入。空白字符会被忽略，标准字母表和 URL 安全字母表都可接受。 | 检查文本中是否有多余字符或结尾被截断。 |
 | `DECODED_DATA_NOT_TEXT` | 400 | 该 Base64 有效，但解码出的是二进制数据，而不是 UTF-8 文本。 | 请改用能保存为文件而不是显示文本的工具来解码。 |
 | `PAGE_OUT_OF_RANGE` | 400 | 页码范围包含 PDF 中不存在的页。 | 检查页数，并发送位于其范围内的页码范围。 |
@@ -173,11 +207,12 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `NESTING_TOO_DEEP` | 400 | JSON 或 XML 的嵌套层级超过 100 层。 | 将文档扁平化，然后再转换。 |
 | `IMAGE_UNDECODABLE` | 400 | 无法解码该图片，或无法读取其尺寸。文件可能已损坏，或使用了解码器不支持的编码。 | 用其他应用重新导出该图片，或先将其转换为 PNG 或 JPEG。 |
 | `INVALID_SETTINGS` | 400 | 某项设置超出范围或不适用于此文件：裁剪区域超出图片、缩放尺寸为零、动画中不存在的 GIF 帧、不存在的证件照规格。`error` 文本会指出具体设置。 | 修正 `error` 中指出的设置，然后重试。 |
-| `CHART_DATA_INVALID` | 400 | 图表制作器无法从文件中读取图表数据：CSV 或 JSON 无法解析、没有数值列、超过 100 行，或包含负值。`error` 文本会说明具体原因。 | 发送最多 100 行的 CSV 或 JSON，每行包含一个标签和一个大于等于零的数字。 |
+| `CHART_DATA_INVALID` | 400 | 图表制作器无法从文件中读取图表数据：CSV 或 JSON 无法解析、没有数值列、行数超过服务器的数据点上限，或包含负值。`error` 文本会说明具体原因。 | 发送行数在上限以内的 CSV 或 JSON，每行包含一个标签和一个大于等于零的数字。 |
 | `NO_FACE_DETECTED` | 400 | 证件照在图片中未检测到人脸。 | 发送光线良好、正面清晰的照片。 |
 | `TARGET_SIZE_UNREACHABLE` | 400 | 压缩或证件照的大小限制，即使缩小尺寸后也无法使文件小于所要求的大小。 | 请求更大的目标大小，或先裁剪图片。 |
 | `TOO_MANY_PAGES` | 400 | OCR 被要求处理的页数超过了单个任务可处理的上限。 | 通过页码范围选择更少的页。 |
 | `OCR_OUTPUT_TOO_LARGE` | 500 | 对多页 TIFF 做 OCR 时，各页读取的文本超过 1,000,000 字节，超出了单个结果可存储的大小。 | 将 TIFF 拆分为更小的文件，并分别运行 OCR。 |
+| `OCR_QUEUE_FAILED` | 503 | 服务器无法将 OCR 任务加入队列，通常是因为无法访问 Redis 或队列服务。 | 请稍后重试。如果问题持续，请检查 Redis 是否正在运行且可访问。 |
 | `METADATA_DAMAGED` | 400 | 编辑元数据发现图片现有的 EXIF 数据已损坏，因此无法安全地重写。 | 先用移除图片元数据清除元数据，然后再编辑。 |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 或 Markdown 转 PDF 发现了对网络上图片、样式表或字体的引用，而服务器不会获取这些资源。 | 将资源嵌入文件中（例如使用 `data:` URI），然后重试。 |
 
@@ -185,12 +220,42 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
-| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
+| `STORAGE_QUOTA_EXCEEDED` | 413 | 保存到文件或恢复已删除的文件会超出用户的存储配额。 | 删除文件，或请管理员提供更多空间。 |
 | `INVALID_STORED_NAME` | 400 | 服务器拒绝了已存储的文件名。 | 重新上传文件。 |
+
+## 远程来源 {#remote-source-codes}
+
+`/api/v1/remote-sources` 路由用于浏览管理员配置的 Nextcloud、WebDAV 或 S3 存储，并从中拉取文件。超过 `MAX_UPLOAD_SIZE_MB` 的文件会返回状态 413 的 `PAYLOAD_TOO_LARGE`。在没有 `s3_storage` 许可功能的实例上浏览 S3 来源会返回 `ENTERPRISE_REQUIRED`。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `INVALID_REMOTE_PATH` | 400 | 路径不是来源下的普通相对路径，例如包含 `..`、反斜杠或控制字符，或在应为文件夹的位置指向了文件。分页游标也可能格式不正确。 | 发送从浏览响应中取得的路径，不要修改。 |
+| `REMOTE_NOT_FOUND` | 404 | 此实例上未配置该来源，或其中不存在该文件夹或文件。 | 重新列出来源，然后再次浏览到该文件。 |
+| `REMOTE_UPSTREAM_ERROR` | 502 | 远程存储拒绝了请求、拒绝了已配置的凭据、重定向到了配置文件夹之外，或返回了服务器无法读取的列表。 | 请重试。若持续失败，由管理员检查服务器环境中的来源 URL 和凭据。 |
+| `REMOTE_UPSTREAM_TIMEOUT` | 504 | 远程存储未在规定时间内响应。 | 稍等片刻后重试。 |
+
+## 存储 {#storage-codes}
+
+当服务器无法存储上传内容或结果时，工具或上传路由返回 503。`code` 指明存储状况。503 也可能带有 `ENGINE_UNAVAILABLE`，见[功能与 AI 功能包](#feature-codes)。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `workspace-cap` | 503 | 已存储的上传内容和结果已达到 `MAX_WORKSPACE_SIZE_GB`。它们会计入上限，直到在 `FILE_MAX_AGE_HOURS` 之后过期，因此完成作业不会归还空间。 | 删除已存储的文件，或请管理员提高 `MAX_WORKSPACE_SIZE_GB`。将其设为 `0` 可取消上限。 |
+| `disk-free-floor` | 503 | 服务器磁盘的可用空间低于下限，因此会在尝试写入之前拒绝新的写入。 | 在服务器的存储卷上释放空间，然后重试。 |
+| `storage-full` | 503 | 本地写入失败，因为存储报告空间已满：`ENOSPC` 或 `EDQUOT`。 | 在服务器的存储卷上释放空间，然后重试。 |
+| `storage-not-writable` | 503 | 本地写入失败，因为存储为只读，或服务器无权在其中写入：`EROFS`、`EACCES` 或 `EPERM`。 | 请管理员修复卷的挂载或权限，然后重试。 |
+| `storage-write-failed` | 503 | 另一次本地写入失败，例如超时或不属于上述任何状况的错误。 | 重试。如果持续失败，管理员会检查存储卷。 |
+| `storage-unavailable` | 503 | 无法访问存储服务。本地文件系统返回了 I/O 错误，或 S3 端点没有响应。 | 稍等片刻后重试。如果持续失败，管理员会检查 S3 端点和凭据。 |
 
 ## 流水线与批处理 {#pipeline-codes}
 
 流水线和批处理请求会针对每个需要功能包的步骤返回上述功能错误码。已被占用的任务 ID 会返回 `CONFLICT`，状态码为 409。请发送新的任务 ID。
+
+批处理完成后，如果打包时找不到某个已处理的文件，finalize 作业就会失败，并且不会生成 ZIP。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|---------|------------|
+| `batch-output-missing` | 500 | 打包批处理之前，某个已处理的文件不见了，通常是因为它在批处理仍在运行时被删除。 | 重新运行该批处理。 |
 
 ## 设置 {#settings-codes}
 
@@ -208,6 +273,7 @@ SCIM 路由使用 RFC 7644 的错误信封进行响应（`schemas`、`detail`、
 | `code` | 状态码 | 含义 | 处理方式 |
 |--------|--------|---------|------------|
 | `FEATURE_NOT_LICENSED` | 403 | 该设置或策略需要企业许可证，例如 SSO 强制执行或 MFA 策略。 | 使用已获许可的实例，或将该设置保持关闭。 |
+| `ENTERPRISE_REQUIRED` | 403 | 该端点需要此实例未获授权的企业版许可功能。`error` 消息会指出具体功能。 | 在已授权的实例上启用该功能，或改用你的许可涵盖的端点。 |
 | `IP_NOT_ALLOWED` | 403 | 请求的 IP 地址不在允许列表中。 | 从允许的网络连接。 |
 | `INVALID_CIDR` | 400 | 允许列表中的某个条目不是有效的 CIDR。消息会列出错误的条目。 | 修正这些条目后重新保存。 |
 | `SELF_LOCKOUT` | 400 | 保存允许列表会阻止调用者当前的 IP。 | 请先将你当前的 IP 添加到列表中。 |

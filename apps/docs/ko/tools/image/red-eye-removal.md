@@ -1,8 +1,9 @@
 ---
 description: "카메라 플래시로 인한 적목 현상을 AI로 감지하고 보정합니다."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: e4c36feb8806
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: 6e65fbc3412d
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ i18n_output_hash: e4c36feb8806
 
 **Processing:** 비동기(202를 반환하며, SSE를 통해 `/api/v1/jobs/{jobId}/progress`에서 상태를 폴링)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- `face-detection` 모델 번들이 설치되어 있어야 합니다(200-300 MB).
+- `face-detection` 모델 번들이 설치되어 있어야 합니다(30-60 MB).
 - 먼저 얼굴을 감지하고, 각 얼굴 내에서 눈 영역을 찾은 다음, 마지막으로 적목 픽셀을 식별하고 보정합니다.
 - `facesDetected` 수는 몇 개의 얼굴이 발견되었는지를 나타내고, `eyesCorrected`는 적목이 보정된 개별 눈의 총 개수입니다.
 - 최대 품질 보존을 위해 출력은 항상 PNG입니다.

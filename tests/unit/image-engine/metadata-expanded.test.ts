@@ -28,7 +28,7 @@ describe("sanitizeValue edge cases", () => {
       },
     };
     const result = sanitizeValue(input) as Record<string, unknown>;
-    expect((result as any).a.b.c.d).toBe("2025-12-25T00:00:00.000Z");
+    expect((result as { a: { b: { c: { d: string } } } }).a.b.c.d).toBe("2025-12-25T00:00:00.000Z");
   });
 
   it("handles array with mixed types including Buffers and Dates", () => {

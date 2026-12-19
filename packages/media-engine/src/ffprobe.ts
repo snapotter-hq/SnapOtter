@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveFfprobe } from "./binaries.js";
 import { markIfInputError } from "./ffmpeg.js";
 
@@ -8,12 +8,25 @@ export interface MediaStreamInfo {
   codec: string;
   width?: number;
   height?: number;
+  /** Average frame rate for a video stream, from avg_frame_rate. */
+  fps?: number;
+  /**
+   * The stream's own length, which can be shorter than the container's (video
+   * that stops before its audio). Unset when the container doesn't record one
+   * per stream, as Matroska and WebM don't.
+   */
+  durationS?: number;
   sampleRate?: number;
   channels?: number;
   /** ffmpeg sample format, e.g. "s16", "s32", "flt", "fltp". */
   sampleFmt?: string;
   /** Source bit depth. Unset for lossy codecs, which have none. */
   bitsPerSample?: number;
+  /**
+   * True for cover art, which ffprobe reports as a video stream on an audio
+   * file. A preset that promises an audio container must not read it as video.
+   */
+  attachedPic?: boolean;
 }
 
 export interface MediaInfo {
@@ -134,6 +147,18 @@ export async function runFfprobe(args: string[], opts: ProbeOptions = {}): Promi
   });
 }
 
+/**
+ * ffprobe reports frame rates as a rational such as "30000/1001" and uses
+ * "0/0" for a stream with no usable rate (a still image, or an audio file's
+ * `other` streams). Only a finite, positive value becomes a frame rate.
+ */
+function parseFrameRate(value: string | undefined): number | undefined {
+  if (!value) return undefined;
+  const [num, den] = value.split("/").map(Number);
+  const fps = den === undefined ? num : num / den;
+  return Number.isFinite(fps) && fps > 0 ? fps : undefined;
+}
+
 /** Capped, time-limited ffprobe of a file path (spec 4.7). */
 export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Promise<MediaInfo> {
   const stdout = await runFfprobe(
@@ -164,11 +189,15 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       codec_name?: string;
       width?: number;
       height?: number;
+      avg_frame_rate?: string;
+      r_frame_rate?: string;
+      duration?: string;
       sample_rate?: string;
       channels?: number;
       sample_fmt?: string;
       bits_per_sample?: number;
       bits_per_raw_sample?: string;
+      disposition?: { attached_pic?: number };
     }>;
   };
   const duration = parsed.format?.duration ? Number(parsed.format.duration) : null;
@@ -188,15 +217,21 @@ export async function probeMedia(filePath: string, opts: ProbeOptions = {}): Pro
       // bits_per_sample; PCM codecs fill bits_per_sample and may leave the raw one "N/A".
       const raw = Number(s.bits_per_raw_sample);
       const bits = raw > 0 ? raw : (s.bits_per_sample ?? 0);
+      const streamDuration = Number(s.duration);
       return {
         type: s.codec_type === "video" ? "video" : s.codec_type === "audio" ? "audio" : "other",
         codec: s.codec_name ?? "unknown",
         width: s.width,
         height: s.height,
+        fps: parseFrameRate(s.avg_frame_rate ?? s.r_frame_rate),
         sampleRate: Number.isFinite(sr) && (sr as number) > 0 ? sr : undefined,
         channels: typeof s.channels === "number" && s.channels > 0 ? s.channels : undefined,
         sampleFmt: s.sample_fmt,
         bitsPerSample: bits > 0 ? bits : undefined,
+        ...(Number.isFinite(streamDuration) && streamDuration > 0
+          ? { durationS: streamDuration }
+          : {}),
+        ...(s.disposition?.attached_pic ? { attachedPic: true } : {}),
       } as MediaStreamInfo;
     }),
     tags: Object.keys(tags).length > 0 ? tags : undefined,

@@ -1,8 +1,9 @@
 ---
 description: "使用 GFPGAN 與 CodeFormer AI 模型修復並銳化圖片中模糊或低品質的臉部。"
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: fc67e4f3ddbd
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 4be8b3af50be
+i18n_hash_version: 2
 ---
 
 # 臉部增強 {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: fc67e4f3ddbd
 
 **處理方式：** 非同步（回傳 202，透過 SSE 輪詢 `/api/v1/jobs/{jobId}/progress` 取得狀態）
 
-**模型套件：** `upscale-enhance`（5-6 GB）與 `face-detection`（200-300 MB）
+**模型套件：** `upscale-enhance`（5-6 GB）與 `face-detection`（30-60 MB）
 
 ## 參數 {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## 備註 {#notes}
 
-- 同時需要 `upscale-enhance` 模型套件（5-6 GB）與 `face-detection` 模型套件（200-300 MB）。
+- 同時需要 `upscale-enhance` 模型套件（5-6 GB）與 `face-detection` 模型套件（30-60 MB）。
 - GFPGAN 產生較激進的增強；CodeFormer 較能保留身分特徵。`auto` 會為輸入選擇最合適的模型。
 - 輸出一律為 PNG 格式以達到最高品質。
 - 會在全解析度輸出旁一併產生 WebP 預覽，以加快前端顯示。

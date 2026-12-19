@@ -19,6 +19,7 @@ const { mainCheckoutVerdict } = require("./main-checkout-guard.cjs");
 const { protectedCommandVerdict } = require("./protect-config.cjs");
 const { publishTextVerdict } = require("./publish-text-guard.cjs");
 const { secretContentVerdict } = require("./secret-content-guard.cjs");
+const { worktreeStashVerdict } = require("./worktree-stash-guard.cjs");
 
 function hasCommitBypass(command) {
   for (const { line } of splitCommands(command)) {
@@ -54,6 +55,7 @@ function commandVerdict(command, cwd) {
     protectedCommandVerdict(cmd),
     publishTextVerdict(cmd, cwd),
     mainCheckoutVerdict(cmd, cwd),
+    worktreeStashVerdict(cmd, cwd),
     githubAccountVerdict(cmd),
   ]);
 }

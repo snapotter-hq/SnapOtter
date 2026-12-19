@@ -47,6 +47,6 @@ Track progress via SSE at `GET /api/v1/jobs/{jobId}/progress`. When the job comp
 ## Notes {#notes}
 
 - This is an AI-powered tool that returns `202 Accepted` and processes asynchronously. Connect to the SSE endpoint to receive progress updates and the final result.
-- Requires the **background-removal** feature bundle to be installed. Returns `501` if the bundle is not available.
+- Requires the **background-removal** feature bundle to be installed. Returns `409` if the bundle is not available.
 - HEIC, RAW, PSD, and SVG inputs are automatically decoded before processing.
 - Output defaults to PNG to preserve transparency around the subject.

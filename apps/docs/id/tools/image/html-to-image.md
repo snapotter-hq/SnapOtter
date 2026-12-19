@@ -1,8 +1,8 @@
 ---
 description: "Tangkap halaman web atau cuplikan HTML sebagai gambar berkualitas tinggi dengan emulasi perangkat."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 2f8279380b6f
+i18n_output_hash: 5a38939c95e3
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ Penangkapan berjalan sebagai job dalam antrean. Penangkapan yang selesai dalam j
 
 Ikuti `progressUrl` (Server-Sent Events) sampai job selesai. Event selesai membawa objek hasil yang sama dengan jawaban `200`. Anda dapat membatalkan job dengan `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Berubah setelah 2.3.0
+::: warning Berubah di 2.4.0
 Hingga 2.3.0 endpoint ini selalu menahan permintaan sampai penangkapan selesai dan menjawab `200`. Skrip yang hanya menangani `200` sebaiknya juga menangani `202`.
 :::
 

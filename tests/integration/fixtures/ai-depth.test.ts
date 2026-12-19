@@ -1,12 +1,12 @@
 /**
  * Tier-2 depth tests: AI tools with real content heroes.
  *
- * Each describe is wrapped in `describe.skipIf` using the AI tool's 501 gate:
- * the route returns 501 FEATURE_NOT_INSTALLED when the bundle is absent.
+ * Each describe is wrapped in `describe.skipIf` using the AI tool's 409 gate:
+ * the route returns 409 FEATURE_NOT_INSTALLED when the bundle is absent.
  * These tests skip cleanly in CI (no bundles) but exercise real AI processing
  * when bundles are installed.
  *
- * Bundle-gated cases treat 501 as a valid skip outcome. Built-in Fast OCR is
+ * Bundle-gated cases treat 409 as a valid skip outcome. Built-in Fast OCR is
  * always exercised and its accepted job is drained to a terminal result.
  */
 
@@ -93,11 +93,11 @@ describe("AI depth: OCR on clean text image", () => {
 // Face detection (blur-faces) depth test
 // -----------------------------------------------------------------------
 describe("AI depth: blur-faces on multi-face hero", () => {
-  it("processes multi-face image (202 with job, or 501 skip)", async () => {
+  it("processes multi-face image (202 with job, or 409 skip)", async () => {
     const res = await postTool("blur-faces", {}, MULTI_FACE, "multi-face.webp", "image/webp");
 
-    // 501 = bundle not installed, skip gracefully
-    if (res.statusCode === 501) {
+    // 409 = bundle not installed, skip gracefully
+    if (res.statusCode === 409) {
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       return;
@@ -129,11 +129,11 @@ describe("AI depth: blur-faces on multi-face hero", () => {
 // Transcribe audio depth test
 // -----------------------------------------------------------------------
 describe("AI depth: transcribe-audio on speech hero", () => {
-  it("transcribes speech WAV (200 with transcript, or 501 skip)", async () => {
+  it("transcribes speech WAV (200 with transcript, or 409 skip)", async () => {
     const res = await postTool("transcribe-audio", {}, SPEECH_WAV, "speech-10s.wav", "audio/wav");
 
-    // 501 = bundle not installed, skip gracefully
-    if (res.statusCode === 501) {
+    // 409 = bundle not installed, skip gracefully
+    if (res.statusCode === 409) {
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       return;

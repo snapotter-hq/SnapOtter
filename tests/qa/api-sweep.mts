@@ -20,6 +20,13 @@
  *   QA_BASE_URL=http://localhost:13492 QA_PASSWORD=... \
  *     ./apps/api/node_modules/.bin/tsx tests/qa/api-sweep.mts <mode> [--tools a,b] [--limit N]
  *
+ * The sweep logs in through /api/auth/login, so the stack must run with auth
+ * enabled. The stock tests/qa/docker-compose.qa.yml sets AUTH_ENABLED=false and
+ * answers that route with 403; add an override that sets AUTH_ENABLED=true,
+ * DEFAULT_PASSWORD, and SKIP_MUST_CHANGE_PASSWORD=true (the seeded admin is
+ * otherwise blocked with MUST_CHANGE_PASSWORD on every API route). Pass the
+ * same value to QA_PASSWORD.
+ *
  * The tool catalog, modalities, accepted inputs, execution hints, multi-input
  * arity and settings axes all come from tests/qa/tool-contract.json, which is
  * regenerated from live code by tests/qa/extract-tool-contract.mts. Nothing in
@@ -27,12 +34,17 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
+import { qpdfPageCount } from "../../packages/doc-engine/src/qpdf.js";
 import { apiToolPath } from "../../packages/shared/src/constants.js";
 import { pairwise } from "../helpers/pairwise.js";
 import type { PictAxis } from "../helpers/zod-pict.js";
 import { login, QaClient, type SubmitOutcome } from "./lib/container.js";
+import { differentialHash, judgeDifferential } from "./lib/differential.js";
 import { fixturesFor, resolveFixture } from "./lib/fixture-index.js";
+import { engineUnavailableFor, gateFor } from "./lib/gates.js";
+import { JSON_BODY_TOOL_BODIES } from "./lib/json-body-tools.js";
+import { SECONDARY_INPUTS, SECONDARY_ONLY } from "./lib/multi-input.js";
 import {
   describeFacts,
   inspectOutput,
@@ -40,6 +52,8 @@ import {
   type OutputFacts,
   SEMANTIC_ORACLES,
 } from "./lib/oracles.js";
+import { clampSizeAxesToSource } from "./lib/size-axes.js";
+import { clampStartAxesToDuration, probeMediaDurationS, START_AXIS_KEYS } from "./lib/time-axes.js";
 
 // ── Configuration ─────────────────────────────────────────────────
 
@@ -96,8 +110,16 @@ const BY_ID = new Map(TOOLS.map((tool) => [tool.id, tool]));
  * Minimal settings that make a tool's canonical case meaningful. Schemas that
  * accept {} get {}; the rest state the smallest valid payload. Values are
  * chosen so the semantic oracles in lib/oracles.ts can assert on them.
+ *
+ * An entry can be a function of the resolved fixture when the payload depends
+ * on the input itself, such as a page plan that must match the document's real
+ * page count.
  */
-const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
+type CanonicalSettings =
+  | Record<string, unknown>
+  | ((fixture: string) => Promise<Record<string, unknown>>);
+
+const CANONICAL_SETTINGS: Record<string, CanonicalSettings> = {
   resize: { width: 64 },
   crop: { left: 0, top: 0, width: 8, height: 8 },
   rotate: { angle: 90 },
@@ -112,6 +134,13 @@ const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
   "trim-audio": { startS: 0, endS: 1 },
   "split-audio": { mode: "parts", parts: 2 },
   "split-pdf": { mode: "range", range: "1" },
+  // multi-tool-pdf takes a page plan, not an empty settings object: items must
+  // name real pages and pageCounts must match each uploaded document. The
+  // canonical fixture can change, so ask qpdf for its real page count.
+  "multi-tool-pdf": async (fixture) => ({
+    items: [{ doc: 0, page: 1 }],
+    pageCounts: [await qpdfPageCount(fixture)],
+  }),
   "extract-pages": { range: "1" },
   "remove-pages": { pages: "2" },
   "organize-pdf": { order: "1-z" },
@@ -130,8 +159,24 @@ const CANONICAL_SETTINGS: Record<string, Record<string, unknown>> = {
   "convert-spreadsheet": { format: "ods" },
 };
 
-/** Generators take a JSON body and no file at all. */
+/** Resolve a tool's canonical settings, computing input-dependent entries. */
+async function canonicalSettingsFor(
+  toolId: string,
+  fixture: string | null,
+): Promise<Record<string, unknown>> {
+  const entry = CANONICAL_SETTINGS[toolId];
+  if (typeof entry !== "function") return entry ?? {};
+  if (!fixture) throw new Error(`canonical settings for ${toolId} need a fixture`);
+  return entry(fixture);
+}
+
+/**
+ * Routes that take a JSON body and no file at all. Generators emit a file;
+ * the calculators answer with data. Both belong on the JSON path, not on an
+ * empty multipart request (#5415).
+ */
 const GENERATOR_BODIES: Record<string, Record<string, unknown>> = {
+  ...JSON_BODY_TOOL_BODIES,
   "qr-generate": { text: "https://snapotter.com/qa" },
   "barcode-generate": { text: "SNAPOTTERQA", type: "code128" },
   "html-to-image": {
@@ -141,41 +186,6 @@ const GENERATOR_BODIES: Record<string, Record<string, unknown>> = {
   // Takes a JSON body like the generators but answers with numbers, which
   // JSON_RESULT_ORACLES checks: this body should come back as 16:9 and 720.
   "aspect-ratio-calculator": { width: 1920, height: 1080, newWidth: 1280 },
-};
-
-interface SecondarySpec {
-  field: string;
-  ext?: string;
-  modality?: string;
-  sameAsPrimary?: boolean;
-  /** Repeat count when the route takes N files under one field name. */
-  copies?: number;
-}
-
-const SECONDARY_INPUTS: Record<string, SecondarySpec[]> = {
-  "watermark-image": [{ field: "watermark", ext: ".png", modality: "image" }],
-  compose: [{ field: "overlay", ext: ".png", modality: "image" }],
-  // erase-object needs a mask image as a discrete second file; without it the
-  // route refuses with 400. The worker resizes the mask to the image, so any
-  // valid PNG works.
-  "erase-object": [{ field: "mask", ext: ".png", modality: "image" }],
-  compare: [{ field: "file", sameAsPrimary: true }],
-  "find-duplicates": [{ field: "file", sameAsPrimary: true }],
-  collage: [{ field: "file", sameAsPrimary: true }],
-  stitch: [{ field: "file", sameAsPrimary: true }],
-  "sprite-sheet": [{ field: "file", sameAsPrimary: true }],
-  "images-to-video": [{ field: "file", sameAsPrimary: true, copies: 2 }],
-  "merge-videos": [{ field: "file", sameAsPrimary: true }],
-  "merge-audio": [{ field: "file", sameAsPrimary: true }],
-  "merge-pdf": [{ field: "file", sameAsPrimary: true }],
-  "merge-csvs": [{ field: "file", sameAsPrimary: true }],
-  "image-to-pdf": [{ field: "file", sameAsPrimary: true }],
-  "bulk-rename": [{ field: "file", sameAsPrimary: true }],
-  "create-zip": [{ field: "file", sameAsPrimary: true }],
-  "replace-audio": [{ field: "file", ext: ".mp3", modality: "audio" }],
-  "burn-subtitles": [{ field: "file", ext: ".srt", modality: "document" }],
-  "embed-subtitles": [{ field: "file", ext: ".srt", modality: "document" }],
-  "sign-pdf": [{ field: "sig0", ext: ".png", modality: "image" }],
 };
 
 const EXTRA_FIELDS: Record<string, Record<string, string>> = {
@@ -214,13 +224,6 @@ const CANONICAL_EXT: Record<string, string> = {
   "transcribe-audio": ".wav",
 };
 
-/** Formats a multi-input tool only accepts on its SECONDARY field. */
-const SECONDARY_ONLY: Record<string, RegExp> = {
-  "replace-audio": /\.(mp3|wav|flac|aac|m4a|ogg|opus|wma|aiff|amr|ac3)$/,
-  "burn-subtitles": /\.(srt|vtt|ass)$/,
-  "embed-subtitles": /\.(srt|vtt|ass)$/,
-};
-
 /**
  * Tools that move bytes without decoding them (renaming, archiving, encoding).
  * Accepting a malformed image is their contract, not a validation gap.
@@ -233,6 +236,20 @@ const PASSTHROUGH_TOOLS = new Set([
   // it never decodes the pixels and cannot be expected to reject corrupt ones.
   "edit-metadata",
 ]);
+
+/**
+ * Tools whose output is extracted text. An empty artifact is a valid answer on
+ * an input that carries none of the thing they extract, so the hostile lane's
+ * positive control (a real PNG of text-free pixels renamed .jpg) must not read
+ * as a zero-byte failure (#5415).
+ */
+const TEXT_EXTRACTION_TOOLS = new Set(["ocr", "ocr-pdf", "transcribe-audio"]);
+
+/**
+ * Tools whose engine bounds a target side against the source, so their size
+ * axes need clamping to the fixture before a pairwise case is sent.
+ */
+const SIZE_LIMITED_TOOLS = new Set(["content-aware-resize"]);
 
 /** Extensions whose format has no structure to violate. */
 const TEXTUAL_EXTS = new Set([
@@ -348,6 +365,13 @@ function classifyRejection(outcome: SubmitOutcome, expected: boolean): Classific
   };
 }
 
+/** A zero-byte artifact or one whose text content is whitespace only. */
+function isEmptyTextArtifact(facts: OutputFacts): boolean {
+  if (facts.kind === "empty") return true;
+  if (facts.kind !== "text") return false;
+  return (facts.text?.head ?? "").trim().length === 0;
+}
+
 /**
  * Turns one container response into a verdict.
  *
@@ -359,7 +383,7 @@ async function classify(
   outcome: SubmitOutcome,
   expectSuccess: boolean,
   inputFacts: OutputFacts | null,
-  options: { semantic?: boolean; allowRejection?: boolean } = {},
+  options: { semantic?: boolean; allowRejection?: boolean; allowEmptyText?: boolean } = {},
 ): Promise<Classification> {
   if (outcome.transportError) {
     return {
@@ -373,31 +397,10 @@ async function classify(
     return { verdict: "fail", oracle: "transport", detail: "no HTTP response" };
   }
 
-  if (
-    status === 501 &&
-    (outcome.json?.code === "FEATURE_NOT_INSTALLED" ||
-      outcome.json?.code === "FEATURE_INCOMPATIBLE")
-  ) {
-    const feature = String(outcome.json.featureName ?? outcome.json.feature ?? "AI bundle");
-    const reason =
-      outcome.json.code === "FEATURE_INCOMPATIBLE"
-        ? `unavailable on this host (${String(outcome.json.compatibilityReason ?? "incompatible")})`
-        : "not installed on this container";
-    return {
-      verdict: "blocked",
-      oracle: "feature-gate",
-      detail: `AI bundle ${reason}: ${feature}`,
-    };
-  }
-  // 503 with a structured quota message is deliberate backpressure, not a
-  // fault. It caps how much of the sweep can run at once; it is not a defect.
-  if (status === 503 && /concurrent|quota|please wait/i.test(outcome.bodyText ?? "")) {
-    return {
-      verdict: "blocked",
-      oracle: "quota-backpressure",
-      detail: `refused by concurrency quota: ${(outcome.bodyText ?? "").slice(0, 160)}`,
-    };
-  }
+  // A feature gate or quota refusal is deliberate, not a defect. Shared with
+  // the settings lane so a 202 / 501 differential is classed the same way.
+  const gate = gateFor(outcome);
+  if (gate) return gate;
   if (status >= 500) {
     return {
       verdict: "fail",
@@ -422,6 +425,11 @@ async function classify(
     // rather than at ingress is a valid contract as long as the job reaches a
     // clean terminal failure, so judge the job, not the acknowledgement.
     if (outcome.async) {
+      // A job that died because the host lacks the engine never judged the
+      // input at all, so it can neither prove nor disprove the refusal. Report
+      // the host gap instead of counting it as a rejection (#5827).
+      const engine = engineUnavailableFor(outcome);
+      if (engine) return engine;
       if (outcome.asyncOutcome === "failed") {
         return {
           verdict: "expected-reject",
@@ -453,6 +461,11 @@ async function classify(
       };
     }
     if (outcome.asyncOutcome === "failed") {
+      // A missing engine (caire, ffmpeg, an uninstalled module) is a property
+      // of this host, not a product failure. The job names it in its SSE error
+      // frame, so read that before the generic async-failed verdict (#5827).
+      const engine = engineUnavailableFor(outcome);
+      if (engine) return engine;
       return {
         verdict: "fail",
         oracle: "async-completion",
@@ -492,6 +505,17 @@ async function classify(
     outcome.outputContentType ?? "",
   );
   if (facts.decodeError) {
+    // An extraction tool asked to read an input with no text or speech answers
+    // with an empty artifact. That is the correct result, not a corrupt one,
+    // but only callers that know the input is content-free may opt in.
+    if (options.allowEmptyText && isEmptyTextArtifact(facts)) {
+      return {
+        verdict: "pass",
+        oracle: "empty-text-output",
+        detail: "text extraction found nothing, which is a valid answer for this input",
+        facts,
+      };
+    }
     // The host decoder is weaker than the container's for several exotic
     // formats (bmp, ico, psd, some RAW). Blaming the container for a format
     // this machine cannot read either would be a false positive, so prove the
@@ -604,6 +628,8 @@ async function runToolCase(
     expectSuccess: boolean;
     /** Settings lanes: a typed settings rejection is a valid outcome. */
     allowSettingsRejection?: boolean;
+    /** Extraction lanes: an empty artifact is a valid answer for this input. */
+    allowEmptyText?: boolean;
     semantic?: boolean;
     fixturePath?: string;
     filenameOverride?: string;
@@ -655,7 +681,9 @@ async function runToolCase(
     : built.files;
 
   const settings =
-    options.settings !== undefined ? options.settings : (CANONICAL_SETTINGS[tool.id] ?? {});
+    options.settings !== undefined
+      ? options.settings
+      : await canonicalSettingsFor(tool.id, fixture);
 
   // Differential oracles (rotate swapping axes, for instance) need to measure
   // the input too. Without it the comparison is against undefined and passes or
@@ -678,6 +706,7 @@ async function runToolCase(
   const classification = await classify(tool, outcome, options.expectSuccess, inputFacts, {
     semantic: options.semantic,
     allowRejection: options.allowSettingsRejection,
+    allowEmptyText: options.allowEmptyText,
   });
 
   // A tool refusing a format it declares is only acceptable when the refusal is
@@ -808,6 +837,39 @@ async function laneFormats(tools: ToolContract[]): Promise<void> {
 }
 
 /**
+ * The settings axes for a tool, with time-offset values pulled inside the real
+ * fixture (#4704). Only axes that name a start offset need the probe; a tool
+ * without one keeps its axes untouched.
+ */
+async function fixtureTimeAxes(tool: ToolContract, fixturePath: string): Promise<PictAxis[]> {
+  if (!tool.axes.some((axis) => START_AXIS_KEYS.has(axis.key))) return tool.axes;
+  const durationS = await probeMediaDurationS(fixturePath);
+  if (durationS === null) {
+    console.warn(`could not probe ${fixturePath}; ${tool.id} time axes are not clamped`);
+    return tool.axes;
+  }
+  return clampStartAxesToDuration(tool.axes, durationS);
+}
+
+/**
+ * The settings axes with size values pulled inside the fixture's safe band.
+ * content-aware-resize caps each side at 2x the source and its engine panics on
+ * a degenerate narrow side, and the schema-derived axes know neither (#5415).
+ */
+async function fixtureSizeAxes(tool: ToolContract, fixturePath: string): Promise<PictAxis[]> {
+  if (!SIZE_LIMITED_TOOLS.has(tool.id)) return tool.axes;
+  const facts = await inspectOutput(readFileSync(fixturePath), basename(fixturePath));
+  if (!facts.image) {
+    console.warn(`could not read ${fixturePath}; ${tool.id} size axes are not clamped`);
+    return tool.axes;
+  }
+  return clampSizeAxesToSource(tool.axes, {
+    width: facts.image.width,
+    height: facts.image.height,
+  });
+}
+
+/**
  * Differential settings coverage.
  *
  * For each axis, the same input is sent twice with two different values for
@@ -821,14 +883,21 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
     if (tool.axes.length === 0) continue;
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const fixture = fixtureFor(tool, ext);
+    if (!fixture) continue;
+    const base = await canonicalSettingsFor(tool.id, fixture);
+    // The two clamps apply to disjoint tool sets: content-aware-resize has no
+    // time axes and the media tools have no source-relative size bounds.
+    const axes = SIZE_LIMITED_TOOLS.has(tool.id)
+      ? await fixtureSizeAxes(tool, fixture)
+      : await fixtureTimeAxes(tool, fixture);
 
-    for (const axis of tool.axes) {
+    for (const axis of axes) {
       const values = axis.values.filter((value) => value !== undefined).slice(0, 2);
       if (values.length < 2) continue;
       jobs.push(async () => {
+        const outcomes: SubmitOutcome[] = [];
         const hashes: string[] = [];
-        const statuses: Array<number | null> = [];
         for (const value of values) {
           const outcome = await client.submit({
             path: apiToolPath(tool.id),
@@ -837,46 +906,31 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
             fields: EXTRA_FIELDS[tool.id],
             timeoutMs: timeoutFor(tool),
           });
-          statuses.push(outcome.httpStatus);
+          outcomes.push(outcome);
           if (outcome.bytes) {
             const facts = await inspectOutput(
               outcome.bytes,
               outcome.outputFilename ?? "output.bin",
               outcome.outputContentType ?? "",
             );
-            hashes.push(facts.decodeError ? `undecodable:${facts.decodeError}` : facts.sha256);
+            hashes.push(
+              differentialHash(
+                outcome,
+                facts.decodeError ? `undecodable:${facts.decodeError}` : facts.sha256,
+              ),
+            );
           } else {
-            hashes.push(`no-bytes:${outcome.httpStatus}:${(outcome.bodyText ?? "").slice(0, 80)}`);
+            hashes.push(differentialHash(outcome));
           }
         }
 
-        const bothSucceeded = statuses.every((s) => s !== null && s < 300);
-        const gated = statuses.every((s) => s === 501 || s === 503);
-        const observable = hashes[0] !== hashes[1];
-        const undecodable = hashes.some((h) => h.startsWith("undecodable:"));
-
-        let verdict: Verdict;
-        let detail: string;
-        if (gated) {
-          verdict = "blocked";
-          detail = `feature or quota gate returned ${statuses.join("/")} for ${axis.key}`;
-        } else if (undecodable) {
-          verdict = "fail";
-          detail = `undecodable output for ${axis.key}: ${hashes.find((h) => h.startsWith("undecodable:"))}`;
-        } else if (!bothSucceeded) {
-          verdict = statuses.some((s) => s !== null && s >= 500) ? "fail" : "expected-reject";
-          detail = `statuses ${statuses.join("/")} for ${axis.key}=${JSON.stringify(values)}`;
-        } else if (observable) {
-          verdict = "pass";
-          detail = `${axis.key} changed the output across ${JSON.stringify(values)}`;
-        } else {
-          // Byte-identical output can mean the setting does nothing, or that it
-          // does nothing under this base configuration (fit is inert when only
-          // width is given; withoutEnlargement is inert when downscaling).
-          // Reported for triage rather than asserted as a defect.
-          verdict = "inert";
-          detail = `${axis.key} produced byte identical output across ${JSON.stringify(values)} under base ${JSON.stringify(base)}`;
-        }
+        const judgement = judgeDifferential({
+          outcomes,
+          hashes,
+          axisKey: axis.key,
+          values,
+          base,
+        });
 
         record({
           mode: "settings",
@@ -884,11 +938,11 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
           caseId: `differential:${axis.key}`,
           format: ext,
           settings: { [axis.key]: values },
-          httpStatus: statuses[0],
-          async: false,
-          verdict,
-          oracle: "differential",
-          detail,
+          httpStatus: outcomes[0]?.httpStatus ?? null,
+          async: outcomes.some((outcome) => outcome.async),
+          verdict: judgement.verdict,
+          oracle: judgement.oracle,
+          detail: judgement.detail,
           durationMs: 0,
         });
       });
@@ -896,7 +950,7 @@ async function laneSettings(tools: ToolContract[]): Promise<void> {
 
     // Pairwise covering array over the whole schema: every case must either
     // succeed with a decodable artifact or be refused through the typed error.
-    const cases = pairwise(tool.axes).slice(0, PAIRWISE_CAP);
+    const cases = pairwise(axes).slice(0, PAIRWISE_CAP);
     for (const [index, combo] of cases.entries()) {
       const settings = { ...base, ...combo };
       for (const key of Object.keys(settings)) {
@@ -924,7 +978,7 @@ async function laneThreeWay(tools: ToolContract[]): Promise<void> {
     if (!THREE_WAY_TOOLS.includes(tool.id) || tool.axes.length < 3) continue;
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
     const triples = threeWayCases(tool.axes).slice(0, 18);
     for (const [index, combo] of triples.entries()) {
       const settings = { ...base, ...combo };
@@ -972,7 +1026,7 @@ async function laneInvalid(tools: ToolContract[]): Promise<void> {
   for (const tool of tools) {
     const ext = canonicalExtFor(tool);
     if (!ext) continue;
-    const base = CANONICAL_SETTINGS[tool.id] ?? {};
+    const base = await canonicalSettingsFor(tool.id, fixtureFor(tool, ext));
     const probes = tool.invalidProbes.slice(0, 6);
     for (const probe of probes) {
       jobs.push(() =>
@@ -1047,6 +1101,9 @@ async function laneHostile(tools: ToolContract[]): Promise<void> {
             filenameOverride: filename,
             expectSuccess: sniffControl,
             allowSettingsRejection: sniffControl,
+            // The control image has no text, so an empty OCR transcript is the
+            // right result for a text extractor, not a zero-byte failure.
+            allowEmptyText: sniffControl && TEXT_EXTRACTION_TOOLS.has(tool.id),
           }),
         );
       }
@@ -1144,7 +1201,7 @@ async function laneMulti(): Promise<void> {
       const outcome = await client.submit({
         path: apiToolPath(toolId),
         files,
-        settings: CANONICAL_SETTINGS[toolId] ?? {},
+        settings: await canonicalSettingsFor(toolId, primary),
         fields: EXTRA_FIELDS[toolId],
         timeoutMs: timeoutFor(tool),
       });
@@ -1178,7 +1235,7 @@ async function laneMulti(): Promise<void> {
         const outcome = await client.submit({
           path: apiToolPath(toolId),
           files: [{ field: "file", path: primary }],
-          settings: CANONICAL_SETTINGS[toolId] ?? {},
+          settings: await canonicalSettingsFor(toolId, primary),
           fields: EXTRA_FIELDS[toolId],
           timeoutMs: timeoutFor(tool),
         });
@@ -1269,7 +1326,10 @@ async function laneArchives(): Promise<void> {
       const outcome = await client.submit({
         path: drive?.path ?? apiToolPath(toolId),
         files,
-        settings: { ...(CANONICAL_SETTINGS[toolId] ?? {}), ...(drive?.settings ?? {}) },
+        settings: {
+          ...(await canonicalSettingsFor(toolId, primary)),
+          ...(drive?.settings ?? {}),
+        },
         fields: built.fields,
         timeoutMs: timeoutFor(tool),
       });

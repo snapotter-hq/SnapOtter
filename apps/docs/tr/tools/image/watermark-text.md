@@ -1,6 +1,6 @@
 ---
 description: "Yapılandırılabilir konum, opaklık, döndürme ve döşemeyle metin filigranları ekleyin."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: e50e761ccf00
 ---
@@ -20,7 +20,7 @@ Bir görüntü dosyası ve bir JSON `settings` alanı içeren multipart form ver
 | Parametre | Tür | Zorunlu | Varsayılan | Açıklama |
 |-----------|------|----------|---------|-------------|
 | text | string | Evet | - | Filigran metni (1 ile 500 karakter arası) |
-| fontSize | number | Hayır | `48` | Piksel cinsinden yazı tipi boyutu (8 ile 1000 arası) |
+| fontSize | number | Hayır | `48` | Piksel cinsinden yazı tipi boyutu (8 ile 16383 arası) |
 | color | string | Hayır | `"#000000"` | Hex biçiminde metin rengi (`#RRGGBB`) |
 | opacity | number | Hayır | `50` | Metin opaklık yüzdesi (0 ile 100 arası) |
 | position | string | Hayır | `"center"` | Yerleşim: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

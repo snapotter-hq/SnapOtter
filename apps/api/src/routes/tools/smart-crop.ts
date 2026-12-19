@@ -9,7 +9,9 @@ import type { FastifyInstance } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
 import { runPerFrame } from "../../lib/animated-image.js";
-import { isFeatureInstalled } from "../../lib/feature-status.js";
+import { growBoxByPercent } from "../../lib/crop-box.js";
+import { featureGateErrorFields, isFeatureInstalled } from "../../lib/feature-status.js";
+import { hexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { inputOutputFormat, resolveOutputFormat } from "../../lib/output-format.js";
 import { createToolRoute } from "../tool-factory.js";
@@ -20,10 +22,6 @@ const MAX_TRIM_SQUARE_SIDE = Math.floor(Math.sqrt(MAX_STEP_PIXELS));
 
 const dimension = z.number().int().positive().max(MAX_RESIZE_OUTPUT_DIMENSION);
 const squareDimension = z.number().int().positive().max(MAX_TRIM_SQUARE_SIDE);
-
-// processTrim slices this into three hex pairs, so anything else used to reach
-// Sharp as NaN (a bare Error) or as the wrong colour with a 200 (#2201).
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex color like #ffffff");
 
 const settingsSchema = z
   .object({
@@ -45,6 +43,8 @@ const settingsSchema = z
     sensitivity: z.number().min(0).max(1).default(0.5),
     threshold: z.number().int().min(0).max(255).default(30),
     padToSquare: z.boolean().default(false),
+    // processTrim slices this into three hex pairs, so anything else used to
+    // reach Sharp as NaN (a bare Error) or as the wrong colour with a 200 (#2201).
     padColor: hexColor.default("#ffffff"),
     targetSize: squareDimension.optional(),
     quality: z.number().int().min(1).max(100).optional(),
@@ -99,26 +99,7 @@ function clampRegion(
   };
 }
 
-interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
-
-// Padding grows the box by that percent of its own size, half on each side, as
-// in subject and face modes. Each edge stops at the image border on its own, so
-// an object touching the frame keeps its margin on the other sides rather than
-// being shifted off centre the way clampRegion would.
-export function growTrimBox(box: Box, padding: number, imgW: number, imgH: number): Box {
-  const marginX = Math.round((box.width * padding) / 200);
-  const marginY = Math.round((box.height * padding) / 200);
-  const left = Math.max(0, box.left - marginX);
-  const top = Math.max(0, box.top - marginY);
-  const right = Math.min(imgW, box.left + box.width + marginX);
-  const bottom = Math.min(imgH, box.top + box.height + marginY);
-  return { left, top, width: right - left, height: bottom - top };
-}
+export { growBoxByPercent as growTrimBox };
 
 /**
  * The crop a mode picked from page 1, applied to one page.
@@ -196,10 +177,12 @@ async function planFace(
   settings: z.output<typeof settingsSchema>,
   signal?: AbortSignal,
 ): Promise<PageCrop> {
-  // The route answers 501 first; batch and pipeline runs reach this directly.
+  // The route answers 409 first; batch and pipeline runs reach this directly.
   if (!isFeatureInstalled(FACE_BUNDLE_ID)) {
+    const guidance = featureGateErrorFields(FACE_BUNDLE_ID).guidance;
     throw new ToolInputError(
-      "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",
+      guidance ??
+        "Face mode needs the Face Detection feature bundle. Install it, or use another mode.",
       { code: "FEATURE_NOT_INSTALLED" },
     );
   }
@@ -287,7 +270,7 @@ async function planTrim(
     width: info.width,
     height: info.height,
   };
-  const region = growTrimBox(trimmed, settings.padding, width, height);
+  const region = growBoxByPercent(trimmed, settings.padding, width, height);
 
   if (!settings.padToSquare && !settings.targetSize) {
     return (page) => sharp(page).extract(region).png().toBuffer();

@@ -106,15 +106,16 @@ The Node.js/Fastify process, PostgreSQL, and Redis are running. Typical idle RAM
 |-----------|-------------|---------------------|
 | Fastify server + Postgres + Redis | Container start | ~200-300 MB total |
 | BullMQ workers | Container start (in-process) | One worker per pool (image, media, ai, docs, system) |
-| Python dispatcher | First AI tool request | Python interpreter + pre-imported libraries (PIL, NumPy, MediaPipe, rembg) - no model weights |
-| AI model weights | During the specific tool's request | Loaded from disk, freed when the request finishes |
+| Python dispatcher | First AI tool request | Python interpreter + pre-imported libraries (PIL, NumPy, MediaPipe, rembg), about 1.3 GB once warm. Exits after [`AI_SIDECAR_IDLE_TIMEOUT`](/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) with no requests |
+| Accurate OCR runtime | First `balanced` or `best` OCR request | About 0.7 GB once warm. Same idle exit |
+| AI model weights | During the specific tool's request | Loaded from disk. On a GPU host they can stay cached between requests (see below) |
 
 ### Model loading {#model-loading}
 
-All model weight files (totalling several GB) sit on disk in `/opt/models/` at all times. Each AI tool script loads only its own model(s) into memory for the duration of a request, then releases them. Some scripts explicitly call `del model` and `torch.cuda.empty_cache()` after inference to ensure memory is returned immediately.
+Model weight files sit on disk under `/data/ai/models` (`MODELS_PATH`). Each AI tool script loads only its own model(s) into memory.
 
-There is no model cache between requests. Running the same AI tool back-to-back reloads the model each time. This keeps idle memory near zero at the cost of a model-load delay on every AI request.
+On a GPU host, loaded models stay in a session cache so back-to-back runs of the same tool skip the reload. The cache holds up to 40% of GPU memory by default ([`AI_SESSION_CACHE_BYTES`](/guide/configuration#env-ai-session-cache-bytes)) and drops a model after [`AI_SESSION_IDLE_TIMEOUT`](/guide/configuration#env-ai-session-idle-timeout) (600 s) unused. On a CPU-only host there is no cache by default, so each AI request loads its model and frees it afterwards. When the dispatcher exits on idle, every cached model goes with it.
 
 ### First AI request cold start {#first-ai-request-cold-start}
 
-The Python dispatcher is not running when the container starts. The first AI request triggers two things in parallel: the dispatcher starts warming up in the background, and the request itself falls back to a one-off Python subprocess spawn. Once the dispatcher signals ready, all subsequent AI requests use it directly and skip the subprocess spawn cost.
+The Python dispatcher is not running when the container starts. The first AI request starts it and waits until it's ready, which takes a few seconds for the library imports. Later requests reuse the running dispatcher until it has been idle for `AI_SIDECAR_IDLE_TIMEOUT`; set that to `0` to keep it running. The document-tools Python process follows the same lifecycle.

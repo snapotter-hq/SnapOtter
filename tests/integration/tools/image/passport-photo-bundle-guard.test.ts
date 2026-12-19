@@ -82,33 +82,33 @@ afterAll(async () => {
 });
 
 describe("passport-photo feature guard (#327)", () => {
-  it("returns 501 naming the primary bundle when nothing is installed", async () => {
+  it("returns 409 naming the primary bundle when nothing is installed", async () => {
     setInstalled([]);
     const res = await postAnalyze();
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("background-removal");
   });
 
-  it("returns 501 naming face-detection when only background-removal is installed", async () => {
+  it("returns 409 naming face-detection when only background-removal is installed", async () => {
     // The exact reporter scenario: Background Removal installed, the analyze
     // step still needs Face Detection for face landmarks.
     setInstalled(["background-removal"]);
     const res = await postAnalyze();
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.code).toBe("FEATURE_NOT_INSTALLED");
     expect(json.feature).toBe("face-detection");
     expect(json.featureName).toBe("Face Detection");
   });
 
-  it("does not 501 once both required bundles are installed", async () => {
+  it("does not 409 once both required bundles are installed", async () => {
     setInstalled(["background-removal", "face-detection"]);
     const res = await postAnalyze();
     // With both bundles marked installed the guard passes; the request then
-    // succeeds (200) or fails downstream in the sidecar (422), but never 501.
-    expect(res.statusCode).not.toBe(501);
+    // succeeds (200) or fails downstream in the sidecar (422), but never 409.
+    expect(res.statusCode).not.toBe(409);
     expectOutcome(res, [200, 422]);
 
     // Wait for the dispatcher to come up or fail so its startup lines have
@@ -127,7 +127,7 @@ describe("passport-photo feature guard (#327)", () => {
       url: "/api/v1/tools/image/passport-photo",
       headers: { authorization: `Bearer ${adminToken}` },
     });
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     const json = JSON.parse(res.body);
     expect(json.feature).toBe("face-detection");
   });

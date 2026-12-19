@@ -9,6 +9,10 @@ const bundleBuilder = readFileSync(
   join(import.meta.dirname, "../../../docker/build-bundle.sh"),
   "utf-8",
 );
+const dockerfileSource = readFileSync(
+  join(import.meta.dirname, "../../../docker/Dockerfile"),
+  "utf-8",
+);
 
 function getAllPackages(bundleId: string): string[] {
   const bundle = bundles[bundleId];
@@ -41,13 +45,14 @@ describe("Feature manifest structure", () => {
     expect(manifest.basePackages).toBeInstanceOf(Array);
   });
 
-  it("all 8 bundles are defined", () => {
-    expect(Object.keys(bundles)).toHaveLength(8);
+  it("all 9 bundles are defined", () => {
+    expect(Object.keys(bundles)).toHaveLength(9);
     expect(bundles["background-removal"]).toBeDefined();
     expect(bundles["face-detection"]).toBeDefined();
     expect(bundles["object-eraser-colorize"]).toBeDefined();
     expect(bundles["inpaint-hq"]).toBeDefined();
     expect(bundles["upscale-enhance"]).toBeDefined();
+    expect(bundles["blip-image-captioning"]).toBeDefined();
     expect(bundles["photo-restoration"]).toBeDefined();
     expect(bundles.ocr).toBeDefined();
     expect(bundles.transcription).toBeDefined();
@@ -371,6 +376,57 @@ describe("Feature manifest: torch dependents install after the pinned torch (#47
   }
 });
 
+describe("Feature manifest: Blackwell GPU stack alignment (#120)", () => {
+  // Blackwell (sm_100/sm_120) needs both halves of the GPU stack on CUDA 12.8:
+  // the base image, whose cuBLAS/cuFFT ship the Blackwell kernels, and the
+  // torch wheels, which carry the sm_120 SASS. The cu126 pair was the failure
+  // in #120, so a one-sided bump has to fail here instead of on a user's card.
+  const baseLine =
+    dockerfileSource.split(/\r?\n/).find((line) => line.includes(" AS base-linux-amd64")) ?? "";
+  const baseMatch = baseLine.match(/nvidia\/cuda:(\d+)\.(\d+)\./);
+  const cudaFamily = baseMatch ? `${baseMatch[1]}${baseMatch[2]}` : "";
+
+  it("pins the amd64 CUDA base to a recognizable version", () => {
+    expect(cudaFamily).toBe("128");
+  });
+
+  for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+    const amd64 = (bundle.packages as Record<string, string[]>).amd64 ?? [];
+    if (!amd64.some((spec) => /\btorch==/.test(spec))) continue;
+    it(`${id} amd64 torch pins match the CUDA ${baseMatch?.[1]}.${baseMatch?.[2]} base`, () => {
+      const spec = amd64.join(" ");
+      expect(spec, `${id} pins torch outside the cu${cudaFamily} family`).toContain(
+        `+cu${cudaFamily}`,
+      );
+      expect(spec, `${id} uses a different wheel index than the base image`).toContain(
+        `https://download.pytorch.org/whl/cu${cudaFamily}`,
+      );
+      expect(spec, `${id} still carries the pre-Blackwell cu126 wheels`).not.toContain("cu126");
+    });
+  }
+
+  it("ships torch in all three GPU bundles the Blackwell fix covers", () => {
+    for (const id of ["upscale-enhance", "photo-restoration", "inpaint-hq"]) {
+      expect(
+        (bundles[id].packages.amd64 as string[]).some((spec) => /\btorch==/.test(spec)),
+        `${id} amd64 must pin torch`,
+      ).toBe(true);
+    }
+  });
+
+  it("leaves the arm64 bundles on the CPU wheel index", () => {
+    for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+      const arm64 = (bundle.packages as Record<string, string[]>).arm64 ?? [];
+      if (!arm64.some((spec) => /\btorch==/.test(spec))) continue;
+      const spec = arm64.join(" ");
+      expect(spec, `${id} arm64 must stay CPU-only`).not.toContain("+cu");
+      expect(spec, `${id} arm64 must use the CPU wheel index`).toContain(
+        "https://download.pytorch.org/whl/cpu",
+      );
+    }
+  });
+});
+
 describe("Feature manifest: enablesTools consistency with shared features", () => {
   it("manifest enablesTools matches features.ts for each bundle", async () => {
     const { FEATURE_BUNDLES } = await import("@snapotter/shared");
@@ -407,6 +463,71 @@ describe("Feature manifest: enablesTools consistency with shared features", () =
   });
 });
 
+describe("Feature manifest: estimatedSize brackets the real download (#4577)", () => {
+  // The install prompt falls back to estimatedSize when it has no archive size
+  // for the host (native mode, or before the manifest loads). That set the
+  // amd64 transcription download at 846 MB while the prompt said "600 MB".
+  // The quote may overstate the smaller arm64 archive, but it must include the
+  // largest one, so no host is told a download will be smaller than it is.
+  const SIZE_UNITS: Record<string, number> = {
+    B: 1,
+    KB: 1e3,
+    MB: 1e6,
+    GB: 1e9,
+    KiB: 1024,
+    MiB: 1024 ** 2,
+    GiB: 1024 ** 3,
+  };
+
+  function parseSizeRange(label: string): { min: number; max: number } {
+    const tokens = [...label.matchAll(/(\d+(?:\.\d+)?)\s*(KiB|MiB|GiB|KB|MB|GB|B)?/g)].map(
+      (match) => ({ value: Number(match[1]), unit: match[2] }),
+    );
+    // A shared trailing unit applies to earlier bare numbers: "4-5 GB".
+    for (let i = tokens.length - 1; i >= 0; i--) {
+      if (!tokens[i].unit) tokens[i].unit = tokens[i + 1]?.unit;
+    }
+    for (let i = 0; i < tokens.length; i++) {
+      if (!tokens[i].unit) tokens[i].unit = tokens[i - 1]?.unit;
+    }
+    if (tokens.length === 0 || tokens.some((token) => !token.unit)) {
+      throw new Error(`unparsable estimatedSize: ${label}`);
+    }
+    const bytes = tokens.map((token) => token.value * SIZE_UNITS[token.unit as string]);
+    return { min: Math.min(...bytes), max: Math.max(...bytes) };
+  }
+
+  function downloadsFor(bundle: Record<string, unknown>): number[] {
+    const sizes: number[] = [];
+    for (const archive of Object.values((bundle.archives ?? {}) as Record<string, unknown>)) {
+      const compressed = (archive as { compressedSize?: unknown }).compressedSize;
+      if (typeof compressed === "number" && compressed > 0) sizes.push(compressed);
+    }
+    for (const target of Object.values((bundle.targets ?? {}) as Record<string, unknown>)) {
+      const compressed = (target as { compressedSizeEstimate?: unknown }).compressedSizeEstimate;
+      if (typeof compressed === "number" && compressed > 0) sizes.push(compressed);
+    }
+    return sizes;
+  }
+
+  for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
+    it(`${id}: quote contains the largest download`, () => {
+      const downloads = downloadsFor(bundle);
+      if (downloads.length === 0) return;
+      const quote = parseSizeRange(bundle.estimatedSize as string);
+      const largest = Math.max(...downloads);
+      expect(
+        largest,
+        `${id}: largest download ${largest} B is below the quoted ${bundle.estimatedSize}`,
+      ).toBeGreaterThanOrEqual(quote.min);
+      expect(
+        largest,
+        `${id}: largest download ${largest} B is above the quoted ${bundle.estimatedSize}`,
+      ).toBeLessThanOrEqual(quote.max);
+    });
+  }
+});
+
 describe("OCR optional capability mapping", () => {
   it("keeps OCR tools available while associating them with the optional accurate pack", async () => {
     const {
@@ -435,14 +556,18 @@ describe("Manifest v2 archive fields", () => {
   });
 
   it("has bundleRepo field", () => {
-    // Bundles are currently published to deepsafe/feature-bundles; the canonical
-    // snapotter/feature-bundles repo is restored later (see .github/workflows/ai-bundles.yml).
-    expect(manifest.bundleRepo).toBe("deepsafe/feature-bundles");
+    // The HuggingFace account was renamed from deepsafe; HF redirects the old
+    // repo id, so images that still name it keep downloading.
+    expect(manifest.bundleRepo).toBe("SnapOtter/feature-bundles");
   });
 
-  it("every legacy v2 bundle has archives with both arch variants", () => {
+  it("every legacy v2 bundle has archives with both arch variants, except one prepared for its first publication", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      // A bundle can land its manifest definition before its first archive is
+      // published (#175). `pendingPublication` makes that state explicit, and
+      // the install path refuses it until the archives are filled in.
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, unknown>;
       expect(archives, `${id} missing archives`).toBeDefined();
       for (const arch of ARCH_VARIANTS) {
@@ -451,9 +576,18 @@ describe("Manifest v2 archive fields", () => {
     }
   });
 
+  it("keeps the pending bundle publishable: no archives and an explicit flag", () => {
+    const pending = Object.entries<Record<string, unknown>>(bundles).filter(
+      ([, bundle]) => bundle.pendingPublication,
+    );
+    expect(pending.map(([id]) => id)).toEqual(["blip-image-captioning"]);
+    expect(pending[0][1].archives).toEqual({});
+  });
+
   it("each legacy v2 archive entry has file, sha256, compressedSize, extractedSize", () => {
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         const entry = archives[arch];
@@ -486,8 +620,10 @@ describe("Manifest v2 archive fields", () => {
     }
   });
 
-  it("build-bundle.sh keeps OpenCV on the base opencv-python-headless package without leaking contrib dirs into the delta", () => {
-    expect(bundleBuilder).toContain("opencv-python-headless==4.10.0.84");
+  it("build-bundle.sh takes the OpenCV reinstall from the basePackages pin without leaking contrib dirs into the delta", () => {
+    // The version lives in feature-manifest.json only; a second literal here
+    // drifts when basePackages bumps (#5431).
+    expect(bundleBuilder).not.toContain("4.10.0.84");
     expect(bundleBuilder).not.toContain("opencv-contrib-python-headless==");
     expect(bundleBuilder).toContain("opencv_contrib_python.libs");
   });
@@ -496,6 +632,7 @@ describe("Manifest v2 archive fields", () => {
     const version = manifest.imageVersion;
     for (const [id, bundle] of Object.entries<Record<string, unknown>>(bundles)) {
       if (bundle.runtimeFormatVersion === 3) continue;
+      if (bundle.pendingPublication) continue;
       const archives = bundle.archives as Record<string, Record<string, unknown>>;
       for (const arch of ARCH_VARIANTS) {
         expect(

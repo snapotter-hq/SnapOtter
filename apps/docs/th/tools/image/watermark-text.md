@@ -1,6 +1,6 @@
 ---
 description: "เพิ่มลายน้ำข้อความพร้อมกำหนดตำแหน่ง ความทึบ การหมุน และการทำซ้ำแบบไทล์ได้"
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: eeff5b165108
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: eeff5b165108
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | ข้อความลายน้ำ (1 ถึง 500 อักขระ) |
-| fontSize | number | No | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 1000) |
+| fontSize | number | No | `48` | ขนาดฟอนต์เป็นพิกเซล (8 ถึง 16383) |
 | color | string | No | `"#000000"` | สีข้อความในรูปแบบ hex (`#RRGGBB`) |
 | opacity | number | No | `50` | เปอร์เซ็นต์ความทึบของข้อความ (0 ถึง 100) |
 | position | string | No | `"center"` | ตำแหน่ง: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

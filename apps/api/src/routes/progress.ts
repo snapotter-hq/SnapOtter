@@ -14,8 +14,9 @@ import { and, eq, notInArray, sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { db, schema } from "../db/index.js";
 import { batchAliasTarget } from "../jobs/batch-alias.js";
-import { createRedisSubscriberConnection, sharedRedis } from "../jobs/connection.js";
-import { bullPrefix } from "../jobs/types.js";
+import { sharedRedis, subscribeChannel } from "../jobs/connection.js";
+import { queuePositionFor } from "../jobs/queues.js";
+import { bullPrefix, isPool, type Pool } from "../jobs/types.js";
 import { getSecurityHeaders } from "../lib/csp.js";
 import { logger } from "../lib/logger.js";
 import { hasEffectivePermission } from "../permissions.js";
@@ -68,6 +69,13 @@ export interface SingleFileProgress {
   phase: "processing" | "complete" | "failed";
   stage?: string;
   percent: number;
+  /**
+   * Bytes transferred so far, with the expected total, on a download frame.
+   * A client estimates the time left from their rate; both are absent on
+   * frames whose percent is a stage marker (#1050).
+   */
+  bytes?: number;
+  total?: number;
   error?: string;
   /** Machine-readable reason for a failed frame, such as ENGINE_UNAVAILABLE. */
   code?: string;
@@ -75,6 +83,16 @@ export interface SingleFileProgress {
   details?: string;
   /** HTTP status for rejected input, which a route waiting on the job answers (#1742). */
   httpStatus?: number;
+  /**
+   * True while the job is still waiting for a worker slot. The replay carries
+   * it so a client shows a queued state instead of a stalled 0% (#4470).
+   */
+  queued?: boolean;
+  /**
+   * 1-based place in the pool's waiting list, when the queue could place the
+   * job. Absent when it is queued but the position is unknown.
+   */
+  queuePosition?: number;
   result?: Record<string, unknown>;
 }
 
@@ -208,11 +226,15 @@ export function buildBatchReplayEvent(row: BatchReplayRow): JobProgress & { type
   }
 
   const result = isRecord(progress.result) ? progress.result : undefined;
-  // A canceled batch that packaged its finished files before stopping replays
-  // as completed-with-result so the partial ZIP stays reachable after the
-  // Redis terminal key expires (#767). Only a resultless completed row is a
-  // lost result; a resultless canceled row is a full cancellation and takes
-  // the failed shape below.
+  // Contract (#767, #4395): a canceled batch that packaged its finished files
+  // before stopping replays as completed-with-result so the partial ZIP stays
+  // reachable after the Redis terminal key expires. GET /api/v1/jobs/:jobId
+  // reports the same row as "canceled"; the stream keeps "completed" so
+  // existing clients settle on the partial download. Do not align the two
+  // without a client migration: this disagreement is deliberate, and
+  // tests/integration/platform/progress-transport.test.ts pins both surfaces.
+  // A resultless canceled row is a full cancellation and takes the failed
+  // shape below; only a resultless completed row is a lost result.
   if (result && (row.status === "completed" || row.status === "canceled")) {
     return { ...base, status: "completed", errors: storedBatchErrors(row.error), result };
   }
@@ -645,6 +667,8 @@ export interface CancelBatchJobArgs {
  * vocabulary so clients need no new terminal type: completed-with-result
  * when finished files were packaged (the client settles on the partial ZIP),
  * failed with a leading blank-name "Canceled" entry when nothing survived.
+ * The completed frame beside the canceled row is the #4395 contract: the jobs
+ * endpoint reports "canceled" while this stream reports "completed".
  * Guarded like failBatchJob: never downgrades a committed terminal state and
  * announces only a transition it owned.
  */
@@ -890,18 +914,12 @@ export function publishEphemeral(
 
 type FrameCallback = (json: string) => void;
 const sseListeners = new Map<string, Set<FrameCallback>>();
-let sseSubscriber: ReturnType<typeof createRedisSubscriberConnection> | null = null;
+let sseSubscribed = false;
 
 function ensureSubscriber(): void {
-  if (sseSubscriber) return;
-  // ioredis auto-resubscribes after reconnects. Connection errors are logged
-  // by the listener createRedisSubscriberConnection attaches; another one here
-  // would write every reconnect attempt to the log twice.
-  sseSubscriber = createRedisSubscriberConnection("sse-progress");
-  void sseSubscriber.subscribe(progressChannel()).catch((err) => {
-    logger.error({ err }, "SSE progress subscribe failed");
-  });
-  sseSubscriber.on("message", (_channel: string, message: string) => {
+  if (sseSubscribed) return;
+  sseSubscribed = true;
+  void subscribeChannel(progressChannel(), (message: string) => {
     try {
       const parsed = JSON.parse(message) as { jobId?: string };
       if (!parsed.jobId) return;
@@ -914,6 +932,9 @@ function ensureSubscriber(): void {
     } catch {
       // Malformed message; ignore
     }
+  }).catch((err) => {
+    sseSubscribed = false;
+    logger.error({ err }, "SSE progress subscribe failed");
   });
 }
 
@@ -987,7 +1008,7 @@ function isFeatureInstallRow(settings: unknown): boolean {
 export async function reserveFeatureInstallStream(args: {
   jobId: string;
   bundleId: string;
-  userId: string;
+  userId: string | null;
 }): Promise<void> {
   await db
     .insert(schema.jobs)
@@ -1054,9 +1075,10 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
   // Ensure the Redis subscriber is running when routes are registered
   ensureSubscriber();
 
+  // No route-level limit: it would replace the global RATE_LIMIT_PER_MIN
+  // limiter and pin 300/min regardless of the operator setting (#5418).
   app.get(
     "/api/v1/jobs/:jobId/progress",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
     async (request: FastifyRequest<{ Params: { jobId: string } }>, reply: FastifyReply) => {
       // /api/v1/jobs/ is a public prefix, so this route checks for itself.
       const user = requireAuth(request, reply);
@@ -1100,23 +1122,60 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
         reply.raw.write(`data: ${json}\n\n`);
       };
 
+      const sendHeartbeat = () => sendFrame(JSON.stringify({ type: "heartbeat" }));
+
+      let ended = false;
+      let deliveredFrame = false;
+
+      // A queued job this stream is waiting on, once its replay placed it in a
+      // pool. Keepalives refresh its position so a long wait does not keep an
+      // old spot on screen (#4470).
+      let queuedStream: { pool: Pool; jobId: string } | null = null;
+      let refreshingQueued = false;
+
       // Send a data heartbeat rather than an SSE comment. EventSource does not
       // expose comments to clients, so queued jobs would otherwise look idle
       // and trip the browser's five-minute no-progress timeout.
       const keepaliveInterval = setInterval(() => {
-        try {
-          sendFrame(JSON.stringify({ type: "heartbeat" }));
-        } catch {
-          clearInterval(keepaliveInterval);
-        }
+        // sendKeepalive yields while it asks Redis, so its failures surface
+        // as a rejected promise rather than a synchronous throw.
+        sendKeepalive().catch(() => clearInterval(keepaliveInterval));
       }, 20_000);
+
+      /** A queued frame with the current position, or a plain heartbeat. */
+      async function sendKeepalive(): Promise<void> {
+        const queued = queuedStream;
+        if (!queued || refreshingQueued || ended) {
+          sendHeartbeat();
+          return;
+        }
+        refreshingQueued = true;
+        try {
+          const position = await queuePositionFor(queued.pool, queued.jobId);
+          // A live frame may have ended the queued phase while Redis was
+          // answering. Its newer state wins.
+          if (ended || queuedStream !== queued) return;
+          if (position === null) {
+            sendHeartbeat();
+            return;
+          }
+          const frame: SingleFileProgress = {
+            jobId: queued.jobId,
+            type: "single",
+            phase: "processing",
+            percent: 0,
+            queued: true,
+            queuePosition: position,
+          };
+          sendFrame(JSON.stringify(frame));
+        } finally {
+          refreshingQueued = false;
+        }
+      }
 
       // Subscribe before replaying Redis/DB state. Otherwise a terminal event
       // published after the cache read but before listener registration can be
       // missed forever even though both transport layers behaved correctly.
-      let ended = false;
-      let deliveredFrame = false;
-
       const endStream = () => {
         ended = true;
         clearInterval(keepaliveInterval);
@@ -1147,7 +1206,7 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
         }
       };
 
-      const replayRow = (row: typeof schema.jobs.$inferSelect) => {
+      const replayRow = async (row: typeof schema.jobs.$inferSelect) => {
         // A live (queued/processing) single-file row replays a nonterminal
         // frame: a reconnecting client must be able to tell "the job exists
         // and is working" apart from "no such job", and heartbeats carry no
@@ -1162,6 +1221,12 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
         ) {
           const progress: Record<string, unknown> = isRecord(row.progress) ? row.progress : {};
           const storedPercent = progress.percent;
+          const queued = row.status === "queued";
+          const queuePool = queued && isPool(row.pool) ? row.pool : null;
+          const queuePosition = queuePool ? await queuePositionFor(queuePool, jobId) : null;
+          // The lookup yields, so a live frame may have landed meanwhile. A
+          // stale queued frame must not overwrite it.
+          if (ended || deliveredFrame) return;
           const synthetic: SingleFileProgress = {
             jobId,
             type: "single",
@@ -1171,9 +1236,12 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
                 ? storedPercent
                 : 0,
             ...(typeof progress.stage === "string" ? { stage: progress.stage } : {}),
+            ...(queued ? { queued: true } : {}),
+            ...(queuePosition !== null ? { queuePosition } : {}),
           };
           deliveredFrame = true;
           sendFrame(JSON.stringify(synthetic));
+          if (queuePool) queuedStream = { pool: queuePool, jobId };
         }
         // Live batch parents replay a nonterminal frame for the same reason
         // the single path does (#722): a client that degraded a dead batch
@@ -1273,7 +1341,7 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
             }
             hasJobRow = true;
             if (access === "allowed") {
-              replayRow(row);
+              await replayRow(row);
               if (ended) return;
             }
           }
@@ -1323,13 +1391,15 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
         }
         sendFrame(json);
 
-        // End the stream on terminal events
+        // End the stream on terminal events, and leave the queued phase once
+        // any live frame proves the job started.
         try {
           const parsed = JSON.parse(json) as {
             type?: string;
             status?: string;
             phase?: string;
           };
+          if (parsed.type !== "heartbeat") queuedStream = null;
           const isTerminal =
             (parsed.type === "single" &&
               (parsed.phase === "complete" || parsed.phase === "failed")) ||
@@ -1394,7 +1464,7 @@ export async function registerProgressRoutes(app: FastifyInstance): Promise<void
           }
           hasJobRow = true;
           if (access === "allowed") {
-            replayRow(row);
+            await replayRow(row);
             if (ended) return;
           }
         }

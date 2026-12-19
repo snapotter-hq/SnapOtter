@@ -6,7 +6,7 @@ import type { Tool, ToolCategory } from "./types.js";
 export type PresetGroup = "registry" | "image-to-pdf" | "pdf-to-image" | "svg-to-raster";
 
 /** Settings UI family for the shared web settings component. */
-export type PresetSettingsKind = "none" | "quality" | "pdf" | "video";
+export type PresetSettingsKind = "none" | "quality" | "pdf" | "video" | "gif";
 
 export interface ConversionPreset {
   id: string;
@@ -80,7 +80,7 @@ export const BASE_CONFIG: Record<string, BaseConfig> = {
     modality: "video",
     outputModality: "image",
     category: "video-convert",
-    settingsKind: "none",
+    settingsKind: "gif",
     displayBase: "video-to-gif",
   },
   "gif-to-video": {
@@ -674,3 +674,8 @@ export function expandConversionPresets(baseTools?: Pick<Tool, "id" | "execution
 export const CONVERSION_PRESET_BY_ID: Record<string, ConversionPreset> = Object.fromEntries(
   CONVERSION_PRESETS.map((p) => [p.id, p]),
 );
+
+/** True for a format-pair preset that mirrors a base converter, such as "jpg-to-png". */
+export function isConversionPresetId(id: string): boolean {
+  return Object.hasOwn(CONVERSION_PRESET_BY_ID, id);
+}

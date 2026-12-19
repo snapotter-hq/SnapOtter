@@ -965,7 +965,7 @@ describe("useThemeStore", () => {
 // PdfToImageStore (synchronous state operations only)
 // ==========================================================================
 
-import { en, type TranslationKeys } from "@snapotter/shared";
+import { en, PYTHON_SIDECAR_TOOLS, type TranslationKeys } from "@snapotter/shared";
 import { usePdfToImageStore } from "@/stores/pdf-to-image-store";
 
 describe("usePdfToImageStore", () => {
@@ -2597,6 +2597,7 @@ const mockApiGet = vi.mocked(apiGet);
 describe("useSettingsStore", () => {
   beforeEach(() => {
     useSettingsStore.setState({
+      settings: {},
       disabledTools: [],
       experimentalEnabled: false,
       defaultToolView: "sidebar",
@@ -2727,6 +2728,23 @@ describe("useSettingsStore", () => {
     expect(useSettingsStore.getState().disabledTools).toEqual(["resize"]);
   });
 
+  it("fetch adds every AI tool to disabledTools when DISABLE_AI_TOOLS is reported", async () => {
+    mockApiGet.mockResolvedValueOnce({
+      settings: {
+        disabledTools: JSON.stringify(["resize"]),
+        disableAiTools: "true",
+      },
+    });
+
+    await useSettingsStore.getState().fetch();
+
+    const disabled = useSettingsStore.getState().disabledTools;
+    expect(disabled).toContain("resize");
+    for (const toolId of PYTHON_SIDECAR_TOOLS) {
+      expect(disabled).toContain(toolId);
+    }
+  });
+
   it.each(["{corrupt", "{}", "null", "42", '"resize"', "[null]", "[42]"])(
     "fetch falls back disabledTools to [] when API returns %s (#3084)",
     async (rawDisabledTools) => {
@@ -2786,7 +2804,6 @@ describe("useFeaturesStore", () => {
       errors: {},
       queued: [],
       installAllActive: false,
-      startTimes: {},
     });
   });
 
@@ -2798,7 +2815,6 @@ describe("useFeaturesStore", () => {
     expect(s.errors).toEqual({});
     expect(s.queued).toEqual([]);
     expect(s.installAllActive).toBe(false);
-    expect(s.startTimes).toEqual({});
   });
 
   it("fetch loads bundles from API", async () => {
@@ -2972,7 +2988,6 @@ describe("useFeaturesStore", () => {
 
     expect(useFeaturesStore.getState().installing["ai-rembg"]).toBeDefined();
     expect(useFeaturesStore.getState().installing["ai-rembg"].percent).toBeGreaterThanOrEqual(5);
-    expect(useFeaturesStore.getState().startTimes["ai-rembg"]).toBeDefined();
   });
 
   it("installBundle sets error on API failure", async () => {

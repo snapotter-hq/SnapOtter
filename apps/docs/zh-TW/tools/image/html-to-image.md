@@ -1,8 +1,8 @@
 ---
 description: "以裝置模擬將網頁或 HTML 片段擷取為高品質圖片。"
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 176d588f7246
+i18n_output_hash: dd1073bbd328
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 請追蹤 `progressUrl`(Server-Sent Events)直到作業完成。完成事件所帶的結果物件,與 `200` 回應相同。你可以用 `POST /api/v1/jobs/{jobId}/cancel` 取消作業。
 
-::: warning 2.3.0 之後的變更
+::: warning 2.4.0 中的變更
 在 2.3.0 以前,此端點一律會保持請求開啟直到擷取完成,並回應 `200`。只處理 `200` 的指令碼也應該處理 `202`。
 :::
 

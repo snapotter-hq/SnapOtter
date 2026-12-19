@@ -279,31 +279,30 @@ describe("audit log event recording", () => {
 /*  Pagination edge cases                                              */
 /* ------------------------------------------------------------------ */
 
-describe("audit log pagination edge cases", () => {
-  it("page=0 clamped to 1", async () => {
-    const body = await fetchAuditLog("page=0");
-    expect(body.page).toBe(1);
-  });
-
-  it("negative page clamped to 1", async () => {
-    const body = await fetchAuditLog("page=-5");
-    expect(body.page).toBe(1);
-  });
-
-  it("limit=500 clamped to 100", async () => {
-    const body = await fetchAuditLog("limit=500");
-    expect(body.limit).toBe(100);
-  });
-
-  it("limit=0 falls back to default (50)", async () => {
-    const body = await fetchAuditLog("limit=0");
-    expect(body.limit).toBe(50);
-  });
-
-  it("non-numeric values use defaults", async () => {
-    const body = await fetchAuditLog("page=abc&limit=xyz");
-    expect(body.page).toBe(1);
-    expect(body.limit).toBe(50);
+describe("audit log invalid query values", () => {
+  it.each([
+    ["malformed from", "from=notadate", "from"],
+    ["page=0", "page=0", "page"],
+    ["negative page", "page=-5", "page"],
+    ["non-integer page", "page=1.5", "page"],
+    ["non-numeric page", "page=abc", "page"],
+    ["limit=500", "limit=500", "limit"],
+    ["limit=0", "limit=0", "limit"],
+    ["non-numeric limit", "limit=xyz", "limit"],
+    ["malformed to", "to=notadate", "to"],
+  ])("%s returns 400 (#4353)", async (_label, qs, field) => {
+    const res = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/audit-log?${qs}`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body).toMatchObject({
+      error: "Invalid query parameters",
+      code: "VALIDATION_ERROR",
+    });
+    expect(body.details).toContain(`${field}:`);
   });
 
   it("high page number returns empty entries", async () => {

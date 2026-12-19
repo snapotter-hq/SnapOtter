@@ -26,6 +26,7 @@ import {
   registerToolProcessFn,
   type ToolProcessCtx,
 } from "../../../apps/api/src/routes/tool-factory.js";
+import { required } from "../../helpers/narrow.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import {
   AcceptedJobTimeoutError,
@@ -104,24 +105,23 @@ describe("Job spine", () => {
 
     await enqueueToolJob(data);
 
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
     // buildOutputName adds _spine-echo suffix since filename is unchanged
-    expect(result!.filename).toBe("test_spine-echo.png");
-    expect(result!.outputRefs.length).toBeGreaterThan(0);
+    expect(result.filename).toBe("test_spine-echo.png");
+    expect(result.outputRefs.length).toBeGreaterThan(0);
 
     // Verify durable DB row
     const [job] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
     expect(job).toBeDefined();
-    expect(job!.status).toBe("completed");
-    expect(job!.bytesIn).toBeGreaterThan(0);
-    expect(job!.bytesOut).toBeGreaterThan(0);
-    expect(job!.durationMs).toBeGreaterThanOrEqual(0);
-    expect(job!.startedAt).not.toBeNull();
-    expect(job!.completedAt).not.toBeNull();
-    expect(job!.outputRefs).toBeDefined();
-    expect((job!.outputRefs as string[]).length).toBeGreaterThan(0);
-    expect(result!.outputRefs).toEqual(job!.outputRefs);
+    expect(job.status).toBe("completed");
+    expect(job.bytesIn).toBeGreaterThan(0);
+    expect(job.bytesOut).toBeGreaterThan(0);
+    expect(job.durationMs).toBeGreaterThanOrEqual(0);
+    expect(job.startedAt).not.toBeNull();
+    expect(job.completedAt).not.toBeNull();
+    expect(job.outputRefs).toBeDefined();
+    expect((job.outputRefs as string[]).length).toBeGreaterThan(0);
+    expect(result.outputRefs).toEqual(job.outputRefs);
   });
 
   it("cancel-active aborts a running job (spine-slow)", async () => {
@@ -248,9 +248,8 @@ describe("QueueEvents warm-up (sync-wait flake guard)", () => {
 
     // A warmed consumer observes the completion promptly; a regression (cold or
     // missed event) would null out only when this window expires.
-    const result = await waitForJob("image", jobId, 10_000);
-    expect(result).not.toBeNull();
-    expect(result!.outputRefs.length).toBeGreaterThan(0);
+    const result = required(await waitForJob("image", jobId, 10_000), "the job to complete");
+    expect(result.outputRefs.length).toBeGreaterThan(0);
   }, 20_000);
 });
 
@@ -299,13 +298,18 @@ describe("BullMQ connection teardown (#3284)", () => {
           for (const pool of POOLS) {
             expect(await getQueue(pool).getWorkersCount()).toBe(1);
           }
-          expect(await countForkNamedRedisClients()).toBe(POOLS.length * 2);
+          // 5 Workers + 4 warmed QueueEvents (ai never uses waitForJob, #2707) = 9
+          expect(await countForkNamedRedisClients()).toBe(POOLS.length * 2 - 1);
         },
         { timeout: 2_000, interval: 25 },
       );
 
-      // 5 Queues + 1 FlowProducer + 5 QueueEvents + 10 Worker connections (5 main + 5 blocking) = 21
-      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4 + 1);
+      // All 5 Queues share a single non-blocking ioredis connection (#2707).
+      expect(new Set(qClients).size).toBe(1);
+
+      // 5 Queues (shared client) + 1 FlowProducer + 4 QueueEvents + 12 Worker connections
+      // (6 workers: 5 pools + the scheduled-runs worker, #6378; main + blocking each) = 22
+      expect(initSpy.mock.results).toHaveLength(POOLS.length * 4 + 2);
       const allClients = (await Promise.all(
         initSpy.mock.results.map((r: { value: unknown }) => r.value),
       )) as Array<{
@@ -370,8 +374,8 @@ describe("BullMQ connection teardown (#3284)", () => {
       initSpy.mockClear();
 
       startWorkers();
-      // 5 workers * 2 connections each (main + blocking) = 10 connections
-      expect(initSpy.mock.results).toHaveLength(POOLS.length * 2);
+      // 5 pool workers + the scheduled-runs worker (#6378), 2 connections each (main + blocking)
+      expect(initSpy.mock.results).toHaveLength((POOLS.length + 1) * 2);
       const workerClients = (await Promise.all(
         initSpy.mock.results.map((r: { value: unknown }) => r.value),
       )) as Array<{
@@ -380,9 +384,9 @@ describe("BullMQ connection teardown (#3284)", () => {
         once: (event: string, listener: () => void) => void;
       }>;
 
-      // Every odd-indexed client (1, 3, 5, 7, 9) is a worker's blockingConnection.
+      // Every odd-indexed client is a worker's blockingConnection.
       const blockingClients = workerClients.filter((_, idx) => idx % 2 === 1);
-      expect(blockingClients).toHaveLength(POOLS.length);
+      expect(blockingClients).toHaveLength(POOLS.length + 1);
 
       // Put every blocking connection into "reconnecting", mirroring BullMQ's
       // waitForJob watchdog firing bclient.disconnect(true) after a >6s stall.

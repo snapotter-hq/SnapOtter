@@ -1,8 +1,8 @@
 ---
 description: "مرجع محرك الذكاء الاصطناعي مع جميع أدوات التعلم الآلي المحلية. إزالة الخلفية، وتحسين الدقة، وقراءة النصوص (OCR)، واكتشاف الوجوه، وترميم الصور، والمزيد."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 4344331c7e1f
+i18n_output_hash: 60b3868e650a
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ i18n_hash_version: 2
 
 تسريع وحدة معالجة الرسومات المدمجة من Intel/AMD عبر VA-API أو Quick Sync أو OpenCL غير مدعوم لاستدلال الذكاء الاصطناعي حاليًا. تعيين `/dev/dri` داخل حاوية لا يسرّع أدوات Python الجانبية هذه ما لم تتوفر وحدة معالجة رسومات NVIDIA قادرة على تشغيل CUDA.
 
-19 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
+20 أداة ذكاء اصطناعي تعمل عبر Python الجانبية موزّعة على أربع طرائق (صورة، وصوت، وفيديو، ومستند)، بالإضافة إلى أداتين ذواتَي قدرات ذكاء اصطناعي اختيارية. تعمل جميع النماذج محليًا، ولا حاجة للإنترنت بعد التنزيل الأولي للنموذج.
 
 ## البنية المعمارية {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,13 +63,14 @@ Node.js Tool Route
 | الحزمة | الحجم | الحد الأدنى لذاكرة CPU | مجموعة التبعيات المشتركة | الأدوات التي تستخدمها |
 |--------|------|-------------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB متاحة) | تنعيم الخلفية rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB متاحة) | اكتشاف الوجوه والمعالم في MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB متاحة) | اكتشاف الوجوه والمعالم في MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB متاحة) | الرسم الداخلي/الخارجي بـ LaMa و DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB متاحة) | رسم داخلي عالي الجودة بـ Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB متاحة) | RealESRGAN و GFPGAN / CodeFormer وإزالة التشويش | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB متاحة) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB متاحة) | مسار إصلاح الخدوش والترميم | restore-photo |
 | `ocr` | ~208-234 MiB تنزيل / ~409-488 MiB مثبتة | 4 GiB ذاكرة فعلية مهيأة (`fast` يعمل على 2 GB) | اختياري RapidOCR 3.9.1، ONNX Runtime 1.20.1، ونماذج PP-OCR المثبتة | ocr وocr-pdf (`balanced` و`best` فقط) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB متاحة) | نماذج تحويل الكلام إلى نص faster-whisper | transcribe-audio, auto-subtitles |
 
 أدوات ذات تبعيات عبر عدة حزم:
 
@@ -77,7 +79,7 @@ Node.js Tool Route
 | `passport-photo` | `background-removal`، `face-detection` | يزيل الخلفية، ثم يستخدم معالم الوجه لتأطير القص وفق قواعد صور جواز السفر والهوية. |
 | `enhance-faces` | `upscale-enhance`، `face-detection` | يكتشف الوجوه قبل تشغيل تحسين GFPGAN أو CodeFormer على مناطق الوجه المحددة. |
 
-تتوفر الأداة فقط عند تثبيت جميع الحزم المطلوبة، باستثناء OCR: تظل طبقة `fast` المضمنة متاحة بدون حزمة OCR الاختيارية. عمليات التثبيت الجزئية صالحة ويتم التعامل معها بشكل متزايد: تتم إعادة استخدام الحزم المثبتة، وتظهر الحزم المفقودة كتنزيلات، ويتم تشغيل عمليات التثبيت الموضوعة في قائمة الانتظار واحدًا تلو الآخر حتى لا يتم تعديل بيئة Python المشتركة بشكل متزامن.
+تتوفر الأداة فقط عند تثبيت جميع الحزم المطلوبة. هناك حزمتان اختياريتان وليستا مطلوبتين: تظل طبقة `fast` المضمنة في OCR متاحة بدون حزمة OCR، ويعمل `erase-object` على نموذج LaMa في `object-eraser-colorize` سواء تم تثبيت `inpaint-hq` أم لا؛ ولا تعمل حزمة `inpaint-hq` الاختيارية إلا على ترقيته إلى وضع الجودة العالية القائم على diffusion. عمليات التثبيت الجزئية صالحة ويتم التعامل معها بشكل متزايد: تتم إعادة استخدام الحزم المثبتة، وتظهر الحزم المفقودة كتنزيلات، ويتم تشغيل عمليات التثبيت الموضوعة في قائمة الانتظار واحدًا تلو الآخر حتى لا يتم تعديل بيئة Python المشتركة بشكل متزامن.
 
 ### التنزيل عبر مرآة {#downloading-through-a-mirror}
 
@@ -89,12 +91,12 @@ Node.js Tool Route
 
 خصّص مساحة القرص أولًا. تبلغ الحزم مجتمعةً نحو 20-25 غيغابايت مثبَّتة، وتحطّ في `/data/ai` على وحدة البيانات لا داخل الصورة، لذا تصمد أمام `docker compose down` وإعادة إنشاء الحاوية. تُثبَّت مرة واحدة لكل مضيف، لا مرة لكل ترقية.
 
-للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم الثماني دون انتظار:
+للتمكين غير المراقب حيث لن ينقر أحد على أي شيء، أرسل كل حزمة إلى نقطة نهاية التثبيت باستخدام مفتاح API إداري. يضعها الخادم في قائمة الانتظار، لذا أرسل الحزم التسع دون انتظار:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,9 +106,11 @@ done
 
 أمران ينبغي توقعهما. تشغّل حزمة `ocr` فحصًا مسبقًا لتوافق المضيف وترفض المضيفين دون حدها الأدنى الموقّع، لذا قد تفشل بينما تنجح السبع الأخرى (انظر [التثبيت الدقيق لوقت تشغيل OCR](#accurate-ocr-runtime-installation)). كما تعيد `POST /api/v1/admin/features/reset` رمز `409` أثناء أي عملية تثبيت جارية، لذا يجب أن يكتمل التشغيل الجاري أو تُعاد الحاوية إلى التشغيل قبل إمكانية مسح البيئة.
 
+`AI_PRELOAD_BUNDLES` في حاوية التطبيق يضع عمليات التثبيت نفسها في قائمة الانتظار عند بدء التشغيل، وينفّذها `snapotter-features preload --bundles all` مرة واحدة في حاوية قيد التشغيل، وكلاهما دون مفتاح مسؤول (انظر [أدوات الذكاء الاصطناعي](/ar/guide/configuration#ai-tools)).
+
 ### التثبيت الدقيق لوقت تشغيل OCR {#accurate-ocr-runtime-installation}
 
-تعد حزمة OCR الدقيقة بمثابة وقت تشغيل خاص بالمنصة لحاوية Linux amd64 أو Linux arm64 الرسمية. يستخدم الإصدار amd64 Python 3.12؛ يستخدم الإصدار arm64 Python 3.11. يعمل كلا الإصدارين على تشغيل RapidOCR من خلال ONNX Runtime's `CPUExecutionProvider`، لذا فإن نفس الحزمة تعمل على وحدة المعالجة المركزية (CPU) فقط ومضيفي NVIDIA Docker. يتطلب وقت التشغيل الدقيق ما لا يقل عن 4 GiB من الذاكرة الفعالة: الحد الأقصى للحاوية التي تم تكوينها cgroup، خلاف ذلك الذاكرة المضيفة. يتم رفض النظام الموجود أسفل الحد الأدنى من التوافق الموقع قبل التنزيل. لا ينطبق هذا المتطلب على Fast OCR المدمج. تم رفض إصدارات Bare-metal لأنه لا يمكن استنتاج libc و Python ABI بشكل آمن؛ يظل OCR السريع متاحًا عندما يوفر المضيف Tesseract و Ghostscript. تدعم Fast اللغات `auto`، `en`، `de`، `es`، `fr`، `zh`، و`ja`، لكنها لا تدعم الكورية (`ko`). لذا تتطلب الكورية وقت تشغيل دقيقًا مدعومًا ومستوى `balanced` أو `best`؛ وتتلقى الأنظمة غير المدعومة استجابة عدم توافق صريحة بدلًا من الرجوع الصامت إلى Fast.
+تعد حزمة OCR الدقيقة بمثابة وقت تشغيل خاص بالمنصة لحاوية Linux amd64 أو Linux arm64 الرسمية. يستخدم الإصداران كلاهما Python 3.12. يعمل كلا الإصدارين على تشغيل RapidOCR من خلال ONNX Runtime's `CPUExecutionProvider`، لذا فإن نفس الحزمة تعمل على وحدة المعالجة المركزية (CPU) فقط ومضيفي NVIDIA Docker. يتطلب وقت التشغيل الدقيق ما لا يقل عن 4 GiB من الذاكرة الفعالة: الحد الأقصى للحاوية التي تم تكوينها cgroup، خلاف ذلك الذاكرة المضيفة. يتم رفض النظام الموجود أسفل الحد الأدنى من التوافق الموقع قبل التنزيل. لا ينطبق هذا المتطلب على Fast OCR المدمج. تم رفض إصدارات Bare-metal لأنه لا يمكن استنتاج libc و Python ABI بشكل آمن؛ يظل OCR السريع متاحًا عندما يوفر المضيف Tesseract و Ghostscript. تدعم Fast اللغات `auto`، `en`، `de`، `es`، `fr`، `zh`، و`ja`، لكنها لا تدعم الكورية (`ko`) أو العربية (`ar`). لذا تتطلب الكورية والعربية وقت تشغيل دقيقًا مدعومًا ومستوى `balanced` أو `best`؛ وتتلقى الأنظمة غير المدعومة استجابة عدم توافق صريحة بدلًا من الرجوع الصامت إلى Fast.
 
 يكون المنتج الاختياري حوالي 208-234 MiB مضغوطًا و409-488 MiB مستخرجًا، اعتمادًا على البنية. يربط الفهرس الموقع عدد البايتات المضغوطة والمستخرجة بدقة والذي يفرضه المثبت. يضيف Tesseract المدمج حوالي 25 MiB إلى الصورة الرسمية ولا يحتاج إلى ملفات في `/data/ai`.
 
@@ -193,7 +197,7 @@ done
 | `enhance` | منطقية | تعتمد على الطبقة | تحسين التباين المحلي. سريع يطبقه مباشرة؛ تحافظ الطبقات الدقيقة على المتغير فقط عندما يؤدي تسجيل المعايرة إلى تحسين OCR. الإعدادات الافتراضية للأفضل |
 | `engine` | نص | - | الاسم المستعار للتوافق مهمل. تعيين `tesseract` إلى `fast` وقيمة `paddleocr` القديمة إلى `balanced`؛ لا يتم تحميل PaddlePaddle |
 
-إرجاع النص المستخرج بالإضافة إلى بيانات تعريف المصدر: المحرك، والجودة المطلوبة والفعلية، والجهاز، والموفر، وحالة التدهور، والتحذيرات، وإصدارات وقت التشغيل/الطراز الدقيقة عند الاقتضاء. طلبات الجودة الصريحة لا تعود أبدًا إلى مستوى آخر. في حالة عدم توفر `balanced` أو `best`، تقوم API بإرجاع `FEATURE_NOT_INSTALLED` أو `FEATURE_INCOMPATIBLE` بدلاً من تشغيل `fast` بصمت. يُرجع الطلب الصريح لـ Fast أو `tesseract` القديم مع الكورية `FEATURE_INCOMPATIBLE` و`compatibilityReason`: `fast-korean-unsupported` وإرشادات الحزمة الدقيقة قبل وضع المهمة في قائمة الانتظار.
+إرجاع النص المستخرج بالإضافة إلى بيانات تعريف المصدر: المحرك، والجودة المطلوبة والفعلية، والجهاز، والموفر، وحالة التدهور، والتحذيرات، وإصدارات وقت التشغيل/الطراز الدقيقة عند الاقتضاء. طلبات الجودة الصريحة لا تعود أبدًا إلى مستوى آخر. في حالة عدم توفر `balanced` أو `best`، تقوم API بإرجاع `FEATURE_NOT_INSTALLED` أو `FEATURE_INCOMPATIBLE` بدلاً من تشغيل `fast` بصمت. يُرجع الطلب الصريح لـ Fast أو `tesseract` القديم مع الكورية أو العربية `FEATURE_INCOMPATIBLE` و`compatibilityReason`: `fast-korean-unsupported` أو `fast-arabic-unsupported` وإرشادات الحزمة الدقيقة قبل وضع المهمة في قائمة الانتظار.
 
 ## قراءة نصوص PDF {#pdf-ocr}
 
@@ -210,7 +214,7 @@ done
 | `enhance` | منطقية | تعتمد على الطبقة | تحسين التباين المحلي. سريع يطبقه مباشرة؛ تحافظ الطبقات الدقيقة على المتغير فقط عندما يؤدي تسجيل المعايرة إلى تحسين OCR. الإعدادات الافتراضية للأفضل |
 | `engine` | نص | - | الاسم المستعار للتوافق مهمل. تعيين `tesseract` إلى `fast` وقيمة `paddleocr` القديمة إلى `balanced`؛ لا يتم تحميل PaddlePaddle |
 
-تنطبق القاعدة نفسها الخاصة بعدم الرجوع إلى مستوى أدنى وقواعد توافق الكورية والعربية على قراءة نصوص PDF. يتم تنقيط صفحات PDF قبل التعرف عليها، ويمكن لطلب واحد تحديد 50 صفحة على الأكثر.
+تنطبق القاعدة نفسها الخاصة بعدم الرجوع إلى مستوى أدنى وقواعد توافق الكورية والعربية على قراءة نصوص PDF. يتم تنقيط صفحات PDF قبل التعرف عليها، ويمكن لطلب واحد تحديد `MAX_OCR_PDF_PAGES` صفحة على الأكثر (الافتراضي 50؛ 0 يعني بلا حد).
 
 ## طمس الوجوه / المعلومات الشخصية {#face-pii-blur}
 
@@ -406,6 +410,7 @@ done
 | المعامل | النوع | الافتراضي | الوصف |
 |-----------|------|---------|-------------|
 | `language` | نص | `"auto"` | اللغة: `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko`، `id`، `th`، `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | حجم نموذج Whisper: `tiny`، `base`، `small`، `medium`. يتوفر `small` فقط في حزمة النسخ؛ تحتاج الأحجام الأخرى إلى دليل في `<MODELS_PATH>/faster-whisper-<size>` أو `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`، وهي أبطأ على CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | تنسيق الإخراج |
 
 ## الترجمات التلقائية {#auto-subtitles}

@@ -25,6 +25,7 @@ function parseCompose(relativePath: string): ComposeFile {
 
 const cpuCompose = parseCompose("docker/docker-compose.yml");
 const gpuCompose = parseCompose("docker/docker-compose-gpu.yml");
+const aiWorkerCompose = parseCompose("docker/docker-compose-ai-worker.yml");
 const qaComposeSource = read("tests/qa/docker-compose.qa.yml");
 const qaCompose = parseCompose("tests/qa/docker-compose.qa.yml");
 const dockerfile = read("docker/Dockerfile");
@@ -111,10 +112,20 @@ describe("release container policy", () => {
     );
 
     // Scope the COPY to the final stage: landing it in a builder would ship an
-    // image with no Redis at all and still match a whole-file regex.
+    // image with no Redis at all and still match a whole-file regex. The deb
+    // built from these binaries is what puts Redis in the package database, so
+    // it has to carry both the server and the CLI (#5878).
+    const redisBuilder = dockerfile.slice(
+      dockerfile.indexOf("AS redis-builder"),
+      dockerfile.indexOf("AS builder"),
+    );
+    expect(redisBuilder).toContain("redis-server");
+    expect(redisBuilder).toContain("redis-cli");
+    expect(redisBuilder).toMatch(/dpkg-deb --build --root-owner-group[^\n]*redis\.deb/);
+
     const production = dockerfile.slice(dockerfile.indexOf("AS production"));
-    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis-server/);
-    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis-cli/);
+    expect(production).toMatch(/COPY --from=redis-builder\b[\s\S]{0,200}?redis\.deb/);
+    expect(production).toMatch(/dpkg -i [^\n]*redis\.deb/);
   });
 
   it("never installs the 4 KiB-page Redis apt build into the embedded image", () => {
@@ -160,6 +171,13 @@ describe("release container policy", () => {
     expect(dockerfile).toMatch(/echo "[a-f0-9]{64} \*redis\.tar\.gz" \\?\s*\| sha256sum -c -/);
   });
 
+  it("probes an AI worker on the port the entrypoint recorded (#6436)", () => {
+    const healthcheck = dockerfile.slice(dockerfile.indexOf("HEALTHCHECK"));
+    expect(healthcheck).toContain("/usr/local/bin/embedded-lib.sh");
+    expect(healthcheck).toContain("ai_worker_healthcheck_url");
+    expect(healthcheck).not.toContain("AI_REMOTE_PORT");
+  });
+
   it("prevents privilege gains in every canonical runtime service", () => {
     for (const [name, compose] of [
       ["docker-compose.yml", cpuCompose],
@@ -172,5 +190,9 @@ describe("release container policy", () => {
         ).toContain("no-new-privileges:true");
       }
     }
+    expect(
+      aiWorkerCompose.services["ai-worker"]?.security_opt,
+      "docker-compose-ai-worker.yml ai-worker must set no-new-privileges",
+    ).toContain("no-new-privileges:true");
   });
 });

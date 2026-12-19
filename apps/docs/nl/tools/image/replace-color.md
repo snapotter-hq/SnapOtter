@@ -1,8 +1,9 @@
 ---
 description: "Vervang een specifieke kleur in een afbeelding door een andere kleur of maak deze transparant."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 827546b47eb7
+i18n_output_hash: b41a956b24c0
+i18n_hash_version: 2
 ---
 
 # Replace & Invert Color {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Kleurovereenkomst gebruikt de euclidische afstand in de RGB-ruimte, geschaald door `tolerance * sqrt(3)`.
 - Het mengen bij vervanging is evenredig met de kleurafstand: pixels die dichter bij de bronkleur liggen, krijgen meer van de doelkleur, wat vloeiende overgangen creëert.
-- Wanneer `makeTransparent` `true` is, wordt de uitvoer geforceerd naar PNG (of WebP/AVIF) als het invoerformaat geen alfakanalen ondersteunt (bijv. JPEG).
+- Wanneer `makeTransparent` `true` is en het invoerformaat geen volledige alfa ondersteunt (bijv. JPEG of GIF), worden stilstaande beelden geconverteerd naar PNG en geanimeerde invoer naar geanimeerde WebP, zodat zowel 8-bits alfa als animatieframes behouden blijven. Formaten die al alfa ondersteunen (PNG, WebP, AVIF en meerpagina-TIFF) behouden hun oorspronkelijke formaat.
 - Een tolerantie van 0 komt alleen overeen met de exacte bronkleur. Hogere waarden (50+) komen overeen met een breder bereik van vergelijkbare tinten.
 - Het uitvoerformaat komt overeen met het invoerformaat, tenzij transparantie nodig is en het invoerformaat geen alfa-ondersteuning heeft.

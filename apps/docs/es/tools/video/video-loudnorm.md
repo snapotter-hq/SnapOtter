@@ -1,13 +1,13 @@
 ---
-description: "Normaliza el volumen de audio del vídeo al estándar de emisión."
-i18n_source_hash: c7a53b5faf1b
+description: "Normaliza el volumen de audio del vídeo a un objetivo de streaming de -16 LUFS."
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 17d9fefa34bc
+i18n_output_hash: c2015c156f8f
 ---
 
 # Normalizar audio del vídeo {#normalize-audio}
 
-Normaliza el volumen de audio del vídeo al estándar de sonoridad de emisión EBU R128.
+Normaliza el volumen de audio del vídeo a -16 LUFS, un objetivo para streaming y podcasts, mediante la medición de sonoridad EBU R128.
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Acepta datos de formulario multipart con un archivo de vídeo. Esta herramienta 
 
 ## Parameters {#parameters}
 
-Esta herramienta no tiene parámetros. Aplica la normalización de sonoridad EBU R128 a la pista de audio.
+Esta herramienta no tiene parámetros. Aplica la normalización de sonoridad EBU R128 a -16 LUFS a la pista de audio.
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- Usa el filtro `loudnorm` de FFmpeg dirigido a una sonoridad integrada de -16 LUFS con un pico verdadero de -1.5 dBTP y un rango de sonoridad de 11 LU (estándar de emisión EBU R128).
+- Usa el filtro `loudnorm` de FFmpeg dirigido a una sonoridad integrada de -16 LUFS con un pico verdadero de -1.5 dBTP y un rango de sonoridad de 11 LU. EBU R128 es la medición de sonoridad; -16 LUFS es un objetivo para streaming y podcasts.
 - La frecuencia de muestreo del audio de origen se conserva en la salida.
 - Si el vídeo no tiene pista de audio, la petición devuelve un error 400.

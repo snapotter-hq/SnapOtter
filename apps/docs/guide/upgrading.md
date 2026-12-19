@@ -82,6 +82,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 
 It prints the row counts per table, how many saved-library files it found on disk, and any job statuses it will normalize. It needs no running Postgres.
 
+It also reports any SSO identity that more than one user shares: which row keeps it, and which users are imported without it. That check only covers duplicates inside the 1.x file. An identity the 2.0 database already holds is reported once the import runs, so check the import log even when the dry run looks clean.
+
 ## What carries over, and what does not {#what-carries-over-and-what-does-not}
 
 Carried over:

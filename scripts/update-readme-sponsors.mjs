@@ -1,16 +1,22 @@
 #!/usr/bin/env node
-// Rewrites the README's <!-- sponsors --> block from GitHub Sponsors (issue #1076).
-// Everyone who has ever sponsored publicly stays listed, including lapsed one-time
-// sponsors; private sponsorships are left out. Order is by first sponsorship, so a
-// new sponsor appends to the end and existing entries never reshuffle. Pure Node,
-// no deps.
+// Rewrites the README's <!-- sponsors --> block from GitHub Sponsors (issue #1076, #1075).
+// Lower-tier public sponsors stay in the community avatar row forever (including
+// lapsed one-time sponsors), while private sponsorships are left out. Featured
+// $150 and $500 logo sponsors come from packages/shared/src/sponsors.ts and ride
+// out their paid billing month until GitHub marks isActive=false. Pure Node, no deps.
 //
 // Env:
 //   SPONSORS_TOKEN   classic PAT with read:user for the sponsored account.
 //                    GITHUB_TOKEN cannot read sponsorship data.
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import {
+  getActiveFeaturedSponsors,
+  partitionSponsorsByTier,
+  SPONSORS,
+  toSponsorCard,
+} from "../packages/shared/src/sponsors.ts";
 import { escapeXml } from "./lib/xml-escape.mjs";
 
 const MARKER = "<!-- sponsors -->";
@@ -28,6 +34,11 @@ const QUERY = `query($login: String!, $after: String) {
       nodes {
         createdAt
         privacyLevel
+        isActive
+        tier {
+          monthlyPriceInDollars
+          isOneTime
+        }
         sponsorEntity {
           ... on Actor { login }
           ... on User { name }
@@ -56,33 +67,154 @@ export function selectSponsors(nodes) {
     .map(({ login, name }) => ({ login, name }));
 }
 
-export function renderSponsorsBlock(sponsors) {
+export function selectFeaturedSponsors(
+  configuredSponsors = SPONSORS,
+  nodes = [],
+  { warn = console.warn } = {},
+) {
+  const configured = getActiveFeaturedSponsors(configuredSponsors);
+  const byLogin = new Map();
+  for (const node of nodes) {
+    const login = node.sponsorEntity?.login;
+    if (!login) continue;
+    const key = login.toLowerCase();
+    const list = byLogin.get(key) ?? [];
+    list.push(node);
+    byLogin.set(key, list);
+  }
+
+  const configuredLogins = new Set(configured.map((s) => s.login.toLowerCase()));
+  const warnedUnconfigured = new Set();
+  for (const node of nodes) {
+    const login = node.sponsorEntity?.login;
+    const dollars = node.tier?.monthlyPriceInDollars ?? 0;
+    if (
+      login &&
+      node.isActive !== false &&
+      node.privacyLevel === "PUBLIC" &&
+      !node.tier?.isOneTime &&
+      dollars >= 150 &&
+      !configuredLogins.has(login.toLowerCase()) &&
+      !warnedUnconfigured.has(login.toLowerCase())
+    ) {
+      warnedUnconfigured.add(login.toLowerCase());
+      warn(
+        `New $150+ sponsor @${login} ($${dollars}/mo) has no logo entry in packages/shared/src/sponsors.ts yet`,
+      );
+    }
+  }
+
+  const selected = [];
+  for (const sponsor of configured) {
+    const loginNodes = byLogin.get(sponsor.login.toLowerCase());
+    if (!loginNodes || loginNodes.length === 0) {
+      selected.push(sponsor);
+      continue;
+    }
+
+    const activeNodes = loginNodes.filter((n) => n.isActive !== false);
+    if (activeNodes.length === 0) {
+      warn(
+        `Featured sponsor @${sponsor.login} is lapsed (isActive=false); omitting from README featured logos`,
+      );
+      continue;
+    }
+
+    const pricedRecurring = activeNodes.filter(
+      (n) => n.tier?.monthlyPriceInDollars != null && !n.tier?.isOneTime,
+    );
+    if (pricedRecurring.length > 0) {
+      const maxDollars = Math.max(...pricedRecurring.map((n) => n.tier.monthlyPriceInDollars));
+      if (maxDollars < 150) {
+        warn(
+          `Featured sponsor @${sponsor.login} moved below $150/mo ($${maxDollars}); omitting from README featured logos`,
+        );
+        continue;
+      }
+      if (sponsor.tier === 500 && maxDollars < 500) {
+        warn(
+          `Featured sponsor @${sponsor.login} downgraded from $500 to $${maxDollars}/mo; rendering at $150 size`,
+        );
+        selected.push({ ...sponsor, tier: 150 });
+        continue;
+      }
+      if (sponsor.tier === 150 && maxDollars >= 500) {
+        warn(
+          `Featured sponsor @${sponsor.login} upgraded to $${maxDollars}/mo; update tier to 500 in packages/shared/src/sponsors.ts`,
+        );
+        selected.push({ ...sponsor, tier: 500 });
+        continue;
+      }
+    } else if (activeNodes.some((n) => n.tier?.monthlyPriceInDollars != null)) {
+      warn(
+        `Featured sponsor @${sponsor.login} has no active recurring $150+ tier; omitting from README featured logos`,
+      );
+      continue;
+    }
+
+    selected.push(sponsor);
+  }
+
+  return getActiveFeaturedSponsors(selected);
+}
+
+function renderFeaturedLogo(sponsor) {
+  const card = toSponsorCard(sponsor);
+  const href = escapeXml(card.href);
+  const src = escapeXml(card.readmeLogoSrc);
+  const alt = escapeXml(card.name);
+  const img = `<img src="${src}" width="${card.width}" height="${card.height}" alt="${alt}">`;
+  if (card.readmeLogoDarkSrc) {
+    const darkSrc = escapeXml(card.readmeLogoDarkSrc);
+    return `  <a href="${href}"><picture><source media="(prefers-color-scheme: dark)" srcset="${darkSrc}">${img}</picture></a>`;
+  }
+  return `  <a href="${href}">${img}</a>`;
+}
+
+function renderFeaturedGroup(sponsors) {
+  if (sponsors.length === 0) return null;
+  return ['<p align="center">', ...sponsors.map(renderFeaturedLogo), "</p>"].join("\n");
+}
+
+export function renderSponsorsBlock(sponsors, featuredSponsors = []) {
+  const activeFeatured = getActiveFeaturedSponsors(featuredSponsors);
   // An empty result means the query or token broke, not that every sponsor
   // vanished. Writing it would silently erase the list.
-  if (sponsors.length === 0)
+  if (sponsors.length === 0 && activeFeatured.length === 0)
     throw new Error("No public sponsors returned; refusing to empty the block");
-  const avatars = sponsors
-    .map(
-      (s) =>
-        `  <a href="https://github.com/${s.login}"><img src="https://github.com/${s.login}.png?size=72" width="72" height="72" alt="${escapeXml(s.name)}"></a>`,
-    )
-    .join("\n");
-  const handles = sponsors
-    .map((s) => `<a href="https://github.com/${s.login}">@${s.login}</a>`)
-    .join(" &nbsp;&middot;&nbsp; ");
-  return [
-    '<p align="center">',
-    "  SnapOtter is free and open source, made possible by the people below.",
-    "</p>",
-    "",
-    '<p align="center">',
-    avatars,
-    "</p>",
-    "",
-    '<p align="center">',
-    `  ${handles}`,
-    "</p>",
-  ].join("\n");
+
+  const sections = [];
+  const { large, standard } = partitionSponsorsByTier(activeFeatured);
+  const largeBlock = renderFeaturedGroup(large);
+  if (largeBlock) sections.push(largeBlock);
+  const standardBlock = renderFeaturedGroup(standard);
+  if (standardBlock) sections.push(standardBlock);
+
+  const featuredLogins = new Set(activeFeatured.map((s) => s.login.toLowerCase()));
+  const community = sponsors.filter((s) => !featuredLogins.has(s.login.toLowerCase()));
+
+  if (community.length > 0) {
+    const avatars = community
+      .map(
+        (s) =>
+          `  <a href="https://github.com/${s.login}"><img src="https://github.com/${s.login}.png?size=72" width="72" height="72" alt="${escapeXml(s.name)}"></a>`,
+      )
+      .join("\n");
+    const handles = community
+      .map((s) => `<a href="https://github.com/${s.login}">@${s.login}</a>`)
+      .join(" &nbsp;&middot;&nbsp; ");
+    sections.push(
+      [
+        '<p align="center">',
+        "  SnapOtter is free and open source, made possible by the people below.",
+        "</p>",
+      ].join("\n"),
+      ['<p align="center">', avatars, "</p>"].join("\n"),
+      ['<p align="center">', `  ${handles}`, "</p>"].join("\n"),
+    );
+  }
+
+  return sections.join("\n\n");
 }
 
 export function replaceSponsorsBlock(readme, block) {
@@ -131,17 +263,25 @@ async function main() {
   if (orphaned)
     console.warn(`Skipped ${orphaned} sponsorship(s) with no resolvable sponsor account`);
   const sponsors = selectSponsors(nodes);
+  const featuredSponsors = selectFeaturedSponsors(SPONSORS, nodes);
   const readme = readFileSync(README_PATH, "utf8");
-  const next = replaceSponsorsBlock(readme, renderSponsorsBlock(sponsors));
+  const next = replaceSponsorsBlock(readme, renderSponsorsBlock(sponsors, featuredSponsors));
   if (next === readme) {
-    console.log(`README sponsors block already current (${sponsors.length} sponsors)`);
+    console.log(
+      `README sponsors block already current (${sponsors.length} community, ${featuredSponsors.length} featured)`,
+    );
     return;
   }
   writeFileSync(README_PATH, next);
-  console.log(`README sponsors block rewritten (${sponsors.length} sponsors)`);
+  console.log(
+    `README sponsors block rewritten (${sponsors.length} community, ${featuredSponsors.length} featured)`,
+  );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
+) {
   main().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);

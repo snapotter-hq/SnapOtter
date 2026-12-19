@@ -17,7 +17,7 @@ import { expect, test, uploadTestImage, waitForProcessing } from "./helpers";
 async function resizeOnce(page: Page) {
   await page.goto("/image/resize");
   await uploadTestImage(page);
-  await page.locator("input[placeholder='Auto']").first().fill("200");
+  await page.locator("#resize-width").fill("200");
   await page.getByTestId("resize-submit").click();
   await waitForProcessing(page);
   await expect(page.getByTestId("resize-download")).toBeVisible({ timeout: 15_000 });
@@ -98,7 +98,7 @@ test.describe("Save to Files", () => {
       path.join(process.cwd(), "tests", "fixtures", "image", "valid", "test-100x100.jpg"),
       path.join(process.cwd(), "tests", "fixtures", "image", "valid", "test-200x150.png"),
     ]);
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
     await waitForProcessing(page);
     await expect(page.getByText("1 / 2")).toBeVisible({ timeout: 15_000 });

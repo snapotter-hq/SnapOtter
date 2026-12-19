@@ -2,7 +2,7 @@
  * auto-subtitles and transcribe-audio run real ffprobe ingress checks and the
  * operator duration caps before enqueueing (#4290). The bundle gate and the
  * queue are mocked so this runs without the transcription bundle; ffprobe is
- * real, so the suite skips where ffmpeg is absent (CI integration shards).
+ * real, so the suite skips where ffmpeg is absent.
  */
 import { ffmpegAvailable } from "@snapotter/media-engine";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";

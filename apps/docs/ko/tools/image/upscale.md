@@ -1,8 +1,9 @@
 ---
 description: "미세한 디테일을 보존하면서 Real-ESRGAN AI 초해상도로 이미지를 2배에서 4배로 업스케일합니다."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 79426b012629
+i18n_output_hash: eff00d647531
+i18n_hash_version: 2
 ---
 
 # Image Upscaling {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - `upscale-enhance` 모델 번들(5-6 GB)이 설치되어 있어야 합니다.
 - 사용 가능할 때는 Real-ESRGAN을 사용하며, AI 모델을 사용할 수 없으면 Lanczos 보간으로 폴백합니다.
+- GPU가 없는 호스트에서 [`MAX_CPU_UPSCALE_MP`](/ko/guide/configuration#env-max-cpu-upscale-mp)(기본 4 MP)보다 큰 입력은 먼저 CPU 제한이 허용하는 가장 큰 크기로 Lanczos 축소한 다음 업스케일됩니다. 이때 결과에 `inputResizedTo`(`{"width":...,"height":...}`)가 포함됩니다. 축소된 결과가 원본보다 크지 않으면 요청이 거부됩니다.
 - `faceEnhance` 옵션은 더 나은 얼굴 품질을 위해 업스케일 중 GFPGAN 얼굴 복원을 적용합니다.
 - 브라우저에서 미리 볼 수 없는 출력 형식(HEIC, JXL, TIFF)의 경우 주 출력과 함께 WebP 미리보기가 생성됩니다.
 - HEIC/HEIF, RAW, TGA, PSD, EXR, HDR 입력 형식을 자동 디코딩으로 지원합니다.

@@ -1,8 +1,9 @@
 ---
 description: "Ersetze eine bestimmte Farbe in einem Bild durch eine andere Farbe oder mache sie transparent."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 280398f11bb5
+i18n_output_hash: 48f1604d941c
+i18n_hash_version: 2
 ---
 
 # Farbe ersetzen & umkehren {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Die Farbübereinstimmung verwendet die euklidische Distanz im RGB-Raum, skaliert durch `tolerance * sqrt(3)`.
 - Die Überblendung beim Ersetzen ist proportional zur Farbdistanz: Pixel, die näher an der Quellfarbe liegen, erhalten mehr von der Zielfarbe, was sanfte Übergänge erzeugt.
-- Wenn `makeTransparent` auf `true` gesetzt ist, wird die Ausgabe auf PNG (oder WebP/AVIF) erzwungen, falls das Eingabeformat keine Alphakanäle unterstützt (z. B. JPEG).
+- Wenn `makeTransparent` auf `true` gesetzt ist und das Eingabeformat keinen vollständigen Alphakanal unterstützt (z. B. JPEG oder GIF), werden Standbilder in PNG und animierte Eingaben in animiertes WebP umgewandelt, sodass sowohl 8-Bit-Alpha als auch alle Animationsframes erhalten bleiben. Formate, die bereits Alpha unterstützen (PNG, WebP, AVIF und mehrseitiges TIFF), behalten ihr ursprüngliches Format.
 - Eine Toleranz von 0 erfasst nur die exakte Quellfarbe. Höhere Werte (50+) erfassen einen breiteren Bereich ähnlicher Farbtöne.
 - Das Ausgabeformat entspricht dem Eingabeformat, sofern keine Transparenz benötigt wird und das Eingabeformat keine Alpha-Unterstützung bietet.

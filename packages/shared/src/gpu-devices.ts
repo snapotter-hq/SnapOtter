@@ -29,3 +29,18 @@ export function nvidiaDeviceVisible(exists: (path: string) => boolean): boolean 
   if (NVIDIA_DEVICE_NODES.some((path) => exists(path))) return true;
   return exists("/dev/dxg") && WSL_NVIDIA_MARKERS.some((path) => exists(path));
 }
+
+/**
+ * Whether the operator's environment turns GPU use off: SNAPOTTER_GPU set to
+ * 0/false/no, or CUDA_VISIBLE_DEVICES set to an empty string, -1, or none.
+ * Values are trimmed and lowercased so a stray space from a Compose list entry
+ * or `docker run -e` reads the same everywhere. This is the only parse of the
+ * override in Node; the Python sidecar has its own copy in gpu.py.
+ */
+export function gpuDisabledByEnv(env: Record<string, string | undefined>): boolean {
+  const gpu = env.SNAPOTTER_GPU?.trim().toLowerCase();
+  if (gpu === "0" || gpu === "false" || gpu === "no") return true;
+  const visible = env.CUDA_VISIBLE_DEVICES?.trim();
+  if (visible === undefined) return false;
+  return visible === "" || visible === "-1" || visible.toLowerCase() === "none";
+}

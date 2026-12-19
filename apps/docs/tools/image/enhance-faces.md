@@ -12,7 +12,7 @@ Restore and enhance faces in images using AI models (GFPGAN/CodeFormer).
 
 **Processing:** Asynchronous (returns 202, poll `/api/v1/jobs/{jobId}/progress` for status via SSE)
 
-**Model bundles:** `upscale-enhance` (5-6 GB) and `face-detection` (200-300 MB)
+**Model bundles:** `upscale-enhance` (5-6 GB) and `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -74,7 +74,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notes {#notes}
 
-- Requires both the `upscale-enhance` model bundle (5-6 GB) and the `face-detection` model bundle (200-300 MB).
+- Requires both the `upscale-enhance` model bundle (5-6 GB) and the `face-detection` model bundle (30-60 MB).
 - GFPGAN produces more aggressive enhancement; CodeFormer better preserves identity. `auto` selects the best model for the input.
 - Output is always PNG format for maximum quality.
 - A WebP preview is generated alongside the full-resolution output for faster frontend display.

@@ -41,17 +41,26 @@ export async function tiffPageCount(buffer: Buffer): Promise<number> {
  * safety limits before OCR allocates for it. Errors are classified against
  * this page, since probing the whole TIFF would decode page 1 and pass.
  */
-async function renderTiffPage(buffer: Buffer, page: number): Promise<Buffer> {
+async function renderTiffPage(
+  buffer: Buffer,
+  page: number,
+  options: Parameters<typeof extractText>[2],
+): Promise<Buffer> {
   try {
-    const handle = sharp(buffer, { page, limitInputPixels: MAX_OCR_INPUT_PIXELS });
+    const maxPixels = options?.maxPixels ?? MAX_OCR_INPUT_PIXELS;
+    const maxDimension = options?.maxDimension ?? MAX_OCR_INPUT_DIMENSION;
+    const handle = sharp(buffer, {
+      page,
+      ...(maxPixels > 0 && { limitInputPixels: maxPixels }),
+    });
     const { width = 0, height = 0 } = await handle.metadata();
-    if (width > MAX_OCR_INPUT_DIMENSION || height > MAX_OCR_INPUT_DIMENSION) {
+    if (maxDimension > 0 && (width > maxDimension || height > maxDimension)) {
       throw new ToolInputError(
-        `Page ${page + 1} exceeds the ${MAX_OCR_INPUT_DIMENSION.toLocaleString("en-US")} pixel dimension safety limit (${width.toLocaleString("en-US")}x${height.toLocaleString("en-US")})`,
+        `Page ${page + 1} exceeds the ${maxDimension.toLocaleString("en-US")} pixel dimension safety limit (${width.toLocaleString("en-US")}x${height.toLocaleString("en-US")})`,
         { code: "IMAGE_TOO_LARGE" },
       );
     }
-    if (width * height > MAX_OCR_INPUT_PIXELS) throw pixelLimitImageError();
+    if (maxPixels > 0 && width * height > maxPixels) throw pixelLimitImageError();
     return await handle.rotate().png().toBuffer();
   } catch (err) {
     if (err instanceof ToolInputError) throw err;
@@ -88,7 +97,7 @@ export async function extractTiffPages(
   for (let page = 0; page < pagesToRead; page++) {
     ctx.signal.throwIfAborted();
     const pageStart = 10 + share * page;
-    const pageBuffer = await renderTiffPage(buffer, page);
+    const pageBuffer = await renderTiffPage(buffer, page, options);
     let pageResult: OcrResult;
     try {
       pageResult = await extractText(pageBuffer, ctx.scratchDir, options, (percent, stage) =>

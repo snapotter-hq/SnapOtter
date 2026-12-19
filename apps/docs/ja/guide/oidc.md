@@ -1,8 +1,8 @@
 ---
 description: "OpenID Connect でシングルサインオンをセットアップします。Keycloak、Authentik、Google、Microsoft Entra ID (Azure AD)、Okta、その他の OIDC プロバイダー向けのステップバイステップガイド。"
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: dc7b9859ab34
+i18n_output_hash: 2d90e5c603b8
 ---
 
 # OIDC / シングルサインオン {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | ログインボタンに表示される表示名（例:「Keycloak」、「Google」）。空の場合、ボタンには「SSO」と表示されます。 |
 | `OIDC_CLOCK_TOLERANCE` | `30` | トークン検証時のクロックスキュー許容範囲（秒）。 |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | 新規アカウントのユーザー名として使用される ID トークンクレーム。 |
+| `OIDC_RP_LOGOUT` | `true` | ユーザーが SnapOtter からログアウトしたときにプロバイダーのセッションを終了します。プロバイダーのセッションを残すには `false` に設定します。共有マシンでは、セッションを残すと次の人が前のユーザーのアカウントにそのままサインインできてしまいます。 |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | ログアウト後にプロバイダーがブラウザーを送る先です。通常はプロバイダーにログアウト後のリダイレクト URI として登録する必要があります。 |
 | `EXTERNAL_URL` | | SnapOtter に到達できる公開 URL。OIDC が正しいリダイレクト URI を構築するために必須です。 |
 | `COOKIE_SECRET` | 自動生成 | セッションクッキーに署名するためのシークレット。複数のレプリカを実行する場合は明示的に設定してください。 |
 
@@ -132,6 +134,14 @@ SnapOtter は ID プロバイダーのグループをロールにマッピング
 ### ローカルログインの無効化 {#disabling-local-login}
 
 OIDC はローカルのユーザー名/パスワードログインを無効にしません。両方の方法が引き続き利用可能です。OIDC プロバイダーに到達できない場合でも、管理者はローカル認証情報でログインできます。
+
+## サインアウト {#signing-out}
+
+SnapOtter からのログアウトは、常にローカルセッションを削除し、セッションクッキーを消去します。既定では SnapOtter はブラウザーをプロバイダーの `end_session_endpoint` にも送るため、ID プロバイダーのセッションも終了します。
+
+プロバイダー側のログアウトを省略するには、`OIDC_RP_LOGOUT` を `false` に設定します。ローカルセッションはそれでも削除されます。これは、SnapOtter からのログアウトで Microsoft、Google、社内ポータルからもサインアウトしたくない個人用マシンに適しています。共有マシンやキオスクでは無効にしないでください。プロバイダーのセッションが有効なまま残るため、次に **SSO でサインイン** をクリックした人が資格情報を入力せずに前のユーザーのアカウントに入ります。
+
+`OIDC_POST_LOGOUT_URL` は、プロバイダーがセッション終了後にブラウザーを送る先を制御します。既定値は `${EXTERNAL_URL}/login` です。ほとんどのプロバイダーは登録済みの URI にしかリダイレクトしないため、設定する前にその値をプロバイダーへ追加してください。プロバイダーが URI を拒否すると、プロバイダー自身のエラーページが表示されます。ローカルログアウトはすでに完了しているため、SnapOtter 側で介入することはできません。
 
 ## 自己署名証明書 {#self-signed-certificates}
 

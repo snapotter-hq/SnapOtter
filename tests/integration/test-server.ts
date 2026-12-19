@@ -16,13 +16,14 @@ import { mkdirSync } from "node:fs";
 // 1. Ensure the workspace directory exists. The Postgres database is already
 //    created by per-fork-env.ts (cloned from the migrated template).
 // ---------------------------------------------------------------------------
-mkdirSync(process.env.WORKSPACE_PATH!, { recursive: true });
+const workspacePath = process.env.WORKSPACE_PATH;
+if (!workspacePath) throw new Error("WORKSPACE_PATH is unset; per-fork-env.ts must run first");
+mkdirSync(workspacePath, { recursive: true });
 
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import {
   getDispatcherStatus,
-  isGpuAvailable,
   shutdownDispatcher,
   shutdownDocsDispatcher,
   shutdownOcrDispatcher,
@@ -41,9 +42,12 @@ import { startCancelListener, stopCancelListener } from "../../apps/api/src/jobs
 import { pingRedis } from "../../apps/api/src/jobs/connection.js";
 import { closeQueueEvents, warmQueueEvents } from "../../apps/api/src/jobs/enqueue.js";
 import { closeWorkers, startWorkers } from "../../apps/api/src/jobs/worker.js";
+import { aiGpuHealth, publicHealthWarning } from "../../apps/api/src/lib/ai-gpu-health.js";
 import { routeAiLogsToPino } from "../../apps/api/src/lib/ai-log-sink.js";
 import { stripBasePath } from "../../apps/api/src/lib/base-path.js";
+import { mediaHealth } from "../../apps/api/src/lib/media-health.js";
 import { posthogProxyEnabled } from "../../apps/api/src/lib/posthog-proxy.js";
+import { requestsInFlight } from "../../apps/api/src/lib/requests-in-flight.js";
 import { parseTrustProxy } from "../../apps/api/src/lib/trust-proxy.js";
 import { requirePermission } from "../../apps/api/src/permissions.js";
 import {
@@ -53,12 +57,17 @@ import {
   ensureDefaultAdmin,
   ensureDefaultTeam,
 } from "../../apps/api/src/plugins/auth.js";
+import {
+  addResponseEnvelope,
+  renderRequestError,
+} from "../../apps/api/src/plugins/error-handler.js";
 import { registerIpAllowlist } from "../../apps/api/src/plugins/ip-allowlist.js";
 import { registerMfa } from "../../apps/api/src/plugins/mfa.js";
 import { oidcRoutes } from "../../apps/api/src/plugins/oidc.js";
 import { registerPerUserRateLimit } from "../../apps/api/src/plugins/per-user-rate-limit.js";
 import { registerPostHogProxy } from "../../apps/api/src/plugins/posthog-proxy.js";
 import { registerSaml } from "../../apps/api/src/plugins/saml.js";
+import { sharedSurfaceAccessMiddleware } from "../../apps/api/src/plugins/shared-surface-access.js";
 import { toolAccessMiddleware } from "../../apps/api/src/plugins/tool-access.js";
 import { registerUpload } from "../../apps/api/src/plugins/upload.js";
 import { adminOpsRoutes } from "../../apps/api/src/routes/admin-ops.js";
@@ -74,13 +83,19 @@ import { registerFetchUrlsRoute } from "../../apps/api/src/routes/fetch-urls.js"
 import { filePreviewRoutes } from "../../apps/api/src/routes/file-preview.js";
 import { fileRoutes } from "../../apps/api/src/routes/files.js";
 import { registerJobRoutes } from "../../apps/api/src/routes/jobs.js";
+import { registerMcpRoutes } from "../../apps/api/src/routes/mcp.js";
 import { registerMemeTemplates } from "../../apps/api/src/routes/meme-templates.js";
 import { registerPipelineRoutes } from "../../apps/api/src/routes/pipeline.js";
 import { preferencesRoutes } from "../../apps/api/src/routes/preferences.js";
 import { registerProgressRoutes } from "../../apps/api/src/routes/progress.js";
+import { registerRemoteSourcesRoutes } from "../../apps/api/src/routes/remote-sources.js";
 import { rolesRoutes } from "../../apps/api/src/routes/roles.js";
+import { scheduleRoutes } from "../../apps/api/src/routes/schedules.js";
 import { settingsRoutes } from "../../apps/api/src/routes/settings.js";
+import { registerShareRoutes } from "../../apps/api/src/routes/shares.js";
+import { registerSignPdfHandoff } from "../../apps/api/src/routes/sign-pdf-handoff.js";
 import { teamsRoutes } from "../../apps/api/src/routes/teams.js";
+import { toolPresetRoutes } from "../../apps/api/src/routes/tool-presets.js";
 import { registerToolRoutes } from "../../apps/api/src/routes/tools/index.js";
 import { userFileRoutes } from "../../apps/api/src/routes/user-files.js";
 
@@ -158,7 +173,18 @@ export interface TestApp {
   cleanup: () => Promise<void>;
 }
 
-export async function buildTestApp(): Promise<TestApp> {
+export interface TestAppOptions {
+  /**
+   * Install the production response envelope (`addResponseEnvelope`): a JSON
+   * error body at 400+ gets a stable `code` and `requestId`, and a 202 with a
+   * `statusUrl` gets a `Location` header. On by default, matching
+   * `registerErrorHandler` in `apps/api/src/index.ts`; pass `false` only for a
+   * spec that must pin the un-enveloped shape (#5986).
+   */
+  envelope?: boolean;
+}
+
+export async function buildTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   // Start the BullMQ job spine (idempotent, once per fork)
   await ensureSpine();
 
@@ -195,6 +221,16 @@ export async function buildTestApp(): Promise<TestApp> {
     forceCloseConnections: true,
   });
 
+  // Mirrors index.ts's error rendering, so a thrown error's body is the one
+  // production sends instead of Fastify's default (#1243).
+  app.setErrorHandler(renderRequestError);
+  // The production entry point also installs the response envelope. It rewrites
+  // every route-sent error body and adds a 202 Location header, so it is on by
+  // default; a spec opts out with `envelope: false` when it must pin the bare
+  // body (#5986). Registered here, before any route, because Fastify copies the
+  // route context at registration time.
+  if (options.envelope !== false) addResponseEnvelope(app);
+
   // Plugins
   await app.register(cors, { origin: true });
 
@@ -216,6 +252,9 @@ export async function buildTestApp(): Promise<TestApp> {
 
   // Tool access gate (mirrors index.ts: after auth, before routes)
   await toolAccessMiddleware(app);
+
+  // Shared-owner surfaces are refused on a restricted no-login instance (#6115).
+  await sharedSurfaceAccessMiddleware(app);
 
   // Per-user rate limiting (after auth so request.user is populated)
   try {
@@ -259,14 +298,22 @@ export async function buildTestApp(): Promise<TestApp> {
   // Tool routes
   await registerToolRoutes(app);
 
+  // QR signature handoff for sign-pdf
+  registerSignPdfHandoff(app);
+
   // Batch processing routes
   await registerBatchRoutes(app);
 
   // URL fetch routes
   await registerFetchUrlsRoute(app);
 
+  // Remote input source browsing routes
+  await registerRemoteSourcesRoutes(app);
+
   // Pipeline routes
   await registerPipelineRoutes(app);
+
+  await scheduleRoutes(app);
 
   // Progress SSE routes
   await registerProgressRoutes(app);
@@ -274,12 +321,17 @@ export async function buildTestApp(): Promise<TestApp> {
   // Job control routes (cancel) -- shares the production handler so the
   // ownership check is exercised by integration tests, not a divergent copy.
   registerJobRoutes(app);
+  registerShareRoutes(app);
+  await registerMcpRoutes(app);
 
   // API key management routes
   await apiKeyRoutes(app);
 
   // Per-user preferences
   await preferencesRoutes(app);
+
+  // Saved per-user tool presets
+  await toolPresetRoutes(app);
 
   // Settings routes
   await settingsRoutes(app);
@@ -315,10 +367,14 @@ export async function buildTestApp(): Promise<TestApp> {
   await docsRoutes(app);
 
   // Public health check (minimal - no internal details)
-  app.get("/api/v1/health", async () => ({
-    status: "healthy",
-    version: APP_VERSION,
-  }));
+  app.get("/api/v1/health", async () => {
+    const warning = publicHealthWarning();
+    return {
+      status: "healthy",
+      version: APP_VERSION,
+      ...(warning ? { warning } : {}),
+    };
+  });
 
   // Admin health check (full diagnostics)
   app.get("/api/v1/admin/health", async (request, reply) => {
@@ -338,8 +394,21 @@ export async function buildTestApp(): Promise<TestApp> {
       uptime: `${process.uptime().toFixed(0)}s`,
       storage: { mode: env.STORAGE_MODE, available: "N/A" },
       database: dbOk ? "ok" : "error",
-      queue: { active: 0, pending: 0 },
-      ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+      queue: { active: 0, pending: 0, delayed: 0 },
+      requestsInFlight: requestsInFlight(),
+      // Mirrors the per-pool shape from apps/api/src/jobs/queues.ts.
+      pools: {
+        image: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        media: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        ai: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        docs: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+        system: { active: 0, waiting: 0, failed: 0, oldestWaitingMs: null },
+      },
+      libraryStorage: "0",
+      lastBackup: null,
+      ai: { ...aiGpuHealth(), dispatcher: getDispatcherStatus() },
+      media: mediaHealth(),
+      enterprise: { active: false },
     };
   });
 

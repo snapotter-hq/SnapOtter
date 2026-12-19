@@ -1,8 +1,9 @@
 ---
 description: "Thay đổi kích thước bằng khắc đường nối, thêm hoặc bớt pixel dọc theo các đường ít quan trọng để giữ nội dung chính và khuôn mặt."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 4d8b64dfc411
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 0c7a9c1349d5
+i18n_hash_version: 2
 ---
 
 # Thay đổi kích thước theo nội dung {#content-aware-resize}
@@ -15,7 +16,7 @@ Thay đổi kích thước bằng khắc đường nối, loại bỏ hoặc th�
 
 **Xử lý:** Bất đồng bộ (trả về 202, thăm dò `/api/v1/jobs/{jobId}/progress` để lấy trạng thái qua SSE)
 
-**Bộ mô hình:** Không cần cho thao tác cơ bản. Bảo vệ khuôn mặt sử dụng bộ `face-detection` (200-300 MB) nếu bật.
+**Bộ mô hình:** Không cần cho thao tác cơ bản. Bảo vệ khuôn mặt sử dụng bộ `face-detection` (30-60 MB) nếu bật.
 
 ## Tham số {#parameters}
 

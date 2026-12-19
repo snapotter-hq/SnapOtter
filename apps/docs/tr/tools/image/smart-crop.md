@@ -1,8 +1,9 @@
 ---
 description: "Sharp ve AI yüz algılama kullanarak görüntüleri akıllıca çerçeveleyen özne, yüz ve entropi farkındalıklı kırpma."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: a0cecd8b79a9
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: a59a606abc2a
+i18n_hash_version: 2
 ---
 
 # Akıllı Kırpma {#smart-crop}
@@ -15,7 +16,7 @@ Akıllı özne farkındalıklı, yüz farkındalıklı veya kırpma tabanlı kes
 
 **İşleme:** Eşzamansız (202 döner, durum için SSE aracılığıyla `/api/v1/jobs/{jobId}/progress` üzerinden sorgulanır)
 
-**Model paketi:** `face-detection` (200-300 MB) - yalnızca `face` modu için gereklidir
+**Model paketi:** `face-detection` (30-60 MB) - yalnızca `face` modu için gereklidir
 
 ## Parametreler {#parameters}
 
@@ -26,12 +27,12 @@ Akıllı özne farkındalıklı, yüz farkındalıklı veya kırpma tabanlı kes
 | strategy | string | Hayır | `"attention"` | Özne modu için strateji: `attention` veya `entropy` |
 | width | integer | Hayır | - | Piksel cinsinden hedef genişlik |
 | height | integer | Hayır | - | Piksel cinsinden hedef yükseklik |
-| padding | integer | Hayır | `0` | Özne çevresindeki dolgu yüzdesi (0-50) |
+| padding | integer | Hayır | `0` | Özne çevresindeki dolgu yüzdesi (0-50). `trim` modunda, kırpılan içeriğin çevresinde bırakılan ve orijinal piksellerden alınan paydır |
 | facePreset | string | Hayır | `"head-shoulders"` | Yüz çerçeveleme ön ayarı: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Hayır | `0.5` | Yüz algılama duyarlılığı (0-1) |
 | threshold | integer | Hayır | `30` | Arka plan algılama için kırpma modu eşiği (0-255) |
 | padToSquare | boolean | Hayır | `false` | Kırpılmış sonucu bir kareye dolgu ile tamamla |
-| padColor | string | Hayır | `"#ffffff"` | Dolgu için arka plan rengi |
+| padColor | string | Hayır | `"#ffffff"` | Dolgu için arka plan rengi (`#rrggbb`) |
 | targetSize | integer | Hayır | - | Dolgulu çıktı için hedef boyut (piksel) |
 | quality | integer | Hayır | - | Çıktı kalitesi (1-100) |
 
@@ -89,8 +90,8 @@ Görüntüden düzgün kenarlıkları/arka planı kaldırır. İsteğe bağlı o
 
 ## Notlar {#notes}
 
-- Bu araç `executionHint: "long"` ile `createToolRoute` fabrikasını kullanır, bu nedenle SSE ilerlemesiyle 202 döner.
-- Yüz modu `face-detection` model paketini gerektirir (200-300 MB).
+- Bu araç `createToolRoute` ile `executionHint: "long"` fabrikasını kullanır, bu nedenle SSE ilerlemesiyle 202 döner.
+- Yüz modu `face-detection` model paketini gerektirir (30-60 MB).
 - Özne ve kırpma modları herhangi bir AI model paketi olmadan çalışır.
 - `facePreset` değeri, kırpmanın algılanan yüzleri ne kadar sıkı çerçevelediğini belirler: `closeup` en sıkı, `half-body` en geniş olanıdır.
 - Genişlik/yükseklik belirtilmezse varsayılan olarak 1080x1080 kullanılır.

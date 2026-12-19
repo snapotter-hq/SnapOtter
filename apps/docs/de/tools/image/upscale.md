@@ -1,8 +1,9 @@
 ---
 description: "Bilder mit Real-ESRGAN-KI-Superauflösung 2x bis 4x hochskalieren und dabei feine Details bewahren."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: b951e30a9313
+i18n_output_hash: f6db1973dbf8
+i18n_hash_version: 2
 ---
 
 # Bild hochskalieren {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Erfordert die Installation des Modell-Bundles `upscale-enhance` (5-6 GB).
 - Verwendet Real-ESRGAN, sofern verfügbar; fällt auf Lanczos-Interpolation zurück, wenn das KI-Modell nicht verfügbar ist.
+- Auf einem Host ohne GPU wird eine Eingabe, die größer als [`MAX_CPU_UPSCALE_MP`](/de/guide/configuration#env-max-cpu-upscale-mp) ist (standardmäßig 4 MP), zunächst mit Lanczos auf die größte Größe verkleinert, die die CPU-Limits zulassen, und dann hochskaliert. Das Ergebnis enthält dann `inputResizedTo` (`{"width":...,"height":...}`). Wäre das verkleinerte Ergebnis nicht größer als das Original, wird die Anfrage stattdessen abgelehnt.
 - Die Option `faceEnhance` wendet während der Hochskalierung eine GFPGAN-Gesichtsrestaurierung für bessere Gesichtsqualität an.
 - Für nicht im Browser vorschaubare Ausgabeformate (HEIC, JXL, TIFF) wird neben der Hauptausgabe eine WebP-Vorschau erzeugt.
 - Unterstützt HEIC/HEIF-, RAW-, TGA-, PSD-, EXR- und HDR-Eingabeformate durch automatische Dekodierung.

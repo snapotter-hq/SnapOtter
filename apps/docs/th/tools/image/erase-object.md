@@ -1,8 +1,9 @@
 ---
 description: "ลบวัตถุที่ไม่ต้องการออกจากภาพด้วยการเติมภาพด้วย AI (LaMa) โดยใช้มาสก์ของบริเวณที่จะลบเป็นตัวชี้นำ"
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 30e128e52470
+i18n_output_hash: c942dd0e883f
+i18n_hash_version: 2
 ---
 
 # Object Eraser {#object-eraser}
@@ -25,6 +26,7 @@ i18n_output_hash: 30e128e52470
 | mask | file | Yes | - | ภาพมาสก์ (ขาว = บริเวณที่จะลบ, ดำ = คงไว้) ต้องอัปโหลดด้วยชื่อฟิลด์ `mask` |
 | format | string | No | `"auto"` | รูปแบบเอาต์พุต: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | No | `95` | คุณภาพเอาต์พุต (1-100) |
+| qualityMode | string | No | `"fast"` | `fast` ใช้ LaMa ส่วน `hq` ใช้ Stable Diffusion 1.5 inpainting และต้องมีชุดโมเดล `inpaint-hq` (5-7 GB) |
 
 ## Example Request {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - ต้องติดตั้งชุดโมเดล `object-eraser-colorize` ก่อน (1-2 GB)
 - มาสก์ต้องมีขนาดเท่ากับภาพต้นฉบับ พิกเซลสีขาวบ่งบอกบริเวณที่จะลบ AI จะเติมด้วยเนื้อหาที่ดูสมเหตุสมผล
-- ใช้ LaMa (Large Mask Inpainting) สำหรับการลบวัตถุคุณภาพสูง
+- ใช้ LaMa (Large Mask Inpainting) เป็นค่าเริ่มต้น
+- `qualityMode=hq` จะเติมบริเวณที่มาสก์จากสิ่งรอบข้างก่อน แล้วปรับแต่งด้วย Stable Diffusion 1.5 inpainting หากไม่มีชุดโมเดล `inpaint-hq` จะตอบ `409` พร้อม `code: "FEATURE_NOT_INSTALLED"` บนโฮสต์ที่ใช้เพียง CPU ซึ่งขีดจำกัดหน่วยความจำรองรับโมเดลไม่ได้ จะตอบ `422` ก่อนเริ่มทำงาน การตั้งค่าโมเดลคือตัวแปร [`SD15_INPAINT_*`](/th/guide/configuration#env-sd15-inpaint-dir)
 - สำหรับรูปแบบเอาต์พุตที่ไม่สามารถแสดงตัวอย่างในเบราว์เซอร์ได้ ระบบจะสร้างตัวอย่าง WebP ควบคู่ไปกับเอาต์พุตหลัก
 - รองรับรูปแบบอินพุต HEIC/HEIF, RAW, TGA, PSD, EXR และ HDR ผ่านการถอดรหัสอัตโนมัติ

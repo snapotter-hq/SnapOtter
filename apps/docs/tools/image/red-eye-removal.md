@@ -12,7 +12,7 @@ AI-powered detection and correction of red eye caused by camera flash.
 
 **Processing:** Asynchronous (returns 202, poll `/api/v1/jobs/{jobId}/progress` for status via SSE)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -69,7 +69,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- Requires the `face-detection` model bundle to be installed (200-300 MB).
+- Requires the `face-detection` model bundle to be installed (30-60 MB).
 - First detects faces, then locates eye regions within each face, and finally identifies and corrects red-eye pixels.
 - The `facesDetected` count indicates how many faces were found; `eyesCorrected` is the total number of individual eyes that had red-eye corrected.
 - Output is always PNG for maximum quality preservation.

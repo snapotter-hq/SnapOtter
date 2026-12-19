@@ -914,7 +914,7 @@ describe("Collage", () => {
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
     // Portrait: height > width
-    expect(meta.height).toBeGreaterThan(meta.width!);
+    expect(meta.height).toBeGreaterThan(meta.width);
   });
 
   it("applies custom hex background color", async () => {
@@ -1253,7 +1253,7 @@ describe("Collage", () => {
     });
     const meta = await sharp(dlRes.rawPayload).metadata();
     // 4:5 is portrait: height > width
-    expect(meta.height).toBeGreaterThan(meta.width!);
+    expect(meta.height).toBeGreaterThan(meta.width);
   });
 
   // ── Branch coverage: 1x1 tiny image input ───────────────────────────

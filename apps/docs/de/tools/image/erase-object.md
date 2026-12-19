@@ -1,8 +1,9 @@
 ---
 description: "Entfernt unerwünschte Objekte aus Bildern mit KI-Inpainting (LaMa), geführt durch eine Maske des zu löschenden Bereichs."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: ce26cf5d6b89
+i18n_output_hash: e637b8d50ed0
+i18n_hash_version: 2
 ---
 
 # Objektradierer {#object-eraser}
@@ -25,6 +26,7 @@ Entfernt unerwünschte Objekte aus Bildern mit KI-Inpainting (LaMa-Modell). Akze
 | mask | file | Ja | - | Maskenbild (weiß = zu löschender Bereich, schwarz = behalten). Muss mit dem Feldnamen `mask` hochgeladen werden |
 | format | string | Nein | `"auto"` | Ausgabeformat: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Nein | `95` | Ausgabequalität (1-100) |
+| qualityMode | string | Nein | `"fast"` | `fast` verwendet LaMa. `hq` verwendet Stable-Diffusion-1.5-Inpainting und benötigt das Bundle `inpaint-hq` (5-7 GB) |
 
 ## Beispielanfrage {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Erfordert die Installation des Modell-Bundles `object-eraser-colorize` (1-2 GB).
 - Die Maske muss dieselben Abmessungen wie das Quellbild haben. Weiße Pixel kennzeichnen zu löschende Bereiche; die KI füllt sie mit plausiblem Inhalt.
-- Verwendet LaMa (Large Mask Inpainting) für die hochwertige Objektentfernung.
+- Verwendet standardmäßig LaMa (Large Mask Inpainting).
+- `qualityMode=hq` füllt den maskierten Bereich zuerst aus seiner Umgebung und verfeinert ihn dann mit Stable-Diffusion-1.5-Inpainting. Ohne das Bundle `inpaint-hq` antwortet es mit `409` und `code: "FEATURE_NOT_INSTALLED"`. Auf einem CPU-Host, dessen Speicherlimit das Modell nicht fasst, antwortet es vor der Ausführung mit `422`. Die Modelleinstellungen sind die Variablen [`SD15_INPAINT_*`](/de/guide/configuration#env-sd15-inpaint-dir).
 - Für Ausgabeformate, die nicht im Browser vorschaubar sind, wird neben der Hauptausgabe eine WebP-Vorschau erzeugt.
 - Unterstützt die Eingabeformate HEIC/HEIF, RAW, TGA, PSD, EXR und HDR durch automatische Dekodierung.

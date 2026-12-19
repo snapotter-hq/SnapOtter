@@ -1,8 +1,9 @@
 ---
 description: "Agrandit les images de 2x à 4x avec la super-résolution par IA Real-ESRGAN tout en préservant les détails fins."
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 8ed57e14fb4a
+i18n_output_hash: c1c3d88d8269
+i18n_hash_version: 2
 ---
 
 # Agrandissement d'image {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Nécessite l'installation du bundle de modèle `upscale-enhance` (5-6 Go).
 - Utilise Real-ESRGAN lorsqu'il est disponible ; revient à l'interpolation Lanczos si le modèle IA n'est pas disponible.
+- Sur un hôte sans GPU, une entrée plus grande que [`MAX_CPU_UPSCALE_MP`](/fr/guide/configuration#env-max-cpu-upscale-mp) (4 MP par défaut) est d'abord réduite avec Lanczos à la plus grande taille que permettent les limites du CPU, puis agrandie. Le résultat inclut alors `inputResizedTo` (`{"width":...,"height":...}`). Si le résultat réduit n'était pas plus grand que l'original, la requête est refusée.
 - L'option `faceEnhance` applique la restauration de visages GFPGAN pendant l'agrandissement pour une meilleure qualité des visages.
 - Pour les formats de sortie non prévisualisables dans le navigateur (HEIC, JXL, TIFF), un aperçu WebP est généré en parallèle de la sortie principale.
 - Prend en charge les formats d'entrée HEIC/HEIF, RAW, TGA, PSD, EXR et HDR via un décodage automatique.

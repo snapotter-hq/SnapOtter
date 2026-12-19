@@ -1,6 +1,6 @@
 ---
 description: "कॉन्फ़िगर करने योग्य स्थिति, अपारदर्शिता, रोटेशन, और टाइलिंग के साथ टेक्स्ट वॉटरमार्क जोड़ें।"
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: 492db576f493
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: 492db576f493
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | text | string | Yes | - | वॉटरमार्क टेक्स्ट (1 से 500 वर्ण) |
-| fontSize | number | No | `48` | पिक्सेल में फ़ॉन्ट आकार (8 से 1000) |
+| fontSize | number | No | `48` | पिक्सेल में फ़ॉन्ट आकार (8 से 16383) |
 | color | string | No | `"#000000"` | हेक्स फ़ॉर्मेट में टेक्स्ट रंग (`#RRGGBB`) |
 | opacity | number | No | `50` | टेक्स्ट अपारदर्शिता प्रतिशत (0 से 100) |
 | position | string | No | `"center"` | स्थान: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

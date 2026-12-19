@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 安全性強化指南。涵蓋容器安全、網路隔離、Docker secrets、Kubernetes 部署，以及合規文件。"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 441d3449ec1f
+i18n_output_hash: 9144495b0bdc
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ SnapOtter 完全在您自己的基礎設施上處理檔案。為了協助改進�
 
 ## 容器強化 {#container-hardening}
 
-標準的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) 與 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) Compose 檔案是唯一的依據。請勿將簡化的範例複製到正式環境，而應部署您驗證過的發行標籤中的檔案。
+標準的 [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) 與 [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) Compose 檔案是唯一的依據。請勿將簡化的範例複製到正式環境，而應部署您驗證過的發行標籤中的檔案。
 
 兩種堆疊都套用下列控制措施：
 
@@ -242,7 +242,7 @@ sha256sum backup/snapotter-*.tar.gz > backup/SHA256SUMS
 下載發行主體清單，並驗證它是由發行工作流程所證明：
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ gh attestation verify snapotter-v2.3.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-映像檔 SBOM 與掃描結果反映的是該發行版本所發布、特定於架構的確切映像檔。封存檔 SBOM 與掃描結果則另外描述預先建置的封存檔。部署後安裝的 AI 模型套件組合因為是在執行階段下載，所以不包含在這些 SBOM 中。
+映像檔 SBOM 與掃描結果反映的是該發行版本所發布、特定於架構的確切映像檔。封存檔 SBOM 與掃描結果則另外描述預先建置的封存檔。部署後安裝的 AI 模型套件組合因為是在執行階段下載，所以不包含在這些 SBOM 中。內建 Redis 從原始碼建置，因此會出現在映像檔 SBOM 中，但不會出現在 Trivy 報告中。定時執行的 Embedded Redis Freshness workflow 會將固定的版本與上游比較，作為版本漂移警示。
 :::

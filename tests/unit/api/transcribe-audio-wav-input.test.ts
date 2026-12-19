@@ -69,10 +69,29 @@ describe("transcribe-audio decodes the upload with ffmpeg first", () => {
     );
     expect(transcribeAudio).toHaveBeenCalledWith(
       wavPath,
-      { language: "auto", signal: ctx.signal, toolId: "transcribe-audio" },
+      { language: "auto", model: "small", signal: ctx.signal, toolId: "transcribe-audio" },
       expect.any(Function),
     );
     expect(result.filename).toBe("speech.txt");
+  });
+
+  it("forwards a selected model size", async () => {
+    vi.mocked(runFfmpeg).mockResolvedValueOnce("");
+
+    await runAiToolJob(
+      {
+        ...job("speech.ogg"),
+        settings: { language: "auto", model: "medium", outputFormat: "txt" },
+      },
+      Buffer.from("ogg bytes"),
+      ctx,
+    );
+
+    expect(transcribeAudio).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ model: "medium" }),
+      expect.any(Function),
+    );
   });
 
   it("never writes the WAV over an upload that is itself named audio-16k.wav", async () => {

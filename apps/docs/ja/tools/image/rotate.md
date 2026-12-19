@@ -1,8 +1,9 @@
 ---
 description: "任意の角度で画像を回転し、水平方向または垂直方向に反転します。"
-i18n_source_hash: c4ed5f7e270b
+i18n_source_hash: acd7099eef06
 i18n_provenance: human
-i18n_output_hash: f4f347d12e10
+i18n_output_hash: b50bc0aa58c3
+i18n_hash_version: 2
 ---
 
 # 画像回転と反転 {#rotate-flip}
@@ -22,6 +23,7 @@ i18n_output_hash: f4f347d12e10
 | angle | number | No | `0` | 回転角度（度、時計回り）。任意の数値を受け付ける。 |
 | horizontal | boolean | No | `false` | 画像を水平方向に反転（ミラー） |
 | vertical | boolean | No | `false` | 画像を垂直方向に反転 |
+| transparent | boolean | No | `false` | 90 度の倍数以外の回転で追加される角を透明で埋めます。PNG、WebP、AVIF、TIFF、JXL の出力のみアルファチャンネルを保持できます。JPEG と GIF は不透明な黒のままです。明示的な背景色が指定された場合はそちらが優先されます。 |
 
 ## リクエスト例 {#example-request}
 
@@ -66,6 +68,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/rotate \
 ## 注意事項 {#notes}
 
 - 回転が先に適用され、その後に反転操作が行われます。
-- 90 度以外の回転（例: 45 度）では、回転した画像に合わせてキャンバスが拡大され、出力フォーマットに応じて透明または黒で塗りつぶされます。
+- 90 度以外の回転（例: 45 度）では、回転した画像に合わせてキャンバスが拡大されます。`transparent` が true で出力フォーマットがアルファに対応している場合（PNG、WebP、AVIF、TIFF、JXL）、露出した角は透明になります。JPEG と GIF は不透明な黒の角のままです。
 - よく使う値: 90、180、270（4 分の 1 回転）。
 - 処理前に EXIF の向きが自動適用されるため、回転は視覚的な向きに対して相対的になります。

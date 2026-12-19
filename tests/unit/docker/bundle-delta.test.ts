@@ -86,10 +86,10 @@ describe("docker/bundle-delta.py", () => {
   });
 
   it("keeps the base venv's patched setuptools over a bundle's setuptools<75", () => {
-    // photo-restoration asks for setuptools<75; the image ships a patched 78.1.1.
+    // photo-restoration asks for setuptools<75; the image ships a patched 83.0.0.
     writeFileSync(
       baseEntries,
-      [join(buildSp, "setuptools"), join(buildSp, "setuptools-78.1.1.dist-info")].join("\n"),
+      [join(buildSp, "setuptools"), join(buildSp, "setuptools-83.0.0.dist-info")].join("\n"),
     );
     put(staging, "_distutils_hack/__init__.py");
     dist(

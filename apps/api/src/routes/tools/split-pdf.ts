@@ -2,6 +2,7 @@ import { createWriteStream } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { qpdfPageCount, qpdfSplitRanges } from "@snapotter/doc-engine";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import archiver from "archiver";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const settingsSchema = z
     mode: z.enum(["range", "every"]).default("range"),
     range: z
       .string()
-      .max(200)
+      .max(MAX_PAGE_SPEC_LENGTH)
       .regex(/^[0-9rz][0-9rz,-]*$/i, "Invalid page range")
       .optional(),
     everyN: z.number().int().min(1).max(500).optional(),

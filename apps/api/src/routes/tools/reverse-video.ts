@@ -9,7 +9,7 @@ import {
   videoContentType,
   videoEncodeArgsForContainer,
 } from "../../lib/media-tool.js";
-import { InputValidationError } from "../../modality/contract.js";
+import { assertReverseDuration } from "../../lib/reverse-video-limit.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({});
@@ -30,9 +30,7 @@ export function registerReverseVideo(app: FastifyInstance) {
       const [inPath] = await stageMediaInputs(ctx);
       const info = await probeMedia(inPath);
 
-      if ((info.durationS ?? 0) > 300) {
-        throw new InputValidationError("Reverse is limited to clips up to 5 minutes");
-      }
+      assertReverseDuration(info.durationS);
 
       const hasAudio = info.streams.some((s) => s.type === "audio");
       const outPath = join(ctx.scratchDir, "media", outName);

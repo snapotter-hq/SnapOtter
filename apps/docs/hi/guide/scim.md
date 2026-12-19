@@ -1,8 +1,8 @@
 ---
 description: "अपने identity provider से SnapOtter में users और groups को sync करने के लिए SCIM 2.0 provisioning सेट करें। Okta, Azure AD / Entra ID, और custom integrations को कवर करता है।"
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: a94295cd4725
+i18n_output_hash: 3a40749581a5
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ Filtering केवल इन attributes पर `eq` (equals) का समर�
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-user के attributes को बदल देता है। `userName`, `externalId`, `emails`, और `active` का समर्थन करता है। Username परिवर्तनों को conflicts के लिए जाँचा जाता है (409 यदि नया username किसी अन्य user द्वारा लिया गया है)।
+user के attributes को बदल देता है। `userName`, `externalId`, `emails`, और `active` का समर्थन करता है। `userName` और `externalId` दोनों को अन्य SCIM users के साथ conflicts के लिए जाँचा जाता है। किसी अन्य user द्वारा पहले से रखा गया username 409 के साथ `detail: "userName already taken"` लौटाता है; किसी अन्य user द्वारा पहले से रखा गया `externalId` 409 के साथ `detail: "externalId already assigned to another user"` लौटाता है। दोनों में `scimType: "uniqueness"` होता है।
 
 ### Patch user {#patch-user}
 
@@ -290,9 +290,11 @@ SCIM request में एक `Authorization: Bearer <token>` header शाम�
 
 अभी तक कोई SCIM token जनरेट नहीं किया गया है। एक बनाने के लिए `POST /api/v1/enterprise/scim/token` endpoint का उपयोग करें।
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-समान username वाला एक user पहले से मौजूद है। यह तब हो सकता है जब कोई IdP किसी विफल create को पुनः प्रयास करता है। SnapOtter admin panel में डुप्लिकेट usernames की जाँच करें।
+create (`POST`) 409 के साथ `detail: "User already exists"` लौटाता है जब username या `externalId` पहले से provisioned हो। इसका मतलब आमतौर पर यह है कि IdP उस create को फिर से आज़मा रहा है जो पहले ही सफल हो चुका है, इसलिए दोबारा भेजने से पहले मौजूदा user को खोजें।
+
+update (`PUT` या `PATCH`) उस field का नाम बताता है जिसमें conflict हुआ। किसी अन्य user द्वारा पहले से रखा गया username 409 के साथ `detail: "userName already taken"` लौटाता है; किसी अन्य user द्वारा पहले से रखा गया `externalId` 409 के साथ `detail: "externalId already assigned to another user"` लौटाता है। दोनों में `scimType: "uniqueness"` होता है। अपने IdP में डुप्लिकेट मान वाले user को खोजें और पुनः प्रयास करने से पहले उसे बदलें या हटाएँ।
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

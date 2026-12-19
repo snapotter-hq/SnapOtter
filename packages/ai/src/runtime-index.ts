@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export type OcrRuntimeTarget = "linux-amd64-cpu-py312" | "linux-arm64-cpu-py311";
+export type OcrRuntimeTarget = "linux-amd64-cpu-py312" | "linux-arm64-cpu-py312";
 
 export interface OcrRuntimeTrustKey {
   keyId: string;
@@ -282,7 +282,8 @@ export function verifyRuntimeIndex(
     !capabilities.qualities.includes("best") ||
     !Array.isArray(capabilities.providers) ||
     capabilities.providers.length !== 1 ||
-    capabilities.providers[0] !== "CPUExecutionProvider"
+    capabilities.providers[0] !== "CPUExecutionProvider" ||
+    (capabilities.searchablePdf !== undefined && typeof capabilities.searchablePdf !== "boolean")
   ) {
     throw new Error("OCR runtime artifact declares unsupported capabilities");
   }

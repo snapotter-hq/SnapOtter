@@ -4,7 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
 
 vi.mock("@/lib/analytics", async () => {
   const { analyticsModuleMock } = await import("../../helpers/mock-analytics.js");
@@ -33,6 +33,7 @@ import {
 } from "@/stores/passport-photo-store";
 import { useSplitStore } from "@/stores/split-store";
 import { useToolResultClaims } from "@/stores/tool-result-claims";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const PREVIEW_PNG =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
@@ -86,7 +87,7 @@ const localStorageMock = {
 };
 
 let fetchMock: ReturnType<typeof vi.fn>;
-let revokeObjectURLMock: ReturnType<typeof vi.fn>;
+let revokeObjectURLMock: Mock<(url: string) => void>;
 let analyzeCalls: string[];
 let mobileMatches = false;
 const mediaListeners = new Set<(e: MediaQueryListEvent) => void>();
@@ -144,14 +145,11 @@ beforeEach(() => {
   mediaListeners.clear();
   vi.stubGlobal("localStorage", localStorageMock);
   let blobSeq = 0;
-  revokeObjectURLMock = vi.fn();
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, {
-      createObjectURL: vi.fn(() => `blob:test-${++blobSeq}`),
-      revokeObjectURL: revokeObjectURLMock,
-    }),
-  );
+  revokeObjectURLMock = vi.fn<(url: string) => void>();
+  stubBlobUrls({
+    createObjectURL: () => `blob:test-${++blobSeq}`,
+    revokeObjectURL: revokeObjectURLMock,
+  });
   class MockResizeObserver {
     observe() {}
     unobserve() {}

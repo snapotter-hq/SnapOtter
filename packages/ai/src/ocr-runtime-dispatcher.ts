@@ -17,8 +17,20 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
-import { SafeError } from "@snapotter/shared";
+import { isSafeMessageError, SafeError } from "@snapotter/shared";
 import { aiLog, describeUnexpectedExit } from "./log.js";
+import {
+  RemoteAiBundleMissingError,
+  type RemoteAiConfig,
+  RemoteAiUnreachableError,
+  resolveRemoteAiConfig,
+} from "./remote-client.js";
+import {
+  executeRemoteOcr,
+  RemoteOcrBusyError,
+  type RemoteOcrLimitCode,
+  RemoteOcrLimitExceededError,
+} from "./remote-ocr-client.js";
 import {
   type ActiveRuntimeDescriptor,
   OCR_RUNTIME_PROTOCOL_VERSION,
@@ -1298,6 +1310,113 @@ export async function probeOcrDispatcher(
   return result;
 }
 
+const REMOTE_OCR_BUSY_MESSAGE =
+  "The remote AI worker's Accurate OCR queue is full. Try again in a moment, or raise AI_REMOTE_MAX_OCR_QUEUE on the worker.";
+
+const REMOTE_OCR_LIMITS: Readonly<Record<RemoteOcrLimitCode, { code: string; message: string }>> = {
+  ocr_too_many_pages: {
+    code: "ai-remote-ocr-too-many-pages",
+    message:
+      "Accurate OCR exceeded the remote AI worker's page limit. Raise MAX_OCR_PDF_PAGES on the worker.",
+  },
+  ocr_input_too_large: {
+    code: "ai-remote-ocr-input-too-large",
+    message:
+      "Accurate OCR input exceeded the remote AI worker's pixel limit. Raise MAX_OCR_INPUT_PIXELS on the worker.",
+  },
+  payload_too_large: {
+    code: "ai-remote-payload-too-large",
+    message:
+      "Accurate OCR request exceeded the remote AI worker's payload limit. Raise AI_REMOTE_MAX_REQUEST_BYTES on the worker.",
+  },
+};
+
+/**
+ * Runs the request on the AI_REMOTE_URL worker under the same fallback
+ * contract the feature bundles follow (AI_REMOTE_FALLBACK). Resolves with null
+ * when the request should run on this host's runtime instead.
+ */
+async function runOnRemoteWorker(
+  config: RemoteAiConfig,
+  script: OcrRuntimeScript,
+  args: readonly string[],
+  options: OcrRuntimeRunOptions,
+): Promise<OcrRuntimeRunResult | null> {
+  const timeoutMs = resolveTimeoutMs(options);
+  try {
+    const { result, runtime } = await executeRemoteOcr(config, script, args, {
+      timeoutMs,
+      signal: options.signal,
+    });
+    return { result, stderr: "", runtime };
+  } catch (err) {
+    if (err instanceof RemoteAiUnreachableError) {
+      if (config.fallback === "none") {
+        throw new SafeError(
+          `Remote AI worker at ${config.origin} is unreachable and local fallback is disabled (AI_REMOTE_FALLBACK=none).`,
+          { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+        );
+      }
+      if (!readActiveRuntime("ocr", options)) {
+        throw new SafeError(
+          `Remote AI worker at ${config.origin} is unreachable, and Accurate OCR is not installed locally.`,
+          { kind: "operational", code: "ai-remote-unreachable", statusCode: 503, cause: err },
+        );
+      }
+      aiLog.warn(
+        `[bridge] Remote AI worker at ${config.origin} unreachable for ${script} (${err.message}); falling back to the local Accurate OCR runtime`,
+      );
+      return null;
+    }
+    if (err instanceof RemoteAiBundleMissingError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} has no usable Accurate OCR runtime for ${script}; falling back to the local one`,
+        );
+        return null;
+      }
+      throw new SafeError("feature_not_installed", {
+        kind: "operational",
+        code: "feature_not_installed",
+      });
+    }
+    if (err instanceof RemoteOcrBusyError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} is busy with Accurate OCR for ${script}; falling back to the local runtime`,
+        );
+        return null;
+      }
+      throw new SafeError(REMOTE_OCR_BUSY_MESSAGE, {
+        kind: "operational",
+        code: "ai-remote-ocr-busy",
+        statusCode: 503,
+        cause: err,
+      });
+    }
+    if (err instanceof RemoteOcrLimitExceededError) {
+      if (config.fallback === "local" && readActiveRuntime("ocr", options)) {
+        aiLog.warn(
+          `[bridge] Remote AI worker at ${config.origin} refused Accurate OCR for ${script} (${err.workerCode}); falling back to the local runtime`,
+        );
+        return null;
+      }
+      const limit = REMOTE_OCR_LIMITS[err.workerCode];
+      throw new SafeError(limit.message, {
+        kind: "operational",
+        code: limit.code,
+        statusCode: 413,
+        cause: err,
+      });
+    }
+    // The HTTP client words these for a generic sidecar script; callers of the
+    // OCR runtime match on its own abort and timeout errors.
+    if (err instanceof Error && err.name === "AbortError") throw abortError();
+    if (isSafeMessageError(err) && err.code === "timeout") throw timeoutError(timeoutMs);
+    throw err;
+  }
+}
+
 export async function runOcrRuntime(
   script: OcrRuntimeScript,
   args: readonly string[],
@@ -1305,6 +1424,14 @@ export async function runOcrRuntime(
 ): Promise<OcrRuntimeRunResult> {
   validateRequest(script, args);
   if (options.signal?.aborted) throw abortError();
+  // Without a remote worker nothing is awaited here, so admission is still
+  // decided in the caller's own tick.
+  const remoteConfig = resolveRemoteAiConfig();
+  if (remoteConfig) {
+    const remote = await runOnRemoteWorker(remoteConfig, script, args, options);
+    if (remote) return remote;
+    if (options.signal?.aborted) throw abortError();
+  }
   if (admissionState !== "open") {
     throw new Error(`Accurate OCR runtime dispatcher is ${admissionState}`);
   }

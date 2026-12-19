@@ -199,6 +199,24 @@ An unavailable target fails the Playwright run. Use `pnpm test:e2e:analytics` fo
 local analytics flows, or `pnpm test:docker` to run the unit and integration suite
 and then the chromium e2e projects in the Compose test image.
 
+### What to Run Before a PR
+
+CI runs the full suite on every pull request that changes code: lint,
+typecheck, unit tests in two shards, and integration tests in six shards. That
+is the gate a merge waits on, so the local run only has to catch problems
+early, not cover everything.
+
+- Run `pnpm lint` and `pnpm typecheck` on any change that touches code.
+- Run the test files your change touches, plus the tests of the code that calls
+  the functions you changed.
+- Run the full `pnpm test` only when the change can break tests you did not
+  think to run: `tests/setup/`, `tests/helpers/`, `vitest.config.ts`, or
+  `pnpm-lock.yaml`. Anything else is a targeted run.
+
+Maintainers running the gate on the test fleet use the same split: the
+touched test files on the base commit and then on the change, and a full pair
+only for those four paths.
+
 ### Environment Requirements
 
 Unit and integration tests need Postgres + Redis:
@@ -239,5 +257,5 @@ both dev servers with a fresh test DB.
 
 ### CI Pipeline
 
-PRs run: lint, typecheck, unit, integration (4 shards), e2e smoke.
+PRs run: lint, typecheck, unit (2 shards), integration (6 shards), e2e smoke.
 Nightly: full e2e, cross-browser, docker suite, full matrix + fuzz, coverage.

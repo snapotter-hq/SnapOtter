@@ -1,8 +1,9 @@
 ---
 description: "以 AI 驅動的轉錄將語音轉換為文字。"
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 4fd436ff8a68
+i18n_output_hash: a2f790015ea0
+i18n_hash_version: 2
 ---
 
 # 語音轉錄 {#transcribe-audio}
@@ -20,6 +21,7 @@ i18n_output_hash: 4fd436ff8a68
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | 語言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| model | string | No | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。轉錄套件僅附帶 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目錄，或設定 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，並且在 CPU 上較慢 |
 | outputFormat | string | No | `"txt"` | 輸出格式：`txt`、`srt`、`vtt` |
 
 ## Example Request {#example-request}
@@ -46,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## Notes {#notes}
 
-- 需要安裝 **transcription** 功能套件包。若套件包無法使用，會回傳 `501` 並帶有代碼 `FEATURE_NOT_INSTALLED`、缺少的 `feature`、`featureName` 以及 `estimatedSize`。
+- 需要安裝 **transcription** 功能套件包。若套件包無法使用，會回傳 `409` 並帶有代碼 `FEATURE_NOT_INSTALLED`、缺少的 `feature`、`featureName` 以及 `estimatedSize`。
 - 使用 faster-whisper 進行轉錄。語言 `auto` 會自動偵測所說的語言。
 - `srt` 與 `vtt` 格式會為每個片段包含時間戳記，適合作為字幕。
 - `txt` 格式會回傳不含時間戳記的純文字。

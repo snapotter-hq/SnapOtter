@@ -1,9 +1,9 @@
 ---
 description: "Полный справочник REST API. Эндпоинты инструментов, пакетная обработка, конвейеры, файловая библиотека, аутентификация, команды и административные операции."
-i18n_output_hash: 09984c1523b5
+i18n_source_hash: 735b9631d83a
+i18n_provenance: machine
+i18n_output_hash: f1add3db08cd
 i18n_hash_version: 2
-i18n_source_hash: 6c06af2e5547
-i18n_provenance: human
 ---
 
 # Справочник REST API {#rest-api-reference}
@@ -14,6 +14,10 @@ i18n_provenance: human
 - `/api/v1/openapi.yaml` - спецификация OpenAPI 3.1
 - `/llms.txt` - удобная для LLM сводка
 - `/llms-full.txt` - полная удобная для LLM документация
+
+## Ограничения частоты {#rate-limits}
+
+Каждая операция проходит через глобальный ограничитель частоты, поэтому любой эндпоинт может вернуть `429`, когда клиент превышает своё окно, даже если операция не задаёт собственный лимит. Операции с собственным лимитом также указывают `429` в ответах. Заголовок `Retry-After` сообщает, когда повторить запрос.
 
 ## Аутентификация {#authentication}
 
@@ -84,7 +88,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; полномочия в отношении цели) | Обновление роли или команды пользователя |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; полномочия в отношении цели) | Сброс пароля пользователя |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; полномочия в отношении цели) | Удаление пользователя |
-| `GET` | `/api/v1/config/auth` | Публичный | Проверка, включена ли аутентификация (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Публичный | Проверка, включена ли аутентификация и какие методы SSO доступны |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Начало регистрации TOTP MFA. Требует enterprise-функцию `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Подтверждение регистрации MFA кодом TOTP |
 | `POST` | `/api/auth/mfa/complete` | Публичный | Завершение ожидающего запроса на вход через MFA |
@@ -97,6 +101,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 | `POST` | `/api/auth/saml/callback` | Публичный | Служба потребителя утверждений SAML |
 
 Когда для пользователя включён MFA, `POST /api/auth/login` возвращает `{"requiresMfa":true,"mfaToken":"..."}` вместо токена сессии. Отправьте этот `mfaToken` вместе с кодом TOTP или кодом восстановления на `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Разрешения {#permissions}
 
@@ -121,19 +127,19 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
 
 Каждый инструмент следует одному и тому же шаблону:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` - это одно из `image`, `video`, `audio`, `pdf` или `files`.
@@ -143,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` - необязательное поле формы для корреляции прогресса, задаваемой вызывающей стороной.
 - `fileId` - необязательное поле формы, ссылающееся на существующий элемент файловой библиотеки. Если оно присутствует, обработанный результат сохраняется как новая версия, и ответ включает `savedFileId`.
 - **Быстрые инструменты** обычно возвращают JSON с кодом 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Получите обработанный файл из `downloadUrl`.
-- **Любой поставленный в очередь инструмент** может вернуть JSON с кодом 202, если он долго выполняется или превышает окно синхронного ожидания: `{"jobId":"...","async":true}`. Подключитесь к SSE для отслеживания прогресса, затем загрузите результат по завершении (см. [Отслеживание прогресса](#progress-tracking)).
+- **Любой поставленный в очередь инструмент** может вернуть JSON с кодом 202, если он долго выполняется или превышает окно синхронного ожидания: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Заголовок `Location` содержит тот же `statusUrl`. Подключитесь к SSE для отслеживания прогресса или опрашивайте [статус задания](#job-status), затем загрузите результат по завершении (см. [Отслеживание прогресса](#progress-tracking)).
 - **Пакетные** маршруты возвращают ZIP-архив, передаваемый напрямую (с заголовком `X-Job-Id`), для инструментов, зарегистрированных в общем пакетном реестре.
 
 ## Справочник инструментов {#tools-reference}
@@ -156,17 +162,19 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 Каждый пресет фиксирует выходной формат и делегирует базовому инструменту, такому как `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster` или `convert-spreadsheet`. Полную таблицу маршрутов и необязательные настройки см. в [Пресеты конвертации](/ru/tools/conversion-presets).
 
-Пресеты сжатия работают так же. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` и `compress-image-to-500kb` запускают `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` и `compress-pdf-to-2mb` запускают `compress-pdf`. Каждый из них фиксирует `mode` в значении `targetSize`, а `targetSizeKb` в размере, указанном в его названии.
+Пресеты сжатия работают так же. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` и `compress-image-to-500kb` запускают `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` и `compress-pdf-to-2mb` запускают `compress-pdf`. Каждый из них фиксирует `mode` в значении `targetSize`, а `targetSizeKb` в размере, указанном в его названии. Пять путей `compress-image-to-*kb` объявлены устаревшими, но по-прежнему работают. Вместо них вызывайте `compress` с `{"mode":"targetSize","targetSizeKb":N}`.
 
 ### Основное {#essentials}
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `resize` | Изменение размера | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, плюс 23 пресета для соцсетей |
+| `resize` | Изменение размера | `width`, `height` (пиксели или физический размер, если `unit` равен `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, по умолчанию 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID холстов для соцсетей), `background` (hex-цвет заливки полей для contain) |
 | `crop` | Обрезка | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Поворот и отражение | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Сканировать документ | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Поворот и отражение | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; только PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF остаются чёрными) |
 | `convert` | Конвертация | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Сжатие | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Подпись для форм | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Оптимизация {#optimization}
 
@@ -176,6 +184,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `optimize-svg` | Оптимизация SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Удаление метаданных | - |
 | `edit-metadata` | Редактирование метаданных | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Задать DPI изображения | `dpi` (1-2400, предустановки 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Массовое переименование | `pattern` (поддерживает `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Изображение в PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Генератор фавиконов | `padding`, `backgroundColor`, `borderRadius` - генерирует все стандартные размеры |
@@ -205,9 +214,11 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `ocr` | OCR / Извлечение текста | Tesseract (быстрый); RapidOCR + PP-OCR ONNX (сбалансированный/лучший) | `quality` (быстрый/сбалансированный/лучший), `language`, `enhance` |
 | `blur-faces` | Размытие лиц / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Умная обрезка | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Доводка фото товара | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Улучшение изображения | На основе анализа | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Улучшение лиц | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI-колоризация | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Удаление шума | Ступенчатое шумоподавление | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Удаление красных глаз | Ориентиры лица + анализ цвета | `sensitivity`, `strength` |
 | `restore-photo` | Восстановление фото | Многоступенчатый конвейер | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -227,6 +238,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `text-overlay` | Наложение текста | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Композиция изображений | `x`, `y`, `opacity`, `blend` - второй файл накладывается поверх |
 | `meme-generator` | Генератор мемов | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Поддерживает режим шаблона (тело JSON с `templateId`) или режим пользовательского изображения (multipart с файлом). |
+| `annotate` | Аннотирование | Необязательный второй файл `file` (прозрачный слой PNG) или декларативные `annotations` (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Утилиты {#utilities}
 
@@ -249,11 +261,13 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `collage` | Коллаж / Сетка | `template` (25+ макетов), `gap`, `backgroundColor`, `borderRadius` - несколько файлов |
+| `collage` | Коллаж / Сетка | `template`, `gap`, `backgroundColor`, `borderRadius` - несколько файлов |
 | `stitch` | Сшивка / Объединение | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - несколько файлов |
 | `split` | Разделение изображения | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Извлечь фотографии | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Рамка и обрамление | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Оформление скриншота | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Генератор макетов | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Круглая обрезка | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Обрезка со скруглением | `shape` (rounded-square/squircle), `cornerRadius` (0-50, процент от меньшей стороны), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Отступы изображения | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -273,7 +287,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
 | `convert-video` | Конвертация видео | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Сжатие видео | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Сжатие видео | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Обрезка видео | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, покадрово точный срез) |
 | `mute-video` | Отключение звука видео | - |
 | `video-to-gif` | Видео в GIF | `fps` (1-30), `width`, `startS`, `durationS` (макс. 60 с) |
@@ -281,11 +295,12 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `crop-video` | Обрезка кадра видео | `width`, `height`, `x`, `y` |
 | `rotate-video` | Поворот видео | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Изменение FPS | `fps` (1-120) |
+| `interpolate-video` | Интерполяция видео | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Цвет видео | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Скорость видео | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Реверс видео | - (макс. 5 минут) |
+| `reverse-video` | Реверс видео | - (по умолчанию макс. 5 минут; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Нормализация звука | - (EBU R128) |
-| `aspect-pad` | Отступы по соотношению сторон | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Отступы по соотношению сторон | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Отступы с размытием | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Водяной знак на видео | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Стабилизация видео | `smoothing` (5-60, в кадрах) |
@@ -308,11 +323,11 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 
 | ID инструмента | Название | Ключевые настройки |
 |---------|------|-------------|
-| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Конвертация аудио | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Обрезка аудио | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Регулировка громкости | `gainDb` (-30 до 30) |
 | `normalize-audio` | Нормализация звука | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Затухание аудио | `fadeInS` (0-30), `fadeOutS` (0-30); хотя бы одно из значений должно быть больше 0 |
 | `reverse-audio` | Реверс аудио | - |
 | `audio-speed` | Скорость аудио | `factor` (0.25-4) |
 | `pitch-shift` | Сдвиг тона | `semitones` (-12 до 12) |
@@ -323,6 +338,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `split-audio` | Разделение аудио | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Создание рингтона | `startS`, `durationS` (1-30) |
 | `waveform-image` | Изображение осциллограммы | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Волновая форма в аудио | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Метаданные аудио | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Транскрибация аудио (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -346,15 +362,19 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `pdfa-convert` | Конвертация PDF/A | - (архивный PDF/A-2) |
 | `crop-pdf` | Обрезка PDF | `mode` (uniform/sides/region), `margin` (0-2000 пунктов), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Изменить размер страниц PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (по умолчанию: true), `margin` (пункты, 0-72, по умолчанию: 0) |
 | `booklet-pdf` | Буклет PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Водяной знак PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | Номера страниц PDF | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Сведение PDF | - (запекает формы и аннотации) |
-| `redact-pdf` | Редактирование (редакция) PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `fill-pdf-form` | Заполнить PDF-форму | `fields` (object), `flatten` (bool) |
+| `redact-pdf` | Редактирование (редакция) PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Аннотации в PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Подписание PDF | Пользовательский multipart-маршрут с PDF `file`, файлами подписи `sig0`, `sig1` и JSON-массивом `placements` |
 | `pdf-to-text` | PDF в текст | - |
+| `pdf-to-excel` | PDF в Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF в Word | - |
+| `extract-pdf-images` | Извлечь изображения из PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF в Markdown | - (возвращает файл `.md`) |
 | `pdf-metadata` | Метаданные PDF | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Конвертация документа | `format` (docx/odt/rtf/txt) |
@@ -362,8 +382,10 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `convert-spreadsheet` | Конвертация таблицы | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel в PDF | - |
 | `word-to-pdf` | Word в PDF | - |
+| `unlock-office` | Разблокировать файл Office | `password` (необязательно) |
 | `powerpoint-to-pdf` | PowerPoint в PDF | - |
 | `html-to-pdf` | HTML в PDF | - (удалённые ресурсы отключены) |
+| `docx-to-markdown` | Word в Markdown | - (ZIP, если в документе есть изображения) |
 | `markdown-to-docx` | Markdown в Word | - |
 | `markdown-to-html` | Markdown в HTML | - |
 | `markdown-to-pdf` | Markdown в PDF | - (удалённые ресурсы отключены) |
@@ -382,6 +404,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 | `chart-maker` | Конструктор диаграмм | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV в Excel | `sheet` (номер листа для входа XLSX) - двунаправленный |
 | `csv-json` | CSV в JSON | `pretty` (bool) - двунаправленный |
+| `csv-to-sql` | CSV / Excel в SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (лист XLSX) |
 | `json-xml` | JSON в XML | `pretty` (bool) - двунаправленный |
 | `split-csv` | Разделение CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Объединение CSV | - (несколько файлов, совпадающие столбцы) |
@@ -514,8 +537,10 @@ curl -X POST http://localhost:1349/api/v1/pipeline/batch \
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Сохранить именованный конвейер (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Список сохранённых конвейеров (администраторы видят все; пользователи видят свои) |
+| `GET` | `/api/v1/pipeline/:id` | Прочитать сохранённый конвейер (владелец, администратор или устаревший конвейер без владельца) |
+| `PUT` | `/api/v1/pipeline/:id` | Обновить имя, описание и шаги конвейера (владелец или администратор) |
 | `DELETE` | `/api/v1/pipeline/:id` | Удалить (владелец или администратор) |
-| `GET` | `/api/v1/pipeline/tools` | Список ID инструментов, допустимых для шагов конвейера |
+| `GET` | `/api/v1/pipeline/tools` | Список ID инструментов, допустимых для шагов конвейера, с именем, модальностью и допустимыми входными данными, если у инструмента есть метаданные каталога |
 
 ## Отслеживание прогресса {#progress-tracking}
 
@@ -532,7 +557,11 @@ curl -N http://localhost:1349/api/v1/jobs/<jobId>/progress \
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
+
+Когда пакетное задание отменяется после завершения части файлов, воркер упаковывает готовые файлы и закрывает поток терминальным кадром `status: "completed"`, который несёт частичный ZIP в `result`. То же задание читается как `status: "canceled"` через `GET /api/v1/jobs/:jobId`. Это расхождение намеренное: поток повторно использует лексику completed, чтобы клиенты, ожидающие терминального результата, всё равно скачали то, что уже произведено, а эндпоинт заданий остаётся единственным местом, где отменённый пакет отличается от полностью выполненного. Считайте кадр `completed` означающим «готово, скачайте `result`, если он есть», а не «все файлы завершены».
 
 Вы можете запросить отмену поставленного в очередь или выполняющегося задания через `POST /api/v1/jobs/:jobId/cancel`. Ответом будет `{"canceled":true|false}`.
 
@@ -540,13 +569,44 @@ data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"to
 
 `GET /api/v1/jobs/:jobId` возвращает сохранённое состояние задания, не удерживая соединение открытым. Опрашивайте его после ответа `202` или используйте как запасной вариант, когда поток обрывается. Правила доступа те же, что и у потока прогресса.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` принимает одно из значений `queued`, `processing`, `completed`, `failed` или `canceled`. Неудачное задание содержит `error.message` и, если он есть, `error.code`. Отменённое задание всё равно может содержать частичный `result`, например ZIP с завершёнными файлами, поэтому читайте `result` всякий раз, когда он присутствует.
+`status` принимает одно из значений `queued`, `processing`, `completed`, `failed` или `canceled`. Неудачное задание содержит `error.message` и, если он есть, `error.code`. Отменённое задание всё равно может содержать частичный `result`, например ZIP с завершёнными файлами, поэтому читайте `result` всякий раз, когда он присутствует. Поток прогресса сообщает о том же задании как `status: "completed"` с тем же `result` (см. [Отслеживание прогресса](#progress-tracking)), поэтому читайте `status` здесь, а не из потока, когда нужно узнать, было ли пакетное задание отменено.
+
+## Передача подписи {#signature-handoff}
+
+Инструмент `sign-pdf` может брать подпись с телефона. Создайте сеанс передачи обслуживания для задания подписи, визуализируйте `/sign/<token>` как QR-код и опрашивайте, пока телефон не загрузит PNG. Маршрутам рабочего стола нужен токен сеанса; два общедоступных маршрута принимают только токен передачи обслуживания.
+
+| Метод | Путь | Доступ | Описание |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Создайте сеанс из `jobId`. Возвращает идентификатор сеанса, токен, мобильный путь и срок действия с помощью `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Проверьте сессию. Возвращает статус pending или ready с подписью. Только создатель, проверяющий ту же работу, может ее прочитать. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Публичный | Телефон проверяет ссылку. Возвращает статус pending или used и срок действия. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Публичный | Загрузите одну подпись в формате PNG размером до 1 МБ. Возвращает `{"ok":true}`. |
+
+Токен это все возможности, которые получает телефон. Он действителен один раз, истекает через пять минут и не достигает ни одного документа, строки задания или пользовательских данных. Ссылка принимает одну загрузку; первый опрос, обнаруживший подпись, потребляет ее. `404` означает, что ссылка никогда не существовала, `409` означает, что она уже использовалась, а `410` означает, что срок ее действия истек. Загрузка в формате, отличном от PNG, получает `415`, отсутствующее или недопустимое изображение получает `400`, а загрузка размером более 1 МБ получает `413`. Эти маршруты не устанавливают ограничения скорости для каждого маршрута; глобальный ограничитель по-прежнему применяется.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Файловая библиотека {#file-library}
 
@@ -563,6 +623,7 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/files/:id/thumbnail` | Получение JPEG-миниатюры 300px |
 | `DELETE` | `/api/v1/files` | Массовое удаление файлов и их цепочек версий (тело: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Скачивание нескольких файлов одним ZIP (тело: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Восстановление удалённых файлов и их цепочек версий в течение часа после удаления (тело: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Загрузка удалённых URL в рабочую область для импорта по URL |
 | `POST` | `/api/v1/preview` | Генерация совместимого с браузером WebP-превью (для форматов HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Потоковая передача кешированного или сгенерированного совместимого с браузером превью для сохранённого PDF, офисного документа, видео- или аудиофайла |
@@ -570,6 +631,26 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 | `GET` | `/api/v1/download/:jobId/:filename` | Загрузка обработанного файла из рабочей области |
 
 Чтобы автоматически сохранить результат инструмента в библиотеку, включите `fileId` как поле multipart-формы, ссылающееся на существующий файл библиотеки. Обработанный результат будет сохранён как новая версия.
+
+## Обмен результатами {#result-sharing}
+
+Готовым результатом инструмента можно поделиться с помощью общедоступной ссылки. Ссылка открывает страницу `/s/<token>`, которая не имеет оболочки приложения и не требует учетной записи: единственными учетными данными является токен в URL-адресе. Токены представляют собой 43-значные значения base64url, возвращаемые один раз при создании и сохраняемые в виде дайджестов SHA-256, поэтому при чтении базы данных невозможно воспроизвести ссылку.
+
+| Метод | Путь | Доступ | Описание |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Создайте ссылку для одного готового вывода, которым владеет вызывающий объект. Тело `{jobId,filename,expiresIn,password?}`; `201` возвращает `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Отозвать ссылку. Отозванная ссылка немедленно перестает разрешаться |
+| `GET` | `/api/v1/shares/:token` | Публичный | Разрешите метаданные или `{requiresPassword,expiresAt}`, пока ссылка не будет разблокирована. |
+| `POST` | `/api/v1/shares/:token/unlock` | Публичный | Проверьте пароль и установите почасовое разрешение браузера |
+| `GET` | `/api/v1/shares/:token/content` | Публичный | Поток байтов для предварительного просмотра. Растровые изображения встроены, другие типы принудительно прикрепляются к вложению. |
+| `GET` | `/api/v1/shares/:token/download` | Публичный | Потоковая передача байтов как вложение |
+
+`expiresIn`, это `1h`, `24h` или `7d`. Срок действия никогда не превышает срок хранения результата, и `clamped: true` сообщает, что этот срок сократил его. Дополнительный пароль имеет длину от 4 до 128 символов. Пять неправильных попыток блокируют ссылку на пятнадцать минут и отвечают на `429` с помощью `Retry-After`; правильный пароль устанавливает почасовое предоставление, ограниченное истечением срока действия ссылки.
+
+Create отвечает `404`, когда задание, выходные данные или оставшееся время хранения исчезло, и `403`, когда общий доступ отключен. Это происходит в экземпляре, каждый посетитель которого является одним и тем же анонимным пользователем с ограниченными правами (#778), а также в экземплярах с необязательной аутентификацией, пока кто-нибудь не войдет в систему (#132). Неизвестные, отозванные, просроченные и удаленные ссылки отвечают `404`, а не другим статусом, подтверждающим существование токена. Защищенная паролем ссылка отвечает `401` из содержимого и маршрутов загрузки до тех пор, пока `unlock` не завершится успешно. `unlock` отвечает `401` в случае неправильного пароля, `400` в случае неправильного тела и `404` в случае неработающей ссылки. Revoke отвечает `404` за отсутствующую или постороннюю ссылку.
+
+Маршруты метаданных, контента и загрузки отправляют `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` и `X-Robots-Tag: noindex, nofollow`. На странице `/s/<token>` также устанавливаются метатеги `robots` и `referrer`. Ограничение скорости для каждого маршрута не установлено, поэтому применяется глобальный ограничитель.
+
 
 ## Управление API-ключами {#api-key-management}
 
@@ -608,6 +689,20 @@ curl http://localhost:1349/api/v1/jobs/<jobId> \
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Получить предпочтения текущего пользователя как `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Вставить или обновить один или несколько ключей предпочтений для текущего пользователя |
+
+## Сохраненные настройки инструмента {#saved-tool-presets}
+
+Предустановка, это один именованный объект настроек для одного инструмента, имеющий область действия, подобную библиотеке файлов: пользователи видят и изменяют свои собственные строки, а `files:all` достигает каждого владельца. Страница инструмента сохраняет имеющиеся у нее настройки и загружает их обратно в ту же форму, поэтому `settings`, это тот же объект JSON, который принимает запрос инструмента. Он ограничен 16 КБ.
+
+| Метод | Путь | Доступ | Описание |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Перечислите пользовательские настройки для одного инструмента (сначала самые новые). |
+| `POST` | `/api/v1/tool-presets` | Auth | Сохраните `{toolId,name,settings}` и верните `{preset}` с помощью `201`. |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Переименуйте пресет, замените его настройки или и то, и другое. |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Удалите пресет и верните `{ok:true}`. |
+
+Имена уникальны для каждого пользователя и инструмента; дубликат отвечает на `409` с помощью `CONFLICT`. Отсутствующая, посторонняя или уже удаленная предустановка отвечает на `404` `NOT_FOUND`, а не `403`. При проверке отклоняется неизвестный идентификатор инструмента, пустое имя или имя длиной более 80 символов, а также полезная нагрузка настроек, не являющаяся объектом, или размером более 16 КБ с `400` и `VALIDATION_ERROR`. Эти маршруты используют глобальный ограничитель и не устанавливают ограничений для каждого маршрута.
+
 
 ## Роли {#roles}
 
@@ -675,7 +770,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Используйте архив `linux-arm64-cpu-py311` на arm64. Подписанный артефакт для другой цели скорее отклоняется, чем устанавливается.
+Используйте архив `linux-arm64-cpu-py312` на arm64. Подписанный артефакт для другой цели скорее отклоняется, чем устанавливается.
 
 ## Административные операции {#admin-operations}
 
@@ -774,5 +869,6 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
 | 413 | Файл слишком большой (см. `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Обработка не удалась после валидации |
 | 429 | Ограничение частоты запросов (см. `RATE_LIMIT_PER_MIN`) |
-| 501 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
+| 409 | Требуемый AI-бандл функции не установлен (`FEATURE_NOT_INSTALLED`) |
 | 500 | Внутренняя ошибка сервера |
+| 503 | Сервер не может сохранить загрузку или результат либо не может запустить нужный движок. `code` указывает, что именно. Сбой хранилища это один из кодов `workspace-cap` (загрузка не помещается в оставшееся пространство рабочей области), `disk-free-floor` (на диске меньше свободного места, чем задаёт порог), `storage-full`, `storage-not-writable`, `storage-write-failed` или `storage-unavailable` (локальная файловая система или служба S3 недоступна). `ENGINE_UNAVAILABLE` означает, что декодер, ffprobe или qpdf не смог запуститься. Повторите попытку через короткое время. Сбой хранилища исчезает, когда освобождается место или служба хранилища восстанавливается; `ENGINE_UNAVAILABLE` исчезает, когда администратор исправляет или переустанавливает движок. |

@@ -15,6 +15,8 @@ export const BINARY_OVERRIDE_VARS = [
   "PDFCPU_PATH",
   "GS_PATH",
   "PANDOC_PATH",
+  "TESSERACT_PATH",
+  "CAIRE_PATH",
 ] as const;
 
 export interface BinaryOverrideProblem {

@@ -258,7 +258,93 @@ const COLORED_BLOCK_STREAM = [
   "ET",
 ].join("\n");
 
-// ── SVG logo (project-owned, replaces ConvertICO brand) ───
+// ── PDF with embedded images (native-resolution extraction) ───
+
+/**
+ * Two JPEG image XObjects, the first reused on both pages, so a test can pin
+ * the native size, the cross-page dedupe and the minSize filter. Assembled as
+ * Buffers: JPEG bytes above 0x7f must not pass through a JS string.
+ */
+async function generatePdfWithImages() {
+  const big = await sharp({
+    create: { width: 300, height: 200, channels: 3, background: "#2a7fb8" },
+  })
+    .jpeg({ quality: 82 })
+    .toBuffer();
+  const icon = await sharp({
+    create: { width: 24, height: 24, channels: 3, background: "#c0392b" },
+  })
+    .jpeg({ quality: 82 })
+    .toBuffer();
+
+  const objects = [];
+  const addObj = (content) => {
+    objects.push(content);
+    return objects.length;
+  };
+
+  const catalogId = addObj(null);
+  const pagesId = addObj(null);
+  const fontId = addObj(Buffer.from("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"));
+
+  const imageObj = (jpeg, width, height) =>
+    Buffer.concat([
+      Buffer.from(
+        `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`,
+        "binary",
+      ),
+      jpeg,
+      Buffer.from("\nendstream", "binary"),
+    ]);
+  const bigId = addObj(imageObj(big, 300, 200));
+  const iconId = addObj(imageObj(icon, 24, 24));
+
+  const contentStream = (text) =>
+    Buffer.from(`<< /Length ${text.length} >>\nstream\n${text}\nendstream`, "binary");
+  const pageObj = (contentId, xobjects) =>
+    Buffer.from(
+      `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 612 792] ` +
+        `/Contents ${contentId} 0 R /Resources << /Font << /F1 ${fontId} 0 R >> ` +
+        `/XObject << ${xobjects} >> >> >>`,
+      "binary",
+    );
+
+  const page1Content = addObj(contentStream(`q 300 0 0 200 72 500 cm /Im1 Do Q`));
+  const page1Id = addObj(pageObj(page1Content, `/Im1 ${bigId} 0 R`));
+  const page2Content = addObj(
+    contentStream(`q 24 0 0 24 72 700 cm /Im2 Do Q q 300 0 0 200 72 400 cm /Im1 Do Q`),
+  );
+  const page2Id = addObj(pageObj(page2Content, `/Im1 ${bigId} 0 R /Im2 ${iconId} 0 R`));
+
+  objects[catalogId - 1] = Buffer.from(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`, "binary");
+  objects[pagesId - 1] = Buffer.from(
+    `<< /Type /Pages /Kids [${page1Id} 0 R ${page2Id} 0 R] /Count 2 >>`,
+    "binary",
+  );
+
+  const header = Buffer.from("%PDF-1.7\n%\x81\x81\x81\x81\n\n", "binary");
+  const parts = [header];
+  const offsets = [];
+  let length = header.length;
+  objects.forEach((content, index) => {
+    offsets.push(length);
+    const chunk = Buffer.concat([
+      Buffer.from(`${index + 1} 0 obj\n`, "binary"),
+      content,
+      Buffer.from("\nendobj\n\n", "binary"),
+    ]);
+    parts.push(chunk);
+    length += chunk.length;
+  });
+
+  const xref = [`xref\n0 ${objects.length + 1}\n`, "0000000000 65535 f \n"];
+  for (const off of offsets) xref.push(`${String(off).padStart(10, "0")} 00000 n \n`);
+  xref.push(`trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\n`);
+  xref.push(`startxref\n${length}\n%%EOF\n`);
+  parts.push(Buffer.from(xref.join(""), "binary"));
+  return Buffer.concat(parts);
+}
 
 function projectSvg() {
   return `<svg width="400" height="400" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -433,6 +519,11 @@ async function main() {
     join(DOC_EDGE, "colored-block.pdf"),
     generatePdf(1, () => COLORED_BLOCK_STREAM),
     "colored-block.pdf",
+  );
+  writeIfMissing(
+    join(DOC_EDGE, "pdf-with-images.pdf"),
+    await generatePdfWithImages(),
+    "pdf-with-images.pdf",
   );
 
   // ── SVG logo (B: replaces ConvertICO brand) ──

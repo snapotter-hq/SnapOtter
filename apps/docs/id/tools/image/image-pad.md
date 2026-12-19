@@ -1,8 +1,9 @@
 ---
 description: "Tambahkan padding pada gambar ke rasio aspek target dengan latar belakang warna solid, transparan, atau buram."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 79d2efad26d9
+i18n_output_hash: 3091b64f6ad3
+i18n_hash_version: 2
 ---
 
 # Image Pad {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Notes {#notes}
 
 - Mode latar belakang `blur` membuat salinan buram dari gambar asli sebagai pengisi padding, menghasilkan hasil yang kohesif secara visual.
-- Saat menggunakan latar belakang `transparent`, output dikonversi ke PNG untuk mempertahankan alpha.
+- Saat menggunakan latar belakang `transparent`, gambar diam dikonversi ke PNG dan input animasi (seperti GIF atau WebP animasi) dikonversi ke WebP animasi agar alfa 8-bit maupun frame animasi tetap terjaga (APNG dan TIFF multi-halaman mempertahankan format aslinya).
 - Format output mengikuti format input kecuali bila transparansi terlibat. Input HEIC, RAW, PSD, dan SVG di-decode otomatis sebelum pemrosesan.
 - Atur `target` ke `custom` dan sediakan `ratioW` serta `ratioH` untuk rasio aspek sembarang (mis., `ratioW: 3, ratioH: 2` untuk 3:2).

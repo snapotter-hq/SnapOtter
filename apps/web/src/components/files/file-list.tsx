@@ -27,6 +27,7 @@ export function FileList({ filterMimePrefix, onFileActivate }: FileListProps) {
     toggleCheckAll,
     searchQuery,
     setSearchQuery,
+    setActiveTab,
   } = useFilesPageStore();
 
   const [inputValue, setInputValue] = useState(searchQuery);
@@ -219,8 +220,38 @@ export function FileList({ filterMimePrefix, onFileActivate }: FileListProps) {
             </div>
           )}
           {!loading && !error && files.length === 0 && (
-            <div className="flex items-center justify-center h-32">
-              <p className="text-sm text-muted-foreground">{t.files.noFilesFound}</p>
+            <div className="flex flex-col items-center justify-center gap-2 h-32 px-4 text-center">
+              {searchQuery.trim().length > 0 ? (
+                <>
+                  <p className="text-sm text-muted-foreground">{t.files.noMatchingFiles}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (debounceRef.current) {
+                        clearTimeout(debounceRef.current);
+                        debounceRef.current = null;
+                      }
+                      setInputValue("");
+                      setSearchQuery("");
+                      fetchFiles();
+                    }}
+                    className="px-3 py-1.5 text-sm rounded-lg border border-border text-foreground hover:bg-muted transition-colors"
+                  >
+                    {t.files.clearSearch}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">{t.files.noFilesFound}</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("upload")}
+                    className="px-3 py-1.5 text-sm rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  >
+                    {t.files.uploadTab}
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

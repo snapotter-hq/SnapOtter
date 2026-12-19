@@ -25,6 +25,7 @@ import { useWorkInFlight } from "@/hooks/use-work-in-flight";
 import { captureHandledError } from "@/lib/analytics";
 import * as signatureStore from "@/lib/signature-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * sign-pdf hand-rolls its request, so nothing in useToolProcessor reports the
@@ -171,8 +172,7 @@ function swallowNavigation(e: Event) {
 }
 
 beforeEach(() => {
-  URL.createObjectURL = vi.fn(() => "blob:mock");
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls();
   document.addEventListener("click", swallowNavigation, true);
   FakeXhr.instances = [];
   FakeEventSource.instances = [];

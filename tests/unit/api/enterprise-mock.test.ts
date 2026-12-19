@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { required } from "../../helpers/narrow.js";
 
 describe("enterprise mock", () => {
   beforeEach(() => {
@@ -25,13 +26,12 @@ describe("enterprise mock", () => {
     const { mockEnterpriseFeatures } = await import("../../helpers/enterprise-mock.js");
     mockEnterpriseFeatures(["s3_storage", "mfa"]);
     const { getActiveLicense } = await import("@snapotter/enterprise");
-    const license = getActiveLicense();
-    expect(license).not.toBeNull();
-    expect(license!.org).toBe("test-org");
-    expect(license!.plan).toBe("enterprise");
-    expect(license!.features).toEqual(["s3_storage", "mfa"]);
-    expect(license!.seats).toBe(100);
-    expect(new Date(license!.expiresAt).getTime()).toBeGreaterThan(Date.now());
+    const license = required(getActiveLicense(), "an active license");
+    expect(license.org).toBe("test-org");
+    expect(license.plan).toBe("enterprise");
+    expect(license.features).toEqual(["s3_storage", "mfa"]);
+    expect(license.seats).toBe(100);
+    expect(new Date(license.expiresAt).getTime()).toBeGreaterThan(Date.now());
   });
 
   it("returns null license when no enterprise", async () => {

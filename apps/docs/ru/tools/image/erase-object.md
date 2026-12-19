@@ -1,8 +1,9 @@
 ---
 description: "Удаление нежелательных объектов с изображений с помощью ИИ-инпейнтинга (LaMa) по маске области для стирания."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 68b77c9da9ae
+i18n_output_hash: 9659cfc4ef11
+i18n_hash_version: 2
 ---
 
 # Ластик объектов {#object-eraser}
@@ -25,6 +26,7 @@ i18n_output_hash: 68b77c9da9ae
 | mask | file | Да | - | Изображение маски (белый = область для стирания, чёрный = сохранить). Должно быть загружено с именем поля `mask` |
 | format | string | Нет | `"auto"` | Формат вывода: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Нет | `95` | Качество вывода (1-100) |
+| qualityMode | string | Нет | `"fast"` | `fast` использует LaMa. `hq` использует инпейнтинг Stable Diffusion 1.5 и требует пакет `inpaint-hq` (5-7 ГБ) |
 
 ## Пример запроса {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Требует установки пакета модели `object-eraser-colorize` (1-2 ГБ).
 - Маска должна быть тех же размеров, что и исходное изображение. Белые пиксели указывают области для стирания; ИИ заполняет их правдоподобным содержимым.
-- Использует LaMa (Large Mask Inpainting) для высококачественного удаления объектов.
+- По умолчанию использует LaMa (Large Mask Inpainting).
+- `qualityMode=hq` сначала заполняет маскированную область по её окружению, затем дорабатывает её инпейнтингом Stable Diffusion 1.5. Без пакета `inpaint-hq` отвечает `409` с `code: "FEATURE_NOT_INSTALLED"`. На хосте без GPU, лимит памяти которого не вмещает модель, отвечает `422` до запуска. Настройки модели задаются переменными [`SD15_INPAINT_*`](/ru/guide/configuration#env-sd15-inpaint-dir).
 - Для выходных форматов, не поддерживающих предпросмотр в браузере, наряду с основным выводом создаётся предпросмотр WebP.
 - Поддерживает входные форматы HEIC/HEIF, RAW, TGA, PSD, EXR и HDR через автоматическое декодирование.

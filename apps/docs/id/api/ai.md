@@ -1,8 +1,8 @@
 ---
 description: "Referensi mesin AI dengan semua alat ML lokal. Penghapusan latar belakang, upscaling, OCR, deteksi wajah, restorasi foto, dan lainnya."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 9336af132fcb
+i18n_output_hash: 1a90c8bc8040
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA terdeteksi secara otomatis dan digunakan oleh runtime yang mendukung
 
 Akselerasi iGPU Intel/AMD melalui VA-API, Quick Sync, atau OpenCL saat ini tidak didukung untuk inferensi AI. Memetakan `/dev/dri` ke dalam sebuah kontainer tidak mempercepat alat sidecar Python ini kecuali tersedia GPU NVIDIA yang mendukung CUDA.
 
-19 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
+20 alat AI sidecar Python di empat modalitas (gambar, audio, video, dokumen), plus 2 alat dengan kemampuan AI opsional. Semua model berjalan secara lokal - tidak diperlukan internet setelah unduhan model awal.
 
 ## Arsitektur {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,13 +63,14 @@ Sebagian besar alat AI memerlukan satu atau lebih paket fitur sebelum dapat dija
 | Bundel | Ukuran | Batas minimum memori CPU | Grup dependensi bersama | Alat yang memakainya |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB bebas) | matting latar belakang rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB bebas) | deteksi wajah dan landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB bebas) | deteksi wajah dan landmark MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB bebas) | inpainting/outpainting LaMa dan DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB bebas) | inpainting kualitas tinggi Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB bebas) | RealESRGAN, GFPGAN / CodeFormer, denoising | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB bebas) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB bebas) | pipeline perbaikan goresan dan restorasi | restore-photo |
 | `ocr` | ~208-234 MiB unduhan / ~409-488 MiB terpasang | 4 GiB memori efektif yang dikonfigurasi (`fast` berjalan pada 2 GB) | Opsional RapidOCR 3.9.1, ONNX Runtime 1.20.1, dan model PP-OCR yang disematkan | ocr, ocr-pdf (hanya `balanced` dan `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB bebas) | model speech-to-text faster-whisper | transcribe-audio, auto-subtitles |
 
 Alat dengan dependensi lintas bundel:
 
@@ -77,7 +79,7 @@ Alat dengan dependensi lintas bundel:
 | `passport-photo` | `background-removal`, `face-detection` | Menghapus latar belakang, lalu memakai landmark wajah untuk membingkai crop sesuai aturan foto paspor dan KTP. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Mendeteksi wajah sebelum menjalankan peningkatan GFPGAN atau CodeFormer pada wilayah wajah yang dipilih. |
 
-Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal, kecuali OCR: tingkat `fast` bawaannya tetap tersedia tanpa paket OCR opsional. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
+Alat hanya tersedia ketika semua bundel yang diperlukan telah diinstal. Dua bundel bersifat opsional, bukan wajib: tingkat `fast` bawaan OCR tetap tersedia tanpa paket OCR, dan `erase-object` berjalan pada model LaMa di `object-eraser-colorize` baik `inpaint-hq` terinstal maupun tidak; paket `inpaint-hq` opsional hanya meningkatkannya ke mode kualitas tinggi berbasis diffusion. Penginstalan sebagian valid dan ditangani secara bertahap: bundel yang terinstal digunakan kembali, bundel yang hilang ditampilkan sebagai unduhan, dan antrean penginstalan dijalankan satu per satu sehingga lingkungan Python yang dibagikan tidak diubah secara bersamaan.
 
 ### Mengunduh melalui mirror {#downloading-through-a-mirror}
 
@@ -89,12 +91,12 @@ Di Settings, AI Features terdapat tombol **Install All** yang mengantrekan setia
 
 Perhitungkan disk terlebih dahulu. Secara keseluruhan, bundel-bundel ini berukuran sekitar 20-25 GB setelah terpasang, dan disimpan di `/data/ai` pada volume data, bukan di dalam image, sehingga tetap ada setelah `docker compose down` dan pembuatan ulang kontainer. Anda memasangnya sekali per host, bukan sekali per upgrade.
 
-Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kedelapan bundel tanpa menunggu:
+Untuk provisioning tanpa pengawasan yang tidak akan diklik siapa pun, POST setiap bundel ke endpoint pemasangan dengan kunci API admin. Server mengantrekannya, jadi kirim kesembilan bundel tanpa menunggu:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,9 +106,11 @@ Setiap panggilan mengembalikan `202` dengan `jobId` dan flag `queued`: `false` u
 
 Dua hal yang perlu diantisipasi. Bundel `ocr` menjalankan preflight kompatibilitas host dan menolak host di bawah minimum yang ditandatangani, sehingga bundel itu bisa gagal sementara tujuh lainnya berhasil (lihat [Instalasi runtime OCR yang akurat](#accurate-ocr-runtime-installation)). Dan `POST /api/v1/admin/features/reset` mengembalikan `409` selama ada pemasangan yang sedang berlangsung, jadi proses yang sudah berjalan harus diselesaikan atau kontainer harus dimulai ulang sebelum lingkungan dapat dihapus.
 
+`AI_PRELOAD_BUNDLES` pada kontainer aplikasi mengantrekan instalasi yang sama saat boot, dan `snapotter-features preload --bundles all` menjalankannya sekali di kontainer yang berjalan, keduanya tanpa kunci admin (lihat [Alat AI](/id/guide/configuration#ai-tools)).
+
 ### Instalasi runtime OCR yang akurat {#accurate-ocr-runtime-installation}
 
-Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Versi amd64 menggunakan Python 3.12; build arm64 menggunakan Python 3.11. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`). Karena itu bahasa Korea memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
+Paket OCR yang akurat adalah runtime khusus platform untuk kontainer resmi Linux amd64 atau Linux arm64. Kedua build menggunakan Python 3.12. Kedua build menjalankan RapidOCR melalui `CPUExecutionProvider` ONNX Runtime, sehingga paket yang sama berfungsi pada host yang hanya memakai CPU maupun host NVIDIA Docker. Runtime yang akurat memerlukan setidaknya 4 GiB memori efektif: batas cgroup kontainer yang dikonfigurasi, jika tidak, memori host. Sistem di bawah minimum kompatibilitas yang ditandatangani akan ditolak sebelum diunduh. Persyaratan ini tidak berlaku untuk Fast OCR bawaan. Build Bare-metal ditolak karena libc dan Python ABI tidak dapat disimpulkan dengan aman; OCR cepat tetap tersedia ketika host menyediakan Tesseract dan Ghostscript. Fast mendukung `auto`, `en`, `de`, `es`, `fr`, `zh`, dan `ja`, tetapi tidak mendukung bahasa Korea (`ko`) atau Arab (`ar`). Karena itu bahasa Korea dan Arab memerlukan runtime akurat yang didukung dan tingkatan `balanced` atau `best`; host yang tidak didukung menerima respons ketidakcocokan yang eksplisit, bukan fallback Fast secara diam-diam.
 
 Artefak opsional adalah sekitar 208-234 MiB yang dikompresi dan 409-488 MiB yang diekstraksi, bergantung pada arsitektur. Indeks yang ditandatangani mengikat jumlah byte yang dikompresi dan diekstraksi secara tepat yang diterapkan oleh penginstal. Tesseract bawaan menambahkan sekitar 25 MiB ke image resmi dan tidak memerlukan file di `/data/ai`.
 
@@ -193,7 +197,7 @@ Memburamkan latar belakang sambil menjaga subjek tetap tajam.
 | `enhance` | boolean | Bergantung pada tingkatan | Tingkatkan kontras lokal. Fast menerapkannya secara langsung; tingkatan akurat mempertahankan varian hanya ketika skor yang dikalibrasi meningkatkan OCR. Defaultnya aktif untuk yang Terbaik |
 | `engine` | string | - | Alias kompatibilitas yang tidak digunakan lagi. Memetakan `tesseract` ke `fast` dan nilai `paddleocr` lama ke `balanced`; tidak memuat PaddlePaddle |
 
-Mengembalikan teks yang diekstraksi ditambah metadata asal: mesin, kualitas yang diminta dan aktual, perangkat, penyedia, status degradasi, peringatan, dan versi runtime/model yang akurat bila berlaku. Permintaan kualitas eksplisit tidak pernah kembali ke tingkat lain. Jika `balanced` atau `best` tidak tersedia, API mengembalikan `FEATURE_NOT_INSTALLED` atau `FEATURE_INCOMPATIBLE` alih-alih menjalankan `fast` secara diam-diam. Fast eksplisit atau `tesseract` lama dengan bahasa Korea mengembalikan `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported`, dan panduan paket akurat sebelum job diantrekan.
+Mengembalikan teks yang diekstraksi ditambah metadata asal: mesin, kualitas yang diminta dan aktual, perangkat, penyedia, status degradasi, peringatan, dan versi runtime/model yang akurat bila berlaku. Permintaan kualitas eksplisit tidak pernah kembali ke tingkat lain. Jika `balanced` atau `best` tidak tersedia, API mengembalikan `FEATURE_NOT_INSTALLED` atau `FEATURE_INCOMPATIBLE` alih-alih menjalankan `fast` secara diam-diam. Fast eksplisit atau `tesseract` lama dengan bahasa Korea atau Arab mengembalikan `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` atau `fast-arabic-unsupported`, dan panduan paket akurat sebelum job diantrekan.
 
 ## OCR PDF {#pdf-ocr}
 
@@ -210,7 +214,7 @@ Mengekstrak teks dari dokumen PDF hasil pindaian menggunakan OCR bertenaga AI, h
 | `enhance` | boolean | Bergantung pada tingkatan | Tingkatkan kontras lokal. Fast menerapkannya secara langsung; tingkatan akurat mempertahankan varian hanya ketika skor yang dikalibrasi meningkatkan OCR. Defaultnya aktif untuk yang Terbaik |
 | `engine` | string | - | Alias kompatibilitas yang tidak digunakan lagi. Memetakan `tesseract` ke `fast` dan nilai `paddleocr` lama ke `balanced`; tidak memuat PaddlePaddle |
 
-Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal 50 halaman.
+Aturan larangan penurunan versi dan kompatibilitas bahasa Korea dan Arab yang sama juga berlaku untuk PDF OCR. Halaman PDF diraster sebelum dikenali, dan satu permintaan dapat memilih maksimal `MAX_OCR_PDF_PAGES` halaman (default 50; 0 berarti tanpa batas).
 
 ## Blur Wajah / PII {#face-pii-blur}
 
@@ -406,6 +410,7 @@ Mengubah ucapan menjadi teks. Mendukung format keluaran teks polos, SRT, dan VTT
 | Parameter | Tipe | Default | Deskripsi |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Bahasa: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Ukuran model Whisper: `tiny`, `base`, `small`, `medium`. Hanya `small` yang disertakan dalam bundel transkripsi; ukuran lain memerlukan direktori di `<MODELS_PATH>/faster-whisper-<size>` atau `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, dan lebih lambat di CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Format keluaran |
 
 ## Subtitle Otomatis {#auto-subtitles}

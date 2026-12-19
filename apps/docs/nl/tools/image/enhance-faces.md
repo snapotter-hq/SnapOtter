@@ -1,8 +1,9 @@
 ---
 description: "Herstel en verscherp wazige of gezichten van lage kwaliteit in afbeeldingen met de AI-modellen GFPGAN en CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: aba2ce3d7b1e
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 10ed3ee4a2a2
+i18n_hash_version: 2
 ---
 
 # Gezichtsverbetering {#face-enhancement}
@@ -15,7 +16,7 @@ Herstel en verbeter gezichten in afbeeldingen met AI-modellen (GFPGAN/CodeFormer
 
 **Verwerking:** Asynchroon (geeft 202 terug, poll `/api/v1/jobs/{jobId}/progress` voor de status via SSE)
 
-**Modelbundels:** `upscale-enhance` (5-6 GB) en `face-detection` (200-300 MB)
+**Modelbundels:** `upscale-enhance` (5-6 GB) en `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Opmerkingen {#notes}
 
-- Vereist zowel de modelbundel `upscale-enhance` (5-6 GB) als de modelbundel `face-detection` (200-300 MB).
+- Vereist zowel de modelbundel `upscale-enhance` (5-6 GB) als de modelbundel `face-detection` (30-60 MB).
 - GFPGAN produceert een agressievere verbetering; CodeFormer behoudt de identiteit beter. `auto` selecteert het beste model voor de invoer.
 - De uitvoer is altijd in PNG-formaat voor maximale kwaliteit.
 - Naast de uitvoer met volledige resolutie wordt een WebP-voorbeeld gegenereerd voor een snellere weergave in de frontend.

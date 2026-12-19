@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -141,6 +142,20 @@ export function VideoToAvifSettings() {
 
   const [settings, setSettings] = useState<AvifSettings>(DEFAULTS);
 
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(next.fps != null ? { fps: Number(next.fps) } : {}),
+      ...(next.width != null ? { width: Number(next.width) } : {}),
+      ...(next.startS != null ? { startS: Number(next.startS) } : {}),
+      ...(next.durationS != null ? { durationS: Number(next.durationS) } : {}),
+      ...(next.quality != null ? { quality: Number(next.quality) } : {}),
+      ...(next.loop != null ? { loop: Boolean(next.loop) } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("video-to-avif", presetSettings, applyPreset);
+
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
@@ -193,6 +208,20 @@ export interface VideoToAvifControlsProps {
 
 export function VideoToAvifControls({ settings: initial, onChange }: VideoToAvifControlsProps) {
   const [settings, setSettings] = useState<AvifSettings>(DEFAULTS);
+
+  const presetSettings = useMemo<Record<string, unknown>>(() => ({ ...settings }), [settings]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    setSettings((prev) => ({
+      ...prev,
+      ...(next.fps != null ? { fps: Number(next.fps) } : {}),
+      ...(next.width != null ? { width: Number(next.width) } : {}),
+      ...(next.startS != null ? { startS: Number(next.startS) } : {}),
+      ...(next.durationS != null ? { durationS: Number(next.durationS) } : {}),
+      ...(next.quality != null ? { quality: Number(next.quality) } : {}),
+      ...(next.loop != null ? { loop: Boolean(next.loop) } : {}),
+    }));
+  }, []);
+  useToolPresetBridge("video-to-avif", presetSettings, applyPreset);
 
   const initializedRef = useRef(false);
   useEffect(() => {

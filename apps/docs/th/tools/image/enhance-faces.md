@@ -1,8 +1,9 @@
 ---
 description: "ฟื้นฟูและทำให้ใบหน้าที่เบลอหรือคุณภาพต่ำในภาพคมชัดขึ้นด้วยโมเดล AI GFPGAN และ CodeFormer"
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 8669c8887c49
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 17cc05c13368
+i18n_hash_version: 2
 ---
 
 # Face Enhancement {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: 8669c8887c49
 
 **การประมวลผล:** แบบอะซิงโครนัส (ส่งคืน 202, ดึงสถานะจาก `/api/v1/jobs/{jobId}/progress` ผ่าน SSE)
 
-**ชุดโมเดล:** `upscale-enhance` (5-6 GB) และ `face-detection` (200-300 MB)
+**ชุดโมเดล:** `upscale-enhance` (5-6 GB) และ `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notes {#notes}
 
-- ต้องใช้ทั้งชุดโมเดล `upscale-enhance` (5-6 GB) และชุดโมเดล `face-detection` (200-300 MB)
+- ต้องใช้ทั้งชุดโมเดล `upscale-enhance` (5-6 GB) และชุดโมเดล `face-detection` (30-60 MB)
 - GFPGAN ให้การปรับปรุงที่เชิงรุกกว่า ส่วน CodeFormer รักษาอัตลักษณ์ได้ดีกว่า `auto` เลือกโมเดลที่ดีที่สุดสำหรับอินพุต
 - เอาต์พุตเป็นรูปแบบ PNG เสมอเพื่อคุณภาพสูงสุด
 - ระบบจะสร้างตัวอย่าง WebP ควบคู่ไปกับเอาต์พุตความละเอียดเต็มเพื่อการแสดงผลที่เร็วขึ้นในส่วนหน้า

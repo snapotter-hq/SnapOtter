@@ -1,23 +1,38 @@
 name: Embedded Image Lifecycle
 
-# Heavy and manual on purpose. This builds the full production image (~8GB on
-# amd64 because of the CUDA base) and boots it through the embedded single
-# container lifecycle. That is too large and slow for PR or scheduled CI, so it
-# runs only from the Actions tab. Run it when touching docker/ (entrypoint, the
-# s6 tree, embedded-lib, the Dockerfile) or tests/e2e-docker/embedded-mode.mjs.
-# It frees runner disk first so the image fits on a standard ubuntu-latest
-# runner; if that ever stops being enough, move this job to a self-hosted runner.
+# Heavy on purpose. This builds the full production image (~8GB on amd64
+# because of the CUDA base) and boots it through the embedded single container
+# lifecycle. That is too large for PR CI, so it runs nightly and on demand.
+# Run it by hand when touching docker/ (entrypoint, the s6 tree, embedded-lib,
+# the Dockerfile) or tests/e2e-docker/embedded-mode.mjs. It frees runner disk
+# first so the image fits on a standard ubuntu-latest runner; if that ever stops
+# being enough, move this job to a self-hosted runner.
+#
+# Both architectures ship, so both are booted before release (#963). The arm64
+# base is node:22-bookworm while amd64 is the CUDA/Ubuntu 24.04 base, so a
+# failure on one leg says nothing about the other; fail-fast stays off.
 
 on:
   workflow_dispatch:
+  schedule:
+    # Offset from nightly's 03:00 UTC so two ~8GB builds do not land together.
+    - cron: "30 5 * * *"
 
 permissions:
   contents: read
 
 jobs:
   embedded-image:
-    name: Build + embedded lifecycle (amd64)
-    runs-on: ubuntu-latest
+    name: Build + embedded lifecycle (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +42,7 @@ jobs:
             /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           sudo docker image prune -af || true
           df -h /
-      - name: Build production image (amd64, CPU)
+      - name: Build production image (${{ matrix.arch }}, CPU)
         run: docker build -f docker/Dockerfile -t snapotter:embed-ci .
       - name: Embedded-mode lifecycle test
         run: SNAPOTTER_IMAGE=snapotter:embed-ci node tests/e2e-docker/embedded-mode.mjs

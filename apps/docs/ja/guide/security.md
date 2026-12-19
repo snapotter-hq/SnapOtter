@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter のセキュリティハードニングガイドです。コンテナのセキュリティ、ネットワーク分離、Docker シークレット、Kubernetes へのデプロイ、コンプライアンス関連の成果物を説明します。"
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: 8560ee6b8b67
+i18n_output_hash: 287728b58d5b
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ SnapOtter は、ファイルの処理をすべてお客様のインフラ内で�
 
 ## コンテナのハードニング {#container-hardening}
 
-標準の [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) および [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) の Compose ファイルが正となるものです。簡略化した例を本番環境にコピーせず、検証したリリースタグのファイルをデプロイしてください。
+標準の [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) および [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) の Compose ファイルが正となるものです。簡略化した例を本番環境にコピーせず、検証したリリースタグのファイルをデプロイしてください。
 
 どちらのスタックにも、次の制御が適用されます。
 
@@ -242,7 +242,7 @@ SnapOtter の各リリースには、次のセキュリティ関連の成果物�
 リリース対象のマニフェストをダウンロードし、リリースワークフローによってアテステーションされていることを検証します。
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ gh attestation verify snapotter-v2.3.0-release-subjects.json \
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-イメージの SBOM とスキャン結果は、そのリリースで公開された、アーキテクチャ固有のイメージそのものを反映しています。アーカイブの SBOM とスキャン結果は、ビルド済みのアーカイブを個別に記述したものです。デプロイ後にインストールされる AI モデルバンドルは、ランタイムでダウンロードされるため、これらの SBOM には含まれません。
+イメージの SBOM とスキャン結果は、そのリリースで公開された、アーキテクチャ固有のイメージそのものを反映しています。アーカイブの SBOM とスキャン結果は、ビルド済みのアーカイブを個別に記述したものです。デプロイ後にインストールされる AI モデルバンドルは、ランタイムでダウンロードされるため、これらの SBOM には含まれません。埋め込み Redis はソースからビルドされるため、イメージ SBOM には含まれますが、Trivy レポートには含まれません。スケジュールされた Embedded Redis Freshness workflow が、固定したバージョンと upstream を比較し、ドリフトの警告として機能します。
 :::

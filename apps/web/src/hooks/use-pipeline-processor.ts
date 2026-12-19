@@ -6,12 +6,14 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
-import { formatHeaders, parseApiError } from "@/lib/api";
+import { formatHeaders, parseApiError, translatedCodeMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls, serverUrl } from "@/lib/app-url";
 import { parseFileResultsHeader, unpackBatchZip } from "@/lib/batch-zip";
 import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bundle-i18n";
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
 import { format, plural } from "@/lib/format";
+import { isJobControlAvailable } from "@/lib/instance-capabilities";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -27,6 +29,7 @@ import {
 } from "@/lib/result-notes";
 import { reportRunEndFailure } from "@/lib/run-end-report";
 import { runEndWrites } from "@/lib/run-teardown";
+import { fileTooLargeMessage } from "@/lib/upload-limit";
 import { generateId } from "@/lib/utils";
 import { displayStoredError, useFileStore } from "@/stores/file-store";
 import type { PipelineStep } from "@/stores/pipeline-store";
@@ -49,6 +52,8 @@ interface BatchProgressFrame {
   currentFile?: string;
   /** Terminal frames carry the durable batch result (#750). */
   result?: Record<string, unknown>;
+  /** A failed frame's shared reason, such as ENGINE_UNAVAILABLE (#2207). */
+  code?: string;
 }
 
 export interface PipelineProgress {
@@ -81,7 +86,7 @@ const JOB_EVIDENCE_TIMEOUT_MS = 30_000;
  * result; the batch frame carries the durable ZIP's download URL).
  */
 export function usePipelineProcessor() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const tRef = useRef(t);
   tRef.current = t;
   const {
@@ -107,6 +112,7 @@ export function usePipelineProcessor() {
   const activeEntryIdsRef = useRef<ReadonlySet<string> | null>(null);
   const saveModeRef = useRef<"new" | "overwrite">("new");
   const asyncModeRef = useRef(false);
+  const progressUrlRef = useRef<string | null>(null);
   const sawJobEvidenceRef = useRef(false);
   // Set on the user's cancel click once the server acknowledged it (#771).
   // Drives batch labeling: files missing from a partial result read
@@ -283,6 +289,9 @@ export function usePipelineProcessor() {
   const cancelCurrentJob = useCallback(async () => {
     const jobId = activeJobIdRef.current;
     if (!jobId || storeWasReset()) return;
+    // A restricted no-login instance withholds job cancellation (#6115); the
+    // control is hidden there, and an unmount stop just leaves the run going.
+    if (!isJobControlAvailable()) throw new CancelRefusedError("notAllowed", 403);
     // A cancel that never reached the server says nothing about the job, so
     // the run is left to the progress stream, but the click still gets an
     // answer: the rejection is the cancel button's to show (#1815). A throw
@@ -489,7 +498,7 @@ export function usePipelineProcessor() {
       }
 
       try {
-        const es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+        const es = new EventSource(jobProgressUrl(jobId, progressUrlRef.current));
         eventSourceRef.current = es;
         if (asyncModeRef.current) resetStallTimer();
 
@@ -835,6 +844,7 @@ export function usePipelineProcessor() {
         clearJobEvidenceTimer();
         sawJobEvidenceRef.current = false;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
         canceledByUserRef.current = false;
         batchRunRef.current = null;
 
@@ -983,6 +993,8 @@ export function usePipelineProcessor() {
             // The server's sync wait expired while the flow keeps running;
             // ride the SSE to the terminal frame. Force a fresh source: a
             // sync-mode SSE error during the wait nulls the ref.
+            progressUrlRef.current =
+              progressUrlFromResponseText(xhr.responseText) ?? progressUrlRef.current;
             asyncModeRef.current = true;
             reconnectSSE(true);
             resetStallTimer();
@@ -1050,14 +1062,17 @@ export function usePipelineProcessor() {
             }
           } else {
             let message: string;
+            let errorBody: unknown;
             try {
               const body = JSON.parse(xhr.responseText);
+              errorBody = body;
               // The route marks a canceled run structurally (#771); keying on
               // the marker instead of the error text keeps the single and
               // batch paths agreeing on what a cancel looks like.
               if ((body as { canceled?: boolean } | null)?.canceled === true) {
                 message = "Canceled";
               } else {
+                const code = (body as { code?: unknown } | null)?.code;
                 const parsed = parseApiError(
                   body,
                   xhr.status,
@@ -1068,13 +1083,20 @@ export function usePipelineProcessor() {
                 } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                   message = featureIncompatibleMessage(t, parsed);
                 } else {
-                  message = parsed as string;
+                  // A coded 5xx from a finished job carries server English;
+                  // translate it like the SSE path does (#6441).
+                  message =
+                    translatedCodeMessage(
+                      t,
+                      typeof code === "string" ? code : undefined,
+                      xhr.status,
+                    ) ?? (parsed as string);
                 }
               }
             } catch {
               message = format(t.errors.processingFailedWithStatus, { status: xhr.status });
             }
-            if (xhr.status === 413) message = t.errors.fileTooLarge;
+            if (xhr.status === 413) message = fileTooLargeMessage(t, errorBody);
             failure = message;
           }
 
@@ -1241,6 +1263,7 @@ export function usePipelineProcessor() {
         clearJobEvidenceTimer();
         sawJobEvidenceRef.current = false;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
         canceledByUserRef.current = false;
 
         const startTime = Date.now();
@@ -1340,11 +1363,11 @@ export function usePipelineProcessor() {
             const entryId = capturedEntryIds[i];
             if (!useFileStore.getState().entries.some((entry) => entry.id === entryId)) continue;
             const processedName = fileResults[String(i)];
-            if (processedName && (skipExtraction || (extracted && extracted[processedName]))) {
+            if (processedName && (skipExtraction || extracted?.[processedName])) {
               let processedUrl = null;
               let processedSize = null;
 
-              if (extracted && extracted[processedName]) {
+              if (extracted?.[processedName]) {
                 const blob = new Blob([extracted[processedName] as BlobPart]);
                 processedUrl = URL.createObjectURL(blob);
                 processedSize = blob.size;
@@ -1609,8 +1632,32 @@ export function usePipelineProcessor() {
 
           if (xhr.status === 202) {
             asyncModeRef.current = true;
-            reconnectSSE(true);
+            let capture: Promise<void> | null = null;
+            try {
+              progressUrlRef.current =
+                progressUrlFromResponseText(xhr.responseText) ?? progressUrlRef.current;
+            } catch {
+              // responseType is blob for batches, so responseText is unreadable.
+              const body = xhr.response;
+              if (body && typeof (body as Blob).text === "function") {
+                capture = (body as Blob)
+                  .text()
+                  .then((text) => {
+                    progressUrlRef.current =
+                      progressUrlFromResponseText(text) ?? progressUrlRef.current;
+                  })
+                  .catch(() => {});
+              }
+            }
             resetStallTimer();
+            if (capture) {
+              void capture.finally(() => {
+                if (activeJobIdRef.current !== clientJobId) return;
+                reconnectSSE(true);
+              });
+            } else {
+              reconnectSSE(true);
+            }
             return;
           }
 
@@ -1690,14 +1737,9 @@ export function usePipelineProcessor() {
                 errorMsg =
                   firstError === "Internal server error" ? t.errors.batchFailed : firstError;
                 if (errors.length > 1) {
-                  errorMsg += format(
-                    plural(
-                      errors.length,
-                      t.errors.filesFailedSuffix_one,
-                      t.errors.filesFailedSuffix_other,
-                    ),
-                    { count: errors.length },
-                  );
+                  errorMsg += format(plural(errors.length, t.errors.filesFailedSuffix, locale), {
+                    count: errors.length,
+                  });
                 }
               } else {
                 const parsed = parseApiError(
@@ -1710,11 +1752,16 @@ export function usePipelineProcessor() {
                 } else if (typeof parsed === "object" && parsed.type === "feature_incompatible") {
                   errorMsg = featureIncompatibleMessage(t, parsed);
                 } else {
-                  errorMsg = parsed as string;
+                  errorMsg =
+                    translatedCodeMessage(
+                      t,
+                      typeof record.code === "string" ? record.code : undefined,
+                      xhr.status,
+                    ) ?? (parsed as string);
                 }
               }
             }
-            if (xhr.status === 413) errorMsg = t.errors.fileTooLarge;
+            if (xhr.status === 413) errorMsg = fileTooLargeMessage(t, parsedJson ? body : null);
             failRun(errorMsg);
           })();
         };
@@ -1765,6 +1812,7 @@ export function usePipelineProcessor() {
       startJobEvidenceTimer,
       storeWasReset,
       trackDegrade,
+      locale,
       t,
     ],
   );

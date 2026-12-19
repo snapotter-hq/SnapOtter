@@ -222,4 +222,57 @@ describe.skipIf(!ffmpegAvailable())("convert-audio (requires ffmpeg)", () => {
     expect(dl.statusCode).toBe(200);
     expect(probeAudioCodec(dl.rawPayload, "out.wav")).toBe("pcm_s16le");
   }, 60_000);
+
+  it("hits a target file size and reports the bitrate it derived (#1061)", async () => {
+    const targetKb = 32;
+    const res = await runTool({ format: "mp3", mode: "targetSize", targetSizeKb: targetKb });
+    expect(res.statusCode).toBe(200);
+    const envelope = JSON.parse(res.body);
+    expect(envelope.targetKb).toBe(targetKb);
+    expect(envelope.targetMet).toBe(true);
+    expect(envelope.bitrateKbps).toBeGreaterThanOrEqual(32);
+    expect(envelope.bitrateKbps).toBeLessThanOrEqual(320);
+    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+    expect(dl.statusCode).toBe(200);
+    expect(dl.rawPayload.length).toBeLessThanOrEqual(targetKb * 1000);
+  }, 60_000);
+
+  it("clamps a derived bitrate to libmp3lame's ceiling at a resampled low rate (#1061)", async () => {
+    // One second at the 25 KB target would derive ~195 kbps, but libmp3lame
+    // caps 8 kHz at 64 kbps. The output must encode at 8 kHz and still fit.
+    const res = await runTool({
+      format: "mp3",
+      sampleRate: 8000,
+      mode: "targetSize",
+      targetSizeKb: 25,
+    });
+    expect(res.statusCode).toBe(200);
+    const envelope = JSON.parse(res.body);
+    expect(envelope.targetMet).toBe(true);
+    expect(envelope.bitrateKbps).toBe(64);
+    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+    expect(dl.statusCode).toBe(200);
+    expect(probeSampleRate(dl.rawPayload, "out.mp3")).toBe("8000");
+    expect(dl.rawPayload.length).toBeLessThanOrEqual(25_000);
+  }, 60_000);
+
+  it("refuses a target it cannot reach at the lowest bitrate (#1061)", async () => {
+    // One second at the 32 kbps floor is about 4 KB, so 1 KB is impossible.
+    const res = await runTool({ format: "mp3", mode: "targetSize", targetSizeKb: 1 });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("AUDIO_TARGET_UNREACHABLE");
+    // The refusal has to say why, not just fail: 1 s needs at least ~4 KB.
+    expect(body.error).toContain("1 KB target is too small");
+    expect(body.error).toContain("4 KB");
+  });
+
+  it("refuses target mode for a lossless format instead of ignoring the target (#1061)", async () => {
+    const res = await runTool({ format: "flac", mode: "targetSize", targetSizeKb: 100 });
+    expect(res.statusCode).toBe(400);
+    const body = JSON.parse(res.body);
+    expect(body.code).toBe("AUDIO_TARGET_FORMAT_UNSUPPORTED");
+    expect(body.error).toContain("MP3");
+    expect(body.error).toContain("M4A");
+  });
 });

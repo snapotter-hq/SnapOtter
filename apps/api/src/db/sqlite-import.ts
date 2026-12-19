@@ -5,10 +5,14 @@ import { logger } from "../lib/logger.js";
 import { getSettingString, upsertSetting } from "../lib/settings-helpers.js";
 import { db } from "./index.js";
 import {
+  convertRow,
   type DetachedIdentity,
   MIGRATED_TABLES,
   migrateFromSqlite,
   TargetNonEmptyError,
+  type TwinIdentity,
+  type TwinIdentityUser,
+  twinIdentities,
 } from "./migrate-from-sqlite.js";
 
 export const IMPORT_MARKER_KEY = "sqlite_import";
@@ -93,13 +97,15 @@ export interface AnalyzeReport {
   tables: Record<string, number>;
   blobs: { present: number; missing: number };
   badStatuses: string[];
+  twinIdentities: TwinIdentity[];
 }
 
 /**
  * Read-only pre-flight analysis of a 1.x SQLite file. Needs no live Postgres, so an
  * operator can run it before starting the stack. Reports per-table row counts,
- * library-blob presence, and any job status values outside the 2.x enum (which the
- * importer maps to "failed"/"processing").
+ * library-blob presence, any job status values outside the 2.x enum (which the
+ * importer maps to "failed"/"processing"), and duplicated external identities
+ * inside the source (which the importer detaches).
  */
 export async function analyzeSqlite(
   sqlitePath: string,
@@ -109,6 +115,7 @@ export async function analyzeSqlite(
   const s = new Database(sqlitePath, { readonly: true, fileMustExist: true });
   const tables: Record<string, number> = {};
   const badStatuses = new Set<string>();
+  let twins: TwinIdentity[] = [];
   try {
     for (const t of MIGRATED_TABLES) {
       try {
@@ -127,11 +134,24 @@ export async function analyzeSqlite(
     } catch {
       /* no jobs table */
     }
+    try {
+      const rows = s
+        .prepare(
+          "SELECT id, username, auth_provider, external_id, created_at FROM users WHERE external_id IS NOT NULL",
+        )
+        .all() as Array<Record<string, unknown>>;
+      // convertRow makes created_at a Date, which is what the copy's keep-rule
+      // (oldest first) sorts on. Without it every row would tie at 0 and the
+      // preview could name the wrong keeper.
+      twins = twinIdentities(rows.map((row) => convertRow("users", row)));
+    } catch {
+      /* no users table, or a pre-OIDC file without external_id */
+    }
   } finally {
     s.close();
   }
   const blobs = await countLibraryBlobs(sqlitePath, filesStoragePath);
-  return { tables, blobs, badStatuses: [...badStatuses] };
+  return { tables, blobs, badStatuses: [...badStatuses], twinIdentities: twins };
 }
 
 export async function getImportMarker(): Promise<ImportMarker | null> {
@@ -206,6 +226,49 @@ export async function runBootImport(env: {
   return state;
 }
 
+/**
+ * The `--dry-run` report, one line per fact. Pure so the preview can be tested
+ * without spawning the CLI, and read-only by construction: it only formats an
+ * `AnalyzeReport`.
+ */
+export function formatDryRunReport(report: AnalyzeReport): string[] {
+  const total = Object.values(report.tables).reduce((a, b) => a + b, 0);
+  const lines = [
+    "1.x import dry run (no writes):",
+    `  rows per table: ${JSON.stringify(report.tables)}`,
+    `  library blobs: ${report.blobs.present} present, ${report.blobs.missing} missing`,
+  ];
+  if (report.blobs.missing > 0) {
+    lines.push("  WARNING: some saved-library files are missing from the files directory.");
+  }
+  if (report.badStatuses.length) {
+    lines.push(
+      `  job statuses to be mapped: ${report.badStatuses.join(", ")} -> failed/processing`,
+    );
+  }
+  for (const twin of report.twinIdentities) {
+    lines.push(`  ${twinIdentityLine(twin)}`);
+  }
+  if (report.twinIdentities.length) {
+    lines.push(
+      "  note: duplicated identities are visible here only inside the 1.x file; an identity this database already holds is reported after the import runs.",
+    );
+  }
+  lines.push(`  would import ${total} rows total (sessions are intentionally skipped).`);
+  return lines;
+}
+
+function twinIdentityLine(twin: TwinIdentity): string {
+  const name = (u: TwinIdentityUser) => `${u.username} (id ${u.id})`;
+  const keepers = twin.users.filter((u) => u.keepsIdentity);
+  const detached = twin.users.filter((u) => !u.keepsIdentity);
+  const verb = detached.length === 1 ? "is" : "are";
+  return (
+    `external identity ${twin.provider} "${twin.externalId}" is shared by ${twin.count} users: ` +
+    `${keepers.map(name).join(", ")} keeps it; ${detached.map(name).join(", ")} ${verb} imported without it`
+  );
+}
+
 // CLI: pnpm --filter @snapotter/api migrate:sqlite -- <path> [--dry-run|--verify] [--force]
 const invokedDirectly = /sqlite-import\.[tj]s$/.test(process.argv[1] ?? "");
 if (invokedDirectly) {
@@ -221,19 +284,7 @@ if (invokedDirectly) {
   if (dryRun) {
     analyzeSqlite(cliPath, filesStoragePath)
       .then((r) => {
-        const total = Object.values(r.tables).reduce((a, b) => a + b, 0);
-        console.log("1.x import dry run (no writes):");
-        console.log("  rows per table:", JSON.stringify(r.tables));
-        console.log(`  library blobs: ${r.blobs.present} present, ${r.blobs.missing} missing`);
-        if (r.blobs.missing > 0) {
-          console.log("  WARNING: some saved-library files are missing from the files directory.");
-        }
-        if (r.badStatuses.length) {
-          console.log(
-            `  job statuses to be mapped: ${r.badStatuses.join(", ")} -> failed/processing`,
-          );
-        }
-        console.log(`  would import ${total} rows total (sessions are intentionally skipped).`);
+        console.log(formatDryRunReport(r).join("\n"));
         process.exit(0);
       })
       .catch((err) => {

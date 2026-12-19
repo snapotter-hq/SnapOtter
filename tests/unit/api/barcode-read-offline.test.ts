@@ -30,10 +30,10 @@ function blockFetch() {
 }
 
 describe("barcode-read offline wasm loading (#1385)", () => {
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
     // Ensure module is left in configured state with local wasm via production helper
-    initZXingReader();
+    await initZXingReader();
   });
 
   it("verifies unconfigured zxing-wasm attempts a remote fetch", async () => {
@@ -55,12 +55,16 @@ describe("barcode-read offline wasm loading (#1385)", () => {
     expect(fetchedUrl).toMatch(/^https?:\/\/.*zxing_reader\.wasm$/);
   });
 
-  it("configures the local wasm when the route module is imported", async () => {
+  it("defers loading local wasm until initZXingReader runs, then decodes offline", async () => {
     purgeZXingModule();
 
-    // Re-evaluate the route so only its module-scope setup can configure zxing.
+    // Importing the route must not eagerly load zxing_reader.wasm (#2707).
     vi.resetModules();
-    await import("../../../apps/api/src/routes/tools/barcode-read.js");
+    const { initZXingReader: freshInit } = await import(
+      "../../../apps/api/src/routes/tools/barcode-read.js"
+    );
+
+    await freshInit();
 
     const fetchSpy = blockFetch();
     const results = await decodeQrFixture();
@@ -71,7 +75,7 @@ describe("barcode-read offline wasm loading (#1385)", () => {
 
   it("decodes barcodes with fetch blocked after initZXingReader", async () => {
     purgeZXingModule();
-    initZXingReader();
+    await initZXingReader();
 
     const fetchSpy = blockFetch();
     const results = await decodeQrFixture();

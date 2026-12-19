@@ -20,6 +20,7 @@ import {
   qpdfRotate,
   qpdfSplitRanges,
 } from "@snapotter/doc-engine";
+import { MAX_PAGE_SPEC_LENGTH } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import { fixtures } from "../../fixtures/index.js";
 
@@ -117,15 +118,17 @@ describe.skipIf(!qpdfAvailable())("doc-engine pdf ops (requires qpdf)", () => {
     }
   });
 
-  it("qpdfPagesSpecUnchecked accepts specs exceeding 200 chars", async () => {
+  it("qpdfPagesSpecUnchecked accepts specs exceeding MAX_PAGE_SPEC_LENGTH", async () => {
     const dir = mkdtempSync(join(tmpdir(), "pdf-ops-"));
     try {
-      // Build a long spec that would fail assertValidRange's 200-char cap
-      // Use a spec like "1,2,3" for a 3-page PDF (valid grammar, just testing the bypass)
-      const longSpec = "1,2,3";
+      // Repeated 1,2,3 groups: valid grammar for the 3-page fixture, and long
+      // enough that assertValidRange would refuse it.
+      const groups = Math.ceil((MAX_PAGE_SPEC_LENGTH + 1) / 6) + 1;
+      const longSpec = Array.from({ length: groups }, () => "1,2,3").join(",");
+      expect(longSpec.length).toBeGreaterThan(MAX_PAGE_SPEC_LENGTH);
       const out = join(dir, "unchecked.pdf");
       await qpdfPagesSpecUnchecked(PDF, longSpec, out);
-      expect(await qpdfPageCount(out)).toBe(3);
+      expect(await qpdfPageCount(out)).toBe(3 * groups);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

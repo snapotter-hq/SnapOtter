@@ -1,8 +1,8 @@
 ---
 description: "在 SnapOtter 中管理使用者、內建與自訂角色、權限、API 金鑰、團隊、工作階段以及稽核日誌。"
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 87839b71694e
+i18n_output_hash: 07cd405703d4
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ SnapOtter 內建三種角色、17 項細緻權限，並支援具備可選之每�
 
 預設管理員在首次登入時必須變更密碼。
 
+### 密碼規則 {#password-rules}
+
+全新安裝接受任何非空白密碼，最長 1024 個字元。管理員可以在「設定 > 安全性」下新增規則：最小長度，以及密碼是否需要大寫字母、小寫字母、數字或特殊字元。每當設定或變更本機密碼時，這些規則都會生效。
+
+在 2.4.0 之前就已有使用者的安裝會保留其原有的規則（至少 8 個字元，包含大寫字母、小寫字母與數字），管理員儲存過的任何規則也維持不變。
+
 ### 驗證提供者 {#authentication-providers}
 
 使用者可透過多種方式進行驗證：
@@ -42,10 +48,10 @@ SnapOtter 內建三種角色、17 項細緻權限，並支援具備可選之每�
 
 ### 停用驗證 {#disabling-authentication}
 
-設定 `AUTH_ENABLED=false` 以完全停用驗證。在此模式下，所有請求都會使用一個具備 `admin` 角色的合成匿名使用者。不需要登入。
+設定 `AUTH_ENABLED=false` 可完全停用驗證。在此模式下，每個要求都以合成匿名使用者執行，其角色來自 `ANONYMOUS_ROLE`（預設 `admin`）。免登入執行個體是單一共享使用者，因此無法區分訪客。若為公開執行個體，請設定像 `user` 這樣的受限角色：訪客可以執行工具並在目前分頁中查看自己的執行進度，但共用檔案庫、已儲存的管線、排程、API 金鑰、作業歷史與作業取消會被保留，執行個體設定則依該角色的權限。需要已儲存的管線、排程、API 金鑰、作業歷史或作業取消的人應啟用驗證。兩種情況下都不需要登入。
 
 ::: warning 
-停用驗證會授予任何能連上該執行個體的人完整的管理員存取權。僅在受信任的環境中使用。
+將 `ANONYMOUS_ROLE` 保留為 `admin` 會授予任何能連上該執行個體的人完整的管理員權限。請僅在受信任的網路中使用。受限角色仍共用同一個身分，無法區分訪客；因此這些介面會保持關閉。
 :::
 
 ## 內建角色 {#built-in-roles}
@@ -254,7 +260,7 @@ GET /api/v1/enterprise/audit/export?format=csv&from=2026-01-01T00:00:00Z
 | `ROLE_CREATED`、`ROLE_UPDATED`、`ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`、`API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`、`IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`、`FILE_DELETED` | Files |
+| `FILE_UPLOADED`、`FILE_DELETED`、`FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`、`SCIM_USER_UPDATED`、`SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

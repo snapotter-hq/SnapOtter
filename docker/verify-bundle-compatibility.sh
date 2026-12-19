@@ -5,11 +5,16 @@ set -euo pipefail
 # verify-bundle-compatibility.sh -- Verify ALL bundles share a consistent
 # constrained-package closure when installed together
 #
-# Usage: verify-bundle-compatibility.sh <arch> <bundlesDir>
+# Usage: verify-bundle-compatibility.sh <arch> <bundlesDir> [revision]
 #
 #   arch       - amd64-gpu or arm64-cpu
-#   bundlesDir - directory containing <bundleId>-<arch>.tar.gz for every bundle
-#                in feature-manifest.json's "bundles" map
+#   bundlesDir - directory containing each bundle's archive for this arch:
+#                <bundleId>-<arch>.tar.gz or <bundleId>-<arch>-rN.tar.gz
+#                (see docker/BUNDLES.md)
+#   revision   - optional. When set, only that revision's archive name is read
+#                for every bundle. When omitted, both naming forms are accepted
+#                and a bundle with more than one archive is an error, so a
+#                stale build cannot stand in for the one under test.
 #
 # Runs with --entrypoint bash (no entrypoint bootstrap), so uses /opt/venv
 # directly, matching build-bundle.sh's own base assumption.
@@ -36,15 +41,16 @@ set -euo pipefail
 # Exit codes: 0=pass, 1=integrity, 2=constraint violation
 # ──────────────────────────────────────────────────────────────────────────────
 
-ARCH="${1:?Usage: verify-bundle-compatibility.sh <arch> <bundlesDir>}"
-BUNDLES_DIR="${2:?Usage: verify-bundle-compatibility.sh <arch> <bundlesDir>}"
+ARCH="${1:?Usage: verify-bundle-compatibility.sh <arch> <bundlesDir> [revision]}"
+BUNDLES_DIR="${2:?Usage: verify-bundle-compatibility.sh <arch> <bundlesDir> [revision]}"
+REVISION="${3:-}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 MANIFEST="/app/docker/feature-manifest.json"
 
+# shellcheck source=docker/bundle-archive-name.sh
+source "${SCRIPT_DIR}/bundle-archive-name.sh"
+
 VENV="/opt/venv"
-SITE_PACKAGES="${VENV}/lib/python3.11/site-packages"
-if [[ ! -d "${SITE_PACKAGES}" ]]; then
-  SITE_PACKAGES="${VENV}/lib/python3.12/site-packages"
-fi
 
 log() { echo "=== $* ==="; }
 pass() { echo -e "\033[32mPASS: $*\033[0m"; }
@@ -52,6 +58,16 @@ fail() {
   echo -e "\033[31mFAIL: $1\033[0m" >&2
   exit "${2:-1}"
 }
+
+# Found rather than hardcoded, so the check follows whichever Python minor the
+# image ships (3.12 on both arches today) without another edit here.
+shopt -s nullglob
+SITE_PACKAGES_DIRS=("${VENV}"/lib/python3.*/site-packages)
+shopt -u nullglob
+if [[ ${#SITE_PACKAGES_DIRS[@]} -ne 1 ]]; then
+  fail "Expected exactly one ${VENV}/lib/python3.*/site-packages, found ${#SITE_PACKAGES_DIRS[@]}"
+fi
+SITE_PACKAGES="${SITE_PACKAGES_DIRS[0]}"
 
 if [[ ! -f "${MANIFEST}" ]]; then
   fail "Manifest not found at ${MANIFEST}"
@@ -71,11 +87,17 @@ log "Installing every bundle for ${ARCH} into one shared venv: ${BUNDLE_IDS}"
 PLACED_DIR="$(mktemp -d /tmp/compat-placed.XXXXXX)"
 
 for bundle_id in ${BUNDLE_IDS}; do
-  archive="${BUNDLES_DIR}/${bundle_id}-${ARCH}.tar.gz"
-  if [[ ! -f "${archive}" ]]; then
-    echo "  SKIP ${bundle_id}: no archive at ${archive} (not built for this arch, or intentionally excluded)"
+  status=0
+  archive="$(resolve_bundle_archive "${BUNDLES_DIR}" "${bundle_id}" "${ARCH}" "${REVISION}")" ||
+    status=$?
+  if [[ "${status}" -eq 1 ]]; then
+    echo "  SKIP ${bundle_id}: no ${ARCH} archive in ${BUNDLES_DIR} (not built for this arch, intentionally excluded, or not at revision ${REVISION:-any})"
     continue
   fi
+  if [[ "${status}" -ne 0 ]]; then
+    fail "Could not pick a single archive for ${bundle_id} (${ARCH}); see the message above" 1
+  fi
+  echo "  Using ${archive}"
   staging="/tmp/compat-staging-${bundle_id}"
   rm -rf "${staging}"
   mkdir -p "${staging}"
@@ -88,6 +110,8 @@ for bundle_id in ${BUNDLE_IDS}; do
     # verify the state users actually end up with.
     # INSTALL_FEATURE_PY can point at a repo checkout mounted over an older
     # image (same pattern as the install_runtime.py mounts in ai-bundles.yml).
+    # Mount its venv_state.py sibling beside it too: the installer imports the
+    # reseed probe from there.
     "${VENV}/bin/python3" - "${staging}/site-packages" "${SITE_PACKAGES}" "${MANIFEST}" \
       "${PLACED_DIR}/${bundle_id}.json" <<'PYMERGE'
 import importlib.util, json, os, shutil, sys

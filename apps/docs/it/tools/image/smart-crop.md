@@ -1,8 +1,9 @@
 ---
 description: "Ritaglio intelligente basato su soggetto, volti ed entropia che inquadra le immagini in modo intelligente usando Sharp e il rilevamento dei volti con IA."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: f83f7a8ae90e
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 9b135bc27908
+i18n_hash_version: 2
 ---
 
 # Ritaglio intelligente {#smart-crop}
@@ -15,7 +16,7 @@ Ritaglio intelligente basato su soggetto, volti o rifilatura. Usa le strategie a
 
 **Elaborazione:** Asincrona (restituisce 202, interroga `/api/v1/jobs/{jobId}/progress` per lo stato tramite SSE)
 
-**Bundle del modello:** `face-detection` (200-300 MB) - richiesto solo per la modalità `face`
+**Bundle del modello:** `face-detection` (30-60 MB) - richiesto solo per la modalità `face`
 
 ## Parametri {#parameters}
 
@@ -26,12 +27,12 @@ Ritaglio intelligente basato su soggetto, volti o rifilatura. Usa le strategie a
 | strategy | string | No | `"attention"` | Strategia per la modalità soggetto: `attention` o `entropy` |
 | width | integer | No | - | Larghezza target in pixel |
 | height | integer | No | - | Altezza target in pixel |
-| padding | integer | No | `0` | Percentuale di margine attorno al soggetto (0-50) |
+| padding | integer | No | `0` | Percentuale di margine attorno al soggetto (0-50). In modalità `trim` è il margine mantenuto attorno al contenuto ritagliato, preso dai pixel originali |
 | facePreset | string | No | `"head-shoulders"` | Preset di inquadratura del volto: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Sensibilità del rilevamento dei volti (0-1) |
 | threshold | integer | No | `30` | Soglia della modalità rifilatura per il rilevamento dello sfondo (0-255) |
 | padToSquare | boolean | No | `false` | Aggiunge margine al risultato rifilato per renderlo quadrato |
-| padColor | string | No | `"#ffffff"` | Colore di sfondo per il margine |
+| padColor | string | No | `"#ffffff"` | Colore di sfondo per il margine (`#rrggbb`) |
 | targetSize | integer | No | - | Dimensione target per l'output con margine (pixel) |
 | quality | integer | No | - | Qualità dell'output (1-100) |
 
@@ -90,7 +91,7 @@ Rimuove i bordi/lo sfondo uniformi dall'immagine. Facoltativamente aggiunge un m
 ## Note {#notes}
 
 - Questo strumento usa la factory `createToolRoute` con `executionHint: "long"`, quindi restituisce 202 con avanzamento tramite SSE.
-- La modalità volto richiede il bundle del modello `face-detection` (200-300 MB).
+- La modalità volto richiede il bundle del modello `face-detection` (30-60 MB).
 - Le modalità soggetto e rifilatura funzionano senza alcun bundle di modello IA.
 - Il `facePreset` determina quanto strettamente il ritaglio inquadra i volti rilevati: `closeup` è il più stretto, `half-body` è il più ampio.
 - Se non vengono specificate larghezza/altezza, il valore predefinito è 1080x1080.

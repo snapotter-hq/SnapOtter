@@ -1,13 +1,7 @@
 import { randomUUID } from "node:crypto";
-import {
-  extractText,
-  getOcrRuntimeCapability,
-  MAX_OCR_INPUT_DIMENSION,
-  MAX_OCR_INPUT_PIXELS,
-  type OcrResult,
-} from "@snapotter/ai";
+import { extractText, MAX_OCR_INPUT_DIMENSION, type OcrResult } from "@snapotter/ai";
 import { getOptionalBundleForTool, TOOL_OPTIONAL_BUNDLE_MAP } from "@snapotter/shared";
-import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { env } from "../../config.js";
 import { registerAiJobHandler } from "../../jobs/ai-handlers.js";
@@ -25,12 +19,19 @@ import { asInputErrorIfUndecodable } from "../../lib/image-error.js";
 import { trackClientDisconnect } from "../../lib/ingress-disconnect.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { deleteObject } from "../../lib/object-storage.js";
-import { ocrRuntimeUnavailable, resolveOcrIngressSettings } from "../../lib/ocr-capability.js";
+import {
+  ocrIngressStatus,
+  ocrRuntimeUnavailable,
+  refreshOcrCapability,
+  resolveOcrIngressSettings,
+} from "../../lib/ocr-capability.js";
+import { validateStagedOcrImage } from "../../lib/ocr-ingress-validation.js";
 import {
   ocrUploadErrorMessage,
   ocrUploadErrorStatus,
   resolveOcrEncodedInputLimit,
 } from "../../lib/ocr-limits.js";
+import { ocrQueueUnavailable } from "../../lib/ocr-queue.js";
 import { extractTiffPages, tiffPageCount } from "../../lib/ocr-tiff-pages.js";
 import { hasPersistedJobRow, settleUnenqueuedAlias } from "../../lib/upload-cleanup.js";
 import { receiveUpload } from "../../lib/upload-stream.js";
@@ -49,12 +50,12 @@ const settingsSchema = z.object({
 
 type OcrSettings = z.infer<typeof settingsSchema>;
 
-function resolveWorkerQuality(settings: OcrSettings): "fast" | "balanced" | "best" {
+async function resolveWorkerQuality(settings: OcrSettings): Promise<"fast" | "balanced" | "best"> {
   const quality =
     settings.quality ??
     (settings.engine ? (settings.engine === "tesseract" ? "fast" : "balanced") : undefined);
   if (quality) return quality;
-  const capability = getOcrRuntimeCapability();
+  const capability = await refreshOcrCapability();
   return capability.available && capability.qualities.includes("best") ? "best" : "fast";
 }
 
@@ -66,24 +67,27 @@ async function processOcrJob(
     scratchDir: string;
     signal: AbortSignal;
     report: (percent: number, stage?: string) => void;
+    log?: FastifyBaseLogger;
   },
 ) {
   const settings = settingsSchema.parse(settingsValue);
-  const quality = resolveWorkerQuality(settings);
+  const quality = await resolveWorkerQuality(settings);
   if (quality !== "fast") {
-    const capability = getOcrRuntimeCapability();
+    const capability = await refreshOcrCapability();
     if (!capability.available || !capability.qualities.includes(quality)) {
-      throw ocrRuntimeUnavailable(quality);
+      throw ocrRuntimeUnavailable(quality, capability);
     }
   }
 
   ctx.signal.throwIfAborted();
   ctx.report(2, "Validating image");
+  const maxPixels = env.MAX_OCR_INPUT_PIXELS > 0 ? env.MAX_OCR_INPUT_PIXELS : undefined;
   const prepared = await inputHandlerFor("image").prepare(input, filename, {
     scratchDir: ctx.scratchDir,
     maxDimension: MAX_OCR_INPUT_DIMENSION,
-    maxPixels: MAX_OCR_INPUT_PIXELS,
+    maxPixels,
     signal: ctx.signal,
+    log: ctx.log,
   });
   ctx.signal.throwIfAborted();
   ctx.report(10, "Preparing OCR");
@@ -92,6 +96,7 @@ async function processOcrJob(
     quality,
     language: settings.language,
     enhance: settings.enhance ?? quality === "best",
+    maxPixels: env.MAX_OCR_INPUT_PIXELS,
     signal: ctx.signal,
   };
   // autoOrient rewrites a rotated TIFF as its first page alone, so the pages
@@ -257,7 +262,7 @@ export function registerOcr(app: FastifyInstance) {
         await discardUpload(inputKey);
         const bundleId = TOOL_OPTIONAL_BUNDLE_MAP[toolId];
         const bundle = getOptionalBundleForTool(toolId);
-        return reply.status(501).send({
+        return reply.status(ocrIngressStatus(ocrResolution.code)).send({
           error:
             ocrResolution.code === "FEATURE_INCOMPATIBLE"
               ? "Feature incompatible"
@@ -273,6 +278,19 @@ export function registerOcr(app: FastifyInstance) {
       }
       settings = ocrResolution.settings as OcrSettings;
       const quality = settings.quality as "fast" | "balanced" | "best";
+
+      // Refuse an image over the pixel cap here, before a jobs row exists.
+      // The worker keeps the same check as defense in depth (#4425).
+      const rejection = await validateStagedOcrImage({
+        key: inputKey,
+        maxPixels: env.MAX_OCR_INPUT_PIXELS,
+        maxDimension: MAX_OCR_INPUT_DIMENSION,
+        log: request.log,
+      });
+      if (rejection) {
+        await discardUpload(inputKey);
+        return reply.status(rejection.status).send(rejection.body);
+      }
 
       if (disconnect.clientGone()) {
         await disconnect.settleAbandoned({
@@ -326,10 +344,7 @@ export function registerOcr(app: FastifyInstance) {
           throw err;
         }
         request.log.error({ err, toolId, jobId }, "Failed to enqueue OCR");
-        return reply.status(503).send({
-          error: "Failed to queue OCR",
-          details: stripInternalPaths(err instanceof Error ? err.message : String(err)),
-        });
+        throw ocrQueueUnavailable("OCR", err);
       }
 
       if (await disconnect.armCancelAfterEnqueue(jobId, request.log)) {

@@ -19,12 +19,15 @@ loaded and executed. The allowlist is validated against a strict regex that
 forbids path separators, dots (except the .py suffix added internally), and
 non-alphanumeric characters other than underscores.
 """
+import _thread
 import re
 import sys
 import json
 import gc
 import io
 import os
+import tempfile
+import threading
 import traceback
 
 import session_cache
@@ -61,6 +64,7 @@ def _init_tracing():
 # Only these script names (without .py) may be dispatched. This is the
 # primary security gate -- no path traversal, no arbitrary file execution.
 ALLOWED_SCRIPTS = {
+    "alt_text",
     "colorize",
     "detect_faces",
     "enhance_faces",
@@ -76,6 +80,8 @@ ALLOWED_SCRIPTS = {
     "transcribe",
     "upscale",
 }
+
+AI_ALLOWED_SCRIPTS = frozenset(ALLOWED_SCRIPTS)
 
 # Strict pattern: lowercase alphanumeric and underscores only.
 # No path separators, no dots, no spaces, no special characters.
@@ -93,14 +99,19 @@ DOCS_SCRIPTS = {
     "doc_pagecount",
     "doc_health",
     "doc_flatten",
+    "doc_form",
     "doc_redact",
     "doc_text",
     "doc_markdown",
+    "doc_tables",
     "doc_to_word",
     "doc_metadata",
     "doc_html_pdf",
     "doc_sign",
+    "doc_annotate",
     "doc_scrub_meta",
+    "doc_extract_images",
+    "doc_unlock_office",
     "font_convert",
 }
 
@@ -112,6 +123,7 @@ INSTALLED_PATH = os.path.join(os.environ.get("DATA_DIR", "/data"), "ai", "instal
 MODELS_DIR = os.path.join(os.environ.get("DATA_DIR", "/data"), "ai", "models")
 
 TOOL_BUNDLE_MAP = {
+    "alt_text": "blip-image-captioning",
     "remove_bg": "background-removal",
     "gif_remove_bg": "background-removal",
     "detect_faces": "face-detection",
@@ -145,63 +157,16 @@ def emit_progress(percent, stage):
     print(json.dumps({"progress": percent, "stage": stage}), file=sys.stderr, flush=True)
 
 
-# ── Pre-import heavy libraries ──────────────────────────────────────
-# These imports are the main source of cold-start latency.
-# By importing once at startup, subsequent requests skip the import cost.
-# The docs profile skips all of these so it starts lean and fast.
+# ── AI profile environment setup ────────────────────────────────────
+# Heavy ML frameworks (torch, torchvision, mediapipe, rembg, PIL, numpy) are
+# imported lazily by each script on first use so a dispatcher running one tool
+# does not hold every installed framework in memory (#2707).
 
 available_modules = {}
 
-
-def _try_import(name, import_fn):
-    try:
-        available_modules[name] = import_fn()
-    except ImportError as e:
-        print(f"[dispatcher] Module '{name}' not available: {e}", file=sys.stderr, flush=True)
-
-
-if DISPATCHER_PROFILE == "ai":
-    # ── basicsr / torchvision compatibility shim ──────────────────
-    # basicsr 1.4.2 (pulled in by realesrgan) does:
-    #   from torchvision.transforms.functional_tensor import rgb_to_grayscale
-    # but torchvision >= 0.17 removed the functional_tensor submodule,
-    # merging everything into torchvision.transforms.functional.
-    # We install a shim module ONCE here so every script in this process
-    # benefits, rather than relying on each script to patch individually.
-    try:
-        import torchvision.transforms.functional_tensor  # noqa: F401
-    except (ImportError, ModuleNotFoundError):
-        try:
-            import types
-            import torchvision.transforms.functional as _F
-            import torchvision.transforms
-
-            _shim = types.ModuleType("torchvision.transforms.functional_tensor")
-            _shim.__getattr__ = lambda name: getattr(_F, name)
-            _shim.rgb_to_grayscale = _F.rgb_to_grayscale
-            sys.modules["torchvision.transforms.functional_tensor"] = _shim
-            torchvision.transforms.functional_tensor = _shim
-            print("[dispatcher] Installed torchvision.transforms.functional_tensor shim",
-                  file=sys.stderr, flush=True)
-        except (ImportError, AttributeError):
-            # torchvision not installed yet -- shim not needed until
-            # the upscale-enhance bundle is installed.
-            pass
-    except Exception:
-        # Catch-all so dispatcher startup is never blocked.
-        pass
-
-    _try_import("PIL", lambda: __import__("PIL"))
-    _try_import("mediapipe", lambda: __import__("mediapipe"))
-    _try_import("numpy", lambda: __import__("numpy"))
-    _try_import("gpu", lambda: __import__("gpu"))
-
-    # Heavy ML libraries - import but don't fail if unavailable
-    _try_import("rembg", lambda: __import__("rembg"))
-
-    # Point rembg at the bundled model directory if it exists
-    if os.path.isdir(MODELS_DIR):
-        os.environ.setdefault("U2NET_HOME", os.path.join(MODELS_DIR, "rembg"))
+if DISPATCHER_PROFILE == "ai" and os.path.isdir(MODELS_DIR):
+    # Point rembg at the bundled model directory if it exists.
+    os.environ.setdefault("U2NET_HOME", os.path.join(MODELS_DIR, "rembg"))
 
 
 # ── Script handlers ─────────────────────────────────────────────────
@@ -209,11 +174,51 @@ if DISPATCHER_PROFILE == "ai":
 # capturing stdout. The scripts remain unchanged.
 
 
-# Scripts that load their rembg sessions through session_cache.
-_SESSION_CACHE_SCRIPTS = frozenset({"remove_bg", "gif_remove_bg"})
+# Scripts that load their ONNX sessions through session_cache.
+_SESSION_CACHE_SCRIPTS = frozenset(
+    {"colorize", "gif_remove_bg", "inpaint", "outpaint", "remove_bg", "restore"}
+)
+
+CANCEL_POLL_INTERVAL_S = 0.05
+_CANCEL_FILE_RE = re.compile(
+    r"^snapotter-ai-cancel-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.flag$"
+)
 
 
-def _run_script_main(script_name, args):
+def _is_valid_cancel_file(path):
+    """Only accept the bridge's own sentinel in the process temp directory."""
+    if not isinstance(path, str) or not path:
+        return False
+    if not _CANCEL_FILE_RE.fullmatch(os.path.basename(path)):
+        return False
+    return os.path.realpath(os.path.dirname(path)) == os.path.realpath(tempfile.gettempdir())
+
+
+def _watch_cancel_file(cancel_file, stop_event, active_guard, script_active):
+    """Turn a cancel sentinel into KeyboardInterrupt on the main thread.
+
+    Dispatched scripts run one at a time in the main thread, so a background
+    watcher lets a user cancel stop the current script at its next Python
+    boundary (for example a frame or tile) without killing the shared process.
+    The lock keeps an interrupt from landing after the script finished and
+    while the request's cleanup is restoring fds.
+    """
+    while not stop_event.is_set():
+        if os.path.exists(cancel_file):
+            try:
+                os.remove(cancel_file)
+            except OSError:
+                pass
+            with active_guard:
+                if script_active[0]:
+                    _thread.interrupt_main()
+            return
+        if stop_event.wait(CANCEL_POLL_INTERVAL_S):
+            return
+
+
+def _run_script_main(script_name, args, cancel_file=None):
     """
     Import and run a script's main() function, capturing its stdout output.
 
@@ -266,6 +271,24 @@ def _run_script_main(script_name, args):
     # Redirect fd 1 to our pipe's write end
     os.dup2(write_fd, 1)
     os.close(write_fd)
+    # Keep a handle to the capture pipe so a cancel can point fd 1 back at it
+    # even when the script redirected stdout and never restored it.
+    capture_stdout_fd = os.dup(1)
+
+    # ── Isolate the request stream ──
+    # Scripts run in this process and may start helpers of their own. Anything
+    # reading fd 0 would take the next request line out of the pipe, or block
+    # on it waiting for one, and the request loop below would then wait forever
+    # for input that a script already consumed (#5800). Point stdin at the null
+    # device for the run so every reader sees EOF instead. The text wrapper is
+    # swapped too: its buffer can hold request bytes the loop read ahead.
+    saved_stdin_fd = os.dup(0)
+    devnull_fd = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(devnull_fd, 0)
+    os.close(devnull_fd)
+    old_sys_stdin = sys.stdin
+    isolated_stdin = open(os.devnull, "r")
+    sys.stdin = isolated_stdin
 
     # Also redirect sys.stdout to the same fd
     old_sys_stdout = sys.stdout
@@ -285,6 +308,15 @@ def _run_script_main(script_name, args):
     drain_thread = threading.Thread(target=_drain, daemon=True)
     drain_thread.start()
 
+    watcher_stop = threading.Event()
+    cancel_guard = threading.Lock()
+    script_active = [False]
+    watcher = None
+
+    def deactivate_script():
+        with cancel_guard:
+            script_active[0] = False
+
     exit_code = 0
     if script_name not in _SESSION_CACHE_SCRIPTS:
         # Cached sessions hold up to 40% of VRAM; another GPU tool gets the
@@ -292,10 +324,27 @@ def _run_script_main(script_name, args):
         session_cache.evict_all(f"running {script_name}")
     session_cache.request_started()
     try:
+        if isinstance(cancel_file, str) and cancel_file:
+            if os.path.exists(cancel_file):
+                try:
+                    os.remove(cancel_file)
+                except OSError:
+                    pass
+                raise KeyboardInterrupt
+            script_active[0] = True
+            watcher = threading.Thread(
+                target=_watch_cancel_file,
+                args=(cancel_file, watcher_stop, cancel_guard, script_active),
+                daemon=True,
+            )
+            watcher.start()
         sys.argv = ["script.py"] + args
 
-        # Load and run the script
-        script_path = os.path.join(script_dir, script_name + ".py")
+        # Load and run the script (resolve and verify containment in script_dir)
+        real_script_dir = os.path.realpath(script_dir)
+        script_path = os.path.realpath(os.path.join(real_script_dir, script_name + ".py"))
+        if not script_path.startswith(real_script_dir + os.sep):
+            raise ValueError(f"Script path escaped dispatcher directory: {script_name!r}")
 
         module_globals = {"__name__": "__main__", "__file__": script_path}
 
@@ -304,10 +353,33 @@ def _run_script_main(script_name, args):
 
         # Run the compiled script in its own namespace
         exec(code, module_globals)  # noqa: S102 - trusted internal scripts only
+        deactivate_script()
 
     except SystemExit as e:
+        deactivate_script()
         exit_code = e.code if isinstance(e.code, int) else 1
+    except KeyboardInterrupt:
+        deactivate_script()
+        # Scripts like remove_bg.py redirect fd 1 to stderr and only restore it
+        # on their normal exit path. Point fd 1 back at the response pipe before
+        # writing the canceled envelope so the dispatcher does not read an empty
+        # stdout and count the cancel as a script failure.
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
+        os.dup2(capture_stdout_fd, 1)
+        sys.stdout = os.fdopen(1, "w", closefd=False)
+        # A leading newline keeps any partial script output on its own line so
+        # the failure classifier still sees the canceled envelope as the last
+        # line and does not count the cancel as a script failure.
+        sys.stdout.write(
+            "\n" + json.dumps({"success": False, "error": "canceled"}) + "\n"
+        )
+        sys.stdout.flush()
+        exit_code = 1
     except Exception as e:
+        deactivate_script()
         # Log full traceback to stderr for local diagnostics (unchanged).
         traceback.print_exc(file=sys.stderr)
         info = build_error_envelope(e)
@@ -319,6 +391,10 @@ def _run_script_main(script_name, args):
         sys.stdout.flush()
         exit_code = 1
     finally:
+        deactivate_script()
+        watcher_stop.set()
+        if watcher is not None:
+            watcher.join(timeout=1)
         session_cache.request_finished()
 
         # Flush before restoring
@@ -327,12 +403,21 @@ def _run_script_main(script_name, args):
         # Restore stdout fd (closes the pipe write end, unblocking the drain thread)
         os.dup2(real_stdout_fd, 1)
         os.close(real_stdout_fd)
+        os.close(capture_stdout_fd)
 
         # Restore sys.stdout
         sys.stdout = old_sys_stdout
 
         # Restore sys.argv
         sys.argv = old_argv
+
+        # Restore the request stream last, once the script's output is flushed:
+        # a script that reads stdin during its final write still sees the null
+        # device, and fd 0 points back at the request pipe for the next line.
+        sys.stdin = old_sys_stdin
+        os.dup2(saved_stdin_fd, 0)
+        os.close(saved_stdin_fd)
+        isolated_stdin.close()
 
     drain_thread.join(timeout=10)
     captured = "".join(captured_chunks)
@@ -450,17 +535,19 @@ def _should_recycle_after_request(
 def _cleanup_after_request():
     """Free unreferenced objects and GPU memory after each request."""
     gc.collect()
+    # Only empty CUDA cache if torch was already loaded by a script (#2707).
+    torch = sys.modules.get("torch")
+    if torch is None:
+        return
     try:
-        import torch
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-    except ImportError:
-        pass
     except Exception as e:
         print(json.dumps({"warning": f"[dispatcher] GPU cache cleanup failed: {e}"}), file=sys.stderr, flush=True)
 
 
 def main():
+    os.environ[session_cache.DISPATCHER_ENV] = "1"
     # Signal readiness with GPU status
     gpu = False
     gpu_frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
@@ -496,6 +583,9 @@ def main():
         request_id = request.get("id", "unknown")
         script_name = request.get("script", "")
         args = request.get("args", [])
+        cancel_file = request.pop("_cancelFile", None)
+        if not _is_valid_cancel_file(cancel_file):
+            cancel_file = None
 
         otel_data = request.pop("_otel", None)
         otel_ctx = None
@@ -513,7 +603,12 @@ def main():
                 token = otel_context.attach(otel_ctx)
                 span = _tracer.start_span(f"sidecar.{script_name}", context=otel_ctx)
                 try:
-                    stdout_output, exit_code = _run_script_main(script_name, args)
+                    if cancel_file is not None:
+                        stdout_output, exit_code = _run_script_main(
+                            script_name, args, cancel_file
+                        )
+                    else:
+                        stdout_output, exit_code = _run_script_main(script_name, args)
                     if exit_code != 0:
                         span.set_status(StatusCode.ERROR, f"exit code {exit_code}")
                 except Exception as exc:
@@ -528,11 +623,20 @@ def main():
                     except Exception:
                         pass
             else:
-                stdout_output, exit_code = _run_script_main(script_name, args)
+                if cancel_file is not None:
+                    stdout_output, exit_code = _run_script_main(script_name, args, cancel_file)
+                else:
+                    stdout_output, exit_code = _run_script_main(script_name, args)
             response = {
                 "id": request_id,
                 "stdout": stdout_output,
                 "exitCode": exit_code,
+            }
+        except KeyboardInterrupt:
+            response = {
+                "id": request_id,
+                "stdout": json.dumps({"success": False, "error": "canceled"}),
+                "exitCode": 1,
             }
         except Exception as e:
             response = {

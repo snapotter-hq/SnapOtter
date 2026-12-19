@@ -1,8 +1,9 @@
 ---
 description: "تحويل الكلام إلى نص عبر نسخ مدعوم بالذكاء الاصطناعي."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 7102449deaab
+i18n_output_hash: b8e9b8fb24a8
+i18n_hash_version: 2
 ---
 
 # نسخ الصوت {#transcribe-audio}
@@ -20,6 +21,7 @@ i18n_output_hash: 7102449deaab
 | المعامل | النوع | مطلوب | الافتراضي | الوصف |
 |-----------|------|----------|---------|-------------|
 | language | string | لا | `"auto"` | اللغة: `auto`، `en`، `de`، `fr`، `es`، `zh`، `ja`، `ko`، `id`، `th`، `vi` |
+| model | string | لا | `"small"` | حجم نموذج Whisper: `tiny`، `base`، `small`، `medium`. يتوفر `small` فقط في حزمة النسخ؛ تحتاج الأحجام الأخرى إلى دليل في `<MODELS_PATH>/faster-whisper-<size>` أو `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`، وهي أبطأ على CPU |
 | outputFormat | string | لا | `"txt"` | تنسيق الخرج: `txt`، `srt`، `vtt` |
 
 ## مثال على الطلب {#example-request}
@@ -46,7 +48,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/transcribe-audio \
 
 ## ملاحظات {#notes}
 
-- يتطلب تثبيت حزمة ميزة **transcription**. يُرجع `501` برمز `FEATURE_NOT_INSTALLED`، وحقل `feature` المفقود، و`featureName`، و`estimatedSize` إذا لم تكن الحزمة متاحة.
+- يتطلب تثبيت حزمة ميزة **transcription**. يُرجع `409` برمز `FEATURE_NOT_INSTALLED`، وحقل `feature` المفقود، و`featureName`، و`estimatedSize` إذا لم تكن الحزمة متاحة.
 - يستخدم faster-whisper للنسخ. تكتشف اللغة `auto` اللغة المنطوقة تلقائيًا.
 - يتضمّن تنسيقا `srt` و`vtt` طوابع زمنية لكل مقطع، مناسبة للترجمات.
 - يُرجع تنسيق `txt` نصًا عاديًا بدون طوابع زمنية.

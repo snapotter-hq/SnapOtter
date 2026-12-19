@@ -1,13 +1,14 @@
 ---
-description: "Ubah ukuran gambar berdasarkan piksel, persentase, atau dengan mode fit."
-i18n_source_hash: 53866e8266b8
+description: "Ubah ukuran gambar berdasarkan piksel, persentase, ukuran fisik pada DPI pilihan, atau dengan mode fit."
+i18n_source_hash: e46d9f139a0b
 i18n_provenance: human
-i18n_output_hash: c35e9fa1bead
+i18n_output_hash: c0051149530a
+i18n_hash_version: 2
 ---
 
 # Ubah Ukuran Gambar {#resize}
 
-Ubah ukuran gambar dengan menentukan dimensi piksel persis, faktor skala persentase, atau mode fit yang mengontrol bagaimana gambar menyesuaikan dengan dimensi target.
+Ubah ukuran gambar dengan menentukan dimensi piksel persis, ukuran fisik dalam sentimeter, milimeter, atau inci pada DPI pilihan, faktor skala persentase, atau mode fit yang mengontrol bagaimana gambar menyesuaikan dengan dimensi target.
 
 ## API Endpoint {#api-endpoint}
 
@@ -19,13 +20,17 @@ Menerima multipart form data dengan berkas gambar dan field JSON `settings`.
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | No | - | Lebar target dalam piksel (maks 16383) |
-| height | integer | No | - | Tinggi target dalam piksel (maks 16383) |
+| width | number | No | - | Lebar target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| height | number | No | - | Tinggi target dalam piksel saat `unit` adalah `px` (maks 16383), atau ukuran fisik dalam unit yang dipilih |
+| unit | string | No | `"px"` | Unit untuk `width` dan `height`: `px`, `cm`, `mm`, atau `in`. Unit fisik dikonversi ke piksel pada `dpi` dan tidak dapat digabungkan dengan `percentage` atau `preset` |
+| dpi | integer | No | `300` | Resolusi cetak yang digunakan untuk mengonversi unit fisik dan ditulis ke output, dari 1 hingga 2400 |
 | fit | string | No | `"contain"` | Bagaimana gambar disesuaikan dengan dimensi: `contain`, `cover`, `fill`, `inside`, `outside` |
 | withoutEnlargement | boolean | No | `false` | Cegah pembesaran jika gambar lebih kecil dari target |
 | percentage | number | No | - | Skalakan berdasarkan persentase (mis. 50 untuk setengah ukuran) |
+| preset | string | No | - | ID kanvas media sosial dari daftar di bawah. Menetapkan lebar dan tinggi, dan membuat `fit` default ke `cover`. |
+| background | string | No | - | Warna padding hex enam digit untuk `fit: "contain"` (mis. `"#ffffff"`). Tanpa ini, format beralfa tetap transparan dan JPEG diberi padding hitam. |
 
-Setidaknya salah satu dari `width`, `height`, atau `percentage` harus disediakan.
+Setidaknya salah satu dari `width`, `height`, `percentage`, atau `preset` harus disediakan. Preset menetapkan ukuran, jadi tidak dapat dikirim bersama `width`, `height`, atau `percentage`.
 
 ### Fit Modes {#fit-modes}
 
@@ -34,6 +39,28 @@ Setidaknya salah satu dari `width`, `height`, atau `percentage` harus disediakan
 - **fill** - Regangkan agar persis sesuai dimensi (mengabaikan rasio aspek)
 - **inside** - Seperti `contain`, tetapi hanya memperkecil, tidak pernah memperbesar
 - **outside** - Seperti `cover`, tetapi hanya memperkecil, tidak pernah memperbesar
+
+### Social Media Presets {#social-media-presets}
+
+`preset` menamai kanvas sebuah platform dan menyediakan lebar serta tingginya yang persis, jadi Anda tidak perlu menghitung pikselnya sendiri. Preset saja mengisi kanvas dengan memotong (`fit: "cover"`). Atur `fit: "contain"` untuk letterbox, dan atur `background` untuk memilih warna padding. API menolak ID preset yang tidak dikenal.
+
+- Instagram: `instagram-post-square`, `instagram-story`, `instagram-profile`, `instagram-landscape-post`, `instagram-portrait-post`
+- Twitter/X: `x-post-image`, `x-header`, `x-profile`
+- Facebook: `facebook-post-image`, `facebook-cover`, `facebook-profile`, `facebook-event-cover`
+- YouTube: `youtube-thumbnail`, `youtube-channel-banner`, `youtube-profile`
+- LinkedIn: `linkedin-post-image`, `linkedin-banner`, `linkedin-profile`
+- TikTok: `tiktok-video-cover`, `tiktok-profile`
+- WhatsApp: `whatsapp-profile`
+- Pinterest: `pinterest-pin`
+- Threads: `threads-post-image`
+
+### Ukuran Fisik {#physical-sizes}
+
+Atur `unit` ke `cm`, `mm`, atau `in` untuk memberikan `width` dan `height` sebagai ukuran cetak, bukan kisi piksel. Setiap sisi dikonversi ke piksel pada `dpi` dengan `Math.round`, jadi 3,5 cm pada 300 DPI menjadi 413 px. Berikan satu dimensi dan dimensi lainnya mengikuti rasio aspek sumber, persis seperti pada mode piksel.
+
+Mode fisik menerapkan batas sisi 16383 piksel dan batas total piksel pada ukuran yang dikonversi, bukan pada angka yang Anda kirim. Mode ini menulis DPI ke tag kepadatan output, sehingga file tercetak pada ukuran yang diminta. `dpi` defaultnya 300 dan menerima bilangan bulat dari 1 hingga 2400.
+
+Ukuran fisik tidak dapat digabungkan dengan `percentage` atau `preset`. Ukuran ini juga ditolak untuk APNG animasi, TIFF multi-halaman, dan format output yang tidak dapat menyimpan tag kepadatan (WebP, GIF, AVIF, JXL). Konversi file ke PNG, JPEG, atau TIFF terlebih dahulu, atau ubah ukuran berdasarkan piksel.
 
 ## Example Request {#example-request}
 
@@ -51,6 +78,15 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer si_your-api-key" \
   -F "file=@photo.jpg" \
   -F 'settings={"percentage": 50}'
+```
+
+Ubah ukuran ke ukuran cetak:
+
+```bash
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@photo.jpg" \
+  -F 'settings={"width": 3.5, "unit": "cm", "dpi": 300}'
 ```
 
 ## Example Response {#example-response}

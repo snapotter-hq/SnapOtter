@@ -1,5 +1,6 @@
 #!/bin/sh
-# Shared helpers for SnapOtter embedded mode (in-container Postgres + Redis).
+# Shared helpers for SnapOtter embedded mode (in-container Postgres, Redis, or
+# both, each chosen by whether its URL is set).
 # Sourced by docker/entrypoint.sh, docker/snapotter-admin,
 # docker/embedded/postgres-bootstrap.sh and the s6 service scripts. Kept in its
 # own file so the decision logic can be unit-tested directly
@@ -9,34 +10,388 @@
 #
 # Functions use _-prefixed locals (sh has no portable `local`).
 
-# decide_run_mode
-# Echoes "embedded" or "external" and returns 0, OR prints a fatal partial-config
-# error to stderr and returns 2. Embedded requires BOTH DATABASE_URL and
-# REDIS_URL unset and EMBEDDED != 0. Exactly one URL set is an ambiguous
-# misconfiguration and is rejected.
+# embedded_services_from_urls
+# Echoes the space-separated databases that run inside the container: each
+# service follows its own URL, so an unset URL means that service is embedded.
+# Read the operator's environment before the URLs are rewritten to loopback,
+# because afterwards an embedded URL and an external one look the same.
+embedded_services_from_urls() {
+  _esfu_list=""
+  if [ -z "${DATABASE_URL:-}" ]; then
+    _esfu_list=postgres
+  fi
+  if [ -z "${REDIS_URL:-}" ]; then
+    _esfu_list="${_esfu_list:+$_esfu_list }redis"
+  fi
+  printf '%s\n' "$_esfu_list"
+}
+
+# embedded_service_names <services>
+# Echoes the human-readable list for the boot banner, or "nothing" when the
+# space-separated <services> is empty.
+embedded_service_names() {
+  _esn_names=""
+  _esn_nothing=1
+  for _esn_name in $1; do
+    _esn_nothing=0
+    if [ -n "$_esn_names" ]; then
+      _esn_names="$_esn_names + "
+    fi
+    case "$_esn_name" in
+      postgres) _esn_names="${_esn_names}Postgres" ;;
+      redis) _esn_names="${_esn_names}Redis" ;;
+      *) _esn_names="${_esn_names}$_esn_name" ;;
+    esac
+  done
+  if [ "$_esn_nothing" = 1 ]; then
+    _esn_names=nothing
+  fi
+  printf '%s\n' "$_esn_names"
+}
+
+# embedded_apply_service_flags [services]
+# Exports EMBEDDED_POSTGRES and EMBEDDED_REDIS as 1 (run it in the container) or
+# 0 (use the external URL). Without an argument the services come from the
+# current URLs, which is the entrypoint's rule. With one, it is what the
+# container recorded at boot, which is what a docker exec shell needs.
+embedded_apply_service_flags() {
+  _easf_services="${1-$(embedded_services_from_urls)}"
+  case " $_easf_services " in
+    *" postgres "*) EMBEDDED_POSTGRES=1 ;;
+    *) EMBEDDED_POSTGRES=0 ;;
+  esac
+  case " $_easf_services " in
+    *" redis "*) EMBEDDED_REDIS=1 ;;
+    *) EMBEDDED_REDIS=0 ;;
+  esac
+  export EMBEDDED_POSTGRES EMBEDDED_REDIS
+}
+
+# decide_run_mode [command...]
+# Echoes "ai-worker" for a remote AI worker (SNAPOTTER_ROLE=ai-worker, or a
+# command that runs remote_server.py), "embedded" when at least one database
+# runs inside this container, or "external" when neither does, and returns 0.
+# A worker has no database or queue, so it never boots the embedded ones (#6352).
+# Each service follows its own URL:
+# DATABASE_URL alone means external Postgres with the in-container Redis, and
+# the reverse. EMBEDDED=0 forces both external, even with a URL unset, which is
+# how the verification-only images run a command with no database at all.
+# An unknown SNAPOTTER_ROLE returns 1, so a typo cannot boot the full app with
+# embedded databases on a GPU box meant to be a worker.
 decide_run_mode() {
+  case "${SNAPOTTER_ROLE:-}" in
+    "") ;;
+    ai-worker)
+      echo "ai-worker"
+      return 0
+      ;;
+    *)
+      printf 'FATAL: SNAPOTTER_ROLE=%s is not a known role. Leave it unset for the app, or set it to ai-worker.\n' \
+        "$SNAPOTTER_ROLE" >&2
+      return 1
+      ;;
+  esac
+  if ai_worker_command_requested "$@"; then
+    echo "ai-worker"
+    return 0
+  fi
   if [ "${EMBEDDED:-auto}" = "0" ]; then
     echo "external"
     return 0
   fi
-  if [ -z "${DATABASE_URL:-}" ] && [ -z "${REDIS_URL:-}" ]; then
+  if [ -z "${DATABASE_URL:-}" ] || [ -z "${REDIS_URL:-}" ]; then
     echo "embedded"
     return 0
   fi
-  if [ -n "${DATABASE_URL:-}" ] && [ -n "${REDIS_URL:-}" ]; then
-    echo "external"
+  echo "external"
+  return 0
+}
+
+# Remote AI worker (#6352).
+# A GPU box running only packages/ai/python/remote_server.py for a SnapOtter
+# instance elsewhere (AI_REMOTE_URL on that instance). It keeps the volume
+# setup, PUID/PGID and the AI venv bootstrap, and skips Postgres, Redis and the
+# Node app.
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_SCRIPT=/app/packages/ai/python/remote_server.py
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_PRELOAD_SCRIPT=/app/packages/ai/python/worker_preload.py
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_DEFAULT_PORT=13590
+# Where the entrypoint records a worker's run mode and bound port for the image
+# HEALTHCHECK, which runs in a fresh shell and cannot see the command arguments.
+# /run is wiped on every container start; a non-root container may not be able to
+# write it, and the health check then falls back to the environment.
+# shellcheck disable=SC2034 # read by the scripts that source this file
+AI_WORKER_STATE_FILE=/run/snapotter-ai-worker
+
+# ai_worker_command_requested [command...]
+# Returns 0 when the command runs remote_server.py, so an operator who overrides
+# the command instead of setting SNAPOTTER_ROLE still gets a worker boot.
+ai_worker_command_requested() {
+  for _awcr_arg in "$@"; do
+    case "$_awcr_arg" in
+      remote_server.py | */remote_server.py) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+# ai_worker_is_default_command [command...]
+# Returns 0 for no command or the image's own CMD (the Node API), which a worker
+# replaces with remote_server.py. Anything else, a shell for debugging say, is
+# the operator's choice and runs as given.
+ai_worker_is_default_command() {
+  [ "$#" -eq 0 ] && return 0
+  [ "$1" = "node" ] || return 1
+  for _awidc_arg in "$@"; do
+    [ "$_awidc_arg" = "dist/index.js" ] && return 0
+  done
+  return 1
+}
+
+# ai_worker_bind_host [command...]
+# Echoes the address remote_server.py will bind: the --host argument when the
+# command has one, otherwise AI_REMOTE_HOST, otherwise the script's own default.
+ai_worker_bind_host() {
+  _awbh_host="${AI_REMOTE_HOST:-127.0.0.1}"
+  _awbh_next=0
+  for _awbh_arg in "$@"; do
+    if [ "$_awbh_next" = 1 ]; then
+      _awbh_host="$_awbh_arg"
+      _awbh_next=0
+      continue
+    fi
+    case "$_awbh_arg" in
+      --host) _awbh_next=1 ;;
+      --host=*) _awbh_host="${_awbh_arg#--host=}" ;;
+    esac
+  done
+  printf '%s\n' "$_awbh_host"
+}
+
+# ai_worker_bind_port [command...]
+# Echoes the port remote_server.py will bind: the --port argument when the
+# command has one, otherwise AI_REMOTE_PORT, otherwise the script's own default.
+ai_worker_bind_port() {
+  _awbp_port="${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  _awbp_next=0
+  for _awbp_arg in "$@"; do
+    if [ "$_awbp_next" = 1 ]; then
+      _awbp_port="$_awbp_arg"
+      _awbp_next=0
+      continue
+    fi
+    case "$_awbp_arg" in
+      --port) _awbp_next=1 ;;
+      --port=*) _awbp_port="${_awbp_arg#--port=}" ;;
+    esac
+  done
+  printf '%s\n' "$_awbp_port"
+}
+
+# ai_worker_host_is_loopback <host>
+# Mirrors is_loopback_host in remote_server.py for the shapes operators write.
+ai_worker_host_is_loopback() {
+  _awhil_host="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  _awhil_host="${_awhil_host#[}"
+  _awhil_host="${_awhil_host%]}"
+  case "$_awhil_host" in
+    localhost | ::1 | 127.*) return 0 ;;
+  esac
+  return 1
+}
+
+# ai_worker_check_token [command...]
+# remote_server.py refuses a non-loopback bind without AI_REMOTE_TOKEN and
+# exits with a traceback, which a restart policy turns into a crash loop. Fail
+# once, before the bundle preload downloads anything, with the fix spelled out.
+ai_worker_check_token() {
+  _awct_host="$(ai_worker_bind_host "$@")"
+  if ai_worker_host_is_loopback "$_awct_host"; then
     return 0
   fi
-  echo "FATAL: set BOTH DATABASE_URL and REDIS_URL (external mode), or NEITHER (embedded mode)." >&2
-  echo "Exactly one is set, which is ambiguous. Refusing to guess." >&2
-  return 2
+  if [ -n "$(printf '%s' "${AI_REMOTE_TOKEN:-}" | tr -d '[:space:]')" ]; then
+    return 0
+  fi
+  printf 'FATAL: the AI worker binds %s, which other machines can reach, but AI_REMOTE_TOKEN is empty.\n' \
+    "$_awct_host" >&2
+  printf '  Set AI_REMOTE_TOKEN (or AI_REMOTE_TOKEN_FILE) to a long random secret, and the same\n' >&2
+  printf '  value on the SnapOtter instance that points AI_REMOTE_URL at this worker.\n' >&2
+  printf '  Generate one with: openssl rand -hex 32\n' >&2
+  return 1
+}
+
+# ai_worker_preload <command...>
+# Runs <command> (the DB-free bundle preload) when AI_PRELOAD_BUNDLES is set,
+# and returns its status. The entrypoint is PID 1 while it runs, and PID 1 has
+# no default signal handlers, so `docker stop` is forwarded to the preload
+# rather than ignored until the SIGKILL. A stopped preload returns non-zero so
+# the caller never starts the server afterwards.
+ai_worker_preload() {
+  if [ -z "$(printf '%s' "${AI_PRELOAD_BUNDLES:-}" | tr -d '[:space:]')" ]; then
+    return 0
+  fi
+  "$@" &
+  _awp_pid=$!
+  _awp_signaled=0
+  trap '_awp_signaled=1; kill -TERM "$_awp_pid" 2>/dev/null' TERM
+  trap '_awp_signaled=1; kill -INT "$_awp_pid" 2>/dev/null' INT
+  while :; do
+    _awp_status=0
+    wait "$_awp_pid" || _awp_status=$?
+    # wait returns early when a trapped signal arrives; keep waiting for the
+    # child to finish its cleanup.
+    kill -0 "$_awp_pid" 2>/dev/null || break
+  done
+  trap - TERM INT
+  if [ "$_awp_signaled" = 1 ] && [ "$_awp_status" = 0 ]; then
+    _awp_status=143
+  fi
+  return "$_awp_status"
+}
+
+# ai_worker_state_write <file> <port>
+# Records the AI worker's bound port for readers outside this process. Best
+# effort like embedded_service_state_write: a non-root container cannot always
+# write /run, and the health check falls back to the environment when the record
+# is missing, so a failed write warns instead of failing the boot.
+ai_worker_state_write() {
+  if [ -z "$1" ]; then
+    printf 'WARNING: ai_worker_state_write needs a path; skipping the worker record.\n' >&2
+    return 0
+  fi
+  if ! printf 'ai-worker %s\n' "${2:-}" > "$1" 2>/dev/null; then
+    printf 'WARNING: could not record the AI worker port in %s.\n' "$1" >&2
+  fi
+  return 0
+}
+
+# read_ai_worker_state <file>
+# Echoes the recorded worker port, or returns 1 when the file is missing or is
+# not an "ai-worker <port>" record.
+read_ai_worker_state() {
+  if [ ! -r "$1" ]; then
+    return 1
+  fi
+  _raws_mode=""
+  _raws_port=""
+  _raws_extra=""
+  IFS=' ' read -r _raws_mode _raws_port _raws_extra < "$1" || true
+  if [ "$_raws_mode" != "ai-worker" ] || [ -n "$_raws_extra" ]; then
+    return 1
+  fi
+  case "$_raws_port" in
+    "" | *[!0-9]* | 0*) return 1 ;;
+  esac
+  if [ "${#_raws_port}" -gt 5 ] || [ "$_raws_port" -gt 65535 ]; then
+    return 1
+  fi
+  printf '%s\n' "$_raws_port"
+}
+
+# ai_worker_healthcheck_url
+# Echoes the URL the image HEALTHCHECK probes: a worker booted by the entrypoint
+# uses the port it bound (from the state file, or the environment when the
+# record is missing); anything else uses the app health route.
+ai_worker_healthcheck_url() {
+  _ahcu_port=""
+  if [ -r "$AI_WORKER_STATE_FILE" ]; then
+    _ahcu_port="$(read_ai_worker_state "$AI_WORKER_STATE_FILE")" || _ahcu_port=""
+  fi
+  if [ -z "$_ahcu_port" ] && [ "${SNAPOTTER_ROLE:-}" = "ai-worker" ]; then
+    _ahcu_port="${AI_REMOTE_PORT:-$AI_WORKER_DEFAULT_PORT}"
+  fi
+  if [ -n "$_ahcu_port" ]; then
+    printf 'http://localhost:%s/livez\n' "$_ahcu_port"
+  else
+    printf 'http://localhost:%s/api/v1/health\n' "${PORT:-1349}"
+  fi
+}
+
+# Which services this boot runs in the container, for tools that run outside the
+# entrypoint. A `docker exec` shell gets the image's environment, not the
+# entrypoint's, so snapotter-admin cannot tell an external Redis from an
+# embedded one there; this file can. /run is wiped on every container start and
+# rewritten here before s6 takes over.
+# shellcheck disable=SC2034 # read by the scripts that source this file
+EMBEDDED_SERVICE_STATE_FILE=/run/snapotter-embedded-services
+
+# embedded_service_state_write <file> <services>
+# Records the space-separated <services> for readers outside this process.
+# Best effort: the file only helps snapotter-admin, and /run being unwritable is
+# already fatal for s6, so it warns instead of adding a second failure.
+embedded_service_state_write() {
+  if [ -z "$1" ]; then
+    printf 'WARNING: embedded_service_state_write needs a path; skipping the service record.\n' >&2
+    return 0
+  fi
+  if ! printf '%s\n' "${2:-}" > "$1" 2>/dev/null; then
+    printf 'WARNING: could not record the in-container services in %s.\n' "$1" >&2
+  fi
+  return 0
+}
+
+# read_embedded_service_state <file>
+# Echoes what a running container recorded at boot. With no record, falls back
+# to the caller's URLs, which is what a container started before this file
+# existed needs.
+read_embedded_service_state() {
+  if [ -r "$1" ]; then
+    cat "$1"
+    return 0
+  fi
+  embedded_services_from_urls
+}
+
+# embedded_disable_service <s6-rc.d dir> <service>...
+# Drops services from the tree s6-rc-compile reads at boot. Removing the
+# definition, the user-bundle entry and every dependency on it is what keeps an
+# external database from getting a container-local server: s6-rc pulls a
+# dependency in even when it is absent from the bundle. Removing only the bundle
+# entry would still start Postgres because the app's oneshot depends on it.
+embedded_disable_service() {
+  _eds_dir="$1"
+  shift
+  if [ ! -d "$_eds_dir/user/contents.d" ]; then
+    printf 'FATAL: %s is not an s6 service tree, so the external databases cannot be detached.\n' \
+      "$_eds_dir" >&2
+    return 1
+  fi
+  for _eds_name in "$@"; do
+    rm -f "$_eds_dir/user/contents.d/$_eds_name" || return 1
+    # ${var:?} so a caller that passed an empty directory or service name can
+    # never turn this into `rm -rf /`.
+    rm -rf "${_eds_dir:?}/${_eds_name:?}" || return 1
+    for _eds_dep in "$_eds_dir"/*/dependencies.d/"$_eds_name"; do
+      if [ -e "$_eds_dep" ]; then
+        rm -f "$_eds_dep" || return 1
+      fi
+    done
+  done
+  unset _eds_dir _eds_name _eds_dep
+  return 0
+}
+
+# embedded_prune_s6_services <s6-rc.d dir>
+# Detaches the in-container service for each database the operator pointed at an
+# external URL, using the EMBEDDED_POSTGRES / EMBEDDED_REDIS flags. Call it
+# before exec /init, because s6-overlay compiles this tree at container start.
+embedded_prune_s6_services() {
+  if [ "${EMBEDDED_POSTGRES:-1}" = 0 ]; then
+    embedded_disable_service "$1" postgres postgres-init postgres-ready || return 1
+  fi
+  if [ "${EMBEDDED_REDIS:-1}" = 0 ]; then
+    embedded_disable_service "$1" redis redis-ready || return 1
+  fi
+  return 0
 }
 
 # embedded_requires_root <uid>
-# Embedded mode needs root to initdb, chown PGDATA, run Postgres as the postgres
-# user, and s6-setuidgid per service. Arbitrary-UID runtimes (OpenShift,
-# Kubernetes runAsNonRoot, `docker run --user`) cannot do this. Returns 0 when
-# uid is 0, otherwise prints guidance and returns 1.
+# An in-container database needs root to initdb, chown PGDATA, run Postgres as
+# the postgres user, and s6-setuidgid per service. Arbitrary-UID runtimes
+# (OpenShift, Kubernetes runAsNonRoot, `docker run --user`) cannot do this.
+# Returns 0 when uid is 0, otherwise prints guidance and returns 1.
 embedded_requires_root() {
   _err_uid="$1"
   if [ "$_err_uid" = "0" ]; then
@@ -44,7 +399,7 @@ embedded_requires_root() {
   fi
   echo "FATAL: embedded mode needs root to run the in-container database (uid=$_err_uid)." >&2
   echo "Run the container as root (the default), or use the Compose 3-container stack," >&2
-  echo "or set DATABASE_URL + REDIS_URL to point at external services." >&2
+  echo "or set both DATABASE_URL and REDIS_URL to point at external services." >&2
   return 1
 }
 
@@ -86,6 +441,44 @@ check_pg_version() {
   echo "Major-version upgrades are a manual procedure (pg_dump from the old major, restore into the new)." >&2
   echo "See the embedded-mode upgrade docs. Refusing to start to avoid data corruption." >&2
   return 1
+}
+
+# pgdata_filesystem_type <path>
+# Echoes the filesystem type holding <path> (or its parent when it does not
+# exist yet), or an empty line when the platform cannot tell.
+pgdata_filesystem_type() {
+  _pft_path="$1"
+  if [ ! -e "$_pft_path" ]; then
+    _pft_path="$(dirname "$_pft_path")"
+  fi
+  stat -f -c %T "$_pft_path" 2>/dev/null || printf '\n'
+}
+
+# check_pgdata_filesystem <path>
+# Stops an initdb on SMB/CIFS, which cannot support the POSIX semantics
+# PostgreSQL needs, and warns on other network filesystems, where it is
+# unsupported and can corrupt data under load. Azure Container Apps mounts
+# persistent volumes over SMB, so without this the first boot fails deep inside
+# initdb with nothing pointing at the filesystem or at DATABASE_URL (#1104).
+check_pgdata_filesystem() {
+  _cpf_type="$(pgdata_filesystem_type "$1")"
+  case "$_cpf_type" in
+    smb* | cifs*)
+      printf 'FATAL: %s is on the "%s" filesystem, and PostgreSQL cannot run its data directory on SMB/CIFS.\n' \
+        "$1" "$_cpf_type" >&2
+      printf 'Azure Container Apps and other platforms mount persistent storage over SMB. Point\n' >&2
+      printf 'DATABASE_URL at a managed PostgreSQL instead; the in-container Redis can stay. Or\n' >&2
+      printf 'move the data directory to a local, block-backed volume.\n' >&2
+      return 1
+      ;;
+    nfs* | 9p | afs | fuse*)
+      printf 'WARNING: %s is on the "%s" filesystem. PostgreSQL does not support its data directory\n' \
+        "$1" "$_cpf_type" >&2
+      printf 'on network filesystems and can corrupt it under load. Point DATABASE_URL at a\n' >&2
+      printf 'managed PostgreSQL if this instance holds data you care about.\n' >&2
+      ;;
+  esac
+  return 0
 }
 
 # embedded_port <name> <value>
@@ -261,76 +654,116 @@ write_embedded_redis_conf() {
 }
 
 # export_embedded_db_env <secrets_dir>
-# Validates EMBEDDED_PG_PORT and EMBEDDED_REDIS_PORT (unset or empty means 5432
-# and 6379) and exports them, with the URLs the app reaches the embedded
-# databases through. A secured install (<secrets_dir> exists) gets its
-# per-install passwords and fails without all three. The entrypoint calls it
-# before s6 starts. snapotter-admin calls it too, because a `docker exec` shell
-# never sees the entrypoint's exports. Nothing is set until everything has
-# passed, so a refusal leaves the caller's variables as they were.
+# Validates the ports of the databases that run inside the container (unset or
+# empty means 5432 and 6379) and exports them, with the URLs the app reaches
+# those databases through. A service the operator pointed at an external URL is
+# left alone: its URL stays as the operator set it, and its port is not read.
+# EMBEDDED_POSTGRES / EMBEDDED_REDIS state which is which; when they are unset
+# the URLs decide, which is the entrypoint's rule. A secured install
+# (<secrets_dir> exists) gets its per-install passwords and fails without the
+# ones it needs. The entrypoint calls it before s6 starts. snapotter-admin calls
+# it too, because a `docker exec` shell never sees the entrypoint's exports.
+# Nothing is set until everything has passed, so a refusal leaves the caller's
+# variables as they were.
 export_embedded_db_env() {
   if [ -z "$1" ]; then
     printf 'FATAL: export_embedded_db_env needs the secrets directory.\n' >&2
     return 1
   fi
-  _eede_pg_port="$(embedded_port EMBEDDED_PG_PORT "${EMBEDDED_PG_PORT:-5432}")" || return 1
-  _eede_redis_port="$(embedded_port EMBEDDED_REDIS_PORT "${EMBEDDED_REDIS_PORT:-6379}")" || return 1
+  _eede_pg="${EMBEDDED_POSTGRES:-}"
+  _eede_redis="${EMBEDDED_REDIS:-}"
+  if [ -z "$_eede_pg" ] || [ -z "$_eede_redis" ]; then
+    embedded_apply_service_flags
+    _eede_pg="$EMBEDDED_POSTGRES"
+    _eede_redis="$EMBEDDED_REDIS"
+  fi
+  _eede_pg_port=""
+  _eede_redis_port=""
+  if [ "$_eede_pg" = 1 ]; then
+    _eede_pg_port="$(embedded_port EMBEDDED_PG_PORT "${EMBEDDED_PG_PORT:-5432}")" || return 1
+  fi
+  if [ "$_eede_redis" = 1 ]; then
+    _eede_redis_port="$(embedded_port EMBEDDED_REDIS_PORT "${EMBEDDED_REDIS_PORT:-6379}")" ||
+      return 1
+  fi
   # Otherwise Redis takes the port first and Postgres retries the bind until its
   # readiness timeout runs out, ten minutes by default, before the boot fails.
-  if [ "$_eede_pg_port" = "$_eede_redis_port" ]; then
+  if [ "$_eede_pg" = 1 ] && [ "$_eede_redis" = 1 ] && [ "$_eede_pg_port" = "$_eede_redis_port" ]; then
     printf 'FATAL: EMBEDDED_PG_PORT and EMBEDDED_REDIS_PORT are both %s; they need different ports.\n' \
       "$_eede_pg_port" >&2
     return 1
   fi
+  _eede_owner=""
+  _eede_app=""
+  _eede_redis_pw=""
   if embedded_db_secured "$1"; then
-    _eede_owner="$(read_embedded_secret "$1" pg-owner)" || return 1
-    _eede_app="$(read_embedded_secret "$1" pg-app)" || return 1
-    _eede_redis="$(read_embedded_secret "$1" redis)" || return 1
-  else
+    if [ "$_eede_pg" = 1 ]; then
+      _eede_owner="$(read_embedded_secret "$1" pg-owner)" || return 1
+      _eede_app="$(read_embedded_secret "$1" pg-app)" || return 1
+    fi
+    if [ "$_eede_redis" = 1 ]; then
+      _eede_redis_pw="$(read_embedded_secret "$1" redis)" || return 1
+    fi
+  elif [ "$_eede_pg" = 1 ]; then
     # The fixed passwords the bootstrap gives both roles, which trust auth never
-    # checks, and no Redis password.
+    # checks.
     _eede_owner=snapotter
     _eede_app=snapotter_app
-    _eede_redis=""
   fi
-  export EMBEDDED_PG_PORT="$_eede_pg_port" EMBEDDED_REDIS_PORT="$_eede_redis_port"
   # Same split as the Compose stack: requests are served by the DML-only
   # snapotter_app role, and only the short-lived boot connection uses the
   # database owner. Both roles are created by the first-boot bootstrap; on a
   # data dir from before the split the app creates snapotter_app itself at boot.
-  export DATABASE_URL="postgres://snapotter_app:${_eede_app}@127.0.0.1:${EMBEDDED_PG_PORT}/snapotter"
-  export DATABASE_MIGRATION_URL="postgres://snapotter:${_eede_owner}@127.0.0.1:${EMBEDDED_PG_PORT}/snapotter"
-  if [ -n "$_eede_redis" ]; then
-    export REDIS_URL="redis://:${_eede_redis}@127.0.0.1:${EMBEDDED_REDIS_PORT}"
-    # redis-cli reads REDISCLI_AUTH, so the readiness probe authenticates
-    # without -a, which would put the password on its command line.
-    export REDISCLI_AUTH="$_eede_redis"
-  else
-    export REDIS_URL="redis://127.0.0.1:${EMBEDDED_REDIS_PORT}"
-    # An inherited value would make write_embedded_redis_conf treat this
-    # install as secured.
-    unset REDISCLI_AUTH
+  if [ "$_eede_pg" = 1 ]; then
+    export EMBEDDED_PG_PORT="$_eede_pg_port"
+    export DATABASE_URL="postgres://snapotter_app:${_eede_app}@127.0.0.1:${EMBEDDED_PG_PORT}/snapotter"
+    export DATABASE_MIGRATION_URL="postgres://snapotter:${_eede_owner}@127.0.0.1:${EMBEDDED_PG_PORT}/snapotter"
   fi
-  unset _eede_pg_port _eede_redis_port _eede_owner _eede_app _eede_redis
+  if [ "$_eede_redis" = 1 ]; then
+    export EMBEDDED_REDIS_PORT="$_eede_redis_port"
+    if [ -n "$_eede_redis_pw" ]; then
+      export REDIS_URL="redis://:${_eede_redis_pw}@127.0.0.1:${EMBEDDED_REDIS_PORT}"
+      # redis-cli reads REDISCLI_AUTH, so the readiness probe authenticates
+      # without -a, which would put the password on its command line.
+      export REDISCLI_AUTH="$_eede_redis_pw"
+    else
+      export REDIS_URL="redis://127.0.0.1:${EMBEDDED_REDIS_PORT}"
+      # An inherited value would make write_embedded_redis_conf treat this
+      # install as secured.
+      unset REDISCLI_AUTH
+    fi
+  fi
+  unset _eede_pg _eede_redis _eede_pg_port _eede_redis_port _eede_owner _eede_app _eede_redis_pw
 }
 
-# exec_without_db_urls <command> [args...]
-# Runs <command> in place of the shell without the variables
-# export_embedded_db_env sets that carry the passwords. The database servers
-# need none of them, and /proc/<pid>/environ is readable by any account with the
-# server's UID, on the host as well as in the container.
-exec_without_db_urls() {
-  exec env -u DATABASE_URL -u DATABASE_MIGRATION_URL -u REDIS_URL -u REDISCLI_AUTH "$@"
+# exec_with_server_env <command> [args...]
+# Runs <command> in place of the shell with an explicit allowlist of the
+# environment a database server needs: PATH, and LANG and TZ when the container
+# sets them. Everything else is dropped. That keeps app secrets (including the
+# ones resolved from a *_FILE mount), cookies and connection URLs out of the
+# server's inherited environment, which any account with the server's UID can
+# read in /proc/<pid>/environ, on the host as well as in the container. An
+# allowlist, not a denylist, so adding an app variable never needs a change here.
+#
+# A caller that has to keep running (the first-boot bootstrap) puts the call in
+# a subshell or a pipeline stage, so this exec replaces only that child.
+exec_with_server_env() {
+  _ewse_path="${PATH:-/command:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin}"
+  exec env -i PATH="$_ewse_path" ${LANG:+LANG="$LANG"} ${TZ:+TZ="$TZ"} "$@"
 }
 
 # embedded_setup_db_env
-# Everything embedded mode exports before the services start: EMBEDDED_MODE,
-# the per-install secrets when they are asked for or already in use, the
-# database URLs (export_embedded_db_env) and the 1.x SQLite import path. The
-# entrypoint calls it after its root check; another init that runs the same
-# service graph can call it too. Returns 1 on a refusal, after printing why.
+# Everything embedded mode exports before the services start: EMBEDDED_MODE, the
+# per-service flags, the per-install secrets when they are asked for or already
+# in use, the database URLs (export_embedded_db_env) and the 1.x SQLite import
+# path. The entrypoint calls it after its root check; another init that runs the
+# same service graph can call it too. Returns 1 on a refusal, after printing why.
 # Its caller's `|| exit 1` turns off set -e in here, so every step that can
 # fail returns explicitly.
+#
+# The per-service flags are set from the operator's URLs before
+# export_embedded_db_env rewrites them, so a URL that was unset still marks that
+# service as embedded once it points at loopback.
 #
 # Per-install passwords are generated when asked for, then used on every boot
 # while the secrets directory exists. A secret missing from it is generated
@@ -339,6 +772,7 @@ exec_without_db_urls() {
 embedded_setup_db_env() {
   EMBEDDED_MODE=1
   export EMBEDDED_MODE
+  embedded_apply_service_flags || return 1
   _esde_on="$(embedded_db_passwords_requested)" || return 1
   if [ "$_esde_on" = 1 ] || embedded_db_secured "$EMBEDDED_DB_SECRETS_DIR"; then
     ensure_embedded_db_secrets "$EMBEDDED_DB_SECRETS_DIR" || return 1
@@ -346,8 +780,11 @@ embedded_setup_db_env() {
   export_embedded_db_env "$EMBEDDED_DB_SECRETS_DIR" || return 1
   # 1.x single-container upgrade: auto-import /data/snapotter.db on first boot
   # unless the operator set an explicit path. Importer no-ops on a non-empty DB.
-  SQLITE_MIGRATE_PATH="$(sqlite_autodetect_path "${DATA_DIR:-/data}")" || return 1
-  export SQLITE_MIGRATE_PATH
+  # Only the embedded Postgres imports it; an external one is the operator's.
+  if [ "$EMBEDDED_POSTGRES" = 1 ]; then
+    SQLITE_MIGRATE_PATH="$(sqlite_autodetect_path "${DATA_DIR:-/data}")" || return 1
+    export SQLITE_MIGRATE_PATH
+  fi
   unset _esde_on
 }
 
@@ -373,7 +810,15 @@ bootstrap_ai_venv() {
     return 0
   fi
   _bav_need=false
-  if [ ! -d "$_bav_venv" ]; then
+  # The non-root preflight in entrypoint.sh runs `mkdir -p` with
+  # "$DD/ai/venv" before this function, so a first start on an empty volume
+  # arrives with the directory present and empty. Treat that as a first run:
+  # comparing stamps against an empty directory would report an upgrade.
+  _bav_venv_empty=false
+  if [ -d "$_bav_venv" ] && [ -z "$(ls -A "$_bav_venv" 2>/dev/null)" ]; then
+    _bav_venv_empty=true
+  fi
+  if [ ! -d "$_bav_venv" ] || [ "$_bav_venv_empty" = true ]; then
     _bav_need=true
     echo "First run: bootstrapping AI venv from base image..."
   elif [ -f "$_bav_base/.venv-version" ]; then
@@ -390,14 +835,56 @@ bootstrap_ai_venv() {
   if [ "$_bav_need" = true ]; then
     "$3" || return 1
     if [ -f "$2/installed.json" ]; then
+      _bav_had_bundles="$(python3 - "$2" <<'PY'
+import json
+import os
+import sys
+
+ai_dir = sys.argv[1]
+installed_path = os.path.join(ai_dir, "installed.json")
+pending_path = os.path.join(ai_dir, "pending-reinstall.json")
+tmp_path = f"{pending_path}.tmp"
+
+try:
+    with open(installed_path, "r", encoding="utf-8") as f:
+        installed = json.load(f)
+except Exception:
+    installed = {}
+
+bundles = installed.get("bundles") if isinstance(installed, dict) else None
+if not isinstance(bundles, dict) or not bundles:
+    print("0")
+    raise SystemExit(0)
+
+existing = []
+try:
+    with open(pending_path, "r", encoding="utf-8") as f:
+        pending_data = json.load(f)
+        if isinstance(pending_data, dict) and isinstance(pending_data.get("bundles"), list):
+            existing = [b for b in pending_data["bundles"] if isinstance(b, str) and b]
+except Exception:
+    existing = []
+
+merged = list(dict.fromkeys(existing + [k for k in bundles.keys() if isinstance(k, str) and k]))
+if merged:
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump({"bundles": merged}, f)
+    os.replace(tmp_path, pending_path)
+    print("1")
+else:
+    print("0")
+PY
+)" || return 1
       echo '{"bundles":{}}' > "$2/installed.json" || return 1
-      echo "WARNING: Installed AI feature bundles were reset after base venv upgrade. Reinstall them from the Settings page."
+      if [ "$_bav_had_bundles" = "1" ]; then
+        echo "WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup."
+      fi
     fi
     echo "AI venv ready at $_bav_venv"
   elif [ -d "$_bav_venv" ]; then
     rewrite_venv_paths "$_bav_venv" "$_bav_base" "$_bav_venv" || return 1
   fi
-  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current
+  unset _bav_base _bav_venv _bav_tmp _bav_need _bav_image _bav_current _bav_venv_empty _bav_had_bundles
 }
 
 # wait_for_service <label> <timeout_seconds> <expect> <probe> [args...]

@@ -1,10 +1,6 @@
 import { spawn } from "node:child_process";
-import {
-  engineCrashError,
-  engineCrashSignal,
-  ToolInputError,
-  wrapWithMemoryLimit,
-} from "@snapotter/shared";
+import { ToolInputError } from "@snapotter/shared";
+import { engineCrashError, engineCrashSignal, wrapWithMemoryLimit } from "@snapotter/shared/server";
 import { resolveQpdf } from "./binaries.js";
 
 /**

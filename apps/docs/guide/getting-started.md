@@ -20,7 +20,7 @@ Then open [http://localhost:1349](http://localhost:1349) and sign in with `admin
 
 Now open a tool. Pick one from the sidebar, or go straight to [Resize](http://localhost:1349/image/resize), drop in an image, and download the result.
 
-That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off automatically as soon as you set `DATABASE_URL`. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
+That's the whole install. This single container runs everything it needs: with no [`DATABASE_URL`](/guide/configuration#env-database-url) set, it starts its own PostgreSQL and Redis on the loopback interface (embedded mode) and keeps all data in the `SnapOtter-data` volume. It's the fastest way to try SnapOtter or self-host on a homelab. Embedded mode runs as root (the default) and turns off per service as you set `DATABASE_URL` or `REDIS_URL`, so a managed PostgreSQL can sit outside while Redis stays here. For production, use the [Docker Compose stack](#docker-compose), which keeps PostgreSQL and Redis in their own containers.
 
 Job results are not kept in the data volume, so they disappear when the container is replaced (an image upgrade, for example) and their download links stop working. [Keeping job output](/guide/deployment#keeping-job-output) in the Deployment guide shows how to keep them.
 
@@ -91,7 +91,7 @@ Use the production file maintained and tested with each release instead of copyi
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -106,7 +106,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Open [http://localhost:1349](http://localhost:1349) and sign in with `admin` / `admin`.
 
-The canonical [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) includes all four runtime volumes, health checks, resource limits, durable Redis configuration, pinned database/cache images, and the current container hardening. Change the default admin password immediately after first login. For a reproducible deployment, pin the SnapOtter application image to the release tag or digest you verified instead of following `latest`.
+The canonical [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) includes all four runtime volumes, health checks, resource limits, durable Redis configuration, pinned database/cache images, and the current container hardening. Change the default admin password immediately after first login. For a reproducible deployment, pin the SnapOtter application image to the release tag or digest you verified instead of following `latest`.
 
 See [Configuration](/guide/configuration) for all environment variables and [Security & Hardening](/guide/security) for secrets, network policy, and backup guidance.
 
@@ -139,11 +139,11 @@ pnpm dev
 
 | Modality | Count | Example Tools |
 |----------|-------|---------------|
-| **Image** | 114 | Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets |
-| **Video** | 63 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
-| **Audio** | 57 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF / Document** | 37 | Merge, Split, Compress, OCR, Watermark, Redact, Word to PDF, Excel to PDF, Rotate, Protect, Repair |
-| **Files** | 32 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, format presets |
+| **Image** | 122 | Resize, Crop, Scan Document, Extract Photos, Compress, Signature for Forms, Convert, Remove Background, Upscale, OCR, Annotate, Watermark, Collage, Colorize, GIF Tools, format presets |
+| **Video** | 64 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
+| **Audio** | 58 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
+| **PDF & Documents** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Fill Forms, Rotate, Protect, Repair |
+| **Other files** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel to SQL, Word to PDF, Excel to PDF, format presets |
 
 ### Pipelines {#pipelines}
 
@@ -185,6 +185,14 @@ Enable multiple users with role-based access control:
 Create teams under **Settings → Teams** to group users.
 
 Set [`AUTH_ENABLED=true`](/guide/configuration#env-auth-enabled) (or `false` for single-user/self-use without login).
+
+### Languages {#languages}
+
+The interface is available in 21 languages, including right-to-left support for Arabic. Each user picks a language in Settings, from the globe selector in the footer, or on the login page. Admins set the instance-wide default under Settings → System. The Translation guide lists every supported language.
+
+### Platforms {#platforms}
+
+The app image runs natively on x86-64 and arm64: Intel and AMD servers, Apple Silicon Macs, and 64-bit ARM hosts. 32-bit ARM (armv7) is not supported. Check the hardware requirements in the Deployment guide before you pick a machine.
 
 ## Use It From Your Phone {#use-it-from-your-phone}
 

@@ -68,6 +68,8 @@ export interface CategoryInfo {
 }
 
 export interface SocialMediaPreset {
+  /** Stable id the resize API accepts as `preset`. */
+  id: string;
   platform: string;
   name: string;
   width: number;

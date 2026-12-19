@@ -137,6 +137,6 @@ describe("download endpoint (object storage + Range)", () => {
     });
     expect(res.statusCode).toBe(416);
     expect(res.headers["content-disposition"]).toBeUndefined();
-    expect(JSON.parse(res.body)).toEqual({ error: "Range not satisfiable" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "Range not satisfiable" });
   });
 });

@@ -619,6 +619,73 @@ describe("pdfcpuNup", () => {
     expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "/out.pdf", "4", "/in.pdf"]);
   });
 
+  it("passes border:off in the description when borders are disabled", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { border: false }),
+    );
+    expect(h.lastArgs()).toEqual([
+      "-c",
+      "disable",
+      "nup",
+      "border:off",
+      "/out.pdf",
+      "4",
+      "/in.pdf",
+    ]);
+  });
+
+  it("passes border:on in the description when borders are enabled", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { border: true }),
+    );
+    expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "border:on", "/out.pdf", "4", "/in.pdf"]);
+  });
+
+  it("passes a chosen margin in the description before the out file", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { margin: 10 }),
+    );
+    expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "margin:10", "/out.pdf", "4", "/in.pdf"]);
+  });
+
+  it("omits the description when margin is 0 so the default stays put", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { margin: 0 }),
+    );
+    expect(h.lastArgs()).toEqual(["-c", "disable", "nup", "/out.pdf", "4", "/in.pdf"]);
+  });
+
+  it("joins border and margin into one description argument", async () => {
+    h.nextClose({ code: 0 });
+    await import("../src/pdfcpu.js").then((m) =>
+      m.pdfcpuNup("/in.pdf", 4, "/out.pdf", { border: false, margin: 10 }),
+    );
+    expect(h.lastArgs()).toEqual([
+      "-c",
+      "disable",
+      "nup",
+      "border:off, margin:10",
+      "/out.pdf",
+      "4",
+      "/in.pdf",
+    ]);
+  });
+
+  it("rejects a margin outside 0-72 points before spawning", async () => {
+    const mod = await import("../src/pdfcpu.js");
+    await expect(mod.pdfcpuNup("/in.pdf", 4, "/out.pdf", { margin: 73 })).rejects.toThrow(
+      "N-up margin must be 0-72 points",
+    );
+    await expect(mod.pdfcpuNup("/in.pdf", 4, "/out.pdf", { margin: -1 })).rejects.toThrow(
+      "N-up margin must be 0-72 points",
+    );
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
   it("accepts each valid n-up value", async () => {
     for (const n of [2, 3, 4, 8, 9, 12, 16] as const) {
       h.nextClose({ code: 0 });

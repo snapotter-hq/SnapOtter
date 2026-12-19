@@ -30,7 +30,7 @@ test.describe("Format upload and resize processing", () => {
     test(`${label} uploads and resizes`, async ({ loggedInPage: page }) => {
       await page.goto("/image/resize");
       await uploadFixture(page, fixtureFormat(fileName));
-      await page.locator("input[placeholder='Auto']").first().fill("25");
+      await page.locator("#resize-width").fill("25");
       await page.getByRole("button", { name: "Resize" }).click();
       await waitForProcessing(page);
       await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({
@@ -41,7 +41,7 @@ test.describe("Format upload and resize processing", () => {
   test("HEIC uploads and resizes", async ({ loggedInPage: page }) => {
     await page.goto("/image/resize");
     await uploadFixture(page, fixtureImage("test-200x150.heic"));
-    await page.locator("input[placeholder='Auto']").first().fill("25");
+    await page.locator("#resize-width").fill("25");
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
     await expect(page.getByRole("link", { name: /download/i }).first()).toBeVisible({

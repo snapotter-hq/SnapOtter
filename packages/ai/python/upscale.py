@@ -5,6 +5,8 @@ import json
 import os
 import types
 
+from venv_state import broken_install_remedy
+
 # basicsr imports torchvision.transforms.functional_tensor which was removed
 # in torchvision >= 0.17. This shim must exist before basicsr is imported.
 try:
@@ -108,8 +110,8 @@ def realesrgan_failure_message(error: BaseException) -> str:
         if missing
         else (
             "The upscale-enhance libraries are present but did not load, which usually "
-            "means a partial or conflicting install. Reinstall it from Settings > AI "
-            "Features, or use Reset AI Environment if that does not help"
+            "means a partial or conflicting install. "
+            + broken_install_remedy("Reinstall it from Settings > AI Features")
         )
     )
     return f"Real-ESRGAN is not available: {detail}. {remedy}, or use model=lanczos for basic upscaling."
@@ -243,6 +245,9 @@ def main():
 
                     use_gpu = torch_gpu_available()
                     device = torch.device("cuda" if use_gpu else "cpu")
+                    from gpu import record_execution_device
+
+                    record_execution_device("cuda" if use_gpu else "cpu")
 
                     # RealESRGAN_x4plus is a 4x model internally
                     ai_model = RRDBNet(

@@ -1,8 +1,9 @@
 ---
 description: "Konversi gambar antar format termasuk format modern seperti AVIF, JXL, dan HEIC."
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: c8ad4d0044bd
+i18n_output_hash: fe954ef83fce
+i18n_hash_version: 2
 ---
 
 # Konversi Gambar {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## Catatan {#notes}
 
 - Ekstensi nama file output diperbarui otomatis agar sesuai dengan format target.
+- GIF atau WebP animasi mempertahankan setiap frame jika targetnya GIF, WebP, atau AVIF. AVIF animasi dienkode dengan FFmpeg. Target lain hanya mendapat frame pertama.
+- TIFF multi-halaman mempertahankan setiap halaman jika targetnya TIFF.
 - Input SVG dirasterisasi pada 300 DPI sebelum konversi.
 - Konversi PSD memerlukan ImageMagick terpasang di server.
 - BMP, EPS, ICO, JP2, JXL, PPM, QOI, dan TGA menggunakan encoder CLI khusus dan melewati pemrosesan Sharp.

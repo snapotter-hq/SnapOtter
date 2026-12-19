@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { env } from "../../../../apps/api/src/config.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -8,14 +9,19 @@ import {
 
 let testApp: TestApp;
 let adminToken: string;
+const originalUploadLimit = env.MAX_UPLOAD_SIZE_MB;
 
 beforeAll(async () => {
+  // The harness caps the request body at 10 MB; the cap tests send larger
+  // conversion inputs, so give the Fastify instance room for them.
+  env.MAX_UPLOAD_SIZE_MB = 100;
   testApp = await buildTestApp();
   adminToken = await loginAsAdmin(testApp.app);
 });
 
 afterAll(async () => {
   await testApp.cleanup();
+  env.MAX_UPLOAD_SIZE_MB = originalUploadLimit;
 });
 
 async function runTool(filename: string, content: Buffer, settings: Record<string, unknown> = {}) {
@@ -129,4 +135,36 @@ describe("xml-to-csv (pure JS, no skipIf)", () => {
     expect(res.statusCode).toBe(400);
     expect(JSON.parse(res.body).error).toMatch(/^XML parse failed: Expected closing tag 'a'/);
   }, 30_000);
+});
+
+describe("xml-to-csv input cap (#4382)", () => {
+  const originalLimit = env.MAX_CONVERSION_INPUT_SIZE_MB;
+
+  afterEach(() => {
+    env.MAX_CONVERSION_INPUT_SIZE_MB = originalLimit;
+  });
+
+  it("refuses input over the configured limit and names it", async () => {
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 1;
+    const res = await runTool("big.xml", Buffer.alloc(1024 * 1024 + 1));
+    expect(res.statusCode).toBe(400);
+    const parsed = JSON.parse(res.body);
+    expect(parsed.error).toContain("1 MB limit");
+    expect(parsed.error).toContain("MAX_CONVERSION_INPUT_SIZE_MB");
+  }, 30_000);
+
+  it("honors a raised limit and treats 0 as unlimited", async () => {
+    const padding = "a".repeat(11 * 1024 * 1024);
+    const big = Buffer.from(
+      `<?xml version="1.0"?><items><!-- ${padding} --><item><name>Ada</name></item><item><name>Grace</name></item></items>`,
+    );
+
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 12;
+    const raised = await runTool("big.xml", big);
+    expect(raised.statusCode).toBe(200);
+
+    env.MAX_CONVERSION_INPUT_SIZE_MB = 0;
+    const unlimited = await runTool("big.xml", big);
+    expect(unlimited.statusCode).toBe(200);
+  }, 60_000);
 });

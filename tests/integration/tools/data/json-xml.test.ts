@@ -140,6 +140,18 @@ describe("json-xml (pure JS, no skipIf)", () => {
     30_000,
   );
 
+  // Sentry NODE-9Y: fast-xml-parser refuses external entities (its XXE guard)
+  // by throwing a plain Error that read as our bug. The file is what can't be
+  // parsed, so it belongs in the same 4xx class as invalid JSON (#4204).
+  it("rejects XML with a DOCTYPE external entity as a 400 input error", async () => {
+    const xxe = Buffer.from('<!DOCTYPE a [<!ENTITY x SYSTEM "file:///etc/hostname">]><a>&x;</a>');
+    const res = await runTool("xxe.xml", xxe, { pretty: true });
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(
+      "XML parse failed: External entities are not supported",
+    );
+  }, 30_000);
+
   // #4379: fast-xml-parser is lenient, so an unclosed root used to come back
   // as a 200 with whatever it had read so far.
   it("rejects XML with an unclosed root instead of returning partial JSON", async () => {

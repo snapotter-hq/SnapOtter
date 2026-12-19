@@ -1,6 +1,9 @@
+import { TOOL_SETTING_LIMITS } from "@snapotter/shared";
 import { useEffect, useRef, useState } from "react";
+import { NumberSlider } from "@/components/common/number-slider";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -61,23 +64,15 @@ export function WatermarkTextControls({
         />
       </div>
 
-      <div>
-        <div className="flex justify-between items-center">
-          <label htmlFor="watermark-text-font-size" className="text-xs text-muted-foreground">
-            {t.toolSettings["watermark-text"].fontSize}
-          </label>
-          <span className="text-xs font-mono text-foreground">{fontSize}px</span>
-        </div>
-        <input
-          id="watermark-text-font-size"
-          type="range"
-          min={8}
-          max={200}
-          value={fontSize}
-          onChange={(e) => setFontSize(Number(e.target.value))}
-          className="w-full mt-1"
-        />
-      </div>
+      <NumberSlider
+        id="watermark-text-font-size"
+        label={t.toolSettings["watermark-text"].fontSize}
+        value={fontSize}
+        onChange={setFontSize}
+        min={8}
+        max={TOOL_SETTING_LIMITS["watermark-text"].fontSize}
+        unit="px"
+      />
 
       <div className="flex gap-2">
         <div className="flex-1">
@@ -167,6 +162,8 @@ export function WatermarkTextSettings() {
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
 
+  const { applyKey } = useToolPresetBridge("watermark-text", settings, setSettings);
+
   const handleProcess = () => {
     if (files.length > 1) {
       processAllFiles(files, settings);
@@ -179,7 +176,7 @@ export function WatermarkTextSettings() {
 
   return (
     <div className="space-y-4">
-      <WatermarkTextControls onChange={setSettings} />
+      <WatermarkTextControls key={applyKey} settings={settings} onChange={setSettings} />
 
       {error && <p className="text-xs text-destructive-ink">{error}</p>}
 

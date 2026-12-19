@@ -4,32 +4,57 @@ set -euo pipefail
 # ──────────────────────────────────────────────────────────────────────────────
 # build-bundle.sh -- Build a pre-built AI bundle tar.gz inside the Docker image
 #
-# Usage: build-bundle.sh <bundleId> <arch> <outputDir>
+# Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]
 #
 #   bundleId  - One of the bundle IDs in feature-manifest.json
 #   arch      - Architecture variant: amd64-gpu or arm64-cpu
 #   outputDir - Directory for the output .tar.gz and .sha256 files
+#   revision  - Published revision. 1 (the default) writes the unsuffixed name;
+#               N >= 2 writes <bundleId>-<arch>-rN.tar.gz, matching the name
+#               feature-manifest.json publishes. Legacy v2 bundles only; the
+#               OCR runtime is not one. See docker/BUNDLES.md.
 #
 # Runs as root inside the SnapOtter Docker container. The venv at /opt/venv
 # must be activated. Produces:
-#   <outputDir>/<bundleId>-<arch>.tar.gz
-#   <outputDir>/<bundleId>-<arch>.tar.gz.sha256
+#   <outputDir>/<archive name>          (see docker/bundle-archive-name.sh)
+#   <outputDir>/<archive name>.sha256
 # ──────────────────────────────────────────────────────────────────────────────
 
-export BUNDLE_ID="${1:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
-export ARCH="${2:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
-OUTPUT_DIR="${3:?Usage: build-bundle.sh <bundleId> <arch> <outputDir>}"
+export BUNDLE_ID="${1:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+export ARCH="${2:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+OUTPUT_DIR="${3:?Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]}"
+shift 3
+
+REVISION=1
+while [[ $# -gt 0 ]]; do
+  case "${1}" in
+    --revision)
+      REVISION="${2:?--revision needs a value}"
+      shift 2
+      ;;
+    *)
+      echo "ERROR: unknown argument: ${1}" >&2
+      echo "Usage: build-bundle.sh <bundleId> <arch> <outputDir> [--revision N]" >&2
+      exit 2
+      ;;
+  esac
+done
+
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 # OCR uses the v3 complete-runtime format. Keep legacy aliases at this boundary
 # until every release caller has moved to explicit capability target names.
 if [[ "${BUNDLE_ID}" == "ocr" ]]; then
+  if [[ "${REVISION}" != "1" ]]; then
+    echo "ERROR: --revision is for legacy v2 bundles; the OCR runtime uses its own v3 naming" >&2
+    exit 2
+  fi
   case "${ARCH}" in
     amd64-gpu | amd64-cpu | linux-amd64-cpu-py312)
       OCR_TARGET="linux-amd64-cpu-py312"
       ;;
-    arm64-cpu | linux-arm64-cpu-py311)
-      OCR_TARGET="linux-arm64-cpu-py311"
+    arm64-cpu | linux-arm64-cpu-py312)
+      OCR_TARGET="linux-arm64-cpu-py312"
       ;;
     *)
       echo "ERROR: Unsupported OCR runtime target alias: ${ARCH}" >&2
@@ -43,6 +68,11 @@ if [[ "${BUNDLE_ID}" == "ocr" ]]; then
   fi
   exec "${OCR_BUILDER}" "${OCR_TARGET}" "${OUTPUT_DIR}"
 fi
+
+# shellcheck source=docker/bundle-archive-name.sh
+source "${SCRIPT_DIR}/bundle-archive-name.sh"
+ARCHIVE_NAME="$(bundle_archive_name "${BUNDLE_ID}" "${ARCH}" "${REVISION}")" || exit 2
+echo "Archive: ${ARCHIVE_NAME} (revision ${REVISION})"
 
 SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}"
 if [[ ! "${SOURCE_DATE_EPOCH}" =~ ^[0-9]+$ ]]; then
@@ -296,15 +326,34 @@ PYONNX
 
 # ── Step 4.7: OpenCV flavor hygiene ──────────────────────────────────────
 # mediapipe pulls opencv-contrib-python, while basePackages (/opt/venv) uses
-# opencv-python-headless==4.10.0.84. Step 4 re-pinned opencv-python-headless
-# over cv2/, but left opencv_contrib_python-*.dist-info and
-# opencv_contrib_python.libs behind; Step 6 (comm -13 against base-packages.txt)
-# then shipped those orphan dirs without cv2/ (#1248). Clean cv2/ and all
-# non-base opencv dirs, then reinstall the base opencv-python-headless==4.10.0.84
-# so the bundle delta carries no partial OpenCV files.
+# opencv-python-headless. Step 4 re-pinned opencv-python-headless over cv2/,
+# but left opencv_contrib_python-*.dist-info and opencv_contrib_python.libs
+# behind; Step 6 (comm -13 against base-packages.txt) then shipped those orphan
+# dirs without cv2/ (#1248). Clean cv2/ and all non-base opencv dirs, then
+# reinstall the version of opencv-python-headless that basePackages pins, so the
+# bundle delta carries no partial OpenCV files and matches the base venv.
 echo "=== Reconciling OpenCV flavor ==="
 python3 << 'PYOPENCV'
-import os, shlex, shutil, site, subprocess, sys
+import json, os, shlex, shutil, site, subprocess, sys
+
+OPENCV_PACKAGE = "opencv-python-headless=="
+MANIFEST = "/app/docker/feature-manifest.json"
+with open(MANIFEST) as f:
+    base_packages = json.load(f).get("basePackages", [])
+
+# Step 4.7 does not share variables with the other embedded Python blocks, so
+# it reads the manifest itself. A missing or ambiguous pin must fail the build
+# instead of falling back to a version the base venv no longer ships.
+matches = [p for p in base_packages if p.startswith(OPENCV_PACKAGE)]
+if len(matches) != 1 or not matches[0][len(OPENCV_PACKAGE):]:
+    found = ", ".join(matches) if matches else "none"
+    print(
+        f"ERROR: {MANIFEST} basePackages must pin exactly one "
+        f"{OPENCV_PACKAGE} entry, found: {found}",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+version = matches[0][len(OPENCV_PACKAGE):]
 
 for site_packages in site.getsitepackages():
     if not os.path.isdir(site_packages):
@@ -329,7 +378,6 @@ for site_packages in site.getsitepackages():
     for name in cv_variants + extra_libs:
         shutil.rmtree(os.path.join(site_packages, name), ignore_errors=True)
 
-    version = "4.10.0.84"
     cmd = (f"{sys.executable} -m pip install --no-cache-dir --force-reinstall "
            f"--no-deps opencv-python-headless=={version}")
     print(f"  > {cmd}", flush=True)
@@ -590,7 +638,6 @@ PYBUNDLE
 
 # ── Step 9: Create archive ────────────────────────────────────────────────
 echo "=== Creating archive ==="
-ARCHIVE_NAME="${BUNDLE_ID}-${ARCH}.tar.gz"
 ARCHIVE_PATH="${OUTPUT_DIR}/${ARCHIVE_NAME}"
 
 find "${BUILD_DIR}" -mindepth 1 -printf '%P\0' \

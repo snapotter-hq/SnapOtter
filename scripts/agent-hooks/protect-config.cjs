@@ -15,7 +15,7 @@ const {
 const { isSecretPath } = require("./env-secret-guard.cjs");
 
 const protectedPatterns = [
-  /(^|\/)biome\.json$/,
+  /(^|\/)biome\.jsonc?$/,
   /(^|\/)\.eslintrc/,
   /(^|\/)eslint\.config/,
   /(^|\/)\.prettierrc/,

@@ -1,9 +1,10 @@
 ---
 description: "Installera SnapOtter med Docker med ett enda kommando, logga in och öppna ditt första verktyg. Omfattar GPU-acceleration, små maskiner, Docker Compose och bygge från källkod."
-i18n_source_hash: c3c096b45015
-i18n_provenance: machine
-i18n_output_hash: 8bff0a601d5a
+i18n_source_hash: d21479c8962e
+i18n_provenance: human
+i18n_output_hash: aaf07db6b887
 i18n_hash_version: 2
+i18n_stale: true
 ---
 
 # Kom igång {#getting-started}
@@ -24,7 +25,7 @@ docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/sn
 
 Öppna nu ett verktyg. Välj ett i sidofältet, eller gå direkt till [Ändra storlek](http://localhost:1349/image/resize), släpp in en bild och ladda ner resultatet.
 
-Det är hela installationen. Den här enda containern kör allt den behöver: utan [`DATABASE_URL`](/sv/guide/configuration#env-database-url) startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av automatiskt så snart du anger `DATABASE_URL`. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
+Det är hela installationen. Den här enda containern kör allt den behöver: utan [`DATABASE_URL`](/sv/guide/configuration#env-database-url) startar den sin egen PostgreSQL och Redis på loopback-gränssnittet (inbäddat läge) och lagrar all data i volymen `SnapOtter-data`. Det är det snabbaste sättet att testa SnapOtter eller drifta det själv på ett hemmalabb. Inbäddat läge körs som root (standard) och stängs av per tjänst så snart du anger `DATABASE_URL` eller `REDIS_URL`, så en hanterad PostgreSQL kan ligga utanför medan Redis stannar här. I produktion använder du [Docker Compose-stacken](#docker-compose), som håller PostgreSQL och Redis i egna containrar.
 
 Jobbresultat sparas inte i datavolymen, så de försvinner när containern byts ut (vid en avbildsuppgradering, till exempel) och deras nedladdningslänkar slutar fungera. [Behålla jobbresultat](/sv/guide/deployment#keeping-job-output) i driftsättningsguiden visar hur du behåller dem.
 
@@ -95,7 +96,7 @@ Använd produktionsfilen som underhålls och testas för varje utgåva i ställe
 ```bash
 install -d -m 700 snapotter && cd snapotter
 curl --proto '=https' --tlsv1.2 -fsSLo docker-compose.yml \
-  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.3.0/docker/docker-compose.yml
+  https://raw.githubusercontent.com/snapotter-hq/SnapOtter/v2.4.0/docker/docker-compose.yml
 
 # Keep generated service credentials out of shell history and world-readable files.
 umask 077
@@ -110,7 +111,7 @@ docker compose -f docker-compose.yml up -d --no-build
 
 Öppna [http://localhost:1349](http://localhost:1349) och logga in med `admin` / `admin`.
 
-Den kanoniska [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) omfattar alla fyra körtidsvolymer, hälsokontroller, resursgränser, beständig Redis-konfiguration, låsta databas- och cache-avbilder samt den aktuella containerhärdningen. Byt standardlösenordet för administratören direkt efter första inloggningen. För en reproducerbar driftsättning, lås SnapOtter-appavbilden till den utgåvetagg eller det digest du har verifierat i stället för att följa `latest`.
+Den kanoniska [`docker/docker-compose.yml`](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) omfattar alla fyra körtidsvolymer, hälsokontroller, resursgränser, beständig Redis-konfiguration, låsta databas- och cache-avbilder samt den aktuella containerhärdningen. Byt standardlösenordet för administratören direkt efter första inloggningen. För en reproducerbar driftsättning, lås SnapOtter-appavbilden till den utgåvetagg eller det digest du har verifierat i stället för att följa `latest`.
 
 Se [Konfiguration](/sv/guide/configuration) för alla miljövariabler och [Säkerhet och härdning](/sv/guide/security) för hemligheter, nätverkspolicy och vägledning om säkerhetskopiering.
 
@@ -143,11 +144,11 @@ pnpm dev
 
 | Modalitet | Antal | Exempelverktyg |
 |----------|-------|---------------|
-| **Bild** | 114 | Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar |
-| **Video** | 63 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
-| **Ljud** | 57 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
-| **PDF / Dokument** | 37 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Word till PDF, Excel till PDF, Rotera, Skydda, Reparera |
-| **Filer** | 32 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, formatförinställningar |
+| **Bild** | 122 | Extrahera foton, Ändra storlek, Beskär, Komprimera, Konvertera, Ta bort bakgrund, Skala upp, OCR, Vattenstämpel, Collage, Färglägg, GIF-verktyg, formatförinställningar, Annotera bild |
+| **Video** | 64 | Klipp, Beskär, Komprimera, Konvertera, Slå ihop, Extrahera ljud, Automatiska undertexter, Video till GIF, Ändra storlek, Stabilisera, formatförinställningar |
+| **Ljud** | 58 | Klipp, Slå ihop, Konvertera, Normalisera, Brusreducering, Transkribera, Tonhöjdsförskjutning, Tona, Ringsignalsskapare, formatförinställningar |
+| **PDF och dokument** | 41 | Slå ihop, Dela, Komprimera, OCR, Vattenstämpel, Maskera, Rotera, Skydda, Reparera |
+| **Övriga filer** | 35 | CSV till JSON, JSON till XML, Slå ihop CSV, Dela CSV, Skapa ZIP, Extrahera ZIP, Diagramskapare, YAML/JSON, Konvertera typsnitt, Proportionskalkylator, Base64, CSV / Excel till SQL, Word till PDF, Excel till PDF, formatförinställningar |
 
 ### Pipelines {#pipelines}
 
@@ -189,6 +190,14 @@ Aktivera flera användare med rollbaserad åtkomstkontroll:
 Skapa team under **Settings → Teams** för att gruppera användare.
 
 Ange [`AUTH_ENABLED=true`](/sv/guide/configuration#env-auth-enabled) (eller `false` för en enskild användare/eget bruk utan inloggning).
+
+### Språk {#languages}
+
+Gränssnittet finns på 21 språk, inklusive stöd för höger till vänster för arabiska. Varje användare väljer språk i inställningarna, via globväljaren i sidfoten eller på inloggningssidan. Administratörer anger standarden för hela instansen under Inställningar → System. Översättningsguiden listar alla språk som stöds.
+
+### Plattformar {#platforms}
+
+App-avbildningen körs nativt på x86-64 och arm64: Intel- och AMD-servrar, Apple Silicon-Macar och 64-bitars ARM-värdar. 32-bitars ARM (armv7) stöds inte. Kontrollera maskinvarukraven i distributionsguiden innan du väljer maskin.
 
 ## Använd det från mobilen {#use-it-from-your-phone}
 

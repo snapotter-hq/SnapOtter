@@ -157,11 +157,10 @@ describe("resolveEncoder falls back when the binary lacks the encoder (#1054)", 
 
 /**
  * The seam tests above pin the logic; this one pins reality. It runs only
- * where ffmpeg exists (CI integration shards have no ffmpeg), and asserts the
- * property that actually matters: whatever resolveEncoder hands back, this
- * ffmpeg lists it. On a build leaner than the shipped one a target may throw
- * instead, naming its missing encoder (#1092); it must never return a name
- * ffmpeg will reject.
+ * where ffmpeg exists, and asserts the property that actually matters:
+ * whatever resolveEncoder hands back, this ffmpeg lists it. On a build leaner
+ * than the shipped one a target may throw instead, naming its missing encoder
+ * (#1092); it must never return a name ffmpeg will reject.
  */
 describe.runIf(ffmpegAvailable())("resolveEncoder against the real ffmpeg binary", () => {
   const TARGETS: EncoderTarget[] = [

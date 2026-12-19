@@ -209,10 +209,15 @@ describe("Resize panel dimension cap (#2186)", () => {
     const width = screen.getByLabelText(resizeCopy.widthPx) as HTMLInputElement;
     fireEvent.change(width, { target: { value: "20000" } });
 
-    // Presets send the leftover width/height, so the block has to stay explained.
+    // Presets send their own id, so the leftover width is not in the payload
+    // and must not keep flagging the form. Submit stays disabled until a
+    // preset is picked.
     fireEvent.click(screen.getByRole("button", { name: resizeCopy.presets }));
-    expect(screen.getByText(resizeMessage)).toBeInTheDocument();
+    expect(screen.queryByText(resizeMessage)).not.toBeInTheDocument();
     expect(screen.getByTestId("resize-submit")).toBeDisabled();
+
+    fireEvent.click(screen.getAllByRole("button", { name: /1080 x 1080/ })[0]);
+    expect(screen.getByTestId("resize-submit")).toBeEnabled();
 
     // Scale drops the dimensions from the payload, so the old value is moot.
     fireEvent.click(screen.getByRole("button", { name: resizeCopy.scale }));

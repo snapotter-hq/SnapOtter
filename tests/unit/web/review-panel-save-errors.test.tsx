@@ -11,6 +11,10 @@ const analyticsMock = vi.hoisted(() => ({
   captureHandledError: vi.fn(() => Promise.resolve(null)),
 }));
 
+vi.mock("@/hooks/use-auth", () => ({
+  useAuth: () => ({ libraryEnabled: true }),
+}));
+
 vi.mock("@/lib/analytics", () => analyticsMock);
 
 vi.mock("@/components/feedback/tool-feedback-prompt", () => ({
@@ -154,7 +158,7 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
     renderPanel();
     await clickSave();
 
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
     expect(useFileStore.getState().entries[0].claimed).toBe(false);
     expect(consoleError).toHaveBeenCalledWith("Save to Files failed", networkError);
     expect(analyticsMock.captureHandledError).not.toHaveBeenCalled();
@@ -170,7 +174,7 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
     renderPanel();
     await clickSave();
 
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
     expect(reportedError().cause).toBe(bug);
   });
 
@@ -186,7 +190,7 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
     renderPanel();
     await clickSave();
 
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
     expect(useFileStore.getState().entries[0].claimed).toBe(false);
     expect(consoleError).toHaveBeenCalled();
     expect(analyticsMock.captureHandledError).not.toHaveBeenCalled();
@@ -208,7 +212,7 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
 
     expect(uploadCalls(fetchMock)).toHaveLength(1);
     expect(screen.queryByText("Saved to Files")).toBeNull();
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
     expect(useFileStore.getState().entries[0].claimed).toBe(false);
     expect(savedEvents()).toHaveLength(0);
     expect(consoleError).toHaveBeenCalled();
@@ -243,13 +247,13 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
 
     renderPanel();
     await clickSave();
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
 
     await act(async () => {
       vi.advanceTimersByTime(3000);
     });
 
-    expect(screen.queryByText("An error occurred")).toBeNull();
+    expect(screen.queryByText(en.common.error)).toBeNull();
     const button = screen.getByRole("button", { name: /save to files/i }) as HTMLButtonElement;
     expect(button.disabled).toBe(false);
   });
@@ -276,7 +280,7 @@ describe("ReviewPanel Save to Files failures (#1286)", () => {
 
     renderPanel();
     await clickSave();
-    expect(screen.getByText("An error occurred")).toBeTruthy();
+    expect(screen.getByText(en.common.error)).toBeTruthy();
 
     await act(async () => {
       vi.advanceTimersByTime(1000);

@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Loader2, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { ResultDownloadLink } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useSettleOnUnmount } from "@/hooks/use-settle-on-unmount";
 import { track } from "@/lib/analytics";
@@ -58,6 +59,15 @@ export function ComposeSettings() {
   const [y, setY] = useState(0);
   const [opacity, setOpacity] = useState(100);
   const [blendMode, setBlendMode] = useState("over");
+
+  const presetSettings = useMemo(() => ({ x, y, opacity, blendMode }), [x, y, opacity, blendMode]);
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (next.x != null) setX(Number(next.x));
+    if (next.y != null) setY(Number(next.y));
+    if (next.opacity != null) setOpacity(Number(next.opacity));
+    if (typeof next.blendMode === "string") setBlendMode(next.blendMode);
+  }, []);
+  useToolPresetBridge("compose", presetSettings, applyPreset);
   const [resultsByEntry, setResultsByEntry] = useState<Record<string, ComposeEntryResult>>({});
   const overlayInputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);

@@ -1,5 +1,11 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  DRIFT_LIMIT,
+  fallbackIsStale,
   formatCompact,
   formatPulls,
   parseGhcrDownloads,
@@ -106,6 +112,7 @@ describe("stat fetchers when upstream is unavailable", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it("falls back and warns when the fetch throws", async () => {
@@ -242,12 +249,14 @@ describe("GHCR downloads when the package page changes shape", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   // The whole risk of parsing HTML is that GitHub restyles the page and the
-  // number quietly vanishes. That must degrade to the constant and say so,
-  // never zero out the GHCR half of the headline figure.
-  it("falls back to the constant and warns when the label is gone", async () => {
+  // number quietly vanishes. The page still falls back to the constant, but
+  // the problem is recorded as an error so scripts/build.mjs fails the deploy
+  // instead of shipping the frozen figure (#1113).
+  it("falls back to the constant, warns, and records a broken contract when the label is gone", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
@@ -257,11 +266,15 @@ describe("GHCR downloads when the package page changes shape", () => {
       ),
     );
 
-    const { total } = await (await freshStats()).getImagePulls();
+    const stats = await freshStats();
+    const { total } = await stats.getImagePulls();
 
     expect(total).toBeGreaterThan(500_000);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls.flat().join(" ")).toContain("GHCR");
+    expect(stats.getStatsProblems()).toEqual([
+      expect.objectContaining({ source: "GHCR downloads", severity: "error" }),
+    ]);
   });
 
   it("keeps the Docker Hub half live when only the GHCR page is down", async () => {
@@ -276,5 +289,144 @@ describe("GHCR downloads when the package page changes shape", () => {
 
     // 500,000 live from Docker Hub, plus whatever the GHCR constant is.
     expect(total).toBeGreaterThan(500_000);
+  });
+});
+
+// A transient failure and a broken contract both fall back to the constant,
+// but they mean different things and scripts/build.mjs treats them differently:
+// an outage is a warning that heals on the next rebuild, a 200 without the
+// figure is an error that fails the deploy. That split is the whole fix.
+describe("stat failure severity", () => {
+  let warn: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("treats an unreachable or erroring source as a warning", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}), text: async () => "" })),
+    );
+
+    const stats = await freshStats();
+    await stats.getStarCount();
+    await stats.getImagePulls();
+
+    const problems = stats.getStatsProblems();
+    expect(problems).toHaveLength(3);
+    expect(problems.every((problem) => problem.severity === "warning")).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(3);
+  });
+
+  it("treats a 200 without the expected figure as a broken contract", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}), text: async () => "" })),
+    );
+
+    const stats = await freshStats();
+    await stats.getStarCount();
+    await stats.getImagePulls();
+
+    const problems = stats.getStatsProblems();
+    expect(problems).toHaveLength(3);
+    expect(problems.every((problem) => problem.severity === "error")).toBe(true);
+  });
+
+  it("treats a 200 that is not JSON as a broken contract", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new SyntaxError("Unexpected token <");
+        },
+        text: async () => "<html>challenge page</html>",
+      })),
+    );
+
+    const stats = await freshStats();
+    await stats.getStarCount();
+    await stats.getImagePulls();
+
+    const problems = stats.getStatsProblems();
+    expect(problems).toHaveLength(3);
+    expect(problems.every((problem) => problem.severity === "error")).toBe(true);
+  });
+
+  // The build wrapper reads this file, so a broken contract has to survive the
+  // process boundary. Without it the build sees no evidence and exits 0.
+  it("writes the report when STATS_REPORT_PATH is set", async () => {
+    const reportPath = join(tmpdir(), `landing-stats-${randomUUID()}.json`);
+    vi.stubEnv("STATS_REPORT_PATH", reportPath);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        isGhcrPage(url)
+          ? { ok: true, status: 200, text: async () => "<html>redesigned</html>" }
+          : okResponse(url),
+      ),
+    );
+
+    const stats = await freshStats();
+    await stats.getImagePulls();
+
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    expect(report.problems).toEqual([
+      expect.objectContaining({ source: "GHCR downloads", severity: "error" }),
+    ]);
+    rmSync(reportPath, { force: true });
+  });
+
+  it("stays quiet and writes no report when every source is live", async () => {
+    const reportPath = join(tmpdir(), `landing-stats-${randomUUID()}.json`);
+    vi.stubEnv("STATS_REPORT_PATH", reportPath);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => okResponse(url)),
+    );
+
+    const stats = await freshStats();
+    await stats.getImagePulls();
+
+    expect(stats.getStatsProblems()).toHaveLength(0);
+    expect(warn).not.toHaveBeenCalled();
+    expect(() => readFileSync(reportPath, "utf8")).toThrow();
+  });
+});
+
+// The fallbacks are only exercised on an outage day, so a constant that has
+// aged out is invisible until then. This is the comparison the scheduled
+// check-stats-freshness job uses to turn that into a red run.
+describe("fallbackIsStale", () => {
+  it("allows drift up to the limit", () => {
+    expect(DRIFT_LIMIT).toBeGreaterThan(0);
+    expect(fallbackIsStale(1_000, 800)).toBe(false);
+    expect(fallbackIsStale(1_000, 750)).toBe(false);
+  });
+
+  it("flags a fallback more than the limit off the live figure", () => {
+    expect(fallbackIsStale(1_000, 700)).toBe(true);
+    // Overstating is just as wrong as understating.
+    expect(fallbackIsStale(1_000, 1_400)).toBe(true);
+  });
+
+  it("cannot judge a live figure that is missing or zero", () => {
+    expect(fallbackIsStale(0, 100)).toBe(false);
+    expect(fallbackIsStale(Number.NaN, 100)).toBe(false);
+    expect(fallbackIsStale(1_000, Number.NaN)).toBe(false);
+  });
+
+  it("honours a custom limit", () => {
+    expect(fallbackIsStale(1_000, 700, 0.5)).toBe(false);
+    expect(fallbackIsStale(1_000, 400, 0.5)).toBe(true);
   });
 });

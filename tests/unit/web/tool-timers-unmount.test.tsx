@@ -62,13 +62,6 @@ vi.mock("@/components/editor/stage-capture", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { FileLibraryModal } from "@/components/common/file-library-modal";
 import { ExportDialog } from "@/components/editor/common/export-dialog";
 import { BarcodeReadSettings } from "@/components/tools/barcode-read-settings";
@@ -82,6 +75,7 @@ import { LoginPage } from "@/pages/login-page";
 import { useBase64Store } from "@/stores/base64-store";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 const ts = en.toolSettings;
 
@@ -162,9 +156,10 @@ beforeEach(() => {
     toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
     shouldAdvanceTime: true,
   });
-  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:otter" }));
+  stubBlobUrls({ createObjectURL: () => "blob:otter" });
   useAuth.mockReturnValue({
     hasPermission: () => true,
+    libraryEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
     samlEnabled: false,
@@ -703,6 +698,40 @@ describe("A second copy inside the fade window gets its full time (#1798)", () =
       vi.advanceTimersByTime(race.ms);
     });
     expect(race.lit(second)).toBe(false);
+  });
+});
+
+describe("A repeated copy inside the fade window announces again (#4037)", () => {
+  const mountLqip = () => {
+    toolPayload.current = { dataUri: "data:image/webp;base64,AA==", width: 16, height: 9 };
+    render(<LqipPlaceholderSettings />);
+    return screen.getAllByRole("button", { name: en.common.copy })[0];
+  };
+
+  it("re-announces a second identical Copied outcome", async () => {
+    const copy = mountLqip();
+    await copyAgain(copy);
+    const firstStatus = screen.getByRole("status");
+    expect(firstStatus).toHaveTextContent(en.common.copied);
+
+    // Still inside the 1.5 s fade window, so the outcome text does not change.
+    await copyAgain(copy);
+    const secondStatus = screen.getByRole("status");
+    expect(secondStatus).not.toBe(firstStatus);
+    expect(secondStatus).toHaveTextContent(en.common.copied);
+  });
+
+  it("re-announces a second identical Copy failed outcome", async () => {
+    copyToClipboard.mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    const copy = mountLqip();
+    await copyAgain(copy);
+    const firstStatus = screen.getByRole("status");
+    expect(firstStatus).toHaveTextContent(en.common.copyFailed);
+
+    await copyAgain(copy);
+    const secondStatus = screen.getByRole("status");
+    expect(secondStatus).not.toBe(firstStatus);
+    expect(secondStatus).toHaveTextContent(en.common.copyFailed);
   });
 });
 

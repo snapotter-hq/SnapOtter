@@ -43,7 +43,6 @@ beforeEach(() => {
     errors: {},
     queued: [],
     installAllActive: false,
-    startTimes: {},
     fetch: vi.fn(),
   });
 });
@@ -140,8 +139,8 @@ describe("AiFeaturesSection ready links (#5040)", () => {
       </MemoryRouter>,
     );
 
-    // background-removal unlocks six tools: three links plus "and 3 more".
-    expect(screen.getByText(en.toolPage.andMore.replace("{count}", "3"))).toBeInTheDocument();
+    // background-removal unlocks seven tools: three links plus "and 4 more".
+    expect(screen.getByText(en.toolPage.andMore.replace("{count}", "4"))).toBeInTheDocument();
   });
 
   it("shows no links for a bundle that isn't installed", () => {

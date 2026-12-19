@@ -1,6 +1,6 @@
 ---
 description: "Code 128, EAN-13, UPC-A, Code 39, ITF-14, Data Matrix 형식으로 바코드를 생성합니다."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: 29dbc7c506e9
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 29dbc7c506e9
 
 | 매개변수 | 유형 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| text | string | 예 | - | 바코드에 인코딩할 텍스트 (1-256자) |
+| text | string | 예 | - | 바코드에 인코딩할 텍스트. 고정된 길이 제한은 없습니다. 각 형식은 담을 수 없는 텍스트를 거부합니다. |
 | type | string | 아니요 | `"code128"` | 바코드 형식: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | 아니요 | `3` | 이미지 배율 계수 (1-8) |
 | includeText | boolean | 아니요 | `true` | 바코드 아래에 텍스트를 렌더링할지 여부 |

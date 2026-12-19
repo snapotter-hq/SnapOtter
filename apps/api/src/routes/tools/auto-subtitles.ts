@@ -17,7 +17,7 @@ import {
 } from "../../jobs/types.js";
 import { NO_SPEECH_DETECTED_WARNING } from "../../lib/empty-result-warnings.js";
 import { formatZodErrors } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { validateStagedMedia } from "../../lib/staged-media-validation.js";
 import { type TranscriptSegment, toSrt, toVtt } from "../../lib/subtitle-format.js";
@@ -27,6 +27,7 @@ import {
   settleUnenqueuedAlias,
 } from "../../lib/upload-cleanup.js";
 import { receiveUpload } from "../../lib/upload-stream.js";
+import { noAudioTrackError } from "../../modality/media-input.js";
 import { getAuthUser } from "../../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "../async-response.js";
 
@@ -58,7 +59,7 @@ registerAiJobHandler("auto-subtitles", async (input, data, ctx) => {
   const info = await probeMedia(videoPath, { signal: ctx.signal });
   const hasAudio = info.streams.some((s) => s.type === "audio");
   if (!hasAudio) {
-    throw new Error("This video has no audio track to transcribe");
+    throw noAudioTrackError();
   }
 
   ctx.report(10, "Extracting audio");
@@ -111,17 +112,6 @@ export function registerAutoSubtitles(app: FastifyInstance) {
     "/api/v1/tools/video/auto-subtitles",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "auto-subtitles";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let filename = "video";
@@ -181,16 +171,6 @@ export function registerAutoSubtitles(app: FastifyInstance) {
           return reply.status(400).send({ error: "No video file provided" });
         }
 
-        const rejection = await validateStagedMedia({
-          key: inputKey,
-          filename,
-          kind: "video",
-          toolId,
-          jobId,
-          log: request.log,
-        });
-        if (rejection) return reply.status(rejection.status).send(rejection.body);
-
         let settings: z.infer<typeof settingsSchema>;
         try {
           const parsed = settingsRaw ? JSON.parse(settingsRaw) : {};
@@ -205,6 +185,30 @@ export function registerAutoSubtitles(app: FastifyInstance) {
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
         }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(409).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
+          });
+        }
+
+        // The media ingress check needs ffprobe. It stays after the gate so a
+        // missing engine cannot turn a valid request into 503 ahead of the 409.
+        const rejection = await validateStagedMedia({
+          key: inputKey,
+          filename,
+          kind: "video",
+          toolId,
+          jobId,
+          log: request.log,
+        });
+        if (rejection) return reply.status(rejection.status).send(rejection.body);
 
         enqueued = true;
         const jobData: ToolJobData = {

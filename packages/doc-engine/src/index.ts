@@ -9,6 +9,11 @@ export {
   sofficeAvailable,
 } from "./binaries.js";
 export {
+  type DocxMarkdownResult,
+  docxToMarkdown,
+  relativizeMediaLinks,
+} from "./docx-markdown.js";
+export {
   type GsOptions,
   gsCompressPdf,
   gsCompressPdfTuned,
@@ -17,6 +22,14 @@ export {
   type PdfCompressionPreset,
 } from "./ghostscript.js";
 export { type ConvertOptions, convertDocument, parseConvertTarget } from "./libreoffice.js";
+export {
+  isEncryptedOfficeContainer,
+  MAX_OFFICE_UNCOMPRESSED_BYTES,
+  type OfficeKind,
+  type OfficeUnlockResult,
+  removeProtectionElement,
+  stripOfficeProtection,
+} from "./office.js";
 export { buildPandocArgs, type PandocOptions, pandocAvailable, runPandoc } from "./pandoc.js";
 export {
   assertValidRange,
@@ -38,9 +51,11 @@ export {
   assertCropFits,
   assertCropMarginFits,
   type BookletValue,
+  MAX_NUP_MARGIN_POINTS,
   type NupValue,
   type PdfCropBox,
   type PdfcpuOptions,
+  type PdfNupOptions,
   type PdfPageSize,
   type PdfResizeOptions,
   pdfcpuBooklet,
@@ -55,9 +70,24 @@ export {
 export {
   convertFontPy,
   type DocsScriptOptions,
+  decryptOfficePy,
   htmlToPdfPy,
+  type OfficeDecryptResult,
+  type PdfAnnotateItem,
+  type PdfExtractedImage,
+  type PdfExtractImagesOptions,
+  type PdfExtractImagesResult,
+  type PdfFormFillResult,
+  type PdfFormValue,
+  type PdfImageFormat,
   type PdfMetadataStripResult,
+  type PdfRedactArea,
+  type PdfSheetRows,
+  type PdfTablesResult,
   type PdfTextResult,
+  pdfAnnotatePy,
+  pdfExtractImagesPy,
+  pdfFillFormPy,
   pdfFlattenPy,
   pdfMetadataGetPy,
   pdfMetadataSetPy,
@@ -66,6 +96,7 @@ export {
   pdfRedactPy,
   pdfScrubProducerPy,
   pdfSignPy,
+  pdfTablesPy,
   pdfTextPy,
   pdfToMarkdownPy,
   pdfToWordPy,

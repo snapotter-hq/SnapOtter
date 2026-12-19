@@ -1,5 +1,6 @@
 import {
-  closestCenter,
+  type CollisionDescriptor,
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   DragOverlay,
@@ -27,13 +28,15 @@ import { computeStepWarnings, type StepWarning } from "@/lib/pipeline-compat";
 import { getToolName } from "@/lib/tool-i18n";
 import { cn } from "@/lib/utils";
 import type { PipelineStep } from "@/stores/pipeline-store";
-import { PipelineStepSettings } from "./pipeline-step-settings";
+import { hasConfigurablePipelineSettings, PipelineStepSettings } from "./pipeline-step-settings";
 import { getSettingsSummary } from "./pipeline-step-summary";
+import { ToolPresetProvider, ToolPresetsBar, useToolPresetBridge } from "./tool-presets";
 
 interface PipelineBuilderProps {
   steps: PipelineStep[];
   expandedStepId: string | null;
   uploadedModality?: Modality | null;
+  toolPresetsEnabled?: boolean;
   onRemoveStep: (id: string) => void;
   onReorderSteps: (activeId: string, overId: string) => void;
   onUpdateSettings: (id: string, settings: Record<string, unknown>) => void;
@@ -48,6 +51,7 @@ interface SortableStepProps {
   step: PipelineStep;
   index: number;
   isExpanded: boolean;
+  toolPresetsEnabled?: boolean;
   warning?: StepWarning | null;
   onToggle: () => void;
   onRemove: () => void;
@@ -112,6 +116,7 @@ function SortableStep({
   step,
   index,
   isExpanded,
+  toolPresetsEnabled,
   warning,
   onToggle,
   onRemove,
@@ -121,6 +126,7 @@ function SortableStep({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: step.id,
   });
+  const { role: _dragRole, tabIndex: dragTabIndex, ...dragAttributes } = attributes;
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -139,63 +145,113 @@ function SortableStep({
         isExpanded ? "border-primary" : "border-border",
       )}
     >
-      {/* Header row - click to expand/collapse */}
-      {
-        // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard handled by dnd-kit attributes
-        // biome-ignore lint/a11y/useSemanticElements: div with role=button avoids invalid nested <button> in HTML
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={onToggle}
-          className="flex items-center gap-2 p-3 w-full text-start cursor-pointer"
-        >
-          {/* Drag handle */}
-          {
-            // biome-ignore lint/a11y/noStaticElementInteractions: dnd-kit drag handle spreads its own event handlers
-            <span
-              {...attributes}
-              {...listeners}
-              style={{ WebkitTouchCallout: "none" }}
-              className="select-none [-webkit-touch-callout:none] cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted text-muted-foreground"
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                listeners?.onKeyDown?.(e);
-              }}
-            >
-              <GripVertical className="h-4 w-4" />
-            </span>
-          }
-
-          <StepHeaderIdentity
-            step={step}
-            index={index}
-            showSummary={!isExpanded}
-            warning={warning}
-          />
-
-          {/* Remove button */}
-          <button
-            type="button"
-            onClick={(e) => {
+      {/* Header row - click or press Enter/Space on the label area to expand/collapse */}
+      <div className="flex items-center gap-2 px-3 w-full text-start">
+        {/* Drag handle */}
+        {
+          // biome-ignore lint/a11y/useSemanticElements: span[aria-roledescription=sortable] preserves unit and mobile E2E selectors
+          <span
+            role="button"
+            tabIndex={dragTabIndex}
+            {...dragAttributes}
+            {...listeners}
+            aria-label={t.a11y.dragToReorder}
+            title={t.a11y.dragToReorder}
+            style={{ WebkitTouchCallout: "none" }}
+            className="select-none [-webkit-touch-callout:none] cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-muted text-muted-foreground shrink-0 focus-visible:outline-2 focus-visible:outline-ring"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => {
               e.stopPropagation();
-              onRemove();
+              listeners?.onKeyDown?.(e);
             }}
-            title={t.automate.removeStep}
-            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      }
-      <div className={isExpanded ? "border-t border-border p-3 bg-muted/10 space-y-3" : "hidden"}>
-        <PipelineStepSettings
-          toolId={step.toolId}
-          settings={step.settings}
-          onChange={onUpdateSettings}
-        />
+            <GripVertical className="h-4 w-4" />
+          </span>
+        }
+
+        {
+          // biome-ignore lint/a11y/useSemanticElements: div[role=button] preserves step-row selectors without nesting buttons
+          <div
+            role="button"
+            tabIndex={0}
+            aria-expanded={isExpanded}
+            onClick={onToggle}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onToggle();
+              }
+            }}
+            className="flex items-center gap-2 flex-1 min-w-0 py-3 text-start cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <StepHeaderIdentity
+              step={step}
+              index={index}
+              showSummary={!isExpanded}
+              warning={warning}
+            />
+          </div>
+        }
+
+        {/* Remove button */}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={t.automate.removeStep}
+          title={t.automate.removeStep}
+          className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive shrink-0"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
+      {isExpanded && (
+        <div className="border-t border-border p-3 bg-muted/10 space-y-3">
+          <ToolPresetProvider>
+            <PipelineStepPresets
+              toolId={step.toolId}
+              settings={step.settings}
+              toolPresetsEnabled={toolPresetsEnabled}
+              onChange={onUpdateSettings}
+            />
+          </ToolPresetProvider>
+        </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * Saves and loads a preset for one pipeline step. The bridge publishes the
+ * step's own settings payload, and applying a preset writes it back through
+ * `onChange`, so a pipeline stores exactly what an apply produced. Remounting
+ * the controls replays the payload through the same seed path a template uses.
+ */
+function PipelineStepPresets({
+  toolId,
+  settings,
+  toolPresetsEnabled,
+  onChange,
+}: {
+  toolId: string;
+  settings: Record<string, unknown>;
+  toolPresetsEnabled?: boolean;
+  onChange: (settings: Record<string, unknown>) => void;
+}) {
+  const { applyKey } = useToolPresetBridge(
+    hasConfigurablePipelineSettings(toolId) ? toolId : null,
+    settings,
+    onChange,
+  );
+  return (
+    <>
+      {toolPresetsEnabled !== false && <ToolPresetsBar />}
+      <PipelineStepSettings
+        key={applyKey}
+        toolId={toolId}
+        settings={settings}
+        onChange={onChange}
+      />
+    </>
   );
 }
 
@@ -232,10 +288,59 @@ function StepDragOverlay({
 /*  PipelineBuilder                                                    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Match pointer Y (or DragOverlay vertical midpoint for keyboard drags) against each
+ * step's vertical [top, bottom] span so tall expanded steps do not skew center distances.
+ */
+const verticalStepCollision: CollisionDetection = ({
+  active,
+  collisionRect,
+  droppableRects,
+  droppableContainers,
+  pointerCoordinates,
+}) => {
+  const referenceY = pointerCoordinates
+    ? pointerCoordinates.y
+    : collisionRect.top + collisionRect.height / 2;
+
+  const collisions: Array<CollisionDescriptor & { isActive: boolean; centerDist: number }> = [];
+
+  for (const droppableContainer of droppableContainers) {
+    const { id } = droppableContainer;
+    const rect = droppableRects.get(id);
+    if (!rect) continue;
+
+    const edgeDist =
+      referenceY < rect.top
+        ? rect.top - referenceY
+        : referenceY > rect.bottom
+          ? referenceY - rect.bottom
+          : 0;
+    const centerDist = Math.abs(referenceY - (rect.top + rect.bottom) / 2);
+
+    collisions.push({
+      id,
+      data: { droppableContainer, value: edgeDist },
+      isActive: id === active.id,
+      centerDist,
+    });
+  }
+
+  collisions.sort((a, b) => {
+    const valueDiff = a.data.value - b.data.value;
+    if (valueDiff !== 0) return valueDiff;
+    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+    return a.centerDist - b.centerDist;
+  });
+
+  return collisions.map(({ id, data }) => ({ id, data }));
+};
+
 export function PipelineBuilder({
   steps,
   expandedStepId,
   uploadedModality,
+  toolPresetsEnabled,
   onRemoveStep,
   onReorderSteps,
   onUpdateSettings,
@@ -293,7 +398,7 @@ export function PipelineBuilder({
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={verticalStepCollision}
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
@@ -306,6 +411,7 @@ export function PipelineBuilder({
               step={step}
               index={idx}
               isExpanded={expandedStepId === step.id}
+              toolPresetsEnabled={toolPresetsEnabled}
               warning={warnings[idx]}
               onToggle={() => onToggleStep(expandedStepId === step.id ? null : step.id)}
               onRemove={() => onRemoveStep(step.id)}

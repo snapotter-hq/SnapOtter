@@ -1,6 +1,6 @@
 ---
 description: "Tekstwatermerken toevoegen met configureerbare positie, dekking, rotatie en tegelpatroon."
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: b67e778f2041
 ---
@@ -20,7 +20,7 @@ Accepteert multipart form data met een afbeeldingsbestand en een JSON-veld `sett
 | Parameter | Type | Vereist | Standaard | Beschrijving |
 |-----------|------|----------|---------|-------------|
 | text | string | Ja | - | Watermerktekst (1 tot 500 tekens) |
-| fontSize | number | Nee | `48` | Lettergrootte in pixels (8 tot 1000) |
+| fontSize | number | Nee | `48` | Lettergrootte in pixels (8 tot 16383) |
 | color | string | Nee | `"#000000"` | Tekstkleur in hex-formaat (`#RRGGBB`) |
 | opacity | number | Nee | `50` | Dekkingspercentage van de tekst (0 tot 100) |
 | position | string | Nee | `"center"` | Plaatsing: `center`, `top-left`, `top-right`, `bottom-left`, `bottom-right`, `tiled` |

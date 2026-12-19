@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { ENTERPRISE_REQUIRED_CODE } from "../../../apps/api/src/lib/enterprise-feature.js";
 import { raceInserts } from "../../helpers/pg-race.js";
 import { buildTestApp, loginAsAdmin, type TestApp } from "../test-server.js";
 
@@ -48,6 +49,7 @@ describe("config export and import without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 401 without authentication", async () => {
@@ -73,6 +75,7 @@ describe("config export and import without enterprise license", () => {
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
       expect(body.error).toContain("enterprise");
+      expect(body.code).toBe(ENTERPRISE_REQUIRED_CODE);
     });
 
     it("returns 401 without authentication", async () => {

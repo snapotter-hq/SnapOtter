@@ -4,9 +4,19 @@ import { expectOutcome } from "../../helpers/response-oracle.js";
 const json = (value: unknown) => JSON.stringify(value);
 
 describe("expectOutcome control cases", () => {
-  it("accepts a 501 only when it declares FEATURE_NOT_INSTALLED", () => {
+  it("accepts a 409 only when it declares FEATURE_NOT_INSTALLED", () => {
     const body = json({ error: "Feature not installed", code: "FEATURE_NOT_INSTALLED" });
-    expect(() => expectOutcome({ statusCode: 501, rawPayload: body }, [202, 501])).not.toThrow();
+    expect(() => expectOutcome({ statusCode: 409, rawPayload: body }, [202, 409])).not.toThrow();
+  });
+
+  it("accepts a 409 that declares the feature as incompatible with this host", () => {
+    const body = json({ error: "Feature not installed", code: "FEATURE_INCOMPATIBLE" });
+    expect(() => expectOutcome({ statusCode: 409, rawPayload: body }, [200, 409])).not.toThrow();
+  });
+
+  it("accepts a 409 conflict that is not a feature gate", () => {
+    const body = json({ error: "Job id already in use", code: "CONFLICT" });
+    expect(() => expectOutcome({ statusCode: 409, rawPayload: body }, [202, 409])).not.toThrow();
   });
 
   it("accepts a 501 that declares the feature as incompatible with this host", () => {

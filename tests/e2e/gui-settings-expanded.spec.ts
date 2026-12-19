@@ -1,6 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { authFile } from "../../playwright.config";
-import { login, openSettings, test } from "./helpers";
+import { login, openSettings, settingsTab, test } from "./helpers";
 
 const API = process.env.API_URL || "http://localhost:13490";
 
@@ -151,7 +151,7 @@ test.describe("Settings Dialog - Dialog state management", () => {
     await expect(contentPane.first()).toBeVisible();
 
     // Navigate to a section with lots of content (Tools)
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.locator("h3").filter({ hasText: "Tools" }).first()).toBeVisible();
   });
 
@@ -161,7 +161,7 @@ test.describe("Settings Dialog - Dialog state management", () => {
     // Quickly click through several tabs
     const tabs = ["Security", "About", "General", "Tools", "API Keys", "About"];
     for (const tab of tabs) {
-      await page.getByRole("button", { name: new RegExp(tab, "i") }).click();
+      await settingsTab(page, tab).click();
     }
 
     // Final tab should render correctly
@@ -977,9 +977,9 @@ test.describe("Settings Audit Log Tab - Extended", () => {
     await expect(page.locator("code.font-mono")).toBeVisible({ timeout: 5_000 });
 
     // Clean up the key
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
-    await page.waitForTimeout(500);
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
+    await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
 
     // Check audit log for API_KEY_CREATED
     await page.getByRole("button", { name: /audit log/i }).click();
@@ -1028,9 +1028,9 @@ test.describe("Settings API Keys Tab - Extended", () => {
     await expect(page.getByText(/Expires/).first()).toBeVisible();
 
     // Clean up
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
-    await page.waitForTimeout(500);
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
+    await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
   });
 
   test("multiple API keys can be created and listed", async ({ loggedInPage: page }) => {
@@ -1055,16 +1055,20 @@ test.describe("Settings API Keys Tab - Extended", () => {
     await expect(page.getByText(key2Name)).toBeVisible();
 
     // Clean up both
-    page.on("dialog", (d) => d.accept());
     const deleteButtons = page.locator("button[title='Delete key']");
-    const count = await deleteButtons.count();
-    for (let i = count - 1; i >= 0; i--) {
-      const btn = deleteButtons.nth(i);
-      const isVis = await btn.isVisible().catch(() => false);
-      if (isVis) {
-        await btn.click();
-        await page.waitForTimeout(500);
-      }
+    const total = await deleteButtons.count();
+    for (let i = 0; i < total; i++) {
+      const btn = deleteButtons.first();
+      if (!(await btn.isVisible().catch(() => false))) break;
+      await btn.click();
+      // Wait for the list reload after the delete, not just the dialog closing:
+      // the row is only gone once GET /api/v1/api-keys has come back.
+      const reloaded = page.waitForResponse(
+        (response) =>
+          response.url().includes("/api/v1/api-keys") && response.request().method() === "GET",
+      );
+      await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
+      await reloaded;
     }
   });
 
@@ -1128,7 +1132,7 @@ test.describe("Settings AI Features Tab - Extended", () => {
 test.describe("Settings Tools Tab - Extended", () => {
   test("tools section has a search input", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     const dialogContent = page.locator(".flex-1.overflow-y-auto");
@@ -1138,7 +1142,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("search for a specific tool shows only matching results", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     const dialogContent = page.locator(".flex-1.overflow-y-auto");
@@ -1156,7 +1160,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("saving tool settings shows restart banner", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     await page.getByRole("button", { name: /save tool settings/i }).click();
@@ -1168,7 +1172,7 @@ test.describe("Settings Tools Tab - Extended", () => {
 
   test("tool descriptions are visible in the tool list", async ({ loggedInPage: page }) => {
     await openSettings(page);
-    await page.getByRole("button", { name: /tools/i }).click();
+    await settingsTab(page, "Tools").click();
     await expect(page.getByText(/\d+ tools? disabled/)).toBeVisible({ timeout: 5_000 });
 
     // Each tool row has a description in text-xs text-muted-foreground
@@ -1479,8 +1483,8 @@ base.describe("RBAC GUI - Editor tab content access", () => {
     await expect(page.getByText(keyName)).toBeVisible();
 
     // Delete the key
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
     await expect(page.getByText(keyName)).not.toBeVisible({ timeout: 5_000 });
   });
 
@@ -1538,7 +1542,7 @@ base.describe("RBAC GUI - User tab content access", () => {
 
     // The Tools tab writes the admin-only /v1/settings endpoint, so it is gated
     // behind settings:write and hidden from the user role.
-    await expect(page.getByRole("button", { name: /tools/i })).not.toBeVisible();
+    await expect(settingsTab(page, "Tools")).not.toBeVisible();
   });
 
   base("user can generate API key from GUI", async ({ page }) => {
@@ -1554,8 +1558,8 @@ base.describe("RBAC GUI - User tab content access", () => {
     await expect(page.getByText("Store this key securely")).toBeVisible();
 
     // Clean up
-    page.on("dialog", (d) => d.accept());
     await page.locator("button[title='Delete key']").first().click();
-    await page.waitForTimeout(500);
+    await page.getByTestId("confirm-dialog").getByRole("button", { name: "Delete key" }).click();
+    await expect(page.getByTestId("confirm-dialog")).toHaveCount(0);
   });
 });

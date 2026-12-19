@@ -405,7 +405,7 @@ describe("QR Generate", () => {
     expect(result.processedSize).toBeGreaterThan(0);
   });
 
-  it("handles very long text (approaching max 2000 chars)", async () => {
+  it("handles very long text (2000 characters)", async () => {
     const longText = "A".repeat(2000);
     const res = await app.inject({
       method: "POST",
@@ -425,8 +425,25 @@ describe("QR Generate", () => {
     expect(result.processedSize).toBeGreaterThan(0);
   });
 
-  it("rejects text exceeding max length (2001 chars)", async () => {
-    const tooLong = "A".repeat(2001);
+  it("accepts text past the old 2000-character cap", async () => {
+    const longer = "A".repeat(2001);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/qr-generate",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": "application/json",
+      },
+      payload: {
+        text: longer,
+      },
+    });
+
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("rejects text above the Version 40 capacity (7090 chars)", async () => {
+    const tooLong = "1".repeat(7090);
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/tools/image/qr-generate",

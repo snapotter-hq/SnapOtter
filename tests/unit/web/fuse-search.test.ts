@@ -77,6 +77,46 @@ describe("a base tool outranks its presets on its own name (#1322)", () => {
   });
 });
 
+describe("a bare modality word leads with a general tool, not the size presets (#1365)", () => {
+  // The five presets repeat "image" across name, keywords and description, so
+  // Fuse ranked them above the general image tools for a bare "image".
+  it.each([
+    ["image", "compress"],
+    ["photo", "compress"],
+    ["picture", "compress"],
+  ])("%s leads with %s", (q, id) => {
+    expect(search(q)[0]).toBe(id);
+  });
+
+  it("keeps every size preset out of the top five for a bare image query", () => {
+    expect(
+      search("image")
+        .slice(0, 5)
+        .filter((id) => id.startsWith("compress-image-to-")),
+    ).toEqual([]);
+  });
+
+  it("still leads with a size preset when the query names one", () => {
+    expect(search("compress image to 50kb")[0]).toBe("compress-image-to-50kb");
+  });
+});
+
+describe("verb synonyms reach the tool that does the task (#5442)", () => {
+  it.each([
+    ["shrink pdf", "compress-pdf"],
+    ["lighter pdf", "compress-pdf"],
+    ["enlarge photo", "resize"],
+    ["bigger image", "resize"],
+  ])("%s leads with %s", (q, id) => {
+    expect(search(q)[0]).toBe(id);
+  });
+
+  it("finds compress for 'make it smaller'", () => {
+    expect(search("make it smaller")).toContain("compress-pdf");
+    expect(search("make it smaller")).toContain("compress");
+  });
+});
+
 describe("compress-pdf outranks its size presets (#1070)", () => {
   it.each([
     ["compress pdf", "compress-pdf"],
@@ -183,12 +223,13 @@ describe("a remove query doesn't rank the tools that add the thing (#4818)", () 
 
 describe("a query with no real match reaches the empty state (#4818)", () => {
   // Tools we don't have: the empty state's feedback prompt is how we hear about them.
-  it.each(["email", "discord", "youtube", "curve text", "text to audio"])(
-    "%s finds nothing",
-    (q) => {
-      expect(search(q)).toEqual([]);
-    },
-  );
+  it.each(["discord", "youtube", "curve text", "text to audio"])("%s finds nothing", (q) => {
+    expect(search(q)).toEqual([]);
+  });
+
+  it("email finds merge-text now that it accepts .eml", () => {
+    expect(search("email")[0]).toBe("merge-text");
+  });
 
   it.each([
     ["crp image", "crop"],
@@ -205,6 +246,10 @@ describe("a query with no real match reaches the empty state (#4818)", () => {
     ["make pdf smaller", "compress-pdf"],
     ["make video smaller", "compress-video"],
     ["jpg naar png", "jpg-to-png"],
+    // #5857: the connective mapping is locale-independent, so the English
+    // catalog answers a native "x to y" too.
+    ["jpg nach bmp", "convert"],
+    ["jpg naar bmp", "convert"],
     ["ttf to otf", "convert-font"],
     ["base64 decode", "base64"],
   ])("a typo or synonym like %s still finds %s", (q, id) => {

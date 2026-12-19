@@ -1,8 +1,9 @@
 ---
 description: "使用 AI 将图像背景替换为纯色或渐变。"
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: cab14964451d
+i18n_output_hash: 4d60c766e6ef
+i18n_hash_version: 2
 ---
 
 # Background Replace {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## Notes {#notes}
 
 - 这是一个 AI 驱动的工具，返回 `202 Accepted` 并异步处理。连接到 SSE 端点以接收进度更新和最终结果。
-- 需要安装 **background-removal** 功能包。如果该包不可用，则返回 `501`。
+- 需要安装 **background-removal** 功能包。如果该包不可用，则返回 `409`。
 - HEIC、RAW、PSD 和 SVG 输入在处理前会自动解码。
 - 输出默认为 PNG，以保留主体周围的透明度。

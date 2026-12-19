@@ -1,8 +1,9 @@
 ---
 description: "Beskär en bild till en centrerad cirkel med transparenta hörn."
-i18n_source_hash: 06c50ccd96b2
+i18n_source_hash: 790a646f9af2
 i18n_provenance: human
-i18n_output_hash: 34301e3a503d
+i18n_output_hash: cf6578d0c9db
+i18n_hash_version: 2
 ---
 
 # Cirkelbeskärning {#circle-crop}
@@ -25,7 +26,7 @@ Tar emot multipart-formulärdata med en bildfil och ett JSON-fält `settings`.
 | borderWidth | heltal | Nej | `0` | Kantbredd i pixlar (0-200) |
 | borderColor | sträng | Nej | `"#ffffff"` | Kantfärg i hex |
 | background | sträng | Nej | `"transparent"` | Hörnfyllnad: `"transparent"` eller en hex-färg |
-| outputSize | heltal | Nej | - | Slutlig kvadratisk dimension i pixlar (16-4096) |
+| outputSize | heltal | Nej | - | Slutlig kvadratisk dimension i pixlar (16-16383). Utdata begränsas också av utdatapixelgränsen. |
 
 ## Exempelförfrågan {#example-request}
 
@@ -41,7 +42,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 ```json
 {
   "jobId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo.png",
+  "downloadUrl": "/api/v1/download/a1b2c3d4-e5f6-7890-abcd-ef1234567890/photo_circle.png",
   "originalSize": 2450000,
   "processedSize": 185000
 }
@@ -49,7 +50,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/circle-crop \
 
 ## Anteckningar {#notes}
 
-- Utdata är alltid PNG för att bevara de transparenta hörnen (om inte `background` är satt till en enfärgad färg).
+- Utdata är PNG (`_circle.png`) för stillbilder och animerad WebP (`_circle.webp`) för indata med flera bildrutor: båda bevarar 8-bitars alfa för de transparenta hörnen, medan WebP även behåller varje bildruta i animationen (filändelsen följer antalet bildrutor i indata).
 - Cirkeln inskrivs i bildens kortare dimension. Använd `zoom` för att beskära tätare och `offsetX`/`offsetY` för att flytta det synliga området.
 - När `outputSize` anges storleksanpassas resultatet till den kvadratiska dimensionen efter beskärningen.
 - HEIC-, RAW-, PSD- och SVG-indata avkodas automatiskt före bearbetning.

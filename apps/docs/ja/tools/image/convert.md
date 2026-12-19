@@ -1,8 +1,9 @@
 ---
 description: "AVIF、JXL、HEIC などのモダンな形式を含め、画像を各形式間で変換します。"
-i18n_source_hash: 2639f333073f
+i18n_source_hash: efed8299847c
 i18n_provenance: human
-i18n_output_hash: 7676d19fa60d
+i18n_output_hash: 0c5f8ff1be39
+i18n_hash_version: 2
 ---
 
 # 画像変換 {#convert}
@@ -77,6 +78,8 @@ curl -X POST http://localhost:1349/api/v1/tools/image/convert \
 ## 補足 {#notes}
 
 - 出力ファイル名の拡張子は目標形式に合わせて自動で更新されます。
+- アニメーション GIF または WebP は、変換先が GIF、WebP、AVIF の場合、すべてのフレームを保持します。アニメーション AVIF は FFmpeg でエンコードされます。それ以外の変換先では最初のフレームになります。
+- 複数ページの TIFF は、変換先が TIFF の場合、すべてのページを保持します。
 - SVGの入力は変換前に300 DPIでラスタライズされます。
 - PSD変換にはサーバーにImageMagickがインストールされている必要があります。
 - BMP、EPS、ICO、JP2、JXL、PPM、QOI、TGA は専用のCLIエンコーダーを使用し、Sharpの処理をバイパスします。

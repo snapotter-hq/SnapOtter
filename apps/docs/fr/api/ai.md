@@ -1,8 +1,8 @@
 ---
 description: "Référence du moteur d'IA avec tous les outils de ML locaux. Suppression d'arrière-plan, agrandissement, OCR, détection de visages, restauration de photos, et plus encore."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 0fe223855224
+i18n_output_hash: 54bbc2f009e3
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA est détecté automatiquement et utilisé par les environnements d'e
 
 L'accélération par iGPU Intel/AMD via VA-API, Quick Sync ou OpenCL n'est pas prise en charge pour l'inférence d'IA aujourd'hui. Le mappage de `/dev/dri` dans un conteneur n'accélère pas ces outils du sidecar Python à moins qu'un GPU NVIDIA compatible CUDA ne soit disponible.
 
-19 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
+20 outils d'IA du sidecar Python répartis sur quatre modalités (image, audio, vidéo, document), plus 2 outils avec des capacités d'IA optionnelles. Tous les modèles s'exécutent localement : aucune connexion Internet requise après le téléchargement initial des modèles.
 
 
 ## Architecture {#architecture}
@@ -41,6 +41,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -63,13 +64,14 @@ La plupart des outils d'IA nécessitent un ou plusieurs ensembles de fonctionnal
 | Groupe | Taille | Plancher de mémoire CPU | Groupe de dépendances partagé | Outils qui l'utilisent |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 Go | 4 Go de RAM (~2,5 Go libres) | détourage d'arrière-plan rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 Mo | 2 Go de RAM (~0,5 Go libres) | détection de visages et points de repère MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 Mo | 2 Go de RAM (~0,5 Go libres) | détection de visages et points de repère MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 Go | 4 Go de RAM (~2 Go libres) | remplissage/extension par LaMa et DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 Go | 8 Go de RAM (~6 Go libres) | remplissage de haute qualité par Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 Go | 4 Go de RAM (~2,5 Go libres) | RealESRGAN, GFPGAN / CodeFormer, débruitage | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 Go de RAM (~3 Go libres) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 Go | 4 Go de RAM (~3 Go libres) | pipeline de réparation des rayures et de restauration | restore-photo |
 | `ocr` | ~208-234 MiB téléchargé / ~409-488 MiB installé | 4 GiB de mémoire effective configurée (`fast` fonctionne avec 2 Go) | Modèles RapidOCR 3.9.1, ONNX Runtime 1.20.1 et PP-OCR épinglés en option | ocr, ocr-pdf (`balanced` et `best` uniquement) |
-| `transcription` | ~600 Mo | 4 Go de RAM (~2 Go libres) | modèles de reconnaissance vocale faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 Mo | 4 Go de RAM (~2 Go libres) | modèles de reconnaissance vocale faster-whisper | transcribe-audio, auto-subtitles |
 
 Outils avec des dépendances multi-groupes :
 
@@ -78,7 +80,7 @@ Outils avec des dépendances multi-groupes :
 | `passport-photo` | `background-removal`, `face-detection` | Supprime l'arrière-plan, puis utilise les points de repère du visage pour cadrer le recadrage selon les règles des photos de passeport et de pièce d'identité. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Détecte les visages avant d'exécuter l'amélioration GFPGAN ou CodeFormer sur les régions de visage sélectionnées. |
 
-Un outil n'est disponible que lorsque tous ses bundles requis sont installés, à l'exception de OCR : son niveau `fast` intégré reste disponible sans le pack OCR en option. Les installations partielles sont valides et sont gérées de manière incrémentielle : les bundles installés sont réutilisés, les bundles manquants sont affichés sous forme de téléchargements et les installations en file d'attente s'exécutent une par une afin que l'environnement Python partagé ne soit pas modifié simultanément.
+Un outil n'est disponible que lorsque tous ses bundles requis sont installés. Deux bundles sont facultatifs plutôt que requis : le niveau `fast` intégré d'OCR reste disponible sans le pack OCR, et `erase-object` fonctionne sur le modèle LaMa de `object-eraser-colorize` que `inpaint-hq` soit installé ou non ; le pack `inpaint-hq` facultatif ne fait que le passer au mode haute qualité basé sur la diffusion. Les installations partielles sont valides et sont gérées de manière incrémentielle : les bundles installés sont réutilisés, les bundles manquants sont affichés sous forme de téléchargements et les installations en file d'attente s'exécutent une par une afin que l'environnement Python partagé ne soit pas modifié simultanément.
 
 ### Téléchargement via un miroir {#downloading-through-a-mirror}
 
@@ -90,12 +92,12 @@ Dans **Paramètres → Fonctionnalités IA**, le bouton **Tout installer** met e
 
 Prévoyez d'abord l'espace disque. Ensemble, les bundles occupent environ 20 à 25 Go une fois installés, et ils sont stockés dans `/data/ai` sur le volume de données plutôt que dans l'image, si bien qu'ils survivent à un `docker compose down` et à la recréation du conteneur. Vous les installez une fois par hôte, pas une fois par mise à niveau.
 
-Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les huit sans attendre :
+Pour un provisionnement sans surveillance, où personne ne cliquera sur quoi que ce soit, envoyez chaque bundle au point de terminaison d'installation avec une clé d'API d'administration. Le serveur les met en file d'attente, vous pouvez donc envoyer les neuf sans attendre :
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -105,9 +107,11 @@ Chaque appel renvoie `202` avec un `jobId` et un indicateur `queued` : `false` p
 
 Deux choses à prévoir. Le bundle `ocr` exécute une vérification préalable de compatibilité avec l'hôte et refuse les hôtes en dessous de son minimum signé, si bien qu'il peut échouer alors que les sept autres réussissent (voir [Installation précise du runtime OCR](#accurate-ocr-runtime-installation)). Et `POST /api/v1/admin/features/reset` renvoie `409` tant qu'une installation est en cours : une exécution partielle doit donc aller au bout, ou le conteneur doit être redémarré, avant que l'environnement puisse être effacé.
 
+`AI_PRELOAD_BUNDLES` sur le conteneur de l'application met les mêmes installations en file au démarrage, et `snapotter-features preload --bundles all` les exécute une fois dans un conteneur en marche, sans clé d'administrateur dans les deux cas (voir [Outils d'IA](/fr/guide/configuration#ai-tools)).
+
 ### Installation précise du runtime OCR {#accurate-ocr-runtime-installation}
 
-Le pack OCR précis est un moteur d'exécution spécifique à la plate-forme pour le conteneur officiel Linux amd64 ou Linux arm64. La version amd64 utilise Python 3.12 ; la version arm64 utilise Python 3.11. Les deux versions exécutent RapidOCR via `CPUExecutionProvider` de ONNX Runtime, de sorte que le même pack fonctionne sur les hôtes CPU uniquement et NVIDIA Docker. Le temps d'exécution précis nécessite au moins 4 GiB de mémoire effective : la limite cgroup du conteneur configuré, sinon la mémoire hôte. Un système inférieur au minimum de compatibilité signé est rejeté avant le téléchargement. Cette exigence ne s’applique pas au Fast OCR intégré. Les builds Bare-metal sont rejetées car leurs libc et Python ABI ne peuvent pas être déduits en toute sécurité ; Fast OCR reste disponible lorsque l'hôte fournit Tesseract et Ghostscript. Fast prend en charge `auto`, `en`, `de`, `es`, `fr`, `zh` et `ja`, mais pas le coréen (`ko`). Le coréen nécessite donc un runtime précis pris en charge et un niveau `balanced` ou `best` ; les hôtes non pris en charge reçoivent une réponse d'incompatibilité explicite plutôt qu'un repli silencieux vers Fast.
+Le pack OCR précis est un moteur d'exécution spécifique à la plate-forme pour le conteneur officiel Linux amd64 ou Linux arm64. Les deux versions utilisent Python 3.12. Les deux versions exécutent RapidOCR via `CPUExecutionProvider` de ONNX Runtime, de sorte que le même pack fonctionne sur les hôtes CPU uniquement et NVIDIA Docker. Le temps d'exécution précis nécessite au moins 4 GiB de mémoire effective : la limite cgroup du conteneur configuré, sinon la mémoire hôte. Un système inférieur au minimum de compatibilité signé est rejeté avant le téléchargement. Cette exigence ne s’applique pas au Fast OCR intégré. Les builds Bare-metal sont rejetées car leurs libc et Python ABI ne peuvent pas être déduits en toute sécurité ; Fast OCR reste disponible lorsque l'hôte fournit Tesseract et Ghostscript. Fast prend en charge `auto`, `en`, `de`, `es`, `fr`, `zh` et `ja`, mais pas le coréen (`ko`) ni l'arabe (`ar`). Le coréen et l'arabe nécessitent donc un runtime précis pris en charge et un niveau `balanced` ou `best` ; les hôtes non pris en charge reçoivent une réponse d'incompatibilité explicite plutôt qu'un repli silencieux vers Fast.
 
 L'artefact facultatif correspond à environ 208 à 234 MiB compressés et 409 à 488 MiB extraits, selon l'architecture. L'index signé lie le nombre exact d'octets compressés et extraits appliqué par le programme d'installation. Tesseract intégré ajoute environ 25 MiB à l'image officielle et ne nécessite aucun fichier dans `/data/ai`.
 
@@ -194,7 +198,7 @@ Applique un flou à l'arrière-plan tout en gardant le sujet net.
 | `enhance` | booléen | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
 | `engine` | chaîne | - | Alias ​​de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
 
-Renvoie le texte extrait ainsi que les métadonnées de provenance : moteur, qualité demandée et réelle, appareil, fournisseur, état de dégradation, avertissements et versions d'exécution/modèle précises, le cas échéant. Les demandes de qualité explicites ne retombent jamais sur un autre niveau. Si `balanced` ou `best` n'est pas disponible, API renvoie `FEATURE_NOT_INSTALLED` ou `FEATURE_INCOMPATIBLE` au lieu d'exécuter silencieusement `fast`. Un Fast explicite, ou l'alias historique `tesseract`, avec le coréen renvoie `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` et des instructions sur le pack précis avant la mise en file de la tâche.
+Renvoie le texte extrait ainsi que les métadonnées de provenance : moteur, qualité demandée et réelle, appareil, fournisseur, état de dégradation, avertissements et versions d'exécution/modèle précises, le cas échéant. Les demandes de qualité explicites ne retombent jamais sur un autre niveau. Si `balanced` ou `best` n'est pas disponible, API renvoie `FEATURE_NOT_INSTALLED` ou `FEATURE_INCOMPATIBLE` au lieu d'exécuter silencieusement `fast`. Un Fast explicite, ou l'alias historique `tesseract`, avec le coréen ou l'arabe renvoie `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` ou `fast-arabic-unsupported` et des instructions sur le pack précis avant la mise en file de la tâche.
 
 ## OCR de PDF {#pdf-ocr}
 
@@ -211,7 +215,7 @@ Extrait le texte de documents PDF numérisés à l'aide d'un OCR alimenté par I
 | `enhance` | booléen | Dépend du niveau | Améliorer le contraste local. Fast l'applique directement ; les niveaux précis conservent la variante uniquement lorsque la notation calibrée améliore OCR. Activé par défaut pour le meilleur |
 | `engine` | chaîne | - | Alias ​​de compatibilité obsolète. Mappe `tesseract` à `fast` et la valeur `paddleocr` héritée à `balanced` ; il ne charge pas PaddlePaddle |
 
-Les mêmes règles de non-rétrogradation et de compatibilité pour le coréen et l'arabe s'appliquent à PDF OCR. Les pages PDF sont rastérisées avant la reconnaissance, et une requête peut sélectionner au maximum 50 pages.
+Les mêmes règles de non-rétrogradation et de compatibilité pour le coréen et l'arabe s'appliquent à PDF OCR. Les pages PDF sont rastérisées avant la reconnaissance, et une requête peut sélectionner au maximum `MAX_OCR_PDF_PAGES` pages (50 par défaut ; 0 signifie illimité).
 
 ## Floutage de visages / PII {#face-pii-blur}
 
@@ -407,6 +411,7 @@ Convertit la parole en texte. Prend en charge les formats de sortie texte brut, 
 | Paramètre | Type | Par défaut | Description |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Langue : `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Taille du modèle Whisper : `tiny`, `base`, `small`, `medium`. Seul `small` est fourni dans le bundle de transcription ; les autres tailles nécessitent un répertoire dans `<MODELS_PATH>/faster-whisper-<size>` ou `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, et sont plus lentes sur un CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Format de sortie |
 
 ## Sous-titres automatiques {#auto-subtitles}

@@ -5,6 +5,7 @@ vi.mock("sharp", () => {
   const mockSharp = vi.fn(() => ({
     png: vi.fn().mockReturnThis(),
     toBuffer: vi.fn().mockResolvedValue(Buffer.from("mock-png-data")),
+    metadata: vi.fn().mockResolvedValue({ width: 100, height: 100 }),
   }));
   return { default: mockSharp };
 });

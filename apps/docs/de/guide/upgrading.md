@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 55d912e0541b
+i18n_output_hash: 1bd8dc2d5027
 i18n_hash_version: 2
 ---
 # Upgrade von 1.x auf 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Er gibt die Zeilenzahlen pro Tabelle aus, wie viele Dateien der gespeicherten Bibliothek er auf der Festplatte gefunden hat und welche Auftragsstatus er normalisieren wird. Es wird kein laufendes Postgres benötigt.
+
+Außerdem meldet er jede SSO-Identität, die sich mehrere Benutzer teilen: welche Zeile sie behält und welche Benutzer ohne sie importiert werden. Diese Prüfung erfasst nur Duplikate innerhalb der 1.x-Datei. Eine Identität, die die 2.0-Datenbank bereits enthält, wird erst beim Import gemeldet. Prüfen Sie deshalb das Import-Log, auch wenn der Testlauf sauber aussieht.
 
 ## Was übernommen wird und was nicht {#what-carries-over-and-what-does-not}
 

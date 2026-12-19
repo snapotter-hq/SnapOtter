@@ -1,10 +1,11 @@
-import { ExternalLink, LogOut, Settings } from "lucide-react";
+import { ExternalLink, LogIn, LogOut, Settings } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { useAuth } from "@/hooks/use-auth";
+import { refreshAuth, useAuth } from "@/hooks/use-auth";
 import { appUrl } from "@/lib/app-url";
 import { logout } from "@/lib/logout";
 import { cn } from "@/lib/utils";
+import { useSignInDialogStore } from "@/stores/sign-in-dialog-store";
 
 interface AvatarDropdownProps {
   onSettingsClick: () => void;
@@ -21,7 +22,15 @@ function readStoredUsername(): string {
 
 export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDropdownProps) {
   const { t } = useTranslation();
-  const { authEnabled, loading, username: sessionUsername } = useAuth();
+  const {
+    authEnabled,
+    authOptional,
+    isAnonymous,
+    loading,
+    username: sessionUsername,
+    hasPermission,
+  } = useAuth();
+  const openSignIn = useSignInDialogStore((s) => s.openDialog);
   const [open, setOpen] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -31,7 +40,11 @@ export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDro
   // localStorage only bridges the gap until the session fetch resolves, and
   // the "admin" terminal fallback (no-auth mode has no session to name) must
   // wait for that fetch; flashing it mid-load is #862's symptom again.
-  const username = sessionUsername || readStoredUsername() || (loading ? "" : "admin");
+  const username =
+    sessionUsername ||
+    (authOptional && isAnonymous && !loading ? "anonymous" : "") ||
+    readStoredUsername() ||
+    (loading ? "" : "admin");
   const initial = username.charAt(0).toUpperCase();
 
   useEffect(() => {
@@ -54,6 +67,13 @@ export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDro
     const destination = await logout();
     if (destination === null) {
       setLogoutFailed(true);
+      return;
+    }
+    // Optional auth: the local logout lands back on the anonymous session in
+    // place, so the page keeps its work. An IdP logout URL still navigates.
+    if (authOptional && destination === appUrl("/login")) {
+      setOpen(false);
+      refreshAuth();
       return;
     }
     window.location.href = destination;
@@ -92,23 +112,25 @@ export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDro
           <div className={cn("border-t", variant === "dark" ? "border-[#444]" : "border-border")} />
 
           {/* Settings */}
-          <button
-            type="button"
-            data-testid="open-settings"
-            onClick={() => {
-              setOpen(false);
-              onSettingsClick();
-            }}
-            className={cn(
-              "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
-              variant === "dark"
-                ? "hover:bg-[#333] text-[#e0e0e0]"
-                : "hover:bg-muted text-foreground",
-            )}
-          >
-            <Settings className="h-4 w-4" />
-            {t.common.settings}
-          </button>
+          {hasPermission("settings:read") && (
+            <button
+              type="button"
+              data-testid="open-settings"
+              onClick={() => {
+                setOpen(false);
+                onSettingsClick();
+              }}
+              className={cn(
+                "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
+                variant === "dark"
+                  ? "hover:bg-[#333] text-[#e0e0e0]"
+                  : "hover:bg-muted text-foreground",
+              )}
+            >
+              <Settings className="h-4 w-4" />
+              {t.common.settings}
+            </button>
+          )}
 
           {/* Docs */}
           <a
@@ -142,31 +164,53 @@ export function AvatarDropdown({ onSettingsClick, variant = "light" }: AvatarDro
             {t.settings.about.apiRefLink}
           </a>
 
-          {authEnabled && (
+          {(authOptional && isAnonymous) || authEnabled ? (
             <>
               <div
                 className={cn("border-t", variant === "dark" ? "border-[#444]" : "border-border")}
               />
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={cn(
-                  "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
-                  variant === "dark"
-                    ? "hover:bg-[#333] text-[#e0e0e0]"
-                    : "hover:bg-muted text-foreground",
-                )}
-              >
-                <LogOut className="h-4 w-4" />
-                {t.auth.logout}
-              </button>
-              {logoutFailed && (
-                <p role="alert" className="px-3 pb-2 text-xs text-destructive">
-                  {t.auth.logoutFailed}
-                </p>
+              {authOptional && isAnonymous ? (
+                <button
+                  type="button"
+                  data-testid="open-sign-in"
+                  onClick={() => {
+                    setOpen(false);
+                    openSignIn();
+                  }}
+                  className={cn(
+                    "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
+                    variant === "dark"
+                      ? "hover:bg-[#333] text-[#e0e0e0]"
+                      : "hover:bg-muted text-foreground",
+                  )}
+                >
+                  <LogIn className="h-4 w-4" />
+                  {t.auth.login}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className={cn(
+                      "w-full text-start px-3 py-2 text-sm flex items-center gap-2 transition-colors",
+                      variant === "dark"
+                        ? "hover:bg-[#333] text-[#e0e0e0]"
+                        : "hover:bg-muted text-foreground",
+                    )}
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {t.auth.logout}
+                  </button>
+                  {logoutFailed && (
+                    <p role="alert" className="px-3 pb-2 text-xs text-destructive">
+                      {t.auth.logoutFailed}
+                    </p>
+                  )}
+                </>
               )}
             </>
-          )}
+          ) : null}
         </div>
       )}
     </div>

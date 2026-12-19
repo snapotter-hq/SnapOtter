@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { installChunkReloadHandler } from "@/lib/chunk-reload";
 import { installTranslatorDomGuard } from "@/lib/translator-dom-guard";
 import { DemoBanner } from "./demo-banner";
 import { installMocks } from "./mock-api";
@@ -50,6 +51,11 @@ if (!rootElement) throw new Error("Root element not found");
 patchDemoErrors(rootElement);
 
 installMocks();
+
+// A demo deploy replaces the hashed page chunks this tab still points at; the
+// next page change would otherwise land on the crash screen. Same handler as
+// the web entry (#1681), installed before App loads its first lazy route.
+installChunkReloadHandler();
 
 // Loaded here instead of imported at the top, and the order is load-bearing.
 // installMocks rewrites a /login url to /, and the app reads window.location

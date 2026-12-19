@@ -58,6 +58,12 @@ describe("landing site", () => {
     expect(en["privacy.website.item1"]).toMatch(/cookie/);
     expect(en["privacy.website.item1"]).not.toMatch(/do not use tracking cookies/i);
   });
+  it("redeploys from main when the shared capture posture changes", () => {
+    // Landing deploys on main pushes; without this a change to what the site
+    // captures waits for the daily cron, and nobody sees it go live.
+    const workflow = read(".github/workflows/deploy-landing.yml");
+    expect(workflow).toContain('"packages/shared/src/analytics/public-site.ts"');
+  });
 });
 
 describe("docs site", () => {
@@ -82,13 +88,6 @@ describe("docs site", () => {
 
 describe("both deploys", () => {
   for (const file of ["deploy-landing.yml", "deploy-docs.yml"]) {
-    it(`${file} redeploys when the shared capture posture changes`, () => {
-      // Without this a change to what the sites capture waits for the daily
-      // cron, and nobody sees it go live.
-      const workflow = read(`.github/workflows/${file}`);
-      expect(workflow).toContain('"packages/shared/src/analytics/public-site.ts"');
-    });
-
     it(`${file} checks the shipped page for the snippet after the egress guard`, () => {
       // The key going missing from the build env is the failure that already
       // happened once; a green deploy with dark analytics must not repeat it.

@@ -27,6 +27,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import {
@@ -149,6 +150,7 @@ async function prepareBeautifyImage(
         if (fallbackFormat !== "svg") {
           await sharp(buf).resize(1).raw().toBuffer();
         }
+        noteDecoderFallback(decodeErr, validation.format, log);
       } catch (rawProbeErr) {
         const probeErr = asDecoderOutOfMemory(rawProbeErr);
         if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;

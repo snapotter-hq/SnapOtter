@@ -1,7 +1,8 @@
 // markdown-to-pdf integration suite.
-// Requires WeasyPrint AND the markdown Python module. No automated lane
-// installs either (#1174), so these skip unless the resolved interpreter has
-// them; locally, symlink a venv that does to .venv.
+// Requires WeasyPrint AND the markdown Python module. docker/Dockerfile.test
+// bakes both into /app/.venv and the lane sets REQUIRE_PYTHON_WEASYPRINT and
+// REQUIRE_PYTHON_MARKDOWN, so `pnpm test:docker` runs this; locally, symlink a
+// venv that has them to .venv.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
@@ -66,6 +67,15 @@ describe.skipIf(!hasWeasyprint || !hasMarkdownMod)(
       const note = Buffer.from("# Notes\n\nSee [the docs](https://example.com) for more.\n");
       const artifact = await convertToPdf("linked.md", note);
       expect(artifact.buffer.subarray(0, 5).toString()).toBe("%PDF-");
+    }, 90_000);
+
+    it("reports a refused remote image in the job result (#5699)", async () => {
+      // The fetcher refuses by scheme before any DNS or connection work, so
+      // this makes no outbound request.
+      const note = Buffer.from("# Cover\n\n![cover](https://cdn.invalid/cover.png)\n");
+      const artifact = await convertToPdf("cover.md", note);
+      expect(artifact.result.warnings).toHaveLength(1);
+      expect(artifact.result.warnings?.[0]).toContain("https://cdn.invalid/cover.png");
     }, 90_000);
   },
 );

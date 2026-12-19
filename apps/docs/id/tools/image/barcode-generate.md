@@ -1,6 +1,6 @@
 ---
 description: "Hasilkan barcode dalam format Code 128, EAN-13, UPC-A, Code 39, ITF-14, dan Data Matrix."
-i18n_source_hash: e84b1df40c7e
+i18n_source_hash: aea474dad85c
 i18n_provenance: human
 i18n_output_hash: e5c89973d5f0
 ---
@@ -19,7 +19,7 @@ Menerima body `application/json` (bukan multipart). Barcode dihasilkan dari teks
 
 | Parameter | Tipe | Wajib | Bawaan | Deskripsi |
 |-----------|------|----------|---------|-------------|
-| text | string | Ya | - | Teks untuk dienkode dalam barcode (1-256 karakter) |
+| text | string | Ya | - | Teks untuk dienkode dalam barcode. Tidak ada batas panjang tetap; setiap format menolak teks yang tidak dapat ditampungnya. |
 | type | string | Tidak | `"code128"` | Format barcode: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | Tidak | `3` | Faktor skala gambar (1-8) |
 | includeText | boolean | Tidak | `true` | Apakah akan merender teks di bawah barcode |

@@ -1,6 +1,6 @@
 ---
 description: "Làm sắc nét ảnh bằng phương pháp adaptive, unsharp mask hoặc high-pass với tùy chọn giảm nhiễu."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: c519581a7822
 ---
@@ -26,7 +26,7 @@ Chấp nhận dữ liệu form multipart với một tệp ảnh và một trư�
 | x1 | number | Không | `2.0` | Adaptive: ngưỡng phẳng/răng cưa (0 đến 10) |
 | y2 | number | Không | `12` | Adaptive: mức làm sắc nét tối đa vùng phẳng (0 đến 50) |
 | y3 | number | Không | `20` | Adaptive: mức làm sắc nét tối đa vùng răng cưa (0 đến 50) |
-| amount | number | Không | `100` | Unsharp mask: lượng làm sắc nét (0 đến 1000) |
+| amount | number | Không | `100` | Unsharp mask: lượng làm sắc nét (0 đến 100000000) |
 | radius | number | Không | `1.0` | Unsharp mask: bán kính làm mờ tính bằng pixel (0.1 đến 5) |
 | threshold | number | Không | `0` | Unsharp mask: chênh lệch độ sáng tối thiểu để làm sắc nét (0 đến 255) |
 | strength | number | Không | `50` | High-pass: cường độ bộ lọc (0 đến 100) |

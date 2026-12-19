@@ -3,7 +3,7 @@
  * Expanded tests for features-store covering edge cases not in the main test.
  *
  * Focuses on: queuing behavior during concurrent installs, recovery of
- * active installs, startTimes tracking, and installAllActive edge paths.
+ * active installs, and installAllActive edge paths.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,7 +69,6 @@ describe("useFeaturesStore (expanded)", () => {
       errors: {},
       queued: [],
       installAllActive: false,
-      startTimes: {},
     });
     vi.clearAllMocks();
     FakeEventSource.reset();
@@ -77,24 +76,6 @@ describe("useFeaturesStore (expanded)", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  describe("startTimes tracking", () => {
-    it("records startTime when install begins", async () => {
-      apiPostMock.mockResolvedValueOnce({ jobId: "job-1" });
-
-      const promise = useFeaturesStore.getState().installBundle("timing-bundle");
-
-      await vi.waitFor(() => {
-        const times = useFeaturesStore.getState().startTimes;
-        expect(times["timing-bundle"]).toBeTypeOf("number");
-      });
-
-      const es = FakeEventSource.instances[0];
-      es?.onmessage?.({ data: JSON.stringify({ phase: "complete" }) });
-
-      await promise;
-    });
   });
 
   describe("fetch edge cases", () => {
@@ -242,7 +223,6 @@ describe("useFeaturesStore (expanded)", () => {
         installing: { ocr: { percent: 40, stage: "downloading" } },
         errors: { ocr: "some old error" },
         queued: ["ocr"],
-        startTimes: { ocr: Date.now() },
       });
       apiPostMock.mockResolvedValueOnce({});
       apiGetMock.mockResolvedValueOnce({ bundles: [] });
@@ -253,7 +233,6 @@ describe("useFeaturesStore (expanded)", () => {
       expect(state.installing).toEqual({});
       expect(state.errors).toEqual({});
       expect(state.queued).toEqual([]);
-      expect(state.startTimes).toEqual({});
     });
 
     it("records that the venv survived a reset with no base to reseed from", async () => {

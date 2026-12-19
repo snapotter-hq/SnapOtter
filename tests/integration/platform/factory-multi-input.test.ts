@@ -154,6 +154,33 @@ describe("Factory multi-input (maxInputs)", () => {
     expect((row.inputRefs as string[]).length).toBe(3);
   }, 30_000);
 
+  it("names the settings field when the settings JSON arrives as a file part", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "a.png", contentType: "image/png", content: PNG },
+      {
+        name: "settings",
+        filename: "settings.json",
+        contentType: "application/json",
+        content: JSON.stringify({ width: 100 }),
+      },
+    ]);
+
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/resize",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).error).toBe(
+      "The settings field must be a form value, not a file upload",
+    );
+  });
+
   it("rejects 2 files on a tool without maxInputs (default 1)", async () => {
     const { body, contentType } = createMultipartPayload([
       { name: "file", filename: "a.png", contentType: "image/png", content: PNG },

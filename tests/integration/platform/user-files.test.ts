@@ -88,7 +88,7 @@ const PNG = readFixture(fixtures.image.base.png200);
 const JPG = readFixture(fixtures.image.base.jpg100);
 const WEBP = readFixture(fixtures.image.base.webp50);
 const TINY_PNG = readFixture(fixtures.image.edge.px1);
-// BMP is a CLI_DECODED_FORMATS member (see file-validation.ts): validateImageBuffer()
+// BMP is a SKIPS_SHARP_METADATA member (see file-validation.ts): validateImageBuffer()
 // intentionally returns {valid: true, width: 0, height: 0} for it without decoding,
 // since real decoding happens lazily elsewhere. Used to cover the 0x0-vs-null bug.
 const BMP = readFixture(fixtures.image.formats("bmp"));
@@ -181,7 +181,7 @@ describe("File upload", () => {
   });
 
   // Regression test for #635: validateImageBuffer() reports {width: 0, height: 0}
-  // by design for CLI_DECODED_FORMATS members (never decoded on upload), and the
+  // by design for SKIPS_SHARP_METADATA members (never decoded on upload), and the
   // route must treat that sentinel as "unknown" (null), not write the literal 0x0.
   it("stores null dimensions (not 0x0) for a CLI-decoded format upload", async () => {
     const { body, contentType } = createMultipartPayload([
@@ -493,7 +493,7 @@ describe("File download", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found in storage" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found in storage" });
     expect(hooks.reportError).not.toHaveBeenCalled();
   });
 
@@ -587,7 +587,7 @@ describe("Bulk download", () => {
     const real = await uploadAs(adminToken, "bulk-real.png", PNG);
     const res = await bulkDownload(adminToken, [real, "00000000-0000-0000-0000-000000000000"]);
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found" });
   });
 
   it("answers 404 for another user's file, like the single-file route, unless the caller has files:all", async () => {
@@ -604,7 +604,7 @@ describe("Bulk download", () => {
 
     const refused = await bulkDownload(userToken, [own, foreign]);
     expect(refused.statusCode).toBe(404);
-    expect(JSON.parse(refused.body)).toEqual({ error: "File not found" });
+    expect(JSON.parse(refused.body)).toMatchObject({ error: "File not found" });
 
     const ownOnly = await bulkDownload(userToken, [own]);
     expect(ownOnly.statusCode).toBe(200);
@@ -645,7 +645,7 @@ describe("Bulk download", () => {
     hooks.reportError.mockClear();
     const res = await bulkDownload(adminToken, [gone, kept]);
     expect(res.statusCode).toBe(404);
-    expect(JSON.parse(res.body)).toEqual({ error: "File not found in storage" });
+    expect(JSON.parse(res.body)).toMatchObject({ error: "File not found in storage" });
     expect(hooks.reportError).not.toHaveBeenCalled();
   });
 
@@ -1112,16 +1112,17 @@ describe("Bulk delete", () => {
     expect(delRes.statusCode).toBe(200);
     expect(JSON.parse(delRes.body)).toEqual({ deleted: 2 });
 
-    const remaining = await db
-      .select()
+    // Both survivors are trashed (restorable for the grace period), not removed.
+    const [trashedV2] = await db
+      .select({ deletedAt: schema.userFiles.deletedAt })
       .from(schema.userFiles)
       .where(eq(schema.userFiles.id, v2.id));
-    expect(remaining).toEqual([]);
-    const remainingLeaf = await db
-      .select()
+    expect(trashedV2?.deletedAt).toBeInstanceOf(Date);
+    const [trashedLeaf] = await db
+      .select({ deletedAt: schema.userFiles.deletedAt })
       .from(schema.userFiles)
       .where(eq(schema.userFiles.id, v3.id));
-    expect(remainingLeaf).toEqual([]);
+    expect(trashedLeaf?.deletedAt).toBeInstanceOf(Date);
 
     const [userAfter] = await db
       .select({ storageUsed: schema.users.storageUsed })
@@ -1692,7 +1693,7 @@ describe("Save result", () => {
       });
 
       expect(saveRes.statusCode).toBe(404);
-      expect(JSON.parse(saveRes.body)).toEqual({ error: "Parent file not found" });
+      expect(JSON.parse(saveRes.body)).toMatchObject({ error: "Parent file not found" });
       expect(stagedStoredName).toBeTruthy();
       await expect(stat(getStoredFilePath(stagedStoredName ?? ""))).rejects.toMatchObject({
         code: "ENOENT",

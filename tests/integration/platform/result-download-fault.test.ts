@@ -51,7 +51,7 @@ describe("tool-result download fault classification (local mode)", () => {
     try {
       const res = await download(jobId, "original.png");
       expect(res.statusCode).toBe(404);
-      expect(JSON.parse(res.body)).toEqual({ error: "File not found" });
+      expect(JSON.parse(res.body)).toMatchObject({ error: "File not found" });
     } finally {
       await deletePrefix(`uploads/${jobId}`);
     }
@@ -125,7 +125,7 @@ describe("tool-result download fault classification (local mode)", () => {
       expect(fullRes.statusCode).toBe(404);
       expect(fullRes.headers["content-disposition"]).toBeUndefined();
       expect(fullRes.headers["content-type"]).toMatch(/application\/json/);
-      expect(JSON.parse(fullRes.body)).toEqual({ error: "File not found" });
+      expect(JSON.parse(fullRes.body)).toMatchObject({ error: "File not found" });
 
       await putObject(`outputs/${jobId}/ranged.png`, PNG);
       const rangedRes = await download(jobId, "ranged.png", { range: "bytes=0-15" });
@@ -133,7 +133,7 @@ describe("tool-result download fault classification (local mode)", () => {
       expect(rangedRes.headers["content-disposition"]).toBeUndefined();
       expect(rangedRes.headers["content-range"]).toBeUndefined();
       expect(rangedRes.headers["content-type"]).toMatch(/application\/json/);
-      expect(JSON.parse(rangedRes.body)).toEqual({ error: "File not found" });
+      expect(JSON.parse(rangedRes.body)).toMatchObject({ error: "File not found" });
       expect(spy).toHaveBeenCalledTimes(2);
     } finally {
       spy.mockRestore();
@@ -214,7 +214,7 @@ describe("tool-result download fault classification (local mode)", () => {
       });
       expect(res.statusCode).toBe(404);
       expect(res.headers["content-disposition"]).toBeUndefined();
-      expect(JSON.parse(res.body)).toEqual({ error: "File not found" });
+      expect(JSON.parse(res.body)).toMatchObject({ error: "File not found" });
       expect(sizeSpy).not.toHaveBeenCalled();
     } finally {
       sizeSpy.mockRestore();
@@ -279,7 +279,8 @@ describe("tool-result download fault classification (local mode)", () => {
       expect(vanishedRes.statusCode).toBe(503);
       expect(JSON.parse(vanishedRes.body)).toMatchObject({
         code: "storage-unavailable",
-        message: "The server's storage service is unavailable.",
+        // The handler shows a status-bearing SafeError's own message (#1243).
+        error: "The server's storage service is unavailable.",
       });
       expect(JSON.parse(vanishedRes.body).error).not.toMatch(/not found/i);
       expect(seenRequests).toEqual([
@@ -291,7 +292,7 @@ describe("tool-result download fault classification (local mode)", () => {
       bucketExists = true;
       const missingKeyRes = await download("resfault-s3-996", "never-existed.png");
       expect(missingKeyRes.statusCode).toBe(404);
-      expect(JSON.parse(missingKeyRes.body)).toEqual({ error: "File not found" });
+      expect(JSON.parse(missingKeyRes.body)).toMatchObject({ error: "File not found" });
       expect(seenRequests).toEqual([
         "HEAD /test-bucket/outputs/resfault-s3-996/never-existed.png",
         "HEAD /test-bucket/",

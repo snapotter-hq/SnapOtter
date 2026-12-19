@@ -5,7 +5,7 @@ import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { auditFromRequest } from "../../lib/audit.js";
 import { decryptSettingWithRotation, encrypt, isEncrypted } from "../../lib/encryption.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { stripInternalPaths } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
 import { validateFetchUrl } from "../../lib/ssrf.js";
@@ -60,9 +60,13 @@ export async function registerSiemRoutes(app: FastifyInstance): Promise<void> {
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("siem_forwarding");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error: "SIEM forwarding requires an enterprise license with the siem_forwarding feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "SIEM forwarding requires an enterprise license with the siem_forwarding feature",
+            ),
+          );
       }
 
       const [row] = await db
@@ -97,9 +101,13 @@ export async function registerSiemRoutes(app: FastifyInstance): Promise<void> {
       // Enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("siem_forwarding");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error: "SIEM forwarding requires an enterprise license with the siem_forwarding feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "SIEM forwarding requires an enterprise license with the siem_forwarding feature",
+            ),
+          );
       }
 
       const parsed = configSchema.safeParse(request.body);

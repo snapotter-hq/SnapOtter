@@ -6,7 +6,11 @@
  * REQUIRE_AI_FEATURES makes its absence a release-gate failure.
  */
 
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ffmpegAvailable } from "@snapotter/media-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { isToolInstalled } from "../../../../apps/api/src/lib/feature-status.js";
 import { fixtures } from "../../../fixtures/index.js";
@@ -16,7 +20,7 @@ import {
   expectSrtArtifact,
   expectVttArtifact,
 } from "../../../helpers/installed-ai-output-oracles.js";
-import { waitForDownloadedJobArtifact } from "../../settle-job.js";
+import { settledJobRow, waitForDownloadedJobArtifact } from "../../settle-job.js";
 import {
   buildTestApp,
   createMultipartPayload,
@@ -51,7 +55,7 @@ describe("auto-subtitles", () => {
   // -- Missing-capability contract --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 FEATURE_NOT_INSTALLED when bundle is absent",
+    "returns 409 FEATURE_NOT_INSTALLED when bundle is absent",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -73,7 +77,7 @@ describe("auto-subtitles", () => {
         body,
       });
 
-      expect(res.statusCode).toBe(501);
+      expect(res.statusCode).toBe(409);
       const json = JSON.parse(res.body);
       expect(json.code).toBe("FEATURE_NOT_INSTALLED");
       expect(json.feature).toBe("transcription");
@@ -82,10 +86,10 @@ describe("auto-subtitles", () => {
     },
   );
 
-  // -- Validation (501 fires before settings parse, so these also 501) --
+  // -- Validation (settings are parsed before the bundle gate, so these are 400) --
 
   it.skipIf(!AI_CAPABILITY.runUnavailableContract)(
-    "returns 501 even with invalid format (gate fires first)",
+    "returns 400 even with invalid format (validates before the gate)",
     async () => {
       const { body, contentType } = createMultipartPayload([
         {
@@ -110,10 +114,11 @@ describe("auto-subtitles", () => {
         body,
       });
 
-      // 501 because the bundle gate fires before settings validation
-      expect(res.statusCode).toBe(501);
+      // 400 because settings are validated before the bundle gate
+      expect(res.statusCode).toBe(400);
       const json = JSON.parse(res.body);
-      expect(json.code).toBe("FEATURE_NOT_INSTALLED");
+      expect(json.error).toBe("Invalid settings");
+      expect(json.code).not.toBe("FEATURE_NOT_INSTALLED");
     },
   );
 
@@ -136,6 +141,56 @@ describe("auto-subtitles", () => {
     });
 
     expect(res.statusCode).toBe(401);
+  });
+
+  // Installed-only: the route has to get past the bundle gate to admit the file.
+  // Kept above the installed-contract marker, whose oracle accounting covers
+  // only transcript-producing jobs.
+  describe.skipIf(!AI_CAPABILITY.runInstalledContract)("with no audio track", () => {
+    it.skipIf(!ffmpegAvailable())(
+      "fails a video with no audio track as a 400 input error",
+      async () => {
+        const dir = mkdtempSync(join(tmpdir(), "auto-subtitles-silent-"));
+        const silentPath = join(dir, "silent.mp4");
+        const made = spawnSync(
+          "ffmpeg",
+          ["-f", "lavfi", "-i", "color=red:s=64x64:d=1", "-an", "-y", silentPath],
+          { timeout: 15_000 },
+        );
+        expect(made.status, made.stderr?.toString()).toBe(0);
+
+        const { body, contentType } = createMultipartPayload([
+          {
+            name: "file",
+            filename: "silent.mp4",
+            contentType: "video/mp4",
+            content: readFileSync(silentPath),
+          },
+          { name: "settings", content: JSON.stringify({}) },
+        ]);
+        const res = await app.inject({
+          method: "POST",
+          url: "/api/v1/tools/video/auto-subtitles",
+          headers: {
+            authorization: `Bearer ${adminToken}`,
+            "content-type": contentType,
+          },
+          body,
+        });
+
+        // The route admits the file (ingress doesn't look for audio); the job
+        // then refuses it with the 400 video-loudnorm answers for the same file.
+        expect(res.statusCode).toBe(202);
+        const { jobId } = JSON.parse(res.body) as { jobId: string };
+        await expect(
+          waitForDownloadedJobArtifact(app, adminToken, "auto-subtitles", jobId, 60_000),
+        ).rejects.toThrow();
+        const row = await settledJobRow(jobId);
+        expect(row?.status).toBe("failed");
+        expect((row?.error as { httpStatus?: number } | null)?.httpStatus).toBe(400);
+      },
+      90_000,
+    );
   });
 
   // -- Installed/required capability contract --

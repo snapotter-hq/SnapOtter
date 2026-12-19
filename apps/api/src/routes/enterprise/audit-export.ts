@@ -2,7 +2,8 @@ import { and, desc, eq, gte, lte } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { db, schema } from "../../db/index.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { unparseCsv } from "../../lib/csv-write.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { requirePermission } from "../../permissions.js";
 
 const querySchema = z.object({
@@ -15,11 +16,22 @@ const querySchema = z.object({
   targetId: z.string().optional(),
 });
 
-function escapeCsvField(value: string): string {
-  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
+const CSV_COLUMNS = [
+  "id",
+  "actorId",
+  "actorUsername",
+  "action",
+  "targetType",
+  "targetId",
+  "details",
+  "ipAddress",
+  "requestId",
+  "createdAt",
+] as const;
+
+/** Usernames, target ids and details are attacker-influenced, so cells go through unparseCsv (#6022). */
+export function auditRowsToCsv(rows: Record<(typeof CSV_COLUMNS)[number], string>[]): string {
+  return unparseCsv(rows, { columns: [...CSV_COLUMNS], newline: "\n" });
 }
 
 export async function registerAuditExport(app: FastifyInstance): Promise<void> {
@@ -45,9 +57,13 @@ export async function registerAuditExport(app: FastifyInstance): Promise<void> {
       // Check enterprise feature gate
       const featureEnabled = await isEnterpriseFeatureEnabled("audit_export");
       if (!featureEnabled) {
-        return reply.status(403).send({
-          error: "Audit export requires an enterprise license with the audit_export feature",
-        });
+        return reply
+          .status(403)
+          .send(
+            enterpriseRequired(
+              "Audit export requires an enterprise license with the audit_export feature",
+            ),
+          );
       }
 
       const parsed = querySchema.safeParse(request.query);
@@ -107,28 +123,10 @@ export async function registerAuditExport(app: FastifyInstance): Promise<void> {
       }));
 
       if (format === "csv") {
-        const headers = [
-          "id",
-          "actorId",
-          "actorUsername",
-          "action",
-          "targetType",
-          "targetId",
-          "details",
-          "ipAddress",
-          "requestId",
-          "createdAt",
-        ];
-        const csvLines = [headers.join(",")];
-        for (const row of rows) {
-          csvLines.push(
-            headers.map((h) => escapeCsvField(String(row[h as keyof typeof row]))).join(","),
-          );
-        }
         return reply
           .header("Content-Type", "text/csv")
           .header("Content-Disposition", 'attachment; filename="audit-export.csv"')
-          .send(csvLines.join("\n"));
+          .send(auditRowsToCsv(rows));
       }
 
       // JSON format

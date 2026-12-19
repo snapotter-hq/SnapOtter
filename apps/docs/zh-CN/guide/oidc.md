@@ -1,8 +1,8 @@
 ---
 description: "使用 OpenID Connect 设置单点登录。提供 Keycloak、Authentik、Google、Microsoft Entra ID (Azure AD)、Okta 及其他 OIDC 提供商的分步指南。"
-i18n_source_hash: 90f9721cae5c
+i18n_source_hash: c9233949fd39
 i18n_provenance: human
-i18n_output_hash: 57678911503c
+i18n_output_hash: 3b53b0e46bc0
 ---
 
 # OIDC / 单点登录 {#oidc-single-sign-on}
@@ -52,6 +52,8 @@ ${EXTERNAL_URL}/api/auth/oidc/callback
 | `OIDC_PROVIDER_NAME` | | 显示在登录按钮上的名称（例如“Keycloak”、“Google”）。如果为空，按钮显示“SSO”。 |
 | `OIDC_CLOCK_TOLERANCE` | `30` | 令牌验证时允许的时钟偏差容差（秒）。 |
 | `OIDC_USERNAME_CLAIM` | `preferred_username` | 用作新账户用户名的 ID 令牌声明。 |
+| `OIDC_RP_LOGOUT` | `true` | 用户退出 SnapOtter 时结束提供方会话。设为 `false` 可保留提供方会话。在共用设备上保留会话，下一个人可以直接登录上一个用户的账户。 |
+| `OIDC_POST_LOGOUT_URL` | `${EXTERNAL_URL}/login` | 退出后提供方将浏览器跳转到的地址。通常需要在提供方注册为退出后重定向 URI。 |
 | `EXTERNAL_URL` | | SnapOtter 可访问的公共 URL。OIDC 构建正确的重定向 URI 时需要此项。 |
 | `COOKIE_SECRET` | 自动生成 | 用于签名会话 cookie 的密钥。运行多个副本时请显式设置此项。 |
 
@@ -132,6 +134,14 @@ SnapOtter 不会将身份提供商的组映射为角色。新的 SSO 用户会�
 ### 禁用本地登录 {#disabling-local-login}
 
 OIDC 不会禁用本地用户名/密码登录。两种方式都仍然可用。如果 OIDC 提供商无法访问，管理员仍可使用本地凭据登录。
+
+## 退出登录 {#signing-out}
+
+退出 SnapOtter 时始终会删除本地会话并清除会话 Cookie。默认情况下，SnapOtter 还会把浏览器发送到提供方的 `end_session_endpoint`，因此身份提供方处的会话也会结束。
+
+将 `OIDC_RP_LOGOUT` 设为 `false` 可跳过提供方退出。本地会话仍会被销毁。这适合个人设备：退出 SnapOtter 不应同时让你退出 Microsoft、Google 或公司门户。不要在共用设备或自助终端上关闭它：提供方会话仍然有效，下一个人点击 **使用 SSO 登录** 就会无需输入凭据直接进入上一个用户的账户。
+
+`OIDC_POST_LOGOUT_URL` 控制提供方在会话结束后把浏览器发送到哪里。默认值为 `${EXTERNAL_URL}/login`。大多数提供方只允许重定向到你已在其处注册的 URI，因此在设置之前先把该值添加到提供方。如果提供方拒绝该 URI，它会显示自己的错误页面，而 SnapOtter 无法拦截，因为本地退出已经完成。
 
 ## 自签名证书 {#self-signed-certificates}
 

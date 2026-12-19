@@ -13,9 +13,34 @@ import {
   __setReaderForTests,
   primeAnalyticsGate,
 } from "../../../apps/api/src/lib/analytics-gate.js";
-import { reportError, resetThrottleForTests } from "../../../apps/api/src/lib/error-report.js";
+import {
+  reportError,
+  resetThrottleForTests,
+  setSentryInstanceTag,
+} from "../../../apps/api/src/lib/error-report.js";
 import { UsernameRaceExhaustedError } from "../../../apps/api/src/lib/external-auth-resolver.js";
-import { buildBeforeSend } from "../../../apps/api/src/lib/sentry-scrub.js";
+import { buildBeforeSend, SENTRY_TAG_ALLOWLIST } from "../../../apps/api/src/lib/sentry-scrub.js";
+
+// Hand-written mirror of TAG_ALLOWLIST. `error_name` is absent: the scrub adds
+// it after filtering, so it ships without being allow-listed. The equality check
+// in the suite compares this copy to the source in both directions (#4503).
+const TAG_MIRROR = [
+  "source",
+  "tool_id",
+  "pool",
+  "route",
+  "method",
+  "error_class",
+  "error_code",
+  "deploy_mode",
+  "subsystem",
+  "status_code",
+  "input_format",
+  "job_id",
+  "job_age",
+  "instance_id",
+];
+const ERROR_NAME_TAG = "error_name";
 
 interface Cap {
   input: Record<string, unknown>;
@@ -55,6 +80,9 @@ beforeAll(async () => {
     },
     transport: () => ({ send: async () => ({}) as never, flush: async () => true }),
   });
+  // The global tag real boot sets; it also exercises the allowlist for tags set
+  // outside reportError's per-scope calls.
+  await setSentryInstanceTag("test-instance");
 });
 
 afterAll(async () => {
@@ -145,30 +173,75 @@ describe("real @sentry/node integration", () => {
     expect(lastValue(c)).toBe("at rounded-crop.ts:96");
   });
 
+  it("ships the job_age bucket reportError sets on a job failure (#4507)", async () => {
+    const c = await capture(new Error("boom"), {
+      source: "worker",
+      pool: "image",
+      toolId: "crop",
+      jobAgeMs: 60_000,
+    });
+    expect(c.threw).toBeNull();
+    const tags = (c.output as { tags: Record<string, string> }).tags;
+    expect(tags.job_age).toBe("lt_1h");
+  });
+
   it("only ships allowlisted tags (no stray keys)", async () => {
     const c = await capture(new Error("boom"), {
       source: "worker",
       pool: "image",
       toolId: "crop",
     });
-    const allowed = new Set([
-      "source",
-      "tool_id",
-      "pool",
-      "route",
-      "method",
-      "error_class",
-      "error_code",
-      "deploy_mode",
-      "subsystem",
-      "status_code",
-      "input_format",
-      "job_id",
-      "instance_id",
-      "error_name",
-    ]);
-    for (const k of Object.keys((c.output as { tags: Record<string, string> }).tags ?? {})) {
+    // The mirror must equal the source exactly, so adding a tag on either side
+    // (and only that side) fails here even when no event ships it (#4503).
+    expect([...TAG_MIRROR].sort()).toEqual([...SENTRY_TAG_ALLOWLIST].sort());
+    const allowed = new Set([...TAG_MIRROR, ERROR_NAME_TAG]);
+    const outputTags = (c.output as { tags?: Record<string, string> }).tags ?? {};
+    for (const k of Object.keys(outputTags)) {
       expect(allowed.has(k)).toBe(true);
     }
+    // The reverse direction: every tag the capture site set must reach the wire.
+    // A tag missing from TAG_ALLOWLIST is deleted without a trace, so it shows
+    // up as present in the raw event and absent from the scrubbed one.
+    const inputTags = (c.input.tags ?? {}) as Record<string, string>;
+    for (const k of Object.keys(inputTags)) {
+      expect(outputTags).toHaveProperty(k);
+    }
+  });
+
+  it("ships every tag a fully populated ReportContext sets, job_age included (#4503)", async () => {
+    const err = Object.assign(new Error("boom"), { code: "EIO" });
+    const c = await capture(err, {
+      source: "worker",
+      toolId: "crop",
+      pool: "image",
+      route: "/api/v1/tools/crop",
+      method: "POST",
+      statusCode: 500,
+      subsystem: "jobs",
+      inputFormat: "heic",
+      jobId: "job-1",
+      jobAgeMs: 60_000,
+      periodic: false,
+      job: "cleanup",
+    });
+    expect(c.threw).toBeNull();
+    const tags = (c.output as { tags: Record<string, string> }).tags;
+    expect(Object.keys(tags).sort()).toEqual([
+      "error_class",
+      "error_code",
+      "input_format",
+      "instance_id",
+      "job_age",
+      "job_id",
+      "method",
+      "pool",
+      "route",
+      "source",
+      "status_code",
+      "subsystem",
+      "tool_id",
+    ]);
+    expect(tags.job_age).toBe("lt_1h");
+    expect(tags.instance_id).toBe("test-instance");
   });
 });

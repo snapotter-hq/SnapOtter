@@ -1,8 +1,9 @@
 ---
 description: "किसी छवि को एक ठोस रंग, पारदर्शी, या धुँधली पृष्ठभूमि के साथ किसी लक्ष्य aspect ratio तक pad करें।"
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 744bbfe55c0d
+i18n_output_hash: a0724be387ad
+i18n_hash_version: 2
 ---
 
 # Image Pad {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Notes {#notes}
 
 - `blur` background मोड pad भराव के रूप में मूल छवि की एक धुँधली प्रति बनाता है, जिससे दृश्य रूप से सुसंगत परिणाम मिलता है।
-- `transparent` background का उपयोग करते समय, alpha को संरक्षित करने के लिए आउटपुट को PNG में बदल दिया जाता है।
+- `transparent` पृष्ठभूमि का उपयोग करते समय, स्थिर छवियों को PNG में और एनिमेटेड इनपुट (जैसे GIF या एनिमेटेड WebP) को एनिमेटेड WebP में बदला जाता है ताकि 8-बिट अल्फा और एनिमेशन फ़्रेम दोनों सुरक्षित रहें (APNG और मल्टी-पेज TIFF अपना मूल प्रारूप बनाए रखते हैं)।
 - जब तक पारदर्शिता शामिल न हो, आउटपुट प्रारूप इनपुट प्रारूप से मेल खाता है। HEIC, RAW, PSD और SVG इनपुट प्रसंस्करण से पहले स्वचालित रूप से डिकोड किए जाते हैं।
 - मनमाने aspect ratios के लिए `target` को `custom` पर सेट करें और `ratioW` तथा `ratioH` प्रदान करें (जैसे, 3:2 के लिए `ratioW: 3, ratioH: 2`)।

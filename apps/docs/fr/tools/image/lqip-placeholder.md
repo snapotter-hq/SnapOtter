@@ -1,6 +1,6 @@
 ---
 description: "Générez un minuscule placeholder d'image de basse qualité avec URI de données base64."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 003299ed01d9
 ---
@@ -19,7 +19,7 @@ Accepte des données de formulaire multipart avec une image et un champ JSON `se
 
 | Paramètre | Type | Requis | Par défaut | Description |
 |-----------|------|----------|---------|-------------|
-| width | integer | Non | `16` | Largeur cible en pixels (4-64) |
+| width | integer | Non | `16` | Largeur cible en pixels (4-16383). La sortie est aussi limitée par la limite de pixels de sortie. |
 | blur | number | Non | `2` | Rayon de flou pour la stratégie de flou (0-20) |
 | strategy | string | Non | `"blur"` | Stratégie de placeholder : `blur`, `pixelate`, ou `solid` |
 | format | string | Non | `"webp"` | Format de sortie : `webp`, `png`, ou `jpeg` |

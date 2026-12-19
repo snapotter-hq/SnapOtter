@@ -58,7 +58,12 @@ export function registerCompare(app: FastifyInstance) {
       // "Invalid first/second image: ..." message contract.
       const prepareInput = async (buffer: Buffer, filename: string, which: string) => {
         try {
-          return (await imageHandler.prepare(buffer, filename, { scratchDir: tmpdir() })).buffer;
+          return (
+            await imageHandler.prepare(buffer, filename, {
+              scratchDir: tmpdir(),
+              log: request.log,
+            })
+          ).buffer;
         } catch (err) {
           if (err instanceof InputValidationError && err.statusCode < 500) {
             const message = err.message.startsWith("Invalid image")

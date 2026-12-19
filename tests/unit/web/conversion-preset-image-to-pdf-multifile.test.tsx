@@ -15,6 +15,7 @@ vi.mock("@/lib/analytics", () => ({
 vi.mock("@/lib/api", () => ({
   formatHeaders: () => new Map<string, string>(),
   parseApiError: () => "error",
+  translatedCodeMessage: () => undefined,
 }));
 
 let mockToolId = "jpg-to-pdf";

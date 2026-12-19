@@ -75,6 +75,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - Requires the `upscale-enhance` model bundle to be installed (5-6 GB).
 - Uses Real-ESRGAN when available; falls back to Lanczos interpolation if the AI model is unavailable.
+- On a host without a GPU, an input larger than [`MAX_CPU_UPSCALE_MP`](/guide/configuration#env-max-cpu-upscale-mp) (4 MP by default) is first reduced with Lanczos to the largest size the CPU limits allow, then upscaled. The result then includes `inputResizedTo` (`{"width":...,"height":...}`). If the reduced result would be no bigger than the original, the request is refused instead.
 - The `faceEnhance` option applies GFPGAN face restoration during upscaling for better face quality.
 - For non-browser-previewable output formats (HEIC, JXL, TIFF), a WebP preview is generated alongside the main output.
 - Supports HEIC/HEIF, RAW, TGA, PSD, EXR, and HDR input formats via automatic decoding.

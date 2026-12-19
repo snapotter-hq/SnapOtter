@@ -156,6 +156,15 @@ describe("parsePageSpec", () => {
   it("'1,1' deduplicates to {1}", () => {
     expect(parsePageSpec("1,1", 3)).toEqual(new Set([1]));
   });
+
+  it("parses a 70-single-page selection that used to exceed the route cap (#4440)", () => {
+    const spec = Array.from({ length: 70 }, (_, i) => i * 2 + 1).join(",");
+    expect(spec.length).toBe(224);
+    const result = parsePageSpec(spec, 300);
+    expect(result.size).toBe(70);
+    expect(result.has(139)).toBe(true);
+    expect(result.has(2)).toBe(false);
+  });
 });
 
 describe("compressPageRuns", () => {

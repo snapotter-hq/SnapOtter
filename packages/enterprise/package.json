@@ -1,11 +1,12 @@
 {
   "name": "@snapotter/enterprise",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
+    "build": "tsc",
     "lint": "biome check src/",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
@@ -18,5 +19,11 @@
   "devDependencies": {
     "typescript": "^5.7.0"
   },
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "SEE LICENSE IN LICENSE",
+  "exports": {
+    ".": {
+      "snapotter-prod": "./dist/index.js",
+      "default": "./src/index.ts"
+    }
+  }
 }

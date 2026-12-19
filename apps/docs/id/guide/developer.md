@@ -1,8 +1,8 @@
 ---
 description: "Penyiapan pengembangan lokal, perintah, konvensi kode, dan cara menambahkan tool baru ke SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 4c3f42bbc590
+i18n_output_hash: 4ce449214d3b
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Tambahkan atribut `data-testid` ke tombol aksi Anda (seperti ditunjukkan di atas
 
 Tes tangkapan layar tidak mengizinkan satu piksel pun berubah, dan alat baru mengubah apa yang dirender: jumlah alat di halaman beranda dan katalog, kartu baru di grid, dan halamannya sendiri yang membuat `tests/e2e/gui-visual-tools.spec.ts` gagal dengan "snapshot doesn't exist" sampai halaman itu punya baseline. Perbarui baseline di PR yang sama dengan alatnya, agar perbandingan visual malam hari tetap hijau.
 
-CI menghasilkan baseline `linux` (`ubuntu-latest`) sekaligus `darwin` (`macos-latest`). Push branch Anda, lalu jalankan pembaruan pada branch itu:
+CI menghasilkan baseline `linux` (`ubuntu-24.04`) sekaligus `darwin` (`macos-latest`). Push branch Anda, lalu jalankan pembaruan pada branch itu:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

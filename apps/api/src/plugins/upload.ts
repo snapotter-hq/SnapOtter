@@ -23,10 +23,11 @@ export async function registerUpload(app: FastifyInstance): Promise<void> {
   // earlier part is still streaming to storage, silently dropping every part
   // behind it (the object eraser lost its mask file on the second POST per
   // connection; dropped trailing settings fields were papered over by a
-  // recovery workaround in tool-factory). request.file() callers
-  // (features.ts, files.ts) stay on the plugin: the first part is always
-  // emitted before the premature end marker can be queued, and field values
-  // are recovered from busboy's side map.
+  // recovery workaround in tool-factory). request.file() callers stay on the
+  // plugin: the first part is always emitted before the premature end marker
+  // can be queued, and field values are recovered from busboy's side map.
+  // `grep -rn "request.file(" apps/api/src` lists them; the preview route in
+  // files.ts is the only one today.
   app.addHook("preValidation", async (request) => {
     if (request.isMultipart()) {
       const fixedParts = ((options?: Parameters<typeof request.parts>[0]) =>

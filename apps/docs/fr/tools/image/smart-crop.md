@@ -1,8 +1,9 @@
 ---
 description: "Recadrage intelligent tenant compte du sujet, des visages et de l'entropie, qui cadre les images de manière pertinente grâce à Sharp et à la détection de visages par IA."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: 89915ca6b9a5
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 072ea50230d0
+i18n_hash_version: 2
 ---
 
 # Recadrage intelligent {#smart-crop}
@@ -15,7 +16,7 @@ Recadrage intelligent basé sur le sujet, les visages ou le rognage. Utilise les
 
 **Traitement :** asynchrone (renvoie 202, interroger `/api/v1/jobs/{jobId}/progress` pour le statut via SSE)
 
-**Bundle de modèle :** `face-detection` (200-300 Mo) - requis uniquement pour le mode `face`
+**Bundle de modèle :** `face-detection` (30-60 Mo) - requis uniquement pour le mode `face`
 
 ## Paramètres {#parameters}
 
@@ -26,12 +27,12 @@ Recadrage intelligent basé sur le sujet, les visages ou le rognage. Utilise les
 | strategy | string | Non | `"attention"` | Stratégie pour le mode sujet : `attention` ou `entropy` |
 | width | integer | Non | - | Largeur cible en pixels |
 | height | integer | Non | - | Hauteur cible en pixels |
-| padding | integer | Non | `0` | Pourcentage de marge autour du sujet (0-50) |
+| padding | integer | Non | `0` | Pourcentage de marge autour du sujet (0-50). En mode `trim`, c'est la marge conservée autour du contenu rogné, prise dans les pixels d'origine |
 | facePreset | string | Non | `"head-shoulders"` | Préréglage de cadrage du visage : `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Non | `0.5` | Sensibilité de la détection de visages (0-1) |
 | threshold | integer | Non | `30` | Seuil du mode rognage pour la détection de l'arrière-plan (0-255) |
 | padToSquare | boolean | Non | `false` | Compléter le résultat rogné pour obtenir un carré |
-| padColor | string | Non | `"#ffffff"` | Couleur d'arrière-plan pour le remplissage |
+| padColor | string | Non | `"#ffffff"` | Couleur d'arrière-plan pour le remplissage (`#rrggbb`) |
 | targetSize | integer | Non | - | Taille cible pour la sortie remplie (pixels) |
 | quality | integer | Non | - | Qualité de sortie (1-100) |
 
@@ -90,7 +91,7 @@ Supprime les bordures ou l'arrière-plan uniformes de l'image. Complète éventu
 ## Remarques {#notes}
 
 - Cet outil utilise la fabrique `createToolRoute` avec `executionHint: "long"`, il renvoie donc 202 avec une progression via SSE.
-- Le mode visage nécessite le bundle de modèle `face-detection` (200-300 Mo).
+- Le mode visage nécessite le bundle de modèle `face-detection` (30-60 Mo).
 - Les modes sujet et rognage fonctionnent sans aucun bundle de modèle IA.
 - Le `facePreset` détermine à quel point le recadrage cadre étroitement les visages détectés : `closeup` est le plus serré, `half-body` le plus large.
 - Si aucune largeur ni hauteur n'est spécifiée, la valeur par défaut est 1080x1080.

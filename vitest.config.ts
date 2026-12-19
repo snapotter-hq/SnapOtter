@@ -1,9 +1,16 @@
-import { readdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { defineConfig } from "vitest/config";
 import { BaseSequencer } from "vitest/node";
-import { compareHeaviestFirst, partitionByCost } from "./tests/helpers/shard-partition.js";
+import {
+  type CostProfile,
+  compareHeaviestFirst,
+  partitionByCost,
+} from "./tests/helpers/shard-partition.js";
+
+// The docker test-unit container measures its own per-file costs (compose sets
+// VITEST_COST_PROFILE=docker); host CI keeps the host table.
+const costProfile: CostProfile = process.env.VITEST_COST_PROFILE === "docker" ? "docker" : "host";
 
 // Resolve api-workspace packages that pnpm only exposes under apps/api/node_modules.
 const apiNodeModules = path.resolve(__dirname, "apps/api/node_modules");
@@ -13,20 +20,6 @@ const webNodeModules = path.resolve(__dirname, "apps/web/node_modules");
 
 // Resolve landing-workspace packages.
 const landingNodeModules = path.resolve(__dirname, "apps/landing/node_modules");
-
-// @opentelemetry/core is a transitive dep (via sdk-node) not hoisted by pnpm.
-// Find it in the pnpm store so tests can import W3CTraceContextPropagator.
-function findPnpmPackage(scope: string, name: string): string {
-  const pnpmDir = path.resolve(__dirname, "node_modules/.pnpm");
-  const prefix = `${scope}+${name}@`;
-  const entries = readdirSync(pnpmDir)
-    .filter((e) => e.startsWith(prefix))
-    .sort();
-  if (entries.length === 0) {
-    throw new Error(`${scope}/${name} not found in pnpm store`);
-  }
-  return path.join(pnpmDir, entries[entries.length - 1], "node_modules", scope, name);
-}
 
 /**
  * Shards by measured cost instead of by SHA1 of the file path.
@@ -42,7 +35,7 @@ function findPnpmPackage(scope: string, name: string): string {
 class CostAwareSequencer extends BaseSequencer {
   async sort(specs: Parameters<BaseSequencer["sort"]>[0]) {
     if (!this.ctx.config.shard) return super.sort(specs);
-    return [...specs].sort((a, b) => compareHeaviestFirst(a.moduleId, b.moduleId));
+    return [...specs].sort((a, b) => compareHeaviestFirst(a.moduleId, b.moduleId, costProfile));
   }
 
   async shard(specs: Parameters<BaseSequencer["shard"]>[0]) {
@@ -51,7 +44,7 @@ class CostAwareSequencer extends BaseSequencer {
 
     const { index, count } = shardConfig;
     const byModuleId = new Map(specs.map((spec) => [spec.moduleId, spec]));
-    const bin = partitionByCost([...byModuleId.keys()], count)[index - 1] ?? [];
+    const bin = partitionByCost([...byModuleId.keys()], count, costProfile)[index - 1] ?? [];
 
     return bin.map((moduleId) => byModuleId.get(moduleId)).filter((spec) => spec !== undefined);
   }
@@ -86,41 +79,23 @@ export default defineConfig({
     // Vitest's default include is **/*.{test,spec}.* over the entire checkout,
     // which collects stray files anywhere in the working tree (untracked
     // scratch dirs included) and fails the run when one is not a vitest suite
-    // (issue #947). Pin collection to the three roots vitest tests live in;
-    // the filename pattern is vitest's own default.
+    // (issues #947 and #1154). An allowlist is the fix, not a growing exclude
+    // list: it names the roots vitest tests live in, so scratch directories,
+    // worktrees, Playwright suites, and Stryker sandboxes stay out of
+    // collection by construction rather than by remembering to deny each one.
+    // tests/benchmark holds node:test harnesses run by its own shell scripts,
+    // not vitest suites, so it is not a root. The filename pattern is vitest's
+    // own default. A test file that lands outside these roots is caught by
+    // tests/unit/infra/vitest-collection-scope.test.ts.
     include: [
       "tests/unit/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "tests/integration/**/*.{test,spec}.?(c|m)[jt]s?(x)",
       "packages/*/tests/**/*.{test,spec}.?(c|m)[jt]s?(x)",
     ],
-    exclude: [
-      "tests/e2e/**",
-      "tests/e2e-demo/**",
-      "tests/e2e-docs/**",
-      "tests/e2e-editor/**",
-      "tests/e2e-landing/**",
-      "tests/e2e-docker/**",
-      "tests/e2e-analytics/**",
-      "tests/e2e-noauth/**",
-      // tests/qa/* are Playwright QA-sweep specs (and .mts harnesses), not
-      // vitest tests; they import @playwright/test and break a bare `vitest run`.
-      "tests/qa/**",
-      "**/node_modules/**",
-      "**/dist/**",
-      "**/.{idea,git,cache,output,temp}/**",
-      ".worktrees/**",
-      ".claude/**",
-      // Stryker copies the whole project into .stryker-tmp*/sandbox-XXXX while a
-      // mutation run is in flight, and leaves it behind entirely if that run
-      // crashes. Without this, a concurrent `vitest run` discovers the copies and
-      // reports "Cannot find module" failures from a directory that is gitignored
-      // build scratch. Those phantom failures are indistinguishable from real
-      // ones at a glance, which is exactly the wrong thing to hand a release
-      // verdict. The configs also set cleanTempDir: "always" so the scratch does
-      // not survive a crash in the first place.
-      ".stryker-tmp*/**",
-      "**/.stryker-tmp*/**",
-    ],
+    // Only entries that still matter with an allowlist: setting exclude
+    // replaces vitest's defaults, so these re-state the ones collection relies
+    // on (a vendored node_modules or build output inside a collected root).
+    exclude: ["**/node_modules/**", "**/dist/**", "**/.{idea,git,cache,output,temp}/**"],
     env: {
       AUTH_ENABLED: "true",
       DEFAULT_USERNAME: "admin",
@@ -193,6 +168,7 @@ export default defineConfig({
       "@snapotter/doc-engine": path.resolve(__dirname, "packages/doc-engine/src/index.ts"),
       "@snapotter/shared/i18n": path.resolve(__dirname, "packages/shared/src/i18n"),
       "@snapotter/shared/search": path.resolve(__dirname, "packages/shared/src/search"),
+      "@snapotter/shared/server": path.resolve(__dirname, "packages/shared/src/server/index.ts"),
       "@snapotter/shared": path.resolve(__dirname, "packages/shared/src/index.ts"),
       fastify: path.join(apiNodeModules, "fastify"),
       "@fastify/cookie": path.join(apiNodeModules, "@fastify/cookie"),
@@ -206,6 +182,10 @@ export default defineConfig({
       pg: path.join(apiNodeModules, "pg"),
       "drizzle-orm": path.join(apiNodeModules, "drizzle-orm"),
       archiver: path.join(apiNodeModules, "archiver"),
+      // Test-only handle on apps/api's zip dependency. A bare "fflate" alias
+      // would shadow the web workspace's copy and defeat batch-zip's chunk
+      // failure test.
+      "@test/fflate": path.join(apiNodeModules, "fflate"),
       "p-queue": path.join(apiNodeModules, "p-queue"),
       dotenv: path.join(apiNodeModules, "dotenv"),
       potrace: path.join(apiNodeModules, "potrace"),
@@ -234,9 +214,9 @@ export default defineConfig({
       "posthog-js": path.join(webNodeModules, "posthog-js"),
       "@sentry/react": path.join(webNodeModules, "@sentry/react"),
       "@opentelemetry/api": path.join(apiNodeModules, "@opentelemetry/api"),
-      "@opentelemetry/core": findPnpmPackage("@opentelemetry", "core"),
+      "@opentelemetry/core": path.join(apiNodeModules, "@opentelemetry/core"),
       "@opentelemetry/sdk-node": path.join(apiNodeModules, "@opentelemetry/sdk-node"),
-      "@opentelemetry/sdk-trace-base": path.join(apiNodeModules, "@opentelemetry/sdk-trace-base"),
+      "@opentelemetry/sdk-trace": path.join(apiNodeModules, "@opentelemetry/sdk-trace"),
       "@opentelemetry/exporter-trace-otlp-http": path.join(
         apiNodeModules,
         "@opentelemetry/exporter-trace-otlp-http",
@@ -249,10 +229,6 @@ export default defineConfig({
       "@opentelemetry/instrumentation-http": path.join(
         apiNodeModules,
         "@opentelemetry/instrumentation-http",
-      ),
-      "@opentelemetry/instrumentation-fastify": path.join(
-        apiNodeModules,
-        "@opentelemetry/instrumentation-fastify",
       ),
       "@opentelemetry/instrumentation-pg": path.join(
         apiNodeModules,

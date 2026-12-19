@@ -1,8 +1,9 @@
 ---
 description: "Kamera flaşının neden olduğu kırmızı gözün yapay zeka destekli algılanması ve düzeltilmesi."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 8419d2378269
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: ae6b430cb806
+i18n_hash_version: 2
 ---
 
 # Kırmızı Göz Giderme {#red-eye-removal}
@@ -15,7 +16,7 @@ Kamera flaşının neden olduğu kırmızı gözün yapay zeka destekli algılan
 
 **İşleme:** Eşzamansız (202 döndürür, durum için SSE aracılığıyla `/api/v1/jobs/{jobId}/progress` sorgulayın)
 
-**Model paketi:** `face-detection` (200-300 MB)
+**Model paketi:** `face-detection` (30-60 MB)
 
 ## Parametreler {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notlar {#notes}
 
-- `face-detection` model paketinin kurulu olmasını gerektirir (200-300 MB).
+- `face-detection` model paketinin kurulu olmasını gerektirir (30-60 MB).
 - Önce yüzleri algılar, ardından her yüz içindeki göz bölgelerini bulur ve son olarak kırmızı göz piksellerini belirleyip düzeltir.
 - `facesDetected` sayısı kaç yüz bulunduğunu gösterir; `eyesCorrected`, kırmızı gözü düzeltilen bireysel gözlerin toplam sayısıdır.
 - Çıktı, maksimum kalite koruması için her zaman PNG'dir.

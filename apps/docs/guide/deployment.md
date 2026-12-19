@@ -56,6 +56,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -162,6 +164,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -257,6 +261,10 @@ cat ~/snapotter.creds
 
 The same value sits in `DEFAULT_PASSWORD` in `/opt/snapotter_data/.env`. That variable only seeds the account on first run, so if you've since changed the password in the app, the file no longer matches it.
 
+## Managed PostgreSQL with the in-container Redis {#managed-postgres-embedded-redis}
+
+Some platforms cannot host the embedded PostgreSQL: its data directory needs a local POSIX filesystem, and an SMB or NFS volume fails or corrupts it. Azure Container Apps is one. On those, run the single container with `DATABASE_URL` pointing at a managed PostgreSQL and leave `REDIS_URL` unset. The container starts only Redis and the app, skips `initdb`, and never writes `/data/postgres`, while the volume still holds files, logs, and the AI venv. A boot that finds its data directory on SMB/CIFS stops with an error that names `DATABASE_URL`.
+
 ## Hardware Requirements {#hardware-requirements}
 
 These numbers come from benchmarks across a range of systems, from a modern amd64 workstation with an NVIDIA RTX 4070 down to a Raspberry Pi, running the whole tool catalog on each and sweeping Docker resource limits to find the real floor.
@@ -268,10 +276,12 @@ Running at the small end of these tiers (a Pi, an old laptop, a 2 GB VPS)? [Low-
 | Tier | Use Case | CPU | RAM | GPU | Storage |
 |------|----------|-----|-----|-----|---------|
 | Minimum | Non-AI tools (image, files, light PDF) plus built-in Fast OCR and face detection; single user; small batches | 2 cores | 2 GB | None | ~7 GB |
-| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~25 GB |
+| Recommended | All five modalities incl. video, PDF, and standard AI bundles on CPU; batches; a few users | 4 cores | 4 GB (8 GB for HQ inpainting) | None | ~27 GB |
 | Full | Everything at speed incl. GPU AI; large batches; many users | 6-8 cores | 8 GB | NVIDIA 8 GB+ VRAM (12 GB comfortable) | ~35 GB |
 
 **Architecture: 64-bit only** (`linux/amd64` or `linux/arm64`). SnapOtter runs natively on Intel/AMD servers, Apple Silicon Macs, and 64-bit ARM boards including the **Raspberry Pi 4 and 5** (4-8 GB). It does **not** run on 32-bit ARM (`armv7`/`armhf`; no image is built for it), nor on 512 MB-class boards such as the Pi Zero, which are below the memory floor (see below).
+
+Since 2.4.0 the `linux/arm64` image runs Ubuntu 24.04 with Python 3.12, the same as `linux/amd64`. If you had AI features installed on arm64, reinstall them from **Settings → AI Features** after upgrading. The app warns you when a feature needs it.
 
 ### Minimum (image, files, and light PDF tools; no AI) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -324,17 +334,18 @@ Some tools depend on more than one shared bundle. For example, Passport Photo ne
 
 Optional AI pack storage and CPU memory floors (SnapOtter checks available memory before dispatching to the Python sidecar and refuses runs below the bundle's free-memory floor immediately):
 
-| Bundle | Disk Size | CPU Memory Floor |
+| Bundle | Download Size | CPU Memory Floor |
 |---|---|---|
-| Face detection | 200-300 MB | 2 GB host RAM (~0.5 GB free) |
-| Transcription | ~600 MB | 4 GB host RAM (~2 GB free) |
+| Face detection | 30-60 MB | 2 GB host RAM (~0.5 GB free) |
+| Transcription | 800-900 MB | 4 GB host RAM (~2 GB free) |
 | Object eraser + Colorize | 1-2 GB | 4 GB host RAM (~2 GB free) |
 | Accurate OCR (`balanced`/`best`) | ~208-234 MiB download / ~409-488 MiB installed | 4 GiB configured effective memory (`fast` runs on 2 GB) |
 | Background removal | 4-5 GB | 4 GB host RAM (~2.5 GB free) |
 | Upscale + Face enhance + Noise removal | 5-6 GB | 4 GB host RAM (~2.5 GB free) |
+| AI alt text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Photo restoration | 4-5 GB | 4 GB host RAM (~3 GB free) |
 | High-Quality Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB host RAM (~6 GB free) |
-| **All bundles** | **~25 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
+| **All bundles** | **~27 GB installed** | **4 GB (8 GB with `inpaint-hq`)** |
 
 Fast OCR is built into the image through Tesseract, adds about 25 MiB, and does not require the optional OCR pack or its 4 GiB memory requirement. Fast supports `auto`, `en`, `de`, `es`, `fr`, `zh`, and `ja`, but not Korean (`ko`) or Arabic (`ar`). Both use `balanced` or `best` and therefore require the accurate pack. The accurate pack is available in the official Linux amd64 and arm64 containers and runs ONNX Runtime on CPU. NVIDIA hosts use that same CPU OCR runtime, so OCR does not depend on the CUDA version or GPU architecture. The accurate runtime requires at least 4 GiB of effective memory: the configured container cgroup limit, otherwise host memory. SnapOtter rejects systems below that signed compatibility minimum before downloading the pack. Accurate-pack installation is also rejected on bare-metal/prebuilt archives whose libc and Python ABI cannot be guaranteed. On those unsupported hosts, Korean and Arabic OCR return an explicit incompatibility error and never silently fall back to Fast. An explicit Fast request for Korean returns `FEATURE_INCOMPATIBLE` with the `fast-korean-unsupported` reason before the job is queued.
 
@@ -419,6 +430,10 @@ See the [complete format list](/guide/supported-formats) for details on every su
 
 Change AI bundles with only one replica running. Installing a bundle, importing one offline, or resetting the AI environment rewrites the shared Python environment in `/data/ai/venv`. An install waits for AI jobs on its own replica and every one of these restarts that replica's sidecar afterwards, but none of them can see AI jobs on the other replicas. Their sidecars keep torch and ONNX Runtime loaded from that directory while it's rewritten, and can crash mid-job. Scale the deployment down to one replica (or stop the others), make the change, then scale back up.
 
+### AI bundles after an image upgrade {#ai-bundles-after-an-image-upgrade}
+
+AI bundles live inside the Python environment at `/data/ai/venv`, which the container seeds from the image on first start. When an update changes the image's base Python packages, the `/opt/venv/.venv-version` stamp (a hash of the interpreter version and `pip freeze`) stops matching the copy on the volume. The next start rebuilds `/data/ai/venv` from the image, resets `/data/ai/installed.json`, and automatically queues your previously installed bundles to reinstall on startup. If bundles were installed, the container log prints `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`, which is expected on those releases and not a failure. Models under `/data/ai/models` are kept, and only an update that moves the stamp triggers this, so most upgrades leave your bundles in place. Air-gapped deployments without HuggingFace access can re-import bundles from **Settings → AI Features**.
+
 ## Volumes {#volumes}
 
 | Mount / Volume | Purpose | Required? |
@@ -427,6 +442,8 @@ Change AI bundles with only one replica running. Installing a bundle, importing 
 | `/tmp/workspace` (app) | Temporary processing files and job output (auto-cleaned). Not stored under `/data`, so results are lost when the container is replaced unless this is mounted | Recommended |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL data directory (users, settings, pipelines, jobs) | **Yes** - data loss without it |
 | `SnapOtter-redisdata` (redis) | Redis append-only file for durable job queues | Recommended |
+
+If you persist AI state separately instead of mounting all of `/data`, mount `/data/ai` as a whole rather than mounting `/data/ai/venv` and its siblings individually.
 
 ### Keeping job output with `docker run` {#keeping-job-output}
 
@@ -778,6 +795,8 @@ SnapOtter includes anonymous product analytics (tool usage patterns, error repor
 ### Disabling analytics {#disabling-analytics}
 
 The runtime opt-out is a one-click admin toggle. Open Settings > System > Privacy and turn off Anonymous Product Analytics. It stops immediately for the whole instance, no rebuild required.
+
+To start a new instance with analytics already off, set [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/guide/configuration#env-snapotter-analytics-default) on the app service before its first boot. It only sets the starting value, so an admin can still turn analytics on later.
 
 For an image that can never emit analytics, set the build-time hard-off by cloning the repository and rebuilding:
 

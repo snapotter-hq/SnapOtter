@@ -23,7 +23,13 @@ import { redactUrl } from "./redact-url.js";
 const REDACT_PATTERN = /PASSWORD|SECRET|KEY|DSN|TOKEN/i;
 
 // Keys that get userinfo-only redaction
-const URL_REDACT_KEYS = new Set(["DATABASE_URL", "DATABASE_MIGRATION_URL", "REDIS_URL"]);
+const URL_REDACT_KEYS = new Set([
+  "DATABASE_URL",
+  "DATABASE_MIGRATION_URL",
+  "REDIS_URL",
+  "WEBDAV_SOURCE_URL",
+  "S3_SOURCE_ENDPOINT",
+]);
 
 function redactEnv(): Record<string, unknown> {
   const out: Record<string, unknown> = {};

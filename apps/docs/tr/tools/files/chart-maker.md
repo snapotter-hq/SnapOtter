@@ -1,8 +1,9 @@
 ---
 description: "CSV veya JSON verilerinden çubuk, çizgi veya pasta grafikleri oluşturun."
-i18n_source_hash: d3c39384457b
-i18n_provenance: human
-i18n_output_hash: a440e544d68e
+i18n_source_hash: 91941b1e86f7
+i18n_provenance: machine
+i18n_output_hash: 3134237de304
+i18n_hash_version: 2
 ---
 
 # Chart Maker {#chart-maker}
@@ -46,8 +47,13 @@ curl -X POST http://localhost:1349/api/v1/tools/files/chart-maker \
 
 ## Notes {#notes}
 
-- Giriş bir `.csv` veya `.json` dosyası olmalıdır. CSV dosyalarında sütun adlarını içeren bir başlık satırı bulunmalıdır.
-- İlk sütun kategori etiketi olarak kullanılır; ikinci sütun sayısal olmalı ve veri değerlerini sağlamalıdır. Yalnızca iki sütun kullanılır.
-- JSON girişi bir `{label, value}` nesneleri dizisi veya anahtarları etiketlere ve değerleri veri noktalarına dönüşen düz bir nesne olmalıdır.
-- Maksimum 100 veri noktası. Tüm değerler sıfır veya daha büyük olmalıdır.
+- Bir `.csv` veya `.json` dosyası yükleyin. Veri biçimi dosyanın içeriğinden okunur, bu nedenle `.json` adlı bir CSV dosyası yine de işlenir.
+- Değer sütunu, satırlarının yarısından fazlasında sayı bulunan en sağdaki sütundur. Negatif değerler içeren en sağdaki sütun atlanır, çünkü grafik değerleri negatif olamaz.
+- Etiket sütunu, satırlarının yarısından fazlasında sayı bulunmayan en soldaki sütundur.
+- Her sütun sayısal olduğunda ilk sütun etiketler, son sütun ise değerler için kullanılır.
+- Yalnızca sayılardan oluşan tek bir sütun, satırlar 1, 2, 3 olarak numaralandırılarak grafiğe dökülür.
+- İlk satırdaki hiçbir hücre sayı değilse bu satır başlık olarak kabul edilir.
+- JSON girişi bir nesneler dizisi (`label` ve `value` varsa bunlar kullanılır, yoksa sütunlar CSV'deki gibi algılanır), adı sayıya eşleyen bir nesne veya `{"data": [...]}` gibi tek bir özellik içine sarılmış bir dizi olabilir.
+- `"1,200"` ve `$40` gibi görüntüleme için yazılmış sayılar sayı olarak okunur.
+- Varsayılan olarak en fazla 100 veri noktası; `MAX_CHART_DATA_POINTS` ile artırılır (0 sınırı kaldırır). Tüm değerler sıfır veya daha büyük olmalıdır.
 - Giriş formatından bağımsız olarak çıktı her zaman bir PNG görüntüsüdür.

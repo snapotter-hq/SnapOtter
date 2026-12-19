@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎參考，涵蓋所有本機 ML 工具。去背、放大、OCR、人臉偵測、相片修復等。"
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 2bc806ca0a9e
+i18n_output_hash: 9b4d350e72d8
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA 會自動偵測，並由支援它的執行環境使用。OCR 在所�
 
 目前不支援透過 VA-API、Quick Sync 或 OpenCL 加速 Intel/AMD iGPU 的 AI 推論。除非有支援 CUDA 的 NVIDIA GPU，否則將 `/dev/dri` 對映進容器並不會加速這些 Python sidecar 工具。
 
-19 個 Python sidecar AI 工具，涵蓋四種模態（影像、音訊、影片、文件），另有 2 個具備選用 AI 功能的工具。所有模型都在本機執行，初次下載模型後即不需要網際網路。
+20 個 Python sidecar AI 工具，涵蓋四種模態（影像、音訊、影片、文件），另有 2 個具備選用 AI 功能的工具。所有模型都在本機執行，初次下載模型後即不需要網際網路。
 
 ## 架構 {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,13 +63,14 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 | 套件包 | 大小 | CPU 記憶體下限 | 共用相依群組 | 使用它的工具 |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM（約 2.5 GB 可用） | rembg / BiRefNet 背景去背 | remove-background、passport-photo、transparency-fixer、background-replace、blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM（約 0.5 GB 可用） | MediaPipe 人臉偵測與特徵點 | blur-faces、red-eye-removal、smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM（約 0.5 GB 可用） | MediaPipe 人臉偵測與特徵點 | blur-faces、red-eye-removal、smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM（約 2 GB 可用） | LaMa 影像修補/外延與 DDColor | erase-object、colorize、ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM（約 6 GB 可用） | Stable Diffusion 1.5 高品質影像修補 | erase-object（`qualityMode: "hq"`） |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM（約 2.5 GB 可用） | RealESRGAN、GFPGAN / CodeFormer、去雜訊 | upscale、enhance-faces、noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM（約 3 GB 可用） | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM（約 3 GB 可用） | 刮痕修復與修復流程 | restore-photo |
 | `ocr` | ~208-234 MiB 下載 / ~409-488 MiB 安裝 | 4 GiB 已設定的有效記憶體（`fast` 可在 2 GB 上執行） | 選配 RapidOCR 3.9.1、ONNX Runtime 1.20.1 和固定 PP-OCR 模型 | ocr、ocr-pdf（僅限 `balanced` 和 `best`） |
-| `transcription` | ~600 MB | 4 GB RAM（約 2 GB 可用） | faster-whisper 語音轉文字模型 | transcribe-audio、auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM（約 2 GB 可用） | faster-whisper 語音轉文字模型 | transcribe-audio、auto-subtitles |
 
 具有跨套件包相依性的工具：
 
@@ -77,7 +79,7 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 | `passport-photo` | `background-removal`、`face-detection` | 先移除背景，再用人臉特徵點依護照與身分證照片規則框住裁切範圍。 |
 | `enhance-faces` | `upscale-enhance`、`face-detection` | 在對選定的人臉區域執行 GFPGAN 或 CodeFormer 增強之前，先偵測人臉。 |
 
-只有在工具所需的所有套件包都安裝後，工具才可使用；OCR 除外：其內建 `fast` 層在沒有選用 OCR 套件包的情況下仍可使用。部分安裝是有效的，且會以增量方式處理：已安裝的套件包會重複使用、缺少的套件包會顯示為待下載，而排入佇列的安裝一次只執行一個，以免共用的 Python 環境被同時修改。
+只有在工具所需的所有套件包都安裝後，工具才可使用。有兩個套件包是選用而非必要的：OCR 的內建 `fast` 層在沒有 OCR 套件包的情況下仍可使用，而 `erase-object` 無論是否安裝 `object-eraser-colorize`，都會在 `inpaint-hq` 中的 LaMa 模型上執行；選用的 `inpaint-hq` 套件包只會將其升級為以 diffusion 為基礎的高品質模式。部分安裝是有效的，且會以增量方式處理：已安裝的套件包會重複使用、缺少的套件包會顯示為待下載，而排入佇列的安裝一次只執行一個，以免共用的 Python 環境被同時修改。
 
 ### 透過鏡像下載 {#downloading-through-a-mirror}
 
@@ -89,12 +91,13 @@ Docker 映像隨附應用程式加上共用執行環境。大型模型封存檔�
 
 請先規劃磁碟空間。所有套件包合計安裝後約為 20-25 GB，而且會存放在資料磁碟區的 `/data/ai`，而不是映像檔中，因此能在 `docker compose down` 與容器重建後保留下來。每台主機只需安裝一次，而不是每次升級都安裝一次。
 
-若需要在無人看管的情況下佈建，沒有人會去點任何按鈕，請使用管理員 API 金鑰將每個套件包 POST 到安裝端點。伺服器會將它們排入佇列，因此可以一次送出全部八個，不必等待：
+若需要在無人看管的情況下佈建，沒有人會去點任何按鈕，請使用管理員 API 金鑰將每個套件包 POST 到安裝端點。伺服器會將它們排入佇列，因此可以一次送出全部九個，不必等待：
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,9 +107,11 @@ done
 
 有兩件事可以預期。`ocr` 套件包會執行主機相容性預檢，並拒絕低於其簽署最低需求的主機，因此它可能失敗而其餘七個成功（參見[精確 OCR 執行環境安裝](#accurate-ocr-runtime-installation)）。另外，只要有安裝正在進行，`POST /api/v1/admin/features/reset` 就會傳回 `409`，因此執行到一半的安裝必須先完成，或必須重新啟動容器，才能清除環境。
 
+應用程式容器上的 `AI_PRELOAD_BUNDLES` 會在啟動時排入相同的安裝，而 `snapotter-features preload --bundles all` 會在執行中的容器裡執行一次，兩者都不需要管理員金鑰（參見 [AI 工具](/zh-TW/guide/configuration#ai-tools)）。
+
 ### 精確 OCR 執行環境安裝 {#accurate-ocr-runtime-installation}
 
-精確 OCR 套件是專供官方 Linux amd64 或 Linux arm64 容器使用的平台專屬執行環境。amd64 建置使用 Python 3.12，arm64 建置則使用 Python 3.11。兩者都透過 ONNX Runtime 的 `CPUExecutionProvider` 執行 RapidOCR，因此同一套件也可在僅有 CPU 的主機與 NVIDIA Docker 主機上運作。精確執行環境至少需要 4 GiB 的有效記憶體：也就是容器已設定的 cgroup 上限，若未設定則以主機記憶體為準。低於此簽署相容性下限的系統會在下載前遭到拒絕。這項需求不適用於內建 Fast OCR。裸機建置會遭到拒絕，因為其 libc 與 Python ABI 無法安全推斷；若主機提供 Tesseract 與 Ghostscript，Fast OCR 仍可使用。Fast 支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 與 `ja`，但不支援韓語（`ko`）。因此韓語需要受支援的精確執行環境，以及 `balanced` 或 `best` 層級；不受支援的主機會收到明確的相容性錯誤回應，而不是默默退回 Fast。
+精確 OCR 套件是專供官方 Linux amd64 或 Linux arm64 容器使用的平台專屬執行環境。兩種建置都使用 Python 3.12。兩者都透過 ONNX Runtime 的 `CPUExecutionProvider` 執行 RapidOCR，因此同一套件也可在僅有 CPU 的主機與 NVIDIA Docker 主機上運作。精確執行環境至少需要 4 GiB 的有效記憶體：也就是容器已設定的 cgroup 上限，若未設定則以主機記憶體為準。低於此簽署相容性下限的系統會在下載前遭到拒絕。這項需求不適用於內建 Fast OCR。裸機建置會遭到拒絕，因為其 libc 與 Python ABI 無法安全推斷；若主機提供 Tesseract 與 Ghostscript，Fast OCR 仍可使用。Fast 支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 與 `ja`，但不支援韓語（`ko`）與阿拉伯語（`ar`）。因此韓語與阿拉伯語需要受支援的精確執行環境，以及 `balanced` 或 `best` 層級；不受支援的主機會收到明確的相容性錯誤回應，而不是默默退回 Fast。
 
 選用產物的壓縮大小約為 208-234 MiB，解壓後約為 409-488 MiB，視架構而定。簽署索引會綁定安裝程式強制執行的確切壓縮與解壓位元組數。內建 Tesseract 會為官方映像檔增加約 25 MiB，且不需要在 `/data/ai` 中放置任何檔案。
 
@@ -193,7 +198,7 @@ done
 | `enhance` | boolean | 取決於層級 | 提升局部對比。Fast 會直接套用；精確層級只有在校準評分能改善 OCR 時才會保留該變體。Best 預設為開啟 |
 | `engine` | string | - | 已棄用的相容性別名。將 `tesseract` 對應到 `fast`，並將舊版 `paddleocr` 值對應到 `balanced`；它不會載入 PaddlePaddle |
 
-傳回擷取的文字，以及來源中繼資料：引擎、要求的品質與實際品質、裝置、提供者、降級狀態、警告，以及適用時的精確執行環境/模型版本。明確指定品質時，絕不會退回其他層級。若 `balanced` 或 `best` 無法使用，API 會傳回 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`，而不是默默執行 `fast`。明確指定 Fast，或使用舊版 `tesseract` 搭配韓語時，會在作業排入佇列前傳回 `FEATURE_INCOMPATIBLE`、`compatibilityReason`: `fast-korean-unsupported`，以及精確套件的指引。
+傳回擷取的文字，以及來源中繼資料：引擎、要求的品質與實際品質、裝置、提供者、降級狀態、警告，以及適用時的精確執行環境/模型版本。明確指定品質時，絕不會退回其他層級。若 `balanced` 或 `best` 無法使用，API 會傳回 `FEATURE_NOT_INSTALLED` 或 `FEATURE_INCOMPATIBLE`，而不是默默執行 `fast`。明確指定 Fast，或使用舊版 `tesseract` 搭配韓語或阿拉伯語時，會在作業排入佇列前傳回 `FEATURE_INCOMPATIBLE`、`compatibilityReason`: `fast-korean-unsupported` 或 `fast-arabic-unsupported`，以及精確套件的指引。
 
 ## PDF OCR {#pdf-ocr}
 
@@ -210,7 +215,7 @@ done
 | `enhance` | boolean | 取決於層級 | 提升局部對比。Fast 會直接套用；精確層級只有在校準評分能改善 OCR 時才會保留該變體。Best 預設為開啟 |
 | `engine` | string | - | 已棄用的相容性別名。將 `tesseract` 對應到 `fast`，並將舊版 `paddleocr` 值對應到 `balanced`；它不會載入 PaddlePaddle |
 
-PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF 頁面會在辨識前先點陣化，且一次請求最多可選取 50 頁。
+PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF 頁面會在辨識前先點陣化，且一次請求最多可選取 `MAX_OCR_PDF_PAGES` 頁（預設 50；0 表示無限制）。
 
 ## 人臉 / PII 模糊 {#face-pii-blur}
 
@@ -406,6 +411,7 @@ PDF OCR 也適用相同的不降級與韓語和阿拉伯語相容性規則。PDF
 | 參數 | 型別 | 預設值 | 說明 |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | 語言：`auto`、`en`、`de`、`fr`、`es`、`zh`、`ja`、`ko`、`id`、`th`、`vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Whisper 模型大小：`tiny`、`base`、`small`、`medium`。轉錄套件僅附帶 `small`；其他大小需要在 `<MODELS_PATH>/faster-whisper-<size>` 下放置模型目錄，或設定 `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`，並且在 CPU 上較慢 |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | 輸出格式 |
 
 ## 自動字幕 {#auto-subtitles}

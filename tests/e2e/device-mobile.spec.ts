@@ -185,7 +185,8 @@ test.describe("@mobile A result taller than the preview area", () => {
     const peekBar = page.getByRole("button", { name: "Process", exact: true });
     await peekBar.click();
 
-    // Fill target size for compress tool
+    // Quality is the default; switch to Target Size to exercise the size field.
+    await page.getByRole("button", { name: "Target Size" }).click();
     await page.getByRole("spinbutton", { name: /Target Size/i }).fill("500");
 
     await page.getByTestId("compress-submit").click();
@@ -198,19 +199,44 @@ test.describe("@mobile A result taller than the preview area", () => {
     const beforeImg = slider.locator("img[alt='Original']");
     const afterImg = slider.locator("img[alt='Processed']");
 
+    // The frame width is capped by the image aspect ratio and the height the
+    // preview pane leaves for it (#4946, #5288). That cap lands after the image
+    // loads, so WebKit can still report the first-pass 70dvh width when the
+    // boxes are read here, while the images have already taken the narrower
+    // width (#5483). Wait for the frame to settle before sizing the images.
+    const boxGap = async () => {
+      const [s, b, a] = await Promise.all([
+        slider.boundingBox(),
+        beforeImg.boundingBox(),
+        afterImg.boundingBox(),
+      ]);
+      if (!s || !b || !a) return Number.POSITIVE_INFINITY;
+      return Math.max(
+        Math.abs(b.width - (s.width - 2)),
+        Math.abs(b.height - (s.height - 2)),
+        Math.abs(a.width - (s.width - 2)),
+        Math.abs(a.height - (s.height - 2)),
+      );
+    };
+    await expect
+      .poll(boxGap, {
+        message: "the slider frame should settle before the images are measured",
+        timeout: 5_000,
+      })
+      .toBeLessThan(0.05);
+
     const sliderBox = await slider.boundingBox();
     const beforeBox = await beforeImg.boundingBox();
     const afterBox = await afterImg.boundingBox();
-
-    expect(sliderBox).not.toBeNull();
-    expect(beforeBox).not.toBeNull();
-    expect(afterBox).not.toBeNull();
+    if (!sliderBox || !beforeBox || !afterBox) {
+      throw new Error("image slider boxes were not measurable");
+    }
 
     // The images should match the container's box exactly (since they use absolute positioning + inset-0 + w-full h-full)
-    expect(beforeBox!.width).toBeCloseTo(sliderBox!.width - 2, 1);
-    expect(beforeBox!.height).toBeCloseTo(sliderBox!.height - 2, 1);
-    expect(afterBox!.width).toBeCloseTo(sliderBox!.width - 2, 1);
-    expect(afterBox!.height).toBeCloseTo(sliderBox!.height - 2, 1);
+    expect(beforeBox.width).toBeCloseTo(sliderBox.width - 2, 1);
+    expect(beforeBox.height).toBeCloseTo(sliderBox.height - 2, 1);
+    expect(afterBox.width).toBeCloseTo(sliderBox.width - 2, 1);
+    expect(afterBox.height).toBeCloseTo(sliderBox.height - 2, 1);
   });
 });
 
@@ -254,6 +280,41 @@ test.describe("@mobile Sign PDF on a phone", () => {
       .locator("#main-content")
       .getByRole("button", { name: "Settings", exact: true })
       .click({ trial: true, timeout: 5_000 });
+  });
+
+  // #2250: the pager and the "1 / N" count sat below the page, and a phone page is
+  // taller than the 384px-tall preview area, so a user who never panned never
+  // learned the PDF had more pages. They now sit above the page, pinned.
+  test("shows the page count and pager above the page, without panning", async ({
+    loggedInPage: page,
+  }) => {
+    await page.goto("/pdf/sign-pdf");
+    const chooser = page.waitForEvent("filechooser");
+    await page
+      .getByRole("button", { name: /upload from computer/i })
+      .first()
+      .click();
+    await (await chooser).setFiles(SIGN_PDF_FIXTURE);
+
+    const canvas = page.getByTestId("sign-pdf-canvas");
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.height ?? 0, { timeout: 15_000 })
+      .toBeGreaterThan(160);
+
+    const pager = page.getByTestId("sign-pdf-pager");
+    await expect(pager).toBeVisible();
+    // Three pages in the fixture, so the count also proves the document loaded.
+    await expect(pager).toContainText("1 / 3");
+
+    const pagerBox = await pager.boundingBox();
+    const canvasBox = await canvas.boundingBox();
+    if (!pagerBox || !canvasBox) throw new Error("the pager or the page never laid out");
+    // Above the page...
+    expect(pagerBox.y + pagerBox.height).toBeLessThanOrEqual(canvasBox.y);
+    // ...and inside the 664px-tall phone without scrolling to it.
+    expect(pagerBox.y).toBeGreaterThanOrEqual(0);
+    expect(pagerBox.y + pagerBox.height).toBeLessThanOrEqual(664);
   });
 });
 
@@ -595,6 +656,7 @@ test.describe("@mobile Automate pipeline on a phone", () => {
     browserName,
   }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
     const addToolFab = page.getByRole("button", { name: /add tool/i });
     await expect(addToolFab).toBeVisible({ timeout: 15_000 });
 
@@ -836,6 +898,7 @@ test.describe("@mobile Responsive chrome", () => {
 
     await expect(bottomNav.getByText("Tools")).toBeVisible();
     await expect(bottomNav.getByText("Automate")).toBeVisible();
+    await expect(bottomNav.getByText("Editor")).toHaveCount(0);
     await expect(bottomNav.getByText("Files")).toBeVisible();
     await expect(bottomNav.getByText("Settings")).toBeVisible();
   });

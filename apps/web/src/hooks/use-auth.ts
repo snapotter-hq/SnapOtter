@@ -2,20 +2,41 @@ import type { Permission } from "@snapotter/shared";
 import { useEffect, useState } from "react";
 import { clearToken, formatHeaders } from "@/lib/api";
 import { appUrl } from "@/lib/app-url";
+import { setJobHistoryEnabled } from "@/lib/instance-capabilities";
 import { useConnectionStore } from "@/stores/connection-store";
 
 interface AuthState {
   loading: boolean;
   authEnabled: boolean;
+  /** AUTH_ENABLED=optional: anonymous access plus a visible sign-in entry. */
+  authOptional: boolean;
+  /** AUTH_ENABLED mode, so the login page can auto-redirect on sso (#781). */
+  authMode: "required" | "optional" | "disabled" | "sso";
+  /** AUTH_ENABLED=sso: the time-limited local break-glass window is open. */
+  breakGlassActive: boolean;
   isAuthenticated: boolean;
+  /** Running as the synthetic anonymous user, not as a signed-in account. */
+  isAnonymous: boolean;
   mustChangePassword: boolean;
   username: string | null;
   role: string | null;
   permissions: string[];
+  /** False on a no-login instance whose anonymous role has no shared library. */
+  libraryEnabled: boolean;
+  /** False when a restricted no-login instance withholds saved pipelines (#6115). */
+  pipelinesEnabled: boolean;
+  /** False when a restricted no-login instance withholds API keys (#6115). */
+  apiKeysEnabled: boolean;
+  /** False when a restricted no-login instance withholds job history and control (#6115). */
+  jobHistoryEnabled: boolean;
+  /** False when a restricted no-login instance withholds tool presets (#6468). */
+  toolPresetsEnabled: boolean;
   oidcEnabled: boolean;
   oidcProviderName: string | null;
+  oidcLoginUrl: string | null;
   samlEnabled: boolean;
   samlProviderName: string | null;
+  samlLoginUrl: string | null;
   ssoEnforced: boolean;
   /** The seeded admin still has the shipped admin / admin (#4817). */
   defaultCredentialsActive: boolean;
@@ -46,10 +67,31 @@ const ANON_ADMIN_PERMISSIONS: readonly Permission[] = [
 
 interface AuthConfig {
   authEnabled: boolean;
+  /** AUTH_ENABLED=optional: the app stays open and offers a sign-in entry. */
+  authOptional?: boolean;
+  /** AUTH_ENABLED=sso: redirect the login page to the identity provider. */
+  authMode?: "required" | "optional" | "disabled" | "sso";
+  /** AUTH_ENABLED=sso: the time-limited local break-glass window is open. */
+  breakGlassActive?: boolean;
+  /** Role and permissions of the synthetic user when auth is off (#778). */
+  anonymousRole?: string;
+  anonymousPermissions?: string[];
+  /** False when a restricted no-login role has no shared file library. */
+  libraryEnabled?: boolean;
+  /** False when a restricted no-login instance withholds saved pipelines. */
+  pipelinesEnabled?: boolean;
+  /** False when a restricted no-login instance withholds API keys. */
+  apiKeysEnabled?: boolean;
+  /** False when a restricted no-login instance withholds job history and control. */
+  jobHistoryEnabled?: boolean;
+  /** False when a restricted no-login instance withholds tool presets. */
+  toolPresetsEnabled?: boolean;
   oidcEnabled?: boolean;
   oidcProviderName?: string | null;
+  oidcLoginUrl?: string | null;
   samlEnabled?: boolean;
   samlProviderName?: string | null;
+  samlLoginUrl?: string | null;
   ssoEnforced?: boolean;
   defaultCredentialsActive?: boolean;
 }
@@ -70,7 +112,11 @@ const AUTH_RETRY_MAX_MS = 30_000;
 let authConfigPromise: Promise<AuthConfig> | null = null;
 function fetchAuthConfig(): Promise<AuthConfig> {
   if (!authConfigPromise) {
-    authConfigPromise = fetch(appUrl("/api/v1/config/auth"))
+    // The shared-surface flags depend on the caller's identity, so this must
+    // use the same bearer token the session check sends (#6416).
+    authConfigPromise = fetch(appUrl("/api/v1/config/auth"), {
+      headers: formatHeaders(),
+    })
       .then((res) => {
         if (!res.ok) throw new Error(`Auth config request failed with ${res.status}`);
         return res.json().then((config: AuthConfig) => {
@@ -88,19 +134,42 @@ function fetchAuthConfig(): Promise<AuthConfig> {
   return authConfigPromise;
 }
 
+const authListeners = new Set<() => void>();
+
+/**
+ * Re-read the auth state after signing in or out in place. An optional-auth
+ * visitor upgrades the existing page instead of reloading it, so an upload or
+ * half-filled tool form survives the switch (#132).
+ */
+export function refreshAuth(): void {
+  authConfigPromise = null;
+  for (const listener of authListeners) listener();
+}
+
 export function useAuth() {
   const [state, setState] = useState<AuthState>({
     loading: true,
     authEnabled: false,
+    authOptional: false,
+    authMode: "required",
+    breakGlassActive: false,
     isAuthenticated: false,
+    isAnonymous: false,
     mustChangePassword: false,
     username: null,
     role: null,
     permissions: [],
+    libraryEnabled: true,
+    pipelinesEnabled: true,
+    apiKeysEnabled: true,
+    jobHistoryEnabled: true,
+    toolPresetsEnabled: true,
     oidcEnabled: false,
     oidcProviderName: null,
+    oidcLoginUrl: null,
     samlEnabled: false,
     samlProviderName: null,
+    samlLoginUrl: null,
     ssoEnforced: false,
     defaultCredentialsActive: false,
     loginMethod: null,
@@ -121,21 +190,36 @@ export function useAuth() {
       clearTimeout(retryTimer); // a reconnect re-check replaces a pending retry
       try {
         const config = await fetchAuthConfig();
+        setJobHistoryEnabled(config.jobHistoryEnabled !== false);
 
         if (!config.authEnabled) {
           if (!cancelled)
             setState({
               loading: false,
               authEnabled: false,
+              authOptional: false,
+              authMode: "disabled",
+              breakGlassActive: false,
               isAuthenticated: true,
+              isAnonymous: true,
               mustChangePassword: false,
               username: null,
-              role: "admin",
-              permissions: [...ANON_ADMIN_PERMISSIONS],
+              // The server sends the configured anonymous role and its real
+              // permissions. Older responses without them keep the historical
+              // admin behavior instead of leaving the UI with no permissions.
+              role: config.anonymousRole ?? "admin",
+              permissions: config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS],
+              libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
+              toolPresetsEnabled: config.toolPresetsEnabled !== false,
               oidcEnabled: false,
               oidcProviderName: null,
+              oidcLoginUrl: null,
               samlEnabled: false,
               samlProviderName: null,
+              samlLoginUrl: null,
               ssoEnforced: false,
               defaultCredentialsActive: false,
               loginMethod: null,
@@ -159,15 +243,26 @@ export function useAuth() {
             setState({
               loading: false,
               authEnabled: true,
+              authOptional: config.authOptional === true,
+              authMode: config.authMode ?? "required",
+              breakGlassActive: config.breakGlassActive === true,
               isAuthenticated: true,
+              isAnonymous: session.user?.id === "anonymous",
               mustChangePassword: mustChange,
               username: session.user?.username ?? null,
               role: session.user?.role ?? null,
               permissions: session.user?.permissions ?? [],
+              libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
+              toolPresetsEnabled: config.toolPresetsEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
+              oidcLoginUrl: config.oidcLoginUrl ?? null,
               samlEnabled: config.samlEnabled ?? false,
               samlProviderName: config.samlProviderName ?? null,
+              samlLoginUrl: config.samlLoginUrl ?? null,
               ssoEnforced: config.ssoEnforced ?? false,
               defaultCredentialsActive: false,
               loginMethod: session.user?.loginMethod ?? null,
@@ -185,19 +280,36 @@ export function useAuth() {
           } catch (error) {
             console.error("Unexpected error during auth state teardown.", error);
           }
+          // On an optional-auth instance a 401 means "not signed in", not
+          // "locked out": the app runs as the anonymous user and offers a
+          // sign-in entry (#132).
+          const anonymous = config.authOptional === true;
           if (!cancelled)
             setState({
               loading: false,
               authEnabled: true,
+              authOptional: anonymous,
+              authMode: config.authMode ?? "required",
+              breakGlassActive: config.breakGlassActive === true,
               isAuthenticated: false,
+              isAnonymous: anonymous,
               mustChangePassword: false,
-              username: null,
-              role: null,
-              permissions: [],
+              username: anonymous ? "anonymous" : null,
+              role: anonymous ? (config.anonymousRole ?? "admin") : null,
+              permissions: anonymous
+                ? (config.anonymousPermissions ?? [...ANON_ADMIN_PERMISSIONS])
+                : [],
+              libraryEnabled: config.libraryEnabled !== false,
+              pipelinesEnabled: config.pipelinesEnabled !== false,
+              apiKeysEnabled: config.apiKeysEnabled !== false,
+              jobHistoryEnabled: config.jobHistoryEnabled !== false,
+              toolPresetsEnabled: config.toolPresetsEnabled !== false,
               oidcEnabled: config.oidcEnabled ?? false,
               oidcProviderName: config.oidcProviderName ?? null,
+              oidcLoginUrl: config.oidcLoginUrl ?? null,
               samlEnabled: config.samlEnabled ?? false,
               samlProviderName: config.samlProviderName ?? null,
+              samlLoginUrl: config.samlLoginUrl ?? null,
               ssoEnforced: config.ssoEnforced ?? false,
               defaultCredentialsActive: config.defaultCredentialsActive === true,
               loginMethod: null,
@@ -222,6 +334,7 @@ export function useAuth() {
     }
 
     checkAuth();
+    authListeners.add(checkAuth);
 
     const unsubscribe = useConnectionStore.subscribe((curr, prev) => {
       if (prev.status !== "reconnected" && curr.status === "reconnected") {
@@ -232,11 +345,18 @@ export function useAuth() {
     return () => {
       cancelled = true;
       clearTimeout(retryTimer);
+      authListeners.delete(checkAuth);
       unsubscribe();
     };
   }, []);
 
   const hasPermission = (permission: string) => state.permissions.includes(permission);
+  // Result sharing needs an accountable owner. A restricted anonymous role has
+  // none, whether auth is off or optional and nobody has signed in (#778, #132).
+  const sharingEnabled =
+    state.authEnabled && (!state.authOptional || state.isAuthenticated)
+      ? true
+      : state.role === "admin";
 
-  return { ...state, hasPermission };
+  return { ...state, sharingEnabled, hasPermission };
 }

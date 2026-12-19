@@ -1,8 +1,9 @@
 ---
 description: "Rilevamento e correzione degli occhi rossi causati dal flash della fotocamera basati sull'AI."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: e0978efab8d1
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: a16177a81091
+i18n_hash_version: 2
 ---
 
 # Red Eye Removal {#red-eye-removal}
@@ -15,7 +16,7 @@ Rilevamento e correzione degli occhi rossi causati dal flash della fotocamera ba
 
 **Elaborazione:** Asincrona (restituisce 202, esegui il polling su `/api/v1/jobs/{jobId}/progress` per lo stato tramite SSE)
 
-**Bundle del modello:** `face-detection` (200-300 MB)
+**Bundle del modello:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notes {#notes}
 
-- Richiede l'installazione del bundle del modello `face-detection` (200-300 MB).
+- Richiede l'installazione del bundle del modello `face-detection` (30-60 MB).
 - Prima rileva i volti, poi individua le regioni degli occhi all'interno di ogni volto e infine identifica e corregge i pixel degli occhi rossi.
 - Il conteggio `facesDetected` indica quanti volti sono stati trovati; `eyesCorrected` è il numero totale di singoli occhi a cui sono stati corretti gli occhi rossi.
 - L'output è sempre PNG per la massima preservazione della qualità.

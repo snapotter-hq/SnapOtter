@@ -4,6 +4,7 @@ import {
   expect,
   getTestImagePath,
   giveResizeStepWidth,
+  startAutomateFromScratch,
   test,
   waitForProcessing,
 } from "./helpers";
@@ -67,6 +68,7 @@ async function addToolStep(
 
 /** Upload the test image via the Dropzone file chooser. */
 async function uploadTestFile(page: import("@playwright/test").Page) {
+  await startAutomateFromScratch(page);
   const testImagePath = getTestImagePath();
   const fileChooserPromise = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: /upload from computer/i }).click();
@@ -79,9 +81,19 @@ async function uploadTestFile(page: import("@playwright/test").Page) {
 // Empty state tests
 // ---------------------------------------------------------------------------
 test.describe("Pipeline Builder - Empty state", () => {
-  test("navigate to /automate shows empty state message", async ({ loggedInPage: page }) => {
+  test("navigate to /automate shows the template gallery", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
 
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+    await expect(page.getByTestId("automate-start-from-scratch")).toBeVisible();
+    await expect(page.getByText("No steps yet")).not.toBeVisible();
+  });
+
+  test("start from scratch shows the empty builder state", async ({ loggedInPage: page }) => {
+    await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
+
+    await expect(page.getByTestId("templates-gallery")).not.toBeVisible();
     await expect(page.getByText("No steps yet")).toBeVisible();
     // The prompt renders in two places (canvas header + builder empty state),
     // so scope to the first match to avoid a strict-mode violation.
@@ -125,6 +137,7 @@ test.describe("Pipeline Builder - Empty state", () => {
 
   test("process button is disabled when no steps or file", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
 
     const processBtn = page.getByRole("button", { name: "Process", exact: true });
     await expect(processBtn).toBeVisible();
@@ -133,6 +146,7 @@ test.describe("Pipeline Builder - Empty state", () => {
 
   test("dropzone is visible when no file uploaded", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
 
     await expect(page.locator("section[aria-label='File drop zone']")).toBeVisible();
     await expect(page.getByRole("button", { name: /upload from computer/i })).toBeVisible();
@@ -270,6 +284,70 @@ test.describe("Pipeline Builder - Step management", () => {
     // Each step has a GripVertical drag handle (rendered as a <span> with cursor-grab)
     const dragHandles = page.locator(".cursor-grab");
     await expect(dragHandles).toHaveCount(2);
+    await expect(dragHandles.nth(0)).toHaveAttribute("aria-label", "Drag to reorder");
+  });
+
+  test("reorders steps by dragging a collapsed step onto an expanded step on desktop (#177)", async ({
+    loggedInPage: page,
+  }) => {
+    await gotoAutomate(page);
+
+    await addToolStep(page, "Resize", 1);
+    // Adding Compress auto-expands step 2 while step 1 collapses.
+    await addToolStep(page, "Compress", 2);
+
+    const handles = page.locator('span[aria-roledescription="sortable"]');
+    await expect(handles).toHaveCount(2);
+
+    const box1 = await handles.nth(0).boundingBox();
+    const box2 = await handles.nth(1).boundingBox();
+    expect(box1).not.toBeNull();
+    expect(box2).not.toBeNull();
+    if (!box1 || !box2) return;
+
+    const startX = Math.round(box1.x + box1.width / 2);
+    const startY = Math.round(box1.y + box1.height / 2);
+    const endX = Math.round(box2.x + box2.width / 2);
+    const endY = Math.round(box2.y + box2.height / 2);
+
+    const liveRegion = page.locator('[id^="DndLiveRegion"]');
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    // Move past MouseSensor's 5px threshold to activate the drag and capture active id.
+    await page.mouse.move(startX, startY + 8, { steps: 3 });
+    await expect(page.getByTestId("pipeline-step-drag-overlay")).toBeVisible();
+    await expect(liveRegion).toContainText(/(?:picked up draggable item|draggable item) [^.\s]+/i);
+    const pickupText = (await liveRegion.textContent()) ?? "";
+    const activeId = pickupText.match(
+      /(?:picked up draggable item|draggable item) ([^.\s]+)/i,
+    )?.[1];
+    expect(activeId).toBeTruthy();
+    if (!activeId) return;
+    const escapedId = activeId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    await page.mouse.move(endX, endY, { steps: 10 });
+    await expect(liveRegion).toContainText(
+      new RegExp(`was moved over droppable area (?!${escapedId}[.\\s])`),
+    );
+    await page.mouse.up();
+
+    await expect(page.getByTestId("pipeline-step-drag-overlay")).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        handles.evaluateAll((els) =>
+          els.map((el) => el.parentElement?.querySelector("span.text-sm")?.textContent?.trim()),
+        ),
+      )
+      .toEqual([expect.stringMatching(/compress/i), expect.stringMatching(/resize/i)]);
+
+    const compressHeader = page
+      .locator("div[role='button']")
+      .filter({ hasText: /compress/i })
+      .first();
+    await expect(compressHeader).toHaveAttribute("aria-expanded", "true");
+    await compressHeader.focus();
+    await page.keyboard.press("Enter");
+    await expect(compressHeader).toHaveAttribute("aria-expanded", "false");
   });
 
   test("remove step then re-add maintains correct count", async ({ loggedInPage: page }) => {
@@ -306,7 +384,7 @@ test.describe("Pipeline Builder - Step management", () => {
     await expect(page.locator(".border-primary").first()).toBeVisible({ timeout: 3_000 });
 
     // Modify a setting value in the Resize step (e.g., width input)
-    const widthInput = page.locator("input[placeholder='Auto']").first();
+    const widthInput = page.locator("#resize-width");
     if (await widthInput.isVisible({ timeout: 2_000 }).catch(() => false)) {
       await widthInput.fill("200");
     }
@@ -357,8 +435,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -379,8 +456,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -400,8 +476,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -451,8 +526,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -483,8 +557,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadTestFile(page);
 
@@ -508,6 +581,7 @@ test.describe("Pipeline Builder - File upload and processing", () => {
 test.describe("Pipeline Builder - Batch processing", () => {
   /** Upload multiple fixture images via the dropzone file chooser. */
   async function uploadMultipleFiles(page: import("@playwright/test").Page) {
+    await startAutomateFromScratch(page);
     const fileChooserPromise = page.waitForEvent("filechooser");
     await page.getByRole("button", { name: /upload from computer/i }).click();
     const fileChooser = await fileChooserPromise;
@@ -524,8 +598,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     // Add 2 pipeline steps
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images
@@ -553,8 +626,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 
@@ -579,8 +651,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 
@@ -612,8 +683,7 @@ test.describe("Pipeline Builder - Batch processing", () => {
     await gotoAutomate(page);
 
     await addToolStep(page, "Compress", 1);
-    // Compress defaults to Target Size mode with an invalid empty value; switch
-    // the active (just-added) step to Quality mode so the pipeline can execute.
+    // Quality is the default, so the new step can run; keep the mode explicit.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
     await uploadMultipleFiles(page);
 

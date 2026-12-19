@@ -1,8 +1,9 @@
 ---
 description: "21 språk som stöds och hur du skapar eller förbättrar översättningar för SnapOtter med det TypeScript-genomdrivna i18n-systemet."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 640b973cf4bc
+i18n_output_hash: 189a21db9b0a
+i18n_hash_version: 2
 ---
 
 # Översättningsguide {#translation-guide}
@@ -215,8 +216,9 @@ förbättrar en språkversion i appen: genom att redigera den genererade filen o
    - en dokumentationssida: `apps/docs/<locale>/**.md`
    - API-referensen: `apps/api/src/openapi.<locale>.yaml`
 2. Redigera texten. Behåll kod, länkar, `{placeholders}` och alla `⸤I18N…⸥`-markeringar
-   exakt som de är; pipelinens validator avvisar en översättning som tar bort
-   eller kastar om dem.
+   ordagrant, och håll varje markering intill det avsnitt den betecknar; pipelinens validator
+   avvisar en markering som har utelämnats, duplicerats, hittats på eller tagits med från en äldre
+   batchfil, och återställer en omflyttad markering till den bokstavliga text den bär på.
 3. Öppna en PR. Att redigera en enhet flippar dess ursprung från `machine` till `human`, så att
    pipelinen **aldrig skriver över den** vid en senare körning. Om den engelska källan
    ändras därefter flaggas din enhet som `stale` för granskning i stället för att

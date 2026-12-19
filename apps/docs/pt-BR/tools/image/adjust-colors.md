@@ -1,6 +1,6 @@
 ---
 description: "Ajuste brilho, contraste, saturação, temperatura, matiz, canais e aplique efeitos de cor."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 476f7ea72efd
 ---
@@ -25,7 +25,7 @@ Aceita dados de formulário multipart com um arquivo de imagem e um campo JSON `
 | saturation | number | Não | `0` | Saturação de cor (-100 a 100) |
 | temperature | number | Não | `0` | Balanço de branco: frio/azul a quente/laranja (-100 a 100) |
 | tint | number | Não | `0` | Deslocamento de tonalidade: verde a magenta (-100 a 100) |
-| hue | number | Não | `0` | Rotação de matiz em graus (-180 a 180) |
+| hue | number | Não | `0` | Rotação de matiz em graus. Qualquer número inteiro é aceito e ajustado para o intervalo -180 a 180. |
 | sharpness | number | Não | `0` | Intensidade da nitidez (0 a 100) |
 | red | number | Não | `100` | Nível do canal vermelho (0 a 200, 100 = inalterado) |
 | green | number | Não | `100` | Nível do canal verde (0 a 200, 100 = inalterado) |

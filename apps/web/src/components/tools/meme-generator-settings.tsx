@@ -7,7 +7,8 @@ import {
   Loader2,
   Sparkles,
 } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { cn } from "@/lib/utils";
 import {
@@ -84,6 +85,25 @@ function EditorSettings() {
   const handleGenerate = useCallback(() => {
     generateMeme(t);
   }, [generateMeme, t]);
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({ fontFamily, fontSize, textColor, strokeColor, textAlign, allCaps }),
+    [fontFamily, fontSize, textColor, strokeColor, textAlign, allCaps],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.fontFamily === "string") setFontFamily(next.fontFamily);
+      if (next.fontSize != null) setFontSize(Number(next.fontSize));
+      if (typeof next.textColor === "string") setTextColor(next.textColor);
+      if (typeof next.strokeColor === "string") setStrokeColor(next.strokeColor);
+      if (next.textAlign === "left" || next.textAlign === "center" || next.textAlign === "right") {
+        setTextAlign(next.textAlign);
+      }
+      if (next.allCaps != null) setAllCaps(Boolean(next.allCaps));
+    },
+    [setFontFamily, setFontSize, setTextColor, setStrokeColor, setTextAlign, setAllCaps],
+  );
+  useToolPresetBridge("meme-generator", presetSettings, applyPreset);
 
   return (
     <div className="space-y-3">

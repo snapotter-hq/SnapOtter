@@ -116,7 +116,7 @@ describe("API key creation validation", () => {
       headers: { authorization: `Bearer ${adminToken}` },
     });
     const listBody = JSON.parse(listRes.body);
-    const match = listBody.apiKeys.find((k: any) => k.id === createBody.id);
+    const match = listBody.apiKeys.find((k: { id: string }) => k.id === createBody.id);
     expect(match).toBeDefined();
     expect(match.key).toBeUndefined();
   });

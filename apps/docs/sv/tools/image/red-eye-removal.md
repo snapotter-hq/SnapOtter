@@ -1,8 +1,9 @@
 ---
 description: "AI-driven detektering och korrigering av röda ögon orsakade av kamerablixt."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: 9f0c06ecb2d1
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: d746eab4021e
+i18n_hash_version: 2
 ---
 
 # Borttagning av röda ögon {#red-eye-removal}
@@ -15,7 +16,7 @@ AI-driven detektering och korrigering av röda ögon orsakade av kamerablixt.
 
 **Bearbetning:** Asynkron (returnerar 202, polla `/api/v1/jobs/{jobId}/progress` för status via SSE)
 
-**Modellpaket:** `face-detection` (200-300 MB)
+**Modellpaket:** `face-detection` (30-60 MB)
 
 ## Parametrar {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Anteckningar {#notes}
 
-- Kräver att modellpaketet `face-detection` är installerat (200-300 MB).
+- Kräver att modellpaketet `face-detection` är installerat (30-60 MB).
 - Detekterar först ansikten, lokaliserar sedan ögonregioner inom varje ansikte och identifierar och korrigerar slutligen pixlar med röda ögon.
 - Antalet `facesDetected` anger hur många ansikten som hittades; `eyesCorrected` är det totala antalet enskilda ögon som fick röda ögon korrigerade.
 - Utdata är alltid PNG för maximalt bevarande av kvaliteten.

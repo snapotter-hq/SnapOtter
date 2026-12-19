@@ -22,6 +22,7 @@ Remove unwanted objects from images using AI inpainting (LaMa model). Accepts an
 | mask | file | Yes | - | Mask image (white = area to erase, black = keep). Must be uploaded with fieldname `mask` |
 | format | string | No | `"auto"` | Output format: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | No | `95` | Output quality (1-100) |
+| qualityMode | string | No | `"fast"` | `fast` uses LaMa. `hq` uses Stable Diffusion 1.5 inpainting and needs the `inpaint-hq` bundle (5-7 GB) |
 
 ## Example Request {#example-request}
 
@@ -71,6 +72,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Requires the `object-eraser-colorize` model bundle to be installed (1-2 GB).
 - The mask must be the same dimensions as the source image. White pixels indicate areas to erase; the AI fills them with plausible content.
-- Uses LaMa (Large Mask Inpainting) for high-quality object removal.
+- Uses LaMa (Large Mask Inpainting) by default.
+- `qualityMode=hq` first fills the masked area from its surroundings, then refines it with Stable Diffusion 1.5 inpainting. Without the `inpaint-hq` bundle it answers `409` with `code: "FEATURE_NOT_INSTALLED"`. On a CPU host whose memory limit can't fit the model, it answers `422` before running. The model settings are the [`SD15_INPAINT_*`](/guide/configuration#env-sd15-inpaint-dir) variables.
 - For non-browser-previewable output formats, a WebP preview is generated alongside the main output.
 - Supports HEIC/HEIF, RAW, TGA, PSD, EXR, and HDR input formats via automatic decoding.

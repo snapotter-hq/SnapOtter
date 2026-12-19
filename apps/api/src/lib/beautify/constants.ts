@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hexColor } from "../hex-color.js";
 
 export const SHADOW_PRESETS = {
   none: { blur: 0, offsetX: 0, offsetY: 0, color: "#000000", opacity: 0 },
@@ -35,10 +36,8 @@ export const SVG_FRAMES = new Set([
   "browser-dark",
 ]);
 
-const hexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-
 export const gradientStopSchema = z.object({
-  color: hexColorSchema,
+  color: hexColor,
   position: z.number().min(0).max(100),
 });
 
@@ -46,7 +45,7 @@ export const settingsSchema = z.object({
   backgroundType: z
     .enum(["solid", "linear-gradient", "radial-gradient", "image", "transparent"])
     .default("linear-gradient"),
-  backgroundColor: hexColorSchema.default("#667eea"),
+  backgroundColor: hexColor.default("#667eea"),
   gradientStops: z
     .array(gradientStopSchema)
     .min(2)
@@ -61,7 +60,7 @@ export const settingsSchema = z.object({
   shadowBlur: z.number().min(0).max(100).default(20),
   shadowOffsetX: z.number().int().min(-50).max(50).default(0),
   shadowOffsetY: z.number().int().min(-50).max(50).default(10),
-  shadowColor: hexColorSchema.default("#000000"),
+  shadowColor: hexColor.default("#000000"),
   shadowOpacity: z.number().min(0).max(100).default(30),
   frame: z
     .enum([

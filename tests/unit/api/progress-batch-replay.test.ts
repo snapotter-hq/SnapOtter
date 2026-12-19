@@ -25,7 +25,7 @@ vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
       redisMocks.published.push(json);
     },
   }),
-  createRedisSubscriberConnection: () => ({}),
+  subscribeChannel: async () => {},
 }));
 
 vi.mock("../../../apps/api/src/db/index.js", () => ({

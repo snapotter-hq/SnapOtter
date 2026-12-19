@@ -16,10 +16,12 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { PassThrough, Writable } from "node:stream";
+import { APP_VERSION, en } from "@snapotter/shared";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { ActiveRuntimeDescriptor } from "../../../packages/ai/src/runtime-state.js";
 
@@ -81,6 +83,7 @@ import {
   runOcrRuntime,
   shutdownOcrDispatcher,
 } from "../../../packages/ai/src/ocr-runtime-dispatcher.js";
+import { resetRemoteAiStateForTests } from "../../../packages/ai/src/remote-client.js";
 
 interface MockChild {
   process: ChildProcess;
@@ -327,6 +330,7 @@ afterEach(async () => {
   await shutdown;
   vi.useRealTimers();
   vi.unstubAllEnvs();
+  resetRemoteAiStateForTests();
   rmSync(aiDataDir, { recursive: true, force: true });
 });
 
@@ -1076,6 +1080,298 @@ describe("runOcrRuntime", () => {
       'Unsupported OCR runtime script "background_removal"',
     );
     expect(mockReadActiveRuntime).not.toHaveBeenCalled();
+  });
+});
+
+describe("runOcrRuntime with a remote AI worker configured (#6351)", () => {
+  /** Serves /v1/capabilities for a worker whose Accurate OCR endpoint answers a status. */
+  async function listenWorkerWithOcrError(
+    errorCode: string,
+    status = 413,
+  ): Promise<{ url: string; posts: string[] }> {
+    const posts: string[] = [];
+    const server = createServer((req, res) => {
+      if (req.method === "POST") posts.push(String(req.url));
+      if (req.url === "/v1/capabilities") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            protocolVersion: 1,
+            profile: "ai",
+            bundles: {},
+            installedBundles: [],
+            gpu: false,
+            gpuFrameworks: { torch: false, onnx: false, ctranslate2: false },
+            ocrRuntime: {
+              available: true,
+              protocolVersion: 1,
+              snapotterVersion: APP_VERSION,
+              generation: "gen-remote",
+              artifactVersion: "1.0.0",
+              target: "linux-amd64-cpu-py312",
+              qualities: ["balanced", "best"],
+              providers: ["CPUExecutionProvider"],
+              models: ["pp-ocrv5-server-det"],
+              searchablePdf: true,
+            },
+          }),
+        );
+        return;
+      }
+      req.resume();
+      req.on("end", () => {
+        res.writeHead(status, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: errorCode, message: "worker's own detail" }));
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    onTestFinished(
+      () =>
+        new Promise<void>((done) => {
+          server.closeAllConnections();
+          server.close(() => done());
+        }),
+    );
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    return { url: `http://127.0.0.1:${port}`, posts };
+  }
+
+  /** Serves /v1/capabilities for a worker with no Accurate OCR runtime. */
+  async function listenWorkerWithoutRuntime(): Promise<{ url: string; posts: string[] }> {
+    const posts: string[] = [];
+    const server = createServer((req, res) => {
+      if (req.method === "POST") posts.push(String(req.url));
+      res.writeHead(req.url === "/v1/capabilities" ? 200 : 404, {
+        "Content-Type": "application/json",
+      });
+      res.end(
+        JSON.stringify({
+          protocolVersion: 1,
+          profile: "ai",
+          bundles: {},
+          installedBundles: [],
+          gpu: false,
+          gpuFrameworks: { torch: false, onnx: false, ctranslate2: false },
+          ocrRuntime: { available: false, reason: "not-installed" },
+        }),
+      );
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    onTestFinished(
+      () =>
+        new Promise<void>((done) => {
+          server.closeAllConnections();
+          server.close(() => done());
+        }),
+    );
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    return { url: `http://127.0.0.1:${port}`, posts };
+  }
+
+  /** A port nothing listens on, so a connect is refused at once. */
+  async function refusedUrl(): Promise<string> {
+    const server = createServer();
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    await new Promise<void>((done) => server.close(() => done()));
+    return `http://127.0.0.1:${port}`;
+  }
+
+  function stubRemote(url: string, fallback: "local" | "none"): void {
+    vi.stubEnv("AI_REMOTE_URL", url);
+    vi.stubEnv("AI_REMOTE_TOKEN", `ocr-${randomUUID()}`);
+    vi.stubEnv("AI_REMOTE_CONNECT_TIMEOUT_MS", "2000");
+    vi.stubEnv("AI_REMOTE_FALLBACK", fallback);
+    resetRemoteAiStateForTests();
+  }
+
+  async function expectLocalRun(
+    child: MockChild,
+    args: string[] = ["/tmp/first.png", "{}"],
+    script: "ocr" | "ocr_pdf" = "ocr",
+  ): Promise<void> {
+    const run = runOcrRuntime(script, args, { aiDataDir });
+    await vi.waitFor(() => expect(parsedRequests(child)).toHaveLength(2));
+    respondLine(child, 1, { text: "local" });
+    await expect(run).resolves.toMatchObject({
+      result: { text: "local" },
+      runtime: { generation: "generation-a" },
+    });
+  }
+
+  it.each([
+    ["ocr_too_many_pages", "MAX_OCR_PDF_PAGES"],
+    ["ocr_input_too_large", "MAX_OCR_INPUT_PIXELS"],
+    ["payload_too_large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+  ])("runs locally when the worker refuses the %s limit", async (workerCode) => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError(workerCode);
+    stubRemote(worker.url, "local");
+    const script = workerCode === "ocr_too_many_pages" ? "ocr_pdf" : "ocr";
+    const args =
+      script === "ocr_pdf"
+        ? [JSON.stringify([{ page: 1, path: inputPath }]), "{}"]
+        : [inputPath, "{}"];
+
+    await expectLocalRun(child, args, script);
+    expect(worker.posts).toEqual(["/v1/ocr"]);
+  });
+
+  it.each([
+    ["ocr_too_many_pages", "ai-remote-ocr-too-many-pages", "MAX_OCR_PDF_PAGES"],
+    ["ocr_input_too_large", "ai-remote-ocr-input-too-large", "MAX_OCR_INPUT_PIXELS"],
+    ["payload_too_large", "ai-remote-payload-too-large", "AI_REMOTE_MAX_REQUEST_BYTES"],
+  ])(
+    "names the %s worker limit when fallback is disabled",
+    async (workerCode, errorCode, variable) => {
+      const child = createMockChild();
+      mockSpawn.mockReturnValue(child.process);
+      await publishRuntime(child, aiDataDir);
+      const inputPath = join(aiDataDir, "input.png");
+      writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+      const worker = await listenWorkerWithOcrError(workerCode);
+      stubRemote(worker.url, "none");
+
+      const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
+        (err: unknown) => err,
+      );
+      expect(failure).toMatchObject({ code: errorCode, statusCode: 413 });
+      expect((failure as Error).message).toContain(variable);
+      expect((failure as Error).message).not.toContain("worker's own detail");
+      expect(parsedRequests(child)).toHaveLength(1);
+    },
+  );
+
+  it("runs locally when the worker refuses the ocr_busy queue limit", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("ocr_busy", 503);
+    stubRemote(worker.url, "local");
+
+    await expectLocalRun(child, [inputPath, "{}"], "ocr");
+    expect(worker.posts).toEqual(["/v1/ocr"]);
+  });
+
+  it("names the busy OCR queue when fallback is disabled", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("ocr_busy", 503);
+    stubRemote(worker.url, "none");
+
+    const failure = await runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir }).catch(
+      (err: unknown) => err,
+    );
+    expect(failure).toMatchObject({ code: "ai-remote-ocr-busy", statusCode: 503 });
+    expect((failure as Error).message).toContain("AI_REMOTE_MAX_OCR_QUEUE");
+    expect((failure as Error).message).not.toContain("worker's own detail");
+    expect((en.errors.codes as Record<string, string>)["ai-remote-ocr-busy"]).toBe(
+      (failure as Error).message,
+    );
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
+
+  it("keeps an unrecognised worker 503 as the worker being unreachable", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const inputPath = join(aiDataDir, "input.png");
+    writeFileSync(inputPath, Buffer.from("not decoded by the remote client"));
+    const worker = await listenWorkerWithOcrError("proxy_busy", 503);
+    stubRemote(worker.url, "none");
+
+    await expect(runOcrRuntime("ocr", [inputPath, "{}"], { aiDataDir })).rejects.toMatchObject({
+      code: "ai-remote-unreachable",
+      statusCode: 503,
+    });
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
+
+  it("runs on the local runtime when the worker is unreachable", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    stubRemote(await refusedUrl(), "local");
+
+    await expectLocalRun(child);
+  });
+
+  it("refuses instead of running locally when fallback is disabled", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    stubRemote(await refusedUrl(), "none");
+
+    await expect(
+      runOcrRuntime("ocr", ["/tmp/first.png", "{}"], { aiDataDir }),
+    ).rejects.toMatchObject({ code: "ai-remote-unreachable", statusCode: 503 });
+    // Only the readiness probe ever reached the local child.
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
+
+  it("runs on the local runtime when the worker has none of its own", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const worker = await listenWorkerWithoutRuntime();
+    stubRemote(worker.url, "local");
+
+    await expectLocalRun(child);
+    expect(worker.posts).toEqual([]);
+  });
+
+  it("reports the feature missing when neither side has a runtime", async () => {
+    mockReadActiveRuntime.mockReturnValue(null);
+    const worker = await listenWorkerWithoutRuntime();
+    stubRemote(worker.url, "local");
+
+    await expect(
+      runOcrRuntime("ocr", ["/tmp/first.png", "{}"], { aiDataDir }),
+    ).rejects.toMatchObject({ code: "feature_not_installed" });
+    expect(mockSpawn).not.toHaveBeenCalled();
+  });
+
+  it("keeps a worker without a runtime authoritative when fallback is disabled", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const worker = await listenWorkerWithoutRuntime();
+    stubRemote(worker.url, "none");
+
+    await expect(
+      runOcrRuntime("ocr", ["/tmp/first.png", "{}"], { aiDataDir }),
+    ).rejects.toMatchObject({ code: "feature_not_installed" });
+    expect(parsedRequests(child)).toHaveLength(1);
+  });
+
+  it("rejects an aborted request without falling back", async () => {
+    const child = createMockChild();
+    mockSpawn.mockReturnValue(child.process);
+    await publishRuntime(child, aiDataDir);
+    const worker = await listenWorkerWithoutRuntime();
+    stubRemote(worker.url, "local");
+    const controller = new AbortController();
+
+    const run = runOcrRuntime("ocr", ["/tmp/first.png", "{}"], {
+      aiDataDir,
+      signal: controller.signal,
+    });
+    controller.abort();
+
+    await expect(run).rejects.toMatchObject({ name: "AbortError" });
+    expect(parsedRequests(child)).toHaveLength(1);
   });
 });
 

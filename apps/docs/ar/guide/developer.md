@@ -1,8 +1,8 @@
 ---
 description: "إعداد بيئة التطوير المحلية، والأوامر، وأعراف الكود، وكيفية إضافة أداة جديدة إلى SnapOtter."
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: a47af913888c
+i18n_output_hash: 6faa0671ecb0
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 لا تسمح اختبارات لقطات الشاشة بتغيّر أي بكسل، والأداة الجديدة تغيّر ما تعرضه: أعداد الأدوات في الصفحة الرئيسية والكتالوج، وبطاقة جديدة في الشبكة، وصفحة خاصة بها يفشل عليها `tests/e2e/gui-visual-tools.spec.ts` برسالة "snapshot doesn't exist" إلى أن تحصل على صورة مرجعية. حدّث الصور المرجعية في طلب السحب نفسه الذي يضيف الأداة، حتى تبقى المقارنة المرئية الليلية ناجحة.
 
-يولّد CI كلًّا من الصور المرجعية لـ `linux` (`ubuntu-latest`) و`darwin` (`macos-latest`). ادفع فرعك، ثم شغّل التحديث عليه:
+يولّد CI كلًّا من الصور المرجعية لـ `linux` (`ubuntu-24.04`) و`darwin` (`macos-latest`). ادفع فرعك، ثم شغّل التحديث عليه:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

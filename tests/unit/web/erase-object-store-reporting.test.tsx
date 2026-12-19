@@ -15,6 +15,7 @@ import type { EraserCanvasRef } from "@/components/tools/eraser-canvas";
 import { captureHandledError } from "@/lib/analytics";
 import { trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * Erase Object hand-rolls its requests, single file and batch alike, so
@@ -183,8 +184,7 @@ let blobCount = 0;
 beforeEach(() => {
   // Batch runs map masks back to entries by blob URL, so each needs its own.
   blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   FakeEventSource.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);

@@ -1,7 +1,8 @@
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { Download, Loader2 } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { CollapsibleSection } from "@/components/common/collapsible-section";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api";
@@ -58,7 +59,7 @@ let activeCollageWatchdog: XhrWatchdog | null = null;
 let collagePanelPaused = false;
 
 export function CollageSettings() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const bgPresetLabels: Record<(typeof BG_PRESETS)[number]["id"], string> = {
     white: t.toolSettings.collage.bgWhite,
     black: t.toolSettings.collage.bgBlack,
@@ -86,6 +87,39 @@ export function CollageSettings() {
   } = store;
 
   const template = getTemplateById(templateId);
+
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
+      templateId,
+      gap,
+      cornerRadius,
+      backgroundColor,
+      bgPreset,
+      aspectRatio,
+      outputFormat,
+      quality,
+    }),
+    [templateId, gap, cornerRadius, backgroundColor, bgPreset, aspectRatio, outputFormat, quality],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    const s = useCollageStore.getState();
+    if (typeof next.templateId === "string") s.setTemplateId(next.templateId);
+    if (next.gap != null) s.setGap(Number(next.gap));
+    if (next.cornerRadius != null) s.setCornerRadius(Number(next.cornerRadius));
+    if (typeof next.backgroundColor === "string") s.setBackgroundColor(next.backgroundColor);
+    if (
+      next.bgPreset === "white" ||
+      next.bgPreset === "black" ||
+      next.bgPreset === "transparent" ||
+      next.bgPreset === "custom"
+    ) {
+      s.setBgPreset(next.bgPreset);
+    }
+    if (typeof next.aspectRatio === "string") s.setAspectRatio(next.aspectRatio as AspectRatio);
+    if (typeof next.outputFormat === "string") s.setOutputFormat(next.outputFormat as OutputFormat);
+    if (next.quality != null) s.setQuality(Number(next.quality));
+  }, []);
+  useToolPresetBridge("collage", presetSettings, applyPreset);
   const imageCount = images.length;
   const hasImages = imageCount > 0;
   const assignedCount = template
@@ -346,11 +380,9 @@ export function CollageSettings() {
       {hasImages && (
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
-            {plural(
-              imageCount,
-              format(t.toolSettings.collage.imagesLoadedOne, { count: imageCount }),
-              format(t.toolSettings.collage.imagesLoadedOther, { count: imageCount }),
-            )}
+            {format(plural(imageCount, t.toolSettings.collage.imagesLoaded, locale), {
+              count: imageCount,
+            })}
           </span>
           <button
             type="button"

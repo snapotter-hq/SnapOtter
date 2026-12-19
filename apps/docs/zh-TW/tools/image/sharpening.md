@@ -1,6 +1,6 @@
 ---
 description: "使用自適應、遮色片銳利化或高通方法銳利化影像，並可選用降噪。"
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: a37165c2f0bd
 ---
@@ -26,7 +26,7 @@ i18n_output_hash: a37165c2f0bd
 | x1 | number | 否 | `2.0` | 自適應：平坦/鋸齒閾值（0 至 10） |
 | y2 | number | 否 | `12` | 自適應：最大平坦銳利化（0 至 50） |
 | y3 | number | 否 | `20` | 自適應：最大鋸齒銳利化（0 至 50） |
-| amount | number | 否 | `100` | 遮色片銳利化：銳利化強度（0 至 1000） |
+| amount | number | 否 | `100` | 遮色片銳利化：銳利化強度（0 至 100000000） |
 | radius | number | 否 | `1.0` | 遮色片銳利化：模糊半徑（像素）（0.1 至 5） |
 | threshold | number | 否 | `0` | 遮色片銳利化：進行銳利化的最小亮度差（0 至 255） |
 | strength | number | 否 | `50` | 高通：濾鏡強度（0 至 100） |

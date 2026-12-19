@@ -15,7 +15,7 @@ import { env } from "../../config.js";
 import { db, schema } from "../../db/index.js";
 import { auditFromRequest } from "../../lib/audit.js";
 import { decryptSettingWithRotation, encrypt, isEncrypted } from "../../lib/encryption.js";
-import { isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
+import { enterpriseRequired, isEnterpriseFeatureEnabled } from "../../lib/enterprise-feature.js";
 import { reportError } from "../../lib/error-report.js";
 import { stripInternalPaths } from "../../lib/errors.js";
 import { logger } from "../../lib/logger.js";
@@ -102,9 +102,13 @@ async function checkFeatureGate(reply: FastifyReply): Promise<boolean> {
     (await isEnterpriseFeatureEnabled("admin_alerts")) &&
     (await isEnterpriseFeatureEnabled("webhooks"));
   if (!featureEnabled) {
-    reply.status(403).send({
-      error: "Webhook management requires a license with the admin_alerts and webhooks features",
-    });
+    reply
+      .status(403)
+      .send(
+        enterpriseRequired(
+          "Webhook management requires a license with the admin_alerts and webhooks features",
+        ),
+      );
     return false;
   }
   return true;

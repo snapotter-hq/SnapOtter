@@ -3,7 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pdfSignPy } from "@snapotter/doc-engine";
-import { isEngineCrash, type SignPlacement } from "@snapotter/shared";
+import type { SignPlacement } from "@snapotter/shared";
+import { isEngineCrash } from "@snapotter/shared/server";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
@@ -42,22 +43,15 @@ import { InputValidationError } from "../../modality/contract.js";
 import { inputHandlerFor } from "../../modality/input-handler.js";
 import { getAuthUser } from "../../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "../async-response.js";
+import { pagePlacementSchema } from "./pdf-placement.js";
 
 const TOOL_ID = "sign-pdf";
 const MAX_PLACEMENTS = 100;
 const MAX_SIGS = 100;
 const SIG_FIELD = /^sig(\d+)$/;
 
-const placementSchema = z.object({
+const placementSchema = pagePlacementSchema.extend({
   sig: z.number().int().min(0),
-  page: z.number().int().min(0),
-  // Page fractions, top-left origin. Off-page bleed is tolerated in every
-  // direction (a signature nudged past an edge or sized larger than the page);
-  // PyMuPDF clips the rect to the page. Bounded to keep the rect sane.
-  x: z.number().min(-2).max(2),
-  y: z.number().min(-2).max(2),
-  w: z.number().min(0).max(4),
-  h: z.number().min(0).max(4),
 });
 const settingsSchema = z.object({
   placements: z.array(placementSchema).min(1).max(MAX_PLACEMENTS),
@@ -67,7 +61,8 @@ const settingsSchema = z.object({
  * Sign PDF route.
  * Accepts a PDF plus one or more signature PNGs (fieldnames sig0, sig1, ...)
  * and a `placements` field (a JSON array of {sig,page,x,y,w,h} in normalized
- * 0..1 coordinates). Stamps each signature onto the PDF via PyMuPDF.
+ * 0..1 coordinates, where `sig` is the number in an image's field name).
+ * Stamps each signature onto the PDF via PyMuPDF.
  *
  * Hand-written route (not createToolRoute): it takes a secondary file part and
  * registers worker logic via registerAiJobHandler, which keeps the tool out of
@@ -155,13 +150,24 @@ export function registerSignPdf(app: FastifyInstance) {
         });
       }
 
-      const sigIndexes = new Set(sigParts.map((s) => s.index));
+      // The worker gets the images by position, so each placement is sent
+      // with the position of its image, not the number in the field name.
+      // The two only agree when the fields are sig0, sig1, ... with no gaps.
+      const sortedSigs = [...sigParts].sort((a, b) => a.index - b.index);
+      const sigPosition = new Map<number, number>();
+      sortedSigs.forEach((s, position) => {
+        // A field name sent twice keeps its first image.
+        if (!sigPosition.has(s.index)) sigPosition.set(s.index, position);
+      });
+      const placements: Array<z.infer<typeof placementSchema>> = [];
       for (const p of parsed.placements) {
-        if (!sigIndexes.has(p.sig)) {
+        const position = sigPosition.get(p.sig);
+        if (position === undefined) {
           return reply
             .status(400)
             .send({ error: `Missing signature image for placement (sig ${p.sig})` });
         }
+        placements.push({ ...p, sig: position });
       }
 
       let pdfBuffer: Buffer;
@@ -178,6 +184,7 @@ export function registerSignPdf(app: FastifyInstance) {
         await inputHandlerFor("document").prepare(pdfBuffer, filename, {
           scratchDir: tmpdir(),
           rejectPasswordProtected: true,
+          log: request.log,
         });
       } catch (err) {
         // A broken qpdf is the server's fault, not a bad document: keep its 503,
@@ -200,7 +207,7 @@ export function registerSignPdf(app: FastifyInstance) {
       }
 
       const orderedSigKeys: string[] = [];
-      for (const s of [...sigParts].sort((a, b) => a.index - b.index)) {
+      for (const s of sortedSigs) {
         let buf: Buffer;
         try {
           buf = await getObjectBuffer(s.key);
@@ -223,7 +230,7 @@ export function registerSignPdf(app: FastifyInstance) {
         pool: "docs",
         inputRefs: [pdfKey, ...orderedSigKeys],
         filename,
-        settings: { placements: parsed.placements },
+        settings: { placements },
         clientJobId: clientJobId ?? undefined,
         fileId: fileId ?? undefined,
         saveMode,

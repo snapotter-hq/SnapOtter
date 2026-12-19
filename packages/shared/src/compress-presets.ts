@@ -66,6 +66,11 @@ export const COMPRESS_PRESET_BY_ID: Record<string, CompressPreset> = Object.from
   COMPRESS_PRESETS.map((p) => [p.id, p]),
 );
 
+/** True for a locked size preset of a base compress tool, such as "compress-image-to-50kb". */
+export function isCompressPresetId(id: string): boolean {
+  return Object.hasOwn(COMPRESS_PRESET_BY_ID, id);
+}
+
 function imageKeywords(sizeKb: number): string[] {
   return [
     `compress image to ${sizeKb}kb`,

@@ -1,13 +1,13 @@
 ---
-description: "Egaliseer luidheid tot broadcast-standaardniveaus (EBU R128)."
-i18n_source_hash: 794d8cfa5ad8
+description: "Egaliseer luidheid naar -16 LUFS voor streaming en podcasts (EBU R128-luidheidsmeting)."
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: 1e577bbf068e
+i18n_output_hash: d5f79bbeb268
 ---
 
 # Normalize Audio {#normalize-audio}
 
-Egaliseer audioluidheid tot broadcast-standaardniveaus met EBU R128-normalisatie (-16 LUFS).
+Egaliseer audioluidheid naar -16 LUFS met EBU R128-normalisatie, een doel voor streaming en podcasts.
 
 ## API-endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ Accepteert multipart-formuliergegevens met een audiobestand en een JSON `setting
 
 ## Parameters {#parameters}
 
-Deze tool heeft geen configureerbare parameters. Het past automatisch EBU R128-luidheidsnormalisatie toe.
+Deze tool heeft geen configureerbare parameters. Het past automatisch EBU R128-luidheidsnormalisatie op -16 LUFS toe.
 
 ## Voorbeeldverzoek {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## Opmerkingen {#notes}
 
-- Gebruikt de EBU R128-luidheidsstandaard, met -16 LUFS als doel.
-- Ideaal voor podcasts, audioboeken en broadcast-content waar consistente luidheid belangrijk is.
+- Gebruikt EBU R128-luidheidsmeting, met -16 LUFS als doel voor streaming en podcasts.
+- Ideaal voor podcasts, audioboeken en andere streamingcontent waar consistente luidheid belangrijk is.
 - De samplefrequentie van de bron blijft behouden in de uitvoer.
 - De uitvoer behoudt meestal de invoercontainer. AAC-invoer wordt geschreven als M4A, en niet-ondersteunde decode-only-invoer valt terug op MP3.

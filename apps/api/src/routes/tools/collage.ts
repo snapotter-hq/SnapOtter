@@ -10,6 +10,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -18,6 +19,7 @@ import {
 } from "../../lib/format-decoders.js";
 import { encodeJxl } from "../../lib/format-encoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
+import { transparentOrHexColor } from "../../lib/hex-color.js";
 import { asInputErrorIfUndecodable, imageSizeLimitError } from "../../lib/image-error.js";
 import { renderSanitizedSvgOrReply } from "../../lib/image-input-prep.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
@@ -354,9 +356,7 @@ const settingsSchema = z.object({
   cells: z.array(cellSchema).optional(),
   gap: z.number().min(0).max(500).default(8),
   cornerRadius: z.number().min(0).max(500).default(0),
-  backgroundColor: z
-    .union([z.literal("transparent"), z.string().regex(/^#[0-9a-fA-F]{6}$/)])
-    .default("#FFFFFF"),
+  backgroundColor: transparentOrHexColor.default("#FFFFFF"),
   aspectRatio: z.enum(["free", "1:1", "4:3", "3:2", "16:9", "9:16", "4:5"]).default("free"),
   outputFormat: z.enum(["png", "jpeg", "webp", "avif", "jxl"]).default("png"),
   quality: z.number().min(1).max(100).default(90),
@@ -529,9 +529,7 @@ export function registerCollage(app: FastifyInstance) {
             request.log?.warn({ err: decodeErr, toolId: "collage" }, "Decode failed");
             return reply.status(422).send({
               error: `Failed to decode "${file.filename}" (${validation.format.toUpperCase()})`,
-              details: stripInternalPaths(
-                decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-              ),
+              details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
             });
           }
         }

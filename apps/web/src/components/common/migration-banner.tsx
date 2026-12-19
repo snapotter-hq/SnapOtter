@@ -2,10 +2,11 @@ import { CheckCircle2, TriangleAlert, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
-import { apiGet, apiPut } from "@/lib/api";
+import { apiPut } from "@/lib/api";
 import { parseMigrationMarker, shouldShowMigrationBanner } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { withTimeout } from "@/lib/with-timeout";
+import { useSettingsStore } from "@/stores/settings-store";
 
 // A hung write must not leave the dismiss button stuck; time it out so the admin
 // can retry (worst case the banner reappears next load, which is harmless).
@@ -20,20 +21,19 @@ const WRITE_TIMEOUT_MS = 15_000;
 export function MigrationBanner() {
   const { t } = useTranslation();
   const { role } = useAuth();
-  const [settings, setSettings] = useState<Record<string, string> | null>(null);
+  const settings = useSettingsStore((s) => s.settings);
+  const fetchSettings = useSettingsStore((s) => s.fetch);
+  const setSetting = useSettingsStore((s) => s.setSetting);
   const [dismissing, setDismissing] = useState(false);
 
   useEffect(() => {
     if (role !== "admin") return;
-    apiGet<{ settings: Record<string, string> }>("/v1/settings")
-      .then((data) => setSettings(data.settings))
-      .catch(() => {
-        // Fail closed: no settings means we cannot know the import state, so we
-        // simply do not show the banner for this load.
-      });
-  }, [role]);
+    // Shares the store's in-flight request with the palette and the app shell
+    // rather than issuing a second /v1/settings on mount.
+    void fetchSettings();
+  }, [role, fetchSettings]);
 
-  if (settings === null || !shouldShowMigrationBanner({ settings, role })) return null;
+  if (!shouldShowMigrationBanner({ settings, role })) return null;
   const marker = parseMigrationMarker(settings.sqlite_import);
   if (!marker) return null;
 
@@ -50,7 +50,7 @@ export function MigrationBanner() {
         apiPut("/v1/settings", { "sqlite_import.dismissedAt": value }),
         WRITE_TIMEOUT_MS,
       );
-      setSettings((current) => ({ ...(current ?? {}), "sqlite_import.dismissedAt": value }));
+      setSetting("sqlite_import.dismissedAt", value);
     } catch {
       // Leave it visible next load; a failed dismiss is low-stakes.
     } finally {

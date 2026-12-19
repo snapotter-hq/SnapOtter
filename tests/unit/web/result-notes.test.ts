@@ -5,6 +5,7 @@ import {
   parseFileNotesHeader,
   pickPipelineResultNotes,
   pickResultNotes,
+  resultWarningKey,
 } from "@/lib/result-notes";
 
 afterEach(() => {
@@ -54,6 +55,27 @@ describe("pickResultNotes: partly unreadable PDF pages", () => {
   });
 });
 
+// #5699: a tool's non-fatal notices ride the same notes, one entry per line.
+describe("pickResultNotes: tool warnings", () => {
+  it("keeps non-empty warning strings in order", () => {
+    const warnings = [
+      "2 resources not fetched (remote access is disabled): https://cdn/a.png, https://cdn/b.css",
+      "1 resource not fetched (remote access is disabled): file:///x.png",
+    ];
+    expect(pickResultNotes({ jobId: "x", warnings })).toEqual({ warnings });
+  });
+
+  it("drops malformed entries and an empty list", () => {
+    expect(pickResultNotes({ warnings: "nope" })).toBeNull();
+    expect(pickResultNotes({ warnings: [] })).toBeNull();
+    expect(pickResultNotes({ warnings: ["kept", 2, "", "   "] })).toEqual({ warnings: ["kept"] });
+  });
+
+  it("doesn't put a resize badge on them", () => {
+    expect(hasResultWarning({ warnings: ["something was skipped"] })).toBe(false);
+  });
+});
+
 // #1292: the notes a result carries beyond the file itself.
 describe("pickResultNotes", () => {
   it("keeps resizedTo, targetKb and targetMet and nothing else", () => {
@@ -87,6 +109,59 @@ describe("pickResultNotes", () => {
 
   it("drops a Deep Enhance reason it doesn't know", () => {
     expect(pickResultNotes({ deepEnhanceSkipped: "sideways" })).toBeNull();
+  });
+
+  // #1065: minimum-size mode says which lever reached the floor.
+  it("keeps minimum-size notes and what the tool did", () => {
+    expect(
+      pickResultNotes({
+        jobId: "x",
+        minSizeKb: 20,
+        minSizeUpscaledTo: { width: 1600, height: 1200 },
+        minSizePadded: true,
+      }),
+    ).toEqual({
+      minSizeKb: 20,
+      minSizeUpscaledTo: { width: 1600, height: 1200 },
+      minSizePadded: true,
+    });
+    expect(pickResultNotes({ minSizeKb: 20, minSizeAlreadyAbove: true })).toEqual({
+      minSizeKb: 20,
+      minSizeAlreadyAbove: true,
+    });
+  });
+
+  it("drops a malformed minimum-size upscale", () => {
+    expect(pickResultNotes({ minSizeKb: 20, minSizeUpscaledTo: { width: 1 } })).toEqual({
+      minSizeKb: 20,
+    });
+  });
+});
+
+// #5930: compress kept fewer frames of an animated PNG to reach its target.
+describe("pickResultNotes: dropped APNG frames", () => {
+  it("keeps the counts and nothing malformed", () => {
+    expect(pickResultNotes({ targetKb: 1, frames: { kept: 3, original: 4 } })).toEqual({
+      targetKb: 1,
+      frames: { kept: 3, original: 4 },
+    });
+    expect(pickResultNotes({ frames: { kept: 3 } })).toBeNull();
+    expect(pickResultNotes({ frames: { kept: "3", original: 4 } })).toBeNull();
+  });
+
+  it("flags the result and names the dropped frames", () => {
+    const notes = { targetKb: 1, frames: { kept: 3, original: 4 } };
+    expect(hasResultWarning(notes)).toBe(true);
+    expect(resultWarningKey(notes)).toBe("resultFramesDropped");
+  });
+
+  it("names the resize when the animation also had to shrink", () => {
+    expect(
+      resultWarningKey({ resizedTo: { width: 27, height: 27 }, frames: { kept: 2, original: 4 } }),
+    ).toBe("resultResizedToFit");
+    expect(resultWarningKey({ targetMet: false, frames: { kept: 2, original: 4 } })).toBe(
+      "resultMissedTarget",
+    );
   });
 });
 

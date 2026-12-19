@@ -7,8 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * teardown really calls it, with this run's names.
  */
 
-const { dropRunLeftovers } = vi.hoisted(() => ({ dropRunLeftovers: vi.fn() }));
-vi.mock("../setup/fork-db.js", () => ({ dropRunLeftovers }));
+const { dropRunLeftovers, dropStaleRunLeftovers, newRunId } = vi.hoisted(() => ({
+  dropRunLeftovers: vi.fn(),
+  dropStaleRunLeftovers: vi.fn(),
+  newRunId: vi.fn(() => "68e0a1b2_deadbeef"),
+}));
+vi.mock("../setup/fork-db.js", () => ({ dropRunLeftovers, dropStaleRunLeftovers, newRunId }));
 vi.mock("@testcontainers/postgresql", () => ({ PostgreSqlContainer: vi.fn() }));
 vi.mock("@testcontainers/redis", () => ({ RedisContainer: vi.fn() }));
 

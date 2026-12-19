@@ -96,6 +96,14 @@ function truncateDoubleExtension(name: string): string {
   return parts.slice(0, lower.lastIndexOf(lower[first]) + 1).join(".");
 }
 
+function stripTrailingDots(value: string, minDots = 1): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 46) {
+    end--;
+  }
+  return value.length - end >= minDots ? value.slice(0, end) : value;
+}
+
 /**
  * Sanitize a filename to prevent path traversal and double-extension attacks.
  *
@@ -109,14 +117,14 @@ export function sanitizeFilename(raw: string): string {
   let name = basename(raw);
   name = name.replace(/\0/g, "");
   const hadLeadingDoubleDot = name.startsWith("..");
-  name = name.replace(/\.{2,}$/, "");
+  name = stripTrailingDots(name, 2);
   name = truncateDoubleExtension(name);
 
   const searchEnd = name.endsWith(".") ? name.length - 2 : name.length - 1;
   const dotIdx = searchEnd > 0 ? name.lastIndexOf(".", searchEnd) : -1;
   if (dotIdx > 0) {
     const ext = name.slice(dotIdx);
-    const stem = name.slice(0, dotIdx).replace(/\.\./g, "").replace(/\.+$/, "");
+    const stem = stripTrailingDots(name.slice(0, dotIdx).replace(/\.\./g, ""));
     name = `${stem || "upload"}${ext}`;
   } else {
     name = name.replace(/\.\./g, "");
@@ -141,7 +149,7 @@ export function sanitizeFilename(raw: string): string {
     while (baseChars.length > 0 && enc.encode(baseChars.join("") + ext).length > MAX_NAME_BYTES) {
       baseChars.pop();
     }
-    const base = baseChars.join("").replace(/\.+$/, "");
+    const base = stripTrailingDots(baseChars.join(""));
     name = base + ext;
     if (!name || name === "." || name === ".." || RESERVED_STAGING_NAME.test(name)) {
       name = "upload";

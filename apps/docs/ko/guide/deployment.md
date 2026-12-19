@@ -1,8 +1,8 @@
 ---
 description: "Docker로 SnapOtter를 프로덕션에 배포합니다. 하드웨어 요구 사항, GPU 설정, Nginx, Traefik, Cloudflare용 리버스 프록시 설정을 다룹니다."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: f210a54684e4
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 94a3ec5c2762
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 같은 값이 `DEFAULT_PASSWORD`로 `/opt/snapotter_data/.env`에도 들어 있습니다. 이 변수는 처음 실행할 때 계정을 만드는 데만 쓰이므로, 앱에서 비밀번호를 이미 바꿨다면 이 파일은 더 이상 실제 비밀번호와 일치하지 않습니다.
 
+## 관리형 PostgreSQL과 컨테이너 내 Redis {#managed-postgres-embedded-redis}
+
+일부 플랫폼은 내장 PostgreSQL을 호스팅할 수 없습니다. 데이터 디렉터리에 로컬 POSIX 파일 시스템이 필요하고, SMB 또는 NFS 볼륨에서는 실패하거나 손상됩니다. Azure Container Apps가 그중 하나입니다. 그런 환경에서는 단일 컨테이너를 `DATABASE_URL`이 관리형 PostgreSQL을 가리키도록 하고 `REDIS_URL`을 설정하지 않은 채로 실행하세요. 그러면 컨테이너는 Redis와 앱만 시작하고 `initdb`를 건너뛰며 `/data/postgres`를 쓰지 않습니다.
+
 ## 하드웨어 요구 사항 {#hardware-requirements}
 
 이 수치는 NVIDIA RTX 4070이 장착된 최신 amd64 워크스테이션부터 Raspberry Pi까지 다양한 시스템에서 전체 도구 카탈로그를 실행하고, Docker 리소스 제한을 바꿔 가며 실제 하한선을 찾은 벤치마크에서 나온 것입니다.
@@ -272,10 +280,12 @@ cat ~/snapotter.creds
 | 등급 | 사용 사례 | CPU | RAM | GPU | 저장 공간 |
 |------|----------|-----|-----|-----|---------|
 | 최소 | AI가 아닌 도구(이미지, 파일, 가벼운 PDF)와 내장 Fast OCR 및 얼굴 감지, 단일 사용자, 소규모 배치 | 2코어 | 2 GB | 없음 | 약 7 GB |
-| 권장 | 비디오, PDF, CPU 기반 표준 AI 번들을 포함한 다섯 가지 모달리티 전체, 배치, 소수의 사용자 | 4코어 | 4 GB (HQ 인페인팅은 8 GB) | 없음 | 약 25 GB |
+| 권장 | 비디오, PDF, CPU 기반 표준 AI 번들을 포함한 다섯 가지 모달리티 전체, 배치, 소수의 사용자 | 4코어 | 4 GB (HQ 인페인팅은 8 GB) | 없음 | 약 27 GB |
 | 최대 | GPU AI를 포함해 모든 기능을 빠르게, 대규모 배치, 다수의 사용자 | 6-8코어 | 8 GB | NVIDIA 8 GB 이상 VRAM (12 GB면 여유로움) | 약 35 GB |
 
 **아키텍처: 64비트만 지원** (`linux/amd64` 또는 `linux/arm64`). SnapOtter는 Intel/AMD 서버, Apple Silicon Mac, 그리고 **Raspberry Pi 4와 5**(4-8 GB)를 포함한 64비트 ARM 보드에서 네이티브로 실행됩니다. 32비트 ARM(`armv7`/`armhf`)에서는 실행되지 **않으며**, 해당 이미지는 빌드되지 않습니다. 메모리 하한에 미치지 못하는 Pi Zero 같은 512 MB급 보드에서도 실행되지 않습니다(아래 참고).
+
+2.4.0부터 `linux/arm64` 이미지는 `linux/amd64`와 마찬가지로 Ubuntu 24.04와 Python 3.12에서 실행됩니다. arm64에 AI 기능을 설치해 두었다면 업그레이드 후 **Settings → AI Features**에서 다시 설치하세요. 다시 설치해야 하는 기능이 있으면 앱이 경고합니다.
 
 ### 최소 (이미지, 파일, 가벼운 PDF 도구, AI 없음) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ SnapOtter는 이러한 모델 다운로드를 Docker 이미지에 의도적으�
 
 선택 AI 팩의 저장 공간과 CPU 메모리 하한입니다(SnapOtter는 Python 사이드카로 보내기 전에 사용 가능한 메모리를 확인하며, 번들의 여유 메모리 하한보다 적으면 즉시 실행을 거부합니다).
 
-| 번들 | 디스크 크기 | CPU 메모리 하한 |
+| 번들 | 다운로드 크기 | CPU 메모리 하한 |
 |---|---|---|
-| 얼굴 감지 | 200-300 MB | 호스트 RAM 2 GB (여유 약 0.5 GB) |
-| 전사 | 약 600 MB | 호스트 RAM 4 GB (여유 약 2 GB) |
+| 얼굴 감지 | 30-60 MB | 호스트 RAM 2 GB (여유 약 0.5 GB) |
+| 전사 | 800-900 MB | 호스트 RAM 4 GB (여유 약 2 GB) |
 | 개체 지우개 + 컬러화 | 1-2 GB | 호스트 RAM 4 GB (여유 약 2 GB) |
 | 정확한 OCR (`balanced`/`best`) | 다운로드 약 208-234 MiB / 설치 약 409-488 MiB | 구성된 유효 메모리 4 GiB (`fast`는 2 GB에서 실행) |
 | 배경 제거 | 4-5 GB | 호스트 RAM 4 GB (여유 약 2.5 GB) |
 | 업스케일 + 얼굴 보정 + 노이즈 제거 | 5-6 GB | 호스트 RAM 4 GB (여유 약 2.5 GB) |
 | 사진 복원 | 4-5 GB | 호스트 RAM 4 GB (여유 약 3 GB) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 고품질 인페인팅 (`inpaint-hq`) | 5-7 GB | 호스트 RAM 8 GB (여유 약 6 GB) |
-| **전체 번들** | **설치 시 약 25 GB** | **4 GB (`inpaint-hq` 사용 시 8 GB)** |
+| **전체 번들** | **설치 시 약 27 GB** | **4 GB (`inpaint-hq` 사용 시 8 GB)** |
 
 Fast OCR은 Tesseract를 통해 이미지에 내장되어 있고, 약 25 MiB를 차지하며, 선택 OCR 팩이나 4 GiB 메모리 요구 사항이 필요하지 않습니다. Fast는 `auto`, `en`, `de`, `es`, `fr`, `zh`, `ja`를 지원하지만 한국어(`ko`)와 아랍어(`ar`)는 지원하지 않습니다. 이 둘은 `balanced` 또는 `best`를 사용하므로 정확한 팩이 필요합니다. 정확한 팩은 공식 Linux amd64 및 arm64 컨테이너에서 사용할 수 있으며 CPU에서 ONNX Runtime을 실행합니다. NVIDIA 호스트도 같은 CPU OCR 런타임을 사용하므로 OCR은 CUDA 버전이나 GPU 아키텍처에 의존하지 않습니다. 정확한 런타임에는 최소 4 GiB의 유효 메모리가 필요합니다. 구성된 컨테이너 cgroup 제한이 있으면 그 값이고, 없으면 호스트 메모리입니다. SnapOtter는 서명된 호환성 최소 요건에 못 미치는 시스템을 팩을 내려받기 전에 거부합니다. libc와 Python ABI를 보장할 수 없는 베어메탈/사전 빌드 아카이브에서도 정확한 팩 설치는 거부됩니다. 지원되지 않는 호스트에서 한국어와 아랍어 OCR은 호환되지 않는다는 명시적 오류를 반환하며 Fast로 조용히 대체되지 않습니다. 한국어에 대해 Fast를 명시적으로 요청하면 작업이 큐에 들어가기 전에 `FEATURE_INCOMPATIBLE` 사유와 함께 `fast-korean-unsupported`를 반환합니다.
 
@@ -423,6 +434,10 @@ SnapOtter는 **55개 이상의 입력 형식**과 **14개의 출력 형식**을 
 
 AI 번들은 레플리카를 하나만 실행한 상태에서 변경하세요. 번들 설치, 오프라인 가져오기, AI 환경 초기화는 모두 `/data/ai/venv`의 공유 Python 환경을 다시 씁니다. 설치는 자기 레플리카의 AI 작업이 끝나기를 기다리고, 이 작업들은 모두 끝난 뒤 해당 레플리카의 사이드카를 재시작하지만, 다른 레플리카의 AI 작업은 볼 수 없습니다. 다른 레플리카의 사이드카는 해당 디렉터리가 다시 쓰이는 동안에도 그 디렉터리에서 torch와 ONNX Runtime을 로드한 상태로 유지하므로 작업 도중 충돌할 수 있습니다. 배포를 레플리카 하나로 줄이거나 나머지를 중지한 다음 변경하고, 다시 원래대로 늘리세요.
 
+### 이미지 업그레이드 후 AI 번들 {#ai-bundles-after-an-image-upgrade}
+
+AI 번들은 `/data/ai/venv`의 Python 환경 안에 있으며, 컨테이너가 첫 시작 시 이미지에서 채웁니다. 업데이트로 이미지의 기본 Python 패키지가 바뀌면 `/opt/venv/.venv-version` 스탬프(인터프리터 버전과 `pip freeze`의 해시)가 볼륨의 사본과 더 이상 일치하지 않습니다. 다음 시작 시 SnapOtter는 이미지에서 `/data/ai/venv`를 다시 만들고 `/data/ai/installed.json`을 초기화하므로, 설치된 번들은 **Settings → AI Features**에서 다시 설치할 때까지 동작하지 않습니다. 번들이 설치되어 있었다면 컨테이너 로그에 `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`가 출력되며, 이는 해당 릴리스에서 예상되는 동작이고 실패가 아닙니다. `/data/ai/models`의 모델은 유지되고, 스탬프를 바꾸는 업데이트에서만 발생하므로 대부분의 업그레이드에서는 번들이 그대로 남습니다.
+
 ## 볼륨 {#volumes}
 
 | 마운트 / 볼륨 | 용도 | 필수 여부 |
@@ -431,6 +446,8 @@ AI 번들은 레플리카를 하나만 실행한 상태에서 변경하세요. �
 | `/tmp/workspace` (app) | 임시 처리 파일과 작업 출력 (자동 정리). `/data` 아래에 저장되지 않으므로 이 경로를 마운트하지 않으면 컨테이너가 교체될 때 결과가 사라집니다 | 권장 |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL 데이터 디렉터리 (사용자, 설정, 파이프라인, 작업) | **필수** - 없으면 데이터가 사라집니다 |
 | `SnapOtter-redisdata` (redis) | 내구성 있는 작업 큐를 위한 Redis append-only 파일 | 권장 |
+
+`/data` 전체를 마운트하지 않고 AI 상태만 별도로 유지하려면 `/data/ai/venv`와 형제 디렉터리를 개별 마운트하지 말고 `/data/ai` 전체를 마운트하세요.
 
 ### `docker run`에서 작업 출력 보존하기 {#keeping-job-output}
 
@@ -764,6 +781,8 @@ SnapOtter에는 버그를 찾고 기능을 개선하는 데 도움이 되는 익
 ### 분석 끄기 {#disabling-analytics}
 
 런타임 옵트아웃은 관리자가 한 번 클릭하는 토글입니다. Settings > System > Privacy를 열고 Anonymous Product Analytics를 끄세요. 인스턴스 전체에서 즉시 중단되며 다시 빌드할 필요가 없습니다.
+
+새 인스턴스를 분석이 이미 꺼진 상태로 시작하려면 첫 부팅 전에 앱 서비스에 [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/ko/guide/configuration#env-snapotter-analytics-default)를 설정하세요. 시작값만 정하므로 관리자가 나중에 분석을 다시 켤 수 있습니다.
 
 분석을 절대 내보낼 수 없는 이미지가 필요하다면 저장소를 클론해 다시 빌드하면서 빌드 시점의 완전 비활성화를 설정하세요.
 

@@ -45,7 +45,14 @@ import {
 } from "../routes/progress.js";
 import { createBullMQConnection } from "./connection.js";
 import { runSystemJob, SYSTEM_JOBS } from "./system-jobs.js";
-import { POOLS, queueName, type ToolJobData, type ToolJobResult } from "./types.js";
+import {
+  POOLS,
+  queueName,
+  SCHEDULED_RUNS_QUEUE,
+  scheduledRunsQueueName,
+  type ToolJobData,
+  type ToolJobResult,
+} from "./types.js";
 import { processBatchChild, processBatchFinalize } from "./worker-batch.js";
 import { createWorkerErrorBackoff } from "./worker-error-backoff.js";
 import { createWorkerErrorLogger } from "./worker-error-log.js";
@@ -343,8 +350,30 @@ export function startWorkers(): void {
     workers.push(worker);
   }
 
+  // Scheduled pipeline runs have their own single-slot worker so a long run
+  // can't hold up batch finalizing or reconciliation on the system pool (#6378).
+  const scheduledWorker = new Worker<unknown, unknown>(
+    scheduledRunsQueueName(),
+    async (job) => {
+      const { runScheduledPipeline } = await import("./scheduled-pipeline-run.js");
+      const data = job.data as { scheduleId?: unknown; manual?: unknown } | undefined;
+      if (typeof data?.scheduleId !== "string") {
+        throw new Error("Scheduled pipeline job without a scheduleId");
+      }
+      return runScheduledPipeline(data.scheduleId, { manual: data.manual === true });
+    },
+    {
+      connection: createBullMQConnection(),
+      concurrency: 1,
+      stalledInterval: 30_000,
+    },
+  );
+  scheduledWorker.on("error", createWorkerErrorLogger(SCHEDULED_RUNS_QUEUE));
+  scheduledWorker.on("error", createWorkerErrorBackoff(scheduledWorker, SCHEDULED_RUNS_QUEUE));
+  workers.push(scheduledWorker as unknown as Worker<ToolJobData, ToolJobResult>);
+
   logger.info(
-    `Workers started: ${POOLS.map((p) => `${p}(${p === "system" || p === "ai" ? 1 : concurrency})`).join(", ")}`,
+    `Workers started: ${POOLS.map((p) => `${p}(${p === "system" || p === "ai" ? 1 : concurrency})`).join(", ")}, ${SCHEDULED_RUNS_QUEUE}(1)`,
   );
   logBinaryOverrides();
   logHwAccel();

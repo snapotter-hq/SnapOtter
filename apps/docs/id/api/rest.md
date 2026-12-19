@@ -1,8 +1,9 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_output_hash: 6eaf42b9107c
-i18n_source_hash: 6c06af2e5547
-i18n_provenance: human
+i18n_source_hash: 735b9631d83a
+i18n_provenance: machine
+i18n_output_hash: 8db908ade6d6
+i18n_hash_version: 2
 ---
 
 # Referensi REST API {#rest-api-reference}
@@ -13,6 +14,10 @@ Spesifikasi yang dapat dibaca mesin:
 - `/api/v1/openapi.yaml` - Spesifikasi OpenAPI 3.1
 - `/llms.txt` - Ringkasan ramah LLM
 - `/llms-full.txt` - Dokumentasi lengkap ramah LLM
+
+## Batas laju {#rate-limits}
+
+Setiap operasi berada di balik pembatas laju global, jadi endpoint mana pun dapat mengembalikan `429` saat klien melewati jendelanya, bahkan jika operasi tidak menetapkan batasnya sendiri. Operasi dengan batas sendiri juga mencantumkan `429` di responsnya. Header `Retry-After` menunjukkan kapan harus mencoba lagi.
 
 ## Autentikasi {#authentication}
 
@@ -83,7 +88,7 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; otoritas target) | Perbarui peran atau tim pengguna |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; otoritas target) | Atur ulang kata sandi pengguna |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; otoritas target) | Hapus pengguna |
-| `GET` | `/api/v1/config/auth` | Publik | Periksa apakah autentikasi diaktifkan (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Publik | Periksa apakah autentikasi diaktifkan dan metode SSO mana yang tersedia |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Mulai pendaftaran TOTP MFA. Memerlukan fitur enterprise `mfa` |
 | `POST` | `/api/auth/mfa/verify` | Auth | Konfirmasi pendaftaran MFA dengan kode TOTP |
 | `POST` | `/api/auth/mfa/complete` | Publik | Selesaikan tantangan login MFA yang tertunda |
@@ -96,6 +101,8 @@ Kunci diberi awalan `si_` dan disimpan sebagai hash scrypt - kunci mentah ditamp
 | `POST` | `/api/auth/saml/callback` | Publik | Layanan konsumen asersi SAML |
 
 Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalikan `{"requiresMfa":true,"mfaToken":"..."}` alih-alih token sesi. Kirim `mfaToken` tersebut ditambah kode TOTP atau kode pemulihan ke `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Izin {#permissions}
 
@@ -120,19 +127,19 @@ Ketika MFA diaktifkan untuk seorang pengguna, `POST /api/auth/login` mengembalik
 
 Setiap tool mengikuti pola yang sama:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` adalah salah satu dari `image`, `video`, `audio`, `pdf`, atau `files`.
@@ -142,7 +149,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` adalah field formulir opsional untuk korelasi progres yang disediakan pemanggil.
 - `fileId` adalah field formulir opsional yang mereferensikan item pustaka file yang sudah ada. Ketika hadir, keluaran yang diproses disimpan sebagai versi baru dan response menyertakan `savedFileId`.
 - **Tool cepat** biasanya mengembalikan JSON 200: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Ambil file yang diproses dari `downloadUrl`.
-- **Setiap tool yang diantrekan** dapat mengembalikan JSON 202 jika berjalan lama atau melampaui jendela tunggu sinkron: `{"jobId":"...","async":true}`. Sambungkan ke SSE untuk progres, lalu unduh setelah selesai (lihat [Pelacakan Progres](#progress-tracking)).
+- **Setiap tool yang diantrekan** dapat mengembalikan JSON 202 jika berjalan lama atau melampaui jendela tunggu sinkron: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. Header `Location` membawa `statusUrl` yang sama. Sambungkan ke SSE untuk progres, atau polling [Status job](#job-status), lalu unduh setelah selesai (lihat [Pelacakan Progres](#progress-tracking)).
 - **Batch** mengembalikan arsip ZIP yang dialirkan secara langsung (dengan header `X-Job-Id`) untuk tool yang terdaftar di registri batch generik.
 
 ## Referensi Tool {#tools-reference}
@@ -155,17 +162,19 @@ Katalog bersama menyertakan 121 endpoint preset konversi khusus seperti `jpg-to-
 
 Setiap preset mengunci format keluaran dan mendelegasikan ke tool dasar seperti `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, atau `convert-spreadsheet`. Lihat [Preset Konversi](/id/tools/conversion-presets) untuk tabel rute lengkap dan pengaturan opsional.
 
-Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` dan `compress-image-to-500kb` menjalankan `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` dan `compress-pdf-to-2mb` menjalankan `compress-pdf`. Masing-masing mengunci `mode` ke `targetSize` dan `targetSizeKb` ke ukuran yang tertera pada namanya.
+Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` dan `compress-image-to-500kb` menjalankan `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` dan `compress-pdf-to-2mb` menjalankan `compress-pdf`. Masing-masing mengunci `mode` ke `targetSize` dan `targetSizeKb` ke ukuran yang tertera pada namanya. Kelima path `compress-image-to-*kb` sudah deprecated tetapi masih berfungsi. Panggil `compress` dengan `{"mode":"targetSize","targetSizeKb":N}` sebagai gantinya.
 
 ### Esensial {#essentials}
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 preset media sosial |
+| `resize` | Resize | `width`, `height` (piksel, atau ukuran fisik saat `unit` adalah `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, default 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 ID kanvas media sosial), `background` (warna padding hex untuk contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/persen) |
-| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Pindai Dokumen | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; hanya PNG/WebP/AVIF/TIFF/JXL, JPEG/GIF tetap hitam) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Tanda Tangan untuk Formulir | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimasi {#optimization}
 
@@ -175,6 +184,7 @@ Preset kompresi bekerja dengan cara yang sama. `compress-image-to-20kb`, `compre
 | `optimize-svg` | Optimasi SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Atur DPI Gambar | `dpi` (1-2400, preset 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk Rename | `pattern` (mendukung `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image to PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Generator | `padding`, `backgroundColor`, `borderRadius` - menghasilkan semua ukuran standar |
@@ -204,9 +214,11 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `ocr` | OCR / Ekstraksi Teks | Tesseract (cepat); RapidOCR + PP-OCR ONNX (seimbang/terbaik) | `quality` (cepat/seimbang/terbaik), `language`, `enhance` |
 | `blur-faces` | Face / PII Blur | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Smart Crop | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Penyelesaian Foto Produk | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Image Enhancement | Berbasis analisis | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Face Enhancement | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI Colorization | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Noise Removal | Denoising bertingkat | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Red Eye Removal | Landmark wajah + analisis warna | `sensitivity`, `strength` |
 | `restore-photo` | Photo Restoration | Pipeline multi-langkah | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -226,6 +238,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `text-overlay` | Text Overlay | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Image Composition | `x`, `y`, `opacity`, `blend` - file kedua dilapiskan di atas |
 | `meme-generator` | Meme Generator | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Mendukung mode template (body JSON dengan `templateId`) atau mode gambar kustom (multipart dengan file). |
+| `annotate` | Anotasi Gambar | Overlay PNG transparan opsional (`file` kedua) atau `annotations` deklaratif (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Utilitas {#utilities}
 
@@ -248,11 +261,13 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
-| `collage` | Collage / Grid | `template` (25+ tata letak), `gap`, `backgroundColor`, `borderRadius` - multi-file |
+| `collage` | Collage / Grid | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-file |
 | `stitch` | Stitch / Combine | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-file |
 | `split` | Image Splitting | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Ekstrak foto | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Border & Frame | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Beautify Screenshot | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Generator Mockup | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Circle Crop | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Potong Membulat | `shape` (rounded-square/squircle), `cornerRadius` (0-50, persen dari sisi terpendek), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Image Pad | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -272,7 +287,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
 | `convert-video` | Convert Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Compress Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Compress Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Trim Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, potongan akurat per frame) |
 | `mute-video` | Mute Video | - |
 | `video-to-gif` | Video to GIF | `fps` (1-30), `width`, `startS`, `durationS` (maks 60d) |
@@ -280,11 +295,12 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `crop-video` | Crop Video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Rotate Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Change FPS | `fps` (1-120) |
+| `interpolate-video` | Interpolasi Video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Reverse Video | - (maks 5 menit) |
+| `reverse-video` | Reverse Video | - (maks 5 menit secara default; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, dalam frame) |
@@ -307,11 +323,11 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 
 | ID Tool | Nama | Pengaturan utama |
 |---------|------|-------------|
-| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 hingga 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30); setidaknya salah satu harus di atas 0 |
 | `reverse-audio` | Reverse Audio | - |
 | `audio-speed` | Audio Speed | `factor` (0.25-4) |
 | `pitch-shift` | Pitch Shift | `semitones` (-12 hingga 12) |
@@ -322,6 +338,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `split-audio` | Split Audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Ringtone Maker | `startS`, `durationS` (1-30) |
 | `waveform-image` | Waveform Image | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Gelombang ke Audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audio Metadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcribe Audio (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -345,15 +362,19 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `pdfa-convert` | PDF/A Convert | - (PDF/A-2 arsip) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 poin), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Ubah Ukuran Halaman PDF | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default: true), `margin` (poin, 0-72, default 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (memanggang formulir dan anotasi) |
-| `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `fill-pdf-form` | Isi Formulir PDF | `fields` (object), `flatten` (bool) |
+| `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Anotasi PDF | `items` (`{page,x,y,w,h}`) |
 | `sign-pdf` | Sign PDF | Rute multipart kustom dengan PDF `file`, file tanda tangan `sig0`, `sig1`, dan array JSON `placements` |
 | `pdf-to-text` | PDF to Text | - |
+| `pdf-to-excel` | PDF ke Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Ekstrak Gambar dari PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF ke Markdown | - (mengembalikan file `.md`) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |
@@ -361,8 +382,10 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `convert-spreadsheet` | Convert Spreadsheet | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel to PDF | - |
 | `word-to-pdf` | Word to PDF | - |
+| `unlock-office` | Buka Kunci File Office | `password` (opsional) |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (sumber daya jarak jauh dinonaktifkan) |
+| `docx-to-markdown` | Word ke Markdown | - (ZIP jika dokumen berisi gambar) |
 | `markdown-to-docx` | Markdown to Word | - |
 | `markdown-to-html` | Markdown to HTML | - |
 | `markdown-to-pdf` | Markdown to PDF | - (sumber daya jarak jauh dinonaktifkan) |
@@ -381,6 +404,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (nomor lembar kerja untuk input XLSX) - dua arah |
 | `csv-json` | CSV to JSON | `pretty` (bool) - dua arah |
+| `csv-to-sql` | CSV / Excel ke SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (lembar kerja XLSX) |
 | `json-xml` | JSON to XML | `pretty` (bool) - dua arah |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, kolom yang cocok) |
@@ -513,8 +537,10 @@ Keluaran setiap langkah adalah masukan langkah berikutnya. Pipeline mengizinkan 
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Simpan pipeline bernama (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | Daftar pipeline tersimpan (admin melihat semua; pengguna melihat milik sendiri) |
+| `GET` | `/api/v1/pipeline/:id` | Baca pipeline tersimpan (pemilik, admin, atau pipeline lama tanpa pemilik) |
+| `PUT` | `/api/v1/pipeline/:id` | Perbarui nama, deskripsi, dan langkah pipeline (pemilik atau admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Hapus (pemilik atau admin) |
-| `GET` | `/api/v1/pipeline/tools` | Daftar ID tool yang valid untuk langkah pipeline |
+| `GET` | `/api/v1/pipeline/tools` | Daftar ID tool yang valid untuk langkah pipeline, dengan nama, modalitas, dan input yang diterima jika tool memiliki metadata katalog |
 
 ## Pelacakan Progres {#progress-tracking}
 
@@ -531,7 +557,11 @@ Format event:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
+
+Saat job batch dibatalkan setelah sebagian file selesai, worker mengemas file yang sudah selesai dan menutup aliran dengan frame terminal `status: "completed"` yang membawa ZIP parsial sebagai `result`. Job yang sama terbaca sebagai `status: "canceled"` dari `GET /api/v1/jobs/:jobId`. Perbedaan ini disengaja: aliran memakai ulang kosakata completed agar klien yang menunggu hasil terminal tetap mengunduh apa yang sudah dihasilkan, dan endpoint job adalah satu-satunya tempat untuk membedakan batch yang dibatalkan dari batch yang berjalan sampai tuntas. Perlakukan frame `completed` sebagai "selesai, unduh `result` jika ada", bukan "semua file selesai".
 
 Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan dengan `POST /api/v1/jobs/:jobId/cancel`. Response-nya adalah `{"canceled":true|false}`.
 
@@ -539,13 +569,44 @@ Anda dapat meminta pembatalan untuk job yang diantrekan atau sedang berjalan den
 
 `GET /api/v1/jobs/:jobId` mengembalikan status job yang tersimpan tanpa membiarkan koneksi tetap terbuka. Poll setelah respons `202`, atau gunakan sebagai cadangan saat aliran terputus. Aturan aksesnya sama dengan aliran progres.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. Job yang gagal menyertakan `error.message`, ditambah `error.code` jika ada. Job yang dibatalkan tetap dapat membawa `result` parsial, misalnya ZIP berisi file yang sudah selesai, jadi baca `result` setiap kali ada.
+`status` adalah salah satu dari `queued`, `processing`, `completed`, `failed`, atau `canceled`. Job yang gagal menyertakan `error.message`, ditambah `error.code` jika ada. Job yang dibatalkan tetap dapat membawa `result` parsial, misalnya ZIP berisi file yang sudah selesai, jadi baca `result` setiap kali ada. Aliran progres melaporkan job yang sama sebagai `status: "completed"` dengan `result` yang sama (lihat [Pelacakan Progres](#progress-tracking)), jadi baca `status` di sini, bukan dari aliran, saat Anda perlu tahu apakah batch dibatalkan.
+
+## Penyerahan Tanda Tangan {#signature-handoff}
+
+Alat `sign-pdf` dapat mengambil tanda tangan dari telepon. Buat sesi handoff untuk pekerjaan penandatanganan, render `/sign/<token>` sebagai kode QR, dan polling hingga ponsel mengunggah PNG. Rute desktop memerlukan token sesi; kedua jalur umum hanya mengambil token serah terima.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Buat sesi dari `jobId`. Mengembalikan ID sesi, token, jalur seluler, dan kedaluwarsa dengan `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Periksa sesinya. Mengembalikan status pending, atau ready dengan tanda tangan. Hanya pencipta yang memeriksa pekerjaan yang sama yang dapat membacanya. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Publik | Telepon memeriksa tautannya. Mengembalikan status pending atau used dan masa berlakunya. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Publik | Unggah satu tanda tangan PNG, maksimal 1 MB. Mengembalikan `{"ok":true}`. |
+
+Tokennya adalah keseluruhan kemampuan yang didapat ponsel. Ini berlaku sekali, habis masa berlakunya setelah lima menit, dan tidak mencapai dokumen, baris pekerjaan, atau data pengguna. Sebuah tautan menerima satu unggahan; jajak pendapat pertama yang menemukan tanda tangan akan mengkonsumsinya. `404` berarti tautan tidak pernah ada, `409` berarti sudah digunakan, dan `410` berarti kedaluwarsa. Unggahan non-PNG mendapat `415`, gambar yang hilang atau tidak valid mendapat `400`, dan unggahan lebih dari 1 MB mendapat `413`. Rute-rute ini tidak menetapkan batasan tarif per rute; pembatas global masih berlaku.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
+
 
 ## Pustaka File {#file-library}
 
@@ -562,6 +623,7 @@ Penyimpanan file persisten dengan riwayat versi.
 | `GET` | `/api/v1/files/:id/thumbnail` | Dapatkan thumbnail JPEG 300px |
 | `DELETE` | `/api/v1/files` | Hapus massal file dan rantai versinya (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Unduh beberapa file sebagai satu ZIP (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Pulihkan file yang dihapus dan rantai versinya dalam satu jam setelah penghapusan (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Ambil URL jarak jauh ke dalam ruang kerja untuk impor berbasis URL |
 | `POST` | `/api/v1/preview` | Hasilkan pratinjau WebP yang kompatibel dengan peramban (untuk format HEIC/HEIF/RAW) |
 | `GET` | `/api/v1/files/:id/preview` | Alirkan pratinjau yang di-cache atau dihasilkan yang kompatibel dengan peramban untuk file PDF, dokumen office, video, atau audio tersimpan |
@@ -569,6 +631,26 @@ Penyimpanan file persisten dengan riwayat versi.
 | `GET` | `/api/v1/download/:jobId/:filename` | Unduh file yang diproses dari ruang kerja |
 
 Untuk menyimpan otomatis hasil tool ke pustaka, sertakan `fileId` sebagai field formulir multipart yang mereferensikan file pustaka yang sudah ada. Hasil yang diproses akan disimpan sebagai versi baru.
+
+## Pembagian Hasil {#result-sharing}
+
+Hasil alat yang sudah jadi dapat dibagikan melalui tautan publik. Tautan tersebut membuka halaman `/s/<token>`, yang tidak memiliki shell aplikasi dan tidak memerlukan akun: token di URL adalah satu-satunya kredensial. Token adalah nilai base64url 43 karakter, dikembalikan satu kali saat pembuatan dan disimpan sebagai intisari SHA-256, sehingga pembacaan database tidak dapat memutar ulang tautan.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Buat tautan untuk satu keluaran selesai yang dimiliki penelepon. Tubuh `{jobId,filename,expiresIn,password?}`; `201` mengembalikan `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Cabut tautan. Tautan yang dicabut akan segera berhenti diselesaikan |
+| `GET` | `/api/v1/shares/:token` | Publik | Selesaikan metadata, atau `{requiresPassword,expiresAt}` hingga tautan tidak terkunci |
+| `POST` | `/api/v1/shares/:token/unlock` | Publik | Periksa kata sandi dan atur izin browser setiap jam |
+| `GET` | `/api/v1/shares/:token/content` | Publik | Streaming byte untuk pratinjau. Gambar raster sebaris, jenis lainnya dipaksa untuk dilampirkan |
+| `GET` | `/api/v1/shares/:token/download` | Publik | Streaming byte sebagai lampiran |
+
+`expiresIn` adalah `1h`, `24h`, atau `7d`. Masa berlakunya tidak pernah melebihi batas waktu penyimpanan hasil, dan `clamped: true` mengatakan batas waktu tersebut memperpendeknya. Kata sandi opsional adalah 4 hingga 128 karakter. Lima upaya salah mengunci tautan selama lima belas menit dan menjawab `429` dengan `Retry-After`; kata sandi yang benar menetapkan pemberian per jam yang dibatasi oleh masa berlaku tautan.
+
+Buat respons dengan `404` ketika pekerjaan, output, atau sisa retensi hilang, dan `403` ketika berbagi dinonaktifkan. Itu terjadi pada sebuah instance yang setiap pengunjungnya adalah pengguna anonim terbatas yang sama (#778), dan pada instance autentikasi opsional hingga seseorang masuk (#132). Tautan yang tidak dikenal, dicabut, kedaluwarsa, dan disapu semuanya merespons dengan `404`, tidak pernah ada status berbeda yang akan mengonfirmasi keberadaan token. Tautan yang dilindungi kata sandi merespons dengan `401` dari konten dan rute unduhan hingga `unlock` berhasil. `unlock` merespons dengan `401` untuk kata sandi yang salah, `400` untuk format badan salah, dan `404` untuk tautan mati. Cabut respons dengan `404` untuk tautan yang hilang atau asing.
+
+Metadata, konten, dan rute pengunduhan mengirimkan `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, dan `X-Robots-Tag: noindex, nofollow`. Halaman `/s/<token>` juga menyetel tag meta `robots` dan `referrer`. Tidak ada batasan tarif per rute yang ditetapkan, sehingga batasan global berlaku.
+
 
 ## Manajemen Kunci API {#api-key-management}
 
@@ -607,6 +689,20 @@ Preferensi per pengguna terpisah dari pengaturan instans. Setiap pengguna teraut
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Dapatkan preferensi pengguna saat ini sebagai `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert satu atau lebih kunci preferensi untuk pengguna saat ini |
+
+## Preset Alat Tersimpan {#saved-tool-presets}
+
+Preset adalah objek pengaturan bernama untuk satu alat, yang memiliki cakupan seperti pustaka file: pengguna melihat dan mengubah baris mereka sendiri, dan `files:all` menjangkau setiap pemilik. Halaman alat menyimpan pengaturan yang dimilikinya dan memuatnya kembali ke bentuk yang sama, jadi `settings` adalah objek JSON yang sama dengan yang diterima permintaan alat. Ini dibatasi hingga 16 KB.
+
+| Method | Path | Akses | Deskripsi |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | Buat daftar preset pengguna untuk satu alat, yang terbaru terlebih dahulu |
+| `POST` | `/api/v1/tool-presets` | Auth | Simpan `{toolId,name,settings}` dan kembalikan `{preset}` dengan `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Ganti nama preset, ganti pengaturannya, atau keduanya |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Hapus preset dan kembalikan `{ok:true}` |
+
+Nama bersifat unik untuk setiap pengguna dan alat; jawaban duplikat `409` dengan `CONFLICT`. Jawaban preset yang hilang, asing, atau sudah dihapus `404` dengan `NOT_FOUND`, tidak pernah `403`. Validasi menolak ID alat yang tidak diketahui, nama kosong atau lebih dari 80 karakter, dan payload pengaturan non-objek atau lebih dari 16 KB dengan `400` dan `VALIDATION_ERROR`. Rute-rute ini menggunakan pembatas global dan tidak menetapkan batasan per rute.
+
 
 ## Peran {#roles}
 
@@ -674,7 +770,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Gunakan arsip `linux-arm64-cpu-py311` di arm64. Artefak yang ditandatangani untuk target lain ditolak, bukan dipasang.
+Gunakan arsip `linux-arm64-cpu-py312` di arm64. Artefak yang ditandatangani untuk target lain ditolak, bukan dipasang.
 
 ## Operasi Admin {#admin-operations}
 
@@ -773,5 +869,6 @@ Semua kesalahan mengembalikan JSON:
 | 413 | File terlalu besar (lihat `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Pemrosesan gagal setelah validasi |
 | 429 | Terkena batas laju (lihat `RATE_LIMIT_PER_MIN`) |
-| 501 | Bundle fitur AI yang diperlukan tidak terpasang (`FEATURE_NOT_INSTALLED`) |
+| 409 | Bundle fitur AI yang diperlukan tidak terpasang (`FEATURE_NOT_INSTALLED`) |
 | 500 | Kesalahan server internal |
+| 503 | Server tidak dapat menyimpan unggahan atau hasil, atau tidak dapat menjalankan mesin yang dibutuhkan. `code` menunjukkan yang mana. Kesalahan penyimpanan adalah salah satu dari `workspace-cap` (unggahan tidak muat di sisa penyimpanan ruang kerja), `disk-free-floor` (disk berada di bawah batas ruang kosong), `storage-full`, `storage-not-writable`, `storage-write-failed`, atau `storage-unavailable` (sistem berkas lokal atau layanan S3 tidak dapat dijangkau). `ENGINE_UNAVAILABLE` berarti dekoder, ffprobe, atau qpdf tidak dapat berjalan. Coba lagi setelah beberapa saat. Kesalahan penyimpanan hilang saat ruang dibebaskan atau layanan penyimpanan pulih; `ENGINE_UNAVAILABLE` hilang saat administrator memperbaiki atau memasang ulang mesin. |

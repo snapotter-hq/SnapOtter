@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path, PurePosixPath
 from huggingface_hub import HfApi, hf_hub_download
 
-repo_id = "deepsafe/feature-bundles"
+repo_id = "SnapOtter/feature-bundles"
 version = os.environ["VERSION"]
 remote_path = f"v{version}/manifest.json"
 token = os.environ["HF_TOKEN"]

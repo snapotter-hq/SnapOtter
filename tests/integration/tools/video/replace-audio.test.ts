@@ -13,6 +13,11 @@ import {
 
 const MP4 = readFixture(fixtures.video.tiny("mp4"));
 const MP3 = readFixture(fixtures.audio.tiny("mp3"));
+// 30.1 s of video against 6.66 s of audio: the case from #4372.
+const LONG_VIDEO = readFixture(fixtures.video.hero.mp4);
+const SHORT_AUDIO = readFixture(fixtures.audio.speech.wav);
+const SHORT_VIDEO = readFixture(fixtures.video.speech.mp4);
+const LONG_AUDIO = readFixture(fixtures.audio.music.wav);
 
 let testApp: TestApp;
 let adminToken: string;
@@ -60,6 +65,70 @@ describe.skipIf(!ffmpegAvailable())("replace-audio (requires ffmpeg)", () => {
     expect(info.streams.some((s) => s.type === "video")).toBe(true);
     expect(info.streams.some((s) => s.type === "audio")).toBe(true);
   }, 60_000);
+
+  it("pads a short replacement track with silence so the video keeps its duration", async () => {
+    const sourceInfo = await probeMedia(fixtures.video.hero.mp4);
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "long.mp4", contentType: "video/mp4", content: LONG_VIDEO },
+      { name: "file", filename: "short.wav", contentType: "audio/wav", content: SHORT_AUDIO },
+      { name: "settings", content: JSON.stringify({}) },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/video/replace-audio",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const envelope = JSON.parse(res.body);
+    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+    expect(dl.statusCode).toBe(200);
+
+    const tmpDir = mkdtempSync(join(tmpdir(), "replace-audio-duration-"));
+    const probeFile = join(tmpDir, "replaced.mp4");
+    writeFileSync(probeFile, dl.rawPayload);
+    const info = await probeMedia(probeFile);
+
+    expect(sourceInfo.durationS).not.toBeNull();
+    expect(info.durationS).not.toBeNull();
+    // The 6.66 s track must not cut the 30.1 s video short (#4372).
+    expect(Math.abs((info.durationS as number) - (sourceInfo.durationS as number))).toBeLessThan(
+      0.2,
+    );
+    expect(info.streams.some((s) => s.type === "audio")).toBe(true);
+  }, 120_000);
+
+  it("trims a longer replacement track to the video duration", async () => {
+    const sourceInfo = await probeMedia(fixtures.video.speech.mp4);
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "short.mp4", contentType: "video/mp4", content: SHORT_VIDEO },
+      { name: "file", filename: "long.wav", contentType: "audio/wav", content: LONG_AUDIO },
+      { name: "settings", content: JSON.stringify({}) },
+    ]);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/tools/video/replace-audio",
+      headers: { authorization: `Bearer ${adminToken}`, "content-type": contentType },
+      body,
+    });
+
+    expect(res.statusCode).toBe(200);
+    const envelope = JSON.parse(res.body);
+    const dl = await testApp.app.inject({ method: "GET", url: envelope.downloadUrl });
+    expect(dl.statusCode).toBe(200);
+
+    const tmpDir = mkdtempSync(join(tmpdir(), "replace-audio-trim-"));
+    const probeFile = join(tmpDir, "replaced.mp4");
+    writeFileSync(probeFile, dl.rawPayload);
+    const info = await probeMedia(probeFile);
+
+    expect(sourceInfo.durationS).not.toBeNull();
+    expect(info.durationS).not.toBeNull();
+    expect(Math.abs((info.durationS as number) - (sourceInfo.durationS as number))).toBeLessThan(
+      0.2,
+    );
+  }, 120_000);
 
   it("rejects when files are in wrong order (mp3 first, mp4 second)", async () => {
     const { body, contentType } = createMultipartPayload([

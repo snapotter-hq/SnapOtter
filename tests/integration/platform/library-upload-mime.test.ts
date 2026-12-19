@@ -1,11 +1,13 @@
 /**
- * The MIME type the library upload and save-result routes store (#1349).
+ * The MIME type the library upload and save-result routes store (#1349), and
+ * the image claims the library refuses (#4352).
  *
- * Both validate image bytes themselves, so an image/* type they store must be
- * one the server read off the bytes, never a claim (the client's header, or
- * the filename's extension) for bytes that don't decode. Non-image files
- * (video, audio, PDF, Office) have no server-side sniff here and keep the
- * claimed type, which is what their previews branch on.
+ * The upload validates image bytes itself, so an upload that claims to be an
+ * image (by its part type or filename) and doesn't validate and decode as one
+ * is refused rather than stored untyped. Non-image files (video, audio, PDF,
+ * Office) have no server-side sniff here and keep the claimed type, which is
+ * what their previews branch on. Save-result still accepts a tool result of
+ * any modality, so an image/* claim it can't verify is stored untyped.
  */
 
 import { gzipSync } from "node:zlib";
@@ -71,61 +73,58 @@ async function uploadOne(file: Upload) {
   return { created, storedMimeType: row?.mimeType };
 }
 
-describe("library upload MIME type (#1349)", () => {
-  it("doesn't store image/png for a JSON body the client labelled image/png", async () => {
-    const { created, storedMimeType } = await uploadOne({
+async function expectRejected(file: Upload) {
+  const { body, contentType } = createMultipartPayload([{ name: "file", ...file }]);
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/v1/files/upload",
+    headers: { "content-type": contentType, authorization: `Bearer ${adminToken}` },
+    body,
+  });
+  expect(res.statusCode, res.body).toBe(400);
+  expect(JSON.parse(res.body).error).toMatch(/not a supported image/i);
+  const rows = await db
+    .select({ id: schema.userFiles.id })
+    .from(schema.userFiles)
+    .where(eq(schema.userFiles.originalName, file.filename));
+  expect(rows).toEqual([]);
+}
+
+describe("library upload MIME type (#1349) and image claims (#4352)", () => {
+  it("rejects a JSON body the client labelled image/png", async () => {
+    await expectRejected({
       filename: "photo_resize.png",
       contentType: "image/png",
       content: JSON_ERROR_BODY,
     });
-
-    expect(storedMimeType).toBe("application/octet-stream");
-    expect(created.mimeType).toBe("application/octet-stream");
-    expect(created.width).toBeNull();
-    expect(created.height).toBeNull();
-
-    // What a download of it hands back, which is where the wrong type bit.
-    const download = await app.inject({
-      method: "GET",
-      url: `/api/v1/files/${created.id}/download`,
-      headers: { authorization: `Bearer ${adminToken}` },
-    });
-    expect(download.statusCode).toBe(200);
-    expect(download.headers["content-type"]).toBe("application/octet-stream");
   });
 
-  it("doesn't store any client-claimed image type for bytes that aren't an image", async () => {
-    const { storedMimeType } = await uploadOne({
+  it("rejects any client-claimed image type for bytes that aren't an image", async () => {
+    await expectRejected({
       filename: "notes.bin",
       contentType: "image/webp",
       content: Buffer.from("plain text, not a picture\n"),
     });
-
-    expect(storedMimeType).toBe("application/octet-stream");
   });
 
   it("treats a mixed-case image claim the same way", async () => {
-    const { storedMimeType } = await uploadOne({
+    await expectRejected({
       filename: "shouty.png",
       contentType: "Image/PNG",
       content: JSON_ERROR_BODY,
     });
-
-    expect(storedMimeType).toBe("application/octet-stream");
   });
 
   // What gets stored for a hostile SVG is the sanitized one, so those are the
   // bytes that decide the type (#1550). The XXE payload still doesn't decode
-  // once sanitized (its &xxe; reference outlives the DOCTYPE), so it keeps
-  // the octet-stream type #1349 gave it.
-  it("stores a sanitized XXE SVG that still doesn't decode without an image type", async () => {
-    const { storedMimeType } = await uploadOne({
+  // once sanitized (its &xxe; reference outlives the DOCTYPE), so the image
+  // claim is refused (#4352).
+  it("rejects a sanitized XXE SVG that still doesn't decode", async () => {
+    await expectRejected({
       filename: "xxe.svg",
       contentType: "image/svg+xml",
       content: readFixture(fixtures.security.svgXxeFile),
     });
-
-    expect(storedMimeType).toBe("application/octet-stream");
   });
 
   it("stores a hostile SVG that decodes once sanitized as image/svg+xml", async () => {
@@ -249,7 +248,8 @@ describe("library upload MIME type for every accepted image format (#1550)", () 
   });
 
   // The validator still takes these on their name, with nothing in the bytes
-  // to back it (#1550). A name is a claim, so none of them earns an image type.
+  // to back it (#1550). A name is a claim, so none of them is stored as an
+  // image: the upload refuses them (#4352).
   it.each([
     ["notes.tga", Buffer.from("plain text, not a picture\n")],
     ["notes.cr2", Buffer.from("plain text, not a picture\n")],
@@ -258,18 +258,13 @@ describe("library upload MIME type for every accepted image format (#1550)", () 
     ["mmorpg.orf", Buffer.from("MMORPG notes, not a picture\n")],
     ["notes.rw2", Buffer.from("plain text, not a picture\n")],
     ["notes.svgz", gzipSync("plain text, not a picture\n")],
-  ])(
-    "stores %s, typed only by its name, as application/octet-stream",
-    async (filename, content) => {
-      const { storedMimeType } = await uploadOne({
-        filename,
-        contentType: "image/x-whatever",
-        content,
-      });
-
-      expect(storedMimeType).toBe("application/octet-stream");
-    },
-  );
+  ])("rejects %s, typed only by its name", async (filename, content) => {
+    await expectRejected({
+      filename,
+      contentType: "image/x-whatever",
+      content,
+    });
+  });
 
   // Text that happens to open with an ASCII image signature used to be stored
   // as that image (#1859). Each signature now needs a header behind it.

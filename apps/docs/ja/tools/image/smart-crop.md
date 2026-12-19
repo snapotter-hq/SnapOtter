@@ -1,8 +1,9 @@
 ---
 description: "SharpとAI顔検出を用いて、被写体・顔・エントロピーを認識しながら画像を賢くフレーミングして切り抜きます。"
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: 0effff4a667a
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: f6b62ed5dcb1
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -15,7 +16,7 @@ i18n_output_hash: 0effff4a667a
 
 **処理:** 非同期（202を返し、`/api/v1/jobs/{jobId}/progress`をSSEでポーリングしてステータスを取得）
 
-**モデルバンドル:** `face-detection`（200〜300 MB）- `face`モードでのみ必要
+**モデルバンドル:** `face-detection`（30〜60 MB）- `face`モードでのみ必要
 
 ## Parameters {#parameters}
 
@@ -26,12 +27,12 @@ i18n_output_hash: 0effff4a667a
 | strategy | string | No | `"attention"` | subjectモードの戦略: `attention`または`entropy` |
 | width | integer | No | - | 目標の幅（ピクセル） |
 | height | integer | No | - | 目標の高さ（ピクセル） |
-| padding | integer | No | `0` | 被写体周囲の余白の割合（0〜50） |
+| padding | integer | No | `0` | 被写体周囲の余白の割合（0〜50）。`trim` モードでは、トリミングした内容の周囲に残す余白で、元のピクセルから取られます |
 | facePreset | string | No | `"head-shoulders"` | 顔フレーミングのプリセット: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | 顔検出の感度（0〜1） |
 | threshold | integer | No | `30` | トリムモードでの背景検出のしきい値（0〜255） |
 | padToSquare | boolean | No | `false` | トリム結果を正方形にパディングします |
-| padColor | string | No | `"#ffffff"` | パディングの背景色 |
+| padColor | string | No | `"#ffffff"` | パディングの背景色 (`#rrggbb`) |
 | targetSize | integer | No | - | パディング済み出力の目標サイズ（ピクセル） |
 | quality | integer | No | - | 出力品質（1〜100） |
 
@@ -89,8 +90,8 @@ AIで顔を検出し、指定した`facePreset`を用いて検出された顔の
 
 ## Notes {#notes}
 
-- このツールは`executionHint: "long"`を指定した`createToolRoute`ファクトリを使用するため、SSE進捗とともに202を返します。
-- faceモードには`face-detection`モデルバンドル（200〜300 MB）が必要です。
+- このツールは`createToolRoute`を指定した`executionHint: "long"`ファクトリを使用するため、SSE進捗とともに202を返します。
+- faceモードには`face-detection`モデルバンドル（30〜60 MB）が必要です。
 - subjectモードとtrimモードはAIモデルバンドルなしで動作します。
 - `facePreset`は、検出された顔をどれだけタイトにフレーミングするかを決定します。`closeup`が最もタイトで、`half-body`が最も広くなります。
 - 幅/高さが指定されない場合、デフォルトは1080x1080です。

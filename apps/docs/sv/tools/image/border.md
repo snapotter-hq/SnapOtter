@@ -1,8 +1,9 @@
 ---
 description: "Lägg till kanter, utfyllnad, rundade hörn och slagskuggor på bilder i en förutsägbar, kontrollerbar ordning."
-i18n_source_hash: 8845150736a9
+i18n_source_hash: 31062a6764c3
 i18n_provenance: human
-i18n_output_hash: 08e9a4535c5d
+i18n_output_hash: aa7ef18f8526
+i18n_hash_version: 2
 ---
 
 # Kant och ram {#border-frame}
@@ -17,7 +18,7 @@ Lägg till kanter, utfyllnad, rundade hörn och slagskuggor på bilder. Verktyge
 
 | Parameter | Typ | Obligatorisk | Standard | Beskrivning |
 |-----------|------|----------|---------|-------------|
-| borderWidth | tal | Nej | 10 | Kanttjocklek i pixlar (0 till 2000) |
+| borderWidth | tal | Nej | 10 | Kanttjocklek i pixlar (0 till 16383). Utdata begränsas också av utdatapixelgränsen. |
 | borderColor | sträng | Nej | `"#000000"` | Kantfärg i hex (t.ex. `#FF0000`) |
 | padding | tal | Nej | 0 | Inre utfyllnad mellan bild och kant i pixlar (0 till 200) |
 | paddingColor | sträng | Nej | `"#FFFFFF"` | Fyllnadsfärg för utfyllnad i hex |
@@ -53,6 +54,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/border \
 - Använder standardfabriken `createToolRoute`. Tar emot en enda bildfil via multipart-uppladdning.
 - Stöder indataformaten HEIC, RAW, PSD och SVG (avkodas automatiskt).
 - Bearbetningsordning: utfyllnad läggs till först, sedan lindas kanten runt, därefter tillämpas hörnradien och slutligen komponeras skuggan in.
-- När `cornerRadius` eller `shadow` är aktiverat tvingas utdata till PNG (oavsett indataformat) för att bevara transparens. Format som stöder alfa (PNG, WebP, AVIF) behåller sitt ursprungliga format.
+- När `cornerRadius` eller `shadow` aktiveras för ett format utan full alfa konverteras stillbilder till PNG och animerade indata till animerad WebP så att både 8-bitars alfa och animationsrutor bevaras. Format som redan stöder alfa (PNG, WebP, AVIF och flersidig TIFF) behåller sitt ursprungliga format.
 - Skuggan är formmedveten: den följer de rundade hörnen i stället för att skapa en rektangulär skugga.
 - Att sätta `borderWidth` till 0 och bara använda `cornerRadius` + `shadow` skapar en ramlös rundad skuggeffekt.

@@ -56,6 +56,15 @@ def no_sleep(monkeypatch):
     return calls
 
 
+def _ignore_progress(percent, stage, bytes_done=None, total=None):
+    """Stand-in for install_feature.emit_progress with the same arity.
+
+    The download loop calls it with four arguments, so a narrower stub raises a
+    TypeError that only surfaces as the retry loop's generic RuntimeError. Keep
+    the parameters explicit rather than *args so a future signature change
+    fails here instead of being absorbed silently."""
+
+
 def _patch_urlopen(monkeypatch, installer, handler):
     """handler(req, call_index) -> FakeResp or raises."""
     state = {"n": 0}
@@ -71,7 +80,7 @@ def _patch_urlopen(monkeypatch, installer, handler):
 
 def test_fresh_download_succeeds(monkeypatch, tmp_path):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     data = b"x" * 4096
     _patch_urlopen(monkeypatch, installer, lambda req, i: FakeResp(data, 200))
 
@@ -88,7 +97,7 @@ def test_range_ignored_200_restarts_instead_of_corrupting(monkeypatch, tmp_path,
     with the full body. The downloader must restart (truncate) rather than
     append the full body onto the partial and corrupt the archive."""
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     data = b"GOOD" * 1024
 
     dest = tmp_path / "bundle.tar.gz"
@@ -112,7 +121,7 @@ def test_proper_206_resume_appends(monkeypatch, tmp_path):
     """When the server honors Range with 206, the partial is kept and only the
     remaining bytes are appended."""
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     full = b"HEADER" + b"TAILDATA" * 512
     head_len = 6
 
@@ -133,7 +142,7 @@ def test_proper_206_resume_appends(monkeypatch, tmp_path):
 
 def test_disk_full_fails_fast_without_retry(monkeypatch, tmp_path, no_sleep):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     data = b"y" * 4096
     dest = tmp_path / "bundle.tar.gz"
     partial_path = str(dest) + ".partial"
@@ -170,7 +179,7 @@ def test_disk_full_fails_fast_without_retry(monkeypatch, tmp_path, no_sleep):
 
 def test_http_404_fails_fast_without_retry(monkeypatch, tmp_path, no_sleep):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     dest = tmp_path / "bundle.tar.gz"
 
     def handler(req, i):
@@ -186,7 +195,7 @@ def test_http_404_fails_fast_without_retry(monkeypatch, tmp_path, no_sleep):
 
 def test_429_is_retried(monkeypatch, tmp_path, no_sleep):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     data = b"z" * 2048
     dest = tmp_path / "bundle.tar.gz"
 
@@ -204,7 +213,7 @@ def test_429_is_retried(monkeypatch, tmp_path, no_sleep):
 
 def test_truncated_body_is_retried_then_succeeds(monkeypatch, tmp_path, no_sleep):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     full = b"c" * 4096
     dest = tmp_path / "bundle.tar.gz"
 
@@ -222,7 +231,7 @@ def test_truncated_body_is_retried_then_succeeds(monkeypatch, tmp_path, no_sleep
 
 def test_connection_error_retried_then_raises_after_max(monkeypatch, tmp_path, no_sleep):
     installer = load_installer()
-    monkeypatch.setattr(installer, "emit_progress", lambda p, s: None)
+    monkeypatch.setattr(installer, "emit_progress", _ignore_progress)
     dest = tmp_path / "bundle.tar.gz"
 
     def handler(req, i):

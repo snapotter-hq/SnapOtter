@@ -1,8 +1,8 @@
 ---
 description: "Monorepo-struktur, app- och paketarkitektur, förfrågningslivscykel och resursavtryck för SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 7af20d1732ce
+i18n_output_hash: aef8e84068ab
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Node.js/Fastify-processen, PostgreSQL och Redis körs. Typiskt vilo-RAM är **~2
 |-----------|-------------|---------------------|
 | Fastify-server + Postgres + Redis | Containerstart | ~200-300 MB totalt |
 | BullMQ-workers | Containerstart (in-process) | En worker per pool (image, media, ai, docs, system) |
-| Python-dispatcher | Första AI-verktygsförfrågan | Python-tolk + förimporterade bibliotek (PIL, NumPy, MediaPipe, rembg) - inga modellvikter |
-| AI-modellvikter | Under det specifika verktygets förfrågan | Laddade från disk, frigjorda när förfrågan är klar |
+| Python-dispatcher | Första AI-verktygsförfrågan | Python-tolk + förimporterade bibliotek (PIL, NumPy, MediaPipe, rembg), cirka 1,3 GB när den är varm. Avslutas efter [`AI_SIDECAR_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) utan förfrågningar |
+| Körmiljö för exakt OCR | Första OCR-förfrågan med `balanced` eller `best` | Cirka 0,7 GB när den är varm. Avslutas på samma sätt vid inaktivitet |
+| AI-modellvikter | Under det specifika verktygets förfrågan | Laddade från disk. På en GPU-värd kan de ligga kvar i cacheminnet mellan förfrågningar (se nedan) |
 
 ### Modellinläsning {#model-loading}
 
-Alla modellviktsfiler (totalt flera GB) ligger på disk i `/opt/models/` hela tiden. Varje AI-verktygsskript laddar endast sin egen modell(er) i minnet under en förfrågans varaktighet och frigör dem sedan. Vissa skript anropar uttryckligen `del model` och `torch.cuda.empty_cache()` efter inferens för att säkerställa att minne returneras omedelbart.
+Modellviktsfiler ligger på disk under `/data/ai/models` (`MODELS_PATH`). Varje AI-verktygsskript laddar endast sin egen modell(er) i minnet.
 
-Det finns ingen modellcache mellan förfrågningar. Att köra samma AI-verktyg direkt efter varandra laddar om modellen varje gång. Detta håller vilominnet nära noll till priset av en modellinläsningsfördröjning vid varje AI-förfrågan.
+På en GPU-värd ligger inlästa modeller kvar i en sessionscache, så att upprepade körningar av samma verktyg hoppar över omladdningen. Cachen rymmer som standard upp till 40 % av GPU-minnet ([`AI_SESSION_CACHE_BYTES`](/sv/guide/configuration#env-ai-session-cache-bytes)) och släpper en modell efter [`AI_SESSION_IDLE_TIMEOUT`](/sv/guide/configuration#env-ai-session-idle-timeout) (600 s) utan användning. På en värd utan GPU finns ingen cache som standard, så varje AI-förfrågan laddar sin modell och frigör den efteråt. När dispatchern avslutas vid inaktivitet försvinner alla cachade modeller med den.
 
 ### Kallstart vid första AI-förfrågan {#first-ai-request-cold-start}
 
-Python-dispatchern körs inte när containern startar. Den första AI-förfrågan utlöser två saker parallellt: dispatchern börjar värmas upp i bakgrunden, och själva förfrågan faller tillbaka på en engångsskapad Python-subprocess. När dispatchern signalerar redo använder alla efterföljande AI-förfrågningar den direkt och hoppar över kostnaden för subprocess-skapande.
+Python-dispatchern körs inte när containern startar. Den första AI-förfrågan startar den och väntar tills den är redo, vilket tar några sekunder för biblioteksimporterna. Senare förfrågningar återanvänder den körande dispatchern tills den har varit inaktiv i `AI_SIDECAR_IDLE_TIMEOUT`; ange `0` för att hålla den igång. Python-processen för dokumentverktygen följer samma livscykel.

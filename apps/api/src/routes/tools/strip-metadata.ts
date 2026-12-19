@@ -3,14 +3,19 @@ import { parseExif, parseGps, parseXmp, stripMetadata } from "@snapotter/image-e
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
-import { openAnimated, readAnimationFor } from "../../lib/animated-image.js";
+import {
+  needsPerFrame,
+  openAnimated,
+  readAnimationFor,
+  runPerFrame,
+} from "../../lib/animated-image.js";
 import { stripInternalPaths } from "../../lib/errors.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import { asDecoderOutOfMemory, isDecoderUnavailable } from "../../lib/format-decoders.js";
 import { asInputErrorIfUndecodable, withImageEncodeContext } from "../../lib/image-error.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
-import { inputOutputFormat } from "../../lib/output-format.js";
+import { inputOutputFormat, outputFormatFor } from "../../lib/output-format.js";
 import {
   decompressSvgz,
   isSvgBuffer,
@@ -274,7 +279,18 @@ export function registerStripMetadata(app: FastifyInstance) {
       async (inputBuffer, settings, filename) => {
         const metadata = await sharp(inputBuffer).metadata();
         const format = metadata.format ?? "png";
-        const image = openAnimated(inputBuffer, await readAnimationFor(inputBuffer, format));
+        const animation = await readAnimationFor(inputBuffer, format);
+        // An APNG is rebuilt a frame at a time; Sharp cannot stack its pages,
+        // and the format switch below would write frame 1 alone (#1181).
+        if (needsPerFrame(animation)) {
+          const perFrame = await runPerFrame(inputBuffer, outputFormatFor("png"), async (frame) => {
+            const stripped = await stripMetadata(sharp(frame), settings);
+            return stripped.png({ compressionLevel: 9 }).toBuffer();
+          });
+          if (!perFrame) throw new Error("APNG frames must strip one at a time");
+          return { buffer: perFrame, filename, contentType: "image/png" };
+        }
+        const image = openAnimated(inputBuffer, animation);
         const result = await stripMetadata(image, settings);
 
         // Re-encode in the original format so we don't inflate the file.

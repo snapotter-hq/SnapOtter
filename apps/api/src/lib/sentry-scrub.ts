@@ -33,6 +33,11 @@ const TAG_ALLOWLIST = new Set([
   "runtime_backend",
 ]);
 
+// Read-only view for the mirror in tests/unit/api/sentry-sdk-integration.test.ts.
+// The test copy must equal this set plus the post-filter `error_name` tag, so a
+// tag added on either side fails in both directions (#4503).
+export const SENTRY_TAG_ALLOWLIST: ReadonlySet<string> = TAG_ALLOWLIST;
+
 // Sentry event/hint are typed loosely on purpose: this module must not import
 // @sentry/node (instrument.ts loads the SDK lazily and passes events through).
 type AnyEvent = Record<string, unknown>;
@@ -63,7 +68,9 @@ function scrubBreadcrumb(entry: unknown): AnyEvent | null {
     const data = asObj(b.data);
     const safe: AnyEvent = {};
     if (data?.status_code !== undefined) safe.status_code = data.status_code;
-    if (typeof data?.method === "string") safe.method = data.method;
+    // Sentry 10 wrote `method`; Sentry 11 writes the semantic-convention key.
+    const method = typeof data?.method === "string" ? data.method : data?.["http.request.method"];
+    if (typeof method === "string") safe.method = method;
     if (Object.keys(safe).length) out.data = safe;
   }
   return out;
@@ -130,12 +137,14 @@ const URL_DATA_KEYS = new Set([
   "http.request.header.referer",
 ]);
 const QUERY_DATA_KEY = /(^|\.)(query|fragment)$/;
-// Headers the SDK may flatten into span attributes; already "[Filtered]" with
-// sendDefaultPii off, dropped here so no SDK default change can put them back.
+// Headers the SDK may flatten into span attributes. Sentry 10 used underscore
+// names (http.request.header.set_cookie); Sentry 11 uses the header's real
+// hyphenated name (http.request.header.set-cookie) and an array value. Both are
+// dropped here so no SDK default change can put them back.
 const SECRET_HEADER_DATA_KEY =
-  /^http\.(request|response)\.header\.(authorization|proxy_authorization|cookie|set_cookie|x_forwarded_for|x_real_ip|forwarded|cf_connecting_ip|true_client_ip)/;
+  /^http\.(request|response)\.header\.(authorization|proxy[-_]authorization|cookie|set[-_]cookie|x[-_]forwarded[-_]for|x[-_]real[-_]ip|forwarded|cf[-_]connecting[-_]ip|true[-_]client[-_]ip)/;
 // The http server span records the caller's address under these, whatever
-// sendDefaultPii says (http.client_ip is the first X-Forwarded-For hop).
+// dataCollection.userInfo says (http.client_ip is the first X-Forwarded-For hop).
 const CLIENT_IP_DATA_KEYS = new Set([
   "http.client_ip",
   "net.peer.ip",
@@ -145,6 +154,18 @@ const CLIENT_IP_DATA_KEYS = new Set([
   "network.local.address",
   "user.ip_address",
 ]);
+
+/**
+ * Cut a url data value to its path: a plain string, or Sentry 11's one-element
+ * array of a header value. Anything else (an object, a number) is dropped.
+ */
+function stripQueryValue(v: unknown): string | string[] | undefined {
+  if (typeof v === "string") return stripQuery(v);
+  if (Array.isArray(v) && v.every((s) => typeof s === "string")) {
+    return v.map((s: string) => stripQuery(s));
+  }
+  return undefined;
+}
 
 /**
  * A copy of span or breadcrumb `data` without query strings, fragments,
@@ -159,7 +180,13 @@ function scrubUrlData(value: unknown): unknown {
     if (QUERY_DATA_KEY.test(key) || SECRET_HEADER_DATA_KEY.test(key)) continue;
     if (CLIENT_IP_DATA_KEYS.has(key)) continue;
     if (key === "http.request.body.data" || key === "http.response.body.data") continue;
-    out[key] = URL_DATA_KEYS.has(key) && typeof v === "string" ? stripQuery(v) : v;
+    if (URL_DATA_KEYS.has(key)) {
+      const stripped = stripQueryValue(v);
+      // A value that isn't a url string (an object, a number) goes too.
+      if (stripped !== undefined) out[key] = stripped;
+      continue;
+    }
+    out[key] = v;
   }
   return out;
 }

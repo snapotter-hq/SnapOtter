@@ -1,8 +1,9 @@
 ---
 description: "ตรวจจับและเบลอใบหน้าในรูปภาพโดยอัตโนมัติด้วยการตรวจจับใบหน้าด้วย AI เพื่อความเป็นส่วนตัวและการทำให้ไม่ระบุตัวตนที่สอดคล้องกับ GDPR"
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: aa94f9bb65a1
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 652a50370309
+i18n_hash_version: 2
 ---
 
 # เบลอใบหน้าและข้อมูลส่วนตัว {#face-pii-blur}
@@ -15,7 +16,7 @@ i18n_output_hash: aa94f9bb65a1
 
 **การประมวลผล:** แบบอะซิงโครนัส (ส่งคืน 202, สำรวจ `/api/v1/jobs/{jobId}/progress` เพื่อดูสถานะผ่าน SSE)
 
-**ชุดโมเดล:** `face-detection` (200-300 MB)
+**ชุดโมเดล:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## Notes {#notes}
 
-- ต้องติดตั้งชุดโมเดล `face-detection` (200-300 MB)
+- ต้องติดตั้งชุดโมเดล `face-detection` (30-60 MB)
 - รูปแบบเอาต์พุตตรงกับรูปแบบอินพุตโดยอัตโนมัติ
 - อาร์เรย์ `faces` มีพิกัดกล่องขอบเขต (x, y, width, height) สำหรับใบหน้าที่ตรวจพบแต่ละใบหน้า
 - เพิ่ม `sensitivity` (เข้าใกล้ 1.0) เพื่อตรวจจับใบหน้ามากขึ้น รวมถึงใบหน้าที่ถูกบดบังบางส่วน

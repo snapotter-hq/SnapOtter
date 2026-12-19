@@ -55,10 +55,21 @@ function errorCodeFromPayload(payload: unknown, statusCode: number): string {
   return `http_${statusCode}`;
 }
 
-// A 4xx is the request's fault (bad input). 501 (an AI bundle the admin hasn't
-// installed) and 503 mean the instance can't run it right now. Any other 5xx
-// is our bug.
-function errorKindForStatus(statusCode: number): "input" | "operational" | "bug" {
+// A 4xx is usually the request's fault (bad input), but a 409 and a 501 that
+// declare an absent or incompatible AI bundle are the instance's limitation,
+// not the caller's mistake. 503 means the engine is missing. Any other 5xx is
+// our bug.
+const OPERATIONAL_ERROR_CODES = new Set([
+  "feature_not_installed",
+  "feature_incompatible",
+  "engine_unavailable",
+]);
+
+function errorKindForStatus(
+  statusCode: number,
+  errorCode: string | undefined,
+): "input" | "operational" | "bug" {
+  if (errorCode && OPERATIONAL_ERROR_CODES.has(errorCode)) return "operational";
   if (statusCode < 500) return "input";
   if (statusCode === 501 || statusCode === 503) return "operational";
   return "bug";
@@ -93,12 +104,13 @@ export function emitInlineToolUsed(
     isBatch: false,
     filename: ctx.inputFilename,
   });
+  const errorCode = completed ? undefined : errorCodeFromPayload(payload, statusCode);
   const outcome = completed
     ? { status: "completed", ...(ctx.totalInputSize > 0 && { bytes_in: ctx.totalInputSize }) }
     : {
         status: "failed",
-        error_code: errorCodeFromPayload(payload, statusCode),
-        error_kind: errorKindForStatus(statusCode),
+        error_code: errorCode,
+        error_kind: errorKindForStatus(statusCode, errorCode),
       };
   void trackEvent(
     ANALYTICS_EVENTS.TOOL_USED,

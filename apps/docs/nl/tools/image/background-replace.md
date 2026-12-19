@@ -1,8 +1,9 @@
 ---
 description: "Vervang de achtergrond van een afbeelding door een effen kleur of verloop met behulp van AI."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: f9b03df0551e
+i18n_output_hash: 4c97adc06368
+i18n_hash_version: 2
 ---
 
 # Achtergrond vervangen {#background-replace}
@@ -50,6 +51,6 @@ Volg de voortgang via SSE op `GET /api/v1/jobs/{jobId}/progress`. Wanneer de taa
 ## Opmerkingen {#notes}
 
 - Dit is een AI-gestuurde tool die `202 Accepted` retourneert en asynchroon verwerkt. Maak verbinding met het SSE-endpoint om voortgangsupdates en het eindresultaat te ontvangen.
-- Vereist dat de feature-bundel **background-removal** is geïnstalleerd. Retourneert `501` als de bundel niet beschikbaar is.
+- Vereist dat de feature-bundel **background-removal** is geïnstalleerd. Retourneert `409` als de bundel niet beschikbaar is.
 - HEIC-, RAW-, PSD- en SVG-invoer wordt automatisch gedecodeerd vóór de verwerking.
 - De uitvoer is standaard PNG om de transparantie rond het onderwerp te behouden.

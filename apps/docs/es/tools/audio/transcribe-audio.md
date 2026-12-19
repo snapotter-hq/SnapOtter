@@ -1,8 +1,9 @@
 ---
 description: "Convierte voz en texto con transcripción impulsada por IA."
-i18n_source_hash: ae98c4c0aed2
+i18n_source_hash: 359eab312bad
 i18n_provenance: human
-i18n_output_hash: 60aea729c253
+i18n_output_hash: 091cdea8c9ba
+i18n_hash_version: 2
 ---
 
 # Transcribir audio {#transcribe-audio}
@@ -20,6 +21,7 @@ Acepta datos de formulario multipart con un archivo de audio y un campo JSON `se
 | Parámetro | Tipo | Obligatorio | Predeterminado | Descripción |
 |-----------|------|----------|---------|-------------|
 | language | string | No | `"auto"` | Idioma: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| model | string | No | `"small"` | Tamaño del modelo Whisper: `tiny`, `base`, `small`, `medium`. Solo `small` viene incluido en el paquete de transcripción; los demás tamaños necesitan un directorio en `<MODELS_PATH>/faster-whisper-<size>` o `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, y son más lentos en CPU |
 | outputFormat | string | No | `"txt"` | Formato de salida: `txt`, `srt`, `vtt` |
 
 ## Ejemplo de solicitud {#example-request}
@@ -46,7 +48,7 @@ Sigue el progreso mediante SSE en `GET /api/v1/jobs/{jobId}/progress`. Cuando el
 
 ## Notas {#notes}
 
-- Requiere que esté instalado el paquete de funciones **transcription**. Devuelve `501` con el código `FEATURE_NOT_INSTALLED`, el `feature` que falta, `featureName` y `estimatedSize` si el paquete no está disponible.
+- Requiere que esté instalado el paquete de funciones **transcription**. Devuelve `409` con el código `FEATURE_NOT_INSTALLED`, el `feature` que falta, `featureName` y `estimatedSize` si el paquete no está disponible.
 - Usa faster-whisper para la transcripción. El idioma `auto` detecta automáticamente el idioma hablado.
 - Los formatos `srt` y `vtt` incluyen marcas de tiempo para cada segmento, adecuados para subtítulos.
 - El formato `txt` devuelve texto plano sin marcas de tiempo.

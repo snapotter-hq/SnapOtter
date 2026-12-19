@@ -34,7 +34,7 @@ describe("audit log", () => {
     const body = JSON.parse(res.body);
     expect(body.entries).toBeDefined();
     expect(body.entries.length).toBeGreaterThan(0);
-    expect(body.entries.some((e: any) => e.action === "LOGIN_SUCCESS")).toBe(true);
+    expect(body.entries.some((e: { action: string }) => e.action === "LOGIN_SUCCESS")).toBe(true);
   });
 
   it("requires audit:read permission", async () => {

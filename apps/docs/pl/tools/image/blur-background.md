@@ -1,8 +1,9 @@
 ---
 description: "Rozmyj tło, zachowując ostrość obiektu za pomocą AI."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 565e394980a9
+i18n_output_hash: a1ebd66e2b9e
+i18n_hash_version: 2
 ---
 
 # Rozmyj tło {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## Uwagi {#notes}
 
 - To narzędzie wspomagane przez AI, które zwraca `202 Accepted` i przetwarza asynchronicznie. Połącz się z punktem końcowym SSE, aby otrzymywać aktualizacje postępu i wynik końcowy.
-- Wymaga zainstalowanego pakietu funkcji **background-removal**. Zwraca `501`, jeśli pakiet nie jest dostępny.
+- Wymaga zainstalowanego pakietu funkcji **background-removal**. Zwraca `409`, jeśli pakiet nie jest dostępny.
 - Wyższe wartości intensywności dają silniejszy efekt rozmycia. Wartości powyżej 80 tworzą wyraźne oddzielenie w stylu bokeh.
 - Dane wejściowe HEIC, RAW, PSD i SVG są automatycznie dekodowane przed przetworzeniem.

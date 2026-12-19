@@ -1,8 +1,8 @@
 ---
 description: "Gestiona usuarios, roles integrados y personalizados, permisos, claves de API, equipos, sesiones y el registro de auditoría en SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 477f71d31aad
+i18n_output_hash: 2d39c2553a6d
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ En el primer arranque, SnapOtter crea una cuenta de administrador predeterminada
 
 Se requiere que el administrador predeterminado cambie su contraseña en el primer inicio de sesión.
 
+### Reglas de contraseña {#password-rules}
+
+Una instalación nueva acepta cualquier contraseña no vacía, de hasta 1024 caracteres. Un administrador puede añadir reglas en Configuración > Seguridad: una longitud mínima y si la contraseña necesita una mayúscula, una minúscula, un dígito o un carácter especial. Las reglas se aplican siempre que se establece o cambia una contraseña local.
+
+Las instalaciones que ya tenían usuarios antes de la versión 2.4.0 conservan las reglas que aplicaban (al menos 8 caracteres, con una mayúscula, una minúscula y un dígito), y cualquier regla que un administrador haya guardado se mantiene como estaba.
+
 ### Proveedores de autenticación {#authentication-providers}
 
 Los usuarios pueden autenticarse mediante varios métodos:
@@ -42,10 +48,10 @@ Los usuarios pueden autenticarse mediante varios métodos:
 
 ### Desactivar la autenticación {#disabling-authentication}
 
-Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo se usa un usuario anónimo sintético con el rol `admin` para todas las solicitudes. No se requiere inicio de sesión.
+Establece `AUTH_ENABLED=false` para desactivar por completo la autenticación. En este modo cada solicitud se ejecuta como un usuario anónimo sintético cuyo rol procede de `ANONYMOUS_ROLE` (por defecto `admin`). Una instancia sin inicio de sesión es un único usuario compartido, así que no hay forma de distinguir a los visitantes. Para una instancia pública, usa un rol restringido como `user`: los visitantes pueden ejecutar herramientas y seguir su propia ejecución en la pestaña actual, pero la biblioteca de archivos compartida, las canalizaciones guardadas, las programaciones, las claves de API, el historial de trabajos y la cancelación de trabajos quedan retenidos, y la configuración de la instancia sigue los permisos del rol. Quien necesite canalizaciones guardadas, programaciones, claves de API, historial de trabajos o cancelación de trabajos debe activar la autenticación. En ambos casos no se requiere iniciar sesión.
 
 ::: warning 
-Desactivar la autenticación otorga acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en entornos de confianza.
+Dejar `ANONYMOUS_ROLE` en `admin` concede acceso total de administrador a cualquiera que pueda alcanzar la instancia. Úsalo solo en una red de confianza. Un rol restringido sigue compartiendo una única identidad, así que no puede distinguir entre visitantes; por eso esas superficies permanecen desactivadas.
 :::
 
 ## Roles integrados {#built-in-roles}
@@ -254,7 +260,7 @@ Establece [`AUDIT_RETENTION_DAYS`](/es/guide/configuration#env-audit-retention-d
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Claves de API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Configuración |
-| `FILE_UPLOADED`, `FILE_DELETED` | Archivos |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Archivos |
 | `TOOL_EXECUTED` | Herramientas (participación voluntaria) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

@@ -17,7 +17,7 @@ if root.exists():
     shutil.rmtree(root)
 v3.mkdir(parents=True)
 
-expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py311"}
+expected_targets = {"linux-amd64-cpu-py312", "linux-arm64-cpu-py312"}
 expected_attestations = {
     *(f"ocr-{target}-sbom.cdx.json" for target in expected_targets),
     *(f"ocr-{target}-sbom.spdx.json" for target in expected_targets),

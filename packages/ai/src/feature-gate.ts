@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { totalmem } from "node:os";
 import { join } from "node:path";
-import { getRequiredBundlesForTool } from "@snapotter/shared";
+import { getRequiredBundlesForTool, type WhisperModelSize } from "@snapotter/shared";
 
 const GIB = 1024 ** 3;
 
@@ -23,6 +23,7 @@ export interface GpuFrameworks {
  * the two maps in sync (tests/unit/ai/feature-gate.test.ts).
  */
 export const SCRIPT_BUNDLE_MAP: Record<string, string> = {
+  alt_text: "blip-image-captioning",
   remove_bg: "background-removal",
   gif_remove_bg: "background-removal",
   detect_faces: "face-detection",
@@ -44,6 +45,7 @@ export const SCRIPT_BUNDLE_MAP: Record<string, string> = {
  * when reporting a pre-dispatch memory refusal.
  */
 export const SCRIPT_TOOL_LABEL: Readonly<Record<string, string>> = {
+  alt_text: "alt-text",
   remove_bg: "remove-background",
   gif_remove_bg: "remove-gif-background",
   detect_faces: "blur-faces",
@@ -79,9 +81,27 @@ export const BUNDLE_CPU_FREE_MEMORY_BYTES: Readonly<Record<string, number>> = {
   ocr: 2 * GIB,
   "background-removal": 2.5 * GIB,
   "upscale-enhance": 2.5 * GIB,
+  "blip-image-captioning": 3 * GIB,
   "photo-restoration": 3 * GIB,
   "inpaint-hq": 6 * GIB,
 };
+
+/**
+ * CPU free-memory floor for each Whisper model size on the transcription path
+ * (#5865). faster-whisper's footprint grows with the weights it loads, and
+ * `medium` carries about 1.5 GB of weights plus activations, so it needs more
+ * headroom than the 2 GiB bundled `small` baseline. `tiny` and `base` are
+ * smaller than `small`, so a host that can run them is not refused for the
+ * default model's floor. `small` stays at the bundle floor so an existing
+ * install keeps its current gate.
+ */
+export const TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES: Readonly<Record<WhisperModelSize, number>> =
+  {
+    tiny: 1 * GIB,
+    base: 1.5 * GIB,
+    small: 2 * GIB,
+    medium: 3 * GIB,
+  };
 
 /**
  * GPU inference framework for each feature bundle. MediaPipe (`face-detection`)
@@ -94,6 +114,7 @@ export const BUNDLE_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
   "object-eraser-colorize": "onnx",
   "inpaint-hq": "torch",
   "upscale-enhance": "torch",
+  "blip-image-captioning": "torch",
   "photo-restoration": "onnx",
   ocr: null,
   transcription: "ctranslate2",
@@ -103,6 +124,7 @@ export const BUNDLE_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
  * GPU inference framework for each gated sidecar script in SCRIPT_BUNDLE_MAP.
  */
 export const SCRIPT_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>> = {
+  alt_text: "torch",
   remove_bg: "onnx",
   gif_remove_bg: "onnx",
   detect_faces: null,
@@ -126,6 +148,12 @@ export interface SidecarMemoryOptions {
   gpuFrameworks?: GpuFrameworks;
   /** Caller tool identifier when a script is shared or part of a multi-bundle tool. */
   toolId?: string;
+  /**
+   * Selected Whisper model size for `transcribe.py`. When set, the
+   * transcription CPU floor follows the model instead of the bundle default
+   * (#5865).
+   */
+  modelSize?: WhisperModelSize;
   /** Direct override for available memory in bytes (test seam). */
   availableMemoryBytes?: number;
   /** Override for host total physical memory in bytes (test seam). */
@@ -277,6 +305,23 @@ function formatFloorGb(bytes: number): string {
 }
 
 /**
+ * CPU floor for one candidate bundle on this call. Transcription is the only
+ * bundle whose floor depends on a per-request choice (the Whisper size), so it
+ * resolves through the model map when the caller named a size.
+ */
+function candidateBundleFloor(
+  candidateBundle: string,
+  scriptKey: string,
+  options: SidecarMemoryOptions,
+): number {
+  if (candidateBundle === "transcription" && scriptKey === "transcribe" && options.modelSize) {
+    const modelFloor = TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES[options.modelSize];
+    if (modelFloor !== undefined) return modelFloor;
+  }
+  return BUNDLE_CPU_FREE_MEMORY_BYTES[candidateBundle] ?? 0;
+}
+
+/**
  * Return an actionable refusal message when a gated AI script cannot run on
  * this CPU host without exhausting available memory, or null when dispatch may
  * proceed. GPU hosts skip the CPU floor because model weights and activations
@@ -298,7 +343,7 @@ export function sidecarMemoryRefusal(
 
   let requiredBytes = 0;
   for (const candidateBundle of candidateBundles) {
-    const floor = BUNDLE_CPU_FREE_MEMORY_BYTES[candidateBundle] ?? 0;
+    const floor = candidateBundleFloor(candidateBundle, scriptKey, options);
     if (floor <= 0) continue;
     const framework =
       candidateBundle in BUNDLE_GPU_FRAMEWORK
@@ -313,8 +358,12 @@ export function sidecarMemoryRefusal(
   if (availableBytes === null || availableBytes >= requiredBytes) return null;
 
   const label = toolId || SCRIPT_TOOL_LABEL[scriptKey] || scriptKey;
+  // Name the selected size so a refused medium run does not read like the
+  // bundled default's floor (#5865).
+  const modelNote =
+    scriptKey === "transcribe" && options.modelSize ? ` (${options.modelSize} model)` : "";
   return (
-    `${label} needs about ${formatFloorGb(requiredBytes)} GB free on CPU hosts, ` +
+    `${label}${modelNote} needs about ${formatFloorGb(requiredBytes)} GB free on CPU hosts, ` +
     `this host has ${formatGb(availableBytes)} GB. Free up memory, raise the container memory limit, or use a CUDA GPU.`
   );
 }

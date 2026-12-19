@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ın monorepo yapısı, uygulama ve paket mimarisi, istek yaşam döngüsü ve kaynak ayak izi."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 73dcedee8968
+i18n_output_hash: 232d659a8740
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Node.js/Fastify işlemi, PostgreSQL ve Redis çalışır durumdadır. Tipik boş
 |-----------|-------------|---------------------|
 | Fastify sunucusu + Postgres + Redis | Konteyner başlangıcı | Toplam ~200-300 MB |
 | BullMQ işçileri | Konteyner başlangıcı (işlem içi) | Havuz başına bir işçi (image, media, ai, docs, system) |
-| Python dağıtıcısı | İlk AI araç isteği | Python yorumlayıcısı + önceden içe aktarılmış kütüphaneler (PIL, NumPy, MediaPipe, rembg) - model ağırlığı yok |
-| AI model ağırlıkları | Belirli aracın isteği sırasında | Diskten yüklenir, istek bittiğinde serbest bırakılır |
+| Python dağıtıcısı | İlk AI araç isteği | Python yorumlayıcısı + önceden içe aktarılmış kütüphaneler (PIL, NumPy, MediaPipe, rembg), ısındığında yaklaşık 1,3 GB. İstek gelmezse [`AI_SIDECAR_IDLE_TIMEOUT`](/tr/guide/configuration#env-ai-sidecar-idle-timeout) (600 sn) sonra çıkar |
+| Doğru OCR çalışma zamanı | İlk `balanced` veya `best` OCR isteği | Isındığında yaklaşık 0,7 GB. Aynı boşta çıkış uygulanır |
+| AI model ağırlıkları | Belirli aracın isteği sırasında | Diskten yüklenir. GPU'lu bir ana makinede istekler arasında önbellekte kalabilir (aşağıya bakın) |
 
 ### Model yükleme {#model-loading}
 
-Tüm model ağırlığı dosyaları (toplamda birkaç GB) her zaman `/opt/models/` içinde diskte bulunur. Her AI araç betiği, yalnızca kendi model(ler)ini bir isteğin süresi boyunca belleğe yükler, ardından serbest bırakır. Bazı betikler, belleğin hemen geri döndürülmesini sağlamak için çıkarımdan sonra açıkça `del model` ve `torch.cuda.empty_cache()` çağırır.
+Model ağırlığı dosyaları diskte `/data/ai/models` (`MODELS_PATH`) altında bulunur. Her AI araç betiği yalnızca kendi model(ler)ini belleğe yükler.
 
-İstekler arasında model önbelleği yoktur. Aynı AI aracını art arda çalıştırmak, modeli her seferinde yeniden yükler. Bu, her AI isteğinde bir model yükleme gecikmesi pahasına boşta belleği sıfıra yakın tutar.
+GPU'lu bir ana makinede yüklenen modeller bir oturum önbelleğinde kalır, böylece aynı aracı art arda çalıştırmak yeniden yüklemeyi atlar. Önbellek varsayılan olarak GPU belleğinin en fazla %40'ını tutar ([`AI_SESSION_CACHE_BYTES`](/tr/guide/configuration#env-ai-session-cache-bytes)) ve bir modeli [`AI_SESSION_IDLE_TIMEOUT`](/tr/guide/configuration#env-ai-session-idle-timeout) (600 sn) boyunca kullanılmadığında bırakır. Yalnızca CPU'lu bir ana makinede varsayılan olarak önbellek yoktur; her AI isteği modelini yükler ve ardından serbest bırakır. Dağıtıcı boşta çıktığında önbellekteki tüm modeller de onunla birlikte gider.
 
 ### İlk AI isteği soğuk başlangıcı {#first-ai-request-cold-start}
 
-Konteyner başladığında Python dağıtıcısı çalışmıyordur. İlk AI isteği iki şeyi paralel olarak tetikler: dağıtıcı arka planda ısınmaya başlar ve isteğin kendisi tek seferlik bir Python alt işlemi oluşturmaya geri döner. Dağıtıcı hazır sinyalini verdikten sonra, sonraki tüm AI istekleri onu doğrudan kullanır ve alt işlem oluşturma maliyetini atlar.
+Konteyner başladığında Python dağıtıcısı çalışmıyordur. İlk AI isteği onu başlatır ve hazır olana kadar bekler; kütüphane içe aktarmaları için bu birkaç saniye sürer. Sonraki istekler, dağıtıcı `AI_SIDECAR_IDLE_TIMEOUT` süresince boşta kalana kadar çalışan dağıtıcıyı kullanır; sürekli çalışmasını istiyorsanız `0` yapın. Belge araçlarının Python işlemi de aynı yaşam döngüsünü izler.

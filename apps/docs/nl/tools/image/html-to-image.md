@@ -1,8 +1,8 @@
 ---
 description: "Leg webpagina's of HTML-fragmenten vast als hoogwaardige afbeeldingen met apparaatemulatie."
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 1c40c7c7346c
+i18n_output_hash: 4f8303be9310
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ De vastlegging draait als een job in de wachtrij. Een vastlegging die binnen het
 
 Volg `progressUrl` (Server-Sent Events) tot de job klaar is. Het voltooide event bevat hetzelfde resultaatobject als het `200`-antwoord. Je kunt de job annuleren met `POST /api/v1/jobs/{jobId}/cancel`.
 
-::: warning Gewijzigd na 2.3.0
+::: warning Gewijzigd in 2.4.0
 Tot en met 2.3.0 hield dit endpoint het verzoek altijd open tot de vastlegging klaar was en antwoordde `200`. Scripts die alleen `200` afhandelen, moeten ook `202` afhandelen.
 :::
 

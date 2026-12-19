@@ -11,6 +11,10 @@ Machine-readable specs:
 - `/llms.txt` - LLM-friendly summary
 - `/llms-full.txt` - Complete LLM-friendly docs
 
+## Rate Limits {#rate-limits}
+
+Every operation is behind the global rate limiter, so any endpoint can return `429` once a client exceeds its window, even when the operation does not set a limit of its own. Routes with their own limit also document `429`. The `Retry-After` header says when to retry.
+
 ## Authentication {#authentication}
 
 All endpoints require authentication unless `AUTH_ENABLED=false`.
@@ -80,7 +84,7 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `PUT` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Update user role or team |
 | `POST` | `/api/auth/users/:id/reset-password` | Admin (`users:manage`; target authority) | Reset user's password |
 | `DELETE` | `/api/auth/users/:id` | Admin (`users:manage`; target authority) | Delete a user |
-| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled (`{ authEnabled: bool }`) |
+| `GET` | `/api/v1/config/auth` | Public | Check if authentication is enabled and which SSO methods are offered |
 | `POST` | `/api/auth/mfa/enroll` | Auth | Start TOTP MFA enrollment. Requires the enterprise `mfa` feature |
 | `POST` | `/api/auth/mfa/verify` | Auth | Confirm MFA enrollment with a TOTP code |
 | `POST` | `/api/auth/mfa/complete` | Public | Complete a pending MFA login challenge |
@@ -93,6 +97,8 @@ Keys are prefixed `si_` and stored as scrypt hashes - the raw key is shown once 
 | `POST` | `/api/auth/saml/callback` | Public | SAML assertion consumer service |
 
 When MFA is enabled for a user, `POST /api/auth/login` returns `{"requiresMfa":true,"mfaToken":"..."}` instead of a session token. Send that `mfaToken` plus a TOTP or recovery code to `/api/auth/mfa/complete`.
+
+`GET /api/v1/config/auth` returns `authEnabled`, `authMode`, `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled`, `toolPresetsEnabled` and `ssoEnforced` on every instance. `authMode` is `required`, `optional`, `disabled` or `sso`, and `breakGlassActive` reports whether an SSO-only instance has its time-limited local recovery window open. `libraryEnabled`, `pipelinesEnabled`, `apiKeysEnabled`, `jobHistoryEnabled` and `toolPresetsEnabled` are false on a no-login instance whose restricted anonymous role withholds the shared file library, saved pipelines, API keys, job history and cancellation, or tool presets. `authOptional` is true when the app stays open without a login and still shows a sign-in entry. OIDC adds `oidcEnabled`, `oidcProviderName` (null when unset) and `oidcLoginUrl` only when OIDC is enabled. SAML adds `samlEnabled`, `samlProviderName` and `samlLoginUrl` only when SAML is enabled and licensed. `defaultCredentialsActive` is present only when authentication is enabled. When authentication is disabled, or when it is optional and nobody has signed in, `anonymousRole` and `anonymousPermissions` describe the synthetic user. `ssoEnforced` stays false unless the instance is licensed for SSO enforcement.
 
 ### Permissions {#permissions}
 
@@ -117,19 +123,19 @@ When MFA is enabled for a user, `POST /api/auth/login` returns `{"requiresMfa":t
 
 Every tool follows the same pattern:
 
-```bash
+```bash example
 # Single file
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId> \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize \
   -H "Authorization: Bearer <token>" \
   -F "file=@input.jpg" \
   -F 'settings={"width":800,"height":600}'
 
 # Batch (returns ZIP)
-curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
+curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
   -H "Authorization: Bearer <token>" \
   -F "files=@a.jpg" \
   -F "files=@b.jpg" \
-  -F 'settings={...}'
+  -F 'settings={"width":800}'
 ```
 
 `<section>` is one of `image`, `video`, `audio`, `pdf`, or `files`.
@@ -139,7 +145,7 @@ curl -X POST http://localhost:1349/api/v1/tools/<section>/<toolId>/batch \
 - `clientJobId` is an optional form field for caller-supplied progress correlation.
 - `fileId` is an optional form field referencing an existing file library item. When present, the processed output is saved as a new version and the response includes `savedFileId`.
 - **Fast tools** usually return 200 JSON: `{"jobId":"...","downloadUrl":"/api/v1/download/<jobId>/<filename>","originalSize":1234,"processedSize":567}`. Fetch the processed file from `downloadUrl`.
-- **Any queued tool** can return 202 JSON if it is long-running or exceeds the synchronous wait window: `{"jobId":"...","async":true}`. Connect to SSE for progress, then download when complete (see [Progress Tracking](#progress-tracking)).
+- **Any queued tool** can return 202 JSON if it is long-running or exceeds the synchronous wait window: `{"jobId":"...","async":true,"statusUrl":"/api/v1/jobs/<jobId>","progressUrl":"/api/v1/jobs/<jobId>/progress"}`. The `Location` header carries the same `statusUrl`. Connect to SSE for progress, or poll [Job Status](#job-status), then download when complete (see [Progress Tracking](#progress-tracking)).
 - **Batch** routes return a ZIP archive streamed directly (with `X-Job-Id` header) for tools registered in the generic batch registry.
 
 ## Tools Reference {#tools-reference}
@@ -152,17 +158,19 @@ The shared catalog includes 121 dedicated conversion preset endpoints such as `j
 
 Each preset locks the output format and delegates to a base tool such as `convert`, `convert-video`, `extract-audio`, `convert-audio`, `image-to-pdf`, `pdf-to-image`, `svg-to-raster`, or `convert-spreadsheet`. See [Conversion Presets](/tools/conversion-presets) for the complete route table and optional settings.
 
-Compression presets work the same way. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` and `compress-image-to-500kb` run `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` and `compress-pdf-to-2mb` run `compress-pdf`. Each one locks `mode` to `targetSize` and `targetSizeKb` to the size in its name.
+Compression presets work the same way. `compress-image-to-20kb`, `compress-image-to-50kb`, `compress-image-to-100kb`, `compress-image-to-200kb` and `compress-image-to-500kb` run `compress`; `compress-pdf-to-100kb`, `compress-pdf-to-200kb`, `compress-pdf-to-500kb`, `compress-pdf-to-1mb` and `compress-pdf-to-2mb` run `compress-pdf`. Each one locks `mode` to `targetSize` and `targetSizeKb` to the size in its name. The five `compress-image-to-*kb` paths are deprecated but still work. Call `compress` with `{"mode":"targetSize","targetSizeKb":N}` instead.
 
 ### Essentials {#essentials}
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `resize` | Resize | `width`, `height`, `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, plus 23 social media presets |
+| `resize` | Resize | `width`, `height` (pixels, or a physical size when `unit` is `cm`/`mm`/`in`), `unit` (`px`/`cm`/`mm`/`in`), `dpi` (1-2400, default 300), `fit` (cover/contain/fill/inside/outside), `percentage`, `withoutEnlargement`, `preset` (23 social media canvas ids), `background` (hex padding colour for contain) |
 | `crop` | Crop | `left`, `top`, `width`, `height`, `unit` (px/percent) |
-| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool) |
+| `document-scanner` | Scan Document | `corners` (percent), `mode` (color/grayscale/black-white), `maxDimension` |
+| `rotate` | Rotate & Flip | `angle`, `horizontal` (bool), `vertical` (bool), `transparent` (bool; PNG/WebP/AVIF/TIFF/JXL only, JPEG/GIF stay black) |
 | `convert` | Convert | `format` (jpg/png/webp/avif/tiff/gif/heic/heif), `quality` |
 | `compress` | Compress | `mode` (quality/targetSize), `quality` (1–100), `targetSizeKb` |
+| `signature-for-forms` | Signature for Forms | `width`, `height`, `background` (white/transparent), `format` (png/jpeg), `maxSizeKb`, `threshold` (1-254) |
 
 ### Optimization {#optimization}
 
@@ -172,6 +180,7 @@ Compression presets work the same way. `compress-image-to-20kb`, `compress-image
 | `optimize-svg` | Optimize SVG | `precision` (0-8), `multipass` (bool), `removeMetadata` (bool), `pretty` (bool) |
 | `strip-metadata` | Strip Metadata | - |
 | `edit-metadata` | Edit Metadata | `title`, `description`, `author`, `copyright`, `keywords`, `gps` (lat/lon), `dateTime` |
+| `image-dpi` | Set Image DPI | `dpi` (1-2400, presets 72/96/150/300/600), `mode` (metadataOnly/resample) |
 | `bulk-rename` | Bulk Rename | `pattern` (supports `{n}`, `{date}`, `{original}`), `startIndex`, `padding` |
 | `image-to-pdf` | Image to PDF | `pageSize` (A4/Letter/...), `orientation`, `margin`, `targetSize` ({value, unit}) |
 | `favicon` | Favicon Generator | `padding`, `backgroundColor`, `borderRadius` - generates all standard sizes |
@@ -201,9 +210,11 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `ocr` | OCR / Text Extraction | Tesseract (fast); RapidOCR + PP-OCR ONNX (balanced/best) | `quality` (fast/balanced/best), `language`, `enhance` |
 | `blur-faces` | Face / PII Blur | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Smart Crop | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `product-photo-finish` | Product Photo Finish | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Image Enhancement | Analysis-based | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Face Enhancement | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
 | `colorize` | AI Colorization | DDColor | `intensity`, `model` |
+| `alt-text` | AI Alt Text | Salesforce BLIP | `length` (short/medium/detailed), `style` (neutral/descriptive) |
 | `noise-removal` | Noise Removal | Tiered denoising | `tier` (quick/balanced/quality/maximum), `strength`, `detailPreservation`, `colorNoise`, `format`, `quality` |
 | `red-eye-removal` | Red Eye Removal | Face landmark + color analysis | `sensitivity`, `strength` |
 | `restore-photo` | Photo Restoration | Multi-step pipeline | `mode` (auto/light/heavy), `scratchRemoval`, `faceEnhancement`, `fidelity`, `denoise`, `denoiseStrength`, `colorize` |
@@ -223,6 +234,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `text-overlay` | Text Overlay | `text`, `font`, `fontSize`, `color`, `x`, `y`, `background`, `padding`, `borderRadius` |
 | `compose` | Image Composition | `x`, `y`, `opacity`, `blend` - second file is layered on top |
 | `meme-generator` | Meme Generator | `templateId`, `textLayout` (top-bottom/top-only/bottom-only/center/side-by-side), `textBoxes` ([{id, text}]), `fontFamily` (anton/arial-black/comic-sans/montserrat/bebas-neue/permanent-marker/roboto), `fontSize`, `textColor`, `strokeColor`, `textAlign`, `allCaps`. Supports template mode (JSON body with `templateId`) or custom image mode (multipart with file). |
+| `annotate` | Annotate Image | Transparent overlay `file` (optional second image) or declarative `annotations` (`arrow`, `rect`, `ellipse`, `line`, `text`, `blur`), `format` (auto/png/jpeg/webp/avif/tiff), `quality` (1-100) |
 
 ### Utilities {#utilities}
 
@@ -245,11 +257,13 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `collage` | Collage / Grid | `template` (25+ layouts), `gap`, `backgroundColor`, `borderRadius` - multi-file |
+| `collage` | Collage / Grid | `template`, `gap`, `backgroundColor`, `borderRadius` - multi-file |
 | `stitch` | Stitch / Combine | `direction` (horizontal/vertical/grid), `gap`, `backgroundColor`, `alignment` - multi-file |
 | `split` | Image Splitting | `mode` (grid/rows/cols), `rows`, `cols`, `tileWidth`, `tileHeight` |
+| `multi-photo-extract` | Extract Photos | `backgroundTolerance` (1-255), `minArea` (0.1-50, percent of page), `maxPhotos` (1-50), `padding` (0-200 px), `outputFormat` (png/jpg/webp), `quality` (1-100) |
 | `border` | Border & Frame | `width`, `color`, `style` (solid/gradient/pattern), `borderRadius`, `padding`, `shadow` |
 | `beautify` | Beautify Screenshot | `backgroundType` (solid/linear-gradient/radial-gradient/image/transparent), `gradientStops`, `padding`, `borderRadius`, `shadowPreset`, `frame` (none/macos-light/macos-dark/windows-light/windows-dark/browser-light/browser-dark/iphone/macbook/ipad/...), `socialPreset` (none/twitter/linkedin/instagram-square/instagram-story/facebook/producthunt), `watermarkText`, `outputFormat` |
+| `mockup-generator` | Mockup Generator | `template` (iphone/ipad/macbook/phone-tilted/monitor/poster-frame/poster-angled/mug/tshirt/custom), `customCorners`, `fit` (cover/contain/stretch), `backgroundType`, `padding`, `shadowPreset`, `outputFormat` |
 | `circle-crop` | Circle Crop | `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `rounded-crop` | Rounded Crop | `shape` (rounded-square/squircle), `cornerRadius` (0-50, percent of the shorter side), `zoom` (1-5), `offsetX`, `offsetY`, `borderWidth`, `borderColor`, `background` (transparent/hex), `outputSize` |
 | `image-pad` | Image Pad | `target` (16:9/9:16/1:1/4:3/3:4/custom), `ratioW`, `ratioH`, `background` (color/transparent/blur), `color` (hex), `padding` (0-50%) |
@@ -269,7 +283,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
 | `convert-video` | Convert Video | `format` (mp4/mov/webm/avi/mkv), `quality` (high/balanced/small) |
-| `compress-video` | Compress Video | `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p) |
+| `compress-video` | Compress Video | `mode` (quality/targetSize), `quality` (light/balanced/strong), `resolution` (original/1080p/720p/480p), `targetSizeKb` |
 | `trim-video` | Trim Video | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS`, `precise` (bool, frame-accurate cut) |
 | `mute-video` | Mute Video | - |
 | `video-to-gif` | Video to GIF | `fps` (1-30), `width`, `startS`, `durationS` (max 60s) |
@@ -277,11 +291,12 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `crop-video` | Crop Video | `width`, `height`, `x`, `y` |
 | `rotate-video` | Rotate Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Change FPS | `fps` (1-120) |
+| `interpolate-video` | Interpolate Video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
 | `video-color` | Video Color | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Video Speed | `factor` (0.25-4), `keepPitch` (bool) |
-| `reverse-video` | Reverse Video | - (max 5 minutes) |
+| `reverse-video` | Reverse Video | - (default max 5 minutes; `REVERSE_VIDEO_MAX_DURATION_S`) |
 | `video-loudnorm` | Normalize Audio | - (EBU R128) |
-| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:3/3:4), `color` (hex) |
+| `aspect-pad` | Aspect Pad | `target` (16:9/9:16/1:1/4:5/4:3/3:4/custom), `ratioW`, `ratioH`, `fill` (pad/blur/crop), `color` (hex), `blur` (2-50) |
 | `blur-pad` | Blur Pad | `target` (16:9/9:16/1:1/4:3/3:4), `blur` (2-50) |
 | `watermark-video` | Watermark Video | `text`, `position`, `fontSize`, `opacity`, `color` |
 | `stabilize-video` | Stabilize Video | `smoothing` (5-60, in frames) |
@@ -304,11 +319,11 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 
 | Tool ID | Name | Key settings |
 |---------|------|-------------|
-| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `bitrateKbps` (32-320) |
+| `convert-audio` | Convert Audio | `format` (mp3/wav/ogg/flac/m4a), `mode` (bitrate/targetSize), `bitrateKbps` (32-320), `targetSizeKb`, `sampleRate` |
 | `trim-audio` | Trim Audio | `mode` (range/ends), `startS`, `endS`, `cutStartS`, `cutEndS` |
 | `volume-adjust` | Volume Adjust | `gainDb` (-30 to 30) |
 | `normalize-audio` | Normalize Audio | - (EBU R128, -16 LUFS) |
-| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30) |
+| `fade-audio` | Fade Audio | `fadeInS` (0-30), `fadeOutS` (0-30); at least one must be above 0 |
 | `reverse-audio` | Reverse Audio | - |
 | `audio-speed` | Audio Speed | `factor` (0.25-4) |
 | `pitch-shift` | Pitch Shift | `semitones` (-12 to 12) |
@@ -319,6 +334,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `split-audio` | Split Audio | `mode` (time/parts/silence), `segmentS`, `parts`, `thresholdDb`, `minSilenceS` |
 | `ringtone-maker` | Ringtone Maker | `startS`, `durationS` (1-30) |
 | `waveform-image` | Waveform Image | `width`, `height`, `color` (hex) |
+| `waveform-to-audio` | Waveform to Audio | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Audio Metadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transcribe Audio (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
 
@@ -342,15 +358,19 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `pdfa-convert` | PDF/A Convert | - (archival PDF/A-2) |
 | `crop-pdf` | Crop PDF | `mode` (uniform/sides/region), `margin` (0-2000 points), `top`/`right`/`bottom`/`left`, `x`/`y`/`width`/`height` |
 | `resize-pdf-pages` | Resize PDF Pages | `pageSize` (`4x6in`, `100x150mm`, `a4`, `a5`, `a6`, `letter`, `legal`, `custom`), `width`, `height`, `unit` (`in`, `mm`), `keepOrientation` |
-| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16) |
+| `nup-pdf` | N-up PDF | `perSheet` (2/3/4/8/9/12/16), `border` (default true), `margin` (points, 0-72, default 0) |
 | `booklet-pdf` | Booklet PDF | `perSheet` (2/4/6/8) |
 | `watermark-pdf` | Watermark PDF | `text`, `position`, `fontSize`, `opacity`, `rotation` |
 | `pdf-page-numbers` | PDF Page Numbers | `position` (bl/bc/br/tl/tc/tr), `fontSize` |
 | `flatten-pdf` | Flatten PDF | - (bakes forms and annotations) |
-| `redact-pdf` | Redact PDF | `terms` (string[]), `caseSensitive` (bool) |
+| `fill-pdf-form` | Fill PDF Form | `fields` (object), `flatten` (bool) |
+| `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
+| `annotate-pdf` | Annotate PDF | `items` (text, rect and line objects with `{page,x,y,w,h}` placement) |
 | `sign-pdf` | Sign PDF | Custom multipart route with PDF `file`, signature files `sig0`, `sig1`, and `placements` JSON array |
 | `pdf-to-text` | PDF to Text | - |
+| `pdf-to-excel` | PDF to Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
 | `pdf-to-word` | PDF to Word | - |
+| `extract-pdf-images` | Extract Images from PDF | `pages` (all/range), `minSize`, `format` (original/png/jpg) |
 | `pdf-to-markdown` | PDF to Markdown | - (returns a `.md` file) |
 | `pdf-metadata` | PDF Metadata | `title`, `author`, `subject`, `keywords`, `stripAll` |
 | `convert-document` | Convert Document | `format` (docx/odt/rtf/txt) |
@@ -358,8 +378,10 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `convert-spreadsheet` | Convert Spreadsheet | `format` (xlsx/ods/csv) |
 | `excel-to-pdf` | Excel to PDF | - |
 | `word-to-pdf` | Word to PDF | - |
+| `unlock-office` | Unlock Office File | `password` (string, optional) |
 | `powerpoint-to-pdf` | PowerPoint to PDF | - |
 | `html-to-pdf` | HTML to PDF | - (remote resources disabled) |
+| `docx-to-markdown` | Word to Markdown | - (ZIP when the document has images) |
 | `markdown-to-docx` | Markdown to Word | - |
 | `markdown-to-html` | Markdown to HTML | - |
 | `markdown-to-pdf` | Markdown to PDF | - (remote resources disabled) |
@@ -378,6 +400,7 @@ All AI tools run on your hardware: CPU by default, or NVIDIA CUDA when a support
 | `chart-maker` | Chart Maker | `kind` (bar/line/pie), `title`, `width`, `height` |
 | `csv-excel` | CSV to Excel | `sheet` (worksheet number for XLSX input) - bidirectional |
 | `csv-json` | CSV to JSON | `pretty` (bool) - bidirectional |
+| `csv-to-sql` | CSV / Excel to SQL | `tableName`, `dialect` (postgres/mysql/sqlite), `createTable` (bool), `rowsPerInsert` (1-1000), `sheet` (XLSX worksheet) |
 | `json-xml` | JSON to XML | `pretty` (bool) - bidirectional |
 | `split-csv` | Split CSV | `rowsPerFile` (1-1000000), `keepHeader` (bool) |
 | `merge-csvs` | Merge CSVs | - (multi-file, matching columns) |
@@ -510,8 +533,10 @@ Each step's output is the next step's input. Pipelines allow 20 steps by default
 |--------|------|-------------|
 | `POST` | `/api/v1/pipeline/save` | Save a named pipeline (`name`, `description`, `steps[]`) |
 | `GET` | `/api/v1/pipeline/list` | List saved pipelines (admins see all; users see own) |
+| `GET` | `/api/v1/pipeline/:id` | Read one saved pipeline (owner, admin, or a legacy pipeline without an owner) |
+| `PUT` | `/api/v1/pipeline/:id` | Update a pipeline's name, description and steps (owner or admin) |
 | `DELETE` | `/api/v1/pipeline/:id` | Delete (owner or admin) |
-| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps |
+| `GET` | `/api/v1/pipeline/tools` | List tool IDs valid for pipeline steps, with name, modality and accepted inputs where the tool has catalog metadata |
 
 ## Progress Tracking {#progress-tracking}
 
@@ -528,7 +553,11 @@ Event format:
 data: {"jobId":"...","type":"single","phase":"processing","stage":"Upscaling","percent":42}
 data: {"jobId":"...","type":"single","phase":"complete","percent":100,"result":{"downloadUrl":"/api/v1/download/..."}}
 data: {"jobId":"...","type":"batch","status":"processing","completedFiles":2,"totalFiles":5,"failedFiles":0,"errors":[]}
+data: {"jobId":"...","type":"batch","status":"failed","completedFiles":0,"totalFiles":5,"failedFiles":5,"errors":[{"filename":"","error":"FFmpeg is not available: Check FFMPEG_PATH"}],"code":"ENGINE_UNAVAILABLE","details":"Check FFMPEG_PATH"}
+data: {"jobId":"...","type":"batch","status":"completed","completedFiles":5,"totalFiles":5,"failedFiles":0,"errors":[],"result":{"downloadUrl":"/api/v1/download/...","fileResults":{}}}
 ```
+
+When a batch is canceled after some files finished, the worker packages the finished files and closes the stream with a terminal `status: "completed"` frame that carries the partial ZIP as `result`. The same job reads back as `status: "canceled"` from `GET /api/v1/jobs/:jobId`. That disagreement is deliberate: the stream reuses the completed vocabulary so clients that settle on a terminal result still download what was produced, and the jobs endpoint is the only place to tell a canceled batch from one that ran to completion. Treat a `completed` frame as "done, download `result` if present", not as "every file finished".
 
 You can request cancellation for a queued or running job with `POST /api/v1/jobs/:jobId/cancel`. The response is `{"canceled":true|false}`.
 
@@ -536,13 +565,43 @@ You can request cancellation for a queued or running job with `POST /api/v1/jobs
 
 `GET /api/v1/jobs/:jobId` returns a job's stored state without holding a connection open. Poll it after a `202` response, or fall back to it when the stream drops. It follows the same access rules as the progress stream.
 
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
+
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \
   -H "Authorization: Bearer <token>"
 # Returns: {"jobId":"...","status":"completed","createdAt":"...","progress":{"percent":100},"result":{"downloadUrl":"/api/v1/download/..."},"progressUrl":"/api/v1/jobs/.../progress"}
 ```
 
-`status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present.
+`status` is one of `queued`, `processing`, `completed`, `failed`, or `canceled`. A failed job includes `error.message`, plus `error.code` when there is one. A canceled job can still carry a partial `result`, such as a ZIP of the files that finished, so read `result` whenever it's present. The progress stream reports that same job as `status: "completed"` with the same `result` (see [Progress Tracking](#progress-tracking)), so read `status` here, not from the stream, when you need to know whether the batch was canceled.
+
+## Signature Handoff {#signature-handoff}
+
+The `sign-pdf` tool can take a signature from a phone. Create a handoff session for the signing job, render `/sign/<token>` as a QR code, and poll until the phone uploads a PNG. The desktop routes need the session token; the two public routes take only the handoff token.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/tools/pdf/sign-pdf/handoff` | Auth | Create a session from a `jobId`. Returns the session ID, token, mobile path, and expiry with `201`. |
+| `GET` | `/api/v1/tools/pdf/sign-pdf/handoff/:sessionId?jobId=...` | Auth | Poll the session. Returns pending, or ready with the signature. Only the creator polling for the same job can read it. |
+| `GET` | `/api/v1/sign-pdf-handoff/:token` | Public | The phone checks the link. Returns pending or used, with the expiry. |
+| `POST` | `/api/v1/sign-pdf-handoff/:token/signature` | Public | Upload one PNG signature, up to 1 MB. Returns `{"ok":true}`. |
+
+The token is the whole capability the phone gets. It is valid once, expires after five minutes, and reaches no document, job row, or user data. A link accepts one upload; the first poll that finds the signature consumes it. `404` means the link never existed, `409` means it was already used, and `410` means it expired. A non-PNG upload gets `415`, a missing or invalid image gets `400`, and an upload over 1 MB gets `413`. These routes set no per-route rate limit; the global limiter still applies.
+
+```bash
+# Desktop: create the session, then poll it
+curl -X POST http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"jobId":"<signing-job-id>"}'
+
+curl "http://localhost:1349/api/v1/tools/pdf/sign-pdf/handoff/<sessionId>?jobId=<signing-job-id>" \
+  -H "Authorization: Bearer <token>"
+
+# Phone: upload the captured signature to the public link
+curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
+  -F "file=@signature.png"
+```
 
 ## File Library {#file-library}
 
@@ -559,6 +618,7 @@ Persistent file storage with version history.
 | `GET` | `/api/v1/files/:id/thumbnail` | Get 300px JPEG thumbnail |
 | `DELETE` | `/api/v1/files` | Bulk delete files and their version chains (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/files/download` | Download several files as one ZIP (body: `{ ids: [...] }`) |
+| `POST` | `/api/v1/files/restore` | Restore deleted files and their version chains within one hour of deletion (body: `{ ids: [...] }`) |
 | `POST` | `/api/v1/fetch-urls` | Fetch remote URLs into the workspace for URL-based imports |
 | `POST` | `/api/v1/preview` | Generate a browser-compatible WebP preview (for HEIC/HEIF/RAW formats) |
 | `GET` | `/api/v1/files/:id/preview` | Stream a cached or generated browser-compatible preview for a saved PDF, office document, video, or audio file |
@@ -566,6 +626,25 @@ Persistent file storage with version history.
 | `GET` | `/api/v1/download/:jobId/:filename` | Download a processed file from a workspace |
 
 To auto-save a tool result to the library, include `fileId` as a multipart form field referencing an existing library file. The processed result will be saved as a new version.
+
+## Result Sharing {#result-sharing}
+
+A finished tool result can be shared with a public link. The link opens the `/s/<token>` page, which has no app shell and needs no account: the token in the URL is the only credential. Tokens are 43-character base64url values, returned once at creation and stored as SHA-256 digests, so a database read cannot replay a link.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `POST` | `/api/v1/result-shares` | Auth | Create a link for one finished output the caller owns. Body `{jobId,filename,expiresIn,password?}`; `201` returns `{id,token,path,expiresAt,passwordProtected,clamped}` |
+| `DELETE` | `/api/v1/result-shares/:id` | Auth | Revoke a link. A revoked link stops resolving immediately |
+| `GET` | `/api/v1/shares/:token` | Public | Resolve metadata, or `{requiresPassword,expiresAt}` until the link is unlocked |
+| `POST` | `/api/v1/shares/:token/unlock` | Public | Check the password and set an hourly browser grant |
+| `GET` | `/api/v1/shares/:token/content` | Public | Stream bytes for the preview. Raster images inline, other types forced to an attachment |
+| `GET` | `/api/v1/shares/:token/download` | Public | Stream bytes as an attachment |
+
+`expiresIn` is `1h`, `24h`, or `7d`. The expiry never outlives the result's retention deadline, and `clamped: true` says the deadline shortened it. The optional password is 4 to 128 characters. Five wrong attempts lock the link for fifteen minutes and answer `429` with `Retry-After`; a correct password sets an hourly grant capped by the link expiry.
+
+Create responds with `404` when the job, output, or remaining retention is gone, and `403` when sharing is disabled. That happens on an instance whose every visitor is the same restricted anonymous user (#778), and on optional-auth instances until someone signs in (#132). Unknown, revoked, expired, and swept links all respond with `404`, never a different status that would confirm a token existed. A password-protected link responds with `401` from the content and download routes until `unlock` succeeds. `unlock` responds with `401` for a wrong password, `400` for a malformed body, and `404` for a dead link. Revoke responds with `404` for a missing or foreign link.
+
+The metadata, content, and download routes send `Cache-Control: private, no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, and `X-Robots-Tag: noindex, nofollow`. The `/s/<token>` page also sets `robots` and `referrer` meta tags. No per-route rate limit is set, so the global limiter applies.
 
 ## API Key Management {#api-key-management}
 
@@ -604,6 +683,19 @@ Per-user preferences are separate from instance settings. Any authenticated user
 |--------|------|-------------|
 | `GET` | `/api/v1/preferences` | Get the current user's preferences as `{ "preferences": { ... } }` |
 | `PUT` | `/api/v1/preferences` | Upsert one or more preference keys for the current user |
+
+## Saved Tool Presets {#saved-tool-presets}
+
+A preset is one named settings object for one tool, scoped like the file library: users see and change their own rows, and `files:all` reaches every owner. A tool page saves the settings it has and loads them back into the same form, so `settings` is the same JSON object the tool request accepts. It is limited to 16 KB.
+
+| Method | Path | Access | Description |
+|--------|------|--------|-------------|
+| `GET` | `/api/v1/tool-presets?toolId=<id>` | Auth | List the caller's presets for one tool, newest first |
+| `POST` | `/api/v1/tool-presets` | Auth | Save `{toolId,name,settings}` and return `{preset}` with `201` |
+| `PATCH` | `/api/v1/tool-presets/:id` | Auth | Rename the preset, replace its settings, or both |
+| `DELETE` | `/api/v1/tool-presets/:id` | Auth | Delete a preset and return `{ok:true}` |
+
+Names are unique per user and tool; a duplicate answers `409` with `CONFLICT`. A missing, foreign, or already deleted preset answers `404` with `NOT_FOUND`, never `403`. Validation rejects an unknown tool ID, a blank or over-80-character name, and a non-object or over-16 KB settings payload with `400` and `VALIDATION_ERROR`. These routes use the global limiter and set no per-route limit.
 
 ## Roles {#roles}
 
@@ -671,7 +763,7 @@ curl -X POST http://localhost:1349/api/v1/admin/features/import \
   -F "archive=@ocr-linux-amd64-cpu-py312.tar.gz"
 ```
 
-Use the `linux-arm64-cpu-py311` archive on arm64. A signed artifact for another target is rejected rather than installed.
+Use the `linux-arm64-cpu-py312` archive on arm64. A signed artifact for another target is rejected rather than installed.
 
 ## Admin Operations {#admin-operations}
 
@@ -770,5 +862,6 @@ All errors return JSON:
 | 413 | File too large (see `MAX_UPLOAD_SIZE_MB`) |
 | 422 | Processing failed after validation |
 | 429 | Rate limited (see `RATE_LIMIT_PER_MIN`) |
-| 501 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
+| 409 | Required AI feature bundle is not installed (`FEATURE_NOT_INSTALLED`) |
 | 500 | Internal server error |
+| 503 | The server cannot store the upload or result, or cannot run the engine it needs. `code` names which: a storage fault (`workspace-cap`, `disk-free-floor`, `storage-full`, `storage-not-writable`, `storage-write-failed`, or `storage-unavailable`) or `ENGINE_UNAVAILABLE`. Retry after a short wait. A storage fault clears when space is freed or the storage service recovers; `ENGINE_UNAVAILABLE` clears when an administrator repairs or reinstalls the engine. |

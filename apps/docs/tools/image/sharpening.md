@@ -23,7 +23,7 @@ Accepts multipart form data with an image file and a JSON `settings` field.
 | x1 | number | No | `2.0` | Adaptive: flat/jagged threshold (0 to 10) |
 | y2 | number | No | `12` | Adaptive: maximum flat sharpening (0 to 50) |
 | y3 | number | No | `20` | Adaptive: maximum jagged sharpening (0 to 50) |
-| amount | number | No | `100` | Unsharp mask: sharpening amount (0 to 1000) |
+| amount | number | No | `100` | Unsharp mask: sharpening amount (0 to 100000000) |
 | radius | number | No | `1.0` | Unsharp mask: blur radius in pixels (0.1 to 5) |
 | threshold | number | No | `0` | Unsharp mask: minimum brightness difference to sharpen (0 to 255) |
 | strength | number | No | `50` | High-pass: filter strength (0 to 100) |

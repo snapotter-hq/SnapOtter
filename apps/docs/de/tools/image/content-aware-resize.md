@@ -1,8 +1,9 @@
 ---
 description: "Seam-Carving-Skalierung, die Pixel entlang wenig wichtiger Pfade hinzufügt oder entfernt, um Schlüsselinhalte und Gesichter zu bewahren."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 98f7aedd761d
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: ff4fdf0f47b2
+i18n_hash_version: 2
 ---
 
 # Inhaltsbasierte Skalierung {#content-aware-resize}
@@ -15,7 +16,7 @@ Seam-Carving-Skalierung, die Pixel entlang der Pfade mit der geringsten visuelle
 
 **Verarbeitung:** Asynchron (gibt 202 zurück, Status über SSE per `/api/v1/jobs/{jobId}/progress` abfragen)
 
-**Modell-Bundle:** Für den Grundbetrieb keines erforderlich. Der Gesichtsschutz verwendet, sofern aktiviert, das Bundle `face-detection` (200-300 MB).
+**Modell-Bundle:** Für den Grundbetrieb keines erforderlich. Der Gesichtsschutz verwendet, sofern aktiviert, das Bundle `face-detection` (30-60 MB).
 
 ## Parameter {#parameters}
 

@@ -1,8 +1,8 @@
 ---
 description: "Gestisci utenti, ruoli integrati e personalizzati, permessi, chiavi API, team, sessioni e il log di audit in SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 914aa0bc6276
+i18n_output_hash: 84b1d9cbe818
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Al primo avvio SnapOtter crea un account amministratore predefinito. Le credenzi
 
 L'amministratore predefinito è tenuto a cambiare la propria password al primo accesso.
 
+### Regole per le password {#password-rules}
+
+Una nuova installazione accetta qualsiasi password non vuota, fino a 1024 caratteri. Un amministratore può aggiungere regole in Impostazioni > Sicurezza: una lunghezza minima e se una password richieda una lettera maiuscola, una minuscola, una cifra o un carattere speciale. Le regole si applicano ogni volta che una password locale viene impostata o modificata.
+
+Le installazioni che avevano già utenti prima della 2.4.0 mantengono le regole che applicavano (almeno 8 caratteri, con una lettera maiuscola, una minuscola e una cifra), e qualsiasi regola salvata da un amministratore resta invariata.
+
 ### Provider di autenticazione {#authentication-providers}
 
 Gli utenti possono autenticarsi tramite diversi metodi:
@@ -42,10 +48,10 @@ Gli utenti possono autenticarsi tramite diversi metodi:
 
 ### Disabilitare l'autenticazione {#disabling-authentication}
 
-Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità viene usato un utente anonimo sintetico con ruolo `admin` per tutte le richieste. Non è richiesto alcun accesso.
+Imposta `AUTH_ENABLED=false` per disabilitare completamente l'autenticazione. In questa modalità ogni richiesta viene eseguita come utente anonimo sintetico il cui ruolo proviene da `ANONYMOUS_ROLE` (predefinito `admin`). Un'istanza senza login è un unico utente condiviso, quindi non c'è modo di distinguere i visitatori. Per un'istanza pubblica usa un ruolo limitato come `user`: i visitatori possono eseguire i tool e seguire la propria esecuzione nella scheda corrente, ma la libreria di file condivisa, le pipeline salvate, le pianificazioni, le chiavi API, la cronologia dei job e l'annullamento dei job vengono trattenuti, e le impostazioni dell'istanza seguono i permessi del ruolo. Chi ha bisogno di pipeline salvate, pianificazioni, chiavi API, cronologia dei job o annullamento dei job dovrebbe abilitare l'autenticazione. In entrambi i casi non è richiesto alcun login.
 
 ::: warning 
-Disabilitare l'autenticazione concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo in ambienti fidati.
+Lasciare `ANONYMOUS_ROLE` su `admin` concede pieno accesso da amministratore a chiunque possa raggiungere l'istanza. Usalo solo su una rete attendibile. Un ruolo limitato condivide comunque una sola identità, quindi non può distinguere i visitatori; per questo quelle superfici restano disattivate.
 :::
 
 ## Ruoli integrati {#built-in-roles}
@@ -254,7 +260,7 @@ Imposta [`AUDIT_RETENTION_DAYS`](/it/guide/configuration#env-audit-retention-day
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Ruoli |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | Chiavi API |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Impostazioni |
-| `FILE_UPLOADED`, `FILE_DELETED` | File |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | File |
 | `TOOL_EXECUTED` | Strumenti (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

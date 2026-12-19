@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 994209b7b314
+i18n_output_hash: 44f2127676ea
 i18n_hash_version: 2
 ---
 # Nâng cấp từ 1.x lên 2.0 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 Nó in ra số dòng theo từng bảng, số tệp thư viện đã lưu tìm thấy trên đĩa, và mọi trạng thái job sẽ được chuẩn hóa. Không cần Postgres đang chạy.
+
+Nó cũng báo cáo mọi danh tính SSO được nhiều người dùng chia sẻ: hàng nào giữ danh tính đó và những người dùng nào được nhập mà không có nó. Kiểm tra này chỉ bao gồm các bản trùng trong tệp 1.x. Danh tính mà cơ sở dữ liệu 2.0 đã có sẽ được báo cáo sau khi quá trình nhập chạy, vì vậy hãy xem nhật ký nhập ngay cả khi lần chạy thử trông sạch.
 
 ## Những gì được chuyển sang và những gì không {#what-carries-over-and-what-does-not}
 

@@ -1,8 +1,12 @@
-import { statSync } from "node:fs";
+import { mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { FastifyBaseLogger } from "fastify";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  assembleSearchablePdf: vi.fn(),
   cancelSingleJobGuarded: vi.fn(),
   deleteObject: vi.fn(),
   enqueueToolJob: vi.fn(),
@@ -15,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   prepare: vi.fn(),
   receiveUpload: vi.fn(),
   requestCancel: vi.fn(),
+  validateStagedOcrImage: vi.fn(),
   waitForJob: vi.fn(),
 }));
 
@@ -50,6 +55,14 @@ vi.mock("../../../apps/api/src/lib/object-storage.js", () => ({
   deleteObject: mocks.deleteObject,
 }));
 
+vi.mock("../../../apps/api/src/lib/ocr-ingress-validation.js", () => ({
+  validateStagedOcrImage: mocks.validateStagedOcrImage,
+}));
+
+vi.mock("../../../apps/api/src/lib/ocr-searchable-pdf.js", () => ({
+  assembleSearchablePdf: mocks.assembleSearchablePdf,
+}));
+
 vi.mock("../../../apps/api/src/lib/upload-cleanup.js", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("../../../apps/api/src/lib/upload-cleanup.js")>();
@@ -71,6 +84,7 @@ vi.mock("../../../apps/api/src/permissions.js", () => ({
   requireToolAccess: vi.fn(async () => ({ id: "user-1" })),
 }));
 
+import { resetRemoteAiStateForTests } from "@snapotter/ai";
 import { env } from "../../../apps/api/src/config.js";
 import { runAiPathToolJob, runAiToolJob } from "../../../apps/api/src/jobs/ai-handlers.js";
 import {
@@ -85,6 +99,18 @@ import "../../../apps/api/src/routes/tools/ocr-pdf.js";
 
 const INPUT = Buffer.from("uploaded");
 const NORMALIZED = Buffer.from("normalized");
+
+const scratchDirs: string[] = [];
+
+function scratch(): string {
+  const dir = mkdtempSync(join(tmpdir(), "ocr-pdf-worker-"));
+  scratchDirs.push(dir);
+  return dir;
+}
+
+afterEach(() => {
+  for (const dir of scratchDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 
 function job(): ToolJobData {
   return {
@@ -105,6 +131,8 @@ beforeEach(() => {
     available: true,
     qualities: ["balanced", "best"],
     providers: ["CPUExecutionProvider"],
+    installedLanguages: [],
+    searchablePdf: true,
   });
   mocks.getAuthUser.mockReturnValue({ id: "user-1" });
   mocks.cancelSingleJobGuarded.mockResolvedValue(undefined);
@@ -113,6 +141,7 @@ beforeEach(() => {
   mocks.hasPersistedJobRow.mockResolvedValue(false);
   mocks.insertToolJobAlias.mockResolvedValue(true);
   mocks.requestCancel.mockResolvedValue(true);
+  mocks.validateStagedOcrImage.mockResolvedValue(null);
   mocks.waitForJob.mockResolvedValue(null);
   mocks.receiveUpload.mockResolvedValue({
     key: "uploads/ocr-job/scan.png",
@@ -381,8 +410,9 @@ describe("OCR route enqueue safety", () => {
       },
     };
 
+    let enqueueErr: unknown;
     try {
-      await expect(routeHandler?.(request, reply)).resolves.toBeDefined();
+      enqueueErr = await routeHandler?.(request, reply).catch((e: unknown) => e);
     } finally {
       env.MAX_UPLOAD_SIZE_MB = originalLimit;
     }
@@ -393,8 +423,8 @@ describe("OCR route enqueue safety", () => {
     });
     expect(mocks.hasPersistedJobRow).toHaveBeenCalledWith(enqueuedJobId, request.log);
     expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-job/scan.png");
-    expect(reply.statusCode).toBe(503);
-    expect(reply.payload).toMatchObject({ error: "Failed to queue OCR" });
+    expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
+    expect(reply.payload).toBeUndefined();
   });
 
   it("rethrows a 429 quota rejection from enqueueToolJob after deleting the upload when no jobs row was persisted (#2616)", async () => {
@@ -490,12 +520,11 @@ describe("OCR route enqueue safety", () => {
       },
     };
 
-    await expect(routeHandler?.(request, reply)).resolves.toBeDefined();
+    const enqueueErr = await routeHandler?.(request, reply).catch((e: unknown) => e);
     const enqueuedJobId = mocks.enqueueToolJob.mock.calls[0]?.[0]?.jobId as string;
     expect(mocks.hasPersistedJobRow).toHaveBeenCalledWith(enqueuedJobId, request.log);
     expect(mocks.deleteObject).not.toHaveBeenCalled();
-    expect(reply.statusCode).toBe(503);
-    expect(reply.payload).toMatchObject({ error: "Failed to queue OCR" });
+    expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
   });
 
   it("keeps the uploaded image when the client disconnected during enqueue after the durable jobs row was committed (#2616)", async () => {
@@ -968,7 +997,7 @@ describe("OCR route enqueue safety", () => {
             providers: [],
           });
         },
-        501,
+        409,
         { error: "Feature not installed" },
       ],
       [
@@ -981,7 +1010,7 @@ describe("OCR route enqueue safety", () => {
           mocks.enqueueToolJob.mockRejectedValueOnce(new Error("Redis unavailable"));
         },
         503,
-        { error: "Failed to queue OCR" },
+        { code: "OCR_QUEUE_FAILED" },
       ],
     ])(
       "logs a warning with { err, jobId, key } and keeps the primary %s response when deleteObject rejects",
@@ -1016,10 +1045,19 @@ describe("OCR route enqueue safety", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
-        expect(reply.payload).toMatchObject(expectedPayload);
+        // The enqueue failure is thrown to the global handler; the rest reply.
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({
+            statusCode: expectedStatus,
+            ...expectedPayload,
+          });
+          expect(reply.payload).toBeUndefined();
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+          expect(reply.payload).toMatchObject(expectedPayload);
+        }
         expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-job/scan.png");
         expect(warn).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledWith(
@@ -1090,7 +1128,7 @@ describe("OCR route enqueue safety", () => {
             providers: [],
           });
         },
-        501,
+        409,
       ],
       [
         "enqueue failure without persisted jobs row",
@@ -1134,9 +1172,17 @@ describe("OCR route enqueue safety", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
+        // The enqueue failure is thrown to the global handler; the rest reply.
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({
+            statusCode: expectedStatus,
+            code: "OCR_QUEUE_FAILED",
+          });
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+        }
         expect(mocks.insertToolJobAlias).toHaveBeenCalledTimes(1);
         const stampedJobId = mocks.insertToolJobAlias.mock.calls[0][0].jobId as string;
         expect(mocks.cancelSingleJobGuarded).toHaveBeenCalledWith({
@@ -1211,8 +1257,8 @@ describe("OCR route enqueue safety", () => {
           return payload;
         },
       };
-      await routeHandler?.(req2, reply2);
-      expect(reply2.statusCode).toBe(503);
+      const enqueueErr = await routeHandler?.(req2, reply2).catch((e: unknown) => e);
+      expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
       expect(mocks.cancelSingleJobGuarded).not.toHaveBeenCalled();
     });
 
@@ -1313,10 +1359,12 @@ describe("OCR AI job handler resource controls", () => {
 
   it("normalizes inside the worker with the OCR pixel cap and job signal", async () => {
     const controller = new AbortController();
+    const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
     const ctx: ToolProcessCtx = {
       scratchDir: "/tmp/ocr-job",
       signal: controller.signal,
       report: vi.fn(),
+      log,
     };
     mocks.extractText.mockImplementationOnce(async (_input, _scratch, _options, report) => {
       report(0, "starting");
@@ -1341,6 +1389,8 @@ describe("OCR AI job handler resource controls", () => {
       maxDimension: 40_000,
       maxPixels: 40_000_000,
       signal: controller.signal,
+      // worker image prep warn must join to the BullMQ job (#1621)
+      log,
     });
     expect(mocks.extractText).toHaveBeenCalledWith(
       NORMALIZED,
@@ -1452,6 +1502,231 @@ describe("OCR PDF worker: the job deadline follows the runtime budget", () => {
       expect.any(Function),
     );
   });
+
+  it("passes the configured MAX_OCR_PDF_PAGES cap to extractPdfText", async () => {
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "ok",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      degraded: false,
+      warnings: [],
+    });
+    const originalCap = env.MAX_OCR_PDF_PAGES;
+    env.MAX_OCR_PDF_PAGES = 7;
+    try {
+      const data = {
+        ...job(),
+        toolId: "ocr-pdf",
+        filename: "test-3page.pdf",
+        settings: { quality: "fast", language: "en" },
+      };
+      const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+      await runAiPathToolJob(
+        data,
+        { path: pdf, size: statSync(pdf).size },
+        {
+          scratchDir: "/tmp/ocr-job",
+          signal: new AbortController().signal,
+          report: vi.fn(),
+          extendDeadline: vi.fn(),
+        },
+      );
+
+      expect(mocks.extractPdfText).toHaveBeenCalledWith(
+        pdf,
+        expect.objectContaining({ maxPages: 7 }),
+        expect.any(Function),
+      );
+    } finally {
+      env.MAX_OCR_PDF_PAGES = originalCap;
+    }
+  });
+});
+
+// The searchable-PDF mode reuses Fast OCR's per-page rasters and adds an
+// invisible text layer; the worker stitches those page PDFs into one artifact.
+describe("OCR PDF worker: searchable PDF output", () => {
+  const capCtx = (scratchDir: string) => ({
+    scratchDir,
+    signal: new AbortController().signal,
+    report: vi.fn(),
+    extendDeadline: vi.fn(),
+  });
+
+  it("stitches the per-page PDFs into one searchable artifact", async () => {
+    const scratchDir = scratch();
+    const pages = [
+      { page: 1, path: join(scratchDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(scratchDir, "ocr-page-2.pdf") },
+    ];
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 2,
+      pdfPages: pages,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    mocks.assembleSearchablePdf.mockImplementationOnce(async (_pages, outPath) => {
+      writeFileSync(outPath, "%PDF-1.4 searchable");
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "fast", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.pdf",
+      contentType: "application/pdf",
+      resultPayload: { outputFormat: "pdf", pages: 2 },
+    });
+    expect(result.buffer.toString()).toBe("%PDF-1.4 searchable");
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({ outputFormat: "pdf", pdfOutputDir: scratchDir, quality: "fast" }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).toHaveBeenCalledWith(
+      pages,
+      join(scratchDir, "ocr-searchable.pdf"),
+      { signal: expect.anything() },
+    );
+  });
+
+  it("keeps the plain-text default and never assembles a PDF", async () => {
+    const scratchDir = scratch();
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "fast", language: "en" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.txt",
+      contentType: "text/plain",
+      resultPayload: { outputFormat: "text" },
+    });
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({ outputFormat: "text", pdfOutputDir: undefined }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).not.toHaveBeenCalled();
+  });
+
+  it("runs the accurate tier and stitches its page PDFs", async () => {
+    const scratchDir = scratch();
+    const pages = [
+      { page: 1, path: join(scratchDir, "ocr-page-1.pdf") },
+      { page: 2, path: join(scratchDir, "ocr-page-2.pdf") },
+    ];
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "--- Page 1 ---\n\nok",
+      pages: 2,
+      pdfPages: pages,
+      engine: "rapidocr-onnx",
+      requestedQuality: "balanced",
+      actualQuality: "balanced",
+      device: "cpu",
+      degraded: false,
+      warnings: [],
+    });
+    mocks.assembleSearchablePdf.mockImplementationOnce(async (_pages, outPath) => {
+      writeFileSync(outPath, "%PDF-1.4 accurate");
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "balanced", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    const result = await runAiPathToolJob(
+      data,
+      { path: pdf, size: statSync(pdf).size },
+      capCtx(scratchDir),
+    );
+
+    expect(result).toMatchObject({
+      filename: "test-3page_ocr.pdf",
+      contentType: "application/pdf",
+      resultPayload: { outputFormat: "pdf", pages: 2, actualQuality: "balanced" },
+    });
+    expect(mocks.extractPdfText).toHaveBeenCalledWith(
+      pdf,
+      expect.objectContaining({
+        outputFormat: "pdf",
+        pdfOutputDir: scratchDir,
+        quality: "balanced",
+      }),
+      expect.any(Function),
+    );
+    expect(mocks.assembleSearchablePdf).toHaveBeenCalledWith(
+      pages,
+      join(scratchDir, "ocr-searchable.pdf"),
+      { signal: expect.anything() },
+    );
+  });
+
+  it("refuses an accurate searchable PDF when the installed pack predates the text layer", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: true,
+      qualities: ["balanced", "best"],
+      providers: ["CPUExecutionProvider"],
+      installedLanguages: [],
+      searchablePdf: false,
+    });
+    const data = {
+      ...job(),
+      toolId: "ocr-pdf",
+      filename: "test-3page.pdf",
+      settings: { quality: "balanced", language: "en", outputFormat: "pdf" },
+    };
+    const pdf = join(__dirname, "../../fixtures/document/valid/test-3page.pdf");
+
+    await expect(
+      runAiPathToolJob(data, { path: pdf, size: statSync(pdf).size }, capCtx(scratch())),
+    ).rejects.toMatchObject({
+      statusCode: 400,
+      code: "FEATURE_INCOMPATIBLE",
+      message: expect.stringContaining("Update it in Settings > AI Features"),
+    });
+    expect(mocks.extractPdfText).not.toHaveBeenCalled();
+  });
 });
 
 // The accurate OCR runtime can disappear between the upload (which checked it)
@@ -1468,26 +1743,28 @@ describe("OCR worker: the runtime vanished after the upload", () => {
   beforeEach(() => {
     mocks.getOcrRuntimeCapability.mockReturnValue({
       available: false,
+      status: "missing",
+      reason: "descriptor-missing",
       qualities: [],
       providers: [],
     });
   });
 
-  it("answers an image OCR for an accurate tier as ENGINE_UNAVAILABLE (503)", async () => {
+  it("answers an image OCR for an accurate tier as OCR_RUNTIME_UNAVAILABLE (503)", async () => {
     const data = job();
     data.settings = { quality: "best", language: "en" };
 
     await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject({
       name: "InputValidationError",
       statusCode: 503,
-      code: "ENGINE_UNAVAILABLE",
-      message: "OCR best runtime is no longer available",
-      details: "Repair or reinstall OCR in Settings > AI Features, then run it again.",
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR best runtime is unavailable (descriptor-missing)",
+      details: "Install the Accurate OCR pack in Settings > AI Features, then run it again.",
     });
     expect(mocks.extractText).not.toHaveBeenCalled();
   });
 
-  it("answers a PDF OCR for an accurate tier as ENGINE_UNAVAILABLE (503)", async () => {
+  it("answers a PDF OCR for an accurate tier as OCR_RUNTIME_UNAVAILABLE (503)", async () => {
     const data = { ...job(), toolId: "ocr-pdf", settings: { quality: "balanced", language: "en" } };
 
     await expect(
@@ -1495,10 +1772,29 @@ describe("OCR worker: the runtime vanished after the upload", () => {
     ).rejects.toMatchObject({
       name: "InputValidationError",
       statusCode: 503,
-      code: "ENGINE_UNAVAILABLE",
-      message: "OCR balanced runtime is no longer available",
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR balanced runtime is unavailable (descriptor-missing)",
     });
     expect(mocks.extractPdfText).not.toHaveBeenCalled();
+  });
+
+  it("keeps the artifact mismatch reason after a container upgrade", async () => {
+    mocks.getOcrRuntimeCapability.mockReturnValue({
+      available: false,
+      status: "incompatible",
+      reason: "artifact-incompatible",
+      qualities: [],
+      providers: [],
+    });
+    const data = job();
+    data.settings = { quality: "best", language: "en" };
+
+    await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject({
+      code: "OCR_RUNTIME_UNAVAILABLE",
+      message: "OCR best runtime is unavailable (artifact-incompatible)",
+      details:
+        "Update the Accurate OCR pack in Settings > AI Features so it matches this server version, then run it again.",
+    });
   });
 
   it("keeps the Fast tier running, it needs no accurate runtime", async () => {
@@ -1515,6 +1811,59 @@ describe("OCR worker: the runtime vanished after the upload", () => {
 
     await expect(runAiToolJob(job(), INPUT, ctx())).resolves.toMatchObject({
       filename: "scan_ocr.txt",
+    });
+  });
+
+  describe("with a remote AI worker that stopped answering (#6425)", () => {
+    /** A loopback port nothing listens on, so the probe is refused at once. */
+    async function closedPort(): Promise<number> {
+      const server = createServer();
+      await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+      const address = server.address();
+      const port = typeof address === "object" && address ? address.port : 0;
+      await new Promise<void>((done) => server.close(() => done()));
+      return port;
+    }
+
+    beforeEach(async () => {
+      resetRemoteAiStateForTests();
+      vi.stubEnv("AI_REMOTE_URL", `http://127.0.0.1:${await closedPort()}`);
+      vi.stubEnv("AI_REMOTE_CONNECT_TIMEOUT_MS", "2000");
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      resetRemoteAiStateForTests();
+    });
+
+    const outage = {
+      name: "InputValidationError",
+      statusCode: 503,
+      code: "ai-remote-unreachable",
+      message: "Remote AI worker is unreachable, and Accurate OCR is not installed locally.",
+      details:
+        "The remote AI worker is unreachable and Accurate OCR is not installed on this server. Check the worker, AI_REMOTE_URL and AI_REMOTE_TOKEN, then run it again.",
+    };
+
+    it("answers an image OCR with the worker outage, not a missing pack", async () => {
+      const data = job();
+      data.settings = { quality: "best", language: "en" };
+
+      await expect(runAiToolJob(data, INPUT, ctx())).rejects.toMatchObject(outage);
+      expect(mocks.extractText).not.toHaveBeenCalled();
+    });
+
+    it("answers a PDF OCR with the worker outage, not a missing pack", async () => {
+      const data = {
+        ...job(),
+        toolId: "ocr-pdf",
+        settings: { quality: "balanced", language: "en" },
+      };
+
+      await expect(
+        runAiPathToolJob(data, { path: "/tmp/in.pdf", size: 10 }, ctx()),
+      ).rejects.toMatchObject(outage);
+      expect(mocks.extractPdfText).not.toHaveBeenCalled();
     });
   });
 });

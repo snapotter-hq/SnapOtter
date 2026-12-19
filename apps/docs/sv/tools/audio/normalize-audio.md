@@ -1,13 +1,13 @@
 ---
-description: "Jämna ut ljudstyrkan till nivåer enligt sändningsstandard (EBU R128)."
-i18n_source_hash: 794d8cfa5ad8
+description: "Jämna ut ljudstyrkan till -16 LUFS för streaming och poddar (ljudstyrkemätning enligt EBU R128)."
+i18n_source_hash: a0f66bd9bdbe
 i18n_provenance: human
-i18n_output_hash: feecc7e633fa
+i18n_output_hash: 8c1ff0e10224
 ---
 
 # Normalize Audio {#normalize-audio}
 
-Jämna ut ljudstyrkan till nivåer enligt sändningsstandard med EBU R128-normalisering (-16 LUFS).
+Jämna ut ljudstyrkan till -16 LUFS med EBU R128-normalisering, ett mål för streaming och poddar.
 
 ## API-slutpunkt {#api-endpoint}
 
@@ -17,7 +17,7 @@ Accepterar multipart-formulärdata med en ljudfil och ett JSON `settings`-fält.
 
 ## Parametrar {#parameters}
 
-Detta verktyg har inga konfigurerbara parametrar. Det tillämpar EBU R128-ljudstyrkenormalisering automatiskt.
+Detta verktyg har inga konfigurerbara parametrar. Det tillämpar EBU R128-ljudstyrkenormalisering på -16 LUFS automatiskt.
 
 ## Exempelförfrågan {#example-request}
 
@@ -40,7 +40,7 @@ curl -X POST http://localhost:1349/api/v1/tools/audio/normalize-audio \
 
 ## Anteckningar {#notes}
 
-- Använder ljudstyrkestandarden EBU R128, med målet -16 LUFS.
-- Idealisk för poddar, ljudböcker och sändningsinnehåll där konsekvent ljudstyrka är viktig.
+- Använder ljudstyrkemätning enligt EBU R128, med målet -16 LUFS för streaming och poddar.
+- Idealisk för poddar, ljudböcker och annat streaminginnehåll där konsekvent ljudstyrka är viktig.
 - Källans samplingsfrekvens bevaras i utdata.
 - Utdata behåller vanligtvis inmatningens container. AAC-inmatning skrivs som M4A, och inmatningar som endast kan avkodas och inte stöds faller tillbaka till MP3.

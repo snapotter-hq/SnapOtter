@@ -1098,6 +1098,87 @@ describe("OIDC callback claim handling and resolver outcomes", () => {
     },
   );
 
+  // OIDC_RP_LOGOUT and OIDC_POST_LOGOUT_URL are separate on purpose: an admin
+  // can change where logout lands without changing whether the IdP session
+  // survives. Every combination still destroys the local session and clears
+  // the cookie, which is the security boundary (#1057).
+  describe("admin-controlled logout behavior (#1057)", () => {
+    const origRpLogout = env.OIDC_RP_LOGOUT;
+    const origPostLogoutUrl = env.OIDC_POST_LOGOUT_URL;
+
+    afterEach(() => {
+      env.OIDC_RP_LOGOUT = origRpLogout;
+      env.OIDC_POST_LOGOUT_URL = origPostLogoutUrl;
+    });
+
+    it.each([
+      [true, "", "the default login page"],
+      [true, "https://photos.example.com/signed-out", "a configured URL"],
+      [false, "", "the default login page"],
+      [false, "https://photos.example.com/signed-out", "a configured URL"],
+    ])("with OIDC_RP_LOGOUT=%s and %s, logs out locally", async (rpLogout, postLogoutUrl) => {
+      const sessionToken = await oidcSessionWithWarmCache();
+      env.OIDC_RP_LOGOUT = rpLogout;
+      env.OIDC_POST_LOGOUT_URL = postLogoutUrl;
+      // Wrap the real function so a skipped IdP logout is proved by the
+      // call count, not merely inferred from the response shape.
+      const spy = vi.spyOn(oidcModule, "getOidcEndSessionEndpoint");
+      try {
+        const res = await logoutWithSession(sessionToken);
+        expect(res.statusCode).toBe(200);
+        const body = res.json() as { ok: boolean; logoutUrl?: string };
+
+        expect(body.ok).toBe(true);
+        if (rpLogout) {
+          expect(spy).toHaveBeenCalledTimes(1);
+          const logoutUrl = new URL(body.logoutUrl ?? "");
+          expect(`${logoutUrl.origin}${logoutUrl.pathname}`).toBe(
+            `http://localhost:${mockPort}/logout`,
+          );
+          expect(logoutUrl.searchParams.get("id_token_hint")).toBe("fake-id-token");
+          expect(logoutUrl.searchParams.get("post_logout_redirect_uri")).toBe(
+            postLogoutUrl || "http://localhost:9999/login",
+          );
+          expect(reportErrorSpy).not.toHaveBeenCalled();
+        } else {
+          // Keeping the IdP session alive must not consult the provider, so
+          // a broken or slow IdP cannot delay or break the local logout.
+          expect(spy).not.toHaveBeenCalled();
+          expect(body).not.toHaveProperty("logoutUrl");
+          expect(reportErrorSpy).not.toHaveBeenCalled();
+        }
+
+        await expectSessionGone(sessionToken);
+        expect(res.cookies.find((c) => c.name === "snapotter-session")).toMatchObject({
+          path: "/",
+          value: "",
+        });
+      } finally {
+        spy.mockRestore();
+      }
+    });
+
+    it("skips IdP discovery entirely when OIDC_RP_LOGOUT is false (#1057)", async () => {
+      const sessionToken = await oidcSessionWithWarmCache();
+      oidcModule.resetOidcDiscoveryCacheForTests();
+      env.OIDC_RP_LOGOUT = false;
+      env.OIDC_ISSUER_URL = `http://localhost:${mockPort}/hang`;
+      const before = discoveryRequests;
+      try {
+        const started = Date.now();
+        const res = await logoutWithSession(sessionToken);
+
+        expect(Date.now() - started).toBeLessThan(2_000);
+        expect(discoveryRequests).toBe(before);
+        expect(hungResponses).toHaveLength(0);
+        await expectLoggedOutLocally(res, sessionToken);
+        expect(reportErrorSpy).not.toHaveBeenCalled();
+      } finally {
+        env.OIDC_ISSUER_URL = `http://localhost:${mockPort}`;
+      }
+    });
+  });
+
   // Only an ID-token session with OIDC on needs the IdP. Any other logout on a
   // cold cache must not wait on discovery, even with the IdP hanging.
   it("never runs discovery on a cold cache for a logout that has no IdP session to end (#1787)", async () => {
@@ -1496,9 +1577,8 @@ describe("OIDC callback claim handling and resolver outcomes", () => {
       );
     expect(auditRows).toHaveLength(0);
     // The callback's own catch must not report it as username contention; the
-    // 500 is the global error handler's to report. buildTestApp() doesn't
-    // install that handler yet (#1243), so this only rules out the callback's
-    // report and holds whether or not the handler is there.
+    // 500 is the global error handler's to report, without the callback's
+    // subsystem tag.
     expect(reportErrorSpy).not.toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ subsystem: "external-auth" }),

@@ -254,7 +254,7 @@ describe("PostHog proxy upstream failure observability (#788)", () => {
       body: JSON.stringify({ api_key: "phc_test", event: "$pageview" }),
     });
     expect(res.status).toBeGreaterThanOrEqual(500);
-    expect(await res.json()).toEqual({ error: "posthog_upstream_unreachable" });
+    expect(await res.json()).toMatchObject({ error: "posthog_upstream_unreachable" });
     expect(await readCount()).toBeGreaterThan(before);
   });
 });
@@ -264,8 +264,8 @@ describe("PostHog proxy registration", () => {
     // The production app's setErrorHandler treats every >=500 Error as a bug:
     // an error-level log line per event plus a Sentry report. A PostHog outage
     // must not storm that pipeline, so onError replies with a plain terminal
-    // payload instead of reply.send(error). buildTestApp installs no error
-    // handler, so this guard registers one explicitly and proves it never runs.
+    // payload instead of reply.send(error). This bare app installs no error
+    // handler of its own, plus an explicit one to prove the global one never runs.
     const envKeys = ["ANALYTICS_BAKED_OVERRIDE", "SNAPOTTER_POSTHOG_UPSTREAM"] as const;
     const savedEnv: Record<string, string | undefined> = {};
     for (const k of envKeys) savedEnv[k] = process.env[k];

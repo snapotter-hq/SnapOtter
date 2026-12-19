@@ -1,8 +1,9 @@
 ---
 description: "重要度の低い経路に沿ってピクセルを追加または削除するシーム彫刻リサイズで、重要なコンテンツと顔を保持します。"
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: 5e8fe074827b
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: b426dd0e5539
+i18n_hash_version: 2
 ---
 
 # コンテンツ対応リサイズ {#content-aware-resize}
@@ -15,7 +16,7 @@ i18n_output_hash: 5e8fe074827b
 
 **処理:** 非同期（202 を返し、SSE 経由で `/api/v1/jobs/{jobId}/progress` をポーリングしてステータスを取得）
 
-**モデルバンドル:** 基本操作には不要。顔の保護を有効にすると `face-detection` バンドル（200〜300 MB）を使用します。
+**モデルバンドル:** 基本操作には不要。顔の保護を有効にすると `face-detection` バンドル（30〜60 MB）を使用します。
 
 ## パラメータ {#parameters}
 

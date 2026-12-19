@@ -1,8 +1,8 @@
 ---
 description: "Todas as variáveis de ambiente do SnapOtter com seus valores padrão. Configure autenticação, armazenamento, modelos de IA, análises e mais."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 7c7dd0cd61cf
+i18n_output_hash: a8712468619f
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Toda a configuração é feita por meio de variáveis de ambiente. Cada variáve
 | `BASE_PATH` | (vazio) | Caminho público da implantação, por exemplo `/snapotter`. Vazio ou `/` serve na raiz do domínio. Aplicado em tempo de execução; não é preciso recompilar a imagem. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Máximo de requisições por minuto por IP. Defina como 0 para desativar o limite de taxa. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Máximo de requisições por minuto por IP para os endpoints de gerenciamento de chaves de API (listar, criar, revogar). Chaves em uso em chamadas de ferramentas não são afetadas. Defina como `0` para não ter limite. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Máximo de requisições em lote por minuto por IP para `/api/v1/tools/{section}/{toolId}/batch`. Um lote carrega muitos arquivos, então tem seu próprio limite. Defina como `0` para não ter limite. |
 | `CORS_ORIGIN` | (vazio) | Origens permitidas para CORS, separadas por vírgula, ou vazio para aceitar apenas a mesma origem. |
 | `LOG_LEVEL` | `info` | Nível de detalhe dos logs. Um entre: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Quais peers podem definir o IP do cliente por meio de `X-Forwarded-For`. O padrão confia apenas em um peer de rede privada, então um proxy reverso em uma rede Docker ou LAN é confiável e o cabeçalho forjado de um cliente público não é. Defina `true` somente quando um proxy sob seu controle estiver à frente, em um endereço público. |
@@ -28,11 +29,13 @@ Toda a configuração é feita por meio de variáveis de ambiente. Cada variáve
 
 ### Autenticação {#authentication}
 
-Os dois booleanos abaixo aceitam apenas `true` e `false`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
+Os booleanos abaixo aceitam apenas `true` e `false`, exceto `AUTH_ENABLED`, que também aceita `optional`, `sso`. Qualquer outro valor, `1` ou `yes` ou `on`, falha na validação e o servidor encerra antes de começar a escutar.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta, o que concede direitos de administrador a toda requisição, então mantenha isso em uma rede confiável. |
+| `AUTH_ENABLED` | `true` | Exige login. Defina como `false` para rodar sem nenhuma conta. O visitante passa a rodar com o papel anônimo configurado, admin por padrão, então mantenha esse valor apenas em uma rede confiável. Defina como `optional` para manter o aplicativo aberto sem login enquanto uma entrada de login na barra superior ainda permite que um administrador entre e saia. Combine com um `ANONYMOUS_ROLE` restrito, como user, para que visitantes anônimos não possam alterar configurações da instância.  Defina `sso` para desativar o login local com senha e enviar a página de login direto ao provedor OIDC ou SAML configurado; exige que `OIDC_ENABLED` ou `SAML_ENABLED` seja true, e a variável de acesso de emergência com tempo limitado abaixo é o único caminho de volta se o provedor falhar. |
+| `SSO_BREAK_GLASS_UNTIL` | (vazio) | Janela de recuperação para `AUTH_ENABLED=sso`. Defina-a como um carimbo de data/hora ISO 8601 futuro com fuso horário, como `2026-12-31T18:00:00Z`, para que contas de administrador possam entrar com uma senha local até esse momento em `/login?local=1`. Contas que não são de administrador continuam bloqueadas. A janela expira sozinha, exige reinício para mudar e registra um aviso na inicialização e a cada uso, então não pode virar um bypass permanente silencioso. Deixe vazia quando o provedor funcionar. |
+| `ANONYMOUS_ROLE` | `admin` | Papel que o usuário anônimo sintético recebe enquanto a autenticação está desativada. O padrão `admin` mantém acesso total a cada requisição, o comportamento histórico. Um papel restrito como `user` pode executar ferramentas, mas não pode alterar configurações da instância nem gerenciar usuários. Uma instância sem login é um único usuário compartilhado, então a biblioteca de arquivos compartilhada, pipelines salvos, agendamentos, chaves de API, histórico de jobs e cancelamento de jobs ficam retidos. Preferências continuam uma única linha compartilhada. Quem precisar de pipelines salvos, agendamentos, chaves de API, histórico de jobs ou cancelamento de jobs deve ativar a autenticação. O papel precisa existir e manter `tools:use` e `files:own`, ou os visitantes não conseguirão executar nada. |
 | `DEFAULT_USERNAME` | `admin` | Nome de usuário da conta de administrador inicial. Usado apenas na primeira execução. |
 | `DEFAULT_PASSWORD` | `admin` | Senha da conta de administrador inicial. Altere-a após o primeiro login. |
 | `MAX_USERS` | `0` (ilimitado) | Número máximo de contas de usuário registradas. Defina como 0 para ilimitado. |
@@ -47,7 +50,7 @@ Os dois booleanos abaixo aceitam apenas `true` e `false`. Qualquer outro valor, 
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` ou `s3`. S3 e MinIO exigem uma licença com o recurso s3_storage, além das variáveis `S3_*` abaixo. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | String de conexão do PostgreSQL e a conexão pela qual toda requisição é atendida. Na versão 2.3.0 e posteriores, defina também `DATABASE_MIGRATION_URL` e esta passa a ser a função de execução com privilégio mínimo, com DML nas tabelas do app e nada além disso. A stack Compose a aponta para o serviço `postgres`; deixe-a sem definir (junto com `REDIS_URL`) para obter o modo embutido. Para se conectar por um socket unix, indique o diretório do socket em `host`, como em `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, e monte esse diretório no contêiner. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | String de conexão do PostgreSQL e a conexão pela qual toda requisição é atendida. Na versão 2.3.0 e posteriores, defina também `DATABASE_MIGRATION_URL` e esta passa a ser a função de execução com privilégio mínimo, com DML nas tabelas do app e nada além disso. A stack Compose a aponta para o serviço `postgres`; deixe-a sem definir para iniciar o PostgreSQL do contêiner; `REDIS_URL` decide o Redis separadamente. Para se conectar por um socket unix, indique o diretório do socket em `host`, como em `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, e monte esse diretório no contêiner. |
 | `DATABASE_MIGRATION_URL` | (vazio) | Conexão privilegiada, usada apenas durante a inicialização para executar migrações e conceder permissões à função de execução, e então fechada antes da primeira requisição. Deixe vazia e o SnapOtter roda com uma única função, com `DATABASE_URL` fazendo as duas tarefas. Veja [Funções com privilégio mínimo](/pt-BR/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | String de conexão do Redis (usada para as filas de jobs do BullMQ). O Compose a aponta para o serviço `redis`. Para um socket unix, use `unix:///run/redis/redis.sock?db=5` (adicione `&password=...` se o Redis exigir uma) e monte o socket no contêiner. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Diretório de arquivos temporários durante o processamento. Limpo automaticamente. A imagem define `/tmp/workspace`. |
@@ -77,11 +80,11 @@ Lido apenas quando `STORAGE_MODE=s3`. Se faltar qualquer uma das três obrigató
 
 ### Modo embutido {#embedded-mode}
 
-Execute a imagem sem `DATABASE_URL` e sem `REDIS_URL` e ela inicia o próprio PostgreSQL 17 e Redis dentro do contêiner, vinculados ao loopback, com todos os dados no volume `/data`. Isso restaura a experiência de um único comando `docker run` para início rápido, homelab e atualizações a partir da 1.x. É um caminho de conveniência, não uma implantação de produção: em produção, execute a stack Compose de 3 contêineres com PostgreSQL e Redis separados. O modo embutido exige executar o contêiner como root e é incompatível com runtimes de UID arbitrário (OpenShift, Kubernetes `runAsNonRoot`); use Compose nesses casos.
+Execute a imagem sem `DATABASE_URL` e sem `REDIS_URL` e ela inicia o próprio PostgreSQL 17 e Redis dentro do contêiner, vinculados ao loopback, com todos os dados no volume `/data`. Cada serviço segue sua própria variável: aponte `DATABASE_URL` para um PostgreSQL gerenciado e deixe `REDIS_URL` sem definir para manter só o Redis no contêiner, ou o contrário. É o formato que uma plataforma com volumes SMB precisa, como o Azure Container Apps, onde o PostgreSQL não consegue colocar seu diretório de dados, mas o Redis não tem essa limitação; a inicialização recusa um diretório de dados em SMB/CIFS com um erro que nomeia `DATABASE_URL`. Isso restaura a experiência de um único comando `docker run` para início rápido, homelab e atualizações a partir da 1.x. É um caminho de conveniência, não uma implantação de produção: em produção, execute a stack Compose de 3 contêineres com PostgreSQL e Redis separados. O modo embutido exige executar o contêiner como root e é incompatível com runtimes de UID arbitrário (OpenShift, Kubernetes `runAsNonRoot`); use Compose nesses casos.
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `EMBEDDED` | `auto` | Ativado automaticamente quando `DATABASE_URL` e `REDIS_URL` não estão definidos. Defina como `0` para desativá-lo (o app então falha imediatamente se nenhum `DATABASE_URL`/`REDIS_URL` externo estiver definido, em vez de iniciar silenciosamente um banco de dados dentro do contêiner). |
+| `EMBEDDED` | `auto` | Inicia o banco de dados no contêiner cujo URL não está definido: sem nenhum dos dois, ambos sobem, e com um definido o outro serviço fica aqui. Defina como `0` para desativá-lo (o app então falha imediatamente se nenhum `DATABASE_URL`/`REDIS_URL` externo estiver definido, em vez de iniciar silenciosamente um banco de dados dentro do contêiner). |
 | `REDIS_MAXMEMORY` | `512mb` | Limite de memória do Redis embutido (somente no modo embutido). Reduza em hosts com pouca memória, como um Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Porta de loopback do PostgreSQL embutido (somente no modo embutido). Altere-a apenas quando o contêiner compartilhar uma rede em que a 5432 já esteja em uso, como `--network host`. Ela deve ser diferente de `EMBEDDED_REDIS_PORT` e maior que 1023, porque o PostgreSQL roda como um usuário sem privilégios, que não pode se vincular a uma porta privilegiada na rede do host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | O mesmo, para o Redis embutido, que também roda como um usuário sem privilégios. |
@@ -99,8 +102,13 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (ilimitado) | Tamanho máximo de arquivo por upload, em megabytes. Defina como 0 para ilimitado. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 100. |
 | `MAX_BATCH_SIZE` | `0` (ilimitado) | Número máximo de arquivos em uma única requisição em lote. Defina como 0 para ilimitado. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Número máximo de URLs que uma única requisição de importação por URL (`/api/v1/fetch-urls`) pode buscar. Uma requisição acima disso recebe um `400` que informa o limite. Defina como 0 para ilimitado. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | A maior página que `GET /api/v1/audit-log` aceita. Uma solicitação acima disso recebe um `400` que informa o limite. Aumente para uma exportação em massa ou defina como 0 para nenhum limite. |
 | `CONCURRENT_JOBS` | `0` (auto) | Número de jobs em lote executados em paralelo. Defina como 0 para detectar automaticamente com base nos núcleos de CPU disponíveis. |
 | `MAX_MEGAPIXELS` | `0` (sem limite do app) | Resolução máxima de imagem permitida, em megapixels. Defina como 0 para remover o limite do próprio SnapOtter. O decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP (16383 x 16383 pixels), então um valor acima de 268 não tem efeito adicional. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Maior imagem, em pixels, que o OCR de imagens aceita. Um envio maior recebe um `400` antes de o trabalho entrar na fila, e o erro informa o limite e as dimensões da imagem. Defina como 0 para remover o limite específico do OCR; o decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Maior imagem ou máscara, em pixels, que o Object Eraser aceita para inpainting. Um envio maior recebe um `400` com `IMAGE_TOO_LARGE` antes de o trabalho entrar na fila, e um trabalho na fila acima do limite é recusado pelo worker. Defina como 0 para remover o limite específico do inpainting; o decodificador de imagens ainda recusa qualquer coisa acima de cerca de 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Número máximo de páginas que uma solicitação de OCR de PDF pode selecionar. Uma seleção maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de páginas; o teto de bytes de saída e o prazo do trabalho continuam valendo. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Maior entrada, em megapixels, que a ampliação com IA aceita em um host sem GPU. A saída ampliada também é limitada a 16 vezes esse valor (64 MP por padrão), então um fator de escala alto reduz ainda mais o limite de entrada. Uma imagem maior é reduzida para caber antes da ampliação; se isso deixasse o resultado sem ser maior que o original, a requisição é recusada. O Lanczos ignora o limite de entrada, mas não o de saída. Defina como 0 para não ter limite, o que exige muita RAM: o RealESRGAN sempre cria internamente um buffer 4x. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (ilimitado) | Limite em GB do tamanho combinado de uploads e resultados armazenados no workspace. Depois de atingido, uploads e requisições de ferramentas recebem 503 até que os arquivos expirem após `FILE_MAX_AGE_HOURS`. Defina como 0 para ilimitado; o armazenamento local ainda recusa gravações com 503 quando o disco tem menos de 0,5 GB livres. A imagem publicada vem com `0`; uma compilação a partir do código-fonte começa em 10. |
 | `MAX_WORKER_THREADS` | `0` (auto) | Máximo de threads de trabalho para processamento de imagens. Defina como 0 para detectar automaticamente com base nos núcleos de CPU disponíveis. |
@@ -115,17 +123,26 @@ Nota sobre telemetria: o modo embutido herda o padrão de análises da imagem co
 | `MAX_PIPELINE_STEPS` | `20` | Número máximo de etapas em um pipeline. Defina como 0 para não ter limite. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Maior saída que uma etapa do pipeline pode pedir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma etapa cujas configurações pedem mais é rejeitada antes de o pipeline rodar. Defina como 0 para não ter limite. |
 | `MAX_CANVAS_PIXELS` | `0` (sem limite) | Tamanho máximo do canvas em pixels para imagens de saída. Defina como 0 para não ter limite. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Maior saída que a ferramenta Resize pode produzir, como largura vezes altura em pixels (o padrão é 8192 x 8192). Uma saída maior recebe um `400` que nomeia o limite. Defina como 0 para não ter limite de pixels; o teto de 16383 por lado continua valendo, então 0 chega a cerca de 268 MP. Uma execução de pipeline também verifica `MAX_PIPELINE_STEP_PIXELS`, então aumente os dois quando uma etapa pedir mais. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Largura vezes altura máxima, em pixels, que o redimensionamento com reconhecimento de conteúdo aceita como entrada ou saída (25 MP por padrão). Uma entrada ou um destino maior recebe um `400` que informa o limite configurado. O corte de costura custa muito mais que um redimensionamento simples, por isso este valor é menor que `MAX_RESIZE_OUTPUT_PIXELS`. Defina 0 para nenhum limite de pixels; o teto de 16383 por lado e o limite de ampliação de 2x continuam valendo. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Segundos adicionados ao tempo limite do redimensionamento com reconhecimento de conteúdo para cada megapixel de origem, com um piso de 120 s. A mensagem de tempo esgotado informa os megapixels da imagem, o orçamento resultante e esta configuração. Defina 0 para nenhum tempo limite por imagem; o prazo dos jobs longos (`JOB_TIMEOUT_LONG_S`) continua valendo. |
 | `MAX_SVG_SIZE_MB` | `50` | Maior SVG aceito antes da sanitização, em megabytes. `0` se comporta de forma diferente aqui do que nas linhas ao redor. Ele remove por completo o limite de tamanho anterior à análise, em vez de elevá-lo, então deixe este definido. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Maior imagem de marca d'água aceita pelo Watermark Image, em kilobytes. Um arquivo maior recebe um `400` que informa o tamanho e o limite. Defina como 0 para não ter limite. |
+| `MAX_SPLIT_GRID` | `100` | Maior número de colunas ou linhas aceito pelo Image Split em cada eixo. Uma grade maior recebe um `400` que informa o limite. Uma solicitação continua limitada a 400 blocos qualquer que seja este valor. Defina como 0 para não limitar os eixos. |
 | `MAX_PDF_PAGES` | `0` (ilimitado) | Número máximo de páginas de PDF para a conversão de PDF em imagem. Defina como 0 para ilimitado. |
 | `MAX_VIDEO_DURATION_S` | `0` (ilimitado) | Vídeo mais longo que as ferramentas de vídeo aceitam, em segundos. Arquivos mais longos são rejeitados antes do processamento, com a duração e o limite no erro. Defina como 0 para ilimitado. |
 | `MAX_AUDIO_DURATION_S` | `0` (ilimitado) | O mesmo, para as ferramentas de áudio. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (ilimitado) | Maior taxa de bits total que as ferramentas de vídeo aceitam, em quilobits por segundo. Defina como 0 para ilimitado. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clipe mais longo que Inverter Vídeo aceita, em segundos. O filtro de inversão armazena o clipe inteiro em buffer antes de gravar os quadros, então um envio longo consome memória muito acima do tamanho do arquivo. Um clipe mais longo recebe um `400` que informa a duração do clipe e o limite configurado. Defina como 0 para nenhum limite específico de inversão; `MAX_VIDEO_DURATION_S` e o prazo do job continuam valendo. |
 | `PREVIEW_TIMEOUT_S` | `300` | Tempo limite para codificar um clipe de prévia no navegador de um arquivo de vídeo ou áudio, em segundos. As prévias de documentos usam `LIBREOFFICE_TIMEOUT_S`. Defina como 0 para não ter limite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Tempo limite de uma conversão do LibreOffice (Word, Excel e PowerPoint para PDF, os conversores de documentos e as prévias de documentos), em segundos. Defina como `0` para não ter limite. |
+| `GS_TIMEOUT_S` | `120` | Tempo limite de uma passada do Ghostscript ao converter PDFs no Grayscale PDF, PDF/A Convert e Compress PDF, em segundos. Defina como `0` para não ter limite. O limite da tarefa também se aplica (`JOB_TIMEOUT_FAST_S` para Grayscale PDF e PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Máximo de quadros que o Remover Fundo de GIF aceita em uma animação. Animações mais longas recebem `400` com o número de quadros. Defina como 0 para não ter limite de quadros; um orçamento de pixels separado continua valendo. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (desligado) | Limite de espaço de endereçamento, em megabytes, para cada um destes processos auxiliares: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc e pdfcpu nos mecanismos de mídia e de documentos, além de, para imagens, exiftool, os decodificadores e codificadores HEIF, JPEG XL e JPEG 2000, o decodificador RAW e o decodificador de fallback do ffmpeg. O ImageMagick não tem limite, porque já possui limites de memória próprios, nem o sidecar de IA. Um processo que ultrapassa o limite é encerrado em vez de levar o contêiner inteiro ao encerramento por falta de memória. Ele limita a memória virtual, não a residente, então defina um valor bem acima do que um processo realmente usa. O codificador JPEG XL é o que mais precisa: uma imagem de 24 MP precisou de cerca de 1,8 GB e falhou com 1 GB, e mais threads ou CPUs não mudam muito isso. Enquanto o limite estiver definido, o codificador HEIF fica restrito a duas threads de trabalho, o que reduz uma codificação de 24 MP para cerca de 0,8 GB ao custo de uma codificação mais lenta. Comece em `2048` e reduza somente depois de testar seus maiores arquivos. Defina como 0 para desativar e depender do limite de memória do contêiner. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Maior campo `settings` que uma requisição de ferramenta pode conter, em kilobytes, contados em bytes UTF-8. Requisições acima do limite recebem `400`. Defina como 0 para não ter limite. As configurações reais das ferramentas são bem menores que 64 KB, então aumente este valor apenas se um cliente enviar configurações excepcionalmente grandes. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Maior arquivo de legendas (`.srt`, `.vtt`, `.ass`) que Gravar Legendas e Incorporar Legendas aceitam, em megabytes. Arquivos maiores recebem `400` com o tamanho do arquivo e o limite. Defina como 0 para não ter limite. Um arquivo de legendas de um longa-metragem costuma ter bem menos de 1 MB. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Maior entrada que as conversões YAML para JSON, JSON para YAML e XML para CSV aceitam, em megabytes. Arquivos maiores recebem `400` com o limite configurado. Defina como 0 para não ter limite específico de conversão; o limite de upload compartilhado (`MAX_UPLOAD_SIZE_MB`) continua valendo. |
+| `MAX_CHART_DATA_POINTS` | `100` | Máximo de pontos de dados que o Chart Maker desenha de uma entrada CSV ou JSON. Uma entrada maior recebe `400` com o limite configurado. Defina como 0 para não ter limite; o SVG cresce com o número de pontos, então aumente só até onde seu servidor consegue gerar o PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Maior valor que Editar Metadados grava em uma única tag (artista, descrição, palavras-chave etc.), em caracteres. Valores mais longos recebem `400` com o nome da tag e o limite. Defina como 0 para não ter limite. Aumente se você guarda legendas ou descrições longas. O valor de uma tag também precisa caber em `MAX_SETTINGS_PAYLOAD_KB` e no limite por argumento do sistema operacional (128 KB no Linux). |
 
 ### Ferramentas de IA {#ai-tools}
@@ -142,6 +159,48 @@ Elas são lidas pelo sidecar Python. Defina-as no ambiente do contêiner (ou em 
 | `SD15_INPAINT_PROMPT` | (vazio) | Texto que descreve o que pintar na área apagada. Vazio funciona melhor para remoção, porque o modelo então continua o entorno. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Texto que descreve o que manter fora da área apagada. O padrão evita que um objeto novo seja pintado no espaço. |
 | `SD15_INPAINT_SEED` | `0` | Semente aleatória. Uma semente fixa faz a mesma imagem e a mesma máscara serem apagadas do mesmo jeito sempre. Altere para obter um resultado diferente. |
+| `AI_PRELOAD_BUNDLES` | (vazio) | Instala estes pacotes de recursos de IA na inicialização, sem login de administrador. Use `all` ou uma lista de ids separados por vírgula da [tabela de pacotes](/pt-BR/api/ai#feature-bundles). Um id desconhecido interrompe a inicialização, e um pacote já instalado é ignorado na próxima inicialização. Para uma instalação única em um servidor em execução, execute `snapotter-features preload --bundles all` no contêiner. |
+
+### Worker de IA remoto {#remote-ai-worker}
+
+Um servidor pequeno, como um NAS ou um mini PC, pode repassar a inferência de IA para uma máquina separada com GPU. Essa máquina executa a imagem do SnapOtter como worker de IA: ela serve as ferramentas de IA por HTTP e mantém os modelos carregados na memória entre as requisições. Ela não executa interface web, Postgres nem Redis. Os arquivos só saem do seu servidor SnapOtter durante um job e são excluídos no worker antes de o resultado ser devolvido. As ferramentas de documentos sempre rodam no próprio servidor SnapOtter. O OCR preciso também roda no worker quando ele tem seu próprio runtime de OCR preciso instalado para a mesma versão do SnapOtter.
+
+Defina estas variáveis no servidor SnapOtter que envia jobs para o worker:
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `AI_REMOTE_URL` | (vazio) | Endereço do worker de IA, por exemplo `http://gpu-box.lan:13590`. Vazio executa todas as ferramentas de IA neste servidor. Só são aceitas URLs http e https sem credenciais, query string ou fragmento. Ferramentas de IA cujos bundles estão instalados no worker aparecem como instaladas aqui, então os bundles não precisam estar também neste servidor. |
+| `AI_REMOTE_TOKEN` | (vazio) | Segredo compartilhado enviado ao worker em cada requisição. Obrigatório quando `AI_REMOTE_URL` aponta para algo diferente do endereço de loopback. Use o mesmo valor do worker, por exemplo gerado com `openssl rand -hex 32`. Também aceito como `AI_REMOTE_TOKEN_FILE` para secrets do Docker e do Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Quanto tempo esperar, em milissegundos, até o worker aceitar uma conexão antes de desistir dele para aquele job. O padrão dá tempo a um worker que acorda da suspensão via Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | O que acontece quando o worker não responde a tempo. `local` executa o job neste servidor se o bundle dele estiver instalado aqui. `none` faz o job falhar com um erro 503. Com qualquer uma das opções, um job cujo bundle está instalado apenas no worker falha enquanto o worker estiver inacessível. |
+
+Defina estas variáveis no worker:
+
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (vazio) | Defina como `ai-worker` para iniciar o contêiner como worker de IA em vez do aplicativo SnapOtter. O worker pula a configuração do banco de dados, continua aplicando `PUID` e `PGID`, prepara o ambiente de IA e então inicia o servidor do worker. Qualquer outro valor interrompe o contêiner com um erro. |
+| `AI_REMOTE_TOKEN` | (vazio) | O mesmo segredo compartilhado do servidor SnapOtter. O worker se recusa a iniciar sem ele, porque escuta em todas as interfaces de rede. |
+| `AI_REMOTE_PORT` | `13590` | Porta em que o worker escuta. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Endereço em que o worker escuta dentro do contêiner. Defina `127.0.0.1` para aceitar apenas conexões da mesma máquina, o que também dispensa a exigência do token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Maior requisição, em bytes, que o worker aceita, incluindo os arquivos de entrada. Requisições maiores recebem um erro 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Solicitações de Accurate OCR permitidas aguardando atrás da que está em execução no worker. Acima disso o worker responde `503` antes de preparar o upload, e o servidor usa o próprio runtime quando `AI_REMOTE_FALLBACK` permite. Defina 0 para não limitar a fila. |
+| `AI_PRELOAD_BUNDLES` | (vazio) | Instala estes bundles de recursos de IA no worker antes que ele aceite requisições, sem banco de dados nem login de administrador. Defina `all` ou uma lista de IDs separados por vírgula da [tabela de bundles](/pt-BR/api/ai#feature-bundles). Bundles já instalados são ignorados. O worker ignora `ocr`, porque o runtime de OCR preciso tem seu próprio instalador, que esta configuração não executa. |
+
+Para iniciar um worker em uma máquina com GPU NVIDIA, baixe `docker/docker-compose-ai-worker.yml` da versão que você usa, coloque `AI_REMOTE_TOKEN` e `AI_PRELOAD_BUNDLES` em um arquivo `.env` ao lado dele e inicie-o com `docker compose -f docker-compose-ai-worker.yml up -d`. Depois defina `AI_REMOTE_URL` e o mesmo `AI_REMOTE_TOKEN` no seu servidor SnapOtter e reinicie-o. O worker responde a `GET /livez` sem token, e é isso que a verificação de saúde dele usa.
+
+**OCR preciso em um worker.** O `AI_PRELOAD_BUNDLES` do worker ignora `ocr`, porque o pacote preciso tem seu próprio instalador assinado. Instale-o uma vez com a imagem do SnapOtter da mesma versão do worker, no volume de dados do worker, com o worker parado:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+O contêiner avulso executa o app normal com seus bancos de dados integrados enquanto o instalador trabalha, e o pacote permanece no volume de dados compartilhado. Inicie o worker novamente depois que a instalação terminar; `/v1/capabilities` passa a informar `ocrRuntime.available: true`. O runtime está vinculado à versão do SnapOtter, então repita esta etapa depois de atualizar o worker.
+
+O worker usa HTTP sem criptografia. Mantenha-o em uma rede confiável ou VPN, ou coloque na frente dele um proxy reverso com TLS, e nunca publique a porta dele na internet.
+
+**Wake-on-LAN.** Um worker que entra em suspensão entre jobs pode ser acordado pela primeira requisição. Ative o Wake-on-LAN no firmware e no sistema operacional do worker e faça seu roteador ou um pequeno utilitário enviar o magic packet quando chegar tráfego para o endereço do worker. O SnapOtter espera até `AI_REMOTE_CONNECT_TIMEOUT_MS` pela resposta do worker. Aumente esse valor se sua máquina demorar mais para acordar, e mantenha `AI_REMOTE_FALLBACK` em `local` se os jobs devem continuar rodando enquanto o worker estiver suspenso ou desligado.
 
 ### Engines {#engines}
 
@@ -156,6 +215,8 @@ O SnapOtter procura cada binário de processamento em `$PATH` dentro do contêin
 | `PDFCPU_PATH` | (vazio) | Caminho de `pdfcpu`, usado por algumas ferramentas de PDF. |
 | `GS_PATH` | (vazio) | Caminho do `gs` do Ghostscript, usado pelas ferramentas de PDF e pelo OCR de PDF. |
 | `PANDOC_PATH` | (vazio) | Caminho de `pandoc`, usado nas conversões de documentos. |
+| `TESSERACT_PATH` | (vazio) | Caminho de `tesseract`, usado pelas ferramentas de OCR e pelo OCR de PDF. |
+| `CAIRE_PATH` | (vazio) | Caminho de `caire`, usado no redimensionamento sensível ao conteúdo. |
 | `SNAPOTTER_FONT_FILE` | (vazio) | Arquivo de fonte para textos desenhados sobre vídeo (gravar legendas, marca-d'água em vídeo). Vazio usa a primeira fonte que a imagem encontrar. |
 | `SNAPOTTER_FONT_FAMILY` | (vazio) | Nome da família de `SNAPOTTER_FONT_FILE`. Vazio significa `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (vazio) | Família de codificadores de vídeo por hardware, `nvenc` ou `vaapi`. Vazio codifica por software. |
@@ -186,13 +247,15 @@ Os arquivos Compose publicados repassam todas elas a partir de `.env`, então de
 | `DEFAULT_THEME` | `light` | Tema padrão para novas sessões. `light`, `dark` ou `system`. |
 | `DEFAULT_LOCALE` | `en` | Idioma padrão da interface. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Layout padrão das ferramentas. `sidebar` ou `fullscreen`. |
+| `DISABLED_TOOLS` | (vazio) | IDs de ferramentas separados por vírgulas para ocultar no primeiro início, por exemplo `resize,crop,convert`. Define o valor de Configurações > Ferramentas apenas no primeiro início, então uma alteração posterior do administrador prevalece; vazio não desativa nada. IDs desconhecidos são ignorados com um aviso na inicialização. Desativar uma ferramenta base também desativa os presets de conversão e compressão dela. |
+| `DISABLE_AI_TOOLS` | `false` | Defina como `true` para ocultar todas as ferramentas de IA da grade e da busca, recusar sua rota de API e ignorá-la em pipelines e execuções em lote. Lido na inicialização, então reinicie após alterar. Configurações > Recursos de AI deixam de oferecer instalações enquanto estiver ativo; um administrador não pode substituí-lo em Configurações > Ferramentas. |
 
 ### Permissões do Docker {#docker-permissions}
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `PUID` | `999` | Executa o processo do contêiner com este UID. Defina de acordo com o usuário do host para bind mounts (`id -u`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Executa o processo do contêiner com este GID. Defina de acordo com o grupo do host para bind mounts (`id -g`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Executa o processo do contêiner com este UID. Defina de acordo com o usuário do host para bind mounts (`id -u`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). Se o ID não puder ser aplicado, o contêiner para com um erro em vez de iniciar como 999. |
+| `PGID` | `999` | Executa o processo do contêiner com este GID. Defina de acordo com o grupo do host para bind mounts (`id -g`). Exige um sistema de arquivos raiz gravável; veja o [guia de segurança](/pt-BR/guide/security#why-read-only-is-not-set). Se o ID não puder ser aplicado, o contêiner para com um erro em vez de iniciar como 999. |
 
 ## Exemplo com Docker {#docker-example}
 

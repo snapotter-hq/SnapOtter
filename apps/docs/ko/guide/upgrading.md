@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 959cca5c298c
+i18n_source_hash: c9fc8c1572d4
 i18n_provenance: machine
-i18n_output_hash: 06c43a433aff
+i18n_output_hash: 13c2cae772ca
 i18n_hash_version: 2
 ---
 # 1.x에서 2.0으로 업그레이드 {#upgrading-from-1-x-to-2-0}
@@ -87,6 +87,8 @@ pnpm --filter @snapotter/api migrate:sqlite -- /path/to/snapotter.db --dry-run
 ```
 
 테이블별 행 수, 디스크에서 찾은 저장된 라이브러리 파일 수, 정규화될 작업 상태를 출력합니다. 실행 중인 Postgres는 필요하지 않습니다.
+
+또한 여러 사용자가 공유하는 SSO ID가 있으면 이를 유지하는 행과 해당 ID 없이 가져오는 사용자를 보고합니다. 이 검사는 1.x 파일 내부의 중복만 다룹니다. 2.0 데이터베이스에 이미 있는 ID는 가져오기를 실행한 뒤에 보고되므로, 드라이런이 깨끗해 보여도 가져오기 로그를 확인하십시오.
 
 ## 이어지는 것과 이어지지 않는 것 {#what-carries-over-and-what-does-not}
 

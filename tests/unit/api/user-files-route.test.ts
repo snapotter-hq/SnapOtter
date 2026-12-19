@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   ),
   deleteWhereSpy: vi.fn(() => Promise.resolve()),
   parentRows: [] as unknown[],
+  trashedRows: [] as unknown[],
   txParentRows: null as unknown[] | null,
   txParentWhereSpy: vi.fn(),
   txParentForSpy: vi.fn(),
@@ -49,6 +50,9 @@ const mocks = vi.hoisted(() => ({
   requireFileAccess: vi.fn(() =>
     Promise.resolve({ id: "user-1", username: "alice", role: "admin" }),
   ),
+  requireLibraryAccess: vi.fn(() =>
+    Promise.resolve({ id: "user-1", username: "alice", role: "admin" }),
+  ),
   hasEffectivePermission: vi.fn(() => Promise.resolve(true)),
   auditFn: vi.fn(() => Promise.resolve()),
   validateImageBuffer: vi.fn<
@@ -63,6 +67,9 @@ const mocks = vi.hoisted(() => ({
       nameOnly?: true;
     }>
   >(() => Promise.resolve({ valid: true as const, format: "png", width: 800, height: 600 })),
+  imageDecodes: vi.fn<(_buf: Buffer, _format: string) => Promise<boolean>>(() =>
+    Promise.resolve(true),
+  ),
 }));
 
 vi.mock("drizzle-orm", () => ({
@@ -70,6 +77,9 @@ vi.mock("drizzle-orm", () => ({
   desc: (col: unknown) => ({ op: "desc", col }),
   eq: (col: unknown, val: unknown) => ({ op: "eq", col, val }),
   inArray: (col: unknown, vals: unknown) => ({ op: "inArray", col, vals }),
+  isNull: (col: unknown) => ({ op: "isNull", col }),
+  isNotNull: (col: unknown) => ({ op: "isNotNull", col }),
+  gte: (col: unknown, val: unknown) => ({ op: "gte", col, val }),
   like: (col: unknown, pattern: string) => {
     mocks.likeSpy(col, pattern);
     return { op: "like", col, pattern };
@@ -148,7 +158,10 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
         }),
         update: () => ({
           set: () => ({
-            where: () => Promise.resolve(),
+            where: () =>
+              Object.assign(Promise.resolve(), {
+                returning: () => Promise.resolve(mocks.trashedRows),
+              }),
           }),
         }),
       };
@@ -164,6 +177,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
       parentId: "parent_id",
       createdAt: "created_at",
       originalName: "original_name",
+      deletedAt: "deleted_at",
     },
     users: { id: "id", storageUsed: "storage_used" },
   },
@@ -195,6 +209,7 @@ vi.mock("../../../apps/api/src/lib/quota.js", () => ({
 vi.mock("../../../apps/api/src/permissions.js", () => ({
   hasEffectivePermission: mocks.hasEffectivePermission,
   requireFileAccess: mocks.requireFileAccess,
+  requireLibraryAccess: mocks.requireLibraryAccess,
 }));
 
 vi.mock("../../../apps/api/src/lib/library-cleanup.js", () => ({
@@ -211,6 +226,7 @@ vi.mock("../../../apps/api/src/lib/file-validation.js", async (importOriginal) =
   return {
     ...actual,
     validateImageBuffer: mocks.validateImageBuffer,
+    imageDecodes: mocks.imageDecodes,
   };
 });
 
@@ -426,6 +442,7 @@ describe("user files route logic", () => {
   describe("serializeFile", () => {
     it("serializes a complete file row and omits internal storage columns", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-1",
         userId: "user-1",
         originalName: "photo.jpg",
@@ -459,6 +476,7 @@ describe("user files route logic", () => {
 
     it("preserves toolChain string array from jsonb column when present", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-2",
         userId: "user-1",
         originalName: "edited.png",
@@ -481,6 +499,7 @@ describe("user files route logic", () => {
 
     it("returns empty array for null toolChain", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-3",
         userId: "user-1",
         originalName: "upload.gif",
@@ -501,6 +520,7 @@ describe("user files route logic", () => {
 
     it("preserves null width and height", () => {
       const row: UserFileRow = {
+        deletedAt: null,
         id: "file-4",
         userId: null,
         originalName: "unknown.bin",
@@ -591,6 +611,7 @@ describe("user files route logic", () => {
       mocks.parentRows = [];
       mocks.txParentRows = null;
       mocks.deleteParentDuringSave = false;
+      mocks.trashedRows = [];
       mocks.insertedValues = undefined;
       mocks.requireFileAccess.mockResolvedValue({
         id: "user-1",
@@ -618,6 +639,7 @@ describe("user files route logic", () => {
         width: 800,
         height: 600,
       });
+      mocks.imageDecodes.mockResolvedValue(true);
     });
 
     function makeReply() {
@@ -739,6 +761,7 @@ describe("user files route logic", () => {
 
       it("seeds the delete CTE from ancestors whose parent row is NULL or missing (#2927)", async () => {
         mocks.parentRows = [{ id: "orphan-v2", userId: "user-1" }];
+        mocks.trashedRows = [{ size: 256, userId: "user-1" }];
         mocks.executeSpy.mockResolvedValueOnce({
           rows: [{ id: "orphan-v2", stored_name: "stored-v2.png", size: 256, user_id: "user-1" }],
         });
@@ -780,6 +803,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id version chain query (#2939)", () => {
       it("seeds the version chain CTE from the top surviving ancestor when the root parent row is missing (#2939)", async () => {
         const orphanRow: UserFileRow = {
+          deletedAt: null,
           id: "orphan-v2",
           userId: "user-1",
           originalName: "photo.png",
@@ -843,6 +867,7 @@ describe("user files route logic", () => {
     describe("POST /api/v1/files/save-result version chain and filename preservation", () => {
       function makeParent(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "parent-1",
           userId: "user-1",
           originalName: "vacation-photo.jpg",
@@ -1041,9 +1066,11 @@ describe("user files route logic", () => {
         expect(reply.statusCode).toBe(404);
         expect(reply.payload).toEqual({ error: "Parent file not found" });
         expect(mocks.txParentWhereSpy).toHaveBeenCalledWith({
-          op: "eq",
-          col: "id",
-          val: "parent-1",
+          op: "and",
+          conds: [
+            { op: "eq", col: "id", val: "parent-1" },
+            { op: "isNull", col: "deleted_at" },
+          ],
         });
         expect(mocks.txParentForSpy).toHaveBeenCalledWith("no key update");
         expect(mocks.insertedValues).toBeUndefined();
@@ -1104,7 +1131,7 @@ describe("user files route logic", () => {
         });
       });
 
-      it("sanitizes POST /api/v1/files/upload filenames before .svgz detection and passes safeName with !nameOnly to validateImageBuffer (#3531)", async () => {
+      it("sanitizes POST /api/v1/files/upload filenames before .svgz detection and refuses an image claim it can't validate (#3531, #4352)", async () => {
         const { validateImageBuffer: realValidateImageBuffer } = await vi.importActual<
           typeof import("../../../apps/api/src/lib/file-validation.js")
         >("../../../apps/api/src/lib/file-validation.js");
@@ -1121,43 +1148,30 @@ describe("user files route logic", () => {
           return `stored-${name}`;
         });
 
-        const uploadReply = makeReply();
-        await uploadHandler(
-          {
-            log: { warn: vi.fn(), error: vi.fn() },
-            parts: async function* () {
-              yield {
-                type: "file" as const,
-                fieldname: "file",
-                filename: "diagram.svgz.php",
-                mimetype: "image/svg+xml",
-                file: Readable.from([compressedSvg]),
-              };
-              yield {
-                type: "file" as const,
-                fieldname: "file",
-                filename: "diagram.png.svgz",
-                mimetype: "image/svg+xml",
-                file: Readable.from([compressedSvg]),
-              };
-              yield {
-                type: "file" as const,
-                fieldname: "file",
-                filename: "archive.svgz.php",
-                mimetype: "image/svg+xml",
-                file: Readable.from([nonSvgGzip]),
-              };
+        async function uploadOnePart(filename: string, mimetype: string, content: Buffer) {
+          const reply = makeReply();
+          await uploadHandler(
+            {
+              log: { warn: vi.fn(), error: vi.fn() },
+              parts: async function* () {
+                yield {
+                  type: "file" as const,
+                  fieldname: "file",
+                  filename,
+                  mimetype,
+                  file: Readable.from([content]),
+                };
+              },
             },
-          },
-          uploadReply,
-        );
+            reply,
+          );
+          return reply;
+        }
 
+        // "diagram.svgz.php" -> safeName "diagram.svgz" -> decompressed + sanitized -> "diagram.svg"
+        const uploadReply = await uploadOnePart("diagram.svgz.php", "image/svg+xml", compressedSvg);
         expect(uploadReply.statusCode).toBe(201);
-        const createdFiles = (uploadReply.payload as { files: Array<Record<string, unknown>> })
-          .files;
-        expect(createdFiles).toHaveLength(3);
-
-        // 1. "diagram.svgz.php" -> safeName "diagram.svgz" -> decompressed + sanitized -> "diagram.svg"
+        expect(savedCalls).toHaveLength(1);
         expect(savedCalls[0]?.[1]).toBe("diagram.svg");
         expect(savedCalls[0]?.[0].toString("utf-8")).toContain("<svg");
         expect(savedCalls[0]?.[0].toString("utf-8")).not.toContain("<script");
@@ -1166,6 +1180,8 @@ describe("user files route logic", () => {
           savedCalls[0]?.[0],
           "diagram.svg",
         );
+        const createdFiles = (uploadReply.payload as { files: Array<Record<string, unknown>> })
+          .files;
         expect(createdFiles[0]).toMatchObject({
           originalName: "diagram.svg",
           mimeType: "image/svg+xml",
@@ -1173,31 +1189,29 @@ describe("user files route logic", () => {
           height: 8,
         });
 
-        // 2. "diagram.png.svgz" -> safeName "diagram.png" -> not treated as .svgz, stored as raw bytes with unverifiedMime
-        expect(savedCalls[1]?.[1]).toBe("diagram.png");
-        expect(savedCalls[1]?.[0].equals(compressedSvg)).toBe(true);
-        expect(mocks.validateImageBuffer).toHaveBeenNthCalledWith(2, compressedSvg, "diagram.png");
-        expect(createdFiles[1]).toMatchObject({
-          originalName: "diagram.png",
-          mimeType: "application/octet-stream",
-          size: compressedSvg.length,
-          width: null,
-          height: null,
-        });
+        // "diagram.png.svgz" -> safeName "diagram.png": not treated as .svgz,
+        // and its image claim can't be validated, so it's refused.
+        savedCalls.length = 0;
+        mocks.insertedValues = undefined;
+        const pngReply = await uploadOnePart("diagram.png.svgz", "image/svg+xml", compressedSvg);
+        expect(pngReply.statusCode).toBe(400);
+        expect((pngReply.payload as { error: string }).error).toMatch(/not a supported image/i);
+        expect(savedCalls).toEqual([]);
+        expect(mocks.insertedValues).toBeUndefined();
 
-        // 3. "archive.svgz.php" -> safeName "archive.svgz" -> non-SVG gzip falls through as opaque .svgz with nameOnly: true
-        expect(savedCalls[2]?.[1]).toBe("archive.svgz");
-        expect(savedCalls[2]?.[0].equals(nonSvgGzip)).toBe(true);
-        expect(mocks.validateImageBuffer).toHaveBeenNthCalledWith(3, nonSvgGzip, "archive.svgz");
-        expect(createdFiles[2]).toMatchObject({
-          originalName: "archive.svgz",
-          mimeType: "application/octet-stream",
-          size: nonSvgGzip.length,
-          width: null,
-          height: null,
-        });
+        // "archive.svgz.php" -> safeName "archive.svgz": a non-SVG gzip is
+        // name-only, and an image claim on it is refused.
+        savedCalls.length = 0;
+        mocks.insertedValues = undefined;
+        const opaqueReply = await uploadOnePart("archive.svgz.php", "image/svg+xml", nonSvgGzip);
+        expect(opaqueReply.statusCode).toBe(400);
+        expect((opaqueReply.payload as { error: string }).error).toMatch(/not a supported image/i);
+        expect(savedCalls).toEqual([]);
+        expect(mocks.insertedValues).toBeUndefined();
 
-        // 4. Direct check that !validation.nameOnly gates isValidImage (including measuredDimensions) on upload and save-result
+        // !validation.nameOnly gates isValidImage on upload: a name-only .tga
+        // claim is refused, while save-result still stores the tool result.
+        mocks.insertedValues = undefined;
         mocks.validateImageBuffer.mockResolvedValueOnce({
           valid: true,
           format: "png",
@@ -1205,32 +1219,16 @@ describe("user files route logic", () => {
           height: 240,
           nameOnly: true,
         });
-        const nameOnlyUploadReply = makeReply();
-        await uploadHandler(
-          {
-            log: { warn: vi.fn(), error: vi.fn() },
-            parts: async function* () {
-              yield {
-                type: "file" as const,
-                fieldname: "file",
-                filename: "unverified.tga",
-                mimetype: "image/x-tga",
-                file: Readable.from([Buffer.from("not-a-tga")]),
-              };
-            },
-          },
-          nameOnlyUploadReply,
+        const nameOnlyUploadReply = await uploadOnePart(
+          "unverified.tga",
+          "image/x-tga",
+          Buffer.from("not-a-tga"),
         );
-        expect(nameOnlyUploadReply.statusCode).toBe(201);
-        const [nameOnlyFile] = (
-          nameOnlyUploadReply.payload as { files: Array<Record<string, unknown>> }
-        ).files;
-        expect(nameOnlyFile).toMatchObject({
-          originalName: "unverified.tga",
-          mimeType: "application/octet-stream",
-          width: null,
-          height: null,
-        });
+        expect(nameOnlyUploadReply.statusCode).toBe(400);
+        expect((nameOnlyUploadReply.payload as { error: string }).error).toMatch(
+          /not a supported image/i,
+        );
+        expect(mocks.insertedValues).toBeUndefined();
 
         mocks.parentRows = [
           makeParent({ originalName: "unverified.tga", mimeType: "image/x-tga" }),
@@ -1259,6 +1257,38 @@ describe("user files route logic", () => {
           width: null,
           height: null,
         });
+      });
+
+      it("refuses an image whose header parses but whose pixels don't decode (#4352)", async () => {
+        mocks.validateImageBuffer.mockResolvedValueOnce({
+          valid: true,
+          format: "jpeg",
+          width: 1200,
+          height: 800,
+        });
+        mocks.imageDecodes.mockResolvedValueOnce(false);
+
+        const reply = makeReply();
+        await uploadHandler(
+          {
+            log: { warn: vi.fn(), error: vi.fn() },
+            parts: async function* () {
+              yield {
+                type: "file" as const,
+                fieldname: "file",
+                filename: "truncated.png",
+                mimetype: "image/png",
+                file: Readable.from([Buffer.from("truncated-jpeg")]),
+              };
+            },
+          },
+          reply,
+        );
+
+        expect(reply.statusCode).toBe(400);
+        expect((reply.payload as { error: string }).error).toMatch(/not a supported image/i);
+        expect(mocks.saveFile).not.toHaveBeenCalled();
+        expect(mocks.insertedValues).toBeUndefined();
       });
 
       it("treats a .svgz dotfile on POST /api/v1/files/save-result as an extensionless file rather than an SVGZ archive (#3259)", async () => {
@@ -1583,7 +1613,7 @@ describe("user files route logic", () => {
           "../../../apps/api/src/lib/format-decoders.js"
         );
 
-        // 1. POST /api/v1/files/upload: unexpected non-5xx rejection logs a warning and falls back to unverifiedMime
+        // 1. POST /api/v1/files/upload: unexpected non-5xx rejection logs a warning and refuses the image claim
         const unexpectedUploadErr = new TypeError("unexpected validator fault on upload");
         mocks.validateImageBuffer.mockRejectedValueOnce(unexpectedUploadErr);
         const uploadLog = { warn: vi.fn(), error: vi.fn() };
@@ -1603,17 +1633,13 @@ describe("user files route logic", () => {
           },
           uploadReply,
         );
-        expect(uploadReply.statusCode).toBe(201);
+        expect(uploadReply.statusCode).toBe(400);
         expect(uploadLog.warn).toHaveBeenCalledWith(
           { err: unexpectedUploadErr, filename: "photo.png" },
           "Image validation threw unexpectedly",
         );
-        expect(mocks.insertedValues).toMatchObject({
-          originalName: "photo.png",
-          mimeType: "application/octet-stream",
-          width: null,
-          height: null,
-        });
+        expect((uploadReply.payload as { error: string }).error).toMatch(/not a supported image/i);
+        expect(mocks.insertedValues).toBeUndefined();
 
         // 2. POST /api/v1/files/upload: DecoderOutOfMemoryError rethrows and discards earlier staged blobs
         mocks.saveFile.mockClear();
@@ -1739,6 +1765,7 @@ describe("user files route logic", () => {
     describe("GET /api/v1/files/:id/thumbnail cache write failure logging (#1633)", () => {
       function makeFileRow(overrides: Partial<UserFileRow> = {}): UserFileRow {
         return {
+          deletedAt: null,
           id: "file-thumb-1",
           userId: "user-1",
           originalName: "photo.png",
@@ -1813,6 +1840,7 @@ describe("user files route logic", () => {
 
           expect(reply.statusCode, c.label).toBe(200);
           expect(reply.headers["content-type"], c.label).toBe(c.expectedType);
+          expect(reply.headers["cache-control"], c.label).toBe("private, max-age=86400, immutable");
           expect(Buffer.isBuffer(reply.payload), c.label).toBe(true);
           expect(mocks.saveThumbnail, c.label).toHaveBeenCalledWith(
             c.row.storedName,
@@ -2221,7 +2249,7 @@ describe("user files route logic", () => {
 
           expect(reply.statusCode, c.label).toBe(200);
           expect(reply.headers["content-type"], c.label).toBe(c.expectedType);
-          expect(reply.headers["cache-control"], c.label).toBe("public, max-age=86400, immutable");
+          expect(reply.headers["cache-control"], c.label).toBe("private, max-age=86400, immutable");
           expect(reply.payload, c.label).toBe(c.cached);
           expect(mocks.readStoredFile, c.label).not.toHaveBeenCalled();
         }

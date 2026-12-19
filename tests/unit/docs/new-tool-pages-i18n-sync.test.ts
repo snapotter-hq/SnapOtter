@@ -13,6 +13,7 @@ const PAGES = [
   "tools/files/convert-case.md",
   "tools/files/proportion-calculator.md",
   "tools/pdf/resize-pdf-pages.md",
+  "tools/pdf/fill-pdf-form.md",
 ];
 
 type Unit = { id: string; sourceText: string };

@@ -20,6 +20,7 @@ import { setAiLogger } from "../../../packages/ai/src/log.js";
 import type { OcrRuntimeTrustKey } from "../../../packages/ai/src/runtime-index.js";
 import {
   getOcrRuntimeCapability,
+  hasActiveOcrRuntimeDescriptor,
   installedOptionalLanguages,
   OCR_RUNTIME_PROTOCOL_VERSION,
   readActiveRuntime,
@@ -361,9 +362,9 @@ describe("selectOcrRuntimeTarget", () => {
     );
   });
 
-  it("selects the Python 3.11 CPU artifact for Linux ARM64", () => {
+  it("selects the Python 3.12 CPU artifact for Linux ARM64", () => {
     expect(selectOcrRuntimeTarget({ platform: "linux", arch: "arm64" })).toBe(
-      "linux-arm64-cpu-py311",
+      "linux-arm64-cpu-py312",
     );
   });
 
@@ -922,6 +923,65 @@ describe("getOcrRuntimeCapability", () => {
   });
 });
 
+describe("hasActiveOcrRuntimeDescriptor (#6522)", () => {
+  it("is true for a usable runtime", () => {
+    const fixture = createRuntimeFixture();
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
+  });
+
+  it("stays true for a runtime that is on disk but cannot run", () => {
+    const fixture = createRuntimeFixture();
+    mutateDescriptor(fixture.descriptorPath, (descriptor) => {
+      descriptor.artifact.arch = null;
+    });
+
+    const unusable = [
+      [{ platform: "linux", arch: "x64" }, "descriptor-invalid"],
+      [{ platform: "linux", arch: "arm64" }, "descriptor-invalid"],
+      // An unsupported host is reported before the data volume is read.
+      [{ platform: "darwin", arch: "arm64" }, "unsupported-host"],
+    ] as const;
+    for (const [host, reason] of unusable) {
+      expect(getOcrRuntimeCapability({ aiDataDir: fixture.aiDataDir, ...host })).toMatchObject({
+        available: false,
+        reason,
+      });
+    }
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
+  });
+
+  it("is false when no runtime was ever activated", () => {
+    const aiDataDir = mkdtempSync(join(tmpdir(), "snapotter-runtime-state-empty-"));
+    temporaryDirectories.push(aiDataDir);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir })).toBe(false);
+  });
+
+  it("is false once the active descriptor is removed, whatever generations remain", () => {
+    const fixture = createRuntimeFixture();
+    unlinkSync(fixture.descriptorPath);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(false);
+  });
+
+  it("is false when the v3 root is a plain file", () => {
+    const aiDataDir = mkdtempSync(join(tmpdir(), "snapotter-runtime-state-empty-"));
+    temporaryDirectories.push(aiDataDir);
+    writeFileSync(join(aiDataDir, "v3"), "");
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir })).toBe(false);
+  });
+
+  it("is true for a descriptor that is a dangling symlink, which still needs removing", () => {
+    const fixture = createRuntimeFixture();
+    unlinkSync(fixture.descriptorPath);
+    symlinkSync(join(fixture.aiDataDir, "gone.json"), fixture.descriptorPath);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
+  });
+});
+
 describe("invalid runtime diagnostics (#1433)", () => {
   const linuxX64 = { platform: "linux", arch: "x64" } as const;
   type Fixture = ReturnType<typeof createRuntimeFixture>;
@@ -1090,7 +1150,7 @@ describe("invalid runtime diagnostics (#1433)", () => {
     ).toMatchObject({ reason: "artifact-incompatible" });
     expect(warnings(warn)).toEqual([
       expect.stringMatching(
-        /is unavailable: runtime was built for linux-amd64-cpu-py312 \(amd64\), but this host needs linux-arm64-cpu-py311 \(arm64\)$/,
+        /is unavailable: runtime was built for linux-amd64-cpu-py312 \(amd64\), but this host needs linux-arm64-cpu-py312 \(arm64\)$/,
       ),
     ]);
   });

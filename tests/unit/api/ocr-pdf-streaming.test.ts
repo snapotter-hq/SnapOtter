@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
+import type { FastifyBaseLogger } from "fastify";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -18,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   hasPersistedJobRow: vi.fn(),
   insertToolJobAlias: vi.fn(),
   putObjectStream: vi.fn(),
+  qpdfPageCount: vi.fn(),
   receiveUpload: vi.fn(),
   requestCancel: vi.fn(),
   validatePdfPath: vi.fn(),
@@ -29,6 +31,17 @@ vi.mock("@snapotter/ai", async (importOriginal) => {
     ...actual,
     extractPdfText: mocks.extractPdfText,
     getOcrRuntimeCapability: mocks.getOcrRuntimeCapability,
+  };
+});
+
+// The route resolves the page selection against qpdf before queueing; keep the
+// probe in-process so unit tests never spawn a binary on a mocked scratch path.
+vi.mock("@snapotter/doc-engine", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/doc-engine")>();
+  return {
+    ...actual,
+    qpdfAvailable: () => true,
+    qpdfPageCount: mocks.qpdfPageCount,
   };
 });
 
@@ -85,6 +98,7 @@ import {
   INVALID_SAVE_MODE_ERROR,
   type ToolJobData,
 } from "../../../apps/api/src/jobs/types.js";
+import { NO_TEXT_DETECTED_PDF_WARNING } from "../../../apps/api/src/lib/empty-result-warnings.js";
 import { DecoderOutOfMemoryError } from "../../../apps/api/src/lib/format-decoders.js";
 import { logger } from "../../../apps/api/src/lib/logger.js";
 import { resolveOcrEncodedInputLimit } from "../../../apps/api/src/lib/ocr-limits.js";
@@ -115,6 +129,7 @@ beforeEach(() => {
   mocks.hasPersistedJobRow.mockResolvedValue(false);
   mocks.insertToolJobAlias.mockResolvedValue(true);
   mocks.requestCancel.mockResolvedValue(true);
+  mocks.qpdfPageCount.mockResolvedValue(3);
   mocks.getAuthUser.mockReturnValue({ id: "user-1" });
   mocks.getOcrRuntimeCapability.mockReturnValue({
     available: false,
@@ -143,10 +158,12 @@ beforeEach(() => {
 describe("OCR PDF path-backed processing", () => {
   it("validates and processes the worker scratch path without reading the PDF into memory", async () => {
     const controller = new AbortController();
+    const log = { warn: vi.fn() } as unknown as FastifyBaseLogger;
     const ctx: ToolProcessCtx = {
       scratchDir: "/tmp/ocr-pdf-job",
       signal: controller.signal,
       report: vi.fn(),
+      log,
     };
     const input: AiPathJobInput = { path: "/tmp/ocr-pdf-job/input.pdf", size: 42 };
 
@@ -155,6 +172,8 @@ describe("OCR PDF path-backed processing", () => {
     expect(mocks.validatePdfPath).toHaveBeenCalledWith(input.path, {
       rejectPasswordProtected: true,
       signal: controller.signal,
+      // worker-side validation warn must join to the BullMQ job (#1621)
+      log,
     });
     expect(mocks.extractPdfText).toHaveBeenCalledWith(
       input.path,
@@ -171,6 +190,44 @@ describe("OCR PDF path-backed processing", () => {
       buffer: Buffer.from("SnapOtter"),
       filename: "scan_ocr.txt",
       contentType: "text/plain",
+    });
+    expect(result.resultPayload).toMatchObject({ warnings: [] });
+    expect(result.resultPayload).not.toHaveProperty("warning");
+  });
+
+  // #4705: a valid PDF with no text layer still succeeds with an empty
+  // transcript, so the payload has to say why the file is empty.
+  it("warns when the document carries no text", async () => {
+    mocks.extractPdfText.mockResolvedValueOnce({
+      text: "",
+      pages: 1,
+      engine: "tesseract",
+      requestedQuality: "fast",
+      actualQuality: "fast",
+      device: "cpu",
+      provider: "tesseract",
+      degraded: false,
+      warnings: [],
+    });
+    const controller = new AbortController();
+    const ctx: ToolProcessCtx = {
+      scratchDir: "/tmp/ocr-pdf-job",
+      signal: controller.signal,
+      report: vi.fn(),
+      log: { warn: vi.fn() } as unknown as FastifyBaseLogger,
+    };
+    const input: AiPathJobInput = { path: "/tmp/ocr-pdf-job/input.pdf", size: 42 };
+
+    const result = await runAiPathToolJob(job(), input, ctx);
+
+    expect(result).toMatchObject({
+      buffer: Buffer.alloc(0),
+      filename: "scan_ocr.txt",
+      contentType: "text/plain",
+    });
+    expect(result.resultPayload).toMatchObject({
+      warning: NO_TEXT_DETECTED_PDF_WARNING,
+      warnings: [NO_TEXT_DETECTED_PDF_WARNING],
     });
   });
 
@@ -293,8 +350,72 @@ describe("OCR PDF path-backed processing", () => {
     await routeHandler?.(request, reply);
 
     expect(reply.statusCode).toBe(413);
-    expect(reply.payload).toEqual({ error: "File exceeds the 512 MB upload limit" });
+    expect(reply.payload).toEqual({
+      error: "File exceeds the 512 MB upload limit",
+      details: { maxUploadSizeMb: 512 },
+    });
     expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-pdf-job/scan.pdf");
+  });
+
+  /**
+   * #5836: the enqueue failure answered `{ error, details }` and relied on the
+   * generic SERVICE_UNAVAILABLE fallback, so a client could not branch on the
+   * queue fault the way it can on the storage 503s.
+   */
+  it("throws a retryable 503 named OCR_QUEUE_FAILED when enqueueing rejects (#5836)", async () => {
+    let routeHandler: ((request: unknown, reply: unknown) => Promise<unknown>) | undefined;
+    registerOcrPdf({
+      post: vi.fn((_path, handler) => {
+        routeHandler = handler;
+      }),
+    } as never);
+
+    const fault = new Error("connect ECONNREFUSED 127.0.0.1:6379");
+    mocks.enqueueToolJob.mockRejectedValueOnce(fault);
+
+    const originalScratchPath = env.SCRATCH_PATH;
+    const configuredScratchRoot = join(tmpdir(), `snapotter-ocr-pdf-test-${Date.now()}`);
+    env.SCRATCH_PATH = configuredScratchRoot;
+    const request = {
+      headers: {},
+      log: { error: vi.fn(), warn: vi.fn() },
+      raw: {
+        aborted: false,
+        once: vi.fn(),
+        removeListener: vi.fn(),
+      },
+      parts: async function* () {
+        yield { type: "file", filename: "scan.pdf", file: {} };
+        yield { type: "field", fieldname: "settings", value: '{"quality":"fast"}' };
+      },
+    };
+    const reply = {
+      statusCode: 200,
+      payload: undefined as unknown,
+      status(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      send(payload: unknown) {
+        this.payload = payload;
+        return payload;
+      },
+    };
+    try {
+      const err = await routeHandler?.(request, reply).catch((e: unknown) => e);
+
+      expect(err).toMatchObject({
+        statusCode: 503,
+        code: "OCR_QUEUE_FAILED",
+        isSafeMessage: true,
+        cause: fault,
+      });
+      expect(reply.payload).toBeUndefined();
+      expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-pdf-job/scan.pdf");
+    } finally {
+      env.SCRATCH_PATH = originalScratchPath;
+      await rm(configuredScratchRoot, { recursive: true, force: true });
+    }
   });
 
   it.each([
@@ -824,12 +945,11 @@ describe("OCR PDF path-backed processing", () => {
       },
     };
 
-    await expect(routeHandler?.(request, reply)).resolves.toBeDefined();
+    const err = await routeHandler?.(request, reply).catch((e: unknown) => e);
     const enqueuedJobId = mocks.enqueueToolJob.mock.calls[0]?.[0]?.jobId as string;
     expect(mocks.hasPersistedJobRow).toHaveBeenCalledWith(enqueuedJobId, request.log);
     expect(mocks.deleteObject).not.toHaveBeenCalled();
-    expect(reply.statusCode).toBe(503);
-    expect(reply.payload).toMatchObject({ error: "Failed to queue PDF OCR" });
+    expect(err).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
   });
 
   it("keeps the uploaded PDF when the client disconnected during enqueue after the durable jobs row was committed (#2616)", async () => {
@@ -1006,6 +1126,23 @@ describe("OCR PDF path-backed processing", () => {
 
   describe("storeValidatedOcrPdf rollback logging (#2837)", () => {
     const existingFilePath = fileURLToPath(import.meta.url);
+
+    it("forwards opts.log into validatePdfPath so a qpdf-timeout warn carries the request binding (#1621)", async () => {
+      const log = { warn: vi.fn() };
+      mocks.putObjectStream.mockResolvedValueOnce(14);
+
+      await storeValidatedOcrPdf(
+        { path: existingFilePath, filename: "scan.pdf", size: 14 },
+        "uploads/ocr-pdf-job/scan.pdf",
+        { maxBytes: 1024, log },
+      );
+
+      expect(mocks.validatePdfPath).toHaveBeenCalledWith(existingFilePath, {
+        rejectPasswordProtected: true,
+        signal: undefined,
+        log,
+      });
+    });
 
     it("logs a warning with { err, key } via opts.log and rethrows the primary error when deleteObject rejects after putObjectStream fails", async () => {
       const storeErr = new Error("S3 stream failed");
@@ -1197,7 +1334,7 @@ describe("OCR PDF path-backed processing", () => {
           yield { type: "field", fieldname: "settings", value: '{"quality":"best"}' };
         },
         undefined,
-        501,
+        409,
         { error: "Feature not installed" },
       ],
       [
@@ -1222,7 +1359,7 @@ describe("OCR PDF path-backed processing", () => {
           mocks.enqueueToolJob.mockRejectedValueOnce(new Error("Redis unavailable"));
         },
         503,
-        { error: "Failed to queue PDF OCR" },
+        { code: "OCR_QUEUE_FAILED" },
       ],
     ])(
       "logs a warning with { err, jobId, key } and keeps the primary %s response when deleteObject rejects",
@@ -1262,10 +1399,17 @@ describe("OCR PDF path-backed processing", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        // The enqueue failure is thrown to the global handler, which answers
+        // with its code; every other fault is a direct reply.
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
-        expect(reply.payload).toMatchObject(expectedPayload);
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({ statusCode: expectedStatus, ...expectedPayload });
+          expect(reply.payload).toBeUndefined();
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+          expect(reply.payload).toMatchObject(expectedPayload);
+        }
         expect(mocks.deleteObject).toHaveBeenCalledWith("uploads/ocr-pdf-job/scan.pdf");
         expect(warn).toHaveBeenCalledTimes(1);
         expect(warn).toHaveBeenCalledWith(
@@ -1387,7 +1531,7 @@ describe("OCR PDF path-backed processing", () => {
           yield { type: "field", fieldname: "settings", value: '{"quality":"best"}' };
         },
         undefined,
-        501,
+        409,
       ],
       [
         "PDF validation failure",
@@ -1448,9 +1592,17 @@ describe("OCR PDF path-backed processing", () => {
           },
         };
 
-        await routeHandler?.(request, reply);
+        const outcome = await routeHandler?.(request, reply).catch((e: unknown) => e);
 
-        expect(reply.statusCode).toBe(expectedStatus);
+        // The enqueue failure is thrown to the global handler; the rest reply.
+        if (outcome instanceof Error) {
+          expect(outcome).toMatchObject({
+            statusCode: expectedStatus,
+            code: "OCR_QUEUE_FAILED",
+          });
+        } else {
+          expect(reply.statusCode).toBe(expectedStatus);
+        }
         expect(mocks.insertToolJobAlias).toHaveBeenCalledTimes(1);
         const stampedJobId = mocks.insertToolJobAlias.mock.calls[0][0].jobId as string;
         expect(mocks.cancelSingleJobGuarded).toHaveBeenCalledWith({
@@ -1527,8 +1679,8 @@ describe("OCR PDF path-backed processing", () => {
           return payload;
         },
       };
-      await routeHandler?.(req2, reply2);
-      expect(reply2.statusCode).toBe(503);
+      const enqueueErr = await routeHandler?.(req2, reply2).catch((e: unknown) => e);
+      expect(enqueueErr).toMatchObject({ statusCode: 503, code: "OCR_QUEUE_FAILED" });
       expect(mocks.cancelSingleJobGuarded).not.toHaveBeenCalled();
     });
 

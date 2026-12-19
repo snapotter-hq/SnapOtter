@@ -1,8 +1,9 @@
 ---
 description: "개인정보 보호 및 GDPR 준수 익명화를 위해 AI 얼굴 감지로 이미지 속 얼굴을 자동 감지하고 흐리게 합니다."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 8e812f7a6ae1
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 6351648c5d5a
+i18n_hash_version: 2
 ---
 
 # 얼굴 및 개인정보 블러 {#face-pii-blur}
@@ -15,7 +16,7 @@ AI 기반 얼굴 감지(MediaPipe)를 사용하여 이미지 속 얼굴을 자�
 
 **처리:** 비동기 (202를 반환하며, SSE를 통해 상태를 위해 `/api/v1/jobs/{jobId}/progress`을(를) 폴링)
 
-**모델 번들:** `face-detection` (200-300 MB)
+**모델 번들:** `face-detection` (30-60 MB)
 
 ## 매개변수 {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## 참고 사항 {#notes}
 
-- `face-detection` 모델 번들이 설치되어 있어야 합니다 (200-300 MB).
+- `face-detection` 모델 번들이 설치되어 있어야 합니다 (30-60 MB).
 - 출력 형식은 입력 형식과 자동으로 일치합니다.
 - `faces` 배열에는 감지된 각 얼굴의 경계 상자 좌표(x, y, width, height)가 포함됩니다.
 - 부분적으로 가려진 얼굴을 포함하여 더 많은 얼굴을 감지하려면 `sensitivity`을(를) 높이세요(1.0에 가깝게).

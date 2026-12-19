@@ -1,8 +1,9 @@
 ---
 description: "Ripristina e nitidizza i volti sfocati o di bassa qualità nelle immagini con i modelli di IA GFPGAN e CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 54c3c08941c0
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: cf3597ad4af7
+i18n_hash_version: 2
 ---
 
 # Miglioramento dei volti {#face-enhancement}
@@ -15,7 +16,7 @@ Ripristina e migliora i volti nelle immagini usando modelli di IA (GFPGAN/CodeFo
 
 **Elaborazione:** Asincrona (restituisce 202, esegui il polling di `/api/v1/jobs/{jobId}/progress` per lo stato tramite SSE)
 
-**Bundle dei modelli:** `upscale-enhance` (5-6 GB) e `face-detection` (200-300 MB)
+**Bundle dei modelli:** `upscale-enhance` (5-6 GB) e `face-detection` (30-60 MB)
 
 ## Parametri {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Note {#notes}
 
-- Richiede sia il bundle del modello `upscale-enhance` (5-6 GB) sia il bundle del modello `face-detection` (200-300 MB).
+- Richiede sia il bundle del modello `upscale-enhance` (5-6 GB) sia il bundle del modello `face-detection` (30-60 MB).
 - GFPGAN produce un miglioramento più aggressivo; CodeFormer preserva meglio l'identità. `auto` seleziona il modello migliore per l'input.
 - L'output è sempre in formato PNG per la massima qualità.
 - Un'anteprima WebP viene generata insieme all'output a piena risoluzione per una visualizzazione più rapida nel frontend.

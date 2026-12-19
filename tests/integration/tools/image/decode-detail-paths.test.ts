@@ -145,8 +145,11 @@ describe("decode failures don't expose server temp paths (#1430)", () => {
         expect(res.body).not.toContain(tmpdir());
         expect(res.body).not.toMatch(/(heic|ico|jxl|raw|jp2|exr)-(in|out)-/);
         const { details } = res.json();
-        // The decoder's own error named its temp files; they're now masked.
-        expect(details).toContain("[internal]");
+        // A short decoder error keeps its path scrubbed to [internal]; a long
+        // multi-line dump collapses to a bounded sentence, so neither shape
+        // carries the server's temp paths (#4072).
+        expect(details).toMatch(/CLI decoder failed:|\[internal\]/);
+        expect(details).not.toContain(tmpdir());
       });
     }
   }

@@ -1,9 +1,11 @@
 /**
- * Pipeline execution, save, list, and delete routes.
+ * Pipeline execution, save, read, update, and delete routes.
  *
  * POST   /api/v1/pipeline/execute  -- Execute a pipeline (array of tool steps)
  * POST   /api/v1/pipeline/save     -- Save a pipeline definition
  * GET    /api/v1/pipeline/list     -- List saved pipelines
+ * GET    /api/v1/pipeline/:id      -- Read one saved pipeline
+ * PUT    /api/v1/pipeline/:id      -- Update one saved pipeline
  * DELETE /api/v1/pipeline/:id      -- Delete a saved pipeline
  * POST   /api/v1/pipeline/batch    -- Batch pipeline execution (ZIP output)
  */
@@ -61,24 +63,27 @@ import {
   sharedFailureReason,
   stripInternalPaths,
 } from "../lib/errors.js";
-import { getFirstMissingBundleForTool } from "../lib/feature-status.js";
+import { featureGateErrorFields, getFirstMissingBundleForTool } from "../lib/feature-status.js";
 import { validateImageBuffer } from "../lib/file-validation.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
+import { nonFiniteSettingsDetails } from "../lib/non-finite.js";
 import {
   deleteObject,
   getObjectStream,
   normalizeOperationalWriteError,
   putObject,
 } from "../lib/object-storage.js";
-import { resolveOcrIngressSettings } from "../lib/ocr-capability.js";
+import { ocrIngressStatus, resolveOcrIngressSettings } from "../lib/ocr-capability.js";
 import { prepareOcrIngressImage } from "../lib/ocr-image-input.js";
 import {
   findOcrEncodedInputViolation,
@@ -88,13 +93,16 @@ import {
   resolveOcrUploadLimits,
 } from "../lib/ocr-limits.js";
 import {
+  assertOcrPdfPageSelection,
   configuredUploadLimit,
+  ocrPdfPagesSetting,
   type SpooledMultipartFile,
   spoolMultipartFile,
   storeValidatedOcrPdf,
 } from "../lib/ocr-pdf-ingress.js";
 import { isUniqueViolation } from "../lib/pg-errors.js";
 import { resolveToolPool } from "../lib/pool.js";
+import { safeIsRemoteAiConfigured, safeRefreshRemoteAiCapabilities } from "../lib/remote-ai.js";
 import { withRouteScratch } from "../lib/route-scratch.js";
 import { settledFailureResponse } from "../lib/settled-failure.js";
 import { isStorableJson, toStorableJson } from "../lib/storable-json.js";
@@ -271,7 +279,81 @@ function firstStepOutputFormat(raw: string | null, filename: string) {
  * paths so secrets never persist in step rows (the single-tool route redacts
  * via dbSettings).
  */
-const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf"]);
+const PASSWORD_TOOLS = new Set(["protect-pdf", "unlock-pdf", "unlock-office"]);
+
+export interface PipelineStepValidationError {
+  status: 400 | 403;
+  body: Record<string, unknown>;
+}
+
+/**
+ * Validate saved steps against the registry, the caller's per-tool access and
+ * the chain modality rule. Shared by save and update so an edited definition
+ * can't hold anything the runner would reject later, and by scheduled
+ * pipelines, which re-check the schedule owner's access before every run.
+ */
+export async function validateSavedPipelineSteps(
+  user: AuthUser,
+  steps: Array<{ toolId: string; settings: Record<string, unknown> }>,
+): Promise<PipelineStepValidationError | null> {
+  const resolvedSteps = resolvePipelineSteps(steps);
+  for (let i = 0; i < steps.length; i++) {
+    const step = steps[i];
+    const resolvedToolId = resolvedSteps[i].resolvedToolId;
+    const toolConfig = getToolConfig(resolvedToolId);
+    if (!toolConfig) {
+      return {
+        status: 400,
+        body: { error: `Step ${i + 1} (${step.toolId}): Tool not found or not available` },
+      };
+    }
+    if (!(await hasEffectiveToolAccess(user, resolvedToolId))) {
+      return {
+        status: 403,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): You don't have permission to use this tool`,
+        },
+      };
+    }
+    if (PASSWORD_TOOLS.has(step.toolId)) {
+      return {
+        status: 400,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): This tool cannot be used in pipelines because it requires a password`,
+        },
+      };
+    }
+    const modalityError = pipelineStepModalityError(resolvedSteps, i);
+    if (modalityError) {
+      return { status: 400, body: { error: modalityError } };
+    }
+    // Same schema the tool route and /execute use, so a saved step can't fail
+    // at run time on settings.
+    const nonFinite = nonFiniteSettingsDetails(step.settings);
+    if (nonFinite) {
+      return {
+        status: 400,
+        body: { error: `Step ${i + 1} (${step.toolId}): Invalid settings`, details: nonFinite },
+      };
+    }
+    const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
+    if (!settingsResult.success) {
+      return {
+        status: 400,
+        body: {
+          error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+          details: settingsResult.error.issues.map(
+            (iss: { path: (string | number)[]; message: string }) => ({
+              path: iss.path.join("."),
+              message: iss.message,
+            }),
+          ),
+        },
+      };
+    }
+  }
+  return null;
+}
 
 /** Recursively inject OTel trace context into every node of a FlowJob tree. */
 function injectTraceContextIntoFlow(node: FlowJob): void {
@@ -525,7 +607,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             }
             if (inputModality === "image" && firstToolId === "ocr") {
               try {
-                const prepared = await prepareOcrIngressImage(processBuffer, filename, scratchDir);
+                const prepared = await prepareOcrIngressImage(processBuffer, filename, scratchDir, {
+                  maxPixels: env.MAX_OCR_INPUT_PIXELS,
+                });
                 processBuffer = prepared.buffer;
                 filename = prepared.filename;
               } catch (err) {
@@ -605,6 +689,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     if (fallbackFormat !== "svg") {
                       await sharp(processBuffer).resize(1).raw().toBuffer();
                     }
+                    noteDecoderFallback(decodeErr, validation.format, request.log);
                   } catch (rawProbeErr) {
                     const probeErr = asDecoderOutOfMemory(rawProbeErr);
                     if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;
@@ -614,9 +699,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     request.log.warn({ err: decodeErr, toolId: "pipeline" }, "Decode failed");
                     return reply.status(422).send({
                       error: `Failed to decode ${validation.format} file`,
-                      details: stripInternalPaths(
-                        decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-                      ),
+                      details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
                     });
                   }
                 }
@@ -666,7 +749,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 }
               } else {
                 try {
-                  processBuffer = await autoOrient(processBuffer, undefined, {
+                  processBuffer = await autoOrient(processBuffer, request.log, {
                     outputFormat: firstStepOutputFormat(pipelineRaw, filename),
                   });
                 } catch (rawErr) {
@@ -696,13 +779,20 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 ).prepare(processBuffer, filename, {
                   scratchDir,
                   lenient: firstConfig?.skipStructuralValidation,
+                  log: request.log,
                 });
                 processBuffer = prepared.buffer;
                 filename = prepared.filename;
               } catch (err) {
                 if (err instanceof InputValidationError) {
                   reportEngineUnavailable(err, firstToolId ?? "pipeline", request.log);
-                  const body: Record<string, string> = { error: err.message };
+                  // Step 1 rejects its input before the pipeline is enqueued, so
+                  // name the step and tool here the way route-level step errors
+                  // and later-step failures do (#4344).
+                  const stepLabel = firstToolId ? `Step 1 (${firstToolId})` : "Step 1";
+                  const body: Record<string, string> = {
+                    error: `${stepLabel}: ${err.message}`,
+                  };
                   if (err.details) body.details = err.details;
                   if (err.code) body.code = err.code;
                   return reply.status(err.statusCode).send(body);
@@ -764,6 +854,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               return reply.status(400).send({ error: modalityError });
             }
 
+            const nonFinite = nonFiniteSettingsDetails(step.settings);
+            if (nonFinite) {
+              return reply.status(400).send({
+                error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+                details: nonFinite,
+              });
+            }
+
             const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
             if (!settingsResult.success) {
               return reply.status(400).send({
@@ -777,12 +875,18 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Settings are validated above, before any feature state is read, so
+            // an unavailable feature never masks malformed step input. The OCR
+            // check reads the remote worker's runtime, so the probe comes first.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is ${
                   ocrResolution.code === "FEATURE_INCOMPATIBLE" ? "incompatible" : "not installed"
                 }`,
@@ -795,16 +899,15 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Validate settings before reporting unavailable mandatory bundles, so
-            // feature state never masks malformed step input.
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
-              return reply.status(501).send({
+              return reply.status(409).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is not installed`,
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,
                 featureName: bundle?.name ?? resolvedToolId,
+                ...featureGateErrorFields(missingBundleId),
               });
             }
 
@@ -838,9 +941,19 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
           const uploadKey = `uploads/${jobId}/${filename}`;
           if (firstToolId === "ocr-pdf") {
             try {
+              await assertOcrPdfPageSelection(
+                file.path,
+                ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
+                {
+                  maxPages: env.MAX_OCR_PDF_PAGES,
+                  signal: ingressSignal,
+                  log: request.log,
+                },
+              );
               await storeValidatedOcrPdf(file, uploadKey, {
                 maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                 signal: ingressSignal,
+                log: request.log,
               });
               uncommittedUploadKey = uploadKey;
             } catch (err) {
@@ -850,6 +963,10 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 if (err.details) body.details = err.details;
                 if (err.code) body.code = err.code;
                 return reply.status(err.statusCode).send(body);
+              }
+              if (isToolInputError(err)) {
+                const code = toolInputErrorCode(err);
+                return reply.status(400).send({ error: err.message, ...(code && { code }) });
               }
               if (ocrUploadErrorStatus(err) === 413) {
                 const failure = multipartFailure(err);
@@ -1168,45 +1285,9 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
         });
       }
 
-      // Validate all tool IDs exist
-      const resolvedSteps = resolvePipelineSteps(steps);
-      for (let i = 0; i < steps.length; i++) {
-        const step = steps[i];
-        const resolvedToolId = resolvedSteps[i].resolvedToolId;
-        const toolConfig = getToolConfig(resolvedToolId);
-        if (!toolConfig) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): Tool not found or not available`,
-          });
-        }
-        if (!(await hasEffectiveToolAccess(user, resolvedToolId))) {
-          return reply.status(403).send({
-            error: `Step ${i + 1} (${step.toolId}): You don't have permission to use this tool`,
-          });
-        }
-        if (PASSWORD_TOOLS.has(step.toolId)) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): This tool cannot be used in pipelines because it requires a password`,
-          });
-        }
-        const modalityError = pipelineStepModalityError(resolvedSteps, i);
-        if (modalityError) {
-          return reply.status(400).send({ error: modalityError });
-        }
-        // Same schema the tool route and /execute use, so a saved step can't fail at run time on settings.
-        const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
-        if (!settingsResult.success) {
-          return reply.status(400).send({
-            error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
-            details: settingsResult.error.issues.map(
-              (iss: { path: (string | number)[]; message: string }) => ({
-                path: iss.path.join("."),
-                message: iss.message,
-              }),
-            ),
-          });
-        }
-      }
+      // Validate every step against the registry, tool access, and settings.
+      const stepError = await validateSavedPipelineSteps(user, steps);
+      if (stepError) return reply.status(stepError.status).send(stepError.body);
 
       const id = randomUUID();
 
@@ -1233,28 +1314,140 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
    *
    * List all saved pipelines.
    */
+  // Reads rely on the global RATE_LIMIT_PER_MIN limiter. A route limit here
+  // would replace it and ignore the operator setting (#5418).
+  app.get("/api/v1/pipeline/list", async (request: FastifyRequest, reply: FastifyReply) => {
+    const user = await requirePipelineAccess(request, reply);
+    if (!user) return reply;
+
+    // Admins see all pipelines; regular users see their own + legacy (no owner)
+    const allRows = await db.select().from(schema.pipelines);
+    const rows = (await hasEffectivePermission(user, "pipelines:all"))
+      ? allRows
+      : allRows.filter((row) => !row.userId || row.userId === user.id);
+
+    const pipelines = rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      steps: row.steps,
+      createdAt: row.createdAt.toISOString(),
+    }));
+
+    return reply.send({ pipelines });
+  });
+
+  /**
+   * GET /api/v1/pipeline/:id
+   *
+   * Read one saved pipeline definition by its ID.
+   */
   app.get(
-    "/api/v1/pipeline/list",
-    { config: { rateLimit: { max: 300, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
+    "/api/v1/pipeline/:id",
+    async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
       const user = await requirePipelineAccess(request, reply);
       if (!user) return reply;
 
-      // Admins see all pipelines; regular users see their own + legacy (no owner)
-      const allRows = await db.select().from(schema.pipelines);
-      const rows = (await hasEffectivePermission(user, "pipelines:all"))
-        ? allRows
-        : allRows.filter((row) => !row.userId || row.userId === user.id);
+      const { id } = request.params;
 
-      const pipelines = rows.map((row) => ({
-        id: row.id,
-        name: row.name,
-        description: row.description,
-        steps: row.steps,
-        createdAt: row.createdAt.toISOString(),
-      }));
+      const [existing] = await db
+        .select()
+        .from(schema.pipelines)
+        .where(eq(schema.pipelines.id, id));
 
-      return reply.send({ pipelines });
+      if (!existing) {
+        return reply.status(404).send({ error: "Pipeline not found" });
+      }
+
+      // Same visibility as /list: the owner, an admin, or a legacy pipeline
+      // without an owner.
+      if (
+        existing.userId &&
+        existing.userId !== user.id &&
+        !(await hasEffectivePermission(user, "pipelines:all"))
+      ) {
+        return reply.status(403).send({ error: "Not authorized to view this pipeline" });
+      }
+
+      return reply.send({
+        id: existing.id,
+        name: existing.name,
+        description: existing.description,
+        steps: existing.steps,
+        createdAt: existing.createdAt.toISOString(),
+      });
+    },
+  );
+
+  /**
+   * PUT /api/v1/pipeline/:id
+   *
+   * Replace a saved pipeline's name, description and steps. Uses the same
+   * schema and step validation as save, so an edited definition is never
+   * looser than a freshly saved one.
+   */
+  app.put(
+    "/api/v1/pipeline/:id",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      const user = await requirePipelineAccess(request, reply);
+      if (!user) return reply;
+
+      const { id } = request.params;
+
+      const [existing] = await db
+        .select()
+        .from(schema.pipelines)
+        .where(eq(schema.pipelines.id, id));
+
+      if (!existing) {
+        return reply.status(404).send({ error: "Pipeline not found" });
+      }
+
+      if (
+        existing.userId &&
+        existing.userId !== user.id &&
+        !(await hasEffectivePermission(user, "pipelines:all"))
+      ) {
+        return reply.status(403).send({ error: "Not authorized to update this pipeline" });
+      }
+
+      const result = savePipelineSchema.safeParse(request.body as unknown);
+
+      if (!result.success) {
+        return reply.status(400).send({
+          error: "Invalid pipeline definition",
+          details: result.error.issues.map((i) => ({
+            path: i.path.join("."),
+            message: i.message,
+          })),
+        });
+      }
+
+      const { name, description, steps } = result.data;
+
+      if (!isStorableJson({ name, description, steps })) {
+        return reply.status(400).send({
+          error: "A pipeline can't contain NUL characters or unpaired surrogates",
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      const stepError = await validateSavedPipelineSteps(user, steps);
+      if (stepError) return reply.status(stepError.status).send(stepError.body);
+
+      await db
+        .update(schema.pipelines)
+        .set({ name, description: description ?? null, steps })
+        .where(eq(schema.pipelines.id, id));
+
+      return reply.send({
+        id,
+        name,
+        description: description ?? null,
+        steps,
+        createdAt: existing.createdAt.toISOString(),
+      });
     },
   );
 
@@ -1299,11 +1492,21 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
   /**
    * GET /api/v1/pipeline/tools
    *
-   * Returns the IDs of tools that can be used as pipeline steps.
-   * Only tools registered via createToolRoute() support pipeline execution.
+   * Returns the IDs of tools that can be used as pipeline steps plus the
+   * shared metadata for the ones that have it. Only tools registered via
+   * createToolRoute() support pipeline execution; `toolIds` stays the full
+   * list so existing clients keep working.
    */
   app.get("/api/v1/pipeline/tools", async (_request: FastifyRequest, reply: FastifyReply) => {
-    return reply.send({ toolIds: getRegisteredToolIds() });
+    const toolIds = getRegisteredToolIds();
+    const registered = new Set(toolIds);
+    const tools = TOOLS.filter((tool) => registered.has(tool.id)).map((tool) => ({
+      id: tool.id,
+      name: tool.name,
+      modality: tool.modality,
+      acceptedInputs: tool.acceptedInputs,
+    }));
+    return reply.send({ toolIds, tools });
   });
 
   /**
@@ -1497,6 +1700,14 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               return reply.status(400).send({ error: modalityError });
             }
 
+            const nonFinite = nonFiniteSettingsDetails(step.settings);
+            if (nonFinite) {
+              return reply.status(400).send({
+                error: `Step ${i + 1} (${step.toolId}): Invalid settings`,
+                details: nonFinite,
+              });
+            }
+
             const settingsResult = toolConfig.settingsSchema.safeParse(step.settings);
             if (!settingsResult.success) {
               return reply.status(400).send({
@@ -1510,12 +1721,16 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
+            // Keep the validation order identical to single-file pipelines.
+            if (safeIsRemoteAiConfigured()) {
+              await safeRefreshRemoteAiCapabilities();
+            }
             const ocrResolution = resolveOcrIngressSettings(resolvedToolId, settingsResult.data, {
               requestedSettings: step.settings,
             });
             if (!ocrResolution.ok) {
               const bundle = FEATURE_BUNDLES.ocr;
-              return reply.status(501).send({
+              return reply.status(ocrIngressStatus(ocrResolution.code)).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is ${
                   ocrResolution.code === "FEATURE_INCOMPATIBLE" ? "incompatible" : "not installed"
                 }`,
@@ -1528,15 +1743,15 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               });
             }
 
-            // Keep the validation order identical to single-file pipelines.
             const missingBundleId = getFirstMissingBundleForTool(resolvedToolId);
             if (missingBundleId) {
               const bundle = FEATURE_BUNDLES[missingBundleId];
-              return reply.status(501).send({
+              return reply.status(409).send({
                 error: `Step ${i + 1} (${step.toolId}): Feature "${bundle?.name}" is not installed`,
                 code: "FEATURE_NOT_INSTALLED",
                 feature: missingBundleId,
                 featureName: bundle?.name ?? resolvedToolId,
+                ...featureGateErrorFields(missingBundleId),
               });
             }
 
@@ -1718,9 +1933,19 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
 
             if (pathBackedOcrPdf) {
               try {
+                await assertOcrPdfPageSelection(
+                  file.path,
+                  ocrPdfPagesSetting(parsedSteps[0]?.parsedSettings),
+                  {
+                    maxPages: env.MAX_OCR_PDF_PAGES,
+                    signal: ingressSignal,
+                    log: request.log,
+                  },
+                );
                 await storeValidatedOcrPdf(file, uploadKey, {
                   maxBytes: resolveOcrEncodedInputLimit(env.MAX_UPLOAD_SIZE_MB),
                   signal: ingressSignal,
+                  log: request.log,
                   beforeStore: async () => {
                     await insertFileRows(uploadKey, processFilename);
                   },
@@ -1738,6 +1963,17 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     filename: file.filename,
                     error: err.message,
                     ...preFailureFaultFields(err),
+                  });
+                  continue;
+                }
+                if (isToolInputError(err)) {
+                  const code = toolInputErrorCode(err);
+                  preFailures.push({
+                    originalIndex: fi,
+                    filename: file.filename,
+                    error: err.message,
+                    statusCode: 400,
+                    ...(code && { code }),
                   });
                   continue;
                 }
@@ -1760,6 +1996,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                     processBuffer,
                     processFilename,
                     scratchDir,
+                    { maxPixels: env.MAX_OCR_INPUT_PIXELS },
                   );
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;
@@ -1883,6 +2120,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                       if (fallbackFormat !== "svg") {
                         await sharp(processBuffer).resize(1).raw().toBuffer();
                       }
+                      noteDecoderFallback(decodeErr, fileValidation.format, request.log);
                     } catch (rawProbeErr) {
                       const probeErr = asDecoderOutOfMemory(rawProbeErr);
                       if (probeErr instanceof DecoderOutOfMemoryError) {
@@ -1975,7 +2213,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   }
                 } else {
                   try {
-                    processBuffer = await autoOrient(processBuffer, undefined, {
+                    processBuffer = await autoOrient(processBuffer, request.log, {
                       outputFormat: orientOutputFormat(
                         parsedSteps[0]?.resolvedToolId,
                         () => pipeline.steps[0]?.settings ?? {},
@@ -2022,6 +2260,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   ).prepare(processBuffer, processFilename, {
                     scratchDir,
                     lenient: firstConfig?.skipStructuralValidation,
+                    log: request.log,
                   });
                   processBuffer = prepared.buffer;
                   processFilename = prepared.filename;
@@ -2133,9 +2372,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
               settings: {
                 flowChildCount: perFileChildren.length,
                 fileIndexMap,
-                // Every file's fault, for the finalize's all-failed verdict (#1627).
+                // Every file's fault, for the finalize's all-failed verdict and
+                // its per-upload fileErrors (#1627, #5737).
                 preFailureFaults: preFailures.map(
-                  ({ filename, error, statusCode, code, details }): BatchFault => ({
+                  ({ originalIndex, filename, error, statusCode, code, details }): BatchFault => ({
+                    originalIndex,
                     filename,
                     error,
                     ...(statusCode !== undefined && { statusCode }),
@@ -2308,10 +2549,19 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             });
             // pipe() only unpipes when the destination dies; the source stays
             // open and leaks its descriptor on every mid-download disconnect.
-            reply.raw.on("close", () => {
+            const closeSource = () => {
               stream.destroy();
-            });
+            };
+            reply.raw.on("close", closeSource);
+            reply.raw.on("error", closeSource);
             stream.pipe(reply.raw);
+            // A client that gave up while the pipeline batch was still
+            // finalizing closed the response before this branch ran. Its
+            // 'close' fired with no listener, and pipe() to an
+            // already-destroyed response leaves the source open until garbage
+            // collection, which Node 25 treats as fatal. Destroy it here so
+            // the descriptor is released now.
+            if (reply.raw.destroyed) closeSource();
           } catch (err) {
             request.log.error({ err, jobId: parentId }, "Failed to open stored pipeline batch ZIP");
             reply.raw.destroy(err instanceof Error ? err : new Error(String(err)));

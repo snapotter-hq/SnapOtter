@@ -1,8 +1,9 @@
 ---
 description: "Seam carving-storleksändring som lägger till eller tar bort pixlar längs banor med låg vikt för att bevara viktigt innehåll och ansikten."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: eed21c82d00c
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 7b2683524be6
+i18n_hash_version: 2
 ---
 
 # Innehållsmedveten storleksändring {#content-aware-resize}
@@ -15,7 +16,7 @@ Seam carving-storleksändring som intelligent tar bort eller lägger till pixlar
 
 **Bearbetning:** Asynkron (returnerar 202, polla `/api/v1/jobs/{jobId}/progress` för status via SSE)
 
-**Modellpaket:** Inget krävs för grundläggande drift. Ansiktsskydd använder paketet `face-detection` (200-300 MB) om det är aktiverat.
+**Modellpaket:** Inget krävs för grundläggande drift. Ansiktsskydd använder paketet `face-detection` (30-60 MB) om det är aktiverat.
 
 ## Parametrar {#parameters}
 

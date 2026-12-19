@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+
+import { en } from "@snapotter/shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---------------------------------------------------------------------------
@@ -589,12 +591,12 @@ describe("API lib", () => {
 
     it("throws on non-ok response (e.g., 401)", async () => {
       fetchMock.mockReturnValueOnce(failResponse(401));
-      await expect(apiGet("/v1/secret")).rejects.toThrow("An error occurred");
+      await expect(apiGet("/v1/secret")).rejects.toThrow(en.errors.generic);
     });
 
     it("throws on non-ok response (e.g., 500)", async () => {
       fetchMock.mockReturnValueOnce(failResponse(500));
-      await expect(apiGet("/v1/broken")).rejects.toThrow("An error occurred");
+      await expect(apiGet("/v1/broken")).rejects.toThrow(en.errors.generic);
     });
 
     it("throws when fetch itself rejects (network error)", async () => {
@@ -631,7 +633,7 @@ describe("API lib", () => {
 
     it("throws on non-ok response", async () => {
       fetchMock.mockReturnValueOnce(failResponse(422));
-      await expect(apiPost("/v1/items", {})).rejects.toThrow("An error occurred");
+      await expect(apiPost("/v1/items", {})).rejects.toThrow(en.errors.generic);
     });
   });
 
@@ -655,7 +657,7 @@ describe("API lib", () => {
 
     it("throws on non-ok response", async () => {
       fetchMock.mockReturnValueOnce(failResponse(404));
-      await expect(apiPut("/v1/items/999", {})).rejects.toThrow("An error occurred");
+      await expect(apiPut("/v1/items/999", {})).rejects.toThrow(en.errors.generic);
     });
   });
 
@@ -678,7 +680,7 @@ describe("API lib", () => {
 
     it("throws on non-ok response", async () => {
       fetchMock.mockReturnValueOnce(failResponse(403));
-      await expect(apiDelete("/v1/items/1")).rejects.toThrow("An error occurred");
+      await expect(apiDelete("/v1/items/1")).rejects.toThrow(en.errors.generic);
     });
   });
 

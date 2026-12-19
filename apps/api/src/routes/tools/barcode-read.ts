@@ -6,7 +6,6 @@ import { hasServerErrorStatus } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import sharp from "sharp";
 import { z } from "zod";
-import { prepareZXingModule, readBarcodes } from "zxing-wasm/reader";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { reportError } from "../../lib/error-report.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
@@ -14,6 +13,7 @@ import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
@@ -32,6 +32,19 @@ import {
   svgClientErrorFields,
 } from "../../lib/svg-sanitize.js";
 
+let zxingModule: typeof import("zxing-wasm/reader") | null = null;
+let zxingConfigured = false;
+
+async function ensureZXingReader(): Promise<typeof import("zxing-wasm/reader")> {
+  if (!zxingConfigured || !zxingModule) {
+    await initZXingReader();
+  }
+  if (!zxingModule) {
+    throw new Error("barcode-read: zxing-wasm reader failed to initialize");
+  }
+  return zxingModule;
+}
+
 /**
  * Hand zxing-wasm the packaged binary. Also how the route resets a failed
  * decoder (#1402): zxing compares overrides value by value and keeps its
@@ -39,7 +52,8 @@ import {
  * fresh Buffer, which is what makes it a reset; caching the Buffer here would
  * silently stop that.
  */
-export function initZXingReader(): void {
+export async function initZXingReader(): Promise<void> {
+  zxingModule ??= await import("zxing-wasm/reader");
   const require = createRequire(import.meta.url);
   let wasmBinary: Buffer;
   try {
@@ -50,11 +64,9 @@ export function initZXingReader(): void {
       { cause: err },
     );
   }
-  prepareZXingModule({ overrides: { wasmBinary } });
+  zxingModule.prepareZXingModule({ overrides: { wasmBinary } });
+  zxingConfigured = true;
 }
-
-// Hand zxing-wasm the packaged binary so it never fetches it from jsdelivr (#1385).
-initZXingReader();
 
 /** zxing ran out of heap mid-read, which it reports as a result (#1425). */
 class DecoderOutOfMemory extends Error {
@@ -83,10 +95,10 @@ export function failedRead(results: readonly { isValid: boolean; error: string }
  * - a WebAssembly RuntimeError: it couldn't instantiate (the glue wraps every
  *   instantiate error this way) or it trapped mid-read, after which the
  *   instance can't be trusted (#1402);
- * - no room in its heap for the image, which zxing throws as a plain Error;
- * - no room mid-read (DecoderOutOfMemory, from failedRead) (#1425);
- * - no room in Node for zxing's grayscale copy of the image, made in JS
- *   before the wasm call: V8's "Array buffer allocation failed" (#1469).
+ * - no room in its heap for the image, or for zxing's one-byte grayscale copy
+ *   of it, which since zxing-wasm 3.1.6 is allocated in wasm memory too:
+ *   "Failed to allocate N bytes in WASM memory";
+ * - no room mid-read (DecoderOutOfMemory, from failedRead) (#1425).
  *
  * sharp running out of memory earlier in the route isn't here because it
  * can't be: libvips crashes the process (a segfault under `ulimit -v`, an
@@ -96,8 +108,7 @@ function isDecoderFault(err: unknown): boolean {
   return (
     err instanceof WebAssembly.RuntimeError ||
     err instanceof DecoderOutOfMemory ||
-    (err instanceof Error && /^Failed to allocate \d+ bytes in WASM memory/.test(err.message)) ||
-    (err instanceof RangeError && err.message.startsWith("Array buffer allocation failed"))
+    (err instanceof Error && /^Failed to allocate \d+ bytes in WASM memory/.test(err.message))
   );
 }
 
@@ -271,9 +282,7 @@ export function registerBarcodeRead(app: FastifyInstance) {
             request.log?.warn({ err: decodeErr, toolId: "barcode-read" }, "Decode failed");
             return reply.status(422).send({
               error: `Failed to decode ${validation.format.toUpperCase()} file`,
-              details: stripInternalPaths(
-                decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-              ),
+              details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
             });
           }
         }
@@ -323,6 +332,7 @@ export function registerBarcodeRead(app: FastifyInstance) {
         const rawData = await image.ensureAlpha().raw().toBuffer();
 
         // --- Detect barcodes via zxing-wasm ---
+        const { readBarcodes } = await ensureZXingReader();
         const imageData = {
           data: new Uint8ClampedArray(rawData.buffer, rawData.byteOffset, rawData.length),
           width,
@@ -404,10 +414,6 @@ export function registerBarcodeRead(app: FastifyInstance) {
         // so hand it the binary again: new overrides drop the cached instance
         // and the next request starts a fresh one with a fresh heap (#1402).
         if (isDecoderFault(err)) {
-          // Node failing to allocate zxing's grayscale copy happens before the
-          // wasm call, so the decoder is fine; reloading it would only add
-          // work while memory is short (#1469).
-          const reload = !(err instanceof RangeError);
           // The size tells memory pressure (retry works) from an image too
           // big for this server (it never will). It's set once the image is
           // decoded, so without it the failure came earlier, in orienting or
@@ -416,11 +422,11 @@ export function registerBarcodeRead(app: FastifyInstance) {
           // unavailable (#1577).
           const stage = imageSize ? "barcode decoder" : "image decode";
           request.log.error(
-            { err, toolId: "barcode-read", stage, imageSize, reload },
+            { err, toolId: "barcode-read", stage, imageSize },
             `Barcode read failed in the ${stage}`,
           );
           void reportError(err, { source: "http", toolId: "barcode-read", statusCode: 503 });
-          if (reload) initZXingReader();
+          await initZXingReader();
           return reply.status(503).send({
             error: "Barcode reading failed on this server.",
             details: "The server ran out of resources reading this image. Try again.",

@@ -1,8 +1,9 @@
 ---
 description: "Pemangkasan yang sadar-subjek, sadar-wajah, dan sadar-entropi yang membingkai gambar secara cerdas menggunakan Sharp dan deteksi wajah AI."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: 3ad43a9300be
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: a64d842f367e
+i18n_hash_version: 2
 ---
 
 # Smart Crop {#smart-crop}
@@ -15,7 +16,7 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 
 **Processing:** Asinkron (mengembalikan 202, poll `/api/v1/jobs/{jobId}/progress` untuk status melalui SSE)
 
-**Model bundle:** `face-detection` (200-300 MB) - hanya diperlukan untuk mode `face`
+**Model bundle:** `face-detection` (30-60 MB) - hanya diperlukan untuk mode `face`
 
 ## Parameters {#parameters}
 
@@ -26,12 +27,12 @@ Pemangkasan cerdas yang sadar-subjek, sadar-wajah, atau berbasis trim. Menggunak
 | strategy | string | No | `"attention"` | Strategi untuk mode subject: `attention` atau `entropy` |
 | width | integer | No | - | Lebar target dalam piksel |
 | height | integer | No | - | Tinggi target dalam piksel |
-| padding | integer | No | `0` | Persentase padding di sekitar subjek (0-50) |
+| padding | integer | No | `0` | Persentase padding di sekitar subjek (0-50). Pada mode `trim`, ini adalah margin yang dipertahankan di sekitar konten yang dipangkas, diambil dari piksel asli |
 | facePreset | string | No | `"head-shoulders"` | Preset pembingkaian wajah: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | No | `0.5` | Sensitivitas deteksi wajah (0-1) |
 | threshold | integer | No | `30` | Ambang mode trim untuk deteksi latar belakang (0-255) |
 | padToSquare | boolean | No | `false` | Melapisi hasil yang di-trim menjadi persegi |
-| padColor | string | No | `"#ffffff"` | Warna latar belakang untuk padding |
+| padColor | string | No | `"#ffffff"` | Warna latar belakang untuk padding (`#rrggbb`) |
 | targetSize | integer | No | - | Ukuran target untuk keluaran yang dipadding (piksel) |
 | quality | integer | No | - | Kualitas keluaran (1-100) |
 
@@ -90,7 +91,7 @@ Menghapus tepi/latar belakang yang seragam dari gambar. Secara opsional melapisi
 ## Notes {#notes}
 
 - Alat ini menggunakan factory `createToolRoute` dengan `executionHint: "long"`, sehingga mengembalikan 202 dengan progres SSE.
-- Mode face memerlukan model bundle `face-detection` (200-300 MB).
+- Mode face memerlukan model bundle `face-detection` (30-60 MB).
 - Mode subject dan trim bekerja tanpa model bundle AI apa pun.
 - `facePreset` menentukan seberapa ketat pemangkasan membingkai wajah yang terdeteksi: `closeup` adalah yang paling ketat, `half-body` adalah yang paling luas.
 - Jika tidak ada width/height yang ditentukan, default ke 1080x1080.

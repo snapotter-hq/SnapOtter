@@ -1,8 +1,9 @@
 ---
 description: "Motiv-, gesichts- und entropiebewusstes Zuschneiden, das Bilder mit Sharp und KI-Gesichtserkennung intelligent ausrichtet."
-i18n_source_hash: 9e22502f85bd
-i18n_provenance: human
-i18n_output_hash: 579029ef7760
+i18n_source_hash: 7982e2c0ccf6
+i18n_provenance: machine
+i18n_output_hash: 2c621bc598c3
+i18n_hash_version: 2
 ---
 
 # Intelligentes Zuschneiden {#smart-crop}
@@ -15,7 +16,7 @@ Intelligentes motiv-, gesichts- oder trimmbasiertes Zuschneiden. Nutzt die Aufme
 
 **Verarbeitung:** Asynchron (liefert 202 zurück, Status über SSE per `/api/v1/jobs/{jobId}/progress` abrufen)
 
-**Modell-Bundle:** `face-detection` (200-300 MB) - nur für den Modus `face` erforderlich
+**Modell-Bundle:** `face-detection` (30-60 MB) - nur für den Modus `face` erforderlich
 
 ## Parameter {#parameters}
 
@@ -26,12 +27,12 @@ Intelligentes motiv-, gesichts- oder trimmbasiertes Zuschneiden. Nutzt die Aufme
 | strategy | string | Nein | `"attention"` | Strategie für den Motivmodus: `attention` oder `entropy` |
 | width | integer | Nein | - | Zielbreite in Pixeln |
 | height | integer | Nein | - | Zielhöhe in Pixeln |
-| padding | integer | Nein | `0` | Abstandsprozentsatz um das Motiv (0-50) |
+| padding | integer | Nein | `0` | Abstandsprozentsatz um das Motiv (0-50). Im Modus `trim` ist es der Rand, der um den zugeschnittenen Inhalt bleibt, entnommen aus den Originalpixeln |
 | facePreset | string | Nein | `"head-shoulders"` | Voreinstellung für die Gesichtsausrichtung: `closeup`, `head-shoulders`, `upper-body`, `half-body` |
 | sensitivity | number | Nein | `0.5` | Empfindlichkeit der Gesichtserkennung (0-1) |
 | threshold | integer | Nein | `30` | Schwellenwert im Trimm-Modus für die Hintergrunderkennung (0-255) |
 | padToSquare | boolean | Nein | `false` | Getrimmtes Ergebnis zu einem Quadrat auffüllen |
-| padColor | string | Nein | `"#ffffff"` | Hintergrundfarbe für die Auffüllung |
+| padColor | string | Nein | `"#ffffff"` | Hintergrundfarbe für die Auffüllung (`#rrggbb`) |
 | targetSize | integer | Nein | - | Zielgröße für die aufgefüllte Ausgabe (Pixel) |
 | quality | integer | Nein | - | Ausgabequalität (1-100) |
 
@@ -90,7 +91,7 @@ Entfernt gleichmäßige Ränder/Hintergründe aus dem Bild. Optional wird das Er
 ## Hinweise {#notes}
 
 - Dieses Werkzeug nutzt die Factory `createToolRoute` mit `executionHint: "long"` und liefert daher 202 mit SSE-Fortschritt zurück.
-- Der Gesichtsmodus erfordert das Modell-Bundle `face-detection` (200-300 MB).
+- Der Gesichtsmodus erfordert das Modell-Bundle `face-detection` (30-60 MB).
 - Motiv- und Trimm-Modus funktionieren ohne jegliches KI-Modell-Bundle.
 - Die `facePreset` bestimmt, wie eng der Zuschnitt die erkannten Gesichter umrahmt: `closeup` ist am engsten, `half-body` am weitesten.
 - Wenn keine Breite/Höhe angegeben wird, gilt standardmäßig 1080x1080.

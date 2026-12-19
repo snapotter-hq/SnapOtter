@@ -1,8 +1,9 @@
 ---
 description: "Відновлюйте та підвищуйте різкість розмитих або низькоякісних облич на зображеннях за допомогою AI-моделей GFPGAN та CodeFormer."
-i18n_source_hash: 7f9f6af8ebda
-i18n_provenance: human
-i18n_output_hash: 167d4dd5e490
+i18n_source_hash: f31067aa7ad7
+i18n_provenance: machine
+i18n_output_hash: 5f5e2df2d933
+i18n_hash_version: 2
 ---
 
 # Face Enhancement {#face-enhancement}
@@ -15,7 +16,7 @@ i18n_output_hash: 167d4dd5e490
 
 **Processing:** Асинхронна (повертає 202, опитуйте `/api/v1/jobs/{jobId}/progress` для отримання статусу через SSE)
 
-**Model bundles:** `upscale-enhance` (5-6 GB) та `face-detection` (200-300 MB)
+**Model bundles:** `upscale-enhance` (5-6 GB) та `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -77,7 +78,7 @@ data: {"phase":"processing","stage":"Enhancing faces...","percent":60}
 
 ## Notes {#notes}
 
-- Потрібні обидва пакети моделей: `upscale-enhance` (5-6 GB) та `face-detection` (200-300 MB).
+- Потрібні обидва пакети моделей: `upscale-enhance` (5-6 GB) та `face-detection` (30-60 MB).
 - GFPGAN дає агресивніше покращення; CodeFormer краще зберігає ідентичність. `auto` обирає найкращу модель для вхідних даних.
 - Вивід завжди у форматі PNG для максимальної якості.
 - Поряд із виводом повної роздільної здатності генерується попередній перегляд WebP для швидшого відображення у фронтенді.

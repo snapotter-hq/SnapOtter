@@ -11,6 +11,7 @@ import {
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import sharp, { type Metadata } from "sharp";
 import { z } from "zod";
+import { API_STATIC_DIR } from "../../lib/api-paths.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
@@ -21,6 +22,7 @@ import {
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../../lib/format-decoders.js";
 import { decodeHeic } from "../../lib/heic-converter.js";
 import {
@@ -28,7 +30,6 @@ import {
   imageSizeLimitError,
   withImageEncodeContext,
 } from "../../lib/image-error.js";
-import { renderMemeTextSvg } from "../../lib/meme-text-renderer.js";
 import { multipartFailure } from "../../lib/multipart-parts.js";
 import { normalizeOperationalWriteError, putObject } from "../../lib/object-storage.js";
 import {
@@ -117,7 +118,7 @@ interface Manifest {
   templates: Template[];
 }
 
-const STATIC_DIR = join(import.meta.dirname, "../../../static");
+const STATIC_DIR = API_STATIC_DIR;
 const TEMPLATES_DIR = join(STATIC_DIR, "meme-templates");
 
 let manifestCache: Manifest | null = null;
@@ -194,6 +195,7 @@ async function prepareMemeImage(
         if (fallbackFormat !== "svg") {
           await sharp(buf).resize(1).raw().toBuffer();
         }
+        noteDecoderFallback(decodeErr, validation.format, log);
       } catch (rawProbeErr) {
         const probeErr = asDecoderOutOfMemory(rawProbeErr);
         if (probeErr instanceof DecoderOutOfMemoryError) throw probeErr;
@@ -269,6 +271,7 @@ async function processMeme(
 
   try {
     if (textBoxes.length > 0) {
+      const { renderMemeTextSvg } = await import("../../lib/meme-text-renderer.js");
       const svgBuffer = renderMemeTextSvg({
         imageWidth,
         imageHeight,

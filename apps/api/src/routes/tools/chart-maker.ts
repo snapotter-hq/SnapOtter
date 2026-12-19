@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import Papa from "papaparse";
 import sharp from "sharp";
 import { z } from "zod";
+import { env } from "../../config.js";
 import { withImageEncodeContextV2 } from "../../lib/image-error.js";
 import { createToolRoute } from "../tool-factory.js";
 
@@ -63,6 +64,20 @@ const JSON_SHAPES =
  */
 function chartDataError(message: string): ToolInputError {
   return new ToolInputError(message, { code: "CHART_DATA_INVALID" });
+}
+
+/**
+ * Refuse a chart over MAX_CHART_DATA_POINTS (#4383). 100 is the readability
+ * default; the point cap is a runtime limit, so an operator raises it for
+ * their own server, and 0 lifts it. The message names the setting because a
+ * caller with a 1.1M-row export cannot guess where the ceiling came from.
+ */
+export function assertChartPointCount(count: number): void {
+  const limit = env.MAX_CHART_DATA_POINTS;
+  if (limit <= 0 || count <= limit) return;
+  throw chartDataError(
+    `Too many data points (${limit} limit; set MAX_CHART_DATA_POINTS, 0 for unlimited)`,
+  );
 }
 
 /** A column carries the values only if MORE than half its rows hold a number. */
@@ -521,11 +536,22 @@ export function parseInput(buf: Buffer, skipped?: SkippedRows): DataPoint[] {
   return tableToPoints(parseCsv(text), skipped);
 }
 
+/** Largest plotted value, floored at 1 so an all-zero chart still has a scale. */
+export function maxPointValue(data: DataPoint[]): number {
+  // Counted in a loop, not Math.max(...data.map(...)): MAX_CHART_DATA_POINTS
+  // lets a data set past V8's spread argument limit into this function.
+  let max = 1;
+  for (const point of data) {
+    if (point.value > max) max = point.value;
+  }
+  return max;
+}
+
 function renderBarSvg(data: DataPoint[], w: number, h: number, title: string | undefined): string {
   const margin = { top: title ? 40 : 20, right: 20, bottom: 60, left: 50 };
   const plotW = w - margin.left - margin.right;
   const plotH = h - margin.top - margin.bottom;
-  const maxVal = Math.max(...data.map((d) => d.value), 1);
+  const maxVal = maxPointValue(data);
   const barW = plotW / data.length;
   const rotateLabels = data.length > 8;
 
@@ -560,7 +586,7 @@ function renderLineSvg(data: DataPoint[], w: number, h: number, title: string | 
   const margin = { top: title ? 40 : 20, right: 20, bottom: 60, left: 50 };
   const plotW = w - margin.left - margin.right;
   const plotH = h - margin.top - margin.bottom;
-  const maxVal = Math.max(...data.map((d) => d.value), 1);
+  const maxVal = maxPointValue(data);
 
   const points: string[] = [];
   let dots = "";
@@ -662,9 +688,7 @@ export function registerChartMaker(app: FastifyInstance) {
         if (data.length === 0) {
           throw chartDataError("No data points found in input");
         }
-        if (data.length > 100) {
-          throw chartDataError("Too many data points (max 100)");
-        }
+        assertChartPointCount(data.length);
 
         // Every parse path above returns finite numbers or throws, so there is
         // no NaN left to screen for here.

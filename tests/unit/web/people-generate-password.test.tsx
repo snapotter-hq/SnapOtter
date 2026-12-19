@@ -35,13 +35,6 @@ vi.mock("@/lib/api", async (importOriginal) => {
 
 vi.mock("@/hooks/use-auth", () => ({ useAuth }));
 
-vi.mock("qr-code-styling", () => ({
-  default: class {
-    append() {}
-    update() {}
-  },
-}));
-
 import { PeopleSection } from "@/components/settings/settings-dialog";
 import { I18nProvider } from "@/contexts/i18n-context";
 import { ApiError } from "@/lib/api";

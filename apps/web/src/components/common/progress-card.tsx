@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { captureHandledError } from "@/lib/analytics";
 import { type CancelRefusalReason, CancelRefusedError } from "@/lib/cancel-refusal";
+import { isJobControlAvailable } from "@/lib/instance-capabilities";
 import { useFileStore } from "@/stores/file-store";
 
 interface ProgressCardProps {
@@ -69,7 +70,7 @@ export function ProgressCard({ active, phase, label, stage, percent, elapsed }: 
           style={{ width: `${Math.min(100, percent)}%` }}
         />
       </div>
-      {activeJobId && cancelCurrentJob && (
+      {activeJobId && cancelCurrentJob && isJobControlAvailable() && (
         <button
           type="button"
           disabled={canceling}

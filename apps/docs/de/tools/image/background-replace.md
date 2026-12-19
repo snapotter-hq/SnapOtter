@@ -1,8 +1,9 @@
 ---
 description: "Den Bildhintergrund mit einer Volltonfarbe oder einem Farbverlauf per KI ersetzen."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: 3a562fed291b
+i18n_output_hash: 84148c8f3bab
+i18n_hash_version: 2
 ---
 
 # Hintergrund ersetzen {#background-replace}
@@ -50,6 +51,6 @@ Verfolgen Sie den Fortschritt per SSE unter `GET /api/v1/jobs/{jobId}/progress`.
 ## Hinweise {#notes}
 
 - Dies ist ein KI-gestütztes Werkzeug, das `202 Accepted` zurückgibt und asynchron verarbeitet. Verbinden Sie sich mit dem SSE-Endpunkt, um Fortschrittsaktualisierungen und das Endergebnis zu erhalten.
-- Erfordert die Installation des Funktionspakets **background-removal**. Gibt `501` zurück, wenn das Paket nicht verfügbar ist.
+- Erfordert die Installation des Funktionspakets **background-removal**. Gibt `409` zurück, wenn das Paket nicht verfügbar ist.
 - Eingaben in HEIC, RAW, PSD und SVG werden vor der Verarbeitung automatisch dekodiert.
 - Die Ausgabe ist standardmäßig PNG, um die Transparenz um das Motiv herum zu erhalten.

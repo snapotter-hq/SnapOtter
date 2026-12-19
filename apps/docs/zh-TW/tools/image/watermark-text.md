@@ -1,6 +1,6 @@
 ---
 description: "加入文字浮水印，並可設定位置、不透明度、旋轉與平鋪。"
-i18n_source_hash: b80f12f410e4
+i18n_source_hash: cb3f5ec300c8
 i18n_provenance: human
 i18n_output_hash: b5397c3765fc
 ---
@@ -20,7 +20,7 @@ i18n_output_hash: b5397c3765fc
 | 參數 | 型別 | 必填 | 預設值 | 說明 |
 |-----------|------|----------|---------|-------------|
 | text | string | 是 | - | 浮水印文字（1 至 500 個字元） |
-| fontSize | number | 否 | `48` | 字型大小（像素）（8 至 1000） |
+| fontSize | number | 否 | `48` | 字型大小（像素）（8 至 16383） |
 | color | string | 否 | `"#000000"` | 文字顏色，以十六進位格式表示（`#RRGGBB`） |
 | opacity | number | 否 | `50` | 文字不透明度百分比（0 至 100） |
 | position | string | 否 | `"center"` | 位置：`center`、`top-left`、`top-right`、`bottom-left`、`bottom-right`、`tiled` |

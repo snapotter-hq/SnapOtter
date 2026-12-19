@@ -123,24 +123,40 @@ export function getTestHeicPath(): string {
 // uploadTestImage(): upload a test image via the file chooser on a tool page
 // ---------------------------------------------------------------------------
 export async function uploadTestImage(page: Page): Promise<void> {
-  const testImagePath = getTestImagePath();
-
-  const fileChooserPromise = page.waitForEvent("filechooser");
-  // click() auto-waits for the button. The old isVisible({ timeout }) check
-  // never waited (Playwright ignores that option and returns immediately), so
-  // calls made right after goto raced the first React render and fell into a
-  // border-dashed fallback that clicked the drag-only dropzone section, where
-  // no file chooser can ever open. Every upload flow renders this button, so
-  // waiting for it is always correct and the fallback is gone.
-  await page
-    .getByRole("button", { name: /upload from computer/i })
-    .first()
-    .click();
-  const fileChooser = await fileChooserPromise;
-  await fileChooser.setFiles(testImagePath);
+  await uploadViaDropzone(page, getTestImagePath());
 
   // Wait for React state to update
   await page.waitForTimeout(500);
+}
+
+// ---------------------------------------------------------------------------
+// uploadViaDropzone(): upload one or more files through the tool dropzone
+// ---------------------------------------------------------------------------
+export async function uploadViaDropzone(page: Page, filePath: string | string[]): Promise<void> {
+  // The tool page mounts its dropzone when the lazy route chunk resolves,
+  // which on a cold server can lag goto. Wait on the button explicitly instead
+  // of probing with isVisible() (whose timeout option is ignored) or falling
+  // back to clicking the drag-only dropzone section (#5961, #5967).
+  const uploadButton = page.getByRole("button", { name: /upload from computer/i }).first();
+  await expect(uploadButton, "the tool dropzone never rendered its upload button").toBeVisible({
+    timeout: 15_000,
+  });
+  // Compact/clipped dropzones (e.g. /automate) and Firefox/WebKit need the
+  // button scrolled into view before clicking.
+  await uploadButton.scrollIntoViewIfNeeded();
+  const fileChooserPromise = page.waitForEvent("filechooser");
+  await uploadButton.click();
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(filePath);
+}
+
+/** Open the Automate builder on the blank canvas when the page arrives on the template gallery. */
+export async function startAutomateFromScratch(page: Page): Promise<void> {
+  const start = page.getByTestId("automate-start-from-scratch");
+  if ((await start.count()) > 0) {
+    await start.click();
+  }
+  await expect(page.getByText("Pipeline Builder")).toBeVisible({ timeout: 10_000 });
 }
 
 // ---------------------------------------------------------------------------
@@ -248,6 +264,52 @@ export async function putPreferences(
 }
 
 /**
+ * Make the shared admin look like it has never opened a tool (#5454). Recent
+ * tools live on the server now, so clearing localStorage is not enough. The
+ * interception is read-only: the GET answer loses `recentTools`, and writes
+ * pass through.
+ */
+export async function hideServerRecentTools(page: Page): Promise<void> {
+  await page.route("**/api/v1/preferences", async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
+ * Make the shared admin look like it has never opened a tool (#5454) or
+ * dismissed the first-run starter block (#5447), both of which live on the
+ * server now. The GET answer loses `recentTools` and `starterJobsDismissedAt`.
+ * A starter dismissal write is answered here and replayed on later GETs
+ * instead of reaching the shared account, so a parallel spec cannot inherit
+ * it; every other write passes through.
+ */
+export async function hideServerFirstRunState(page: Page): Promise<void> {
+  let starterDismissedAt: string | null = null;
+  await page.route("**/api/v1/preferences", async (route) => {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      if (typeof body.starterJobsDismissedAt === "string") {
+        starterDismissedAt = body.starterJobsDismissedAt;
+        return route.fulfill({ status: 200, json: { ok: true } });
+      }
+      return route.continue();
+    }
+    if (request.method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { preferences: Record<string, unknown> };
+    delete body.preferences.recentTools;
+    if (starterDismissedAt === null) delete body.preferences.starterJobsDismissedAt;
+    else body.preferences.starterJobsDismissedAt = starterDismissedAt;
+    await route.fulfill({ response, json: body });
+  });
+}
+
+/**
  * expectNoPinnedSection(): call right before a screenshot of the home page.
  * Every spec shares one admin, and pinned tools are a server-side preference
  * of that admin, so a pin left by another spec puts a Pinned section in the
@@ -323,6 +385,36 @@ export async function isAiSidecarRunning(page: Page): Promise<boolean> {
 // ---------------------------------------------------------------------------
 // openSettings(): reliably open the Settings dialog across all viewports
 // ---------------------------------------------------------------------------
+/**
+ * Click a control without Playwright's "stable" gate. The windows fleet host
+ * sometimes fires no requestAnimationFrame callbacks (measured 0 over a second,
+ * #5655) even though the page is visible, and the stable half of the default
+ * click waits for two frames, so the click hangs until the test times out.
+ * Wait for the element to be visible and enabled (these checks poll without
+ * frames), then force the click. Each attempt waits: right after a navigation
+ * the control may not have rendered yet, and checking only once made all three
+ * attempts fail instantly (#5605). Retried a bounded number of times so a
+ * transient detach recovers.
+ */
+async function clickWithoutStability(locator: Locator, label: string): Promise<void> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await expect(locator).toBeVisible({ timeout: 10_000 });
+      await expect(locator).toBeEnabled({ timeout: 5_000 });
+      await locator.click({ force: true, timeout: 5_000 });
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(
+    `Could not click ${label} after 3 attempts; it never became visible and enabled, or ` +
+      `detached. The windows fleet host can stop firing requestAnimationFrame (#5655). ` +
+      `Last error: ${String(lastError)}`,
+  );
+}
+
 export async function openSettings(page: Page): Promise<void> {
   // 2.0 removed the desktop sidebar. Settings now opens from the mobile bottom
   // nav (below the 768px breakpoint) or the top-nav avatar (user) dropdown
@@ -333,12 +425,24 @@ export async function openSettings(page: Page): Promise<void> {
   const width = page.viewportSize()?.width ?? 1280;
   if (width < 768) {
     // Mobile: Settings lives in the fixed bottom nav.
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("open-settings"), "the mobile settings button");
   } else {
-    await page.getByTestId("user-menu").click();
-    await page.getByTestId("open-settings").click();
+    await clickWithoutStability(page.getByTestId("user-menu"), "the user menu");
+    await clickWithoutStability(page.getByTestId("open-settings"), "the settings menu item");
   }
   await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
+}
+
+/**
+ * A settings dialog nav button, matched by its exact visible label.
+ *
+ * Scoped to the dialog and exact-named on purpose: the top nav's search button
+ * is labelled "Search tools...", so a page-wide /tools/i matches two buttons
+ * and Playwright strict mode rejects the click. The absence assertions need
+ * the same scope; otherwise the always-visible search button makes them fail.
+ */
+export function settingsTab(page: Page, label: string): Locator {
+  return page.getByRole("dialog").getByRole("button", { name: label, exact: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -366,8 +470,7 @@ export async function compressToSlider(page: Page): Promise<Locator> {
   // "Process" peek bar opens, and the open sheet covers the preview.
   const isMobile = (page.viewportSize()?.width ?? 1280) < 768;
   if (isMobile) await page.getByRole("button", { name: "Process", exact: true }).click();
-  // The default Target Size mode starts empty with the button disabled.
-  // Quality mode has a default, so pick it.
+  // Quality is the default and has a value, so pick it explicitly.
   await page.getByRole("button", { name: "Quality", exact: true }).click();
   await page.getByTestId("compress-submit").click();
   const slider = page.getByRole("slider", { name: "Before/after comparison slider" });
@@ -434,6 +537,7 @@ export async function touchDragCropHandle(page: Page, fraction: number): Promise
 export type AppVersionMask = Pick<PageAssertionsToHaveScreenshotOptions, "mask" | "stylePath">;
 
 const APP_VERSION_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "app-version-mask.css");
+const JOBS_TRAY_STYLESHEET = path.join(process.cwd(), "tests", "e2e", "jobs-tray-mask.css");
 
 export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionMask> {
   const version = scope.getByTestId("app-version");
@@ -442,6 +546,26 @@ export async function maskAppVersion(scope: Page | Locator): Promise<AppVersionM
     'the app version (data-testid="app-version") is missing, so the screenshot can no longer mask it',
   ).toBeVisible();
   return { mask: [version], stylePath: APP_VERSION_STYLESHEET };
+}
+
+// ---------------------------------------------------------------------------
+// hideJobsTrayBadge(): screenshot options that drop the shared jobs badge (#6213)
+// ---------------------------------------------------------------------------
+// The badge counts queued or processing jobs for the one admin every spec
+// shares, and gui-visual-desktop starts a real compress run, so a shot taken
+// while another worker's run is in flight picks up its "1" (#6213). That is
+// server state, not tool layout, and no baseline contains it. jobs-tray-mask.css
+// hides it for the duration of the screenshot; appending to an existing
+// stylePath keeps maskAppVersion()'s stylesheet applied too.
+export function hideJobsTrayBadge(
+  options: PageAssertionsToHaveScreenshotOptions = {},
+): PageAssertionsToHaveScreenshotOptions {
+  const existing = options.stylePath
+    ? Array.isArray(options.stylePath)
+      ? options.stylePath
+      : [options.stylePath]
+    : [];
+  return { ...options, stylePath: [...existing, JOBS_TRAY_STYLESHEET] };
 }
 
 export { expect };

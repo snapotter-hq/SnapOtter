@@ -4,11 +4,22 @@ import { pdfRedactPy } from "@snapotter/doc-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { createToolRoute } from "../tool-factory.js";
+import { pagePlacementSchema } from "./pdf-placement.js";
 
-const settingsSchema = z.object({
-  terms: z.array(z.string().min(1).max(200)).min(1).max(50),
-  caseSensitive: z.boolean().default(false),
-});
+const MAX_AREAS = 200;
+
+const settingsSchema = z
+  .object({
+    terms: z.array(z.string().min(1).max(200)).max(50).default([]),
+    // Rects blacked (or whitened) out by hand, on top of any term hits.
+    areas: z.array(pagePlacementSchema).max(MAX_AREAS).default([]),
+    fill: z.enum(["black", "white"]).default("black"),
+    caseSensitive: z.boolean().default(false),
+  })
+  .refine((s) => s.terms.length > 0 || s.areas.length > 0, {
+    message: "Provide at least one term or one area to redact",
+    path: ["terms"],
+  });
 
 export function registerRedactPdf(app: FastifyInstance) {
   createToolRoute(app, {
@@ -28,6 +39,8 @@ export function registerRedactPdf(app: FastifyInstance) {
       ctx.report(10, "Redacting");
       const { found } = await pdfRedactPy(inPath, outPath, settings.terms, settings.caseSensitive, {
         signal: ctx.signal,
+        areas: settings.areas,
+        fill: settings.fill,
       });
       ctx.report(90, "Done");
 
@@ -35,7 +48,7 @@ export function registerRedactPdf(app: FastifyInstance) {
         scratchPath: outPath,
         filename: `${base}_redacted.pdf`,
         contentType: "application/pdf",
-        resultPayload: { found },
+        resultPayload: { found, areas: settings.areas.length },
       };
     },
   });

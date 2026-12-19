@@ -27,7 +27,7 @@ test.describe("Essential Tools", () => {
     await uploadTestImage(page);
 
     // Set width (required for resize)
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     await page.getByRole("button", { name: "Resize" }).click();
     await waitForProcessing(page);
@@ -87,8 +87,7 @@ test.describe("Essential Tools", () => {
     await page.goto("/image/compress");
     await uploadTestImage(page);
 
-    // Compress defaults to Target Size mode (needs a value); switch to Quality
-    // mode so submit is enabled with its default.
+    // Quality is the default, so submit is enabled with its default.
     await page.getByRole("button", { name: "Quality" }).click();
     // Use submit button to avoid matching "Processed:" text
     await page.locator("button[type='submit']").click();

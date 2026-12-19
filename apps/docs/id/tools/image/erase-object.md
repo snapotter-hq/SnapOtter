@@ -1,8 +1,9 @@
 ---
 description: "Hapus objek yang tidak diinginkan dari gambar dengan inpainting AI (LaMa), dipandu oleh masker area yang akan dihapus."
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: 30170741c99e
+i18n_output_hash: e484e70c6bfc
+i18n_hash_version: 2
 ---
 
 # Penghapus Objek {#object-eraser}
@@ -25,6 +26,7 @@ Hapus objek yang tidak diinginkan dari gambar menggunakan inpainting AI (model L
 | mask | file | Ya | - | Gambar masker (putih = area yang dihapus, hitam = dipertahankan). Harus diunggah dengan fieldname `mask` |
 | format | string | Tidak | `"auto"` | Format output: `auto`, `png`, `jpg`, `jpeg`, `webp`, `tiff`, `gif`, `avif`, `heic`, `heif`, `jxl` |
 | quality | integer | Tidak | `95` | Kualitas output (1-100) |
+| qualityMode | string | Tidak | `"fast"` | `fast` memakai LaMa. `hq` memakai inpainting Stable Diffusion 1.5 dan memerlukan bundle `inpaint-hq` (5-7 GB) |
 
 ## Contoh Permintaan {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - Memerlukan model bundle `object-eraser-colorize` terpasang (1-2 GB).
 - Masker harus berdimensi sama dengan gambar sumber. Piksel putih menunjukkan area yang dihapus; AI mengisinya dengan konten yang masuk akal.
-- Menggunakan LaMa (Large Mask Inpainting) untuk penghapusan objek berkualitas tinggi.
+- Menggunakan LaMa (Large Mask Inpainting) secara bawaan.
+- `qualityMode=hq` terlebih dahulu mengisi area bermasker dari sekitarnya, lalu menyempurnakannya dengan inpainting Stable Diffusion 1.5. Tanpa bundle `inpaint-hq`, responsnya `409` dengan `code: "FEATURE_NOT_INSTALLED"`. Pada host CPU yang batas memorinya tidak muat untuk model, responsnya `422` sebelum dijalankan. Pengaturan model adalah variabel [`SD15_INPAINT_*`](/id/guide/configuration#env-sd15-inpaint-dir).
 - Untuk format output yang tidak dapat dipratinjau di browser, pratinjau WebP dihasilkan bersama output utama.
 - Mendukung format input HEIC/HEIF, RAW, TGA, PSD, EXR, dan HDR melalui dekode otomatis.

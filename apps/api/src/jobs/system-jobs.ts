@@ -7,11 +7,14 @@
  *   - retention: prunes old jobs and audit_log rows per retention env vars (6-hourly)
  *
  * The system pool also handles batch-finalize (routed by the worker before
- * calling runSystemJob); anything else is a bug.
+ * calling runSystemJob); anything else is a bug. Storage housekeeping beyond the
+ * workspace is its own job:
+ *   - libraryOrphanSweep: deletes library blobs with no user_files row once they
+ *     are past LIBRARY_ORPHAN_SWEEP_GRACE_HOURS (daily; 0 disables)
  */
 import { SafeError } from "@snapotter/shared";
 import type { Job } from "bullmq";
-import { and, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
@@ -20,7 +23,12 @@ import { isEnterpriseFeatureEnabled } from "../lib/enterprise-feature.js";
 import { reportError } from "../lib/error-report.js";
 import { getActiveAndQueuedInstalls } from "../lib/feature-install-queue.js";
 import { logger } from "../lib/logger.js";
-import { deletePrefix, listJobDirs, type ObjectInfo } from "../lib/object-storage.js";
+import {
+  deletePrefix,
+  listJobDirs,
+  type ObjectInfo,
+  setWorkspaceReclaimer,
+} from "../lib/object-storage.js";
 import { getSettingStrict, parseNumericSettingValue } from "../lib/settings-helpers.js";
 import { runAuditArchive } from "./audit-archive.js";
 import { reconcilableJobRows } from "./job-reconciliation.js";
@@ -34,9 +42,12 @@ export const SYSTEM_JOBS = {
   siemForward: "system:siem-forward",
   auditArchive: "system:audit-archive",
   storageReconciliation: "system:storage-reconciliation",
+  libraryOrphanSweep: "system:library-orphan-sweep",
+  libraryTrashPurge: "system:library-trash-purge",
   jobReconciliation: "system:job-reconciliation",
   gdprExport: "system:gdpr-export",
   alertEvaluator: "system:alert-evaluator",
+  scheduledPipeline: "system:scheduled-pipeline",
 } as const;
 
 // -- Scheduling ---------------------------------------------------------------
@@ -70,7 +81,14 @@ export async function scheduleSystemJobs(): Promise<void> {
     await q.upsertJobScheduler(SYSTEM_JOBS.storageTtl, {
       every: env.CLEANUP_INTERVAL_MINUTES * 60_000,
     });
+    // A tripped MAX_WORKSPACE_SIZE_GB cap runs the same sweep before it
+    // refuses a write (#5926). Workers run in this process, so one
+    // registration covers uploads and job outputs.
+    setWorkspaceReclaimer(storageTtlSweep);
   } else {
+    // An operator who turned the interval sweep off does not get it back on
+    // demand. The startup sweep is a separate setting and still runs at boot.
+    setWorkspaceReclaimer(null);
     // A scheduler registered by a previous boot survives in Redis; remove it
     // so setting CLEANUP_INTERVAL_MINUTES=0 actually disables the sweep.
     await q.removeJobScheduler(SYSTEM_JOBS.storageTtl).catch((err) => {
@@ -78,6 +96,9 @@ export async function scheduleSystemJobs(): Promise<void> {
     });
   }
   await q.upsertJobScheduler(SYSTEM_JOBS.sessionPurge, { every: 60 * 60_000 });
+  // Deliberately not part of storageTtl: CLEANUP_INTERVAL_MINUTES=0 turns that
+  // sweep off, and trashed library files must still leave the disk (#5436).
+  await q.upsertJobScheduler(SYSTEM_JOBS.libraryTrashPurge, { every: 15 * 60_000 });
   await q.upsertJobScheduler(SYSTEM_JOBS.retention, { every: 6 * 60 * 60_000 });
   await syncLicensedScheduler(
     q,
@@ -93,6 +114,18 @@ export async function scheduleSystemJobs(): Promise<void> {
   await q.upsertJobScheduler(SYSTEM_JOBS.storageReconciliation, {
     pattern: "0 3 * * 0",
   });
+  // Library orphan sweep: daily at 4:00 AM. There is no admin setting behind
+  // the grace period, so a zero value removes a scheduler a previous boot left
+  // in Redis instead of waking a worker for a run that returns immediately.
+  if (env.LIBRARY_ORPHAN_SWEEP_GRACE_HOURS > 0) {
+    await q.upsertJobScheduler(SYSTEM_JOBS.libraryOrphanSweep, {
+      pattern: "0 4 * * *",
+    });
+  } else {
+    await q.removeJobScheduler(SYSTEM_JOBS.libraryOrphanSweep).catch((err) => {
+      logger.warn({ err }, "Failed to remove orphaned libraryOrphanSweep scheduler from Redis");
+    });
+  }
   // Alert evaluator: every 60 seconds, licensed instances only
   await syncLicensedScheduler(
     q,
@@ -166,6 +199,11 @@ const MONITOR_CONFIG: Record<string, MonitorConfig> = {
     checkinMargin: 30,
     maxRuntime: 60,
   },
+  [SYSTEM_JOBS.libraryOrphanSweep]: {
+    schedule: { type: "crontab", value: "0 4 * * *" },
+    checkinMargin: 30,
+    maxRuntime: 60,
+  },
 };
 
 function cronMonitorsEnabled(): boolean {
@@ -218,9 +256,17 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
       return runSiemForward();
     case SYSTEM_JOBS.auditArchive:
       return runAuditArchive();
+    case SYSTEM_JOBS.libraryTrashPurge: {
+      const { libraryTrashPurgeJob } = await import("./library-trash-purge.js");
+      return libraryTrashPurgeJob();
+    }
     case SYSTEM_JOBS.storageReconciliation: {
       const { storageReconciliationJob } = await import("./storage-reconciliation.js");
       return storageReconciliationJob();
+    }
+    case SYSTEM_JOBS.libraryOrphanSweep: {
+      const { libraryOrphanSweepJob } = await import("./library-orphan-sweep.js");
+      return libraryOrphanSweepJob();
     }
     case SYSTEM_JOBS.jobReconciliation: {
       const { reconcileStrandedJobs } = await import("./job-reconciliation.js");
@@ -275,6 +321,15 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.gdprExport: {
       const { gdprExportJob } = await import("./gdpr-export.js");
       const exportData = job.data as unknown as { userId: string; jobId: string };
+      // Move the row to processing before the work, mirroring processToolJob, so
+      // the status route and job history show a start time instead of "queued,
+      // 0%" for the whole run (#1499). Guarded on queued so a cancel or purge
+      // that already settled the row is not reopened; gdprExportJob checks the
+      // row itself and returns null for a row that is no longer live.
+      await db
+        .update(schema.jobs)
+        .set({ status: "processing", startedAt: new Date() })
+        .where(and(eq(schema.jobs.id, exportData.jobId), eq(schema.jobs.status, "queued")));
       const { outputRef } = await gdprExportJob(exportData.userId, exportData.jobId);
       if (!outputRef) {
         await db
@@ -329,6 +384,13 @@ async function dispatchSystemJob(job: Job): Promise<unknown> {
     case SYSTEM_JOBS.alertEvaluator: {
       const { evaluateAlerts } = await import("./alert-evaluator.js");
       return evaluateAlerts();
+    }
+    case SYSTEM_JOBS.scheduledPipeline: {
+      const { runScheduledPipeline } = await import("./scheduled-pipeline-run.js");
+      const data = job.data as unknown as { scheduleId?: unknown; manual?: unknown };
+      if (typeof data?.scheduleId !== "string")
+        throw new Error("Scheduled pipeline job without a scheduleId");
+      return runScheduledPipeline(data.scheduleId, { manual: data.manual === true });
     }
     default:
       if (isForeignSchedulerTick(job)) return skipForeignSchedulerTick(job.name);
@@ -569,6 +631,10 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
           isNotNull(schema.jobs.deleteAfter),
           lt(schema.jobs.deleteAfter, new Date()),
           inArray(schema.jobs.status, [...FINISHED_STATUSES]),
+          // A purged row already had its files deleted (#1526). Keeping it in
+          // the candidate set re-listed and re-deleted both prefixes every
+          // sweep and recounted it in the log until retention pruned the row.
+          isNull(schema.jobs.purgedAt),
         ),
       );
 
@@ -589,7 +655,21 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
           deleteAfterErrors.push(`${prefix}: ${message}`);
         }
       }
-      if (cleaned) deleteAfterCleaned++;
+      if (!cleaned) continue;
+      // Mark the row only after every prefix went, so a partial failure stays
+      // selectable and is retried next sweep. The marker is not delete_after:
+      // the backfill (#4938) refills a NULL deadline for team-override jobs,
+      // which would put the row back in the candidate set.
+      try {
+        await db
+          .update(schema.jobs)
+          .set({ purgedAt: new Date() })
+          .where(eq(schema.jobs.id, job.id));
+        deleteAfterCleaned++;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        deleteAfterErrors.push(`${job.id}: failed to record purge: ${message}`);
+      }
     }
 
     if (deleteAfterCleaned > 0) {
@@ -604,7 +684,7 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
   }
   if (deleteAfterErrors.length > 0) {
     logger.error(
-      `Storage TTL: ${deleteAfterErrors.length} deleteAfter dir(s) failed to delete:\n${listSweepErrors(deleteAfterErrors)}`,
+      `Storage TTL: ${deleteAfterErrors.length} deleteAfter cleanup failure(s):\n${listSweepErrors(deleteAfterErrors)}`,
     );
   }
 
@@ -637,7 +717,7 @@ async function storageTtlSweep(): Promise<{ removed: number; failed: number }> {
         `Storage TTL: ${errors.length} dir(s) failed to delete:\n${listSweepErrors(errors)}`,
       );
     }
-    return { removed: 0, failed: errors.length + deleteAfterErrors.length };
+    return { removed: deleteAfterCleaned, failed: errors.length + deleteAfterErrors.length };
   }
 
   // Batch-lookup job rows for dirs with unknown mtime (S3 backend)
@@ -803,5 +883,21 @@ async function retentionSweep(): Promise<void> {
         logger.error({ err }, "Retention: audit_log sweep failed");
       }
     }
+  }
+
+  // Dead share links carry no bytes but still name a job and an owner. Remove
+  // them a week after they expire or are revoked; job-row deletion cascades the
+  // rest. This never shortens a live link's own expiry.
+  try {
+    await db
+      .delete(schema.resultShares)
+      .where(
+        or(
+          lt(schema.resultShares.expiresAt, sql`now() - interval '7 days'`),
+          lt(schema.resultShares.revokedAt, sql`now() - interval '7 days'`),
+        ),
+      );
+  } catch (err) {
+    logger.error({ err }, "Retention: result_shares sweep failed");
   }
 }

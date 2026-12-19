@@ -1,8 +1,9 @@
 ---
 description: "消去したい領域のマスクに従い、AIインペインティング（LaMa）で画像から不要なオブジェクトを削除します。"
-i18n_source_hash: 8e2e42a5e4f9
+i18n_source_hash: b286a8a48659
 i18n_provenance: human
-i18n_output_hash: c8fd8664cb28
+i18n_output_hash: 6eaf75d6f45a
+i18n_hash_version: 2
 ---
 
 # オブジェクト消去 {#object-eraser}
@@ -25,6 +26,7 @@ AIインペインティング（LaMaモデル）を使って画像から不要�
 | mask | file | はい | - | マスク画像（白 = 消去する領域、黒 = 保持）。フィールド名 `mask` でアップロードする必要があります |
 | format | string | いいえ | `"auto"` | 出力形式: `auto`、`png`、`jpg`、`jpeg`、`webp`、`tiff`、`gif`、`avif`、`heic`、`heif`、`jxl` |
 | quality | integer | いいえ | `95` | 出力品質（1〜100） |
+| qualityMode | string | いいえ | `"fast"` | `fast` は LaMa を使用します。`hq` は Stable Diffusion 1.5 のインペインティングを使用し、`inpaint-hq` バンドル（5〜7 GB）が必要です |
 
 ## リクエスト例 {#example-request}
 
@@ -74,6 +76,7 @@ data: {"phase":"processing","stage":"Inpainting...","percent":70}
 
 - `object-eraser-colorize` モデルバンドル（1〜2 GB）のインストールが必要です。
 - マスクはソース画像と同じ寸法でなければなりません。白いピクセルは消去する領域を示し、AIがそれらをもっともらしい内容で埋めます。
-- 高品質なオブジェクト削除にLaMa（Large Mask Inpainting）を使用します。
+- デフォルトでは LaMa（Large Mask Inpainting）を使用します。
+- `qualityMode=hq` は、まずマスクされた領域を周囲から埋め、次に Stable Diffusion 1.5 のインペインティングで仕上げます。`inpaint-hq` バンドルがない場合は、`code: "FEATURE_NOT_INSTALLED"` とともに `409` を返します。メモリ上限がモデルに足りない CPU ホストでは、実行前に `422` を返します。モデルの設定は [`SD15_INPAINT_*`](/ja/guide/configuration#env-sd15-inpaint-dir) 変数です。
 - ブラウザでプレビューできない出力形式の場合、メイン出力と併せてWebPプレビューが生成されます。
 - HEIC/HEIF、RAW、TGA、PSD、EXR、HDR の入力形式に自動デコードで対応します。

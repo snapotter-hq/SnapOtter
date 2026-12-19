@@ -1,8 +1,9 @@
 ---
 description: "पट्टियों को वीडियो की धुंधली कॉपी से भरें।"
-i18n_source_hash: 0c72aaefc6de
-i18n_provenance: human
-i18n_output_hash: e15418836ea7
+i18n_source_hash: e63392321f5e
+i18n_provenance: machine
+i18n_output_hash: 5a76d759b671
+i18n_hash_version: 2
 ---
 
 # Blur Pad {#blur-pad}
@@ -45,5 +46,5 @@ curl -X POST http://localhost:1349/api/v1/tools/video/blur-pad \
 ## Notes {#notes}
 
 - उच्च blur मान एक नरम, अधिक अमूर्त बैकग्राउंड बनाते हैं। कम मान अधिक विवरण दृश्यमान रखते हैं।
-- यदि वीडियो पहले से ही लक्षित आस्पेक्ट रेशियो से मेल खाता है, तो फ़ाइल अपरिवर्तित लौटाई जाती है।
+- यदि स्रोत पहले से ही लक्षित अनुपात से मेल खाता है, तो भरने के लिए कोई पट्टी नहीं है और आउटपुट स्रोत के आयाम बनाए रखता है।
 - ठोस-रंग की पैडिंग के लिए, इसके बजाय Aspect Pad टूल का उपयोग करें।

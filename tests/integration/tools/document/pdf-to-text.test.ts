@@ -306,6 +306,15 @@ describe.skipIf(!hasFitz)("pdf-to-text (requires PyMuPDF)", () => {
     ]);
     expect(res.statusCode).toBe(200);
     expect(res.headers["content-type"]).toContain("zip");
+    // The batch has no single shared code, but the scanned file's own reason
+    // and code ride on X-File-Errors, keyed like X-File-Results (#4199). The
+    // text file's result carries no reason.
+    const fileErrors = JSON.parse(decodeURIComponent(res.headers["x-file-errors"] as string));
+    expect(fileErrors["0"]).toEqual({
+      error: expect.stringMatching(/text layer/i),
+      code: "NO_TEXT_LAYER",
+    });
+    expect(fileErrors["1"]).toBeUndefined();
   }, 90_000);
 
   it("tells the user to run OCR when a composite font has no ToUnicode map (#955)", async () => {

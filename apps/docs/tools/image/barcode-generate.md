@@ -16,7 +16,7 @@ Accepts an `application/json` body (not multipart). The barcode is generated fro
 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
-| text | string | Yes | - | Text to encode in the barcode (1-256 characters) |
+| text | string | Yes | - | Text to encode in the barcode. There is no fixed length limit; each format rejects text it cannot hold |
 | type | string | No | `"code128"` | Barcode format: `code128`, `ean13`, `upca`, `code39`, `itf14`, `datamatrix` |
 | scale | integer | No | `3` | Image scale factor (1-8) |
 | includeText | boolean | No | `true` | Whether to render the text below the barcode |

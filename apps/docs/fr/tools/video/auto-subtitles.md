@@ -1,8 +1,9 @@
 ---
 description: "Générer des fichiers de sous-titres à partir des pistes audio d'une vidéo à l'aide de l'IA."
-i18n_source_hash: 35b1e78501ad
+i18n_source_hash: fa6ca1d376da
 i18n_provenance: human
-i18n_output_hash: 979fd7cb561a
+i18n_output_hash: 2dfab133da4a
+i18n_hash_version: 2
 ---
 
 # Sous-titres automatiques {#auto-subtitles}
@@ -42,7 +43,7 @@ curl -X POST http://localhost:1349/api/v1/tools/video/auto-subtitles \
 
 ## Remarques {#notes}
 
-- Il s'agit d'un outil d'IA qui nécessite l'installation du pack de fonctionnalités **transcription**. Si le pack n'est pas installé, l'API renvoie `501 Feature Not Installed` avec des instructions pour l'installer via l'interface d'administration.
+- Il s'agit d'un outil d'IA qui nécessite l'installation du pack de fonctionnalités **transcription**. Si le pack n'est pas installé, l'API renvoie `409 Feature Not Installed` avec des instructions pour l'installer via l'interface d'administration.
 - L'option de langue `auto` utilise la détection de langue intégrée de whisper. Spécifier explicitement la langue améliore la précision et la vitesse.
 - SRT est le format de sous-titres le plus largement pris en charge. VTT (WebVTT) est la norme pour les lecteurs vidéo web.
 - Les mises à jour de progression sont disponibles via SSE à `GET /api/v1/jobs/{jobId}/progress` jusqu'à ce que le travail soit terminé.

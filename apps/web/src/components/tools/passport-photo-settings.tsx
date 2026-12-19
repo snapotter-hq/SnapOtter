@@ -18,8 +18,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { track } from "@/lib/analytics";
@@ -33,6 +34,7 @@ import {
   QueuedJobStalled,
 } from "@/lib/follow-queued-job";
 import { format } from "@/lib/format";
+import { progressUrlFromPayload } from "@/lib/job-progress-url";
 import { passportCountryName, passportDocLabel } from "@/lib/passport-i18n";
 import { failedFrameMessage } from "@/lib/progress-frames";
 import { safeRandomUUID } from "@/lib/uuid";
@@ -357,6 +359,36 @@ export function PassportPhotoSettings() {
   const [customWInput, setCustomWInput] = useState("");
   const [customHInput, setCustomHInput] = useState("");
 
+  const presetSettings = useMemo<Record<string, unknown>>(
+    () => ({
+      countryCode,
+      documentType,
+      bgColor,
+      maxFileSizeKb,
+      dpi,
+      customWidthMm,
+      customHeightMm,
+    }),
+    [countryCode, documentType, bgColor, maxFileSizeKb, dpi, customWidthMm, customHeightMm],
+  );
+  const applyPreset = useCallback(
+    (next: Record<string, unknown>) => {
+      if (typeof next.countryCode === "string") setCountryCode(next.countryCode);
+      if (typeof next.documentType === "string") setDocumentType(next.documentType);
+      if (typeof next.bgColor === "string") setBgColor(next.bgColor);
+      if (next.maxFileSizeKb != null) setMaxFileSizeKb(Number(next.maxFileSizeKb));
+      if (next.dpi != null) setDpi(Number(next.dpi));
+      if (next.customWidthMm !== undefined || next.customHeightMm !== undefined) {
+        setCustomDimensions(
+          typeof next.customWidthMm === "number" ? next.customWidthMm : null,
+          typeof next.customHeightMm === "number" ? next.customHeightMm : null,
+        );
+      }
+    },
+    [setCountryCode, setDocumentType, setBgColor, setMaxFileSizeKb, setDpi, setCustomDimensions],
+  );
+  useToolPresetBridge("passport-photo", presetSettings, applyPreset);
+
   // Derived state
   const selectedSpec = getCountrySpec(countryCode);
   const isCustom = countryCode === "CUSTOM";
@@ -597,7 +629,8 @@ export function PassportPhotoSettings() {
       // the result arrives on the job's progress stream.
       if (response.status === 202) {
         followedJobId = acceptedJobId(raw) ?? clientJobId;
-        raw = await followQueuedJob(followedJobId, controller.signal, () => {});
+        const progressUrl = progressUrlFromPayload(raw);
+        raw = await followQueuedJob(followedJobId, controller.signal, () => {}, progressUrl);
         followedJobId = null;
         if (!isCurrent()) return;
       }

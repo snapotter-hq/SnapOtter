@@ -15,6 +15,11 @@ function hasUnreadablePages(entry: FileEntry): boolean {
   return notes?.unreadablePages != null || notes?.partlyUnreadablePages != null;
 }
 
+/** This file failed inside a batch because the PDF has no text layer (#4199). */
+function failedWithoutTextLayer(entry: FileEntry | undefined): boolean {
+  return entry?.status === "failed" && entry.errorCode === NO_TEXT_LAYER_CODE;
+}
+
 /**
  * Moves the files that `keep` accepts into the OCR tool and drops the rest
  * from the store. The kept files stay loaded across the navigation
@@ -74,6 +79,33 @@ export function ScannedPdfOcrHandoff({ hint, label, testId }: ScannedPdfOcrHando
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">{hint}</p>
       <OcrHandoffButton label={label} testId={testId} onClick={() => handoffToOcr(() => true)} />
+    </div>
+  );
+}
+
+/**
+ * Offers OCR for the scanned file a mixed batch failed and reported per file.
+ * The run itself completed, so the server's code is on the entry rather than
+ * the store error, which the all-scanned case uses (#4143, #4199). Only the
+ * entries that failed for that reason go to OCR, so a batch's readable PDFs
+ * stay out of it.
+ */
+export function FailedScannedPdfOcrHandoff({ hint, label, testId }: ScannedPdfOcrHandoffProps) {
+  const { currentEntry, error, processing } = useFileStore();
+  const handoffToOcr = useOcrHandoff();
+
+  if (!OCR_TOOL || error || processing || !failedWithoutTextLayer(currentEntry)) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">{hint}</p>
+      <OcrHandoffButton
+        label={label}
+        testId={testId}
+        onClick={() => handoffToOcr(failedWithoutTextLayer)}
+      />
     </div>
   );
 }

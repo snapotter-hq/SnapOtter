@@ -29,6 +29,22 @@ export async function setSettingIfAbsent(key: string, value: string): Promise<vo
 }
 
 /**
+ * Store generate() under key unless a value exists, and return the stored
+ * value. The re-read after the insert matters: two replicas booting against an
+ * empty database can both see the key as missing, and the loser of that insert
+ * race must adopt the winner's value rather than keep its own generated one.
+ * Returns the existing value without calling generate() when the key is set.
+ */
+export async function ensureSetting(key: string, generate: () => string): Promise<string> {
+  const existing = await getSettingStrict(key);
+  if (existing !== undefined) return existing;
+  await setSettingIfAbsent(key, generate());
+  const stored = await getSettingStrict(key);
+  if (stored === undefined) throw new Error(`${key} is still missing after insert`);
+  return stored;
+}
+
+/**
  * Validate a stored numeric setting string against its policy schema (when one
  * is registered) or finite-number parsing, falling back to `defaultValue` with
  * a warning when the stored value is blank, non-numeric, or out of range (#1713).
@@ -102,10 +118,16 @@ export async function getSettingStrict(key: string): Promise<string | undefined>
 }
 
 /**
- * Seed defaultTheme, defaultLocale, and defaultToolView from env when absent,
- * and repair any existing row whose stored value fails its setting policy
- * schema (#3964). With SNAPOTTER_ANALYTICS_DEFAULT=off, also seed
- * analyticsEnabled=false when no row exists.
+ * Seed defaultTheme, defaultLocale, defaultToolView, and disabledTools from env
+ * when absent, and repair any existing theme/locale/layout row whose stored
+ * value fails its setting policy schema (#3964). With
+ * SNAPOTTER_ANALYTICS_DEFAULT=off, also seed analyticsEnabled=false when no row
+ * exists.
+ *
+ * disabledTools is seeded only when DISABLED_TOOLS names at least one tool, and
+ * is never repaired: it is a first-boot value, so an admin's later Settings
+ * choice (including re-enabling everything) is left alone even if the stored
+ * JSON is malformed.
  */
 export async function ensureDefaultSettings(): Promise<void> {
   const defaults: Record<string, string> = {
@@ -126,6 +148,9 @@ export async function ensureDefaultSettings(): Promise<void> {
       );
       await upsertSetting(key, value);
     }
+  }
+  if (env.DISABLED_TOOLS.length > 0) {
+    await setSettingIfAbsent("disabledTools", JSON.stringify(env.DISABLED_TOOLS));
   }
   // index.ts runs this before analytics starts (ensure-default-settings.test.ts
   // pins the order), so an instance seeded off never sends a first event. Only

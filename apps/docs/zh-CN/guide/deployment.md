@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 将 SnapOtter 部署到生产环境。包含硬件要求、GPU 设置，以及 Nginx、Traefik 和 Cloudflare 的反向代理配置。"
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: c02b4b0b3721
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 9b3c6d52235b
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 同样的值也存放在 `DEFAULT_PASSWORD` 中，位于 `/opt/snapotter_data/.env` 里。该变量只会在首次运行时用于创建账户，因此如果你之后在应用中修改了密码，该文件就不再与之一致。
 
+## 托管 PostgreSQL 与容器内 Redis {#managed-postgres-embedded-redis}
+
+有些平台无法承载内置 PostgreSQL：它的数据目录需要本地 POSIX 文件系统，SMB 或 NFS 卷会失败或损坏数据。Azure Container Apps 就是其中之一。在这些平台上，运行单容器并将 `DATABASE_URL` 指向托管 PostgreSQL，同时保持 `REDIS_URL` 未设置：容器随后只启动 Redis 和应用，跳过 `initdb`，也不会写入 `/data/postgres`。
+
 ## 硬件要求 {#hardware-requirements}
 
 这些数据来自在一系列系统上进行的基准测试，范围从配备 NVIDIA RTX 4070 的现代 amd64 工作站到树莓派。我们在每台设备上运行了完整的工具目录，并通过调整 Docker 资源限制来找出真实的下限。
@@ -272,10 +280,12 @@ cat ~/snapotter.creds
 | 档位 | 使用场景 | CPU | 内存 | GPU | 存储 |
 |------|----------|-----|-----|-----|---------|
 | 最低 | 非 AI 工具（图像、文件、轻量 PDF），加上内置的快速 OCR 和人脸检测；单用户；小批量 | 2 核 | 2 GB | 无 | 约 7 GB |
-| 推荐 | 全部五类模态，包括视频、PDF 和 CPU 上的标准 AI 功能包；批量处理；少量用户 | 4 核 | 4 GB（HQ 修复为 8 GB） | 无 | 约 25 GB |
+| 推荐 | 全部五类模态，包括视频、PDF 和 CPU 上的标准 AI 功能包；批量处理；少量用户 | 4 核 | 4 GB（HQ 修复为 8 GB） | 无 | 约 27 GB |
 | 完整 | 全速运行所有功能，包括 GPU AI；大批量；多用户 | 6-8 核 | 8 GB | NVIDIA 8 GB 以上显存（12 GB 更宽裕） | 约 35 GB |
 
 **架构：仅支持 64 位**（`linux/amd64` 或 `linux/arm64`）。SnapOtter 可在 Intel/AMD 服务器、Apple Silicon Mac 以及 64 位 ARM 开发板（包括 **树莓派 4 和 5**，4-8 GB）上原生运行。它**不能**在 32 位 ARM（`armv7`/`armhf`）上运行，因为没有为其构建镜像，也不能在 Pi Zero 这类 512 MB 级别的开发板上运行，这类开发板低于内存下限（见下文）。
+
+自 2.4.0 起，`linux/arm64` 镜像与 `linux/amd64` 一样运行 Ubuntu 24.04 和 Python 3.12。如果你在 arm64 上安装过 AI 功能，升级后请在 **设置 → AI 功能** 中重新安装。某项功能需要重新安装时，应用会给出提示。
 
 ### 最低配置（图像、文件和轻量 PDF 工具；无 AI） {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ SnapOtter 有意不把这些模型下载内置到 Docker 镜像中。AI 功能�
 
 可选 AI 包的存储空间和 CPU 内存下限（SnapOtter 在分派到 Python sidecar 之前会检查可用内存，当低于该功能包的可用内存下限时会立即拒绝运行）：
 
-| 功能包 | 磁盘大小 | CPU 内存下限 |
+| 功能包 | 下载大小 | CPU 内存下限 |
 |---|---|---|
-| 人脸检测 | 200-300 MB | 2 GB 主机内存（约 0.5 GB 可用） |
-| 转录 | 约 600 MB | 4 GB 主机内存（约 2 GB 可用） |
+| 人脸检测 | 30-60 MB | 2 GB 主机内存（约 0.5 GB 可用） |
+| 转录 | 约800-900 MB | 4 GB 主机内存（约 2 GB 可用） |
 | 物体擦除 + 上色 | 1-2 GB | 4 GB 主机内存（约 2 GB 可用） |
 | 精确 OCR（`balanced`/`best`） | 下载约 208-234 MiB / 安装后约 409-488 MiB | 配置的有效内存 4 GiB（`fast` 可在 2 GB 上运行） |
 | 背景移除 | 4-5 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 放大 + 人脸增强 + 降噪 | 5-6 GB | 4 GB 主机内存（约 2.5 GB 可用） |
 | 照片修复 | 4-5 GB | 4 GB 主机内存（约 3 GB 可用） |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | 高质量修复（`inpaint-hq`） | 5-7 GB | 8 GB 主机内存（约 6 GB 可用） |
-| **全部功能包** | **安装后约 25 GB** | **4 GB（使用 `inpaint-hq` 时为 8 GB）** |
+| **全部功能包** | **安装后约 27 GB** | **4 GB（使用 `inpaint-hq` 时为 8 GB）** |
 
 快速 OCR 通过 Tesseract 内置于镜像中，仅增加约 25 MiB，不需要可选的 OCR 包，也不需要其 4 GiB 内存要求。快速模式支持 `auto`、`en`、`de`、`es`、`fr`、`zh` 和 `ja`，但不支持韩语（`ko`）或阿拉伯语（`ar`）。这两种语言都使用 `balanced` 或 `best`，因此需要精确包。精确包可用于官方 Linux amd64 和 arm64 容器，并在 CPU 上运行 ONNX Runtime。NVIDIA 主机也使用同样的 CPU OCR 运行时，因此 OCR 不依赖 CUDA 版本或 GPU 架构。精确运行时要求至少 4 GiB 的有效内存：即配置的容器 cgroup 限制，若未配置则取主机内存。在下载该包之前，SnapOtter 会拒绝低于此签名兼容性最低要求的系统。对于无法保证 libc 和 Python ABI 的裸机或预构建归档，同样会拒绝安装精确包。在这些不受支持的主机上，韩语和阿拉伯语 OCR 会返回明确的不兼容错误，绝不会静默回退到快速模式。显式请求使用快速模式处理韩语时，会在任务入队之前返回 `FEATURE_INCOMPATIBLE` 以及 `fast-korean-unsupported` 原因。
 
@@ -423,6 +434,10 @@ SnapOtter 支持 **55 种以上输入格式**和 **14 种输出格式**，包括
 
 更改 AI 功能包时，只保留一个副本运行。安装功能包、离线导入功能包或重置 AI 环境，都会重写 `/data/ai/venv` 中共享的 Python 环境。安装会等待自身副本上的 AI 任务完成，这些操作随后都会重启该副本的 sidecar，但它们都看不到其他副本上的 AI 任务。其他副本的 sidecar 在该目录被重写期间，仍保持从中加载的 torch 和 ONNX Runtime，可能在任务中途崩溃。请先把部署缩减到一个副本（或停止其他副本），完成更改后再扩容回去。
 
+### 镜像升级后的 AI 功能包 {#ai-bundles-after-an-image-upgrade}
+
+AI 功能包位于 `/data/ai/venv` 的 Python 环境内，容器会在首次启动时从镜像填充该环境。当更新改变镜像的基础 Python 包时，`/opt/venv/.venv-version` 标记（解释器版本与 `pip freeze` 的哈希）将不再与卷上的副本匹配。下次启动时 SnapOtter 会从镜像重建 `/data/ai/venv` 并重置 `/data/ai/installed.json`，因此在 **设置 → AI 功能** 中重新安装之前，已安装的功能包会停止工作。如果安装过功能包，容器日志会输出 `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.`，这在那些版本中是预期行为，并非故障。`/data/ai/models` 下的模型会保留，只有改变该标记的更新才会触发此行为，因此大多数升级不会影响你的功能包。
+
 ## 卷 {#volumes}
 
 | 挂载 / 卷 | 用途 | 是否必需？ |
@@ -431,6 +446,8 @@ SnapOtter 支持 **55 种以上输入格式**和 **14 种输出格式**，包括
 | `/tmp/workspace`（应用） | 临时处理文件和任务输出（自动清理）。不存储在 `/data` 下，因此除非挂载此目录，否则容器被替换时结果会丢失 | 推荐 |
 | `SnapOtter-pgdata`（postgres） | PostgreSQL 数据目录（用户、设置、流水线、任务） | **是**，缺少它会丢失数据 |
 | `SnapOtter-redisdata`（redis） | 用于持久化任务队列的 Redis 仅追加文件 | 推荐 |
+
+如果你选择单独持久化 AI 状态而不是挂载整个 `/data`，请整体挂载 `/data/ai`，不要单独挂载 `/data/ai/venv` 及其同级目录。
 
 ### 使用 `docker run` 保留任务输出 {#keeping-job-output}
 
@@ -781,6 +798,8 @@ SnapOtter 包含匿名的产品分析（工具使用模式、错误报告），�
 ### 禁用分析 {#disabling-analytics}
 
 运行时的退出方式是管理员的一键开关。打开 设置 > 系统 > 隐私，关闭“匿名产品分析”。它会立即对整个实例生效，无需重新构建。
+
+若要让新实例在首次启动时就关闭分析，请在首次启动前于应用服务上设置 [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/zh-CN/guide/configuration#env-snapotter-analytics-default)。它只设置初始值，因此管理员之后仍可重新开启分析。
 
 如果需要一个永远不会发出分析数据的镜像，请克隆仓库并重新构建，设置构建时的硬关闭：
 

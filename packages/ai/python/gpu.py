@@ -5,6 +5,9 @@ import json
 import os
 import subprocess
 import sys
+import threading
+
+import worker_log
 
 
 _OOM_MARKERS = (
@@ -80,6 +83,21 @@ def emit_info(msg):
     print(json.dumps({"info": msg}), file=sys.stderr, flush=True)
 
 
+# True on a thread while it probes for the readiness payload, which no tool
+# asked for.
+_readiness_probe = threading.local()
+
+
+def _log(line):
+    """Write a probe diagnostic to the process's own log.
+
+    Not sys.stderr: the remote worker points that at a running tool's capture
+    pipe, and it probes for /v1/capabilities while another request's tool
+    holds it.
+    """
+    worker_log.write(line + "\n")
+
+
 def _nvidia_smi_gpu_name():
     """Return GPU name from nvidia-smi, or None if unavailable."""
     try:
@@ -119,10 +137,132 @@ def _cuda_driver_usable():
     return False
 
 
-def _override_disables_gpu():
-    """True if SNAPOTTER_GPU is explicitly set to a falsy value (0/false/no)."""
+def gpu_disabled_by_env():
+    """True when the environment forces GPU use off.
+
+    SNAPOTTER_GPU=0/false/no, or CUDA_VISIBLE_DEVICES set to ""/-1/none.
+    Values are stripped so a stray space from a Compose list entry or
+    `docker run -e` reads the same as in Node (gpuDisabledByEnv in
+    packages/shared/src/gpu-devices.ts).
+    """
     override = os.environ.get("SNAPOTTER_GPU")
-    return override is not None and override.lower() in ("0", "false", "no")
+    if override is not None and override.strip().lower() in ("0", "false", "no"):
+        return True
+    visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if visible is None:
+        return False
+    visible = visible.strip()
+    return visible == "" or visible == "-1" or visible.lower() == "none"
+
+
+_NVIDIA_DEVICE_NODES = ("/dev/nvidiactl", "/dev/nvidia0")
+_WSL_NVIDIA_MARKERS = (
+    "/usr/lib/wsl/lib/libcuda.so.1",
+    "/usr/lib/x86_64-linux-gnu/libcuda.so.1",
+    "/usr/bin/nvidia-smi",
+)
+
+GPU_REQUIRED_CODE = "GPU_REQUIRED"
+GPU_REQUIRED_MESSAGE = (
+    "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA is not available. "
+    "Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again."
+)
+GPU_FALLBACK_WARNING = (
+    "[gpu] CUDA was expected on this host, but the AI sidecar is running on CPU. "
+    "Check the NVIDIA driver and CUDA libraries."
+)
+
+
+class GpuRequiredError(RuntimeError):
+    """Strict GPU mode refused a CPU run because CUDA is unusable."""
+
+    code = GPU_REQUIRED_CODE
+
+    def __init__(self, message=None):
+        super().__init__(f"{GPU_REQUIRED_CODE}: {message or GPU_REQUIRED_MESSAGE}")
+
+
+def _env_truthy(name):
+    raw = os.environ.get(name)
+    if raw is None:
+        return False
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def gpu_required_by_env():
+    """True when AI_REQUIRE_GPU opts into failing CPU runs instead of falling back."""
+    return _env_truthy("AI_REQUIRE_GPU")
+
+
+def ensure_execution_allowed(device):
+    """Raise GPU_REQUIRED before a CPU run when strict GPU mode is enabled."""
+    if device == "cpu" and gpu_required_by_env():
+        raise GpuRequiredError()
+
+
+def _nvidia_device_visible():
+    """Filesystem-only GPU presence check, mirroring nvidiaDeviceVisible in Node."""
+    if any(os.path.exists(path) for path in _NVIDIA_DEVICE_NODES):
+        return True
+    return os.path.exists("/dev/dxg") and any(
+        os.path.exists(path) for path in _WSL_NVIDIA_MARKERS
+    )
+
+
+def gpu_expected():
+    """Whether a GPU is expected for this sidecar's AI work.
+
+    Includes hosts where CUDA is currently unusable but the hardware or operator
+    requirement says the job should be running on the GPU.
+    """
+    if gpu_required_by_env():
+        return True
+    if gpu_disabled_by_env():
+        return False
+    if gpu_available():
+        return True
+    return _nvidia_device_visible()
+
+
+_runtime_state = {"device": None, "gpuExpected": False, "gpuFallback": False}
+_last_reported_runtime = None
+_fallback_warning_emitted = False
+
+
+def reset_runtime_state():
+    """Clear the per-process runtime device state (used between tests)."""
+    global _last_reported_runtime, _fallback_warning_emitted
+    _runtime_state.update({"device": None, "gpuExpected": False, "gpuFallback": False})
+    _last_reported_runtime = None
+    _fallback_warning_emitted = False
+
+
+def last_execution_device():
+    """Device the sidecar last actually ran on ("cuda" or "cpu"), else None."""
+    return _runtime_state["device"]
+
+
+def record_execution_device(device):
+    """Record the device a session or job actually runs on and surface fallback.
+
+    Emits a structured runtime event for the Node health status, logs one warning
+    when a GPU was expected but the run is on CPU, and refuses the run with
+    GPU_REQUIRED when AI_REQUIRE_GPU is enabled.
+    """
+    global _last_reported_runtime, _fallback_warning_emitted
+    if device not in ("cuda", "cpu"):
+        return
+    ensure_execution_allowed(device)
+    expected = device == "cuda" or gpu_expected()
+    fallback = device == "cpu" and expected
+    state = {"device": device, "gpuExpected": expected, "gpuFallback": fallback}
+    _runtime_state.update(state)
+    if _last_reported_runtime != state:
+        _last_reported_runtime = state
+        print(json.dumps({"runtime": state}), file=sys.stderr, flush=True)
+    if fallback and not _fallback_warning_emitted:
+        _fallback_warning_emitted = True
+        print(json.dumps({"warning": GPU_FALLBACK_WARNING}), file=sys.stderr, flush=True)
 
 
 @functools.lru_cache(maxsize=1)
@@ -135,7 +275,7 @@ def gpu_available():
     ctranslate2_gpu_available) so a GPU that only ONNX can use is not mistaken
     for a torch GPU.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
 
     # Try torch first -- it probes the hardware directly.
@@ -155,9 +295,8 @@ def gpu_available():
     # resolving libcuda on otherwise valid CPU-only hosts).
     gpu_name = _nvidia_smi_gpu_name()
     if gpu_name:
-        print(f"[gpu] nvidia-smi found GPU ({gpu_name}) but neither torch nor ONNX "
-              "Runtime can use it; reinstall the relevant AI feature for GPU support",
-              file=sys.stderr, flush=True)
+        _log(f"[gpu] nvidia-smi found GPU ({gpu_name}) but neither torch nor ONNX "
+             "Runtime can use it; reinstall the relevant AI feature for GPU support")
     return False
 
 
@@ -199,11 +338,9 @@ def _torch_device_supported(torch, capability):
     try:
         arch_list = list(get_arch_list() or [])
     except Exception as e:
-        print(
+        _log(
             f"[gpu] cannot read torch's compiled arch list ({e}); "
-            "assuming the GPU is usable",
-            file=sys.stderr,
-            flush=True,
+            "assuming the GPU is usable"
         )
         return True, []
     if not arch_list:
@@ -236,13 +373,13 @@ def _try_torch_cuda():
     try:
         import torch
     except Exception as e:
-        print(f"[gpu] torch not importable: {e}", file=sys.stderr, flush=True)
+        _log(f"[gpu] torch not importable: {e}")
         return False
 
     try:
         cuda_available = torch.cuda.is_available()
     except Exception as e:
-        print(json.dumps({"warning": f"[gpu] torch CUDA probe failed: {e}"}), file=sys.stderr, flush=True)
+        _log(json.dumps({"warning": f"[gpu] torch CUDA probe failed: {e}"}))
         return False
 
     if cuda_available:
@@ -254,11 +391,9 @@ def _try_torch_cuda():
             capability = torch.cuda.get_device_capability(0)
             supported, arch_list = _torch_device_supported(torch, capability)
         except Exception as e:
-            print(
+            _log(
                 f"[gpu] cannot verify torch kernels for {name} ({e}); "
-                "assuming the GPU is usable",
-                file=sys.stderr,
-                flush=True,
+                "assuming the GPU is usable"
             )
             return True
         if not supported:
@@ -268,13 +403,18 @@ def _try_torch_cuda():
                 if capability >= (10, 0)
                 else ""
             )
-            emit_info(
+            message = (
                 f"GPU {name} is {sm}, but this torch build has no kernels for it "
                 f"(built for {', '.join(str(arch) for arch in arch_list)}). "
                 f"Torch-based tools will run on CPU.{hint}"
             )
+            if getattr(_readiness_probe, "active", False):
+                _log(json.dumps({"info": message}))
+            else:
+                # A tool asked, so its user is told why it runs on the CPU.
+                emit_info(message)
             return False
-        print(f"[gpu] CUDA available via torch: {name}", file=sys.stderr, flush=True)
+        _log(f"[gpu] CUDA available via torch: {name}")
         return True
 
     # CUDA not available -- diagnose why.
@@ -282,12 +422,10 @@ def _try_torch_cuda():
     if not cuda_version:
         gpu_name = _nvidia_smi_gpu_name()
         if gpu_name:
-            print(f"[gpu] torch is a CPU-only build but GPU is present ({gpu_name}) "
-                  "-- reinstall AI features to get CUDA support",
-                  file=sys.stderr, flush=True)
+            _log(f"[gpu] torch is a CPU-only build but GPU is present ({gpu_name}) "
+                 "-- reinstall AI features to get CUDA support")
         else:
-            print("[gpu] torch is a CPU-only build and no GPU detected",
-                  file=sys.stderr, flush=True)
+            _log("[gpu] torch is a CPU-only build and no GPU detected")
         return False
 
     # torch has CUDA compiled in but can't access the GPU.
@@ -303,7 +441,7 @@ def _try_torch_cuda():
         diag.append(f"nvidia-smi sees GPU ({gpu_name}) but torch cannot use it")
     else:
         diag.append("nvidia-smi also cannot find a GPU")
-    print(f"[gpu] {'; '.join(diag)}", file=sys.stderr, flush=True)
+    _log(f"[gpu] {'; '.join(diag)}")
     return False
 
 
@@ -395,20 +533,19 @@ def _try_onnx_cuda():
     except Exception:
         return False
     label = _nvidia_smi_gpu_name() or "CUDA driver present (nvidia-smi not on PATH)"
-    print(f"[gpu] CUDA available via ONNX Runtime: {label}",
-          file=sys.stderr, flush=True)
+    _log(f"[gpu] CUDA available via ONNX Runtime: {label}")
     return True
 
 
 def torch_gpu_available():
-    """True iff torch itself can use CUDA (honors the SNAPOTTER_GPU override).
+    """True iff torch itself can use CUDA (honors the GPU env override).
 
     Torch-based tools (upscale, denoise, face enhancement, HQ inpainting) must
     gate on this rather than gpu_available(), which can report True based on
     ONNX Runtime while torch is a CPU-only build. Routing those tools to CUDA
     on a device torch cannot use would crash them.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     return _try_torch_cuda()
 
@@ -418,9 +555,9 @@ def ctranslate2_gpu_available():
 
     Transcription runs on CTranslate2, not torch, so it cannot reuse torch's
     probe; torch may not even be installed in the transcription bundle. Honors the
-    SNAPOTTER_GPU override and returns False when CTranslate2 is absent.
+    GPU env override and returns False when CTranslate2 is absent.
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     try:
         import ctranslate2
@@ -430,24 +567,28 @@ def ctranslate2_gpu_available():
 
 
 def onnx_gpu_available():
-    """True iff ONNX Runtime itself can use CUDA (honors the SNAPOTTER_GPU override).
+    """True iff ONNX Runtime itself can use CUDA (honors the GPU env override).
 
     ONNX-based tools (background removal, LaMa inpainting/outpainting, DDColor,
     photo restoration) require CUDAExecutionProvider in onnxruntime plus a
     usable GPU, not merely a CUDA-enabled torch build (#490).
     """
-    if _override_disables_gpu():
+    if gpu_disabled_by_env():
         return False
     return _try_onnx_cuda()
 
 
 def gpu_frameworks_available():
     """Return per-framework CUDA availability for the sidecar readiness payload."""
-    return {
-        "torch": bool(torch_gpu_available()),
-        "onnx": bool(onnx_gpu_available()),
-        "ctranslate2": bool(ctranslate2_gpu_available()),
-    }
+    _readiness_probe.active = True
+    try:
+        return {
+            "torch": bool(torch_gpu_available()),
+            "onnx": bool(onnx_gpu_available()),
+            "ctranslate2": bool(ctranslate2_gpu_available()),
+        }
+    finally:
+        _readiness_probe.active = False
 
 
 
@@ -498,32 +639,73 @@ def session_device(session, providers):
     return "cpu"
 
 
-def safe_onnx_session(model_path, providers=None):
-    """Create an ONNX Runtime InferenceSession with graceful CUDA EP fallback.
+def _reported_device(session, providers):
+    """Device a session built with `providers` really runs on, per onnxruntime."""
+    get_providers = getattr(session, "get_providers", None)
+    active_providers = get_providers() if callable(get_providers) else providers
+    return "cuda" if "CUDAExecutionProvider" in active_providers else "cpu"
 
-    Returns (session, device) where device is "cuda" or "cpu", read from the
-    providers the session actually runs on, so explicit providers report CUDA
-    too and a CUDA provider ONNX Runtime dropped reports CPU.
+
+def safe_onnx_session(model_path, providers=None):
+    """Return (session, device) for an ONNX model, reusing a cached session.
+
+    Every ONNX tool loads through here, so a warm request skips re-reading the
+    weights and regrowing the inference arena (#4181). The key is the model path
+    plus the requested providers, so a CPU request never receives a CUDA
+    session. `device` is read from the providers the session actually runs on,
+    so explicit providers report CUDA too and a CUDA provider ONNX Runtime
+    dropped reports CPU.
     """
     import onnxruntime as ort
 
+    from session_cache import evict_all, forget, get_session, session_cost
+
     if providers is None:
-        providers, _ = onnx_providers()
+        providers, chosen_device = onnx_providers()
+        record_execution_device(chosen_device)
+
+    def _create(prov_list):
+        session = ort.InferenceSession(model_path, providers=prov_list)
+        return session, _reported_device(session, prov_list)
+
+    def _cached(prov_list):
+        return get_session(
+            model_path,
+            prov_list,
+            lambda: _create(prov_list),
+            session_cost(model_path, prov_list),
+        )
+
+    def _reported(prov_list, session, device):
+        # A CUDA-keyed entry that runs on the CPU spends VRAM budget and serves
+        # every later request there (#5376). The caller keeps its own reference,
+        # so this request still finishes on it.
+        if device == "cpu" and "CUDAExecutionProvider" in prov_list:
+            forget(model_path, prov_list, "onnxruntime dropped CUDA")
+        record_execution_device(device)
+        return session, device
 
     try:
-        session = ort.InferenceSession(model_path, providers=providers)
+        session, device = _cached(providers)
     except Exception as e:
         if (
-            "CUDAExecutionProvider" in providers
-            and not _is_host_oom(e)
-            and not _is_model_load_error(e)
+            "CUDAExecutionProvider" not in providers
+            or _is_host_oom(e)
+            or _is_model_load_error(e)
         ):
-            emit_info(f"CUDA init failed ({e}), falling back to CPU")
-            session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
-            return session, "cpu"
-        raise
+            raise
+        # A cache holding other sessions can starve this load of VRAM. Give the
+        # memory back and retry once on CUDA before degrading to the CPU.
+        if _is_oom(e) and evict_all("GPU out of memory loading a session"):
+            try:
+                return _reported(providers, *_cached(providers))
+            except Exception as retry_err:
+                e = retry_err
+        emit_info(f"CUDA init failed ({e}), falling back to CPU")
+        cpu_providers = ["CPUExecutionProvider"]
+        ensure_execution_allowed("cpu")
+        session, device = _cached(cpu_providers)
+        record_execution_device(device)
+        return session, device
 
-    get_providers = getattr(session, "get_providers", None)
-    active_providers = get_providers() if callable(get_providers) else providers
-    device = "cuda" if "CUDAExecutionProvider" in active_providers else "cpu"
-    return session, device
+    return _reported(providers, session, device)

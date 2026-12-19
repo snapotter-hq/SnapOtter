@@ -6,7 +6,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { auditPage, auditWithRetry, externalOrigins } from "../../../scripts/check-live-egress.mjs";
+import {
+  auditPage,
+  auditWithRetry,
+  edgeInjections,
+  externalOrigins,
+} from "../../../scripts/check-live-egress.mjs";
 
 /**
  * The landing, docs and demo sites promise no third-party egress, and nothing
@@ -31,6 +36,14 @@ const run = promisify(execFile);
 /** Verbatim from a browser fetch of https://snapotter.com/ on 2026-09-05. */
 const BEACON_TAG =
   '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon=\'{"version":"2024.11.0","token":"8ccdab3de8314ae58382b03bb1429c20","r":1,"spa":2}\' crossorigin="anonymous"></script>';
+
+/** Email Obfuscation is on for the zone; this is the tag it injects today. */
+const EMAIL_DECODE_TAG =
+  '<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>';
+
+/** Zaraz, the tag manager, injects this same-origin loader. */
+const ZARAZ_TAG =
+  '<script src="/cdn-cgi/zaraz/s.js?z=JTdCJTIydiUyMiUzQSUyMjEuMC4wJTIyJTdE"></script>';
 
 const PAGE_URL = "https://snapotter.com/";
 const FIRST_PARTY = '<link rel="stylesheet" href="/_astro/index.css">';
@@ -149,6 +162,48 @@ describe("externalOrigins", () => {
   });
 });
 
+describe("edgeInjections", () => {
+  const EMAIL_DECODE_PATH = "/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js";
+
+  it("flags Email Obfuscation's same-origin client script, exactly as the edge injects it", () => {
+    const html = page(`${FIRST_PARTY}${EMAIL_DECODE_TAG}`);
+
+    expect(edgeInjections(html, PAGE_URL)).toEqual([{ path: EMAIL_DECODE_PATH, tags: ["script"] }]);
+  });
+
+  it("flags Zaraz's tag manager under the same prefix", () => {
+    const html = page(`${FIRST_PARTY}${ZARAZ_TAG}`);
+
+    expect(edgeInjections(html, PAGE_URL)).toEqual([
+      { path: "/cdn-cgi/zaraz/s.js", tags: ["script"] },
+    ]);
+  });
+
+  it("leaves an ordinary same-origin asset alone", () => {
+    const html = page(`${FIRST_PARTY}<script src="/_astro/a.js"></script>`);
+
+    expect(edgeInjections(html, PAGE_URL)).toEqual([]);
+  });
+
+  it("lets an explicitly allowlisted edge path through and reports the rest", () => {
+    const html = page(
+      `<script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>${EMAIL_DECODE_TAG}`,
+    );
+
+    expect(edgeInjections(html, PAGE_URL, ["/cdn-cgi/challenge-platform/"])).toEqual([
+      { path: EMAIL_DECODE_PATH, tags: ["script"] },
+    ]);
+  });
+
+  it("groups every tag that reaches the same edge path", () => {
+    const html = page('<script src="/cdn-cgi/zaraz/s.js"></script><img src="/cdn-cgi/zaraz/s.js">');
+
+    expect(edgeInjections(html, PAGE_URL)).toEqual([
+      { path: "/cdn-cgi/zaraz/s.js", tags: ["img", "script"] },
+    ]);
+  });
+});
+
 describe("auditPage", () => {
   it("asks for text/html, because the edge only injects into browser-shaped requests", async () => {
     // Cloudflare skipped the beacon for a bare `Accept: */*` fetch (Node's
@@ -168,6 +223,7 @@ describe("auditPage", () => {
       url: PAGE_URL,
       ok: false,
       disallowed: [{ origin: "https://static.cloudflareinsights.com", tags: ["script"] }],
+      edge: [],
     });
   });
 
@@ -179,6 +235,29 @@ describe("auditPage", () => {
       url: PAGE_URL,
       ok: true,
       disallowed: [],
+      edge: [],
+    });
+  });
+
+  it("fails a page carrying a same-origin /cdn-cgi/ edge script unless that path is allowlisted", async () => {
+    const fetchImpl = async () => htmlResponse(page(`${FIRST_PARTY}${EMAIL_DECODE_TAG}`));
+
+    const flagged = await auditPage(PAGE_URL, { allow: [], fetchImpl });
+    expect(flagged.ok).toBe(false);
+    expect(flagged.edge).toEqual([
+      {
+        path: "/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+        tags: ["script"],
+      },
+    ]);
+
+    await expect(
+      auditPage(PAGE_URL, { allow: [], allowEdge: ["/cdn-cgi/scripts/"], fetchImpl }),
+    ).resolves.toEqual({
+      url: PAGE_URL,
+      ok: true,
+      disallowed: [],
+      edge: [],
     });
   });
 
@@ -237,6 +316,7 @@ describe("auditPage", () => {
       url: PAGE_URL,
       ok: true,
       disallowed: [],
+      edge: [],
     });
   });
 
@@ -359,7 +439,12 @@ describe("check-live-egress CLI", () => {
         res.writeHead(200, { "content-type": "application/json" }).end("{}");
         return;
       }
-      const body = route === "/beacon" ? `${FIRST_PARTY}${BEACON_TAG}` : FIRST_PARTY;
+      const body =
+        route === "/beacon"
+          ? `${FIRST_PARTY}${BEACON_TAG}`
+          : route === "/edge"
+            ? `${FIRST_PARTY}${EMAIL_DECODE_TAG}`
+            : FIRST_PARTY;
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(page(body));
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -394,6 +479,35 @@ describe("check-live-egress CLI", () => {
 
     expect(result.code).toBe(0);
     expect(result.stdout).toMatch(/^ok /m);
+  });
+
+  it("exits 1 and names the path when the live page carries a same-origin /cdn-cgi/ script", async () => {
+    const result = await cli([`${base}/edge`]);
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).toMatch(/FAIL/);
+    expect(result.stdout).toContain(
+      "/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js",
+    );
+    expect(result.stdout).toContain("edge-injected");
+  });
+
+  it("exits 0 when the same /cdn-cgi/ path is explicitly allowlisted", async () => {
+    const result = await cli([
+      `${base}/edge`,
+      "--allow-edge",
+      "/cdn-cgi/scripts/5c5dd728/cloudflare-static/",
+    ]);
+
+    expect(result.code).toBe(0);
+    expect(result.stdout).toMatch(/^ok /m);
+  });
+
+  it("rejects a bad --allow-edge before fetching anything", async () => {
+    const result = await cli(["--allow-edge", "https://cdn.example/x.js", `${base}/clean`]);
+
+    expect(result.code).toBe(1);
+    expect(result.stderr).toMatch(/--allow-edge needs a path under \/cdn-cgi\//);
   });
 
   it("exits 1 when one of several URLs fails", async () => {

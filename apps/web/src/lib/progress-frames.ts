@@ -16,6 +16,9 @@ export interface ProgressFrame {
   code?: string;
   /** Operator hint that goes with `code` ("Check QPDF_PATH ..."). */
   details?: string;
+  /** The job is waiting for a worker slot; `queuePosition` may place it. */
+  queued?: boolean;
+  queuePosition?: number;
 }
 
 /**

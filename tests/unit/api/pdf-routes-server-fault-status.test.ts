@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import multipart from "@fastify/multipart";
 import { apiToolPath, SafeError } from "@snapotter/shared";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import sharp, { type Sharp } from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,7 +73,7 @@ const PDF = readFileSync(join(__dirname, "../../fixtures/document/valid/test-3pa
 
 const logLines: string[] = [];
 
-async function buildApp(register: (app: ReturnType<typeof Fastify>) => void) {
+async function buildApp(register: (app: FastifyInstance) => void) {
   logLines.length = 0;
   const app = Fastify({
     logger: { level: "warn", stream: { write: (line: string) => void logLines.push(line) } },
@@ -1483,7 +1483,7 @@ describe("svg-to-raster batch route all-failed settlement (#2765)", () => {
     updateJobProgress.mockReset().mockResolvedValue(undefined);
   });
 
-  const registerSvg = (app: ReturnType<typeof Fastify>) =>
+  const registerSvg = (app: FastifyInstance) =>
     registerSvgToRasterRoute(app, { toolId: "svg-to-raster" });
 
   it("settles an all-failed SVG batch via failBatchJob instead of updateJobProgress (#2765)", async () => {

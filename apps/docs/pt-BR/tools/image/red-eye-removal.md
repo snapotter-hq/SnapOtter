@@ -1,8 +1,9 @@
 ---
 description: "Detecção e correção com IA do olho vermelho causado pelo flash da câmera."
-i18n_source_hash: 647c6ff1ef7c
-i18n_provenance: human
-i18n_output_hash: dd935a63b0d2
+i18n_source_hash: d193f30901d9
+i18n_provenance: machine
+i18n_output_hash: aaa176e4f6cb
+i18n_hash_version: 2
 ---
 
 # Remoção de Olho Vermelho {#red-eye-removal}
@@ -15,7 +16,7 @@ Detecção e correção com IA do olho vermelho causado pelo flash da câmera.
 
 **Processamento:** Assíncrono (retorna 202, consulte `/api/v1/jobs/{jobId}/progress` para status via SSE)
 
-**Pacote de modelo:** `face-detection` (200-300 MB)
+**Pacote de modelo:** `face-detection` (30-60 MB)
 
 ## Parâmetros {#parameters}
 
@@ -72,7 +73,7 @@ data: {"phase":"processing","stage":"Detecting red eyes...","percent":40}
 
 ## Notas {#notes}
 
-- Requer que o pacote de modelo `face-detection` esteja instalado (200-300 MB).
+- Requer que o pacote de modelo `face-detection` esteja instalado (30-60 MB).
 - Primeiro detecta os rostos, depois localiza as regiões dos olhos dentro de cada rosto e, por fim, identifica e corrige os pixels de olho vermelho.
 - A contagem `facesDetected` indica quantos rostos foram encontrados; `eyesCorrected` é o número total de olhos individuais que tiveram o olho vermelho corrigido.
 - A saída é sempre PNG para máxima preservação de qualidade.

@@ -4,6 +4,7 @@ import {
   expect,
   getTestImagePath,
   giveResizeStepWidth,
+  startAutomateFromScratch,
   test,
   uploadTestImage,
   waitForProcessing,
@@ -35,6 +36,7 @@ async function gotoAutomate(page: import("@playwright/test").Page) {
 
     try {
       await expect(heading).toBeVisible({ timeout: 8_000 });
+      await startAutomateFromScratch(page);
       return;
     } catch {
       await page.waitForTimeout(500);
@@ -44,6 +46,7 @@ async function gotoAutomate(page: import("@playwright/test").Page) {
   // Final attempt - let it throw if it fails
   await page.goto("/automate", { waitUntil: "load" });
   await expect(heading).toBeVisible({ timeout: 10_000 });
+  await startAutomateFromScratch(page);
 }
 
 /** Wait for pipeline steps to render by counting Remove buttons. */
@@ -84,7 +87,11 @@ test.describe("Multi-file upload - drag-and-drop", () => {
   test("drag-and-drop 2 files onto dropzone registers both", async ({ loggedInPage: page }) => {
     await page.goto("/image/resize");
 
-    const dropzone = page.locator("[class*='border-dashed']").first();
+    // The tool route loads lazily. dispatchEvent fires regardless of the
+    // target's visibility, so it can land on a node the lazy route is about to
+    // replace. Wait for the real dropzone to render before dropping.
+    const dropzone = page.locator("section[aria-label='File drop zone']");
+    await expect(dropzone).toBeVisible();
     const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
 
     await page.evaluate(
@@ -102,7 +109,6 @@ test.describe("Multi-file upload - drag-and-drop", () => {
     );
 
     await dropzone.dispatchEvent("drop", { dataTransfer });
-    await page.waitForTimeout(1000);
 
     await expect(page.getByText("Files (2)")).toBeVisible();
     await expect(page.getByText("1 / 2")).toBeVisible();
@@ -111,7 +117,8 @@ test.describe("Multi-file upload - drag-and-drop", () => {
   test("drag-and-drop 5 files and all appear with thumbnails", async ({ loggedInPage: page }) => {
     await page.goto("/image/compress");
 
-    const dropzone = page.locator("[class*='border-dashed']").first();
+    const dropzone = page.locator("section[aria-label='File drop zone']");
+    await expect(dropzone).toBeVisible();
     const dataTransfer = await page.evaluateHandle(() => new DataTransfer());
 
     await page.evaluate(
@@ -129,7 +136,6 @@ test.describe("Multi-file upload - drag-and-drop", () => {
     );
 
     await dropzone.dispatchEvent("drop", { dataTransfer });
-    await page.waitForTimeout(1000);
 
     await expect(page.getByText("Files (5)")).toBeVisible();
     await expect(page.getByText("1 / 5")).toBeVisible();
@@ -262,7 +268,7 @@ test.describe("Batch processing - results verification", () => {
     await expect(page.getByText("Files (3)")).toBeVisible();
 
     // Set resize width
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch
     await page.getByRole("button", { name: /resize.*3 files/i }).click();
@@ -313,7 +319,7 @@ test.describe("Batch processing - results verification", () => {
 
     await expect(page.getByText("Files (2)")).toBeVisible();
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
     await waitForProcessing(page, 30_000);
@@ -330,7 +336,7 @@ test.describe("Batch processing - results verification", () => {
     await page.goto("/image/resize");
     await uploadFiles(page, [FIXTURE_JPG, FIXTURE_PNG, FIXTURE_WEBP]);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     await page.getByRole("button", { name: /resize.*3 files/i }).click();
     await waitForProcessing(page, 30_000);
@@ -359,7 +365,7 @@ test.describe("Batch processing - undo behavior", () => {
     await page.goto("/image/resize");
     await uploadFiles(page, [FIXTURE_JPG, FIXTURE_PNG, FIXTURE_WEBP]);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     await page.getByRole("button", { name: /resize.*3 files/i }).click();
     await waitForProcessing(page, 30_000);
@@ -388,7 +394,7 @@ test.describe("Batch processing - undo behavior", () => {
     await page.goto("/image/resize");
     await uploadFiles(page, [FIXTURE_JPG, FIXTURE_PNG]);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // First process
     await page.getByRole("button", { name: /resize.*2 files/i }).click();
@@ -406,7 +412,7 @@ test.describe("Batch processing - undo behavior", () => {
     }
 
     // Change settings and re-process
-    await page.locator("input[placeholder='Auto']").first().fill("25");
+    await page.locator("#resize-width").fill("25");
 
     const processBtn = page.getByRole("button", { name: /resize.*2 files/i });
     if (await processBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
@@ -433,7 +439,7 @@ test.describe("Mixed format batch - HEIC", () => {
 
     await expect(page.getByText("Files (4)")).toBeVisible();
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     // Process batch with mixed formats including HEIC
     await page.getByRole("button", { name: /resize.*4 files/i }).click();
@@ -487,7 +493,7 @@ test.describe("Pipeline Builder - step settings independence", () => {
     await steps.first().click();
     await expect(page.locator(".border-primary").first()).toBeVisible({ timeout: 3_000 });
 
-    const widthInputs = page.locator("input[placeholder='Auto']");
+    const widthInputs = page.locator("#resize-width");
     if (
       await widthInputs
         .first()
@@ -526,7 +532,7 @@ test.describe("Pipeline Builder - step settings independence", () => {
     // Expand Resize and set width
     const resizeRow = page.locator("[role='button']").filter({ hasText: "Resize" }).first();
     await resizeRow.click();
-    const widthInput = page.locator("input[placeholder='Auto']").first();
+    const widthInput = page.locator("#resize-width");
     if (await widthInput.isVisible({ timeout: 2_000 }).catch(() => false)) {
       await widthInput.fill("300");
     }
@@ -721,7 +727,7 @@ test.describe("Pipeline Builder - Save/Load settings preservation", () => {
     // Expand Resize step and set width
     const resizeRow = page.locator("[role='button']").filter({ hasText: "Resize" }).first();
     await resizeRow.click();
-    const widthInput = page.locator("input[placeholder='Auto']").first();
+    const widthInput = page.locator("#resize-width");
     if (await widthInput.isVisible({ timeout: 2_000 }).catch(() => false)) {
       await widthInput.fill("150");
     }
@@ -756,7 +762,7 @@ test.describe("Pipeline Builder - Save/Load settings preservation", () => {
     await resizeRowAfter.click();
     await expect(page.locator(".border-primary").first()).toBeVisible({ timeout: 3_000 });
 
-    const widthInputAfter = page.locator("input[placeholder='Auto']").first();
+    const widthInputAfter = page.locator("#resize-width");
     if (await widthInputAfter.isVisible({ timeout: 2_000 }).catch(() => false)) {
       await expect(widthInputAfter).toHaveValue("150");
     }
@@ -806,7 +812,7 @@ test.describe("Batch + Pipeline - multi-file workflow", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to an invalid Target Size of 0; switch to Quality mode.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images
@@ -844,7 +850,7 @@ test.describe("Batch + Pipeline - multi-file workflow", () => {
 
     await addToolStep(page, "Remove Image Metadata", 1);
     await addToolStep(page, "Compress", 2);
-    // Compress defaults to an invalid Target Size of 0; switch to Quality mode.
+    // Quality is the default; keep the mode explicit for the run.
     await page.getByRole("button", { name: "Quality", exact: true }).click();
 
     // Upload 3 images
@@ -919,7 +925,7 @@ test.describe("Cross-tool file carrying - extended", () => {
     await page.goto("/image/resize");
     await uploadTestImage(page);
 
-    await page.locator("input[placeholder='Auto']").first().fill("50");
+    await page.locator("#resize-width").fill("50");
 
     const processBtn = page.getByRole("button", { name: /resize/i });
     if (await processBtn.isVisible({ timeout: 2000 }).catch(() => false)) {

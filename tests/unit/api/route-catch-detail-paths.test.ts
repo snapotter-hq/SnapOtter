@@ -10,7 +10,7 @@ import { join } from "node:path";
 import multipart from "@fastify/multipart";
 import { apiToolPath, ToolInputError } from "@snapotter/shared";
 import AdmZip from "adm-zip";
-import Fastify, { type FastifyReply, type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import sharp, { type Metadata, type Sharp } from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -80,6 +80,7 @@ import * as formatEncoders from "../../../apps/api/src/lib/format-encoders.js";
 import * as heicConverter from "../../../apps/api/src/lib/heic-converter.js";
 import * as imageErrorMod from "../../../apps/api/src/lib/image-error.js";
 import * as svgSanitize from "../../../apps/api/src/lib/svg-sanitize.js";
+import { ImageInputHandler } from "../../../apps/api/src/modality/image-input.js";
 import { registerErrorHandler } from "../../../apps/api/src/plugins/error-handler.js";
 import { registerSiemRoutes } from "../../../apps/api/src/routes/enterprise/siem.js";
 import { registerWebhookRoutes } from "../../../apps/api/src/routes/enterprise/webhooks.js";
@@ -147,7 +148,7 @@ function multipartBody(
   };
 }
 
-async function buildLoggedApp(register: (app: ReturnType<typeof Fastify>) => void | Promise<void>) {
+async function buildLoggedApp(register: (app: FastifyInstance) => void | Promise<void>) {
   const logLines: string[] = [];
   const app = Fastify({
     logger: { level: "warn", stream: { write: (line: string) => void logLines.push(line) } },
@@ -261,6 +262,59 @@ describe("route catches strip internal paths from details and log raw errors (#1
       await app.close();
     }
   });
+
+  it.each([
+    {
+      name: "compare",
+      register: registerCompare,
+      url: "/api/v1/tools/image/compare",
+      files: () => [
+        { name: "a.png", type: "image/png", data: png },
+        { name: "b.png", type: "image/png", data: png },
+      ],
+    },
+    {
+      name: "compose",
+      register: registerCompose,
+      url: "/api/v1/tools/image/compose",
+      files: () => [
+        { field: "file", name: "base.png", type: "image/png", data: png },
+        { field: "overlay", name: "over.png", type: "image/png", data: png },
+      ],
+    },
+    {
+      name: "watermark-image",
+      register: registerWatermarkImage,
+      url: "/api/v1/tools/image/watermark-image",
+      files: () => [
+        { field: "file", name: "main.png", type: "image/png", data: png },
+        { field: "watermark", name: "wm.png", type: "image/png", data: png },
+      ],
+    },
+  ])(
+    "$name passes the request logger into image preparation so autoOrient warns carry reqId (#1621)",
+    async (c) => {
+      const prepareSpy = vi.spyOn(ImageInputHandler.prototype, "prepare");
+      const { app } = await buildLoggedApp(c.register);
+      try {
+        await app.inject({
+          method: "POST",
+          url: c.url,
+          ...multipartBody(c.files()),
+        });
+
+        expect(prepareSpy).toHaveBeenCalled();
+        for (const call of prepareSpy.mock.calls) {
+          const opts = call[2] as { log?: { bindings?: () => Record<string, unknown> } };
+          expect(opts.log).toBeDefined();
+          expect(opts.log?.bindings?.().reqId).toEqual(expect.any(String));
+        }
+      } finally {
+        prepareSpy.mockRestore();
+        await app.close();
+      }
+    },
+  );
 
   it("color-palette masks server paths in 422 outer catch and 400 settings catch and logs 422", async () => {
     const rawSpy = vi.spyOn(sharp.prototype, "raw").mockImplementationOnce(function (this: Sharp) {
@@ -459,7 +513,8 @@ describe("route catches strip internal paths from details and log raw errors (#1
       expect(icoRes.statusCode, icoRes.body).toBe(422);
       expect(icoRes.json()).toEqual({
         error: 'Failed to decode ICO file "icon.ico"',
-        details: "Command failed: magick [internal]",
+        details:
+          "CLI decoder failed: Command failed: magick [internal] Fallback also failed: vips probe failed at [internal]",
         code: "UNPROCESSABLE_ENTITY",
         requestId: expect.any(String),
       });
@@ -479,13 +534,16 @@ describe("route catches strip internal paths from details and log raw errors (#1
         new Error(`magick: improper image header \`${sampleTempPath}' @ error/icon.c`),
       );
     const corruptIco = Buffer.concat([ICO.subarray(0, 22), Buffer.alloc(2048, 0x5a)]);
+    const CLI_DECODER_DETAILS = "magick: improper image header `[internal]' @ error/icon.c";
+    const CLI_AND_PROBE_DETAILS = `CLI decoder failed: ${CLI_DECODER_DETAILS} Fallback also failed: Input buffer contains unsupported image format`;
 
     const cases: {
       name: string;
-      register: (app: ReturnType<typeof Fastify>) => void | Promise<void>;
+      register: (app: FastifyInstance) => void | Promise<void>;
       url: string;
       files: () => { field?: string; name: string; type: string; data: Buffer }[];
       settings?: Record<string, unknown>;
+      details?: string;
     }[] = [
       {
         name: "collage",
@@ -496,6 +554,7 @@ describe("route catches strip internal paths from details and log raw errors (#1
           { field: "f2", name: "b.png", type: "image/png", data: png },
         ],
         settings: { templateId: "2-h-equal" },
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "stitch",
@@ -506,6 +565,7 @@ describe("route catches strip internal paths from details and log raw errors (#1
           { field: "file2", name: "b.png", type: "image/png", data: png },
         ],
         settings: { direction: "horizontal", resizeMode: "fit" },
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "split",
@@ -513,18 +573,21 @@ describe("route catches strip internal paths from details and log raw errors (#1
         url: "/api/v1/tools/image/split",
         files: () => [{ name: "broken.ico", type: "image/x-icon", data: corruptIco }],
         settings: { columns: 2, rows: 2 },
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "color-palette",
         register: registerColorPalette,
         url: "/api/v1/tools/image/color-palette",
         files: () => [{ name: "broken.ico", type: "image/x-icon", data: corruptIco }],
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "barcode-read",
         register: registerBarcodeRead,
         url: "/api/v1/tools/image/barcode-read",
         files: () => [{ name: "broken.ico", type: "image/x-icon", data: corruptIco }],
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "meme-generator",
@@ -552,12 +615,14 @@ describe("route catches strip internal paths from details and log raw errors (#1
         register: registerImageToPdf,
         url: apiToolPath("image-to-pdf"),
         files: () => [{ name: "broken.ico", type: "image/x-icon", data: corruptIco }],
+        details: CLI_AND_PROBE_DETAILS,
       },
       {
         name: "file-preview",
         register: fileRoutes,
         url: "/api/v1/preview",
         files: () => [{ name: "broken.ico", type: "image/x-icon", data: corruptIco }],
+        details: CLI_AND_PROBE_DETAILS,
       },
     ];
 
@@ -572,9 +637,7 @@ describe("route catches strip internal paths from details and log raw errors (#1
           });
           expect(res.statusCode, `${c.name}: ${res.body}`).toBe(422);
           expect(res.body, c.name).not.toContain(tmpdir());
-          expect(res.json().details, c.name).toBe(
-            "magick: improper image header `[internal]' @ error/icon.c",
-          );
+          expect(res.json().details, c.name).toBe(c.details ?? CLI_DECODER_DETAILS);
           expect(
             logLines.some((l) => l.includes(sampleTempPath) && l.includes("improper image header")),
             `${c.name} should log the unstripped decoder error`,
@@ -969,8 +1032,16 @@ describe("favicon skipped-file reasons strip internal paths (#4049)", () => {
           ...multipartBody([{ name: "broken.ico", type: "image/x-icon", data: corruptIco }]),
         });
         expect(res.body, url).not.toContain(tmpdir());
-        expect(res.body, url).not.toContain("unsupported image format");
         expect(res.body, url).toContain("improper image header");
+        // info answers a 422 `details`; the other two surface the decoder
+        // message through a per-file error or skipped reason instead (#4072).
+        if (url === "/api/v1/tools/image/info") {
+          expect(res.body, url).toContain(
+            "Fallback also failed: Input buffer contains unsupported image format",
+          );
+        } else {
+          expect(res.body, url).not.toContain("unsupported image format");
+        }
       }
       expect(
         logLines.some((l) => l.includes(sampleTempPath) && l.includes("improper image header")),

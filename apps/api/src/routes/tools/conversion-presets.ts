@@ -15,13 +15,15 @@ import {
 import { registerImageToPdfPreset } from "./image-to-pdf.js";
 import { registerPdfToImagePreset } from "./pdf-to-image.js";
 import { registerSvgToRasterPreset } from "./svg-to-raster.js";
+import { videoToGifSettingsSchema } from "./video-to-gif.js";
 
 /**
  * Narrow settings schema per preset base. Presets lock the output format, so
- * they expose only an optional quality/video knob (or nothing). The locked
- * format is merged in and the result parsed through the base's own schema (see
- * delegateToBase). Only registry-group bases reach this; the three custom ZIP
- * bases register through their own parameterized registrars.
+ * they expose only an optional quality/video knob (or the base's own knobs
+ * when the preset keeps them). The locked format is merged in and the result
+ * parsed through the base's own schema (see delegateToBase). Only
+ * registry-group bases reach this; the three custom ZIP bases register through
+ * their own parameterized registrars.
  */
 function presetSchema(base: string) {
   if (base === "convert") {
@@ -29,6 +31,12 @@ function presetSchema(base: string) {
   }
   if (base === "convert-video") {
     return z.object({ quality: z.enum(["high", "balanced", "small"]).optional() });
+  }
+  if (base === "video-to-gif") {
+    // The GIF presets expose every video-to-gif knob. A bare z.object({})
+    // stripped fps/width/durationS, so all four silently ran the defaults
+    // (#4467).
+    return videoToGifSettingsSchema;
   }
   return z.object({});
 }

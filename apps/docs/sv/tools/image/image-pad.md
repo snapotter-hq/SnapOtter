@@ -1,8 +1,9 @@
 ---
 description: "Fyll ut en bild till ett målbildförhållande med en enfärgad, transparent eller suddig bakgrund."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: 8279f6f8c940
+i18n_output_hash: 690f2a21cc50
+i18n_hash_version: 2
 ---
 
 # Bildutfyllnad {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Anmärkningar {#notes}
 
 - Bakgrundsläget `blur` skapar en suddig kopia av originalbilden som utfyllnadsfyllning, vilket ger ett visuellt sammanhängande resultat.
-- Vid användning av bakgrunden `transparent` konverteras utdata till PNG för att bevara alfa.
+- Vid användning av bakgrunden `transparent` konverteras stillbilder till PNG och animerade indata (till exempel GIF eller animerad WebP) till animerad WebP så att både 8-bitars alfa och animationsrutor bevaras (APNG och flersidig TIFF behåller sitt ursprungliga format).
 - Utdataformatet matchar inmatningsformatet om inte transparens är inblandad. HEIC-, RAW-, PSD- och SVG-inmatningar avkodas automatiskt före bearbetning.
 - Ange `target` till `custom` och tillhandahåll `ratioW` och `ratioH` för godtyckliga bildförhållanden (t.ex. `ratioW: 3, ratioH: 2` för 3:2).

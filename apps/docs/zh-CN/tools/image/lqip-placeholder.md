@@ -1,6 +1,6 @@
 ---
 description: "生成带 base64 data URI 的微型低质量图像占位符。"
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 5f5934959b5e
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 5f5934959b5e
 
 | 参数 | 类型 | 是否必填 | 默认值 | 说明 |
 |-----------|------|----------|---------|-------------|
-| width | integer | 否 | `16` | 目标宽度（像素，4-64） |
+| width | integer | 否 | `16` | 目标宽度（像素，4-16383）。输出还受输出像素上限限制。 |
 | blur | number | 否 | `2` | 模糊策略的模糊半径（0-20） |
 | strategy | string | 否 | `"blur"` | 占位符策略：`blur`、`pixelate` 或 `solid` |
 | format | string | 否 | `"webp"` | 输出格式：`webp`、`png` 或 `jpeg` |

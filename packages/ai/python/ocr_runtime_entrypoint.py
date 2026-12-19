@@ -57,7 +57,7 @@ def _parse_settings(value: str) -> dict[str, Any]:
     return settings
 
 
-def _parse_pages(value: str) -> tuple[tuple[int, Path], ...]:
+def _parse_pages(value: str) -> tuple[tuple[int, Path, float | None], ...]:
     try:
         raw_pages = json.loads(value)
     except json.JSONDecodeError as error:
@@ -67,7 +67,7 @@ def _parse_pages(value: str) -> tuple[tuple[int, Path], ...]:
     pages = []
     for index, item in enumerate(raw_pages):
         if isinstance(item, str):
-            pages.append((index + 1, Path(item)))
+            pages.append((index + 1, Path(item), None))
             continue
         if (
             isinstance(item, dict)
@@ -75,7 +75,14 @@ def _parse_pages(value: str) -> tuple[tuple[int, Path], ...]:
             and not isinstance(item.get("page"), bool)
             and isinstance(item.get("path"), str)
         ):
-            pages.append((item["page"], Path(item["path"])))
+            dpi = item.get("dpi")
+            if dpi is not None and (
+                not isinstance(dpi, (int, float))
+                or isinstance(dpi, bool)
+                or dpi <= 0
+            ):
+                raise ValueError("Each rasterized page dpi must be a positive number")
+            pages.append((item["page"], Path(item["path"]), dpi))
             continue
         raise ValueError("Each rasterized page must be a path or {page, path} object")
     return tuple(pages)

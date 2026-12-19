@@ -1,8 +1,9 @@
 ---
 description: "Füllt ein Bild auf ein Zielseitenverhältnis mit einer Volltonfarbe, transparentem oder unscharfem Hintergrund auf."
-i18n_source_hash: 796122da3dae
+i18n_source_hash: ccb29920462f
 i18n_provenance: human
-i18n_output_hash: b15bb1ba9e66
+i18n_output_hash: d1567f89b442
+i18n_hash_version: 2
 ---
 
 # Bild auffüllen {#image-pad}
@@ -49,6 +50,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/image-pad \
 ## Hinweise {#notes}
 
 - Der Hintergrundmodus `blur` erzeugt eine unscharfe Kopie des Originalbilds als Füllung, was ein visuell stimmiges Ergebnis liefert.
-- Bei Verwendung des Hintergrunds `transparent` wird die Ausgabe in PNG umgewandelt, um den Alphakanal zu erhalten.
+- Bei Verwendung des Hintergrunds `transparent` werden Standbilder in PNG und animierte Eingaben (z. B. GIF oder animiertes WebP) in animiertes WebP umgewandelt, sodass sowohl 8-Bit-Alpha als auch alle Animationsframes erhalten bleiben (APNG und mehrseitiges TIFF behalten ihr ursprüngliches Format).
 - Das Ausgabeformat entspricht dem Eingabeformat, es sei denn, Transparenz ist beteiligt. HEIC-, RAW-, PSD- und SVG-Eingaben werden vor der Verarbeitung automatisch decodiert.
 - Setzen Sie `target` auf `custom` und geben Sie `ratioW` und `ratioH` für beliebige Seitenverhältnisse an (z. B. `ratioW: 3, ratioH: 2` für 3:2).

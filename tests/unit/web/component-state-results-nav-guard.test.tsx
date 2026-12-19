@@ -45,6 +45,7 @@ import { useWorkInFlight } from "@/hooks/use-work-in-flight";
 import { ToolPage } from "@/pages/tool-page";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 class FakeEventSource {
   static OPEN = 1;
@@ -176,12 +177,13 @@ beforeEach(() => {
   );
   blobCounter = 0;
   createdBlobs = new Map();
-  URL.createObjectURL = vi.fn((obj: Blob | MediaSource) => {
-    const url = `blob:mock-${++blobCounter}`;
-    if (obj instanceof Blob) createdBlobs.set(url, obj);
-    return url;
+  stubBlobUrls({
+    createObjectURL: (obj: Blob | MediaSource) => {
+      const url = `blob:mock-${++blobCounter}`;
+      if (obj instanceof Blob) createdBlobs.set(url, obj);
+      return url;
+    },
   });
-  URL.revokeObjectURL = vi.fn();
   copyToClipboardMock.mockReset().mockResolvedValue(true);
   document.addEventListener("click", swallowNavigation, true);
   FakeXhr.instances = [];

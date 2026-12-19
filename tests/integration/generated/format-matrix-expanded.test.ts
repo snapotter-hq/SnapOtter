@@ -22,8 +22,8 @@
  *   SVG-only tool:
  *     - svg-to-raster      (only accepts SVG input)
  *
- *   AI tool with 501 guard:
- *     - transparency-fixer (returns 501 when AI sidecar is not installed)
+ *   AI tool with 409 guard:
+ *     - transparency-fixer (returns 409 when AI sidecar is not installed)
  *
  * For exotic formats (PSD, EXR, HDR, TGA, DNG, ICO, JXL, etc.) the test
  * accepts both success (200) and graceful errors (400, 422) since CLI
@@ -1460,9 +1460,9 @@ describe("Stitch cross-format", () => {
 });
 
 // ---------------------------------------------------------------------------
-// 14. Transparency-fixer (AI tool with 501 guard) x formats
+// 14. Transparency-fixer (AI tool with 409 guard) x formats
 //
-// Returns 501 when AI sidecar is not installed.
+// Returns 409 when AI sidecar is not installed.
 // Tests that the validation layer works correctly for all formats.
 // ---------------------------------------------------------------------------
 describe("Transparency-fixer cross-format", () => {

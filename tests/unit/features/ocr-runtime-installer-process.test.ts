@@ -399,6 +399,108 @@ describe("runOcrRuntimeMaintenance", () => {
     );
   });
 
+  it("reports a signal-killed inherited-lock maintenance child by its signal", async () => {
+    const child = createChild();
+    spawnMock.mockReturnValue(child.process);
+    const resultPromise = runOcrRuntimeMaintenance("commit", {
+      aiDataDir: "/data/ai",
+      installerPath: "/app/install_runtime.py",
+      expectedGeneration: "generation-new",
+      installLockFd: 48,
+    });
+
+    child.stderr.end("");
+    child.close(null, "SIGKILL");
+
+    await expect(resultPromise).rejects.toThrow(
+      "OCR runtime maintenance failed: terminated by SIGKILL",
+    );
+    const error = (await resultPromise.catch((cause: unknown) => cause)) as Error & {
+      code: number | null;
+      signal: string | null;
+    };
+    expect(error instanceof Error).toBe(true);
+    expect(error.message).not.toContain("installer exited null");
+    expect(error).toMatchObject({ code: null, signal: "SIGKILL", stderr: "", stdout: "" });
+  });
+
+  it("reports a non-zero inherited-lock maintenance exit by its code", async () => {
+    const child = createChild();
+    spawnMock.mockReturnValue(child.process);
+    const resultPromise = runOcrRuntimeMaintenance("commit", {
+      aiDataDir: "/data/ai",
+      installerPath: "/app/install_runtime.py",
+      expectedGeneration: "generation-new",
+      installLockFd: 48,
+    });
+
+    child.stderr.end("");
+    child.close(1);
+
+    await expect(resultPromise).rejects.toThrow("OCR runtime maintenance failed: exited 1");
+    const error = (await resultPromise.catch((cause: unknown) => cause)) as Error & {
+      code: number | null;
+    };
+    expect(error instanceof Error).toBe(true);
+    expect(error.message).not.toContain("installer exited null");
+    expect(error).toMatchObject({ code: 1, stderr: "", stdout: "" });
+  });
+
+  it("reports a signal-killed execFile maintenance child by its signal", async () => {
+    childProcessMocks.execFileAsync.mockRejectedValue(
+      Object.assign(new Error("Command failed: python3 install_runtime.py commit"), {
+        code: null,
+        signal: "SIGKILL",
+        stderr: "",
+        stdout: "",
+      }),
+    );
+
+    const resultPromise = runOcrRuntimeMaintenance("commit", {
+      aiDataDir: "/data/ai",
+      installerPath: "/app/install_runtime.py",
+      expectedGeneration: "generation-new",
+    });
+
+    await expect(resultPromise).rejects.toThrow(
+      "OCR runtime maintenance failed: terminated by SIGKILL",
+    );
+    const error = (await resultPromise.catch((cause: unknown) => cause)) as Error & {
+      cause?: unknown;
+      code: number | null;
+      signal: string | null;
+    };
+    expect(error instanceof Error).toBe(true);
+    expect(error.message).not.toContain("installer exited null");
+    expect(error).toMatchObject({ code: null, signal: "SIGKILL" });
+    expect(error.cause).toMatchObject({ signal: "SIGKILL", stderr: "" });
+  });
+
+  it("surfaces a structured maintenance stderr line and keeps the exit as cause", async () => {
+    childProcessMocks.execFileAsync.mockRejectedValue(
+      Object.assign(new Error("Command failed: python3 install_runtime.py rollback"), {
+        code: 3,
+        signal: null,
+        stderr: '{"error":"generation mismatch"}\n',
+        stdout: "",
+      }),
+    );
+
+    const resultPromise = runOcrRuntimeMaintenance("rollback", {
+      aiDataDir: "/data/ai",
+      installerPath: "/app/install_runtime.py",
+      expectedGeneration: "generation-new",
+    });
+
+    await expect(resultPromise).rejects.toThrow("generation mismatch");
+    const error = (await resultPromise.catch((cause: unknown) => cause)) as Error & {
+      cause?: unknown;
+      code: number | null;
+    };
+    expect(error).toMatchObject({ code: 3 });
+    expect(error.cause).toMatchObject({ code: 3, stderr: '{"error":"generation mismatch"}\n' });
+  });
+
   it("runs startup reconciliation without guessing a generation", async () => {
     childProcessMocks.execFileAsync.mockResolvedValue({
       stderr: "",

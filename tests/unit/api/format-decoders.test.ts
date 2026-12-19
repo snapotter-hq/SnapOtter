@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
   buildImageMagickResourceLimitArgs,
+  cliDecodeFailureDetails,
   decodeToSharpCompat,
   needsCliDecode,
 } from "../../../apps/api/src/lib/format-decoders.js";
@@ -584,5 +585,38 @@ describe("decodeToSharpCompat - EPS size limit", () => {
   it("rejects EPS files over 50MB", async () => {
     const largeBuffer = Buffer.alloc(51 * 1024 * 1024);
     await expect(decodeToSharpCompat(largeBuffer, "eps")).rejects.toThrow(/EPS file too large/);
+  });
+});
+
+describe("cliDecodeFailureDetails (#4072)", () => {
+  it("names the CLI decoder failure and the Sharp fallback failure", () => {
+    const details = cliDecodeFailureDetails(
+      new Error("magick: improper image header `/tmp/in.cr2'"),
+      new Error("Input buffer contains unsupported image format"),
+    );
+
+    expect(details).toContain("CLI decoder failed: magick: improper image header `[internal]'");
+    expect(details).toContain(
+      "Fallback also failed: Input buffer contains unsupported image format",
+    );
+  });
+
+  it("omits the fallback clause when there is no probe error", () => {
+    expect(cliDecodeFailureDetails(new Error("dcraw_emu exited 1"), undefined)).toBe(
+      "CLI decoder failed: dcraw_emu exited 1",
+    );
+    expect(cliDecodeFailureDetails(new Error("dcraw_emu exited 1"), "")).not.toContain(
+      "Fallback also failed:",
+    );
+  });
+
+  it("bounds each cause to one short line", () => {
+    const details = cliDecodeFailureDetails(
+      new Error(`magick: failed\n${"stack frame ".repeat(60)}`),
+      new Error(`sharp: failed\n${"stack frame ".repeat(60)}`),
+    );
+
+    expect(details).not.toContain("\n");
+    expect(details.length).toBeLessThan(600);
   });
 });

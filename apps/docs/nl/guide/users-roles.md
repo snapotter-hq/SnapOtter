@@ -1,8 +1,8 @@
 ---
 description: "Beheer gebruikers, ingebouwde en aangepaste rollen, permissies, API-sleutels, teams, sessies en het auditlogboek in SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 6a35065c8d49
+i18n_output_hash: af3874e838b1
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Bij de eerste start maakt SnapOtter een standaardbeheerdersaccount aan. De inlog
 
 De standaardbeheerder moet zijn wachtwoord wijzigen bij de eerste aanmelding.
 
+### Wachtwoordregels {#password-rules}
+
+Een nieuwe installatie accepteert elk niet-leeg wachtwoord van maximaal 1024 tekens. Een beheerder kan onder Settings > Security regels toevoegen: een minimale lengte, en of een wachtwoord een hoofdletter, een kleine letter, een cijfer of een speciaal teken moet bevatten. De regels gelden telkens wanneer een lokaal wachtwoord wordt ingesteld of gewijzigd.
+
+Installaties die vóór 2.4.0 al gebruikers hadden, behouden de regels die ze afdwongen (minimaal 8 tekens, met een hoofdletter, een kleine letter en een cijfer), en regels die een beheerder heeft opgeslagen blijven ongewijzigd.
+
 ### Authenticatieproviders {#authentication-providers}
 
 Gebruikers kunnen zich authenticeren via verschillende methoden:
@@ -42,10 +48,10 @@ Gebruikers kunnen zich authenticeren via verschillende methoden:
 
 ### Authenticatie uitschakelen {#disabling-authentication}
 
-Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus wordt een synthetische anonieme gebruiker met de rol `admin` gebruikt voor alle verzoeken. Er is geen aanmelding vereist.
+Stel `AUTH_ENABLED=false` in om authenticatie volledig uit te schakelen. In deze modus draait elk verzoek als een synthetische anonieme gebruiker wiens rol uit `ANONYMOUS_ROLE` komt (standaard `admin`). Een no-login-instantie is één gedeelde gebruiker, dus bezoekers zijn niet van elkaar te onderscheiden. Gebruik voor een openbare instantie een beperkte rol zoals `user`: bezoekers kunnen tools uitvoeren en hun eigen run in het huidige tabblad volgen, maar de gedeelde bestandsbibliotheek, opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis en taakannulering worden achtergehouden, en de instantie-instellingen volgen de rechten van de rol. Wie opgeslagen pipelines, planningen, API-sleutels, taakgeschiedenis of taakannulering nodig heeft, moet authenticatie inschakelen. Aanmelden is in beide gevallen niet nodig.
 
 ::: warning 
-Het uitschakelen van authenticatie geeft volledige beheerderstoegang aan iedereen die de instantie kan bereiken. Gebruik dit alleen in vertrouwde omgevingen.
+Als `ANONYMOUS_ROLE` op `admin` blijft, krijgt iedereen die de instantie kan bereiken volledige beheerderstoegang. Gebruik dat alleen op een vertrouwd netwerk. Een beperkte rol deelt nog steeds één identiteit en kan bezoekers dus niet onderscheiden; daarom blijven die oppervlakken uit.
 :::
 
 ## Ingebouwde rollen {#built-in-roles}
@@ -254,7 +260,7 @@ Stel [`AUDIT_RETENTION_DAYS`](/nl/guide/configuration#env-audit-retention-days) 
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Rollen |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API-sleutels |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Instellingen |
-| `FILE_UPLOADED`, `FILE_DELETED` | Bestanden |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Bestanden |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

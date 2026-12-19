@@ -32,6 +32,12 @@ describe("getSettingsSummary", () => {
     );
   });
 
+  it("returns the floor for compress minimum-size mode", () => {
+    expect(getSettingsSummary("compress", { mode: "minSize", minSizeKb: 20 })).toBe(
+      "Minimum 20 KB",
+    );
+  });
+
   it.each(["trim-video", "trim-audio"])("summarises %s range and ends cuts (#728)", (toolId) => {
     expect(getSettingsSummary(toolId, { startS: 2, endS: 9 })).toBe("2-9s");
     expect(getSettingsSummary(toolId, { mode: "range", startS: 2, endS: 9 })).toBe("2-9s");
@@ -63,6 +69,17 @@ describe("getSettingsSummary", () => {
 
   it("returns dimensions for crop", () => {
     expect(getSettingsSummary("crop", { width: 800, height: 600 })).toBe("800 x 600");
+  });
+
+  it("summarizes the aspect-pad preset and fill", () => {
+    expect(getSettingsSummary("aspect-pad", { target: "4:5" })).toBe("4:5");
+    expect(getSettingsSummary("aspect-pad", { target: "4:5", fill: "pad" })).toBe("4:5");
+    expect(getSettingsSummary("aspect-pad", { target: "4:5", fill: "crop" })).toBe("4:5 (crop)");
+    expect(getSettingsSummary("aspect-pad", { target: "9:16", fill: "blur" })).toBe("9:16 (blur)");
+    expect(getSettingsSummary("aspect-pad", { target: "custom", ratioW: 21, ratioH: 9 })).toBe(
+      "21:9",
+    );
+    expect(getSettingsSummary("aspect-pad", {})).toBe("");
   });
 
   it("returns the preset for resize-pdf-pages", () => {

@@ -1,6 +1,6 @@
 ---
 description: "Regola luminosità, contrasto, saturazione, temperatura, tonalità, canali e applica effetti cromatici."
-i18n_source_hash: 41b35fe5c2ba
+i18n_source_hash: 5fd808dd4bfc
 i18n_provenance: human
 i18n_output_hash: 79810efa7b49
 ---
@@ -25,7 +25,7 @@ Accetta dati di form multipart con un file immagine e un campo JSON `settings`.
 | saturation | number | No | `0` | Saturazione del colore (da -100 a 100) |
 | temperature | number | No | `0` | Bilanciamento del bianco: freddo/blu verso caldo/arancione (da -100 a 100) |
 | tint | number | No | `0` | Spostamento della tinta: verde verso magenta (da -100 a 100) |
-| hue | number | No | `0` | Rotazione della tonalità in gradi (da -180 a 180) |
+| hue | number | No | `0` | Rotazione della tonalità in gradi. Qualsiasi numero intero viene accettato e riportato nell'intervallo -180 a 180. |
 | sharpness | number | No | `0` | Intensità della nitidezza (da 0 a 100) |
 | red | number | No | `100` | Livello del canale rosso (da 0 a 200, 100 = invariato) |
 | green | number | No | `100` | Livello del canale verde (da 0 a 200, 100 = invariato) |

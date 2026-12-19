@@ -119,28 +119,41 @@ log "Phase 3: Runtime oracle"
 TOOL_TIMEOUT="${VMBR_TOOL_TIMEOUT:-600}"
 
 oracle_background_removal() {
-  local in="/fixtures/image/valid/test-200x150.png" out="/tmp/vmbr-rembg.png"
+  # portrait-color.jpg has a subject on a contrasting background, so a working
+  # cutout keeps a sizeable share of both transparent and opaque pixels. The old
+  # flat test-200x150.png proved nothing and let a fully transparent (30000/30000)
+  # result pass. The 10%-90% window is deliberately wide: one hand run on
+  # portrait-color.jpg measured 52% transparent, and the ratio moves with model
+  # and CPU/GPU provider. It still rejects the degenerate all-transparent and
+  # all-opaque outputs this gate exists to catch.
+  local in="/fixtures/image/valid/portrait-color.jpg" out="/tmp/vmbr-rembg.png"
   [[ -f "$in" ]] || fail "fixture missing: $in" 3
   run_tool "${AI_SCRIPTS}/remove_bg.py" "$in" "$out" || fail "remove_bg crashed" 3
-  run_python - "$out" <<'PY' || fail "remove_bg oracle: output lacks transparency" 3
+  run_python - "$out" <<'PY' || fail "remove_bg oracle: output is not a partial cutout" 3
 import sys
 from PIL import Image
 img = Image.open(sys.argv[1]).convert("RGBA")
 alpha = img.getchannel("A")
 lo, hi = alpha.getextrema()
+total = alpha.width * alpha.height
 transparent = sum(1 for p in alpha.getdata() if p < 255)
-if lo >= 255 or transparent == 0:
-    sys.exit(f"no transparent pixels (alpha extrema={lo},{hi})")
-print(f"  remove_bg: {img.size} RGBA, {transparent} transparent px (alpha min={lo})")
+opaque = sum(1 for p in alpha.getdata() if p >= 250)
+tf, of = transparent / total, opaque / total
+if not 0.10 <= tf <= 0.90:
+    sys.exit(f"transparent fraction {tf:.1%} outside 10%-90% (alpha extrema={lo},{hi})")
+if not 0.10 <= of <= 0.90:
+    sys.exit(f"opaque fraction {of:.1%} outside 10%-90% (alpha extrema={lo},{hi})")
+print(f"  remove_bg: {img.size} RGBA, {tf:.1%} transparent, {of:.1%} opaque (alpha extrema={lo},{hi})")
 PY
-  pass "remove_bg produced a partially-transparent cutout"
+  pass "remove_bg produced a partial cutout"
 }
 
 oracle_face_detection() {
   # ABI/protobuf failures crash mediapipe on import/run; a working bundle returns
-  # valid JSON. We assert the tool runs and reports a non-negative face count on a
-  # portrait fixture (>=1 when the fixture has a detectable face).
-  local in="/fixtures/image/valid/sample-photo.jpg" out="/tmp/vmbr-faces.png" jf="/tmp/vmbr-faces.json"
+  # valid JSON. multi-face.webp contains a detectable face, so require at least
+  # one. The old sample-photo.jpg has no face and the check accepted
+  # facesDetected >= 0, which no valid result can fail.
+  local in="/fixtures/image/valid/multi-face.webp" out="/tmp/vmbr-faces.png" jf="/tmp/vmbr-faces.json"
   [[ -f "$in" ]] || fail "fixture missing: $in" 3
   # Tool writes result JSON to stdout, progress to stderr. Capture stdout to a file
   # and read it via argv (piping into `python - <<EOF` fails: the heredoc is stdin).
@@ -156,11 +169,11 @@ for line in open(sys.argv[1]):  # tolerate any progress lines before the result 
         except Exception: pass
 if d is None:
     sys.exit("no JSON in detect_faces output")
-if d.get("success") is not True or not isinstance(d.get("facesDetected"), int) or d["facesDetected"] < 0:
-    sys.exit(f"invalid detect_faces result: {d}")
+if d.get("success") is not True or not isinstance(d.get("facesDetected"), int) or d["facesDetected"] < 1:
+    sys.exit(f"detect_faces found no face: {d}")
 print(f"  detect_faces: success, facesDetected={d['facesDetected']}")
 PY
-  pass "detect_faces ran and returned a valid result (mediapipe healthy)"
+  pass "detect_faces found a face (mediapipe healthy)"
 }
 
 oracle_object_eraser_colorize() {

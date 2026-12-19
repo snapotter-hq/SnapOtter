@@ -71,7 +71,10 @@ export function CropOptions() {
 
   const handleApply = useCallback(() => {
     if (rebaking) return;
-    runEditorAction(applyCrop(), t.common.somethingWentWrong);
+    runEditorAction(applyCrop(), t.common.somethingWentWrong, {
+      tooLarge: t.editor.errors.imageTooLarge,
+      tainted: t.editor.errors.corsBlocked,
+    });
   }, [applyCrop, rebaking, t]);
 
   const handleCancel = useCallback(() => {

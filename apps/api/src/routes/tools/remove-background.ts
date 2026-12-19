@@ -34,7 +34,7 @@ import {
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { recordCompletedToolJob } from "../../lib/completed-job.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
-import { isToolInstalled } from "../../lib/feature-status.js";
+import { featureGateErrorFields, isToolInstalled } from "../../lib/feature-status.js";
 import { validateImageBuffer } from "../../lib/file-validation.js";
 import { sanitizeFilename } from "../../lib/filename.js";
 import { isDecoderUnavailable } from "../../lib/format-decoders.js";
@@ -147,6 +147,8 @@ export const phase1SettingsSchema = z
   })
   .superRefine((s, ctx) => {
     for (const key of PHASE_2_BACKGROUND_FIELDS) {
+      // "transparent" is the Phase 1 default, so 2.2 clients that send it explicitly keep working (#6559).
+      if (key === "backgroundType" && s[key] === "transparent") continue;
       if (s[key] !== undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -305,17 +307,6 @@ export function registerRemoveBackground(app: FastifyInstance) {
     "/api/v1/tools/image/remove-background",
     async (request: FastifyRequest, reply: FastifyReply) => {
       const toolId = "remove-background";
-      if (!isToolInstalled(toolId)) {
-        const bundle = getBundleForTool(toolId);
-        return reply.status(501).send({
-          error: "Feature not installed",
-          code: "FEATURE_NOT_INSTALLED",
-          feature: TOOL_BUNDLE_MAP[toolId],
-          featureName: bundle?.name ?? toolId,
-          estimatedSize: bundle?.estimatedSize ?? "unknown",
-        });
-      }
-
       const userId = getAuthUser(request)?.id ?? null;
       const jobId = randomUUID();
       let fileBuffer: Buffer | null = null;
@@ -404,6 +395,18 @@ export function registerRemoveBackground(app: FastifyInstance) {
           settings = result.data;
         } catch {
           return reply.status(400).send({ error: "Settings must be valid JSON" });
+        }
+
+        if (!isToolInstalled(toolId)) {
+          const bundle = getBundleForTool(toolId);
+          return reply.status(409).send({
+            error: "Feature not installed",
+            code: "FEATURE_NOT_INSTALLED",
+            feature: TOOL_BUNDLE_MAP[toolId],
+            featureName: bundle?.name ?? toolId,
+            estimatedSize: bundle?.estimatedSize ?? "unknown",
+            ...featureGateErrorFields(TOOL_BUNDLE_MAP[toolId]),
+          });
         }
 
         try {

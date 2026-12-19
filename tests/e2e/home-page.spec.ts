@@ -1,4 +1,4 @@
-import { expect, test } from "./helpers";
+import { expect, getTestImagePath, hideServerFirstRunState, test } from "./helpers";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -8,20 +8,22 @@ test.describe("Home Page", () => {
     // the stable brand assertion.
     await expect(page).toHaveTitle(/SnapOtter/i);
 
-    // 2.0 home page is a tool grid with a search bar (no dropzone)
+    // 2.0 home page shows the search bar, start-from-a-file dropzone, and tool grid
     await expect(page.locator("[data-search-input]")).toBeVisible();
+    await expect(page.getByTestId("home-dropzone")).toBeVisible();
   });
 
   test("modality tabs are visible", async ({ loggedInPage: page }) => {
-    // 2.0 home page has modality tabs: All, Image, Video, Audio, PDF, Files
-    // Tab buttons render label + a count span, so the accessible name is e.g.
-    // "Image5" (no word boundary before the digit), match on the label prefix.
-    await expect(page.getByRole("button", { name: /^All/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Image/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Video/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Audio/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^PDF/ }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Files/ }).first()).toBeVisible();
+    // 2.0 home page has modality tabs: All, Image, Video, Audio, PDF & Documents,
+    // Other files. Tabs carry role="tab" (#6247) and render label + a count span,
+    // so the accessible name is e.g. "Image5" (no word boundary before the
+    // digit), match on the label prefix.
+    await expect(page.getByRole("tab", { name: /^All/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Image/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Video/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Audio/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^PDF & Documents/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /^Other files/ })).toBeVisible();
   });
 
   test("tool categories are visible on home page", async ({ loggedInPage: page }) => {
@@ -123,10 +125,7 @@ test.describe("Home Page", () => {
     loggedInPage: page,
   }) => {
     const searchInput = page.locator("[data-search-input]");
-    await page
-      .getByRole("button", { name: /^Image/ })
-      .first()
-      .focus();
+    await page.getByRole("tab", { name: /^Image/ }).focus();
 
     await page.keyboard.type("compress");
 
@@ -173,10 +172,7 @@ test.describe("Home Page", () => {
 
   test("modality tab filters tools by modality", async ({ loggedInPage: page }) => {
     // Click the Video tab
-    await page
-      .getByRole("button", { name: /^Video/ })
-      .first()
-      .click();
+    await page.getByRole("tab", { name: /^Video/ }).click();
 
     // Should show video-specific category headings (Subtitles is unique to video)
     await expect(page.getByText("Subtitles").first()).toBeVisible();
@@ -207,7 +203,10 @@ test.describe("Home Page", () => {
 
   test("first-run starter block links to a tool and can be dismissed (#4909)", async ({ page }) => {
     // Earlier tests may already have run a tool, so strip the processed marker
-    // and the saved dismissal to get a fresh instance's view.
+    // and the saved dismissal to get a fresh instance's view. Recents live on
+    // the account now (#5454), so hide those from the answer too: clearing
+    // localStorage alone no longer makes a returning account look new. The
+    // starter dismissal is a per-user preference as well (#5447).
     await page.route("**/api/v1/settings", async (route) => {
       if (route.request().method() !== "GET") return route.continue();
       const response = await route.fetch();
@@ -215,6 +214,7 @@ test.describe("Home Page", () => {
       delete body.settings["onboarding.firstProcessedAt"];
       await route.fulfill({ response, json: body });
     });
+    await hideServerFirstRunState(page);
     await page.addInitScript(() => {
       if (sessionStorage.getItem("starter-e2e-cleared")) return;
       sessionStorage.setItem("starter-e2e-cleared", "1");
@@ -231,8 +231,17 @@ test.describe("Home Page", () => {
       "/pdf/merge-pdf",
     );
 
+    // The dismissal is a per-user preference now, so wait for the write before
+    // reloading and then drop the local marker: only the server answer can keep
+    // the block hidden (#5447).
+    const dismissedWrite = page.waitForResponse(
+      (response) =>
+        response.request().method() === "PUT" && response.url().endsWith("/preferences"),
+    );
     await page.getByTestId("starter-jobs-dismiss").click();
+    await dismissedWrite;
     await expect(block).toBeHidden();
+    await page.evaluate(() => localStorage.removeItem("snapotter-starter-jobs-dismissed"));
     await page.reload();
     await expect(page.locator("[data-search-input]")).toHaveAttribute("placeholder", /[1-9]/);
     await expect(block).toBeHidden();
@@ -241,5 +250,50 @@ test.describe("Home Page", () => {
   test("top nav has theme toggle", async ({ loggedInPage: page }) => {
     // Theme toggle moved to the top-nav header in 2.0
     await expect(page.getByTitle("Toggle theme")).toBeVisible();
+  });
+
+  test("start-from-a-file dropzone suggests tools, hands the file off, and processes it (#5432)", async ({
+    loggedInPage: page,
+  }) => {
+    const dropzone = page.getByTestId("home-dropzone");
+    await expect(dropzone).toBeVisible();
+
+    await page.getByTestId("home-dropzone-input").setInputFiles(getTestImagePath());
+
+    const suggestions = page.getByTestId("home-file-suggestions");
+    await expect(suggestions).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-shrink")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-convert")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-edit")).toBeVisible();
+    await expect(page.getByTestId("home-intent-group-extract")).toBeVisible();
+
+    const compressChoice = page.getByTestId("home-suggestion-compress");
+    await expect(compressChoice).toBeVisible();
+    await compressChoice.click();
+
+    await expect(page).toHaveURL("/image/compress");
+    const submitBtn = page.getByTestId("compress-submit");
+    await expect(submitBtn).toBeVisible({ timeout: 15_000 });
+    await expect(submitBtn).toBeEnabled();
+    await submitBtn.click();
+
+    await expect(page.getByTestId("compress-download")).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("start-from-a-file dropzone handles mixed-type drops cleanly (#5432)", async ({
+    loggedInPage: page,
+  }) => {
+    await page.getByTestId("home-dropzone-input").setInputFiles([
+      { name: "photo.png", mimeType: "image/png", buffer: Buffer.from("png") },
+      { name: "doc.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") },
+    ]);
+
+    const empty = page.getByTestId("home-suggestions-empty");
+    await expect(empty).toBeVisible();
+    await expect(empty).toContainText(/no single tool accepts all dropped files/i);
+
+    await page.getByRole("button", { name: "Remove doc.pdf" }).click();
+    await expect(page.getByTestId("home-file-suggestions")).toBeVisible();
+    await expect(page.getByTestId("home-suggestion-compress")).toBeVisible();
   });
 });

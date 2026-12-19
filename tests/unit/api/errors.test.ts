@@ -42,7 +42,7 @@ describe("stripInternalPaths", () => {
   });
 
   it("strips /data/ai/venv Python traceback paths", () => {
-    const msg = 'File "/data/ai/venv/lib/python3.11/site-packages/rembg/bg.py", line 42, in remove';
+    const msg = 'File "/data/ai/venv/lib/python3.12/site-packages/rembg/bg.py", line 42, in remove';
     expect(stripInternalPaths(msg)).toBe('File "[internal]", line 42, in remove');
   });
 

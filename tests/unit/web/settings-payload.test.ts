@@ -32,6 +32,7 @@ describe("writableSettings", () => {
   it("strips server-managed read-only keys that the PUT rejects", () => {
     expect(
       writableSettings({
+        disableAiTools: "true",
         instance_id: "abc",
         cookie_secret: "shh",
         scim_token_hash: "hash",

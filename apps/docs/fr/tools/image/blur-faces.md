@@ -1,8 +1,9 @@
 ---
 description: "Détecte et floute automatiquement les visages dans les images grâce à la détection de visages par IA, pour la confidentialité et une anonymisation conforme au RGPD."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: db97c8556891
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 8f3fa29861f9
+i18n_hash_version: 2
 ---
 
 # Flouter les visages et données sensibles {#face-pii-blur}
@@ -15,7 +16,7 @@ Détecte et floute automatiquement les visages dans les images grâce à la dét
 
 **Traitement :** asynchrone (renvoie 202, interrogez `/api/v1/jobs/{jobId}/progress` pour connaître le statut via SSE)
 
-**Bundle de modèles :** `face-detection` (200 à 300 Mo)
+**Bundle de modèles :** `face-detection` (30 à 60 Mo)
 
 ## Paramètres {#parameters}
 
@@ -89,7 +90,7 @@ Si aucun visage n'est trouvé, le résultat inclut un avertissement :
 
 ## Remarques {#notes}
 
-- Nécessite l'installation du bundle de modèles `face-detection` (200 à 300 Mo).
+- Nécessite l'installation du bundle de modèles `face-detection` (30 à 60 Mo).
 - Le format de sortie correspond automatiquement au format d'entrée.
 - Le tableau `faces` contient les coordonnées du cadre de délimitation (x, y, largeur, hauteur) de chaque visage détecté.
 - Augmentez `sensitivity` (proche de 1.0) pour détecter davantage de visages, y compris ceux partiellement masqués.

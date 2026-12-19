@@ -6,7 +6,9 @@ const runAuditArchiveMock = vi.hoisted(() => vi.fn());
 const dbExecuteMock = vi.hoisted(() => vi.fn());
 const dbUpdateMock = vi.hoisted(() => vi.fn());
 const deletePrefixMock = vi.hoisted(() => vi.fn());
+const setWorkspaceReclaimerMock = vi.hoisted(() => vi.fn());
 const storageReconciliationJobMock = vi.hoisted(() => vi.fn());
+const libraryOrphanSweepJobMock = vi.hoisted(() => vi.fn());
 const reconcileStrandedJobsMock = vi.hoisted(() => vi.fn());
 const gdprExportJobMock = vi.hoisted(() => vi.fn());
 const evaluateAlertsMock = vi.hoisted(() => vi.fn());
@@ -22,7 +24,9 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
   dbUpdateMock.mockReset();
   deletePrefixMock.mockReset();
   deletePrefixMock.mockResolvedValue(undefined);
+  setWorkspaceReclaimerMock.mockReset();
   storageReconciliationJobMock.mockReset();
+  libraryOrphanSweepJobMock.mockReset();
   reconcileStrandedJobsMock.mockReset();
   gdprExportJobMock.mockReset();
   evaluateAlertsMock.mockReset();
@@ -67,6 +71,7 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
   vi.doMock("../../../../apps/api/src/lib/object-storage.js", () => ({
     deletePrefix: deletePrefixMock,
     listJobDirs: vi.fn().mockResolvedValue([]),
+    setWorkspaceReclaimer: setWorkspaceReclaimerMock,
   }));
 
   vi.doMock("../../../../apps/api/src/lib/settings-helpers.js", () => ({
@@ -88,6 +93,10 @@ async function loadSystemJobs(cleanupIntervalMinutes = 15) {
 
   vi.doMock("../../../../apps/api/src/jobs/storage-reconciliation.js", () => ({
     storageReconciliationJob: storageReconciliationJobMock,
+  }));
+
+  vi.doMock("../../../../apps/api/src/jobs/library-orphan-sweep.js", () => ({
+    libraryOrphanSweepJob: libraryOrphanSweepJobMock,
   }));
 
   vi.doMock("../../../../apps/api/src/jobs/job-reconciliation.js", () => ({
@@ -172,6 +181,8 @@ describe("system jobs behavior", () => {
     await scheduleSystemJobs();
 
     expect(queue.removeJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.storageTtl);
+    // Off means off: a tripped workspace cap must not run the sweep either (#5926).
+    expect(setWorkspaceReclaimerMock.mock.calls).toEqual([[null]]);
     expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.sessionPurge, {
       every: 60 * 60_000,
     });
@@ -189,6 +200,23 @@ describe("system jobs behavior", () => {
     });
   });
 
+  it("hands the storage sweep to the workspace cap when cleanup is enabled (#5926)", async () => {
+    const queue = {
+      upsertJobScheduler: vi.fn().mockResolvedValue(undefined),
+      removeJobScheduler: vi.fn().mockResolvedValue(undefined),
+    };
+    const { SYSTEM_JOBS, scheduleSystemJobs } = await loadSystemJobs(15);
+    getQueueMock.mockReturnValue(queue);
+
+    await scheduleSystemJobs();
+
+    expect(queue.upsertJobScheduler).toHaveBeenCalledWith(SYSTEM_JOBS.storageTtl, {
+      every: 15 * 60_000,
+    });
+    expect(setWorkspaceReclaimerMock).toHaveBeenCalledTimes(1);
+    expect(setWorkspaceReclaimerMock.mock.calls[0]?.[0]).toBeTypeOf("function");
+  });
+
   it("dispatches one-shot system jobs and updates GDPR export job rows", async () => {
     const updateReturning = vi.fn().mockResolvedValue([{ id: "export-job" }]);
     const updateWhere = vi.fn(() => ({ returning: updateReturning }));
@@ -198,6 +226,7 @@ describe("system jobs behavior", () => {
     runSiemForwardMock.mockResolvedValue({ forwarded: 2 });
     gdprExportJobMock.mockResolvedValue({ outputRef: "outputs/export-job/gdpr-export.zip" });
     storageReconciliationJobMock.mockResolvedValue(undefined);
+    libraryOrphanSweepJobMock.mockResolvedValue({ scanned: 0, deleted: 0 });
     evaluateAlertsMock.mockResolvedValue(undefined);
 
     await expect(runSystemJob({ name: SYSTEM_JOBS.siemForward } as never)).resolves.toEqual({
@@ -206,6 +235,10 @@ describe("system jobs behavior", () => {
     await expect(runSystemJob({ name: SYSTEM_JOBS.storageReconciliation } as never)).resolves.toBe(
       undefined,
     );
+    await expect(runSystemJob({ name: SYSTEM_JOBS.libraryOrphanSweep } as never)).resolves.toEqual({
+      scanned: 0,
+      deleted: 0,
+    });
     await expect(
       runSystemJob({
         name: SYSTEM_JOBS.gdprExport,
@@ -263,6 +296,36 @@ describe("system jobs behavior", () => {
       "Unknown system job: resize",
     );
     expect(loggerWarnMock).not.toHaveBeenCalled();
+  });
+
+  it("moves a GDPR export row to processing with a start time before the export runs (#1499)", async () => {
+    const updateWhere = vi.fn().mockResolvedValue(undefined);
+    const updateSet = vi.fn(() => ({ where: updateWhere }));
+    const { SYSTEM_JOBS, runSystemJob } = await loadSystemJobs();
+    dbUpdateMock.mockReturnValue({ set: updateSet });
+    // A null output keeps the dispatch to the one status write this test is
+    // about; the canceled branch is covered separately below.
+    gdprExportJobMock.mockResolvedValue({ outputRef: null });
+
+    await runSystemJob({
+      name: SYSTEM_JOBS.gdprExport,
+      data: { userId: "user-1", jobId: "export-start" },
+    } as never);
+
+    expect(updateSet).toHaveBeenNthCalledWith(1, {
+      status: "processing",
+      startedAt: expect.any(Date),
+    });
+    expect(updateWhere).toHaveBeenNthCalledWith(1, {
+      op: "and",
+      conds: [
+        { op: "eq", col: "jobs.id", val: "export-start" },
+        { op: "eq", col: "jobs.status", val: "queued" },
+      ],
+    });
+    expect(updateSet.mock.invocationCallOrder[0]).toBeLessThan(
+      gdprExportJobMock.mock.invocationCallOrder[0] as number,
+    );
   });
 
   it("marks a GDPR export canceled rather than completed when gdprExportJob bails out (#1496)", async () => {

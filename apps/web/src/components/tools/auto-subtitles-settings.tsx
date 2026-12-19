@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
 import { ResultDownloadLink, SOLID_CLASS_NAME } from "@/components/common/result-download-link";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -22,12 +23,22 @@ export function AutoSubtitlesSettings() {
   const [language, setLanguage] = useState("auto");
   const [subtitleFormat, setSubtitleFormat] = useState("srt");
 
+  const presetSettings = useMemo(
+    () => ({ language, format: subtitleFormat }),
+    [language, subtitleFormat],
+  );
+  const applyPreset = useCallback((next: Record<string, unknown>) => {
+    if (typeof next.language === "string") setLanguage(next.language);
+    if (typeof next.format === "string") setSubtitleFormat(next.format);
+  }, []);
+  useToolPresetBridge("auto-subtitles", presetSettings, applyPreset);
+
   const ts = t.toolSettings["auto-subtitles"];
   const hasFile = files.length > 0;
   const hasMultiple = files.length > 1;
 
   const handleProcess = () => {
-    const settings = { language, format: subtitleFormat };
+    const settings = presetSettings;
     if (hasMultiple) {
       processAllFiles(files, settings);
     } else {

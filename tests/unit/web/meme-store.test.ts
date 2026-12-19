@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
-const revokeObjectURL = vi.fn();
-const createObjectURL = vi.fn(() => "blob:fake-url");
-vi.stubGlobal("URL", Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }));
+const { createObjectURL, revokeObjectURL } = stubBlobUrls({
+  createObjectURL: () => "blob:fake-url",
+});
 
 const fetchMock = vi.fn();
 vi.stubGlobal("fetch", fetchMock);

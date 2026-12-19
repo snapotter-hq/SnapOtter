@@ -8,10 +8,8 @@
  * InputValidationError -> 422 but rethrows everything else so it propagates to
  * the global handler (a 500 with telemetry).
  *
- * The test app (test-server.ts) uses Fastify's default error handling, so a
- * propagated error surfaces here as 500. In production the handler in
- * apps/api/src/plugins/error-handler.ts turns that same propagation into
- * request.log.error + reportError.
+ * The test app installs the production error renderer, so a propagated error
+ * surfaces here as the handler's 500 (masked and reported, as in production).
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";

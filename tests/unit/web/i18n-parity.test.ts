@@ -20,12 +20,54 @@
 import { en, loadTranslations, SUPPORTED_LOCALES } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
-/** Recursively collect dot-separated key paths for array-valued leaves too. */
+const PLURAL_CATEGORY_KEYS = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+/**
+ * A pluralized string: `{ one, [few, many...], other }`. Locales legitimately
+ * carry different category sets (ru/uk/pl add few/many, ar adds four more), so
+ * the guard treats the whole object as one leaf and compares the key path, not
+ * each locale's categories (#1146).
+ */
+function isPluralForms(value: unknown): boolean {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.one === "string" &&
+    typeof record.other === "string" &&
+    Object.keys(record).every((key) => PLURAL_CATEGORY_KEYS.has(key))
+  );
+}
+
+/** Every path that holds a plural forms object in the en catalog. */
+function getPluralPaths(obj: Record<string, unknown>, prefix = ""): string[] {
+  const paths: string[] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const path = prefix ? `${prefix}.${k}` : k;
+    if (isPluralForms(v)) paths.push(path);
+    else if (v && typeof v === "object" && !Array.isArray(v)) {
+      paths.push(...getPluralPaths(v as Record<string, unknown>, path));
+    }
+  }
+  return paths;
+}
+
+function getAtPath(obj: unknown, path: string): Record<string, unknown> | undefined {
+  let cur: unknown = obj;
+  for (const segment of path.split(".")) {
+    if (!cur || typeof cur !== "object") return undefined;
+    cur = (cur as Record<string, unknown>)[segment];
+  }
+  return cur && typeof cur === "object" ? (cur as Record<string, unknown>) : undefined;
+}
+
+/** Recursively collect dot-separated key paths for array and plural leaves too. */
 function getStructuralKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   const keys: string[] = [];
   for (const [k, v] of Object.entries(obj)) {
     const path = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === "object" && !Array.isArray(v)) {
+    if (isPluralForms(v)) {
+      keys.push(path);
+    } else if (v && typeof v === "object" && !Array.isArray(v)) {
       keys.push(...getStructuralKeys(v as Record<string, unknown>, path));
     } else {
       // Leaf: string, number, array, etc.
@@ -52,6 +94,26 @@ function getArrays(obj: Record<string, unknown>, prefix = ""): Map<string, unkno
 describe("i18n cross-locale parity", () => {
   const enKeys = new Set(getStructuralKeys(en as unknown as Record<string, unknown>));
   const enArrays = getArrays(en as unknown as Record<string, unknown>);
+  const enPluralPaths = getPluralPaths(en as unknown as Record<string, unknown>);
+
+  // ru/uk/pl read one/few/many and ar reads zero/one/two/few/many; a missing
+  // category falls back to `other`, which reads wrong in that locale (#1146).
+  it.each([
+    ["ru", ["one", "few", "many", "other"]],
+    ["uk", ["one", "few", "many", "other"]],
+    ["pl", ["one", "few", "many", "other"]],
+    ["ar", ["zero", "one", "two", "few", "many", "other"]],
+  ] as const)("%s carries every plural category its rules select", async (code, categories) => {
+    const translations = await loadTranslations(code);
+    for (const path of enPluralPaths) {
+      const forms = getAtPath(translations, path);
+      for (const category of categories) {
+        expect(forms?.[category], `${code} ${path} is missing "${category}"`).toEqual(
+          expect.any(String),
+        );
+      }
+    }
+  });
 
   // The key-set check treats an array as one leaf, so a locale with fewer
   // entries passes it. Rotating-line components index these arrays with a

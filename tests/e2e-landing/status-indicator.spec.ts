@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import de from "../../apps/landing/src/i18n/de.json";
+import en from "../../apps/landing/src/i18n/en.json";
 
 /**
  * The harness builds and then previews, and `astro preview` serves dist as flat
@@ -23,6 +24,17 @@ function mockStatus(page: import("@playwright/test").Page, status: string) {
       body: JSON.stringify({ status }),
     }),
   );
+}
+
+/**
+ * The badge's label table rides in a data attribute on the server-rendered
+ * markup, and the browser decodes the entities while reading it. A missing or
+ * unparseable attribute means the inline script has no labels to apply, so it
+ * gets a failure of its own rather than a JSON.parse crash.
+ */
+function parseLabels(raw: string | null): Record<string, string> {
+  expect(raw, "status badge is missing data-labels").not.toBeNull();
+  return JSON.parse(raw as string);
 }
 
 /**
@@ -174,18 +186,40 @@ test.describe("Footer status indicator", () => {
     await expect(page.locator(DOT)).toHaveAttribute("aria-hidden", "true");
   });
 
+  test("carries the label table in its markup", async ({ page }) => {
+    // Server-rendered, so the response a no-JS reader gets already has it. The
+    // browser read below decodes the attribute's entities.
+    const html = await (await page.request.get("/")).text();
+    expect(html).toMatch(/data-status-indicator[^>]*\sdata-labels="/);
+    await page.goto("/");
+    const labels = parseLabels(await page.locator(INDICATOR).getAttribute("data-labels"));
+    // Resolved server-side and attached to the badge, so the inline script
+    // never needs a second request or a build-injected global. Astro's
+    // define:vars has no visible declaration for astro check to resolve, which
+    // is what made the landing typecheck noisy.
+    expect(labels).toEqual({
+      checking: en["footer.status.checking"],
+      operational: en["footer.status.operational"],
+      partial: en["footer.status.partial"],
+      down: en["footer.status.down"],
+    });
+  });
+
   test("localizes the badge on a locale-prefixed page", async ({ page }) => {
-    // Raw markup, no browser: this is about what the server renders for a
-    // localized tree. Without it, dropping the locale prop from <StatusIndicator />
-    // in Footer.astro serves English on all 20 and every other test still passes.
-    const html = await (await page.request.get("/de/")).text();
+    // Without it, dropping the locale prop from <StatusIndicator /> in
+    // Footer.astro serves English on all 20 and every other test still passes.
+    await page.goto("/de/");
+    const labels = parseLabels(await page.locator(INDICATOR).getAttribute("data-labels"));
     const checking = de["footer.status.checking"];
     // Makes the assertion below mean something: it fails loudly if de.json ever
     // falls back to the English string rather than silently comparing "" to "".
     expect(checking).not.toBe("Checking status");
+    // The label table has to be German too, not just the server-rendered
+    // default the reader sees first.
+    expect(labels.checking).toBe(checking);
+    expect(labels.operational).toBe(de["footer.status.operational"]);
+    // And the visible default is right in the raw response a no-JS reader gets.
+    const html = await (await page.request.get("/de/")).text();
     expect(html).toContain(`>${checking}</span>`);
-    // The inline script's label table has to be German too, not just the
-    // server-rendered default the reader sees first.
-    expect(html).toContain(JSON.stringify(de["footer.status.operational"]));
   });
 });

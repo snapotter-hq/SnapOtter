@@ -221,6 +221,9 @@ def main():
 
         emit_progress(15, "Loading model")
         device = _resolve_device()
+        from gpu import record_execution_device
+
+        record_execution_device(device)
         pipe = _load_pipeline(SD_MODEL_DIR, device)
 
         emit_progress(35, "Loading images")

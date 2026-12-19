@@ -1,8 +1,8 @@
 ---
 description: "Kullanıcıları ve grupları kimlik sağlayıcınızdan SnapOtter'a senkronize etmek için SCIM 2.0 sağlamayı kurun. Okta, Azure AD / Entra ID ve özel entegrasyonları kapsar."
-i18n_source_hash: 759181ef0fba
+i18n_source_hash: 23d21f09c0e0
 i18n_provenance: machine
-i18n_output_hash: be0459c7dbe2
+i18n_output_hash: 944a0babda19
 i18n_hash_version: 2
 ---
 
@@ -112,7 +112,7 @@ SnapOtter kullanıcı kimliğine göre tek bir kullanıcı döndürür.
 
 `PUT /api/v1/scim/v2/Users/:id`
 
-Kullanıcının özniteliklerini değiştirir. `userName`, `externalId`, `emails` ve `active` destekler. Kullanıcı adı değişiklikleri çakışma açısından denetlenir (yeni kullanıcı adı başka bir kullanıcı tarafından alınmışsa 409).
+Kullanıcının özniteliklerini değiştirir. `userName`, `externalId`, `emails` ve `active` destekler. Hem `userName` hem de `externalId`, diğer SCIM kullanıcılarıyla çakışma açısından denetlenir. Başka bir kullanıcının elinde olan bir kullanıcı adı 409 ile `detail: "userName already taken"` döndürür; başka bir kullanıcının elinde olan bir `externalId` 409 ile `detail: "externalId already assigned to another user"` döndürür. Her ikisi de `scimType: "uniqueness"` taşır.
 
 ### Kullanıcıyı yamalama {#patch-user}
 
@@ -290,9 +290,11 @@ Token hatalı biçimlendirilmiş, kullanımdan kaldırılmış sürümsüz biçi
 
 Henüz bir SCIM token oluşturulmadı. Bir tane oluşturmak için `POST /api/v1/enterprise/scim/token` uç noktasını kullanın.
 
-### 409 "User already exists" / "userName already taken" {#_409-user-already-exists-username-already-taken}
+### 409 "User already exists" / "userName already taken" / "externalId already assigned to another user" {#_409-user-already-exists-username-already-taken}
 
-Aynı kullanıcı adına sahip bir kullanıcı zaten var. Bu, bir IdP başarısız bir oluşturmayı yeniden denediğinde olabilir. SnapOtter admin panelinde yinelenen kullanıcı adlarını kontrol edin.
+Bir oluşturma (`POST`), 409 ile `detail: "User already exists"` döndürür; bu, kullanıcı adı veya `externalId` zaten sağlanmışsa görülür. Genellikle IdP'nin zaten başarılı olmuş bir oluşturmayı yeniden denediği anlamına gelir; yeniden göndermeden önce mevcut kullanıcıyı arayın.
+
+Bir güncelleme (`PUT` veya `PATCH`) çakışan alanı belirtir. Başka bir kullanıcının elinde olan bir kullanıcı adı 409 ile `detail: "userName already taken"` döndürür; başka bir kullanıcının elinde olan bir `externalId` 409 ile `detail: "externalId already assigned to another user"` döndürür. Her ikisi de `scimType: "uniqueness"` taşır. IdP'nizde yinelenen değeri taşıyan kullanıcıyı bulun ve yeniden denemeden önce değiştirin veya temizleyin.
 
 ### 429 "SCIM rate limit exceeded" {#_429-scim-rate-limit-exceeded}
 

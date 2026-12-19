@@ -1,6 +1,6 @@
 ---
 description: "Gere QR codes com cores personalizadas e níveis de correção de erros."
-i18n_source_hash: 096ef4d90da5
+i18n_source_hash: b732b55411c7
 i18n_provenance: human
 i18n_output_hash: 99f1023a35f9
 ---
@@ -19,7 +19,7 @@ Aceita um **corpo JSON** (não multipart). Nenhum upload de arquivo é necessár
 
 | Parâmetro | Tipo | Obrigatório | Padrão | Descrição |
 |-----------|------|----------|---------|-------------|
-| text | string | Sim | - | Conteúdo a codificar no QR code (1 a 2000 caracteres) |
+| text | string | Sim | - | Conteúdo a codificar no QR code (1 a 7089 caracteres) |
 | size | number | Não | `400` | Largura/altura da imagem de saída em pixels (100 a 10000) |
 | errorCorrection | string | Não | `"M"` | Nível de correção de erros: `L` (7%), `M` (15%), `Q` (25%), `H` (30%) |
 | foreground | string | Não | `"#000000"` | Cor de primeiro plano/módulo do QR code em hexadecimal (`#RRGGBB`) |
@@ -71,6 +71,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/qr-generate \
 - O nome do arquivo de saída é sempre `qrcode.png`.
 - `originalSize` é sempre 0, já que esta ferramenta gera imagens do zero.
 - Uma zona de silêncio (margem) de 2 módulos é incluída ao redor do QR code.
-- O comprimento máximo do texto é 2000 caracteres. A capacidade real depende do nível de correção de erros e da codificação de caracteres.
+- O comprimento máximo do texto é 7089 caracteres. A capacidade real depende do nível de correção de erros e da codificação de caracteres.
 - Níveis mais altos de correção de erros permitem que o QR code permaneça legível mesmo se parcialmente obscurecido, mas reduzem a capacidade de dados.
 - Quando um `logoDataUri` é fornecido, a correção de erros é forçada automaticamente para `H` (30%), de modo que o QR code permaneça legível apesar do logo ocultar o centro.

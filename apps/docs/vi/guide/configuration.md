@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: af900dd04b4a
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: b252cf735ccc
+i18n_output_hash: 1fdc139b9113
 i18n_hash_version: 2
 ---
 
@@ -21,6 +21,7 @@ Mọi cấu hình đều được thực hiện thông qua biến môi trường
 | `BASE_PATH` | (trống) | Đường dẫn triển khai công khai, ví dụ `/snapotter`. Để trống hoặc `/` sẽ phục vụ ở gốc của tên miền. Được áp dụng khi chạy; không cần build lại image. |
 | `RATE_LIMIT_PER_MIN` | `1000` | Số yêu cầu tối đa mỗi phút trên mỗi IP. Đặt là 0 để tắt giới hạn tần suất. |
 | `API_KEYS_RATE_LIMIT_PER_MIN` | `30` | Số yêu cầu tối đa mỗi phút trên mỗi IP tới các endpoint quản lý khóa API (liệt kê, tạo, thu hồi). Các khóa đang dùng cho lệnh gọi công cụ không bị ảnh hưởng. Đặt là `0` để không giới hạn. |
+| `BATCH_RATE_LIMIT_PER_MIN` | `20` | Số yêu cầu theo lô tối đa mỗi phút trên mỗi IP tới `/api/v1/tools/{section}/{toolId}/batch`. Một lô chứa nhiều tệp nên có giới hạn riêng. Đặt là `0` để không giới hạn. |
 | `CORS_ORIGIN` | (trống) | Danh sách các origin được phép cho CORS, phân tách bằng dấu phẩy, hoặc để trống để chỉ cho phép cùng origin. |
 | `LOG_LEVEL` | `info` | Mức độ chi tiết của log. Một trong: `fatal`, `error`, `warn`, `info`, `debug`, `trace`. |
 | `TRUST_PROXY` | `loopback,linklocal,uniquelocal` | Những peer nào được phép đặt IP máy khách thông qua `X-Forwarded-For`. Mặc định chỉ tin một peer thuộc mạng riêng, nên reverse proxy trên mạng Docker hoặc LAN được tin cậy còn header giả mạo từ máy khách công khai thì không. Chỉ đặt `true` khi có một proxy do bạn kiểm soát đứng phía trước ở một địa chỉ công khai. |
@@ -28,11 +29,13 @@ Mọi cấu hình đều được thực hiện thông qua biến môi trường
 
 ### Xác thực {#authentication}
 
-Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bất cứ giá trị nào khác, `1` hay `yes` hay `on`, đều không qua được bước kiểm tra và máy chủ thoát trước khi bắt đầu lắng nghe.
+Các giá trị boolean bên dưới chỉ chấp nhận `true` và `false`, trừ `AUTH_ENABLED` cũng chấp nhận `optional`, `sso`. Bất cứ giá trị nào khác, `1` hay `yes` hay `on`, đều không qua được bước kiểm tra và máy chủ thoát trước khi bắt đầu lắng nghe.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào, điều này cấp quyền quản trị cho mọi yêu cầu, vì vậy chỉ nên dùng trong một mạng đáng tin cậy. |
+| `AUTH_ENABLED` | `true` | Yêu cầu đăng nhập. Đặt là `false` để chạy mà không có tài khoản nào. Khách truy cập sau đó chạy với vai trò ẩn danh đã cấu hình, mặc định là admin, vì vậy chỉ giữ mặc định này trên một mạng đáng tin cậy. Đặt là `optional` để ứng dụng luôn mở mà không cần đăng nhập, trong khi mục đăng nhập trên thanh trên cùng vẫn cho quản trị viên đăng nhập và đăng xuất. Kết hợp với `ANONYMOUS_ROLE` hạn chế, chẳng hạn user, để khách ẩn danh không thể thay đổi cài đặt phiên bản.  Đặt `sso` để tắt đăng nhập bằng mật khẩu cục bộ và chuyển trang đăng nhập thẳng đến nhà cung cấp OIDC hoặc SAML đã cấu hình; cần đặt `OIDC_ENABLED` hoặc `SAML_ENABLED` thành true, và biến đăng nhập khẩn cấp có giới hạn thời gian bên dưới là cách duy nhất để quay lại nếu nhà cung cấp gặp sự cố. |
+| `SSO_BREAK_GLASS_UNTIL` | (trống) | Cửa sổ khôi phục cho `AUTH_ENABLED=sso`. Đặt thành dấu thời gian ISO 8601 trong tương lai kèm múi giờ, chẳng hạn `2026-12-31T18:00:00Z`, để tài khoản quản trị có thể đăng nhập bằng mật khẩu cục bộ cho đến thời điểm đó tại `/login?local=1`. Tài khoản không phải quản trị vẫn bị chặn. Cửa sổ tự hết hạn, cần khởi động lại để thay đổi và ghi cảnh báo khi khởi động và mỗi lần dùng, nên không thể thành lối vòng tránh vĩnh viễn âm thầm. Để trống khi nhà cung cấp hoạt động. |
+| `ANONYMOUS_ROLE` | `admin` | Vai trò mà người dùng ẩn danh giả lập nhận được khi xác thực đang tắt. Giá trị mặc định `admin` giữ toàn quyền cho mọi yêu cầu, hành vi trước đây. Một vai trò hạn chế như `user` có thể chạy công cụ nhưng không thể thay đổi cài đặt phiên bản hay quản lý người dùng. Phiên bản không đăng nhập là một người dùng dùng chung duy nhất, nên thư viện tệp dùng chung, quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ và hủy tác vụ bị giữ lại. Tùy chọn vẫn là một hàng dùng chung. Ai cần quy trình đã lưu, lịch trình, khóa API, lịch sử tác vụ hoặc hủy tác vụ nên bật xác thực. Vai trò phải tồn tại và giữ `tools:use` cùng `files:own`, nếu không khách truy cập sẽ không chạy được gì. |
 | `DEFAULT_USERNAME` | `admin` | Tên người dùng cho tài khoản quản trị ban đầu. Chỉ dùng ở lần chạy đầu tiên. |
 | `DEFAULT_PASSWORD` | `admin` | Mật khẩu cho tài khoản quản trị ban đầu. Hãy đổi nó sau lần đăng nhập đầu tiên. |
 | `MAX_USERS` | `0` (không giới hạn) | Số tài khoản người dùng đã đăng ký tối đa. Đặt là 0 để không giới hạn. |
@@ -47,7 +50,7 @@ Hai giá trị boolean bên dưới chỉ chấp nhận `true` và `false`. Bấ
 | Biến | Mặc định | Mô tả |
 |---|---|---|
 | `STORAGE_MODE` | `local` | `local` hoặc `s3`. S3 và MinIO cần giấy phép có tính năng s3_storage cùng các biến `S3_*` bên dưới. |
-| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó (cùng với `REDIS_URL`) để dùng chế độ nhúng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
+| `DATABASE_URL` | `postgres://snapotter:snapotter@localhost:5432/snapotter` | Chuỗi kết nối PostgreSQL, và là kết nối phục vụ mọi yêu cầu. Từ 2.3.0 trở đi, hãy đặt thêm `DATABASE_MIGRATION_URL` và biến này trở thành vai trò runtime có đặc quyền tối thiểu, chỉ nắm DML trên các bảng của ứng dụng và không có gì khác. Ngăn xếp Compose trỏ nó đến dịch vụ `postgres`; để trống nó để PostgreSQL trong container khởi động; `REDIS_URL` quyết định Redis riêng. Để kết nối qua unix socket, hãy nêu thư mục socket trong `host`, như `postgres://user:pass@localhost/snapotter?host=/var/run/postgresql`, và mount thư mục đó vào container. |
 | `DATABASE_MIGRATION_URL` | (trống) | Kết nối có đặc quyền, chỉ dùng trong lúc khởi động để chạy migration và cấp quyền cho vai trò runtime, sau đó đóng trước yêu cầu đầu tiên. Để trống thì SnapOtter chạy với một vai trò duy nhất, với `DATABASE_URL` đảm nhiệm cả hai việc. Xem [Vai trò đặc quyền tối thiểu](/vi/guide/database#least-privilege-roles). |
 | `REDIS_URL` | `redis://localhost:6379` | Chuỗi kết nối Redis (dùng cho hàng đợi công việc BullMQ). Compose trỏ biến này đến dịch vụ `redis` của nó. Với unix socket, dùng `unix:///run/redis/redis.sock?db=5` (thêm `&password=...` nếu Redis cần) và mount socket vào container. |
 | `WORKSPACE_PATH` | `./tmp/workspace` | Thư mục cho các tệp tạm trong lúc xử lý. Được dọn dẹp tự động. Image đặt `/tmp/workspace`. |
@@ -77,11 +80,11 @@ Chỉ được đọc khi `STORAGE_MODE=s3`. Thiếu bất kỳ biến nào tron
 
 ### Chế độ nhúng {#embedded-mode}
 
-Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
+Chạy image mà không có `DATABASE_URL` và `REDIS_URL` thì nó tự khởi động PostgreSQL 17 và Redis của riêng nó bên trong container, gắn vào loopback, với toàn bộ dữ liệu trên volume `/data`. Mỗi dịch vụ theo biến riêng của nó: trỏ `DATABASE_URL` đến PostgreSQL được quản lý và để trống `REDIS_URL` để chỉ giữ Redis trong container, hoặc ngược lại. Đây là hình dạng mà nền tảng có volume SMB cần, như Azure Container Apps, nơi PostgreSQL không thể đặt thư mục dữ liệu nhưng Redis không có giới hạn đó; quá trình khởi động từ chối thư mục dữ liệu trên SMB/CIFS bằng lỗi nêu tên `DATABASE_URL`. Cách này khôi phục trải nghiệm một lệnh `docker run` cho khởi động nhanh, homelab và nâng cấp từ 1.x. Đây là con đường tiện lợi, không phải một triển khai production: với production, hãy chạy ngăn xếp Compose 3 container với PostgreSQL và Redis riêng biệt. Chế độ nhúng yêu cầu chạy container bằng root và không tương thích với các runtime UID tùy ý (OpenShift, Kubernetes `runAsNonRoot`); hãy dùng Compose ở những nơi đó.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `EMBEDDED` | `auto` | Tự động bật khi cả `DATABASE_URL` và `REDIS_URL` đều chưa được đặt. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
+| `EMBEDDED` | `auto` | Khởi động cơ sở dữ liệu trong container mà URL của nó chưa được đặt: nếu không đặt cả hai, cả hai sẽ chạy; nếu đặt một cái, dịch vụ còn lại vẫn chạy tại đây. Đặt là `0` để tắt (khi đó ứng dụng thất bại nhanh nếu không có `DATABASE_URL`/`REDIS_URL` bên ngoài được đặt, thay vì âm thầm khởi động cơ sở dữ liệu trong container). |
 | `REDIS_MAXMEMORY` | `512mb` | Giới hạn bộ nhớ cho Redis nhúng (chỉ ở chế độ nhúng). Hạ thấp nó trên các máy chủ bị hạn chế bộ nhớ như Raspberry Pi. |
 | `EMBEDDED_PG_PORT` | `5432` | Cổng loopback cho PostgreSQL nhúng (chỉ ở chế độ nhúng). Chỉ đổi nó khi container dùng chung một mạng mà cổng 5432 đã bị chiếm, chẳng hạn `--network host`. Nó phải khác `EMBEDDED_REDIS_PORT` và lớn hơn 1023, vì PostgreSQL chạy dưới một người dùng không có đặc quyền, không thể bind vào cổng đặc quyền trên mạng host. |
 | `EMBEDDED_REDIS_PORT` | `6379` | Tương tự, cho Redis nhúng, vốn cũng chạy dưới một người dùng không có đặc quyền. |
@@ -99,8 +102,13 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 |---|---|---|
 | `MAX_UPLOAD_SIZE_MB` | `0` (không giới hạn) | Dung lượng tệp tối đa cho mỗi lần tải lên, tính bằng megabyte. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
 | `MAX_BATCH_SIZE` | `0` (không giới hạn) | Số tệp tối đa trong một yêu cầu batch. Đặt là 0 để không giới hạn. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 100. |
+| `MAX_URLS_PER_REQUEST` | `50` | Số URL tối đa mà một yêu cầu nhập từ URL (`/api/v1/fetch-urls`) có thể tải. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn. |
+| `AUDIT_LOG_MAX_LIMIT` | `100` | Trang lớn nhất mà `GET /api/v1/audit-log` chấp nhận. Yêu cầu vượt quá sẽ nhận `400` nêu rõ giới hạn. Tăng giá trị này để xuất hàng loạt, hoặc đặt thành 0 để không giới hạn. |
 | `CONCURRENT_JOBS` | `0` (tự động) | Số công việc batch chạy song song. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `MAX_MEGAPIXELS` | `0` (không có giới hạn của ứng dụng) | Độ phân giải hình ảnh tối đa được phép tính bằng megapixel. Đặt là 0 để bỏ giới hạn riêng của SnapOtter. Bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP (16383 x 16383 pixel), nên giá trị trên 268 không có thêm tác dụng. |
+| `MAX_OCR_INPUT_PIXELS` | `40000000` | Hình ảnh lớn nhất, tính bằng pixel, mà OCR hình ảnh chấp nhận. Tệp tải lên lớn hơn sẽ nhận `400` trước khi công việc được đưa vào hàng đợi, và lỗi nêu rõ giới hạn cùng kích thước hình ảnh. Đặt là 0 để bỏ giới hạn riêng của OCR; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
+| `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Hình ảnh hoặc mặt nạ lớn nhất, tính bằng pixel, mà Object Eraser chấp nhận để inpaint. Tệp tải lên lớn hơn sẽ nhận `400` kèm `IMAGE_TOO_LARGE` trước khi công việc được đưa vào hàng đợi, và công việc trong hàng đợi vượt quá giới hạn sẽ bị worker từ chối. Đặt là 0 để bỏ giới hạn riêng của inpaint; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
+| `MAX_OCR_PDF_PAGES` | `50` | Số trang tối đa mà một yêu cầu OCR PDF có thể chọn. Lựa chọn lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt thành 0 để không giới hạn số trang; giới hạn byte đầu ra và thời hạn công việc vẫn áp dụng. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
@@ -115,17 +123,26 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_PIPELINE_STEPS` | `20` | Số bước tối đa trong một pipeline. Đặt là 0 để không giới hạn. |
 | `MAX_PIPELINE_STEP_PIXELS` | `67108864` | Đầu ra lớn nhất mà một bước pipeline có thể yêu cầu, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Một bước có cài đặt yêu cầu nhiều hơn sẽ bị từ chối trước khi pipeline chạy. Đặt là 0 để không giới hạn. |
 | `MAX_CANVAS_PIXELS` | `0` (không giới hạn) | Kích thước canvas tối đa tính bằng pixel cho hình ảnh đầu ra. Đặt là 0 để không giới hạn. |
+| `MAX_RESIZE_OUTPUT_PIXELS` | `67108864` | Đầu ra lớn nhất mà công cụ Resize có thể tạo, tính bằng chiều rộng nhân chiều cao theo pixel (mặc định là 8192 x 8192). Đầu ra lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt là 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh vẫn áp dụng, nên 0 chỉ đạt tối đa khoảng 268 MP. Chạy pipeline cũng kiểm tra `MAX_PIPELINE_STEP_PIXELS`, vì vậy hãy tăng cả hai khi một bước yêu cầu nhiều hơn. |
+| `CONTENT_AWARE_MAX_PIXELS` | `25000000` | Chiều rộng nhân chiều cao tối đa, tính bằng pixel, mà Thay đổi kích thước theo nội dung chấp nhận làm đầu vào hoặc đầu ra (25 MP theo mặc định). Đầu vào hoặc đích lớn hơn sẽ nhận `400` nêu rõ giới hạn đã cấu hình. Khắc đường nối tốn kém hơn nhiều so với thay đổi kích thước thường, nên giá trị này thấp hơn `MAX_RESIZE_OUTPUT_PIXELS`. Đặt 0 để không giới hạn pixel; giới hạn 16383 mỗi cạnh và giới hạn phóng to 2x vẫn áp dụng. |
+| `CONTENT_AWARE_TIMEOUT_S_PER_MP` | `80` | Số giây cộng vào thời gian chờ của Thay đổi kích thước theo nội dung cho mỗi megapixel nguồn, với mức tối thiểu 120 s. Thông báo hết thời gian nêu rõ megapixel của ảnh, ngân sách kết quả và cài đặt này. Đặt 0 để không có thời gian chờ cho mỗi ảnh; thời hạn của tác vụ dài (`JOB_TIMEOUT_LONG_S`) vẫn áp dụng. |
 | `MAX_SVG_SIZE_MB` | `50` | SVG lớn nhất được chấp nhận trước khi làm sạch, tính bằng megabyte. `0` hoạt động khác ở đây so với các dòng xung quanh. Nó loại bỏ hoàn toàn giới hạn kích thước trước khi phân tích thay vì nâng nó lên, nên hãy để biến này được đặt. |
+| `MAX_LOGO_SIZE_KB` | `2048` | Hình ảnh hình mờ lớn nhất mà Watermark Image chấp nhận, tính bằng kilobyte. Tệp lớn hơn nhận `400` nêu kích thước và giới hạn. Đặt thành 0 để không giới hạn. |
+| `MAX_SPLIT_GRID` | `100` | Số cột hoặc hàng lớn nhất mà Image Split chấp nhận trên mỗi trục. Lưới lớn hơn nhận `400` nêu giới hạn. Một yêu cầu vẫn bị giới hạn ở 400 ô bất kể giá trị này. Đặt thành 0 để không giới hạn trục. |
 | `MAX_PDF_PAGES` | `0` (không giới hạn) | Số trang PDF tối đa cho chuyển đổi PDF sang hình ảnh. Đặt là 0 để không giới hạn. |
 | `MAX_VIDEO_DURATION_S` | `0` (không giới hạn) | Video dài nhất mà các công cụ video chấp nhận, tính bằng giây. Các tệp dài hơn bị từ chối trước khi xử lý, kèm thời lượng và giới hạn trong thông báo lỗi. Đặt là 0 để không giới hạn. |
 | `MAX_AUDIO_DURATION_S` | `0` (không giới hạn) | Tương tự, cho các công cụ âm thanh. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (không giới hạn) | Bitrate tổng thể cao nhất mà các công cụ video chấp nhận, tính bằng kilobit mỗi giây. Đặt là 0 để không giới hạn. |
+| `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip dài nhất mà Đảo ngược Video chấp nhận, tính bằng giây. Bộ lọc đảo ngược đệm toàn bộ clip trước khi ghi khung hình, nên một lần tải lên dài tốn bộ nhớ vượt xa kích thước tệp. Clip dài hơn nhận `400` ghi rõ thời lượng clip và giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho đảo ngược; `MAX_VIDEO_DURATION_S` và hạn chót của tác vụ vẫn áp dụng. |
 | `PREVIEW_TIMEOUT_S` | `300` | Giới hạn thời gian để mã hóa một đoạn xem trước trong trình duyệt của tệp video hoặc âm thanh, tính bằng giây. Bản xem trước tài liệu dùng `LIBREOFFICE_TIMEOUT_S` thay thế. Đặt là 0 để không giới hạn. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lần chuyển đổi bằng LibreOffice (Word, Excel và PowerPoint sang PDF, các bộ chuyển đổi tài liệu và bản xem trước tài liệu), tính bằng giây. Đặt là `0` để không giới hạn. |
+| `GS_TIMEOUT_S` | `120` | Giới hạn thời gian cho một lượt Ghostscript khi chuyển đổi PDF trong Grayscale PDF, PDF/A Convert và Compress PDF, tính bằng giây. Đặt là `0` để không giới hạn. Giới hạn thời gian của tác vụ cũng áp dụng (`JOB_TIMEOUT_FAST_S` cho Grayscale PDF và PDF/A Convert). |
 | `GIF_BG_MAX_FRAMES` | `150` | Số khung hình tối đa trong một ảnh động mà Remove GIF Background chấp nhận. Ảnh động dài hơn nhận `400` nêu số khung hình. Đặt là 0 để không giới hạn khung hình; một ngân sách pixel riêng vẫn được áp dụng. |
 | `SUBPROCESS_MEMORY_LIMIT_MB` | `0` (tắt) | Giới hạn không gian địa chỉ, tính bằng megabyte, cho mỗi tiến trình hỗ trợ sau: ffmpeg, ffprobe, Ghostscript, qpdf, LibreOffice, pandoc và pdfcpu trong các engine media và tài liệu, cùng với, đối với ảnh, exiftool, các bộ giải mã và mã hóa HEIF, JPEG XL và JPEG 2000, bộ giải mã RAW và bộ giải mã dự phòng ffmpeg. ImageMagick không bị giới hạn vì nó có giới hạn bộ nhớ riêng, AI sidecar cũng vậy. Tiến trình vượt giới hạn sẽ bị kill thay vì đẩy cả container vào bộ kill do hết bộ nhớ. Giới hạn này áp dụng cho bộ nhớ ảo, không phải bộ nhớ thường trú, nên hãy đặt cao hơn nhiều so với mức một tiến trình thực sự dùng. Bộ mã hóa JPEG XL cần nhiều nhất: một ảnh 24 MP cần khoảng 1,8 GB và thất bại ở 1 GB, và thêm thread hay CPU cũng không thay đổi nhiều. Khi giới hạn được đặt, bộ mã hóa HEIF bị giữ ở hai worker thread, giúp một lần mã hóa 24 MP giảm xuống khoảng 0,8 GB, đổi lại mã hóa chậm hơn. Hãy bắt đầu ở `2048` và chỉ hạ thấp sau khi đã thử với các tệp lớn nhất của bạn. Đặt là 0 để tắt và dựa vào giới hạn bộ nhớ của container. |
 | `MAX_SETTINGS_PAYLOAD_KB` | `64` | Kích thước lớn nhất của trường `settings` mà một yêu cầu công cụ có thể mang, tính bằng kilobyte, đếm theo byte UTF-8. Yêu cầu vượt giới hạn sẽ nhận `400`. Đặt là 0 để không giới hạn. Cài đặt công cụ thực tế nhỏ hơn 64 KB rất nhiều, nên chỉ tăng giá trị này nếu một client gửi cài đặt lớn bất thường. |
 | `MAX_SUBTITLE_SIZE_MB` | `1` | Tệp phụ đề lớn nhất (`.srt`, `.vtt`, `.ass`) mà Burn Subtitles và Embed Subtitles chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu kích thước tệp và giới hạn. Đặt là 0 để không giới hạn. Một tệp phụ đề phim dài thường nhỏ hơn 1 MB rất nhiều. |
+| `MAX_CONVERSION_INPUT_SIZE_MB` | `10` | Đầu vào lớn nhất mà YAML sang JSON, JSON sang YAML và XML to CSV chấp nhận, tính bằng megabyte. Tệp lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn riêng cho chuyển đổi; giới hạn tải lên chung (`MAX_UPLOAD_SIZE_MB`) vẫn áp dụng. |
+| `MAX_CHART_DATA_POINTS` | `100` | Số điểm dữ liệu tối đa mà Chart Maker vẽ từ một đầu vào CSV hoặc JSON. Đầu vào lớn hơn nhận `400` nêu giới hạn đã cấu hình. Đặt là 0 để không giới hạn; SVG lớn dần theo số điểm, nên chỉ nâng đến mức máy chủ của bạn có thể tạo PNG. |
 | `MAX_METADATA_TAG_LENGTH` | `10000` | Giá trị dài nhất mà Edit Metadata ghi vào một thẻ đơn (nghệ sĩ, mô tả, từ khóa, v.v.), tính bằng ký tự. Giá trị dài hơn nhận `400` nêu thẻ và giới hạn. Đặt là 0 để không giới hạn. Hãy tăng giá trị này nếu bạn lưu chú thích hoặc mô tả dài. Giá trị thẻ cũng phải nằm trong `MAX_SETTINGS_PAYLOAD_KB` và giới hạn trên mỗi đối số của hệ điều hành (128 KB trên Linux). |
 
 ### Công cụ AI {#ai-tools}
@@ -142,6 +159,48 @@ Các biến này do Python sidecar đọc. Đặt chúng trong môi trường co
 | `SD15_INPAINT_PROMPT` | (trống) | Văn bản mô tả thứ cần vẽ vào vùng đã xóa. Để trống cho kết quả tốt nhất khi xóa vật thể, vì khi đó mô hình tiếp nối phần xung quanh. |
 | `SD15_INPAINT_NEGATIVE` | `object, person, text, watermark, artifact, blurry, distorted, extra limbs` | Văn bản mô tả thứ cần tránh đưa vào vùng đã xóa. Mặc định giúp tránh vẽ một vật thể mới vào khoảng trống. |
 | `SD15_INPAINT_SEED` | `0` | Hạt giống ngẫu nhiên. Seed cố định giúp cùng một ảnh và mặt nạ luôn được xóa theo cùng một cách. Đổi seed để có kết quả khác. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các gói tính năng AI này khi khởi động, không cần đăng nhập quản trị. Đặt `all` hoặc danh sách id phân tách bằng dấu phẩy từ [bảng gói](/vi/api/ai#feature-bundles). Một id không xác định sẽ dừng quá trình khởi động, và gói đã cài đặt sẽ được bỏ qua ở lần khởi động tiếp theo. Để cài một lần trên máy chủ đang chạy, hãy chạy `snapotter-features preload --bundles all` trong vùng chứa. |
+
+### Worker AI từ xa {#remote-ai-worker}
+
+Một máy chủ nhỏ, như NAS hoặc mini PC, có thể giao việc suy luận AI cho một máy riêng có GPU. Máy đó chạy image SnapOtter dưới vai trò worker AI: nó cung cấp các công cụ AI qua HTTP và giữ các mô hình đã tải trong bộ nhớ giữa các yêu cầu. Nó không chạy giao diện web, Postgres hay Redis. Tệp chỉ rời máy chủ SnapOtter của bạn trong thời gian một tác vụ và được xóa trên worker trước khi kết quả được gửi lại. Các công cụ tài liệu luôn chạy trên chính máy chủ SnapOtter. OCR chính xác cũng chạy trên worker khi worker có runtime OCR chính xác riêng được cài cho cùng phiên bản SnapOtter.
+
+Đặt các biến này trên máy chủ SnapOtter gửi tác vụ đến worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `AI_REMOTE_URL` | (trống) | Địa chỉ của worker AI, ví dụ `http://gpu-box.lan:13590`. Để trống sẽ chạy mọi công cụ AI trên máy chủ này. Chỉ chấp nhận URL http và https không có thông tin đăng nhập, chuỗi truy vấn hay fragment. Các công cụ AI có bundle được cài trên worker sẽ hiển thị là đã cài ở đây, nên không cần cài bundle trên máy chủ này nữa. |
+| `AI_REMOTE_TOKEN` | (trống) | Khóa bí mật dùng chung được gửi tới worker kèm mỗi yêu cầu. Bắt buộc khi `AI_REMOTE_URL` trỏ tới bất kỳ địa chỉ nào khác địa chỉ loopback. Dùng cùng giá trị với worker, ví dụ tạo bằng `openssl rand -hex 32`. Cũng được chấp nhận dưới dạng `AI_REMOTE_TOKEN_FILE` cho secret của Docker và Kubernetes. |
+| `AI_REMOTE_CONNECT_TIMEOUT_MS` | `15000` | Thời gian chờ, tính bằng mili giây, để worker chấp nhận kết nối trước khi bỏ qua nó cho tác vụ đó. Giá trị mặc định đủ thời gian cho một worker được đánh thức từ chế độ ngủ bằng Wake-on-LAN. |
+| `AI_REMOTE_FALLBACK` | `local` | Điều gì xảy ra khi worker không trả lời kịp. `local` chạy tác vụ trên máy chủ này nếu bundle của nó được cài ở đây. `none` khiến tác vụ thất bại với lỗi 503. Với cả hai cài đặt, tác vụ có bundle chỉ được cài trên worker sẽ thất bại khi không kết nối được tới worker. |
+
+Đặt các biến này trên worker:
+
+| Biến | Mặc định | Mô tả |
+|---|---|---|
+| `SNAPOTTER_ROLE` | (trống) | Đặt thành `ai-worker` để khởi động container dưới dạng worker AI thay vì ứng dụng SnapOtter. Worker bỏ qua bước thiết lập cơ sở dữ liệu, vẫn áp dụng `PUID` và `PGID`, chuẩn bị môi trường AI rồi khởi động máy chủ worker. Bất kỳ giá trị nào khác sẽ dừng container kèm lỗi. |
+| `AI_REMOTE_TOKEN` | (trống) | Cùng khóa bí mật dùng chung như trên máy chủ SnapOtter. Worker từ chối khởi động nếu thiếu nó, vì worker lắng nghe trên mọi giao diện mạng. |
+| `AI_REMOTE_PORT` | `13590` | Cổng mà worker lắng nghe. |
+| `AI_REMOTE_HOST` | `0.0.0.0` | Địa chỉ mà worker lắng nghe bên trong container. Đặt `127.0.0.1` để chỉ chấp nhận kết nối từ cùng máy, khi đó cũng không cần token. |
+| `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Kích thước yêu cầu lớn nhất, tính bằng byte, mà worker chấp nhận, bao gồm cả tệp đầu vào. Yêu cầu lớn hơn sẽ nhận lỗi 413. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Số yêu cầu Accurate OCR được phép chờ sau yêu cầu đang chạy trên worker. Vượt quá mức này, worker trả `503` trước khi lưu trữ bản tải lên và máy chủ quay về runtime của riêng nó khi `AI_REMOTE_FALLBACK` cho phép. Đặt thành 0 để không giới hạn hàng đợi. |
+| `AI_PRELOAD_BUNDLES` | (trống) | Cài các bundle tính năng AI này trên worker trước khi nó nhận yêu cầu, không cần cơ sở dữ liệu hay đăng nhập quản trị. Đặt `all`, hoặc danh sách ID phân tách bằng dấu phẩy từ [bảng bundle](/vi/api/ai#feature-bundles). Các bundle đã cài sẽ được bỏ qua. Worker bỏ qua `ocr`, vì runtime OCR chính xác có trình cài đặt riêng mà thiết lập này không chạy. |
+
+Để khởi động worker trên máy có GPU NVIDIA, hãy tải `docker/docker-compose-ai-worker.yml` từ bản phát hành bạn đang chạy, đặt `AI_REMOTE_TOKEN` và `AI_PRELOAD_BUNDLES` vào tệp `.env` bên cạnh nó, rồi khởi động bằng `docker compose -f docker-compose-ai-worker.yml up -d`. Sau đó đặt `AI_REMOTE_URL` và cùng `AI_REMOTE_TOKEN` trên máy chủ SnapOtter và khởi động lại máy chủ. Worker trả lời `GET /livez` mà không cần token, và kiểm tra tình trạng của nó dùng chính điểm này.
+
+**OCR chính xác trên worker.** `AI_PRELOAD_BUNDLES` của worker bỏ qua `ocr`, vì gói chính xác có trình cài đặt có chữ ký riêng. Hãy cài một lần bằng image SnapOtter cùng bản phát hành với worker, trên ổ dữ liệu của worker, khi worker đang dừng:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Container dùng một lần chạy ứng dụng thông thường với cơ sở dữ liệu tích hợp trong lúc trình cài đặt làm việc, và gói nằm lại trên ổ dữ liệu dùng chung. Khởi động lại worker sau khi cài xong; `/v1/capabilities` sẽ báo `ocrRuntime.available: true`. Runtime gắn với phiên bản SnapOtter, nên hãy lặp lại bước này sau khi nâng cấp worker.
+
+Worker giao tiếp bằng HTTP không mã hóa. Hãy giữ nó trong mạng tin cậy hoặc VPN, hoặc đặt một reverse proxy có TLS phía trước, và đừng bao giờ công khai cổng của nó ra Internet.
+
+**Wake-on-LAN.** Worker ngủ giữa các tác vụ có thể được đánh thức bởi yêu cầu đầu tiên. Bật Wake-on-LAN trong firmware và hệ điều hành của worker, rồi để router hoặc một tiện ích nhỏ gửi magic packet khi có lưu lượng tới địa chỉ của worker. SnapOtter chờ worker trả lời tối đa `AI_REMOTE_CONNECT_TIMEOUT_MS`. Hãy tăng giá trị này nếu máy của bạn cần lâu hơn để thức dậy, và giữ `AI_REMOTE_FALLBACK` ở `local` nếu các tác vụ vẫn cần chạy khi worker đang ngủ hoặc tắt.
 
 ### Engine {#engines}
 
@@ -156,6 +215,8 @@ SnapOtter tìm từng binary xử lý trên `$PATH` bên trong container, nên c
 | `PDFCPU_PATH` | (trống) | Đường dẫn đến `pdfcpu`, được một số công cụ PDF dùng. |
 | `GS_PATH` | (trống) | Đường dẫn đến `gs` của Ghostscript, được các công cụ PDF và PDF OCR dùng. |
 | `PANDOC_PATH` | (trống) | Đường dẫn đến `pandoc`, dùng cho chuyển đổi tài liệu. |
+| `TESSERACT_PATH` | (trống) | Đường dẫn đến `tesseract`, dùng cho các công cụ OCR và OCR PDF. |
+| `CAIRE_PATH` | (trống) | Đường dẫn đến `caire`, dùng cho thay đổi kích thước theo nội dung. |
 | `SNAPOTTER_FONT_FILE` | (trống) | Tệp phông chữ cho văn bản được vẽ lên video (ghi cứng phụ đề, watermark video). Để trống thì dùng phông chữ đầu tiên mà image tìm thấy. |
 | `SNAPOTTER_FONT_FAMILY` | (trống) | Tên họ phông chữ của `SNAPOTTER_FONT_FILE`. Để trống nghĩa là `Sans`. |
 | `SNAPOTTER_HW_ACCEL` | (trống) | Họ bộ mã hóa video phần cứng, `nvenc` hoặc `vaapi`. Để trống thì mã hóa bằng phần mềm. |
@@ -186,13 +247,15 @@ Các tệp Compose được phát hành truyền tất cả các biến này t�
 | `DEFAULT_THEME` | `light` | Chủ đề mặc định cho các phiên mới. `light`, `dark` hoặc `system`. |
 | `DEFAULT_LOCALE` | `en` | Ngôn ngữ giao diện mặc định. |
 | `DEFAULT_TOOL_VIEW` | `sidebar` | Bố cục công cụ mặc định. `sidebar` hoặc `fullscreen`. |
+| `DISABLED_TOOLS` | (trống) | ID công cụ phân tách bằng dấu phẩy sẽ bị ẩn ở lần khởi động đầu tiên, ví dụ `resize,crop,convert`. Chỉ đặt giá trị Cài đặt > Công cụ ở lần khởi động đầu tiên, nên thay đổi sau đó của quản trị viên sẽ được ưu tiên; để trống không vô hiệu hóa gì. ID không xác định bị bỏ qua kèm cảnh báo khi khởi động. Vô hiệu hóa một công cụ cơ sở cũng vô hiệu hóa các cài đặt trước chuyển đổi và nén của nó. |
+| `DISABLE_AI_TOOLS` | `false` | Đặt thành `true` để ẩn mọi công cụ AI khỏi lưới và tìm kiếm, từ chối tuyến API của chúng và bỏ qua chúng trong pipeline và lượt chạy hàng loạt. Được đọc khi khởi động, vì vậy hãy khởi động lại sau khi thay đổi. Khi bật, Cài đặt > Tính năng AI ngừng cung cấp cài đặt; quản trị viên không thể ghi đè từ Cài đặt > Công cụ. |
 
 ### Quyền Docker {#docker-permissions}
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
-| `PUID` | `999` | Chạy tiến trình container với UID này. Đặt cho khớp với người dùng máy chủ của bạn khi dùng bind mount (`id -u`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). |
-| `PGID` | `999` | Chạy tiến trình container với GID này. Đặt cho khớp với nhóm máy chủ của bạn khi dùng bind mount (`id -g`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). |
+| `PUID` | `999` | Chạy tiến trình container với UID này. Đặt cho khớp với người dùng máy chủ của bạn khi dùng bind mount (`id -u`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). Nếu không áp dụng được ID này, container sẽ dừng với một lỗi thay vì khởi động với 999. |
+| `PGID` | `999` | Chạy tiến trình container với GID này. Đặt cho khớp với nhóm máy chủ của bạn khi dùng bind mount (`id -g`). Cần hệ thống tệp gốc có thể ghi; xem [hướng dẫn bảo mật](/vi/guide/security#why-read-only-is-not-set). Nếu không áp dụng được ID này, container sẽ dừng với một lỗi thay vì khởi động với 999. |
 
 ## Ví dụ Docker {#docker-example}
 

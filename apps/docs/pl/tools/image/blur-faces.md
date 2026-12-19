@@ -1,8 +1,9 @@
 ---
 description: "Automatycznie wykrywaj i rozmywaj twarze na obrazach dzięki wykrywaniu twarzy AI, na potrzeby prywatności i anonimizacji zgodnej z RODO."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: c2fb28beda96
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 9f9af1c7d709
+i18n_hash_version: 2
 ---
 
 # Rozmyj twarze i dane osobowe {#face-pii-blur}
@@ -15,7 +16,7 @@ Automatycznie wykrywaj i rozmywaj twarze na obrazach za pomocą wykrywania twarz
 
 **Przetwarzanie:** Asynchroniczne (zwraca 202, odpytuj `/api/v1/jobs/{jobId}/progress` o status przez SSE)
 
-**Pakiet modelu:** `face-detection` (200-300 MB)
+**Pakiet modelu:** `face-detection` (30-60 MB)
 
 ## Parametry {#parameters}
 
@@ -89,7 +90,7 @@ Jeśli nie znaleziono żadnych twarzy, wynik zawiera ostrzeżenie:
 
 ## Uwagi {#notes}
 
-- Wymaga zainstalowanego pakietu modelu `face-detection` (200-300 MB).
+- Wymaga zainstalowanego pakietu modelu `face-detection` (30-60 MB).
 - Format wyjściowy automatycznie odpowiada formatowi wejściowemu.
 - Tablica `faces` zawiera współrzędne ramki ograniczającej (x, y, szerokość, wysokość) dla każdej wykrytej twarzy.
 - Zwiększ `sensitivity` (bliżej 1.0), aby wykryć więcej twarzy, w tym częściowo zasłonięte.

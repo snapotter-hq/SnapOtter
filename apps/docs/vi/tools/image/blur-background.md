@@ -1,8 +1,9 @@
 ---
 description: "Làm mờ nền trong khi giữ chủ thể sắc nét bằng AI."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: f1087dbcf2be
+i18n_output_hash: 134b4a605809
+i18n_hash_version: 2
 ---
 
 # Blur Background {#blur-background}
@@ -46,6 +47,6 @@ Theo dõi tiến trình qua SSE tại `GET /api/v1/jobs/{jobId}/progress`. Khi c
 ## Notes {#notes}
 
 - Đây là một công cụ dựa trên AI trả về `202 Accepted` và xử lý bất đồng bộ. Kết nối tới endpoint SSE để nhận cập nhật tiến trình và kết quả cuối cùng.
-- Yêu cầu cài đặt gói tính năng **background-removal**. Trả về `501` nếu gói không có sẵn.
+- Yêu cầu cài đặt gói tính năng **background-removal**. Trả về `409` nếu gói không có sẵn.
 - Giá trị cường độ cao hơn tạo hiệu ứng làm mờ mạnh hơn. Giá trị trên 80 tạo sự tách biệt kiểu bokeh rõ rệt.
 - Các đầu vào HEIC, RAW, PSD và SVG được tự động giải mã trước khi xử lý.

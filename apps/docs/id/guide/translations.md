@@ -1,8 +1,9 @@
 ---
 description: "21 bahasa yang didukung dan cara membuat atau meningkatkan terjemahan untuk SnapOtter menggunakan sistem i18n yang diberlakukan oleh TypeScript."
-i18n_source_hash: 55837d9fdaef
+i18n_source_hash: fc7755a412dc
 i18n_provenance: human
-i18n_output_hash: 00579c8e1791
+i18n_output_hash: 18069a554f45
+i18n_hash_version: 2
 ---
 
 # Panduan terjemahan {#translation-guide}
@@ -215,8 +216,9 @@ meningkatkan locale aplikasi: dengan menyunting file yang dihasilkan dan membuka
    - halaman dokumentasi: `apps/docs/<locale>/**.md`
    - referensi API: `apps/api/src/openapi.<locale>.yaml`
 2. Sunting teksnya. Pertahankan kode, tautan, `{placeholders}`, dan penanda `⸤I18N…⸥` apa pun
-   persis seperti apa adanya; validator pipeline menolak terjemahan yang menghilangkan
-   atau menyusun ulang keduanya.
+   secara persis, serta simpan setiap penanda di samping bagian yang dilabelinya; validator pipeline
+   menolak penanda yang hilang, diduplikasi, dibuat-buat, atau terbawa dari file batch yang lebih lama,
+   dan memulihkan penanda yang berubah urutannya ke literal yang dibawanya.
 3. Buka PR. Menyunting sebuah unit membalik provenansinya dari `machine` menjadi `human`, sehingga
    pipeline akan **tidak pernah menimpanya** pada eksekusi berikutnya. Jika sumber bahasa Inggris
    berubah setelahnya, unit Anda ditandai `stale` untuk ditinjau alih-alih

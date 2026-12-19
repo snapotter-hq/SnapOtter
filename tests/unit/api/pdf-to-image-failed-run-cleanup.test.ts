@@ -199,7 +199,7 @@ describe("pdf-to-image batch clears what a failed file wrote (#2265)", () => {
 
   it("clears a document's prefix when it fails mid-render, leaving the batch to continue", async () => {
     let writes = 0;
-    putObject.mockImplementation(async (key: string) => {
+    putObject.mockImplementation(async (_key: string) => {
       // PDF fixture is 3 pages. Fail on the second file's first page (which is the 5th write,
       // since file 1 has 3 pages + 1 zip = 4 writes. Actually, putObject is called for pages first.
       // For file 1: page 1, 2, 3, then zip.

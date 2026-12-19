@@ -1,8 +1,4 @@
-import {
-  MAX_CONTENT_AWARE_RESIZE_PIXELS,
-  MAX_RESIZE_OUTPUT_DIMENSION,
-  MAX_RESIZE_PERCENTAGE,
-} from "@snapotter/shared";
+import { MAX_RESIZE_OUTPUT_DIMENSION, MAX_RESIZE_PERCENTAGE } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import {
   isContentAwareAreaWithinLimit,

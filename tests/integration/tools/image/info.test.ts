@@ -350,6 +350,48 @@ describe("Info", () => {
     expect(result.hasExif).toBe(false);
   });
 
+  it("returns 400 'Unrecognized image format' for a garbage .jpg without leaking the HEIF decoder error (#4407)", async () => {
+    const GARBAGE = readFixture(fixtures.image.hostile.garbage);
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "garbage.jpg", contentType: "image/jpeg", content: GARBAGE },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/info",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(400);
+    const result = JSON.parse(res.body);
+    expect(result.error).toBe("Unrecognized image format");
+    // Never forward the internal converter's command line or stderr.
+    expect(JSON.stringify(result)).not.toMatch(/heif-(?:convert|dec)|valid box length/i);
+  });
+
+  it("keeps succeeding on a valid image after the garbage-image rejection (#4407)", async () => {
+    const { body, contentType } = createMultipartPayload([
+      { name: "file", filename: "valid.png", contentType: "image/png", content: PNG },
+    ]);
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/tools/image/info",
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        "content-type": contentType,
+      },
+      body,
+    });
+
+    expect(res.statusCode, res.body).toBe(200);
+    expect(JSON.parse(res.body).format).toBe("png");
+  });
+
   it("returns 422 for corrupt/unreadable image data", async () => {
     // Create a buffer that passes magic-number validation but fails Sharp parsing
     // A JPEG starts with FF D8 FF, then garbage
@@ -1170,7 +1212,7 @@ describe("Info", () => {
       body: nonGzipBody,
     });
     expect(nonGzipRes.statusCode).toBe(400);
-    expect(JSON.parse(nonGzipRes.body)).toEqual({ error: "Invalid SVGZ file" });
+    expect(JSON.parse(nonGzipRes.body)).toMatchObject({ error: "Invalid SVGZ file" });
 
     const overCapSvg = Buffer.from(
       `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">${"<rect/>".repeat(5001)}</svg>`,
@@ -1349,7 +1391,7 @@ describe("Info", () => {
       expect(statsRes.statusCode, statsRes.body).toBe(503);
       expect(JSON.parse(statsRes.body)).toMatchObject({
         code: "ENGINE_UNAVAILABLE",
-        message: oomMessage,
+        error: oomMessage,
       });
     } finally {
       statsSpy.mockRestore();
@@ -1383,7 +1425,7 @@ describe("Info", () => {
       expect(dngRes.statusCode, dngRes.body).toBe(503);
       expect(JSON.parse(dngRes.body)).toMatchObject({
         code: "ENGINE_UNAVAILABLE",
-        message: oomMessage,
+        error: oomMessage,
       });
     } finally {
       process.env.PATH = originalPath;

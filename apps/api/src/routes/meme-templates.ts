@@ -1,8 +1,9 @@
 import { createReadStream, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { API_STATIC_DIR } from "../lib/api-paths.js";
 
-const STATIC_DIR = join(import.meta.dirname, "../../static");
+const STATIC_DIR = API_STATIC_DIR;
 const TEMPLATES_DIR = join(STATIC_DIR, "meme-templates");
 const FONTS_DIR = join(STATIC_DIR, "fonts");
 

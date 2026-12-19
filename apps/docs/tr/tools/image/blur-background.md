@@ -1,8 +1,9 @@
 ---
 description: "AI kullanarak özneyi keskin tutarken arka planı bulanıklaştırın."
-i18n_source_hash: 9073f10e6e9d
+i18n_source_hash: b48c76c97662
 i18n_provenance: human
-i18n_output_hash: 99348e4cfecf
+i18n_output_hash: c5f9bd90d2f0
+i18n_hash_version: 2
 ---
 
 # Arka Planı Bulanıklaştır {#blur-background}
@@ -46,6 +47,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/blur-background \
 ## Notlar {#notes}
 
 - Bu, `202 Accepted` döndüren ve eşzamansız işleyen AI destekli bir araçtır. İlerleme güncellemelerini ve nihai sonucu almak için SSE uç noktasına bağlanın.
-- **background-removal** özellik paketinin yüklü olmasını gerektirir. Paket mevcut değilse `501` döndürür.
+- **background-removal** özellik paketinin yüklü olmasını gerektirir. Paket mevcut değilse `409` döndürür.
 - Daha yüksek yoğunluk değerleri daha güçlü bir bulanıklık efekti üretir. 80'in üzerindeki değerler belirgin, bokeh benzeri bir ayrım oluşturur.
 - HEIC, RAW, PSD ve SVG girişleri işlenmeden önce otomatik olarak çözülür.

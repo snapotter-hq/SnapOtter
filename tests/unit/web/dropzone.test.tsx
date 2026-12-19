@@ -16,6 +16,7 @@ import { Dropzone, isImageFile } from "@/components/common/dropzone";
 import { UrlImportModal } from "@/components/common/url-import-modal";
 import { type AddReadyFilesResult, useUrlImport } from "@/hooks/use-url-import";
 import { toolAcceptsCameraPhotos } from "@/lib/camera-capture";
+import { required } from "../../helpers/narrow.js";
 
 afterEach(() => {
   cleanup();
@@ -23,6 +24,21 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+/**
+ * React 19 reports an error thrown in an event handler as a global error event
+ * instead of rethrowing it from fireEvent, so listen for that instead.
+ */
+function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+  const onError = vi.fn();
+  window.addEventListener("error", onError);
+  try {
+    fire();
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  return onError;
+}
 
 function makeFile(name: string, type = "image/png", size = 1024): File {
   const buf = new ArrayBuffer(size);
@@ -277,7 +293,7 @@ describe("Dropzone", () => {
       render(<Dropzone accept="image/*" />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
       expect(input.accept).toContain("image/*");
       expect(input.accept).toContain(".heic");
       expect(input.accept).toContain(".psd");
@@ -289,7 +305,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const file = makeFile("photo.png");
       Object.defineProperty(input, "files", { value: [file], configurable: true });
@@ -304,7 +320,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const files = [makeFile("a.png"), makeFile("b.jpg", "image/jpeg")];
       Object.defineProperty(input, "files", { value: files, configurable: true });
@@ -319,7 +335,7 @@ describe("Dropzone", () => {
       render(<Dropzone onFiles={onFiles} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       Object.defineProperty(input, "files", { value: [], configurable: true });
       input.onchange?.({ target: input } as unknown as Event);
@@ -376,6 +392,19 @@ describe("Dropzone", () => {
       expect(onFiles).toHaveBeenCalledWith([png]);
     });
 
+    it("names rejected files even when some dropped files are accepted", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="PNG, JPG" />);
+      const zone = screen.getByLabelText("File drop zone");
+
+      const png = makeFile("a.png", "image/png");
+      const pdf = makeFile("doc.pdf", "application/pdf");
+      fireEvent.drop(zone, { dataTransfer: makeDataTransfer([png, pdf]) });
+
+      expect(onFiles).toHaveBeenCalledWith([png]);
+      expect(screen.getByText("PDF files are not supported by this tool")).toBeDefined();
+    });
+
     it("does not call onFiles when all dropped files are non-image", () => {
       const onFiles = vi.fn();
       render(<Dropzone onFiles={onFiles} accept="image/*" fileFilter={isImageFile} />);
@@ -389,7 +418,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(/This tool accepts/)).toBeNull();
     });
 
-    it("shows acceptDescription when all dropped files fail fileFilter and acceptDescription is set (#2842)", () => {
+    it("keeps the formats hint and names the rejected file's type on drop (#2842)", () => {
       const onFiles = vi.fn();
       render(<Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="PNG, JPG" />);
       const zone = screen.getByLabelText("File drop zone");
@@ -398,7 +427,96 @@ describe("Dropzone", () => {
       fireEvent.drop(zone, { dataTransfer: makeDataTransfer([pdf]) });
 
       expect(onFiles).not.toHaveBeenCalled();
-      expect(screen.getAllByText("PNG, JPG")).toHaveLength(2);
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+      expect(screen.getByText("PDF files are not supported by this tool")).toBeDefined();
+    });
+
+    it("expands the accepted formats from the hint and collapses them again (#5452)", () => {
+      render(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="PNG, JPG and 40 more"
+          fullAcceptDescription="PNG, JPG, SVG, HEIC"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      const toggle = screen.getByRole("button", { name: "and 40 more" });
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(toggle.getAttribute("aria-controls")).toBeTruthy();
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+      expect(screen.queryByText("PNG, JPG, SVG, HEIC")).toBeNull();
+
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("true");
+      expect(screen.getByText("PNG, JPG, SVG, HEIC")).toBeDefined();
+
+      fireEvent.click(screen.getByRole("button", { name: en.common.showLess }));
+
+      expect(toggle.getAttribute("aria-expanded")).toBe("false");
+      expect(screen.getByText("PNG, JPG")).toBeDefined();
+    });
+
+    it("starts collapsed again when the full format list changes (#5452)", () => {
+      const { rerender } = render(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "and 40 more" }));
+      expect(screen.getByText("PNG, SVG")).toBeDefined();
+
+      rerender(
+        <Dropzone
+          onFiles={vi.fn()}
+          acceptDescription="JPG and 20 more"
+          fullAcceptDescription="JPG, HEIC"
+          acceptDescriptionMore="and 20 more"
+        />,
+      );
+
+      expect(screen.queryByText("JPG, HEIC")).toBeNull();
+      expect(screen.getByText("JPG")).toBeDefined();
+      expect(screen.getByRole("button", { name: "and 20 more" })).toBeDefined();
+    });
+
+    it("collapses the disclosure when the tool identity changes, even with equal format strings (#5452)", () => {
+      const { rerender } = render(
+        <Dropzone
+          onFiles={vi.fn()}
+          resetKey="trim-video"
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "and 40 more" }));
+      expect(screen.getByText("PNG, SVG")).toBeDefined();
+
+      rerender(
+        <Dropzone
+          onFiles={vi.fn()}
+          resetKey="trim-audio"
+          acceptDescription="PNG and 40 more"
+          fullAcceptDescription="PNG, SVG"
+          acceptDescriptionMore="and 40 more"
+        />,
+      );
+
+      expect(screen.queryByText("PNG, SVG")).toBeNull();
+      expect(screen.getByText("PNG")).toBeDefined();
+      expect(screen.getByRole("button", { name: "and 40 more" })).toBeDefined();
+    });
+
+    it("does not offer a disclosure when the list is not truncated (#5452)", () => {
+      render(<Dropzone onFiles={vi.fn()} acceptDescription="PNG, JPG" />);
+      expect(screen.queryByRole("button", { name: "and 40 more" })).toBeNull();
     });
 
     it("handles multiple image files on drop", () => {
@@ -479,6 +597,19 @@ describe("Dropzone", () => {
       fireEvent.drop(zone, { dataTransfer: makeDataTransfer([]) });
       expect(zone.className).not.toContain("bg-primary/10");
     });
+
+    it("ignores a drop with a null dataTransfer (#4205)", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} />);
+      const zone = screen.getByLabelText("File drop zone");
+
+      const onError = captureEventErrors(() => {
+        fireEvent.drop(zone, { dataTransfer: null });
+      });
+
+      expect(onError).not.toHaveBeenCalled();
+      expect(onFiles).not.toHaveBeenCalled();
+    });
   });
 
   // ---------------------------------------------------------------------------
@@ -542,7 +673,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(en.dropzone.unsupportedFileType)).toBeNull();
     });
 
-    it("shows acceptDescription when pasted content fails fileFilter and acceptDescription is set (#2842)", () => {
+    it("keeps the formats hint and names the rejected file's type on paste (#2842)", () => {
       const onFiles = vi.fn();
       render(
         <Dropzone onFiles={onFiles} fileFilter={isImageFile} acceptDescription="SVG files only" />,
@@ -551,7 +682,8 @@ describe("Dropzone", () => {
       pasteViaItems([makeFile("notes.txt", "text/plain")]);
 
       expect(onFiles).not.toHaveBeenCalled();
-      expect(screen.getAllByText("SVG files only")).toHaveLength(2);
+      expect(screen.getByText("SVG files only")).toBeDefined();
+      expect(screen.getByText("TXT files are not supported by this tool")).toBeDefined();
     });
 
     it("shows unsupportedFileType when clipboardData.items mixes a string item and a rejected file item (#2842)", () => {
@@ -882,7 +1014,7 @@ describe("Dropzone", () => {
       render(<Dropzone cameraCapture onFiles={onFiles} fileFilter={isImageFile} />);
 
       fireEvent.click(screen.getByRole("button", { name: "Take photo" }));
-      const input = getInput()!;
+      const input = required(getInput(), "the created file input");
 
       const photo = makeFile("capture.jpg", "image/jpeg");
       Object.defineProperty(input, "files", { value: [photo], configurable: true });
@@ -1200,7 +1332,7 @@ describe("Dropzone", () => {
       expect(screen.queryByText(en.dropzone.unsupportedFileType)).toBeNull();
     });
 
-    it("shows unsupportedMessage on single-URL submit when the fetched file fails fileFilter", async () => {
+    it("names the rejected file's type on single-URL submit when the fetched file fails fileFilter", async () => {
       vi.stubGlobal(
         "fetch",
         vi.fn((input: RequestInfo | URL) => {
@@ -1233,7 +1365,13 @@ describe("Dropzone", () => {
       );
 
       const onUrlImport = vi.fn();
-      render(<Dropzone onUrlImport={onUrlImport} fileFilter={isImageFile} acceptDescription="" />);
+      render(
+        <Dropzone
+          onUrlImport={onUrlImport}
+          fileFilter={isImageFile}
+          acceptDescription="PNG, JPG"
+        />,
+      );
 
       fireEvent.change(screen.getByPlaceholderText(en.dropzone.urlPlaceholder), {
         target: { value: "https://example.com/notes.txt" },
@@ -1241,7 +1379,7 @@ describe("Dropzone", () => {
       fireEvent.click(screen.getByRole("button", { name: en.dropzone.addUrlButton }));
 
       await waitFor(() => {
-        expect(screen.getByText(en.dropzone.unsupportedFileType)).toBeDefined();
+        expect(screen.getByText("TXT files are not supported by this tool")).toBeDefined();
       });
       expect(onUrlImport).not.toHaveBeenCalled();
     });
@@ -3579,5 +3717,86 @@ describe("Dropzone", () => {
         vi.useRealTimers();
       }
     });
+  });
+});
+
+describe("per-file upload size limit (#5435)", () => {
+  function fileWithSize(name: string, size: number, type = "image/png"): File {
+    const file = new File(["x"], name, { type });
+    Object.defineProperty(file, "size", { value: size });
+    return file;
+  }
+
+  it("shows the limit under the formats line", () => {
+    render(<Dropzone maxFileSizeMb={25} />);
+
+    expect(screen.getByText("Up to 25 MB per file")).toBeDefined();
+  });
+
+  it("shows nothing when the instance is unlimited", () => {
+    render(<Dropzone maxFileSizeMb={0} />);
+
+    expect(screen.queryByText(/per file/)).toBeNull();
+  });
+
+  it("rejects an oversized drop before upload, naming the file and limit", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+    const zone = screen.getByLabelText("File drop zone");
+
+    fireEvent.drop(zone, {
+      dataTransfer: makeDataTransfer([fileWithSize("huge.png", 11 * 1024 * 1024)]),
+    });
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("huge.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("accepts a file exactly at the limit", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+    const zone = screen.getByLabelText("File drop zone");
+    const atLimit = fileWithSize("exact.png", 10 * 1024 * 1024);
+
+    fireEvent.drop(zone, { dataTransfer: makeDataTransfer([atLimit]) });
+
+    expect(onFiles).toHaveBeenCalledWith([atLimit]);
+    expect(screen.queryByText(/upload limit/)).toBeNull();
+  });
+
+  it("checks files from the picker too", () => {
+    const onFiles = vi.fn();
+    const getInput = spyFileInput();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Upload from computer" }));
+    const input = getInput();
+    if (!input) throw new Error("expected file input");
+    Object.defineProperty(input, "files", {
+      value: [fileWithSize("big.png", 12 * 1024 * 1024)],
+      configurable: true,
+    });
+    act(() => {
+      input.onchange?.({ target: input } as unknown as Event);
+    });
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("big.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("checks pasted files too", () => {
+    const onFiles = vi.fn();
+    render(<Dropzone onFiles={onFiles} maxFileSizeMb={10} />);
+
+    pasteViaFiles([fileWithSize("paste.png", 13 * 1024 * 1024)]);
+
+    expect(onFiles).not.toHaveBeenCalled();
+    expect(screen.getByText("paste.png is larger than the 10 MB upload limit.")).toBeDefined();
+  });
+
+  it("renders a sub-megabyte cap in KB instead of 0 MB", () => {
+    render(<Dropzone maxFileSizeMb={0.5} />);
+
+    expect(screen.getByText("Up to 512 KB per file")).toBeDefined();
   });
 });

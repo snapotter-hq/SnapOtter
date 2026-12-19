@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter'ı Docker ile üretime dağıtın. Donanım gereksinimleri, GPU kurulumu ve Nginx, Traefik ile Cloudflare için ters proxy yapılandırmaları."
-i18n_source_hash: b4fd8a101a4c
-i18n_provenance: machine
-i18n_output_hash: 25ebccde8481
+i18n_source_hash: 0cfd71abd7b2
+i18n_provenance: human
+i18n_output_hash: 813fc4780b12
 i18n_hash_version: 2
 ---
 
@@ -60,6 +60,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -166,6 +168,8 @@ services:
       - PDFCPU_PATH=${PDFCPU_PATH:-}
       - GS_PATH=${GS_PATH:-}
       - PANDOC_PATH=${PANDOC_PATH:-}
+      - TESSERACT_PATH=${TESSERACT_PATH:-}
+      - CAIRE_PATH=${CAIRE_PATH:-}
       - SNAPOTTER_FONT_FILE=${SNAPOTTER_FONT_FILE:-}
       - SNAPOTTER_FONT_FAMILY=${SNAPOTTER_FONT_FAMILY:-}
       - SNAPOTTER_HW_ACCEL=${SNAPOTTER_HW_ACCEL:-}  # nvenc|vaapi, needs your own ffmpeg build
@@ -261,6 +265,10 @@ cat ~/snapotter.creds
 
 Aynı değer, `DEFAULT_PASSWORD` olarak `/opt/snapotter_data/.env` içinde de bulunur. Bu değişken hesabı yalnızca ilk çalıştırmada oluşturur; dolayısıyla parolayı sonradan uygulamada değiştirdiyseniz dosya artık onunla eşleşmez.
 
+## Konteynerde Redis ile yönetilen PostgreSQL {#managed-postgres-embedded-redis}
+
+Bazı platformlar gömülü PostgreSQL'i barındıramaz: veri dizini yerel bir POSIX dosya sistemi gerektirir ve SMB veya NFS birimi başarısız olur ya da veriyi bozar. Azure Container Apps bunlardan biridir. Oralarda tek konteyneri `DATABASE_URL` yönetilen bir PostgreSQL'e işaret edecek şekilde ve `REDIS_URL` ayarlanmadan çalıştırın: konteyner yalnızca Redis'i ve uygulamayı başlatır, `initdb`'yi atlar ve `/data/postgres` dizinine hiç yazmaz.
+
 ## Donanım Gereksinimleri {#hardware-requirements}
 
 Bu sayılar, NVIDIA RTX 4070'li modern bir amd64 iş istasyonundan bir Raspberry Pi'ye kadar çeşitli sistemlerde yapılan kıyaslamalardan gelir: her sistemde araç kataloğunun tamamı çalıştırıldı ve gerçek alt sınırı bulmak için Docker kaynak sınırları taranarak denendi.
@@ -272,10 +280,12 @@ Bu katmanların küçük ucunda (bir Pi, eski bir dizüstü bilgisayar, 2 GB'lı
 | Katman | Kullanım Senaryosu | CPU | RAM | GPU | Depolama |
 |------|----------|-----|-----|-----|---------|
 | Minimum | AI olmayan araçlar (görüntü, dosyalar, hafif PDF) ile yerleşik Hızlı OCR ve yüz algılama; tek kullanıcı; küçük toplu işler | 2 çekirdek | 2 GB | Yok | ~7 GB |
-| Önerilen | Video, PDF ve CPU üzerinde standart AI paketleri dahil beş modalitenin tümü; toplu işler; birkaç kullanıcı | 4 çekirdek | 4 GB (HQ inpainting için 8 GB) | Yok | ~25 GB |
+| Önerilen | Video, PDF ve CPU üzerinde standart AI paketleri dahil beş modalitenin tümü; toplu işler; birkaç kullanıcı | 4 çekirdek | 4 GB (HQ inpainting için 8 GB) | Yok | ~27 GB |
 | Tam | GPU AI dahil her şey hızlı; büyük toplu işler; çok sayıda kullanıcı | 6-8 çekirdek | 8 GB | NVIDIA 8 GB+ VRAM (12 GB rahat) | ~35 GB |
 
 **Mimari: yalnızca 64 bit** (`linux/amd64` veya `linux/arm64`). SnapOtter; Intel/AMD sunucularda, Apple Silicon Mac'lerde ve **Raspberry Pi 4 ve 5** (4-8 GB) dahil 64 bit ARM kartlarda yerel olarak çalışır. 32 bit ARM'da (`armv7`/`armhf`) çalışmaz, bunun için imaj üretilmez; Pi Zero gibi bellek alt sınırının altında kalan 512 MB sınıfı kartlarda da çalışmaz (aşağıya bakın).
+
+2.4.0 sürümünden itibaren `linux/arm64` imajı, `linux/amd64` gibi Python 3.12 ile Ubuntu 24.04 üzerinde çalışır. arm64 üzerinde yapay zeka özellikleri kuruluysa, yükseltmeden sonra bunları **Settings → AI Features** bölümünden yeniden kurun. Bir özelliğin buna ihtiyacı olduğunda uygulama sizi uyarır.
 
 ### Minimum (görüntü, dosya ve hafif PDF araçları; AI yok) {#minimum-image-files-and-light-pdf-tools-no-ai}
 
@@ -328,17 +338,18 @@ Bazı araçlar birden fazla paylaşılan pakete bağlıdır. Örneğin Passport 
 
 İsteğe bağlı AI paketi depolaması ve CPU bellek alt sınırları (SnapOtter, işi Python sidecar'a göndermeden önce kullanılabilir belleği denetler ve paketin boş bellek alt sınırının altındaki çalıştırmaları hemen reddeder):
 
-| Paket | Disk Boyutu | CPU Bellek Alt Sınırı |
+| Paket | İndirme Boyutu | CPU Bellek Alt Sınırı |
 |---|---|---|
-| Yüz algılama | 200-300 MB | 2 GB ana makine RAM'i (~0,5 GB boş) |
-| Transkripsiyon | ~600 MB | 4 GB ana makine RAM'i (~2 GB boş) |
+| Yüz algılama | 30-60 MB | 2 GB ana makine RAM'i (~0,5 GB boş) |
+| Transkripsiyon | 800-900 MB | 4 GB ana makine RAM'i (~2 GB boş) |
 | Nesne silgisi + Renklendirme | 1-2 GB | 4 GB ana makine RAM'i (~2 GB boş) |
 | Doğru OCR (`balanced`/`best`) | ~208-234 MiB indirme / ~409-488 MiB kurulu | 4 GiB yapılandırılmış etkin bellek (`fast` 2 GB'ta çalışır) |
 | Arka plan kaldırma | 4-5 GB | 4 GB ana makine RAM'i (~2,5 GB boş) |
 | Büyütme + Yüz iyileştirme + Gürültü giderme | 5-6 GB | 4 GB ana makine RAM'i (~2,5 GB boş) |
 | Fotoğraf restorasyonu | 4-5 GB | 4 GB ana makine RAM'i (~3 GB boş) |
+| AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
 | Yüksek Kaliteli Inpainting (`inpaint-hq`) | 5-7 GB | 8 GB ana makine RAM'i (~6 GB boş) |
-| **Tüm paketler** | **~25 GB kurulu** | **4 GB (`inpaint-hq` ile 8 GB)** |
+| **Tüm paketler** | **~27 GB kurulu** | **4 GB (`inpaint-hq` ile 8 GB)** |
 
 Hızlı OCR, Tesseract aracılığıyla imaja yerleşiktir, yaklaşık 25 MiB ekler ve isteğe bağlı OCR paketini ya da onun 4 GiB bellek gereksinimini gerektirmez. Hızlı OCR `auto`, `en`, `de`, `es`, `fr`, `zh` ve `ja` dillerini destekler; Korece (`ko`) ve Arapçayı (`ar`) desteklemez. Her ikisi de `balanced` veya `best` kullanır, dolayısıyla doğru paketi gerektirir. Doğru paket resmi Linux amd64 ve arm64 konteynerlerinde bulunur ve ONNX Runtime'ı CPU üzerinde çalıştırır. NVIDIA ana makineleri de aynı CPU OCR çalışma zamanını kullanır, bu nedenle OCR, CUDA sürümüne ya da GPU mimarisine bağlı değildir. Doğru çalışma zamanı en az 4 GiB etkin bellek gerektirir: yapılandırılmış konteyner cgroup sınırı, o yoksa ana makine belleği. SnapOtter, imzalı uyumluluk alt sınırının altındaki sistemleri paketi indirmeden önce reddeder. Doğru paket kurulumu, libc ve Python ABI'sinin garanti edilemediği bare-metal/hazır arşivlerde de reddedilir. Bu desteklenmeyen ana makinelerde Korece ve Arapça OCR açık bir uyumsuzluk hatası döndürür ve sessizce Hızlı OCR'a geri dönmez. Korece için açıkça istenen bir Hızlı OCR isteği, iş kuyruğa alınmadan önce `FEATURE_INCOMPATIBLE` döndürür ve nedeni `fast-korean-unsupported` olarak bildirir.
 
@@ -423,6 +434,10 @@ Desteklenen her biçim, kullanılan çözücü ve mevcut kalite denetimleri hakk
 
 AI paketlerini yalnızca tek bir replika çalışırken değiştirin. Bir paketi kurmak, çevrimdışı içe aktarmak veya AI ortamını sıfırlamak, `/data/ai/venv` içindeki paylaşılan Python ortamını yeniden yazar. Kurulum kendi replikasındaki AI işlerini bekler ve bu işlemlerin her biri sonrasında o replikanın sidecar'ını yeniden başlatır, ancak hiçbiri diğer replikalardaki AI işlerini göremez. Onların sidecar'ları, dizin yeniden yazılırken torch ve ONNX Runtime'ı o dizinden yüklü tutar ve iş ortasında çökebilir. Dağıtımı tek replikaya düşürün (veya diğerlerini durdurun), değişikliği yapın, sonra tekrar ölçeklendirin.
 
+### İmaj yükseltmesinden sonra AI paketleri {#ai-bundles-after-an-image-upgrade}
+
+AI paketleri, konteynerin ilk başlatmada imajdan doldurduğu `/data/ai/venv` altındaki Python ortamında bulunur. Bir güncelleme imajın temel Python paketlerini değiştirdiğinde, `/opt/venv/.venv-version` damgası (yorumlayıcı sürümü ve `pip freeze` değerinin karması) birimdeki kopyayla artık eşleşmez. Sonraki başlatmada SnapOtter `/data/ai/venv` dizinini imajdan yeniden oluşturur ve `/data/ai/installed.json` dosyasını sıfırlar, bu yüzden kurulu paketler siz onları **Settings → AI Features** bölümünden yeniden kurana kadar çalışmaz. Paketler kuruluysa konteyner günlüğü `WARNING: Installed AI feature bundles were reset after base venv upgrade. They will be reinstalled automatically on startup.` satırını yazar; bu, o sürümlerde beklenen bir durumdur ve hata değildir. `/data/ai/models` altındaki modeller korunur ve buna yalnızca damgayı kaydıran bir güncelleme yol açar, bu nedenle çoğu yükseltme paketlerinizi yerinde bırakır.
+
 ## Birimler {#volumes}
 
 | Bağlama / Birim | Amaç | Gerekli mi? |
@@ -431,6 +446,8 @@ AI paketlerini yalnızca tek bir replika çalışırken değiştirin. Bir paketi
 | `/tmp/workspace` (uygulama) | Geçici işleme dosyaları ve iş çıktıları (otomatik temizlenir). `/data` altında saklanmaz, bu yüzden bu dizin bağlanmadıkça kapsayıcı değiştirildiğinde sonuçlar kaybolur | Önerilir |
 | `SnapOtter-pgdata` (postgres) | PostgreSQL veri dizini (kullanıcılar, ayarlar, işlem hatları, işler) | **Evet** - onsuz veri kaybı olur |
 | `SnapOtter-redisdata` (redis) | Dayanıklı iş kuyrukları için Redis yalnızca-ekleme dosyası | Önerilir |
+
+Tüm `/data` dizinini bağlamak yerine yapay zeka durumunu ayrı olarak kalıcı hale getiriyorsanız `/data/ai/venv` ve kardeş dizinlerini tek tek bağlamak yerine `/data/ai` dizinini bir bütün olarak bağlayın.
 
 ### `docker run` ile iş çıktısını korumak {#keeping-job-output}
 
@@ -764,6 +781,8 @@ SnapOtter, hataları yakalamaya ve özellikleri geliştirmeye yardımcı olmak i
 ### Analitiği devre dışı bırakma {#disabling-analytics}
 
 Çalışma zamanı devre dışı bırakma, tek tıklamalık bir yönetici anahtarıdır. Settings > System > Privacy bölümünü açın ve Anonymous Product Analytics seçeneğini kapatın. Tüm örnek için hemen durur, yeniden derleme gerekmez.
+
+Yeni bir örneği analitik zaten kapalı olarak başlatmak için, ilk açılıştan önce uygulama servisinde [`SNAPOTTER_ANALYTICS_DEFAULT=off`](/tr/guide/configuration#env-snapotter-analytics-default) ayarlayın. Bu yalnızca başlangıç değerini belirler, dolayısıyla bir yönetici analitiği daha sonra açabilir.
 
 Hiçbir zaman analitik yayınlayamayacak bir imaj için, depoyu klonlayıp yeniden derleyerek derleme zamanı kalıcı kapatmayı ayarlayın:
 

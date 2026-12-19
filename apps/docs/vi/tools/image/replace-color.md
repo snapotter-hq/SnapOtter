@@ -1,8 +1,9 @@
 ---
 description: "Thay thế một màu cụ thể trong ảnh bằng màu khác hoặc làm cho nó trong suốt."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 3d30cd8aed5b
+i18n_output_hash: 918838b627ee
+i18n_hash_version: 2
 ---
 
 # Replace & Invert Color {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Việc khớp màu sử dụng khoảng cách Euclidean trong không gian RGB, được điều chỉnh theo `tolerance * sqrt(3)`.
 - Việc hòa trộn khi thay thế tỷ lệ thuận với khoảng cách màu: các pixel gần màu nguồn hơn nhận nhiều màu đích hơn, tạo ra chuyển tiếp mượt mà.
-- Khi `makeTransparent` là `true`, đầu ra bị buộc thành PNG (hoặc WebP/AVIF) nếu định dạng đầu vào không hỗ trợ kênh alpha (ví dụ: JPEG).
+- Khi `makeTransparent` là `true` và định dạng đầu vào không hỗ trợ alpha đầy đủ (ví dụ: JPEG hoặc GIF), ảnh tĩnh được chuyển sang PNG và đầu vào động được chuyển sang WebP động để giữ nguyên cả kênh alpha 8-bit lẫn các khung hình động. Các định dạng vốn đã hỗ trợ alpha (PNG, WebP, AVIF và TIFF nhiều trang) giữ nguyên định dạng gốc.
 - Dung sai 0 chỉ khớp chính xác màu nguồn. Giá trị cao hơn (50+) sẽ khớp với dải màu tương tự rộng hơn.
 - Định dạng đầu ra khớp với định dạng đầu vào trừ khi cần độ trong suốt và định dạng đầu vào thiếu hỗ trợ alpha.

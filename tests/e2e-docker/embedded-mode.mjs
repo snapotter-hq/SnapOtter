@@ -4,13 +4,15 @@
 //
 // Unlike the Playwright e2e-docker specs (which talk to an already-running
 // container), these drive `docker run`/`stop` directly to exercise the container
-// lifecycle: bare-run boot, restart persistence, clean shutdown, the non-root and
-// partial-config fail-fast guards, the 1.x SQLite auto-detect upgrade, and a
-// read-only root with tmpfs on /run and /tmp.
+// lifecycle: bare-run boot, restart persistence, clean shutdown, the non-root
+// guard, the per-database external/in-container split, the 1.x SQLite auto-detect
+// upgrade, the Postgres major-version refusal, and a read-only root with tmpfs
+// on /run and /tmp.
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { apiProcessLookupCommand, readApiEntry } from "./api-entry.mjs";
 
 const IMAGE = process.env.SNAPOTTER_IMAGE || "snapotter:embed-wip";
 const RUN_ID =
@@ -173,7 +175,34 @@ async function waitExited(timeoutMs) {
 
 const countMatches = (haystack, re) => (haystack.match(re) || []).length;
 
+// Poll for a line in the container log. Used by the mixed-mode section, where
+// the process to wait for is the entrypoint, not the app.
+async function waitForLog(re, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (re.test(dockerLogs(NAME))) return true;
+    await sleep(2000);
+  }
+  return false;
+}
+
+const execOk = (args) =>
+  spawnSync("docker", ["exec", NAME, ...args], { encoding: "utf-8" }).status === 0;
+
+async function waitForExec(args, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (execOk(args)) return true;
+    await sleep(2000);
+  }
+  return false;
+}
+
 const SAMPLE_PNG = fileURLToPath(new URL("../fixtures/image/formats/sample.png", import.meta.url));
+const API_RUN_SCRIPT = fileURLToPath(
+  new URL("../../docker/s6/s6-rc.d/snapotter/run", import.meta.url),
+);
+const API_ENTRY = readApiEntry(API_RUN_SCRIPT);
 
 // Resizes the sample PNG and returns the size of the file the API hands back,
 // or 0. A 202 streams progress until the job's terminal frame, which carries
@@ -232,6 +261,38 @@ async function main() {
   readyMarkerPresent
     ? ok("wrote /run/s6/snapotter-ready after reaching healthy")
     : bad("missing /run/s6/snapotter-ready after healthy boot");
+  // The background readiness probe must be reaped, not left as a zombie. The
+  // snapotter run script backgrounds it and then execs the API over its shell,
+  // so without the subshell wrap the probe's parent becomes the API process,
+  // which reaps only children it spawned itself (#4575).
+  let zombieRows = [];
+  let cleanReads = 0;
+  let processTableRead = false;
+  for (let i = 0; i < 10; i++) {
+    const processTable = spawnSync("docker", ["exec", NAME, "ps", "-eo", "stat"], {
+      encoding: "utf-8",
+    });
+    processTableRead = processTable.status === 0;
+    zombieRows = processTableRead
+      ? processTable.stdout
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line.startsWith("Z"))
+      : [];
+    // Two consecutive clean reads, not one: the probe writes the ready file
+    // just before it exits, so a single read can catch it still running and
+    // miss the zombie it leaves a moment later.
+    cleanReads = processTableRead && zombieRows.length === 0 ? cleanReads + 1 : 0;
+    if (cleanReads >= 2) break;
+    await sleep(500);
+  }
+  if (!processTableRead) {
+    bad("could not read the container process table");
+  } else if (zombieRows.length === 0) {
+    ok("no zombie processes after healthy boot");
+  } else {
+    bad(`zombie processes after healthy boot: ${zombieRows.join(", ")}`);
+  }
   // A crash after a healthy boot must respawn the API rather than halting the container (#2267).
   const pidBeforeCrash = quiet([
     "exec",
@@ -291,19 +352,59 @@ async function main() {
     ? ok("non-root rejected with guidance")
     : bad("non-root not rejected");
 
-  // 5. Partial config fails fast.
-  console.log("\n[5] partial-config fail-fast");
-  combined([
-    "run",
-    "--rm",
+  // 5. One database external, the other in the container. This is the shape
+  //    Azure Container Apps needs (#1104, #730): DATABASE_URL points at managed
+  //    Postgres while Redis still runs here, because Postgres cannot use the
+  //    SMB volume that platform mounts. The reverse falls out of the same rule.
+  console.log("\n[5] mixed mode: one database external");
+  cleanup();
+  createVolume();
+  // An unreachable URL keeps the boot in the entrypoint's wait loop after it
+  // has already pruned the service tree, which is what this section inspects.
+  // No real Postgres is needed to prove Postgres is not started here.
+  runEmbeddedContainer([
     "-e",
-    "REDIS_URL=redis://x:6379",
-    "-e",
-    "SNAPOTTER_TELEMETRY=0",
-    IMAGE,
-  ]).includes("set BOTH DATABASE_URL and REDIS_URL")
-    ? ok("partial config rejected")
-    : bad("partial config not rejected");
+    "DATABASE_URL=postgres://snapotter:snapotter@127.0.0.1:59999/snapotter",
+  ]);
+  (await waitForLog(/In-container services: Redis\./, 60000))
+    ? ok("external Postgres reported, in-container Redis kept")
+    : bad(`mixed-mode banner missing:\n${dockerLogs(NAME).slice(-2000)}`);
+  !dockerLogs(NAME).includes("set BOTH DATABASE_URL and REDIS_URL")
+    ? ok("one URL no longer rejected")
+    : bad("partial config still rejected");
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/postgres"]) &&
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/postgres-ready"])
+    ? ok("in-container Postgres detached from the s6 tree")
+    : bad("in-container Postgres still in the s6 tree");
+  execOk(["test", "-e", "/etc/s6-overlay/s6-rc.d/redis"])
+    ? ok("in-container Redis still in the s6 tree")
+    : bad("in-container Redis missing from the s6 tree");
+  execOk(["test", "!", "-e", "/data/postgres"])
+    ? ok("no Postgres data directory was created")
+    : bad("initdb ran for an external Postgres");
+  // The banner prints before the AI venv bootstrap, which runs before this
+  // wait. Sampling the log once can land in that gap, so poll for the line.
+  (await waitForLog(/Waiting for Postgres\.\.\./, 120000))
+    ? ok("entrypoint waited on the operator's Postgres")
+    : bad("entrypoint skipped the external Postgres wait");
+  quiet(["exec", NAME, "cat", "/run/snapotter-embedded-services"]).trim() === "redis"
+    ? ok("the boot recorded which service runs here")
+    : bad("service record does not name redis");
+
+  // The reverse: external Redis, in-container Postgres. Nothing waits on the
+  // Redis URL, so Postgres has to come up from its own s6 gate.
+  replaceEmbeddedContainer(["-e", "REDIS_URL=redis://127.0.0.1:59999"]);
+  (await waitForExec(["pg_isready", "-h", "127.0.0.1", "-p", "5432", "-U", "snapotter"], 180000))
+    ? ok("in-container Postgres answers while Redis is external")
+    : bad(`in-container Postgres never answered:\n${dockerLogs(NAME).slice(-2000)}`);
+  execOk(["test", "!", "-e", "/etc/s6-overlay/s6-rc.d/redis"]) &&
+  execOk(["test", "!", "-e", "/data/redis"])
+    ? ok("in-container Redis detached and its directory absent")
+    : bad("in-container Redis still present");
+  quiet(["exec", NAME, "cat", "/run/snapotter-embedded-services"]).trim() === "postgres"
+    ? ok("the boot recorded the reverse split")
+    : bad("service record does not name postgres");
+  cleanup();
 
   // 6. 1.x SQLite auto-detect upgrade: a /data/snapotter.db present with no
   //    SQLITE_MIGRATE_PATH set is auto-imported on first boot. Seed all 10 tables
@@ -560,19 +661,40 @@ async function main() {
     ? ok("no password in the logs or on a command line")
     : bad("a per-install password reached the logs or a command line");
   // Nor in the database servers' environment, which any account with the
-  // server's UID can read in /proc. The app itself needs its URLs.
-  const serverEnvs = quiet([
+  // server's UID can read in /proc. Read the postmaster as the postgres user,
+  // the way step 12 does: root has no CAP_SYS_PTRACE, so a plain `docker exec`
+  // gets EACCES, prints nothing, and this check would pass without opening the
+  // file. Require PATH, so an empty read fails instead of proving absence.
+  // Redis is not read: it reuses its environ memory for its process title, so
+  // /proc/<pid>/environ comes back empty for every user. Step 12 covers both
+  // servers' allowlist, and the command-line scan above already shows no secret
+  // reaches redis-server's argv.
+  const pgPid9 = quiet([
     "exec",
     NAME,
     "sh",
     "-c",
-    'for d in /proc/[0-9]*; do c="$(cat "$d/comm" 2>/dev/null)"; case "$c" in postgres|redis-server) echo "== $c"; tr "\\0" "\\n" < "$d/environ";; esac; done',
-  ]);
-  serverEnvs.includes("== postgres") &&
-  serverEnvs.includes("== redis-server") &&
-  !/^(DATABASE_URL|DATABASE_MIGRATION_URL|REDIS_URL|REDISCLI_AUTH)=/m.test(serverEnvs)
-    ? ok("the database servers run without the connection URLs")
-    : bad("a database server's environment carries a connection URL");
+    "ps -eo pid=,comm=,args= | awk '$2 == \"postgres\" && /-D/ {print $1; exit}'",
+  ]).trim();
+  const postmasterEnv = pgPid9
+    ? quiet([
+        "exec",
+        "--user",
+        "postgres",
+        NAME,
+        "sh",
+        "-c",
+        `tr '\\0' '\\n' < /proc/${pgPid9}/environ`,
+      ])
+    : "";
+  postmasterEnv.includes("PATH=") &&
+  !/^(DATABASE_URL|DATABASE_MIGRATION_URL|REDIS_URL|REDISCLI_AUTH)=/m.test(postmasterEnv)
+    ? ok("the postmaster runs without the connection URLs")
+    : bad(
+        pgPid9
+          ? "the postmaster's environment is unreadable or carries a connection URL"
+          : "could not find the postmaster process",
+      );
   // docker exec starts without the entrypoint's exports, so this proves
   // snapotter-admin finds both databases on its own: Postgres for the user
   // lookup, Redis for the throttle key.
@@ -713,6 +835,195 @@ async function main() {
   } else {
     bad(`read-only container never became healthy:\n${dockerLogs(NAME).slice(-3000)}`);
   }
+  cleanup();
+
+  // 12. The embedded database servers must not inherit the app's environment.
+  //     Before the allowlist, the postmaster started with every app secret in
+  //     /proc/<pid>/environ, readable by any account with the postgres UID (the
+  //     image's 100 is a host account too). Start with canary secrets, one
+  //     direct and one through a *_FILE mount, then read the postmaster's
+  //     environ as the postgres user: no canary, and only PATH/LANG/TZ. The app
+  //     must still see all of them, or the test could pass by emptying
+  //     everything. Redis runs through the same helper but rewrites its environ
+  //     for its process title, so it gets the functional check instead.
+  console.log("\n[12] embedded servers do not inherit app secrets");
+  cleanup();
+  createVolume();
+  const OIDC_CANARY = "canary-oidc-secret";
+  const S3_CANARY = "canary-s3-secret";
+  const COOKIE_CANARY = "canary-cookie-secret-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  const CANARY_RE = /canary/i;
+  // Seed the *_FILE secret inside the container's volume rather than bind
+  // mounting a host file, so the test runs the same on Docker Desktop hosts.
+  docker([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    `printf %s '${S3_CANARY}' > /data/s3-secret`,
+  ]);
+  runEmbeddedContainer([
+    "-e",
+    `COOKIE_SECRET=${COOKIE_CANARY}`,
+    "-e",
+    `OIDC_CLIENT_SECRET=${OIDC_CANARY}`,
+    "-e",
+    "S3_SECRET_ACCESS_KEY_FILE=/data/s3-secret",
+    "-e",
+    "LANG=C.UTF-8",
+    "-e",
+    "TZ=UTC",
+  ]);
+  if (await waitHealthy(300000)) {
+    ok("container with canary secrets reached healthy");
+    const environAs = (user, pid) =>
+      quiet(["exec", "--user", user, NAME, "sh", "-c", `tr '\\0' '\\n' < /proc/${pid}/environ`]);
+    const envNames = (text) =>
+      text
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => line.slice(0, line.indexOf("=")))
+        .sort();
+    const pgPid = quiet([
+      "exec",
+      NAME,
+      "sh",
+      "-c",
+      "ps -eo pid=,comm=,args= | awk '$2 == \"postgres\" && /-D/ {print $1; exit}'",
+    ]).trim();
+    const rdPid = quiet([
+      "exec",
+      NAME,
+      "sh",
+      "-c",
+      "ps -eo pid=,comm=,args= | awk '$2 == \"redis-server\" {print $1; exit}'",
+    ]).trim();
+    const appPid = quiet(["exec", NAME, "sh", "-c", apiProcessLookupCommand(API_ENTRY)]).trim();
+    const pgEnv = pgPid ? environAs("postgres", pgPid) : "";
+    const appEnv = appPid ? environAs("snapotter", appPid) : "";
+    pgPid && rdPid && appPid
+      ? ok("found the postmaster, redis-server and app processes")
+      : bad(
+          `could not find every process (pg=${pgPid || "none"}, redis=${rdPid || "none"}, app=${appPid || "none"})`,
+        );
+    // The reader the issue is about: the postgres account itself.
+    !CANARY_RE.test(pgEnv)
+      ? ok("the postmaster's environment holds no app secret")
+      : bad(`the postmaster's environment leaks a canary:\n${pgEnv}`);
+    // Pin the allowlist. Anything added later has to update this line.
+    // Redis is not checked this way: it reuses its environ memory for its
+    // process title, so /proc/<pid>/environ reads back empty. The same helper
+    // runs it, and redis-cli PING below proves it still boots.
+    JSON.stringify(envNames(pgEnv)) === JSON.stringify(["LANG", "PATH", "TZ"])
+      ? ok("the postmaster's environment is exactly PATH, LANG and TZ")
+      : bad(`unexpected postmaster environment names: ${envNames(pgEnv).join(", ")}`);
+    // The app keeps the full environment, including the resolved *_FILE secret.
+    appEnv.includes(`COOKIE_SECRET=${COOKIE_CANARY}`) &&
+    appEnv.includes(`OIDC_CLIENT_SECRET=${OIDC_CANARY}`) &&
+    appEnv.includes(`S3_SECRET_ACCESS_KEY=${S3_CANARY}`)
+      ? ok("the app still sees every secret, the *_FILE one included")
+      : bad("the app lost a secret its own environment should carry");
+    // And both databases still serve the app.
+    spawnSync(
+      "docker",
+      [
+        "exec",
+        "-e",
+        "PGPASSWORD=snapotter_app",
+        NAME,
+        "psql",
+        "-h",
+        "127.0.0.1",
+        "-U",
+        "snapotter_app",
+        "-d",
+        "snapotter",
+        "-c",
+        "select 1",
+      ],
+      { encoding: "utf-8" },
+    ).status === 0
+      ? ok("Postgres answers a query under the allowlist")
+      : bad("Postgres stopped answering under the allowlist");
+    quiet(["exec", NAME, "redis-cli", "ping"]).trim() === "PONG"
+      ? ok("Redis answers PING under the allowlist")
+      : bad("Redis stopped answering under the allowlist");
+  } else {
+    bad(`canary container never became healthy:\n${dockerLogs(NAME).slice(-3000)}`);
+  }
+  cleanup();
+
+  // 13. A data dir from another Postgres major is refused, not upgraded in place
+  //     (#1133). postgres-bootstrap.sh's check_pg_version returns 1,
+  //     postgres-init fails, and S6_BEHAVIOUR_IF_STAGE2_FAILS=2 halts the
+  //     container with the manual upgrade guidance. The unit test only proves
+  //     the function's return value; this proves the s6 wiring and that the
+  //     refused boot leaves the old cluster untouched.
+  console.log("\n[13] a data dir from another Postgres major is refused");
+  cleanup();
+  createVolume();
+  docker([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    "mkdir -p /data/postgres && echo 16 > /data/postgres/PG_VERSION",
+  ]);
+  if (quiet(["inspect", NAME])) throw new Error(`Unique container name collision: ${NAME}`);
+  docker([
+    "run",
+    "-d",
+    "--name",
+    NAME,
+    "--label",
+    OWNER_LABEL,
+    "-v",
+    `${VOL}:/data`,
+    "-e",
+    "SNAPOTTER_TELEMETRY=0",
+    IMAGE,
+  ]);
+  if (!containerIsOwned()) {
+    throw new Error(`Created container failed ownership validation: ${NAME}`);
+  }
+  // The guard fires before initdb, so this halt is fast: only a few services start.
+  (await waitExited(120000))
+    ? ok("container halted instead of running 17 against a 16 data dir")
+    : bad("container still running against an incompatible data dir");
+  Number(quiet(["inspect", "--format", "{{.State.ExitCode}}", NAME]).trim()) !== 0
+    ? ok("exited non-zero, so restart policies see a failure")
+    : bad("exited 0; a refused upgrade would look like a clean stop");
+  const majorLogs = dockerLogs(NAME);
+  majorLogs.includes("/data/postgres was created by PostgreSQL 16") &&
+  majorLogs.includes("this image ships PostgreSQL 17")
+    ? ok("logs name the data dir and both majors")
+    : bad("missing the major-version mismatch guidance in the logs");
+  majorLogs.includes("Major-version upgrades are a manual procedure")
+    ? ok("logs point at the manual upgrade procedure")
+    : bad("no manual-upgrade guidance in the logs");
+  // Refusing is only safe if it changed nothing: no initdb into the old dir and
+  // no 17 server started. The volume is read back from a throwaway container.
+  const seeded = quiet([
+    "run",
+    "--rm",
+    "-v",
+    `${VOL}:/data`,
+    "alpine:3.20",
+    "sh",
+    "-c",
+    "cat /data/postgres/PG_VERSION; test -e /data/postgres/postmaster.pid && echo pid-present || echo pid-absent",
+  ])
+    .trim()
+    .split("\n");
+  seeded[0] === "16" && seeded[1] === "pid-absent"
+    ? ok("left the 16 cluster untouched (version 16, no postmaster.pid)")
+    : bad(`the refused boot modified the data dir: ${seeded.join(", ")}`);
   cleanup();
 
   console.log(`\n${failures === 0 ? "ALL PASSED" : `${failures} FAILED`}`);

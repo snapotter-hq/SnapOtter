@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { OPEN_HELP_EVENT } from "@/hooks/use-keyboard-shortcuts";
 import { useMobile } from "@/hooks/use-mobile";
 import { trackFeedbackPromptDismissed, trackFeedbackPromptShown } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
@@ -9,6 +10,7 @@ import { HelpDialog } from "../help/help-dialog";
 import { SettingsDialog } from "../settings/settings-dialog";
 import { AiInstallIndicator } from "./ai-install-indicator";
 import { MobileBottomNav } from "./mobile-bottom-nav";
+import { SignInDialog } from "./sign-in-dialog";
 import { TopNav } from "./top-nav.js";
 import { UpdateNotice } from "./update-notice";
 
@@ -35,9 +37,22 @@ export function AppLayout({ children, breadcrumb, navVariant }: AppLayoutProps) 
   // renders normally instead of showing the disabled message. fetch() is a
   // no-op once loaded, so this is cheap on subsequent navigations.
   const fetchSettings = useSettingsStore((s) => s.fetch);
+  const loadHideSponsor = useSettingsStore((s) => s.loadHideSponsor);
   useEffect(() => {
     fetchSettings();
-  }, [fetchSettings]);
+    void loadHideSponsor();
+  }, [fetchSettings, loadHideSponsor]);
+
+  // The global "?" shortcut asks for the Help dialog. Claiming the event tells
+  // the shortcut handler the key was used, so it stops there.
+  useEffect(() => {
+    const openHelp = (e: Event) => {
+      e.preventDefault();
+      setHelpOpen(true);
+    };
+    window.addEventListener(OPEN_HELP_EVENT, openHelp);
+    return () => window.removeEventListener(OPEN_HELP_EVENT, openHelp);
+  }, []);
 
   return (
     // h-dvh (dynamic viewport height), not h-screen/100vh: on mobile browsers
@@ -86,6 +101,9 @@ export function AppLayout({ children, breadcrumb, navVariant }: AppLayoutProps) 
 
       {/* Mobile bottom nav */}
       {isMobile && <MobileBottomNav onSettingsClick={() => setSettingsOpen(true)} />}
+
+      {/* In-place sign-in for optional-auth instances (#132) */}
+      <SignInDialog />
 
       {/* Settings dialog */}
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />

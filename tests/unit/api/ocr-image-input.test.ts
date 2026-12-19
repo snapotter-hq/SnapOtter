@@ -31,4 +31,28 @@ describe("prepareOcrIngressImage", () => {
       maxPixels: 40_000_000,
     });
   });
+
+  it("passes a configured pixel limit through", async () => {
+    await prepareOcrIngressImage(Buffer.from("raw"), "scan.png", "/tmp/ocr-ingress", {
+      maxPixels: 12_000_000,
+    });
+
+    expect(mocks.prepare).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      "scan.png",
+      expect.objectContaining({ maxPixels: 12_000_000 }),
+    );
+  });
+
+  it("treats maxPixels=0 as no OCR-specific limit", async () => {
+    await prepareOcrIngressImage(Buffer.from("raw"), "scan.png", "/tmp/ocr-ingress", {
+      maxPixels: 0,
+    });
+
+    expect(mocks.prepare).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      "scan.png",
+      expect.objectContaining({ maxPixels: undefined }),
+    );
+  });
 });

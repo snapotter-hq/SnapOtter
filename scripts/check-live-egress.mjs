@@ -21,12 +21,20 @@
  * into a green run.
  *
  * It is a static scan of tag sources, nothing more. srcset, CSS url(), meta
- * refresh and anything a script fetches at runtime are outside it, and so is
- * every edge feature that loads from the zone's own origin under /cdn-cgi/
- * (Rocket Loader, Zaraz, Email Obfuscation). Those need a different check.
+ * refresh and anything a script fetches at runtime are outside it.
+ *
+ * Cloudflare's remaining edge features load from the zone's own origin under
+ * /cdn-cgi/ rather than another origin (Zaraz, Rocket Loader, Email
+ * Obfuscation, Bot Fight Mode's challenge JS), so an origin-only check would
+ * wave them through. `sources()` keeps each source's pathname, and `auditPage`
+ * fails when a same-origin tag under /cdn-cgi/ is present unless that path is
+ * on the explicit `--allow-edge` list. Email Obfuscation is why the list starts
+ * empty: the zone serves email-decode.min.js today, and that is a client script
+ * the landing never shipped (#1017).
  *
  * Usage:
  *   node scripts/check-live-egress.mjs <url> [<url>...] [--allow <origin>]...
+ *     [--allow-edge </cdn-cgi/path>]...
  */
 
 import { realpathSync } from "node:fs";
@@ -89,6 +97,13 @@ const TAG_SOURCES = {
 
 const TAG_PATTERN = /<(script|link|iframe|img|source|video|audio|embed)\b([^>]*)>/gi;
 
+/**
+ * Cloudflare serves its edge-injected client scripts from the zone's own
+ * origin under this prefix. They are same-origin, so an origin check cannot
+ * see them; the pathname is the only signal.
+ */
+const EDGE_PATH_PREFIX = "/cdn-cgi/";
+
 function attribute(attrs, name) {
   const match = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(
     attrs,
@@ -106,19 +121,19 @@ function linkFetches(attrs) {
     .some((token) => FETCHING_LINK_RELS.has(token));
 }
 
-/** The origin a source attribute resolves to, or null when nothing is fetched. */
-function originOf(value, pageUrl) {
+/** The origin and pathname a source attribute resolves to, or null when nothing is fetched. */
+function resolveSource(value, pageUrl) {
   const trimmed = value.trim();
   if (/^(data|blob|about|javascript):/i.test(trimmed)) return null;
   try {
-    const { origin } = new URL(trimmed, pageUrl);
-    return origin === "null" ? null : origin;
+    const { origin, pathname } = new URL(trimmed, pageUrl);
+    return origin === "null" ? null : { origin, pathname };
   } catch {
     return null;
   }
 }
 
-/** Every (tag, origin) pair the HTML's tags make the browser fetch. */
+/** Every (tag, origin, pathname) triple the HTML's tags make the browser fetch. */
 function sources(html, pageUrl) {
   const found = [];
   for (const [, tagName, attrs] of html.matchAll(TAG_PATTERN)) {
@@ -126,8 +141,8 @@ function sources(html, pageUrl) {
     if (tag === "link" && !linkFetches(attrs)) continue;
     const value = attribute(attrs, TAG_SOURCES[tag]);
     if (value === null) continue;
-    const origin = originOf(value, pageUrl);
-    if (origin !== null) found.push({ tag, origin });
+    const resolved = resolveSource(value, pageUrl);
+    if (resolved !== null) found.push({ tag, ...resolved });
   }
   return found;
 }
@@ -156,15 +171,41 @@ export function externalOrigins(html, pageUrl, allow) {
   );
 }
 
+function byPath(entries) {
+  const grouped = new Map();
+  for (const { tag, pathname } of entries) {
+    if (!grouped.has(pathname)) grouped.set(pathname, new Set());
+    grouped.get(pathname).add(tag);
+  }
+  return [...grouped.keys()].sort().map((path) => ({ path, tags: [...grouped.get(path)].sort() }));
+}
+
+/**
+ * Every same-origin source the edge injected under /cdn-cgi/, with the tags
+ * that reach it. `allowEdge` holds path prefixes the site owner has accepted;
+ * an empty list (the default) reports all of them.
+ */
+export function edgeInjections(html, pageUrl, allowEdge = []) {
+  const own = new URL(pageUrl).origin;
+  return byPath(
+    sources(html, pageUrl).filter(
+      ({ origin, pathname }) =>
+        origin === own &&
+        pathname.startsWith(EDGE_PATH_PREFIX) &&
+        !allowEdge.some((prefix) => pathname.startsWith(prefix)),
+    ),
+  );
+}
+
 function unauditable(url, problem, status) {
-  return { url, ok: false, disallowed: [], problem, status };
+  return { url, ok: false, disallowed: [], edge: [], problem, status };
 }
 
 /**
  * Fetch one page as a browser would and audit what it loads. `problem` is set
  * when the page could not be vouched for at all; that is a failure, not a pass.
  */
-export async function auditPage(url, { allow, fetchImpl = fetch }) {
+export async function auditPage(url, { allow, allowEdge = [], fetchImpl = fetch }) {
   const response = await fetchImpl(url, {
     headers: BROWSER_HEADERS,
     redirect: "follow",
@@ -209,7 +250,8 @@ export async function auditPage(url, { allow, fetchImpl = fetch }) {
   }
 
   const disallowed = externalOrigins(html, landed, allow);
-  return { url, ok: disallowed.length === 0, disallowed };
+  const edge = edgeInjections(html, landed, allowEdge);
+  return { url, ok: disallowed.length === 0 && edge.length === 0, disallowed, edge };
 }
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -222,11 +264,14 @@ function describeFailure(error) {
 }
 
 /** Retry only what a retry can fix: a dropped connection, a timeout or a 5xx. */
-export async function auditWithRetry(url, { allow, fetchImpl = fetch, sleep = wait }) {
+export async function auditWithRetry(
+  url,
+  { allow, allowEdge = [], fetchImpl = fetch, sleep = wait },
+) {
   for (let attempt = 1; ; attempt++) {
     let result;
     try {
-      result = await auditPage(url, { allow, fetchImpl });
+      result = await auditPage(url, { allow, allowEdge, fetchImpl });
     } catch (error) {
       result = unauditable(url, `fetch failed: ${describeFailure(error)}`);
     }
@@ -248,12 +293,21 @@ function parseUrl(value, hint) {
 function parseArgs(argv) {
   const urls = [];
   const allow = [];
+  const allowEdge = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--allow") {
       const value = argv[++i] ?? "";
       const hint = `--allow needs an origin like https://e.snapotter.com, got "${value}"`;
       allow.push(parseUrl(value, hint).origin);
+    } else if (arg === "--allow-edge") {
+      const value = argv[++i] ?? "";
+      if (!value.startsWith(EDGE_PATH_PREFIX)) {
+        throw new Error(
+          `--allow-edge needs a path under ${EDGE_PATH_PREFIX}, like /cdn-cgi/challenge-platform/, got "${value}"`,
+        );
+      }
+      allowEdge.push(value);
     } else if (arg.startsWith("-")) {
       throw new Error(`Unknown option: ${arg}`);
     } else {
@@ -261,31 +315,43 @@ function parseArgs(argv) {
     }
   }
   if (urls.length === 0) {
-    throw new Error("Usage: check-live-egress.mjs <url> [<url>...] [--allow <origin>]...");
+    throw new Error(
+      "Usage: check-live-egress.mjs <url> [<url>...] [--allow <origin>]... [--allow-edge </cdn-cgi/path>]...",
+    );
   }
-  return { urls, allow };
+  return { urls, allow, allowEdge };
 }
 
 function report(result) {
   if (result.ok) {
-    console.log(`ok    ${result.url}: no third-party origins`);
+    console.log(`ok    ${result.url}: no third-party origins or edge-injected resources`);
     return;
   }
   if (result.problem) {
     console.log(`FAIL  ${result.url}: could not audit (${result.problem})`);
     return;
   }
-  const origins = result.disallowed
-    .map(({ origin, tags }) => `${origin} via <${tags.join(">, <")}>`)
-    .join("; ");
+  const failures = [];
+  if (result.disallowed.length > 0) {
+    const origins = result.disallowed
+      .map(({ origin, tags }) => `${origin} via <${tags.join(">, <")}>`)
+      .join("; ");
+    failures.push(`loads from ${origins}`);
+  }
+  if (result.edge.length > 0) {
+    const paths = result.edge
+      .map(({ path, tags }) => `${path} via <${tags.join(">, <")}>`)
+      .join("; ");
+    failures.push(`loads edge-injected same-origin /cdn-cgi/ resources: ${paths}`);
+  }
   console.log(
-    `FAIL  ${result.url}: loads from ${origins}. Only the page's own host and allowlisted origins may be reached. A Cloudflare zone feature injecting at the edge is the usual cause (#793): turn it off in the dashboard, or allowlist it in the deploy workflow if it was a deliberate choice.`,
+    `FAIL  ${result.url}: ${failures.join("; ")}. Only the page's own host, allowlisted origins and allowlisted /cdn-cgi/ paths may be reached. A Cloudflare zone feature injecting at the edge is the usual cause (#793, #1017): turn it off in the dashboard, or allowlist it in the deploy workflow if it was a deliberate choice.`,
   );
 }
 
 async function main() {
-  const { urls, allow } = parseArgs(process.argv.slice(2));
-  const results = await Promise.all(urls.map((url) => auditWithRetry(url, { allow })));
+  const { urls, allow, allowEdge } = parseArgs(process.argv.slice(2));
+  const results = await Promise.all(urls.map((url) => auditWithRetry(url, { allow, allowEdge })));
   for (const result of results) report(result);
   if (results.some((result) => !result.ok)) process.exitCode = 1;
 }

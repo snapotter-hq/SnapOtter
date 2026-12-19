@@ -1,8 +1,9 @@
 ---
 description: "गोपनीयता और GDPR-अनुरूप गुमनामीकरण के लिए AI चेहरा पहचान से छवियों में चेहरों को स्वतः पहचानें और धुंधला करें।"
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 34ba52083c4a
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: b9dac9fb9f71
+i18n_hash_version: 2
 ---
 
 # चेहरे और संवेदनशील जानकारी ब्लर करें {#face-pii-blur}
@@ -15,7 +16,7 @@ AI-संचालित चेहरा पहचान (MediaPipe) का उ�
 
 **Processing:** असिंक्रोनस (202 लौटाता है, स्थिति के लिए SSE के ज़रिए `/api/v1/jobs/{jobId}/progress` पोल करें)
 
-**Model bundle:** `face-detection` (200-300 MB)
+**Model bundle:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ data: {"phase":"processing","stage":"Detecting faces...","percent":40}
 
 ## Notes {#notes}
 
-- इसके लिए `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (200-300 MB)।
+- इसके लिए `face-detection` मॉडल बंडल का इंस्टॉल होना आवश्यक है (30-60 MB)।
 - आउटपुट प्रारूप स्वचालित रूप से इनपुट प्रारूप से मेल खाता है।
 - `faces` सरणी में प्रत्येक पहचाने गए चेहरे के लिए बाउंडिंग बॉक्स निर्देशांक (x, y, width, height) होते हैं।
 - आंशिक रूप से ढके चेहरों सहित अधिक चेहरे पहचानने के लिए `sensitivity` बढ़ाएँ (1.0 के करीब)।

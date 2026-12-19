@@ -1,8 +1,9 @@
 ---
 description: "将图片中的某个特定颜色替换为另一种颜色，或将其变为透明。"
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: e0faf0cb736f
+i18n_output_hash: 115354b8a4a9
+i18n_hash_version: 2
 ---
 
 # 替换与反转颜色 {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - 颜色匹配使用 RGB 空间中的欧氏距离，并按 `tolerance * sqrt(3)` 缩放。
 - 替换混合与颜色距离成正比：越接近源颜色的像素会获得越多的目标颜色，从而形成平滑过渡。
-- 当 `makeTransparent` 为 `true` 时，如果输入格式不支持 alpha 通道（例如 JPEG），输出会被强制为 PNG（或 WebP/AVIF）。
+- 当 `makeTransparent` 为 `true` 且输入格式不支持完整 alpha 通道（例如 JPEG 或 GIF）时，静态图像会转换为 PNG，动态输入会转换为动态 WebP，以同时保留 8 位 alpha 通道和动画帧。本身已支持 alpha 的格式（PNG、WebP、AVIF 以及多页 TIFF）会保持原有格式。
 - 容差为 0 时仅匹配完全一致的源颜色。较高的值（50 以上）会匹配更广范围的相似色调。
 - 输出格式与输入格式一致，除非需要透明度而输入格式不支持 alpha。

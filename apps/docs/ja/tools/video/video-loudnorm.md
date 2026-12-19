@@ -1,13 +1,13 @@
 ---
-description: "動画の音声音量を放送規格に正規化します。"
-i18n_source_hash: c7a53b5faf1b
+description: "動画の音声音量を -16 LUFS のストリーミング目標に正規化します。"
+i18n_source_hash: 29e0d52b3f79
 i18n_provenance: human
-i18n_output_hash: 38db801bdebb
+i18n_output_hash: 2a031f1dd716
 ---
 
 # 動画音声ノーマライズ {#normalize-audio}
 
-動画の音声音量を EBU R128 放送ラウドネス規格に正規化します。
+動画の音声音量を -16 LUFS に正規化します。これはストリーミングとポッドキャスト向けの目標で、EBU R128 のラウドネス測定を用います。
 
 ## API Endpoint {#api-endpoint}
 
@@ -17,7 +17,7 @@ i18n_output_hash: 38db801bdebb
 
 ## Parameters {#parameters}
 
-このツールにパラメータはありません。音声トラックに EBU R128 ラウドネス正規化を適用します。
+このツールにパラメータはありません。音声トラックに -16 LUFS の EBU R128 ラウドネス正規化を適用します。
 
 ## Example Request {#example-request}
 
@@ -40,6 +40,6 @@ curl -X POST http://localhost:1349/api/v1/tools/video/video-loudnorm \
 
 ## Notes {#notes}
 
-- FFmpeg の `loudnorm` フィルターを使用し、-16 LUFS の統合ラウドネス、-1.5 dBTP のトゥルーピーク、11 LU のラウドネスレンジ（EBU R128 放送規格）を目標とします。
+- FFmpeg の `loudnorm` フィルターを使用し、-16 LUFS の統合ラウドネス、-1.5 dBTP のトゥルーピーク、11 LU のラウドネスレンジを目標とします。EBU R128 はラウドネスの測定方法で、-16 LUFS はストリーミングとポッドキャスト向けの目標です。
 - ソース音声のサンプルレートは出力で保持されます。
 - 動画に音声トラックがない場合、リクエストは 400 エラーを返します。

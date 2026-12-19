@@ -1,8 +1,9 @@
 ---
 description: "Ersätt en specifik färg i en bild med en annan färg eller gör den transparent."
-i18n_source_hash: df55ac451ecb
+i18n_source_hash: 9a3ca99787ef
 i18n_provenance: human
-i18n_output_hash: 05ea817de7e7
+i18n_output_hash: 76f2e9f2cd93
+i18n_hash_version: 2
 ---
 
 # Ersätt och invertera färg {#replace-invert-color}
@@ -57,6 +58,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/replace-color \
 
 - Färgmatchning använder euklidiskt avstånd i RGB-rymden, skalat med `tolerance * sqrt(3)`.
 - Ersättningsövergången är proportionell mot färgavståndet: pixlar närmare källfärgen får mer av målfärgen, vilket skapar mjuka övergångar.
-- När `makeTransparent` är `true` tvingas utdata till PNG (eller WebP/AVIF) om indataformatet inte stöder alfakanaler (t.ex. JPEG).
+- När `makeTransparent` är `true` och indataformatet inte stöder full alfa (t.ex. JPEG eller GIF) konverteras stillbilder till PNG och animerade indata till animerad WebP så att både 8-bitars alfa och animationsrutor bevaras. Format som redan stöder alfa (PNG, WebP, AVIF och flersidig TIFF) behåller sitt ursprungliga format.
 - En tolerans på 0 matchar endast den exakta källfärgen. Högre värden (50+) matchar ett bredare intervall av liknande nyanser.
 - Utdataformatet matchar indataformatet om inte transparens behövs och indataformatet saknar stöd för alfa.

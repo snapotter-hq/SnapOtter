@@ -4,7 +4,7 @@ set -euo pipefail
 # ──────────────────────────────────────────────────────────────────────────────
 # verify-bundle.sh -- Verify an AI bundle tarball inside the Docker container
 #
-# Usage: verify-bundle.sh <bundleId> <arch>
+# Usage: verify-bundle.sh <bundleId> <arch> [revision]
 #
 #   bundleId  - Any bundle id in /app/docker/feature-manifest.json; the script
 #               reads the list from there and prints it on a bad id. Not ocr:
@@ -12,11 +12,16 @@ set -euo pipefail
 #               gets the import check here; its functional check lives in
 #               verify-model-bundle-runtime.sh.
 #   arch      - Architecture variant: amd64-gpu or arm64-cpu
+#   revision  - optional published revision (default 1). Revision 1 reads the
+#               unsuffixed name, N >= 2 reads -rN. See docker/BUNDLES.md.
 #
 # Expects:
-#   /bundles/<bundleId>-<arch>.tar.gz       (read-only mount)
-#   /bundles/<bundleId>-<arch>.tar.gz.sha256
+#   /bundles/<archive name>.tar.gz       (read-only mount; name from
+#   /bundles/<archive name>.tar.gz.sha256  docker/bundle-archive-name.sh)
 #   /fixtures/                              (test fixtures, read-only mount)
+#
+# Sources docker/bundle-archive-name.sh, so mount the whole docker/ directory,
+# not just this script.
 #
 # Runs with --entrypoint bash (no entrypoint bootstrap), so uses /opt/venv
 # directly rather than /data/ai/venv.
@@ -24,11 +29,17 @@ set -euo pipefail
 # Exit codes: 0=pass, 1=integrity, 2=import, 3=smoke
 # ──────────────────────────────────────────────────────────────────────────────
 
-BUNDLE_ID="${1:?Usage: verify-bundle.sh <bundleId> <arch>}"
-ARCH="${2:?Usage: verify-bundle.sh <bundleId> <arch>}"
+BUNDLE_ID="${1:?Usage: verify-bundle.sh <bundleId> <arch> [revision]}"
+ARCH="${2:?Usage: verify-bundle.sh <bundleId> <arch> [revision]}"
+REVISION="${3:-1}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
-ARCHIVE="/bundles/${BUNDLE_ID}-${ARCH}.tar.gz"
-SHA_FILE="/bundles/${BUNDLE_ID}-${ARCH}.tar.gz.sha256"
+# shellcheck source=docker/bundle-archive-name.sh
+source "${SCRIPT_DIR}/bundle-archive-name.sh"
+ARCHIVE_NAME="$(bundle_archive_name "${BUNDLE_ID}" "${ARCH}" "${REVISION}")" || exit 2
+
+ARCHIVE="/bundles/${ARCHIVE_NAME}"
+SHA_FILE="${ARCHIVE}.sha256"
 STAGING="/tmp/verify-staging"
 
 VENV="/opt/venv"
@@ -183,6 +194,9 @@ case "${BUNDLE_ID}" in
     # upscale-enhance script imports it and gpu.py degrades cleanly without it.
     check_imports "torch realesrgan"
     ;;
+  blip-image-captioning)
+    check_imports "torch transformers"
+    ;;
   inpaint-hq)
     check_imports "diffusers torch transformers"
     ;;
@@ -226,12 +240,22 @@ if magic[:4] != b'\\x89PNG':
 }
 
 smoke_face_detection() {
-  local input="/fixtures/image/valid/sample-photo.jpg"
+  local input="/fixtures/image/valid/multi-face.webp"
   [[ -f "$input" ]] || fail "Fixture missing: $input" 3
-  local output="/tmp/verify-smoke-faces.png"
-  timeout 300 "${PYTHON}" "${AI_SCRIPTS}/detect_faces.py" "${input}" "${output}" 2>/dev/null || true
+  local output="/tmp/verify-smoke-faces.png" result
+  result="$(timeout 300 "${PYTHON}" "${AI_SCRIPTS}/detect_faces.py" "${input}" "${output}" 2>/dev/null)" || result=""
   [[ -f "${output}" ]] || fail "detect_faces output missing" 3
-  pass "detect_faces produced output"
+  # An output file alone proves only that the script saved something. Read the
+  # JSON face count so a bundle whose model loads but detects nothing fails.
+  echo "${result}" | run_python -c "
+import json, sys
+data = json.load(sys.stdin)
+if not data.get('success') or data.get('facesDetected', 0) < 1:
+    print(f'detect_faces found no face: {data}', file=sys.stderr)
+    sys.exit(1)
+print(f'  detect_faces: facesDetected={data[\"facesDetected\"]}')
+" || fail "detect_faces smoke test assertion failed" 3
+  pass "detect_faces found a face and produced output"
 }
 
 smoke_object_eraser_colorize() {

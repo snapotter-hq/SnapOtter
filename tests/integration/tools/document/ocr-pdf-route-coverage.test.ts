@@ -1,11 +1,15 @@
 /**
  * Focused sidecar-free integration coverage for OCR PDF route branches.
  *
- * The standard ocr-pdf integration file documents the local 501 bundle gate.
+ * The standard ocr-pdf integration file documents the local 409 bundle gate.
  * These tests force the gate open and mock enqueueing so route validation and
  * async job submission are exercised without running PDF OCR.
  */
 
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { qpdfAvailable, qpdfMerge } from "@snapotter/doc-engine";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db, schema } from "../../../../apps/api/src/db/index.js";
@@ -56,15 +60,33 @@ const PNG = readFixture(fixtures.image.base.png200);
 let testApp: TestApp;
 let app: TestApp["app"];
 let adminToken: string;
+let bigPdfDir: string | undefined;
+let bigPdfBuffer: Buffer | undefined;
 
 beforeAll(async () => {
   testApp = await buildTestApp();
   app = testApp.app;
   adminToken = await loginAsAdmin(app);
-});
+
+  // The 3-page fixture is too short to reach the 50-page OCR cap, so double it
+  // with qpdf (3 -> 6 -> 12 -> 24 -> 48 -> 96) when qpdf is installed.
+  if (qpdfAvailable()) {
+    bigPdfDir = mkdtempSync(join(tmpdir(), "ocr-pdf-route-"));
+    let current = fixtures.document.pdf3;
+    for (let step = 0; step < 5; step++) {
+      const next = join(bigPdfDir, `big-step${step}.pdf`);
+      await qpdfMerge([current, current], next);
+      current = next;
+    }
+    bigPdfBuffer = readFileSync(current);
+  }
+}, 60_000);
 
 afterAll(async () => {
   await testApp.cleanup();
+  if (bigPdfDir) {
+    rmSync(bigPdfDir, { recursive: true, force: true });
+  }
 });
 
 beforeEach(() => {
@@ -197,6 +219,65 @@ describe("ocr-pdf route coverage", () => {
     expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
   });
 
+  it("still accepts a valid page range inside the cap", async () => {
+    const res = await postOcrPdf([
+      {
+        name: "file",
+        filename: "scan.pdf",
+        contentType: "application/pdf",
+        content: PDF,
+      },
+      { name: "settings", content: JSON.stringify({ quality: "fast", pages: "1-3" }) },
+    ]);
+
+    expect(res.statusCode).toBe(202);
+    expect(mocks.enqueueToolJob).toHaveBeenCalledTimes(1);
+  });
+
+  describe.skipIf(!qpdfAvailable())("page selection over the OCR cap", () => {
+    function bigPdfParts(pages: string) {
+      if (!bigPdfBuffer) throw new Error("large PDF fixture was not generated");
+      return [
+        {
+          name: "file",
+          filename: "big.pdf",
+          contentType: "application/pdf",
+          content: bigPdfBuffer,
+        },
+        { name: "settings", content: JSON.stringify({ quality: "fast", pages }) },
+      ];
+    }
+
+    it("rejects 51 selected pages with 400 before a job is created", async () => {
+      const res = await postOcrPdf(bigPdfParts("1-51"));
+
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body)).toMatchObject({
+        error: "Too many pages for OCR (max 50), selection has 51",
+        code: "TOO_MANY_PAGES",
+      });
+      expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+    });
+
+    it("rejects an all-pages selection over the cap", async () => {
+      const res = await postOcrPdf(bigPdfParts("all"));
+
+      expect(res.statusCode).toBe(400);
+      expect(JSON.parse(res.body)).toMatchObject({
+        error: "Too many pages for OCR (max 50), selection has 96",
+        code: "TOO_MANY_PAGES",
+      });
+      expect(mocks.enqueueToolJob).not.toHaveBeenCalled();
+    });
+
+    it("accepts a 50-page selection", async () => {
+      const res = await postOcrPdf(bigPdfParts("1-50"));
+
+      expect(res.statusCode).toBe(202);
+      expect(mocks.enqueueToolJob).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("enqueues valid OCR PDF requests with sanitized settings", async () => {
     const clientJobId = "11111111-1111-4111-8111-111111111111";
     const res = await postOcrPdf([
@@ -222,7 +303,7 @@ describe("ocr-pdf route coverage", () => {
         toolId: "ocr-pdf",
         pool: "ai",
         filename: "scan.pdf",
-        settings: { quality: "fast", language: "en", pages: "1-2" },
+        settings: { quality: "fast", language: "en", pages: "1-2", outputFormat: "text" },
         clientJobId,
         fileId: "file_123",
         kind: "ai-tool",
@@ -278,7 +359,7 @@ describe("ocr-pdf route coverage", () => {
     expect(res.statusCode).toBe(202);
     expect(mocks.enqueueToolJob).toHaveBeenCalledWith(
       expect.objectContaining({
-        settings: { quality: "balanced", language: "en", pages: "1" },
+        settings: { quality: "balanced", language: "en", pages: "1", outputFormat: "text" },
       }),
     );
   });
@@ -302,7 +383,7 @@ describe("ocr-pdf route coverage", () => {
       { name: "settings", content: JSON.stringify({ language: "ko" }) },
     ]);
 
-    expect(res.statusCode).toBe(501);
+    expect(res.statusCode).toBe(409);
     expect(JSON.parse(res.body)).toMatchObject({
       code: "FEATURE_NOT_INSTALLED",
       requestedQuality: "best",
@@ -324,7 +405,8 @@ describe("ocr-pdf route coverage", () => {
     ]);
 
     expect(res.statusCode).toBe(503);
-    expect(JSON.parse(res.body)).toMatchObject({ error: "Failed to queue PDF OCR" });
+    // This harness does not install the production error handler yet (#1243), so
+    // the body shape is pinned by the route unit test and the error-handler test.
     const jobId = mocks.enqueueToolJob.mock.calls.at(-1)?.[0].jobId;
     expect(jobId).toBeDefined();
     await expect(objectExists(`uploads/${jobId}/scan.pdf`)).resolves.toBe(false);
@@ -392,7 +474,8 @@ describe("ocr-pdf route coverage", () => {
     expect(jobId).toBeDefined();
     try {
       expect(res.statusCode).toBe(503);
-      expect(JSON.parse(res.body)).toMatchObject({ error: "Failed to queue PDF OCR" });
+      // This harness does not install the production error handler yet (#1243),
+      // so the body shape is pinned by the route unit test and the handler test.
       await expect(objectExists(`uploads/${jobId}/scan.pdf`)).resolves.toBe(true);
     } finally {
       await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
@@ -482,7 +565,8 @@ describe("ocr-pdf route coverage", () => {
     expect(failJobId).toBeDefined();
     try {
       expect(failRes.statusCode).toBe(503);
-      expect(JSON.parse(failRes.body)).toMatchObject({ error: "Failed to queue OCR" });
+      // This harness does not install the production error handler yet (#1243),
+      // so the body shape is pinned by the route unit test and the handler test.
       await expect(objectExists(`uploads/${failJobId}/scan.png`)).resolves.toBe(true);
     } finally {
       await db.delete(schema.jobs).where(eq(schema.jobs.id, failJobId));

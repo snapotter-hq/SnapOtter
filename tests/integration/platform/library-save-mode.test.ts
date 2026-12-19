@@ -11,6 +11,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../fixtures/index.js";
+import { required } from "../../helpers/narrow.js";
 import { waitForTerminalFrame } from "../../helpers/terminal-frame.js";
 import {
   buildTestApp,
@@ -140,7 +141,7 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(run.savedFileId).toBeDefined();
     expect(run.savedFileId).not.toBe(originalId);
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
     expect(detail.file.toolChain).toContain("resize");
@@ -148,7 +149,7 @@ describe("Library saveMode: default (save as new file)", () => {
     // Both the original and the new file remain visible in the library list
     const listed = await listFileIds("lsmdef");
     expect(listed).toContain(originalId);
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
   });
 
   it("treats an explicit saveMode=new like the default", async () => {
@@ -158,13 +159,13 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(run.statusCode).toBe(200);
     expect(run.savedFileId).toBeDefined();
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
 
     const listed = await listFileIds("lsmexp");
     expect(listed).toContain(originalId);
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
   });
 
   it("carries the parent's toolChain into the new file for provenance", async () => {
@@ -182,7 +183,7 @@ describe("Library saveMode: default (save as new file)", () => {
     // Second edit saves as new from the version; chain accumulates
     const second = await runResize({
       filename: "lsmchain.png",
-      fileId: first.savedFileId!,
+      fileId: first.savedFileId,
       saveMode: "new",
       toolPath: "/api/v1/tools/image/compress",
       settings: { mode: "quality", quality: 90 },
@@ -190,7 +191,7 @@ describe("Library saveMode: default (save as new file)", () => {
     expect(second.statusCode).toBe(200);
     expect(second.savedFileId).toBeDefined();
 
-    const detail = await getFileDetail(second.savedFileId!);
+    const detail = await getFileDetail(required(second.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(1);
     expect(detail.file.parentId).toBeNull();
     expect(detail.file.toolChain).toEqual(["resize", "compress"]);
@@ -231,14 +232,14 @@ describe("Library saveMode: overwrite", () => {
     expect(run.savedFileId).toBeDefined();
     expect(run.savedFileId).not.toBe(originalId);
 
-    const detail = await getFileDetail(run.savedFileId!);
+    const detail = await getFileDetail(required(run.savedFileId, "the run to save a file"));
     expect(detail.file.version).toBe(2);
     expect(detail.file.parentId).toBe(originalId);
     expect(detail.file.toolChain).toContain("resize");
 
     // The original is superseded: only the new version appears in the list
     const listed = await listFileIds("lsmover");
-    expect(listed).toContain(run.savedFileId!);
+    expect(listed).toContain(run.savedFileId);
     expect(listed).not.toContain(originalId);
   });
 });

@@ -1,8 +1,9 @@
 ---
 description: "Detecta y desenfoca caras automáticamente en imágenes con detección facial por IA para privacidad y anonimización conforme al RGPD."
-i18n_source_hash: 314e3e16a422
-i18n_provenance: human
-i18n_output_hash: 83a6acb36226
+i18n_source_hash: b20c3adb62e6
+i18n_provenance: machine
+i18n_output_hash: 37b6af556cc9
+i18n_hash_version: 2
 ---
 
 # Desenfocar rostros y datos sensibles {#face-pii-blur}
@@ -15,7 +16,7 @@ Detecta y desenfoca caras automáticamente en imágenes usando detección facial
 
 **Procesamiento:** Asíncrono (devuelve 202, consulta `/api/v1/jobs/{jobId}/progress` para conocer el estado mediante SSE)
 
-**Paquete de modelos:** `face-detection` (200-300 MB)
+**Paquete de modelos:** `face-detection` (30-60 MB)
 
 ## Parameters {#parameters}
 
@@ -89,7 +90,7 @@ Si no se encuentran caras, el resultado incluye una advertencia:
 
 ## Notes {#notes}
 
-- Requiere que esté instalado el paquete de modelos `face-detection` (200-300 MB).
+- Requiere que esté instalado el paquete de modelos `face-detection` (30-60 MB).
 - El formato de salida coincide automáticamente con el de entrada.
 - El array `faces` contiene las coordenadas del recuadro delimitador (x, y, width, height) de cada cara detectada.
 - Aumenta `sensitivity` (más cerca de 1.0) para detectar más caras, incluidas las parcialmente ocultas.

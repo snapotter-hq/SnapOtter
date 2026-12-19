@@ -1,4 +1,13 @@
 export {
+  ALT_TEXT_LENGTHS,
+  ALT_TEXT_STYLES,
+  type AltTextLength,
+  type AltTextOptions,
+  type AltTextResult,
+  type AltTextStyle,
+  altText,
+} from "./alt-text.js";
+export {
   isMemoryAllocError,
   type RemoveBackgroundOptions,
   removeBackground,
@@ -13,20 +22,43 @@ export {
   removeBackgroundAnimated,
   resolveGifBgFormat,
 } from "./background-removal-animated.js";
-export type { DispatcherRecycleReason, DispatcherStatus } from "./bridge.js";
+export type {
+  DispatcherRecycleReason,
+  DispatcherStatus,
+  DocsScriptOutput,
+  RemoteAiCapabilities,
+  RemoteAiConfig,
+  RemoteAiFallbackMode,
+  RemoteOcrRuntimeCapability,
+  RemoteOcrRuntimeUnavailable,
+  RemoteOcrRuntimeUnavailableReason,
+} from "./bridge.js";
 export {
+  BINARY_FRAME_CONTENT_TYPE,
   buildInstallerEnv,
   buildOfflineInstallerEnv,
+  DEFAULT_REMOTE_CONNECT_TIMEOUT_MS,
   enableLazyAiDispatcher,
   enableLazyDocsDispatcher,
+  extractSidecarWarnings,
   getDispatcherStatus,
   getDocsDispatcher,
+  getRemoteAiCapabilities,
+  getRemoteInstalledBundles,
+  getRemoteOcrRuntime,
   gpuMayBeAvailable,
   initDispatcher,
   isGpuAvailable,
+  isLoopbackHost,
   isNvidiaDevicePresent,
+  isRemoteAiConfigured,
+  normalizeRemoteAiUrl,
   PythonDispatcher,
+  refreshRemoteAiCapabilities,
+  resetRemoteAiStateForTests,
+  resolveRemoteAiConfig,
   runDocsScript,
+  runDocsScriptWithWarnings,
   shutdownDispatcher,
   shutdownDocsDispatcher,
 } from "./bridge.js";
@@ -48,8 +80,15 @@ export {
   SCRIPT_GPU_FRAMEWORK,
   SCRIPT_TOOL_LABEL,
   sidecarMemoryRefusal,
+  TRANSCRIPTION_MODEL_CPU_FREE_MEMORY_BYTES,
 } from "./feature-gate.js";
-export { type InpaintQuality, inpaint } from "./inpainting.js";
+export {
+  assertInpaintInputWithinPixelLimit,
+  type InpaintOptions,
+  type InpaintQuality,
+  inpaint,
+  MAX_INPAINT_INPUT_PIXELS,
+} from "./inpainting.js";
 export { type AiLogger, setAiLogger } from "./log.js";
 export { noiseRemoval } from "./noise-removal.js";
 export type {
@@ -69,6 +108,7 @@ export {
   MAX_OCR_INPUT_DIMENSION,
   MAX_OCR_INPUT_PIXELS,
   MAX_OCR_OUTPUT_BYTES,
+  SEARCHABLE_PDF_NEEDS_TEXT_LAYER_PACK,
 } from "./ocr.js";
 export type {
   OcrRuntimeRunOptions,
@@ -110,6 +150,7 @@ export type {
   OcrRuntimeCapability,
   OcrRuntimeQuality,
   OcrRuntimeTarget,
+  OcrRuntimeUnavailableReason,
   RuntimeIntegrityFile,
   RuntimeIntegrityFileId,
   RuntimePlatformOptions,
@@ -118,6 +159,7 @@ export type {
 } from "./runtime-state.js";
 export {
   getOcrRuntimeCapability,
+  hasActiveOcrRuntimeDescriptor,
   OCR_OPTIONAL_LANGUAGE_MODELS,
   OCR_RUNTIME_PROTOCOL_VERSION,
   readActiveRuntime,
@@ -146,10 +188,12 @@ export type {
   PreparedPdfOcrPage,
   PreparedPdfOcrPages,
   RunTesseractPdfOptions,
+  TesseractPdfPdfPage,
   TesseractPdfResult,
 } from "./tesseract-pdf.js";
 export {
   MAX_PDF_OCR_PAGES,
+  MAX_SEARCHABLE_PDF_BYTES,
   parsePdfPageSpec,
   preparePdfOcrPages,
   runTesseractPdf,

@@ -23,6 +23,7 @@ import { MultiToolPdfSettings } from "@/components/tools/multi-tool-pdf-settings
 import { captureHandledError } from "@/lib/analytics";
 import { useFileStore } from "@/stores/file-store";
 import { useMultiToolStore } from "@/stores/multi-tool-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 function file(name: string) {
   const f = new File(["pdf"], name, { type: "application/pdf" });
@@ -31,10 +32,7 @@ function file(name: string) {
 }
 
 beforeEach(() => {
-  vi.stubGlobal(
-    "URL",
-    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:pdf"), revokeObjectURL: vi.fn() }),
-  );
+  stubBlobUrls({ createObjectURL: () => "blob:pdf" });
   useFileStore.getState().reset();
   useMultiToolStore.getState().clear();
   processor.processFiles.mockClear();

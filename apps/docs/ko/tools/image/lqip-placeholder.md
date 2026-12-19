@@ -1,6 +1,6 @@
 ---
 description: "base64 데이터 URI가 포함된 초소형 저품질 이미지 플레이스홀더를 생성합니다."
-i18n_source_hash: f8a27c8021f5
+i18n_source_hash: dc388faa5c9f
 i18n_provenance: human
 i18n_output_hash: 24d35198c423
 ---
@@ -19,7 +19,7 @@ i18n_output_hash: 24d35198c423
 
 | 파라미터 | 타입 | 필수 | 기본값 | 설명 |
 |-----------|------|----------|---------|-------------|
-| width | integer | 아니오 | `16` | 목표 너비(픽셀, 4-64) |
+| width | integer | 아니오 | `16` | 목표 너비(픽셀, 4-16383). 출력은 출력 픽셀 한도를 통해서도 제한됩니다. |
 | blur | number | 아니오 | `2` | 흐림 전략의 흐림 반경(0-20) |
 | strategy | string | 아니오 | `"blur"` | 플레이스홀더 전략: `blur`, `pixelate`, 또는 `solid` |
 | format | string | 아니오 | `"webp"` | 출력 형식: `webp`, `png`, 또는 `jpeg` |

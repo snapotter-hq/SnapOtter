@@ -14,10 +14,12 @@ import { validateImageBuffer } from "../lib/file-validation.js";
 import { sanitizeFilename } from "../lib/filename.js";
 import {
   asDecoderOutOfMemory,
+  cliDecodeFailureDetails,
   DecoderOutOfMemoryError,
   decodeToSharpCompat,
   isDecoderUnavailable,
   needsCliDecode,
+  noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
 import { renderSanitizedSvgOrReply } from "../lib/image-input-prep.js";
@@ -70,7 +72,7 @@ export function isPathTraversal(segment: string): boolean {
  * stream, so it never forces the source into flowing mode and always respects
  * backpressure: a slow or paused client is never mistaken for a stalled stream.
  */
-function guardedDownloadStream(
+export function guardedDownloadStream(
   request: FastifyRequest,
   reply: FastifyReply,
   source: Readable,
@@ -501,6 +503,7 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
           if (fallbackFormat !== "svg") {
             await sharp(buffer).resize(1).raw().toBuffer();
           }
+          noteDecoderFallback(decodeErr, validation.format, request.log);
         } catch (rawProbeErr) {
           const probeErr = asDecoderOutOfMemory(rawProbeErr);
           if (probeErr instanceof DecoderOutOfMemoryError) {
@@ -522,9 +525,7 @@ export async function fileRoutes(app: FastifyInstance): Promise<void> {
           request.log?.warn({ err: decodeErr, toolId: "file-preview" }, "Decode failed");
           return reply.status(422).send({
             error: `Failed to decode ${validation.format.toUpperCase()} file`,
-            details: stripInternalPaths(
-              decodeErr instanceof Error ? decodeErr.message : String(decodeErr),
-            ),
+            details: cliDecodeFailureDetails(decodeErr, rawProbeErr),
           });
         }
       }

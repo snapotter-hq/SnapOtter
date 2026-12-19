@@ -1,14 +1,13 @@
 import { XMLParser } from "fast-xml-parser";
 import type { FastifyInstance } from "fastify";
-import Papa from "papaparse";
 import { z } from "zod";
+import { assertConversionInputSize } from "../../lib/conversion-input.js";
+import { unparseCsv } from "../../lib/csv-write.js";
 import { assertWellFormedXml } from "../../lib/well-formed-xml.js";
 import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({});
-
-const TEN_MIB = 10 * 1024 * 1024;
 
 /**
  * Walk the parsed XML tree depth-first and return the first value that
@@ -88,9 +87,7 @@ export function registerXmlToCsv(app: FastifyInstance) {
       const input = ctx.inputs[0];
       const base = input.filename.replace(/\.[^.]+$/, "");
 
-      if (input.buffer.length > TEN_MIB) {
-        throw new InputValidationError("File too large for conversion (10 MB limit)");
-      }
+      assertConversionInputSize(input.buffer);
 
       const text = input.buffer.toString("utf8");
 
@@ -120,7 +117,7 @@ export function registerXmlToCsv(app: FastifyInstance) {
       // Papa.unparse derives columns from the first row only; pass the union of
       // all keys so heterogeneous records don't silently drop columns.
       const columns = Array.from(new Set(flattened.flatMap((row) => Object.keys(row))));
-      const csv = Papa.unparse(flattened, { columns });
+      const csv = unparseCsv(flattened, { columns });
 
       return {
         buffer: Buffer.from(csv, "utf8"),

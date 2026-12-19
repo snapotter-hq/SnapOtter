@@ -3,6 +3,7 @@
   "values": [
     "-180 to 180 (e.g. -0.1278)",
     "-90 to 90 (e.g. 51.5074)",
+    "(KB)",
     "... &middot;",
     "100 KB",
     "1080x1080 (Instagram)",
@@ -19,7 +20,9 @@
     "apps/web/src/components/common/image-viewer.tsx::background",
     "apps/web/src/components/common/multi-image-viewer.tsx::processed",
     "apps/web/src/components/layout/avatar-dropdown.tsx::admin",
+    "apps/web/src/components/layout/avatar-dropdown.tsx::anonymous",
     "apps/web/src/components/settings/settings-dialog.tsx::admin",
+    "apps/web/src/components/settings/settings-dialog.tsx::anonymous",
     "apps/web/src/components/tools/resize-pdf-pages-settings.tsx::in",
     "apps/web/src/components/tools/split-canvas.tsx::image",
     "apps/web/src/pages/login-page.tsx::<username>",

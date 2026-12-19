@@ -1,8 +1,9 @@
 ---
 description: "Real-ESRGANのAI超解像で細部を保ちながら画像を2〜4倍に拡大します。"
-i18n_source_hash: 150032e99476
+i18n_source_hash: 71606aceeb50
 i18n_provenance: human
-i18n_output_hash: 98f9f12f031b
+i18n_output_hash: 7d4285c7f0dc
+i18n_hash_version: 2
 ---
 
 # Image Upscaling {#image-upscaling}
@@ -78,6 +79,7 @@ data: {"phase":"processing","stage":"Upscaling...","percent":60}
 
 - `upscale-enhance`モデルバンドルのインストールが必要です（5〜6 GB）。
 - 利用可能な場合はReal-ESRGANを使用します。AIモデルが利用できない場合はLanczos補間にフォールバックします。
+- GPU のないホストでは、[`MAX_CPU_UPSCALE_MP`](/ja/guide/configuration#env-max-cpu-upscale-mp)（デフォルトは 4 MP）を超える入力は、まず Lanczos で CPU の制限が許す最大サイズに縮小されてから拡大されます。その場合、結果に `inputResizedTo`（`{"width":...,"height":...}`）が含まれます。縮小後の結果が元のサイズより大きくならない場合、リクエストは拒否されます。
 - `faceEnhance`オプションは、より良い顔品質のため、拡大時にGFPGANの顔復元を適用します。
 - ブラウザでプレビューできない出力フォーマット（HEIC、JXL、TIFF）については、メイン出力とあわせてWebPプレビューが生成されます。
 - HEIC/HEIF、RAW、TGA、PSD、EXR、HDRの入力フォーマットに、自動デコードで対応します。

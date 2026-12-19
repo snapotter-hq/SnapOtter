@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter में स्थानीय विकास सेटअप, कमांड, कोड परंपराएँ, और एक नया टूल कैसे जोड़ें।"
-i18n_source_hash: a6c463237c05
+i18n_source_hash: ebe019ca9339
 i18n_provenance: machine
-i18n_output_hash: 65b8095de76b
+i18n_output_hash: 1bbdda1adde9
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 स्क्रीनशॉट टेस्ट एक भी बदले हुए पिक्सल की अनुमति नहीं देते, और एक नया टूल वह बदल देता है जो वे रेंडर करते हैं: होम पेज और कैटलॉग पर टूल की गिनती, ग्रिड में एक नया कार्ड, और उसका अपना पेज, जिस पर `tests/e2e/gui-visual-tools.spec.ts` तब तक "snapshot doesn't exist" के साथ फ़ेल होता है जब तक उसकी बेसलाइन न बन जाए। टूल वाले PR में ही बेसलाइन रीफ़्रेश करें, ताकि रात में चलने वाली विज़ुअल तुलना हरी बनी रहे।
 
-CI `linux` (`ubuntu-latest`) और `darwin` (`macos-latest`) दोनों बेसलाइन बनाता है। अपनी ब्रांच पुश करें, फिर उस पर रीफ़्रेश चलाएँ:
+CI `linux` (`ubuntu-24.04`) और `darwin` (`macos-latest`) दोनों बेसलाइन बनाता है। अपनी ब्रांच पुश करें, फिर उस पर रीफ़्रेश चलाएँ:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

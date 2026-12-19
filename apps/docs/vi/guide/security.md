@@ -1,8 +1,8 @@
 ---
 description: "Hướng dẫn tăng cường bảo mật cho SnapOtter. Bảo mật container, cô lập mạng, Docker secrets, triển khai Kubernetes và các tài liệu tuân thủ."
-i18n_source_hash: 0336cde90b42
+i18n_source_hash: 7ce3d6eeb87f
 i18n_provenance: machine
-i18n_output_hash: d6c0bb3c2791
+i18n_output_hash: a6bd479cf019
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ Container chạy dưới một người dùng không phải root chuyên dụng 
 
 ## Tăng cường bảo mật container {#container-hardening}
 
-Các tệp Compose chuẩn [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose.yml) và [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.3.0/docker/docker-compose-gpu.yml) là nguồn tham chiếu chính thức. Đừng sao chép một ví dụ rút gọn vào production; hãy triển khai tệp từ tag bản phát hành mà bạn đã xác minh.
+Các tệp Compose chuẩn [CPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose.yml) và [GPU](https://github.com/snapotter-hq/SnapOtter/blob/v2.4.0/docker/docker-compose-gpu.yml) là nguồn tham chiếu chính thức. Đừng sao chép một ví dụ rút gọn vào production; hãy triển khai tệp từ tag bản phát hành mà bạn đã xác minh.
 
 Cả hai stack đều áp dụng các biện pháp kiểm soát sau:
 
@@ -242,7 +242,7 @@ Mỗi bản phát hành SnapOtter bao gồm các tài liệu bảo mật sau:
 Tải manifest chủ thể bản phát hành và xác minh rằng nó đã được workflow phát hành attest:
 
 ```bash
-gh attestation verify snapotter-v2.3.0-release-subjects.json \
+gh attestation verify snapotter-v2.4.0-release-subjects.json \
   --repo snapotter-hq/SnapOtter \
   --signer-workflow snapotter-hq/SnapOtter/.github/workflows/release.yml
 ```
@@ -253,15 +253,15 @@ Bạn cũng có thể quét trực tiếp một SBOM đã tải hoặc image:
 
 ```bash
 # Scan with Grype using the CycloneDX SBOM
-grype sbom:snapotter-v2.3.0-image-linux-amd64-sbom.cdx.json
+grype sbom:snapotter-v2.4.0-image-linux-amd64-sbom.cdx.json
 
 # Scan with Trivy using the SPDX SBOM
-trivy sbom snapotter-v2.3.0-image-linux-amd64-sbom.spdx.json
+trivy sbom snapotter-v2.4.0-image-linux-amd64-sbom.spdx.json
 
 # Scan the Docker image directly
-trivy image snapotter/snapotter:2.3.0
+trivy image snapotter/snapotter:2.4.0
 ```
 
 ::: info 
-SBOM và bản quét của image phản ánh đúng image theo kiến trúc cụ thể được phát hành cho bản phát hành đó. SBOM và bản quét của archive mô tả riêng archive dựng sẵn. Các bundle model AI được cài sau khi triển khai không nằm trong các SBOM này vì chúng được tải khi runtime.
+SBOM và bản quét của image phản ánh đúng image theo kiến trúc cụ thể được phát hành cho bản phát hành đó. SBOM và bản quét của archive mô tả riêng archive dựng sẵn. Các bundle model AI được cài sau khi triển khai không nằm trong các SBOM này vì chúng được tải khi runtime. Redis nhúng được dựng từ mã nguồn, nên nó xuất hiện trong SBOM của image nhưng không có trong báo cáo Trivy. Workflow theo lịch Embedded Redis Freshness so sánh phiên bản được ghim với upstream và đóng vai trò cảnh báo lệch phiên bản.
 :::

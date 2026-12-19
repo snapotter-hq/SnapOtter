@@ -1,8 +1,8 @@
 ---
 description: "Kelola pengguna, peran bawaan dan kustom, izin, kunci API, tim, sesi, dan log audit di SnapOtter."
-i18n_source_hash: 2578a09d3493
+i18n_source_hash: d855754c75be
 i18n_provenance: machine
-i18n_output_hash: 8ab19303f0ce
+i18n_output_hash: ee4b89028804
 i18n_hash_version: 2
 ---
 
@@ -31,6 +31,12 @@ Pada startup pertama SnapOtter membuat akun admin bawaan. Kredensialnya berasal 
 
 Admin bawaan diwajibkan mengubah kata sandinya saat login pertama.
 
+### Aturan kata sandi {#password-rules}
+
+Instalasi baru menerima kata sandi apa pun yang tidak kosong, hingga 1024 karakter. Admin dapat menambahkan aturan di Settings > Security: panjang minimum, dan apakah kata sandi perlu huruf kapital, huruf kecil, angka, atau karakter khusus. Aturan ini berlaku setiap kali kata sandi lokal diatur atau diubah.
+
+Instalasi yang sudah memiliki pengguna sebelum 2.4.0 mempertahankan aturan yang sebelumnya diterapkan (minimal 8 karakter, dengan huruf kapital, huruf kecil, dan angka), dan aturan apa pun yang pernah disimpan admin tetap seperti semula.
+
 ### Penyedia autentikasi {#authentication-providers}
 
 Pengguna dapat terautentikasi melalui beberapa metode:
@@ -42,10 +48,10 @@ Pengguna dapat terautentikasi melalui beberapa metode:
 
 ### Menonaktifkan autentikasi {#disabling-authentication}
 
-Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, pengguna anonim sintetis dengan peran `admin` digunakan untuk semua permintaan. Tidak ada login yang diperlukan.
+Setel `AUTH_ENABLED=false` untuk menonaktifkan autentikasi sepenuhnya. Dalam mode ini, setiap permintaan berjalan sebagai pengguna anonim sintetis yang perannya berasal dari `ANONYMOUS_ROLE` (default `admin`). Instans tanpa login adalah satu pengguna bersama, sehingga pengunjung tidak dapat dibedakan. Untuk instans publik, setel peran terbatas seperti `user`: pengunjung dapat menjalankan alat dan mengikuti prosesnya sendiri di tab saat ini, tetapi pustaka file bersama, pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, dan pembatalan pekerjaan ditahan, dan pengaturan instans mengikuti izin peran. Siapa pun yang membutuhkan pipeline tersimpan, jadwal, kunci API, riwayat pekerjaan, atau pembatalan pekerjaan harus mengaktifkan autentikasi. Tidak ada login yang diperlukan dalam kedua kasus.
 
 ::: warning 
-Menonaktifkan autentikasi memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Hanya gunakan ini di lingkungan tepercaya.
+Membiarkan `ANONYMOUS_ROLE` pada `admin` memberikan akses admin penuh kepada siapa pun yang dapat menjangkau instans. Gunakan itu hanya di jaringan tepercaya. Peran terbatas tetap berbagi satu identitas, sehingga tidak dapat membedakan pengunjung; karena itu permukaan tersebut tetap mati.
 :::
 
 ## Peran bawaan {#built-in-roles}
@@ -254,7 +260,7 @@ Setel [`AUDIT_RETENTION_DAYS`](/id/guide/configuration#env-audit-retention-days)
 | `ROLE_CREATED`, `ROLE_UPDATED`, `ROLE_DELETED` | Roles |
 | `API_KEY_CREATED`, `API_KEY_DELETED` | API keys |
 | `SETTINGS_UPDATED`, `IP_ALLOWLIST_UPDATED` | Settings |
-| `FILE_UPLOADED`, `FILE_DELETED` | Files |
+| `FILE_UPLOADED`, `FILE_DELETED`, `FILE_RESTORED` | Files |
 | `TOOL_EXECUTED` | Tools (opt-in) |
 | `SCIM_USER_PROVISIONED`, `SCIM_USER_UPDATED`, `SCIM_USER_DEPROVISIONED` | SCIM |
 | `SCIM_GROUP_SYNCED` | SCIM |

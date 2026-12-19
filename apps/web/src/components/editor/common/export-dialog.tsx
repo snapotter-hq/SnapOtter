@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { CopyFeedback } from "@/components/common/copy-feedback";
+import { CopyFeedback, useCopyNonce } from "@/components/common/copy-feedback";
 import {
   type CurvePoint,
   type CurvesState,
@@ -48,6 +48,7 @@ import { useTimeouts } from "@/hooks/use-timeouts";
 import { captureHandledError, track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { format, formatDateTime } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromPayload } from "@/lib/job-progress-url";
 import { openFileInput } from "@/lib/open-file-input";
 import {
   checkToolResult,
@@ -172,6 +173,7 @@ export function subscribeExportJobProgress(
   jobId: string,
   handlers: ProgressHandlers,
   toolId = "editor-export",
+  progressUrl?: string | null,
 ): ProgressSubscription {
   let es: EventSource | null = null;
   let stall: ReturnType<typeof setTimeout> | null = null;
@@ -215,7 +217,7 @@ export function subscribeExportJobProgress(
     if (es && es.readyState === EventSource.OPEN) return;
     if (es) es.close();
     try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+      es = new EventSource(jobProgressUrl(jobId, progressUrl));
     } catch {
       return;
     }
@@ -361,6 +363,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [estimatedSize, setEstimatedSize] = useState<number | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyNonce, bumpCopyNonce] = useCopyNonce();
   const [loadError, setLoadError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const exportingRef = useRef(false);
@@ -704,44 +707,50 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 return;
               }
               let failedOnce = false;
-              const subscription = subscribeExportJobProgress(jobId, {
-                onComplete: (result) => {
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  download(result.downloadUrl);
-                },
-                onFailed: (failure) => {
-                  if (failedOnce) return;
-                  failedOnce = true;
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  const isTrackingBug = "reason" in failure && failure.reason === "trackingFailed";
-                  console.error("Server-side export failed:", failure);
-                  toast.error(jobFailureMessage(failure, t.errors));
-                  if (isTrackingBug) {
+              const subscription = subscribeExportJobProgress(
+                jobId,
+                {
+                  onComplete: (result) => {
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    download(result.downloadUrl);
+                  },
+                  onFailed: (failure) => {
+                    if (failedOnce) return;
+                    failedOnce = true;
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    const isTrackingBug =
+                      "reason" in failure && failure.reason === "trackingFailed";
+                    console.error("Server-side export failed:", failure);
+                    toast.error(jobFailureMessage(failure, t.errors));
+                    if (isTrackingBug) {
+                      void captureHandledError(
+                        new SafeError("Editor export failed", { kind: "bug" }),
+                        {
+                          error_class: "bug",
+                          tool_id: "editor-export",
+                        },
+                      );
+                    }
+                    report("failed", isTrackingBug ? "bug" : "server-convert");
+                  },
+                  onStall: () => {
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    toast.error(t.errors.timeout);
                     void captureHandledError(
-                      new SafeError("Editor export failed", { kind: "bug" }),
-                      {
-                        error_class: "bug",
-                        tool_id: "editor-export",
-                      },
+                      new SafeError("Server-side export timed out waiting for job progress", {
+                        kind: "operational",
+                      }),
+                      { error_class: "operational", tool_id: "editor-export" },
                     );
-                  }
-                  report("failed", isTrackingBug ? "bug" : "server-convert");
+                    report("failed", "server-pending");
+                  },
                 },
-                onStall: () => {
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  toast.error(t.errors.timeout);
-                  void captureHandledError(
-                    new SafeError("Server-side export timed out waiting for job progress", {
-                      kind: "operational",
-                    }),
-                    { error_class: "operational", tool_id: "editor-export" },
-                  );
-                  report("failed", "server-pending");
-                },
-              });
+                "editor-export",
+                progressUrlFromPayload(rawBody),
+              );
               if (!subscription.opened) {
                 subscription.stop();
                 stopExportRef.current = () => {};
@@ -855,6 +864,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
       // An over-limit canvas copies as an empty image while the button says copied.
       if (!failure) reportEmptyExport();
       setCopyStatus("failed");
+      bumpCopyNonce();
       later(() => setCopyStatus("idle"), 2000, "copyStatus");
       return;
     }
@@ -869,8 +879,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     // fallback on plain-http installs (no ClipboardItem there), so failure gets
     // surfaced on the button instead of thrown.
     setCopyStatus((await copyImageToClipboard(blobPromise)) ? "copied" : "failed");
+    bumpCopyNonce();
     later(() => setCopyStatus("idle"), 2000, "copyStatus");
-  }, [settings, canvasSize, later, guardCapture, reportEmptyExport, rebaking]);
+  }, [settings, canvasSize, later, guardCapture, reportEmptyExport, rebaking, bumpCopyNonce]);
 
   // Project save (.snapotter file)
   const handleSaveProject = useCallback(async () => {
@@ -1253,7 +1264,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                   ? t.editor.ui.exportDialog.copyFailed
                   : t.common.copy}
             </button>
-            <CopyFeedback status={copyStatus} />
+            <CopyFeedback status={copyStatus} nonce={copyNonce} />
           </div>
 
           {/* Project save/load */}
@@ -2300,20 +2311,23 @@ export function restoreAutosave(data: AutosaveData): void {
  * Hook to run autosave on an interval. Call this in EditorPage.
  * Returns recovery state if found on mount.
  */
-export function useAutosave(): {
+export function useAutosave(options?: { suppressRecovery?: boolean }): {
   recoveryData: AutosaveData | null;
   dismissRecovery: () => void;
   restoreRecovery: () => void;
 } {
   const [recoveryData, setRecoveryData] = useState<AutosaveData | null>(null);
-  const isDirty = useEditorStore((s) => s.isDirty);
   const sourceImageUrl = useEditorStore((s) => s.sourceImageUrl);
   const lastAutoSave = useEditorStore((s) => s.lastAutoSave);
+  const suppressRecoveryRef = useRef(Boolean(options?.suppressRecovery));
+  suppressRecoveryRef.current = Boolean(options?.suppressRecovery);
   const createdUrlsRef = useRef<string[]>([]);
   const restoredRef = useRef(false);
+  const saveInFlightRef = useRef(false);
 
-  // Check for recovery on mount
+  // Check for recovery on mount unless superseded by an incoming handoff
   useEffect(() => {
+    if (suppressRecoveryRef.current) return;
     let cancelled = false;
     restoredRef.current = false;
     const data = loadAutosaveState();
@@ -2362,22 +2376,46 @@ export function useAutosave(): {
     setRecoveryData(null);
   }, [recoveryData, lastAutoSave]);
 
-  // Autosave interval
+  // Autosave on an interval, flushing immediately when the page is hidden or
+  // torn down. A timer tick can land up to AUTOSAVE_INTERVAL_MS before the tab
+  // goes away, so the flush is what keeps the edits made since then (#4871).
   useEffect(() => {
     if (!sourceImageUrl) return;
 
+    const saveIfDirty = () => {
+      const state = useEditorStore.getState();
+      if (!state.isDirty || state.rebaking || saveInFlightRef.current) return;
+      saveInFlightRef.current = true;
+      void saveEditorState().finally(() => {
+        saveInFlightRef.current = false;
+      });
+    };
+
     const timer = setInterval(() => {
-      if (isDirty && !useEditorStore.getState().rebaking) {
-        if (typeof requestIdleCallback === "function") {
-          requestIdleCallback(() => void saveEditorState());
-        } else {
-          void saveEditorState();
-        }
+      if (typeof requestIdleCallback === "function") {
+        requestIdleCallback(() => saveIfDirty());
+      } else {
+        saveIfDirty();
       }
     }, AUTOSAVE_INTERVAL_MS);
 
-    return () => clearInterval(timer);
-  }, [isDirty, sourceImageUrl]);
+    // `visibilitychange` to hidden is the reliable moment: the page stays alive
+    // long enough for the IndexedDB write to land. `pagehide` is a best-effort
+    // backstop for browsers that skip visibility change during navigation.
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") saveIfDirty();
+    };
+    const onPageHide = () => saveIfDirty();
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", onPageHide);
+
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [sourceImageUrl]);
 
   const dismissRecovery = useCallback(() => {
     for (const url of createdUrlsRef.current) {

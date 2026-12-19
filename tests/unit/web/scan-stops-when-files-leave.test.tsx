@@ -15,6 +15,7 @@ import { OcrSettings } from "@/components/tools/ocr-settings";
 import { captureHandledError } from "@/lib/analytics";
 import { useFeaturesStore } from "@/stores/features-store";
 import { useFileStore } from "@/stores/file-store";
+import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
 
 /**
  * Barcode-read and OCR scan their files one request at a time from the panel.
@@ -171,8 +172,7 @@ let blobCount = 0;
 
 beforeEach(() => {
   blobCount = 0;
-  URL.createObjectURL = vi.fn(() => `blob:mock-${++blobCount}`);
-  URL.revokeObjectURL = vi.fn();
+  stubBlobUrls({ createObjectURL: () => `blob:mock-${++blobCount}` });
   FakeXhr.instances = [];
   FakeEventSource.instances = [];
   vi.stubGlobal("XMLHttpRequest", FakeXhr);

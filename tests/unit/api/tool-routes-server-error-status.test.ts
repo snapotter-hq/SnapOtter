@@ -7,7 +7,7 @@
 
 import multipart from "@fastify/multipart";
 import { apiToolPath, hasServerErrorStatus, SafeError } from "@snapotter/shared";
-import Fastify, { type FastifyRequest } from "fastify";
+import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
 import sharp, { type Sharp } from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -82,7 +82,7 @@ const SVG = Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="red"/></svg>',
 );
 
-async function buildApp(register: (app: ReturnType<typeof Fastify>) => void) {
+async function buildApp(register: (app: FastifyInstance) => void) {
   const app = Fastify();
   await app.register(multipart);
   registerErrorHandler(app);

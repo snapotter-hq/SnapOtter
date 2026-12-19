@@ -1,8 +1,9 @@
 ---
 description: "낮은 중요도 경로를 따라 픽셀을 추가하거나 제거하여 핵심 콘텐츠와 얼굴을 보존하는 심 카빙(seam-carving) 크기 조정입니다."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
 i18n_output_hash: 14aa91503ed2
+i18n_hash_version: 2
 ---
 
 # 콘텐츠 인식 크기 조정 {#content-aware-resize}

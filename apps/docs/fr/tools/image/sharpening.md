@@ -1,6 +1,6 @@
 ---
 description: "Accentue la netteté des images avec des méthodes adaptative, masque flou ou passe-haut, avec réduction du bruit facultative."
-i18n_source_hash: 66dce4068899
+i18n_source_hash: f0421e15f0da
 i18n_provenance: human
 i18n_output_hash: a502bbfe8589
 ---
@@ -26,7 +26,7 @@ Accepte des données de formulaire multipart avec un fichier image et un champ J
 | x1 | number | Non | `2.0` | Adaptative : seuil plane/dentelée (0 à 10) |
 | y2 | number | Non | `12` | Adaptative : netteté maximale des zones planes (0 à 50) |
 | y3 | number | Non | `20` | Adaptative : netteté maximale des zones dentelées (0 à 50) |
-| amount | number | Non | `100` | Masque flou : quantité de netteté (0 à 1000) |
+| amount | number | Non | `100` | Masque flou : quantité de netteté (0 à 100000000) |
 | radius | number | Non | `1.0` | Masque flou : rayon de flou en pixels (0,1 à 5) |
 | threshold | number | Non | `0` | Masque flou : différence de luminosité minimale à accentuer (0 à 255) |
 | strength | number | Non | `50` | Passe-haut : force du filtre (0 à 100) |

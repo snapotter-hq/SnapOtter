@@ -1,6 +1,7 @@
 import { FlipHorizontal, FlipVertical, Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ProgressCard } from "@/components/common/progress-card";
+import { useToolPresetBridge } from "@/components/tools/tool-presets";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useToolProcessor } from "@/hooks/use-tool-processor";
 import { format } from "@/lib/format";
@@ -34,6 +35,7 @@ export function RotateControls({
   const [straighten, setStraighten] = useState(0);
   const [flipH, setFlipH] = useState(false);
   const [flipV, setFlipV] = useState(false);
+  const [transparent, setTransparent] = useState(false);
 
   const initializedRef = useRef(false);
   useEffect(() => {
@@ -42,6 +44,7 @@ export function RotateControls({
     if (initialSettings.angle != null) setRotation(Number(initialSettings.angle));
     if (initialSettings.horizontal != null) setFlipH(Boolean(initialSettings.horizontal));
     if (initialSettings.vertical != null) setFlipV(Boolean(initialSettings.vertical));
+    if (initialSettings.transparent != null) setTransparent(Boolean(initialSettings.transparent));
   }, [initialSettings]);
 
   const totalAngle = rotation + straighten;
@@ -54,8 +57,8 @@ export function RotateControls({
   // Report settings on change
   useEffect(() => {
     const backendAngle = ((totalAngle % 360) + 360) % 360;
-    onChangeRef.current?.({ angle: backendAngle, horizontal: flipH, vertical: flipV });
-  }, [totalAngle, flipH, flipV]);
+    onChangeRef.current?.({ angle: backendAngle, horizontal: flipH, vertical: flipV, transparent });
+  }, [totalAngle, flipH, flipV, transparent]);
 
   // Emit preview transform on every change
   useEffect(() => {
@@ -69,6 +72,7 @@ export function RotateControls({
       setStraighten(0);
       setFlipH(false);
       setFlipV(false);
+      setTransparent(false);
     }
   }, [resetSignal]);
 
@@ -96,13 +100,14 @@ export function RotateControls({
     }
   };
 
-  const hasChanges = totalAngle !== 0 || flipH || flipV;
+  const hasChanges = totalAngle !== 0 || flipH || flipV || transparent;
 
   const handleReset = () => {
     setRotation(0);
     setStraighten(0);
     setFlipH(false);
     setFlipV(false);
+    setTransparent(false);
   };
 
   return (
@@ -245,6 +250,18 @@ export function RotateControls({
         </div>
       </div>
 
+      {/* Transparency for the corners an off-quarter rotation adds */}
+      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <input
+          type="checkbox"
+          data-testid="rotate-transparent-background"
+          checked={transparent}
+          onChange={(e) => setTransparent(e.target.checked)}
+          className="rounded"
+        />
+        {t.toolSettings.rotate.transparentBackground}
+      </label>
+
       {/* Reset all */}
       {hasChanges && (
         <button
@@ -270,6 +287,7 @@ export function RotateSettings({ onPreviewTransform }: RotateSettingsProps) {
 
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [resetSignal, setResetSignal] = useState(0);
+  const { applyKey } = useToolPresetBridge("rotate", settings, setSettings);
 
   // Reset controls after successful processing
   const prevProcessing = useRef(processing);
@@ -292,7 +310,9 @@ export function RotateSettings({ onPreviewTransform }: RotateSettingsProps) {
   const hasChanges =
     (settings.angle !== undefined && settings.angle !== 0) ||
     settings.horizontal === true ||
-    settings.vertical === true;
+    settings.vertical === true ||
+    // Transparency only shows up when the rotation grows the canvas.
+    (settings.transparent === true && Number(settings.angle) % 90 !== 0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -302,6 +322,8 @@ export function RotateSettings({ onPreviewTransform }: RotateSettingsProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <RotateControls
+        key={applyKey}
+        settings={settings}
         onChange={setSettings}
         onPreviewTransform={onPreviewTransform}
         resetSignal={resetSignal}

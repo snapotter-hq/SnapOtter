@@ -14,6 +14,9 @@ that one occurred.
 import errno
 import importlib.util
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
 def load_upscale():
@@ -58,13 +61,31 @@ def test_missing_weights_still_ask_for_the_install():
     assert "Install the upscale-enhance feature" in message
 
 
-def test_a_runtime_failure_points_at_a_repair_rather_than_an_install():
+def test_a_runtime_failure_points_at_a_repair_rather_than_an_install(monkeypatch):
     upscale = load_upscale()
+    import venv_state
+
+    monkeypatch.setattr(venv_state, "can_reseed_venv", lambda: True)
 
     message = upscale.realesrgan_failure_message(RuntimeError("CUDA error: no kernel image"))
 
     assert "Install the upscale-enhance feature" not in message
     assert "Reset AI Environment" in message
+
+
+def test_a_native_install_is_told_to_rebuild_the_environment_not_reset_it(monkeypatch):
+    """A native reset keeps the shared venv, so the broken package survives (#796)."""
+    upscale = load_upscale()
+    import venv_state
+
+    monkeypatch.setattr(venv_state, "can_reseed_venv", lambda: False)
+
+    message = upscale.realesrgan_failure_message(RuntimeError("CUDA error: no kernel image"))
+
+    assert "Reinstall it from Settings > AI Features" in message
+    assert "Reset AI Environment" not in message
+    assert "AI Python environment needs rebuilding" in message
+    assert "model=lanczos" in message
 
 
 def test_default_and_fallback_tile_sizes_distinguish_cpu_and_gpu():

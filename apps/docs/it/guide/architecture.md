@@ -1,8 +1,8 @@
 ---
 description: "Struttura del monorepo, architettura di app e pacchetti, ciclo di vita di una richiesta e impronta sulle risorse di SnapOtter."
-i18n_source_hash: 880f317289dc
+i18n_source_hash: dbd292a9ff03
 i18n_provenance: machine
-i18n_output_hash: 8f5e1e8374c5
+i18n_output_hash: 66059cf2ebc8
 i18n_hash_version: 2
 ---
 
@@ -110,15 +110,16 @@ Il processo Node.js/Fastify, PostgreSQL e Redis sono in esecuzione. La RAM tipic
 |-----------|-------------|---------------------|
 | Server Fastify + Postgres + Redis | Avvio del container | ~200-300 MB in totale |
 | Worker BullMQ | Avvio del container (in-process) | Un worker per pool (image, media, ai, docs, system) |
-| Dispatcher Python | Prima richiesta di uno strumento AI | Interprete Python + librerie pre-importate (PIL, NumPy, MediaPipe, rembg) - nessun peso di modello |
-| Pesi dei modelli AI | Durante la richiesta dello specifico strumento | Caricati dal disco, liberati al termine della richiesta |
+| Dispatcher Python | Prima richiesta di uno strumento AI | Interprete Python + librerie pre-importate (PIL, NumPy, MediaPipe, rembg), circa 1,3 GB a regime. Termina dopo [`AI_SIDECAR_IDLE_TIMEOUT`](/it/guide/configuration#env-ai-sidecar-idle-timeout) (600 s) senza richieste |
+| Runtime OCR accurato | Prima richiesta OCR `balanced` o `best` | Circa 0,7 GB a regime. Stessa uscita per inattività |
+| Pesi dei modelli AI | Durante la richiesta dello specifico strumento | Caricati dal disco. Su un host con GPU possono restare in cache tra le richieste (vedi sotto) |
 
 ### Caricamento dei modelli {#model-loading}
 
-Tutti i file dei pesi dei modelli (per un totale di diversi GB) risiedono sul disco in `/opt/models/` in ogni momento. Ogni script dello strumento AI carica in memoria solo il proprio modello o i propri modelli per la durata di una richiesta, poi li rilascia. Alcuni script chiamano esplicitamente `del model` e `torch.cuda.empty_cache()` dopo l'inferenza per assicurarsi che la memoria venga restituita immediatamente.
+I file dei pesi dei modelli risiedono sul disco in `/data/ai/models` (`MODELS_PATH`). Ogni script dello strumento AI carica in memoria solo il proprio modello o i propri modelli.
 
-Non esiste una cache dei modelli tra le richieste. Eseguire lo stesso strumento AI in successione ricarica il modello ogni volta. Questo mantiene la memoria a riposo prossima allo zero al costo di un ritardo di caricamento del modello a ogni richiesta AI.
+Su un host con GPU, i modelli caricati restano in una cache di sessione, così le esecuzioni consecutive dello stesso strumento evitano di ricaricarli. Per impostazione predefinita la cache occupa fino al 40% della memoria della GPU ([`AI_SESSION_CACHE_BYTES`](/it/guide/configuration#env-ai-session-cache-bytes)) ed elimina un modello dopo [`AI_SESSION_IDLE_TIMEOUT`](/it/guide/configuration#env-ai-session-idle-timeout) (600 s) di inutilizzo. Su un host solo CPU non c'è cache per impostazione predefinita, quindi ogni richiesta AI carica il proprio modello e lo libera dopo. Quando il dispatcher termina per inattività, tutti i modelli in cache vanno via con lui.
 
 ### Cold start della prima richiesta AI {#first-ai-request-cold-start}
 
-Il dispatcher Python non è in esecuzione all'avvio del container. La prima richiesta AI innesca due cose in parallelo: il dispatcher inizia a scaldarsi in background e la richiesta stessa ripiega sull'avvio una tantum di un sottoprocesso Python. Una volta che il dispatcher segnala di essere pronto, tutte le richieste AI successive lo usano direttamente e saltano il costo di avvio del sottoprocesso.
+Il dispatcher Python non è in esecuzione all'avvio del container. La prima richiesta AI lo avvia e attende che sia pronto, cosa che richiede alcuni secondi per l'importazione delle librerie. Le richieste successive riusano il dispatcher in esecuzione finché non resta inattivo per `AI_SIDECAR_IDLE_TIMEOUT`; imposta `0` per tenerlo sempre attivo. Il processo Python degli strumenti per documenti segue lo stesso ciclo di vita.

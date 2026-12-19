@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo engine AI với tất cả công cụ ML chạy cục bộ. Xóa nền, upscale, OCR, phát hiện khuôn mặt, phục chế ảnh và nhiều tính năng khác."
-i18n_source_hash: e4a3b9ca0d58
+i18n_source_hash: 86cab5956645
 i18n_provenance: machine
-i18n_output_hash: 0b5b55bad844
+i18n_output_hash: ad69936d5e1a
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA được tự động phát hiện và sử dụng bởi các thời
 
 Hiện chưa hỗ trợ tăng tốc iGPU Intel/AMD qua VA-API, Quick Sync hay OpenCL cho suy luận AI. Việc ánh xạ `/dev/dri` vào container không tăng tốc các công cụ sidecar Python này trừ khi có một GPU NVIDIA hỗ trợ CUDA.
 
-19 công cụ AI sidecar Python trên bốn phương thức (ảnh, âm thanh, video, tài liệu), cộng thêm 2 công cụ có khả năng AI tùy chọn. Mọi mô hình đều chạy cục bộ, không cần internet sau khi tải mô hình lần đầu.
+20 công cụ AI sidecar Python trên bốn phương thức (ảnh, âm thanh, video, tài liệu), cộng thêm 2 công cụ có khả năng AI tùy chọn. Mọi mô hình đều chạy cục bộ, không cần internet sau khi tải mô hình lần đầu.
 
 ## Kiến trúc {#architecture}
 
@@ -40,6 +40,7 @@ Node.js Tool Route
       |-- face_landmarks.py   (MediaPipe landmarks)
       |-- enhance_faces.py    (GFPGAN / CodeFormer)
       |-- colorize.py         (DDColor)
+      |-- alt_text.py         (BLIP image captioning)
       |-- noise_removal.py    (SCUNet / tiered denoising)
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
@@ -62,13 +63,14 @@ Hầu hết các công cụ AI đều yêu cầu một hoặc nhiều gói tính
 | Gói | Kích thước | Bộ nhớ CPU tối thiểu | Nhóm phụ thuộc dùng chung | Công cụ sử dụng |
 |--------|------|------------------|-------------------------|-------------------|
 | `background-removal` | 4-5 GB | 4 GB RAM (~2.5 GB trống) | matting nền rembg / BiRefNet | remove-background, passport-photo, transparency-fixer, background-replace, blur-background |
-| `face-detection` | 200-300 MB | 2 GB RAM (~0.5 GB trống) | phát hiện khuôn mặt và mốc điểm MediaPipe | blur-faces, red-eye-removal, smart-crop |
+| `face-detection` | 30-60 MB | 2 GB RAM (~0.5 GB trống) | phát hiện khuôn mặt và mốc điểm MediaPipe | blur-faces, red-eye-removal, smart-crop |
 | `object-eraser-colorize` | 1-2 GB | 4 GB RAM (~2 GB trống) | inpainting/outpainting LaMa và DDColor | erase-object, colorize, ai-canvas-expand |
 | `inpaint-hq` | 5-7 GB | 8 GB RAM (~6 GB trống) | Inpainting chất lượng cao Stable Diffusion 1.5 | erase-object (`qualityMode: "hq"`) |
 | `upscale-enhance` | 5-6 GB | 4 GB RAM (~2.5 GB trống) | RealESRGAN, GFPGAN / CodeFormer, khử nhiễu | upscale, enhance-faces, noise-removal |
+| `blip-image-captioning` | 2-3 GB | 4 GB RAM (~3 GB trống) | Salesforce BLIP image captioning | alt-text |
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB trống) | quy trình sửa vết xước và phục chế | restore-photo |
 | `ocr` | ~208-234 MiB khi tải xuống / ~409-488 MiB khi cài đặt | 4 GiB bộ nhớ hiệu dụng theo cấu hình (`fast` chạy trên 2 GB) | Tùy chọn RapidOCR 3.9.1, ONNX Runtime 1.20.1 và các mẫu PP-OCR được ghim | ocr, ocr-pdf (chỉ `balanced` và `best`) |
-| `transcription` | ~600 MB | 4 GB RAM (~2 GB trống) | mô hình chuyển giọng nói thành văn bản faster-whisper | transcribe-audio, auto-subtitles |
+| `transcription` | 800-900 MB | 4 GB RAM (~2 GB trống) | mô hình chuyển giọng nói thành văn bản faster-whisper | transcribe-audio, auto-subtitles |
 
 Các công cụ có phụ thuộc chéo giữa nhiều gói:
 
@@ -77,7 +79,7 @@ Các công cụ có phụ thuộc chéo giữa nhiều gói:
 | `passport-photo` | `background-removal`, `face-detection` | Xóa nền, rồi dùng mốc điểm khuôn mặt để căn khung cắt theo quy tắc ảnh hộ chiếu và ảnh thẻ. |
 | `enhance-faces` | `upscale-enhance`, `face-detection` | Phát hiện khuôn mặt trước khi chạy tăng cường GFPGAN hoặc CodeFormer trên các vùng khuôn mặt đã chọn. |
 
-Một công cụ chỉ khả dụng khi tất cả các gói yêu cầu của nó được cài đặt, ngoại trừ OCR: tầng `fast` tích hợp của nó vẫn khả dụng mà không cần gói OCR tùy chọn. Các lượt cài đặt một phần là hợp lệ và được xử lý tăng dần: các gói đã cài đặt được sử dụng lại, các gói bị thiếu được hiển thị dưới dạng tải xuống và các lượt cài đặt trong hàng đợi chạy lần lượt để môi trường Python dùng chung không bị sửa đổi đồng thời.
+Một công cụ chỉ khả dụng khi tất cả các gói yêu cầu của nó được cài đặt. Hai gói là tùy chọn thay vì bắt buộc: tầng `fast` tích hợp của OCR vẫn khả dụng mà không cần gói OCR, và `erase-object` chạy trên mô hình LaMa trong `object-eraser-colorize` dù `inpaint-hq` có được cài đặt hay không; gói `inpaint-hq` tùy chọn chỉ nâng cấp nó lên chế độ chất lượng cao dựa trên diffusion. Các lượt cài đặt một phần là hợp lệ và được xử lý tăng dần: các gói đã cài đặt được sử dụng lại, các gói bị thiếu được hiển thị dưới dạng tải xuống và các lượt cài đặt trong hàng đợi chạy lần lượt để môi trường Python dùng chung không bị sửa đổi đồng thời.
 
 ### Tải xuống qua mirror {#downloading-through-a-mirror}
 
@@ -89,12 +91,12 @@ Trong **Cài đặt → Tính năng AI** có nút **Cài đặt tất cả** đ�
 
 Hãy dự trù dung lượng đĩa trước. Tổng cộng các gói chiếm khoảng 20-25 GB khi cài đặt, và chúng nằm trong `/data/ai` trên volume dữ liệu chứ không phải trong image, nên chúng vẫn tồn tại sau `docker compose down` và việc tạo lại container. Bạn cài chúng một lần cho mỗi máy chủ, không phải một lần cho mỗi lần nâng cấp.
 
-Khi cung cấp tự động mà không ai sẽ nhấn vào bất cứ thứ gì, hãy POST từng gói đến endpoint cài đặt bằng khóa API quản trị. Máy chủ sẽ xếp hàng chúng, nên hãy gửi cả tám mà không cần chờ:
+Khi cung cấp tự động mà không ai sẽ nhấn vào bất cứ thứ gì, hãy POST từng gói đến endpoint cài đặt bằng khóa API quản trị. Máy chủ sẽ xếp hàng chúng, nên hãy gửi cả chín mà không cần chờ:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done
@@ -104,9 +106,11 @@ Mỗi lần gọi trả về `202` với một `jobId` và cờ `queued`: `false
 
 Có hai điều cần lưu ý. Gói `ocr` chạy kiểm tra trước về khả năng tương thích máy chủ và từ chối các máy chủ dưới mức tối thiểu đã ký của nó, vì vậy nó có thể thất bại trong khi bảy gói còn lại thành công (xem [Cài đặt thời gian chạy OCR chính xác](#accurate-ocr-runtime-installation)). Và `POST /api/v1/admin/features/reset` trả về `409` khi có bất kỳ quá trình cài đặt nào đang diễn ra, vì vậy một lần chạy đang dang dở phải hoàn tất hoặc container phải được khởi động lại trước khi môi trường có thể bị xóa.
 
+`AI_PRELOAD_BUNDLES` trên vùng chứa ứng dụng xếp hàng các bản cài đặt tương tự khi khởi động, và `snapotter-features preload --bundles all` chạy chúng một lần trong vùng chứa đang hoạt động, cả hai đều không cần khóa quản trị (xem [Công cụ AI](/vi/guide/configuration#ai-tools)).
+
 ### Cài đặt thời gian chạy OCR chính xác {#accurate-ocr-runtime-installation}
 
-Gói OCR chính xác là thời gian chạy dành riêng cho nền tảng cho vùng chứa Linux amd64 hoặc Linux arm64 chính thức. Bản dựng amd64 sử dụng Python 3.12; bản dựng arm64 sử dụng Python 3.11. Cả hai bản dựng đều chạy RapidOCR thông qua `CPUExecutionProvider` của ONNX Runtime, do đó cùng một gói hoạt động trên cả máy chủ chỉ có CPU lẫn máy chủ NVIDIA Docker. Thời gian chạy chính xác yêu cầu ít nhất 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của vùng chứa được định cấu hình, nếu không thì bộ nhớ máy chủ. Hệ thống dưới mức tương thích tối thiểu đã được ký sẽ bị từ chối trước khi tải xuống. Yêu cầu này không áp dụng cho OCR nhanh được tích hợp sẵn. Các bản dựng Bare-metal bị từ chối vì libc và Python ABI của chúng không thể được suy ra một cách an toàn; OCR nhanh vẫn khả dụng khi máy chủ cung cấp Tesseract và Ghostscript. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`). Do đó tiếng Hàn cần một thời gian chạy chính xác được hỗ trợ cùng bậc `balanced` hoặc `best`; máy chủ không được hỗ trợ sẽ nhận phản hồi không tương thích rõ ràng thay vì âm thầm quay về Fast.
+Gói OCR chính xác là thời gian chạy dành riêng cho nền tảng cho vùng chứa Linux amd64 hoặc Linux arm64 chính thức. Cả hai bản dựng đều sử dụng Python 3.12. Cả hai bản dựng đều chạy RapidOCR thông qua `CPUExecutionProvider` của ONNX Runtime, do đó cùng một gói hoạt động trên cả máy chủ chỉ có CPU lẫn máy chủ NVIDIA Docker. Thời gian chạy chính xác yêu cầu ít nhất 4 GiB bộ nhớ hiệu dụng: giới hạn cgroup của vùng chứa được định cấu hình, nếu không thì bộ nhớ máy chủ. Hệ thống dưới mức tương thích tối thiểu đã được ký sẽ bị từ chối trước khi tải xuống. Yêu cầu này không áp dụng cho OCR nhanh được tích hợp sẵn. Các bản dựng Bare-metal bị từ chối vì libc và Python ABI của chúng không thể được suy ra một cách an toàn; OCR nhanh vẫn khả dụng khi máy chủ cung cấp Tesseract và Ghostscript. Fast hỗ trợ `auto`, `en`, `de`, `es`, `fr`, `zh` và `ja`, nhưng không hỗ trợ tiếng Hàn (`ko`) hoặc tiếng Ả Rập (`ar`). Do đó tiếng Hàn và tiếng Ả Rập cần một thời gian chạy chính xác được hỗ trợ cùng bậc `balanced` hoặc `best`; máy chủ không được hỗ trợ sẽ nhận phản hồi không tương thích rõ ràng thay vì âm thầm quay về Fast.
 
 Artifact tùy chọn có khoảng 208-234 MiB được nén và 409-488 MiB được trích xuất, tùy thuộc vào kiến trúc. Chỉ mục đã ký liên kết số byte được nén và trích xuất chính xác được thực thi bởi trình cài đặt. Tesseract tích hợp thêm khoảng 25 MiB vào image chính thức và không cần tệp trong `/data/ai`.
 
@@ -193,7 +197,7 @@ Làm mờ nền trong khi giữ chủ thể sắc nét.
 | `enhance` | boolean | Phụ thuộc vào bậc | Cải thiện độ tương phản cục bộ. Fast áp dụng trực tiếp; các bậc chính xác chỉ giữ lại biến thể khi điểm số đã hiệu chỉnh cải thiện OCR. Mặc định bật cho Best |
 | `engine` | string | - | Bí danh tương thích không được dùng nữa. Ánh xạ `tesseract` thành `fast` và giá trị `paddleocr` kế thừa thành `balanced`; nó không tải PaddlePaddle |
 
-Trả về văn bản được trích xuất cùng với siêu dữ liệu xuất xứ: công cụ, chất lượng thực tế và được yêu cầu, thiết bị, nhà cung cấp, trạng thái xuống cấp, cảnh báo và phiên bản mô hình/thời gian chạy chính xác khi có thể. Yêu cầu chất lượng rõ ràng không bao giờ rơi vào cấp độ khác. Nếu `balanced` hoặc `best` không khả dụng thì API trả về `FEATURE_NOT_INSTALLED` hoặc `FEATURE_INCOMPATIBLE` thay vì chạy `fast` âm thầm. Yêu cầu rõ ràng dùng Fast hoặc bí danh cũ `tesseract` với tiếng Hàn sẽ trả về `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` và hướng dẫn cài gói chính xác trước khi công việc được xếp hàng.
+Trả về văn bản được trích xuất cùng với siêu dữ liệu xuất xứ: công cụ, chất lượng thực tế và được yêu cầu, thiết bị, nhà cung cấp, trạng thái xuống cấp, cảnh báo và phiên bản mô hình/thời gian chạy chính xác khi có thể. Yêu cầu chất lượng rõ ràng không bao giờ rơi vào cấp độ khác. Nếu `balanced` hoặc `best` không khả dụng thì API trả về `FEATURE_NOT_INSTALLED` hoặc `FEATURE_INCOMPATIBLE` thay vì chạy `fast` âm thầm. Yêu cầu rõ ràng dùng Fast hoặc bí danh cũ `tesseract` với tiếng Hàn hoặc tiếng Ả Rập sẽ trả về `FEATURE_INCOMPATIBLE`, `compatibilityReason`: `fast-korean-unsupported` hoặc `fast-arabic-unsupported` và hướng dẫn cài gói chính xác trước khi công việc được xếp hàng.
 
 ## OCR PDF {#pdf-ocr}
 
@@ -210,7 +214,7 @@ Trích xuất văn bản từ tài liệu PDF đã quét bằng OCR chạy trên
 | `enhance` | boolean | Phụ thuộc vào bậc | Cải thiện độ tương phản cục bộ. Fast áp dụng trực tiếp; các bậc chính xác chỉ giữ lại biến thể khi điểm số đã hiệu chỉnh cải thiện OCR. Mặc định bật cho Best |
 | `engine` | string | - | Bí danh tương thích không được dùng nữa. Ánh xạ `tesseract` thành `fast` và giá trị `paddleocr` kế thừa thành `balanced`; nó không tải PaddlePaddle |
 
-Quy tắc không hạ cấp và tương thích tiếng Hàn và tiếng Ả Rập tương tự cũng áp dụng cho PDF OCR. Các trang PDF được rasterized trước khi nhận dạng và một yêu cầu có thể chọn tối đa 50 trang.
+Quy tắc không hạ cấp và tương thích tiếng Hàn và tiếng Ả Rập tương tự cũng áp dụng cho PDF OCR. Các trang PDF được rasterized trước khi nhận dạng và một yêu cầu có thể chọn tối đa `MAX_OCR_PDF_PAGES` trang (mặc định 50; 0 nghĩa là không giới hạn).
 
 ## Làm mờ khuôn mặt / PII {#face-pii-blur}
 
@@ -406,6 +410,7 @@ Chuyển giọng nói thành văn bản. Hỗ trợ định dạng đầu ra vă
 | Tham số | Kiểu | Mặc định | Mô tả |
 |-----------|------|---------|-------------|
 | `language` | string | `"auto"` | Ngôn ngữ: `auto`, `en`, `de`, `fr`, `es`, `zh`, `ja`, `ko`, `id`, `th`, `vi` |
+| `model` | `"tiny"` \| `"base"` \| `"small"` \| `"medium"` | `"small"` | Kích thước mô hình Whisper: `tiny`, `base`, `small`, `medium`. Chỉ `small` có trong gói chuyển âm; các kích thước khác cần thư mục tại `<MODELS_PATH>/faster-whisper-<size>` hoặc `SNAPOTTER_ALLOW_MODEL_DOWNLOAD=1`, và chậm hơn trên CPU |
 | `outputFormat` | `"txt"` \| `"srt"` \| `"vtt"` | `"txt"` | Định dạng đầu ra |
 
 ## Phụ đề tự động {#auto-subtitles}

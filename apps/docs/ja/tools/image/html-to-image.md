@@ -1,8 +1,8 @@
 ---
 description: "Web ページや HTML スニペットを、デバイスエミュレーションを使用して高品質の画像としてキャプチャします。"
-i18n_source_hash: 307493f63631
+i18n_source_hash: b78d5861af70
 i18n_provenance: machine
-i18n_output_hash: 3784519e071c
+i18n_output_hash: 6f387a93fcbe
 i18n_hash_version: 2
 ---
 
@@ -87,7 +87,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/html-to-image \
 
 ジョブが完了するまで `progressUrl`（Server-Sent Events）を購読してください。完了イベントには、`200` のレスポンスと同じ結果オブジェクトが含まれます。ジョブは `POST /api/v1/jobs/{jobId}/cancel` でキャンセルできます。
 
-::: warning 2.3.0 以降の変更
+::: warning 2.4.0 での変更
 2.3.0 までは、このエンドポイントはキャプチャが完了するまでリクエストを保持し、常に `200` を返していました。`200` だけを処理しているスクリプトは、`202` も処理するようにしてください。
 :::
 

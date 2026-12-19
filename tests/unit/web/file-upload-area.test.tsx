@@ -50,6 +50,21 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/**
+ * React 19 reports an error thrown in an event handler as a global error event
+ * instead of rethrowing it from fireEvent, so listen for that instead.
+ */
+function captureEventErrors(fire: () => void): ReturnType<typeof vi.fn> {
+  const onError = vi.fn();
+  window.addEventListener("error", onError);
+  try {
+    fire();
+  } finally {
+    window.removeEventListener("error", onError);
+  }
+  return onError;
+}
+
 describe("FileUploadArea (#3310)", () => {
   it("renders upload error with role='alert' when uploadFiles fails", async () => {
     apiUploadUserFiles.mockRejectedValueOnce(new Error("File exceeds maximum upload size (413)"));
@@ -132,5 +147,18 @@ describe("FileUploadArea (#3310)", () => {
       expect.any(Object),
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Server storage error (500)");
+  });
+
+  it("ignores a drop with a null dataTransfer (#4205)", () => {
+    const { container } = render(<FileUploadArea />);
+    const label = container.querySelector("label") as HTMLLabelElement;
+
+    const onError = captureEventErrors(() => {
+      fireEvent.drop(label, { dataTransfer: null });
+    });
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(apiUploadUserFiles).not.toHaveBeenCalled();
+    expect(label).not.toHaveClass("border-primary");
   });
 });

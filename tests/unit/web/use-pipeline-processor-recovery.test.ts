@@ -404,6 +404,24 @@ describe("usePipelineProcessor single-run recovery (#766)", () => {
     unmount();
   });
 
+  it("reopens the single pipeline stream at the 202 answer's token URL (#6417)", () => {
+    const { unmount } = startSingleRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: JOB_ID,
+        async: true,
+        progressUrl: `/api/v1/jobs/${JOB_ID}/progress?token=pipeline-cap`,
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(latestSse().url).toBe(`/api/v1/jobs/${JOB_ID}/progress?token=pipeline-cap`);
+    unmount();
+  });
+
   it("surfaces the never-confirmed error when no evidence ever arrives", () => {
     vi.useFakeTimers();
     const { unmount } = startSingleRun();
@@ -720,6 +738,24 @@ describe("usePipelineProcessor batch recovery (#766)", () => {
       expect(useFileStore.getState().entries[1].status).toBe("completed");
     });
 
+    unmount();
+  });
+
+  it("opens a batch pipeline 202 stream at the server-issued token URL (#6417)", () => {
+    const { unmount } = startBatchRun();
+
+    act(() => {
+      xhrs[0].upload.onload?.();
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: JOB_ID,
+        async: true,
+        progressUrl: `/api/v1/jobs/${JOB_ID}/progress?token=pipeline-batch-cap`,
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(latestSse().url).toBe(`/api/v1/jobs/${JOB_ID}/progress?token=pipeline-batch-cap`);
     unmount();
   });
 
@@ -4189,7 +4225,7 @@ describe("usePipelineProcessor entry-identity settle (#944)", () => {
         fail();
       });
 
-      await new Promise((r) => setTimeout(r, 20));
+      await vi.waitFor(() => expect(result.current.progress.phase).toBe("idle"));
       const state = useFileStore.getState();
       expect(state.error).toBeNull();
       expect(state.processing).toBe(false);
@@ -4215,7 +4251,7 @@ describe("usePipelineProcessor entry-identity settle (#944)", () => {
       useFileStore.getState().setFiles([pngFile("fresh.png")]);
     });
 
-    await new Promise((r) => setTimeout(r, 20));
+    await vi.waitFor(() => expect(result.current.progress.phase).toBe("idle"));
     expect(useFileStore.getState().batchZipBlob).toBeNull();
     expect(useFileStore.getState().error).toBeNull();
     expect(useFileStore.getState().entries[0]).toMatchObject({ status: "pending", error: null });

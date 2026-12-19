@@ -1,8 +1,9 @@
 ---
 description: "Zamień tło obrazu na jednolity kolor lub gradient za pomocą AI."
-i18n_source_hash: 03d2298daaa3
+i18n_source_hash: 9c7b9075583a
 i18n_provenance: human
-i18n_output_hash: bb4f654dfdc7
+i18n_output_hash: 38f5d3583366
+i18n_hash_version: 2
 ---
 
 # Zamiana tła {#background-replace}
@@ -50,6 +51,6 @@ curl -X POST http://localhost:1349/api/v1/tools/image/background-replace \
 ## Uwagi {#notes}
 
 - To narzędzie wspomagane przez AI, które zwraca `202 Accepted` i przetwarza asynchronicznie. Połącz się z punktem końcowym SSE, aby otrzymywać aktualizacje postępu i wynik końcowy.
-- Wymaga zainstalowanego pakietu funkcji **background-removal**. Zwraca `501`, jeśli pakiet nie jest dostępny.
+- Wymaga zainstalowanego pakietu funkcji **background-removal**. Zwraca `409`, jeśli pakiet nie jest dostępny.
 - Dane wejściowe HEIC, RAW, PSD i SVG są automatycznie dekodowane przed przetworzeniem.
 - Wynik domyślnie jest w formacie PNG, aby zachować przezroczystość wokół obiektu.

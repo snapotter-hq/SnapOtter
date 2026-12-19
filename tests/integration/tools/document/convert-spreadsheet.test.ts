@@ -3,6 +3,8 @@
 // the Docker compose smoke is the real proof that this tool works end to end
 // against the containerised LibreOffice install.
 
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { sofficeAvailable } from "@snapotter/doc-engine";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../../../fixtures/index.js";
@@ -12,6 +14,9 @@ import {
   loginAsAdmin,
   type TestApp,
 } from "../../test-server.js";
+
+const requireFromApi = createRequire(resolve(__dirname, "../../../../apps/api/package.json"));
+const ExcelJS = requireFromApi("exceljs") as typeof import("exceljs");
 
 const XLSX = readFixture(fixtures.document.tiny("xlsx"));
 
@@ -53,6 +58,23 @@ async function pollJob(jobId: string) {
 }
 
 describe.skipIf(!sofficeAvailable())("convert-spreadsheet (requires soffice)", () => {
+  it("writes formula-looking text cells as text in the csv output (#6023)", async () => {
+    const workbook = new ExcelJS.Workbook();
+    workbook.addWorksheet("S").addRow(["=1+1", -3, "@SUM(A1)", "ok"]);
+    const xlsx = Buffer.from(await workbook.xlsx.writeBuffer());
+    const res = await runTool("formulas.xlsx", xlsx, { format: "csv" });
+    expect(res.statusCode).toBe(202);
+    const row = await pollJob(JSON.parse(res.body).jobId);
+    if (!row) throw new Error("job row not found after polling");
+    expect(row.status).toBe("completed");
+    const outName = (row.outputRefs as string[])[0].split("/").pop() as string;
+    const dl = await testApp.app.inject({
+      method: "GET",
+      url: `/api/v1/download/${JSON.parse(res.body).jobId}/${encodeURIComponent(outName)}`,
+    });
+    expect(dl.payload.trim()).toBe(`"'=1+1",-3,"'@SUM(A1)",ok`);
+  }, 90_000);
+
   it("converts xlsx to ods (PK magic)", async () => {
     const res = await runTool("tiny.xlsx", XLSX, { format: "ods" });
     expect(res.statusCode).toBe(202);

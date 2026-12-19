@@ -1,8 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import scalarPlugin, { type FastifyApiReferenceOptions } from "@scalar/fastify-api-reference";
 import {
+  APP_VERSION,
   loadTranslations,
   SECTIONS,
   SUPPORTED_LOCALES,
@@ -12,12 +12,25 @@ import {
 import type { FastifyInstance } from "fastify";
 import yaml from "js-yaml";
 import { env } from "../config.js";
+import { API_CODE_ROOT } from "../lib/api-paths.js";
 import { generateLocaleLlmsTxt, resolveSpecFile } from "./openapi-i18n.js";
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Every openapi*.yaml opens with this server block (see tests/unit/api/base-path.test.ts).
 const ROOT_SERVER_ENTRY = "\nservers:\n  - url: /\n";
+
+// The committed specs keep an API-major `info.version`
+// (config/release-version-policy.json). Clients of the served document expect
+// the running app's version, so rewrite that one line on the way out. A text
+// edit keeps the rest of the file byte-stable for strict YAML parsers.
+const INFO_VERSION_ENTRY = /^(info:\n {2}title: [^\n]*\n {2}version: )[^\n]*$/m;
+
+/** Replace the spec's API-major version with the running app version (#4356). */
+export function withAppVersion(content: string, file: string): string {
+  if (!INFO_VERSION_ENTRY.test(content)) {
+    throw new Error(`${file} has no info.version entry to pin to APP_VERSION`);
+  }
+  return content.replace(INFO_VERSION_ENTRY, `$1${APP_VERSION}`);
+}
 
 function localizedDocsRateLimit() {
   return {
@@ -48,7 +61,7 @@ export interface ResponseObject {
 }
 
 export interface SchemaObject {
-  type?: string;
+  type?: string | string[];
   properties?: Record<string, SchemaObject>;
   required?: string[];
   description?: string;
@@ -63,6 +76,11 @@ export interface OpenAPISpec {
 
 export function isPublic(op: PathOperation): boolean {
   return Array.isArray(op.security) && op.security.length === 0;
+}
+
+/** A JSON Schema `type` can be a list (`[integer, "null"]`); join it for prose. */
+function formatSchemaType(type: string | string[] | undefined): string {
+  return Array.isArray(type) ? type.join(" or ") : type || "string";
 }
 
 export function generateLlmsTxt(spec: OpenAPISpec): string {
@@ -129,7 +147,7 @@ export function generateLlmsTxt(spec: OpenAPISpec): string {
     '- Progress streams from `GET /api/v1/jobs/:jobId/progress` as SSE frames with `type: "single"` or `type: "batch"`.',
   );
   lines.push(
-    "- Missing AI bundles return `501` with code `FEATURE_NOT_INSTALLED`, feature id, feature name, and estimated size.",
+    "- Missing AI bundles return `409` with code `FEATURE_NOT_INSTALLED`, feature id, feature name, and estimated size.",
   );
   lines.push("");
   lines.push("## Surrounding APIs");
@@ -206,7 +224,7 @@ export function generateLlmsFullTxt(spec: OpenAPISpec): string {
           for (const [name, prop] of Object.entries(schema.properties)) {
             const required = schema.required?.includes(name) ? " (required)" : "";
             const desc = prop.description ? `: ${prop.description.split("\n")[0]}` : "";
-            lines.push(`- \`${name}\`${required}: ${prop.type || "string"}${desc}`);
+            lines.push(`- \`${name}\`${required}: ${formatSchemaType(prop.type)}${desc}`);
           }
         }
         lines.push("");
@@ -251,7 +269,7 @@ async function loadLocaleToolStrings(
 }
 
 export async function docsRoutes(app: FastifyInstance): Promise<void> {
-  const specPath = resolve(__dirname, "../openapi.yaml");
+  const specPath = resolve(API_CODE_ROOT, "openapi.yaml");
   // Point the spec's root server entry at the deployment path so "try it"
   // requests stay under it. A text edit rather than a YAML round trip keeps the
   // rest of the file (descriptions, formatting) intact and costs nothing per
@@ -263,29 +281,24 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
     }
     return content.replace(ROOT_SERVER_ENTRY, `\nservers:\n  - url: ${env.BASE_PATH}\n`);
   };
-  const specContent = withBasePath(readFileSync(specPath, "utf-8"), specPath);
-  const spec = yaml.load(specContent) as OpenAPISpec;
+  const serveSpec = (content: string, file: string) =>
+    withAppVersion(withBasePath(content, file), file);
   const specDir = dirname(specPath); // apps/api/src
-  // Localized specs are read per request; check them once here so a missing
-  // servers block fails the boot instead of 500ing one locale's API reference.
-  if (env.BASE_PATH) {
-    for (const name of readdirSync(specDir).filter((n) => /^openapi\.[\w-]+\.yaml$/.test(n))) {
-      withBasePath(readFileSync(resolve(specDir, name), "utf-8"), name);
-    }
-  }
-
-  const llmsTxt = generateLlmsTxt(spec);
-  const llmsFullTxt = generateLlmsFullTxt(spec);
+  // Read and parse openapi.yaml on demand instead of pinning the YAML AST,
+  // serialized JSON, and llms.txt strings in closure scope at boot (#2707).
+  // Localized specs' servers entries are already pinned by tests/unit/api/base-path.test.ts.
+  const readEnglishSpec = () => serveSpec(readFileSync(specPath, "utf-8"), specPath);
+  const loadEnglishSpec = () => yaml.load(readEnglishSpec()) as OpenAPISpec;
 
   // These async handlers return the reply after send(). Resolving undefined
   // instead lets Fastify send a second time while the app's async onSend hooks
   // run, and that second writeHead throws ERR_HTTP_HEADERS_SENT.
   app.get("/llms.txt", async (_request, reply) => {
-    return reply.type("text/plain; charset=utf-8").send(llmsTxt);
+    return reply.type("text/plain; charset=utf-8").send(generateLlmsTxt(loadEnglishSpec()));
   });
 
   app.get("/llms-full.txt", async (_request, reply) => {
-    return reply.type("text/plain; charset=utf-8").send(llmsFullTxt);
+    return reply.type("text/plain; charset=utf-8").send(generateLlmsFullTxt(loadEnglishSpec()));
   });
 
   app.get<{ Querystring: { lang?: string } }>(
@@ -296,12 +309,29 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
     },
     async (request, reply) => {
       const file = resolveSpecFile(specDir, request.query.lang);
-      // English default is the spec prepared at startup, byte-identical to the file
-      // apart from the servers url under a BASE_PATH, which preserves the ASCII-only
-      // guarantee; localized files are UTF-8 and only served with ?lang.
-      const body =
-        file === specPath ? specContent : withBasePath(readFileSync(file, "utf-8"), file);
+      // Byte-identical to the file on disk apart from the servers url under a
+      // BASE_PATH and the app version, which preserves the ASCII-only guarantee
+      // for English; localized files are UTF-8 and only served with ?lang.
+      const body = serveSpec(readFileSync(file, "utf-8"), file);
       return reply.type("text/yaml; charset=utf-8").send(body);
+    },
+  );
+
+  // OpenWebUI and other OpenAPI tool servers expect a JSON spec URL rather than
+  // YAML. `?lang` follows the YAML sibling so a localized deployment gets its
+  // localized spec back.
+  app.get<{ Querystring: { lang?: string } }>(
+    "/api/v1/openapi.json",
+    {
+      exposeHeadRoute: false,
+      config: { rateLimit: localizedDocsRateLimit() },
+    },
+    async (request, reply) => {
+      const file = resolveSpecFile(specDir, request.query.lang);
+      const body = JSON.stringify(
+        yaml.load(serveSpec(readFileSync(file, "utf-8"), file)) as OpenAPISpec,
+      );
+      return reply.type("application/json; charset=utf-8").send(body);
     },
   );
 
@@ -309,11 +339,6 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
   // comes from the localized spec (English fallback when absent); tool name and
   // description reuse the app's translated `tools` namespace. English keeps the
   // richer /llms.txt above; these locale variants are a lean, LLM-friendly index.
-  const toolsBySection = SECTIONS.map((section) => ({
-    section,
-    tools: TOOLS.filter((tool) => toolSection(tool) === section.id),
-  }));
-
   for (const localeInfo of SUPPORTED_LOCALES) {
     if (localeInfo.code === "en") continue;
     const code = localeInfo.code;
@@ -326,17 +351,23 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
       async (_request, reply) => {
         const file = resolveSpecFile(specDir, code);
         const localeSpec =
-          file === specPath ? spec : (yaml.load(readFileSync(file, "utf-8")) as OpenAPISpec);
+          file === specPath
+            ? loadEnglishSpec()
+            : (yaml.load(readFileSync(file, "utf-8")) as OpenAPISpec);
         const toolStrings = await loadLocaleToolStrings(code);
+        const toolsBySection = Object.fromEntries(
+          SECTIONS.map((section) => [
+            section.id,
+            TOOLS.filter((tool) => toolSection(tool) === section.id).map((t) => ({
+              id: t.id,
+              executionHint: t.executionHint,
+            })),
+          ]),
+        );
         const body = generateLocaleLlmsTxt({
           spec: localeSpec,
           sections: SECTIONS.map((s) => ({ id: s.id, name: s.name })),
-          toolsBySection: Object.fromEntries(
-            toolsBySection.map(({ section, tools }) => [
-              section.id,
-              tools.map((t) => ({ id: t.id, executionHint: t.executionHint })),
-            ]),
-          ),
+          toolsBySection,
           toolStrings,
         });
         return reply.type("text/plain; charset=utf-8").send(body);
@@ -353,7 +384,7 @@ export async function docsRoutes(app: FastifyInstance): Promise<void> {
   const configuration: NonNullable<FastifyApiReferenceOptions["configuration"]> & {
     agent?: { disabled?: boolean };
   } = {
-    content: specContent,
+    content: readEnglishSpec,
     pageTitle: "SnapOtter API Reference",
     agent: { disabled: true },
     mcp: { disabled: true },

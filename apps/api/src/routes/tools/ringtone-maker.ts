@@ -3,11 +3,11 @@ import { probeMedia } from "@snapotter/media-engine";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
+  assertStartWithinDuration,
   formatFfmpegSeconds,
   runFfmpegWithProgress,
   stageMediaInputs,
 } from "../../lib/media-tool.js";
-import { InputValidationError } from "../../modality/contract.js";
 import { createToolRoute } from "../tool-factory.js";
 
 const settingsSchema = z.object({
@@ -19,6 +19,11 @@ export function registerRingtoneMaker(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "ringtone-maker",
     settingsSchema,
+    // The intake probe already read the duration, so a start past the end is
+    // refused before enqueue instead of failing the job a client must poll.
+    preValidate: ({ inputs, settings }) => {
+      assertStartWithinDuration(settings.startS, inputs[0]?.durationS ?? null, "audio");
+    },
     process: async () => {
       throw new Error("ringtone-maker is v2-only");
     },
@@ -30,9 +35,8 @@ export function registerRingtoneMaker(app: FastifyInstance) {
       const [inPath] = await stageMediaInputs(ctx);
       const info = await probeMedia(inPath);
 
-      if (settings.startS >= (info.durationS ?? Infinity)) {
-        throw new InputValidationError("Start is beyond the end of the audio");
-      }
+      // Batch and pipeline runs skip preValidate, so keep the guard here too.
+      assertStartWithinDuration(settings.startS, info.durationS, "audio");
 
       const outPath = join(ctx.scratchDir, "media", outName);
       await runFfmpegWithProgress(

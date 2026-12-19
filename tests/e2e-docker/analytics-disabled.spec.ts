@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 // Tests for behavior when analytics is disabled at build time.
 // Skip automatically if the container was built with analytics enabled.
 
-// biome-ignore lint/suspicious/noUndeclaredEnvVars: e2e test env var
 const BASE_URL = process.env.API_URL ?? "http://localhost:1349";
 
 async function loginFresh(page: import("@playwright/test").Page) {

@@ -1,8 +1,9 @@
 ---
 description: "Pengubahan ukuran seam-carving yang menambah atau menghapus piksel di sepanjang jalur berkepentingan rendah untuk mempertahankan konten kunci dan wajah."
-i18n_source_hash: a4adf011b2bd
-i18n_provenance: human
-i18n_output_hash: d5878215219f
+i18n_source_hash: 80f3a367ed3a
+i18n_provenance: machine
+i18n_output_hash: 8e65eb46ff48
+i18n_hash_version: 2
 ---
 
 # Pengubahan Ukuran Sadar-Konten {#content-aware-resize}
@@ -15,7 +16,7 @@ Pengubahan ukuran seam carving yang secara cerdas menghapus atau menambahkan pik
 
 **Pemrosesan:** Asinkron (mengembalikan 202, polling `/api/v1/jobs/{jobId}/progress` untuk status via SSE)
 
-**Model bundle:** Tidak diperlukan untuk operasi dasar. Perlindungan wajah menggunakan bundle `face-detection` (200-300 MB) jika diaktifkan.
+**Model bundle:** Tidak diperlukan untuk operasi dasar. Perlindungan wajah menggunakan bundle `face-detection` (30-60 MB) jika diaktifkan.
 
 ## Parameter {#parameters}
 

@@ -27,6 +27,13 @@ export const ENTERPRISE_FEATURES = [
 
 export type EnterpriseFeature = (typeof ENTERPRISE_FEATURES)[number];
 
+/**
+ * Reference data describing how each plan is composed. It is not a runtime
+ * gate: `validateLicense` returns the signed payload's own `features` array,
+ * so a key can carry any subset of `ENTERPRISE_FEATURES` regardless of its
+ * `plan`. Keep it in step with the plans you sell, but do not read it to
+ * decide access.
+ */
 export const PLAN_FEATURES: Record<string, readonly EnterpriseFeature[]> = {
   team: [
     "saml_sso",
@@ -50,6 +57,12 @@ export interface LicensePayload {
   issuedAt: string;
 }
 
+/**
+ * Verifies the key's signature and expiry, then returns the signed payload
+ * unchanged. The payload's `features` array is the authoritative entitlement
+ * list. `plan`, `seats`, and `issuedAt` are descriptive and are not enforced
+ * here, and `PLAN_FEATURES` is not consulted.
+ */
 export function validateLicense(key: string): LicensePayload | null {
   try {
     const dotIndex = key.indexOf(".");

@@ -127,6 +127,38 @@ describe("registry presets lock settings their base schema accepts", () => {
   });
 });
 
+describe("GIF presets forward the video-to-gif settings (#4467)", () => {
+  // The four container-to-GIF presets delegate to video-to-gif. Their settings
+  // schema used to be z.object({}), which stripped fps/width/durationS, so
+  // every preset silently ran the base defaults.
+  const GIF_PRESETS = CONVERSION_PRESETS.filter((p) => p.base === "video-to-gif");
+
+  it("covers all four container-to-GIF presets", () => {
+    expect(GIF_PRESETS.map((p) => p.id).sort()).toEqual([
+      "avi-to-gif",
+      "mkv-to-gif",
+      "mov-to-gif",
+      "mp4-to-gif",
+    ]);
+  });
+
+  it.each(GIF_PRESETS.map((p) => p.id))("%s keeps fps, width and durationS", (presetId) => {
+    const config = getToolConfig(presetId);
+    if (!config) throw new Error(`${presetId} must be registered`);
+    const parsed = config.settingsSchema.parse({ fps: 4, width: 96, durationS: 0.5 });
+    expect(parsed).toMatchObject({ fps: 4, width: 96, durationS: 0.5 });
+  });
+
+  it.each(GIF_PRESETS.map((p) => p.id))("%s rejects values the processor refuses", (presetId) => {
+    const config = getToolConfig(presetId);
+    if (!config) throw new Error(`${presetId} must be registered`);
+    for (const settings of [{ fps: 0 }, { width: 32 }, { durationS: 0 }]) {
+      const result = config.settingsSchema.safeParse(settings);
+      expect(result.success, `${presetId} accepted ${JSON.stringify(settings)}`).toBe(false);
+    }
+  });
+});
+
 describe("registry presets keep their base's pre-enqueue checks (#5053)", () => {
   // convert-font refuses a non-font with 400 before a job is queued. A preset
   // that skipped that hook queued the job and failed it later instead.
