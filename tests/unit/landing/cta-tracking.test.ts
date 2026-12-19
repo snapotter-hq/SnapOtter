@@ -95,7 +95,6 @@ describe("landing CTA markup", () => {
   const cases: Array<[file: string, cta: string, location: string]> = [
     ["apps/landing/src/components/Hero.astro", "download", "hero"],
     ["apps/landing/src/components/Hero.astro", "live-demo", "hero"],
-    ["apps/landing/src/components/DownloadPlatforms.astro", "download", "platforms"],
     ["apps/landing/src/components/Navbar.astro", "download", "nav"],
     ["apps/landing/src/components/Navbar.astro", "download", "nav-mobile"],
     ["apps/landing/src/components/StickyMobileCta.astro", "install", "sticky-mobile"],
@@ -104,6 +103,13 @@ describe("landing CTA markup", () => {
     ["apps/landing/src/components/CategoryCards.astro", "category-card", "hero"],
     ["apps/landing/src/pages/[...locale]/alternatives/[slug].astro", "live-demo", "alternatives"],
   ];
+
+  it("DownloadPlatforms tags the OS cards as download and the Server card as install", () => {
+    const source = read("apps/landing/src/components/DownloadPlatforms.astro");
+    expect(source).toMatch(
+      /data-cta=\{p\.isServer \? "install" : "download"\}\s+data-cta-location="platforms"/,
+    );
+  });
 
   it.each(cases)("%s tags %s at %s", (file, cta, location) => {
     const source = read(file);
