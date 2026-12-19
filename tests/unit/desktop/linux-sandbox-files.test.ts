@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const LINUX = resolve(import.meta.dirname, "../../../apps/desktop/src-tauri/linux");
@@ -33,5 +34,58 @@ describe("the Linux sandbox's AppArmor profiles", () => {
     expect(statSync(resolve(LINUX, "install-sandbox.sh")).mode & 0o111).not.toBe(0);
     expect(spawnSync("/bin/sh", ["-n", resolve(LINUX, "install-sandbox.sh")]).status).toBe(0);
     expect(helper.indexOf("checksum mismatch")).toBeLessThan(helper.indexOf("install -d -o root"));
+  });
+
+  function runDoInstall(parserSucceeds: boolean) {
+    const dir = mkdtempSync(join(tmpdir(), "so-sandbox-"));
+    try {
+      const body = helper
+        .replace("DEST_DIR=/usr/local/lib/snapotter", `DEST_DIR=${join(dir, "dest")}`)
+        .replace("PROFILE=/etc/apparmor.d/snapotter-bwrap-local", `PROFILE=${join(dir, "profile")}`)
+        .replace(/main "\$@" <\/dev\/null\n$/, "");
+      const script = join(dir, "helper.sh");
+      const src = join(dir, "bwrap");
+      writeFileSync(src, "bwrap");
+      const stubs = `
+install() {
+  mkdir_only=
+  while :; do
+    case "$1" in
+      -d) mkdir_only=1; shift ;;
+      -o|-g|-m) shift 2 ;;
+      *) break ;;
+    esac
+  done
+  if [ -n "$mkdir_only" ]; then mkdir -p "$1"; else cp "$1" "$2"; fi
+}
+apparmor_on() { true; }
+apparmor_parser() { return ${parserSucceeds ? 0 : 1}; }
+sha256sum() { printf '%s  %s\\n' 'abc' "$1"; }
+do_install '${src}' 'abc'
+`;
+      writeFileSync(script, body + stubs);
+      const res = spawnSync("/bin/sh", [script], { encoding: "utf8" });
+      return {
+        status: res.status,
+        stderr: res.stderr,
+        bwrap: existsSync(join(dir, "dest", "bwrap")),
+        profile: existsSync(join(dir, "profile")),
+        profileNew: existsSync(join(dir, "profile.new")),
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("installs the profile only when apparmor_parser accepts it", () => {
+    const old = runDoInstall(false);
+    expect(old.status, old.stderr).toBe(0);
+    expect(old.bwrap).toBe(true);
+    expect(old.profile).toBe(false);
+    expect(old.profileNew).toBe(false);
+    const current = runDoInstall(true);
+    expect(current.status, current.stderr).toBe(0);
+    expect(current.bwrap).toBe(true);
+    expect(current.profile).toBe(true);
   });
 });
