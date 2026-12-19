@@ -8,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::backend::{
@@ -175,12 +175,19 @@ pub fn partial_bytes(dir: &Path, artifacts: &[&Artifact]) -> u64 {
 pub struct RemoteSource {
     src: RuntimeSource,
     fetcher: Fetcher,
+    /// The part `download` just finished and the sha256 it hashed while
+    /// writing it, for `verify` to use instead of reading the file again.
+    hashed: Mutex<Option<(PathBuf, String)>>,
 }
 
 impl RemoteSource {
     pub fn new(src: RuntimeSource) -> Self {
         let fetcher = Fetcher::new(src.allow_http);
-        Self { src, fetcher }
+        Self {
+            src,
+            fetcher,
+            hashed: Mutex::new(None),
+        }
     }
 }
 
@@ -221,6 +228,7 @@ impl Source for RemoteSource {
         dir: &Path,
         progress: &mut dyn FnMut(u64) -> bool,
     ) -> Result<PathBuf, SourceError> {
+        *self.hashed.lock().unwrap() = None;
         fs::create_dir_all(dir).map_err(io_error)?;
         // A file under its final name passed `verify` before (a crash between
         // the rename and the install); `verify` checks it again.
@@ -233,15 +241,27 @@ impl Source for RemoteSource {
         }
         let part = part_path(dir, a);
         let url = artifact_url(&self.src.base, &self.src.version, &a.file);
-        self.fetcher
+        let stats = self
+            .fetcher
             .get_resumable(&url, &part, a.size, progress)
             .map_err(download_error)?;
+        *self.hashed.lock().unwrap() = stats.sha256.map(|h| (part.clone(), h));
         Ok(part)
     }
 
     fn verify(&self, a: &Artifact, file: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
-        // verify_file deletes the file on either mismatch.
-        download::verify_file(file, a.size, &a.sha256).map_err(download_error)?;
+        // Only the digest of this very file counts; any other file (one found
+        // complete on disk) is read in full.
+        let hashed = self
+            .hashed
+            .lock()
+            .unwrap()
+            .take()
+            .filter(|(p, _)| p == file)
+            .map(|(_, h)| h);
+        // verify_downloaded deletes the file on either mismatch.
+        download::verify_downloaded(file, a.size, &a.sha256, hashed.as_deref())
+            .map_err(download_error)?;
         let done = final_path(dir, a);
         if file != done {
             fs::rename(file, &done).map_err(io_error)?;
@@ -2300,6 +2320,33 @@ mod tests {
             .unwrap();
         assert_eq!(done, final_path(dir.path(), &a));
         assert!(!part.exists());
+        assert_eq!(fs::read(done).unwrap(), body);
+    }
+    #[test]
+    fn verify_uses_the_download_digest_only_for_that_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let body = b"runtime";
+        let sha = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(body));
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let mut a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        a.size = body.len() as u64;
+        a.sha256 = sha;
+        let part = part_path(dir.path(), &a);
+        let src = remote("https://example.invalid", false);
+
+        // A digest recorded for this part is trusted over the bytes, so a
+        // wrong one fails although the file itself is fine.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((part.clone(), "0".repeat(64)));
+        let e = src.verify(&a, &part, dir.path()).unwrap_err();
+        assert_eq!(e.code, "sha256_mismatch");
+        assert!(!part.exists());
+        assert!(src.hashed.lock().unwrap().is_none(), "used up");
+
+        // One recorded for another file is ignored, and the file is read.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((dir.path().join("other"), "0".repeat(64)));
+        let done = src.verify(&a, &part, dir.path()).unwrap();
         assert_eq!(fs::read(done).unwrap(), body);
     }
 }
