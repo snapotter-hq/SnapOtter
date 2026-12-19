@@ -57,11 +57,16 @@ for (const path of WCAG_PAGES) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await waitForEntranceSettled(page);
-    const results = await new AxeBuilder({ page })
+    // AxeBuilder#withRules overwrites withTags (they cannot be chained on one
+    // builder), so run the WCAG A/AA tag pass and the best-practice heading-order
+    // rule in separate analyze() calls, matching the #sponsors check below.
+    const wcagResults = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-      .withRules(["heading-order"])
       .analyze();
-    const offenders = results.violations.map(
+    // Guard against AxeBuilder#withRules silently overwriting withTags again.
+    expect(wcagResults.passes.length, `WCAG A/AA rules executed on ${path}`).toBeGreaterThan(5);
+    const headingResults = await new AxeBuilder({ page }).withRules(["heading-order"]).analyze();
+    const offenders = [...wcagResults.violations, ...headingResults.violations].map(
       (v) => `${v.id} [${v.impact}] ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
     );
     expect(offenders, `axe violations on ${path}`).toEqual([]);

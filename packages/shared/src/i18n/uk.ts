@@ -6353,6 +6353,11 @@ export const uk: TranslationKeys = {
       aiGpuYes: "Так",
       aiGpuNo: "Ні (CPU)",
       aiDispatcher: "Диспетчер",
+      aiDevice: "Пристрій виконання",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "Очікувалася CUDA, але AI-сайдкар працює на CPU. Перевірте драйвер GPU і бібліотеки CUDA.",
       mediaHeading: "Медіа-інструменти",
       mediaHealthy: "Справно",
       mediaUnhealthy: "Несправно",
@@ -6474,12 +6479,29 @@ export const uk: TranslationKeys = {
       statusStale: "Не вдалося оновити стан пакетів. Список нижче може бути застарілим.",
       sizeOnDisk: "{size} на диску",
       installed: "Встановлено",
+      installedOnWorker: "Встановлено на AI-воркері",
+      localVersion: "Локальна версія: {version}",
+      workerVersion: "Версія на воркері: {version}",
       notInstalled: "Не встановлено",
       notPublished: "Ще не опубліковано",
+      remoteOcrVersionMismatch:
+        "Середовище виконання точного OCR на AI-воркері зібрано для іншої версії SnapOtter. Перевстановіть точний OCR на воркері.",
+      remoteOcrNotInstalled: "На AI-воркері не встановлено точний OCR. Встановіть його на воркері.",
+      remoteOcrInvalidRuntime:
+        "Середовище виконання точного OCR на AI-воркері недійсне. Перевстановіть точний OCR на воркері.",
+      remoteOcrUnsupportedHost: "Точному OCR потрібен підтримуваний хост Linux.",
+      remoteOcrProbeFailed:
+        "AI-воркер не зміг перевірити середовище виконання точного OCR. Перевірте воркер і спробуйте ще раз.",
       queued: "У черзі",
       install: "Встановити",
       repair: "Відновити",
+      repairLocal: "Відновити локальну копію",
       uninstall: "Видалити",
+      uninstallLocal: "Видалити локальну копію",
+      localCopyUnusable:
+        "Локальна копія на цьому сервері не може працювати. Відновіть її або видаліть.",
+      localCopyUnusableBlocked:
+        "Цей сервер не може запустити локальну копію, тому її можна лише видалити.",
       installing: "Встановлення...",
       importBundle: "Імпортувати пакет",
       importDescription:
@@ -6707,6 +6729,10 @@ export const uk: TranslationKeys = {
     clickToAdd: "Натисніть для додавання до Pipeline",
     savedLabel: "Збережені",
     templatesLabel: "Шаблони",
+    templatesGalleryHeading: "Почати з шаблону",
+    templatesGalleryIntro:
+      "Виберіть готовий ланцюжок інструментів або почніть з нуля й зберіть власний.",
+    startFromScratch: "Почати з нуля",
     importButton: "Імпорт",
     noSavedPipelines: "Немає збережених Pipeline",
     browseTemplates: "Переглянути шаблони",
@@ -7064,6 +7090,8 @@ export const uk: TranslationKeys = {
     resetFailed:
       "Не вдалося скинути. Спробуйте ще раз, а якщо помилка повторюється, попросіть адміністратора сервера перевірити журнали.",
     codes: {
+      GPU_REQUIRED:
+        "Потрібне прискорення GPU (AI_REQUIRE_GPU=1), але CUDA недоступна. Виправте драйвер GPU або бібліотеки CUDA чи приберіть AI_REQUIRE_GPU і спробуйте знову.",
       AUDIO_DURATION_UNKNOWN:
         "Не вдалося прочитати тривалість аудіо, тому цільовий розмір не обчислити. Скористайтеся режимом бітрейту.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7156,6 +7184,8 @@ export const uk: TranslationKeys = {
       MFA_EXPIRED: "Термін дії підтвердження минув. Почніть спочатку.",
       ENGINE_UNAVAILABLE:
         "Цей рушій обробки зараз недоступний. Спробуйте ще раз за мить або виберіть інший інструмент.",
+      "ai-remote-ocr-busy":
+        "Черга Accurate OCR віддаленого AI-воркера заповнена. Повторіть спробу за мить або збільште AI_REMOTE_MAX_OCR_QUEUE на воркері.",
       "ai-remote-ocr-input-too-large":
         "Вхідні дані Accurate OCR перевищили ліміт пікселів віддаленого AI-воркера. Збільште MAX_OCR_INPUT_PIXELS на воркері.",
       "ai-remote-ocr-too-many-pages":
@@ -7252,6 +7282,12 @@ export const uk: TranslationKeys = {
     featureIncompatible: "Функція «{feature}» не може працювати на обладнанні цього сервера.",
     aiWorkerRuntimeMissing:
       "AI-воркер не може виконати {feature}. Попросіть адміністратора сервера перевірити воркер.",
+    remoteWorkerUnreachable:
+      "Віддалений AI-воркер недоступний. Запустіть воркер або задайте AI_REMOTE_FALLBACK=local, щоб виконати це на цьому сервері.",
+    remoteWorkerBundleMissing:
+      "{feature} не встановлено на віддаленому AI-воркері. Встановіть його на воркері або задайте AI_REMOTE_FALLBACK=local, щоб виконати його на цьому сервері.",
+    remoteWorkerUnauthorized:
+      "Віддалений AI-воркер відхилив AI_REMOTE_TOKEN. Задайте AI_REMOTE_TOKEN на токен, який очікує воркер.",
     passwordTooShort: "Пароль закороткий (мінімум: {minLength}).",
     passwordNeedsUppercase: "Пароль має містити велику літеру.",
     passwordNeedsLowercase: "Пароль має містити малу літеру.",

@@ -110,8 +110,13 @@ export function SignPdfHandoff({ jobId, onSignature, onClose }: SignPdfHandoffPr
   useEffect(() => {
     if (phase !== "waiting" || !handoff) return;
     let stopped = false;
+    // The server hands the signature out once. Overlapping polls under a slow
+    // API could let a later 410 "claimed" land before the answer that claimed
+    // it, which then got dropped as stale and lost the signature (#6475).
+    let inFlight = false;
     const poll = async () => {
-      if (stopped || document.visibilityState !== "visible") return;
+      if (stopped || inFlight || document.visibilityState !== "visible") return;
+      inFlight = true;
       try {
         const answer = await apiGet<PollAnswer>(
           `/v1/tools/pdf/sign-pdf/handoff/${handoff.sessionId}?jobId=${encodeURIComponent(jobId)}`,
@@ -132,6 +137,8 @@ export function SignPdfHandoff({ jobId, onSignature, onClose }: SignPdfHandoffPr
           stopped = true;
           setPhase("expired");
         }
+      } finally {
+        inFlight = false;
       }
     };
     const id = setInterval(() => void poll(), POLL_INTERVAL_MS);

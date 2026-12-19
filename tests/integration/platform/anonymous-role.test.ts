@@ -77,6 +77,7 @@ describe("anonymous role from config", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.authEnabled).toBe(false);
     expect(config.anonymousRole).toBe("user");
@@ -86,6 +87,7 @@ describe("anonymous role from config", () => {
     expect(config.pipelinesEnabled).toBe(false);
     expect(config.apiKeysEnabled).toBe(false);
     expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
 
     const sessionRes = await app.inject({ method: "GET", url: "/api/auth/session" });
     expect(sessionRes.statusCode).toBe(200);
@@ -108,6 +110,7 @@ describe("anonymous role from config", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.anonymousRole).toBe("admin");
     expect(config.anonymousPermissions).toContain("settings:write");
@@ -115,6 +118,7 @@ describe("anonymous role from config", () => {
     expect(config.pipelinesEnabled).toBe(true);
     expect(config.apiKeysEnabled).toBe(true);
     expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
 
     const filesRes = await app.inject({ method: "GET", url: "/api/v1/files" });
     expect(filesRes.statusCode).toBe(200);
@@ -133,6 +137,18 @@ describe("anonymous role from config", () => {
     });
     expect(preview.statusCode).toBe(403);
     expect(JSON.parse(preview.body).code).toBe("FILE_LIBRARY_DISABLED");
+  });
+
+  it("refuses result sharing for a restricted anonymous role when auth is off", async () => {
+    await becomeAnonymous("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
   });
 });
 
@@ -209,6 +225,32 @@ describe("shared pipelines, API keys, and job control are off on a restricted an
     }
   });
 
+  it("refuses every tool preset route with TOOL_PRESETS_DISABLED", async () => {
+    await becomeAnonymous("user");
+    const presetId = randomUUID();
+
+    for (const request of [
+      { method: "GET" as const, url: "/api/v1/tool-presets?toolId=resize" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/tool-presets",
+        payload: { toolId: "resize", name: "shared", settings: { width: 64 } },
+      },
+      {
+        method: "PATCH" as const,
+        url: `/api/v1/tool-presets/${presetId}`,
+        payload: { name: "stolen" },
+      },
+      { method: "DELETE" as const, url: `/api/v1/tool-presets/${presetId}` },
+    ]) {
+      const res = await app.inject(request);
+      expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
+      expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(
+        "TOOL_PRESETS_DISABLED",
+      );
+    }
+  });
+
   it("refuses API key list, create, and delete with API_KEYS_DISABLED", async () => {
     await becomeAnonymous("user");
 
@@ -253,6 +295,7 @@ describe("shared pipelines, API keys, and job control are off on a restricted an
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/progress` },
       { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
     ]) {
       const res = await app.inject(request);
@@ -262,17 +305,66 @@ describe("shared pipelines, API keys, and job control are off on a restricted an
       );
     }
 
-    // The current run's own download and progress stream stay open.
+    // The current run's own output download stays open by its unguessable id.
     const downloadRes = await app.inject({ method: "GET", url: downloadUrl });
     expect(downloadRes.statusCode).toBe(200);
-    const progressRes = await app.inject({
-      method: "GET",
-      url: `/api/v1/jobs/${jobId}/progress`,
-    });
-    expect(progressRes.statusCode).toBe(200);
 
     const [row] = await db.select().from(schema.jobs).where(eq(schema.jobs.id, jobId));
     expect(row?.status).toBe("completed");
+  });
+
+  it("lets a restricted no-login visitor watch only the job it started, with its progress capability", async () => {
+    await becomeAnonymous("user");
+    const originalSyncWait = env.SYNC_WAIT_MS;
+    env.SYNC_WAIT_MS = 1;
+    let startedJobId: string | null = null;
+    try {
+      const { body, contentType } = createMultipartPayload([
+        { name: "file", filename: "test.png", contentType: "image/png", content: PNG },
+        { name: "settings", content: JSON.stringify({ width: 64 }) },
+      ]);
+      const started = await app.inject({
+        method: "POST",
+        url: "/api/v1/tools/image/resize",
+        headers: { "content-type": contentType },
+        body,
+      });
+      expect(started.statusCode, started.body).toBe(202);
+      const accepted = JSON.parse(started.body) as { jobId: string; progressUrl: string };
+      startedJobId = accepted.jobId;
+      expect(accepted.progressUrl).toMatch(/^\/api\/v1\/jobs\/.+\/progress\?token=[A-Za-z0-9_-]+$/);
+
+      const ownStream = await app.inject({ method: "GET", url: accepted.progressUrl });
+      expect(ownStream.statusCode).toBe(200);
+      expect(ownStream.body).toContain(`"jobId":"${accepted.jobId}"`);
+
+      const bareStream = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${accepted.jobId}/progress`,
+      });
+      expect(bareStream.statusCode).toBe(403);
+      expect(JSON.parse(bareStream.body).code).toBe("JOB_CONTROL_DISABLED");
+
+      const tampered = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${accepted.jobId}/progress?token=${"a".repeat(43)}`,
+      });
+      expect(tampered.statusCode).toBe(403);
+      expect(JSON.parse(tampered.body).code).toBe("JOB_CONTROL_DISABLED");
+
+      const token = new URL(accepted.progressUrl, "http://x").searchParams.get("token");
+      const crossJob = await app.inject({
+        method: "GET",
+        url: `/api/v1/jobs/${randomUUID()}/progress?token=${token}`,
+      });
+      expect(crossJob.statusCode).toBe(403);
+      expect(JSON.parse(crossJob.body).code).toBe("JOB_CONTROL_DISABLED");
+    } finally {
+      env.SYNC_WAIT_MS = originalSyncWait;
+      if (startedJobId) {
+        await db.delete(schema.jobs).where(eq(schema.jobs.id, startedJobId));
+      }
+    }
   });
 });
 
@@ -349,6 +441,49 @@ describe("unrestricted no-login and auth-enabled instances keep shared surfaces"
       await db.delete(schema.pipelines).where(eq(schema.pipelines.name, pipelineName));
       await db.delete(schema.jobs).where(eq(schema.jobs.id, jobId));
       await deletePrefix(`uploads/${jobId}/`).catch(() => {});
+    }
+  });
+
+  it("keeps tool presets working for the admin anonymous role", async () => {
+    await becomeAnonymous("admin");
+    const created = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      payload: {
+        toolId: "resize",
+        name: `admin-preset-${randomUUID().slice(0, 8)}`,
+        settings: { width: 64 },
+      },
+    });
+    expect(created.statusCode, created.body).toBe(201);
+    const preset = JSON.parse(created.body).preset as { id: string };
+
+    try {
+      const list = await app.inject({
+        method: "GET",
+        url: "/api/v1/tool-presets?toolId=resize",
+      });
+      expect(list.statusCode).toBe(200);
+      expect(
+        (JSON.parse(list.body) as { presets: Array<{ id: string }> }).presets.some(
+          (row) => row.id === preset.id,
+        ),
+      ).toBe(true);
+
+      const renamed = await app.inject({
+        method: "PATCH",
+        url: `/api/v1/tool-presets/${preset.id}`,
+        payload: { name: "renamed" },
+      });
+      expect(renamed.statusCode).toBe(200);
+
+      const deleted = await app.inject({
+        method: "DELETE",
+        url: `/api/v1/tool-presets/${preset.id}`,
+      });
+      expect(deleted.statusCode).toBe(200);
+    } finally {
+      await db.delete(schema.toolPresets).where(eq(schema.toolPresets.id, preset.id));
     }
   });
 

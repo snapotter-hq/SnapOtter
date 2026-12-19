@@ -396,6 +396,52 @@ describe.each(subscribers)(
   },
 );
 
+describe("restricted no-login progress capability (#6417)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    FakeEventSource.instances = [];
+    vi.stubGlobal("EventSource", FakeEventSource);
+    vi.mocked(captureHandledError).mockClear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  const handlers = {
+    onComplete: vi.fn(),
+    onFailed: vi.fn(),
+    onStall: vi.fn(),
+  };
+
+  it("retargets erase-object and sign-pdf subscriptions to the server-issued token URL", () => {
+    for (const subscribe of [subscribeEraseObjectJobProgress, subscribeSignPdfJobProgress]) {
+      FakeEventSource.instances = [];
+      const subscription = subscribe("job-cap", handlers);
+      const tokenUrl = "/api/v1/jobs/job-cap/progress?token=cap";
+
+      subscription.retarget("/api/v1/jobs/job-cap/progress");
+      expect(FakeEventSource.instances).toHaveLength(1);
+
+      subscription.retarget(tokenUrl);
+
+      expect(FakeEventSource.instances).toHaveLength(2);
+      expect(FakeEventSource.instances[0].readyState).toBe(2);
+      expect(FakeEventSource.instances[1].url).toBe(tokenUrl);
+      subscription.stop();
+    }
+  });
+
+  it("opens editor-export at the progressUrl it was given", () => {
+    const tokenUrl = "/api/v1/jobs/job-cap/progress?token=cap";
+    const subscription = subscribeExportJobProgress("job-cap", handlers, "editor-export", tokenUrl);
+
+    expect(FakeEventSource.instances[0].url).toBe(tokenUrl);
+    subscription.stop();
+  });
+});
+
 describe("subscribeExportJobProgress custom toolId teardown failure (#3010)", () => {
   beforeEach(() => {
     vi.useFakeTimers();

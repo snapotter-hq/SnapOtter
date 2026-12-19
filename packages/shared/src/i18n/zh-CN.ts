@@ -5913,6 +5913,11 @@ export const zhCN: TranslationKeys = {
       aiGpuYes: "是",
       aiGpuNo: "否（CPU）",
       aiDispatcher: "调度器",
+      aiDevice: "执行设备",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "预期使用 CUDA，但 AI sidecar 正在 CPU 上运行。请检查 GPU 驱动程序和 CUDA 库。",
       mediaHeading: "媒体工具",
       mediaHealthy: "正常",
       mediaUnhealthy: "异常",
@@ -6027,12 +6032,26 @@ export const zhCN: TranslationKeys = {
       statusStale: "无法刷新功能包状态，下方列表可能已过时。",
       sizeOnDisk: "占用磁盘 {size}",
       installed: "已安装",
+      installedOnWorker: "已在 AI 工作进程上安装",
+      localVersion: "本地版本：{version}",
+      workerVersion: "工作进程版本：{version}",
       notInstalled: "未安装",
       notPublished: "尚未发布",
+      remoteOcrVersionMismatch:
+        "AI 工作进程的 Accurate OCR 运行时是为其他 SnapOtter 版本构建的。请在 AI 工作进程上重新安装 Accurate OCR。",
+      remoteOcrNotInstalled: "AI 工作进程未安装 Accurate OCR。请在 AI 工作进程上安装。",
+      remoteOcrInvalidRuntime:
+        "AI 工作进程的 Accurate OCR 运行时无效。请在 AI 工作进程上重新安装 Accurate OCR。",
+      remoteOcrUnsupportedHost: "Accurate OCR 需要受支持的 Linux 主机。",
+      remoteOcrProbeFailed: "AI 工作进程无法检查其 Accurate OCR 运行时。请检查工作进程后重试。",
       queued: "排队中",
       install: "安装",
       repair: "修复",
+      repairLocal: "修复本地副本",
       uninstall: "卸载",
+      uninstallLocal: "卸载本地副本",
+      localCopyUnusable: "此服务器上的本地副本无法运行。请修复或卸载。",
+      localCopyUnusableBlocked: "此服务器无法运行本地副本，因此只能卸载。",
       installing: "安装中...",
       importBundle: "导入包",
       importDescription: "导入已签名的 OCR 运行时或旧版 AI 包以供离线使用。",
@@ -6238,6 +6257,9 @@ export const zhCN: TranslationKeys = {
     clickToAdd: "点击添加到 Pipeline",
     savedLabel: "已保存",
     templatesLabel: "模板",
+    templatesGalleryHeading: "从模板开始",
+    templatesGalleryIntro: "选择一个现成的工具链，或从头开始搭建你自己的流程。",
+    startFromScratch: "从头开始",
     importButton: "导入",
     noSavedPipelines: "暂无已保存的 Pipeline",
     browseTemplates: "浏览模板",
@@ -6573,6 +6595,8 @@ export const zhCN: TranslationKeys = {
     cancelInstallFailed: "无法取消安装",
     resetFailed: "重置失败。请重试；如果一直失败，请联系服务器管理员检查日志。",
     codes: {
+      GPU_REQUIRED:
+        "需要 GPU 加速 (AI_REQUIRE_GPU=1)，但 CUDA 不可用。请修复 GPU 驱动程序或 CUDA 库，或取消设置 AI_REQUIRE_GPU 后重试。",
       AUDIO_DURATION_UNKNOWN: "无法读取音频时长，因此无法计算目标大小。请改用比特率模式。",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
         "目标大小仅适用于 MP3 和 M4A 输出。请选择其中一种，或切换到比特率模式。",
@@ -6645,6 +6669,8 @@ export const zhCN: TranslationKeys = {
       USER_DISABLED: "此账户已被停用。请让服务器管理员重新启用该账户。",
       MFA_EXPIRED: "你的验证已过期。请重新开始。",
       ENGINE_UNAVAILABLE: "此处理引擎当前不可用。请稍后重试，或换一个工具。",
+      "ai-remote-ocr-busy":
+        "远程 AI 工作进程的 Accurate OCR 队列已满。请稍后重试，或提高工作进程上的 AI_REMOTE_MAX_OCR_QUEUE。",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR 输入超过了远程 AI 工作进程的像素上限。请提高工作进程上的 MAX_OCR_INPUT_PIXELS。",
       "ai-remote-ocr-too-many-pages":
@@ -6712,6 +6738,12 @@ export const zhCN: TranslationKeys = {
     featureNotInstalled: "「{feature}」功能未安装。请在 设置 → AI 功能 中启用。",
     featureIncompatible: "「{feature}」功能无法在此服务器的硬件上运行。",
     aiWorkerRuntimeMissing: "AI 工作进程无法运行「{feature}」功能。请服务器管理员检查该工作进程。",
+    remoteWorkerUnreachable:
+      "远程 AI 工作进程无法连接。请启动工作进程，或设置 AI_REMOTE_FALLBACK=local 以在此服务器上运行。",
+    remoteWorkerBundleMissing:
+      "远程 AI 工作进程未安装「{feature}」。请在工作进程上安装，或设置 AI_REMOTE_FALLBACK=local 以在此服务器上运行。",
+    remoteWorkerUnauthorized:
+      "远程 AI 工作进程拒绝了 AI_REMOTE_TOKEN。请将 AI_REMOTE_TOKEN 设置为工作进程期望的令牌。",
     passwordTooShort: "密码长度至少为 {minLength} 个字符。",
     passwordNeedsUppercase: "密码必须包含一个大写字母。",
     passwordNeedsLowercase: "密码必须包含一个小写字母。",

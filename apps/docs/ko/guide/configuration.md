@@ -1,8 +1,8 @@
 ---
 description: "기본값과 함께 정리한 SnapOtter 환경 변수 전체 목록입니다. 인증, 스토리지, AI 모델, 분석 등을 설정합니다."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: c82cff5a77da
+i18n_output_hash: bc70a374dce1
 i18n_hash_version: 2
 ---
 
@@ -183,9 +183,20 @@ NAS나 미니 PC 같은 작은 서버는 AI 추론을 GPU가 있는 별도 머�
 | `AI_REMOTE_PORT` | `13590` | 워커가 수신하는 포트입니다. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | 컨테이너 안에서 워커가 수신하는 주소입니다. `127.0.0.1`로 설정하면 같은 머신의 연결만 받으며, 토큰도 필요하지 않습니다. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | 워커가 받는 가장 큰 요청 크기(바이트)이며 입력 파일을 포함합니다. 더 큰 요청에는 413 오류를 반환합니다. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | worker에서 실행 중인 요청 뒤에 대기할 수 있는 Accurate OCR 요청 수입니다. 이를 넘으면 worker가 업로드를 스테이징하기 전에 `503`을 반환하고, `AI_REMOTE_FALLBACK`이 허용하면 서버가 자체 런타임으로 폴백합니다. 큐 제한을 없으려면 0으로 설정하세요. |
 | `AI_PRELOAD_BUNDLES` | (비어 있음) | 워커가 요청을 받기 전에 이 AI 기능 번들을 설치합니다. 데이터베이스나 관리자 로그인은 필요 없습니다. `all` 또는 [번들 표](/ko/api/ai#feature-bundles)의 ID를 쉼표로 구분한 목록을 지정하세요. 이미 설치된 번들은 건너뜁니다. 정밀 OCR 런타임에는 이 설정이 실행하지 않는 자체 설치 프로그램이 있으므로 워커는 `ocr`을 건너뜁니다. |
 
 NVIDIA GPU가 있는 머신에서 워커를 시작하려면, 사용 중인 릴리스에서 `docker/docker-compose-ai-worker.yml`을 내려받고, 옆에 있는 `.env` 파일에 `AI_REMOTE_TOKEN`과 `AI_PRELOAD_BUNDLES`를 넣은 뒤 `docker compose -f docker-compose-ai-worker.yml up -d`로 시작합니다. 그런 다음 SnapOtter 서버에 `AI_REMOTE_URL`과 같은 `AI_REMOTE_TOKEN`을 설정하고 다시 시작하세요. 워커는 토큰 없이 `GET /livez`에 응답하며, 상태 확인이 이를 사용합니다.
+
+**워커에서의 정밀 OCR.** 워커의 `AI_PRELOAD_BUNDLES`는 `ocr`을 건너뜁니다. 정밀 팩에는 자체 서명된 설치 프로그램이 있기 때문입니다. 워커를 중지한 상태에서 워커와 같은 릴리스의 SnapOtter 이미지로 워커의 데이터 볼륨에 한 번 설치하세요:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+일회성 컨테이너는 설치 프로그램이 작업하는 동안 내장 데이터베이스와 함께 일반 앱을 실행하며, 팩은 공유 데이터 볼륨에 남습니다. 설치가 끝난 후 워커를 다시 시작하면 `/v1/capabilities`가 `ocrRuntime.available: true`를 보고합니다. 런타임은 SnapOtter 버전에 묶여 있으므로 워커를 업그레이드한 뒤 이 단계를 반복하세요.
 
 워커는 암호화되지 않은 HTTP로 통신합니다. 신뢰할 수 있는 네트워크나 VPN 안에 두거나 TLS를 지원하는 리버스 프록시를 앞에 두고, 포트를 인터넷에 절대 공개하지 마세요.
 

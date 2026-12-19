@@ -19,11 +19,11 @@ Env knobs (0 means auto, matching the API's convention):
 import gc
 import os
 import subprocess
-import sys
 import threading
 import time
 from collections import OrderedDict
 
+import worker_log
 from gpu import gpu_disabled_by_env
 
 AUTO_VRAM_FRACTION = 0.4
@@ -190,7 +190,9 @@ def session_cost(model_path, providers):
 
 
 def _log(msg):
-    print(f"[session-cache] {msg}", file=sys.stderr, flush=True)
+    # Not sys.stderr: on the remote worker that is the running tool's capture
+    # pipe, and an eviction is not that tool's output.
+    worker_log.write(f"[session-cache] {msg}\n")
 
 
 def _drop(key):

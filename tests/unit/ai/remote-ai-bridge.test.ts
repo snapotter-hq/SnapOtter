@@ -450,6 +450,43 @@ describe("remote AI compute config and bridge (issue #189)", () => {
     });
   });
 
+  it("bounds and flattens worker-supplied bundle version labels", async () => {
+    const { url } = await listenHttp((req, res) => {
+      if (req.url === "/v1/capabilities") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            protocolVersion: 1,
+            profile: "ai",
+            bundles: {
+              "upscale-enhance": { version: `2.4.0\u202e\n${"x".repeat(500)}` },
+              "background-removal": { version: "\u202e\u200b\n" },
+            },
+            installedBundles: ["upscale-enhance", "background-removal"],
+            gpu: false,
+          }),
+        );
+        return;
+      }
+      res.writeHead(404).end();
+    });
+
+    vi.stubEnv("AI_REMOTE_URL", url);
+    vi.stubEnv("AI_REMOTE_TOKEN", "cap-token");
+    vi.resetModules();
+
+    const bridge = await import("../../../packages/ai/src/bridge.js");
+    const caps = await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const version = caps?.bundles["upscale-enhance"]?.version;
+    expect(version).toBeDefined();
+    expect(version?.length).toBeLessThanOrEqual(64);
+    expect(version).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(version?.startsWith("2.4.0 ")).toBe(true);
+    expect(caps?.bundles["background-removal"]).toEqual({});
+    expect(caps?.installedBundles.has("background-removal")).toBe(true);
+  });
+
   it("unlocks isToolInstalled and getFeatureStates from remote capabilities when local bundles are absent", async () => {
     setLocalBundles([]);
     const { url } = await listenHttp((req, res) => {

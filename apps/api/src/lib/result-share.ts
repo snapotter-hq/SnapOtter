@@ -1,9 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { basename } from "node:path";
-import { env } from "../config.js";
 import { RESULT_PAYLOAD_FILENAME } from "../jobs/types.js";
 import { hashPassword, verifyPassword } from "../plugins/auth.js";
-import { isAnonymousRoleShared } from "./anonymous-user.js";
+import { isRestrictedAnonymousUser, type SurfaceIdentity } from "./shared-surfaces.js";
 
 /** 32 bytes of entropy, base64url so the token is URL-safe with no padding. */
 const SHARE_TOKEN_BYTES = 32;
@@ -76,14 +75,14 @@ export function isShareFilename(filename: string): boolean {
 }
 
 /**
- * Sharing is disabled while every visitor is the same synthetic anonymous user
- * (#778) and that role is restricted, so no visitor can share another
- * visitor's result and there is no accountable owner. Optional auth has the
- * same shape until someone signs in (#132). The historical admin anonymous
- * role keeps sharing, like the library.
+ * Whether this request may create a result share. A signed-in session keeps
+ * sharing on an optional-auth instance even when the anonymous role is
+ * restricted (#6490); only the restricted anonymous visitor is refused, so a
+ * share always has an accountable owner. The historical admin anonymous role
+ * keeps sharing, like the library.
  */
-export function isResultSharingEnabled(): boolean {
-  return !isAnonymousRoleShared() || env.ANONYMOUS_ROLE === "admin";
+export function isResultSharingEnabledFor(user: SurfaceIdentity | null | undefined): boolean {
+  return !isRestrictedAnonymousUser(user);
 }
 
 /**

@@ -15,9 +15,11 @@ Endpoints:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hmac
 import ipaddress
 import json
+import logging
 import os
 import select
 import signal
@@ -26,6 +28,9 @@ import struct
 import sys
 import tempfile
 import threading
+import time
+import traceback
+import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -34,10 +39,14 @@ import dispatcher  # noqa: E402
 import gpu  # noqa: E402
 import remote_ocr  # noqa: E402
 import session_cache  # noqa: E402
+import worker_log  # noqa: E402
 
 BINARY_FRAME_CONTENT_TYPE = "application/x-snapotter-ai-v1"
 DEFAULT_PORT = 13590
 DEFAULT_MAX_REQUEST_BYTES = 512 * 1024 * 1024
+# Requests allowed to wait behind the one Accurate OCR request that runs at a
+# time. 0 is unlimited.
+DEFAULT_MAX_OCR_QUEUE = remote_ocr.DEFAULT_MAX_QUEUE
 MAX_HEADER_BYTES = 1024 * 1024
 # How long one read of a request may wait for the client. It also closes a
 # kept-alive connection that sits idle, so it has to stay above the 5 seconds
@@ -45,9 +54,42 @@ MAX_HEADER_BYTES = 1024 * 1024
 # the client must be the one to drop a connection first, or a request could go
 # out on one the worker closed.
 DEFAULT_READ_TIMEOUT_S = 30.0
+# Responses are written in chunks with the socket timeout re-armed for each
+# one. That bounds a client that stops reading without cutting off a slow
+# reader after a single timeout that covered the whole result.
+RESPONSE_WRITE_CHUNK_BYTES = 1024 * 1024
+# Bodies up to this size are read before a refusal goes out, so the connection
+# can be kept alive. Larger ones get a lingering close after the refusal: the
+# worker half-closes its write side, then discards arriving bytes until the
+# client has read the answer or these caps run out. Reading a large upload in
+# full would hand a refused sender the work the refusal avoids, while closing
+# with it unread resets the connection before the client sees the status.
+UNREAD_BODY_DRAIN_LIMIT_BYTES = 4 * 1024 * 1024
+LINGER_TOTAL_S = 30.0
+LINGER_IDLE_S = 5.0
+# A request body must keep delivering bytes to earn more read time. Each
+# read_timeout_s window allows this many bytes, so a client that drips a byte
+# before every timeout runs out of budget, while an honest large upload on a
+# slow link keeps going as long as it sustains this average.
+MIN_READ_PROGRESS_BYTES = 64 * 1024
 
 _AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
 _EXEC_LOCK = threading.Lock()
+
+# Threads running a captured tool, plus threads they start while it runs. The
+# capture swaps fd 2 and sys.stderr process-wide, so writers off this set must
+# be routed to the worker's own log instead.
+_CAPTURE_OWNERS_LOCK = threading.Lock()
+_CAPTURE_OWNED_THREADS: set[threading.Thread] = set()
+_ORIGINAL_THREAD_START = threading.Thread.start
+
+# A GPU probe imports native libraries that can write straight to fd 2, so it
+# must not overlap a capture. The probe holds this lock, and a capture takes it
+# only long enough to set the active flag; /v1/capabilities serves the last
+# result while a capture is active.
+_GPU_STATUS_LOCK = threading.RLock()
+_GPU_CAPTURE_ACTIVE = False
+_LAST_GPU_STATUS: tuple[bool, dict[str, bool]] | None = None
 
 # Literal allowlists ensure neither script names nor staged file extensions carry
 # request-derived taint into filesystem paths.
@@ -234,28 +276,132 @@ def _probe_host_memory() -> dict[str, int | None]:
 
 
 def _warn(message: str) -> None:
-    print(
-        json.dumps({"warning": f"[remote_server] {message}"}),
-        file=sys.stderr,
-        flush=True,
-    )
+    worker_log.write(json.dumps({"warning": f"[remote_server] {message}"}) + "\n")
 
 
 def _probe_gpu_status() -> tuple[bool, dict[str, bool]]:
-    gpu_avail = False
-    frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
+    global _LAST_GPU_STATUS
+    with _GPU_STATUS_LOCK:
+        gpu_avail = False
+        frameworks = {"torch": False, "onnx": False, "ctranslate2": False}
+        try:
+            gpu_avail = bool(gpu.gpu_available())
+            probed = gpu.gpu_frameworks_available()
+            if isinstance(probed, dict):
+                frameworks = {
+                    "torch": bool(probed.get("torch")),
+                    "onnx": bool(probed.get("onnx")),
+                    "ctranslate2": bool(probed.get("ctranslate2")),
+                }
+        except Exception as exc:
+            _warn(f"GPU detection failed: {exc}")
+        _LAST_GPU_STATUS = (gpu_avail, dict(frameworks))
+        return gpu_avail, frameworks
+
+
+def _gpu_status_for_capabilities() -> tuple[bool, dict[str, bool]]:
+    with _GPU_STATUS_LOCK:
+        if _GPU_CAPTURE_ACTIVE:
+            if _LAST_GPU_STATUS is None:
+                return False, {"torch": False, "onnx": False, "ctranslate2": False}
+            gpu_avail, frameworks = _LAST_GPU_STATUS
+            return gpu_avail, dict(frameworks)
+        return _probe_gpu_status()
+
+
+def _is_capture_owned_thread(thread: threading.Thread | None) -> bool:
+    if thread is None:
+        return False
+    with _CAPTURE_OWNERS_LOCK:
+        return thread in _CAPTURE_OWNED_THREADS
+
+
+def _start_thread_inheriting_capture(self: threading.Thread, *args: Any, **kwargs: Any) -> None:
+    """Mark threads started by a tool as part of the tool's capture."""
+    with _CAPTURE_OWNERS_LOCK:
+        parent_owned = threading.current_thread() in _CAPTURE_OWNED_THREADS
+        if parent_owned:
+            _CAPTURE_OWNED_THREADS.add(self)
     try:
-        gpu_avail = bool(gpu.gpu_available())
-        probed = gpu.gpu_frameworks_available()
-        if isinstance(probed, dict):
-            frameworks = {
-                "torch": bool(probed.get("torch")),
-                "onnx": bool(probed.get("onnx")),
-                "ctranslate2": bool(probed.get("ctranslate2")),
-            }
-    except Exception as exc:
-        _warn(f"GPU detection failed: {exc}")
-    return gpu_avail, frameworks
+        _ORIGINAL_THREAD_START(self, *args, **kwargs)
+    except BaseException:
+        if parent_owned:
+            with _CAPTURE_OWNERS_LOCK:
+                _CAPTURE_OWNED_THREADS.discard(self)
+        raise
+
+
+def _route_warning(
+    message: Any,
+    category: type[Warning],
+    filename: str,
+    lineno: int,
+    file: Any = None,
+    line: str | None = None,
+) -> None:
+    """Send warnings from threads outside the tool to the worker log."""
+    target = sys.stderr if file is None else file
+    if target is None:
+        return
+    text = warnings.formatwarning(message, category, filename, lineno, line)
+    try:
+        if target is sys.stderr and not _is_capture_owned_thread(threading.current_thread()):
+            worker_log.write(text)
+            return
+        target.write(text)
+    except OSError:
+        pass
+
+
+class _WorkerLastResort(logging.Handler):
+    """logging.lastResort that keeps non-tool records off the capture pipe."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.WARNING)
+
+    def emit(self, record: logging.LogRecord) -> None:
+        try:
+            text = self.format(record) + "\n"
+        except Exception:
+            return
+        if _is_capture_owned_thread(threading.current_thread()):
+            stream = sys.stderr
+            if stream is None:
+                return
+            try:
+                stream.write(text)
+                stream.flush()
+            except Exception:
+                pass
+            return
+        try:
+            worker_log.write(text)
+        except Exception:
+            pass
+
+
+def _install_runtime_hooks() -> None:
+    warnings.showwarning = _route_warning
+    logging.lastResort = _WorkerLastResort()
+    threading.excepthook = _log_thread_exception
+    threading.Thread.start = _start_thread_inheriting_capture
+
+
+@contextlib.contextmanager
+def _stderr_capture_owner() -> Any:
+    global _GPU_CAPTURE_ACTIVE
+    with _CAPTURE_OWNERS_LOCK:
+        _CAPTURE_OWNED_THREADS.clear()
+        _CAPTURE_OWNED_THREADS.add(threading.current_thread())
+    with _GPU_STATUS_LOCK:
+        _GPU_CAPTURE_ACTIVE = True
+    try:
+        yield
+    finally:
+        with _GPU_STATUS_LOCK:
+            _GPU_CAPTURE_ACTIVE = False
+        with _CAPTURE_OWNERS_LOCK:
+            _CAPTURE_OWNED_THREADS.clear()
 
 
 def _run_ai_script_capturing_stderr(
@@ -265,7 +411,7 @@ def _run_ai_script_capturing_stderr(
     otel_headers: dict[str, str] | None = None,
 ) -> tuple[str, str, int]:
     """Run an AI dispatcher script under the process-wide execution lock."""
-    with _EXEC_LOCK:
+    with _EXEC_LOCK, _stderr_capture_owner():
         read_fd, write_fd = os.pipe()
         real_stderr_fd = os.dup(2)
         old_sys_stderr = sys.stderr
@@ -367,6 +513,7 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         max_request_bytes: int,
         installed_path: str,
         read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
+        max_ocr_queue: int = DEFAULT_MAX_OCR_QUEUE,
     ) -> None:
         host = server_address[0]
         if ":" in host and not host.startswith("["):
@@ -376,32 +523,130 @@ class RemoteAiHTTPServer(ThreadingHTTPServer):
         self.installed_path = installed_path
         self.read_timeout_s = read_timeout_s
         # installed.json sits at the top of the AI data dir, beside v3/.
-        self.ocr_worker = remote_ocr.OcrWorker(os.path.dirname(os.path.abspath(installed_path)))
+        self.ocr_worker = remote_ocr.OcrWorker(
+            os.path.dirname(os.path.abspath(installed_path)), max_queue=max_ocr_queue
+        )
         super().__init__(server_address, handler_cls)
 
     def server_close(self) -> None:
         super().server_close()
         self.ocr_worker.close()
 
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        # The base class traceback goes to sys.stderr, which is a running
+        # tool's capture pipe while one is held. Keep it on the worker log.
+        worker_log.write(
+            f"Exception occurred during processing of request from {client_address}\n"
+            + traceback.format_exc()
+        )
 
-def _socket_readable(sock: socket.socket) -> bool:
+
+def _socket_readable(sock: socket.socket, timeout_s: float = 0.0) -> bool:
     # select() refuses any descriptor numbered 1024 or above, which a worker
     # holding many connections reaches on its own; poll() has no such limit.
     if hasattr(select, "poll"):
         poller = select.poll()
         poller.register(sock, select.POLLIN)
-        return bool(poller.poll(0))
-    readable, _, _ = select.select([sock], [], [], 0)
+        timeout_ms = max(1, int(timeout_s * 1000)) if timeout_s > 0 else 0
+        return bool(poller.poll(timeout_ms))
+    readable, _, _ = select.select([sock], [], [], timeout_s)
     return bool(readable)
 
 
-def _read_exact(rfile: Any, count: int) -> bytes:
+class _HeadReadDeadline:
+    """Wall-clock deadline for reading one request line and its headers.
+
+    The stdlib reads the head line by line with no deadline hook, and a
+    per-read timeout resets on every byte. When the deadline fires, shutting
+    the socket down wakes the blocked read. Each request gets its own state
+    object so a timer that fires late cannot touch the next request on a
+    kept-alive connection.
+    """
+
+    def __init__(self, connection: socket.socket, timeout_s: float) -> None:
+        self._connection = connection
+        self._timeout_s = timeout_s
+        self._lock = threading.Lock()
+        self._active = True
+        self._fired = False
+        self._timer: threading.Timer | None = None
+
+    def start(self) -> None:
+        timer = threading.Timer(self._timeout_s, self._on_deadline)
+        timer.daemon = True
+        self._timer = timer
+        timer.start()
+
+    def cancel(self) -> bool:
+        with self._lock:
+            self._active = False
+            fired = self._fired
+            timer = self._timer
+        if timer is not None:
+            timer.cancel()
+        return fired
+
+    def _on_deadline(self) -> None:
+        with self._lock:
+            if not self._active:
+                return
+            self._fired = True
+            try:
+                # Wakes a read blocked in the stdlib and stops any error page
+                # from being written for a request the client never finished.
+                self._connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+
+
+class _BodyReadBudget:
+    """Wall-clock budget for reading a request body or draining one.
+
+    A socket timeout is per read, so a client that drips bytes before each
+    timeout can hold a handler thread forever. Every read_timeout_s window
+    grants MIN_READ_PROGRESS_BYTES of body, and bytes received grant the next
+    window. A steady upload keeps going; a drip runs out of time.
+    """
+
+    def __init__(self, connection: socket.socket, timeout_s: float) -> None:
+        self._connection = connection
+        self._timeout_s = timeout_s
+        self._deadline = time.monotonic() + timeout_s
+        self._progress = 0
+
+    def arm(self) -> None:
+        remaining_s = self._deadline - time.monotonic()
+        if remaining_s <= 0:
+            raise TimeoutError("request body read deadline exceeded")
+        self._connection.settimeout(remaining_s)
+
+    def record(self, count: int) -> None:
+        self._progress += count
+        while self._progress >= MIN_READ_PROGRESS_BYTES:
+            self._progress -= MIN_READ_PROGRESS_BYTES
+            # Restart the window from now rather than banking the unused time,
+            # so a fast burst followed by silence still times out after one
+            # read_timeout_s.
+            self._deadline = time.monotonic() + self._timeout_s
+
+
+def _read_exact(
+    rfile: Any, count: int, *, budget: _BodyReadBudget | None = None
+) -> bytes:
     chunks: list[bytes] = []
     remaining = count
+    # read1 returns after one raw read instead of looping inside the buffered
+    # reader until the whole count arrives, so the budget is checked between
+    # every recv a slow client feeds us.
+    read_chunk = getattr(rfile, "read1", None) or rfile.read
     while remaining > 0:
-        piece = rfile.read(min(remaining, 65536))
+        if budget is not None:
+            budget.arm()
+        piece = read_chunk(min(remaining, 65536))
         if not piece:
             raise RemoteProtocolError(400, "truncated_body", "Request body ended prematurely")
+        if budget is not None:
+            budget.record(len(piece))
         chunks.append(piece)
         remaining -= len(piece)
     return b"".join(chunks)
@@ -431,7 +676,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Suppress default per-request stderr access log spam (including headers/paths);
-        # structured errors and warnings go through stderr JSON lines instead.
+        # structured errors and warnings go through the worker's private log instead.
         return
 
     @property
@@ -444,59 +689,156 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # connection needs it back. The base class hangs up when the request
         # line or the headers time out; _read_body answers for a body.
         self.connection.settimeout(self._ai_server.read_timeout_s)
+        self._linger_remaining = 0
+        self._abandoned_write = False
+        self._request_body_budget: _BodyReadBudget | None = None
+        # A per-read timeout resets on every byte, so a client dripping its
+        # request line or headers would never hit it. The watchdog bounds the
+        # whole head phase and is canceled once parse_request returns.
+        self._head_deadline = _HeadReadDeadline(
+            self.connection, self._ai_server.read_timeout_s
+        )
+        self._head_deadline.start()
         try:
             super().handle_one_request()
-        except ConnectionError:
-            # The client hung up partway through. Nobody is left to answer.
+        except (ConnectionError, TimeoutError):
+            # The client hung up or stopped reading partway through. Nobody is
+            # left to answer.
             self.close_connection = True
+            return
+        finally:
+            self._cancel_head_deadline()
+        pending = self._linger_remaining
+        self._linger_remaining = 0
+        if pending:
+            self._linger_close(pending)
+
+    def _cancel_head_deadline(self) -> bool:
+        deadline = getattr(self, "_head_deadline", None)
+        if deadline is None:
+            return False
+        return deadline.cancel()
+
+    def parse_request(self) -> bool:
+        parsed = super().parse_request()
+        if self._cancel_head_deadline():
+            # A partial head at EOF can still parse as a request; drop it
+            # instead of dispatching to do_GET or do_POST.
+            self.close_connection = True
+            return False
+        return parsed
+
+    def _linger_close(self, remaining: int) -> None:
+        try:
+            self.wfile.flush()
+        except OSError:
+            return
+        try:
+            # Half-close so the client can read the refusal and sees EOF after
+            # it instead of a reset while it is still writing the body.
+            self.connection.shutdown(socket.SHUT_WR)
+        except OSError:
+            return
+        total_deadline = time.monotonic() + LINGER_TOTAL_S
+        idle_deadline = time.monotonic() + LINGER_IDLE_S
+        while remaining > 0:
+            wait_s = min(total_deadline, idle_deadline) - time.monotonic()
+            if wait_s <= 0:
+                break
+            if not _socket_readable(self.connection, wait_s):
+                break
+            try:
+                piece = self.connection.recv(min(remaining, 65536))
+            except OSError:
+                break
+            if not piece:
+                break
+            remaining -= len(piece)
+            idle_deadline = time.monotonic() + LINGER_IDLE_S
 
     def _stop_read_timeout(self) -> None:
-        # The work holds the socket silent for minutes, and a timeout on
-        # sendall() counts against the whole response, so a large result
-        # going to a slow reader would be cut off partway.
+        # The work holds the socket silent for minutes, so keep the read
+        # timeout off while it runs. The response writers arm a per-chunk
+        # timeout of their own so a client that stops reading is still dropped.
+        self._cancel_head_deadline()
+        self._request_body_budget = None
         self.connection.settimeout(None)
+
+    def _write_chunked(self, data: bytes) -> bool:
+        timeout_s = self._ai_server.read_timeout_s
+        for offset in range(0, len(data), RESPONSE_WRITE_CHUNK_BYTES):
+            try:
+                self.connection.settimeout(timeout_s)
+                self.wfile.write(data[offset : offset + RESPONSE_WRITE_CHUNK_BYTES])
+            except TimeoutError:
+                self._abandon_timed_out_write()
+                return False
+        return True
+
+    def _abandon_timed_out_write(self) -> None:
+        self.close_connection = True
+        # A client that is not reading the answer will not read a lingering
+        # refusal either, so do not hold the thread to drain its upload.
+        self._abandoned_write = True
+        self._linger_remaining = 0
 
     def _send_json(self, status: int, payload: dict[str, Any]) -> None:
         raw = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        if self.close_connection:
-            # Told up front, the client's connection pool drops the socket
-            # instead of sending its next request into one being closed.
-            self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.connection.settimeout(self._ai_server.read_timeout_s)
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            if self.close_connection:
+                # Told up front, the client's connection pool drops the socket
+                # instead of sending its next request into one being closed.
+                self.send_header("Connection", "close")
+            self.end_headers()
+        except TimeoutError:
+            self._abandon_timed_out_write()
+            return
+        self._write_chunked(raw)
 
     def _send_binary_frame(self, header_obj: dict[str, Any], blobs: list[bytes]) -> None:
         header_bytes = json.dumps(header_obj).encode("utf-8")
         total_len = 4 + len(header_bytes) + sum(len(b) for b in blobs)
-        self.send_response(200)
-        self.send_header("Content-Type", BINARY_FRAME_CONTENT_TYPE)
-        self.send_header("Content-Length", str(total_len))
-        self.end_headers()
-        self.wfile.write(struct.pack(">I", len(header_bytes)))
-        self.wfile.write(header_bytes)
+        try:
+            self.connection.settimeout(self._ai_server.read_timeout_s)
+            self.send_response(200)
+            self.send_header("Content-Type", BINARY_FRAME_CONTENT_TYPE)
+            self.send_header("Content-Length", str(total_len))
+            self.end_headers()
+        except TimeoutError:
+            self._abandon_timed_out_write()
+            return
+        if not self._write_chunked(struct.pack(">I", len(header_bytes))):
+            return
+        if not self._write_chunked(header_bytes):
+            return
         for blob in blobs:
-            self.wfile.write(blob)
+            if not self._write_chunked(blob):
+                return
 
-    def _require_auth(self) -> bool:
+    def _require_auth(self, *, unread_body: int = 0) -> bool:
         expected = self._ai_server.expected_token
         if not expected:
             return True
         auth_header = self.headers.get("Authorization", "")
         scheme, _, presented = auth_header.partition(" ")
-        if scheme != "Bearer" or not presented:
-            self._send_json(
-                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
-            )
-            return False
-        if not hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8")):
-            self._send_json(
-                401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
-            )
-            return False
-        return True
+        if (
+            scheme == "Bearer"
+            and presented
+            and hmac.compare_digest(presented.encode("utf-8"), expected.encode("utf-8"))
+        ):
+            return True
+        if unread_body > UNREAD_BODY_DRAIN_LIMIT_BYTES:
+            # The answer closes this connection; saying so up front keeps the
+            # client from writing on into a socket that is about to close.
+            self.close_connection = True
+        self._send_json(
+            401, {"error": "unauthorized", "message": "Missing or invalid Bearer token"}
+        )
+        return False
 
     def _drain_unread_body(self, remaining: int, *, whole: bool = False) -> None:
         # Drain small unread payloads so HTTP clients on Windows/macOS always
@@ -504,25 +846,39 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
         # A failure on the worker's own side reads the upload to its end
         # whatever its size: that client passed the token and the size limit,
         # and a reset would look to it like the worker had gone away.
-        if remaining <= 0:
+        # A refusal leaves a large upload to the bounded lingering close after
+        # the answer is written.
+        if remaining <= 0 or getattr(self, "_abandoned_write", False):
             return
-        if not whole and remaining > 4 * 1024 * 1024:
+        if not whole and remaining > UNREAD_BODY_DRAIN_LIMIT_BYTES:
             self.close_connection = True
+            self._linger_remaining = remaining
             return
         try:
+            budget = self._body_budget()
+            read_chunk = getattr(self.rfile, "read1", None) or self.rfile.read
             while remaining > 0:
-                piece = self.rfile.read(min(remaining, 65536))
+                budget.arm()
+                piece = read_chunk(min(remaining, 65536))
                 if not piece:
                     break
+                budget.record(len(piece))
                 remaining -= len(piece)
         except Exception:
             pass
         if remaining > 0:
             self.close_connection = True
 
+    def _body_budget(self) -> _BodyReadBudget:
+        budget = getattr(self, "_request_body_budget", None)
+        if budget is None:
+            budget = _BodyReadBudget(self.connection, self._ai_server.read_timeout_s)
+            self._request_body_budget = budget
+        return budget
+
     def _read_body(self, count: int) -> bytes:
         try:
-            data = _read_exact(self.rfile, count)
+            data = _read_exact(self.rfile, count, budget=self._body_budget())
         except TimeoutError as exc:
             # The stream refuses every read after one that timed out, so the
             # connection cannot carry another request.
@@ -609,7 +965,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             if not self._require_auth():
                 return
             bundles = _read_installed_ai_bundles(self._ai_server.installed_path)
-            gpu_avail, gpu_frameworks = _probe_gpu_status()
+            gpu_avail, gpu_frameworks = _gpu_status_for_capabilities()
             self._send_json(
                 200,
                 {
@@ -630,10 +986,6 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/v1/run", "/v1/ocr"):
-            self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
-            return
-
         raw_len = self.headers.get("Content-Length")
         content_length = 0
         if raw_len is not None:
@@ -642,7 +994,15 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
             except ValueError:
                 content_length = -1
 
-        if not self._require_auth():
+        if path not in ("/v1/run", "/v1/ocr"):
+            if content_length < 0 or self.headers.get("Transfer-Encoding") is not None:
+                self.close_connection = True
+            elif content_length > 0:
+                self._drain_unread_body(content_length)
+            self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
+            return
+
+        if not self._require_auth(unread_body=max(0, content_length)):
             self._drain_unread_body(max(0, content_length))
             return
 
@@ -851,6 +1211,28 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def _handle_ocr(self, content_length: int) -> None:
         worker = self._ai_server.ocr_worker
+        if not worker.admit():
+            self.close_connection = True
+            self._send_json(
+                503,
+                {
+                    "error": "ocr_busy",
+                    "message": "The worker's Accurate OCR queue is full",
+                },
+            )
+            # The refusal goes out before the upload is read, so a full queue
+            # does not wait on the body. Discard what is left only after that,
+            # keep the socket open until the client can read the answer instead
+            # of losing it to a TCP reset, and cap large uploads with the
+            # bounded lingering close rather than reading to Content-Length.
+            self._drain_unread_body(content_length)
+            return
+        try:
+            self._serve_ocr(worker, content_length)
+        finally:
+            worker.release()
+
+    def _serve_ocr(self, worker: remote_ocr.OcrWorker, content_length: int) -> None:
         responding = False
         try:
             header, header_len = self._read_frame_header(content_length)
@@ -969,6 +1351,7 @@ def create_remote_server(
     max_request_bytes: int | None = None,
     installed_path: str | None = None,
     read_timeout_s: float = DEFAULT_READ_TIMEOUT_S,
+    max_ocr_queue: int | None = None,
 ) -> RemoteAiHTTPServer:
     cleaned_token = (token if token is not None else os.environ.get("AI_REMOTE_TOKEN", "")).strip()
     if not is_loopback_host(host) and not cleaned_token:
@@ -982,6 +1365,13 @@ def create_remote_server(
     )
     if max_bytes <= 0:
         max_bytes = DEFAULT_MAX_REQUEST_BYTES
+    max_queue = (
+        max_ocr_queue
+        if max_ocr_queue is not None and max_ocr_queue >= 0
+        else dispatcher._env_non_negative_int(
+            "AI_REMOTE_MAX_OCR_QUEUE", DEFAULT_MAX_OCR_QUEUE
+        )
+    )
 
     resolved_installed = installed_path or os.path.join(
         os.environ.get("DATA_DIR", "/data"), "ai", "installed.json"
@@ -990,6 +1380,10 @@ def create_remote_server(
     if os.path.isdir(models_dir):
         os.environ.setdefault("U2NET_HOME", os.path.join(models_dir, "rembg"))
 
+    global _LAST_GPU_STATUS
+    with _GPU_STATUS_LOCK:
+        _LAST_GPU_STATUS = None
+
     return RemoteAiHTTPServer(
         (host, port),
         RemoteAiRequestHandler,
@@ -997,7 +1391,27 @@ def create_remote_server(
         max_request_bytes=max_bytes,
         installed_path=resolved_installed,
         read_timeout_s=read_timeout_s,
+        max_ocr_queue=max_queue,
     )
+
+
+def _log_thread_exception(args: threading.ExceptHookArgs) -> None:
+    """Route an uncaught thread exception by whether the thread is the tool's.
+
+    The default hook prints to sys.stderr, which is a running tool's capture
+    pipe. A crash in the OCR warmup or another worker request must stay on the
+    worker's own log, while a thread the running tool started belongs to that
+    tool's stderr.
+    """
+    if args.exc_type is SystemExit:
+        return
+    thread = args.thread if args.thread is not None else threading.current_thread()
+    if _is_capture_owned_thread(thread):
+        threading.__excepthook__(args)
+        return
+    name = args.thread.name if args.thread is not None else "unknown"
+    trace = traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback)
+    worker_log.write(f"Exception in thread {name}:\n" + "".join(trace))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1015,6 +1429,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parsed = parser.parse_args(argv)
 
+    _install_runtime_hooks()
     session_cache.start_idle_reaper()
     dispatcher._init_tracing()
     server = create_remote_server(host=parsed.host, port=parsed.port)
@@ -1023,7 +1438,7 @@ def main(argv: list[str] | None = None) -> int:
     # Validating the OCR runtime hashes its models once; do it before a client asks.
     threading.Thread(target=server.ocr_worker.capability, name="ocr-warmup", daemon=True).start()
 
-    print(
+    worker_log.write(
         json.dumps(
             {
                 "ready": True,
@@ -1032,9 +1447,8 @@ def main(argv: list[str] | None = None) -> int:
                 "gpu": gpu_avail,
                 "gpuFrameworks": gpu_frameworks,
             }
-        ),
-        file=sys.stderr,
-        flush=True,
+        )
+        + "\n"
     )
 
     def _handle_stop(_signum: int, _frame: Any) -> None:

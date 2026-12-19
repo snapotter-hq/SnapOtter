@@ -6283,6 +6283,11 @@ export const vi: TranslationKeys = {
       aiGpuYes: "Có",
       aiGpuNo: "Không (CPU)",
       aiDispatcher: "Bộ điều phối",
+      aiDevice: "Thiết bị thực thi",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA được kỳ vọng nhưng sidecar AI đang chạy trên CPU. Kiểm tra trình điều khiển GPU và thư viện CUDA.",
       mediaHeading: "Công cụ đa phương tiện",
       mediaHealthy: "Khỏe mạnh",
       mediaUnhealthy: "Có lỗi",
@@ -6400,12 +6405,30 @@ export const vi: TranslationKeys = {
       statusStale: "Không thể làm mới trạng thái gói. Danh sách bên dưới có thể đã cũ.",
       sizeOnDisk: "{size} trên ổ đĩa",
       installed: "Đã cài đặt",
+      installedOnWorker: "Đã cài đặt trên worker AI",
+      localVersion: "Phiên bản cục bộ: {version}",
+      workerVersion: "Phiên bản worker: {version}",
       notInstalled: "Chưa cài đặt",
       notPublished: "Chưa được phát hành",
+      remoteOcrVersionMismatch:
+        "Runtime OCR chính xác của worker AI được tạo cho một phiên bản SnapOtter khác. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrNotInstalled:
+        "Worker AI chưa có OCR chính xác được cài đặt. Hãy cài đặt nó trên worker.",
+      remoteOcrInvalidRuntime:
+        "Runtime OCR chính xác của worker AI không hợp lệ. Cài đặt lại OCR chính xác trên worker.",
+      remoteOcrUnsupportedHost: "OCR chính xác cần một máy chủ Linux được hỗ trợ.",
+      remoteOcrProbeFailed:
+        "Worker AI không thể kiểm tra runtime OCR chính xác của nó. Kiểm tra worker và thử lại.",
       queued: "Đang chờ",
       install: "Cài đặt",
       repair: "Sửa chữa",
+      repairLocal: "Sửa chữa bản sao cục bộ",
       uninstall: "Gỡ cài đặt",
+      uninstallLocal: "Gỡ cài đặt bản sao cục bộ",
+      localCopyUnusable:
+        "Bản sao cục bộ trên máy chủ này không thể chạy. Hãy sửa chữa hoặc gỡ cài đặt nó.",
+      localCopyUnusableBlocked:
+        "Máy chủ này không thể chạy bản sao cục bộ, vì vậy chỉ có thể gỡ cài đặt nó.",
       installing: "Đang cài đặt...",
       importBundle: "Nhập gói",
       importDescription: "Nhập runtime OCR đã ký hoặc gói AI cũ để sử dụng ngoại tuyến.",
@@ -6623,6 +6646,10 @@ export const vi: TranslationKeys = {
     clickToAdd: "Nhấp để thêm vào Pipeline",
     savedLabel: "Đã lưu",
     templatesLabel: "Mẫu",
+    templatesGalleryHeading: "Bắt đầu từ mẫu",
+    templatesGalleryIntro:
+      "Chọn một chuỗi công cụ có sẵn hoặc bắt đầu từ đầu và tự tạo chuỗi của bạn.",
+    startFromScratch: "Bắt đầu từ đầu",
     importButton: "Nhập",
     noSavedPipelines: "Không có Pipeline đã lưu",
     browseTemplates: "Duyệt mẫu",
@@ -6969,6 +6996,8 @@ export const vi: TranslationKeys = {
     resetFailed:
       "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
+      GPU_REQUIRED:
+        "Cần tăng tốc GPU (AI_REQUIRE_GPU=1) nhưng CUDA không khả dụng. Sửa trình điều khiển GPU hoặc thư viện CUDA, hoặc bỏ AI_REQUIRE_GPU rồi thử lại.",
       AUDIO_DURATION_UNKNOWN:
         "Không đọc được độ dài âm thanh nên không thể tính kích thước mục tiêu. Hãy dùng chế độ tốc độ bit.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7058,6 +7087,8 @@ export const vi: TranslationKeys = {
       MFA_EXPIRED: "Phiên xác minh của bạn đã hết hạn. Hãy bắt đầu lại.",
       ENGINE_UNAVAILABLE:
         "Bộ xử lý này hiện không khả dụng. Hãy thử lại sau giây lát hoặc chọn công cụ khác.",
+      "ai-remote-ocr-busy":
+        "Hàng đợi Accurate OCR của worker AI từ xa đã đầy. Hãy thử lại sau giây lát hoặc tăng AI_REMOTE_MAX_OCR_QUEUE trên worker.",
       "ai-remote-ocr-input-too-large":
         "Đầu vào Accurate OCR đã vượt quá giới hạn pixel của worker AI từ xa. Hãy tăng MAX_OCR_INPUT_PIXELS trên worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7151,6 +7182,12 @@ export const vi: TranslationKeys = {
     featureIncompatible: 'Tính năng "{feature}" không thể chạy trên phần cứng của máy chủ này.',
     aiWorkerRuntimeMissing:
       "Worker AI không thể chạy {feature}. Hãy nhờ quản trị viên máy chủ kiểm tra worker.",
+    remoteWorkerUnreachable:
+      "Worker AI từ xa không thể truy cập. Hãy khởi động worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerBundleMissing:
+      "{feature} chưa được cài đặt trên worker AI từ xa. Hãy cài đặt nó trên worker hoặc đặt AI_REMOTE_FALLBACK=local để chạy nó trên máy chủ này.",
+    remoteWorkerUnauthorized:
+      "Worker AI từ xa đã từ chối AI_REMOTE_TOKEN. Đặt AI_REMOTE_TOKEN thành mã thông báo mà worker mong đợi.",
     passwordTooShort: "Mật khẩu phải có ít nhất {minLength} ký tự.",
     passwordNeedsUppercase: "Mật khẩu phải chứa một chữ cái viết hoa.",
     passwordNeedsLowercase: "Mật khẩu phải chứa một chữ cái viết thường.",

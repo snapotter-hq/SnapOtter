@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -63,6 +63,7 @@ beforeEach(() => {
             pipelinesEnabled: false,
             apiKeysEnabled: false,
             jobHistoryEnabled: false,
+            toolPresetsEnabled: false,
           }),
         ),
       );
@@ -110,6 +111,28 @@ describe("AutomatePage hides saved pipeline controls when the server withholds t
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: en.automate.saveButton })).toBeNull();
     });
+    expect(screen.queryByText(en.automate.savedLabel)).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/pipeline/list")),
+    ).toBe(false);
+
+    expect(await screen.findByRole("button", { name: en.automate.removeStep })).toBeTruthy();
+    expect(screen.queryByTestId("tool-presets-bar")).toBeNull();
+    expect(
+      fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/tool-presets")),
+    ).toBe(false);
+  });
+
+  it("still opens the gallery and loads a template while withholding save controls", async () => {
+    renderAutomatePage();
+
+    expect(screen.getByTestId("templates-gallery")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("template-use-email-friendly"));
+
+    expect(screen.queryByTestId("templates-gallery")).not.toBeInTheDocument();
+    expect(screen.getByText(en.automate.pipelineBuilder)).toBeInTheDocument();
+    expect(screen.getByText("2 steps configured")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: en.automate.saveButton })).toBeNull();
     expect(screen.queryByText(en.automate.savedLabel)).toBeNull();
     expect(
       fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/pipeline/list")),

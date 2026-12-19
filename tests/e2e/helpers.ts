@@ -150,6 +150,15 @@ export async function uploadViaDropzone(page: Page, filePath: string | string[])
   await fileChooser.setFiles(filePath);
 }
 
+/** Open the Automate builder on the blank canvas when the page arrives on the template gallery. */
+export async function startAutomateFromScratch(page: Page): Promise<void> {
+  const start = page.getByTestId("automate-start-from-scratch");
+  if ((await start.count()) > 0) {
+    await start.click();
+  }
+  await expect(page.getByText("Pipeline Builder")).toBeVisible({ timeout: 10_000 });
+}
+
 // ---------------------------------------------------------------------------
 // mockAiFeaturesInstalled(): make AI-tool bundles report as installed.
 //

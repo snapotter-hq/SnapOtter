@@ -152,6 +152,20 @@ describe("remote AI worker failures (#6441)", () => {
     );
   });
 
+  it("names the worker's missing runtime for remote-bundle-missing (#6482)", () => {
+    const message = failedAnswerMessage(
+      en,
+      { ...NOT_INSTALLED, compatibilityReason: "remote-bundle-missing" },
+      409,
+      "fallback",
+    );
+    expect(message).toBe(
+      format(en.errors.remoteWorkerBundleMissing, {
+        feature: en.settings.aiFeatures.importOcr,
+      }),
+    );
+  });
+
   it("keeps the install prompt when no remote reason is present", () => {
     const { compatibilityReason: _gone, ...plain } = NOT_INSTALLED;
     expect(failedAnswerMessage(en, plain, 409, "fallback")).toBe(

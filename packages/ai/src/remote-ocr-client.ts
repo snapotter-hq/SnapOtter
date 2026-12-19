@@ -1,10 +1,11 @@
 import { stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SafeError } from "@snapotter/shared";
+import { SafeError, sanitizeFeatureVersion } from "@snapotter/shared";
 import { aiLog } from "./log.js";
 import {
   assertRemoteResponseOk,
   malformedRemoteResponse,
+  parseRemoteOcrProviders,
   postRemoteFrame,
   preflightRemoteCapabilities,
   type RawHttpResponse,
@@ -13,7 +14,7 @@ import {
   type RemoteFrameBody,
   splitRemoteFrame,
 } from "./remote-client.js";
-import type { OcrRuntimeTarget } from "./runtime-state.js";
+import { isRemoteOcrTarget, type OcrRuntimeTarget } from "./runtime-state.js";
 
 export interface RemoteOcrRunResult {
   result: unknown;
@@ -45,6 +46,17 @@ export class RemoteOcrLimitExceededError extends Error {
     super(`Remote AI worker refused the Accurate OCR request (${workerCode})`);
     this.name = "RemoteOcrLimitExceededError";
     this.workerCode = workerCode;
+  }
+}
+
+/**
+ * The worker's Accurate OCR queue is full (503 ocr_busy). Callers decide
+ * whether that should fall back to the local runtime.
+ */
+export class RemoteOcrBusyError extends Error {
+  constructor() {
+    super("Remote AI worker refused the Accurate OCR request (ocr_busy)");
+    this.name = "RemoteOcrBusyError";
   }
 }
 
@@ -165,23 +177,28 @@ function workerError(resp: RawHttpResponse): { code?: string; reason?: string } 
 }
 
 function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
+  if (!isRecord(raw)) {
+    throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
+  }
+  const generation = sanitizeFeatureVersion(raw.generation);
+  const artifactVersion = sanitizeFeatureVersion(raw.artifactVersion);
+  const providers = parseRemoteOcrProviders(raw.providers);
+  const target = raw.target;
   if (
-    !isRecord(raw) ||
-    typeof raw.generation !== "string" ||
-    typeof raw.artifactVersion !== "string" ||
-    (raw.target !== "linux-amd64-cpu-py312" && raw.target !== "linux-arm64-cpu-py312") ||
-    !Array.isArray(raw.providers) ||
-    !raw.providers.every((provider) => typeof provider === "string") ||
+    generation === undefined ||
+    artifactVersion === undefined ||
+    providers === undefined ||
+    !isRemoteOcrTarget(target) ||
     !isRecord(raw.models) ||
     !Object.values(raw.models).every((digest) => typeof digest === "string")
   ) {
     throw malformedRemoteResponse("Remote AI worker returned an invalid OCR runtime summary");
   }
   return {
-    generation: raw.generation,
-    artifactVersion: raw.artifactVersion,
-    target: raw.target,
-    providers: raw.providers as string[],
+    generation,
+    artifactVersion,
+    target,
+    providers,
     models: raw.models as Record<string, string>,
   };
 }
@@ -192,9 +209,10 @@ function parseRuntime(raw: unknown): RemoteOcrRunResult["runtime"] {
  * any searchable-PDF pages written under the caller's own output directory.
  *
  * Throws RemoteAiUnreachableError when the worker cannot be reached,
- * RemoteAiBundleMissingError("ocr") when it has no usable runtime, and
+ * RemoteAiBundleMissingError("ocr") when it has no usable runtime,
  * RemoteOcrLimitExceededError when one of the worker's own OCR limits refused
- * the request. All three are signals callers use to decide on local fallback.
+ * the request, and RemoteOcrBusyError when its OCR queue is full. All four are
+ * signals callers use to decide on local fallback.
  */
 export async function executeRemoteOcr(
   config: RemoteAiConfig,
@@ -214,7 +232,10 @@ export async function executeRemoteOcr(
   });
 
   const refusal =
-    resp.statusCode === 409 || resp.statusCode === 413 || resp.statusCode === 504
+    resp.statusCode === 409 ||
+    resp.statusCode === 413 ||
+    resp.statusCode === 503 ||
+    resp.statusCode === 504
       ? workerError(resp)
       : {};
   // The runtime can be removed, replaced or found broken between the probe and
@@ -230,6 +251,10 @@ export async function executeRemoteOcr(
   // proxy in front of it carries no such code and means the worker is down.
   if (resp.statusCode === 504 && refusal.code === "ocr_runtime_timeout") {
     throw new SafeError("Python script timed out", { kind: "operational", code: "timeout" });
+  }
+  // A 503 the worker wrote itself is its OCR queue being full, not an outage.
+  if (resp.statusCode === 503 && refusal.code === "ocr_busy") {
+    throw new RemoteOcrBusyError();
   }
   if (resp.statusCode === 413 && isRemoteOcrLimitCode(refusal.code)) {
     throw new RemoteOcrLimitExceededError(refusal.code);

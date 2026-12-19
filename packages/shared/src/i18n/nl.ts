@@ -6339,6 +6339,11 @@ export const nl: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nee (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Uitvoeringsapparaat",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA werd verwacht, maar de AI-sidecar draait op de CPU. Controleer het GPU-stuurprogramma en de CUDA-bibliotheken.",
       mediaHeading: "Mediatools",
       mediaHealthy: "Gezond",
       mediaUnhealthy: "Niet gezond",
@@ -6460,12 +6465,30 @@ export const nl: TranslationKeys = {
         "De bundelstatus kon niet worden bijgewerkt. De lijst hieronder is mogelijk verouderd.",
       sizeOnDisk: "{size} op schijf",
       installed: "Geïnstalleerd",
+      installedOnWorker: "Geïnstalleerd op de AI-worker",
+      localVersion: "Lokale versie: {version}",
+      workerVersion: "Workerversie: {version}",
       notInstalled: "Niet geïnstalleerd",
       notPublished: "Nog niet gepubliceerd",
+      remoteOcrVersionMismatch:
+        "De Accurate OCR-runtime van de AI-worker is gebouwd voor een andere SnapOtter-versie. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrNotInstalled:
+        "De AI-worker heeft Accurate OCR niet geïnstalleerd. Installeer het op de worker.",
+      remoteOcrInvalidRuntime:
+        "De Accurate OCR-runtime van de AI-worker is ongeldig. Installeer Accurate OCR opnieuw op de worker.",
+      remoteOcrUnsupportedHost: "Accurate OCR vereist een ondersteunde Linux-host.",
+      remoteOcrProbeFailed:
+        "De AI-worker kon de Accurate OCR-runtime niet inspecteren. Controleer de worker en probeer het opnieuw.",
       queued: "In wachtrij",
       install: "Installeren",
       repair: "Herstellen",
+      repairLocal: "Lokale kopie herstellen",
       uninstall: "Verwijderen",
+      uninstallLocal: "Lokale kopie verwijderen",
+      localCopyUnusable:
+        "De lokale kopie op deze server kan niet worden uitgevoerd. Herstel of verwijder deze.",
+      localCopyUnusableBlocked:
+        "Deze server kan geen lokale kopie uitvoeren, dus deze kan alleen worden verwijderd.",
       installing: "Installeren...",
       importBundle: "Bundel importeren",
       importDescription:
@@ -6689,6 +6712,10 @@ export const nl: TranslationKeys = {
     clickToAdd: "Klik om toe te voegen aan pipeline",
     savedLabel: "Opgeslagen",
     templatesLabel: "Sjablonen",
+    templatesGalleryHeading: "Begin met een sjabloon",
+    templatesGalleryIntro:
+      "Kies een kant-en-klare keten van tools, of begin leeg en bouw je eigen keten.",
+    startFromScratch: "Vanaf nul beginnen",
     importButton: "Importeren",
     noSavedPipelines: "Geen opgeslagen pipelines",
     browseTemplates: "Sjablonen bekijken",
@@ -7040,6 +7067,8 @@ export const nl: TranslationKeys = {
     resetFailed:
       "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-versnelling is vereist (AI_REQUIRE_GPU=1), maar CUDA is niet beschikbaar. Repareer het GPU-stuurprogramma of de CUDA-bibliotheken, of verwijder AI_REQUIRE_GPU en probeer het opnieuw.",
       AUDIO_DURATION_UNKNOWN:
         "De lengte van de audio kon niet worden gelezen, dus een doelgrootte kan niet worden berekend. Gebruik de bitratemodus.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7134,6 +7163,8 @@ export const nl: TranslationKeys = {
       MFA_EXPIRED: "Je verificatie is verlopen. Begin opnieuw.",
       ENGINE_UNAVAILABLE:
         "Deze verwerkingsengine is op dit moment niet beschikbaar. Probeer het zo opnieuw, of kies een ander hulpprogramma.",
+      "ai-remote-ocr-busy":
+        "De Accurate OCR-wachtrij van de externe AI-worker is vol. Probeer het zo opnieuw of verhoog AI_REMOTE_MAX_OCR_QUEUE op de worker.",
       "ai-remote-ocr-input-too-large":
         "De invoer van Accurate OCR heeft de pixellimiet van de externe AI-worker overschreden. Verhoog MAX_OCR_INPUT_PIXELS op de worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7231,6 +7262,12 @@ export const nl: TranslationKeys = {
       'De functie "{feature}" kan niet worden uitgevoerd op de hardware van deze server.',
     aiWorkerRuntimeMissing:
       "De AI-worker kan {feature} niet uitvoeren. Vraag je serverbeheerder om de worker te controleren.",
+    remoteWorkerUnreachable:
+      "De remote AI-worker is niet bereikbaar. Start de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
+    remoteWorkerBundleMissing:
+      "{feature} is niet geïnstalleerd op de remote AI-worker. Installeer het op de worker of stel AI_REMOTE_FALLBACK=local in om het op deze server uit te voeren.",
+    remoteWorkerUnauthorized:
+      "De remote AI-worker heeft AI_REMOTE_TOKEN geweigerd. Stel AI_REMOTE_TOKEN in op het token dat de worker verwacht.",
     passwordTooShort: "Het wachtwoord moet minimaal {minLength} tekens lang zijn.",
     passwordNeedsUppercase: "Het wachtwoord moet een hoofdletter bevatten.",
     passwordNeedsLowercase: "Het wachtwoord moet een kleine letter bevatten.",

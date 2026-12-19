@@ -6254,6 +6254,11 @@ export const ja: TranslationKeys = {
       aiGpuYes: "はい",
       aiGpuNo: "いいえ (CPU)",
       aiDispatcher: "ディスパッチャー",
+      aiDevice: "実行デバイス",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA が期待されていましたが、AI サイドカーは CPU で実行されています。GPU ドライバーと CUDA ライブラリを確認してください。",
       mediaHeading: "メディアツール",
       mediaHealthy: "正常",
       mediaUnhealthy: "異常",
@@ -6371,12 +6376,30 @@ export const ja: TranslationKeys = {
       statusStale: "バンドルの状態を更新できませんでした。下の一覧は最新でない可能性があります。",
       sizeOnDisk: "ディスク上 {size}",
       installed: "インストール済み",
+      installedOnWorker: "AI ワーカーにインストール済み",
+      localVersion: "ローカルバージョン：{version}",
+      workerVersion: "ワーカーバージョン：{version}",
       notInstalled: "未インストール",
       notPublished: "まだ公開されていません",
+      remoteOcrVersionMismatch:
+        "AI ワーカーの高精度OCRランタイムは別の SnapOtter バージョン用にビルドされています。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrNotInstalled:
+        "AI ワーカーには高精度OCRがインストールされていません。ワーカーにインストールしてください。",
+      remoteOcrInvalidRuntime:
+        "AI ワーカーの高精度OCRランタイムは無効です。ワーカーで高精度OCRを再インストールしてください。",
+      remoteOcrUnsupportedHost: "高精度OCRには対応した Linux ホストが必要です。",
+      remoteOcrProbeFailed:
+        "AI ワーカーは高精度OCRランタイムを検査できませんでした。ワーカーを確認して、もう一度お試しください。",
       queued: "待機中",
       install: "インストール",
       repair: "修復",
+      repairLocal: "ローカルコピーを修復",
       uninstall: "アンインストール",
+      uninstallLocal: "ローカルコピーをアンインストール",
+      localCopyUnusable:
+        "このサーバー上のローカルコピーは実行できません。修復するかアンインストールしてください。",
+      localCopyUnusableBlocked:
+        "このサーバーではローカルコピーを実行できないため、アンインストールのみ可能です。",
       installing: "インストール中...",
       importBundle: "バンドルをインポート",
       importDescription:
@@ -6599,6 +6622,9 @@ export const ja: TranslationKeys = {
     clickToAdd: "クリックでPipelineに追加",
     savedLabel: "保存済み",
     templatesLabel: "テンプレート",
+    templatesGalleryHeading: "テンプレートから始める",
+    templatesGalleryIntro: "すぐに使えるツールの連携を選ぶか、ゼロから自分の連携を作成しましょう。",
+    startFromScratch: "ゼロから作成",
     importButton: "インポート",
     noSavedPipelines: "保存されたPipelineはありません",
     browseTemplates: "テンプレートを参照",
@@ -6946,6 +6972,8 @@ export const ja: TranslationKeys = {
     resetFailed:
       "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
+      GPU_REQUIRED:
+        "GPU アクセラレーションが必要です (AI_REQUIRE_GPU=1) が、CUDA を利用できません。GPU ドライバーまたは CUDA ライブラリを修正するか、AI_REQUIRE_GPU を解除してから再試行してください。",
       AUDIO_DURATION_UNKNOWN:
         "音声の長さを読み取れないため、目標サイズを計算できません。ビットレートモードを使用してください。",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7043,6 +7071,8 @@ export const ja: TranslationKeys = {
       MFA_EXPIRED: "認証の有効期限が切れました。最初からやり直してください。",
       ENGINE_UNAVAILABLE:
         "この処理エンジンは現在利用できません。しばらくしてからもう一度試すか、別のツールを選んでください。",
+      "ai-remote-ocr-busy":
+        "リモート AI ワーカーの Accurate OCR キューが満杯です。しばらくしてから再試行するか、ワーカーの AI_REMOTE_MAX_OCR_QUEUE を上げてください。",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR の入力がリモート AI ワーカーのピクセル上限を超えました。ワーカーの MAX_OCR_INPUT_PIXELS を上げてください。",
       "ai-remote-ocr-too-many-pages":
@@ -7141,6 +7171,12 @@ export const ja: TranslationKeys = {
     featureIncompatible: "「{feature}」機能はこのサーバーのハードウェアでは実行できません。",
     aiWorkerRuntimeMissing:
       "AI ワーカーは {feature} を実行できません。サーバー管理者にワーカーの確認を依頼してください。",
+    remoteWorkerUnreachable:
+      "リモート AI ワーカーに接続できません。ワーカーを起動するか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
+    remoteWorkerBundleMissing:
+      "{feature} はリモート AI ワーカーにインストールされていません。ワーカーにインストールするか、このサーバーで実行するには AI_REMOTE_FALLBACK=local を設定してください。",
+    remoteWorkerUnauthorized:
+      "リモート AI ワーカーが AI_REMOTE_TOKEN を拒否しました。AI_REMOTE_TOKEN をワーカーが期待するトークンに設定してください。",
     passwordTooShort: "パスワードは{minLength}文字以上にしてください。",
     passwordNeedsUppercase: "パスワードには大文字を含める必要があります。",
     passwordNeedsLowercase: "パスワードには小文字を含める必要があります。",

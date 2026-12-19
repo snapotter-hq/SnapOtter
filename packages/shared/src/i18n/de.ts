@@ -6360,6 +6360,11 @@ export const de: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nein (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Ausführungsgerät",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA wurde erwartet, aber der KI-Sidecar läuft auf der CPU. Prüfen Sie den GPU-Treiber und die CUDA-Bibliotheken.",
       mediaHeading: "Medien-Tooling",
       mediaHealthy: "Fehlerfrei",
       mediaUnhealthy: "Fehlerhaft",
@@ -6483,12 +6488,30 @@ export const de: TranslationKeys = {
         "Der Status der Bundles konnte nicht aktualisiert werden. Die Liste unten ist möglicherweise veraltet.",
       sizeOnDisk: "{size} auf der Festplatte",
       installed: "Installiert",
+      installedOnWorker: "Auf dem AI-Worker installiert",
+      localVersion: "Lokale Version: {version}",
+      workerVersion: "Worker-Version: {version}",
       notInstalled: "Nicht installiert",
       notPublished: "Noch nicht veröffentlicht",
+      remoteOcrVersionMismatch:
+        "Die Laufzeit für präzises OCR des AI-Workers wurde für eine andere SnapOtter-Version erstellt. Installieren Sie präzises OCR auf dem Worker neu.",
+      remoteOcrNotInstalled:
+        "Der AI-Worker hat präzises OCR nicht installiert. Installieren Sie es auf dem Worker.",
+      remoteOcrInvalidRuntime:
+        "Die Laufzeit für präzises OCR des AI-Workers ist ungültig. Installieren Sie präzises OCR auf dem Worker neu.",
+      remoteOcrUnsupportedHost: "Präzises OCR benötigt einen unterstützten Linux-Host.",
+      remoteOcrProbeFailed:
+        "Der AI-Worker konnte seine Laufzeit für präzises OCR nicht prüfen. Prüfen Sie den Worker und versuchen Sie es erneut.",
       queued: "In Warteschlange",
       install: "Installieren",
       repair: "Reparieren",
+      repairLocal: "Lokale Kopie reparieren",
       uninstall: "Deinstallieren",
+      uninstallLocal: "Lokale Kopie deinstallieren",
+      localCopyUnusable:
+        "Die lokale Kopie auf diesem Server kann nicht ausgeführt werden. Reparieren oder deinstallieren Sie sie.",
+      localCopyUnusableBlocked:
+        "Dieser Server kann keine lokale Kopie ausführen, daher kann sie nur deinstalliert werden.",
       installing: "Wird installiert...",
       importBundle: "Paket importieren",
       importDescription:
@@ -6716,6 +6739,10 @@ export const de: TranslationKeys = {
     clickToAdd: "Zum Hinzufügen zur Pipeline klicken",
     savedLabel: "Gespeichert",
     templatesLabel: "Vorlagen",
+    templatesGalleryHeading: "Mit einer Vorlage starten",
+    templatesGalleryIntro:
+      "Wählen Sie eine fertige Werkzeugkette oder starten Sie leer und bauen Sie Ihre eigene.",
+    startFromScratch: "Von Grund auf starten",
     importButton: "Importieren",
     noSavedPipelines: "Keine gespeicherten Pipelines",
     browseTemplates: "Vorlagen durchsuchen",
@@ -7074,6 +7101,8 @@ export const de: TranslationKeys = {
     resetFailed:
       "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-Beschleunigung ist erforderlich (AI_REQUIRE_GPU=1), aber CUDA ist nicht verfügbar. Reparieren Sie den GPU-Treiber oder die CUDA-Bibliotheken oder entfernen Sie AI_REQUIRE_GPU und versuchen Sie es erneut.",
       AUDIO_DURATION_UNKNOWN:
         "Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zielgröße berechnen. Verwenden Sie stattdessen den Bitraten-Modus.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7175,6 +7204,8 @@ export const de: TranslationKeys = {
       MFA_EXPIRED: "Ihre Bestätigung ist abgelaufen. Beginnen Sie von vorn.",
       ENGINE_UNAVAILABLE:
         "Diese Verarbeitungs-Engine ist derzeit nicht verfügbar. Versuchen Sie es gleich noch einmal, oder wählen Sie ein anderes Werkzeug.",
+      "ai-remote-ocr-busy":
+        "Die Accurate-OCR-Warteschlange des entfernten KI-Workers ist voll. Versuchen Sie es in Kürze erneut oder erhöhen Sie AI_REMOTE_MAX_OCR_QUEUE auf dem Worker.",
       "ai-remote-ocr-input-too-large":
         "Die Eingabe von Accurate OCR hat das Pixellimit des entfernten KI-Workers überschritten. Erhöhen Sie MAX_OCR_INPUT_PIXELS auf dem Worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7275,6 +7306,12 @@ export const de: TranslationKeys = {
       "Die Funktion „{feature}“ kann auf der Hardware dieses Servers nicht ausgeführt werden.",
     aiWorkerRuntimeMissing:
       "Der AI-Worker kann {feature} nicht ausführen. Bitten Sie Ihren Server-Administrator, den Worker zu prüfen.",
+    remoteWorkerUnreachable:
+      "Der AI-Worker ist nicht erreichbar. Starten Sie den Worker oder setzen Sie AI_REMOTE_FALLBACK=local, um es auf diesem Server auszuführen.",
+    remoteWorkerBundleMissing:
+      "{feature} ist auf dem AI-Worker nicht installiert. Installieren Sie es auf dem Worker oder setzen Sie AI_REMOTE_FALLBACK=local, um es auf diesem Server auszuführen.",
+    remoteWorkerUnauthorized:
+      "Der AI-Worker hat AI_REMOTE_TOKEN abgelehnt. Setzen Sie AI_REMOTE_TOKEN auf das Token, das der Worker erwartet.",
     passwordTooShort: "Das Passwort muss mindestens {minLength} Zeichen lang sein.",
     passwordNeedsUppercase: "Das Passwort muss einen Großbuchstaben enthalten.",
     passwordNeedsLowercase: "Das Passwort muss einen Kleinbuchstaben enthalten.",

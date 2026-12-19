@@ -38,6 +38,9 @@ describe("restrictedSurfaceForRoute", () => {
     );
     expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs")?.code).toBe("JOB_CONTROL_DISABLED");
     expect(
+      restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/progress", { jobId: "j1" })?.code,
+    ).toBe("JOB_CONTROL_DISABLED");
+    expect(
       restrictedSurfaceForRoute("POST", "/api/v1/jobs/:jobId/cancel", { jobId: "j1" })?.code,
     ).toBe("JOB_CONTROL_DISABLED");
     expect(
@@ -52,15 +55,24 @@ describe("restrictedSurfaceForRoute", () => {
     expect(restrictedSurfaceForRoute("HEAD", "/api/v1/jobs/:jobId", { jobId: "j1" })?.code).toBe(
       "JOB_CONTROL_DISABLED",
     );
+    expect(restrictedSurfaceForRoute("GET", "/api/v1/tool-presets")?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(restrictedSurfaceForRoute("POST", "/api/v1/tool-presets")?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(restrictedSurfaceForRoute("PATCH", "/api/v1/tool-presets/:id", { id: "p1" })?.code).toBe(
+      "TOOL_PRESETS_DISABLED",
+    );
+    expect(
+      restrictedSurfaceForRoute("DELETE", "/api/v1/tool-presets/:id", { id: "p1" })?.code,
+    ).toBe("TOOL_PRESETS_DISABLED");
   });
 
-  it("leaves ad-hoc pipeline runs, progress streams, downloads, and unrelated routes alone", () => {
+  it("leaves ad-hoc pipeline runs, downloads, and unrelated routes alone", () => {
     expect(restrictedSurfaceForRoute("POST", "/api/v1/pipeline/execute")).toBeNull();
     expect(restrictedSurfaceForRoute("POST", "/api/v1/pipeline/batch")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", "/api/v1/pipeline/tools")).toBeNull();
-    expect(restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/progress", { jobId: "j1" })).toBe(
-      null,
-    );
     expect(
       restrictedSurfaceForRoute("GET", "/api/v1/download/:jobId/:filename", {
         jobId: "j1",
@@ -79,6 +91,8 @@ describe("restrictedSurfaceForRoute", () => {
     expect(
       restrictedSurfaceForRoute("GET", "/api/v1/jobs/:jobId/inputs/:index", { jobId: "j1" }),
     ).toBeNull();
+    expect(restrictedSurfaceForRoute("PATCH", "/api/v1/tool-presets/:id")).toBeNull();
+    expect(restrictedSurfaceForRoute("DELETE", "/api/v1/tool-presets/:id")).toBeNull();
     expect(restrictedSurfaceForRoute("GET", undefined)).toBeNull();
   });
 });

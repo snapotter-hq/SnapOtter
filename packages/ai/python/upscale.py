@@ -245,6 +245,9 @@ def main():
 
                     use_gpu = torch_gpu_available()
                     device = torch.device("cuda" if use_gpu else "cpu")
+                    from gpu import record_execution_device
+
+                    record_execution_device("cuda" if use_gpu else "cpu")
 
                     # RealESRGAN_x4plus is a 4x model internally
                     ai_model = RRDBNet(

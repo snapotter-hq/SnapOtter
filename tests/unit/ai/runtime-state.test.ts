@@ -20,6 +20,7 @@ import { setAiLogger } from "../../../packages/ai/src/log.js";
 import type { OcrRuntimeTrustKey } from "../../../packages/ai/src/runtime-index.js";
 import {
   getOcrRuntimeCapability,
+  hasActiveOcrRuntimeDescriptor,
   installedOptionalLanguages,
   OCR_RUNTIME_PROTOCOL_VERSION,
   readActiveRuntime,
@@ -919,6 +920,65 @@ describe("getOcrRuntimeCapability", () => {
       status: "incompatible",
       reason: "unsupported-host",
     });
+  });
+});
+
+describe("hasActiveOcrRuntimeDescriptor (#6522)", () => {
+  it("is true for a usable runtime", () => {
+    const fixture = createRuntimeFixture();
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
+  });
+
+  it("stays true for a runtime that is on disk but cannot run", () => {
+    const fixture = createRuntimeFixture();
+    mutateDescriptor(fixture.descriptorPath, (descriptor) => {
+      descriptor.artifact.arch = null;
+    });
+
+    const unusable = [
+      [{ platform: "linux", arch: "x64" }, "descriptor-invalid"],
+      [{ platform: "linux", arch: "arm64" }, "descriptor-invalid"],
+      // An unsupported host is reported before the data volume is read.
+      [{ platform: "darwin", arch: "arm64" }, "unsupported-host"],
+    ] as const;
+    for (const [host, reason] of unusable) {
+      expect(getOcrRuntimeCapability({ aiDataDir: fixture.aiDataDir, ...host })).toMatchObject({
+        available: false,
+        reason,
+      });
+    }
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
+  });
+
+  it("is false when no runtime was ever activated", () => {
+    const aiDataDir = mkdtempSync(join(tmpdir(), "snapotter-runtime-state-empty-"));
+    temporaryDirectories.push(aiDataDir);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir })).toBe(false);
+  });
+
+  it("is false once the active descriptor is removed, whatever generations remain", () => {
+    const fixture = createRuntimeFixture();
+    unlinkSync(fixture.descriptorPath);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(false);
+  });
+
+  it("is false when the v3 root is a plain file", () => {
+    const aiDataDir = mkdtempSync(join(tmpdir(), "snapotter-runtime-state-empty-"));
+    temporaryDirectories.push(aiDataDir);
+    writeFileSync(join(aiDataDir, "v3"), "");
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir })).toBe(false);
+  });
+
+  it("is true for a descriptor that is a dangling symlink, which still needs removing", () => {
+    const fixture = createRuntimeFixture();
+    unlinkSync(fixture.descriptorPath);
+    symlinkSync(join(fixture.aiDataDir, "gone.json"), fixture.descriptorPath);
+
+    expect(hasActiveOcrRuntimeDescriptor({ aiDataDir: fixture.aiDataDir })).toBe(true);
   });
 });
 

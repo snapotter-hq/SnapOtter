@@ -6216,6 +6216,11 @@ export const ko: TranslationKeys = {
       aiGpuYes: "예",
       aiGpuNo: "아니요 (CPU)",
       aiDispatcher: "디스패처",
+      aiDevice: "실행 장치",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA가 예상되었지만 AI 사이드카가 CPU에서 실행 중입니다. GPU 드라이버와 CUDA 라이브러리를 확인하세요.",
       mediaHeading: "미디어 도구",
       mediaHealthy: "정상",
       mediaUnhealthy: "비정상",
@@ -6333,12 +6338,27 @@ export const ko: TranslationKeys = {
       statusStale: "번들 상태를 새로 고치지 못했습니다. 아래 목록이 최신이 아닐 수 있습니다.",
       sizeOnDisk: "디스크에 {size}",
       installed: "설치됨",
+      installedOnWorker: "AI 워커에 설치됨",
+      localVersion: "로컬 버전: {version}",
+      workerVersion: "워커 버전: {version}",
       notInstalled: "설치되지 않음",
       notPublished: "아직 게시되지 않음",
+      remoteOcrVersionMismatch:
+        "AI 워커의 고정밀 OCR 런타임이 다른 SnapOtter 버전용으로 빌드되었습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrNotInstalled: "AI 워커에 고정밀 OCR이 설치되어 있지 않습니다. 워커에 설치하세요.",
+      remoteOcrInvalidRuntime:
+        "AI 워커의 고정밀 OCR 런타임이 유효하지 않습니다. 워커에서 고정밀 OCR을 다시 설치하세요.",
+      remoteOcrUnsupportedHost: "고정밀 OCR에는 지원되는 Linux 호스트가 필요합니다.",
+      remoteOcrProbeFailed:
+        "AI 워커가 고정밀 OCR 런타임을 검사하지 못했습니다. 워커를 확인한 후 다시 시도하세요.",
       queued: "대기 중",
       install: "설치",
       repair: "복구",
+      repairLocal: "로컬 사본 복구",
       uninstall: "제거",
+      uninstallLocal: "로컬 사본 제거",
+      localCopyUnusable: "이 서버의 로컬 사본은 실행할 수 없습니다. 복구하거나 제거하세요.",
+      localCopyUnusableBlocked: "이 서버에서는 로컬 사본을 실행할 수 없으므로 제거만 가능합니다.",
       installing: "설치 중...",
       importBundle: "번들 가져오기",
       importDescription: "오프라인용 서명된 OCR 런타임 또는 레거시 AI 번들을 가져옵니다.",
@@ -6553,6 +6573,9 @@ export const ko: TranslationKeys = {
     clickToAdd: "클릭하여 Pipeline에 추가",
     savedLabel: "저장됨",
     templatesLabel: "템플릿",
+    templatesGalleryHeading: "템플릿으로 시작",
+    templatesGalleryIntro: "미리 준비된 도구 체인을 선택하거나 처음부터 직접 만들어 보세요.",
+    startFromScratch: "처음부터 시작",
     importButton: "가져오기",
     noSavedPipelines: "저장된 Pipeline이 없습니다",
     browseTemplates: "템플릿 찾아보기",
@@ -6897,6 +6920,8 @@ export const ko: TranslationKeys = {
     resetFailed:
       "초기화하지 못했습니다. 다시 시도하고, 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
     codes: {
+      GPU_REQUIRED:
+        "GPU 가속이 필요합니다(AI_REQUIRE_GPU=1). 하지만 CUDA를 사용할 수 없습니다. GPU 드라이버나 CUDA 라이브러리를 고치거나 AI_REQUIRE_GPU를 해제한 뒤 다시 시도하세요.",
       AUDIO_DURATION_UNKNOWN:
         "오디오 길이를 읽을 수 없어 목표 크기를 계산할 수 없습니다. 비트레이트 모드를 사용하세요.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -6988,6 +7013,8 @@ export const ko: TranslationKeys = {
       MFA_EXPIRED: "인증이 만료되었습니다. 처음부터 다시 시작하세요.",
       ENGINE_UNAVAILABLE:
         "이 처리 엔진은 지금 사용할 수 없습니다. 잠시 후 다시 시도하거나 다른 도구를 선택하세요.",
+      "ai-remote-ocr-busy":
+        "원격 AI 워커의 Accurate OCR 대기열이 가득 찼습니다. 잠시 후 다시 시도하거나 워커에서 AI_REMOTE_MAX_OCR_QUEUE를 높이세요.",
       "ai-remote-ocr-input-too-large":
         "Accurate OCR 입력이 원격 AI 워커의 픽셀 한도를 초과했습니다. 워커에서 MAX_OCR_INPUT_PIXELS를 높이세요.",
       "ai-remote-ocr-too-many-pages":
@@ -7080,6 +7107,12 @@ export const ko: TranslationKeys = {
     featureIncompatible: '"{feature}" 기능은 이 서버의 하드웨어에서 실행할 수 없습니다.',
     aiWorkerRuntimeMissing:
       'AI 워커가 "{feature}" 기능을 실행할 수 없습니다. 서버 관리자에게 워커 확인을 요청하세요.',
+    remoteWorkerUnreachable:
+      "원격 AI 워커에 연결할 수 없습니다. 워커를 시작하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.",
+    remoteWorkerBundleMissing:
+      '원격 AI 워커에 "{feature}" 기능이 설치되어 있지 않습니다. 워커에 설치하거나 이 서버에서 실행하려면 AI_REMOTE_FALLBACK=local을 설정하세요.',
+    remoteWorkerUnauthorized:
+      "원격 AI 워커가 AI_REMOTE_TOKEN을 거부했습니다. AI_REMOTE_TOKEN을 워커가 기대하는 토큰으로 설정하세요.",
     passwordTooShort: "비밀번호는 {minLength}자 이상이어야 합니다.",
     passwordNeedsUppercase: "비밀번호에 대문자를 포함해야 합니다.",
     passwordNeedsLowercase: "비밀번호에 소문자를 포함해야 합니다.",

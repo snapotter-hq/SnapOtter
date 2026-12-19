@@ -34,7 +34,13 @@ const LOCAL_RUNTIME = {
   providers: ["CPUExecutionProvider"],
   installedLanguages: [],
   searchablePdf: true,
-  descriptor: {},
+  descriptor: {
+    generation: "gen-local",
+    artifact: {
+      version: "3.0.0",
+      target: "linux-amd64-cpu-py312",
+    },
+  },
 };
 
 /** No test host has an Accurate OCR pack, so the local answer is stubbed in. */
@@ -42,12 +48,30 @@ function installLocalRuntime(): void {
   vi.doMock("@snapotter/ai", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@snapotter/ai")>()),
     getOcrRuntimeCapability: () => LOCAL_RUNTIME,
+    getOcrRuntimeEffectiveMemoryBytes: () => 8 * 1024 ** 3,
+  }));
+}
+
+/** Pin the local host as a Linux container without an OCR pack. */
+function installMissingLocalRuntime(): void {
+  vi.doMock("@snapotter/ai", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@snapotter/ai")>()),
+    getOcrRuntimeCapability: () => ({
+      available: false,
+      status: "missing",
+      reason: "descriptor-missing",
+      qualities: [],
+      providers: [],
+    }),
+    getOcrRuntimeEffectiveMemoryBytes: () => 8 * 1024 ** 3,
+    selectOcrRuntimeTarget: () => "linux-amd64-cpu-py312",
   }));
 }
 
 describe("Accurate OCR capability with a remote AI worker", () => {
   let tempDir: string;
   let ocrRuntime: Record<string, unknown>;
+  let workerBundles: Record<string, unknown>;
   let probes: number;
   const closers: Array<() => Promise<void>> = [];
 
@@ -55,6 +79,7 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     tempDir = mkdtempSync(join(tmpdir(), "snapotter-ocr-remote-cap-"));
     mkdirSync(join(tempDir, "ai"), { recursive: true });
     ocrRuntime = ocrRuntimeBlock();
+    workerBundles = {};
     probes = 0;
 
     const server = createServer((req, res) => {
@@ -68,8 +93,8 @@ describe("Accurate OCR capability with a remote AI worker", () => {
         JSON.stringify({
           protocolVersion: 1,
           profile: "ai",
-          bundles: {},
-          installedBundles: [],
+          bundles: workerBundles,
+          installedBundles: Object.keys(workerBundles),
           gpu: true,
           gpuFrameworks: { torch: false, onnx: true, ctranslate2: false },
           ocrRuntime,
@@ -326,14 +351,146 @@ describe("Accurate OCR capability with a remote AI worker", () => {
     });
   });
 
-  it("leaves the OCR feature state alone when the worker has no runtime", async () => {
+  it.each([
+    ["another SnapOtter version", { snapotterVersion: "0.0.1-other" }],
+    ["another runtime protocol", { protocolVersion: 2 }],
+  ])(
+    "reports the worker's OCR runtime as incompatible when it was built for %s",
+    async (_label, override) => {
+      ocrRuntime = ocrRuntimeBlock(override);
+      workerBundles = { "upscale-enhance": {} };
+      installMissingLocalRuntime();
+      const { bridge, featureStatus } = await load();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+      expect(ocr).toMatchObject({
+        compatibility: "incompatible",
+        compatibilityReason: "remote-ocr-version-mismatch",
+      });
+      expect(ocr?.status).not.toBe("installed");
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+      // The mismatch is about the OCR runtime only; the worker and its other
+      // bundles stay usable.
+      expect(featureStatus.isFeatureInstalled("upscale-enhance")).toBe(true);
+      const upscale = featureStatus
+        .getFeatureStates()
+        .find((bundle) => bundle.id === "upscale-enhance");
+      expect(upscale?.status).toBe("installed");
+      expect(upscale?.error).toBeNull();
+    },
+  );
+
+  it.each(["not-installed", "invalid-runtime", "unsupported-host", "probe-failed"])(
+    "surfaces the worker's OCR runtime reason %s when this host has no runtime",
+    async (reason) => {
+      ocrRuntime = { available: false, reason };
+      installMissingLocalRuntime();
+      const { bridge, featureStatus } = await load();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+      expect(ocr).toMatchObject({
+        compatibility: "incompatible",
+        compatibilityReason: reason,
+      });
+      expect(ocr?.status).not.toBe("installed");
+      expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
+    },
+  );
+
+  it("keeps the host's own OCR runtime ahead of an incompatible worker runtime", async () => {
+    ocrRuntime = ocrRuntimeBlock({ snapotterVersion: "0.0.1-other" });
+    installLocalRuntime();
+    const { bridge, featureStatus } = await load();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+    expect(ocr).toMatchObject({
+      status: "installed",
+      compatibility: "compatible",
+      compatibilityReason: null,
+    });
+    expect(featureStatus.isFeatureInstalled("ocr")).toBe(true);
+  });
+
+  it("keeps worker version fields bounded in the OCR feature response and log", async () => {
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      ocrRuntime = ocrRuntimeBlock({
+        snapotterVersion: "v".repeat(5_000),
+        protocolVersion: "9".repeat(5_000),
+      });
+      installMissingLocalRuntime();
+      const { bridge, featureStatus } = await load();
+      await bridge.refreshRemoteAiCapabilities({ force: true });
+
+      const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+      expect(ocr).toMatchObject({
+        compatibility: "incompatible",
+        compatibilityReason: "remote-ocr-version-mismatch",
+      });
+      expect(JSON.stringify(ocr)).not.toContain("v".repeat(100));
+      expect(JSON.stringify(ocr)).not.toContain("9".repeat(100));
+
+      const logged = warning.mock.calls
+        .map(([line]) => String(line))
+        .find((line) => line.includes("will not be used"));
+      expect(logged).toContain(`SnapOtter ${"v".repeat(40)} (protocol ${"9".repeat(40)})`);
+      expect(logged?.length).toBeLessThan(500);
+    } finally {
+      warning.mockRestore();
+    }
+  });
+
+  it("bounds worker runtime identifiers in the OCR response and feature state", async () => {
+    ocrRuntime = ocrRuntimeBlock({
+      generation: `gen\u202e\n${"g".repeat(500)}`,
+      providers: [`CUDAExecutionProvider\u202e\n${"p".repeat(500)}`],
+    });
+    workerBundles = { "upscale-enhance": { version: `2.4.0\u202e\n${"b".repeat(500)}` } };
+    installMissingLocalRuntime();
+    const { bridge, capability, featureStatus } = await load();
+    await bridge.refreshRemoteAiCapabilities({ force: true });
+
+    const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
+    expect(ocr?.healthyGeneration).toBeDefined();
+    expect(ocr?.healthyGeneration?.length).toBeLessThanOrEqual(64);
+    expect(ocr?.healthyGeneration).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(ocr?.healthyGeneration?.startsWith("gen ")).toBe(true);
+    expect(JSON.stringify(ocr)).not.toContain("g".repeat(100));
+
+    const upscale = featureStatus
+      .getFeatureStates()
+      .find((bundle) => bundle.id === "upscale-enhance");
+    expect(upscale?.installedVersion?.length).toBeLessThanOrEqual(64);
+    expect(upscale?.installedVersion).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+    expect(upscale?.installedVersion?.startsWith("2.4.0 ")).toBe(true);
+    expect(upscale?.remoteInstalledVersion).toBe(upscale?.installedVersion);
+
+    const view = capability.readOcrCapability();
+    expect(view.available).toBe(true);
+    if (view.available) {
+      expect(view.providers).toHaveLength(1);
+      expect(view.providers[0]?.length).toBeLessThanOrEqual(64);
+      expect(view.providers[0]).not.toMatch(/[\p{Cc}\p{Cf}]/u);
+      expect(view.providers[0]?.startsWith("CUDAExecutionProvider ")).toBe(true);
+    }
+  });
+
+  it("names the worker's missing runtime without claiming a local generation", async () => {
     ocrRuntime = { available: false, reason: "not-installed" };
+    installMissingLocalRuntime();
     const { bridge, featureStatus } = await load();
     await bridge.refreshRemoteAiCapabilities({ force: true });
 
     expect(featureStatus.isFeatureInstalled("ocr")).toBe(false);
     const ocr = featureStatus.getFeatureStates().find((bundle) => bundle.id === "ocr");
-    expect(ocr?.status).not.toBe("installed");
-    expect(ocr?.healthyGeneration ?? null).toBeNull();
+    expect(ocr).toMatchObject({
+      status: "not_installed",
+      compatibility: "incompatible",
+      compatibilityReason: "not-installed",
+      healthyGeneration: null,
+    });
   });
 });

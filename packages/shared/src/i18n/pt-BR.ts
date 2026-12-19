@@ -6325,6 +6325,11 @@ export const ptBR: TranslationKeys = {
       aiGpuYes: "Sim",
       aiGpuNo: "Não (CPU)",
       aiDispatcher: "Despachante",
+      aiDevice: "Dispositivo de execução",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "O CUDA era esperado, mas o sidecar de IA está rodando na CPU. Verifique o driver da GPU e as bibliotecas CUDA.",
       mediaHeading: "Ferramentas de mídia",
       mediaHealthy: "Saudável",
       mediaUnhealthy: "Com problemas",
@@ -6447,12 +6452,29 @@ export const ptBR: TranslationKeys = {
         "Não foi possível atualizar o status dos pacotes. A lista abaixo pode estar desatualizada.",
       sizeOnDisk: "{size} em disco",
       installed: "Instalado",
+      installedOnWorker: "Instalado no worker de IA",
+      localVersion: "Versão local: {version}",
+      workerVersion: "Versão do worker: {version}",
       notInstalled: "Não instalado",
       notPublished: "Ainda não publicado",
+      remoteOcrVersionMismatch:
+        "O runtime de OCR preciso do worker de IA foi criado para outra versão do SnapOtter. Reinstale o OCR preciso no worker.",
+      remoteOcrNotInstalled: "O worker de IA não tem o OCR preciso instalado. Instale-o no worker.",
+      remoteOcrInvalidRuntime:
+        "O runtime de OCR preciso do worker de IA é inválido. Reinstale o OCR preciso no worker.",
+      remoteOcrUnsupportedHost: "O OCR preciso requer um host Linux compatível.",
+      remoteOcrProbeFailed:
+        "O worker de IA não conseguiu inspecionar o runtime de OCR preciso. Verifique o worker e tente novamente.",
       queued: "Na fila",
       install: "Instalar",
       repair: "Reparar",
+      repairLocal: "Reparar cópia local",
       uninstall: "Desinstalar",
+      uninstallLocal: "Desinstalar cópia local",
+      localCopyUnusable:
+        "A cópia local neste servidor não pode ser executada. Repare-a ou desinstale-a.",
+      localCopyUnusableBlocked:
+        "Este servidor não consegue executar uma cópia local, então ela só pode ser desinstalada.",
       installing: "Instalando...",
       importBundle: "Importar pacote",
       importDescription:
@@ -6676,6 +6698,10 @@ export const ptBR: TranslationKeys = {
     clickToAdd: "Clique para adicionar ao Pipeline",
     savedLabel: "Salvo",
     templatesLabel: "Modelos",
+    templatesGalleryHeading: "Comece com um modelo",
+    templatesGalleryIntro:
+      "Escolha uma sequência de ferramentas pronta ou comece do zero e monte a sua.",
+    startFromScratch: "Começar do zero",
     importButton: "Importar",
     noSavedPipelines: "Nenhum Pipeline salvo",
     browseTemplates: "Explorar modelos",
@@ -7029,6 +7055,8 @@ export const ptBR: TranslationKeys = {
     resetFailed:
       "Não foi possível redefinir. Tente novamente e peça ao administrador do servidor para verificar os logs se continuar falhando.",
     codes: {
+      GPU_REQUIRED:
+        "A aceleração por GPU é obrigatória (AI_REQUIRE_GPU=1), mas o CUDA não está disponível. Corrija o driver da GPU ou as bibliotecas CUDA, ou remova AI_REQUIRE_GPU e tente novamente.",
       AUDIO_DURATION_UNKNOWN:
         "Não foi possível ler a duração do áudio, então um tamanho alvo não pode ser calculado. Use o modo de taxa de bits.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7123,6 +7151,8 @@ export const ptBR: TranslationKeys = {
       MFA_EXPIRED: "Sua verificação expirou. Comece de novo.",
       ENGINE_UNAVAILABLE:
         "Este mecanismo de processamento não está disponível no momento. Tente de novo em instantes ou escolha outra ferramenta.",
+      "ai-remote-ocr-busy":
+        "A fila do Accurate OCR no worker remoto de IA está cheia. Tente novamente em instantes ou aumente AI_REMOTE_MAX_OCR_QUEUE no worker.",
       "ai-remote-ocr-input-too-large":
         "A entrada do Accurate OCR excedeu o limite de pixels do worker remoto de IA. Aumente MAX_OCR_INPUT_PIXELS no worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7220,6 +7250,12 @@ export const ptBR: TranslationKeys = {
     featureIncompatible: 'O recurso "{feature}" não pode ser executado no hardware deste servidor.',
     aiWorkerRuntimeMissing:
       "O worker de IA não consegue executar {feature}. Peça ao administrador do servidor para verificar o worker.",
+    remoteWorkerUnreachable:
+      "O worker de IA remoto está inacessível. Inicie o worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
+    remoteWorkerBundleMissing:
+      "{feature} não está instalado no worker de IA remoto. Instale-o no worker ou defina AI_REMOTE_FALLBACK=local para executá-lo neste servidor.",
+    remoteWorkerUnauthorized:
+      "O worker de IA remoto rejeitou AI_REMOTE_TOKEN. Defina AI_REMOTE_TOKEN como o token que o worker espera.",
     passwordTooShort: "A senha deve ter pelo menos {minLength} caracteres.",
     passwordNeedsUppercase: "A senha deve conter uma letra maiúscula.",
     passwordNeedsLowercase: "A senha deve conter uma letra minúscula.",

@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -10946,6 +10968,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10968,6 +10991,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -11002,6 +11027,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
   /api/v1/jobs/{jobId}:
     get:
@@ -11391,6 +11417,20 @@ paths:
                           type:
                             - string
                             - 'null'
+                        localInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type:
+                            - string
+                            - 'null'
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11412,12 +11452,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле.
+                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле. Причина удалённого воркера всё равно может появиться в `compatibilityReason`, когда `compatibility` равно compatible, incompatible или invalid, или когда устаревший пакет опускает `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Причина несовместимости пакета, например cpu-no-avx, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает. Опускается для совместимых устаревших пакетов.
+                          description: 'Почему пакет нельзя запустить или установить на этом хосте. Причины хоста: `cpu-no-avx`, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает, и причины OCR-рантайма `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` и `unsupported-host`. Причины блокировки удалённого воркера: `remote-unauthorized`, когда воркер отклонил `AI_REMOTE_TOKEN`; `remote-unreachable`, когда воркер не ответил и локальная установка не помогла бы; и `remote-bundle-missing`, когда у воркера нет пакета (для OCR, OCR-рантайма) и `AI_REMOTE_FALLBACK=none`. Причины OCR-рантайма воркера: `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` или `remote-ocr-version-mismatch`. Причины блокировки воркера могут появиться, когда `compatibility` равно compatible, incompatible или invalid или когда устаревший пакет опускает `compatibility`, и могут заменить причину хоста. Причины OCR-рантайма воркера появляются, когда `compatibility` равно incompatible. Опускается для совместимых устаревших пакетов, если причина воркера не применима.'
                         selectedTarget:
                           type:
                             - string
@@ -11484,6 +11524,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11751,7 +11796,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: 'Пакет, нужный инструменту, нельзя установить на этом хосте: среда OCR не поддерживается, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
+          description: 'Пакет, нужный инструменту, нельзя установить: пакет ещё не опубликован, среда OCR не поддерживается на этом хосте, или пакету нужен AVX, а этот процессор его не поддерживает (код FEATURE_CPU_UNSUPPORTED). Ничего не ставится в очередь.'
           content:
             application/json:
               schema:
@@ -42914,13 +42959,13 @@ x-i18n:
       provenance: machine
       outputHash: 0baac0669172
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: c7a7cce50692
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: aa146f1ea50c
+      outputHash: 7fe34451c04b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: c5540a10a8a0
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 543912d11b0f
+      outputHash: a7c97734f504
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine
@@ -43022,9 +43067,9 @@ x-i18n:
       provenance: machine
       outputHash: a8780e844cec
     ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description:
-      sourceHash: 5ad4fa25fc32
+      sourceHash: d38e0c36f428
       provenance: machine
-      outputHash: 6ac326c9dd08
+      outputHash: ea74c01835c9
     ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/parameters/0/description:
       sourceHash: f4ef455540f6
       provenance: machine

@@ -6335,6 +6335,11 @@ export const it: TranslationKeys = {
       aiGpuYes: "Sì",
       aiGpuNo: "No (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Dispositivo di esecuzione",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA era atteso, ma il sidecar AI è in esecuzione sulla CPU. Controlla il driver GPU e le librerie CUDA.",
       mediaHeading: "Strumenti multimediali",
       mediaHealthy: "Funzionante",
       mediaUnhealthy: "Non funzionante",
@@ -6457,12 +6462,29 @@ export const it: TranslationKeys = {
         "Impossibile aggiornare lo stato dei bundle. L’elenco qui sotto potrebbe non essere aggiornato.",
       sizeOnDisk: "{size} su disco",
       installed: "Installato",
+      installedOnWorker: "Installato sul worker AI",
+      localVersion: "Versione locale: {version}",
+      workerVersion: "Versione del worker: {version}",
       notInstalled: "Non installato",
       notPublished: "Non ancora pubblicato",
+      remoteOcrVersionMismatch:
+        "Il runtime di OCR accurato del worker AI è stato creato per una versione diversa di SnapOtter. Reinstalla OCR accurato sul worker.",
+      remoteOcrNotInstalled: "Il worker AI non ha OCR accurato installato. Installalo sul worker.",
+      remoteOcrInvalidRuntime:
+        "Il runtime di OCR accurato del worker AI non è valido. Reinstalla OCR accurato sul worker.",
+      remoteOcrUnsupportedHost: "OCR accurato richiede un host Linux supportato.",
+      remoteOcrProbeFailed:
+        "Il worker AI non ha potuto controllare il suo runtime di OCR accurato. Controlla il worker e riprova.",
       queued: "Code",
       install: "Installa",
       repair: "Ripara",
+      repairLocal: "Ripara copia locale",
       uninstall: "Disinstalla",
+      uninstallLocal: "Disinstalla copia locale",
+      localCopyUnusable:
+        "La copia locale su questo server non può essere eseguita. Riparala o disinstallala.",
+      localCopyUnusableBlocked:
+        "Questo server non può eseguire una copia locale, quindi può solo essere disinstallata.",
       installing: "Installazione...",
       importBundle: "Importa bundle",
       importDescription: "Importa un runtime OCR firmato o un bundle AI legacy per l'uso offline.",
@@ -6684,6 +6706,10 @@ export const it: TranslationKeys = {
     clickToAdd: "Fai clic per aggiungere al Pipeline",
     savedLabel: "Salvato",
     templatesLabel: "Modelli",
+    templatesGalleryHeading: "Parti da un modello",
+    templatesGalleryIntro:
+      "Scegli una catena di strumenti pronta oppure parti da zero e crea la tua.",
+    startFromScratch: "Parti da zero",
     importButton: "Importa",
     noSavedPipelines: "Nessun Pipeline salvato",
     browseTemplates: "Sfoglia modelli",
@@ -7035,6 +7061,8 @@ export const it: TranslationKeys = {
     resetFailed:
       "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
+      GPU_REQUIRED:
+        "L’accelerazione GPU è obbligatoria (AI_REQUIRE_GPU=1), ma CUDA non è disponibile. Ripara il driver GPU o le librerie CUDA, oppure rimuovi AI_REQUIRE_GPU e riprova.",
       AUDIO_DURATION_UNKNOWN:
         "Non è stato possibile leggere la durata dell'audio, quindi non si può calcolare una dimensione target. Usa la modalità bitrate.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
@@ -7130,6 +7158,8 @@ export const it: TranslationKeys = {
       MFA_EXPIRED: "La verifica è scaduta. Ricomincia.",
       ENGINE_UNAVAILABLE:
         "Questo motore di elaborazione non è disponibile al momento. Riprova tra poco oppure scegli un altro strumento.",
+      "ai-remote-ocr-busy":
+        "La coda di Accurate OCR del worker AI remoto è piena. Riprova tra poco oppure aumenta AI_REMOTE_MAX_OCR_QUEUE sul worker.",
       "ai-remote-ocr-input-too-large":
         "L'input di Accurate OCR ha superato il limite di pixel del worker AI remoto. Aumenta MAX_OCR_INPUT_PIXELS sul worker.",
       "ai-remote-ocr-too-many-pages":
@@ -7225,6 +7255,12 @@ export const it: TranslationKeys = {
       'La funzionalità "{feature}" non può essere eseguita sull\'hardware di questo server.',
     aiWorkerRuntimeMissing:
       "Il worker AI non può eseguire {feature}. Chiedi all'amministratore del tuo server di controllare il worker.",
+    remoteWorkerUnreachable:
+      "Il worker AI remoto non è raggiungibile. Avvia il worker oppure imposta AI_REMOTE_FALLBACK=local per eseguirlo su questo server.",
+    remoteWorkerBundleMissing:
+      "{feature} non è installato sul worker AI remoto. Installalo sul worker oppure imposta AI_REMOTE_FALLBACK=local per eseguirlo su questo server.",
+    remoteWorkerUnauthorized:
+      "Il worker AI remoto ha rifiutato AI_REMOTE_TOKEN. Imposta AI_REMOTE_TOKEN sul token che il worker si aspetta.",
     passwordTooShort: "La password deve contenere almeno {minLength} caratteri.",
     passwordNeedsUppercase: "La password deve contenere una lettera maiuscola.",
     passwordNeedsLowercase: "La password deve contenere una lettera minuscola.",

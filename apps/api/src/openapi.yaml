@@ -379,6 +379,8 @@ components:
           enum: [healthy, unhealthy]
         version:
           type: string
+        warning:
+          type: string
 
     AdminHealthResponse:
       type: object
@@ -435,6 +437,14 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum: [cuda, cpu]
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -457,6 +467,14 @@ components:
                   type: string
                   enum: [cuda_error, consecutive_failures, max_requests]
                   nullable: true
+                device:
+                  type: string
+                  enum: [cuda, cpu]
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -10901,6 +10919,7 @@ paths:
                   - pipelinesEnabled
                   - apiKeysEnabled
                   - jobHistoryEnabled
+                  - toolPresetsEnabled
                   - ssoEnforced
                 properties:
                   authEnabled:
@@ -10923,6 +10942,8 @@ paths:
                   apiKeysEnabled:
                     type: boolean
                   jobHistoryEnabled:
+                    type: boolean
+                  toolPresetsEnabled:
                     type: boolean
                   anonymousRole:
                     type: string
@@ -10957,6 +10978,7 @@ paths:
                 pipelinesEnabled: true
                 apiKeysEnabled: true
                 jobHistoryEnabled: true
+                toolPresetsEnabled: true
                 ssoEnforced: false
 
   /api/v1/jobs/{jobId}:
@@ -11345,6 +11367,16 @@ paths:
                           enum: [installed, not_installed, installing, queued, error]
                         installedVersion:
                           type: [string, "null"]
+                        localInstalledVersion:
+                          type: [string, "null"]
+                        localInstallPresent:
+                          type: boolean
+                        localInstallBlocked:
+                          type: boolean
+                        remoteInstalled:
+                          type: boolean
+                        remoteInstalledVersion:
+                          type: [string, "null"]
                         estimatedSize:
                           type: string
                         pendingPublication:
@@ -11370,13 +11402,37 @@ paths:
                           description: >-
                             Host compatibility. OCR always reports it. A legacy
                             bundle reports incompatible only when this host
-                            can't run it, and omits the field otherwise.
+                            can't run it, and omits the field otherwise. A
+                            remote worker reason can still appear in
+                            `compatibilityReason` when `compatibility` is
+                            compatible, incompatible, or invalid, or when a
+                            legacy bundle omits `compatibility`.
                         compatibilityReason:
                           type: [string, "null"]
                           description: >-
-                            Why the bundle is incompatible, such as cpu-no-avx
-                            when its x86-64 libraries need AVX and this CPU
-                            lacks it. Omitted for compatible legacy bundles.
+                            Why the bundle can't run or be installed here. Host
+                            reasons are `cpu-no-avx` when its x86-64 libraries
+                            need AVX and this CPU lacks it, and the OCR runtime
+                            reasons `descriptor-missing`, `descriptor-invalid`,
+                            `artifact-incompatible`, `insufficient-memory`,
+                            `memory-capacity-unknown`, and `unsupported-host`.
+                            Remote worker gate reasons are `remote-unauthorized`
+                            when the worker rejected `AI_REMOTE_TOKEN`,
+                            `remote-unreachable` when the worker didn't answer
+                            and a local install wouldn't help, and
+                            `remote-bundle-missing` when the worker lacks the
+                            bundle (for OCR, the OCR runtime) and
+                            `AI_REMOTE_FALLBACK=none`. Worker OCR runtime reasons
+                            are `not-installed`, `invalid-runtime`,
+                            `unsupported-host`, `probe-failed`, or
+                            `remote-ocr-version-mismatch`. Worker gate reasons
+                            can appear when `compatibility` is compatible,
+                            incompatible, or invalid, or when a legacy bundle
+                            omits `compatibility`, and can replace a host
+                            reason. Worker OCR runtime reasons appear when
+                            `compatibility` is incompatible. Omitted for a
+                            compatible legacy bundle unless a worker reason
+                            applies.
                         selectedTarget:
                           type: [string, "null"]
                           description: Selected OCR runtime target, such as linux-amd64-cpu-py312
@@ -11432,6 +11488,11 @@ paths:
                     description: example
                     status: installed
                     installedVersion: example
+                    localInstalledVersion: example
+                    localInstallPresent: true
+                    localInstallBlocked: false
+                    remoteInstalled: true
+                    remoteInstalledVersion: example
                     estimatedSize: example
                     downloadBytes: 1
                     installedBytes: 1
@@ -11692,9 +11753,10 @@ paths:
                 $ref: "#/components/schemas/Error"
         "409":
           description: >-
-            A bundle the tool needs can't be installed on this host: the OCR
-            runtime is unsupported, or the bundle needs AVX and this CPU lacks
-            it (code FEATURE_CPU_UNSUPPORTED). Nothing is queued.
+            A bundle the tool needs can't be installed: it is not published yet,
+            the OCR runtime is unsupported on this host, or the bundle needs AVX
+            and this CPU lacks it (code FEATURE_CPU_UNSUPPORTED). Nothing is
+            queued.
           content:
             application/json:
               schema:

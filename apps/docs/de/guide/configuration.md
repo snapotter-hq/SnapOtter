@@ -1,8 +1,8 @@
 ---
 description: "Alle SnapOtter-Umgebungsvariablen mit Standardwerten. Konfigurieren Sie Authentifizierung, Speicher, KI-Modelle, Analytics und mehr."
-i18n_source_hash: ea6c214f308e
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 7cf853236161
+i18n_output_hash: e4abb1b9f3ed
 i18n_hash_version: 2
 ---
 
@@ -183,9 +183,20 @@ Setzen Sie diese Variablen auf dem Worker:
 | `AI_REMOTE_PORT` | `13590` | Port, auf dem der Worker lauscht. |
 | `AI_REMOTE_HOST` | `0.0.0.0` | Adresse, auf der der Worker im Container lauscht. Setzen Sie `127.0.0.1`, um nur Verbindungen vom selben Rechner anzunehmen; dann entfällt auch die Token-Pflicht. |
 | `AI_REMOTE_MAX_REQUEST_BYTES` | `536870912` | Größte Anfrage in Bytes, die der Worker annimmt, Eingabedateien eingeschlossen. Größere Anfragen erhalten einen 413-Fehler. |
+| `AI_REMOTE_MAX_OCR_QUEUE` | `8` | Accurate-OCR-Anfragen, die hinter der laufenden Anfrage auf dem Worker warten dürfen. Darüber hinaus antwortet der Worker mit `503`, bevor er den Upload ablegt, und der Server weicht auf seine eigene Laufzeit aus, wenn `AI_REMOTE_FALLBACK` das erlaubt. Setzen Sie 0 für keine Warteschlangengrenze. |
 | `AI_PRELOAD_BUNDLES` | (leer) | Installiert diese KI-Feature-Bundles auf dem Worker, bevor er Anfragen annimmt, ohne Datenbank und ohne Admin-Anmeldung. Setzen Sie `all` oder eine durch Kommas getrennte Liste von IDs aus der [Bundle-Tabelle](/de/api/ai#feature-bundles). Bereits installierte Bundles werden übersprungen. Der Worker überspringt `ocr`, weil die präzise OCR-Laufzeit ein eigenes Installationsprogramm hat, das diese Einstellung nicht ausführt. |
 
 Um einen Worker auf einem Rechner mit NVIDIA-GPU zu starten, laden Sie `docker/docker-compose-ai-worker.yml` aus dem Release herunter, das Sie betreiben, tragen Sie `AI_REMOTE_TOKEN` und `AI_PRELOAD_BUNDLES` in eine `.env`-Datei daneben ein und starten Sie ihn mit `docker compose -f docker-compose-ai-worker.yml up -d`. Setzen Sie dann `AI_REMOTE_URL` und dasselbe `AI_REMOTE_TOKEN` auf Ihrem SnapOtter-Server und starten Sie ihn neu. Der Worker beantwortet `GET /livez` ohne Token; darauf beruht sein Health-Check.
+
+**Präzises OCR auf einem Worker.** `AI_PRELOAD_BUNDLES` des Workers überspringt `ocr`, weil das präzise Paket ein eigenes signiertes Installationsprogramm hat. Installieren Sie es einmal mit dem SnapOtter-Image in derselben Release wie der Worker, auf dem Datenvolume des Workers, während der Worker gestoppt ist:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Der einmalige Container startet die normale App mit ihren eingebetteten Datenbanken, während das Installationsprogramm arbeitet, und das Paket bleibt im gemeinsamen Datenvolume. Starten Sie den Worker nach Abschluss der Installation erneut; `/v1/capabilities` meldet dann `ocrRuntime.available: true`. Die Laufzeit ist an die SnapOtter-Version gebunden, wiederholen Sie deshalb diesen Schritt nach einem Upgrade des Workers.
 
 Der Worker spricht unverschlüsseltes HTTP. Betreiben Sie ihn in einem vertrauenswürdigen Netz oder VPN oder stellen Sie einen Reverse-Proxy mit TLS davor, und veröffentlichen Sie seinen Port nie im Internet.
 

@@ -9,8 +9,14 @@ name: SnapOtter-ai-worker
 # 2. On this machine, put it in `.env` next to this file:
 #      AI_REMOTE_TOKEN=<secret>
 #      AI_PRELOAD_BUNDLES=background-removal,upscale-enhance,transcription
-# 3. Start it:                   docker compose -f docker-compose-ai-worker.yml up -d
-# 4. On the SnapOtter instance, set AI_REMOTE_URL=http://<this-host>:13590 and
+# 3. For Accurate OCR, stop the worker, run the one-off installer against the
+#    same data volume (use the same image release as the worker), then start
+#    the worker again:
+#      docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+#      docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+#      docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+# 4. Start it:                   docker compose -f docker-compose-ai-worker.yml up -d
+# 5. On the SnapOtter instance, set AI_REMOTE_URL=http://<this-host>:13590 and
 #    the same AI_REMOTE_TOKEN, then restart it.
 #
 # Verify: curl -sf http://<this-host>:13590/livez
@@ -36,17 +42,20 @@ services:
       - AI_REMOTE_TOKEN=${AI_REMOTE_TOKEN:?Set AI_REMOTE_TOKEN in .env (openssl rand -hex 32)}
       - AI_REMOTE_PORT=${AI_REMOTE_PORT:-13590}
       # Bundles to install before the worker accepts requests. Already installed
-      # bundles are skipped on the next boot. `ocr` is skipped: the accurate OCR
-      # runtime has its own installer, which this setting does not run.
+      # bundles are skipped on the next boot. `ocr` is skipped: install it with
+      # the `ocr-install` profile below.
       - AI_PRELOAD_BUNDLES=${AI_PRELOAD_BUNDLES:-}
       # Largest request (inputs plus framing) the worker accepts, in bytes.
       - AI_REMOTE_MAX_REQUEST_BYTES=${AI_REMOTE_MAX_REQUEST_BYTES:-536870912}
+      # Accurate OCR requests allowed to wait behind the one running (0 = unlimited).
+      - AI_REMOTE_MAX_OCR_QUEUE=${AI_REMOTE_MAX_OCR_QUEUE:-8}
       # Accurate OCR input limits enforced by the worker (remote_ocr.py).
       - MAX_OCR_INPUT_PIXELS=${MAX_OCR_INPUT_PIXELS:-40000000}
       - MAX_OCR_PDF_PAGES=${MAX_OCR_PDF_PAGES:-50}
       # Seconds an unused model stays loaded on the GPU (0 = auto, 600). Raise it
       # to keep models warm across longer gaps between requests.
       - AI_SESSION_IDLE_TIMEOUT=${AI_SESSION_IDLE_TIMEOUT:-0}
+      - AI_REQUIRE_GPU=${AI_REQUIRE_GPU:-}
       - SNAPOTTER_GPU=${SNAPOTTER_GPU:-}
       # Match a host user for bind mounts (see the Docker permissions docs).
       # - PUID=1000
@@ -87,6 +96,44 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  # One-off Accurate OCR installer (#6423). Run the SnapOtter app image against
+  # the worker's data volume, then `docker exec SnapOtter-ai-worker-ocr
+  # snapotter-features preload --bundles ocr`. It has no role set, so it runs the
+  # normal app with its embedded databases in this temporary container and
+  # installs the signed pack into the shared /data/ai/v3 tree. Stop the worker
+  # while this runs. The profile keeps it out of a plain `docker compose up`.
+  ocr-install:
+    image: snapotter/snapotter:latest
+    container_name: SnapOtter-ai-worker-ocr
+    profiles:
+      - ocr-install
+    volumes:
+      - SnapOtter-ai-worker-data:/data
+      - SnapOtter-ai-worker-workspace:/tmp/workspace
+    environment:
+      - SNAPOTTER_ANALYTICS_DEFAULT=off
+    restart: "no"
+    mem_limit: 16g
+    memswap_limit: 16g
+    pids_limit: 1024
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+    security_opt:
+      - no-new-privileges:true
+    shm_size: "2gb"
     logging:
       driver: json-file
       options:

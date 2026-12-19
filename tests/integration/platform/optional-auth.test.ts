@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../../apps/api/src/config.js";
 import { db, schema } from "../../../apps/api/src/db/index.js";
+import { deletePrefix, putObject } from "../../../apps/api/src/lib/object-storage.js";
 import { ensureAnonymousUser } from "../../../apps/api/src/plugins/auth.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import {
@@ -69,6 +70,7 @@ describe("optional mode is visible to the web app", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.authEnabled).toBe(true);
     expect(config.authOptional).toBe(true);
@@ -82,6 +84,7 @@ describe("optional mode is visible to the web app", () => {
     expect(config.pipelinesEnabled).toBe(false);
     expect(config.apiKeysEnabled).toBe(false);
     expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
   });
 
   it("keeps the anonymous-admin surfaces when ANONYMOUS_ROLE is admin", async () => {
@@ -93,11 +96,13 @@ describe("optional mode is visible to the web app", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.libraryEnabled).toBe(true);
     expect(config.pipelinesEnabled).toBe(true);
     expect(config.apiKeysEnabled).toBe(true);
     expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
 
     for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
       const surface = await app.inject({ method: "GET", url });
@@ -111,6 +116,7 @@ describe("shared surfaces on an optional-auth instance", () => {
     await becomeOptional("user");
     const pipelineId = randomUUID();
     const jobId = randomUUID();
+    const presetId = randomUUID();
 
     for (const request of [
       { method: "GET" as const, url: "/api/v1/pipeline/list" },
@@ -140,10 +146,23 @@ describe("shared surfaces on an optional-auth instance", () => {
       { method: "GET" as const, url: "/api/v1/api-keys" },
       { method: "POST" as const, url: "/api/v1/api-keys", payload: { name: "shared" } },
       { method: "DELETE" as const, url: `/api/v1/api-keys/${randomUUID()}` },
+      { method: "GET" as const, url: "/api/v1/tool-presets?toolId=resize" },
+      {
+        method: "POST" as const,
+        url: "/api/v1/tool-presets",
+        payload: { toolId: "resize", name: "shared", settings: { width: 64 } },
+      },
+      {
+        method: "PATCH" as const,
+        url: `/api/v1/tool-presets/${presetId}`,
+        payload: { name: "stolen" },
+      },
+      { method: "DELETE" as const, url: `/api/v1/tool-presets/${presetId}` },
       { method: "GET" as const, url: "/api/v1/jobs" },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/restore` },
       { method: "GET" as const, url: `/api/v1/jobs/${jobId}/inputs/0` },
+      { method: "GET" as const, url: `/api/v1/jobs/${jobId}/progress` },
       { method: "POST" as const, url: `/api/v1/jobs/${jobId}/cancel` },
     ]) {
       const res = await app.inject(request);
@@ -151,7 +170,9 @@ describe("shared surfaces on an optional-auth instance", () => {
         ? "API_KEYS_DISABLED"
         : request.url.includes("/api/v1/jobs")
           ? "JOB_CONTROL_DISABLED"
-          : "PIPELINES_DISABLED";
+          : request.url.includes("/api/v1/tool-presets")
+            ? "TOOL_PRESETS_DISABLED"
+            : "PIPELINES_DISABLED";
       expect(res.statusCode, `${request.method} ${request.url}`).toBe(403);
       expect(JSON.parse(res.body).code, `${request.method} ${request.url}`).toBe(expected);
     }
@@ -170,15 +191,43 @@ describe("shared surfaces on an optional-auth instance", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.pipelinesEnabled).toBe(true);
     expect(config.apiKeysEnabled).toBe(true);
     expect(config.jobHistoryEnabled).toBe(true);
+    expect(config.toolPresetsEnabled).toBe(true);
 
     for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
       const res = await app.inject({ method: "GET", url, headers });
       expect(res.statusCode, url).toBe(200);
     }
+
+    const adminPreset = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      headers,
+      payload: { toolId: "resize", name: "admin preset", settings: { width: 64 } },
+    });
+    expect(adminPreset.statusCode).toBe(201);
+    const adminPresetId = (JSON.parse(adminPreset.body) as { preset: { id: string } }).preset.id;
+    const adminPresetList = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers,
+    });
+    expect(adminPresetList.statusCode).toBe(200);
+    expect(
+      (JSON.parse(adminPresetList.body) as { presets: Array<{ id: string }> }).presets.some(
+        (row) => row.id === adminPresetId,
+      ),
+    ).toBe(true);
+    const adminPresetDelete = await app.inject({
+      method: "DELETE",
+      url: `/api/v1/tool-presets/${adminPresetId}`,
+      headers,
+    });
+    expect(adminPresetDelete.statusCode).toBe(200);
 
     const { token: userToken } = await createUserAndLogin(
       app,
@@ -195,14 +244,37 @@ describe("shared surfaces on an optional-auth instance", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(userConfig.pipelinesEnabled).toBe(true);
     expect(userConfig.apiKeysEnabled).toBe(true);
     expect(userConfig.jobHistoryEnabled).toBe(true);
+    expect(userConfig.toolPresetsEnabled).toBe(true);
     for (const url of ["/api/v1/pipeline/list", "/api/v1/api-keys", "/api/v1/jobs"]) {
       const res = await app.inject({ method: "GET", url, headers: userHeaders });
       expect(res.statusCode, `${url} as signed-in user`).toBe(200);
     }
+
+    const userPreset = await app.inject({
+      method: "POST",
+      url: "/api/v1/tool-presets",
+      headers: userHeaders,
+      payload: { toolId: "resize", name: "user preset", settings: { width: 64 } },
+    });
+    expect(userPreset.statusCode).toBe(201);
+    const userPresetId = (JSON.parse(userPreset.body) as { preset: { id: string } }).preset.id;
+    const userPresetList = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers: userHeaders,
+    });
+    expect(userPresetList.statusCode).toBe(200);
+    const userPresetDelete = await app.inject({
+      method: "DELETE",
+      url: `/api/v1/tool-presets/${userPresetId}`,
+      headers: userHeaders,
+    });
+    expect(userPresetDelete.statusCode).toBe(200);
   });
 
   it("keeps the file library for a signed-in session on the same instance", async () => {
@@ -245,6 +317,60 @@ describe("shared surfaces on an optional-auth instance", () => {
     expect(previewRes.statusCode).toBe(400);
   });
 
+  it("refuses result sharing for the restricted anonymous visitor on the same instance", async () => {
+    await becomeOptional("user");
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/v1/result-shares",
+      payload: { jobId: randomUUID(), filename: "result.png", expiresIn: "24h" },
+    });
+    expect(res.statusCode).toBe(403);
+    expect(JSON.parse(res.body).code).toBe("FORBIDDEN");
+  });
+
+  it("keeps result sharing for a signed-in session on the same instance", async () => {
+    await becomeOptional("user");
+    const { token, userId } = await createUserAndLogin(
+      app,
+      `optional-sharing-${randomUUID().slice(0, 8)}`,
+      "user",
+    );
+    const headers = { authorization: `Bearer ${token}` };
+    const jobId = randomUUID();
+    const outputKey = `outputs/${jobId}/result.png`;
+    await db.insert(schema.jobs).values({
+      id: jobId,
+      userId,
+      toolId: "resize",
+      type: "tool",
+      status: "completed",
+      outputRefs: [outputKey],
+      completedAt: new Date(),
+    });
+    await putObject(outputKey, PNG);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/v1/result-shares",
+        headers,
+        payload: { jobId, filename: "result.png", expiresIn: "24h" },
+      });
+      expect(res.statusCode).toBe(201);
+      expect(JSON.parse(res.body).token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    } finally {
+      await db
+        .delete(schema.resultShares)
+        .where(eq(schema.resultShares.jobId, jobId))
+        .catch(() => {});
+      await db
+        .delete(schema.jobs)
+        .where(eq(schema.jobs.id, jobId))
+        .catch(() => {});
+      await deletePrefix(`outputs/${jobId}/`).catch(() => {});
+    }
+  });
+
   it("treats an expired or unknown token as the restricted anonymous visitor", async () => {
     await becomeOptional("user");
     const headers = { authorization: "Bearer not-a-session" };
@@ -255,14 +381,24 @@ describe("shared surfaces on an optional-auth instance", () => {
       pipelinesEnabled: boolean;
       apiKeysEnabled: boolean;
       jobHistoryEnabled: boolean;
+      toolPresetsEnabled: boolean;
     };
     expect(config.pipelinesEnabled).toBe(false);
     expect(config.apiKeysEnabled).toBe(false);
     expect(config.jobHistoryEnabled).toBe(false);
+    expect(config.toolPresetsEnabled).toBe(false);
 
     const listRes = await app.inject({ method: "GET", url: "/api/v1/pipeline/list", headers });
     expect(listRes.statusCode).toBe(403);
     expect(JSON.parse(listRes.body).code).toBe("PIPELINES_DISABLED");
+
+    const presetsRes = await app.inject({
+      method: "GET",
+      url: "/api/v1/tool-presets?toolId=resize",
+      headers,
+    });
+    expect(presetsRes.statusCode).toBe(403);
+    expect(JSON.parse(presetsRes.body).code).toBe("TOOL_PRESETS_DISABLED");
   });
 });
 

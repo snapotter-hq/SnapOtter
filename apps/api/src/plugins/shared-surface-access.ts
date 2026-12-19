@@ -1,9 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { verifyJobStreamToken } from "../lib/job-stream-token.js";
 import {
   API_KEYS_DISABLED_CODE,
   isRestrictedAnonymousUser,
   JOB_CONTROL_DISABLED_CODE,
   PIPELINES_DISABLED_CODE,
+  TOOL_PRESETS_DISABLED_CODE,
 } from "../lib/shared-surfaces.js";
 import { getAuthUser } from "./auth.js";
 
@@ -25,6 +27,11 @@ const API_KEYS_DISABLED: RestrictedSurface = {
 const JOB_CONTROL_DISABLED: RestrictedSurface = {
   code: JOB_CONTROL_DISABLED_CODE,
   error: "Job history and cancellation are disabled on this instance",
+};
+
+const TOOL_PRESETS_DISABLED: RestrictedSurface = {
+  code: TOOL_PRESETS_DISABLED_CODE,
+  error: "Tool presets are disabled on this instance",
 };
 
 // Explicit route patterns rather than a path prefix: /pipeline/execute and
@@ -50,6 +57,16 @@ const JOB_ROUTES = new Set([
   "POST /api/v1/jobs/:jobId/cancel",
   "GET /api/v1/jobs/:jobId/restore",
   "GET /api/v1/jobs/:jobId/inputs/:index",
+  "GET /api/v1/jobs/:jobId/progress",
+]);
+
+const JOB_PROGRESS_ROUTE = "/api/v1/jobs/:jobId/progress";
+
+const TOOL_PRESET_ROUTES = new Set([
+  "GET /api/v1/tool-presets",
+  "POST /api/v1/tool-presets",
+  "PATCH /api/v1/tool-presets/:id",
+  "DELETE /api/v1/tool-presets/:id",
 ]);
 
 function methodOf(method: string): string {
@@ -90,6 +107,10 @@ export function restrictedSurfaceForRoute(
     if (routeUrl.includes(":index") && typeof params?.index !== "string") return null;
     return JOB_CONTROL_DISABLED;
   }
+  if (TOOL_PRESET_ROUTES.has(key)) {
+    if (routeUrl.includes(":id") && typeof params?.id !== "string") return null;
+    return TOOL_PRESETS_DISABLED;
+  }
   return null;
 }
 
@@ -105,9 +126,9 @@ export function sendRestrictedSurface(
  * body parsing or any handler or resource lookup runs. Registered after auth so
  * it sees the resolved user and the matched route, and as a preParsing hook so
  * it runs ahead of route-level preParsing auth checks such as job cancel
- * (#4632). Before routes, so every stored-pipeline, API-key, schedule, and
- * job-history/control endpoint is covered without each handler opting in
- * (#6115, #6416).
+ * (#4632). Before routes, so every stored-pipeline, API-key, schedule,
+ * job-history/control, and tool-preset endpoint is covered without each handler
+ * opting in (#6115, #6416, #6468).
  */
 export async function sharedSurfaceAccessMiddleware(app: FastifyInstance): Promise<void> {
   app.addHook("preParsing", async (request: FastifyRequest, reply: FastifyReply) => {
@@ -118,6 +139,18 @@ export async function sharedSurfaceAccessMiddleware(app: FastifyInstance): Promi
       request.params as Record<string, unknown> | undefined,
     );
     if (!surface) return;
+    // Only the creator of a job receives its signed progress URL on a
+    // restricted no-login instance (#6417); a bare job UUID is shared.
+    if (
+      surface.code === JOB_CONTROL_DISABLED_CODE &&
+      request.routeOptions?.url === JOB_PROGRESS_ROUTE &&
+      verifyJobStreamToken(
+        (request.params as { jobId?: unknown } | undefined)?.jobId,
+        (request.query as { token?: unknown } | undefined)?.token,
+      )
+    ) {
+      return;
+    }
     return sendRestrictedSurface(reply, surface);
   });
 }

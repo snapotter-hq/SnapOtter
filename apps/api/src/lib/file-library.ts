@@ -1,5 +1,5 @@
 import { env } from "../config.js";
-import { isAnonymousRoleShared } from "./anonymous-user.js";
+import { isAnonymousRoleShared, isAnonymousUserId } from "./anonymous-user.js";
 import { isRestrictedAnonymousUser, type SurfaceIdentity } from "./shared-surfaces.js";
 
 /**
@@ -18,9 +18,10 @@ export function isFileLibraryEnabledFor(user: SurfaceIdentity | null | undefined
 }
 
 /**
- * Instance-level check for background paths with no request identity (worker
- * and postprocess auto-save). Request routes must use
- * `isFileLibraryEnabledFor(user)` so a signed-in session keeps its library.
+ * Instance-level check for a background path with no actor identity. Workers
+ * and postprocess auto-save must use `isFileLibraryEnabledForJobUser(userId)`
+ * so a signed-in job on an optional-auth instance keeps its library; request
+ * routes must use `isFileLibraryEnabledFor(user)` for the same reason.
  *
  * A no-login instance runs every visitor as the same synthetic user, so a
  * library there would show one visitor's files to the next. An optional-auth
@@ -36,6 +37,22 @@ export function isFileLibraryEnabled(): boolean {
   // worker tests partial-mock lib/env.js, and a missing export would break the
   // library check in a module graph that never loads the auth plugin.
   return !isAnonymousRoleShared() || env.ANONYMOUS_ROLE === "admin";
+}
+
+/**
+ * Whether a queued job may write to the file library. Job data carries the
+ * actor as `userId`: the synthetic anonymous user id (or no owner) is the
+ * shared visitor, while any real account id only exists when someone signed in
+ * on an optional-auth or required-auth instance (#6492).
+ *
+ * Auth-off keeps the instance gate even for a historical real user id: nobody
+ * can sign in there, so the library stays off for a restricted anonymous role
+ * (#778, #132).
+ */
+export function isFileLibraryEnabledForJobUser(userId: string | null | undefined): boolean {
+  if (env.AUTH_ENABLED === false) return isFileLibraryEnabled();
+  if (userId && !isAnonymousUserId(userId)) return true;
+  return isFileLibraryEnabled();
 }
 
 export const FILE_LIBRARY_DISABLED_CODE = "FILE_LIBRARY_DISABLED";

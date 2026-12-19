@@ -10,6 +10,8 @@ const specDir = join(import.meta.dirname, "../../../apps/api/src");
 const LOCALES = SUPPORTED_LOCALES.map((locale) => locale.code).filter((code) => code !== "en");
 const INSTALL_409_ID =
   "ptr:/paths/~1api~1v1~1admin~1features~1{bundleId}~1install/post/responses/409/description";
+const TOOL_INSTALL_409_ID =
+  "ptr:/paths/~1api~1v1~1admin~1tools~1{toolId}~1features~1install/post/responses/409/description";
 const PENDING_PUBLICATION_ID =
   "ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/pendingPublication/description";
 
@@ -51,6 +53,10 @@ const install409Description = (spec: Spec): string =>
   spec.paths["/api/v1/admin/features/{bundleId}/install"]?.post?.responses?.["409"]?.description ??
   "";
 
+const toolInstall409Description = (spec: Spec): string =>
+  spec.paths["/api/v1/admin/tools/{toolId}/features/install"]?.post?.responses?.["409"]
+    ?.description ?? "";
+
 describe("features OpenAPI schema documents pendingPublication", () => {
   const english = readSpec("openapi.yaml");
 
@@ -63,11 +69,12 @@ describe("features OpenAPI schema documents pendingPublication", () => {
     expect(item?.required ?? []).not.toContain("pendingPublication");
   });
 
-  it("mentions the unpublished refusal in the install 409 description", () => {
+  it("mentions the unpublished refusal in both install 409 descriptions", () => {
     expect(install409Description(english)).toMatch(/not published yet/i);
+    expect(toolInstall409Description(english)).toMatch(/not published yet/i);
   });
 
-  it.each(LOCALES)("%s localizes both units and stamps the current English hashes", (locale) => {
+  it.each(LOCALES)("%s localizes every unit and stamps the current English hashes", (locale) => {
     const localized = readSpec(`openapi.${locale}.yaml`);
     const entries = localized["x-i18n"]?.entries ?? {};
 
@@ -80,6 +87,7 @@ describe("features OpenAPI schema documents pendingPublication", () => {
 
     const expectedSource = {
       [INSTALL_409_ID]: install409Description(english),
+      [TOOL_INSTALL_409_ID]: toolInstall409Description(english),
       [PENDING_PUBLICATION_ID]:
         bundleItemSchema(english)?.properties?.pendingPublication?.description ?? "",
     };
@@ -95,6 +103,9 @@ describe("features OpenAPI schema documents pendingPublication", () => {
     const translated409 = install409Description(localized);
     expect(translated409).not.toBe(install409Description(english));
     expect(entries[INSTALL_409_ID]?.outputHash).toBe(hash(translated409));
+    const translatedTool409 = toolInstall409Description(localized);
+    expect(translatedTool409).not.toBe(toolInstall409Description(english));
+    expect(entries[TOOL_INSTALL_409_ID]?.outputHash).toBe(hash(translatedTool409));
     const translatedField = property?.description ?? "";
     expect(entries[PENDING_PUBLICATION_ID]?.outputHash).toBe(hash(translatedField));
   });
