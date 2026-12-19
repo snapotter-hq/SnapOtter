@@ -80,4 +80,4 @@ SnapOtter checks `dl.snapotter.com` for a new version a minute after it starts a
 
 1. Quit SnapOtter.
 2. Drag SnapOtter from Applications to the Trash.
-3. To delete your data too, remove `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop` and `~/Library/Caches/com.snapotter.desktop`. Dragging the app to the Trash alone leaves them in place.
+3. To delete your data too, remove `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` and `~/Library/Preferences/com.snapotter.desktop.plist`. Dragging the app to the Trash alone leaves them in place.
