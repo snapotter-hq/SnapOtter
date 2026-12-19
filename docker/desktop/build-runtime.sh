@@ -6,6 +6,8 @@
 # platform   linux-amd64 or macos-arm64
 # image      normally docker.io/snapotter/snapotter@sha256:<that platform's manifest digest>
 # Writes the artifacts and parts-<platform>.json to <out-root>/<runtime-version>/.
+# linux-amd64 writes two: the tar (Linux, and Windows when it can't attach a
+# disk) and the same tree as a VHDX for Windows (make-vhdx.sh).
 # macos-arm64 also needs <out-root>/<runtime-version>/kernel/{Image,initrd.img}
 # from build-kernel.sh. SNAPOTTER_NO_PULL=1 skips the pull (local test images).
 set -euo pipefail
@@ -20,7 +22,7 @@ repo=$(cd "$here/../.." && pwd)
 . "$here/kernel/pins.sh"
 HELPER=snapotter-runtime-helper:bookworm
 case $platform in
-  linux-amd64) arch=amd64 need_gb=20 ;;
+  linux-amd64) arch=amd64 need_gb=24 ;;
   macos-arm64) arch=arm64 need_gb=16 ;;
   *) echo "platform must be linux-amd64 or macos-arm64" >&2; exit 2 ;;
 esac
@@ -39,7 +41,7 @@ name() { manifest_tool name --runtime-version "$rv" --platform "$platform" --rol
 # default json-file driver would also log it, about 4x its size on disk.
 helper() {
   docker run --rm -i --log-driver none --pull never --network none -v "$work:/w" -v "$here/overlay:/overlay:ro" \
-    -v "$here/assemble-rootfs.sh:/assemble-rootfs.sh:ro" "$HELPER" "$@"
+    -v "$here/assemble-rootfs.sh:/assemble-rootfs.sh:ro" -v "$here/make-vhdx.sh:/make-vhdx.sh:ro" "$HELPER" "$@"
 }
 cid=
 cleanup() {
@@ -54,9 +56,9 @@ trap cleanup EXIT
 stray=$(git -C "$repo" status --porcelain --ignored -- docker/desktop/overlay)
 [ -z "$stray" ] || { printf 'docker/desktop/overlay is not clean:\n%s\n' "$stray" >&2; exit 1; }
 
-# The same snapshot as the initrd build, so the helper's e2fsprogs and tar
-# never drift between two builds of one revision. check-valid-until=no because
-# a snapshot's Release files expire; apt still checks their signatures.
+# The same snapshot as the initrd build, so the helper's e2fsprogs, tar and
+# qemu-img never drift between two builds of one revision. check-valid-until=no
+# because a snapshot's Release files expire; apt still checks their signatures.
 docker build -q -t "$HELPER" - > /dev/null << EOF
 FROM $DEBIAN_BOOKWORM
 RUN rm -f /etc/apt/sources.list.d/debian.sources && \\
@@ -64,7 +66,7 @@ RUN rm -f /etc/apt/sources.list.d/debian.sources && \\
   echo 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/$SNAPSHOT/ bookworm-updates main' >> /etc/apt/sources.list && \\
   echo 'deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/$SNAPSHOT/ bookworm-security main' >> /etc/apt/sources.list && \\
   apt-get update -qq && \\
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends e2fsprogs > /dev/null && \\
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends e2fsprogs qemu-utils > /dev/null && \\
   rm -rf /var/lib/apt/lists/*
 EOF
 
@@ -88,6 +90,10 @@ pg_major=$(cat "$work/pg-major")
 # time, so two exports of one digest give the same bytes.
 epoch=$(date -u -d "$(docker image inspect "$image" --format '{{.Created}}')" +%s)
 installed=$(cat "$work/installed-bytes")
+# A UUID and hash seed from the runtime version and a fixed clock make the
+# superblock repeatable. mke2fs -d still copies each file's ctime and atime,
+# which no build controls, so a disk image is not byte for byte reproducible.
+uuid_of() { python3 -I -c 'import sys, uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, sys.argv[1]))' "$1"; }
 
 # --long=27 caps the zstd window at 128 MiB. The shell's decoder (extract.rs
 # MAX_WINDOW_LOG) holds a buffer that size while it unpacks and refuses a bigger
@@ -101,18 +107,23 @@ if [ "$platform" = linux-amd64 ]; then
     -C /w/rootfs -cf - . |
     zstd -q -19 --long=27 -T0 -f -o "$out/$file"
   unpacked=$(zstd -dc --long=27 "$out/$file" | wc -c | tr -d ' ')
+  # After the tar, which must not see the disk's extra mount point, and last:
+  # make-vhdx.sh deletes the tree once the disk holds it.
+  vhdx_uuid=$(uuid_of "snapotter-runtime:$rv:rootfs-vhdx")
+  helper sh /make-vhdx.sh "$vhdx_uuid" "$(uuid_of "snapotter-runtime:$rv:rootfs-vhdx:hash-seed")" "$epoch"
+  disk=$(name rootfs-vhdx)
+  disk_bytes=$(stat -c %s "$work/rootfs.vhdx")
+  disk_sha=$(sha256sum "$work/rootfs.vhdx" | cut -d ' ' -f 1)
+  zstd -q -19 --long=27 -T0 -f "$work/rootfs.vhdx" -o "$out/$disk"
   manifest_tool part --dir "$out" --platform "$platform" --runtime-version "$rv" \
-    --image-digest "$image_digest" --pg-major "$pg_major" --entry "rootfs-tar=$unpacked,$installed"
+    --image-digest "$image_digest" --pg-major "$pg_major" --entry "rootfs-tar=$unpacked,$installed" \
+    --entry "rootfs-vhdx=$disk_bytes,$disk_bytes,$vhdx_uuid,$disk_sha"
 else
   for f in Image initrd.img; do
     [ -f "$out/kernel/$f" ] || { echo "missing $out/kernel/$f: run build-kernel.sh first" >&2; exit 1; }
   done
   echo "$KERNEL_IMAGE_SHA256  $out/kernel/Image" | shasum -a 256 -c - > /dev/null
   echo "$INITRD_SHA256  $out/kernel/initrd.img" | shasum -a 256 -c - > /dev/null
-  # A UUID and hash seed from the runtime version and a fixed clock make the
-  # superblock repeatable. mke2fs -d still copies each file's ctime and atime,
-  # which no build controls, so the image is not byte for byte reproducible.
-  uuid_of() { python3 -I -c 'import sys, uuid; print(uuid.uuid5(uuid.NAMESPACE_URL, sys.argv[1]))' "$1"; }
   fs_uuid=$(uuid_of "snapotter-runtime:$rv:rootfs-ext4")
   hash_seed=$(uuid_of "snapotter-runtime:$rv:rootfs-ext4:hash-seed")
   # 15% slack plus 512 MiB keeps mke2fs -d from running out of inodes or blocks.
