@@ -77,6 +77,36 @@ do_install '${src}' 'abc'
     }
   }
 
+  it("removes leftover .new files as well as the installed helper", () => {
+    const dir = mkdtempSync(join(tmpdir(), "so-sandbox-rm-"));
+    try {
+      const dest = join(dir, "dest");
+      const profile = join(dir, "profile");
+      const body = helper
+        .replace("DEST_DIR=/usr/local/lib/snapotter", `DEST_DIR=${dest}`)
+        .replace("PROFILE=/etc/apparmor.d/snapotter-bwrap-local", `PROFILE=${profile}`)
+        .replace(/main "\$@" <\/dev\/null\n$/, "");
+      const script = join(dir, "helper.sh");
+      writeFileSync(
+        script,
+        `${body}
+apparmor_on() { true; }
+apparmor_parser() { return 0; }
+mkdir -p '${dest}'
+: > '${dest}/bwrap'; : > '${dest}/bwrap.new'; : > '${profile}'; : > '${profile}.new'
+do_remove
+`,
+      );
+      const res = spawnSync("/bin/sh", [script], { encoding: "utf8" });
+      expect(res.status, res.stderr).toBe(0);
+      expect(existsSync(dest)).toBe(false);
+      expect(existsSync(profile)).toBe(false);
+      expect(existsSync(`${profile}.new`)).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("installs the profile only when apparmor_parser accepts it", () => {
     const old = runDoInstall(false);
     expect(old.status, old.stderr).toBe(0);

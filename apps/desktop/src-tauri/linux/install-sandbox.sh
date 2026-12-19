@@ -78,7 +78,7 @@ do_remove() {
   if [ -f "$PROFILE" ] && apparmor_on; then
     apparmor_parser -R "$PROFILE" 2>/dev/null || true
   fi
-  rm -f "$PROFILE" "$DEST_DIR/bwrap"
+  rm -f "$PROFILE" "$PROFILE.new" "$DEST_DIR/bwrap" "$DEST_DIR/bwrap.new"
   rmdir "$DEST_DIR" 2>/dev/null || true
 }
 
