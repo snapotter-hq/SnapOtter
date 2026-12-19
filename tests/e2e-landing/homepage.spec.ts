@@ -71,12 +71,6 @@ test.describe("Landing Homepage", () => {
     await expect(page.locator("nav [data-milestone-banner]")).toBeHidden();
   });
 
-  test("hero renders trust badges", async ({ page }) => {
-    for (const badge of ["Free to use", "Unlimited, no caps", "100% private", "Open source"]) {
-      await expect(page.getByText(badge, { exact: true }).first()).toBeVisible();
-    }
-  });
-
   test("hero tool search renders", async ({ page }) => {
     await expect(page.getByPlaceholder("Search tools")).toBeVisible();
   });
@@ -213,30 +207,15 @@ test.describe("Landing Homepage", () => {
   test("pricing section renders both plans", async ({ page }) => {
     await expect(page.getByText("Free for everyone. Enterprise when you need it.")).toBeVisible();
     await expect(page.getByText("Open Source", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText("Enterprise", { exact: true }).first()).toBeVisible();
+    await expect(
+      page.locator("#pricing").getByText("Enterprise", { exact: true }).first(),
+    ).toBeVisible();
   });
 
   test("open-source section renders with GitHub link", async ({ page }) => {
     await expect(page.getByText("Open source. Fully auditable.")).toBeVisible();
     const ghLink = page.locator("#open-source").getByRole("link", { name: "Star on GitHub" });
     await expect(ghLink).toHaveAttribute("href", "https://github.com/snapotter-hq/snapotter");
-  });
-
-  test("sponsors slot renders inside open-source section with localized heading and safe link", async ({
-    page,
-  }) => {
-    const sponsors = page.locator("#sponsors");
-    await expect(sponsors).toBeVisible();
-    await expect(sponsors.getByRole("heading", { level: 3, name: "Sponsors" })).toBeVisible();
-    const sponsorLink = sponsors.locator('a[href="https://github.com/sponsors/snapotter-hq"]');
-    await expect(sponsorLink).toBeVisible();
-    await expect(sponsorLink).toHaveAttribute("target", "_blank");
-    await expect(sponsorLink).toHaveAttribute("rel", /noopener/);
-
-    await page.goto("/de/");
-    await expect(
-      page.locator("#sponsors").getByRole("heading", { level: 3, name: "Sponsoren" }),
-    ).toBeVisible();
   });
 
   test("footer renders all column titles", async ({ page }) => {

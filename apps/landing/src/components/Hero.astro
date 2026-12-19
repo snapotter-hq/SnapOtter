@@ -2,7 +2,7 @@
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
-import { DOWNLOAD_URL } from "@/lib/download";
+import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL } from "@/lib/download";
 import { downloadsPerSecond } from "@/lib/downloads-rate";
 import { getImagePulls } from "@/lib/stats";
 import HeroAppWindow from "./HeroAppWindow.astro";
@@ -77,6 +77,7 @@ const downloadLabels = {
     <div class="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style="animation-delay: 0.18s;">
       <a
         href={DOWNLOAD_URL}
+        {...DOWNLOAD_LINK_ATTRS}
         id="hero-download"
         data-cta="download"
         data-cta-location="hero"

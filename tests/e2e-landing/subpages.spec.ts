@@ -120,7 +120,9 @@ test.describe("Cross-Page Navigation", () => {
 
   test("navbar Talk to a human link navigates to /contact/", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Talk to a human" }).first().click();
+    // Talk to a human lives in the Resources menu now.
+    await page.locator("nav").getByRole("button", { name: "Resources" }).click();
+    await page.locator("nav").getByRole("link", { name: "Talk to a human" }).click();
     await expect(page).toHaveURL("/contact/");
     await expect(page.getByText("Get in touch")).toBeVisible();
   });
@@ -144,6 +146,8 @@ test.describe("Cross-Page Navigation", () => {
   test("navbar Enterprise link scrolls to the enterprise section", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
+    // Enterprise lives in the Resources menu now.
+    await page.locator("nav").getByRole("button", { name: "Resources" }).click();
     const enterpriseLink = page.locator("nav").getByRole("link", { name: "Enterprise" });
     await expect(enterpriseLink).toHaveAttribute("href", "/#enterprise");
     await enterpriseLink.click();

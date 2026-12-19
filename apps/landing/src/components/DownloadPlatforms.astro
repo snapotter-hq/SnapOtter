@@ -2,7 +2,7 @@
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
-import { DOWNLOAD_URL, SERVER_GUIDE_URL } from "@/lib/download";
+import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL, SERVER_GUIDE_URL } from "@/lib/download";
 import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
@@ -51,7 +51,7 @@ const platforms = [
           data-cta={p.isServer ? "install" : "download"}
           data-cta-location="platforms"
           data-cta-detail={p.id}
-          {...(p.isServer ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          {...(p.isServer ? { target: "_blank", rel: "noopener noreferrer" } : DOWNLOAD_LINK_ATTRS)}
           class="card-hover reveal relative flex flex-col items-center rounded-2xl border border-border bg-surface px-6 py-8 text-center no-underline"
         >
           <span data-detected-badge hidden class="absolute -top-3 rounded-full bg-primary-ink px-3 py-1 text-xs font-semibold text-white"></span>
