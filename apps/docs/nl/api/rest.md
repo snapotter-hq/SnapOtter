@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: db449b61c385
+i18n_source_hash: 72d84835b59c
 i18n_provenance: human
-i18n_output_hash: 35d3ce40350a
+i18n_output_hash: d1f5ff6ce6d4
 i18n_hash_version: 2
 ---
 
@@ -570,7 +570,7 @@ Je kunt annulering aanvragen voor een taak in de wachtrij of een lopende taak me
 
 `GET /api/v1/jobs/:jobId` geeft de opgeslagen toestand van een taak terug zonder een verbinding open te houden. Vraag hem op na een `202`-antwoord, of val erop terug als de stroom wegvalt. Hiervoor gelden dezelfde toegangsregels als voor de voortgangsstroom.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

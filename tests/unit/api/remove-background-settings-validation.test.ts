@@ -238,9 +238,36 @@ describe("remove-background Phase 1 settings validation (#2281)", () => {
     );
   });
 
+  it("accepts backgroundType transparent for 2.2 API compatibility and strips it (#6559)", async () => {
+    expect(phase1SettingsSchema.safeParse({ backgroundType: "transparent" })).toEqual({
+      success: true,
+      data: {},
+    });
+    expect(
+      phase1SettingsSchema.safeParse({
+        backgroundType: "transparent",
+        model: "u2net",
+        edgeRefine: 2,
+        decontaminate: true,
+      }),
+    ).toEqual({
+      success: true,
+      data: { model: "u2net", edgeRefine: 2, decontaminate: true },
+    });
+
+    const res = await callPhase1Route({ backgroundType: "transparent" });
+    expect(res.statusCode).toBe(202);
+    expect(mocks.enqueueToolJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        toolId: "remove-background",
+        kind: "ai-tool",
+        settings: {},
+      }),
+    );
+  });
+
   it.each([
     ["backgroundType (color)", { backgroundType: "color", backgroundColor: "#FF0000" }],
-    ["backgroundType (transparent)", { backgroundType: "transparent" }],
     [
       "backgroundType (gradient)",
       { backgroundType: "gradient", gradientColor1: "#000", gradientColor2: "#fff" },

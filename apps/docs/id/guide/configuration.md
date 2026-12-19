@@ -1,8 +1,8 @@
 ---
 description: "Semua environment variable SnapOtter beserta nilai defaultnya. Atur auth, storage, model AI, analytics, dan lainnya."
-i18n_source_hash: 7274c167c28f
+i18n_source_hash: ea271af3f2a7
 i18n_provenance: machine
-i18n_output_hash: 4e95cd586049
+i18n_output_hash: 03d7ea6367ae
 i18n_hash_version: 2
 ---
 
@@ -187,6 +187,16 @@ Atur variabel ini di worker:
 | `AI_PRELOAD_BUNDLES` | (kosong) | Memasang bundle fitur AI ini di worker sebelum ia menerima permintaan, tanpa database atau login admin. Atur `all`, atau daftar ID yang dipisahkan koma dari [tabel bundle](/id/api/ai#feature-bundles). Bundle yang sudah terpasang dilewati. Worker melewati `ocr`, karena runtime OCR akurat memiliki penginstal sendiri yang tidak dijalankan oleh pengaturan ini. |
 
 Untuk memulai worker di mesin dengan GPU NVIDIA, unduh `docker/docker-compose-ai-worker.yml` dari rilis yang Anda jalankan, isi `AI_REMOTE_TOKEN` dan `AI_PRELOAD_BUNDLES` di file `.env` di sebelahnya, lalu mulai dengan `docker compose -f docker-compose-ai-worker.yml up -d`. Setelah itu atur `AI_REMOTE_URL` dan `AI_REMOTE_TOKEN` yang sama di server SnapOtter Anda, lalu mulai ulang server tersebut. Worker menjawab `GET /livez` tanpa token, dan itulah yang dipakai pemeriksaan kesehatannya.
+
+**OCR akurat di worker.** `AI_PRELOAD_BUNDLES` worker melewati `ocr`, karena paket akurat memiliki penginstal bertanda tangan sendiri. Pasang sekali dengan image SnapOtter pada rilis yang sama dengan worker, pada volume data worker, saat worker dihentikan:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Kontainer sekali pakai menjalankan aplikasi normal dengan basis data bawaannya selama penginstal bekerja, dan paket tetap tersimpan di volume data bersama. Jalankan worker lagi setelah instalasi selesai; `/v1/capabilities` kemudian melaporkan `ocrRuntime.available: true`. Runtime terkait dengan versi SnapOtter, jadi ulangi langkah ini setelah meningkatkan worker.
 
 Worker menggunakan HTTP tanpa enkripsi. Simpan di jaringan tepercaya atau VPN, atau pasang reverse proxy dengan TLS di depannya, dan jangan pernah membuka port-nya ke internet.
 

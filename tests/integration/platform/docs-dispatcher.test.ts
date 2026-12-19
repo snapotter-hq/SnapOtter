@@ -82,7 +82,7 @@ describe.skipIf(!hasFitz)("docs dispatcher fitz (requires python + PyMuPDF)", ()
     }
   });
 
-  it("aborts an in-flight docs wrapper while a concurrent sibling docs call survives via per-request fallback (#2733)", async () => {
+  it("aborts an in-flight docs wrapper while a concurrent sibling docs call survives on the shared dispatcher (#6432)", async () => {
     const pdf = fixtures.document.pdf3;
     const dir = mkdtempSync(join(tmpdir(), "concurrent-cancel-"));
     try {
@@ -113,7 +113,10 @@ describe.skipIf(!hasFitz)("docs dispatcher fitz (requires python + PyMuPDF)", ()
         expect((canceledSettled.err as Error).name).toBe("AbortError");
       }
       expect(siblingResult.chars).toBeGreaterThan(0);
-      expect(getDocsDispatcher().getStatus().consecutiveCrashes).toBe(0);
+      const status = getDocsDispatcher().getStatus();
+      expect(status.running).toBe(true);
+      expect(status.ready).toBe(true);
+      expect(status.consecutiveCrashes).toBe(0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

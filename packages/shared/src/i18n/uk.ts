@@ -6407,6 +6407,11 @@ export const uk: TranslationKeys = {
       aiGpuYes: "Так",
       aiGpuNo: "Ні (CPU)",
       aiDispatcher: "Диспетчер",
+      aiDevice: "Пристрій виконання",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "Очікувалася CUDA, але AI-сайдкар працює на CPU. Перевірте драйвер GPU і бібліотеки CUDA.",
       mediaHeading: "Медіа-інструменти",
       mediaHealthy: "Справно",
       mediaUnhealthy: "Несправно",
@@ -6778,6 +6783,10 @@ export const uk: TranslationKeys = {
     clickToAdd: "Натисніть для додавання до Pipeline",
     savedLabel: "Збережені",
     templatesLabel: "Шаблони",
+    templatesGalleryHeading: "Почати з шаблону",
+    templatesGalleryIntro:
+      "Виберіть готовий ланцюжок інструментів або почніть з нуля й зберіть власний.",
+    startFromScratch: "Почати з нуля",
     importButton: "Імпорт",
     noSavedPipelines: "Немає збережених Pipeline",
     browseTemplates: "Переглянути шаблони",
@@ -7135,6 +7144,8 @@ export const uk: TranslationKeys = {
     resetFailed:
       "Не вдалося скинути. Спробуйте ще раз, а якщо помилка повторюється, попросіть адміністратора сервера перевірити журнали.",
     codes: {
+      GPU_REQUIRED:
+        "Потрібне прискорення GPU (AI_REQUIRE_GPU=1), але CUDA недоступна. Виправте драйвер GPU або бібліотеки CUDA чи приберіть AI_REQUIRE_GPU і спробуйте знову.",
       AUDIO_DURATION_UNKNOWN:
         "Не вдалося прочитати тривалість аудіо, тому цільовий розмір не обчислити. Скористайтеся режимом бітрейту.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

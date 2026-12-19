@@ -468,7 +468,8 @@ RUN for i in 1 2 3; do apt-get -o Acquire::Retries=3 update && break || sleep $(
     && fc-match Aptos | grep -q Carlito \
     && fc-match "Aptos Display" | grep -q Carlito \
     && install-image-codecs.sh all \
-    && if apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
+    && if ! dpkg -s libcublas-12-8 >/dev/null 2>&1 \
+          && apt-cache show libcublas-12-8 >/dev/null 2>&1; then \
          apt-get install -y --no-install-recommends libcublas-12-8; \
        fi \
     && case "$TARGETARCH" in \

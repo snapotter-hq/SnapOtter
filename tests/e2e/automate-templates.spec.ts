@@ -46,9 +46,9 @@ test.describe("Automate templates", () => {
   test("templates render and load into the builder", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
 
-    // The Templates section renders in the left pane (desktop layout).
-    const section = page.getByTestId("templates-section");
-    await expect(section).toBeVisible();
+    // The Templates gallery renders in the main pane.
+    const gallery = page.getByTestId("templates-gallery");
+    await expect(gallery).toBeVisible();
 
     // Use an out-of-the-box (no-bundle) template: resize -> compress.
     await page.getByTestId("template-use-email-friendly").click();

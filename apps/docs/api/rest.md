@@ -566,7 +566,7 @@ You can request cancellation for a queued or running job with `POST /api/v1/jobs
 
 `GET /api/v1/jobs/:jobId` returns a job's stored state without holding a connection open. Poll it after a `202` response, or fall back to it when the stream drops. It follows the same access rules as the progress stream.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

@@ -11,6 +11,22 @@ import { fixture, instrument, isClean, issuesSummary, uploadFiles } from "./qa-h
 const FIXTURE_PNG = fixture("image", "formats", "sample.png");
 
 /**
+ * Helper: open /automate in the pipeline builder. The page now lands on the
+ * template gallery, so click "Start from scratch" when it is showing, then
+ * wait for the builder heading.
+ */
+async function gotoAutomate(page: Page) {
+  await page.goto("/automate", { waitUntil: "domcontentloaded" });
+  const start = page.getByTestId("automate-start-from-scratch");
+  const builder = page.locator("text=Pipeline Builder");
+  await expect(start.or(builder).first()).toBeVisible({ timeout: 15_000 });
+  if (await start.isVisible()) {
+    await start.click();
+  }
+  await expect(builder).toBeVisible({ timeout: 15_000 });
+}
+
+/**
  * Helper: add a tool to the pipeline by clicking its entry in the left palette.
  * Entries carry palette-tool-<id> and the id is the toolId contract, unlike the
  * display name (TOOLS[] plus the active locale, e.g. "Resize Image"), so a
@@ -28,9 +44,8 @@ test.describe("Pipeline Builder UI", () => {
   }) => {
     const issues = instrument(page);
 
-    // Navigate to the automate page
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    // Open the pipeline builder
+    await gotoAutomate(page);
 
     // ---- Upload a file via the semantic upload control ----
     await uploadFiles(page, FIXTURE_PNG);
@@ -134,8 +149,7 @@ test.describe("Pipeline Builder UI", () => {
   test("save and load a pipeline from the builder", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Add 2 steps
     await addToolStep(page, "resize");
@@ -185,8 +199,7 @@ test.describe("Pipeline Builder UI", () => {
   test("pipeline builder shows empty state and add-tools prompt", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Verify empty state
     await expect(page.locator("text=/add tools|click to add/i").first()).toBeVisible({
@@ -203,8 +216,7 @@ test.describe("Pipeline Builder UI", () => {
   test("removing a step updates the builder count", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Add 2 steps
     await addToolStep(page, "resize");
@@ -230,8 +242,7 @@ test.describe("Pipeline Builder UI", () => {
   test("process button disabled when no file uploaded", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     await addToolStep(page, "resize");
     await expect(page.locator("text=1 step configured")).toBeVisible({ timeout: 5_000 });

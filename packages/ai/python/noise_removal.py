@@ -151,6 +151,9 @@ def _run_ai_denoise(model, img_array, strength, detail, color_noise, device):
     import torch
     import numpy as np
     import cv2
+    from gpu import record_execution_device
+
+    record_execution_device("cuda" if str(device).split(":")[0] == "cuda" else "cpu")
 
     original = img_array.copy()
     h, w = img_array.shape[:2]

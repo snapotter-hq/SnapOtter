@@ -5961,6 +5961,11 @@ export const zhCN: TranslationKeys = {
       aiGpuYes: "是",
       aiGpuNo: "否（CPU）",
       aiDispatcher: "调度器",
+      aiDevice: "执行设备",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "预期使用 CUDA，但 AI sidecar 正在 CPU 上运行。请检查 GPU 驱动程序和 CUDA 库。",
       mediaHeading: "媒体工具",
       mediaHealthy: "正常",
       mediaUnhealthy: "异常",
@@ -6300,6 +6305,9 @@ export const zhCN: TranslationKeys = {
     clickToAdd: "点击添加到 Pipeline",
     savedLabel: "已保存",
     templatesLabel: "模板",
+    templatesGalleryHeading: "从模板开始",
+    templatesGalleryIntro: "选择一个现成的工具链，或从头开始搭建你自己的流程。",
+    startFromScratch: "从头开始",
     importButton: "导入",
     noSavedPipelines: "暂无已保存的 Pipeline",
     browseTemplates: "浏览模板",
@@ -6635,6 +6643,8 @@ export const zhCN: TranslationKeys = {
     cancelInstallFailed: "无法取消安装",
     resetFailed: "重置失败。请重试；如果一直失败，请联系服务器管理员检查日志。",
     codes: {
+      GPU_REQUIRED:
+        "需要 GPU 加速 (AI_REQUIRE_GPU=1)，但 CUDA 不可用。请修复 GPU 驱动程序或 CUDA 库，或取消设置 AI_REQUIRE_GPU 后重试。",
       AUDIO_DURATION_UNKNOWN: "无法读取音频时长，因此无法计算目标大小。请改用比特率模式。",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:
         "目标大小仅适用于 MP3 和 M4A 输出。请选择其中一种，或切换到比特率模式。",

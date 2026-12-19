@@ -6362,6 +6362,11 @@ export const id: TranslationKeys = {
       aiGpuYes: "Ya",
       aiGpuNo: "Tidak (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Perangkat eksekusi",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA diharapkan, tetapi sidecar AI berjalan di CPU. Periksa driver GPU dan pustaka CUDA.",
       mediaHeading: "Peralatan media",
       mediaHealthy: "Sehat",
       mediaUnhealthy: "Tidak sehat",
@@ -6726,6 +6731,10 @@ export const id: TranslationKeys = {
     clickToAdd: "Klik untuk menambahkan ke Pipeline",
     savedLabel: "Tersimpan",
     templatesLabel: "Templat",
+    templatesGalleryHeading: "Mulai dari templat",
+    templatesGalleryIntro:
+      "Pilih rangkaian alat yang siap pakai, atau mulai dari awal dan susun milik Anda sendiri.",
+    startFromScratch: "Mulai dari awal",
     importButton: "Impor",
     noSavedPipelines: "Tidak ada Pipeline tersimpan",
     browseTemplates: "Jelajahi templat",
@@ -7075,6 +7084,8 @@ export const id: TranslationKeys = {
     resetFailed:
       "Tidak dapat mengatur ulang. Coba lagi, dan minta admin server memeriksa log jika terus gagal.",
     codes: {
+      GPU_REQUIRED:
+        "Akselerasi GPU diperlukan (AI_REQUIRE_GPU=1), tetapi CUDA tidak tersedia. Perbaiki driver GPU atau pustaka CUDA, atau hapus AI_REQUIRE_GPU, lalu coba lagi.",
       AUDIO_DURATION_UNKNOWN:
         "Durasi audio tidak dapat dibaca, jadi ukuran target tidak bisa dihitung. Gunakan mode bitrate.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

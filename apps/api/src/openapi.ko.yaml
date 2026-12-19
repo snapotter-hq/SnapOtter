@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11526,12 +11548,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다. `compatibility`이 compatible 또는 incompatible이거나 레거시 번들이 `compatibility`을 생략할 때도 원격 워커 이유가 `compatibilityReason`에 나타날 수 있습니다.
+                          description: 호스트 호환성입니다. OCR은 항상 이 값을 보고합니다. 레거시 번들은 이 호스트에서 실행할 수 없을 때만 incompatible을 보고하고, 그 외에는 이 필드를 생략합니다. `compatibility`이 compatible, incompatible 또는 invalid이거나 레거시 번들이 `compatibility`을 생략할 때도 원격 워커 이유가 `compatibilityReason`에 나타날 수 있습니다.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 번들이 이 호스트에서 실행되거나 설치될 수 없는 이유입니다. 호스트 이유는 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없는 경우의 `cpu-no-avx`, 그리고 OCR 런타임 이유인 `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, `unsupported-host`입니다. 원격 워커 게이트 이유는 워커가 `AI_REMOTE_TOKEN`을 거부한 경우의 `remote-unauthorized`, 워커가 응답하지 않고 로컬 설치로 해결되지 않는 경우의 `remote-unreachable`, 워커에 번들(OCR의 경우 OCR 런타임)이 없고 `AI_REMOTE_FALLBACK=none`인 경우의 `remote-bundle-missing`입니다. 워커 OCR 런타임 이유는 `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, `remote-ocr-version-mismatch`입니다. 워커 게이트 이유는 `compatibility`이 compatible이거나 생략될 때 나타나며, `compatibility`가 incompatible 또는 invalid일 때 `remote-unauthorized`이 호스트 이유를 대체할 수 있습니다. 워커 OCR 런타임 이유는 `compatibility`이 incompatible일 때 나타납니다. 호환되는 레거시 번들에서는 워커 이유가 적용되지 않는 한 생략됩니다.
+                          description: 번들이 이 호스트에서 실행되거나 설치될 수 없는 이유입니다. 호스트 이유는 x86-64 라이브러리에 AVX가 필요한데 이 CPU에 AVX가 없는 경우의 `cpu-no-avx`, 그리고 OCR 런타임 이유인 `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown`, `unsupported-host`입니다. 원격 워커 게이트 이유는 워커가 `AI_REMOTE_TOKEN`을 거부한 경우의 `remote-unauthorized`, 워커가 응답하지 않고 로컬 설치로 해결되지 않는 경우의 `remote-unreachable`, 워커에 번들(OCR의 경우 OCR 런타임)이 없고 `AI_REMOTE_FALLBACK=none`인 경우의 `remote-bundle-missing`입니다. 워커 OCR 런타임 이유는 `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed`, `remote-ocr-version-mismatch`입니다. 워커 게이트 이유는 `compatibility`이 compatible, incompatible 또는 invalid이거나 레거시 번들이 `compatibility`을 생략할 때 나타나며, 호스트 이유를 대체할 수 있습니다. 워커 OCR 런타임 이유는 `compatibility`이 incompatible일 때 나타납니다. 호환되는 레거시 번들에서는 워커 이유가 적용되지 않는 한 생략됩니다.
                         selectedTarget:
                           type:
                             - string
@@ -43073,13 +43095,13 @@ x-i18n:
       provenance: machine
       outputHash: 99f1664dc1fa
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: be5b07377a20
+      outputHash: 4397496b3a1d
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: e1dd27e8e281
+      outputHash: abd26bedcdd5
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

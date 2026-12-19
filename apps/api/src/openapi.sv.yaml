@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11532,12 +11554,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars. En fjärrworkers orsak kan ändå visas i `compatibilityReason` när `compatibility` är compatible eller incompatible, eller när ett äldre paket utelämnar `compatibility`.
+                          description: Värdkompatibilitet. OCR rapporterar den alltid. Ett äldre paket rapporterar incompatible bara när den här värden inte kan köra det, och utelämnar fältet annars. En fjärrworkers orsak kan ändå visas i `compatibilityReason` när `compatibility` är compatible, incompatible eller invalid, eller när ett äldre paket utelämnar `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Varför paketet inte kan köras eller installeras här. Värdorsaker är `cpu-no-avx` när dess x86-64-bibliotek kräver AVX och den här processorn saknar det, och OCR-körningstidsorsakerna `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` och `unsupported-host`. Orsaker från fjärrworkerns grind är `remote-unauthorized` när workern avvisade `AI_REMOTE_TOKEN`, `remote-unreachable` när workern inte svarade och en lokal installation inte skulle hjälpa, och `remote-bundle-missing` när workern saknar paketet (för OCR, OCR-körningstiden) och `AI_REMOTE_FALLBACK=none`. Worker-OCR-körningstidsorsaker är `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` eller `remote-ocr-version-mismatch`. Orsaker från workerns grind kan visas när `compatibility` är compatible eller utelämnas, och `remote-unauthorized` kan ersätta en värdorsak när `compatibility` är incompatible eller invalid. Worker-OCR-körningstidsorsaker visas när `compatibility` är incompatible. Utelämnas för kompatibla äldre paket om inte en workerorsak gäller.
+                          description: Varför paketet inte kan köras eller installeras här. Värdorsaker är `cpu-no-avx` när dess x86-64-bibliotek kräver AVX och den här processorn saknar det, och OCR-körningstidsorsakerna `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` och `unsupported-host`. Orsaker från fjärrworkerns grind är `remote-unauthorized` när workern avvisade `AI_REMOTE_TOKEN`, `remote-unreachable` när workern inte svarade och en lokal installation inte skulle hjälpa, och `remote-bundle-missing` när workern saknar paketet (för OCR, OCR-körningstiden) och `AI_REMOTE_FALLBACK=none`. Worker-OCR-körningstidsorsaker är `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` eller `remote-ocr-version-mismatch`. Orsaker från workerns grind kan visas när `compatibility` är compatible, incompatible eller invalid, eller när ett äldre paket utelämnar `compatibility`, och kan ersätta en värdorsak. Worker-OCR-körningstidsorsaker visas när `compatibility` är incompatible. Utelämnas för kompatibla äldre paket om inte en workerorsak gäller.
                         selectedTarget:
                           type:
                             - string
@@ -43079,13 +43101,13 @@ x-i18n:
       provenance: machine
       outputHash: 0ee02b08b601
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: c5b63873ec0e
+      outputHash: 3f76f161068b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 0b46ad4d4dd9
+      outputHash: a127cab7f03a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

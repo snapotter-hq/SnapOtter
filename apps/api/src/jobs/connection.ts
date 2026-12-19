@@ -81,6 +81,100 @@ export function patchIoredisDisconnect(
 
 patchIoredisDisconnect();
 
+const SOCKET_TIMEOUT_PATCHED = Symbol.for("snapotter.ioredis.socketTimeoutPatched");
+const SOCKET_TIMEOUT_STREAM = Symbol.for("snapotter.ioredis.socketTimeoutStream");
+const SOCKET_TIMEOUT_TIMER_STREAM = Symbol.for("snapotter.ioredis.socketTimeoutTimerStream");
+
+/**
+ * Work around redis/ioredis#2147: the socketTimeout timer lives on the Redis
+ * instance, its callback destroys whichever stream is current when it fires,
+ * and the close path never clears it. Any reconnect that finishes before the old
+ * deadline (BullMQ's Worker watchdog, a dropped socket, a Redis restart) loses
+ * the new healthy socket when the old timer fires, showing up as an idle
+ * "Worker error: Socket timeout" every socketTimeout period when the reconnect
+ * repeats (#6560). Upstream fixed this by capturing the stream in the timer and
+ * clearing it on close; ioredis 5.11.1 predates that fix, and BullMQ pins
+ * 5.11.1, so patch the prototype until both move together.
+ */
+export function patchIoredisSocketTimeout(
+  proto:
+    | {
+        setSocketTimeout?: () => void;
+        [key: symbol]: unknown;
+      }
+    | undefined = Redis.prototype as unknown as {
+    setSocketTimeout?: () => void;
+    [key: symbol]: unknown;
+  },
+): void {
+  if (!proto || typeof proto.setSocketTimeout !== "function" || proto[SOCKET_TIMEOUT_PATCHED]) {
+    return;
+  }
+  const origSetSocketTimeout = proto.setSocketTimeout;
+  // Leave an implementation that already captures the stream and clears the
+  // timer upstream (ioredis >= 6.0.0) alone instead of overriding it.
+  if (!origSetSocketTimeout.toString().includes("this.stream.destroy(")) {
+    proto[SOCKET_TIMEOUT_PATCHED] = true;
+    return;
+  }
+  proto.setSocketTimeout = function (this: {
+    stream?: {
+      once: (event: string, listener: () => void) => unknown;
+      destroy: (err: Error) => void;
+    };
+    options?: { socketTimeout?: number };
+    socketTimeoutTimer?: ReturnType<typeof setTimeout>;
+    commandQueue?: { length: number };
+    [key: symbol]: unknown;
+  }) {
+    const stream = this.stream;
+    const timeoutMs = this.options?.socketTimeout;
+    if (!stream || typeof timeoutMs !== "number" || this.commandQueue === undefined) {
+      origSetSocketTimeout.call(this);
+      return;
+    }
+    const commandQueue = this.commandQueue;
+    if (this[SOCKET_TIMEOUT_STREAM] !== stream) {
+      this[SOCKET_TIMEOUT_STREAM] = stream;
+      stream.once("close", () => {
+        if (this[SOCKET_TIMEOUT_STREAM] === stream) {
+          this[SOCKET_TIMEOUT_STREAM] = undefined;
+        }
+        if (this[SOCKET_TIMEOUT_TIMER_STREAM] === stream) {
+          clearTimeout(this.socketTimeoutTimer);
+          this.socketTimeoutTimer = undefined;
+          this[SOCKET_TIMEOUT_TIMER_STREAM] = undefined;
+        }
+      });
+    }
+    this[SOCKET_TIMEOUT_TIMER_STREAM] = stream;
+    const timer = setTimeout(() => {
+      if (this.socketTimeoutTimer !== timer) return;
+      this.socketTimeoutTimer = undefined;
+      this[SOCKET_TIMEOUT_TIMER_STREAM] = undefined;
+      stream.destroy(
+        new Error(`Socket timeout. Expecting data, but didn't receive any in ${timeoutMs}ms.`),
+      );
+    }, timeoutMs);
+    this.socketTimeoutTimer = timer;
+    // This handler must run after the "data" handler in DataHandler so that
+    // commandQueue is updated before deciding whether to arm the next timer.
+    stream.once("data", () => {
+      if (this.socketTimeoutTimer !== timer) return;
+      clearTimeout(timer);
+      this.socketTimeoutTimer = undefined;
+      this[SOCKET_TIMEOUT_TIMER_STREAM] = undefined;
+      if (commandQueue.length === 0) return;
+      if (this.stream === stream) {
+        (this as { setSocketTimeout?: () => void }).setSocketTimeout?.();
+      }
+    });
+  };
+  proto[SOCKET_TIMEOUT_PATCHED] = true;
+}
+
+patchIoredisSocketTimeout();
+
 /**
  * How long a connection may hear nothing while it is waiting for a reply
  * before ioredis destroys the socket and reconnects.

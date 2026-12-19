@@ -155,6 +155,116 @@ def gpu_disabled_by_env():
     return visible == "" or visible == "-1" or visible.lower() == "none"
 
 
+_NVIDIA_DEVICE_NODES = ("/dev/nvidiactl", "/dev/nvidia0")
+_WSL_NVIDIA_MARKERS = (
+    "/usr/lib/wsl/lib/libcuda.so.1",
+    "/usr/lib/x86_64-linux-gnu/libcuda.so.1",
+    "/usr/bin/nvidia-smi",
+)
+
+GPU_REQUIRED_CODE = "GPU_REQUIRED"
+GPU_REQUIRED_MESSAGE = (
+    "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA is not available. "
+    "Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again."
+)
+GPU_FALLBACK_WARNING = (
+    "[gpu] CUDA was expected on this host, but the AI sidecar is running on CPU. "
+    "Check the NVIDIA driver and CUDA libraries."
+)
+
+
+class GpuRequiredError(RuntimeError):
+    """Strict GPU mode refused a CPU run because CUDA is unusable."""
+
+    code = GPU_REQUIRED_CODE
+
+    def __init__(self, message=None):
+        super().__init__(f"{GPU_REQUIRED_CODE}: {message or GPU_REQUIRED_MESSAGE}")
+
+
+def _env_truthy(name):
+    raw = os.environ.get(name)
+    if raw is None:
+        return False
+    return raw.strip().lower() in ("1", "true", "yes", "on")
+
+
+def gpu_required_by_env():
+    """True when AI_REQUIRE_GPU opts into failing CPU runs instead of falling back."""
+    return _env_truthy("AI_REQUIRE_GPU")
+
+
+def ensure_execution_allowed(device):
+    """Raise GPU_REQUIRED before a CPU run when strict GPU mode is enabled."""
+    if device == "cpu" and gpu_required_by_env():
+        raise GpuRequiredError()
+
+
+def _nvidia_device_visible():
+    """Filesystem-only GPU presence check, mirroring nvidiaDeviceVisible in Node."""
+    if any(os.path.exists(path) for path in _NVIDIA_DEVICE_NODES):
+        return True
+    return os.path.exists("/dev/dxg") and any(
+        os.path.exists(path) for path in _WSL_NVIDIA_MARKERS
+    )
+
+
+def gpu_expected():
+    """Whether a GPU is expected for this sidecar's AI work.
+
+    Includes hosts where CUDA is currently unusable but the hardware or operator
+    requirement says the job should be running on the GPU.
+    """
+    if gpu_required_by_env():
+        return True
+    if gpu_disabled_by_env():
+        return False
+    if gpu_available():
+        return True
+    return _nvidia_device_visible()
+
+
+_runtime_state = {"device": None, "gpuExpected": False, "gpuFallback": False}
+_last_reported_runtime = None
+_fallback_warning_emitted = False
+
+
+def reset_runtime_state():
+    """Clear the per-process runtime device state (used between tests)."""
+    global _last_reported_runtime, _fallback_warning_emitted
+    _runtime_state.update({"device": None, "gpuExpected": False, "gpuFallback": False})
+    _last_reported_runtime = None
+    _fallback_warning_emitted = False
+
+
+def last_execution_device():
+    """Device the sidecar last actually ran on ("cuda" or "cpu"), else None."""
+    return _runtime_state["device"]
+
+
+def record_execution_device(device):
+    """Record the device a session or job actually runs on and surface fallback.
+
+    Emits a structured runtime event for the Node health status, logs one warning
+    when a GPU was expected but the run is on CPU, and refuses the run with
+    GPU_REQUIRED when AI_REQUIRE_GPU is enabled.
+    """
+    global _last_reported_runtime, _fallback_warning_emitted
+    if device not in ("cuda", "cpu"):
+        return
+    ensure_execution_allowed(device)
+    expected = device == "cuda" or gpu_expected()
+    fallback = device == "cpu" and expected
+    state = {"device": device, "gpuExpected": expected, "gpuFallback": fallback}
+    _runtime_state.update(state)
+    if _last_reported_runtime != state:
+        _last_reported_runtime = state
+        print(json.dumps({"runtime": state}), file=sys.stderr, flush=True)
+    if fallback and not _fallback_warning_emitted:
+        _fallback_warning_emitted = True
+        print(json.dumps({"warning": GPU_FALLBACK_WARNING}), file=sys.stderr, flush=True)
+
+
 @functools.lru_cache(maxsize=1)
 def gpu_available():
     """Return True if a usable CUDA GPU is present at runtime.
@@ -551,7 +661,8 @@ def safe_onnx_session(model_path, providers=None):
     from session_cache import evict_all, forget, get_session, session_cost
 
     if providers is None:
-        providers, _ = onnx_providers()
+        providers, chosen_device = onnx_providers()
+        record_execution_device(chosen_device)
 
     def _create(prov_list):
         session = ort.InferenceSession(model_path, providers=prov_list)
@@ -571,6 +682,7 @@ def safe_onnx_session(model_path, providers=None):
         # so this request still finishes on it.
         if device == "cpu" and "CUDAExecutionProvider" in prov_list:
             forget(model_path, prov_list, "onnxruntime dropped CUDA")
+        record_execution_device(device)
         return session, device
 
     try:
@@ -591,6 +703,9 @@ def safe_onnx_session(model_path, providers=None):
                 e = retry_err
         emit_info(f"CUDA init failed ({e}), falling back to CPU")
         cpu_providers = ["CPUExecutionProvider"]
-        return _cached(cpu_providers)
+        ensure_execution_allowed("cpu")
+        session, device = _cached(cpu_providers)
+        record_execution_device(device)
+        return session, device
 
     return _reported(providers, session, device)

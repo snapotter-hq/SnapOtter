@@ -24,7 +24,6 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import {
   getDispatcherStatus,
-  isGpuAvailable,
   shutdownDispatcher,
   shutdownDocsDispatcher,
   shutdownOcrDispatcher,
@@ -43,6 +42,7 @@ import { startCancelListener, stopCancelListener } from "../../apps/api/src/jobs
 import { pingRedis } from "../../apps/api/src/jobs/connection.js";
 import { closeQueueEvents, warmQueueEvents } from "../../apps/api/src/jobs/enqueue.js";
 import { closeWorkers, startWorkers } from "../../apps/api/src/jobs/worker.js";
+import { aiGpuHealth, publicHealthWarning } from "../../apps/api/src/lib/ai-gpu-health.js";
 import { routeAiLogsToPino } from "../../apps/api/src/lib/ai-log-sink.js";
 import { stripBasePath } from "../../apps/api/src/lib/base-path.js";
 import { mediaHealth } from "../../apps/api/src/lib/media-health.js";
@@ -367,10 +367,14 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   await docsRoutes(app);
 
   // Public health check (minimal - no internal details)
-  app.get("/api/v1/health", async () => ({
-    status: "healthy",
-    version: APP_VERSION,
-  }));
+  app.get("/api/v1/health", async () => {
+    const warning = publicHealthWarning();
+    return {
+      status: "healthy",
+      version: APP_VERSION,
+      ...(warning ? { warning } : {}),
+    };
+  });
 
   // Admin health check (full diagnostics)
   app.get("/api/v1/admin/health", async (request, reply) => {
@@ -402,7 +406,7 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
       },
       libraryStorage: "0",
       lastBackup: null,
-      ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+      ai: { ...aiGpuHealth(), dispatcher: getDispatcherStatus() },
       media: mediaHealth(),
       enterprise: { active: false },
     };

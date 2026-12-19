@@ -239,10 +239,49 @@ describe("installChunkReloadHandler", () => {
 
       const removed = remove.mock.calls.map(([type]) => type);
       expect(removed).toEqual(
-        expect.arrayContaining(["beforeunload", "pageshow", "vite:preloadError"]),
+        expect.arrayContaining(["beforeunload", "blur", "focus", "pageshow", "vite:preloadError"]),
       );
       remove.mockRestore();
       uninstall = installChunkReloadHandler(reload);
+    });
+  });
+
+  describe("a leave from Safari's own UI (#1710)", () => {
+    // iOS Safari fires neither beforeunload nor navigate for address-bar
+    // navigations. Tapping the address bar blurs the page before the browser
+    // aborts an in-flight import, which is the only earlier signal available
+    // there.
+    it("does not reload after the page loses focus to browser UI", () => {
+      window.dispatchEvent(new Event("blur"));
+      const aborted = new TypeError("Importing a module script failed.");
+      fireChunkErrorWith(aborted);
+
+      expect(reload).not.toHaveBeenCalled();
+      expect(isAbortedByLeaving(aborted)).toBe(true);
+    });
+
+    it("reloads again after focus returns because the browser UI was dismissed", () => {
+      window.dispatchEvent(new Event("blur"));
+      window.dispatchEvent(new Event("focus"));
+      fireChunkError();
+
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps a beforeunload leave when focus comes back", () => {
+      startLeaving();
+      window.dispatchEvent(new Event("focus"));
+      fireChunkError();
+
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("reloads again once the leaving window has passed following a blur", () => {
+      window.dispatchEvent(new Event("blur"));
+      vi.advanceTimersByTime(LEAVING_WINDOW_MS + 1);
+      fireChunkError();
+
+      expect(reload).toHaveBeenCalledTimes(1);
     });
   });
 

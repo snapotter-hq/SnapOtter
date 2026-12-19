@@ -1,8 +1,8 @@
 ---
 description: "Eksiksiz REST API başvurusu. Araç uç noktaları, toplu işleme, işlem hatları, dosya kitaplığı, kimlik doğrulama, ekipler ve yönetici işlemleri."
-i18n_source_hash: db449b61c385
+i18n_source_hash: 72d84835b59c
 i18n_provenance: human
-i18n_output_hash: 8186809ecd2f
+i18n_output_hash: 222647ea9226
 i18n_hash_version: 2
 ---
 
@@ -570,7 +570,7 @@ Kuyruğa alınan veya çalışan bir iş için `POST /api/v1/jobs/:jobId/cancel`
 
 `GET /api/v1/jobs/:jobId`, bir bağlantıyı açık tutmadan işin kayıtlı durumunu döndürür. Bir `202` yanıtından sonra sorgulayın veya akış koptuğunda buna başvurun. İlerleme akışıyla aynı erişim kurallarına tabidir.
 
-On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, and input download return `403` with code `JOB_CONTROL_DISABLED`. The progress stream (`GET /api/v1/jobs/:jobId/progress`) and output download (`GET /api/v1/download/:jobId/:filename`) stay open so a run in progress still shows its own progress and result in the current tab.
+On a restricted no-login instance, job history (`GET /api/v1/jobs`), job status, cancellation, restore, input download, and the progress stream (`GET /api/v1/jobs/:jobId/progress`) return `403` with code `JOB_CONTROL_DISABLED`. A `202` answer carries a per-job token in its `progressUrl`; following that URL keeps the visitor's own run streaming without sharing another visitor's job. The output download (`GET /api/v1/download/:jobId/:filename`) stays open by its unguessable job id.
 
 ```bash
 curl http://localhost:1349/api/v1/jobs/<jobId> \

@@ -10,6 +10,7 @@ import { failedAnswerMessage, formatHeaders, userErrorMessage } from "@/lib/api"
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
 import { type AbandonedJobTracker, trackAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { format } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   frameFailure,
@@ -57,6 +58,8 @@ export interface ProgressSubscription {
    * (#1968). Does nothing once the subscription has ended.
    */
   touch: () => void;
+  /** Move the stream to the server's progress URL (a per-job token, #6417). */
+  retarget: (progressUrl: string) => void;
 }
 
 /**
@@ -74,6 +77,7 @@ export function subscribeSignPdfJobProgress(
 ): ProgressSubscription {
   let es: EventSource | null = null;
   let stall: ReturnType<typeof setTimeout> | null = null;
+  let streamUrl = `/api/v1/jobs/${clientJobId}/progress`;
   let done = false;
 
   const onVisible = () => {
@@ -108,7 +112,7 @@ export function subscribeSignPdfJobProgress(
     if (es && es.readyState === EventSource.OPEN) return;
     if (es) es.close();
     try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${clientJobId}/progress`));
+      es = new EventSource(jobProgressUrl(clientJobId, streamUrl));
     } catch {
       return;
     }
@@ -183,7 +187,20 @@ export function subscribeSignPdfJobProgress(
   document.addEventListener("visibilitychange", onVisible);
   open();
   resetStall();
-  return { stop: cleanup, touch: resetStall };
+  return {
+    stop: cleanup,
+    touch: resetStall,
+    retarget: (progressUrl) => {
+      if (done || progressUrl === streamUrl) return;
+      streamUrl = progressUrl;
+      if (es) {
+        es.close();
+        es = null;
+      }
+      open();
+      resetStall();
+    },
+  };
 }
 
 /**
@@ -632,7 +649,11 @@ export function SignPdfSettings({ signProps }: { signProps?: SignProps }) {
     xhr.onload = () => {
       watchdog?.clear();
       // 202 = async: the progress subscription drives completion via SSE.
-      if (xhr.status === 202) abandonedJob.onAccepted();
+      if (xhr.status === 202) {
+        abandonedJob.onAccepted();
+        const progressUrl = progressUrlFromResponseText(xhr.responseText);
+        if (progressUrl) subscription.retarget(progressUrl);
+      }
       // Once the stream has settled the run (landed the result, failed, or
       // stalled) or unmount abandoned it, a late sync answer must not touch the
       // panel, report a second malformed response, or clear a retry's flag (#1940).

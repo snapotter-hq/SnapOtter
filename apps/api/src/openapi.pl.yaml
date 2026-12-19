@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11532,12 +11554,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Zgodność z hostem. OCR zawsze ją zgłasza. Starszy pakiet zgłasza incompatible tylko wtedy, gdy ten host nie może go uruchomić, a w przeciwnym razie pomija to pole. Przyczyna zdalnego workera nadal może pojawić się w `compatibilityReason`, gdy `compatibility` ma wartość compatible lub incompatible, albo gdy starszy pakiet pomija `compatibility`.
+                          description: Zgodność z hostem. OCR zawsze ją zgłasza. Starszy pakiet zgłasza incompatible tylko wtedy, gdy ten host nie może go uruchomić, a w przeciwnym razie pomija to pole. Przyczyna zdalnego workera nadal może pojawić się w `compatibilityReason`, gdy `compatibility` ma wartość compatible, incompatible lub invalid, albo gdy starszy pakiet pomija `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Dlaczego pakietu nie można tu uruchomić ani zainstalować. Przyczyny hosta to `cpu-no-avx`, gdy jego biblioteki x86-64 wymagają AVX, a ten procesor go nie ma, oraz przyczyny środowiska OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` i `unsupported-host`. Przyczyny bramki zdalnego workera to `remote-unauthorized`, gdy worker odrzucił `AI_REMOTE_TOKEN`, `remote-unreachable`, gdy worker nie odpowiedział, a lokalna instalacja by nie pomogła, oraz `remote-bundle-missing`, gdy workerowi brakuje pakietu (dla OCR środowiska OCR) i `AI_REMOTE_FALLBACK=none`. Przyczyny środowiska OCR workera to `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` lub `remote-ocr-version-mismatch`. Przyczyny bramki workera mogą pojawić się, gdy `compatibility` ma wartość compatible lub jest pomijane, a `remote-unauthorized` może zastąpić przyczynę hosta, gdy `compatibility` ma wartość incompatible lub invalid. Przyczyny środowiska OCR workera pojawiają się, gdy `compatibility` ma wartość incompatible. Pomijane dla zgodnych starszych pakietów, chyba że dotyczy przyczyna workera.
+                          description: Dlaczego pakietu nie można tu uruchomić ani zainstalować. Przyczyny hosta to `cpu-no-avx`, gdy jego biblioteki x86-64 wymagają AVX, a ten procesor go nie ma, oraz przyczyny środowiska OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` i `unsupported-host`. Przyczyny bramki zdalnego workera to `remote-unauthorized`, gdy worker odrzucił `AI_REMOTE_TOKEN`, `remote-unreachable`, gdy worker nie odpowiedział, a lokalna instalacja by nie pomogła, oraz `remote-bundle-missing`, gdy workerowi brakuje pakietu (dla OCR środowiska OCR) i `AI_REMOTE_FALLBACK=none`. Przyczyny środowiska OCR workera to `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` lub `remote-ocr-version-mismatch`. Przyczyny bramki workera mogą pojawić się, gdy `compatibility` ma wartość compatible, incompatible lub invalid, albo gdy starszy pakiet pomija `compatibility`, i mogą zastąpić przyczynę hosta. Przyczyny środowiska OCR workera pojawiają się, gdy `compatibility` ma wartość incompatible. Pomijane dla zgodnych starszych pakietów, chyba że dotyczy przyczyna workera.
                         selectedTarget:
                           type:
                             - string
@@ -43083,13 +43105,13 @@ x-i18n:
       provenance: machine
       outputHash: 8e651d3ed8be
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 34b1b9fe128f
+      outputHash: 319983090d67
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: a95c66f34865
+      outputHash: cb9c7d833102
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

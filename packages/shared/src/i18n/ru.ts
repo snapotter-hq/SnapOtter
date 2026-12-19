@@ -6412,6 +6412,11 @@ export const ru: TranslationKeys = {
       aiGpuYes: "Да",
       aiGpuNo: "Нет (CPU)",
       aiDispatcher: "Диспетчер",
+      aiDevice: "Устройство выполнения",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "Ожидалась CUDA, но AI-сайдкар работает на CPU. Проверьте драйвер GPU и библиотеки CUDA.",
       mediaHeading: "Медиа-инструменты",
       mediaHealthy: "Исправно",
       mediaUnhealthy: "Неисправно",
@@ -6785,6 +6790,10 @@ export const ru: TranslationKeys = {
     clickToAdd: "Нажмите для добавления в Pipeline",
     savedLabel: "Сохранённые",
     templatesLabel: "Шаблоны",
+    templatesGalleryHeading: "Начать с шаблона",
+    templatesGalleryIntro:
+      "Выберите готовую цепочку инструментов или начните с нуля и соберите свою.",
+    startFromScratch: "Начать с нуля",
     importButton: "Импорт",
     noSavedPipelines: "Нет сохранённых Pipeline",
     browseTemplates: "Просмотреть шаблоны",
@@ -7142,6 +7151,8 @@ export const ru: TranslationKeys = {
     resetFailed:
       "Не удалось выполнить сброс. Попробуйте снова, а если ошибка повторяется, попросите администратора сервера проверить журналы.",
     codes: {
+      GPU_REQUIRED:
+        "Требуется ускорение GPU (AI_REQUIRE_GPU=1), но CUDA недоступна. Исправьте драйвер GPU или библиотеки CUDA либо уберите AI_REQUIRE_GPU и повторите попытку.",
       AUDIO_DURATION_UNKNOWN:
         "Не удалось прочитать длительность аудио, поэтому целевой размер не вычислить. Используйте режим битрейта.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

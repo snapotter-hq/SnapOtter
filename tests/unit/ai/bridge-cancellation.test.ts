@@ -1,5 +1,6 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
+import { existsSync } from "node:fs";
 import { Writable } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -79,7 +80,7 @@ describe("Python bridge cancellation", () => {
     expect(request.process.kill).toHaveBeenCalledWith("SIGTERM");
   });
 
-  it("aborts a dispatcher request, kills that dispatcher, and ignores its stale response", async () => {
+  it("aborts a dispatcher request without killing the shared dispatcher and ignores its stale response", async () => {
     const dispatcher = createMockProcess();
     vi.mocked(spawn).mockReturnValue(dispatcher.process);
 
@@ -91,18 +92,46 @@ describe("Python bridge cancellation", () => {
 
     const controller = new AbortController();
     const result = bridge.runPythonWithProgress("test.py", [], { signal: controller.signal });
-    const request = JSON.parse(dispatcher.stdinWrites.at(-1) ?? "{}") as { id?: string };
+    const request = JSON.parse(dispatcher.stdinWrites.at(-1) ?? "{}") as {
+      id?: string;
+      _cancelFile?: string;
+    };
+    expect(request.id).toBeTruthy();
+    expect(typeof request._cancelFile).toBe("string");
 
     controller.abort("job canceled");
+    await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(dispatcher.process.kill).not.toHaveBeenCalled();
+    expect(bridge.getDispatcherStatus()).toMatchObject({ running: true, ready: true });
+    expect(existsSync(request._cancelFile as string)).toBe(true);
+
+    // The canceled request's response arrives later; it is dropped, cleans up
+    // the sentinel, and does not count as a script failure.
     dispatcher.stdout.emit(
       "data",
       Buffer.from(
-        `${JSON.stringify({ id: request.id, exitCode: 0, stdout: '{"success":true}' })}\n`,
+        `${JSON.stringify({ id: request.id, exitCode: 1, stdout: '{"success":false,"error":"canceled"}' })}\n`,
       ),
     );
+    expect(existsSync(request._cancelFile as string)).toBe(false);
+    expect(bridge.getDispatcherStatus()).toMatchObject({
+      running: true,
+      ready: true,
+      consecutiveCrashes: 0,
+      consecutiveScriptFailures: 0,
+    });
 
-    await expect(result).rejects.toMatchObject({ name: "AbortError" });
-    expect(dispatcher.process.kill).toHaveBeenCalledWith("SIGTERM");
+    // The same child serves the next request.
+    const next = bridge.runPythonWithProgress("next.py", []);
+    const nextRequest = JSON.parse(dispatcher.stdinWrites.at(-1) ?? "{}") as { id?: string };
+    dispatcher.stdout.emit(
+      "data",
+      Buffer.from(
+        `${JSON.stringify({ id: nextRequest.id, exitCode: 0, stdout: '{"success":true}' })}\n`,
+      ),
+    );
+    await expect(next).resolves.toMatchObject({ stdout: '{"success":true}' });
+    expect(spawn).toHaveBeenCalledTimes(1);
   });
 
   it("terminates only the active ENOENT fallback attempt when cancellation races startup", async () => {
@@ -179,12 +208,9 @@ describe("Python bridge cancellation", () => {
     await bridge.shutdownDocsDispatcher();
   });
 
-  it("recovers a concurrent docs request via per-request fallback when a sibling docs request aborts the shared dispatcher", async () => {
+  it("keeps the shared docs dispatcher alive when a sibling docs request aborts", async () => {
     const docsDispatcherProc = createMockProcess();
-    const fallbackRequestProc = createMockProcess();
-    vi.mocked(spawn)
-      .mockReturnValueOnce(docsDispatcherProc.process)
-      .mockReturnValueOnce(fallbackRequestProc.process);
+    vi.mocked(spawn).mockReturnValue(docsDispatcherProc.process);
 
     const bridge = await import("../../../packages/ai/src/bridge.js");
     const ready = bridge.getDocsDispatcher().init();
@@ -204,18 +230,104 @@ describe("Python bridge cancellation", () => {
       { signal: siblingAc.signal },
     );
     expect(docsDispatcherProc.stdinWrites).toHaveLength(2);
+    const [canceledRequest, siblingRequest] = docsDispatcherProc.stdinWrites.map(
+      (line) => JSON.parse(line) as { id?: string },
+    );
 
     canceledAc.abort("user canceled job A");
     await expect(canceledRun).rejects.toMatchObject({ name: "AbortError" });
-    expect(docsDispatcherProc.process.kill).toHaveBeenCalledWith("SIGTERM");
+    expect(docsDispatcherProc.process.kill).not.toHaveBeenCalled();
+    expect(bridge.getDocsDispatcher().getStatus()).toMatchObject({ running: true, ready: true });
 
-    docsDispatcherProc.emit("close", null, "SIGTERM");
-    await Promise.resolve();
-    fallbackRequestProc.stdout.emit("data", Buffer.from('{"pages":5}\n'));
-    fallbackRequestProc.emit("close", 0, null);
+    docsDispatcherProc.stdout.emit(
+      "data",
+      Buffer.from(
+        `${JSON.stringify({ id: canceledRequest?.id, exitCode: 1, stdout: '{"success":false,"error":"canceled"}' })}\n`,
+      ),
+    );
+    docsDispatcherProc.stdout.emit(
+      "data",
+      Buffer.from(
+        `${JSON.stringify({ id: siblingRequest?.id, exitCode: 0, stdout: '{"pages":5}' })}\n`,
+      ),
+    );
 
     await expect(siblingRun).resolves.toBe('{"pages":5}');
-    expect(bridge.getDocsDispatcher().getStatus().consecutiveCrashes).toBe(0);
+    expect(spawn).toHaveBeenCalledTimes(1);
+    expect(bridge.getDocsDispatcher().getStatus()).toMatchObject({
+      running: true,
+      ready: true,
+      consecutiveCrashes: 0,
+      consecutiveScriptFailures: 0,
+    });
     await bridge.shutdownDocsDispatcher();
+  });
+
+  it("discards the cancel sentinel when the child closes after a cancel", async () => {
+    const dispatcher = createMockProcess();
+    vi.mocked(spawn).mockReturnValue(dispatcher.process);
+
+    const bridge = await import("../../../packages/ai/src/bridge.js");
+    shutdownDispatcher = bridge.shutdownDispatcher;
+    const ready = bridge.initDispatcher();
+    dispatcher.stderr.emit("data", Buffer.from('{"ready":true,"gpu":false}\n'));
+    await ready;
+
+    const controller = new AbortController();
+    const result = bridge.runPythonWithProgress("test.py", [], { signal: controller.signal });
+    const request = JSON.parse(dispatcher.stdinWrites.at(-1) ?? "{}") as { _cancelFile?: string };
+    const cancelFile = request._cancelFile as string;
+
+    controller.abort("job canceled");
+    await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(existsSync(cancelFile)).toBe(true);
+
+    dispatcher.emit("close", 0, null);
+    expect(existsSync(cancelFile)).toBe(false);
+    expect(bridge.getDispatcherStatus()).toMatchObject({
+      running: false,
+      ready: false,
+      consecutiveCrashes: 0,
+    });
+  });
+
+  it("kills the shared dispatcher when a canceled script never answers within the grace period", async () => {
+    vi.useFakeTimers();
+    try {
+      const dispatcher = createMockProcess();
+      vi.mocked(spawn).mockReturnValue(dispatcher.process);
+
+      const bridge = await import("../../../packages/ai/src/bridge.js");
+      shutdownDispatcher = bridge.shutdownDispatcher;
+      const ready = bridge.initDispatcher();
+      dispatcher.stderr.emit("data", Buffer.from('{"ready":true,"gpu":false}\n'));
+      await vi.advanceTimersByTimeAsync(60);
+      await ready;
+
+      const controller = new AbortController();
+      const result = bridge.runPythonWithProgress("test.py", [], { signal: controller.signal });
+      const request = JSON.parse(dispatcher.stdinWrites.at(-1) ?? "{}") as {
+        _cancelFile?: string;
+      };
+      const cancelFile = request._cancelFile as string;
+
+      controller.abort("job canceled");
+      await expect(result).rejects.toMatchObject({ name: "AbortError" });
+      expect(dispatcher.process.kill).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(dispatcher.process.kill).toHaveBeenCalledWith("SIGTERM");
+      expect(existsSync(cancelFile)).toBe(false);
+      expect(bridge.getDispatcherStatus()).toMatchObject({
+        running: false,
+        ready: false,
+        consecutiveCrashes: 0,
+      });
+
+      dispatcher.emit("close", null, "SIGTERM");
+      expect(bridge.getDispatcherStatus().consecutiveCrashes).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

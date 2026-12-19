@@ -6362,6 +6362,11 @@ export const ar: TranslationKeys = {
       aiGpuYes: "نعم",
       aiGpuNo: "لا (CPU)",
       aiDispatcher: "الموزّع",
+      aiDevice: "جهاز التنفيذ",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "كان من المتوقع استخدام CUDA، لكن الوكيل الجانبي للذكاء الاصطناعي يعمل على CPU. تحقق من برنامج تشغيل GPU ومكتبات CUDA.",
       mediaHeading: "أدوات الوسائط",
       mediaHealthy: "سليم",
       mediaUnhealthy: "غير سليم",
@@ -6727,6 +6732,9 @@ export const ar: TranslationKeys = {
     clickToAdd: "اضغط للإضافة إلى Pipeline",
     savedLabel: "محفوظ",
     templatesLabel: "القوالب",
+    templatesGalleryHeading: "ابدأ من قالب",
+    templatesGalleryIntro: "اختر سلسلة أدوات جاهزة، أو ابدأ من الصفر وابنِ سلسلتك الخاصة.",
+    startFromScratch: "ابدأ من الصفر",
     importButton: "استيراد",
     noSavedPipelines: "لا توجد Pipeline محفوظة",
     browseTemplates: "تصفح القوالب",
@@ -7080,6 +7088,8 @@ export const ar: TranslationKeys = {
     resetFailed:
       "تعذّرت إعادة التعيين. حاول مرة أخرى، واطلب من مسؤول الخادم التحقق من السجلات إذا استمر الفشل.",
     codes: {
+      GPU_REQUIRED:
+        "مطلوب تسريع GPU (AI_REQUIRE_GPU=1)، لكن CUDA غير متاح. أصلح برنامج تشغيل GPU أو مكتبات CUDA، أو أزل AI_REQUIRE_GPU، ثم حاول مرة أخرى.",
       AUDIO_DURATION_UNKNOWN:
         "تعذّرت قراءة مدة الصوت، لذا لا يمكن حساب الحجم المستهدف. استخدم وضع معدل البت بدلًا من ذلك.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

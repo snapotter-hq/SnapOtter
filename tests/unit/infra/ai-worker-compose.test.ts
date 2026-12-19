@@ -14,8 +14,14 @@ const root = resolve(import.meta.dirname, "../../..");
 
 interface WorkerService {
   image?: string;
+  container_name?: string;
+  command?: string[];
+  entrypoint?: string[];
   environment?: string[];
   ports?: string[];
+  volumes?: string[];
+  profiles?: string[];
+  security_opt?: string[];
   healthcheck?: { test?: string[] };
 }
 
@@ -23,10 +29,15 @@ const compose = load(
   readFileSync(resolve(root, "docker/docker-compose-ai-worker.yml"), "utf8"),
 ) as { services: Record<string, WorkerService> };
 const worker = compose.services["ai-worker"];
+const ocrInstall = compose.services["ocr-install"];
 
 function env(): Map<string, string> {
+  return envFor(worker);
+}
+
+function envFor(service: WorkerService | undefined): Map<string, string> {
   const map = new Map<string, string>();
-  for (const entry of worker?.environment ?? []) {
+  for (const entry of service?.environment ?? []) {
     const eq = entry.indexOf("=");
     if (eq > 0) map.set(entry.slice(0, eq), entry.slice(eq + 1));
   }
@@ -34,10 +45,24 @@ function env(): Map<string, string> {
 }
 
 describe("docker/docker-compose-ai-worker.yml", () => {
-  it("runs only the worker, from the published image", () => {
-    expect(Object.keys(compose.services)).toEqual(["ai-worker"]);
+  it("runs the worker by default and gates the OCR installer behind a profile", () => {
+    expect(Object.keys(compose.services)).toEqual(["ai-worker", "ocr-install"]);
     expect(worker?.image).toBe("snapotter/snapotter:latest");
     expect(env().get("SNAPOTTER_ROLE")).toBe("ai-worker");
+    expect(worker?.profiles).toBeUndefined();
+    expect(ocrInstall?.profiles).toEqual(["ocr-install"]);
+  });
+
+  it("runs the API image once against the worker data volume to install Accurate OCR", () => {
+    expect(ocrInstall?.image).toBe(worker?.image);
+    expect(envFor(ocrInstall).has("SNAPOTTER_ROLE")).toBe(false);
+    expect(ocrInstall?.volumes).toEqual([
+      "SnapOtter-ai-worker-data:/data",
+      "SnapOtter-ai-worker-workspace:/tmp/workspace",
+    ]);
+    expect(ocrInstall?.ports).toBeUndefined();
+    expect(ocrInstall?.security_opt).toContain("no-new-privileges:true");
+    expect(ocrInstall?.container_name).toBe("SnapOtter-ai-worker-ocr");
   });
 
   it("refuses to start without a token instead of crash-looping", () => {

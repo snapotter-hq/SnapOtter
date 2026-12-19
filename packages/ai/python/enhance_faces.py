@@ -197,6 +197,9 @@ def enhance_with_gfpgan(img_array, only_center_face):
 
     use_gpu = torch_gpu_available()
     device = torch.device("cuda" if use_gpu else "cpu")
+    from gpu import record_execution_device
+
+    record_execution_device("cuda" if use_gpu else "cpu")
 
     with library_workdir():
         prepare_gfpgan_helper_weights(_MODELS_BASE)
@@ -237,6 +240,9 @@ def enhance_with_codeformer(img_array, fidelity_weight):
     from gpu import torch_gpu_available
 
     use_gpu = torch_gpu_available()
+    from gpu import record_execution_device
+
+    record_execution_device("cuda" if use_gpu else "cpu")
 
     # codeformer-pip downloads four weights into a cwd-relative tree at import
     # time when they are missing, and writes its result to a cwd-relative
@@ -397,7 +403,9 @@ def main():
                         enhanced = enhance_with_codeformer(img_array, fidelity_weight)
                         model_used = "codeformer"
                     except Exception as e:
-                        if _is_oom(e):
+                        from gpu import GpuRequiredError
+
+                        if isinstance(e, GpuRequiredError) or _is_oom(e):
                             raise
                         import traceback
                         detail = str(e).strip() or type(e).__name__
@@ -407,7 +415,7 @@ def main():
                         try:
                             enhanced = enhance_with_gfpgan(img_array, only_center_face)
                         except Exception as gfp_err:
-                            if _is_oom(gfp_err) or (
+                            if isinstance(gfp_err, GpuRequiredError) or _is_oom(gfp_err) or (
                                 isinstance(e, ImportError) and isinstance(gfp_err, ImportError)
                             ):
                                 raise
