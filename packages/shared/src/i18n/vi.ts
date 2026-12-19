@@ -7874,6 +7874,7 @@ export const vi: TranslationKeys = {
       back: "Quay lại SnapOtter",
     },
     menu: {
+      close: "Đóng",
       quit: "Thoát SnapOtter",
       diagnostics: "Chẩn đoán",
       about: "Giới thiệu về SnapOtter",

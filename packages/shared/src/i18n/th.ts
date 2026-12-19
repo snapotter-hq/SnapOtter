@@ -7691,6 +7691,7 @@ export const th: TranslationKeys = {
       back: "กลับไปที่ SnapOtter",
     },
     menu: {
+      close: "ปิด",
       quit: "ออกจาก SnapOtter",
       diagnostics: "ข้อมูลวินิจฉัย",
       about: "เกี่ยวกับ SnapOtter",

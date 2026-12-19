@@ -7930,6 +7930,7 @@ export const tr: TranslationKeys = {
       back: "SnapOtter'a dön",
     },
     menu: {
+      close: "Kapat",
       quit: "SnapOtter'dan çık",
       diagnostics: "Tanılama",
       about: "SnapOtter Hakkında",

@@ -7412,6 +7412,7 @@ export const zhTW: TranslationKeys = {
       back: "返回 SnapOtter",
     },
     menu: {
+      close: "關閉",
       quit: "結束 SnapOtter",
       diagnostics: "診斷",
       about: "關於 SnapOtter",

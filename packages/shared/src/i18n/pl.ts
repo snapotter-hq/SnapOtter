@@ -8002,6 +8002,7 @@ export const pl: TranslationKeys = {
       back: "Wróć do SnapOtter",
     },
     menu: {
+      close: "Zamknij",
       quit: "Zakończ SnapOtter",
       diagnostics: "Diagnostyka",
       about: "Informacje o SnapOtter",

@@ -8032,6 +8032,7 @@ export const de: TranslationKeys = {
       back: "Zurück zu SnapOtter",
     },
     menu: {
+      close: "Schließen",
       quit: "SnapOtter beenden",
       diagnostics: "Diagnose",
       about: "Über SnapOtter",

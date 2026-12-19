@@ -7998,6 +7998,7 @@ export const ru: TranslationKeys = {
       back: "Назад в SnapOtter",
     },
     menu: {
+      close: "Закрыть",
       quit: "Выйти из SnapOtter",
       diagnostics: "Диагностика",
       about: "О программе SnapOtter",

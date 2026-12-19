@@ -7972,6 +7972,7 @@ export const nl: TranslationKeys = {
       back: "Terug naar SnapOtter",
     },
     menu: {
+      close: "Sluiten",
       quit: "SnapOtter afsluiten",
       diagnostics: "Diagnose",
       about: "Over SnapOtter",

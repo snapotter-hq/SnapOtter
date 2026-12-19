@@ -42,6 +42,7 @@ pub enum Entry {
     SelectAll,
     Minimize,
     Zoom,
+    Close,
     Separator,
 }
 
@@ -78,7 +79,7 @@ const MACOS_APP_MENU: &[Entry] = &[
     Quit,
 ];
 const MACOS_EDIT_MENU: &[Entry] = &[Undo, Redo, Separator, Cut, Copy, Paste, SelectAll];
-const MACOS_WINDOW_MENU: &[Entry] = &[Minimize, Zoom];
+const MACOS_WINDOW_MENU: &[Entry] = &[Close, Minimize, Zoom];
 
 /// The menus, in order, for macOS or for the other two.
 pub fn layout(macos: bool) -> Vec<(Group, &'static [Entry])> {
@@ -112,6 +113,7 @@ pub fn entry_label(entry: Entry, n: &NativeStrings) -> Option<&str> {
         SelectAll => &n.select_all,
         Minimize => &n.minimize,
         Zoom => &n.zoom,
+        Close => &n.close,
         Separator => return None,
     })
 }
@@ -223,6 +225,13 @@ fn build_entry(
             &n.quit,
             true,
             Some("CmdOrCtrl+Q"),
+        )?),
+        Close => MenuItemKind::MenuItem(MenuItem::with_id(
+            app,
+            "close_window",
+            &n.close,
+            true,
+            Some("CmdOrCtrl+W"),
         )?),
         About => MenuItemKind::Predefined(PredefinedMenuItem::about(app, text, None)?),
         Hide => MenuItemKind::Predefined(PredefinedMenuItem::hide(app, text)?),
@@ -414,7 +423,8 @@ mod tests {
         for e in [Undo, Redo, Cut, Copy, Paste, SelectAll] {
             assert!(edit.contains(&e), "{e:?}");
         }
-        assert_eq!(entries(true, Group::Window), vec![Minimize, Zoom]);
+        assert_eq!(entries(true, Group::Window), vec![Close, Minimize, Zoom]);
+        assert_eq!(entry_label(Close, &NativeStrings::english()), Some("Close"));
     }
 
     #[test]

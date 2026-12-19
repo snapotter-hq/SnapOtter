@@ -41,6 +41,7 @@ pub struct NativeStrings {
     pub paste: String,
     pub select_all: String,
     pub window_menu: String,
+    pub close: String,
     pub minimize: String,
     pub zoom: String,
     pub disk_warn_title: String,
@@ -132,6 +133,7 @@ impl NativeStrings {
             paste: "Paste".into(),
             select_all: "Select All".into(),
             window_menu: "Window".into(),
+            close: "Close".into(),
             minimize: "Minimize".into(),
             zoom: "Zoom".into(),
             disk_warn_title: "Disk almost full".into(),
@@ -406,7 +408,7 @@ mod tests {
         let json = r#"{"quit":"q","diagnostics":"d","about":"a","hide":"h",
             "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
-            "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
+            "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
             "checkUpdates":"cu","autoUpdates":"au","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
@@ -416,6 +418,7 @@ mod tests {
             "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
             "busyBody":"bb","restartAnyway":"ra"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
+        assert_eq!(n.close, "cl");
         assert_eq!(
             (
                 n.hide_others.as_str(),

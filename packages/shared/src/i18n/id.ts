@@ -7920,6 +7920,7 @@ export const id: TranslationKeys = {
       back: "Kembali ke SnapOtter",
     },
     menu: {
+      close: "Tutup",
       quit: "Keluar dari SnapOtter",
       diagnostics: "Diagnostik",
       about: "Tentang SnapOtter",

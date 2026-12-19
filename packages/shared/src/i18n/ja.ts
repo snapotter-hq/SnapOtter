@@ -7867,6 +7867,7 @@ export const ja: TranslationKeys = {
       back: "SnapOtter に戻る",
     },
     menu: {
+      close: "閉じる",
       quit: "SnapOtter を終了",
       diagnostics: "診断",
       about: "SnapOtter について",

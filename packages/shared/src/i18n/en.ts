@@ -7811,6 +7811,7 @@ export const en = {
       back: "Back to SnapOtter",
     },
     menu: {
+      close: "Close",
       quit: "Quit SnapOtter",
       diagnostics: "Diagnostics",
       about: "About SnapOtter",

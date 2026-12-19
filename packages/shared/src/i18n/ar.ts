@@ -7902,6 +7902,7 @@ export const ar: TranslationKeys = {
       back: "العودة إلى SnapOtter",
     },
     menu: {
+      close: "إغلاق",
       quit: "إنهاء SnapOtter",
       diagnostics: "التشخيص",
       about: "حول SnapOtter",

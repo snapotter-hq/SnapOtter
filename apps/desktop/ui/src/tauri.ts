@@ -62,6 +62,7 @@ export interface NativeStrings {
   paste: string;
   selectAll: string;
   windowMenu: string;
+  close: string;
   minimize: string;
   zoom: string;
   diskWarnTitle: string;

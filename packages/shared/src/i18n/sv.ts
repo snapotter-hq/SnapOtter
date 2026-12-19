@@ -7921,6 +7921,7 @@ export const sv: TranslationKeys = {
       back: "Tillbaka till SnapOtter",
     },
     menu: {
+      close: "Stäng",
       quit: "Avsluta SnapOtter",
       diagnostics: "Diagnostik",
       about: "Om SnapOtter",

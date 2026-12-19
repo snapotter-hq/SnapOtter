@@ -7795,6 +7795,7 @@ export const ko: TranslationKeys = {
       back: "SnapOtter로 돌아가기",
     },
     menu: {
+      close: "닫기",
       quit: "SnapOtter 종료",
       diagnostics: "진단",
       about: "SnapOtter에 관하여",

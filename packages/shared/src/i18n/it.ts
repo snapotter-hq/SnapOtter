@@ -7968,6 +7968,7 @@ export const it: TranslationKeys = {
       back: "Torna a SnapOtter",
     },
     menu: {
+      close: "Chiudi",
       quit: "Esci da SnapOtter",
       diagnostics: "Diagnostica",
       about: "Informazioni su SnapOtter",

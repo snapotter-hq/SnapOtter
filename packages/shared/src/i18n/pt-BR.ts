@@ -7965,6 +7965,7 @@ export const ptBR: TranslationKeys = {
       back: "Voltar ao SnapOtter",
     },
     menu: {
+      close: "Fechar",
       quit: "Sair do SnapOtter",
       diagnostics: "Diagnóstico",
       about: "Sobre o SnapOtter",

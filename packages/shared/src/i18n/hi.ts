@@ -7580,6 +7580,7 @@ export const hi: TranslationKeys = {
       back: "SnapOtter पर वापस जाएँ",
     },
     menu: {
+      close: "बंद करें",
       quit: "SnapOtter बंद करें",
       diagnostics: "डायग्नोस्टिक्स",
       about: "SnapOtter के बारे में",

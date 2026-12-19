@@ -7405,6 +7405,7 @@ export const zhCN: TranslationKeys = {
       back: "返回 SnapOtter",
     },
     menu: {
+      close: "关闭",
       quit: "退出 SnapOtter",
       diagnostics: "诊断",
       about: "关于 SnapOtter",
