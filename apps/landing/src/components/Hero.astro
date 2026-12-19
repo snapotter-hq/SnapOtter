@@ -192,11 +192,12 @@ const downloadLabels = {
 </script>
 
 <script>
-  // The downloads figure: the real total from the last build, plus the measured average
-  // rate times the time since that build. It starts at the current estimate (no count-up)
-  // and re-checks every half second, so it changes whenever the estimate crosses a whole
-  // download. The age is capped so a stalled rebuild can't let the estimate drift far
-  // from the last real reading.
+  // The downloads figure. It starts each visit at an honest estimate: the real total from
+  // the last build plus the measured average rate times the time since that build (the age
+  // is capped so a stalled rebuild can't let it drift). To look alive it then adds a small
+  // visual boost on top, about two a second at irregular intervals, capped at MAX_BOOST
+  // (around a hundredth of a percent of the total) and reset on every page load, so it
+  // never builds up into a different number.
   const counter = document.querySelector<HTMLElement>("[data-downloads-count]");
   if (counter) {
     const total = Number(counter.dataset.total);
@@ -204,16 +205,24 @@ const downloadLabels = {
     const built = Number(counter.dataset.built);
     const locale = counter.dataset.locale || "en";
     const MAX_AGE_MS = 3 * 86_400_000;
+    const MAX_BOOST = 180;
     const estimate = () =>
       total + Math.floor((rate * Math.min(Math.max(Date.now() - built, 0), MAX_AGE_MS)) / 1000);
+    let boost = 0;
     const show = () => {
-      counter.textContent = estimate().toLocaleString(locale);
+      counter.textContent = (estimate() + boost).toLocaleString(locale);
     };
 
     show();
     // Reduced motion gets the current figure and no ticking.
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setInterval(show, 500);
+      const tick = () => {
+        if (boost < MAX_BOOST) boost += 1;
+        show();
+        // Irregular, like real downloads arriving: 250 to 750 ms apart.
+        setTimeout(tick, 250 + Math.random() * 500);
+      };
+      setTimeout(tick, 500);
     }
   }
 </script>

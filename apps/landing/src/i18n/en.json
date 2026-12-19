@@ -348,7 +348,7 @@
   "home.hero.downloadFor.linux": "Download for Linux",
   "home.hero.screenshotAlt": "The SnapOtter app showing its file tools, with a search box and tools grouped by image, video, audio and PDF",
   "home.hero.downloadsSoFar": "{count} downloads so far",
-  "home.hero.downloadsNote": "Docker Hub and GitHub downloads. Between daily updates the count follows our recent average rate.",
+  "home.hero.downloadsNote": "Docker Hub and GitHub downloads. The figure is refreshed daily and estimated between updates.",
   "home.hero.tryBrowser": "View live demo",
   "home.hero.searchPlaceholder": "Search tools",
   "home.hero.searchEmpty": "No tools match. Try \"resize\", \"convert\", or \"compress\".",

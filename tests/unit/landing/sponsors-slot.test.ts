@@ -26,10 +26,9 @@ const en = catalog("en");
 const locales = SUPPORTED_LOCALES.map((l) => l.code);
 
 describe("landing sponsors slot (#1075)", () => {
-  it("mounts SponsorLogos inside OpenSource.astro", () => {
+  it("leaves SponsorLogos off the home page (the slot is paused)", () => {
     const openSource = readFileSync(path.join(LANDING, "components/OpenSource.astro"), "utf-8");
-    expect(openSource).toContain("import SponsorLogos from");
-    expect(openSource).toContain("<SponsorLogos");
+    expect(openSource).not.toContain("<SponsorLogos");
   });
 
   it("reads the shared sponsors catalog, splits tiers, and preserves heading order and AA palette rules", () => {

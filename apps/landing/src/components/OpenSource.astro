@@ -3,7 +3,6 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
 import SectionHeading from "./SectionHeading.astro";
-import SponsorLogos from "./SponsorLogos.astro";
 
 interface Props {
   locale?: string;
@@ -47,5 +46,4 @@ const { locale = "en" } = Astro.props;
     </a>
   </div>
 
-  <SponsorLogos locale={locale} />
 </section>
