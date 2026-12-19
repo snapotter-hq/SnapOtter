@@ -94,7 +94,8 @@ for bin in vfkit gvproxy; do
   case $(codesign -d --entitlements - "$f" 2> /dev/null) in *com.apple.security.virtualization*) ;; *) echo "$bin lacks the virtualization entitlement" >&2; exit 1 ;; esac
   case $(codesign -dv "$f" 2>&1) in *flags=*runtime*) ;; *) echo "$bin lacks the hardened runtime" >&2; exit 1 ;; esac
 done
-SIG=$(codesign -dv "$APP" 2>&1)
+# -dvv, not -dv: the Authority and Timestamp lines only print at the second v.
+SIG=$(codesign -dvv "$APP" 2>&1)
 case $SIG in *flags=*runtime*) ;; *) echo "the app lacks the hardened runtime" >&2; exit 1 ;; esac
 if [ "$IDENTITY" != - ]; then
   case $SIG in *"Authority=Developer ID Application"*) ;; *) echo "the app isn't signed with a Developer ID Application certificate" >&2; exit 1 ;; esac

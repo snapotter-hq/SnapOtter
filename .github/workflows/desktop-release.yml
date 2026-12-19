@@ -230,7 +230,15 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          foreach ($f in "apps\desktop\src-tauri\target\release\snapotter-desktop.exe", "$env:RUNNER_TEMP\out\SnapOtter-Setup-$env:VERSION.exe") {
+          # The exe left in target\release is not the one users get: Tauri signs
+          # it, packs it into the installer, and what stays on disk has no
+          # signature. So check the installer, then the exe packed inside it.
+          $installer = "$env:RUNNER_TEMP\out\SnapOtter-Setup-$env:VERSION.exe"
+          $unpacked = Join-Path $env:RUNNER_TEMP "installer-contents"
+          Remove-Item -Recurse -Force $unpacked -ErrorAction SilentlyContinue
+          7z x -y -bso0 "-o$unpacked" $installer snapotter-desktop.exe
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::could not unpack the installer"; exit 1 }
+          foreach ($f in $installer, (Join-Path $unpacked "snapotter-desktop.exe")) {
             & $env:SIGNTOOL_EXE verify /pa /v $f
             if ($LASTEXITCODE -ne 0) { Write-Output "::error::$f is not validly signed"; exit 1 }
           }
