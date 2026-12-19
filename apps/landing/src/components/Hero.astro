@@ -193,9 +193,10 @@ const downloadLabels = {
 
 <script>
   // The downloads figure: the real total from the last build, plus the measured average
-  // rate times the time since that build. It counts up from 0 once when it scrolls into
-  // view, then keeps ticking. The age is capped so a stalled rebuild can't let the
-  // estimate drift far from the last real reading.
+  // rate times the time since that build. It starts at the current estimate (no count-up)
+  // and re-checks every half second, so it changes whenever the estimate crosses a whole
+  // download. The age is capped so a stalled rebuild can't let the estimate drift far
+  // from the last real reading.
   const counter = document.querySelector<HTMLElement>("[data-downloads-count]");
   if (counter) {
     const total = Number(counter.dataset.total);
@@ -205,37 +206,14 @@ const downloadLabels = {
     const MAX_AGE_MS = 3 * 86_400_000;
     const estimate = () =>
       total + Math.floor((rate * Math.min(Math.max(Date.now() - built, 0), MAX_AGE_MS)) / 1000);
-    const show = (n: number) => {
-      counter.textContent = n.toLocaleString(locale);
+    const show = () => {
+      counter.textContent = estimate().toLocaleString(locale);
     };
 
-    const tick = () => {
-      show(estimate());
-      setInterval(() => show(estimate()), 1000);
-    };
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // No motion: show the current estimate once.
-      show(estimate());
-    } else {
-      const DURATION = 1800;
-      const run = () => {
-        const start = performance.now();
-        const step = (now: number) => {
-          const progress = Math.min((now - start) / DURATION, 1);
-          const eased = 1 - (1 - progress) ** 4;
-          show(Math.round(estimate() * eased));
-          if (progress < 1) requestAnimationFrame(step);
-          else tick();
-        };
-        requestAnimationFrame(step);
-      };
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        run();
-      });
-      observer.observe(counter);
+    show();
+    // Reduced motion gets the current figure and no ticking.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInterval(show, 500);
     }
   }
 </script>

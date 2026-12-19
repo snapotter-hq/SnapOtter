@@ -36,7 +36,7 @@ const rows = TESTIMONIAL_ROWS.map((items, i) => ({
             {[false, true].map((isClone) =>
               row.items.map((item) => (
                 <li class="marquee-item" aria-hidden={isClone ? "true" : undefined}>
-                  <figure class="flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(26,24,20,0.04)]">
+                  <figure class="flex h-full w-full flex-col gap-3 rounded-2xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(26,24,20,0.04)]">
                     <div class="flex gap-0.5 text-primary" aria-hidden="true">
                       {Array.from({ length: 5 }).map(() => (
                         <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
