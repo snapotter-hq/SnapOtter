@@ -2,8 +2,6 @@
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { TESTIMONIAL_ROWS } from "@/data/testimonials";
-import { t } from "@/i18n";
-import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
   locale?: string;
@@ -21,19 +19,13 @@ const rows = TESTIMONIAL_ROWS.map((items, i) => ({
 }));
 ---
 
-<section class="overflow-hidden bg-primary-subtle px-6 py-20 md:py-28" id="testimonials">
-  <SectionHeading
-    title={t(locale, "home.testimonials.title")}
-    subtitle={t(locale, "home.testimonials.subtitle")}
-  />
-
-  <!--
+<!--
     The strip is pinned to LTR in every locale. Quotes are user-submitted and
     never translated, so they are always Latin script; under dir="rtl" the flex
     track laid out from the right and drifted itself off-screen, and handles like
     "@amn-96" bidi-reordered into "amn-96@". The heading above stays RTL.
   -->
-  <div class="reveal marquee -mx-6 mt-4 flex flex-col gap-5" dir="ltr">
+  <div class="reveal marquee -mx-6 flex flex-col gap-5" dir="ltr" id="testimonials">
     {
       rows.map((row) => (
         <div class="marquee-viewport">
@@ -85,4 +77,3 @@ const rows = TESTIMONIAL_ROWS.map((items, i) => ({
       ))
     }
   </div>
-</section>

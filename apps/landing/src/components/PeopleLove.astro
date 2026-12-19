@@ -3,6 +3,7 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
 import SectionHeading from "./SectionHeading.astro";
+import Testimonials from "./Testimonials.astro";
 import TrustSignals from "./TrustSignals.astro";
 
 interface Props {
@@ -11,9 +12,12 @@ interface Props {
 const { locale = "en" } = Astro.props;
 ---
 
-<!-- Numbers only, no company names or logos: those stay off the page until each
-     organization has said yes (see the "Used by" outreach). -->
-<section class="px-6 py-16 md:py-24" id="people">
+<!-- Numbers and user quotes only, no company names or logos: those stay off the page
+     until each organization has said yes (see the "Used by" outreach). -->
+<section class="overflow-hidden px-6 py-16 md:py-24" id="people">
   <SectionHeading title={t(locale, "home.people.title")} subtitle={t(locale, "home.people.subtitle")} />
   <TrustSignals locale={locale} />
+  <div class="mt-16">
+    <Testimonials locale={locale} />
+  </div>
 </section>

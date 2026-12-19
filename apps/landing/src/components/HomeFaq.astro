@@ -12,7 +12,7 @@ interface Props {
 }
 const { locale = "en" } = Astro.props;
 
-const questions = ["q2", "q6", "q9"].map((k) => ({
+const questions = ["q2", "q3", "q6"].map((k) => ({
   q: t(locale, `faq.${k}.q`),
   a: t(locale, `faq.${k}.a`),
 }));

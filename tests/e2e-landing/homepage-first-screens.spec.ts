@@ -24,7 +24,8 @@ test.describe("homepage first screens", () => {
     const faq = page.locator("#quick-answers");
     await expect(faq.getByText("Is SnapOtter really free?")).toBeVisible();
     await expect(faq.getByText("Does SnapOtter collect any analytics?")).toBeVisible();
-    await expect(faq.getByText("What hardware does it need?")).toBeVisible();
+    await expect(faq.getByText("Do I need an internet connection?")).toBeVisible();
+    await expect(faq.getByText("What hardware does it need?")).toHaveCount(0);
     await expect(faq).toContainText("PostHog");
     await expect(faq).toContainText("Sentry");
     await expect(faq).not.toContainText(/no tracking/i);
@@ -45,14 +46,13 @@ test.describe("homepage first screens", () => {
   });
 });
 
-test("localized homepages carry the new strings, not English fallbacks", async ({ page }) => {
+test("localized homepages carry translated FAQ questions, not English fallbacks", async ({
+  page,
+}) => {
   await page.goto("/de/");
-  await expect(page.getByTestId("hero-login-hint")).toContainText("melde dich mit");
-  await expect(page.getByTestId("hero-login-hint").locator("code").first()).toHaveText(
-    "http://localhost:1349",
+  await expect(page.locator("#quick-answers")).toContainText(
+    "Brauche ich eine Internetverbindung?",
   );
-  await expect(page.getByText(/Kostenlos und Open Source unter AGPLv3/)).toBeVisible();
-  await expect(page.locator("#quick-answers")).toContainText("Welche Hardware wird benötigt?");
 });
 
 test.describe("mobile menu", () => {

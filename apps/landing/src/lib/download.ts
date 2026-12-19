@@ -31,3 +31,6 @@ export function detectOs(userAgent: string, uaData?: UaData, maxTouchPoints = 0)
 
 /** Placeholder target until the installers are published on dl.snapotter.com. */
 export const DOWNLOAD_URL = "https://github.com/snapotter-hq/SnapOtter/releases/latest";
+
+/** The Docker install guide, for the Server card. */
+export const SERVER_GUIDE_URL = "https://docs.snapotter.com/guide/getting-started.html";

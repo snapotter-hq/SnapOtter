@@ -37,50 +37,39 @@ test.describe("landing CTA events", () => {
     await stubPostHog(page);
   });
 
-  test("hero Docker copy, live demo and a category card each send one event", async ({ page }) => {
+  test("hero Download, live demo and a platform card each send one event", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    await page.locator("#hero-docker-copy").click();
+    await page.locator("#hero-download").click();
     await page.locator('a[data-cta="live-demo"][data-cta-location="hero"]').click();
-    await page.locator('a[data-cta="category-card"][data-cta-detail="pdf"]').click();
+    await page
+      .locator('a[data-cta="download"][data-cta-location="platforms"][data-cta-detail="linux"]')
+      .click();
 
-    await expect
-      .poll(() => captures(page))
-      .toEqual([
-        ["landing_cta_clicked", { cta: "docker-copy", location: "hero", locale: "en" }],
-        [
-          "landing_cta_clicked",
-          {
-            cta: "live-demo",
-            location: "hero",
-            href: "https://demo.snapotter.com",
-            locale: "en",
-          },
-        ],
-        [
-          "landing_cta_clicked",
-          {
-            cta: "category-card",
-            location: "hero",
-            detail: "pdf",
-            href: "/tools/pdf/",
-            locale: "en",
-          },
-        ],
-      ]);
+    const sent = await captures(page);
+    expect(sent.map(([event, p]) => `${event}:${p.cta}@${p.location}`)).toEqual([
+      "landing_cta_clicked:download@hero",
+      "landing_cta_clicked:live-demo@hero",
+      "landing_cta_clicked:download@platforms",
+    ]);
+    // The hero button names the visitor's OS, which depends on the test browser,
+    // so only check it carries one.
+    expect(sent[0][1].detail).toMatch(/^(macos|windows|linux)$/);
+    expect(sent[1][1]).toMatchObject({ href: "https://demo.snapotter.com", locale: "en" });
+    expect(sent[2][1]).toMatchObject({ detail: "linux", locale: "en" });
   });
 
-  test("navbar Install is told apart from the pricing one", async ({ page }) => {
+  test("navbar Download is told apart from the pricing Install", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
-    await page.locator('a[data-cta="install"][data-cta-location="nav"]').click();
+    await page.locator('a[data-cta="download"][data-cta-location="nav"]').click();
     await page.locator('a[data-cta="install"][data-cta-location="pricing"]').click();
 
     const sent = await captures(page);
     expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual([
-      "install@nav",
+      "download@nav",
       "install@pricing",
     ]);
   });
@@ -91,12 +80,12 @@ test.describe("landing CTA events", () => {
 
     await page.locator('a[data-cta="install"][data-cta-location="sticky-mobile"]').click();
     await page.getByLabel("Toggle menu").click();
-    await page.locator('a[data-cta="install"][data-cta-location="nav-mobile"]').click();
+    await page.locator('a[data-cta="download"][data-cta-location="nav-mobile"]').click();
 
     const sent = await captures(page);
     expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual([
       "install@sticky-mobile",
-      "install@nav-mobile",
+      "download@nav-mobile",
     ]);
   });
 
@@ -105,11 +94,11 @@ test.describe("landing CTA events", () => {
     await page.goto("/");
 
     await page
-      .locator('a[data-cta="install"][data-cta-location="nav"]')
+      .locator('a[data-cta="download"][data-cta-location="nav"]')
       .dispatchEvent("auxclick", { button: 1 });
 
     const sent = await captures(page);
-    expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual(["install@nav"]);
+    expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual(["download@nav"]);
   });
 
   test("a click outside any CTA sends nothing", async ({ page }) => {
@@ -132,8 +121,8 @@ test("without PostHog on the page, CTA clicks don't throw", async ({ page }) => 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
 
-  await page.locator("#hero-docker-copy").click();
-  await expect(page.locator("#hero-docker-copy")).toHaveClass(/copied/);
+  // The nav Download link is an in-page anchor, so the click can't leave the page.
+  await page.locator('a[data-cta="download"][data-cta-location="nav"]').click();
 
   expect(errors).toEqual([]);
 });
