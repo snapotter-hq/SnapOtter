@@ -330,6 +330,8 @@ pub struct Supervisor {
     disk_check_every: Duration,
     random: Box<dyn FnMut() -> u16 + Send>,
     state: ShellState,
+    /// When `state` entered its current phase.
+    phase_since: Instant,
     manifest: Option<Manifest>,
     handle: Option<Box<dyn RuntimeHandle>>,
     ports: Option<Ports>,
@@ -360,6 +362,7 @@ impl Supervisor {
             disk_check_every: p.disk_check_every,
             random: p.random,
             state: ShellState::Checking,
+            phase_since: Instant::now(),
             manifest: None,
             handle: None,
             ports: None,
@@ -405,7 +408,19 @@ impl Supervisor {
         }
     }
 
+    /// Logs each change of phase with how long the one just left lasted,
+    /// so a user's shell log shows where a first run spent its time.
+    /// Progress updates within a phase go straight to `emit` and log nothing.
     fn set(&mut self, s: ShellState) {
+        let (from, to) = (self.state.phase(), s.phase());
+        if from != to {
+            let took = self.phase_since.elapsed();
+            self.phase_since = Instant::now();
+            self.log(&format!(
+                "phase {from} took {} ms, now {to}",
+                took.as_millis()
+            ));
+        }
         (self.hooks.emit)(&s);
         self.state = s;
     }
@@ -695,6 +710,13 @@ impl Supervisor {
             let start_bytes = fs::metadata(part_path(&dir, a))
                 .map(|m| m.len())
                 .unwrap_or(0);
+            // Through `set`, unlike the progress updates, so the download is a
+            // phase of its own in the log rather than part of "checking".
+            self.set(ShellState::Downloading {
+                done: before + start_bytes,
+                total,
+                bytes_per_sec: 0,
+            });
             let started = Instant::now();
             let mut last: Option<Instant> = None;
             let emit = &self.hooks.emit;
@@ -1121,6 +1143,8 @@ mod tests {
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
+        /// Every line the supervisor sent to the shell log.
+        shell_log: Arc<Mutex<Vec<String>>>,
         dir: tempfile::TempDir,
     }
 
@@ -1168,6 +1192,8 @@ mod tests {
         let busy_once_left = Arc::new(AtomicBool::new(false));
         let window_focus = Arc::new(Mutex::new(None));
         let wf = window_focus.clone();
+        let shell_log = Arc::new(Mutex::new(Vec::new()));
+        let sl = shell_log.clone();
         let (act_after, ch, lf, lf2, bol) = (
             activity_after.clone(),
             checks.clone(),
@@ -1198,6 +1224,7 @@ mod tests {
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
+            shell_log,
             dir,
         };
         let mut n = 0u16;
@@ -1219,7 +1246,7 @@ mod tests {
                 open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
                 disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
                 probe: Box::new(move |_| ready.load(Ordering::SeqCst)),
-                log: Box::new(|_| {}),
+                log: Box::new(move |l| sl.lock().unwrap().push(l.to_string())),
                 activity: Box::new(move |_, _| {
                     *ch.lock().unwrap() += 1;
                     if bol.load(Ordering::SeqCst) && *lf2.lock().unwrap() > 0 {
@@ -1445,6 +1472,37 @@ mod tests {
         for p in ["downloading", "verifying", "unpacking", "starting"] {
             assert!(phases.iter().any(|x| x == p), "{p} missing from {phases:?}");
         }
+        // One timed line per phase change, in order, so a user's log shows
+        // where the first run spent its time.
+        let timed: Vec<(String, String)> = r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|l| {
+                let rest = l.strip_prefix("phase ")?;
+                let (from, rest) = rest.split_once(" took ")?;
+                let (ms, to) = rest.split_once(" ms, now ")?;
+                ms.parse::<u128>().ok()?;
+                Some((from.to_string(), to.to_string()))
+            })
+            .collect();
+        let tail: Vec<(&str, &str)> = timed
+            .iter()
+            .map(|(f, t)| (f.as_str(), t.as_str()))
+            .skip_while(|(_, t)| *t != "downloading")
+            .collect();
+        assert_eq!(
+            tail,
+            [
+                ("checking", "downloading"),
+                ("downloading", "verifying"),
+                ("verifying", "unpacking"),
+                ("unpacking", "starting"),
+                ("starting", "ready"),
+            ],
+            "{timed:?}"
+        );
         let (port, session) = r.opened.lock().unwrap()[0].clone();
         assert_eq!(port, 1349);
         assert_eq!(
