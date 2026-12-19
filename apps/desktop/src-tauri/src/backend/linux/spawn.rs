@@ -24,9 +24,9 @@ const CHILD_PID_TIMEOUT: Duration = Duration::from_secs(20);
 /// killed too (--die-with-parent then takes the init down).
 const KILL_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(50);
-/// launch.env is written whole into a pipe before bwrap starts, so it must
-/// fit the pipe's buffer (64 KiB by default, less under a tight
-/// pipe-user-pages-soft) or the write blocks forever. A real one is a few KiB.
+/// launch.env travels over a pipe from a writer thread started after bwrap,
+/// so a small pipe under a tight pipe-user-pages-soft can't deadlock the
+/// start. The cap bounds that thread's allocation and the pipe volume.
 const MAX_ENV_BYTES: usize = 32 * 1024;
 
 fn os_err(code: &'static str, e: io::Error) -> BackendError {
@@ -167,11 +167,10 @@ pub fn spawn(
     }
     let (status_r, status_w) = cloexec_pipe().map_err(start_err)?;
     let (env_r, env_w) = cloexec_pipe().map_err(start_err)?;
-    // At most MAX_ENV_BYTES, so this can't block before bwrap reads it.
-    // Dropping the File closes the write end.
-    File::from(env_w)
-        .write_all(env_sh.as_bytes())
-        .map_err(start_err)?;
+    // The launch env is written by a thread after bwrap starts. A pipe can
+    // be as small as 8 KiB under a tight pipe-user-pages-soft, so a blocking
+    // write before spawn would deadlock whenever env_sh exceeded that (and
+    // forever if bwrap exited before reading it).
     // The low originals must close now: a status write end left open here
     // means the reader never sees EOF when bwrap dies before reporting.
     let status_w = {
@@ -217,6 +216,12 @@ pub fn spawn(
     // env read never ends.
     drop(status_w);
     drop(env_r);
+    let env_bytes = env_sh.as_bytes().to_vec();
+    let _env_writer = std::thread::spawn(move || {
+        // BrokenPipe means bwrap exited before reading the env; the status
+        // reader and the wait below already report that failure.
+        let _ = File::from(env_w).write_all(&env_bytes);
+    });
 
     let exit_code = Arc::new(Mutex::new(None));
     let (pid_tx, pid_rx) = mpsc::channel();
