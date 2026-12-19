@@ -48,6 +48,7 @@ else
 fi
 check "extract exits 0" 0 "$?"
 check "extract reports its size" 1 "$(grep -c '^extract: installed_kb=' "$WORK/extract.log")"
+check "extract says how it bounded the cache" 1 "$(grep -c '^extract: reclaim=\(cgroup\|drop_caches\)$' "$WORK/extract.log")"
 check "marker written" yes "$(docker exec "$C" sh -c "[ -f /runtimes/$RV.complete ] && echo yes")"
 check "GPU library mount point created" yes "$(docker exec "$C" sh -c "[ -d /runtimes/$RV/usr/lib/wsl ] && echo yes")"
 docker exec -i "$C" /opt/launcher/extract.sh "$RV" </dev/null >/dev/null 2>&1

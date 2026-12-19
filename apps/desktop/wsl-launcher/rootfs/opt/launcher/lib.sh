@@ -107,10 +107,66 @@ cache_kb() {
 }
 
 # drop_page_cache: flush dirty pages, then drop the clean ones (and with mode
-# 3 the dentries and inodes too).
+# 3 the dentries and inodes too). The idle reclaim below uses it; the runtime
+# is quiet by then, so the VM-wide sync has little to wait for.
 drop_page_cache() {
   sync
   echo "${RECLAIM_MODE:-3}" >/proc/sys/vm/drop_caches 2>/dev/null
+}
+
+# Extract-time reclaim. Every distro shares one WSL kernel, so sync and
+# drop_caches act on the whole VM: a sync waits on the dirty pages of the
+# user's own distros and Docker Desktop too, and drop_caches evicts their
+# cache. An extract therefore runs in a memory cgroup of its own where it can
+# (extract_cgroup_enter): past memory.high the kernel reclaims that cgroup's
+# pages, the tree tar is writing, and nobody else's, and slows tar to the
+# disk's pace instead of letting 7 GB of cache pile up. Without one, tar's
+# checkpoints run drop-cache.sh, which drops only clean pages (mode 1, no
+# sync): the kernel's dirty limits and flusher already bound the dirty ones,
+# and skipping the sync is what keeps each drop from stalling the VM.
+
+# Overridable so tests/unit.sh can point them at files.
+EXTRACT_CGROUP=${EXTRACT_CGROUP:-/sys/fs/cgroup/snapotter-extract}
+DROP_CACHES=${DROP_CACHES:-/proc/sys/vm/drop_caches}
+# memory.high for the extract (bytes). Enough for tar and a few hundred MB of
+# dirty data in flight, a small share of any WSL memory cap.
+EXTRACT_MEMORY_HIGH=1073741824
+
+# extract_cgroup_enter: move this shell, and so everything it starts next,
+# into EXTRACT_CGROUP under EXTRACT_MEMORY_HIGH. Fails, leaving the shell
+# where it was, when there's no cgroup2 memory controller to use.
+extract_cgroup_enter() {
+  mkdir -p "$EXTRACT_CGROUP" 2>/dev/null || return 1
+  # No memory.high means the parent doesn't hand the memory controller down.
+  if [ ! -f "$EXTRACT_CGROUP/memory.high" ]; then
+    rmdir "$EXTRACT_CGROUP" 2>/dev/null
+    return 1
+  fi
+  printf '%s\n' "$EXTRACT_MEMORY_HIGH" >"$EXTRACT_CGROUP/memory.high" 2>/dev/null || return 1
+  printf '%s\n' "$$" >"$EXTRACT_CGROUP/cgroup.procs" 2>/dev/null
+}
+
+# drop_clean_cache: drop clean page cache only, without a sync.
+drop_clean_cache() {
+  echo 1 >"$DROP_CACHES" 2>/dev/null
+}
+
+# extract_reclaim_end IN_CGROUP: once the new tree is synced, hand back the
+# cache it left (nothing reads it until the runtime boots). In the cgroup
+# that is a memory.reclaim of only the extract's pages; otherwise one clean
+# drop for the whole VM. memory.reclaim on the distro as a whole swaps the
+# runtime out (why the idle reclaim uses drop_caches), but this cgroup holds
+# nothing but the extract.
+extract_reclaim_end() {
+  if [ "$1" = yes ] && [ -f "$EXTRACT_CGROUP/memory.reclaim" ]; then
+    _current=$(cat "$EXTRACT_CGROUP/memory.current" 2>/dev/null) || _current=0
+    case "$_current" in '' | *[!0-9]*) _current=0 ;; esac
+    # The kernel answers EAGAIN when it frees less than asked, which is
+    # expected for whatever is still in use.
+    [ "$_current" -eq 0 ] || printf '%s\n' "$_current" >"$EXTRACT_CGROUP/memory.reclaim" 2>/dev/null || true
+    return 0
+  fi
+  drop_clean_cache
 }
 
 # busy_ticks: CPU ticks every process of this distro has spent, children that

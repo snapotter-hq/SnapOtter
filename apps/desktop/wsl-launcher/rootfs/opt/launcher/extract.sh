@@ -20,12 +20,21 @@ PART="$RUNTIMES/.partial-$VER"
 trap 'rm -rf "$PART"' EXIT
 rm -rf "$PART"
 mkdir -p "$PART"
-# Every half GB of input, flush and drop the page cache: unpacking 7 GB
-# would otherwise leave the VM holding all of it (a 16 GB laptop with a 12 GB
-# WSL cap ends up with most of the cap as cache). tar counts records of
-# 10240 bytes (20 blocks), so 51200 of them are 500 MB.
-tar -x -p --numeric-owner --xattrs --xattrs-include='*' -f - -C "$PART" \
-  --checkpoint=51200 --checkpoint-action='exec=/opt/launcher/drop-cache.sh' || die 74 "tar failed"
+# Unpacking 7 GB would otherwise leave the VM holding all of it as cache (a
+# 16 GB laptop with a 12 GB WSL cap ends up with most of the cap as cache).
+# lib.sh's extract-time reclaim explains the two ways it's bounded. Without a
+# cgroup, tar drops the clean cache every half GB of input: it counts
+# records of 10240 bytes (20 blocks), so 51200 of them are 500 MB.
+if extract_cgroup_enter; then
+  IN_CGROUP=yes
+  echo "extract: reclaim=cgroup"
+  tar -x -p --numeric-owner --xattrs --xattrs-include='*' -f - -C "$PART" || die 74 "tar failed"
+else
+  IN_CGROUP=no
+  echo "extract: reclaim=drop_caches"
+  tar -x -p --numeric-owner --xattrs --xattrs-include='*' -f - -C "$PART" \
+    --checkpoint=51200 --checkpoint-action='exec=/opt/launcher/drop-cache.sh' || die 74 "tar failed"
+fi
 if [ ! -d "$PART/data" ] || [ ! -f "$PART/etc/snapotter/image-env" ]; then
   die 65 "not a SnapOtter runtime"
 fi
@@ -35,9 +44,12 @@ grep -qx "$VER" "$PART/etc/snapotter/runtime-version" || die 65 "runtime-version
 mkdir -p "$PART/usr/lib/wsl"
 rm -rf "${RUNTIMES:?}/$VER"
 mv "$PART" "$RUNTIMES/$VER"
-sync
+# The tree has to be on disk before the marker says it's installed. syncfs on
+# the runtimes filesystem (this distro's own disk) only, not a VM-wide sync.
+# A sync without -f is the fallback where it's missing.
+sync -f "$RUNTIMES/$VER" 2>/dev/null || sync
 : >"$RUNTIMES/$VER.complete" || die 74 "cannot write the install marker"
 du -sk "$RUNTIMES/$VER" | awk '{ print "extract: installed_kb=" $1 }'
 # The last of the cache is the tree just written, which nothing reads until
-# the runtime boots.
-"$LIB/drop-cache.sh" || true
+# the runtime boots, and it's clean now: drop it once.
+extract_reclaim_end "$IN_CGROUP" || true

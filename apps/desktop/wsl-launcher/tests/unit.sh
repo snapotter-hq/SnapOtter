@@ -139,4 +139,36 @@ CACHE=1000000
 for n in 1 2 3 4 5; do tick 400 $((3000 + n * 30)); done
 check "a runtime that stays busy is never dropped on" 3 "$DROPS"
 
+# Extract-time reclaim, against files standing in for the cgroup and for
+# drop_caches.
+D=$(mktemp -d)
+EXTRACT_CGROUP=$D/cg
+DROP_CACHES=$D/drop_caches
+: >"$DROP_CACHES"
+check "no memory controller, no extract cgroup" reject "$(result extract_cgroup_enter)"
+check "and no empty cgroup left behind" absent "$([ -e "$EXTRACT_CGROUP" ] && echo present || echo absent)"
+extract_reclaim_end no
+check "without a cgroup the end drops clean pages only" 1 "$(cat "$DROP_CACHES")"
+: >"$DROP_CACHES"
+DROP_CACHES=$DROP_CACHES sh /opt/launcher/drop-cache.sh
+check "a checkpoint drops clean pages only" 1 "$(cat "$DROP_CACHES")"
+check "and never syncs the whole VM" 0 "$(grep -c '^ *sync' /opt/launcher/drop-cache.sh)"
+mkdir -p "$EXTRACT_CGROUP"
+: >"$EXTRACT_CGROUP/memory.high"
+: >"$EXTRACT_CGROUP/cgroup.procs"
+check "a memory controller takes the extract" accept "$(result extract_cgroup_enter)"
+check "under its memory.high" "$EXTRACT_MEMORY_HIGH" "$(cat "$EXTRACT_CGROUP/memory.high")"
+check "with this shell in it" "$$" "$(cat "$EXTRACT_CGROUP/cgroup.procs")"
+: >"$DROP_CACHES"
+printf '5000\n' >"$EXTRACT_CGROUP/memory.current"
+: >"$EXTRACT_CGROUP/memory.reclaim"
+extract_reclaim_end yes
+check "in the cgroup the end reclaims what it holds" 5000 "$(cat "$EXTRACT_CGROUP/memory.reclaim")"
+check "and leaves the rest of the VM's cache alone" "" "$(cat "$DROP_CACHES")"
+printf '0\n' >"$EXTRACT_CGROUP/memory.current"
+: >"$EXTRACT_CGROUP/memory.reclaim"
+extract_reclaim_end yes
+check "an empty cgroup asks for no reclaim" "" "$(cat "$EXTRACT_CGROUP/memory.reclaim")"
+rm -rf "$D"
+
 exit "$failed"
