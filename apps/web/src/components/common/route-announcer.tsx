@@ -19,7 +19,16 @@ export function RouteAnnouncer() {
         if (!h1.hasAttribute("tabindex")) {
           h1.setAttribute("tabindex", "-1");
         }
-        h1.focus({ preventScroll: true });
+        // A page that focuses an editable control on mount (the home search
+        // box) has already put the typing position where the user needs it.
+        // Stealing focus back to the heading would hide the caret 300ms after
+        // they arrived. The live region still announces the new heading below.
+        const active = document.activeElement;
+        const hasEditableFocus =
+          active instanceof HTMLElement &&
+          active !== document.body &&
+          (active.isContentEditable || active.matches("input, textarea, select"));
+        if (!hasEditableFocus) h1.focus({ preventScroll: true });
         if (announcerRef.current) {
           announcerRef.current.textContent = h1.textContent || "";
         }

@@ -21,6 +21,7 @@ import { StarterJobs } from "@/components/onboarding/starter-jobs.js";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth.js";
 import { useFuseSearch } from "@/hooks/use-fuse-search.js";
+import { useTouchDevice } from "@/hooks/use-mobile.js";
 import { usePageTitle } from "@/hooks/use-page-title.js";
 import { useRecentTools } from "@/hooks/use-recent-tools.js";
 import { useTypeToSearch } from "@/hooks/use-type-to-search.js";
@@ -279,8 +280,16 @@ function HomeSearchBar({
   const inputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
+  const isTouch = useTouchDevice();
 
   useTypeToSearch(inputRef, onChange);
+
+  useEffect(() => {
+    // Land the caret in search so it is visibly ready the moment the app
+    // opens. Skip on touch: pulling up the software keyboard before anyone has
+    // touched the screen would cover the tool grid.
+    if (!isTouch) inputRef.current?.focus({ preventScroll: true });
+  }, [isTouch]);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
