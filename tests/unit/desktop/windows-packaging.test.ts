@@ -32,4 +32,13 @@ describe("Windows NSIS packaging", () => {
     expect(post.slice(0, next)).toMatch(/^\s*RMDir\s+"\$LOCALAPPDATA\\SnapOtter"\s*$/mu);
     expect(post.slice(0, next)).not.toContain("RMDir /r");
   });
+
+  it("skips signing cleanly on a local build but never on a release build", () => {
+    const sign = read("scripts/windows-sign.ps1");
+    expect(sign).toContain("SNAPOTTER_RELEASE_BUILD");
+    expect(sign).toContain("skipped unsigned build");
+    expect(sign).toMatch(
+      /if \(\[Environment\]::GetEnvironmentVariable\("SNAPOTTER_RELEASE_BUILD"\) -eq "1"\)/u,
+    );
+  });
 });
