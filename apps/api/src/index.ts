@@ -8,7 +8,6 @@ import {
   enableLazyAiDispatcher,
   enableLazyDocsDispatcher,
   getDispatcherStatus,
-  isGpuAvailable,
 } from "@snapotter/ai";
 import { configureSharpCache, configureSharpConcurrency } from "@snapotter/image-engine";
 import { APP_VERSION, gpuDisabledByEnv, type Permission, SafeError } from "@snapotter/shared";
@@ -39,6 +38,7 @@ import { closeQueues, perPoolHealth, queueCounts } from "./jobs/queues.js";
 import { syncAllScheduledPipelines } from "./jobs/scheduled-pipelines.js";
 import { enqueueSystemJob, SYSTEM_JOBS, scheduleSystemJobs } from "./jobs/system-jobs.js";
 import { closeWorkers, startWorkers } from "./jobs/worker.js";
+import { aiGpuHealth, publicHealthWarning } from "./lib/ai-gpu-health.js";
 import { routeAiLogsToPino } from "./lib/ai-log-sink.js";
 import { initAnalytics, shutdownAnalytics } from "./lib/analytics.js";
 import { stripBasePath } from "./lib/base-path.js";
@@ -676,9 +676,11 @@ app.get(HEALTH_PROBE_ROUTE, async (_request, reply) => {
 
   const status = dbOk ? "healthy" : "unhealthy";
   const code = dbOk ? 200 : 503;
+  const warning = publicHealthWarning();
   return reply.code(code).send({
     status,
     version: APP_VERSION,
+    ...(warning ? { warning } : {}),
   });
 });
 
@@ -742,7 +744,7 @@ app.get("/api/v1/admin/health", async (request, reply) => {
     pools,
     libraryStorage,
     lastBackup,
-    ai: { gpu: isGpuAvailable(), dispatcher: getDispatcherStatus() },
+    ai: { ...aiGpuHealth(), dispatcher: getDispatcherStatus() },
     media: mediaHealth(),
     enterprise: enterpriseLicense
       ? { active: true, org: enterpriseLicense.org, plan: enterpriseLicense.plan }

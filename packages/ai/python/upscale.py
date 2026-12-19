@@ -271,6 +271,9 @@ def main():
 
                     use_gpu = torch_gpu_available()
                     upsampler = build_upsampler(use_gpu)
+                    from gpu import record_execution_device
+
+                    record_execution_device("cuda" if use_gpu else "cpu")
                     emit_progress(20, "AI model loaded")
 
                     img_array = np.array(img.convert("RGB"))

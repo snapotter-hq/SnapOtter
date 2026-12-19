@@ -997,10 +997,6 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = self.path.split("?", 1)[0]
-        if path not in ("/v1/run", "/v1/ocr"):
-            self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
-            return
-
         raw_len = self.headers.get("Content-Length")
         content_length = 0
         if raw_len is not None:
@@ -1008,6 +1004,14 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                 content_length = int(raw_len)
             except ValueError:
                 content_length = -1
+
+        if path not in ("/v1/run", "/v1/ocr"):
+            if content_length < 0 or self.headers.get("Transfer-Encoding") is not None:
+                self.close_connection = True
+            elif content_length > 0:
+                self._drain_unread_body(content_length)
+            self._send_json(404, {"error": "not_found", "message": "Unknown endpoint"})
+            return
 
         if not self._require_auth(unread_body=max(0, content_length)):
             self._drain_unread_body(max(0, content_length))

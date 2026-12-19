@@ -250,6 +250,24 @@ describe("Dockerfile build args", () => {
     expect(baseLine).not.toContain("nvidia/cuda:12.9.");
   });
 
+  it("never asks apt to upgrade a held libcublas-12-8 from the CUDA base (#6553)", () => {
+    const production = stageBody("production");
+
+    // The 12.8 CUDA base ships libcublas-12-8 and marks it held. NVIDIA's apt
+    // repo carries a newer build, so an unconditional install asks apt to
+    // change a held package and fails the amd64 build. Keep the base's copy
+    // (the hold matches its CUDA 12.8.1 libraries) and only install when absent.
+    expect(production).not.toContain("--allow-change-held-packages");
+    const install = production.match(
+      /&& if ([^;]*\blibcublas-12-8\b[^;]*); then \\\n\s+apt-get install -y --no-install-recommends libcublas-12-8;/,
+    );
+    const condition = install?.[1]?.trim() ?? "";
+    expect(condition, "libcublas-12-8 install must require the package to be missing").toMatch(
+      /^!\s*dpkg -s libcublas-12-8\b[\s\S]*&&\s*apt-cache show libcublas-12-8\b/,
+    );
+    expect(condition, "an || fallback would bypass the missing-package guard").not.toContain("||");
+  });
+
   it("avoids secret-scanner build arg names for public PostHog browser config", () => {
     const dockerArgOrEnvNames = [...dockerfile.matchAll(/^(?:ARG|ENV)\s+([A-Za-z0-9_]+)/gm)].map(
       (match) => match[1],

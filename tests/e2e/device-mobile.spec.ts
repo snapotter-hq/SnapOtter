@@ -656,6 +656,7 @@ test.describe("@mobile Automate pipeline on a phone", () => {
     browserName,
   }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
     const addToolFab = page.getByRole("button", { name: /add tool/i });
     await expect(addToolFab).toBeVisible({ timeout: 15_000 });
 

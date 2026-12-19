@@ -1,8 +1,8 @@
 ---
 description: "Todas las variables de entorno de SnapOtter con sus valores predeterminados. Configura autenticación, almacenamiento, modelos de IA, analítica y más."
-i18n_source_hash: 824283315ed2
+i18n_source_hash: 7028f9d1be7e
 i18n_provenance: human
-i18n_output_hash: 427ec8253f50
+i18n_output_hash: dfa83b274384
 i18n_hash_version: 2
 ---
 
@@ -190,6 +190,16 @@ Define estas variables en el worker:
 | `AI_PRELOAD_BUNDLES` | (vacío) | Instala estos bundles de funciones de IA en el worker antes de que acepte solicitudes, sin base de datos ni inicio de sesión de administrador. Indica `all` o una lista de ID separados por comas de la [tabla de bundles](/es/api/ai#feature-bundles). Los bundles ya instalados se omiten. El worker omite `ocr`, porque el runtime de OCR preciso tiene su propio instalador, que este ajuste no ejecuta. |
 
 Para iniciar un worker en una máquina con GPU NVIDIA, descarga `docker/docker-compose-ai-worker.yml` de la versión que ejecutas, pon `AI_REMOTE_TOKEN` y `AI_PRELOAD_BUNDLES` en un archivo `.env` junto a él e inícialo con `docker compose -f docker-compose-ai-worker.yml up -d`. Después define `AI_REMOTE_URL` y el mismo `AI_REMOTE_TOKEN` en tu servidor SnapOtter y reinícialo. El worker responde a `GET /livez` sin token, que es lo que usa su comprobación de estado.
+
+**OCR preciso en un worker.** El `AI_PRELOAD_BUNDLES` del worker omite `ocr`, porque el paquete preciso tiene su propio instalador firmado. Instálalo una vez con la imagen de SnapOtter de la misma versión que el worker, sobre el volumen de datos del worker, con el worker detenido:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+El contenedor puntual ejecuta la aplicación normal con sus bases de datos integradas mientras trabaja el instalador, y el paquete permanece en el volumen de datos compartido. Vuelve a iniciar el worker cuando termine la instalación; `/v1/capabilities` informará de `ocrRuntime.available: true`. El runtime está ligado a la versión de SnapOtter, así que repite este paso después de actualizar el worker.
 
 El worker habla HTTP sin cifrar. Mantenlo en una red de confianza o una VPN, o pon delante un proxy inverso con TLS, y nunca publiques su puerto en Internet.
 

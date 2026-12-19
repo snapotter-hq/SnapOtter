@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的所有环境变量及其默认值。可配置认证、存储、AI 模型、分析等。"
-i18n_source_hash: 824283315ed2
+i18n_source_hash: 7028f9d1be7e
 i18n_provenance: human
-i18n_output_hash: 78bbca0d3f63
+i18n_output_hash: a0ce99d64e9b
 i18n_hash_version: 2
 ---
 
@@ -190,6 +190,16 @@ i18n_hash_version: 2
 | `AI_PRELOAD_BUNDLES` | (空) | 在工作节点开始接受请求之前安装这些 AI 功能包，无需数据库或管理员登录。设为 `all`，或从[功能包表](/zh-CN/api/ai#feature-bundles)中选取 ID，以逗号分隔。已安装的功能包会被跳过。工作节点会跳过 `ocr`，因为高精度 OCR 运行时有自己的安装程序，此设置不会运行它。 |
 
 要在带 NVIDIA GPU 的机器上启动工作节点，请从你所运行的版本中下载 `docker/docker-compose-ai-worker.yml`，在它旁边的 `.env` 文件中写入 `AI_REMOTE_TOKEN` 和 `AI_PRELOAD_BUNDLES`，然后用 `docker compose -f docker-compose-ai-worker.yml up -d` 启动。接着在 SnapOtter 服务器上设置 `AI_REMOTE_URL` 和相同的 `AI_REMOTE_TOKEN`，并重启服务器。工作节点无需令牌即可响应 `GET /livez`，其健康检查就使用这个接口。
+
+**工作节点上的高精度 OCR。** 工作节点的 `AI_PRELOAD_BUNDLES` 会跳过 `ocr`，因为高精度包有自己的签名安装程序。请在停止工作节点后，用与工作节点相同版本的 SnapOtter 镜像，针对工作节点的数据卷安装一次：
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+一次性容器在安装程序运行期间运行带内置数据库的普通应用，包会留在共享数据卷中。安装完成后重新启动工作节点；`/v1/capabilities` 随后会报告 `ocrRuntime.available: true`。该运行时与 SnapOtter 版本绑定，因此升级工作节点后请重复此步骤。
 
 工作节点使用未加密的 HTTP 通信。请把它放在可信网络或 VPN 中，或在它前面放置支持 TLS 的反向代理，切勿将其端口暴露到互联网。
 

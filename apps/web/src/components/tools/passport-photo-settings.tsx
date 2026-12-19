@@ -34,6 +34,7 @@ import {
   QueuedJobStalled,
 } from "@/lib/follow-queued-job";
 import { format } from "@/lib/format";
+import { progressUrlFromPayload } from "@/lib/job-progress-url";
 import { passportCountryName, passportDocLabel } from "@/lib/passport-i18n";
 import { failedFrameMessage } from "@/lib/progress-frames";
 import { safeRandomUUID } from "@/lib/uuid";
@@ -628,7 +629,8 @@ export function PassportPhotoSettings() {
       // the result arrives on the job's progress stream.
       if (response.status === 202) {
         followedJobId = acceptedJobId(raw) ?? clientJobId;
-        raw = await followQueuedJob(followedJobId, controller.signal, () => {});
+        const progressUrl = progressUrlFromPayload(raw);
+        raw = await followQueuedJob(followedJobId, controller.signal, () => {}, progressUrl);
         followedJobId = null;
         if (!isCurrent()) return;
       }

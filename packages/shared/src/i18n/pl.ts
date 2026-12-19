@@ -6368,6 +6368,11 @@ export const pl: TranslationKeys = {
       aiGpuYes: "Tak",
       aiGpuNo: "Nie (CPU)",
       aiDispatcher: "Dyspozytor",
+      aiDevice: "Urządzenie wykonawcze",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "Oczekiwano CUDA, ale sidecar AI działa na CPU. Sprawdź sterownik GPU i biblioteki CUDA.",
       mediaHeading: "Narzędzia multimedialne",
       mediaHealthy: "Sprawne",
       mediaUnhealthy: "Niesprawne",
@@ -6743,6 +6748,9 @@ export const pl: TranslationKeys = {
     clickToAdd: "Kliknij, aby dodać do Pipeline",
     savedLabel: "Zapisane",
     templatesLabel: "Szablony",
+    templatesGalleryHeading: "Zacznij od szablonu",
+    templatesGalleryIntro: "Wybierz gotowy łańcuch narzędzi albo zacznij od zera i zbuduj własny.",
+    startFromScratch: "Zacznij od zera",
     importButton: "Importuj",
     noSavedPipelines: "Brak zapisanych Pipeline",
     browseTemplates: "Przeglądaj szablony",
@@ -7100,6 +7108,8 @@ export const pl: TranslationKeys = {
     resetFailed:
       "Nie udało się zresetować. Spróbuj ponownie, a jeśli nadal się nie udaje, poproś administratora serwera o sprawdzenie logów.",
     codes: {
+      GPU_REQUIRED:
+        "Wymagane jest przyspieszenie GPU (AI_REQUIRE_GPU=1), ale CUDA jest niedostępna. Napraw sterownik GPU lub biblioteki CUDA albo usuń AI_REQUIRE_GPU i spróbuj ponownie.",
       AUDIO_DURATION_UNKNOWN:
         "Nie udało się odczytać długości audio, więc nie można obliczyć rozmiaru docelowego. Użyj trybu przepływności.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

@@ -21,7 +21,11 @@
  * listener costs Firefox's back/forward cache for these pages; in-app
  * navigation is pushState, so only cross-document history pays for it.
  * iOS Safari skips beforeunload, so a cross-document `navigate` event from
- * the Navigation API starts the same window there (#1479).
+ * the Navigation API starts the same window there (#1479). It does not fire
+ * `navigate` for navigations begun in Safari's own UI (the address bar), and
+ * `pagehide` only arrives after the destination commits, which a slow page can
+ * delay. Tapping that UI blurs the page first, so blur starts the same window
+ * and focus ends it if the user returns without leaving (#1710).
  *
  * A reload is only worth its cost for route and tool chunks, where the
  * alternative is a crash screen. An import started from an event handler
@@ -124,8 +128,22 @@ export function installChunkReloadHandler(
   reload: () => void = () => window.location.reload(),
 ): () => void {
   let leavingAt = Number.NEGATIVE_INFINITY;
-  const onBeforeUnload = () => {
+  let leftByBlur = false;
+  const startLeaving = () => {
+    leftByBlur = false;
     leavingAt = Date.now();
+  };
+  const onBeforeUnload = startLeaving;
+  // iOS Safari's address-bar navigation gives the page no navigation event
+  // first; focus moving to Safari's UI is the only earlier signal (#1710).
+  const onBlur = () => {
+    leftByBlur = true;
+    leavingAt = Date.now();
+  };
+  const onFocus = () => {
+    if (!leftByBlur) return;
+    leftByBlur = false;
+    leavingAt = Number.NEGATIVE_INFINITY;
   };
   // iOS Safari never fires beforeunload (#1479), but it does fire the
   // Navigation API's `navigate` before aborting the import. Only a
@@ -143,11 +161,14 @@ export function installChunkReloadHandler(
     // mailto: and other external schemes hand off to another app and the page
     // stays; Chromium still fires a cross-document navigate for them.
     if (!/^https?:/i.test(destination.url ?? "")) return;
-    leavingAt = Date.now();
+    startLeaving();
   };
   // A page restored from the back/forward cache is no longer being left.
   const onPageShow = (event: PageTransitionEvent) => {
-    if (event.persisted) leavingAt = Number.NEGATIVE_INFINITY;
+    if (event.persisted) {
+      leavingAt = Number.NEGATIVE_INFINITY;
+      leftByBlur = false;
+    }
   };
   const onPreloadError = (event: Event) => {
     // Never preventDefault'd: Vite then resolves the import with undefined
@@ -166,11 +187,15 @@ export function installChunkReloadHandler(
     reload();
   };
   window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("blur", onBlur);
+  window.addEventListener("focus", onFocus);
   window.addEventListener("pageshow", onPageShow);
   window.addEventListener("vite:preloadError", onPreloadError);
   navigation?.addEventListener("navigate", onNavigate);
   return () => {
     window.removeEventListener("beforeunload", onBeforeUnload);
+    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("focus", onFocus);
     window.removeEventListener("pageshow", onPageShow);
     window.removeEventListener("vite:preloadError", onPreloadError);
     navigation?.removeEventListener("navigate", onNavigate);

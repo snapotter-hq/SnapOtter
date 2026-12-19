@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11384,12 +11406,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: 主机兼容性。OCR 始终会报告此字段。旧版功能包仅在此主机无法运行它时报告 incompatible，否则省略此字段。当 `compatibility` 为 compatible 或 incompatible，或旧版功能包省略 `compatibility` 时，远程工作器原因仍可出现在 `compatibilityReason` 中。
+                          description: 主机兼容性。OCR 始终会报告此字段。旧版功能包仅在此主机无法运行它时报告 incompatible，否则省略此字段。当 `compatibility` 为 compatible、incompatible 或 invalid，或旧版功能包省略 `compatibility` 时，远程工作器原因仍可出现在 `compatibilityReason` 中。
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 功能包在此无法运行或无法安装的原因。主机原因包括：当其 x86-64 库需要 AVX 而此 CPU 不支持时为 `cpu-no-avx`；以及 OCR 运行时原因 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown` 和 `unsupported-host`。远程工作器门控原因包括：工作器拒绝 `AI_REMOTE_TOKEN` 时的 `remote-unauthorized`；工作器未响应且本地安装无济于事时的 `remote-unreachable`；以及工作器缺少该功能包（对于 OCR，为 OCR 运行时）且 `AI_REMOTE_FALLBACK=none` 时的 `remote-bundle-missing`。工作器 OCR 运行时原因为 `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed` 或 `remote-ocr-version-mismatch`。当 `compatibility` 为 compatible 或省略时，工作器门控原因可以出现；当 `compatibility` 为 incompatible 或 invalid 时，`remote-unauthorized` 可以取代主机原因。当 `compatibility` 为 incompatible 时会出现工作器 OCR 运行时原因。兼容的旧版功能包会省略此字段，除非有工作器原因。
+                          description: 功能包在此无法运行或无法安装的原因。主机原因包括：当其 x86-64 库需要 AVX 而此 CPU 不支持时为 `cpu-no-avx`；以及 OCR 运行时原因 `descriptor-missing`、`descriptor-invalid`、`artifact-incompatible`、`insufficient-memory`、`memory-capacity-unknown` 和 `unsupported-host`。远程工作器门控原因包括：工作器拒绝 `AI_REMOTE_TOKEN` 时的 `remote-unauthorized`；工作器未响应且本地安装无济于事时的 `remote-unreachable`；以及工作器缺少该功能包（对于 OCR，为 OCR 运行时）且 `AI_REMOTE_FALLBACK=none` 时的 `remote-bundle-missing`。工作器 OCR 运行时原因为 `not-installed`、`invalid-runtime`、`unsupported-host`、`probe-failed` 或 `remote-ocr-version-mismatch`。当 `compatibility` 为 compatible、incompatible 或 invalid，或旧版功能包省略 `compatibility` 时，工作器门控原因可以出现，并可取代主机原因。当 `compatibility` 为 incompatible 时会出现工作器 OCR 运行时原因。兼容的旧版功能包会省略此字段，除非有工作器原因。
                         selectedTarget:
                           type:
                             - string
@@ -42950,13 +42972,13 @@ x-i18n:
       provenance: machine
       outputHash: f29f56b2da66
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 1f94e83424fb
+      outputHash: 32226aa23076
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: feea18a9cd7d
+      outputHash: 8e578ad472cc
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

@@ -19,12 +19,15 @@ loaded and executed. The allowlist is validated against a strict regex that
 forbids path separators, dots (except the .py suffix added internally), and
 non-alphanumeric characters other than underscores.
 """
+import _thread
 import re
 import sys
 import json
 import gc
 import io
 import os
+import tempfile
+import threading
 import traceback
 
 import session_cache
@@ -182,8 +185,46 @@ _SESSION_CACHE_SCRIPTS = frozenset(
     {"colorize", "gif_remove_bg", "inpaint", "outpaint", "remove_bg", "restore", "upscale_video"}
 )
 
+CANCEL_POLL_INTERVAL_S = 0.05
+_CANCEL_FILE_RE = re.compile(
+    r"^snapotter-ai-cancel-[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\.flag$"
+)
 
-def _run_script_main(script_name, args):
+
+def _is_valid_cancel_file(path):
+    """Only accept the bridge's own sentinel in the process temp directory."""
+    if not isinstance(path, str) or not path:
+        return False
+    if not _CANCEL_FILE_RE.fullmatch(os.path.basename(path)):
+        return False
+    return os.path.realpath(os.path.dirname(path)) == os.path.realpath(tempfile.gettempdir())
+
+
+def _watch_cancel_file(cancel_file, stop_event, active_guard, script_active):
+    """Turn a cancel sentinel into KeyboardInterrupt on the main thread.
+
+    Dispatched scripts run one at a time in the main thread, so a background
+    watcher lets a user cancel stop the current script at its next Python
+    boundary (for example a frame or tile) without killing the shared process.
+    The lock keeps an interrupt from landing after the script finished and
+    while the request's cleanup is restoring fds.
+    """
+    while not stop_event.is_set():
+        if os.path.exists(cancel_file):
+            try:
+                os.remove(cancel_file)
+            except OSError:
+                pass
+            with active_guard:
+                if script_active[0]:
+                    _thread.interrupt_main()
+            return
+        if stop_event.wait(CANCEL_POLL_INTERVAL_S):
+            return
+
+
+def _run_script_main(script_name, args, cancel_file=None):
     """
     Import and run a script's main() function, capturing its stdout output.
 
@@ -236,6 +277,9 @@ def _run_script_main(script_name, args):
     # Redirect fd 1 to our pipe's write end
     os.dup2(write_fd, 1)
     os.close(write_fd)
+    # Keep a handle to the capture pipe so a cancel can point fd 1 back at it
+    # even when the script redirected stdout and never restored it.
+    capture_stdout_fd = os.dup(1)
 
     # ── Isolate the request stream ──
     # Scripts run in this process and may start helpers of their own. Anything
@@ -270,6 +314,15 @@ def _run_script_main(script_name, args):
     drain_thread = threading.Thread(target=_drain, daemon=True)
     drain_thread.start()
 
+    watcher_stop = threading.Event()
+    cancel_guard = threading.Lock()
+    script_active = [False]
+    watcher = None
+
+    def deactivate_script():
+        with cancel_guard:
+            script_active[0] = False
+
     exit_code = 0
     if script_name not in _SESSION_CACHE_SCRIPTS:
         # Cached sessions hold up to 40% of VRAM; another GPU tool gets the
@@ -277,6 +330,20 @@ def _run_script_main(script_name, args):
         session_cache.evict_all(f"running {script_name}")
     session_cache.request_started()
     try:
+        if isinstance(cancel_file, str) and cancel_file:
+            if os.path.exists(cancel_file):
+                try:
+                    os.remove(cancel_file)
+                except OSError:
+                    pass
+                raise KeyboardInterrupt
+            script_active[0] = True
+            watcher = threading.Thread(
+                target=_watch_cancel_file,
+                args=(cancel_file, watcher_stop, cancel_guard, script_active),
+                daemon=True,
+            )
+            watcher.start()
         sys.argv = ["script.py"] + args
 
         # Load and run the script (resolve and verify containment in script_dir)
@@ -292,10 +359,33 @@ def _run_script_main(script_name, args):
 
         # Run the compiled script in its own namespace
         exec(code, module_globals)  # noqa: S102 - trusted internal scripts only
+        deactivate_script()
 
     except SystemExit as e:
+        deactivate_script()
         exit_code = e.code if isinstance(e.code, int) else 1
+    except KeyboardInterrupt:
+        deactivate_script()
+        # Scripts like remove_bg.py redirect fd 1 to stderr and only restore it
+        # on their normal exit path. Point fd 1 back at the response pipe before
+        # writing the canceled envelope so the dispatcher does not read an empty
+        # stdout and count the cancel as a script failure.
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
+        os.dup2(capture_stdout_fd, 1)
+        sys.stdout = os.fdopen(1, "w", closefd=False)
+        # A leading newline keeps any partial script output on its own line so
+        # the failure classifier still sees the canceled envelope as the last
+        # line and does not count the cancel as a script failure.
+        sys.stdout.write(
+            "\n" + json.dumps({"success": False, "error": "canceled"}) + "\n"
+        )
+        sys.stdout.flush()
+        exit_code = 1
     except Exception as e:
+        deactivate_script()
         # Log full traceback to stderr for local diagnostics (unchanged).
         traceback.print_exc(file=sys.stderr)
         info = build_error_envelope(e)
@@ -307,6 +397,10 @@ def _run_script_main(script_name, args):
         sys.stdout.flush()
         exit_code = 1
     finally:
+        deactivate_script()
+        watcher_stop.set()
+        if watcher is not None:
+            watcher.join(timeout=1)
         session_cache.request_finished()
 
         # Flush before restoring
@@ -315,6 +409,7 @@ def _run_script_main(script_name, args):
         # Restore stdout fd (closes the pipe write end, unblocking the drain thread)
         os.dup2(real_stdout_fd, 1)
         os.close(real_stdout_fd)
+        os.close(capture_stdout_fd)
 
         # Restore sys.stdout
         sys.stdout = old_sys_stdout
@@ -494,6 +589,9 @@ def main():
         request_id = request.get("id", "unknown")
         script_name = request.get("script", "")
         args = request.get("args", [])
+        cancel_file = request.pop("_cancelFile", None)
+        if not _is_valid_cancel_file(cancel_file):
+            cancel_file = None
 
         otel_data = request.pop("_otel", None)
         otel_ctx = None
@@ -511,7 +609,12 @@ def main():
                 token = otel_context.attach(otel_ctx)
                 span = _tracer.start_span(f"sidecar.{script_name}", context=otel_ctx)
                 try:
-                    stdout_output, exit_code = _run_script_main(script_name, args)
+                    if cancel_file is not None:
+                        stdout_output, exit_code = _run_script_main(
+                            script_name, args, cancel_file
+                        )
+                    else:
+                        stdout_output, exit_code = _run_script_main(script_name, args)
                     if exit_code != 0:
                         span.set_status(StatusCode.ERROR, f"exit code {exit_code}")
                 except Exception as exc:
@@ -526,11 +629,20 @@ def main():
                     except Exception:
                         pass
             else:
-                stdout_output, exit_code = _run_script_main(script_name, args)
+                if cancel_file is not None:
+                    stdout_output, exit_code = _run_script_main(script_name, args, cancel_file)
+                else:
+                    stdout_output, exit_code = _run_script_main(script_name, args)
             response = {
                 "id": request_id,
                 "stdout": stdout_output,
                 "exitCode": exit_code,
+            }
+        except KeyboardInterrupt:
+            response = {
+                "id": request_id,
+                "stdout": json.dumps({"success": False, "error": "canceled"}),
+                "exitCode": 1,
             }
         except Exception as e:
             response = {

@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11386,12 +11408,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Hostcompatibiliteit. OCR meldt die altijd. Een legacy-bundel meldt incompatible alleen als deze host hem niet kan draaien, en laat het veld anders weg. De reden van een externe worker kan toch in `compatibilityReason` verschijnen wanneer `compatibility` compatible of incompatible is, of wanneer een legacy-bundel `compatibility` weglaat.
+                          description: Hostcompatibiliteit. OCR meldt die altijd. Een legacy-bundel meldt incompatible alleen als deze host hem niet kan draaien, en laat het veld anders weg. De reden van een externe worker kan toch in `compatibilityReason` verschijnen wanneer `compatibility` compatible, incompatible of invalid is, of wanneer een legacy-bundel `compatibility` weglaat.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Waarom de bundel hier niet kan worden uitgevoerd of geïnstalleerd. Hostredenen zijn `cpu-no-avx` wanneer de x86-64-bibliotheken AVX nodig hebben en deze CPU dat mist, en de OCR-runtimeredenen `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` en `unsupported-host`. Redenen voor de worker-gate zijn `remote-unauthorized` wanneer de worker `AI_REMOTE_TOKEN` heeft geweigerd, `remote-unreachable` wanneer de worker niet antwoordde en een lokale installatie niet zou helpen, en `remote-bundle-missing` wanneer de worker de bundel (voor OCR de OCR-runtime) mist en `AI_REMOTE_FALLBACK=none`. Worker-OCR-runtimeredenen zijn `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` of `remote-ocr-version-mismatch`. Redenen voor de worker-gate kunnen verschijnen wanneer `compatibility` compatible is of wordt weggelaten, en `remote-unauthorized` kan een hostreden vervangen wanneer `compatibility` incompatible of invalid is. Worker-OCR-runtimeredenen verschijnen wanneer `compatibility` incompatible is. Weggelaten voor compatibele legacy-bundels, tenzij een workerreden van toepassing is.
+                          description: Waarom de bundel hier niet kan worden uitgevoerd of geïnstalleerd. Hostredenen zijn `cpu-no-avx` wanneer de x86-64-bibliotheken AVX nodig hebben en deze CPU dat mist, en de OCR-runtimeredenen `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` en `unsupported-host`. Redenen voor de worker-gate zijn `remote-unauthorized` wanneer de worker `AI_REMOTE_TOKEN` heeft geweigerd, `remote-unreachable` wanneer de worker niet antwoordde en een lokale installatie niet zou helpen, en `remote-bundle-missing` wanneer de worker de bundel (voor OCR de OCR-runtime) mist en `AI_REMOTE_FALLBACK=none`. Worker-OCR-runtimeredenen zijn `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` of `remote-ocr-version-mismatch`. Redenen voor de worker-gate kunnen verschijnen wanneer `compatibility` compatible, incompatible of invalid is, of wanneer een legacy-bundel `compatibility` weglaat, en kunnen een hostreden vervangen. Worker-OCR-runtimeredenen verschijnen wanneer `compatibility` incompatible is. Weggelaten voor compatibele legacy-bundels, tenzij een workerreden van toepassing is.
                         selectedTarget:
                           type:
                             - string
@@ -42956,13 +42978,13 @@ x-i18n:
       provenance: machine
       outputHash: 3f741e22bcdb
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: cd26d949853d
+      outputHash: 78bbc2418d3b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 4f6e5d2cb892
+      outputHash: 72522a79da7a
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

@@ -1,8 +1,8 @@
 ---
 description: "Varsayılan değerleriyle tüm SnapOtter ortam değişkenleri. Kimlik doğrulamayı, depolamayı, AI modellerini, analitiği ve daha fazlasını yapılandırın."
-i18n_source_hash: 824283315ed2
+i18n_source_hash: 7028f9d1be7e
 i18n_provenance: human
-i18n_output_hash: d358a3a96201
+i18n_output_hash: 369baec108ba
 i18n_hash_version: 2
 ---
 
@@ -190,6 +190,16 @@ Bunları çalışanda ayarlayın:
 | `AI_PRELOAD_BUNDLES` | (boş) | Bu yapay zekâ özellik paketlerini, çalışan istek kabul etmeye başlamadan önce, veritabanı veya yönetici girişi olmadan kurar. `all` ya da [paket tablosundaki](/tr/api/ai#feature-bundles) kimliklerden virgülle ayrılmış bir liste belirtin. Zaten kurulu olan paketler atlanır. Hassas OCR çalışma ortamının bu ayarın çalıştırmadığı kendi kurulum programı olduğu için çalışan `ocr` paketini atlar. |
 
 NVIDIA GPU'lu bir makinede çalışan başlatmak için kullandığınız sürümden `docker/docker-compose-ai-worker.yml` dosyasını indirin, yanına bir `.env` dosyası koyup içine `AI_REMOTE_TOKEN` ve `AI_PRELOAD_BUNDLES` yazın ve `docker compose -f docker-compose-ai-worker.yml up -d` ile başlatın. Ardından SnapOtter sunucunuzda `AI_REMOTE_URL` ile aynı `AI_REMOTE_TOKEN` değerini ayarlayıp sunucuyu yeniden başlatın. Çalışan `GET /livez` isteğine token olmadan yanıt verir; sağlık denetimi de bunu kullanır.
+
+**Çalışanda hassas OCR.** Çalışanın `AI_PRELOAD_BUNDLES` değeri `ocr` paketini atlar, çünkü hassas paketin kendi imzalı kurulum programı vardır. Çalışan durdurulmuşken, çalışanla aynı sürümdeki SnapOtter imajıyla çalışanın veri biriminde bir kez kurun:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Tek seferlik kapsayıcı, kurulum programı çalışırken gömülü veritabanlarıyla normal uygulamayı çalıştırır ve paket paylaşılan veri biriminde kalır. Kurulum bitince çalışanı yeniden başlatın; `/v1/capabilities` ardından `ocrRuntime.available: true` bildirir. Çalışma ortamı SnapOtter sürümüne bağlıdır, bu yüzden çalışanı yükselttikten sonra bu adımı yineleyin.
 
 Çalışan şifrelenmemiş HTTP kullanır. Onu güvenilir bir ağda veya VPN'de tutun ya da önüne TLS'li bir ters proxy koyun ve portunu asla internete açmayın.
 

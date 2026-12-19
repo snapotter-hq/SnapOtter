@@ -6241,6 +6241,11 @@ export const en = {
       aiGpuYes: "Yes",
       aiGpuNo: "No (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Execution device",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA was expected but the AI sidecar is running on CPU. Check the GPU driver and CUDA libraries.",
       mediaHeading: "Media tooling",
       mediaHealthy: "Healthy",
       mediaUnhealthy: "Unhealthy",
@@ -6595,6 +6600,10 @@ export const en = {
     clickToAdd: "Click to add to pipeline",
     savedLabel: "Saved",
     templatesLabel: "Templates",
+    templatesGalleryHeading: "Start from a template",
+    templatesGalleryIntro:
+      "Pick a ready-made chain of tools, or start from scratch and build your own.",
+    startFromScratch: "Start from scratch",
     importButton: "Import",
     noSavedPipelines: "No saved pipelines",
     browseTemplates: "Browse templates",
@@ -6939,6 +6948,8 @@ export const en = {
     resetFailed:
       "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
+      GPU_REQUIRED:
+        "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA isn't available. Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again.",
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
       AUDIO_DURATION_UNKNOWN:
         "The audio's length couldn't be read, so a target size can't be computed. Use bitrate mode instead.",

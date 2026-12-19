@@ -23,7 +23,7 @@ import sharp from "sharp";
 import { db, schema } from "../db/index.js";
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
 import { reportError } from "../lib/error-report.js";
-import { isFileLibraryEnabled } from "../lib/file-library.js";
+import { isFileLibraryEnabledForJobUser } from "../lib/file-library.js";
 import {
   asDecoderOutOfMemory,
   DecoderOutOfMemoryError,
@@ -403,9 +403,10 @@ export interface StagedAutoSave {
  */
 export async function stageAutoSaveToLibrary(opts: AutoSaveOpts): Promise<StagedAutoSave> {
   if (!opts.fileId) return {};
-  // A restricted no-login instance has no shared library (#778), so a direct
-  // tool call carrying a library fileId must not write a version into it.
-  if (!isFileLibraryEnabled()) return {};
+  // A restricted anonymous actor has no library (#778, #6492), so a direct
+  // route call or job carrying that actor's fileId must not write a version
+  // into it. A signed-in job on an optional-auth instance keeps its library.
+  if (!isFileLibraryEnabledForJobUser(opts.userId)) return {};
 
   let storedName: string | undefined;
   let finalizeClaimed = false;

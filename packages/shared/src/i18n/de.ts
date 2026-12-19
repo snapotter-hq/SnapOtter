@@ -6373,6 +6373,11 @@ export const de: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nein (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Ausführungsgerät",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA wurde erwartet, aber der KI-Sidecar läuft auf der CPU. Prüfen Sie den GPU-Treiber und die CUDA-Bibliotheken.",
       mediaHeading: "Medien-Tooling",
       mediaHealthy: "Fehlerfrei",
       mediaUnhealthy: "Fehlerhaft",
@@ -6747,6 +6752,10 @@ export const de: TranslationKeys = {
     clickToAdd: "Zum Hinzufügen zur Pipeline klicken",
     savedLabel: "Gespeichert",
     templatesLabel: "Vorlagen",
+    templatesGalleryHeading: "Mit einer Vorlage starten",
+    templatesGalleryIntro:
+      "Wählen Sie eine fertige Werkzeugkette oder starten Sie leer und bauen Sie Ihre eigene.",
+    startFromScratch: "Von Grund auf starten",
     importButton: "Importieren",
     noSavedPipelines: "Keine gespeicherten Pipelines",
     browseTemplates: "Vorlagen durchsuchen",
@@ -7105,6 +7114,8 @@ export const de: TranslationKeys = {
     resetFailed:
       "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-Beschleunigung ist erforderlich (AI_REQUIRE_GPU=1), aber CUDA ist nicht verfügbar. Reparieren Sie den GPU-Treiber oder die CUDA-Bibliotheken oder entfernen Sie AI_REQUIRE_GPU und versuchen Sie es erneut.",
       AUDIO_DURATION_UNKNOWN:
         "Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zielgröße berechnen. Verwenden Sie stattdessen den Bitraten-Modus.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

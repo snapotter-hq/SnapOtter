@@ -114,6 +114,33 @@ describe("OCR async response handling", () => {
     expect(events.close).toHaveBeenCalledTimes(1);
   });
 
+  it("reopens the OCR stream at the 202 answer's token URL (#6417)", async () => {
+    const promise = runOcr();
+    const xhr = xhrs[0];
+    const initial = MockEventSource.instances[0];
+
+    xhr.status = 202;
+    xhr.responseText = JSON.stringify({
+      jobId: "11111111-1111-4111-8111-111111111111",
+      async: true,
+      progressUrl: "/api/v1/jobs/11111111-1111-4111-8111-111111111111/progress?token=ocr-cap",
+    });
+    xhr.onload?.();
+
+    expect(initial.close).toHaveBeenCalled();
+    const retargeted = MockEventSource.instances.at(-1);
+    expect(retargeted?.url).toBe(
+      "/api/v1/jobs/11111111-1111-4111-8111-111111111111/progress?token=ocr-cap",
+    );
+
+    retargeted?.emit({
+      type: "single",
+      phase: "complete",
+      result: { text: "capability stream text" },
+    });
+    await expect(promise).resolves.toMatchObject({ text: "capability stream text" });
+  });
+
   it("does not arm a late stall timer when terminal SSE wins the race with 202", async () => {
     vi.useFakeTimers();
     const promise = runOcr();

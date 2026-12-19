@@ -115,6 +115,7 @@ services:
       # AI runtime fallback downloads (off unless set to 1) and the UI's seed
       # theme and locale, from `.env` too.
       - SNAPOTTER_ALLOW_MODEL_DOWNLOAD=${SNAPOTTER_ALLOW_MODEL_DOWNLOAD:-0}
+      - AI_REQUIRE_GPU=${AI_REQUIRE_GPU:-}
       - AI_REMOTE_URL=${AI_REMOTE_URL:-}
       - AI_REMOTE_TOKEN=${AI_REMOTE_TOKEN:-}
       - AI_REMOTE_CONNECT_TIMEOUT_MS=${AI_REMOTE_CONNECT_TIMEOUT_MS:-15000}

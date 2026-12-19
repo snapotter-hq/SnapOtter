@@ -187,6 +187,16 @@ Set these on the worker:
 
 To start a worker on an NVIDIA GPU machine, download `docker/docker-compose-ai-worker.yml` from the release you run, put `AI_REMOTE_TOKEN` and `AI_PRELOAD_BUNDLES` in a `.env` file next to it, and start it with `docker compose -f docker-compose-ai-worker.yml up -d`. Then set `AI_REMOTE_URL` and the same `AI_REMOTE_TOKEN` on your SnapOtter server and restart it. The worker answers `GET /livez` without a token, which is what its health check uses.
 
+**Accurate OCR on a worker.** The worker's `AI_PRELOAD_BUNDLES` skips `ocr`, because the accurate pack has its own signed installer. Install it once with the SnapOtter image at the same release as the worker, against the worker's data volume, while the worker is stopped:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+The one-off container runs the normal app with its embedded databases while the installer works, and the pack stays in the shared data volume. Start the worker again after the install finishes; `/v1/capabilities` then reports `ocrRuntime.available: true`. The runtime is tied to the SnapOtter version, so repeat this after upgrading the worker.
+
 The worker speaks plain HTTP. Keep it on a trusted network or a VPN, or put a reverse proxy with TLS in front of it, and never publish its port to the internet.
 
 **Wake-on-LAN.** A worker that sleeps between jobs can be woken by the first request. Enable Wake-on-LAN in the worker's firmware and operating system, and have your router or a small helper send the magic packet when traffic for the worker's address arrives. SnapOtter waits up to `AI_REMOTE_CONNECT_TIMEOUT_MS` for the worker to answer. Raise it if your machine takes longer to wake, and keep `AI_REMOTE_FALLBACK` at `local` if jobs should still run while the worker is asleep or off.

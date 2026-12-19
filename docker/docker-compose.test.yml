@@ -87,6 +87,10 @@ services:
         "**/tests/unit/docs/env-anchors.test.ts",
         "--exclude",
         "**/tests/unit/infra/release-version-policy.test.ts",
+        # Lists tracked files with git to prove every production Dockerfile
+        # COPY source exists in the checkout. The lean test image prunes .git.
+        "--exclude",
+        "**/tests/unit/infra/production-build-context.test.ts",
         # Starts its own Redis testcontainer, and there is no Docker socket in
         # this container. Host CI runs it.
         "--exclude",

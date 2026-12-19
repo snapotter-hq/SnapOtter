@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { en } from "@snapotter/shared";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { apiPost, apiGet } = vi.hoisted(() => ({ apiPost: vi.fn(), apiGet: vi.fn() }));
@@ -55,6 +55,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
 });
 
 describe("SignPdfHandoff (#1102)", () => {
@@ -85,6 +86,41 @@ describe("SignPdfHandoff (#1102)", () => {
       `/v1/tools/pdf/sign-pdf/handoff/${SESSION_ID}?jobId=entry-1`,
     );
     expect(onSignature.mock.calls[0][0]).toMatchObject({ dataUrl: READY_SIGNATURE });
+    expect(await screen.findByText(copy.received)).toBeInTheDocument();
+  });
+
+  it("waits for a slow poll instead of letting a later one lose the signature (#6475)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // The first poll claims the signature on the server but answers slowly; any
+    // poll sent after it would only hear that the signature was already claimed.
+    let answerFirst: (value: unknown) => void = () => {};
+    apiGet.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerFirst = resolve;
+        }),
+    );
+    apiGet.mockRejectedValue(new ApiError("Signature already delivered", 410, "NOT_FOUND", {}));
+    const onSignature = vi.fn();
+    renderHandoff({ onSignature });
+
+    await waitFor(() => expect(apiGet).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5_000);
+    });
+    expect(apiGet).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      answerFirst({
+        status: "ready",
+        signature: READY_SIGNATURE,
+        jobId: "entry-1",
+        expiresAt: CREATED.expiresAt,
+      });
+    });
+
+    await waitFor(() => expect(onSignature).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(copy.expired)).not.toBeInTheDocument();
     expect(await screen.findByText(copy.received)).toBeInTheDocument();
   });
 

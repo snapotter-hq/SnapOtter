@@ -28,7 +28,13 @@ interface SystemHealthData {
   database?: string;
   queue?: { active?: number; pending?: number; delayed?: number };
   pools?: Record<string, PoolHealth>;
-  ai?: { gpu?: boolean; dispatcher?: DispatcherStatus };
+  ai?: {
+    gpu?: boolean;
+    device?: "cuda" | "cpu" | null;
+    gpuExpected?: boolean;
+    gpuFallback?: boolean;
+    dispatcher?: DispatcherStatus;
+  };
   media?: MediaHealth | null;
 }
 
@@ -110,6 +116,12 @@ export function SystemHealthSection() {
       : data.ai.gpu === false
         ? s.aiGpuNo
         : s.notAvailable
+    : s.notAvailable;
+
+  const aiDevice = data?.ai?.device
+    ? data.ai.device === "cuda"
+      ? s.aiDeviceCuda
+      : s.aiDeviceCpu
     : s.notAvailable;
 
   const mediaStatus = !data?.media
@@ -235,14 +247,25 @@ export function SystemHealthSection() {
 
           <div className="rounded-lg border border-border p-4 space-y-3">
             <h4 className="text-sm font-semibold text-foreground">{s.aiHeading}</h4>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Stat label={s.aiGpu} testId="system-health-ai-gpu">
                 {aiGpu}
+              </Stat>
+              <Stat label={s.aiDevice} testId="system-health-ai-device">
+                {aiDevice}
               </Stat>
               <Stat label={s.aiDispatcher} testId="system-health-dispatcher">
                 <span className={dispatcherStatus.className}>{dispatcherStatus.label}</span>
               </Stat>
             </dl>
+            {data.ai?.gpuFallback ? (
+              <p
+                className="text-sm text-amber-700 dark:text-amber-400"
+                data-testid="system-health-ai-fallback"
+              >
+                {s.aiFallbackWarning}
+              </p>
+            ) : null}
           </div>
 
           <div className="rounded-lg border border-border p-4 space-y-3">

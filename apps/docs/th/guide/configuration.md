@@ -1,8 +1,8 @@
 ---
 description: "ตัวแปรสภาพแวดล้อมทั้งหมดของ SnapOtter พร้อมค่าเริ่มต้น กำหนดค่าการยืนยันตัวตน พื้นที่จัดเก็บ โมเดล AI การวิเคราะห์ข้อมูล และอื่น ๆ"
-i18n_source_hash: 824283315ed2
+i18n_source_hash: 7028f9d1be7e
 i18n_provenance: human
-i18n_output_hash: 107c6b888e3b
+i18n_output_hash: 4e02fedcb3f2
 i18n_hash_version: 2
 ---
 
@@ -190,6 +190,16 @@ i18n_hash_version: 2
 | `AI_PRELOAD_BUNDLES` | (ว่าง) | ติดตั้งบันเดิลฟีเจอร์ AI เหล่านี้บน worker ก่อนที่จะเริ่มรับคำขอ โดยไม่ต้องมีฐานข้อมูลหรือการเข้าสู่ระบบผู้ดูแล ตั้งเป็น `all` หรือรายการ ID คั่นด้วยจุลภาคจาก[ตารางบันเดิล](/th/api/ai#feature-bundles) บันเดิลที่ติดตั้งแล้วจะถูกข้าม worker จะข้าม `ocr` เพราะรันไทม์ OCR แบบแม่นยำมีตัวติดตั้งของตัวเอง ซึ่งการตั้งค่านี้ไม่ได้เรียกใช้ |
 
 หากต้องการเริ่ม worker บนเครื่องที่มี GPU ของ NVIDIA ให้ดาวน์โหลด `docker/docker-compose-ai-worker.yml` จากรุ่นที่คุณใช้งาน ใส่ `AI_REMOTE_TOKEN` และ `AI_PRELOAD_BUNDLES` ในไฟล์ `.env` ที่อยู่ข้างกัน แล้วเริ่มด้วย `docker compose -f docker-compose-ai-worker.yml up -d` จากนั้นตั้งค่า `AI_REMOTE_URL` และ `AI_REMOTE_TOKEN` ค่าเดียวกันบนเซิร์ฟเวอร์ SnapOtter ของคุณแล้วรีสตาร์ต worker ตอบ `GET /livez` ได้โดยไม่ต้องใช้โทเค็น และการตรวจสุขภาพของ worker ก็ใช้ปลายทางนี้
+
+**OCR แบบแม่นยำบน worker** `AI_PRELOAD_BUNDLES` ของ worker จะข้าม `ocr` เพราะแพ็กแบบแม่นยำมีตัวติดตั้งที่ลงลายเซ็นของตัวเอง ติดตั้งหนึ่งครั้งด้วยอิมเมจ SnapOtter รุ่นเดียวกับ worker บนโวลุ่มข้อมูลของ worker ขณะที่ worker หยุดทำงาน:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+คอนเทนเนอร์ใช้ครั้งเดียวจะรันแอปปกติพร้อมฐานข้อมูลในตัวขณะที่ตัวติดตั้งทำงาน และแพ็กจะอยู่ในโวลุ่มข้อมูลร่วม เริ่ม worker อีกครั้งหลังการติดตั้งเสร็จ `/v1/capabilities` จะรายงาน `ocrRuntime.available: true` รันไทม์ผูกกับเวอร์ชันของ SnapOtter จึงทำขั้นตอนนี้ซ้ำหลังอัปเกรด worker
 
 worker สื่อสารด้วย HTTP ที่ไม่เข้ารหัส ให้เก็บไว้ในเครือข่ายที่เชื่อถือได้หรือ VPN หรือวาง reverse proxy ที่มี TLS ไว้ด้านหน้า และอย่าเปิดพอร์ตของ worker สู่อินเทอร์เน็ตเด็ดขาด
 

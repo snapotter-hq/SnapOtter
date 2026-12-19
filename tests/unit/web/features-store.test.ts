@@ -355,6 +355,25 @@ describe("useFeaturesStore", () => {
       await promise;
     });
 
+    it("opens the install stream at the server-issued tokenized progressUrl (#6417)", async () => {
+      apiPostMock.mockResolvedValueOnce({
+        jobId: "job-cap",
+        progressUrl: "/api/v1/jobs/job-cap/progress?token=install-cap",
+      });
+
+      const promise = useFeaturesStore.getState().installBundle("test-bundle");
+
+      await vi.waitFor(() => {
+        expect(FakeEventSource.instances).toHaveLength(1);
+      });
+      expect(FakeEventSource.instances[0].url).toBe(
+        "/api/v1/jobs/job-cap/progress?token=install-cap",
+      );
+
+      FakeEventSource.instances[0].onmessage?.({ data: JSON.stringify({ phase: "complete" }) });
+      await promise;
+    });
+
     it("ignores SSE heartbeats without mutating install progress", async () => {
       apiPostMock.mockResolvedValueOnce({ jobId: "job-heartbeat" });
 
@@ -1243,6 +1262,159 @@ describe("useFeaturesStore", () => {
       }
     });
 
+    it("falls back to polling when an open EventSource stops delivering progress frames (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-stalled" });
+        apiGetMock.mockResolvedValue({
+          bundles: [
+            makeBundleState({
+              id: "stalled-bundle",
+              status: "installing",
+              progress: { percent: 40, stage: "Downloading models..." },
+            }),
+          ],
+        });
+
+        await useFeaturesStore.getState().installBundle("stalled-bundle");
+        expect(FakeEventSource.instances).toHaveLength(1);
+        const es = FakeEventSource.instances[0];
+
+        // Heartbeats keep the connection alive but carry no progress, so they
+        // must not reset the inactivity watchdog.
+        await vi.advanceTimersByTimeAsync(5_000);
+        es.onmessage?.({ data: JSON.stringify({ type: "heartbeat" }) });
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        expect(es.closed).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(apiGetMock).toHaveBeenCalledWith("/v1/features");
+        expect(useFeaturesStore.getState().installing["stalled-bundle"]).toEqual({
+          percent: 40,
+          stage: "Downloading models...",
+        });
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("keeps the EventSource watchdog alive while progress frames arrive (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-active" });
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "active-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("active-bundle");
+        const es = FakeEventSource.instances[0];
+
+        await vi.advanceTimersByTimeAsync(6_000);
+        es.onmessage?.({
+          data: JSON.stringify({
+            phase: "downloading",
+            percent: 25,
+            stage: "Downloading models...",
+          }),
+        });
+        await vi.advanceTimersByTimeAsync(6_000);
+
+        expect(es.closed).toBe(false);
+        expect(apiGetMock).not.toHaveBeenCalled();
+
+        es.onmessage?.({
+          data: JSON.stringify({ phase: "complete", percent: 100, stage: "Done" }),
+        });
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(apiGetMock).toHaveBeenCalledTimes(1);
+        expect(vi.getTimerCount()).toBe(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("clears the watchdog after failed frames, errors, and superseded streams (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock
+          .mockResolvedValueOnce({ jobId: "job-failed-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-error-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-old-watchdog" })
+          .mockResolvedValueOnce({ jobId: "job-new-watchdog" });
+
+        await useFeaturesStore.getState().installBundle("failed-watchdog-bundle");
+        const failedEs = FakeEventSource.instances[0];
+        expect(vi.getTimerCount()).toBe(1);
+        failedEs.onmessage?.({
+          data: JSON.stringify({ phase: "failed", error: "Checksum mismatch" }),
+        });
+        expect(vi.getTimerCount()).toBe(0);
+
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "error-watchdog-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("error-watchdog-bundle");
+        const errorEs = FakeEventSource.instances[1];
+        expect(vi.getTimerCount()).toBe(1);
+        errorEs.onerror?.();
+        // The watchdog is gone and only the fallback poller remains.
+        expect(vi.getTimerCount()).toBe(1);
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(vi.getTimerCount()).toBe(0);
+        expect(useFeaturesStore.getState().installing["error-watchdog-bundle"]).toBeUndefined();
+
+        apiGetMock.mockClear();
+        apiGetMock.mockResolvedValue({
+          bundles: [makeBundleState({ id: "superseded-watchdog-bundle", status: "installed" })],
+        });
+        await useFeaturesStore.getState().installBundle("superseded-watchdog-bundle");
+        await useFeaturesStore.getState().installBundle("superseded-watchdog-bundle");
+        expect(FakeEventSource.instances[2].closed).toBe(true);
+        expect(FakeEventSource.instances[3].closed).toBe(false);
+        // Superseding replaces the old timer instead of stacking a second one.
+        expect(vi.getTimerCount()).toBe(1);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(FakeEventSource.instances[3].closed).toBe(true);
+        expect(apiGetMock).not.toHaveBeenCalled();
+        await vi.advanceTimersByTimeAsync(3_000);
+        expect(apiGetMock).toHaveBeenCalledTimes(1);
+        expect(
+          useFeaturesStore.getState().installing["superseded-watchdog-bundle"],
+        ).toBeUndefined();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("shows a failure through polling when the SSE stream stops delivering frames (#6558)", async () => {
+      vi.useFakeTimers();
+      try {
+        apiPostMock.mockResolvedValueOnce({ jobId: "job-stalled-fail" });
+        apiGetMock.mockResolvedValue({
+          bundles: [
+            makeBundleState({
+              id: "stalled-fail-bundle",
+              status: "error",
+              error: "Checksum mismatch",
+            }),
+          ],
+        });
+
+        await useFeaturesStore.getState().installBundle("stalled-fail-bundle");
+        const es = FakeEventSource.instances[0];
+
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(es.closed).toBe(true);
+        await vi.advanceTimersByTimeAsync(3_000);
+
+        const state = useFeaturesStore.getState();
+        expect(state.installing["stalled-fail-bundle"]).toBeUndefined();
+        expect(state.errors["stalled-fail-bundle"]).toBe("Checksum mismatch");
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("ignores queued SSE events on a superseded EventSource without disrupting the replacement (#3340)", async () => {
       apiPostMock
         .mockResolvedValueOnce({ jobId: "job-first" })
@@ -1366,7 +1538,8 @@ describe("useFeaturesStore", () => {
         const es = FakeEventSource.instances[0];
         expect(es.closed).toBe(false);
         expect(useFeaturesStore.getState().installAllActive).toBe(true);
-        expect(vi.getTimerCount()).toBe(1);
+        // One stream inactivity watchdog plus one status poller for the queued bundle.
+        expect(vi.getTimerCount()).toBe(2);
 
         await useFeaturesStore.getState().resetEnvironment();
 

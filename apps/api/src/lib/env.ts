@@ -354,6 +354,12 @@ const validatedEnvSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((value) => value === "true"),
+    // Opt-in strict GPU mode: AI_REQUIRE_GPU=1 fails an AI job with GPU_REQUIRED
+    // when CUDA is unusable instead of letting it run on CPU.
+    AI_REQUIRE_GPU: z
+      .string()
+      .default("")
+      .transform((value) => ["1", "true", "yes", "on"].includes(value.trim().toLowerCase())),
     CORS_ORIGIN: z.string().default(""),
     MAX_USERS: z.coerce.number().default(0),
     LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
@@ -980,6 +986,9 @@ export function publishSidecarEnv(parsed: Env, target: NodeJS.ProcessEnv = proce
   }
   if (!target.AI_REMOTE_FALLBACK?.trim()) {
     target.AI_REMOTE_FALLBACK = parsed.AI_REMOTE_FALLBACK;
+  }
+  if (!target.AI_REQUIRE_GPU?.trim()) {
+    target.AI_REQUIRE_GPU = parsed.AI_REQUIRE_GPU ? "1" : "0";
   }
 }
 

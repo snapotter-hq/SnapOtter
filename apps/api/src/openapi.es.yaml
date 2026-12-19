@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11430,12 +11452,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Compatibilidad con el host. OCR siempre la informa. Un paquete heredado informa incompatible solo cuando este host no puede ejecutarlo, y omite el campo en los demás casos. El motivo de un trabajador remoto aún puede aparecer en `compatibilityReason` cuando `compatibility` es compatible o incompatible, o cuando un paquete heredado omite `compatibility`.
+                          description: Compatibilidad con el host. OCR siempre la informa. Un paquete heredado informa incompatible solo cuando este host no puede ejecutarlo, y omite el campo en los demás casos. El motivo de un trabajador remoto aún puede aparecer en `compatibilityReason` cuando `compatibility` es compatible, incompatible o invalid, o cuando un paquete heredado omite `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Por qué el paquete no puede ejecutarse ni instalarse aquí. Las razones del host son `cpu-no-avx` cuando sus bibliotecas x86-64 necesitan AVX y esta CPU no lo tiene, y las razones del entorno de ejecución OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` y `unsupported-host`. Las razones de la compuerta del trabajador remoto son `remote-unauthorized` cuando el trabajador rechazó `AI_REMOTE_TOKEN`, `remote-unreachable` cuando el trabajador no respondió y una instalación local no ayudaría, y `remote-bundle-missing` cuando al trabajador le falta el paquete (para OCR, el entorno de ejecución OCR) y `AI_REMOTE_FALLBACK=none`. Las razones del entorno de ejecución OCR del trabajador son `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` o `remote-ocr-version-mismatch`. Las razones de la compuerta del trabajador pueden aparecer cuando `compatibility` es compatible o se omite, y `remote-unauthorized` puede reemplazar una razón del host cuando `compatibility` es incompatible o invalid. Las razones del entorno de ejecución OCR del trabajador aparecen cuando `compatibility` es incompatible. Se omite en los paquetes heredados compatibles salvo que aplique una razón del trabajador.
+                          description: Por qué el paquete no puede ejecutarse ni instalarse aquí. Las razones del host son `cpu-no-avx` cuando sus bibliotecas x86-64 necesitan AVX y esta CPU no lo tiene, y las razones del entorno de ejecución OCR `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` y `unsupported-host`. Las razones de la compuerta del trabajador remoto son `remote-unauthorized` cuando el trabajador rechazó `AI_REMOTE_TOKEN`, `remote-unreachable` cuando el trabajador no respondió y una instalación local no ayudaría, y `remote-bundle-missing` cuando al trabajador le falta el paquete (para OCR, el entorno de ejecución OCR) y `AI_REMOTE_FALLBACK=none`. Las razones del entorno de ejecución OCR del trabajador son `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` o `remote-ocr-version-mismatch`. Las razones de la compuerta del trabajador pueden aparecer cuando `compatibility` es compatible, incompatible o invalid, o cuando un paquete heredado omite `compatibility`, y pueden reemplazar una razón del host. Las razones del entorno de ejecución OCR del trabajador aparecen cuando `compatibility` es incompatible. Se omite en los paquetes heredados compatibles salvo que aplique una razón del trabajador.
                         selectedTarget:
                           type:
                             - string
@@ -43032,13 +43054,13 @@ x-i18n:
       provenance: machine
       outputHash: bd93478d3be8
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 4c3a58448e1d
+      outputHash: a1a364243f35
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: bd9f4f580b57
+      outputHash: 45006a84fa3c
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

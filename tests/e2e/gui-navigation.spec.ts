@@ -446,9 +446,15 @@ test.describe("Tool Page - Settings and Process Flow", () => {
 // Automate Page (/automate)
 // ---------------------------------------------------------------------------
 test.describe("Automate Page", () => {
-  test("shows pipeline builder with empty state", async ({ loggedInPage: page }) => {
+  test("automate opens on the template gallery", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
 
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+  });
+
+  test("start from scratch shows the empty builder state", async ({ loggedInPage: page }) => {
+    await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
     await expect(page.getByText("Pipeline Builder")).toBeVisible();
     await expect(page.getByText("No steps yet")).toBeVisible();
     // t.automate.addToolsPrompt renders both in the canvas header subtitle and in
@@ -467,6 +473,7 @@ test.describe("Automate Page", () => {
     loggedInPage: page,
   }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     const processBtn = page.getByRole("button", { name: /process/i }).first();
     await expect(processBtn).toBeDisabled();
@@ -484,6 +491,7 @@ test.describe("Automate Page", () => {
 
   test("clicking a tool in palette adds it as a pipeline step", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // The empty state should be shown
     await expect(page.getByText("No steps yet")).toBeVisible();
@@ -498,6 +506,7 @@ test.describe("Automate Page", () => {
 
   test("Save button appears when pipeline has steps", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // Save button should not be visible before adding steps
     await expect(page.getByRole("button", { name: /^Save$/i })).not.toBeVisible();
@@ -511,6 +520,7 @@ test.describe("Automate Page", () => {
 
   test("process button remains disabled with steps but no file", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
+    await page.getByTestId("automate-start-from-scratch").click();
 
     // Add a tool step
     await page.getByTestId("palette-tool-resize").click();
@@ -857,7 +867,7 @@ test.describe("Browser Back/Forward Navigation", () => {
 
     await page.reload();
     await expect(page).toHaveURL("/automate");
-    await expect(page.getByText("Pipeline Builder")).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
   });
 
   test("page refresh preserves route on tool page", async ({ loggedInPage: page }) => {
@@ -1201,7 +1211,7 @@ test.describe("Routing - Additional Edge Cases", () => {
     await expect(page).toHaveURL("/automate");
 
     // Page should still work correctly
-    await expect(page.getByText("Pipeline Builder")).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
   });
 
   test("navigating from a legacy redirect to another page works", async ({

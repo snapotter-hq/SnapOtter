@@ -6368,6 +6368,11 @@ export const fr: TranslationKeys = {
       aiGpuYes: "Oui",
       aiGpuNo: "Non (CPU)",
       aiDispatcher: "Répartiteur",
+      aiDevice: "Périphérique d’exécution",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA était attendu, mais le sidecar d’IA s’exécute sur le CPU. Vérifiez le pilote GPU et les bibliothèques CUDA.",
       mediaHeading: "Outils multimédias",
       mediaHealthy: "Opérationnel",
       mediaUnhealthy: "Défaillant",
@@ -6739,6 +6744,10 @@ export const fr: TranslationKeys = {
     clickToAdd: "Cliquez pour ajouter au Pipeline",
     savedLabel: "Enregistré",
     templatesLabel: "Modèles",
+    templatesGalleryHeading: "Démarrer depuis un modèle",
+    templatesGalleryIntro:
+      "Choisissez une chaîne d'outils prête à l'emploi, ou partez de zéro pour créer la vôtre.",
+    startFromScratch: "Partir de zéro",
     importButton: "Importer",
     noSavedPipelines: "Aucun Pipeline enregistré",
     browseTemplates: "Parcourir les modèles",
@@ -7094,6 +7103,8 @@ export const fr: TranslationKeys = {
     resetFailed:
       "Impossible de réinitialiser. Réessayez et demandez à votre administrateur du serveur de consulter les journaux si le problème persiste.",
     codes: {
+      GPU_REQUIRED:
+        "L’accélération GPU est requise (AI_REQUIRE_GPU=1), mais CUDA n’est pas disponible. Réparez le pilote GPU ou les bibliothèques CUDA, ou retirez AI_REQUIRE_GPU, puis réessayez.",
       AUDIO_DURATION_UNKNOWN:
         "La durée de l’audio n’a pas pu être lue, donc une taille cible ne peut pas être calculée. Utilisez le mode débit.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

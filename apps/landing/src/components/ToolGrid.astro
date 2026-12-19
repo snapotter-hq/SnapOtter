@@ -251,7 +251,6 @@ const safeStringsJson = JSON.stringify(toolGridStrings).replace(/</g, "\\u003c")
               <button
                 type="button"
                 data-modality={modality.id}
-                aria-label={`${modality.label} ${t(locale, "home.categoryCards.toolCount", { count: modality.count })}`}
                 aria-pressed={modality.id === "all" ? "true" : "false"}
                 class:list={[
                   "tool-command-modality rounded-md px-3 py-2 text-sm font-semibold transition-colors",
@@ -260,8 +259,11 @@ const safeStringsJson = JSON.stringify(toolGridStrings).replace(/</g, "\\u003c")
                     : "text-muted hover:bg-background-alt hover:text-foreground",
                 ]}
               >
-                <span>{modality.label}</span>
-                <span class="ms-1 text-xs">{modality.count}</span>
+                <span>{modality.label}</span>{" "}
+                <span class="ms-1 text-xs" aria-hidden="true">{modality.count}</span>
+                <span class="sr-only">
+                  {t(locale, "home.categoryCards.toolCount", { count: modality.count })}
+                </span>
               </button>
             ))}
           </div>
