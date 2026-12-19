@@ -55,6 +55,35 @@ const labels = {
   }
   [data-status="operational"] .status-dot {
     background: var(--color-success);
+    /* A heartbeat: two quick beats, then a rest, with a ring that spreads on the
+       second beat. Only the healthy state moves, so motion reads as "alive". */
+    animation: status-heartbeat 2.4s ease-in-out infinite;
+  }
+  @keyframes status-heartbeat {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 0%, transparent);
+    }
+    12% {
+      transform: scale(1.4);
+    }
+    24% {
+      transform: scale(1);
+    }
+    36% {
+      transform: scale(1.4);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 55%, transparent);
+    }
+    62% {
+      transform: scale(1);
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-success) 0%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-status="operational"] .status-dot {
+      animation: none;
+    }
   }
   [data-status="partial"] .status-dot {
     background: var(--color-primary-ink);
