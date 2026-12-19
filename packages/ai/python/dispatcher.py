@@ -77,11 +77,18 @@ ALLOWED_SCRIPTS = {
     "red_eye_removal",
     "remove_bg",
     "restore",
+    "stem_separation",
     "transcribe",
     "upscale",
+    "upscale_video",
 }
 
 AI_ALLOWED_SCRIPTS = frozenset(ALLOWED_SCRIPTS)
+
+# Scripts that never go to a remote AI worker, whose wire format carries one
+# input and one output file: upscale_video works on a directory of frames and
+# stem_separation writes several stems. bridge.ts mirrors this set.
+AI_LOCAL_ONLY_SCRIPTS = frozenset({"stem_separation", "upscale_video"})
 
 # Strict pattern: lowercase alphanumeric and underscores only.
 # No path separators, no dots, no spaces, no special characters.
@@ -134,10 +141,12 @@ TOOL_BUNDLE_MAP = {
     "outpaint": "object-eraser-colorize",
     "colorize": "object-eraser-colorize",
     "upscale": "upscale-enhance",
+    "upscale_video": "upscale-enhance",
     "enhance_faces": "upscale-enhance",
     "noise_removal": "upscale-enhance",
     "restore": "photo-restoration",
     "transcribe": "transcription",
+    "stem_separation": "stem-separation",
 }
 
 
@@ -176,7 +185,7 @@ if DISPATCHER_PROFILE == "ai" and os.path.isdir(MODELS_DIR):
 
 # Scripts that load their ONNX sessions through session_cache.
 _SESSION_CACHE_SCRIPTS = frozenset(
-    {"colorize", "gif_remove_bg", "inpaint", "outpaint", "remove_bg", "restore"}
+    {"colorize", "gif_remove_bg", "inpaint", "outpaint", "remove_bg", "restore", "upscale_video"}
 )
 
 CANCEL_POLL_INTERVAL_S = 0.05

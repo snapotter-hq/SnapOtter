@@ -1,8 +1,8 @@
 ---
 description: "Tài liệu tham khảo REST API đầy đủ. Endpoint công cụ, xử lý hàng loạt, pipeline, thư viện tệp, xác thực, nhóm và các thao tác quản trị."
-i18n_source_hash: 735b9631d83a
-i18n_provenance: machine
-i18n_output_hash: 4a1c020363e3
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: 65cea7e05f36
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `ocr` | OCR / Trích xuất văn bản | Tesseract (nhanh); RapidOCR + PP-OCR ONNX (cân bằng/tốt nhất) | `quality` (nhanh/cân bằng/tốt nhất), `language`, `enhance` |
 | `blur-faces` | Làm mờ khuôn mặt / PII | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Cắt thông minh | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `remove-text-watermark` | Xóa hình mờ văn bản | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | Hoàn thiện ảnh sản phẩm | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Nâng cao ảnh | Dựa trên phân tích | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Nâng cao khuôn mặt | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
@@ -296,6 +297,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `rotate-video` | Xoay Video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Đổi FPS | `fps` (1-120) |
 | `interpolate-video` | Nội suy video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Phóng to video | `scale` (2/4) |
 | `video-color` | Màu Video | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Tốc độ Video | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Đảo ngược Video | - (mặc định tối đa 5 phút; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -341,6 +343,7 @@ Mọi công cụ AI đều chạy trên phần cứng của bạn: mặc định
 | `waveform-to-audio` | Dạng sóng thành âm thanh | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Metadata âm thanh | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Chuyển giọng nói thành văn bản (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Tách stem (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Công cụ Tài liệu {#document-tools}
 

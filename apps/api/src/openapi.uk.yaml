@@ -5680,6 +5680,111 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: Видалення текстового водяного знаку
+      description: |
+        Видаляє текстовий водяний знак. Вкажіть фіксовані області (частки зображення, тож один пресет підходить до будь-якого розміру
+        фото), увімкніть виявлення, щоб знайти текст через OCR, або обидва варіанти: тоді виявлення працює лише
+        в межах областей. Маска домальовується за допомогою LaMa. Якщо виявлення нічого не знаходить, зображення повертається
+        без змін із попередженням. Потрібен пакет функцій Object Eraser; детектори Balanced і Best
+        також потребують пакета OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл зображення для обробки
+                settings:
+                  type: string
+                  description: |
+                    Рядок JSON з параметрами:
+                    - `regions` (array, max 8, default []) - Прямокутники `{x, y, width, height}` у частках 0-1 від зображення
+                    - `detect` (boolean, default false) - Знаходити текст через OCR замість стирання областей як намальовано
+                    - `sensitivity` (integer 0-100, default 50) - Чим вище, тим більше стирається тексту, у якому детектор менш упевнений
+                    - `padding` (integer 0-100, default 20) - Відсоток висоти кожного текстового блоку, що додається з усіх боків
+                    - `detector` (string, default "fast") - Одне з: fast, balanced, best
+                    - `language` (string, default "en") - Одне з: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, default "png") - Одне з: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, optional) - Якість вихідного файлу для jpeg, webp і avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Ідентифікатор завдання від клієнта для відстеження прогресу через SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Прийнято для асинхронної обробки. Стежте за прогресом через SSE за адресою /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статусу завдання (те саме значення, що й statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Недійсні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Функцію не встановлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Не вдалося обробити
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -13195,6 +13300,93 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/upscale-video:
+    post:
+      operationId: upscaleVideo
+      tags:
+        - Video
+      summary: Збільшення відео
+      description: Збільшує відео у 2 або 4 рази за допомогою Real-ESRGAN, кадр за кадром, і копіює оригінальний звук. Потрібна функція «Збільшення та поліпшення» і GPU; сервер лише з CPU відповідає 400. Обмежено `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` і `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Файл відео для обробки
+                settings:
+                  type: string
+                  description: |
+                    Рядок JSON з параметрами:
+                    - `scale` (число, за замовчуванням 2) - Коефіцієнт збільшення. Одне з: 2, 4
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: Ідентифікатор завдання від клієнта для відстеження прогресу через SSE
+            example:
+              file: clip.mp4
+              settings: '{"scale":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Прийнято для асинхронної обробки. Відстежуйте прогрес через SSE за адресою /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статусу завдання (те саме значення, що й statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Функцію не встановлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor
@@ -15721,6 +15913,102 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/audio/stem-separation:
+    post:
+      operationId: stemSeparation
+      tags:
+        - Audio
+      summary: Розділити на стеми
+      description: |
+        Розділяє пісню на стеми за допомогою Demucs. Режим двох стемів повертає вокал та акомпанемент, режим чотирьох стемів повертає ударні, бас, решту та вокал. Кожен стем є окремим файлом у ZIP-архіві, який повертається. Потребує встановленого набору функцій `stem-separation`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Аудіофайл для розділення
+                settings:
+                  type: string
+                  description: |
+                    JSON-рядок з параметрами:
+                    - `mode` (рядок, за замовчуванням "two-stem") - Одне з: two-stem, four-stem
+                    - `model` (рядок, за замовчуванням "htdemucs") - Одне з: htdemucs, htdemucs_ft (чотири моделі, повільніше, вища якість)
+                    - `outputFormat` (рядок, за замовчуванням "mp3") - Одне з: mp3, wav, flac
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID завдання від клієнта для відстеження прогресу через SSE
+            example:
+              file: song.mp3
+              settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Прийнято для асинхронної обробки. Відстежуйте прогрес через SSE за адресою /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL статусу завдання (те саме значення, що й statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Некоректні вхідні дані
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Потрібна автентифікація
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Функцію не встановлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Обробку не вдалося завершити
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/audio/transcribe-audio:
@@ -35875,6 +36163,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: 43492fbe7321
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 7a4706786767
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 9b02e205be46
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -36675,6 +36971,14 @@ x-i18n:
       sourceHash: 7da9d66d6bfa
       provenance: machine
       outputHash: a86daa647126
+    paths./api/v1/tools/video/upscale-video.post.summary:
+      sourceHash: c279bf4c274c
+      provenance: machine
+      outputHash: e368f92005c5
+    paths./api/v1/tools/video/upscale-video.post.description:
+      sourceHash: 515c24161196
+      provenance: machine
+      outputHash: aa235b7714b7
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -36987,6 +37291,14 @@ x-i18n:
       sourceHash: 5c799135421c
       provenance: machine
       outputHash: f1ce212c5c2d
+    paths./api/v1/tools/audio/stem-separation.post.summary:
+      sourceHash: d6e9d5f9e90f
+      provenance: machine
+      outputHash: b49aaff3fb7e
+    paths./api/v1/tools/audio/stem-separation.post.description:
+      sourceHash: e4fc65387e45
+      provenance: machine
+      outputHash: 192cdc931c0c
     paths./api/v1/tools/audio/transcribe-audio.post.summary:
       sourceHash: a723c84c3ab0
       provenance: machine
@@ -41115,6 +41427,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: da239a9dcbf3
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: e380942ff92e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: 94b197cb1cc9
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 0f5a07efc384
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: e4e1d78e73cb
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b73d7aa89c2f
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 8f5e1a4aaeb0
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: c6f72ee39d88
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: a0aa25f58f4b
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine
@@ -43555,6 +43903,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: 8e3fe56b5d82
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 407c560e0694
+      provenance: machine
+      outputHash: c2b70be5ef85
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 0f5a07efc384
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: bb7550a13f80
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b73d7aa89c2f
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: c6f72ee39d88
     ptr:/paths/~1api~1v1~1tools~1video~1video-color/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 4fddf38ba7ed
       provenance: machine
@@ -44375,6 +44755,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5a0c23671c40
+      provenance: machine
+      outputHash: 6fb11a02021f
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 24ce3a837c7a
+      provenance: machine
+      outputHash: 136620d368e6
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: '417958436e93'
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: bb7550a13f80
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: b73d7aa89c2f
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: db39c4b68487
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: ab1752cdfc52
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: c6f72ee39d88
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: da239a9dcbf3
     ptr:/paths/~1api~1v1~1tools~1audio~1transcribe-audio/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 33ec1048fd7f
       provenance: machine

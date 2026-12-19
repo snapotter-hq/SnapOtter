@@ -165,6 +165,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "remove-text-watermark",
+    name: "Remove Text Watermark",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "ocr",
     name: "Extract Text from Image (OCR)",
     section: "image",
@@ -634,6 +641,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "upscale-video",
+    name: "Upscale Video",
+    section: "video",
+    modality: "video",
+    executionHint: "long",
+  },
+  {
     id: "video-color",
     name: "Video Color",
     section: "video",
@@ -898,6 +912,13 @@ export const CATALOG: CatalogTool[] = [
     section: "audio",
     modality: "audio",
     executionHint: "fast",
+  },
+  {
+    id: "stem-separation",
+    name: "Stem Separation",
+    section: "audio",
+    modality: "audio",
+    executionHint: "long",
   },
   {
     id: "merge-pdf",

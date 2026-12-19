@@ -13,6 +13,12 @@ test.describe("Home Page", () => {
     await expect(page.getByTestId("home-dropzone")).toBeVisible();
   });
 
+  test("search is focused on load", async ({ loggedInPage: page }) => {
+    const searchInput = page.locator("[data-search-input]");
+    await expect(searchInput).toBeVisible();
+    await expect(searchInput).toBeFocused();
+  });
+
   test("modality tabs are visible", async ({ loggedInPage: page }) => {
     // 2.0 home page has modality tabs: All, Image, Video, Audio, PDF & Documents,
     // Other files. Tabs carry role="tab" (#6247) and render label + a count span,
@@ -48,6 +54,12 @@ test.describe("Home Page", () => {
     // Without this the keystrokes land on an unmounted page and vanish.
     await expect(searchInput).toBeVisible();
 
+    // Drop the default focus first so this exercises type-to-search, not the
+    // focused text field swallowing the keys.
+    await expect(searchInput).toBeFocused();
+    await searchInput.blur();
+    await expect(searchInput).not.toBeFocused();
+
     await page.keyboard.type("compress");
 
     await expect(searchInput).toHaveValue("compress");
@@ -64,6 +76,12 @@ test.describe("Home Page", () => {
     // precondition below passes vacuously and the whole test asserts nothing.
     await expect(searchInput).toBeVisible();
 
+    // Drop the default focus first so this exercises type-to-search, not the
+    // focused text field swallowing the keys.
+    await expect(searchInput).toBeFocused();
+    await searchInput.blur();
+    await expect(searchInput).not.toBeFocused();
+
     // The app shell is h-dvh overflow-hidden and #main-content is the scroller,
     // so the document does not scroll and mouse.wheel moves nothing at all.
     await page.locator("#main-content").evaluate((el) => {
@@ -77,15 +95,19 @@ test.describe("Home Page", () => {
   });
 
   test("typing works after a client-side navigation to home", async ({ loggedInPage: page }) => {
-    // RouteAnnouncer moves focus 300ms after a client-side route change, which
-    // would break type-to-search if that focus stuck. Every other test here
-    // arrives by hard load, where the announcer short-circuits.
+    // RouteAnnouncer moves focus 300ms after a client-side route change. The
+    // home search focuses itself on mount, so the announcer has to leave that
+    // focus alone, and type-to-search still works once the box is blurred.
     await page.goto("/automate");
     await page.keyboard.press(`${MOD}+/`);
     await expect(page).toHaveURL("/");
     const searchInput = page.locator("[data-search-input]");
     await expect(searchInput).toBeVisible();
     await page.waitForTimeout(500);
+    // The search box focuses itself on mount and the route announcer must not
+    // take that focus back.
+    await expect(searchInput).toBeFocused();
+    await searchInput.blur();
 
     await page.keyboard.type("compress");
 

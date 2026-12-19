@@ -1,8 +1,8 @@
 ---
 description: "使用 Docker 將 SnapOtter 部署到正式環境。包含硬體需求、GPU 設定，以及 Nginx、Traefik 與 Cloudflare 的反向代理設定。"
-i18n_source_hash: 0cfd71abd7b2
+i18n_source_hash: 5242552da36d
 i18n_provenance: human
-i18n_output_hash: 81e305cbe2a9
+i18n_output_hash: 1fa477255d5f
 i18n_hash_version: 2
 ---
 
@@ -280,7 +280,7 @@ cat ~/snapotter.creds
 | 等級 | 使用情境 | CPU | RAM | GPU | 儲存空間 |
 |------|----------|-----|-----|-----|---------|
 | 最低 | 非 AI 工具（圖片、檔案、輕量 PDF），加上內建的快速 OCR 與臉部偵測；單一使用者；小型批次 | 2 核心 | 2 GB | 無 | 約 7 GB |
-| 建議 | 全部五種類型，包括影片、PDF 與 CPU 上的標準 AI 套件；批次處理；少數使用者 | 4 核心 | 4 GB（HQ 修補為 8 GB） | 無 | 約 27 GB |
+| 建議 | 全部五種類型，包括影片、PDF 與 CPU 上的標準 AI 套件；批次處理；少數使用者 | 4 核心 | 4 GB（HQ 修補為 8 GB） | 無 | 約 30 GB |
 | 完整 | 全速執行所有項目，包括 GPU AI；大型批次；多位使用者 | 6-8 核心 | 8 GB | NVIDIA 8 GB 以上 VRAM（12 GB 較充裕） | 約 35 GB |
 
 **架構：僅支援 64 位元**（`linux/amd64` 或 `linux/arm64`）。SnapOtter 可在 Intel/AMD 伺服器、Apple Silicon Mac，以及包含 **Raspberry Pi 4 與 5**（4-8 GB）在內的 64 位元 ARM 開發板上原生執行。它**不**支援 32 位元 ARM（`armv7`/`armhf`），因為沒有為其建置映像檔，也不支援 Pi Zero 等 512 MB 等級的開發板，這些開發板低於記憶體下限（見下文）。
@@ -348,8 +348,9 @@ SnapOtter 刻意不把這些模型下載內容內建於 Docker 映像檔中。AI
 | 放大 + 臉部強化 + 雜訊移除 | 5-6 GB | 4 GB 主機 RAM（約 2.5 GB 可用） |
 | 照片修復 | 4-5 GB | 4 GB 主機 RAM（約 3 GB 可用） |
 | AI Alt Text (`blip-image-captioning`) | 2-3 GB | 4 GB host RAM (~3 GB free) |
+| Stem separation (`stem-separation`) | 2-3 GB | 4 GB host RAM (~4 GB free) |
 | 高品質修補（`inpaint-hq`） | 5-7 GB | 8 GB 主機 RAM（約 6 GB 可用） |
-| **所有套件** | **安裝後約 27 GB** | **4 GB（搭配 `inpaint-hq` 為 8 GB）** |
+| **所有套件** | **安裝後約 30 GB** | **4 GB（搭配 `inpaint-hq` 為 8 GB）** |
 
 快速 OCR 透過 Tesseract 內建於映像檔中，約增加 25 MiB，且不需要選用的 OCR 套件或其 4 GiB 記憶體需求。快速模式支援 `auto`、`en`、`de`、`es`、`fr`、`zh` 與 `ja`，但不支援韓文（`ko`）或阿拉伯文（`ar`）。這兩者使用 `balanced` 或 `best`，因此需要精準套件。精準套件適用於正式的 Linux amd64 與 arm64 容器，並在 CPU 上執行 ONNX Runtime。NVIDIA 主機同樣使用該 CPU OCR 執行環境，因此 OCR 不依賴 CUDA 版本或 GPU 架構。精準執行環境需要至少 4 GiB 的有效記憶體：即設定的容器 cgroup 限制，若無則採用主機記憶體。SnapOtter 會在下載套件之前，拒絕低於該簽署相容性下限的系統。在無法保證 libc 與 Python ABI 的裸機 / 預先建置封存檔上，同樣會拒絕安裝精準套件。在這些不支援的主機上，韓文與阿拉伯文 OCR 會回傳明確的不相容錯誤，絕不會靜默回退到快速模式。明確要求以快速模式處理韓文時，會在工作排入佇列之前回傳 `FEATURE_INCOMPATIBLE`，並附帶 `fast-korean-unsupported` 原因。
 

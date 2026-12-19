@@ -654,6 +654,10 @@ export const zhTW: TranslationKeys = {
       name: "智慧裁切",
       description: "基於主體、臉部或邊緣修剪的智慧裁切",
     },
+    "remove-text-watermark": {
+      name: "移除文字浮水印",
+      description: "自動擦除文字浮水印，可指定固定區域或透過偵測文字",
+    },
     "product-photo-finish": {
       name: "商品圖精修",
       description: "圍繞物體裁切攝影棚商品圖並提升曝光",
@@ -693,6 +697,10 @@ export const zhTW: TranslationKeys = {
     "transcribe-audio": {
       name: "音訊轉文字",
       description: "使用AI轉錄將語音轉換為文字",
+    },
+    "stem-separation": {
+      name: "音軌分離",
+      description: "用 AI 將歌曲拆分為人聲、鼓、貝斯和其他音軌",
     },
     "auto-subtitles": {
       name: "自動字幕",
@@ -879,6 +887,10 @@ export const zhTW: TranslationKeys = {
     "interpolate-video": {
       name: "影片補幀",
       description: "透過產生新的中間影格來提高影格率",
+    },
+    "upscale-video": {
+      name: "影片放大",
+      description: "用 AI 將影片放大 2 倍或 4 倍，逐幀處理",
     },
     "video-color": {
       name: "影片色彩",
@@ -1309,6 +1321,14 @@ export const zhTW: TranslationKeys = {
       previousPage: "上一頁",
       nextPage: "下一頁",
       inputNotPreviewable: "此檔案類型無法預覽",
+    },
+    "remove-gif-background": {
+      name: "移除 GIF 背景",
+      description: "動態 GIF、WebP 和 APNG 的 AI 去背",
+    },
+    "sign-pdf": {
+      name: "簽署 PDF",
+      description: "繪製、輸入或上傳簽名，並將其放置在 PDF 的任何位置",
     },
   },
   toolSettings: {
@@ -2298,6 +2318,50 @@ export const zhTW: TranslationKeys = {
       maxDimensionExceeded: "請使用 1 到 {max} px 之間的尺寸。",
       cropAreaExceeded: "此裁切區域超過 {max} 像素的上限。請減小寬度、高度或內距。",
     },
+    "remove-text-watermark": {
+      description: "擦除浮水印文字並填補空缺。標出浮水印所在位置，讓偵測自動找到文字，或兩者並用。",
+      regions: "區域",
+      regionsHint: "位置以圖片的百分比表示，因此儲存的預設集適用於任何尺寸的照片。",
+      regionLabel: "區域 {n}",
+      regionX: "左",
+      regionY: "上",
+      regionWidth: "寬度",
+      regionHeight: "高度",
+      addRegion: "加入區域",
+      removeRegion: "移除區域",
+      templateBottomStrip: "底部條帶",
+      templateTopStrip: "頂部條帶",
+      templateCenterBand: "中央條帶",
+      templateBottomRight: "右下角",
+      detect: "自動偵測文字",
+      detectHint: "使用 OCR 尋找文字並僅擦除這些文字。設定了區域時，只會擦除區域內的文字。",
+      sensitivity: "靈敏度",
+      sensitivityHint: "數值越高，偵測器把握較小的文字也會被擦除。",
+      padding: "邊距",
+      paddingHint: "每段文字周圍的額外空間，以其高度的百分比計。",
+      detector: "偵測器",
+      detectorFast: "快速",
+      detectorBalanced: "均衡",
+      detectorBest: "最佳",
+      detectorHint: "均衡和最佳需要設定 > AI功能中的 OCR 套件。",
+      language: "文字語言",
+      languages: {
+        auto: "自動",
+        en: "英語",
+        de: "德語",
+        fr: "法語",
+        es: "西班牙語",
+        zh: "中文",
+        ja: "日語",
+        ko: "韓語",
+        ar: "阿拉伯語",
+      },
+      outputFormat: "輸出格式",
+      needsRegionOrDetect: "加入區域或開啟偵測以繼續。",
+      submit: "移除浮水印",
+      submitBatch: "移除浮水印（{count}個檔案）",
+      progressLabel: "正在移除浮水印",
+    },
     "product-photo-finish": {
       margin: "邊距",
       marginHint: "物體周圍保留的空白，依物體大小的百分比計算",
@@ -2620,6 +2684,21 @@ export const zhTW: TranslationKeys = {
       submitBatch: "轉錄 ({count} 個檔案)",
       progressLabel: "正在轉錄音訊",
       noSpeechDetected: "此檔案中未偵測到語音。",
+    },
+    "stem-separation": {
+      modeLabel: "音軌",
+      modeTwoStem: "人聲 + 伴奏",
+      modeFourStem: "人聲、鼓、貝斯 + 其他",
+      modeHint: "兩軌模式會得到一份清唱和一份伴奏。四軌模式會把伴奏進一步拆成鼓、貝斯和其他。",
+      modelLabel: "品質",
+      modelStandard: "標準",
+      modelHigh: "高品質",
+      modelHint:
+        "高品質會執行四個模型，耗時約為標準的四倍。在 CPU 上，一首歌可能需要其長度的數倍。",
+      formatLabel: "音軌格式",
+      submit: "分離音軌",
+      submitBatch: "分離音軌（{count} 個檔案）",
+      progressLabel: "正在分離音軌",
     },
     "auto-subtitles": {
       language: "語言",
@@ -3784,6 +3863,15 @@ export const zhTW: TranslationKeys = {
       submit: "補幀",
       submitBatch: "補幀（{count} 個檔案）",
       progressLabel: "正在補幀",
+    },
+    "upscale-video": {
+      scale: "放大倍數",
+      hint: "對每一幀執行 AI 放大器，再用原始音訊重新合成影片。即使有 GPU 也比較慢，而且對片段長度與輸出尺寸有限制。",
+      gpuRequired:
+        "影片放大需要 GPU，但此伺服器沒有可用的 GPU。使用 CPU 執行無法在合理時間內完成。",
+      submit: "放大影片",
+      submitBatch: "放大影片（{count} 個檔案）",
+      progressLabel: "正在放大幀",
     },
     "video-color": {
       brightness: "亮度",
@@ -6657,6 +6745,11 @@ export const zhTW: TranslationKeys = {
       SELF_DEMOTE: "您無法移除自己的管理員角色。",
       SELF_LOCKOUT: "此變更會讓您無法登入。",
       SOURCE_FPS_UNKNOWN: "無法讀取來源影格率。請改用目標影格率，而不是倍數。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "影片放大需要 GPU，而此伺服器沒有可用的 GPU。請使用配備 NVIDIA GPU 的主機，或用影像放大工具逐格放大。",
+      UPSCALE_VIDEO_LIMIT:
+        "此片段超出了伺服器的影片放大限制（長度、影格數或輸出尺寸）。請縮短片段或選擇 2x，或請管理員調高限制。",
+      VIDEO_FRAMES_UNREADABLE: "無法讀取影片的影格，因此無法放大。請重新匯出該片段後再試一次。",
       SETTING_DECRYPTION_FAILED: "無法讀取此設定。請重新輸入。",
       STAGED_DISCARD_FAILED:
         "無法捨棄暫存的檔案。請重新整理頁面後重試；如果仍然失敗，請伺服器管理員檢查記錄。",
@@ -6953,6 +7046,90 @@ export const zhTW: TranslationKeys = {
       name: "修復老照片",
       description: "用 AI 修復、上色並放大老舊或受損的照片。",
     },
+    "anonymize-photo": {
+      name: "匿名化照片",
+      description: "模糊所有偵測到的人臉，移除中繼資料，並在分享前壓縮。",
+    },
+    "product-photo-white": {
+      name: "白底產品圖",
+      description: "將背景替換為白色，裁切為 1600px 正方形並壓縮。",
+    },
+    "profile-avatar": {
+      name: "個人頭像",
+      description: "裁切為圓角方形頭像並匯出為透明 WebP。",
+    },
+    "scan-cleanup": {
+      name: "清理文件掃描檔",
+      description: "裁掉頁面邊緣，強化文件照片，縮放至 2000px 並壓縮。",
+    },
+    "gif-web-share": {
+      name: "GIF 最佳化",
+      description: "最佳化 GIF 並轉換為更小的動態 WebP。",
+    },
+    "web-ready-video": {
+      name: "適合網頁的影片",
+      description: "轉換為 MP4，縮放至 1080p，並壓縮以便上傳網頁。",
+    },
+    "vertical-social-video": {
+      name: "直式社群短片",
+      description: "用模糊背景填滿 9:16 畫面，加上帳號浮水印並壓縮。",
+    },
+    "short-gif-clip": {
+      name: "短 GIF 片段",
+      description: "從兩端各裁掉兩秒，縮放至 480px 並匯出 6 秒 GIF。",
+    },
+    "video-to-clean-mp3": {
+      name: "影片轉乾淨音訊",
+      description: "從影片擷取音訊，移除雜訊與靜音，統一響度並匯出精簡的 MP3。",
+    },
+    "muted-webm-loop": {
+      name: "無聲背景循環",
+      description: "移除音訊，縮小並壓縮片段，然後轉換為 WebM 用於循環播放。",
+    },
+    "voice-memo-cleanup": {
+      name: "清理語音備忘錄",
+      description: "降低背景雜訊，剪掉空白，統一響度並匯出小型 MP3。",
+    },
+    "transcription-prep": {
+      name: "為轉錄準備音訊",
+      description: "剪掉靜音，減輕雜訊，平衡響度，並匯出 16 kHz WAV 用於語音轉文字。",
+    },
+    "web-ready-pdf": {
+      name: "適合網頁的 PDF",
+      description: "壓縮 PDF 並線性化，讓瀏覽器更快開啟。",
+    },
+    "shrink-scanned-pdf": {
+      name: "壓縮掃描版 PDF",
+      description: "將掃描頁轉為灰階，強力壓縮並線性化以便分享。",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown 報告轉 PDF",
+      description: "將 Markdown 呈現為 PDF，加入頁碼並壓縮結果。",
+    },
+    "print-booklet-pdf": {
+      name: "可列印小冊子",
+      description: "加入頁碼，然後將 PDF 拼版為可摺疊裝訂的小冊子。",
+    },
+    "pdf-to-epub": {
+      name: "PDF 轉 EPUB",
+      description: "將文字 PDF 轉為 Markdown，並封裝為適合電子書閱讀器的 EPUB。",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word 轉可分享 PDF",
+      description: "將 Word 文件轉為 PDF，壓縮並線性化以便分享。",
+    },
+    "csv-to-pdf": {
+      name: "CSV 轉 PDF",
+      description: "將 CSV 檔案轉為 Excel，匯出為 PDF 並壓縮以便分享。",
+    },
+    "csv-to-xml": {
+      name: "CSV 轉 XML",
+      description: "將 CSV 檔案轉為 JSON，再轉換為 XML。",
+    },
+    "chart-share-image": {
+      name: "圖表轉分享圖片",
+      description: "將 CSV 或 JSON 資料製作成長條圖並匯出壓縮的 WebP。",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -6990,6 +7167,10 @@ export const zhTW: TranslationKeys = {
     transcription: {
       name: "語音轉文字",
       description: "將音訊和影片中的語音轉為文字（字幕）",
+    },
+    "stem-separation": {
+      name: "音軌分離",
+      description: "將音樂拆分為人聲、鼓、貝斯和其他音軌",
     },
   },
   commonUi: {

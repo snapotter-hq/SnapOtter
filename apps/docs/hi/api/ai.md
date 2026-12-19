@@ -1,8 +1,8 @@
 ---
 description: "सभी लोकल ML टूल के साथ AI इंजन संदर्भ। बैकग्राउंड हटाना, अपस्केलिंग, OCR, फेस डिटेक्शन, फोटो रिस्टोरेशन, और बहुत कुछ।"
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: a037f87e2deb
+i18n_output_hash: e3126a4c4879
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA का स्वत: पता लगाया जाता है �
 
 VA-API, Quick Sync, या OpenCL के माध्यम से Intel/AMD iGPU त्वरण आज AI इन्फेरेंस के लिए समर्थित नहीं है। किसी कंटेनर में `/dev/dri` को मैप करना इन Python साइडकार टूल को तेज़ नहीं करता जब तक कोई CUDA-सक्षम NVIDIA GPU उपलब्ध न हो।
 
-चार मोडैलिटी (image, audio, video, document) में 20 Python साइडकार AI टूल, साथ ही वैकल्पिक AI क्षमताओं वाले 2 टूल। सभी मॉडल लोकल रूप से चलते हैं; प्रारंभिक मॉडल डाउनलोड के बाद इंटरनेट की आवश्यकता नहीं।
+चार मोडैलिटी (image, audio, video, document) में 21 Python साइडकार AI टूल, साथ ही वैकल्पिक AI क्षमताओं वाले 2 टूल। सभी मॉडल लोकल रूप से चलते हैं; प्रारंभिक मॉडल डाउनलोड के बाद इंटरनेट की आवश्यकता नहीं।
 
 ## आर्किटेक्चर {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker इमेज एप्लिकेशन के साथ-साथ स�
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB मुक्त) | स्क्रैच रिपेयर और रिस्टोरेशन पाइपलाइन | restore-photo |
 | `ocr` | ~208-234 MiB डाउनलोड / ~409-488 MiB स्थापित | 4 GiB कॉन्फ़िगर प्रभावी मेमोरी (`fast` 2 GB पर चलता है) | वैकल्पिक RapidOCR 3.9.1, ONNX Runtime 1.20.1, और पिन किए गए PP-OCR मॉडल | ओसीआर, ओसीआर-पीडीएफ (केवल `balanced` और `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB मुक्त) | faster-whisper स्पीच-टू-टेक्स्ट मॉडल | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB मुक्त) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 क्रॉस-बंडल डिपेंडेंसी वाले टूल:
 
@@ -89,15 +91,16 @@ Docker इमेज एप्लिकेशन के साथ-साथ स�
 
 Settings, AI Features में एक **Install All** बटन है जो होस्ट पर चल सकने वाले हर बंडल को कतार में डाल देता है। यह पहले से इंस्टॉल हर चीज़ को छोड़ देता है, होस्ट के साथ असंगत बताए गए बंडलों को छोड़ देता है, और आगे बढ़ने से पहले विफल बंडल को एक बार पुनः प्रयास करता है। एक सामान्य इंस्टेंस के लिए वही बटन पूरा उत्तर है, और नीचे कुछ भी आवश्यक नहीं है।
 
-पहले डिस्क का बजट बनाएँ। सभी बंडल मिलाकर इंस्टॉल होने पर लगभग 20-25 GB होते हैं, और वे इमेज के बजाय डेटा वॉल्यूम पर `/data/ai` में जाते हैं, इसलिए वे `docker compose down` और कंटेनर के पुनः निर्माण के बाद भी बने रहते हैं। आप उन्हें प्रति होस्ट एक बार इंस्टॉल करते हैं, प्रति अपग्रेड नहीं।
+पहले डिस्क का बजट बनाएँ। सभी बंडल मिलाकर इंस्टॉल होने पर लगभग 24-30 GB होते हैं, और वे इमेज के बजाय डेटा वॉल्यूम पर `/data/ai` में जाते हैं, इसलिए वे `docker compose down` और कंटेनर के पुनः निर्माण के बाद भी बने रहते हैं। आप उन्हें प्रति होस्ट एक बार इंस्टॉल करते हैं, प्रति अपग्रेड नहीं।
 
-जहाँ कोई भी कुछ क्लिक नहीं करेगा ऐसी अनअटेंडेड प्रोविजनिंग के लिए, admin API कुंजी के साथ हर बंडल को install endpoint पर POST करें। सर्वर उन्हें कतार में डाल देता है, इसलिए बिना प्रतीक्षा किए सभी नौ भेजें:
+जहाँ कोई भी कुछ क्लिक नहीं करेगा ऐसी अनअटेंडेड प्रोविजनिंग के लिए, admin API कुंजी के साथ हर बंडल को install endpoint पर POST करें। सर्वर उन्हें कतार में डाल देता है, इसलिए बिना प्रतीक्षा किए सभी दस भेजें:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

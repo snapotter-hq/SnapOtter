@@ -901,6 +901,11 @@ export const pl: TranslationKeys = {
       name: "Inteligentne kadrowanie",
       description: "Inteligentne kadrowanie według obiektu, twarzy lub przycinania krawędzi",
     },
+    "remove-text-watermark": {
+      name: "Usuń tekstowy znak wodny",
+      description:
+        "Automatycznie usuwaj tekstowe znaki wodne ze stałych obszarów lub przez wykrywanie tekstu",
+    },
     "product-photo-finish": {
       name: "Wykończenie zdjęcia produktu",
       description: "Przycina studyjne zdjęcia produktów wokół obiektu i podnosi ekspozycję",
@@ -940,6 +945,10 @@ export const pl: TranslationKeys = {
     "transcribe-audio": {
       name: "Transkrypcja audio",
       description: "Zamień mowę na tekst za pomocą transkrypcji opartej na AI",
+    },
+    "stem-separation": {
+      name: "Rozdzielanie stemów",
+      description: "Podziel utwór na wokal, perkusję, bas i pozostałe stemy za pomocą AI",
     },
     "auto-subtitles": {
       name: "Automatyczne napisy",
@@ -1152,6 +1161,10 @@ export const pl: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolacja wideo",
       description: "Zwiększ liczbę klatek na sekundę, dodając nowe klatki pośrednie",
+    },
+    "upscale-video": {
+      name: "Powiększanie wideo",
+      description: "Powiększ wideo 2x lub 4x za pomocą AI, klatka po klatce",
     },
     "video-color": {
       name: "Kolor wideo",
@@ -1599,6 +1612,14 @@ export const pl: TranslationKeys = {
       previousPage: "Poprzednia strona",
       nextPage: "Następna strona",
       inputNotPreviewable: "Podgląd niedostępny dla tego typu pliku",
+    },
+    "remove-gif-background": {
+      name: "Usuwanie tła z GIF",
+      description: "Usuwanie tła za pomocą AI dla animowanych plików GIF, WebP i APNG",
+    },
+    "sign-pdf": {
+      name: "Podpisz PDF",
+      description: "Rysuj, wpisz lub prześlij podpis i umieść go w dowolnym miejscu dokumentu PDF",
     },
   },
   toolSettings: {
@@ -2650,6 +2671,55 @@ export const pl: TranslationKeys = {
       cropAreaExceeded:
         "Ten kadr przekracza limit {max} pikseli. Zmniejsz szerokość, wysokość lub margines wewnętrzny.",
     },
+    "remove-text-watermark": {
+      description:
+        "Usuwa tekst znaku wodnego i wypełnia lukę. Zaznacz, gdzie znajduje się znak wodny, pozwól wykryć tekst albo połącz oba sposoby.",
+      regions: "Obszary",
+      regionsHint:
+        "Pozycje podano w procentach obrazu, więc zapisany preset pasuje do zdjęć w każdym rozmiarze.",
+      regionLabel: "Obszar {n}",
+      regionX: "Od lewej",
+      regionY: "Od góry",
+      regionWidth: "Szerokość",
+      regionHeight: "Wysokość",
+      addRegion: "Dodaj obszar",
+      removeRegion: "Usuń obszar",
+      templateBottomStrip: "Dolny pasek",
+      templateTopStrip: "Górny pasek",
+      templateCenterBand: "Pas środkowy",
+      templateBottomRight: "Prawy dolny róg",
+      detect: "Wykrywaj tekst automatycznie",
+      detectHint:
+        "Znajduje tekst za pomocą OCR i usuwa tylko jego. Gdy ustawisz obszary, usuwany jest tylko tekst wewnątrz nich.",
+      sensitivity: "Czułość",
+      sensitivityHint: "Wyższa wartość usuwa też tekst, co do którego detektor ma mniej pewności.",
+      padding: "Margines",
+      paddingHint:
+        "Dodatkowa przestrzeń wokół każdego fragmentu tekstu, w procentach jego wysokości.",
+      detector: "Detektor",
+      detectorFast: "Szybki",
+      detectorBalanced: "Zrównoważony",
+      detectorBest: "Najlepszy",
+      detectorHint:
+        "Tryby Zrównoważony i Najlepszy wymagają pakietu OCR z Ustawienia > Funkcje AI.",
+      language: "Język tekstu",
+      languages: {
+        auto: "Automatycznie",
+        en: "angielski",
+        de: "niemiecki",
+        fr: "francuski",
+        es: "hiszpański",
+        zh: "chiński",
+        ja: "japoński",
+        ko: "koreański",
+        ar: "arabski",
+      },
+      outputFormat: "Format wyjściowy",
+      needsRegionOrDetect: "Dodaj obszar lub włącz wykrywanie, aby kontynuować.",
+      submit: "Usuń znak wodny",
+      submitBatch: "Usuń znaki wodne ({count} plików)",
+      progressLabel: "Usuwanie znaku wodnego",
+    },
     "product-photo-finish": {
       margin: "Margines",
       marginHint: "Odstęp wokół obiektu, w procentach jego rozmiaru",
@@ -2987,6 +3057,22 @@ export const pl: TranslationKeys = {
       submitBatch: "Transkrybuj ({count} plików)",
       progressLabel: "Transkrypcja audio",
       noSpeechDetected: "Nie wykryto mowy w tym pliku.",
+    },
+    "stem-separation": {
+      modeLabel: "Stemy",
+      modeTwoStem: "Wokal + podkład",
+      modeFourStem: "Wokal, perkusja, bas + reszta",
+      modeHint:
+        "Dwa stemy dają a cappella i wersję instrumentalną. Cztery stemy dodatkowo dzielą podkład na perkusję, bas i resztę.",
+      modelLabel: "Jakość",
+      modelStandard: "Standardowa",
+      modelHigh: "Wysoka jakość",
+      modelHint:
+        "Wysoka jakość uruchamia cztery modele i trwa około czterokrotnie dłużej. Na procesorze CPU utwór może zająć kilkukrotnie więcej czasu, niż trwa.",
+      formatLabel: "Format stemów",
+      submit: "Rozdziel stemy",
+      submitBatch: "Rozdziel stemy (pliki: {count})",
+      progressLabel: "Rozdzielanie stemów",
     },
     "auto-subtitles": {
       language: "Język",
@@ -4168,6 +4254,15 @@ export const pl: TranslationKeys = {
       submit: "Interpoluj",
       submitBatch: "Interpoluj ({count} plików)",
       progressLabel: "Interpolowanie klatek",
+    },
+    "upscale-video": {
+      scale: "Współczynnik powiększenia",
+      hint: "Uruchamia AI do powiększania na każdej klatce, a potem składa wideo na nowo z oryginalnym dźwiękiem. Działa wolno nawet na GPU, a długość klipów i rozmiar wyniku są ograniczone.",
+      gpuRequired:
+        "Powiększanie wideo wymaga GPU, a ten serwer nie ma żadnego dostępnego. Przetwarzanie na CPU nie zakończyłoby się w rozsądnym czasie.",
+      submit: "Powiększ wideo",
+      submitBatch: "Powiększ wideo ({count} plików)",
+      progressLabel: "Powiększanie klatek",
     },
     "video-color": {
       brightness: "Jasność",
@@ -7170,6 +7265,12 @@ export const pl: TranslationKeys = {
       SELF_LOCKOUT: "Ta zmiana zablokowałaby Ci dostęp.",
       SOURCE_FPS_UNKNOWN:
         "Nie udało się odczytać liczby klatek źródła. Wybierz docelową liczbę klatek zamiast mnożnika.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Powiększanie wideo wymaga GPU, a ten serwer nie ma żadnego dostępnego. Użyj hosta z GPU NVIDIA albo powiększaj pojedyncze klatki narzędziem Powiększanie obrazu.",
+      UPSCALE_VIDEO_LIMIT:
+        "Ten klip przekracza limit powiększania wideo na serwerze pod względem długości, liczby klatek lub rozmiaru wyniku. Przytnij go albo wybierz 2x, albo poproś administratora o podniesienie limitu.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Nie udało się odczytać klatek wideo, więc nie można go powiększyć. Wyeksportuj klip ponownie i spróbuj ponownie.",
       SETTING_DECRYPTION_FAILED: "Nie udało się odczytać tego ustawienia. Wprowadź je ponownie.",
       STAGED_DISCARD_FAILED:
         "Nie udało się odrzucić przygotowanego pliku. Odśwież stronę i spróbuj ponownie; jeśli problem nadal występuje, poproś administratora serwera o sprawdzenie dzienników.",
@@ -7513,6 +7614,100 @@ export const pl: TranslationKeys = {
       name: "Odnów stare zdjęcie",
       description: "Napraw, pokoloruj i powiększ stare lub uszkodzone zdjęcie za pomocą AI.",
     },
+    "anonymize-photo": {
+      name: "Anonimizuj zdjęcie",
+      description: "Rozmywa każdą wykrytą twarz, usuwa metadane i kompresuje przed udostępnieniem.",
+    },
+    "product-photo-white": {
+      name: "Zdjęcie produktu na białym tle",
+      description: "Zastępuje tło białym, przycina do kwadratu 1600 px i kompresuje.",
+    },
+    "profile-avatar": {
+      name: "Awatar profilowy",
+      description:
+        "Przycina do zaokrąglonego kwadratowego awatara i eksportuje jako przezroczysty WebP.",
+    },
+    "scan-cleanup": {
+      name: "Wyczyść skan dokumentu",
+      description:
+        "Przycina krawędzie strony, poprawia zdjęcie dokumentu, skaluje do 2000 px i kompresuje.",
+    },
+    "gif-web-share": {
+      name: "Optymalizator GIF",
+      description: "Optymalizuje GIF i konwertuje go na mniejszy animowany WebP.",
+    },
+    "web-ready-video": {
+      name: "Wideo gotowe do sieci",
+      description: "Konwertuje do MP4, skaluje do 1080p i kompresuje do publikacji w sieci.",
+    },
+    "vertical-social-video": {
+      name: "Pionowy klip społecznościowy",
+      description:
+        "Wypełnia ramkę 9:16 rozmytym tłem, dodaje znak wodny z nazwą konta i kompresuje.",
+    },
+    "short-gif-clip": {
+      name: "Krótki klip GIF",
+      description:
+        "Przycina po dwie sekundy z każdej strony, skaluje do 480 px i eksportuje 6-sekundowy GIF.",
+    },
+    "video-to-clean-mp3": {
+      name: "Wideo do czystego audio",
+      description:
+        "Wyodrębnia dźwięk z wideo, usuwa szum i ciszę, normalizuje i eksportuje kompaktowy MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Wyciszona pętla tła",
+      description:
+        "Usuwa dźwięk, zmniejsza i kompresuje klip, a następnie konwertuje do WebM do pętli.",
+    },
+    "voice-memo-cleanup": {
+      name: "Wyczyść notatkę głosową",
+      description: "Redukuje szum tła, wycina przerwy, normalizuje głośność i eksportuje mały MP3.",
+    },
+    "transcription-prep": {
+      name: "Przygotuj audio do transkrypcji",
+      description:
+        "Usuwa ciszę, łagodzi szum, wyrównuje głośność i eksportuje plik WAV 16 kHz do zamiany mowy na tekst.",
+    },
+    "web-ready-pdf": {
+      name: "PDF gotowy do sieci",
+      description: "Kompresuje PDF i linearyzuje go do szybkiego przeglądania w przeglądarce.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Zmniejsz zeskanowany PDF",
+      description:
+        "Zmienia zeskanowane strony na odcienie szarości, mocno kompresuje i linearyzuje do udostępniania.",
+    },
+    "markdown-report-pdf": {
+      name: "Raport Markdown jako PDF",
+      description: "Renderuje Markdown jako PDF, dodaje numery stron i kompresuje wynik.",
+    },
+    "print-booklet-pdf": {
+      name: "Broszura gotowa do druku",
+      description: "Dodaje numery stron i układa PDF jako broszurę do składania i zszywania.",
+    },
+    "pdf-to-epub": {
+      name: "PDF do EPUB",
+      description: "Konwertuje tekstowy PDF do Markdown i pakuje jako EPUB dla czytników e-booków.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word do udostępnialnego PDF",
+      description:
+        "Konwertuje dokument Word do PDF, kompresuje i linearyzuje do łatwego udostępniania.",
+    },
+    "csv-to-pdf": {
+      name: "CSV do PDF",
+      description:
+        "Konwertuje plik CSV do Excela, eksportuje jako PDF i kompresuje do udostępniania.",
+    },
+    "csv-to-xml": {
+      name: "CSV do XML",
+      description: "Konwertuje plik CSV do JSON, a następnie przekształca w XML.",
+    },
+    "chart-share-image": {
+      name: "Wykres jako obraz do udostępnienia",
+      description: "Zamienia dane CSV lub JSON na wykres słupkowy i eksportuje skompresowany WebP.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7551,6 +7746,10 @@ export const pl: TranslationKeys = {
     transcription: {
       name: "Transkrypcja",
       description: "Mowa na tekst dla audio i wideo (napisy)",
+    },
+    "stem-separation": {
+      name: "Rozdzielanie stemów",
+      description: "Podziel muzykę na wokal, perkusję, bas i pozostałe stemy",
     },
   },
   commonUi: {

@@ -1,8 +1,8 @@
 ---
 description: "مرجع REST API الكامل. نقاط نهاية الأدوات، والمعالجة الدفعية، وخطوط المعالجة، ومكتبة الملفات، والمصادقة، والفرق، وعمليات الإدارة."
-i18n_source_hash: 735b9631d83a
-i18n_provenance: machine
-i18n_output_hash: 7ad2c1dca860
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: 95a87d051945
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `ocr` | OCR / استخراج النص | Tesseract (سريع)؛ RapidOCR + PP-OCR ONNX (متوازن/الأفضل) | `quality` (سريع/متوازن/الأفضل)، `language`، `enhance` |
 | `blur-faces` | تمويه الوجه / معلومات التعريف الشخصية | MediaPipe | `blurRadius`، `sensitivity` |
 | `smart-crop` | قص ذكي | MediaPipe + Sharp | `mode` (subject/face/trim)، `strategy` (attention/entropy)، `width`، `height`، `padding`، `facePreset` (closeup/head-shoulders/upper-body/half-body)، `sensitivity`، `threshold`، `padToSquare`، `padColor`، `targetSize`، `quality` |
+| `remove-text-watermark` | إزالة العلامة المائية النصية | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | إنهاء صور المنتجات | rembg (BiRefNet) + Sharp | `margin`، `liftStrength`، `backdrop` (keep/color)، `backgroundColor`، `outputFormat` (png/jpeg/webp/avif)، `quality` |
 | `image-enhancement` | تحسين الصورة | قائم على التحليل | `mode` (auto/exposure/contrast/color/sharpness)، `strength` |
 | `enhance-faces` | تحسين الوجه | GFPGAN / CodeFormer | `model` (gfpgan/codeformer)، `strength`، `sensitivity`، `centerFace` |
@@ -296,6 +297,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `rotate-video` | تدوير الفيديو | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | تغيير FPS | `fps` (1-120) |
 | `interpolate-video` | استيفاء الفيديو | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | تكبير الفيديو | `scale` (2/4) |
 | `video-color` | لون الفيديو | `brightness`، `contrast`، `saturation`، `gamma` |
 | `video-speed` | سرعة الفيديو | `factor` (0.25-4)، `keepPitch` (منطقي) |
 | `reverse-video` | عكس الفيديو | - (بحد أقصى 5 دقائق افتراضيًا؛ `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -341,6 +343,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `waveform-to-audio` | تحويل الموجة الصوتية إلى صوت | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | البيانات الوصفية للصوت | `strip` (منطقي)، `title`، `artist`، `album` |
 | `transcribe-audio` | نسخ الصوت (ذكاء اصطناعي) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi)، `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | فصل المسارات (ذكاء اصطناعي) | `mode` (two-stem/four-stem)، `model` (htdemucs/htdemucs_ft)، `outputFormat` (mp3/wav/flac) |
 
 ### أدوات المستندات {#document-tools}
 

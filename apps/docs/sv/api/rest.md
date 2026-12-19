@@ -1,8 +1,8 @@
 ---
 description: "Fullständig REST API-referens. Verktygsslutpunkter, batchbearbetning, pipelines, filbibliotek, autentisering, team och adminåtgärder."
-i18n_source_hash: 735b9631d83a
-i18n_provenance: machine
-i18n_output_hash: 30f655ea0657
+i18n_source_hash: d7bcb41e7fb3
+i18n_provenance: human
+i18n_output_hash: 848756fe4984
 i18n_hash_version: 2
 ---
 
@@ -214,6 +214,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `ocr` | OCR / Textextraktion | Tesseract (snabb); RapidOCR + PP-OCR ONNX (balanserad/bäst) | `quality` (snabb/balanserad/bäst), `language`, `enhance` |
 | `blur-faces` | Ansikts-/PII-oskärpa | MediaPipe | `blurRadius`, `sensitivity` |
 | `smart-crop` | Smart beskärning | MediaPipe + Sharp | `mode` (subject/face/trim), `strategy` (attention/entropy), `width`, `height`, `padding`, `facePreset` (closeup/head-shoulders/upper-body/half-body), `sensitivity`, `threshold`, `padToSquare`, `padColor`, `targetSize`, `quality` |
+| `remove-text-watermark` | Ta bort textvattenstämpel | LaMa (ONNX) + Tesseract / RapidOCR | `regions`, `detect`, `sensitivity`, `padding`, `detector` (fast/balanced/best), `language`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `product-photo-finish` | Slutbehandla produktfoto | rembg (BiRefNet) + Sharp | `margin`, `liftStrength`, `backdrop` (keep/color), `backgroundColor`, `outputFormat` (png/jpeg/webp/avif), `quality` |
 | `image-enhancement` | Bildförbättring | Analysbaserad | `mode` (auto/exposure/contrast/color/sharpness), `strength` |
 | `enhance-faces` | Ansiktsförbättring | GFPGAN / CodeFormer | `model` (gfpgan/codeformer), `strength`, `sensitivity`, `centerFace` |
@@ -296,6 +297,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `rotate-video` | Rotera video | `transform` (cw90/ccw90/180/hflip/vflip) |
 | `change-fps` | Ändra FPS | `fps` (1-120) |
 | `interpolate-video` | Interpolera video | `mode` (fps/multiplier), `fps` (1-240), `multiplier` (2/4), `quality` (standard/high) |
+| `upscale-video` | Uppskala video | `scale` (2/4) |
 | `video-color` | Videofärg | `brightness`, `contrast`, `saturation`, `gamma` |
 | `video-speed` | Videohastighet | `factor` (0.25-4), `keepPitch` (bool) |
 | `reverse-video` | Baklänges video | - (högst 5 minuter som standard; `REVERSE_VIDEO_MAX_DURATION_S`) |
@@ -341,6 +343,7 @@ Alla AI-verktyg körs på din hårdvara: CPU som standard, eller NVIDIA CUDA nä
 | `waveform-to-audio` | Vågform till ljud | `duration` (0.5-120), `carrier` (tone/noise), `frequency` (40-12000), `gainDb` (-30 to 24), `channelMode` (mono/stereo) |
 | `audio-metadata` | Ljudmetadata | `strip` (bool), `title`, `artist`, `album` |
 | `transcribe-audio` | Transkribera ljud (AI) | `language` (auto/en/de/fr/es/zh/ja/ko/id/th/vi), `outputFormat` (txt/srt/vtt) |
+| `stem-separation` | Stemseparering (AI) | `mode` (two-stem/four-stem), `model` (htdemucs/htdemucs_ft), `outputFormat` (mp3/wav/flac) |
 
 ### Dokumentverktyg {#document-tools}
 

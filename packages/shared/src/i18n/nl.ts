@@ -908,6 +908,11 @@ export const nl: TranslationKeys = {
       name: "Slim bijsnijden",
       description: "Slim bijsnijden op onderwerp, gezicht of randen",
     },
+    "remove-text-watermark": {
+      name: "Tekstwatermerk verwijderen",
+      description:
+        "Wis tekstwatermerken automatisch, uit vaste gebieden of door de tekst te detecteren",
+    },
     "product-photo-finish": {
       name: "Productfoto afwerken",
       description: "Snijd studioproductfoto's bij rond het object en verhoog de belichting",
@@ -947,6 +952,10 @@ export const nl: TranslationKeys = {
     "transcribe-audio": {
       name: "Audio transcriberen",
       description: "Spraak naar tekst omzetten met AI-aangedreven transcriptie",
+    },
+    "stem-separation": {
+      name: "Stems scheiden",
+      description: "Splits een nummer met AI in zang, drums, bas en overige stems",
     },
     "auto-subtitles": {
       name: "Automatische ondertiteling",
@@ -1159,6 +1168,10 @@ export const nl: TranslationKeys = {
     "interpolate-video": {
       name: "Video interpoleren",
       description: "Verhoog de framerate met nieuw berekende tussenframes",
+    },
+    "upscale-video": {
+      name: "Video opschalen",
+      description: "Vergroot een video 2x of 4x met AI, beeld voor beeld",
     },
     "video-color": {
       name: "Videokleur",
@@ -1607,6 +1620,14 @@ export const nl: TranslationKeys = {
       previousPage: "Vorige pagina",
       nextPage: "Volgende pagina",
       inputNotPreviewable: "Voorbeeld niet beschikbaar voor dit bestandstype",
+    },
+    "remove-gif-background": {
+      name: "GIF-achtergrond verwijderen",
+      description: "AI-achtergrondverwijdering voor geanimeerde GIF's, WebP en APNG",
+    },
+    "sign-pdf": {
+      name: "PDF ondertekenen",
+      description: "Teken, typ of upload een handtekening en plaats die waar je wilt op een PDF",
     },
   },
   toolSettings: {
@@ -2639,6 +2660,53 @@ export const nl: TranslationKeys = {
       cropAreaExceeded:
         "Deze uitsnede overschrijdt de limiet van {max} pixels. Verklein de breedte, hoogte of opvulling.",
     },
+    "remove-text-watermark": {
+      description:
+        "Wist watermerktekst en vult de ruimte op. Markeer waar het watermerk staat, laat detectie de tekst vinden, of doe beide.",
+      regions: "Gebieden",
+      regionsHint:
+        "Posities zijn percentages van de afbeelding, zodat een opgeslagen voorinstelling bij foto's van elk formaat past.",
+      regionLabel: "Gebied {n}",
+      regionX: "Links",
+      regionY: "Boven",
+      regionWidth: "Breedte",
+      regionHeight: "Hoogte",
+      addRegion: "Gebied toevoegen",
+      removeRegion: "Gebied verwijderen",
+      templateBottomStrip: "Strook onder",
+      templateTopStrip: "Strook boven",
+      templateCenterBand: "Middenband",
+      templateBottomRight: "Rechtsonder",
+      detect: "Tekst automatisch detecteren",
+      detectHint:
+        "Vindt tekst met OCR en wist alleen die. Als er gebieden zijn ingesteld, wordt alleen tekst daarbinnen gewist.",
+      sensitivity: "Gevoeligheid",
+      sensitivityHint: "Hoger wist ook tekst waar de detector minder zeker van is.",
+      padding: "Opvulling",
+      paddingHint: "Extra ruimte rond elk stuk tekst, als percentage van de hoogte.",
+      detector: "Detector",
+      detectorFast: "Snel",
+      detectorBalanced: "Gebalanceerd",
+      detectorBest: "Beste",
+      detectorHint: "Gebalanceerd en Beste vereisen het OCR-pakket via Instellingen > AI-functies.",
+      language: "Taal van de tekst",
+      languages: {
+        auto: "Automatisch",
+        en: "Engels",
+        de: "Duits",
+        fr: "Frans",
+        es: "Spaans",
+        zh: "Chinees",
+        ja: "Japans",
+        ko: "Koreaans",
+        ar: "Arabisch",
+      },
+      outputFormat: "Uitvoerformaat",
+      needsRegionOrDetect: "Voeg een gebied toe of zet detectie aan om door te gaan.",
+      submit: "Watermerk verwijderen",
+      submitBatch: "Watermerken verwijderen ({count} bestanden)",
+      progressLabel: "Watermerk verwijderen",
+    },
     "product-photo-finish": {
       margin: "Marge",
       marginHint: "Ruimte rond het object, als percentage van de grootte",
@@ -2977,6 +3045,22 @@ export const nl: TranslationKeys = {
       submitBatch: "Transcriberen ({count} bestanden)",
       progressLabel: "Audio transcriberen",
       noSpeechDetected: "Geen spraak gedetecteerd in dit bestand.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Zang + begeleiding",
+      modeFourStem: "Zang, drums, bas + overig",
+      modeHint:
+        "Met twee stems krijg je een a capella en een instrumentale versie. Met vier stems wordt de begeleiding ook gesplitst in drums, bas en overig.",
+      modelLabel: "Kwaliteit",
+      modelStandard: "Standaard",
+      modelHigh: "Hoge kwaliteit",
+      modelHint:
+        "Hoge kwaliteit draait vier modellen en duurt ongeveer vier keer zo lang. Op een CPU kan een nummer meerdere keren zijn eigen lengte duren.",
+      formatLabel: "Stemformaat",
+      submit: "Stems scheiden",
+      submitBatch: "Stems scheiden ({count} bestanden)",
+      progressLabel: "Stems worden gescheiden",
     },
     "auto-subtitles": {
       language: "Taal",
@@ -4159,6 +4243,15 @@ export const nl: TranslationKeys = {
       submit: "Interpoleren",
       submitBatch: "Interpoleren ({count} bestanden)",
       progressLabel: "Frames interpoleren",
+    },
+    "upscale-video": {
+      scale: "Opschaalfactor",
+      hint: "Draait de AI-opschaler op elk frame en bouwt de video daarna opnieuw op met de originele audio. Het is traag, zelfs met een GPU, en clips hebben een limiet voor lengte en uitvoergrootte.",
+      gpuRequired:
+        "Video opschalen vereist een GPU en deze server heeft er geen beschikbaar. Een run op de CPU zou niet in redelijke tijd klaar zijn.",
+      submit: "Video opschalen",
+      submitBatch: "Video opschalen ({count} bestanden)",
+      progressLabel: "Frames opschalen",
     },
     "video-color": {
       brightness: "Helderheid",
@@ -7140,6 +7233,12 @@ export const nl: TranslationKeys = {
       SELF_LOCKOUT: "Door deze wijziging zou je buitengesloten worden.",
       SOURCE_FPS_UNKNOWN:
         "De framerate van de bron kon niet worden gelezen. Kies een doelframerate in plaats van een vermenigvuldiger.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video opschalen heeft een GPU nodig en deze server heeft er geen beschikbaar. Gebruik een host met een NVIDIA-GPU of schaal losse frames op met de tool Afbeelding opschalen.",
+      UPSCALE_VIDEO_LIMIT:
+        "Deze clip overschrijdt de limiet van de server voor Video opschalen qua lengte, aantal frames of uitvoergrootte. Kort hem in of kies 2x, of vraag een beheerder de limiet te verhogen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "De frames van de video konden niet worden gelezen, dus hij kan niet worden opgeschaald. Exporteer de clip opnieuw en probeer het opnieuw.",
       SETTING_DECRYPTION_FAILED: "Deze instelling kon niet worden gelezen. Voer hem opnieuw in.",
       STAGED_DISCARD_FAILED:
         "Het voorbereide bestand kon niet worden verwijderd. Vernieuw de pagina en probeer het opnieuw; vraag je serverbeheerder om de logboeken te bekijken als het blijft mislukken.",
@@ -7483,6 +7582,103 @@ export const nl: TranslationKeys = {
       name: "Oude foto herstellen",
       description: "Repareer, kleur in en vergroot een oude of beschadigde foto met AI.",
     },
+    "anonymize-photo": {
+      name: "Foto anonimiseren",
+      description:
+        "Vervaag elk gedetecteerd gezicht, verwijder metadata en comprimeer voordat je deelt.",
+    },
+    "product-photo-white": {
+      name: "Productfoto op wit",
+      description: "Vervang de achtergrond door wit, snij vierkant bij naar 1600 px en comprimeer.",
+    },
+    "profile-avatar": {
+      name: "Profielfoto-avatar",
+      description:
+        "Snij bij tot een afgeronde vierkante avatar en exporteer als transparante WebP.",
+    },
+    "scan-cleanup": {
+      name: "Documentscan opschonen",
+      description:
+        "Snij paginaranden bij, verbeter de documentfoto, schaal naar 2000 px en comprimeer.",
+    },
+    "gif-web-share": {
+      name: "GIF-optimalisatie",
+      description: "Optimaliseer een GIF en zet om naar een kleinere geanimeerde WebP.",
+    },
+    "web-ready-video": {
+      name: "Webklare video",
+      description: "Zet om naar MP4, schaal naar 1080p en comprimeer voor uploads naar het web.",
+    },
+    "vertical-social-video": {
+      name: "Verticale social-clip",
+      description:
+        "Vul een 9:16-kader met een wazige achtergrond, voeg een handle-watermerk toe en comprimeer.",
+    },
+    "short-gif-clip": {
+      name: "Korte GIF-clip",
+      description:
+        "Knip twee seconden van beide uiteinden, schaal naar 480 px en exporteer een GIF van 6 seconden.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video naar schone audio",
+      description:
+        "Haal audio uit een video, verwijder ruis en stiltes, normaliseer en exporteer een compacte MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Gedempte achtergrondloop",
+      description:
+        "Verwijder audio, verklein en comprimeer een clip en zet om naar WebM voor loops.",
+    },
+    "voice-memo-cleanup": {
+      name: "Spraakmemo opschonen",
+      description:
+        "Verminder achtergrondruis, knip stiltes weg, normaliseer het volume en exporteer een kleine MP3.",
+    },
+    "transcription-prep": {
+      name: "Audio voorbereiden voor transcriptie",
+      description:
+        "Verwijder stilte, verzacht ruis, maak het volume gelijkmatig en exporteer een 16 kHz WAV voor spraak-naar-tekst.",
+    },
+    "web-ready-pdf": {
+      name: "Webklare PDF",
+      description: "Comprimeer een PDF en lineariseer hem voor snel bekijken in de browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Gescande PDF verkleinen",
+      description:
+        "Zet gescande pagina's om naar grijstinten, comprimeer stevig en lineariseer om te delen.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown-rapport als PDF",
+      description: "Render Markdown als PDF, voeg paginanummers toe en comprimeer het resultaat.",
+    },
+    "print-booklet-pdf": {
+      name: "Drukklare brochure",
+      description: "Voeg paginanummers toe en zet de PDF op als brochure om te vouwen en nieten.",
+    },
+    "pdf-to-epub": {
+      name: "PDF naar EPUB",
+      description: "Zet een tekst-PDF om naar Markdown en verpak als EPUB voor e-readers.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word naar deelbare PDF",
+      description:
+        "Zet een Word-document om naar PDF, comprimeer en lineariseer voor makkelijk delen.",
+    },
+    "csv-to-pdf": {
+      name: "CSV naar PDF",
+      description:
+        "Zet een CSV-bestand om naar Excel, exporteer als PDF en comprimeer om te delen.",
+    },
+    "csv-to-xml": {
+      name: "CSV naar XML",
+      description: "Zet een CSV-bestand om naar JSON en daarna naar XML.",
+    },
+    "chart-share-image": {
+      name: "Grafiek als deelbare afbeelding",
+      description:
+        "Zet CSV- of JSON-gegevens om in een staafdiagram en exporteer een gecomprimeerde WebP.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7521,6 +7717,10 @@ export const nl: TranslationKeys = {
     transcription: {
       name: "Transcriptie",
       description: "Spraak naar tekst voor audio en video (ondertitels)",
+    },
+    "stem-separation": {
+      name: "Stems scheiden",
+      description: "Splits muziek in zang, drums, bas en overige stems",
     },
   },
   commonUi: {

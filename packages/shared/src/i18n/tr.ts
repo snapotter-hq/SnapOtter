@@ -908,6 +908,11 @@ export const tr: TranslationKeys = {
       name: "Akıllı Kırpma",
       description: "Konu, yüz veya kenarlık tabanlı akıllı kırpma",
     },
+    "remove-text-watermark": {
+      name: "Metin Filigranı Kaldırma",
+      description:
+        "Metin filigranlarını sabit bölgelerden veya metni algılayarak otomatik olarak silin",
+    },
     "product-photo-finish": {
       name: "Ürün Fotoğrafı Cilası",
       description: "Stüdyo ürün fotoğraflarını nesnenin etrafından kırpar ve pozlamayı yükseltir",
@@ -947,6 +952,10 @@ export const tr: TranslationKeys = {
     "transcribe-audio": {
       name: "Ses Transkripsiyonu",
       description: "Yapay zeka destekli transkripsiyon ile konuşmayı metne dönüştürün",
+    },
+    "stem-separation": {
+      name: "Stem Ayırma",
+      description: "Bir şarkıyı yapay zekayla vokal, davul, bas ve diğer stem'lere ayırın",
     },
     "auto-subtitles": {
       name: "Otomatik Altyazı",
@@ -1160,6 +1169,10 @@ export const tr: TranslationKeys = {
     "interpolate-video": {
       name: "Video Ara Değerleme",
       description: "Yeni ara kareler üreterek kare hızını yükseltin",
+    },
+    "upscale-video": {
+      name: "Videoyu Büyüt",
+      description: "Videoyu yapay zekayla kare kare 2 veya 4 kat büyütün",
     },
     "video-color": {
       name: "Video Renk",
@@ -1608,6 +1621,15 @@ export const tr: TranslationKeys = {
       previousPage: "Önceki sayfa",
       nextPage: "Sonraki sayfa",
       inputNotPreviewable: "Bu dosya türü için önizleme kullanılamıyor",
+    },
+    "remove-gif-background": {
+      name: "GIF Arka Plan Kaldır",
+      description: "Animasyonlu GIF, WebP ve APNG için AI destekli arka plan kaldırma",
+    },
+    "sign-pdf": {
+      name: "PDF İmzala",
+      description:
+        "Bir imza çizin, yazın veya yükleyin ve PDF üzerinde istediğiniz herhangi bir yere yerleştirin",
     },
   },
   toolSettings: {
@@ -2635,6 +2657,54 @@ export const tr: TranslationKeys = {
       cropAreaExceeded:
         "Bu kırpma {max} piksel sınırını aşıyor. Genişliği, yüksekliği veya dolguyu azaltın.",
     },
+    "remove-text-watermark": {
+      description:
+        "Filigran metnini siler ve boşluğu doldurur. Filigranın bulunduğu yeri işaretleyin, algılamanın metni bulmasına izin verin ya da ikisini birlikte kullanın.",
+      regions: "Bölgeler",
+      regionsHint:
+        "Konumlar görüntünün yüzdesi olarak verilir, bu yüzden kayıtlı bir ön ayar her boyuttaki fotoğrafa uyar.",
+      regionLabel: "Bölge {n}",
+      regionX: "Sol",
+      regionY: "Üst",
+      regionWidth: "Genişlik",
+      regionHeight: "Yükseklik",
+      addRegion: "Bölge ekle",
+      removeRegion: "Bölgeyi kaldır",
+      templateBottomStrip: "Alt şerit",
+      templateTopStrip: "Üst şerit",
+      templateCenterBand: "Orta bant",
+      templateBottomRight: "Sağ alt",
+      detect: "Metni otomatik algıla",
+      detectHint:
+        "Metni OCR ile bulur ve yalnızca onu siler. Bölgeler ayarlıysa yalnızca içlerindeki metin silinir.",
+      sensitivity: "Hassasiyet",
+      sensitivityHint: "Yüksek değer, algılayıcının daha az emin olduğu metinleri de siler.",
+      padding: "Dolgu",
+      paddingHint: "Her metin parçasının çevresindeki ek boşluk, yüksekliğinin yüzdesi olarak.",
+      detector: "Algılayıcı",
+      detectorFast: "Hızlı",
+      detectorBalanced: "Dengeli",
+      detectorBest: "En İyi",
+      detectorHint:
+        "Dengeli ve En İyi için Ayarlar > AI Özellikleri bölümündeki OCR paketi gerekir.",
+      language: "Metin dili",
+      languages: {
+        auto: "Otomatik",
+        en: "İngilizce",
+        de: "Almanca",
+        fr: "Fransızca",
+        es: "İspanyolca",
+        zh: "Çince",
+        ja: "Japonca",
+        ko: "Korece",
+        ar: "Arapça",
+      },
+      outputFormat: "Çıktı Biçimi",
+      needsRegionOrDetect: "Devam etmek için bir bölge ekleyin veya algılamayı açın.",
+      submit: "Filigranı Kaldır",
+      submitBatch: "Filigranları Kaldır ({count} dosya)",
+      progressLabel: "Filigran kaldırılıyor",
+    },
     "product-photo-finish": {
       margin: "Kenar boşluğu",
       marginHint: "Nesnenin etrafında bırakılan boşluk, nesnenin boyutunun yüzdesi olarak",
@@ -2969,6 +3039,22 @@ export const tr: TranslationKeys = {
       submitBatch: "Transkribe Et ({count} dosya)",
       progressLabel: "Ses transkripsiyonu yapılıyor",
       noSpeechDetected: "Bu dosyada konuşma algılanamadı.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem'ler",
+      modeTwoStem: "Vokal + eşlik",
+      modeFourStem: "Vokal, davul, bas + diğer",
+      modeHint:
+        "İki stem size a cappella ve enstrümantal verir. Dört stem ise eşliği ayrıca davul, bas ve diğer olarak böler.",
+      modelLabel: "Kalite",
+      modelStandard: "Standart",
+      modelHigh: "Yüksek kalite",
+      modelHint:
+        "Yüksek kalite dört model çalıştırır ve yaklaşık dört kat uzun sürer. Bir CPU'da bir şarkı kendi süresinin birkaç katı kadar sürebilir.",
+      formatLabel: "Stem biçimi",
+      submit: "Stem'leri ayır",
+      submitBatch: "Stem'leri ayır ({count} dosya)",
+      progressLabel: "Stem'ler ayrılıyor",
     },
     "auto-subtitles": {
       language: "Dil",
@@ -4147,6 +4233,15 @@ export const tr: TranslationKeys = {
       submit: "Ara değerle",
       submitBatch: "Ara değerle ({count} dosya)",
       progressLabel: "Kareler ara değerleniyor",
+    },
+    "upscale-video": {
+      scale: "Büyütme oranı",
+      hint: "Yapay zeka büyütücüyü her karede çalıştırır, ardından videoyu özgün sesle yeniden oluşturur. GPU ile bile yavaştır ve klip uzunluğu ile çıktı boyutu sınırlıdır.",
+      gpuRequired:
+        "Video büyütme için GPU gerekir ve bu sunucuda kullanılabilir bir GPU yok. CPU ile çalıştırma makul bir sürede bitmez.",
+      submit: "Videoyu büyüt",
+      submitBatch: "Videoyu büyüt ({count} dosya)",
+      progressLabel: "Kareler büyütülüyor",
     },
     "video-color": {
       brightness: "Parlaklık",
@@ -7107,6 +7202,12 @@ export const tr: TranslationKeys = {
       SELF_DEMOTE: "Kendi yönetici rolünüzü kaldıramazsınız.",
       SELF_LOCKOUT: "Bu değişiklik erişiminizi kilitler.",
       SOURCE_FPS_UNKNOWN: "Kaynak kare hızı okunamadı. Çarpan yerine hedef kare hızı seçin.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video büyütme bir GPU gerektirir ve bu sunucuda kullanılabilir GPU yok. NVIDIA GPU'lu bir sunucu kullanın veya tek tek kareleri Görüntü Büyütme aracıyla büyütün.",
+      UPSCALE_VIDEO_LIMIT:
+        "Bu klip, sunucunun Video Büyütme sınırını süre, kare sayısı veya çıktı boyutu bakımından aşıyor. Klibi kısaltın ya da 2x seçin, veya bir yöneticiden sınırı yükseltmesini isteyin.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videonun kareleri okunamadı, bu yüzden büyütülemez. Klibi yeniden dışa aktar ve tekrar dene.",
       SETTING_DECRYPTION_FAILED: "Bu ayar okunamadı. Yeniden girin.",
       STAGED_DISCARD_FAILED:
         "Hazırlanan dosya silinemedi. Sayfayı yenileyin ve tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
@@ -7440,6 +7541,103 @@ export const tr: TranslationKeys = {
       name: "Eski fotoğrafı onar",
       description: "Eski veya hasarlı bir fotoğrafı yapay zekâ ile onar, renklendir ve büyüt.",
     },
+    "anonymize-photo": {
+      name: "Fotoğrafı anonimleştir",
+      description:
+        "Algılanan her yüzü bulanıklaştırır, meta verileri kaldırır ve paylaşmadan önce sıkıştırır.",
+    },
+    "product-photo-white": {
+      name: "Beyaz zeminli ürün fotoğrafı",
+      description: "Arka planı beyazla değiştirir, 1600 px kareye kırpar ve sıkıştırır.",
+    },
+    "profile-avatar": {
+      name: "Profil avatarı",
+      description: "Yuvarlatılmış kare bir avatara kırpar ve saydam WebP olarak dışa aktarır.",
+    },
+    "scan-cleanup": {
+      name: "Belge taramasını temizle",
+      description:
+        "Sayfa kenarlarını kırpar, belge fotoğrafını iyileştirir, 2000 px'e ölçekler ve sıkıştırır.",
+    },
+    "gif-web-share": {
+      name: "GIF iyileştirici",
+      description: "Bir GIF'i iyileştirir ve daha küçük hareketli bir WebP'ye dönüştürür.",
+    },
+    "web-ready-video": {
+      name: "Web'e hazır video",
+      description: "MP4'e dönüştürür, 1080p'ye ölçekler ve web yüklemeleri için sıkıştırır.",
+    },
+    "vertical-social-video": {
+      name: "Dikey sosyal klip",
+      description:
+        "9:16 çerçeveyi bulanık arka planla doldurur, kullanıcı adı filigranı ekler ve sıkıştırır.",
+    },
+    "short-gif-clip": {
+      name: "Kısa GIF klip",
+      description:
+        "Her iki uçtan ikişer saniye keser, 480 px'e ölçekler ve 6 saniyelik GIF olarak dışa aktarır.",
+    },
+    "video-to-clean-mp3": {
+      name: "Videodan temiz sese",
+      description:
+        "Videodan sesi ayıklar, gürültü ve sessizliği kaldırır, normalleştirir ve küçük bir MP3 dışa aktarır.",
+    },
+    "muted-webm-loop": {
+      name: "Sessiz arka plan döngüsü",
+      description:
+        "Sesi kaldırır, klibi küçültüp sıkıştırır, ardından döngüler için WebM'ye dönüştürür.",
+    },
+    "voice-memo-cleanup": {
+      name: "Sesli notu temizle",
+      description:
+        "Arka plan gürültüsünü azaltır, boşlukları keser, ses düzeyini normalleştirir ve küçük bir MP3 dışa aktarır.",
+    },
+    "transcription-prep": {
+      name: "Sesi transkripsiyona hazırla",
+      description:
+        "Sessizliği keser, gürültüyü yumuşatır, ses düzeyini dengeler ve konuşmadan metne için 16 kHz WAV dışa aktarır.",
+    },
+    "web-ready-pdf": {
+      name: "Web'e hazır PDF",
+      description: "Bir PDF'yi sıkıştırır ve tarayıcıda hızlı görüntüleme için doğrusallaştırır.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Taranmış PDF'yi küçült",
+      description:
+        "Taranmış sayfaları gri tonlamaya çevirir, güçlü sıkıştırır ve paylaşım için doğrusallaştırır.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown raporu PDF",
+      description: "Markdown'ı PDF olarak oluşturur, sayfa numaraları ekler ve sonucu sıkıştırır.",
+    },
+    "print-booklet-pdf": {
+      name: "Yazdırmaya hazır kitapçık",
+      description: "Sayfa numaraları ekler ve PDF'yi katlayıp zımbalanacak kitapçık olarak dizer.",
+    },
+    "pdf-to-epub": {
+      name: "PDF'den EPUB'a",
+      description:
+        "Metin içeren bir PDF'yi Markdown'a çevirir ve e-okuyucular için EPUB olarak paketler.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Paylaşılabilir Word PDF'ye",
+      description:
+        "Bir Word belgesini PDF'ye çevirir, sıkıştırır ve kolay paylaşım için doğrusallaştırır.",
+    },
+    "csv-to-pdf": {
+      name: "CSV'den PDF'e",
+      description:
+        "Bir CSV dosyasını Excel'e çevirir, PDF olarak dışa aktarır ve paylaşım için sıkıştırır.",
+    },
+    "csv-to-xml": {
+      name: "CSV'den XML'e",
+      description: "Bir CSV dosyasını JSON'a, ardından XML'e dönüştürür.",
+    },
+    "chart-share-image": {
+      name: "Paylaşılabilir grafik görseli",
+      description:
+        "CSV veya JSON verilerini çubuk grafiğe çevirir ve sıkıştırılmış WebP dışa aktarır.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7478,6 +7676,10 @@ export const tr: TranslationKeys = {
     transcription: {
       name: "Transkripsiyon",
       description: "Ses ve video için konuşmadan metne (altyazı)",
+    },
+    "stem-separation": {
+      name: "Stem Ayırma",
+      description: "Müziği vokal, davul, bas ve diğer stem'lere ayırın",
     },
   },
   commonUi: {

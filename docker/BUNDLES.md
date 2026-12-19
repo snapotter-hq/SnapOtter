@@ -19,7 +19,8 @@ A new bundle can land its manifest definition before its first archive exists.
 Set `"archives": {}` and `"pendingPublication": true` in that change, so the
 installer refuses it with "no archives" and the archive tests skip it. Fill in
 both architectures, record the measured sizes, and remove the flag in the
-publish change. `blip-image-captioning` is the first bundle in this state.
+publish change. `blip-image-captioning` was the first bundle in this state and
+`stem-separation` is the second.
 
 ## Archive names
 

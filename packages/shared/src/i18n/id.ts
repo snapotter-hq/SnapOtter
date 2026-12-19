@@ -905,6 +905,11 @@ export const id: TranslationKeys = {
       name: "Potong Cerdas",
       description: "Pemotongan cerdas berdasarkan subjek, wajah, atau trim",
     },
+    "remove-text-watermark": {
+      name: "Hapus Watermark Teks",
+      description:
+        "Hapus watermark teks secara otomatis, dari area tetap atau dengan mendeteksi teksnya",
+    },
     "product-photo-finish": {
       name: "Penyelesaian Foto Produk",
       description: "Potong foto produk studio di sekitar objek dan naikkan eksposur",
@@ -944,6 +949,10 @@ export const id: TranslationKeys = {
     "transcribe-audio": {
       name: "Transkripsi Audio",
       description: "Ubah ucapan menjadi teks dengan transkripsi bertenaga AI",
+    },
+    "stem-separation": {
+      name: "Pemisahan stem",
+      description: "Pisahkan lagu menjadi vokal, drum, bas, dan stem lain dengan AI",
     },
     "auto-subtitles": {
       name: "Subtitle Otomatis",
@@ -1155,6 +1164,10 @@ export const id: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolasi Video",
       description: "Tingkatkan laju bingkai dengan membuat bingkai perantara baru",
+    },
+    "upscale-video": {
+      name: "Perbesar Video",
+      description: "Perbesar video 2x atau 4x dengan AI, frame demi frame",
     },
     "video-color": {
       name: "Warna Video",
@@ -1601,6 +1614,14 @@ export const id: TranslationKeys = {
       previousPage: "Halaman sebelumnya",
       nextPage: "Halaman berikutnya",
       inputNotPreviewable: "Pratinjau tidak tersedia untuk tipe file ini",
+    },
+    "remove-gif-background": {
+      name: "Hapus Latar Belakang GIF",
+      description: "Penghapusan latar belakang dengan AI untuk GIF animasi, WebP, dan APNG",
+    },
+    "sign-pdf": {
+      name: "Tanda Tangani PDF",
+      description: "Gambar, ketik, atau unggah tanda tangan lalu tempatkan di mana saja pada PDF",
     },
   },
   toolSettings: {
@@ -2625,6 +2646,53 @@ export const id: TranslationKeys = {
       cropAreaExceeded:
         "Potongan ini melebihi batas {max} piksel. Kurangi lebar, tinggi, atau padding.",
     },
+    "remove-text-watermark": {
+      description:
+        "Menghapus teks watermark dan mengisi celahnya. Tandai posisi watermark, biarkan deteksi menemukan teksnya, atau gunakan keduanya.",
+      regions: "Area",
+      regionsHint:
+        "Posisi berupa persentase dari gambar, jadi preset tersimpan cocok untuk foto berukuran apa pun.",
+      regionLabel: "Area {n}",
+      regionX: "Kiri",
+      regionY: "Atas",
+      regionWidth: "Lebar",
+      regionHeight: "Tinggi",
+      addRegion: "Tambah area",
+      removeRegion: "Hapus area",
+      templateBottomStrip: "Strip bawah",
+      templateTopStrip: "Strip atas",
+      templateCenterBand: "Pita tengah",
+      templateBottomRight: "Kanan bawah",
+      detect: "Deteksi teks otomatis",
+      detectHint:
+        "Menemukan teks dengan OCR dan hanya menghapus teks itu. Jika area diatur, hanya teks di dalamnya yang dihapus.",
+      sensitivity: "Sensitivitas",
+      sensitivityHint: "Nilai lebih tinggi juga menghapus teks yang kurang diyakini detektor.",
+      padding: "Padding",
+      paddingHint: "Ruang tambahan di sekitar setiap teks, dalam persen dari tingginya.",
+      detector: "Detektor",
+      detectorFast: "Cepat",
+      detectorBalanced: "Seimbang",
+      detectorBest: "Terbaik",
+      detectorHint: "Seimbang dan Terbaik memerlukan paket OCR dari Pengaturan > Fitur AI.",
+      language: "Bahasa teks",
+      languages: {
+        auto: "Otomatis",
+        en: "Inggris",
+        de: "Jerman",
+        fr: "Prancis",
+        es: "Spanyol",
+        zh: "Tiongkok",
+        ja: "Jepang",
+        ko: "Korea",
+        ar: "Arab",
+      },
+      outputFormat: "Format Output",
+      needsRegionOrDetect: "Tambahkan area atau aktifkan deteksi untuk melanjutkan.",
+      submit: "Hapus Watermark",
+      submitBatch: "Hapus Watermark ({count} file)",
+      progressLabel: "Menghapus watermark",
+    },
     "product-photo-finish": {
       margin: "Margin",
       marginHint: "Ruang yang disisakan di sekitar objek, sebagai persen dari ukurannya",
@@ -2960,6 +3028,22 @@ export const id: TranslationKeys = {
       submitBatch: "Transkripsi ({count} file)",
       progressLabel: "Mentranskripsi audio",
       noSpeechDetected: "Tidak ada ucapan yang terdeteksi di file ini.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem",
+      modeTwoStem: "Vokal + iringan",
+      modeFourStem: "Vokal, drum, bas + lainnya",
+      modeHint:
+        "Dua stem menghasilkan acapella dan instrumental. Empat stem juga memecah iringan menjadi drum, bas, dan lainnya.",
+      modelLabel: "Kualitas",
+      modelStandard: "Standar",
+      modelHigh: "Kualitas tinggi",
+      modelHint:
+        "Kualitas tinggi menjalankan empat model dan memakan waktu sekitar empat kali lebih lama. Di CPU, satu lagu bisa memakan waktu beberapa kali durasinya.",
+      formatLabel: "Format stem",
+      submit: "Pisahkan stem",
+      submitBatch: "Pisahkan stem ({count} berkas)",
+      progressLabel: "Memisahkan stem",
     },
     "auto-subtitles": {
       language: "Bahasa",
@@ -4138,6 +4222,15 @@ export const id: TranslationKeys = {
       submit: "Interpolasi",
       submitBatch: "Interpolasi ({count} file)",
       progressLabel: "Menginterpolasi bingkai",
+    },
+    "upscale-video": {
+      scale: "Faktor perbesaran",
+      hint: "Menjalankan AI upscaler pada setiap frame, lalu menyusun ulang video dengan audio aslinya. Prosesnya lambat bahkan dengan GPU, dan durasi klip serta ukuran keluaran dibatasi.",
+      gpuRequired:
+        "Memperbesar video membutuhkan GPU, dan server ini tidak memilikinya. Proses dengan CPU tidak akan selesai dalam waktu yang wajar.",
+      submit: "Perbesar video",
+      submitBatch: "Perbesar video ({count} file)",
+      progressLabel: "Memperbesar frame",
     },
     "video-color": {
       brightness: "Kecerahan",
@@ -7102,6 +7195,12 @@ export const id: TranslationKeys = {
       SELF_LOCKOUT: "Perubahan ini akan mengunci akses Anda.",
       SOURCE_FPS_UNKNOWN:
         "Laju bingkai sumber tidak bisa dibaca. Pilih laju target daripada pengali.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Perbesar Video membutuhkan GPU, dan server ini tidak punya yang tersedia. Gunakan host dengan GPU NVIDIA, atau perbesar bingkai tunggal dengan alat Perbesar Gambar.",
+      UPSCALE_VIDEO_LIMIT:
+        "Klip ini melebihi batas Perbesar Video di server untuk durasi, jumlah bingkai, atau ukuran keluaran. Pangkas klip atau pilih 2x, atau minta administrator menaikkan batasnya.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Bingkai video tidak bisa dibaca, jadi video ini tidak bisa diperbesar. Silakan ekspor ulang klip, lalu coba lagi.",
       SETTING_DECRYPTION_FAILED: "Pengaturan ini tidak dapat dibaca. Masukkan lagi.",
       STAGED_DISCARD_FAILED:
         "File yang disiapkan tidak dapat dibuang. Segarkan halaman dan coba lagi; jika terus gagal, minta admin server memeriksa log.",
@@ -7437,6 +7536,97 @@ export const id: TranslationKeys = {
       name: "Pulihkan foto lama",
       description: "Perbaiki, beri warna, dan perbesar foto lama atau rusak dengan AI.",
     },
+    "anonymize-photo": {
+      name: "Anonimkan foto",
+      description:
+        "Buramkan setiap wajah yang terdeteksi, hapus metadata, dan kompres sebelum dibagikan.",
+    },
+    "product-photo-white": {
+      name: "Foto produk berlatar putih",
+      description: "Ganti latar menjadi putih, pangkas persegi 1600 px, dan kompres.",
+    },
+    "profile-avatar": {
+      name: "Avatar profil",
+      description: "Pangkas menjadi avatar persegi membulat dan ekspor sebagai WebP transparan.",
+    },
+    "scan-cleanup": {
+      name: "Bersihkan pindaian dokumen",
+      description:
+        "Pangkas tepi halaman, tingkatkan foto dokumen, ubah ukuran ke 2000 px, dan kompres.",
+    },
+    "gif-web-share": {
+      name: "Pengoptimal GIF",
+      description: "Optimalkan GIF dan konversi menjadi WebP animasi yang lebih kecil.",
+    },
+    "web-ready-video": {
+      name: "Video siap web",
+      description: "Konversi ke MP4, skalakan ke 1080p, dan kompres untuk unggahan web.",
+    },
+    "vertical-social-video": {
+      name: "Klip sosial vertikal",
+      description:
+        "Isi bingkai 9:16 dengan latar buram, tambahkan tanda air nama akun, dan kompres.",
+    },
+    "short-gif-clip": {
+      name: "Klip GIF pendek",
+      description: "Potong dua detik di setiap ujung, skalakan ke 480 px, dan ekspor GIF 6 detik.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video ke audio bersih",
+      description:
+        "Ekstrak audio dari video, hapus noise dan jeda, normalkan, dan ekspor MP3 ringkas.",
+    },
+    "muted-webm-loop": {
+      name: "Loop latar tanpa suara",
+      description: "Hapus audio, perkecil dan kompres klip, lalu konversi ke WebM untuk loop.",
+    },
+    "voice-memo-cleanup": {
+      name: "Bersihkan memo suara",
+      description: "Kurangi noise latar, potong jeda, normalkan kenyaringan, dan ekspor MP3 kecil.",
+    },
+    "transcription-prep": {
+      name: "Siapkan audio untuk transkripsi",
+      description:
+        "Potong jeda, redam noise, ratakan kenyaringan, dan ekspor WAV 16 kHz untuk ucapan ke teks.",
+    },
+    "web-ready-pdf": {
+      name: "PDF siap web",
+      description: "Kompres PDF dan linierkan agar cepat dilihat di browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Perkecil PDF hasil pindaian",
+      description:
+        "Ubah halaman pindaian ke skala abu-abu, kompres kuat, dan linierkan untuk dibagikan.",
+    },
+    "markdown-report-pdf": {
+      name: "Laporan Markdown ke PDF",
+      description: "Render Markdown sebagai PDF, tambahkan nomor halaman, dan kompres hasilnya.",
+    },
+    "print-booklet-pdf": {
+      name: "Buklet siap cetak",
+      description:
+        "Tambahkan nomor halaman, lalu tata PDF sebagai buklet untuk dilipat dan distaples.",
+    },
+    "pdf-to-epub": {
+      name: "PDF ke EPUB",
+      description: "Konversi PDF teks ke Markdown dan kemas sebagai EPUB untuk pembaca digital.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word ke PDF siap bagikan",
+      description: "Konversi dokumen Word ke PDF, kompres, dan linierkan agar mudah dibagikan.",
+    },
+    "csv-to-pdf": {
+      name: "CSV ke PDF",
+      description: "Konversi file CSV ke Excel, ekspor sebagai PDF, dan kompres untuk dibagikan.",
+    },
+    "csv-to-xml": {
+      name: "CSV ke XML",
+      description: "Konversi file CSV ke JSON, lalu ubah menjadi XML.",
+    },
+    "chart-share-image": {
+      name: "Grafik menjadi gambar siap bagikan",
+      description: "Ubah data CSV atau JSON menjadi grafik batang dan ekspor WebP yang dikompresi.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7475,6 +7665,10 @@ export const id: TranslationKeys = {
     transcription: {
       name: "Transkripsi",
       description: "Ucapan ke teks untuk audio dan video (subtitle)",
+    },
+    "stem-separation": {
+      name: "Pemisahan stem",
+      description: "Pisahkan musik menjadi vokal, drum, bas, dan stem lain",
     },
   },
   commonUi: {

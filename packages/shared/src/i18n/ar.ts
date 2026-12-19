@@ -896,6 +896,10 @@ export const ar: TranslationKeys = {
       name: "قص ذكي",
       description: "قص ذكي حسب الموضوع أو الوجه أو التقليم",
     },
+    "remove-text-watermark": {
+      name: "إزالة العلامة المائية النصية",
+      description: "إزالة العلامات المائية النصية تلقائيًا، من مناطق محددة أو عبر اكتشاف النص",
+    },
     "product-photo-finish": {
       name: "إنهاء صور المنتجات",
       description: "اقتصاص صور المنتجات حول العنصر ورفع التعريض",
@@ -935,6 +939,10 @@ export const ar: TranslationKeys = {
     "transcribe-audio": {
       name: "تحويل الصوت إلى نص",
       description: "تحويل الكلام إلى نص باستخدام النسخ المدعوم بالذكاء الاصطناعي",
+    },
+    "stem-separation": {
+      name: "فصل المسارات",
+      description: "قسّم الأغنية إلى غناء وطبول وباس ومسارات أخرى بالذكاء الاصطناعي",
     },
     "auto-subtitles": {
       name: "ترجمة تلقائية",
@@ -1142,6 +1150,10 @@ export const ar: TranslationKeys = {
     "interpolate-video": {
       name: "استيفاء الفيديو",
       description: "رفع معدل الإطارات عبر توليد إطارات بينية جديدة",
+    },
+    "upscale-video": {
+      name: "تكبير الفيديو",
+      description: "تكبير الفيديو مرتين أو أربع مرات بالذكاء الاصطناعي، إطارًا بإطار",
     },
     "video-color": {
       name: "ألوان الفيديو",
@@ -1584,6 +1596,14 @@ export const ar: TranslationKeys = {
       previousPage: "الصفحة السابقة",
       nextPage: "الصفحة التالية",
       inputNotPreviewable: "المعاينة غير متاحة لهذا النوع من الملفات",
+    },
+    "remove-gif-background": {
+      name: "إزالة خلفية GIF",
+      description: "إزالة الخلفية بتقنية AI لملفات GIF المتحركة وWebP وAPNG",
+    },
+    "sign-pdf": {
+      name: "توقيع PDF",
+      description: "ارسم توقيعًا أو اكتبه أو ارفعه وضعه في أي مكان على ملف PDF",
     },
   },
   toolSettings: {
@@ -2642,6 +2662,53 @@ export const ar: TranslationKeys = {
       cropAreaExceeded:
         "هذا الاقتصاص يتجاوز حد {max} بكسل. قلّل العرض أو الارتفاع أو المساحة الإضافية.",
     },
+    "remove-text-watermark": {
+      description:
+        "يمحو نص العلامة المائية ويملأ الفراغ. حدّد موضع العلامة المائية، أو دع الاكتشاف يعثر على النص، أو استخدم الاثنين معًا.",
+      regions: "المناطق",
+      regionsHint: "المواضع نسب مئوية من الصورة، لذا يناسب الإعداد المحفوظ الصور بأي حجم.",
+      regionLabel: "المنطقة {n}",
+      regionX: "اليسار",
+      regionY: "الأعلى",
+      regionWidth: "العرض",
+      regionHeight: "الارتفاع",
+      addRegion: "إضافة منطقة",
+      removeRegion: "إزالة المنطقة",
+      templateBottomStrip: "الشريط السفلي",
+      templateTopStrip: "الشريط العلوي",
+      templateCenterBand: "النطاق الأوسط",
+      templateBottomRight: "أسفل اليمين",
+      detect: "اكتشاف النص تلقائيًا",
+      detectHint:
+        "يعثر على النص باستخدام OCR ويمحوه وحده. عند تحديد مناطق، يُمحى النص الموجود داخلها فقط.",
+      sensitivity: "الحساسية",
+      sensitivityHint: "القيمة الأعلى تمحو أيضًا النص الذي يكون الكاشف أقل تأكدًا منه.",
+      padding: "الهامش",
+      paddingHint: "مساحة إضافية حول كل جزء من النص، كنسبة مئوية من ارتفاعه.",
+      detector: "الكاشف",
+      detectorFast: "سريع",
+      detectorBalanced: "متوازن",
+      detectorBest: "الأفضل",
+      detectorHint:
+        "يحتاج الخياران متوازن والأفضل إلى حزمة OCR من الإعدادات > ميزات الذكاء الاصطناعي.",
+      language: "لغة النص",
+      languages: {
+        auto: "تلقائي",
+        en: "الإنجليزية",
+        de: "الألمانية",
+        fr: "الفرنسية",
+        es: "الإسبانية",
+        zh: "الصينية",
+        ja: "اليابانية",
+        ko: "الكورية",
+        ar: "العربية",
+      },
+      outputFormat: "صيغة الإخراج",
+      needsRegionOrDetect: "أضف منطقة أو فعّل الاكتشاف للمتابعة.",
+      submit: "إزالة العلامة المائية",
+      submitBatch: "إزالة العلامات المائية ({count} ملفات)",
+      progressLabel: "جارٍ إزالة العلامة المائية",
+    },
     "product-photo-finish": {
       margin: "الهامش",
       marginHint: "المسافة المتروكة حول العنصر، كنسبة مئوية من حجمه",
@@ -2973,6 +3040,22 @@ export const ar: TranslationKeys = {
       submitBatch: "تحويل إلى نص ({count} ملف)",
       progressLabel: "جاري تحويل الصوت إلى نص",
       noSpeechDetected: "لم يتم اكتشاف أي كلام في هذا الملف.",
+    },
+    "stem-separation": {
+      modeLabel: "المسارات",
+      modeTwoStem: "غناء + مصاحبة",
+      modeFourStem: "غناء، طبول، باس + أخرى",
+      modeHint:
+        "يعطيك وضع المسارين نسخة غنائية فقط (أكابيلا) ونسخة موسيقية فقط. أما وضع الأربعة مسارات فيقسّم المصاحبة أيضاً إلى طبول وباس وأخرى.",
+      modelLabel: "الجودة",
+      modelStandard: "قياسية",
+      modelHigh: "جودة عالية",
+      modelHint:
+        "تشغّل الجودة العالية أربعة نماذج وتستغرق نحو أربعة أضعاف الوقت. على المعالج المركزي قد تستغرق الأغنية أضعاف مدتها.",
+      formatLabel: "صيغة المسارات",
+      submit: "فصل المسارات",
+      submitBatch: "فصل المسارات ({count} ملفات)",
+      progressLabel: "جارٍ فصل المسارات",
     },
     "auto-subtitles": {
       language: "اللغة",
@@ -4153,6 +4236,15 @@ export const ar: TranslationKeys = {
       submit: "استيفاء",
       submitBatch: "استيفاء ({count} ملفات)",
       progressLabel: "جارٍ استيفاء الإطارات",
+    },
+    "upscale-video": {
+      scale: "معامل التكبير",
+      hint: "يشغّل مكبّر الذكاء الاصطناعي على كل إطار، ثم يعيد بناء الفيديو بالصوت الأصلي. العملية بطيئة حتى على وحدة GPU، ويوجد حد لطول المقاطع وحجم الإخراج.",
+      gpuRequired:
+        "يتطلب تكبير الفيديو وحدة GPU، ولا تتوفر واحدة على هذا الخادم. لن ينتهي التشغيل على المعالج في وقت معقول.",
+      submit: "تكبير الفيديو",
+      submitBatch: "تكبير الفيديو ({count} ملفات)",
+      progressLabel: "جارٍ تكبير الإطارات",
     },
     "video-color": {
       brightness: "السطوع",
@@ -7102,6 +7194,12 @@ export const ar: TranslationKeys = {
       SELF_DEMOTE: "لا يمكنك إزالة دور المسؤول الخاص بك.",
       SELF_LOCKOUT: "سيؤدي هذا التغيير إلى منعك من الدخول.",
       SOURCE_FPS_UNKNOWN: "تعذّر قراءة معدل إطارات المصدر. اختر معدلًا مستهدفًا بدلًا من مضاعف.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "يتطلب تكبير الفيديو وحدة GPU ولا يتوفر أي منها على هذا الخادم. استخدم مضيفًا مزودًا بوحدة NVIDIA GPU، أو كبّر الإطارات المفردة بأداة تكبير الصور.",
+      UPSCALE_VIDEO_LIMIT:
+        "يتجاوز هذا المقطع حد تكبير الفيديو في الخادم من حيث المدة أو عدد الإطارات أو حجم الإخراج. قصّه أو اختر 2x، أو اطلب من المسؤول رفع الحد.",
+      VIDEO_FRAMES_UNREADABLE:
+        "تعذّرت قراءة إطارات الفيديو، لذا لا يمكن تكبيره. يرجى إعادة تصدير المقطع والمحاولة مرة أخرى.",
       SETTING_DECRYPTION_FAILED: "تعذّرت قراءة هذا الإعداد. أدخله مرة أخرى.",
       STAGED_DISCARD_FAILED:
         "تعذّر تجاهل الملف المرحلي. حدّث الصفحة وأعد المحاولة؛ وإذا استمر الخطأ، اطلب من مسؤول الخادم مراجعة السجلات.",
@@ -7431,6 +7529,91 @@ export const ar: TranslationKeys = {
       name: "ترميم صورة قديمة",
       description: "إصلاح صورة قديمة أو تالفة وتلوينها وتكبيرها باستخدام الذكاء الاصطناعي.",
     },
+    "anonymize-photo": {
+      name: "إخفاء هوية الصورة",
+      description: "تمويه كل وجه مكتشف وإزالة بيانات التعريف والضغط قبل المشاركة.",
+    },
+    "product-photo-white": {
+      name: "صورة منتج على خلفية بيضاء",
+      description: "استبدال الخلفية باللون الأبيض والقص إلى مربع 1600 بكسل ثم الضغط.",
+    },
+    "profile-avatar": {
+      name: "صورة الملف الشخصي",
+      description: "القص إلى صورة رمزية مربعة مستديرة وتصديرها بصيغة WebP شفافة.",
+    },
+    "scan-cleanup": {
+      name: "تنظيف مسح المستند",
+      description: "قص حواف الصفحة وتحسين صورة المستند وتغيير الحجم إلى 2000 بكسل ثم الضغط.",
+    },
+    "gif-web-share": {
+      name: "محسّن GIF",
+      description: "تحسين ملف GIF وتحويله إلى WebP متحرك أصغر.",
+    },
+    "web-ready-video": {
+      name: "فيديو جاهز للويب",
+      description: "التحويل إلى MP4 والتحجيم إلى 1080p والضغط لرفع الفيديو على الويب.",
+    },
+    "vertical-social-video": {
+      name: "مقطع اجتماعي عمودي",
+      description: "ملء إطار 9:16 بخلفية ضبابية وإضافة علامة مائية لاسم الحساب ثم الضغط.",
+    },
+    "short-gif-clip": {
+      name: "مقطع GIF قصير",
+      description: "قص ثانيتين من كل طرف والتحجيم إلى 480 بكسل وتصدير GIF بمدة 6 ثوانٍ.",
+    },
+    "video-to-clean-mp3": {
+      name: "فيديو إلى صوت نظيف",
+      description: "استخراج الصوت من الفيديو وإزالة الضوضاء والصمت والتطبيع وتصدير MP3 صغير.",
+    },
+    "muted-webm-loop": {
+      name: "حلقة خلفية صامتة",
+      description: "إزالة الصوت وتصغير المقطع وضغطه ثم تحويله إلى WebM للحلقات المتكررة.",
+    },
+    "voice-memo-cleanup": {
+      name: "تنظيف مذكرة صوتية",
+      description: "تقليل ضوضاء الخلفية وقطع الصمت وتطبيع مستوى الصوت وتصدير MP3 صغير.",
+    },
+    "transcription-prep": {
+      name: "تحضير الصوت للنسخ النصي",
+      description:
+        "قص الصمت وتلطيف الضوضاء وموازنة الصوت وتصدير WAV بتردد 16 كيلوهرتز للتعرف على الكلام.",
+    },
+    "web-ready-pdf": {
+      name: "PDF جاهز للويب",
+      description: "ضغط ملف PDF وتسويته خطيًا لعرض سريع في المتصفح.",
+    },
+    "shrink-scanned-pdf": {
+      name: "تصغير PDF ممسوح ضوئيًا",
+      description: "تحويل الصفحات الممسوحة إلى تدرج رمادي والضغط بقوة والتسوية الخطية للمشاركة.",
+    },
+    "markdown-report-pdf": {
+      name: "تقرير Markdown بصيغة PDF",
+      description: "تحويل Markdown إلى PDF وإضافة أرقام الصفحات وضغط الناتج.",
+    },
+    "print-booklet-pdf": {
+      name: "كتيب جاهز للطباعة",
+      description: "إضافة أرقام الصفحات ثم ترتيب PDF ككتيب للطي والتدبيس.",
+    },
+    "pdf-to-epub": {
+      name: "PDF إلى EPUB",
+      description: "تحويل PDF نصي إلى Markdown وتعبئته بصيغة EPUB لقارئات الكتب الإلكترونية.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word إلى PDF قابل للمشاركة",
+      description: "تحويل مستند Word إلى PDF وضغطه وتسويته خطيًا لسهولة المشاركة.",
+    },
+    "csv-to-pdf": {
+      name: "CSV إلى PDF",
+      description: "تحويل ملف CSV إلى Excel وتصديره بصيغة PDF وضغطه للمشاركة.",
+    },
+    "csv-to-xml": {
+      name: "CSV إلى XML",
+      description: "تحويل ملف CSV إلى JSON ثم إلى XML.",
+    },
+    "chart-share-image": {
+      name: "مخطط كصورة للمشاركة",
+      description: "تحويل بيانات CSV أو JSON إلى مخطط أعمدة وتصدير WebP مضغوط.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7468,6 +7651,10 @@ export const ar: TranslationKeys = {
     transcription: {
       name: "تحويل الكلام إلى نص",
       description: "تحويل الكلام إلى نص للصوت والفيديو (ترجمات)",
+    },
+    "stem-separation": {
+      name: "فصل المسارات",
+      description: "قسّم الموسيقى إلى غناء وطبول وباس ومسارات أخرى",
     },
   },
   commonUi: {

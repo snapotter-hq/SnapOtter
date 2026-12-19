@@ -653,6 +653,10 @@ export const zhCN: TranslationKeys = {
       name: "智能裁剪",
       description: "基于主体、人脸或裁切的智能裁剪",
     },
+    "remove-text-watermark": {
+      name: "移除文字水印",
+      description: "自动擦除文字水印，可指定固定区域或通过检测文字",
+    },
     "product-photo-finish": {
       name: "商品图精修",
       description: "围绕物体裁剪影棚商品图并提升曝光",
@@ -692,6 +696,10 @@ export const zhCN: TranslationKeys = {
     "transcribe-audio": {
       name: "音频转文字",
       description: "使用AI转录将语音转换为文字",
+    },
+    "stem-separation": {
+      name: "音轨分离",
+      description: "用 AI 将歌曲拆分为人声、鼓、贝斯和其他音轨",
     },
     "auto-subtitles": {
       name: "自动字幕",
@@ -878,6 +886,10 @@ export const zhCN: TranslationKeys = {
     "interpolate-video": {
       name: "视频补帧",
       description: "通过生成新的中间帧来提高帧率",
+    },
+    "upscale-video": {
+      name: "视频放大",
+      description: "用 AI 将视频放大 2 倍或 4 倍，逐帧处理",
     },
     "video-color": {
       name: "视频色彩",
@@ -1308,6 +1320,14 @@ export const zhCN: TranslationKeys = {
       previousPage: "上一页",
       nextPage: "下一页",
       inputNotPreviewable: "此文件类型无法预览",
+    },
+    "remove-gif-background": {
+      name: "移除 GIF 背景",
+      description: "AI 背景移除，支持动态 GIF、WebP 和 APNG",
+    },
+    "sign-pdf": {
+      name: "PDF 签名",
+      description: "绘制、输入或上传签名，并将其放置到 PDF 的任意位置",
     },
   },
   toolSettings: {
@@ -2297,6 +2317,50 @@ export const zhCN: TranslationKeys = {
       maxDimensionExceeded: "请使用 1 到 {max} px 之间的尺寸。",
       cropAreaExceeded: "此裁剪区域超出 {max} 像素的上限。请减小宽度、高度或内边距。",
     },
+    "remove-text-watermark": {
+      description: "擦除水印文字并填补空缺。标出水印所在位置，让检测自动找到文字，或两者并用。",
+      regions: "区域",
+      regionsHint: "位置以图片的百分比表示，因此保存的预设适用于任何尺寸的照片。",
+      regionLabel: "区域 {n}",
+      regionX: "左",
+      regionY: "上",
+      regionWidth: "宽度",
+      regionHeight: "高度",
+      addRegion: "添加区域",
+      removeRegion: "移除区域",
+      templateBottomStrip: "底部条带",
+      templateTopStrip: "顶部条带",
+      templateCenterBand: "中央条带",
+      templateBottomRight: "右下角",
+      detect: "自动检测文字",
+      detectHint: "使用 OCR 查找文字并仅擦除这些文字。设置了区域时，只会擦除区域内的文字。",
+      sensitivity: "灵敏度",
+      sensitivityHint: "数值越高，检测器把握较小的文字也会被擦除。",
+      padding: "边距",
+      paddingHint: "每段文字周围的额外空间，以其高度的百分比计。",
+      detector: "检测器",
+      detectorFast: "快速",
+      detectorBalanced: "均衡",
+      detectorBest: "最佳",
+      detectorHint: "均衡和最佳需要设置 > AI 功能中的 OCR 包。",
+      language: "文字语言",
+      languages: {
+        auto: "自动",
+        en: "英语",
+        de: "德语",
+        fr: "法语",
+        es: "西班牙语",
+        zh: "中文",
+        ja: "日语",
+        ko: "韩语",
+        ar: "阿拉伯语",
+      },
+      outputFormat: "输出格式",
+      needsRegionOrDetect: "添加区域或开启检测以继续。",
+      submit: "移除水印",
+      submitBatch: "移除水印（{count} 个文件）",
+      progressLabel: "正在移除水印",
+    },
     "product-photo-finish": {
       margin: "边距",
       marginHint: "物体周围保留的空白，按物体大小的百分比计算",
@@ -2620,6 +2684,21 @@ export const zhCN: TranslationKeys = {
       submitBatch: "转录 ({count} 个文件)",
       progressLabel: "正在转录音频",
       noSpeechDetected: "此文件中未检测到语音。",
+    },
+    "stem-separation": {
+      modeLabel: "音轨",
+      modeTwoStem: "人声 + 伴奏",
+      modeFourStem: "人声、鼓、贝斯 + 其他",
+      modeHint: "两轨模式会得到一份清唱和一份伴奏。四轨模式会把伴奏进一步拆成鼓、贝斯和其他。",
+      modelLabel: "质量",
+      modelStandard: "标准",
+      modelHigh: "高质量",
+      modelHint:
+        "高质量会运行四个模型，耗时约为标准的四倍。在 CPU 上，一首歌可能需要其时长的数倍。",
+      formatLabel: "音轨格式",
+      submit: "分离音轨",
+      submitBatch: "分离音轨（{count} 个文件）",
+      progressLabel: "正在分离音轨",
     },
     "auto-subtitles": {
       language: "语言",
@@ -3784,6 +3863,15 @@ export const zhCN: TranslationKeys = {
       submit: "补帧",
       submitBatch: "补帧（{count} 个文件）",
       progressLabel: "正在补帧",
+    },
+    "upscale-video": {
+      scale: "放大倍数",
+      hint: "对每一帧运行 AI 放大器，再用原始音频重新合成视频。即使有 GPU 也比较慢，并且对片段长度和输出尺寸有限制。",
+      gpuRequired:
+        "视频放大需要 GPU，而此服务器没有可用的 GPU。使用 CPU 运行无法在合理时间内完成。",
+      submit: "放大视频",
+      submitBatch: "放大视频（{count} 个文件）",
+      progressLabel: "正在放大帧",
     },
     "video-color": {
       brightness: "亮度",
@@ -6653,6 +6741,11 @@ export const zhCN: TranslationKeys = {
       SELF_DEMOTE: "你不能移除自己的管理员角色。",
       SELF_LOCKOUT: "此更改会导致你无法登录。",
       SOURCE_FPS_UNKNOWN: "无法读取源帧率。请改用目标帧率，而不是倍数。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "视频放大需要 GPU，而此服务器没有可用的 GPU。请使用带 NVIDIA GPU 的主机，或用图片放大工具逐帧放大。",
+      UPSCALE_VIDEO_LIMIT:
+        "此片段超出了服务器的视频放大限制（时长、帧数或输出尺寸）。请裁短片段或选择 2x，或请管理员调高限制。",
+      VIDEO_FRAMES_UNREADABLE: "无法读取视频的帧，因此无法放大。请重新导出该片段后重试。",
       SETTING_DECRYPTION_FAILED: "无法读取此设置。请重新输入。",
       STAGED_DISCARD_FAILED:
         "无法丢弃暂存的文件。请刷新页面后重试；如果仍然失败，请让服务器管理员检查日志。",
@@ -6949,6 +7042,90 @@ export const zhCN: TranslationKeys = {
       name: "修复老照片",
       description: "用 AI 修复、上色并放大老旧或受损的照片。",
     },
+    "anonymize-photo": {
+      name: "匿名化照片",
+      description: "模糊所有检测到的人脸，移除元数据，并在分享前压缩。",
+    },
+    "product-photo-white": {
+      name: "白底产品图",
+      description: "将背景替换为白色，裁剪为 1600px 正方形并压缩。",
+    },
+    "profile-avatar": {
+      name: "个人头像",
+      description: "裁剪为圆角方形头像并导出为透明 WebP。",
+    },
+    "scan-cleanup": {
+      name: "清理文档扫描件",
+      description: "裁掉页面边缘，增强文档照片，缩放到 2000px 并压缩。",
+    },
+    "gif-web-share": {
+      name: "GIF 优化",
+      description: "优化 GIF 并转换为更小的动态 WebP。",
+    },
+    "web-ready-video": {
+      name: "适合网页的视频",
+      description: "转换为 MP4，缩放到 1080p，并压缩以便上传网页。",
+    },
+    "vertical-social-video": {
+      name: "竖屏社交短片",
+      description: "用模糊背景填满 9:16 画面，添加账号水印并压缩。",
+    },
+    "short-gif-clip": {
+      name: "短 GIF 片段",
+      description: "从两端各剪掉两秒，缩放到 480px 并导出 6 秒 GIF。",
+    },
+    "video-to-clean-mp3": {
+      name: "视频转干净音频",
+      description: "从视频中提取音频，去除噪声和静音，统一响度并导出紧凑的 MP3。",
+    },
+    "muted-webm-loop": {
+      name: "无声背景循环",
+      description: "移除音频，缩小并压缩片段，然后转换为 WebM 用于循环播放。",
+    },
+    "voice-memo-cleanup": {
+      name: "清理语音备忘录",
+      description: "降低背景噪声，剪掉空白，统一响度并导出小型 MP3。",
+    },
+    "transcription-prep": {
+      name: "为转录准备音频",
+      description: "剪掉静音，减轻噪声，平衡响度，并导出 16 kHz WAV 用于语音转文字。",
+    },
+    "web-ready-pdf": {
+      name: "适合网页的 PDF",
+      description: "压缩 PDF 并线性化，让浏览器更快打开。",
+    },
+    "shrink-scanned-pdf": {
+      name: "压缩扫描版 PDF",
+      description: "将扫描页转为灰度，强力压缩并线性化以便分享。",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown 报告转 PDF",
+      description: "将 Markdown 渲染为 PDF，添加页码并压缩结果。",
+    },
+    "print-booklet-pdf": {
+      name: "可打印小册子",
+      description: "添加页码，然后将 PDF 拼版为可折叠装订的小册子。",
+    },
+    "pdf-to-epub": {
+      name: "PDF 转 EPUB",
+      description: "将文本 PDF 转为 Markdown，并打包为适合电子书阅读器的 EPUB。",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word 转可分享 PDF",
+      description: "将 Word 文档转为 PDF，压缩并线性化以便分享。",
+    },
+    "csv-to-pdf": {
+      name: "CSV 转 PDF",
+      description: "将 CSV 文件转为 Excel，导出为 PDF 并压缩以便分享。",
+    },
+    "csv-to-xml": {
+      name: "CSV 转 XML",
+      description: "将 CSV 文件转为 JSON，再转换为 XML。",
+    },
+    "chart-share-image": {
+      name: "图表转分享图片",
+      description: "将 CSV 或 JSON 数据制作成柱状图并导出压缩的 WebP。",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -6986,6 +7163,10 @@ export const zhCN: TranslationKeys = {
     transcription: {
       name: "语音转写",
       description: "将音频和视频中的语音转为文字（字幕）",
+    },
+    "stem-separation": {
+      name: "音轨分离",
+      description: "将音乐拆分为人声、鼓、贝斯和其他音轨",
     },
   },
   commonUi: {

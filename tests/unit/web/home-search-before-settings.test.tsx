@@ -51,6 +51,17 @@ afterEach(() => {
 // "Search 0 tools..." was sometimes lost. These pin that the page itself keeps
 // the query across the settings load, so the e2e loss is the browser race the
 // loggedInPage fixture now waits out, not app state being thrown away.
+describe("home search focus on open", () => {
+  it("focuses the search box when the home page mounts", () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <HomePage />
+      </MemoryRouter>,
+    );
+    expect(searchBox()).toBe(document.activeElement);
+  });
+});
+
 describe("home search typed before settings load", () => {
   it("keeps a query typed while the tool count is still 0", () => {
     render(

@@ -5656,6 +5656,110 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: 移除文字浮水印
+      description: |
+        擦除文字浮水印。可指定固定區域（以圖片比例表示，因此一個預設集即適用於任何
+        相片尺寸）、開啟偵測以 OCR 找出文字，或兩者並用：此時偵測會限制在區域內。
+        遮罩以 LaMa 修補。偵測不到任何內容時，圖片會原樣回傳並附上警告。需要物件橡皮擦
+        功能套件；Balanced 與 Best 偵測器另需 OCR 套件。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要處理的圖片檔案
+                settings:
+                  type: string
+                  description: |
+                    含選項的 JSON 字串：
+                    - `regions`（array，最多 8 個，預設 []）- 矩形 `{x, y, width, height}`，以 0-1 的圖片比例表示
+                    - `detect`（boolean，預設 false）- 以 OCR 找出文字，而非依所繪製的區域擦除
+                    - `sensitivity`（integer 0-100，預設 50）- 數值越高，也會擦除偵測器較不確定的文字
+                    - `padding`（integer 0-100，預設 20）- 每個文字框四邊加上其高度的百分比
+                    - `detector`（string，預設 "fast"）- 可選：fast、balanced、best
+                    - `language`（string，預設 "en"）- 可選：auto、en、de、fr、es、zh、ja、ko、ar
+                    - `outputFormat`（string，預設 "png"）- 可選：png、jpeg、webp、avif
+                    - `quality`（integer 1-100，選填）- jpeg、webp 與 avif 的輸出品質
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 用戶端提供的工作 ID，用於 SSE 進度追蹤
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 已接受並進行非同步處理。透過 SSE 於 /api/v1/jobs/{jobId}/progress 追蹤進度。
+          headers:
+            Location:
+              description: 工作的狀態 URL（與 statusUrl 值相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 功能未安裝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 處理失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -13137,6 +13241,93 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/video/upscale-video:
+    post:
+      operationId: upscaleVideo
+      tags:
+        - Video
+      summary: 影片放大
+      description: 使用 Real-ESRGAN 將影片放大 2 倍或 4 倍，逐幀處理並複製原始音訊。需要 Upscale & Enhance 功能和 GPU；僅有 CPU 的伺服器會回傳 400。受 `VIDEO_UPSCALE_MAX_DURATION_S`、`VIDEO_UPSCALE_MAX_FRAMES` 和 `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` 限制。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要處理的影片檔案
+                settings:
+                  type: string
+                  description: |
+                    包含選項的 JSON 字串：
+                    - `scale`（數字，預設 2）- 放大倍率。取值：2、4
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 用戶端提供的任務 ID，用於 SSE 進度追蹤
+            example:
+              file: clip.mp4
+              settings: '{"scale":2}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 已接受非同步處理。請透過 /api/v1/jobs/{jobId}/progress 的 SSE 追蹤進度。
+          headers:
+            Location:
+              description: 工作的狀態網址（與 statusUrl 相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 功能未安裝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/video/video-color:
     post:
       operationId: videoColor
@@ -15657,6 +15848,102 @@ paths:
                 $ref: '#/components/schemas/UnauthorizedError'
         '413':
           $ref: '#/components/responses/PayloadTooLarge'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/audio/stem-separation:
+    post:
+      operationId: stemSeparation
+      tags:
+        - Audio
+      summary: 分離音軌
+      description: |
+        使用 Demucs 將歌曲拆分為音軌。兩軌模式會回傳人聲和伴奏，四軌模式會回傳鼓、貝斯、其他和人聲。每個音軌都是回傳的 ZIP 中的獨立檔案。需要已安裝 `stem-separation` 功能套件。
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 要分離的音訊檔案
+                settings:
+                  type: string
+                  description: |
+                    選項的 JSON 字串：
+                    - `mode`（string，預設 "two-stem"）- 可為：two-stem、four-stem
+                    - `model`（string，預設 "htdemucs"）- 可為：htdemucs、htdemucs_ft（四個模型，速度較慢，品質更高）
+                    - `outputFormat`（string，預設 "mp3"）- 可為：mp3、wav、flac
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: 用於 SSE 進度追蹤的用戶端工作 ID
+            example:
+              file: song.mp3
+              settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: 已接受非同步處理。請透過 /api/v1/jobs/{jobId}/progress 的 SSE 追蹤進度。
+          headers:
+            Location:
+              description: 工作的狀態網址（與 statusUrl 相同）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: 輸入無效
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: 需要驗證
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: 功能未安裝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: 處理失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/audio/transcribe-audio:
@@ -35787,6 +36074,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: c2264b2c6b85
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 4693d79c321f
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 57a3c780e1ef
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -36587,6 +36882,14 @@ x-i18n:
       sourceHash: 7da9d66d6bfa
       provenance: machine
       outputHash: 6a6e034d5b94
+    paths./api/v1/tools/video/upscale-video.post.summary:
+      sourceHash: c279bf4c274c
+      provenance: machine
+      outputHash: 8a8a0b3e124f
+    paths./api/v1/tools/video/upscale-video.post.description:
+      sourceHash: 515c24161196
+      provenance: machine
+      outputHash: c6b4e5cd718c
     paths./api/v1/tools/video/video-color.post.summary:
       sourceHash: 6005cc99c426
       provenance: machine
@@ -36899,6 +37202,14 @@ x-i18n:
       sourceHash: 5c799135421c
       provenance: machine
       outputHash: d0813d40b4f2
+    paths./api/v1/tools/audio/stem-separation.post.summary:
+      sourceHash: d6e9d5f9e90f
+      provenance: machine
+      outputHash: e674f313a257
+    paths./api/v1/tools/audio/stem-separation.post.description:
+      sourceHash: e4fc65387e45
+      provenance: machine
+      outputHash: e149e9028f16
     paths./api/v1/tools/audio/transcribe-audio.post.summary:
       sourceHash: a723c84c3ab0
       provenance: machine
@@ -41027,6 +41338,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 416c99115a04
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 87c1d59869ca
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: 9b4bf760b53a
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: fdc69e1f28bb
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: 425baae75e85
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: c56570268f0d
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 6c0b19317292
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine
@@ -43467,6 +43814,38 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 4fddf38ba7ed
+      provenance: machine
+      outputHash: a8bd3c97ee8d
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 407c560e0694
+      provenance: machine
+      outputHash: 42b2da1ad1b2
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7470030c2f24
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: dec84fb7d141
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: '232729583853'
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1video~1upscale-video/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 6c0b19317292
     ptr:/paths/~1api~1v1~1tools~1video~1video-color/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 4fddf38ba7ed
       provenance: machine
@@ -44287,6 +44666,42 @@ x-i18n:
       sourceHash: 0fcfb12dfad0
       provenance: machine
       outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 5a0c23671c40
+      provenance: machine
+      outputHash: ca088b24d4e8
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 24ce3a837c7a
+      provenance: machine
+      outputHash: 6af6f8ea3206
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 122538d28485
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: dec84fb7d141
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: '232729583853'
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a215d4323d44
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 6a06a757cbea
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 6c0b19317292
+    ptr:/paths/~1api~1v1~1tools~1audio~1stem-separation/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 416c99115a04
     ptr:/paths/~1api~1v1~1tools~1audio~1transcribe-audio/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 33ec1048fd7f
       provenance: machine

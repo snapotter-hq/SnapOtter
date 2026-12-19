@@ -197,6 +197,9 @@ case "${BUNDLE_ID}" in
   blip-image-captioning)
     check_imports "torch transformers"
     ;;
+  stem-separation)
+    check_imports "torch demucs.htdemucs demucs.hf einops yaml safetensors julius"
+    ;;
   inpaint-hq)
     check_imports "diffusers torch transformers"
     ;;

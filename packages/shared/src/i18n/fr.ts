@@ -907,6 +907,11 @@ export const fr: TranslationKeys = {
       name: "Recadrage intelligent",
       description: "Recadrage intelligent par sujet, visage ou rognage automatique",
     },
+    "remove-text-watermark": {
+      name: "Supprimer le filigrane texte",
+      description:
+        "Supprimez automatiquement les filigranes texte, à partir de zones fixes ou en détectant le texte",
+    },
     "product-photo-finish": {
       name: "Finition photo produit",
       description: "Recadre les photos produit de studio autour de l'objet et relève l'exposition",
@@ -948,6 +953,10 @@ export const fr: TranslationKeys = {
     "transcribe-audio": {
       name: "Transcrire l'audio",
       description: "Convertir la parole en texte avec la transcription par IA",
+    },
+    "stem-separation": {
+      name: "Séparation des stems",
+      description: "Séparer un morceau en voix, batterie, basse et autres stems grâce à l'IA",
     },
     "auto-subtitles": {
       name: "Sous-titres automatiques",
@@ -1165,6 +1174,10 @@ export const fr: TranslationKeys = {
     "interpolate-video": {
       name: "Interpoler une vidéo",
       description: "Augmenter la fréquence d’images en générant de nouvelles images intermédiaires",
+    },
+    "upscale-video": {
+      name: "Agrandir une vidéo",
+      description: "Agrandissez une vidéo en 2x ou 4x avec l'IA, image par image",
     },
     "video-color": {
       name: "Couleur vidéo",
@@ -1614,6 +1627,15 @@ export const fr: TranslationKeys = {
       previousPage: "Page précédente",
       nextPage: "Page suivante",
       inputNotPreviewable: "Aperçu non disponible pour ce type de fichier",
+    },
+    "remove-gif-background": {
+      name: "Supprimer l'arrière-plan d'un GIF",
+      description: "Suppression d'arrière-plan par IA pour les GIF animés, WebP et APNG",
+    },
+    "sign-pdf": {
+      name: "Signer un PDF",
+      description:
+        "Dessinez, saisissez ou importez une signature et placez-la n'importe où sur un PDF",
     },
   },
   toolSettings: {
@@ -2647,6 +2669,56 @@ export const fr: TranslationKeys = {
       cropAreaExceeded:
         "Ce recadrage dépasse la limite de {max} pixels. Réduisez la largeur, la hauteur ou la marge intérieure.",
     },
+    "remove-text-watermark": {
+      description:
+        "Supprime le texte du filigrane et comble le vide. Indiquez où se trouve le filigrane, laissez la détection trouver le texte, ou combinez les deux.",
+      regions: "Zones",
+      regionsHint:
+        "Les positions sont des pourcentages de l'image, donc un préréglage enregistré convient aux photos de toute taille.",
+      regionLabel: "Zone {n}",
+      regionX: "Gauche",
+      regionY: "Haut",
+      regionWidth: "Largeur",
+      regionHeight: "Hauteur",
+      addRegion: "Ajouter une zone",
+      removeRegion: "Supprimer la zone",
+      templateBottomStrip: "Bandeau du bas",
+      templateTopStrip: "Bandeau du haut",
+      templateCenterBand: "Bande centrale",
+      templateBottomRight: "En bas à droite",
+      detect: "Détecter le texte automatiquement",
+      detectHint:
+        "Trouve le texte avec l'OCR et supprime uniquement celui-ci. Si des zones sont définies, seul le texte qu'elles contiennent est supprimé.",
+      sensitivity: "Sensibilité",
+      sensitivityHint:
+        "Une valeur plus élevée supprime aussi le texte dont le détecteur est moins sûr.",
+      padding: "Marge",
+      paddingHint:
+        "Espace supplémentaire autour de chaque morceau de texte, en pourcentage de sa hauteur.",
+      detector: "Détecteur",
+      detectorFast: "Rapide",
+      detectorBalanced: "Équilibré",
+      detectorBest: "Optimal",
+      detectorHint:
+        "Équilibré et Optimal nécessitent le pack OCR depuis Paramètres > Fonctions IA.",
+      language: "Langue du texte",
+      languages: {
+        auto: "Auto",
+        en: "Anglais",
+        de: "Allemand",
+        fr: "Français",
+        es: "Espagnol",
+        zh: "Chinois",
+        ja: "Japonais",
+        ko: "Coréen",
+        ar: "Arabe",
+      },
+      outputFormat: "Format de sortie",
+      needsRegionOrDetect: "Ajoutez une zone ou activez la détection pour continuer.",
+      submit: "Supprimer le filigrane",
+      submitBatch: "Supprimer les filigranes ({count} fichiers)",
+      progressLabel: "Suppression du filigrane",
+    },
     "product-photo-finish": {
       margin: "Marge",
       marginHint: "Espace conservé autour de l'objet, en pourcentage de sa taille",
@@ -2984,6 +3056,22 @@ export const fr: TranslationKeys = {
       submitBatch: "Transcrire ({count} fichiers)",
       progressLabel: "Transcription de l'audio",
       noSpeechDetected: "Aucune parole détectée dans ce fichier.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Voix + accompagnement",
+      modeFourStem: "Voix, batterie, basse + autres",
+      modeHint:
+        "Avec deux stems, vous obtenez un a cappella et un instrumental. Avec quatre stems, l'accompagnement est aussi séparé en batterie, basse et autres.",
+      modelLabel: "Qualité",
+      modelStandard: "Standard",
+      modelHigh: "Haute qualité",
+      modelHint:
+        "La haute qualité exécute quatre modèles et prend environ quatre fois plus de temps. Sur un CPU, un morceau peut demander plusieurs fois sa durée.",
+      formatLabel: "Format des stems",
+      submit: "Séparer les stems",
+      submitBatch: "Séparer les stems ({count} fichiers)",
+      progressLabel: "Séparation des stems en cours",
     },
     "auto-subtitles": {
       language: "Langue",
@@ -4165,6 +4253,15 @@ export const fr: TranslationKeys = {
       submit: "Interpoler",
       submitBatch: "Interpoler ({count} fichiers)",
       progressLabel: "Interpolation des images",
+    },
+    "upscale-video": {
+      scale: "Facteur d'agrandissement",
+      hint: "Lance l'agrandisseur IA sur chaque image, puis reconstruit la vidéo avec l'audio d'origine. Le traitement est lent même avec un GPU, et la durée des clips et la taille de sortie sont limitées.",
+      gpuRequired:
+        "L'agrandissement vidéo nécessite un GPU, et ce serveur n'en a aucun de disponible. Un traitement sur CPU ne se terminerait pas dans un délai raisonnable.",
+      submit: "Agrandir la vidéo",
+      submitBatch: "Agrandir la vidéo ({count} fichiers)",
+      progressLabel: "Agrandissement des images",
     },
     "video-color": {
       brightness: "Luminosité",
@@ -7167,6 +7264,12 @@ export const fr: TranslationKeys = {
       SELF_LOCKOUT: "Cette modification vous verrouillerait l'accès.",
       SOURCE_FPS_UNKNOWN:
         "La cadence source n’a pas pu être lue. Choisissez une fréquence d’images cible au lieu d’un multiplicateur.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "L'agrandissement de vidéo nécessite un GPU, et ce serveur n'en a aucun de disponible. Utilisez un hôte équipé d'un GPU NVIDIA, ou agrandissez des images isolées avec l'outil Agrandissement d'image.",
+      UPSCALE_VIDEO_LIMIT:
+        "Cette vidéo dépasse la limite d'agrandissement de vidéo du serveur pour la durée, le nombre d'images ou la taille de sortie. Raccourcissez-la ou choisissez 2x, ou demandez à un administrateur de relever la limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Les images de la vidéo n'ont pas pu être lues, elle ne peut donc pas être agrandie. Réexportez le clip, puis réessayez.",
       SETTING_DECRYPTION_FAILED: "Ce paramètre n'a pas pu être lu. Saisissez-le à nouveau.",
       STAGED_DISCARD_FAILED:
         "Le fichier en attente n'a pas pu être supprimé. Actualisez la page et réessayez ; si le problème persiste, demandez à l'administrateur de votre serveur de consulter les journaux.",
@@ -7510,6 +7613,103 @@ export const fr: TranslationKeys = {
       name: "Restaurer une vieille photo",
       description: "Répare, colorise et agrandit une photo ancienne ou abîmée avec l'IA.",
     },
+    "anonymize-photo": {
+      name: "Anonymiser une photo",
+      description:
+        "Floute chaque visage détecté, supprime les métadonnées et compresse avant le partage.",
+    },
+    "product-photo-white": {
+      name: "Photo produit sur fond blanc",
+      description: "Remplace le fond par du blanc, recadre en carré 1600 px et compresse.",
+    },
+    "profile-avatar": {
+      name: "Avatar de profil",
+      description: "Recadre en avatar carré arrondi et exporte en WebP transparent.",
+    },
+    "scan-cleanup": {
+      name: "Nettoyer un scan de document",
+      description:
+        "Recadre les bords de page, améliore la photo du document, redimensionne à 2000 px et compresse.",
+    },
+    "gif-web-share": {
+      name: "Optimiseur de GIF",
+      description: "Optimise un GIF et le convertit en WebP animé plus léger.",
+    },
+    "web-ready-video": {
+      name: "Vidéo prête pour le web",
+      description: "Convertit en MP4, passe en 1080p et compresse pour l'envoi sur le web.",
+    },
+    "vertical-social-video": {
+      name: "Clip social vertical",
+      description:
+        "Remplit un cadre 9:16 avec un fond flou, ajoute un filigrane de compte et compresse.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF court",
+      description:
+        "Coupe deux secondes à chaque extrémité, passe à 480 px et exporte un GIF de 6 secondes.",
+    },
+    "video-to-clean-mp3": {
+      name: "Vidéo vers audio propre",
+      description:
+        "Extrait l'audio d'une vidéo, supprime bruit et silences, normalise et exporte un MP3 léger.",
+    },
+    "muted-webm-loop": {
+      name: "Boucle de fond muette",
+      description:
+        "Supprime l'audio, réduit et compresse un clip, puis le convertit en WebM pour les boucles.",
+    },
+    "voice-memo-cleanup": {
+      name: "Nettoyer un mémo vocal",
+      description:
+        "Réduit le bruit de fond, coupe les blancs, normalise le volume et exporte un petit MP3.",
+    },
+    "transcription-prep": {
+      name: "Préparer l'audio pour la transcription",
+      description:
+        "Supprime les silences, atténue le bruit, uniformise le volume et exporte un WAV 16 kHz pour la reconnaissance vocale.",
+    },
+    "web-ready-pdf": {
+      name: "PDF prêt pour le web",
+      description: "Compresse un PDF et le linéarise pour un affichage rapide dans le navigateur.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Réduire un PDF scanné",
+      description:
+        "Passe les pages scannées en niveaux de gris, compresse fortement et linéarise pour le partage.",
+    },
+    "markdown-report-pdf": {
+      name: "Rapport Markdown en PDF",
+      description:
+        "Met en forme le Markdown en PDF, ajoute les numéros de page et compresse le résultat.",
+    },
+    "print-booklet-pdf": {
+      name: "Livret prêt à imprimer",
+      description: "Ajoute les numéros de page, puis impose le PDF en livret à plier et agrafer.",
+    },
+    "pdf-to-epub": {
+      name: "PDF vers EPUB",
+      description: "Convertit un PDF texte en Markdown et l'emballe en EPUB pour les liseuses.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word vers PDF partageable",
+      description:
+        "Convertit un document Word en PDF, le compresse et le linéarise pour un partage facile.",
+    },
+    "csv-to-pdf": {
+      name: "CSV vers PDF",
+      description:
+        "Convertit un fichier CSV en Excel, l'exporte en PDF et le compresse pour le partage.",
+    },
+    "csv-to-xml": {
+      name: "CSV vers XML",
+      description: "Convertit un fichier CSV en JSON, puis en XML.",
+    },
+    "chart-share-image": {
+      name: "Graphique en image à partager",
+      description:
+        "Transforme des données CSV ou JSON en graphique à barres et exporte un WebP compressé.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7549,6 +7749,10 @@ export const fr: TranslationKeys = {
     transcription: {
       name: "Transcription",
       description: "Parole en texte pour l'audio et la vidéo (sous-titres)",
+    },
+    "stem-separation": {
+      name: "Séparation des stems",
+      description: "Séparer la musique en voix, batterie, basse et autres stems",
     },
   },
   commonUi: {

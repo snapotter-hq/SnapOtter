@@ -872,9 +872,9 @@ describe("landing searchTools with real catalog metadata", () => {
     const search = (query: string) => searchTools(realTools, { query, modality: "all", limit: 12 });
     const ids = (results: { item: ToolSearchItem }[]) => results.map((result) => result.item.id);
 
-    it("keeps only the eraser for remove watermark", () => {
+    it("keeps only the two erasers for remove watermark", () => {
       const result = search("remove watermark");
-      expect(ids(result.results)).toEqual(["erase-object"]);
+      expect(ids(result.results).sort()).toEqual(["erase-object", "remove-text-watermark"]);
       expect(result.related).toEqual([]);
       expect(result.hasConfidentMatch).toBe(true);
     });

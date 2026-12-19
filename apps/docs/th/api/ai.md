@@ -1,8 +1,8 @@
 ---
 description: "เอกสารอ้างอิงเอนจิน AI พร้อมเครื่องมือ ML ในเครื่องทั้งหมด การลบพื้นหลัง การขยายภาพ OCR การตรวจจับใบหน้า การกู้คืนภาพถ่าย และอื่น ๆ"
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 759c530bd074
+i18n_output_hash: 194839470b1f
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA ถูกตรวจพบโดยอัตโนมัติแ�
 
 การเร่งความเร็ว iGPU ของ Intel/AMD ผ่าน VA-API, Quick Sync หรือ OpenCL ยังไม่รองรับสำหรับการอนุมาน AI ในปัจจุบัน การแมป `/dev/dri` เข้าไปในคอนเทนเนอร์ไม่ได้เร่งความเร็วเครื่องมือ Python sidecar เหล่านี้ เว้นแต่จะมี NVIDIA GPU ที่รองรับ CUDA พร้อมใช้งาน
 
-เครื่องมือ AI แบบ Python sidecar จำนวน 20 รายการครอบคลุมสี่โมดาลิตี (ภาพ เสียง วิดีโอ เอกสาร) พร้อมด้วยเครื่องมืออีก 2 รายการที่มีความสามารถ AI เสริม โมเดลทั้งหมดทำงานในเครื่อง ไม่ต้องใช้อินเทอร์เน็ตหลังจากดาวน์โหลดโมเดลครั้งแรก
+เครื่องมือ AI แบบ Python sidecar จำนวน 21 รายการครอบคลุมสี่โมดาลิตี (ภาพ เสียง วิดีโอ เอกสาร) พร้อมด้วยเครื่องมืออีก 2 รายการที่มีความสามารถ AI เสริม โมเดลทั้งหมดทำงานในเครื่อง ไม่ต้องใช้อินเทอร์เน็ตหลังจากดาวน์โหลดโมเดลครั้งแรก
 
 ## สถาปัตยกรรม {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker image มาพร้อมกับแอปพลิเคชันบ�
 | `photo-restoration` | 4-5 GB | RAM 4 GB (เหลือว่าง ~3 GB) | ไปป์ไลน์ซ่อมรอยขีดข่วนและกู้คืน | restore-photo |
 | `ocr` | ดาวน์โหลด ~208-234 MiB / ติดตั้ง ~409-488 MiB | หน่วยความจำที่มีผลจริง 4 GiB ตามที่กำหนดค่าไว้ (`fast` ทำงานที่ 2 GB) | อุปกรณ์เสริม RapidOCR 3.9.1, ONNX Runtime 1.20.1 และรุ่น PP-OCR ที่ปักหมุดไว้ | ocr, ocr-pdf (`balanced` และ `best` เท่านั้น) |
 | `transcription` | 800-900 MB | RAM 4 GB (เหลือว่าง ~2 GB) | โมเดลแปลงเสียงเป็นข้อความ faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | RAM 4 GB (เหลือว่าง ~4 GB) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 เครื่องมือที่มี dependency ข้ามชุดฟีเจอร์:
 
@@ -89,14 +91,15 @@ Docker image มาพร้อมกับแอปพลิเคชันบ�
 
 ใน Settings > AI Features มีปุ่ม **Install All** ที่จัดคิวทุกบันเดิลที่โฮสต์สามารถรันได้ ปุ่มนี้จะข้ามสิ่งที่ติดตั้งไว้แล้ว ข้ามบันเดิลที่รายงานว่าไม่เข้ากันกับโฮสต์ และลองบันเดิลที่ล้มเหลวอีกหนึ่งครั้งก่อนจะไปต่อ สำหรับอินสแตนซ์ทั่วไป ปุ่มนี้คือคำตอบทั้งหมด และไม่จำเป็นต้องทำอะไรตามที่อธิบายด้านล่าง
 
-เผื่อพื้นที่ดิสก์ไว้ก่อน เมื่อรวมกันแล้วบันเดิลทั้งหมดกินพื้นที่ติดตั้งราว 20-25 GB และจะไปอยู่ใน `/data/ai` บนโวลุ่มข้อมูลไม่ใช่ในอิมเมจ จึงอยู่รอดหลัง `docker compose down` และการสร้างคอนเทนเนอร์ใหม่ คุณติดตั้งเพียงครั้งเดียวต่อโฮสต์ ไม่ใช่ทุกครั้งที่อัปเกรด
+เผื่อพื้นที่ดิสก์ไว้ก่อน เมื่อรวมกันแล้วบันเดิลทั้งหมดกินพื้นที่ติดตั้งราว 24-30 GB และจะไปอยู่ใน `/data/ai` บนโวลุ่มข้อมูลไม่ใช่ในอิมเมจ จึงอยู่รอดหลัง `docker compose down` และการสร้างคอนเทนเนอร์ใหม่ คุณติดตั้งเพียงครั้งเดียวต่อโฮสต์ ไม่ใช่ทุกครั้งที่อัปเกรด
 
-สำหรับการจัดเตรียมแบบไม่ต้องมีคนเฝ้า ซึ่งจะไม่มีใครคลิกอะไรเลย ให้ POST แต่ละบันเดิลไปยังปลายทางการติดตั้งด้วยคีย์ API ของผู้ดูแลระบบ เซิร์ฟเวอร์จะจัดคิวให้ ดังนั้นส่งทั้งเก้ารายการได้โดยไม่ต้องรอ:
+สำหรับการจัดเตรียมแบบไม่ต้องมีคนเฝ้า ซึ่งจะไม่มีใครคลิกอะไรเลย ให้ POST แต่ละบันเดิลไปยังปลายทางการติดตั้งด้วยคีย์ API ของผู้ดูแลระบบ เซิร์ฟเวอร์จะจัดคิวให้ ดังนั้นส่งทั้งสิบรายการได้โดยไม่ต้องรอ:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

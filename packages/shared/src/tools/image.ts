@@ -345,6 +345,18 @@ export const IMAGE_TOOLS: Tool[] = [
     executionHint: "long",
   },
   {
+    id: "remove-text-watermark",
+    name: "Remove Text Watermark",
+    description: "Erase text watermarks automatically, from fixed regions or by detecting the text",
+    keywords: ["remove watermark", "erase text", "auto mask", "inpaint", "batch"],
+    category: "enhance",
+    icon: "Eraser",
+    route: "/remove-text-watermark",
+    modality: "image",
+    acceptedInputs: IMAGE_INPUTS,
+    executionHint: "long",
+  },
+  {
     id: "ocr",
     name: "Extract Text from Image (OCR)",
     description: "Extract text from images",

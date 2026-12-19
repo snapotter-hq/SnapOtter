@@ -905,6 +905,11 @@ export const vi: TranslationKeys = {
       name: "Cắt thông minh",
       description: "Cắt thông minh theo chủ thể, khuôn mặt hoặc viền",
     },
+    "remove-text-watermark": {
+      name: "Xóa hình mờ văn bản",
+      description:
+        "Tự động xóa hình mờ văn bản từ các vùng cố định hoặc bằng cách phát hiện văn bản",
+    },
     "product-photo-finish": {
       name: "Hoàn thiện ảnh sản phẩm",
       description: "Cắt ảnh sản phẩm chụp studio quanh vật thể và tăng độ phơi sáng",
@@ -944,6 +949,10 @@ export const vi: TranslationKeys = {
     "transcribe-audio": {
       name: "Phiên âm thanh",
       description: "Chuyển đổi giọng nói thành văn bản với phiên âm bằng AI",
+    },
+    "stem-separation": {
+      name: "Tách stem",
+      description: "Tách một bài hát thành giọng hát, trống, bass và các stem khác bằng AI",
     },
     "auto-subtitles": {
       name: "Phụ đề tự động",
@@ -1155,6 +1164,10 @@ export const vi: TranslationKeys = {
     "interpolate-video": {
       name: "Nội suy video",
       description: "Tăng tốc độ khung hình bằng cách tạo khung hình trung gian mới",
+    },
+    "upscale-video": {
+      name: "Phóng to video",
+      description: "Phóng to video 2x hoặc 4x bằng AI, từng khung hình",
     },
     "video-color": {
       name: "Màu sắc video",
@@ -1598,6 +1611,14 @@ export const vi: TranslationKeys = {
       previousPage: "Trang trước",
       nextPage: "Trang sau",
       inputNotPreviewable: "Không thể xem trước loại tệp này",
+    },
+    "remove-gif-background": {
+      name: "Xóa nền GIF",
+      description: "Xóa nền bằng AI cho GIF động, WebP và APNG",
+    },
+    "sign-pdf": {
+      name: "Ký PDF",
+      description: "Vẽ, nhập hoặc tải lên chữ ký rồi đặt nó ở bất kỳ đâu trên PDF",
     },
   },
   toolSettings: {
@@ -2615,6 +2636,54 @@ export const vi: TranslationKeys = {
       cropAreaExceeded:
         "Vùng cắt này vượt giới hạn {max} pixel. Giảm chiều rộng, chiều cao hoặc khoảng đệm.",
     },
+    "remove-text-watermark": {
+      description:
+        "Xóa văn bản hình mờ và lấp khoảng trống. Hãy đánh dấu vị trí hình mờ, để tính năng phát hiện tự tìm văn bản, hoặc dùng cả hai.",
+      regions: "Vùng",
+      regionsHint:
+        "Vị trí tính theo phần trăm của ảnh, nên một cấu hình đã lưu dùng được cho ảnh mọi kích thước.",
+      regionLabel: "Vùng {n}",
+      regionX: "Trái",
+      regionY: "Trên",
+      regionWidth: "Chiều rộng",
+      regionHeight: "Chiều cao",
+      addRegion: "Thêm vùng",
+      removeRegion: "Xóa vùng",
+      templateBottomStrip: "Dải dưới",
+      templateTopStrip: "Dải trên",
+      templateCenterBand: "Dải giữa",
+      templateBottomRight: "Góc dưới bên phải",
+      detect: "Tự động phát hiện văn bản",
+      detectHint:
+        "Tìm văn bản bằng OCR và chỉ xóa phần đó. Nếu đã đặt vùng, chỉ văn bản nằm trong vùng bị xóa.",
+      sensitivity: "Độ nhạy",
+      sensitivityHint: "Giá trị cao hơn cũng xóa cả văn bản mà bộ phát hiện kém chắc chắn hơn.",
+      padding: "Vùng đệm",
+      paddingHint:
+        "Khoảng trống thêm quanh mỗi đoạn văn bản, tính theo phần trăm chiều cao của đoạn đó.",
+      detector: "Bộ phát hiện",
+      detectorFast: "Nhanh",
+      detectorBalanced: "Cân bằng",
+      detectorBest: "Tốt nhất",
+      detectorHint: "Cân bằng và Tốt nhất cần gói OCR trong Cài đặt > Tính năng AI.",
+      language: "Ngôn ngữ văn bản",
+      languages: {
+        auto: "Tự động",
+        en: "Tiếng Anh",
+        de: "Tiếng Đức",
+        fr: "Tiếng Pháp",
+        es: "Tiếng Tây Ban Nha",
+        zh: "Tiếng Trung",
+        ja: "Tiếng Nhật",
+        ko: "Tiếng Hàn",
+        ar: "Tiếng Ả Rập",
+      },
+      outputFormat: "Định dạng đầu ra",
+      needsRegionOrDetect: "Hãy thêm một vùng hoặc bật tính năng phát hiện để tiếp tục.",
+      submit: "Xóa hình mờ",
+      submitBatch: "Xóa hình mờ ({count} tệp)",
+      progressLabel: "Đang xóa hình mờ",
+    },
     "product-photo-finish": {
       margin: "Lề",
       marginHint: "Khoảng trống giữ lại quanh vật thể, tính theo phần trăm kích thước của nó",
@@ -2949,6 +3018,22 @@ export const vi: TranslationKeys = {
       submitBatch: "Phiên âm ({count} tệp)",
       progressLabel: "Đang phiên âm",
       noSpeechDetected: "Không phát hiện giọng nói trong tệp này.",
+    },
+    "stem-separation": {
+      modeLabel: "Stem",
+      modeTwoStem: "Giọng hát + phần đệm",
+      modeFourStem: "Giọng hát, trống, bass + khác",
+      modeHint:
+        "Hai stem cho bạn bản acapella và bản instrumental. Bốn stem còn tách phần đệm thành trống, bass và khác.",
+      modelLabel: "Chất lượng",
+      modelStandard: "Tiêu chuẩn",
+      modelHigh: "Chất lượng cao",
+      modelHint:
+        "Chất lượng cao chạy bốn mô hình và mất khoảng gấp bốn lần thời gian. Trên CPU, một bài hát có thể mất gấp nhiều lần độ dài của nó.",
+      formatLabel: "Định dạng stem",
+      submit: "Tách stem",
+      submitBatch: "Tách stem ({count} tệp)",
+      progressLabel: "Đang tách stem",
     },
     "auto-subtitles": {
       language: "Ngôn ngữ",
@@ -4121,6 +4206,15 @@ export const vi: TranslationKeys = {
       submit: "Nội suy",
       submitBatch: "Nội suy ({count} tệp)",
       progressLabel: "Đang nội suy khung hình",
+    },
+    "upscale-video": {
+      scale: "Hệ số phóng to",
+      hint: "Chạy trình phóng to AI trên từng khung hình, sau đó dựng lại video với âm thanh gốc. Quá trình này chậm ngay cả khi có GPU, và clip bị giới hạn về độ dài cũng như kích thước đầu ra.",
+      gpuRequired:
+        "Phóng to video cần GPU, nhưng máy chủ này không có GPU khả dụng. Chạy bằng CPU sẽ không hoàn tất trong thời gian hợp lý.",
+      submit: "Phóng to video",
+      submitBatch: "Phóng to video ({count} tệp)",
+      progressLabel: "Đang phóng to khung hình",
     },
     "video-color": {
       brightness: "Độ sáng",
@@ -7064,6 +7158,12 @@ export const vi: TranslationKeys = {
       SELF_LOCKOUT: "Thay đổi này sẽ khiến bạn bị khóa quyền truy cập.",
       SOURCE_FPS_UNKNOWN:
         "Không đọc được tốc độ khung hình nguồn. Chọn tốc độ đích thay vì hệ số nhân.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Phóng to video cần GPU, và máy chủ này không có GPU nào khả dụng. Hãy dùng máy chủ có GPU NVIDIA, hoặc phóng to từng khung hình bằng công cụ Phóng to ảnh.",
+      UPSCALE_VIDEO_LIMIT:
+        "Clip này vượt quá giới hạn Phóng to video của máy chủ về độ dài, số khung hình hoặc kích thước đầu ra. Hãy cắt ngắn clip hoặc chọn 2x, hoặc nhờ quản trị viên nâng giới hạn.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Không đọc được các khung hình của video nên không thể phóng to. Vui lòng xuất lại đoạn clip và thử lại.",
       SETTING_DECRYPTION_FAILED: "Không thể đọc cài đặt này. Hãy nhập lại.",
       STAGED_DISCARD_FAILED:
         "Không thể loại bỏ tệp tạm. Hãy làm mới trang và thử lại; nếu vẫn lỗi, nhờ quản trị viên máy chủ kiểm tra nhật ký.",
@@ -7397,6 +7497,93 @@ export const vi: TranslationKeys = {
       name: "Phục hồi ảnh cũ",
       description: "Sửa chữa, tô màu và phóng to ảnh cũ hoặc hư hỏng bằng AI.",
     },
+    "anonymize-photo": {
+      name: "Ẩn danh ảnh",
+      description:
+        "Làm mờ mọi khuôn mặt được phát hiện, xóa siêu dữ liệu và nén trước khi chia sẻ.",
+    },
+    "product-photo-white": {
+      name: "Ảnh sản phẩm trên nền trắng",
+      description: "Thay nền bằng màu trắng, cắt vuông 1600 px và nén.",
+    },
+    "profile-avatar": {
+      name: "Ảnh đại diện hồ sơ",
+      description: "Cắt thành ảnh đại diện vuông bo góc và xuất WebP trong suốt.",
+    },
+    "scan-cleanup": {
+      name: "Làm sạch bản quét tài liệu",
+      description: "Cắt mép trang, cải thiện ảnh tài liệu, đổi kích thước thành 2000 px và nén.",
+    },
+    "gif-web-share": {
+      name: "Tối ưu GIF",
+      description: "Tối ưu GIF và chuyển sang WebP động nhỏ hơn.",
+    },
+    "web-ready-video": {
+      name: "Video sẵn sàng cho web",
+      description: "Chuyển sang MP4, đổi về 1080p và nén để tải lên web.",
+    },
+    "vertical-social-video": {
+      name: "Clip mạng xã hội dọc",
+      description: "Lấp khung 9:16 bằng nền mờ, thêm dấu mờ tên tài khoản và nén.",
+    },
+    "short-gif-clip": {
+      name: "Clip GIF ngắn",
+      description: "Cắt hai giây ở mỗi đầu, đổi về 480 px và xuất GIF dài 6 giây.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video sang âm thanh sạch",
+      description:
+        "Tách âm thanh từ video, loại bỏ tiếng ồn và khoảng lặng, chuẩn hóa và xuất MP3 gọn nhẹ.",
+    },
+    "muted-webm-loop": {
+      name: "Vòng lặp nền không tiếng",
+      description: "Bỏ âm thanh, thu nhỏ và nén clip rồi chuyển sang WebM cho vòng lặp.",
+    },
+    "voice-memo-cleanup": {
+      name: "Làm sạch ghi chú thoại",
+      description: "Giảm tiếng ồn nền, cắt khoảng lặng, chuẩn hóa âm lượng và xuất MP3 nhỏ.",
+    },
+    "transcription-prep": {
+      name: "Chuẩn bị âm thanh để gỡ băng",
+      description:
+        "Cắt khoảng lặng, làm dịu tiếng ồn, cân bằng âm lượng và xuất WAV 16 kHz cho chuyển giọng nói thành văn bản.",
+    },
+    "web-ready-pdf": {
+      name: "PDF sẵn sàng cho web",
+      description: "Nén PDF và tuyến tính hóa để xem nhanh trên trình duyệt.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Thu nhỏ PDF quét",
+      description: "Chuyển trang quét sang thang xám, nén mạnh và tuyến tính hóa để chia sẻ.",
+    },
+    "markdown-report-pdf": {
+      name: "Báo cáo Markdown dạng PDF",
+      description: "Hiển thị Markdown thành PDF, thêm số trang và nén kết quả.",
+    },
+    "print-booklet-pdf": {
+      name: "Tập sách sẵn sàng in",
+      description: "Thêm số trang rồi dàn PDF thành tập sách để gấp và đóng ghim.",
+    },
+    "pdf-to-epub": {
+      name: "PDF sang EPUB",
+      description: "Chuyển PDF văn bản sang Markdown và đóng gói thành EPUB cho máy đọc sách.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word sang PDF chia sẻ được",
+      description: "Chuyển tài liệu Word sang PDF, nén và tuyến tính hóa để chia sẻ dễ dàng.",
+    },
+    "csv-to-pdf": {
+      name: "CSV sang PDF",
+      description: "Chuyển tệp CSV sang Excel, xuất thành PDF và nén để chia sẻ.",
+    },
+    "csv-to-xml": {
+      name: "CSV sang XML",
+      description: "Chuyển tệp CSV sang JSON rồi chuyển tiếp thành XML.",
+    },
+    "chart-share-image": {
+      name: "Biểu đồ thành ảnh chia sẻ",
+      description: "Biến dữ liệu CSV hoặc JSON thành biểu đồ cột và xuất WebP đã nén.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7435,6 +7622,10 @@ export const vi: TranslationKeys = {
     transcription: {
       name: "Phiên âm",
       description: "Chuyển giọng nói thành văn bản cho âm thanh và video (phụ đề)",
+    },
+    "stem-separation": {
+      name: "Tách stem",
+      description: "Tách nhạc thành giọng hát, trống, bass và các stem khác",
     },
   },
   commonUi: {

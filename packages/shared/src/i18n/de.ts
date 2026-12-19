@@ -910,6 +910,11 @@ export const de: TranslationKeys = {
       name: "Intelligenter Zuschnitt",
       description: "Intelligenter Motiv-, Gesichts- oder Randzuschnitt",
     },
+    "remove-text-watermark": {
+      name: "Textwasserzeichen entfernen",
+      description:
+        "Textwasserzeichen automatisch entfernen, aus festen Bereichen oder durch Texterkennung",
+    },
     "product-photo-finish": {
       name: "Produktfoto-Feinschliff",
       description: "Studio-Produktfotos um das Objekt zuschneiden und die Belichtung anheben",
@@ -949,6 +954,10 @@ export const de: TranslationKeys = {
     "transcribe-audio": {
       name: "Audio transkribieren",
       description: "Sprache mit KI-gestützter Transkription in Text umwandeln",
+    },
+    "stem-separation": {
+      name: "Stem-Trennung",
+      description: "Einen Song mit KI in Gesang, Schlagzeug, Bass und weitere Stems aufteilen",
     },
     "auto-subtitles": {
       name: "Automatische Untertitel",
@@ -1163,6 +1172,10 @@ export const de: TranslationKeys = {
     "interpolate-video": {
       name: "Video interpolieren",
       description: "Bildrate durch neu berechnete Zwischenbilder erhöhen",
+    },
+    "upscale-video": {
+      name: "Video hochskalieren",
+      description: "Video mit KI um das Zwei- oder Vierfache vergrößern, Bild für Bild",
     },
     "video-color": {
       name: "Videofarbe",
@@ -1612,6 +1625,15 @@ export const de: TranslationKeys = {
       previousPage: "Vorherige Seite",
       nextPage: "Nächste Seite",
       inputNotPreviewable: "Vorschau für diesen Dateityp nicht verfügbar",
+    },
+    "remove-gif-background": {
+      name: "GIF-Hintergrund entfernen",
+      description: "AI-gestützte Hintergrundentfernung für animierte GIFs, WebP und APNG",
+    },
+    "sign-pdf": {
+      name: "PDF signieren",
+      description:
+        "Unterschrift zeichnen, tippen oder hochladen und beliebig auf einer PDF platzieren",
     },
   },
   toolSettings: {
@@ -2646,6 +2668,56 @@ export const de: TranslationKeys = {
       cropAreaExceeded:
         "Dieser Zuschnitt überschreitet das Limit von {max} Pixeln. Verringern Sie Breite, Höhe oder Abstand.",
     },
+    "remove-text-watermark": {
+      description:
+        "Entfernt Wasserzeichentext und füllt die Lücke. Markieren Sie, wo das Wasserzeichen sitzt, lassen Sie die Erkennung den Text finden, oder nutzen Sie beides.",
+      regions: "Bereiche",
+      regionsHint:
+        "Positionen sind Prozentwerte des Bildes, daher passt eine gespeicherte Vorgabe auf Fotos jeder Größe.",
+      regionLabel: "Bereich {n}",
+      regionX: "Links",
+      regionY: "Oben",
+      regionWidth: "Breite",
+      regionHeight: "Höhe",
+      addRegion: "Bereich hinzufügen",
+      removeRegion: "Bereich entfernen",
+      templateBottomStrip: "Untere Leiste",
+      templateTopStrip: "Obere Leiste",
+      templateCenterBand: "Mittleres Band",
+      templateBottomRight: "Unten rechts",
+      detect: "Text automatisch erkennen",
+      detectHint:
+        "Findet Text per OCR und entfernt nur diesen. Sind Bereiche gesetzt, wird nur Text darin entfernt.",
+      sensitivity: "Empfindlichkeit",
+      sensitivityHint:
+        "Eine höhere Einstellung entfernt auch Text, bei dem sich der Detektor unsicherer ist.",
+      padding: "Abstand",
+      paddingHint: "Zusätzlicher Platz um jedes Textstück, in Prozent seiner Höhe.",
+      detector: "Detektor",
+      detectorFast: "Schnell",
+      detectorBalanced: "Ausgewogen",
+      detectorBest: "Beste",
+      detectorHint:
+        "Ausgewogen und Beste benötigen das OCR-Paket unter Einstellungen > KI-Funktionen.",
+      language: "Textsprache",
+      languages: {
+        auto: "Automatisch",
+        en: "Englisch",
+        de: "Deutsch",
+        fr: "Französisch",
+        es: "Spanisch",
+        zh: "Chinesisch",
+        ja: "Japanisch",
+        ko: "Koreanisch",
+        ar: "Arabisch",
+      },
+      outputFormat: "Ausgabeformat",
+      needsRegionOrDetect:
+        "Fügen Sie einen Bereich hinzu oder aktivieren Sie die Erkennung, um fortzufahren.",
+      submit: "Wasserzeichen entfernen",
+      submitBatch: "Wasserzeichen entfernen ({count} Dateien)",
+      progressLabel: "Wasserzeichen wird entfernt",
+    },
     "product-photo-finish": {
       margin: "Rand",
       marginHint: "Abstand um das Objekt, in Prozent seiner Größe",
@@ -2985,6 +3057,22 @@ export const de: TranslationKeys = {
       submitBatch: "Transkribieren ({count} Dateien)",
       progressLabel: "Audio wird transkribiert",
       noSpeechDetected: "In dieser Datei wurde keine Sprache erkannt.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Gesang + Begleitung",
+      modeFourStem: "Gesang, Schlagzeug, Bass + Sonstiges",
+      modeHint:
+        "Bei zwei Stems erhalten Sie ein A-cappella und ein Instrumental. Vier Stems teilen die Begleitung zusätzlich in Schlagzeug, Bass und Sonstiges.",
+      modelLabel: "Qualität",
+      modelStandard: "Standard",
+      modelHigh: "Hohe Qualität",
+      modelHint:
+        "Hohe Qualität nutzt vier Modelle und dauert etwa viermal so lange. Auf einer CPU kann ein Song ein Vielfaches seiner Länge brauchen.",
+      formatLabel: "Stem-Format",
+      submit: "Stems trennen",
+      submitBatch: "Stems trennen ({count} Dateien)",
+      progressLabel: "Stems werden getrennt",
     },
     "auto-subtitles": {
       language: "Sprache",
@@ -4169,6 +4257,15 @@ export const de: TranslationKeys = {
       submit: "Interpolieren",
       submitBatch: "Interpolieren ({count} Dateien)",
       progressLabel: "Zwischenbilder werden berechnet",
+    },
+    "upscale-video": {
+      scale: "Skalierungsfaktor",
+      hint: "Führt den KI-Hochskalierer für jedes Einzelbild aus und baut das Video danach mit dem Originalton neu zusammen. Das dauert auch mit GPU lange, und Länge und Ausgabegröße der Clips sind begrenzt.",
+      gpuRequired:
+        "Für das Hochskalieren von Videos wird eine GPU benötigt, und auf diesem Server ist keine verfügbar. Ein Lauf auf der CPU würde nicht in sinnvoller Zeit fertig.",
+      submit: "Video hochskalieren",
+      submitBatch: "Video hochskalieren ({count} Dateien)",
+      progressLabel: "Bilder werden hochskaliert",
     },
     "video-color": {
       brightness: "Helligkeit",
@@ -7178,6 +7275,12 @@ export const de: TranslationKeys = {
       SELF_LOCKOUT: "Diese Änderung würde Sie aussperren.",
       SOURCE_FPS_UNKNOWN:
         "Die Bildrate der Quelle konnte nicht gelesen werden. Wählen Sie eine Zielbildrate statt eines Multiplikators.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Das Hochskalieren von Videos braucht eine GPU, und dieser Server hat keine verfügbar. Nutzen Sie einen Host mit NVIDIA-GPU oder skalieren Sie einzelne Bilder mit dem Werkzeug Bildskalierung.",
+      UPSCALE_VIDEO_LIMIT:
+        "Dieser Clip überschreitet das Limit des Servers für das Hochskalieren von Videos bei Länge, Bildanzahl oder Ausgabegröße. Kürzen Sie ihn oder wählen Sie 2x, oder bitten Sie einen Administrator, das Limit zu erhöhen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Die Einzelbilder des Videos konnten nicht gelesen werden, daher lässt es sich nicht hochskalieren. Exportieren Sie den Clip neu und versuchen Sie es erneut.",
       SETTING_DECRYPTION_FAILED:
         "Diese Einstellung konnte nicht gelesen werden. Geben Sie sie erneut ein.",
       STAGED_DISCARD_FAILED:
@@ -7531,6 +7634,105 @@ export const de: TranslationKeys = {
       name: "Altes Foto restaurieren",
       description: "Altes oder beschädigtes Foto per KI reparieren, kolorieren und hochskalieren.",
     },
+    "anonymize-photo": {
+      name: "Foto anonymisieren",
+      description:
+        "Alle erkannten Gesichter unkenntlich machen, Metadaten entfernen und vor dem Teilen komprimieren.",
+    },
+    "product-photo-white": {
+      name: "Produktfoto auf Weiß",
+      description:
+        "Hintergrund durch Weiß ersetzen, quadratisch auf 1600 px zuschneiden und komprimieren.",
+    },
+    "profile-avatar": {
+      name: "Profilavatar",
+      description:
+        "Zu einem abgerundeten quadratischen Avatar zuschneiden und als transparentes WebP exportieren.",
+    },
+    "scan-cleanup": {
+      name: "Scan eines Dokuments bereinigen",
+      description:
+        "Seitenränder zuschneiden, Dokumentfoto verbessern, auf 2000 px skalieren und komprimieren.",
+    },
+    "gif-web-share": {
+      name: "GIF optimieren",
+      description: "GIF optimieren und in ein kleineres animiertes WebP umwandeln.",
+    },
+    "web-ready-video": {
+      name: "Webfähiges Video",
+      description: "In MP4 umwandeln, auf 1080p skalieren und für Web-Uploads komprimieren.",
+    },
+    "vertical-social-video": {
+      name: "Vertikaler Social-Clip",
+      description:
+        "9:16-Rahmen mit unscharfem Hintergrund füllen, Handle-Wasserzeichen hinzufügen und komprimieren.",
+    },
+    "short-gif-clip": {
+      name: "Kurzer GIF-Clip",
+      description:
+        "An beiden Enden zwei Sekunden abschneiden, auf 480 px skalieren und als 6-Sekunden-GIF exportieren.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video zu sauberem Ton",
+      description:
+        "Ton aus einem Video extrahieren, Rauschen und Stille entfernen, normalisieren und als kompaktes MP3 exportieren.",
+    },
+    "muted-webm-loop": {
+      name: "Stummer Hintergrund-Loop",
+      description:
+        "Ton entfernen, Clip verkleinern und komprimieren, dann für Loops in WebM umwandeln.",
+    },
+    "voice-memo-cleanup": {
+      name: "Sprachnotiz bereinigen",
+      description:
+        "Hintergrundrauschen reduzieren, Leerstellen schneiden, Lautstärke normalisieren und als kleines MP3 exportieren.",
+    },
+    "transcription-prep": {
+      name: "Audio für Transkription vorbereiten",
+      description:
+        "Stille entfernen, Rauschen dämpfen, Lautstärke ausgleichen und als 16-kHz-WAV für Spracherkennung exportieren.",
+    },
+    "web-ready-pdf": {
+      name: "Webfähiges PDF",
+      description:
+        "PDF komprimieren und linearisieren, damit es im Browser schnell angezeigt wird.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Gescanntes PDF verkleinern",
+      description:
+        "Gescannte Seiten in Graustufen umwandeln, stark komprimieren und zum Teilen linearisieren.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown-Bericht als PDF",
+      description:
+        "Markdown als PDF darstellen, Seitenzahlen hinzufügen und das Ergebnis komprimieren.",
+    },
+    "print-booklet-pdf": {
+      name: "Druckfertiges Heft",
+      description: "Seitenzahlen hinzufügen und das PDF als Heft zum Falten und Heften anordnen.",
+    },
+    "pdf-to-epub": {
+      name: "PDF zu EPUB",
+      description: "Ein Text-PDF in Markdown umwandeln und als EPUB für E-Reader verpacken.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word zu teilbarem PDF",
+      description:
+        "Word-Dokument in PDF umwandeln, komprimieren und zum einfachen Teilen linearisieren.",
+    },
+    "csv-to-pdf": {
+      name: "CSV zu PDF",
+      description: "CSV-Datei in Excel umwandeln, als PDF exportieren und zum Teilen komprimieren.",
+    },
+    "csv-to-xml": {
+      name: "CSV zu XML",
+      description: "CSV-Datei in JSON umwandeln und dann in XML überführen.",
+    },
+    "chart-share-image": {
+      name: "Diagramm als Bild teilen",
+      description:
+        "CSV- oder JSON-Daten in ein Balkendiagramm umwandeln und als komprimiertes WebP exportieren.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7570,6 +7772,10 @@ export const de: TranslationKeys = {
     transcription: {
       name: "Transkription",
       description: "Sprache zu Text für Audio und Video (Untertitel)",
+    },
+    "stem-separation": {
+      name: "Stem-Trennung",
+      description: "Musik in Gesang, Schlagzeug, Bass und weitere Stems aufteilen",
     },
   },
   commonUi: {

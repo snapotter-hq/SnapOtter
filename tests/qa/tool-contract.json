@@ -2937,6 +2937,183 @@
     "invalidProbes": []
   },
   {
+    "id": "remove-text-watermark",
+    "name": "Remove Text Watermark",
+    "modality": "image",
+    "section": "image",
+    "acceptedInputs": [
+      ".jpg",
+      ".jpeg",
+      ".png",
+      ".webp",
+      ".gif",
+      ".bmp",
+      ".tiff",
+      ".tif",
+      ".avif",
+      ".heic",
+      ".heif",
+      ".hif",
+      ".svg",
+      ".svgz",
+      ".ico",
+      ".jxl",
+      ".jp2",
+      ".psd",
+      ".tga",
+      ".exr",
+      ".hdr",
+      ".dng",
+      ".cr2",
+      ".cr3",
+      ".nef",
+      ".nrw",
+      ".arw",
+      ".orf",
+      ".rw2",
+      ".raf",
+      ".pef",
+      ".3fr",
+      ".iiq",
+      ".srw",
+      ".x3f",
+      ".rwl",
+      ".gpr",
+      ".fff",
+      ".mrw",
+      ".mef",
+      ".kdc",
+      ".dcr",
+      ".erf",
+      ".ptx",
+      ".ppm",
+      ".pgm",
+      ".pbm",
+      ".qoi",
+      ".dds",
+      ".fits",
+      ".dpx",
+      ".apng",
+      ".cur",
+      ".eps"
+    ],
+    "executionHint": "long",
+    "isAI": true,
+    "registered": true,
+    "axes": [
+      {
+        "key": "detect",
+        "values": [true, false, null]
+      },
+      {
+        "key": "sensitivity",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "padding",
+        "values": [0, 50, 100, null]
+      },
+      {
+        "key": "detector",
+        "values": ["fast", "balanced", "best", null]
+      },
+      {
+        "key": "language",
+        "values": ["auto", "en", "de", "fr", "es", "zh", "ja", "ko", "ar", null]
+      },
+      {
+        "key": "outputFormat",
+        "values": ["png", "jpeg", "webp", "avif", null]
+      },
+      {
+        "key": "quality",
+        "values": [1, 51, 100, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "detect",
+        "value": "yes-please",
+        "why": "wrong type"
+      },
+      {
+        "key": "sensitivity",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "sensitivity",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "sensitivity",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "padding",
+        "value": -1,
+        "why": "below declared min"
+      },
+      {
+        "key": "padding",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "padding",
+        "value": "not-a-number",
+        "why": "wrong type"
+      },
+      {
+        "key": "detector",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "detector",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "language",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "language",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "outputFormat",
+        "value": "__snapotter_qa_not_a_member__",
+        "why": "enum outsider"
+      },
+      {
+        "key": "outputFormat",
+        "value": 12345,
+        "why": "wrong type"
+      },
+      {
+        "key": "quality",
+        "value": 0,
+        "why": "below declared min"
+      },
+      {
+        "key": "quality",
+        "value": 101,
+        "why": "above declared max"
+      },
+      {
+        "key": "quality",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "ocr",
     "name": "Extract Text from Image (OCR)",
     "modality": "image",
@@ -10458,6 +10635,60 @@
     ]
   },
   {
+    "id": "upscale-video",
+    "name": "Upscale Video",
+    "modality": "video",
+    "section": "video",
+    "acceptedInputs": [
+      ".mp4",
+      ".mov",
+      ".webm",
+      ".mkv",
+      ".avi",
+      ".m4v",
+      ".mts",
+      ".m2ts",
+      ".3gp",
+      ".flv",
+      ".wmv",
+      ".mpg",
+      ".mpeg",
+      ".ts",
+      ".ogv"
+    ],
+    "executionHint": "long",
+    "isAI": true,
+    "registered": true,
+    "axes": [
+      {
+        "key": "scale",
+        "values": [2, 4, null]
+      }
+    ],
+    "invalidProbes": [
+      {
+        "key": "scale",
+        "value": 1,
+        "why": "below declared min"
+      },
+      {
+        "key": "scale",
+        "value": 5,
+        "why": "above declared max"
+      },
+      {
+        "key": "scale",
+        "value": 3,
+        "why": "excluded midpoint"
+      },
+      {
+        "key": "scale",
+        "value": "not-a-number",
+        "why": "wrong type"
+      }
+    ]
+  },
+  {
     "id": "video-color",
     "name": "Video Color",
     "modality": "video",
@@ -12911,6 +13142,32 @@
         "why": "wrong type"
       }
     ]
+  },
+  {
+    "id": "stem-separation",
+    "name": "Stem Separation",
+    "modality": "audio",
+    "section": "audio",
+    "acceptedInputs": [
+      ".mp3",
+      ".wav",
+      ".flac",
+      ".aac",
+      ".m4a",
+      ".ogg",
+      ".opus",
+      ".wma",
+      ".aiff",
+      ".aif",
+      ".amr",
+      ".ac3"
+    ],
+    "executionHint": "long",
+    "outputModality": "file",
+    "isAI": true,
+    "registered": false,
+    "axes": [],
+    "invalidProbes": []
   },
   {
     "id": "merge-pdf",

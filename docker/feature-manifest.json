@@ -238,7 +238,7 @@
         }
       ],
       "smokeImports": ["onnxruntime"],
-      "enablesTools": ["erase-object", "colorize", "ai-canvas-expand"]
+      "enablesTools": ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"]
     },
     "inpaint-hq": {
       "name": "High-Quality Inpainting",
@@ -412,7 +412,7 @@
         }
       ],
       "smokeImports": ["torch", "torchvision"],
-      "enablesTools": ["upscale", "enhance-faces", "noise-removal"]
+      "enablesTools": ["upscale", "upscale-video", "enhance-faces", "noise-removal"]
     },
     "blip-image-captioning": {
       "name": "AI Alt Text",
@@ -638,6 +638,52 @@
       ],
       "smokeImports": ["faster_whisper", "ctranslate2"],
       "enablesTools": ["transcribe-audio", "auto-subtitles"]
+    },
+    "stem-separation": {
+      "name": "Stem Separation",
+      "description": "Split music into vocals, drums, bass and other stems",
+      "estimatedSize": "2-3 GB",
+      "pendingPublication": true,
+      "archives": {},
+      "packages": {
+        "common": [
+          "demucs==4.1.0",
+          "julius==0.2.7",
+          "einops==0.8.1",
+          "pyyaml==6.0.2",
+          "safetensors==0.4.5",
+          "tqdm==4.67.1"
+        ],
+        "amd64": ["torch==2.7.0+cu128 --index-url https://download.pytorch.org/whl/cu128"],
+        "arm64": ["torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu"]
+      },
+      "pipFlags": {
+        "demucs==4.1.0": "--no-deps",
+        "julius==0.2.7": "--no-deps"
+      },
+      "postInstall": [],
+      "models": [
+        {
+          "id": "demucs-htdemucs",
+          "downloadFn": "hf_snapshot",
+          "args": ["adefossez/HTDemucs", "demucs-htdemucs"],
+          "revision": "cbc8a9b1a87023b7fd74e7b3412e6321c0eab003",
+          "allowPatterns": ["htdemucs.yaml", "*.safetensors"],
+          "path": "demucs-htdemucs/955717e8.safetensors",
+          "minSize": 80000000
+        },
+        {
+          "id": "demucs-htdemucs-ft",
+          "downloadFn": "hf_snapshot",
+          "args": ["adefossez/HTDemucs-ft", "demucs-htdemucs-ft"],
+          "revision": "d74ac89c3a1e874fc78f152555cf4d8533f06cd4",
+          "allowPatterns": ["htdemucs_ft.yaml", "*.safetensors"],
+          "path": "demucs-htdemucs-ft/04573f0d.safetensors",
+          "minSize": 80000000
+        }
+      ],
+      "smokeImports": ["torch", "demucs"],
+      "enablesTools": ["stem-separation"]
     }
   }
 }

@@ -1,8 +1,8 @@
 ---
 description: "Referens för AI-motorn med alla lokala ML-verktyg. Bakgrundsborttagning, uppskalning, OCR, ansiktsdetektering, fotorestaurering och mer."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: da63d622fc48
+i18n_output_hash: da6c2a0b7335
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA upptäcks automatiskt och används av körtider som stöder det. OCR
 
 Acceleration via Intel/AMD-iGPU genom VA-API, Quick Sync eller OpenCL stöds inte för AI-inferens idag. Att mappa `/dev/dri` in i en container accelererar inte dessa Python-sidecar-verktyg om inte en CUDA-kapabel NVIDIA-GPU finns tillgänglig.
 
-20 Python-sidecar-AI-verktyg över fyra modaliteter (bild, ljud, video, dokument), plus 2 verktyg med valfria AI-funktioner. Alla modeller körs lokalt - ingen internetuppkoppling krävs efter den första nedladdningen av modellerna.
+21 Python-sidecar-AI-verktyg över fyra modaliteter (bild, ljud, video, dokument), plus 2 verktyg med valfria AI-funktioner. Alla modeller körs lokalt - ingen internetuppkoppling krävs efter den första nedladdningen av modellerna.
 
 ## Arkitektur {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ De flesta AI-verktyg kräver ett eller flera funktionspaket innan de kan köras.
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB ledigt) | pipeline för reparation av repor och restaurering | restore-photo |
 | `ocr` | ~208-234 MiB nedladdning / ~409-488 MiB installerad | 4 GiB konfigurerat effektivt minne (`fast` körs på 2 GB) | Tillval RapidOCR 3.9.1, ONNX Runtime 1.20.1 och stiftade PP-OCR-modeller | ocr, ocr-pdf (endast `balanced` och `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB ledigt) | faster-whisper tal-till-text-modeller | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB ledigt) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Verktyg med beroenden över flera paket:
 
@@ -89,14 +91,15 @@ Paketarkiv och den exakta OCR-körtiden laddas ned från huggingface.co. Där de
 
 Under Inställningar > AI-funktioner finns knappen **Installera alla** som köar varje paket som värden kan köra. Den hoppar över allt som redan är installerat, hoppar över paket som rapporteras vara inkompatibla med värden och gör ett nytt försök med ett misslyckat paket innan den går vidare. För en vanlig instans är den knappen hela svaret, och inget av det nedan behövs.
 
-Räkna med disken först. Tillsammans är paketen ungefär 20-25 GB installerade, och de hamnar i `/data/ai` på datavolymen i stället för i avbildningen, så de överlever `docker compose down` och att containern skapas om. Du installerar dem en gång per värd, inte en gång per uppgradering.
+Räkna med disken först. Tillsammans är paketen ungefär 24-30 GB installerade, och de hamnar i `/data/ai` på datavolymen i stället för i avbildningen, så de överlever `docker compose down` och att containern skapas om. Du installerar dem en gång per värd, inte en gång per uppgradering.
 
-För oövervakad provisionering där ingen kommer att klicka på något, POST:a varje paket till installationsslutpunkten med en administratörs-API-nyckel. Servern köar dem, så skicka alla nio utan att vänta:
+För oövervakad provisionering där ingen kommer att klicka på något, POST:a varje paket till installationsslutpunkten med en administratörs-API-nyckel. Servern köar dem, så skicka alla tio utan att vänta:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

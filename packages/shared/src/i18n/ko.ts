@@ -878,6 +878,10 @@ export const ko: TranslationKeys = {
       name: "스마트 크롭",
       description: "피사체, 얼굴 또는 트림 기반 스마트 크롭",
     },
+    "remove-text-watermark": {
+      name: "텍스트 워터마크 제거",
+      description: "고정 영역 지정 또는 텍스트 감지로 텍스트 워터마크를 자동으로 지웁니다",
+    },
     "product-photo-finish": {
       name: "제품 사진 마무리",
       description: "스튜디오 제품 사진을 피사체 주변으로 자르고 노출을 올립니다",
@@ -917,6 +921,10 @@ export const ko: TranslationKeys = {
     "transcribe-audio": {
       name: "오디오 전사",
       description: "AI 기반 전사로 음성을 텍스트로 변환",
+    },
+    "stem-separation": {
+      name: "스템 분리",
+      description: "AI로 곡을 보컬, 드럼, 베이스, 기타 스템으로 나눕니다",
     },
     "auto-subtitles": {
       name: "자동 자막",
@@ -1104,6 +1112,10 @@ export const ko: TranslationKeys = {
     "interpolate-video": {
       name: "비디오 보간",
       description: "새 중간 프레임을 생성해 프레임 레이트를 높입니다",
+    },
+    "upscale-video": {
+      name: "비디오 업스케일",
+      description: "AI로 비디오를 2배 또는 4배로 확대(프레임 단위)",
     },
     "video-color": {
       name: "동영상 색상",
@@ -1540,6 +1552,14 @@ export const ko: TranslationKeys = {
       previousPage: "이전 페이지",
       nextPage: "다음 페이지",
       inputNotPreviewable: "이 파일 형식은 미리보기를 사용할 수 없습니다",
+    },
+    "remove-gif-background": {
+      name: "GIF 배경 제거",
+      description: "애니메이션 GIF, WebP, APNG의 AI 배경 제거",
+    },
+    "sign-pdf": {
+      name: "PDF 서명",
+      description: "서명을 그리거나 입력하거나 업로드해 PDF 어디에든 배치",
     },
   },
   toolSettings: {
@@ -2552,6 +2572,53 @@ export const ko: TranslationKeys = {
       cropAreaExceeded:
         "이 자르기는 {max} 픽셀 한도를 초과합니다. 너비, 높이 또는 패딩을 줄이세요.",
     },
+    "remove-text-watermark": {
+      description:
+        "워터마크 텍스트를 지우고 빈 자리를 채웁니다. 워터마크 위치를 표시하거나, 감지로 텍스트를 찾거나, 둘 다 사용할 수 있습니다.",
+      regions: "영역",
+      regionsHint:
+        "위치는 이미지에 대한 백분율이라서 저장한 프리셋이 어떤 크기의 사진에도 맞습니다.",
+      regionLabel: "영역 {n}",
+      regionX: "왼쪽",
+      regionY: "위쪽",
+      regionWidth: "너비",
+      regionHeight: "높이",
+      addRegion: "영역 추가",
+      removeRegion: "영역 삭제",
+      templateBottomStrip: "하단 띠",
+      templateTopStrip: "상단 띠",
+      templateCenterBand: "중앙 띠",
+      templateBottomRight: "오른쪽 하단",
+      detect: "텍스트 자동 감지",
+      detectHint:
+        "OCR로 텍스트를 찾아 그 부분만 지웁니다. 영역을 지정하면 그 안의 텍스트만 지웁니다.",
+      sensitivity: "감도",
+      sensitivityHint: "높이면 감지기가 확신이 낮은 텍스트도 지웁니다.",
+      padding: "패딩",
+      paddingHint: "각 텍스트 주변의 추가 여백으로, 텍스트 높이에 대한 백분율입니다.",
+      detector: "감지기",
+      detectorFast: "빠름",
+      detectorBalanced: "균형",
+      detectorBest: "최고",
+      detectorHint: "균형과 최고는 설정 > AI 기능의 OCR 팩이 필요합니다.",
+      language: "텍스트 언어",
+      languages: {
+        auto: "자동",
+        en: "영어",
+        de: "독일어",
+        fr: "프랑스어",
+        es: "스페인어",
+        zh: "중국어",
+        ja: "일본어",
+        ko: "한국어",
+        ar: "아랍어",
+      },
+      outputFormat: "출력 형식",
+      needsRegionOrDetect: "계속하려면 영역을 추가하거나 감지를 켜세요.",
+      submit: "워터마크 제거",
+      submitBatch: "워터마크 제거 ({count}개 파일)",
+      progressLabel: "워터마크 제거 중",
+    },
     "product-photo-finish": {
       margin: "여백",
       marginHint: "피사체 주변에 남길 공간으로, 피사체 크기에 대한 비율입니다",
@@ -2883,6 +2950,22 @@ export const ko: TranslationKeys = {
       submitBatch: "전사 ({count}개 파일)",
       progressLabel: "오디오 전사 중",
       noSpeechDetected: "이 파일에서 음성이 감지되지 않았습니다.",
+    },
+    "stem-separation": {
+      modeLabel: "스템",
+      modeTwoStem: "보컬 + 반주",
+      modeFourStem: "보컬, 드럼, 베이스 + 기타",
+      modeHint:
+        "2스템은 아카펠라와 인스트루멘탈을 만들어 줍니다. 4스템은 반주를 드럼, 베이스, 기타로 한 번 더 나눕니다.",
+      modelLabel: "품질",
+      modelStandard: "표준",
+      modelHigh: "고품질",
+      modelHint:
+        "고품질은 모델 네 개를 실행하므로 약 네 배 더 오래 걸립니다. CPU에서는 곡 길이의 몇 배가 걸릴 수 있습니다.",
+      formatLabel: "스템 형식",
+      submit: "스템 분리",
+      submitBatch: "스템 분리 ({count}개 파일)",
+      progressLabel: "스템을 분리하는 중",
     },
     "auto-subtitles": {
       language: "언어",
@@ -4056,6 +4139,15 @@ export const ko: TranslationKeys = {
       submit: "보간",
       submitBatch: "보간 ({count}개 파일)",
       progressLabel: "프레임 보간 중",
+    },
+    "upscale-video": {
+      scale: "업스케일 배율",
+      hint: "모든 프레임에 AI 업스케일러를 실행한 다음 원본 오디오로 비디오를 다시 만듭니다. GPU에서도 느리며, 클립 길이와 출력 크기에 제한이 있습니다.",
+      gpuRequired:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 없습니다. CPU로는 실용적인 시간 안에 끝나지 않습니다.",
+      submit: "비디오 업스케일",
+      submitBatch: "비디오 업스케일 ({count}개 파일)",
+      progressLabel: "프레임 업스케일 중",
     },
     "video-color": {
       brightness: "밝기",
@@ -6990,6 +7082,12 @@ export const ko: TranslationKeys = {
       SELF_LOCKOUT: "이 변경을 적용하면 접근할 수 없게 됩니다.",
       SOURCE_FPS_UNKNOWN:
         "원본 프레임 레이트를 읽을 수 없습니다. 배율 대신 목표 프레임 레이트를 선택하세요.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "비디오 업스케일에는 GPU가 필요하지만 이 서버에서는 사용할 수 있는 GPU가 없습니다. NVIDIA GPU가 있는 호스트를 사용하거나, 이미지 업스케일로 프레임을 하나씩 업스케일하세요.",
+      UPSCALE_VIDEO_LIMIT:
+        "이 클립이 서버의 비디오 업스케일 제한(길이, 프레임 수, 출력 크기)을 초과했습니다. 클립을 줄이거나 2x를 선택하거나, 관리자에게 제한을 높여 달라고 요청하세요.",
+      VIDEO_FRAMES_UNREADABLE:
+        "비디오의 프레임을 읽을 수 없어 업스케일할 수 없습니다. 클립을 다시 내보내고 다시 시도하세요.",
       SETTING_DECRYPTION_FAILED: "이 설정을 읽지 못했습니다. 다시 입력하세요.",
       STAGED_DISCARD_FAILED:
         "준비된 파일을 삭제하지 못했습니다. 페이지를 새로 고치고 다시 시도하세요. 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
@@ -7323,6 +7421,92 @@ export const ko: TranslationKeys = {
       name: "오래된 사진 복원",
       description: "AI로 오래되거나 손상된 사진을 복구하고 색을 입히며 업스케일합니다.",
     },
+    "anonymize-photo": {
+      name: "사진 익명화",
+      description: "감지된 모든 얼굴을 흐리게 하고 메타데이터를 제거한 뒤 공유 전에 압축합니다.",
+    },
+    "product-photo-white": {
+      name: "흰 배경 제품 사진",
+      description: "배경을 흰색으로 바꾸고 1600px 정사각형으로 자른 뒤 압축합니다.",
+    },
+    "profile-avatar": {
+      name: "프로필 아바타",
+      description: "둥근 모서리 정사각형 아바타로 자르고 투명 WebP로 내보냅니다.",
+    },
+    "scan-cleanup": {
+      name: "문서 스캔 정리",
+      description: "페이지 가장자리를 다듬고 문서 사진을 개선한 뒤 2000px로 조정하고 압축합니다.",
+    },
+    "gif-web-share": {
+      name: "GIF 최적화",
+      description: "GIF를 최적화하고 더 작은 애니메이션 WebP로 변환합니다.",
+    },
+    "web-ready-video": {
+      name: "웹용 동영상",
+      description: "MP4로 변환하고 1080p로 조정한 뒤 웹 업로드용으로 압축합니다.",
+    },
+    "vertical-social-video": {
+      name: "세로 소셜 클립",
+      description: "9:16 프레임을 흐린 배경으로 채우고 계정 워터마크를 넣은 뒤 압축합니다.",
+    },
+    "short-gif-clip": {
+      name: "짧은 GIF 클립",
+      description: "양 끝에서 2초씩 잘라 480px로 조정하고 6초 GIF로 내보냅니다.",
+    },
+    "video-to-clean-mp3": {
+      name: "동영상에서 깔끔한 오디오로",
+      description:
+        "동영상에서 오디오를 추출하고 노이즈와 무음을 제거해 정규화한 뒤 가벼운 MP3로 내보냅니다.",
+    },
+    "muted-webm-loop": {
+      name: "무음 배경 루프",
+      description: "오디오를 제거하고 클립을 축소해 압축한 뒤 루프용 WebM으로 변환합니다.",
+    },
+    "voice-memo-cleanup": {
+      name: "음성 메모 정리",
+      description: "배경 노이즈를 줄이고 빈 구간을 자르고 음량을 정규화해 작은 MP3로 내보냅니다.",
+    },
+    "transcription-prep": {
+      name: "전사용 오디오 준비",
+      description:
+        "무음을 자르고 노이즈를 완화하고 음량을 고르게 한 뒤 음성 인식용 16kHz WAV로 내보냅니다.",
+    },
+    "web-ready-pdf": {
+      name: "웹용 PDF",
+      description: "PDF를 압축하고 브라우저에서 빠르게 보도록 선형화합니다.",
+    },
+    "shrink-scanned-pdf": {
+      name: "스캔한 PDF 축소",
+      description: "스캔 페이지를 회색조로 바꾸고 강하게 압축한 뒤 공유용으로 선형화합니다.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown 보고서 PDF",
+      description: "Markdown을 PDF로 렌더링하고 페이지 번호를 추가한 뒤 결과를 압축합니다.",
+    },
+    "print-booklet-pdf": {
+      name: "인쇄용 소책자",
+      description: "페이지 번호를 추가한 뒤 접어서 찍는 소책자로 PDF를 배열합니다.",
+    },
+    "pdf-to-epub": {
+      name: "PDF를 EPUB로",
+      description: "텍스트 PDF를 Markdown으로 변환하고 전자책 리더용 EPUB로 묶습니다.",
+    },
+    "word-to-shareable-pdf": {
+      name: "공유용 Word PDF",
+      description: "Word 문서를 PDF로 변환하고 압축한 뒤 쉽게 공유하도록 선형화합니다.",
+    },
+    "csv-to-pdf": {
+      name: "CSV를 PDF로",
+      description: "CSV 파일을 Excel로 변환하고 PDF로 내보낸 뒤 공유용으로 압축합니다.",
+    },
+    "csv-to-xml": {
+      name: "CSV를 XML로",
+      description: "CSV 파일을 JSON으로 변환한 다음 XML로 바꿉니다.",
+    },
+    "chart-share-image": {
+      name: "공유용 차트 이미지",
+      description: "CSV 또는 JSON 데이터를 막대 차트로 만들고 압축된 WebP로 내보냅니다.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7360,6 +7544,10 @@ export const ko: TranslationKeys = {
     transcription: {
       name: "음성 인식",
       description: "오디오와 동영상의 음성을 텍스트로 변환합니다(자막)",
+    },
+    "stem-separation": {
+      name: "스템 분리",
+      description: "음악을 보컬, 드럼, 베이스, 기타 스템으로 나눕니다",
     },
   },
   commonUi: {

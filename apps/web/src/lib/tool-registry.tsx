@@ -350,6 +350,11 @@ const EraseObjectSettings = lazy(() =>
     default: m.EraseObjectSettings,
   })),
 );
+const RemoveTextWatermarkSettings = lazy(() =>
+  import("@/components/tools/remove-text-watermark-settings").then((m) => ({
+    default: m.RemoveTextWatermarkSettings,
+  })),
+);
 const SmartCropSettings = lazy(() =>
   import("@/components/tools/smart-crop-settings").then((m) => ({
     default: m.SmartCropSettings,
@@ -425,6 +430,11 @@ const TranscribeAudioSettings = lazy(() =>
     default: m.TranscribeAudioSettings,
   })),
 );
+const StemSeparationSettings = lazy(() =>
+  import("@/components/tools/stem-separation-settings").then((m) => ({
+    default: m.StemSeparationSettings,
+  })),
+);
 const AutoSubtitlesSettings = lazy(() =>
   import("@/components/tools/auto-subtitles-settings").then((m) => ({
     default: m.AutoSubtitlesSettings,
@@ -488,6 +498,11 @@ const ChangeFpsSettings = lazy(() =>
 const InterpolateVideoSettings = lazy(() =>
   import("@/components/tools/interpolate-video-settings").then((m) => ({
     default: m.InterpolateVideoSettings,
+  })),
+);
+const UpscaleVideoSettings = lazy(() =>
+  import("@/components/tools/upscale-video-settings").then((m) => ({
+    default: m.UpscaleVideoSettings,
   })),
 );
 const VideoColorSettings = lazy(() =>
@@ -1203,6 +1218,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["blur-faces", { Settings: BlurFacesSettings }],
   ["enhance-faces", { Settings: EnhanceFacesSettings }],
   ["erase-object", { Settings: EraseObjectSettingsWrapper as never }],
+  ["remove-text-watermark", { Settings: RemoveTextWatermarkSettings }],
   ["smart-crop", { Settings: SmartCropSettings }],
   ["product-photo-finish", { Settings: ProductPhotoFinishSettings }],
   ["image-enhancement", { livePreview: true, Settings: ImageEnhancementSettings as never }],
@@ -1215,6 +1231,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["content-aware-resize", { Settings: ContentAwareResizeSettings }],
   ["ai-canvas-expand", { Settings: AiCanvasExpandSettings }],
   ["transcribe-audio", { accept: AUDIO_INPUTS.join(","), Settings: TranscribeAudioSettings }],
+  ["stem-separation", { accept: AUDIO_INPUTS.join(","), Settings: StemSeparationSettings }],
   ["auto-subtitles", { accept: VIDEO_INPUTS.join(","), Settings: AutoSubtitlesSettings }],
   ["background-replace", { Settings: BackgroundReplaceSettings }],
   ["blur-background", { Settings: BlurBackgroundSettings }],
@@ -1230,6 +1247,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["rotate-video", { accept: VIDEO_INPUTS.join(","), Settings: RotateVideoSettings }],
   ["change-fps", { accept: VIDEO_INPUTS.join(","), Settings: ChangeFpsSettings }],
   ["interpolate-video", { accept: VIDEO_INPUTS.join(","), Settings: InterpolateVideoSettings }],
+  ["upscale-video", { accept: VIDEO_INPUTS.join(","), Settings: UpscaleVideoSettings }],
   ["video-color", { accept: VIDEO_INPUTS.join(","), Settings: VideoColorSettings }],
   ["video-speed", { accept: VIDEO_INPUTS.join(","), Settings: VideoSpeedSettings }],
   ["reverse-video", { accept: VIDEO_INPUTS.join(","), Settings: ReverseVideoSettings }],

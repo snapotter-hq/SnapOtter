@@ -73,8 +73,24 @@ LINGER_IDLE_S = 5.0
 # slow link keeps going as long as it sustains this average.
 MIN_READ_PROGRESS_BYTES = 64 * 1024
 
-_AI_BUNDLE_IDS = frozenset(dispatcher.TOOL_BUNDLE_MAP.values())
+# A bundle is advertised unless every script it serves is local-only: those
+# bundles are not counted as installed remotely, so the main server never sees a
+# remote worker as holding them. upscale_video shares upscale-enhance with the
+# remote-served upscale script, so that bundle stays advertised.
+_AI_BUNDLE_IDS = frozenset(
+    bundle
+    for bundle in dispatcher.TOOL_BUNDLE_MAP.values()
+    if any(
+        script not in dispatcher.AI_LOCAL_ONLY_SCRIPTS
+        for script, owner in dispatcher.TOOL_BUNDLE_MAP.items()
+        if owner == bundle
+    )
+)
 _EXEC_LOCK = threading.Lock()
+
+# What this server advertises and runs: the AI scripts minus the local-only ones
+# (upscale_video works on a directory of frames the wire format cannot carry).
+_REMOTE_ALLOWED_SCRIPTS = dispatcher.AI_ALLOWED_SCRIPTS - dispatcher.AI_LOCAL_ONLY_SCRIPTS
 
 # Threads running a captured tool, plus threads they start while it runs. The
 # capture swaps fd 2 and sys.stderr process-wide, so writers off this set must
@@ -441,7 +457,7 @@ def _run_ai_script_capturing_stderr(
         stdout_output = ""
         exit_code = 1
         try:
-            dispatcher.ALLOWED_SCRIPTS = set(dispatcher.AI_ALLOWED_SCRIPTS)
+            dispatcher.ALLOWED_SCRIPTS = set(_REMOTE_ALLOWED_SCRIPTS)
             dispatcher.INSTALLED_PATH = installed_path
 
             otel_ctx = None
@@ -660,8 +676,15 @@ def _validate_script_name(script_name: Any) -> str:
             f"Script name contains invalid characters: {script_name!r}",
             success=False,
         )
+    if script_name in dispatcher.AI_LOCAL_ONLY_SCRIPTS:
+        raise RemoteProtocolError(
+            400,
+            "script_local_only",
+            f"Script '{script_name}' runs only on the host that owns the files and is not served remotely",
+            success=False,
+        )
     for canonical in _CANONICAL_AI_SCRIPTS:
-        if script_name == canonical and canonical in dispatcher.AI_ALLOWED_SCRIPTS:
+        if script_name == canonical and canonical in _REMOTE_ALLOWED_SCRIPTS:
             return canonical
     raise RemoteProtocolError(
         400,
@@ -973,7 +996,7 @@ class RemoteAiRequestHandler(BaseHTTPRequestHandler):
                     "profile": "ai",
                     "bundles": bundles,
                     "installedBundles": sorted(bundles.keys()),
-                    "allowedScripts": sorted(dispatcher.AI_ALLOWED_SCRIPTS),
+                    "allowedScripts": sorted(_REMOTE_ALLOWED_SCRIPTS),
                     "gpu": gpu_avail,
                     "gpuFrameworks": gpu_frameworks,
                     "memory": _probe_host_memory(),

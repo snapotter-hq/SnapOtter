@@ -1,9 +1,9 @@
 ---
 title: "Codes d'erreur"
 description: "La forme du corps d'erreur, les codes stables et la marche à suivre pour chacun."
-i18n_source_hash: e104b1229c38
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: e3cf357256e1
+i18n_output_hash: c43275fa9b31
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Les outils, les exécutions par lot et les pipelines qui nécessitent un bundle 
 | `ENCRYPTION_UNSUPPORTED` | 400 | Le schéma de chiffrement de ce fichier Office n'est pas pris en charge. | Enregistrez-le à nouveau au format .xlsx, .docx ou .pptx moderne dans une application Office, puis réessayez. |
 | `NO_AUDIO_TRACK` | 400 | Le fichier n'a pas de flux audio utilisable par un outil audio. | Envoyez un fichier qui contient de l'audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg n'a pas pu lire l'audio ou la vidéo : il n'a trouvé aucun paquet, aucun paramètre de codec, aucun atome `moov`, ou des données qu'il ne sait pas analyser. | Vérifiez que le fichier se lit dans un lecteur multimédia, ou réexportez-le, puis réessayez. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Agrandir une vidéo nécessite un GPU, et ce serveur n'en a aucun de disponible pour le sidecar IA. | Exécutez SnapOtter sur un hôte équipé d'un GPU NVIDIA, ou utilisez l'outil Agrandissement d'image sur des images isolées. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | Le clip dépasse `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` ou `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. Le message indique laquelle. | Raccourcissez le clip, choisissez 2x ou demandez à un administrateur de relever la limite. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Agrandir une vidéo n'a pas pu lire la cadence de la vidéo ni décoder la moindre image. | Réexportez le clip puis réessayez. |
 | `SOURCE_FPS_UNKNOWN` | 400 | La cadence source n’a pas pu être lue, donc aucun multiplicateur n’a pu être résolu. | Choisissez une fréquence d’images cible au lieu d’un multiplicateur, ou réexportez le clip avec une cadence lisible. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | La durée de l'audio n'a pas pu être lue, donc une taille de fichier cible ne peut pas être planifiée. | Utilisez plutôt le mode débit, ou réexportez le fichier puis réessayez. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Une taille cible a été demandée pour un format de sortie dont la taille de fichier ne suit pas son débit : Vorbis est en VBR ici, et FLAC et WAV sont sans perte. | Choisissez une sortie MP3 ou M4A, ou passez en mode débit. |

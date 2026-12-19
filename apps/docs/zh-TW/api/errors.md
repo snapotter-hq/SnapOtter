@@ -1,9 +1,9 @@
 ---
 title: "錯誤碼"
 description: "錯誤回應的內容結構、穩定的錯誤碼，以及各項錯誤的處理方式。"
-i18n_source_hash: e104b1229c38
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: d01c9d2ac0ab
+i18n_output_hash: 34c3f5e57358
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ SCIM 路由傳回 RFC 7644 錯誤封套（`schemas`、`detail`、`status`，有�
 | `ENCRYPTION_UNSUPPORTED` | 400 | 不支援此 Office 檔案的加密配置。 | 在 Office 應用程式中另存為現代的 .xlsx、.docx 或 .pptx，然後重試。 |
 | `NO_AUDIO_TRACK` | 400 | 檔案沒有音訊工具可使用的音訊串流。 | 請傳送含有音訊的檔案。 |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg 無法讀取該音訊或影片：找不到封包、找不到編碼參數、找不到 `moov` atom，或資料無法解析。 | 請確認檔案能在媒體播放器中播放，或重新匯出，然後重試。 |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | 影片放大需要 GPU，而此伺服器上沒有可供 AI sidecar 使用的 GPU。 | 請在配備 NVIDIA GPU 的主機上執行 SnapOtter，或用影像放大工具逐格處理。 |
+| `UPSCALE_VIDEO_LIMIT` | 400 | 片段超出了 `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` 或 `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`。訊息會指明是哪一項。 | 請縮短片段、選擇 2x，或請管理員調高限制。 |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | 影片放大無法讀取影片的影格率，或無法解碼任何影格。 | 請重新匯出片段後再試。 |
 | `SOURCE_FPS_UNKNOWN` | 400 | 無法讀取來源影格率，因此無法計算倍數。 | 請改用目標影格率，或將片段以可讀取的影格率重新匯出。 |
 | `AUDIO_DURATION_UNKNOWN` | 400 | 無法讀取音訊長度，因此無法規劃目標檔案大小。 | 請改用位元率模式，或重新匯出檔案後再試。 |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | 為檔案大小不隨位元率變化的輸出格式請求了目標大小：此處 Vorbis 為 VBR，FLAC 和 WAV 為無損。 | 請選擇 MP3 或 M4A 輸出，或切換到位元率模式。 |

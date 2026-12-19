@@ -906,6 +906,11 @@ export const sv: TranslationKeys = {
       name: "Smart beskäring",
       description: "Smart motiv-, ansikts- eller kantbeskäring",
     },
+    "remove-text-watermark": {
+      name: "Ta bort textvattenstämpel",
+      description:
+        "Radera textvattenstämplar automatiskt, från fasta områden eller genom att upptäcka texten",
+    },
     "product-photo-finish": {
       name: "Slutbehandla produktfoto",
       description: "Beskär studioproduktfoton runt objektet och höj exponeringen",
@@ -945,6 +950,10 @@ export const sv: TranslationKeys = {
     "transcribe-audio": {
       name: "Transkribera ljud",
       description: "Omvandla tal till text med AI-driven transkription",
+    },
+    "stem-separation": {
+      name: "Stemseparering",
+      description: "Dela upp en låt i sång, trummor, bas och övriga stems med AI",
     },
     "auto-subtitles": {
       name: "Automatiska undertexter",
@@ -1155,6 +1164,10 @@ export const sv: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolera video",
       description: "Höj bildfrekvensen genom att skapa nya mellanbilder",
+    },
+    "upscale-video": {
+      name: "Uppskala video",
+      description: "Förstora en video 2x eller 4x med AI, bildruta för bildruta",
     },
     "video-color": {
       name: "Videofärg",
@@ -1600,6 +1613,15 @@ export const sv: TranslationKeys = {
       previousPage: "Föregående sida",
       nextPage: "Nästa sida",
       inputNotPreviewable: "Förhandsvisning inte tillgänglig för denna filtyp",
+    },
+    "remove-gif-background": {
+      name: "Ta bort GIF-bakgrund",
+      description: "AI-driven bakgrundsborttagning för animerade GIF:ar, WebP och APNG",
+    },
+    "sign-pdf": {
+      name: "Signera PDF",
+      description:
+        "Rita, skriv eller ladda upp en signatur och placera den var som helst på en PDF",
     },
   },
   toolSettings: {
@@ -2622,6 +2644,53 @@ export const sv: TranslationKeys = {
       cropAreaExceeded:
         "Det här utsnittet överskrider gränsen på {max} pixlar. Minska bredden, höjden eller utfyllnaden.",
     },
+    "remove-text-watermark": {
+      description:
+        "Raderar vattenstämpelns text och fyller igen luckan. Markera var vattenstämpeln sitter, låt identifieringen hitta texten eller använd båda.",
+      regions: "Områden",
+      regionsHint:
+        "Positionerna anges i procent av bilden, så en sparad förinställning passar foton i alla storlekar.",
+      regionLabel: "Område {n}",
+      regionX: "Vänster",
+      regionY: "Överkant",
+      regionWidth: "Bredd",
+      regionHeight: "Höjd",
+      addRegion: "Lägg till område",
+      removeRegion: "Ta bort område",
+      templateBottomStrip: "Nedre remsa",
+      templateTopStrip: "Övre remsa",
+      templateCenterBand: "Mittenband",
+      templateBottomRight: "Nedre högra hörnet",
+      detect: "Upptäck text automatiskt",
+      detectHint:
+        "Hittar text med OCR och raderar bara den. Om områden är angivna raderas bara text inom dem.",
+      sensitivity: "Känslighet",
+      sensitivityHint: "Högre värde raderar även text som detektorn är mindre säker på.",
+      padding: "Marginal",
+      paddingHint: "Extra utrymme runt varje textstycke, som procent av dess höjd.",
+      detector: "Detektor",
+      detectorFast: "Snabb",
+      detectorBalanced: "Balanserad",
+      detectorBest: "Bäst",
+      detectorHint: "Balanserad och Bäst kräver OCR-paketet under Inställningar > AI-funktioner.",
+      language: "Textspråk",
+      languages: {
+        auto: "Auto",
+        en: "Engelska",
+        de: "Tyska",
+        fr: "Franska",
+        es: "Spanska",
+        zh: "Kinesiska",
+        ja: "Japanska",
+        ko: "Koreanska",
+        ar: "Arabiska",
+      },
+      outputFormat: "Utdataformat",
+      needsRegionOrDetect: "Lägg till ett område eller aktivera upptäckt för att fortsätta.",
+      submit: "Ta bort vattenstämpel",
+      submitBatch: "Ta bort vattenstämplar ({count} filer)",
+      progressLabel: "Tar bort vattenstämpel",
+    },
     "product-photo-finish": {
       margin: "Marginal",
       marginHint: "Utrymme som lämnas runt objektet, i procent av dess storlek",
@@ -2956,6 +3025,22 @@ export const sv: TranslationKeys = {
       submitBatch: "Transkribera ({count} filer)",
       progressLabel: "Transkriberar ljud",
       noSpeechDetected: "Inget tal upptäcktes i den här filen.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Sång + komp",
+      modeFourStem: "Sång, trummor, bas + övrigt",
+      modeHint:
+        "Med två stems får du en a cappella och en instrumental. Med fyra stems delas kompet också upp i trummor, bas och övrigt.",
+      modelLabel: "Kvalitet",
+      modelStandard: "Standard",
+      modelHigh: "Hög kvalitet",
+      modelHint:
+        "Hög kvalitet kör fyra modeller och tar ungefär fyra gånger så lång tid. På en CPU kan en låt ta flera gånger sin egen längd.",
+      formatLabel: "Stemformat",
+      submit: "Separera stems",
+      submitBatch: "Separera stems ({count} filer)",
+      progressLabel: "Separerar stems",
     },
     "auto-subtitles": {
       language: "Språk",
@@ -4130,6 +4215,15 @@ export const sv: TranslationKeys = {
       submit: "Interpolera",
       submitBatch: "Interpolera ({count} filer)",
       progressLabel: "Interpolerar bilder",
+    },
+    "upscale-video": {
+      scale: "Uppskalningsfaktor",
+      hint: "Kör AI-uppskalaren på varje bildruta och bygger sedan om videon med originalljudet. Det går långsamt även med GPU, och klipp har gränser för längd och utdatastorlek.",
+      gpuRequired:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. En körning på CPU skulle inte bli klar inom rimlig tid.",
+      submit: "Uppskala video",
+      submitBatch: "Uppskala video ({count} filer)",
+      progressLabel: "Uppskalar bildrutor",
     },
     "video-color": {
       brightness: "Ljusstyrka",
@@ -7098,6 +7192,12 @@ export const sv: TranslationKeys = {
       SELF_LOCKOUT: "Den här ändringen skulle låsa ute dig.",
       SOURCE_FPS_UNKNOWN:
         "Källans bildfrekvens kunde inte läsas. Välj en målbildfrekvens i stället för en multiplikator.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Videouppskalning kräver en GPU, och den här servern har ingen tillgänglig. Använd en värd med NVIDIA-GPU, eller uppskala enskilda bildrutor med verktyget Bilduppskalning.",
+      UPSCALE_VIDEO_LIMIT:
+        "Det här klippet överskrider serverns gräns för videouppskalning vad gäller längd, antal bildrutor eller utdatastorlek. Korta ned det eller välj 2x, eller be en administratör höja gränsen.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Videons bildrutor kunde inte läsas, så den kan inte uppskalas. Exportera klippet igen och försök igen.",
       SETTING_DECRYPTION_FAILED: "Den här inställningen kunde inte läsas. Ange den igen.",
       STAGED_DISCARD_FAILED:
         "Den mellanlagrade filen kunde inte kasseras. Uppdatera sidan och försök igen; be serveradministratören att granska loggarna om det fortsätter att misslyckas.",
@@ -7435,6 +7535,101 @@ export const sv: TranslationKeys = {
       name: "Återställ gammalt foto",
       description: "Reparera, färglägg och skala upp ett gammalt eller skadat foto med AI.",
     },
+    "anonymize-photo": {
+      name: "Anonymisera foto",
+      description: "Suddar varje upptäckt ansikte, tar bort metadata och komprimerar före delning.",
+    },
+    "product-photo-white": {
+      name: "Produktfoto på vit bakgrund",
+      description: "Byt bakgrund till vitt, beskär kvadratiskt till 1600 px och komprimera.",
+    },
+    "profile-avatar": {
+      name: "Profilavatar",
+      description: "Beskär till en rundad kvadratisk avatar och exportera som transparent WebP.",
+    },
+    "scan-cleanup": {
+      name: "Rensa en dokumentskanning",
+      description:
+        "Beskär sidkanter, förbättra dokumentfotot, ändra storlek till 2000 px och komprimera.",
+    },
+    "gif-web-share": {
+      name: "GIF-optimerare",
+      description: "Optimera en GIF och konvertera till en mindre animerad WebP.",
+    },
+    "web-ready-video": {
+      name: "Webbfärdig video",
+      description:
+        "Konvertera till MP4, skala till 1080p och komprimera för uppladdning till webben.",
+    },
+    "vertical-social-video": {
+      name: "Vertikalt socialt klipp",
+      description:
+        "Fyll en 9:16-ruta med suddig bakgrund, lägg till en kontomarkering och komprimera.",
+    },
+    "short-gif-clip": {
+      name: "Kort GIF-klipp",
+      description:
+        "Klipp bort två sekunder i varje ände, skala till 480 px och exportera en GIF på 6 sekunder.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video till ren ljudfil",
+      description:
+        "Extrahera ljud från en video, ta bort brus och tystnad, normalisera och exportera en kompakt MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Tyst bakgrundsloop",
+      description:
+        "Ta bort ljud, förminska och komprimera ett klipp och konvertera sedan till WebM för loopar.",
+    },
+    "voice-memo-cleanup": {
+      name: "Rensa ett röstmemo",
+      description:
+        "Minska bakgrundsbrus, klipp bort tystnad, normalisera ljudnivån och exportera en liten MP3.",
+    },
+    "transcription-prep": {
+      name: "Förbered ljud för transkribering",
+      description:
+        "Klipp bort tystnad, dämpa brus, jämna ut ljudnivån och exportera en 16 kHz WAV för tal till text.",
+    },
+    "web-ready-pdf": {
+      name: "Webbfärdig PDF",
+      description: "Komprimera en PDF och linjärisera den för snabb visning i webbläsaren.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Krymp en skannad PDF",
+      description: "Gör skannade sidor gråskala, komprimera kraftigt och linjärisera för delning.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown-rapport som PDF",
+      description: "Rendera Markdown som PDF, lägg till sidnummer och komprimera resultatet.",
+    },
+    "print-booklet-pdf": {
+      name: "Tryckfärdigt häfte",
+      description: "Lägg till sidnummer och lägg upp PDF:en som ett häfte att vika och häfta.",
+    },
+    "pdf-to-epub": {
+      name: "PDF till EPUB",
+      description: "Konvertera en text-PDF till Markdown och packa som EPUB för e-läsare.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word till delbar PDF",
+      description:
+        "Konvertera ett Word-dokument till PDF, komprimera och linjärisera för enkel delning.",
+    },
+    "csv-to-pdf": {
+      name: "CSV till PDF",
+      description:
+        "Konvertera en CSV-fil till Excel, exportera som PDF och komprimera för delning.",
+    },
+    "csv-to-xml": {
+      name: "CSV till XML",
+      description: "Konvertera en CSV-fil till JSON och omvandla sedan till XML.",
+    },
+    "chart-share-image": {
+      name: "Diagram som delbar bild",
+      description:
+        "Gör CSV- eller JSON-data till ett stapeldiagram och exportera en komprimerad WebP.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7473,6 +7668,10 @@ export const sv: TranslationKeys = {
     transcription: {
       name: "Transkribering",
       description: "Tal till text för ljud och video (undertexter)",
+    },
+    "stem-separation": {
+      name: "Stemseparering",
+      description: "Dela upp musik i sång, trummor, bas och övriga stems",
     },
   },
   commonUi: {

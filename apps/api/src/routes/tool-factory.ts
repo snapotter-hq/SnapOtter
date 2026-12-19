@@ -175,6 +175,13 @@ export interface ToolRouteConfig<T> {
    */
   missingBundle?: (settings: T) => string | null;
   /**
+   * The tool's sidecar script never goes to a remote AI worker (upscale-video),
+   * so its bundle has to be installed on this host: a bundle that exists only
+   * on the worker does not count. Direct processV2 callers (batch, pipelines)
+   * skip this, so the process function must refuse the same case itself.
+   */
+  localBundleOnly?: boolean;
+  /**
    * For a tool that keeps every page of a multi-page TIFF going back out as
    * TIFF (#4850): the format it writes for this input and these settings. The
    * orientation step asks it when a rotated page stack can't be turned as one,
@@ -260,6 +267,7 @@ export interface AnyToolRouteConfig {
   ) => Promise<LegacyToolProcessResult>;
   processV2?: ToolProcessV2;
   missingBundle?: (settings: unknown) => string | null;
+  localBundleOnly?: boolean;
   skipStructuralValidation?: boolean;
   svgDensity?: number;
   keepSvgVector?: boolean;
@@ -784,8 +792,10 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
 
         // Guard: check if the tool's AI feature bundle is installed
         const bundleId = TOOL_BUNDLE_MAP[config.toolId];
-        if (bundleId && !isToolInstalled(config.toolId)) {
-          const missingBundleId = getFirstMissingBundleForTool(config.toolId) ?? bundleId;
+        const bundleScope = config.localBundleOnly ? { includeRemote: false } : undefined;
+        if (bundleId && !isToolInstalled(config.toolId, bundleScope)) {
+          const missingBundleId =
+            getFirstMissingBundleForTool(config.toolId, bundleScope) ?? bundleId;
           const bundle = FEATURE_BUNDLES[missingBundleId];
           return reply.status(409).send({
             error: "Feature not installed",

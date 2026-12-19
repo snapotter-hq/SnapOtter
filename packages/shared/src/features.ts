@@ -145,7 +145,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     name: "Object Eraser & Colorize",
     description: "Erase objects from photos and colorize B&W images",
     estimatedSize: "1-2 GB",
-    enablesTools: ["erase-object", "colorize", "ai-canvas-expand"],
+    enablesTools: ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"],
     smokeImports: ["onnxruntime"],
   },
   "inpaint-hq": {
@@ -162,7 +162,7 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     name: "Upscale & Enhance",
     description: "AI upscaling, face enhancement, and noise removal",
     estimatedSize: "5-6 GB",
-    enablesTools: ["upscale", "enhance-faces", "noise-removal"],
+    enablesTools: ["upscale", "upscale-video", "enhance-faces", "noise-removal"],
     smokeImports: ["torch", "torchvision"],
   },
   "blip-image-captioning": {
@@ -197,6 +197,14 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     enablesTools: ["transcribe-audio", "auto-subtitles"],
     smokeImports: ["faster_whisper", "ctranslate2"],
   },
+  "stem-separation": {
+    id: "stem-separation",
+    name: "Stem Separation",
+    description: "Split music into vocals, drums, bass and other stems",
+    estimatedSize: "2-3 GB",
+    enablesTools: ["stem-separation"],
+    smokeImports: ["torch", "demucs"],
+  },
 };
 
 /**
@@ -207,6 +215,9 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
 export const TOOL_OPTIONAL_BUNDLE_MAP: Readonly<Record<string, string>> = {
   ocr: "ocr",
   "ocr-pdf": "ocr",
+  // Detection on the Balanced and Best tiers reads line boxes from the OCR pack;
+  // the Fast tier and fixed regions need only the eraser bundle.
+  "remove-text-watermark": "ocr",
   // High-Quality (diffusion) inpainting upgrades Object Eraser without gating
   // it: the base LaMa model in `object-eraser-colorize` stays the tool's
   // required primary. `getRequiredBundlesForTool("erase-object")` is unchanged;

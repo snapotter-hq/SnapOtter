@@ -397,6 +397,7 @@ describe("per-bundle CPU memory floor (issue #1162)", () => {
       ["noise_removal.py", "noise-removal", "2.5 GB"],
       ["restore.py", "restore-photo", "3 GB"],
       ["transcribe.py", "transcribe-audio", "2 GB"],
+      ["stem_separation.py", "stem-separation", "4 GB"],
     ] as const) {
       const msg = sidecarMemoryRefusal(script, {
         gpuAvailable: false,

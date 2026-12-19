@@ -552,5 +552,18 @@
   "section.pdf": "PDF",
   "section.files": "Files",
   "home.milestone.release": "SnapOtter {version} is out.",
-  "home.milestone.cta": "See what's new"
+  "home.milestone.cta": "See what's new",
+  "altSlug.whatYouDoToday": "What you do today with {competitor}",
+  "altSlug.whyRiskyTitle": "Why that matters for sensitive files",
+  "altSlug.runItYourself": "Run it yourself",
+  "quickstart.curlLabel": "Process a file over the REST API",
+  "quickstart.copyAria": "Copy this command to your clipboard",
+  "quickstart.copyTitle": "Click to copy",
+  "ctaBand.heading": "Deploying this across a team?",
+  "ctaBand.body": "Audit trails, per-tool permissions, SSO, and air-gapped deployment for regulated environments. Talk to us about running SnapOtter as shared infrastructure.",
+  "ctaBand.bookDemo": "Book a demo",
+  "ctaBand.seeFeatures": "See enterprise features",
+  "footer.badge.featured": "Featured on {badge}",
+  "footer.badge.launched": "Launched on {badge}",
+  "common.breadcrumb": "Breadcrumb"
 }

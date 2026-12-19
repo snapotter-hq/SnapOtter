@@ -885,6 +885,10 @@ export const ja: TranslationKeys = {
       name: "スマートクロップ",
       description: "被写体、顔、トリミングベースのスマートクロップ",
     },
+    "remove-text-watermark": {
+      name: "テキストウォーターマーク除去",
+      description: "固定領域の指定やテキスト検出で、テキストのウォーターマークを自動で消去",
+    },
     "product-photo-finish": {
       name: "商品写真の仕上げ",
       description: "スタジオで撮った商品写真を被写体の周りでトリミングし、露出を持ち上げます",
@@ -924,6 +928,10 @@ export const ja: TranslationKeys = {
     "transcribe-audio": {
       name: "音声文字起こし",
       description: "AI搭載の文字起こしで音声をテキストに変換",
+    },
+    "stem-separation": {
+      name: "ステム分離",
+      description: "AIで曲をボーカル、ドラム、ベース、その他のステムに分けます",
     },
     "auto-subtitles": {
       name: "自動字幕",
@@ -1121,6 +1129,10 @@ export const ja: TranslationKeys = {
     "interpolate-video": {
       name: "動画フレーム補間",
       description: "新しい中間フレームを生成してフレームレートを上げる",
+    },
+    "upscale-video": {
+      name: "動画アップスケール",
+      description: "AIで動画を2倍または4倍に拡大（フレームごとに処理）",
     },
     "video-color": {
       name: "動画カラー調整",
@@ -1559,6 +1571,14 @@ export const ja: TranslationKeys = {
       previousPage: "前のページ",
       nextPage: "次のページ",
       inputNotPreviewable: "このファイル形式のプレビューは利用できません",
+    },
+    "remove-gif-background": {
+      name: "GIF 背景除去",
+      description: "アニメーション GIF、WebP、APNG の AI 背景除去",
+    },
+    "sign-pdf": {
+      name: "PDF 署名",
+      description: "署名を手書き・入力・アップロードして、PDF の任意の場所に配置",
     },
   },
   toolSettings: {
@@ -2578,6 +2598,53 @@ export const ja: TranslationKeys = {
       cropAreaExceeded:
         "この切り抜きは {max} ピクセルの上限を超えています。幅、高さ、パディングを小さくしてください。",
     },
+    "remove-text-watermark": {
+      description:
+        "ウォーターマークの文字を消去して跡を埋めます。ウォーターマークの位置を指定するか、検出でテキストを見つけるか、両方を併用できます。",
+      regions: "領域",
+      regionsHint:
+        "位置は画像に対する割合なので、保存したプリセットはどんなサイズの写真にも合います。",
+      regionLabel: "領域 {n}",
+      regionX: "左",
+      regionY: "上",
+      regionWidth: "幅",
+      regionHeight: "高さ",
+      addRegion: "領域を追加",
+      removeRegion: "領域を削除",
+      templateBottomStrip: "下部の帯",
+      templateTopStrip: "上部の帯",
+      templateCenterBand: "中央の帯",
+      templateBottomRight: "右下",
+      detect: "テキストを自動検出",
+      detectHint:
+        "OCRでテキストを見つけ、その部分だけを消去します。領域を指定した場合は、その内側のテキストだけが消去されます。",
+      sensitivity: "感度",
+      sensitivityHint: "高くすると、検出器の確信度が低いテキストも消去されます。",
+      padding: "パディング",
+      paddingHint: "各テキストの周囲に加える余白で、テキストの高さに対する割合です。",
+      detector: "検出器",
+      detectorFast: "高速",
+      detectorBalanced: "バランス",
+      detectorBest: "最高",
+      detectorHint: "バランスと最高には、設定 > AI機能のOCRパックが必要です。",
+      language: "テキストの言語",
+      languages: {
+        auto: "自動",
+        en: "英語",
+        de: "ドイツ語",
+        fr: "フランス語",
+        es: "スペイン語",
+        zh: "中国語",
+        ja: "日本語",
+        ko: "韓国語",
+        ar: "アラビア語",
+      },
+      outputFormat: "出力形式",
+      needsRegionOrDetect: "続行するには、領域を追加するか検出をオンにしてください。",
+      submit: "ウォーターマーク除去",
+      submitBatch: "ウォーターマーク除去（{count}ファイル）",
+      progressLabel: "ウォーターマークを除去中",
+    },
     "product-photo-finish": {
       margin: "マージン",
       marginHint: "被写体の周りに残す余白。被写体サイズに対する割合です",
@@ -2911,6 +2978,22 @@ export const ja: TranslationKeys = {
       submitBatch: "文字起こし ({count}ファイル)",
       progressLabel: "音声を文字起こし中",
       noSpeechDetected: "このファイルでは音声が検出されませんでした。",
+    },
+    "stem-separation": {
+      modeLabel: "ステム",
+      modeTwoStem: "ボーカル + 伴奏",
+      modeFourStem: "ボーカル、ドラム、ベース + その他",
+      modeHint:
+        "2ステムではアカペラとインストが得られます。4ステムでは伴奏をさらにドラム、ベース、その他に分けます。",
+      modelLabel: "品質",
+      modelStandard: "標準",
+      modelHigh: "高品質",
+      modelHint:
+        "高品質は4つのモデルを実行するため、約4倍の時間がかかります。CPUでは、1曲の長さの数倍かかることがあります。",
+      formatLabel: "ステムの形式",
+      submit: "ステムを分離",
+      submitBatch: "ステムを分離（{count}ファイル）",
+      progressLabel: "ステムを分離しています",
     },
     "auto-subtitles": {
       language: "言語",
@@ -4086,6 +4169,15 @@ export const ja: TranslationKeys = {
       submit: "補間する",
       submitBatch: "補間する（{count} ファイル）",
       progressLabel: "フレームを補間中",
+    },
+    "upscale-video": {
+      scale: "拡大倍率",
+      hint: "各フレームにAIアップスケーラーを実行し、元の音声で動画を再構築します。GPUがあっても処理は遅く、クリップの長さと出力サイズには上限があります。",
+      gpuRequired:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。CPUでは実用的な時間内に完了しません。",
+      submit: "動画をアップスケール",
+      submitBatch: "動画をアップスケール（{count}ファイル）",
+      progressLabel: "フレームをアップスケール中",
     },
     "video-color": {
       brightness: "明るさ",
@@ -7047,6 +7139,12 @@ export const ja: TranslationKeys = {
       SELF_LOCKOUT: "この変更を行うと、あなた自身がアクセスできなくなります。",
       SOURCE_FPS_UNKNOWN:
         "元のフレームレートを読み取れませんでした。倍率ではなく目標フレームレートを選んでください。",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "動画のアップスケールにはGPUが必要ですが、このサーバーでは利用できません。NVIDIA GPUを搭載したホストを使うか、画像アップスケールで1フレームずつアップスケールしてください。",
+      UPSCALE_VIDEO_LIMIT:
+        "このクリップは、サーバーの動画アップスケールの上限(長さ、フレーム数、出力サイズ)を超えています。クリップを短くするか2xを選ぶか、管理者に上限の引き上げを依頼してください。",
+      VIDEO_FRAMES_UNREADABLE:
+        "動画のフレームを読み取れなかったため、アップスケールできません。クリップを書き出し直して、もう一度お試しください。",
       SETTING_DECRYPTION_FAILED: "この設定を読み取れませんでした。もう一度入力してください。",
       STAGED_DISCARD_FAILED:
         "ステージングされたファイルを破棄できませんでした。ページを更新して、もう一度試してください。解決しない場合は、サーバー管理者にログの確認を依頼してください。",
@@ -7387,6 +7485,93 @@ export const ja: TranslationKeys = {
       name: "古い写真を復元",
       description: "AIで古い写真や傷んだ写真を修復し、着色して拡大します。",
     },
+    "anonymize-photo": {
+      name: "写真を匿名化",
+      description: "検出したすべての顔をぼかし、メタデータを削除してから圧縮します。",
+    },
+    "product-photo-white": {
+      name: "白背景の商品写真",
+      description: "背景を白に置き換え、1600pxの正方形に切り抜いて圧縮します。",
+    },
+    "profile-avatar": {
+      name: "プロフィールアバター",
+      description: "角丸の正方形アバターに切り抜き、透明なWebPとして書き出します。",
+    },
+    "scan-cleanup": {
+      name: "書類スキャンをきれいに",
+      description: "ページの端を整え、書類の写真を補正し、2000pxにリサイズして圧縮します。",
+    },
+    "gif-web-share": {
+      name: "GIF最適化",
+      description: "GIFを最適化し、より小さいアニメーションWebPに変換します。",
+    },
+    "web-ready-video": {
+      name: "Web向け動画",
+      description: "MP4に変換し、1080pに縮小して、Webアップロード向けに圧縮します。",
+    },
+    "vertical-social-video": {
+      name: "縦型ソーシャルクリップ",
+      description: "9:16のフレームをぼかした背景で埋め、アカウント名の透かしを入れて圧縮します。",
+    },
+    "short-gif-clip": {
+      name: "短いGIFクリップ",
+      description: "両端を2秒ずつカットし、480pxに縮小して6秒のGIFを書き出します。",
+    },
+    "video-to-clean-mp3": {
+      name: "動画からクリーンな音声へ",
+      description:
+        "動画から音声を抽出し、ノイズと無音を除去して音量を正規化し、軽量なMP3として書き出します。",
+    },
+    "muted-webm-loop": {
+      name: "無音の背景ループ",
+      description: "音声を削除し、クリップを縮小して圧縮し、ループ用にWebMへ変換します。",
+    },
+    "voice-memo-cleanup": {
+      name: "ボイスメモをきれいに",
+      description:
+        "背景ノイズを減らし、無音をカットし、音量を正規化して小さなMP3として書き出します。",
+    },
+    "transcription-prep": {
+      name: "文字起こし用に音声を準備",
+      description:
+        "無音を切り、ノイズを抑え、音量をそろえて、音声認識用の16kHz WAVを書き出します。",
+    },
+    "web-ready-pdf": {
+      name: "Web向けPDF",
+      description: "PDFを圧縮し、ブラウザで素早く表示できるようリニアライズします。",
+    },
+    "shrink-scanned-pdf": {
+      name: "スキャンPDFを縮小",
+      description: "スキャンページをグレースケールにし、強く圧縮して共有向けにリニアライズします。",
+    },
+    "markdown-report-pdf": {
+      name: "MarkdownレポートをPDF化",
+      description: "MarkdownをPDFとして表示し、ページ番号を追加して結果を圧縮します。",
+    },
+    "print-booklet-pdf": {
+      name: "印刷向け冊子",
+      description: "ページ番号を追加し、折って綴じる冊子としてPDFを面付けします。",
+    },
+    "pdf-to-epub": {
+      name: "PDFをEPUBに変換",
+      description: "テキストPDFをMarkdownに変換し、電子書籍リーダー向けにEPUBとしてまとめます。",
+    },
+    "word-to-shareable-pdf": {
+      name: "共有向けWord PDF",
+      description: "Word文書をPDFに変換し、圧縮して共有しやすいようリニアライズします。",
+    },
+    "csv-to-pdf": {
+      name: "CSVをPDFに変換",
+      description: "CSVファイルをExcelに変換し、PDFとして書き出して共有向けに圧縮します。",
+    },
+    "csv-to-xml": {
+      name: "CSVをXMLに変換",
+      description: "CSVファイルをJSONに変換し、さらにXMLへ変換します。",
+    },
+    "chart-share-image": {
+      name: "共有用のグラフ画像",
+      description: "CSVまたはJSONデータを棒グラフにし、圧縮したWebPとして書き出します。",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7425,6 +7610,10 @@ export const ja: TranslationKeys = {
     transcription: {
       name: "文字起こし",
       description: "音声と動画の音声をテキストに変換します（字幕）",
+    },
+    "stem-separation": {
+      name: "ステム分離",
+      description: "音楽をボーカル、ドラム、ベース、その他のステムに分けます",
     },
   },
   commonUi: {

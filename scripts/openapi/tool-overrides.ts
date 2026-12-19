@@ -723,6 +723,12 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     settingsDescription:
       'JSON string with options:\n- `margin` (integer 0-50, default 6) - Space kept around the object, as a percent of its size split across both sides\n- `liftStrength` (number 0-2, default 1) - Multiplier on the exposure lift; 0 leaves the exposure alone\n- `backdrop` (string, default "keep") - One of: keep, color\n- `backgroundColor` (string, default "#ffffff") - Hex color used when backdrop is color\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
   },
+  "remove-text-watermark": {
+    description:
+      "Erase a text watermark. Give fixed regions (fractions of the image, so one preset fits any\nphoto size), turn on detection to find the text with OCR, or both: detection then stays inside\nthe regions. The mask is inpainted with LaMa. When detection finds nothing the image comes back\nunchanged with a warning. Requires the Object Eraser feature bundle; the Balanced and Best\ndetectors also need the OCR pack.\n",
+    settingsDescription:
+      'JSON string with options:\n- `regions` (array, max 8, default []) - Rectangles `{x, y, width, height}` as fractions 0-1 of the image\n- `detect` (boolean, default false) - Find text with OCR instead of erasing the regions as drawn\n- `sensitivity` (integer 0-100, default 50) - Higher also erases text the detector is less sure about\n- `padding` (integer 0-100, default 20) - Percent of each text box height added on every side\n- `detector` (string, default "fast") - One of: fast, balanced, best\n- `language` (string, default "en") - One of: auto, en, de, fr, es, zh, ja, ko, ar\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
+  },
   "image-enhancement": {
     operationId: "enhanceImage",
     summary: "Image enhancement",
@@ -803,6 +809,19 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     fileDescription: "Audio file to transcribe",
     settingsDescription:
       'JSON string with options:\n- `language` (string, default "auto") - One of: auto, en, de, fr, es, zh, ja, ko, id, th, vi\n- `outputFormat` (string, default "txt") - One of: txt, srt, vtt\n',
+  },
+  "stem-separation": {
+    summary: "Separate stems",
+    description:
+      "Split a song into stems with Demucs. Two-stem mode returns vocals and\naccompaniment; four-stem mode returns drums, bass, other and vocals. Every\nstem is a separate file in the returned ZIP. Requires the `stem-separation`\nfeature bundle to be installed.\n",
+    fileDescription: "Audio file to separate",
+    requestExample: {
+      file: "song.mp3",
+      settings: '{"mode":"four-stem","model":"htdemucs","outputFormat":"mp3"}',
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
+    settingsDescription:
+      'JSON string with options:\n- `mode` (string, default "two-stem") - One of: two-stem, four-stem\n- `model` (string, default "htdemucs") - One of: htdemucs, htdemucs_ft (four models, slower, higher quality)\n- `outputFormat` (string, default "mp3") - One of: mp3, wav, flac\n',
   },
   "auto-subtitles": {
     description:
@@ -2824,6 +2843,18 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       },
     },
     response202: null,
+    include422: false,
+  },
+  "upscale-video": {
+    description:
+      "Enlarge a video 2x or 4x with Real-ESRGAN, one frame at a time, and copy the original audio across. Needs the Upscale & Enhance feature and a GPU; a CPU-only server answers 400. Limited by `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` and `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`.",
+    settingsDescription:
+      "JSON string with options:\n- `scale` (number, default 2) - Upscale factor. One of: 2, 4\n",
+    requestExample: {
+      file: "clip.mp4",
+      settings: '{"scale":2}',
+      clientJobId: "3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f",
+    },
     include422: false,
   },
   "video-color": {

@@ -45,6 +45,8 @@
 /tools/upscale /tools/image/upscale/ 301
 /tools/erase-object/ /tools/image/erase-object/ 301
 /tools/erase-object /tools/image/erase-object/ 301
+/tools/remove-text-watermark/ /tools/image/remove-text-watermark/ 301
+/tools/remove-text-watermark /tools/image/remove-text-watermark/ 301
 /tools/ocr/ /tools/image/ocr/ 301
 /tools/ocr /tools/image/ocr/ 301
 /tools/ocr-pdf/ /tools/pdf/ocr-pdf/ 301
@@ -179,6 +181,8 @@
 /tools/change-fps /tools/video/change-fps/ 301
 /tools/interpolate-video/ /tools/video/interpolate-video/ 301
 /tools/interpolate-video /tools/video/interpolate-video/ 301
+/tools/upscale-video/ /tools/video/upscale-video/ 301
+/tools/upscale-video /tools/video/upscale-video/ 301
 /tools/video-color/ /tools/video/video-color/ 301
 /tools/video-color /tools/video/video-color/ 301
 /tools/video-speed/ /tools/video/video-speed/ 301
@@ -255,6 +259,8 @@
 /tools/waveform-to-audio /tools/audio/waveform-to-audio/ 301
 /tools/audio-metadata/ /tools/audio/audio-metadata/ 301
 /tools/audio-metadata /tools/audio/audio-metadata/ 301
+/tools/stem-separation/ /tools/audio/stem-separation/ 301
+/tools/stem-separation /tools/audio/stem-separation/ 301
 /tools/merge-pdf/ /tools/pdf/merge-pdf/ 301
 /tools/merge-pdf /tools/pdf/merge-pdf/ 301
 /tools/split-pdf/ /tools/pdf/split-pdf/ 301

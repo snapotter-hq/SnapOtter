@@ -278,6 +278,8 @@
 /tools/to-epub.html /tools/files/to-epub 301
 /tools/transcribe-audio /tools/audio/transcribe-audio 301
 /tools/transcribe-audio.html /tools/audio/transcribe-audio 301
+/tools/stem-separation /tools/audio/stem-separation 301
+/tools/stem-separation.html /tools/audio/stem-separation 301
 /tools/transparency-fixer /tools/image/transparency-fixer 301
 /tools/transparency-fixer.html /tools/image/transparency-fixer 301
 /tools/trim-audio /tools/audio/trim-audio 301

@@ -6,6 +6,13 @@
     "outputHash": "02baa74c95e9",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "PDF 도구",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e7a76b2200b4",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "모든 Acrobat 워크플로를 대체하지는 않습니다. SnapOtter는 셀프호스팅형 PDF 처리, 변환, OCR, 압축, 페이지 작업, 자동화가 필요할 때 가장 적합합니다. Acrobat은 여전히 깊이 있는 데스크톱 및 클라우드 문서 플랫폼입니다.",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "Adobe Acrobat 요금제",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "7280e3a8a917",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "Adobe 온라인 PDF 편집기",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "90a550ef70ef",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "PDF가 작업의 전부이고 처리가 각자의 기기에서 이루어지길 원한다면 BentoPDF를 고르세요. 정적 파일이라 호스팅이 훨씬 가볍고, 프라이버시 구조도 저희보다 단순합니다. SnapOtter의 더 무거운 설치가 값을 하는 경우는 PDF가 작업의 일부일 때입니다. 같은 서버가 이미지, 동영상, 오디오, 파일 변환을 처리하고, REST API로 작업을 받으며, 오래 걸리는 OCR이나 인코딩 작업을 브라우저 탭이 아니라 서버 하드웨어에서 실행합니다.",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "4535e6f09a11",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "브라우저 내 PDF 도구",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "c19080f3e8bf",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "94fd9ac3b131",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "BentoPDF 라이선스",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "6b24760070ab",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert는 변환에 폭넓고 API 친화적입니다. SnapOtter는 이미지, 비디오, 오디오, PDF, 파일 형식 전반을 변환하고, 여기에 압축, 편집, OCR, 전사, 로컬 파이프라인을 더합니다.",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "b5ce126071bb",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "파일 변환",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "93c522baeeb3",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "CloudConvert 제품",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "3198e3e2c904",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "CloudConvert 요금제",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "fd9042a640a0",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "파일을 CloudConvert 클라우드로 보내고 변환을 기다린 뒤 결과를 내려받으며, 흔히 호스팅 API로 앱에 연결해 변환할 때마다 비용을 냅니다.",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "3e81676c89f5",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "API로 가는 모든 파일이 네트워크를 떠나고, 비용은 사용량에 비례해 늘어납니다. 사용자 업로드나 내부 문서라면 제3자가 데이터를 처리하고 그들의 보존 약관을 따라야 하며, 이는 폐쇄망이나 온프레미스 환경에서는 통하지 않습니다.",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "ce752dbd56df",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio는 빠른 변환과 개발자 API 활용에 편리합니다. SnapOtter는 변환을 로컬에서 유지하면서 압축, 편집, OCR, 전사, PDF 작업, 반복 가능한 파이프라인 등 폭넓은 파일 처리를 더합니다.",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "ed631a8de040",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "파일 변환",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "93c522baeeb3",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "Convertio 제품",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "169996ca8bf0",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "Convertio 무료 등급 제한",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "869957f533e5",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX는 집중된 변환기로 방대한 형식 목록을 처리합니다. SnapOtter도 변환하고, 여기에 압축, 편집, 마스킹, OCR, 전사, 파이프라인을 더하므로 변환이 여러 단계 중 하나일 때 잘 맞습니다.",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "e35019a4c18c",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "셀프호스팅 변환",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "089c698ae974",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "2eb73fba696e",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert는 여러 범주에 걸친 빠른 온라인 변환에 유용합니다. SnapOtter도 변환을 다루고, 여기에 로컬 이미지 도구, 비디오/오디오 워크플로, PDF, 압축파일, 파일 도구, API, 파이프라인을 더합니다.",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "6e3c3207ed12",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "파일 변환",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "93c522baeeb3",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "FreeConvert 제품",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "fe25ea019021",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "FreeConvert 요금제",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "c3eea1998a87",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "자체 제품 안에서 HTML로 청구서나 보고서를 생성하는 개발자라면 Gotenberg를 쓰세요. 그 용도로 만들어졌고, PDF/A와 PDF/UA 보정, 서명, 양식 채우기를 같은 요청 안에서 처리합니다. SnapOtter는 스크립트뿐 아니라 팀에도 어울립니다. 사람을 위한 브라우저 UI, 자동화를 위한 API, 그리고 Gotenberg가 다루지 않는 이미지, 동영상, 오디오 도구가 있습니다.",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "fec8a5a67c80",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "문서-PDF 변환 API",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "93c672167016",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "94fd9ac3b131",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "Gotenberg 문서",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "f087fe5297b1",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF는 온라인 PDF 작업에 강합니다. SnapOtter는 PDF 도구에 이미지, 비디오, 오디오, 파일 도구를 결합해, 같은 배포 환경에서 계약서, 화면 녹화, 팟캐스트 편집을 모두 처리합니다.",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "15bdb3ea3072",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "PDF 도구",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e7a76b2200b4",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "iLovePDF 도구",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "260573e860cb",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "iLovePDF 요금제",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "3154fe20fd65",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "많은 홈랩에서 둘 다 운영하는 게 좋습니다. IT-Tools는 docker run 한 번이면 되는 작은 정적 앱으로, 텍스트를 넣고 텍스트를 받는 작업에 강합니다. SnapOtter는 훨씬 큰 설치형으로, 사진 크기 조정, 동영상 압축, PDF 병합, 오디오 전사 같은 파일 작업을 목표로 합니다. 겹치는 부분은 QR 코드와 JSON, YAML, CSV 변환 정도로 적습니다.",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "8132d6d682e2",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "개발자 유틸리티",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "94681f289bff",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "94fd9ac3b131",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "IT-Tools 도구 목록 (출처)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "6407e1ddbb08",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert는 여러 변환 범주를 다루고 API2Convert를 통한 API 생태계를 갖추고 있습니다. SnapOtter는 변환, 압축, PDF 작업, 오디오/비디오 처리, 로컬 AI 도구가 하나의 스택에 놓이는 프라이빗 배포를 위해 만들어졌습니다.",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "7b2a7ea8f63f",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "파일 변환",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "93c522baeeb3",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "Online-Convert 제품",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "9a1f5837dafb",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "Online-Convert 요금제",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "5c10a6d703aa",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai는 회의, 노트, 협업을 중심으로 만들어졌습니다. SnapOtter는 로컬 음성-텍스트 변환에 더해 트리밍, 정규화, 노이즈 제거, 형식 변환, 비디오 자막 등 오디오 워크플로의 나머지와 이미지, PDF, 파일 도구에 집중합니다.",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "e489b188dad6",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "전사",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "c39672b7c6cd",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "Otter.ai 제품",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "9444dd32e28b",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "Otter.ai 요금제",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "07f0c3b956a7",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "Otter.ai 무료 요금제",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "21db099e4ace",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "녹음 파일을 업로드하거나 회의를 연결하면 Otter.ai가 클라우드에서 전사하고, 요금제에 따라 오디오와 전사본을 자사 서버에 저장합니다.",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "b2709a97dc99",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "회의 오디오에는 기밀 내용이 가득하지만, 호스팅형 전사 서비스는 직접 정하지 않은 약관에 따라 이를 처리하고 보관합니다. 규제 대상이거나 민감한 대화라면 감사하기 어렵고 오프라인에서는 실행할 수 없습니다.",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "187162418b13",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg는 한 가지 작업에 집중해 이를 훌륭히 처리합니다. SnapOtter는 로컬에서 배경을 제거하고, 여기에 더해 압축, 변환, 업스케일링, OCR을 비롯한 나머지 도구 전체를 하나의 배포 환경에서 함께 제공합니다.",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "42604dffb3b3",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "배경 제거",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "064dd02936b7",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "2d9bc8c0af35",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "이미지를 remove.bg 또는 해당 API에 업로드하면 배경이 제거된 이미지를 돌려주고, 서버에서 처리한 이미지마다 크레딧을 차감합니다.",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "1a5c3d4ee47a",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "배경 제거는 미공개 제품 사진, 인물 사진, 사용자 업로드처럼 가장 민감한 이미지에 쓰입니다. 이미지를 크레딧당 과금하는 클라우드 API로 보내면 제3자가 이를 보게 되고, 수천 장을 일괄 처리하고 싶을 때 비용이 크게 오릅니다.",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "9d211109c4f3",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf는 PDF에 집중하며, 이는 많은 사람에게 정확히 필요한 부분입니다. SnapOtter는 병합, 분할, 압축, 변환, 마스킹, OCR 등으로 그 영역을 다루고, 같은 배포 환경에서 이미지, 비디오, 오디오, 파일 워크플로까지 추가로 지원합니다.",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "bdb5161293a2",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "PDF 도구",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "e7a76b2200b4",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "Smallpdf 도구",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "3db076775644",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "Smallpdf 요금제",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "ec7e4c9c47aa",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "코덱 설정이 바뀔 때마다 결과를 보면서 이미지 한 장을 줄이는 데는 Squoosh를 따라가기 어렵고, 설치할 것도 없습니다. SnapOtter는 이미지가 폴더째 있거나, 매번 같은 설정을 쓰고 싶거나, 크기 조정, 메타데이터 제거, 변환과 나란히 압축을 파이프라인의 한 단계로 두고 REST API로 스크립트에서 호출해야 할 때 알맞습니다.",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "14f54a4be62d",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "이미지 압축",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "c39dc05c871f",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "94fd9ac3b131",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "Squoosh 앱",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "b5ab10197331",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "PDF만 다룬다면 Stirling-PDF가 훌륭하며 PDF 기능은 더 깊습니다. 데스크톱 클라이언트와 AI 어시스턴트용 내장 MCP 서버도 있는데, SnapOtter에는 없습니다. 이미지 크기 조정, 동영상 변환, 오디오 전사, 파일 일괄 처리도 함께 한다면, 여러 도구를 나란히 운영하는 대신 SnapOtter 하나의 배포로 모두 처리할 수 있습니다.",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "4a19d3a20398",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "셀프호스팅 PDF",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "e408f7c859bb",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "cbbbfa3a343b",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "Stirling-PDF 문서",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "98a193a6ffe7",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "Stirling-PDF MCP 서버",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "3622ad5f412e",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG는 이미지 압축이 목적일 때 훌륭합니다. SnapOtter는 PNG, JPEG, WebP, AVIF를 압축하고, 나아가 크기 조정, 자르기, 변환, 워터마크, 메타데이터 도구, 비디오, 오디오, PDF, 파일 워크플로까지 이어갑니다.",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "b9bfce8657cf",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "이미지 압축",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "c39dc05c871f",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "TinyPNG에 이미지를 넣거나 Tinify API를 호출하면 TinyPNG가 Tinify 서버에서 압축하고, 이미지마다 월간 할당량에서 차감합니다.",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "d499d3512881",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "압축하려면 원본을 제3자에게 업로드해야 하고, 무료 할당량은 월 수백 장으로 제한됩니다. 제품 이미지나 사람 또는 데이터가 담긴 사진이라면 선뜻 업로드하고 싶지 않을 수 있습니다.",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "b5546b37b20d",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow는 아무것도 설치하지 않고 빠른 브라우저 도구를 쓰고 싶을 때 편리합니다. SnapOtter는 그 반대편의 절충안을 위해 만들어졌습니다. 프라이빗 배포, 내부 워크플로, 반복 가능한 파이프라인, 그리고 이미지, 비디오, 오디오, PDF, 파일에 걸친 로컬 파일 처리가 그것입니다.",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "1cc298a39432",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "호스팅형 온라인 도구 모음",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "2c0621d598a5",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "6dd41a6f2530",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "TinyWow 도구",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "4b0c36213881",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "TinyWow 지원 요금제",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "6975532d7759",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "TinyWow 파일 삭제 정책",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "bb9c4ef82485",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "변환이 목적이고 각자의 기기에서 실행되길 원한다면 VERT를 고르세요. 호스팅이 더 가볍고, 인터페이스도 바로 그 용도에 맞게 만들어져 있습니다. 동영상은 예외입니다. VERT의 FAQ에 따르면 동영상 파일은 VERT 서버에 업로드되며, 대신 직접 vertd 데몬을 호스팅할 수 있습니다. SnapOtter는 동영상을 포함한 모든 작업을 여러분의 서버에서 실행하고, 변환을 크기 조정, 압축, 가림 처리, OCR, 파이프라인과 함께 제공합니다.",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "41b8a2bb55ff",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "파일 변환",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "93c522baeeb3",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "94fd9ac3b131",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "VERT FAQ",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "58c92faa8871",
     "stale": false
   }
 }

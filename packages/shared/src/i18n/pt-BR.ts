@@ -906,6 +906,11 @@ export const ptBR: TranslationKeys = {
       name: "Corte inteligente",
       description: "Corte inteligente por assunto, rosto ou bordas",
     },
+    "remove-text-watermark": {
+      name: "Remover marca d'água de texto",
+      description:
+        "Apague marcas d'água de texto automaticamente, de regiões fixas ou detectando o texto",
+    },
     "product-photo-finish": {
       name: "Acabamento de foto de produto",
       description: "Recorta fotos de produto de estúdio ao redor do objeto e aumenta a exposição",
@@ -945,6 +950,10 @@ export const ptBR: TranslationKeys = {
     "transcribe-audio": {
       name: "Transcrever áudio",
       description: "Converta fala em texto com transcrição baseada em IA",
+    },
+    "stem-separation": {
+      name: "Separação de stems",
+      description: "Divida uma música em voz, bateria, baixo e outros stems com IA",
     },
     "auto-subtitles": {
       name: "Legendas automáticas",
@@ -1157,6 +1166,10 @@ export const ptBR: TranslationKeys = {
     "interpolate-video": {
       name: "Interpolar vídeo",
       description: "Aumente a taxa de quadros gerando novos quadros intermediários",
+    },
+    "upscale-video": {
+      name: "Ampliar vídeo",
+      description: "Amplie um vídeo em 2x ou 4x com IA, quadro a quadro",
     },
     "video-color": {
       name: "Cor do Vídeo",
@@ -1603,6 +1616,15 @@ export const ptBR: TranslationKeys = {
       previousPage: "Página anterior",
       nextPage: "Próxima página",
       inputNotPreviewable: "Pré-visualização não disponível para este tipo de arquivo",
+    },
+    "remove-gif-background": {
+      name: "Remover fundo de GIF",
+      description: "Remoção de fundo com IA para GIFs animados, WebP e APNG",
+    },
+    "sign-pdf": {
+      name: "Assinar PDF",
+      description:
+        "Desenhe, digite ou envie uma assinatura e coloque-a em qualquer lugar de um PDF",
     },
   },
   toolSettings: {
@@ -2630,6 +2652,55 @@ export const ptBR: TranslationKeys = {
       cropAreaExceeded:
         "Este recorte ultrapassa o limite de {max} pixels. Reduza a largura, a altura ou o preenchimento.",
     },
+    "remove-text-watermark": {
+      description:
+        "Apaga o texto da marca d'água e preenche o espaço. Marque onde a marca d'água está, deixe a detecção encontrar o texto ou use os dois.",
+      regions: "Regiões",
+      regionsHint:
+        "As posições são porcentagens da imagem, então uma predefinição salva serve para fotos de qualquer tamanho.",
+      regionLabel: "Região {n}",
+      regionX: "Esquerda",
+      regionY: "Topo",
+      regionWidth: "Largura",
+      regionHeight: "Altura",
+      addRegion: "Adicionar região",
+      removeRegion: "Remover região",
+      templateBottomStrip: "Faixa inferior",
+      templateTopStrip: "Faixa superior",
+      templateCenterBand: "Faixa central",
+      templateBottomRight: "Canto inferior direito",
+      detect: "Detectar texto automaticamente",
+      detectHint:
+        "Encontra o texto com OCR e apaga só ele. Com regiões definidas, apenas o texto dentro delas é apagado.",
+      sensitivity: "Sensibilidade",
+      sensitivityHint:
+        "Valores mais altos também apagam o texto de que o detector tem menos certeza.",
+      padding: "Margem",
+      paddingHint: "Espaço extra ao redor de cada trecho de texto, em porcentagem da altura dele.",
+      detector: "Detector",
+      detectorFast: "Rápido",
+      detectorBalanced: "Equilibrado",
+      detectorBest: "Melhor",
+      detectorHint:
+        "Equilibrado e Melhor exigem o pacote de OCR em Configurações > Recursos de AI.",
+      language: "Idioma do texto",
+      languages: {
+        auto: "Automático",
+        en: "Inglês",
+        de: "Alemão",
+        fr: "Francês",
+        es: "Espanhol",
+        zh: "Chinês",
+        ja: "Japonês",
+        ko: "Coreano",
+        ar: "Árabe",
+      },
+      outputFormat: "Formato de saída",
+      needsRegionOrDetect: "Adicione uma região ou ative a detecção para continuar.",
+      submit: "Remover marca d'água",
+      submitBatch: "Remover marcas d'água ({count} arquivos)",
+      progressLabel: "Removendo marca d'água",
+    },
     "product-photo-finish": {
       margin: "Margem",
       marginHint: "Espaço deixado ao redor do objeto, em porcentagem do tamanho dele",
@@ -2966,6 +3037,22 @@ export const ptBR: TranslationKeys = {
       submitBatch: "Transcrever ({count} arquivos)",
       progressLabel: "Transcrevendo áudio",
       noSpeechDetected: "Nenhuma fala detectada neste arquivo.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Voz + acompanhamento",
+      modeFourStem: "Voz, bateria, baixo + outros",
+      modeHint:
+        "Com dois stems você recebe um a cappella e um instrumental. Com quatro stems, o acompanhamento também é dividido em bateria, baixo e outros.",
+      modelLabel: "Qualidade",
+      modelStandard: "Padrão",
+      modelHigh: "Alta qualidade",
+      modelHint:
+        "A alta qualidade executa quatro modelos e leva cerca de quatro vezes mais tempo. Em uma CPU, uma música pode levar várias vezes a sua duração.",
+      formatLabel: "Formato dos stems",
+      submit: "Separar stems",
+      submitBatch: "Separar stems ({count} arquivos)",
+      progressLabel: "Separando stems",
     },
     "auto-subtitles": {
       language: "Idioma",
@@ -4144,6 +4231,15 @@ export const ptBR: TranslationKeys = {
       submit: "Interpolar",
       submitBatch: "Interpolar ({count} arquivos)",
       progressLabel: "Interpolando quadros",
+    },
+    "upscale-video": {
+      scale: "Fator de ampliação",
+      hint: "Executa o ampliador de IA em cada quadro e depois reconstrói o vídeo com o áudio original. É lento mesmo com GPU, e os clipes têm limite de duração e de tamanho de saída.",
+      gpuRequired:
+        "Ampliar vídeo exige uma GPU, e este servidor não tem nenhuma disponível. Uma execução na CPU não terminaria em tempo útil.",
+      submit: "Ampliar vídeo",
+      submitBatch: "Ampliar vídeo ({count} arquivos)",
+      progressLabel: "Ampliando quadros",
     },
     "video-color": {
       brightness: "Brilho",
@@ -7128,6 +7224,12 @@ export const ptBR: TranslationKeys = {
       SELF_LOCKOUT: "Esta alteração bloquearia seu acesso.",
       SOURCE_FPS_UNKNOWN:
         "Não foi possível ler a taxa de quadros de origem. Escolha uma taxa alvo em vez de um multiplicador.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "A ampliação de vídeo precisa de uma GPU, e este servidor não tem nenhuma disponível. Use um host com GPU NVIDIA ou amplie quadros avulsos com a ferramenta Ampliar imagem.",
+      UPSCALE_VIDEO_LIMIT:
+        "Este clipe passa do limite de ampliação de vídeo do servidor em duração, número de quadros ou tamanho de saída. Corte o clipe ou escolha 2x, ou peça a um administrador para aumentar o limite.",
+      VIDEO_FRAMES_UNREADABLE:
+        "Não foi possível ler os quadros do vídeo, então ele não pode ser ampliado. Exporte o clipe novamente e tente novamente.",
       SETTING_DECRYPTION_FAILED: "Não foi possível ler esta configuração. Insira-a novamente.",
       STAGED_DISCARD_FAILED:
         "Não foi possível descartar o arquivo preparado. Atualize a página e tente de novo; se o problema continuar, peça ao administrador do servidor para verificar os registros.",
@@ -7470,6 +7572,103 @@ export const ptBR: TranslationKeys = {
       name: "Restaurar foto antiga",
       description: "Repare, colorize e amplie uma foto antiga ou danificada com IA.",
     },
+    "anonymize-photo": {
+      name: "Anonimizar foto",
+      description:
+        "Desfoque todos os rostos detectados, remova os metadados e comprima antes de compartilhar.",
+    },
+    "product-photo-white": {
+      name: "Foto de produto em fundo branco",
+      description: "Remova o fundo para branco, recorte em quadrado de 1600 px e comprima.",
+    },
+    "profile-avatar": {
+      name: "Avatar de perfil",
+      description: "Recorte em um avatar quadrado arredondado e exporte como WebP transparente.",
+    },
+    "scan-cleanup": {
+      name: "Limpar digitalização de documento",
+      description:
+        "Corte as bordas da página, melhore a foto do documento, redimensione para 2000 px e comprima.",
+    },
+    "gif-web-share": {
+      name: "Otimizador de GIF",
+      description: "Otimize um GIF e converta para um WebP animado menor.",
+    },
+    "web-ready-video": {
+      name: "Vídeo pronto para a web",
+      description: "Converta para MP4, redimensione para 1080p e comprima para envio na web.",
+    },
+    "vertical-social-video": {
+      name: "Clipe social vertical",
+      description:
+        "Preencha um quadro 9:16 com fundo desfocado, adicione uma marca-d'água e comprima.",
+    },
+    "short-gif-clip": {
+      name: "Clipe GIF curto",
+      description:
+        "Corte dois segundos de cada ponta, redimensione para 480 px e exporte um GIF de 6 segundos.",
+    },
+    "video-to-clean-mp3": {
+      name: "Vídeo para áudio limpo",
+      description:
+        "Extraia o áudio de um vídeo, remova ruído e silêncios, normalize e exporte um MP3 compacto.",
+    },
+    "muted-webm-loop": {
+      name: "Loop de fundo sem áudio",
+      description: "Remova o áudio, reduza e comprima um clipe e converta para WebM para loops.",
+    },
+    "voice-memo-cleanup": {
+      name: "Limpar memorando de voz",
+      description:
+        "Reduza o ruído de fundo, corte silêncios, normalize o volume e exporte um MP3 pequeno.",
+    },
+    "transcription-prep": {
+      name: "Preparar áudio para transcrição",
+      description:
+        "Remova silêncios, suavize o ruído, nivele o volume e exporte um WAV de 16 kHz para reconhecimento de fala.",
+    },
+    "web-ready-pdf": {
+      name: "PDF pronto para a web",
+      description: "Comprima um PDF e linearize para visualização rápida no navegador.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Reduzir PDF digitalizado",
+      description:
+        "Converta páginas digitalizadas para escala de cinza, comprima fortemente e linearize para compartilhar.",
+    },
+    "markdown-report-pdf": {
+      name: "Relatório Markdown em PDF",
+      description:
+        "Renderize Markdown como PDF, adicione números de página e comprima o resultado.",
+    },
+    "print-booklet-pdf": {
+      name: "Livreto pronto para impressão",
+      description: "Adicione números de página e monte o PDF como livreto para dobrar e grampear.",
+    },
+    "pdf-to-epub": {
+      name: "PDF para EPUB",
+      description:
+        "Converta um PDF com texto para Markdown e empacote como EPUB para leitores digitais.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word para PDF compartilhável",
+      description:
+        "Converta um documento Word para PDF, comprima e linearize para compartilhar facilmente.",
+    },
+    "csv-to-pdf": {
+      name: "CSV para PDF",
+      description:
+        "Converta um arquivo CSV para Excel, exporte como PDF e comprima para compartilhar.",
+    },
+    "csv-to-xml": {
+      name: "CSV para XML",
+      description: "Converta um arquivo CSV para JSON e depois transforme em XML.",
+    },
+    "chart-share-image": {
+      name: "Gráfico como imagem para compartilhar",
+      description:
+        "Transforme dados CSV ou JSON em gráfico de barras e exporte um WebP comprimido.",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7509,6 +7708,10 @@ export const ptBR: TranslationKeys = {
     transcription: {
       name: "Transcrição",
       description: "Fala para texto em áudio e vídeo (legendas)",
+    },
+    "stem-separation": {
+      name: "Separação de stems",
+      description: "Divida a música em voz, bateria, baixo e outros stems",
     },
   },
   commonUi: {

@@ -895,6 +895,10 @@ export const th: TranslationKeys = {
       name: "ครอปอัจฉริยะ",
       description: "ครอปอัจฉริยะตามตัวแบบ ใบหน้า หรือตัดขอบ",
     },
+    "remove-text-watermark": {
+      name: "ลบลายน้ำข้อความ",
+      description: "ลบลายน้ำข้อความอัตโนมัติ จากบริเวณที่กำหนดหรือด้วยการตรวจจับข้อความ",
+    },
     "product-photo-finish": {
       name: "ปรับแต่งภาพสินค้า",
       description: "ครอบตัดภาพสินค้าจากสตูดิโอรอบตัววัตถุและเพิ่มแสง",
@@ -934,6 +938,10 @@ export const th: TranslationKeys = {
     "transcribe-audio": {
       name: "ถอดเสียงเป็นข้อความ",
       description: "แปลงเสียงพูดเป็นข้อความด้วยการถอดเสียง AI",
+    },
+    "stem-separation": {
+      name: "แยกสเต็ม",
+      description: "แยกเพลงเป็นเสียงร้อง กลอง เบส และสเต็มอื่นด้วย AI",
     },
     "auto-subtitles": {
       name: "คำบรรยายอัตโนมัติ",
@@ -1139,6 +1147,10 @@ export const th: TranslationKeys = {
     "interpolate-video": {
       name: "แทรกเฟรมวิดีโอ",
       description: "เพิ่มอัตราเฟรมด้วยการสร้างเฟรมคั่นกลางใหม่",
+    },
+    "upscale-video": {
+      name: "ขยายวิดีโอ",
+      description: "ขยายวิดีโอ 2 เท่าหรือ 4 เท่าด้วย AI ทีละเฟรม",
     },
     "video-color": {
       name: "สีวิดีโอ",
@@ -1572,6 +1584,14 @@ export const th: TranslationKeys = {
       previousPage: "หน้าก่อนหน้า",
       nextPage: "หน้าถัดไป",
       inputNotPreviewable: "ไม่สามารถแสดงตัวอย่างไฟล์ประเภทนี้ได้",
+    },
+    "remove-gif-background": {
+      name: "ลบพื้นหลัง GIF",
+      description: "ลบพื้นหลังด้วย AI สำหรับ GIF แบบเคลื่อนไหว WebP และ APNG",
+    },
+    "sign-pdf": {
+      name: "ลงนาม PDF",
+      description: "วาด พิมพ์ หรืออัปโหลดลายเซ็น แล้ววางที่ตำแหน่งใดก็ได้บน PDF",
     },
   },
   toolSettings: {
@@ -2559,6 +2579,52 @@ export const th: TranslationKeys = {
       maxDimensionExceeded: "ใช้ขนาดตั้งแต่ 1 ถึง {max} px",
       cropAreaExceeded: "การครอปนี้เกินขีดจำกัด {max} พิกเซล ลดความกว้าง ความสูง หรือระยะห่างภายในลง",
     },
+    "remove-text-watermark": {
+      description:
+        "ลบข้อความลายน้ำและเติมช่องว่างให้เนียน ระบุตำแหน่งของลายน้ำ ให้ระบบตรวจจับข้อความ หรือใช้ทั้งสองอย่าง",
+      regions: "บริเวณ",
+      regionsHint: "ตำแหน่งเป็นเปอร์เซ็นต์ของรูปภาพ พรีเซ็ตที่บันทึกไว้จึงใช้ได้กับภาพทุกขนาด",
+      regionLabel: "บริเวณที่ {n}",
+      regionX: "ซ้าย",
+      regionY: "บน",
+      regionWidth: "กว้าง",
+      regionHeight: "สูง",
+      addRegion: "เพิ่มบริเวณ",
+      removeRegion: "ลบบริเวณ",
+      templateBottomStrip: "แถบด้านล่าง",
+      templateTopStrip: "แถบด้านบน",
+      templateCenterBand: "แถบกลาง",
+      templateBottomRight: "มุมขวาล่าง",
+      detect: "ตรวจจับข้อความอัตโนมัติ",
+      detectHint:
+        "ค้นหาข้อความด้วย OCR และลบเฉพาะข้อความนั้น หากกำหนดบริเวณไว้ จะลบเฉพาะข้อความที่อยู่ในบริเวณนั้น",
+      sensitivity: "ความไวในการตรวจจับ",
+      sensitivityHint: "ค่าที่สูงขึ้นจะลบข้อความที่ตัวตรวจจับไม่แน่ใจด้วย",
+      padding: "ระยะขอบ",
+      paddingHint: "พื้นที่เพิ่มรอบข้อความแต่ละส่วน เป็นเปอร์เซ็นต์ของความสูงข้อความ",
+      detector: "ตัวตรวจจับ",
+      detectorFast: "เร็ว",
+      detectorBalanced: "สมดุล",
+      detectorBest: "ดีที่สุด",
+      detectorHint: "โหมดสมดุลและดีที่สุดต้องใช้ชุด OCR จาก ตั้งค่า > ฟีเจอร์ AI",
+      language: "ภาษาของข้อความ",
+      languages: {
+        auto: "อัตโนมัติ",
+        en: "ภาษาอังกฤษ",
+        de: "ภาษาเยอรมัน",
+        fr: "ภาษาฝรั่งเศส",
+        es: "ภาษาสเปน",
+        zh: "ภาษาจีน",
+        ja: "ภาษาญี่ปุ่น",
+        ko: "ภาษาเกาหลี",
+        ar: "ภาษาอาหรับ",
+      },
+      outputFormat: "รูปแบบเอาต์พุต",
+      needsRegionOrDetect: "เพิ่มบริเวณหรือเปิดการตรวจจับเพื่อดำเนินการต่อ",
+      submit: "ลบลายน้ำ",
+      submitBatch: "ลบลายน้ำ ({count} ไฟล์)",
+      progressLabel: "กำลังลบลายน้ำ",
+    },
     "product-photo-finish": {
       margin: "ระยะขอบ",
       marginHint: "พื้นที่ที่เว้นไว้รอบวัตถุ เป็นเปอร์เซ็นต์ของขนาดวัตถุ",
@@ -2890,6 +2956,22 @@ export const th: TranslationKeys = {
       submitBatch: "ถอดเสียง ({count} ไฟล์)",
       progressLabel: "กำลังถอดเสียง",
       noSpeechDetected: "ไม่พบเสียงพูดในไฟล์นี้",
+    },
+    "stem-separation": {
+      modeLabel: "สเต็ม",
+      modeTwoStem: "เสียงร้อง + ดนตรีประกอบ",
+      modeFourStem: "เสียงร้อง กลอง เบส + อื่น ๆ",
+      modeHint:
+        "สองสเต็มจะได้อะแคปเปลลาและเพลงบรรเลง ส่วนสี่สเต็มจะแยกดนตรีประกอบออกเป็นกลอง เบส และอื่น ๆ เพิ่มด้วย",
+      modelLabel: "คุณภาพ",
+      modelStandard: "มาตรฐาน",
+      modelHigh: "คุณภาพสูง",
+      modelHint:
+        "คุณภาพสูงจะรันสี่โมเดลและใช้เวลานานกว่าประมาณสี่เท่า บน CPU เพลงหนึ่งเพลงอาจใช้เวลานานหลายเท่าของความยาวเพลง",
+      formatLabel: "รูปแบบสเต็ม",
+      submit: "แยกสเต็ม",
+      submitBatch: "แยกสเต็ม ({count} ไฟล์)",
+      progressLabel: "กำลังแยกสเต็ม",
     },
     "auto-subtitles": {
       language: "ภาษา",
@@ -4052,6 +4134,15 @@ export const th: TranslationKeys = {
       submit: "แทรกเฟรม",
       submitBatch: "แทรกเฟรม ({count} ไฟล์)",
       progressLabel: "กำลังแทรกเฟรม",
+    },
+    "upscale-video": {
+      scale: "อัตราการขยาย",
+      hint: "รันตัวขยายภาพ AI กับทุกเฟรม แล้วประกอบวิดีโอใหม่พร้อมเสียงต้นฉบับ ขั้นตอนนี้ช้าแม้ใช้ GPU และคลิปมีขีดจำกัดด้านความยาวและขนาดไฟล์ผลลัพธ์",
+      gpuRequired:
+        "การขยายวิดีโอต้องใช้ GPU แต่เซิร์ฟเวอร์นี้ไม่มี GPU ที่พร้อมใช้งาน การรันด้วย CPU จะไม่เสร็จในเวลาที่เหมาะสม",
+      submit: "ขยายวิดีโอ",
+      submitBatch: "ขยายวิดีโอ ({count} ไฟล์)",
+      progressLabel: "กำลังขยายเฟรม",
     },
     "video-color": {
       brightness: "ความสว่าง",
@@ -6929,6 +7020,11 @@ export const th: TranslationKeys = {
       SELF_DEMOTE: "คุณถอนบทบาทผู้ดูแลระบบของตัวเองไม่ได้",
       SELF_LOCKOUT: "การเปลี่ยนแปลงนี้จะทำให้คุณเข้าใช้งานไม่ได้",
       SOURCE_FPS_UNKNOWN: "อ่านอัตราเฟรมต้นฉบับไม่ได้ เลือกอัตราเป้าหมายแทนตัวคูณ",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "การขยายวิดีโอต้องใช้ GPU แต่เซิร์ฟเวอร์นี้ไม่มี GPU ที่ใช้งานได้ ใช้โฮสต์ที่มี NVIDIA GPU หรือขยายทีละเฟรมด้วยเครื่องมือขยายภาพ",
+      UPSCALE_VIDEO_LIMIT:
+        "คลิปนี้เกินขีดจำกัดการขยายวิดีโอของเซิร์ฟเวอร์ในด้านความยาว จำนวนเฟรม หรือขนาดเอาต์พุต ตัดคลิปให้สั้นลงหรือเลือก 2x หรือให้ผู้ดูแลระบบเพิ่มขีดจำกัด",
+      VIDEO_FRAMES_UNREADABLE: "อ่านเฟรมของวิดีโอไม่ได้ จึงขยายวิดีโอนี้ไม่ได้ กรุณาส่งออกคลิปใหม่แล้วลองอีกครั้ง",
       SETTING_DECRYPTION_FAILED: "อ่านการตั้งค่านี้ไม่ได้ ใส่ค่าอีกครั้ง",
       STAGED_DISCARD_FAILED:
         "ทิ้งไฟล์ที่พักไว้ไม่สำเร็จ รีเฟรชหน้าแล้วลองอีกครั้ง หากยังล้มเหลว ขอให้ผู้ดูแลเซิร์ฟเวอร์ตรวจสอบบันทึก",
@@ -7227,6 +7323,91 @@ export const th: TranslationKeys = {
       name: "ฟื้นฟูภาพถ่ายเก่า",
       description: "ซ่อมแซม ลงสี และขยายภาพถ่ายเก่าหรือที่เสียหายด้วย AI",
     },
+    "anonymize-photo": {
+      name: "ทำให้รูปภาพไม่ระบุตัวตน",
+      description: "เบลอใบหน้าที่ตรวจพบทั้งหมด ลบข้อมูลเมตา และบีบอัดก่อนแชร์",
+    },
+    "product-photo-white": {
+      name: "ภาพสินค้าบนพื้นหลังสีขาว",
+      description: "เปลี่ยนพื้นหลังเป็นสีขาว ครอปเป็นสี่เหลี่ยมจัตุรัส 1600 px และบีบอัด",
+    },
+    "profile-avatar": {
+      name: "อวาตาร์โปรไฟล์",
+      description: "ครอปเป็นอวาตาร์สี่เหลี่ยมมุมมนและส่งออกเป็น WebP โปร่งใส",
+    },
+    "scan-cleanup": {
+      name: "ทำความสะอาดสแกนเอกสาร",
+      description: "ตัดขอบหน้ากระดาษ ปรับภาพเอกสารให้ดีขึ้น ปรับขนาดเป็น 2000 px และบีบอัด",
+    },
+    "gif-web-share": {
+      name: "ปรับแต่ง GIF",
+      description: "ปรับแต่ง GIF และแปลงเป็น WebP แบบเคลื่อนไหวที่มีขนาดเล็กลง",
+    },
+    "web-ready-video": {
+      name: "วิดีโอพร้อมสำหรับเว็บ",
+      description: "แปลงเป็น MP4 ปรับเป็น 1080p และบีบอัดสำหรับอัปโหลดบนเว็บ",
+    },
+    "vertical-social-video": {
+      name: "คลิปโซเชียลแนวตั้ง",
+      description: "เติมกรอบ 9:16 ด้วยพื้นหลังเบลอ เพิ่มลายน้ำชื่อบัญชี และบีบอัด",
+    },
+    "short-gif-clip": {
+      name: "คลิป GIF สั้น",
+      description: "ตัดสองวินาทีจากทั้งสองด้าน ปรับเป็น 480 px และส่งออก GIF ความยาว 6 วินาที",
+    },
+    "video-to-clean-mp3": {
+      name: "วิดีโอเป็นเสียงสะอาด",
+      description: "แยกเสียงจากวิดีโอ ลบเสียงรบกวนและช่วงเงียบ ปรับความดังให้สม่ำเสมอ และส่งออก MP3 ขนาดเล็ก",
+    },
+    "muted-webm-loop": {
+      name: "ลูปพื้นหลังแบบไม่มีเสียง",
+      description: "ลบเสียง ย่อและบีบอัดคลิป แล้วแปลงเป็น WebM สำหรับลูป",
+    },
+    "voice-memo-cleanup": {
+      name: "ทำความสะอาดบันทึกเสียง",
+      description: "ลดเสียงรบกวนพื้นหลัง ตัดช่วงเงียบ ปรับความดังให้สม่ำเสมอ และส่งออก MP3 ขนาดเล็ก",
+    },
+    "transcription-prep": {
+      name: "เตรียมเสียงสำหรับถอดข้อความ",
+      description:
+        "ตัดช่วงเงียบ ลดเสียงรบกวน ปรับความดังให้สม่ำเสมอ และส่งออก WAV 16 kHz สำหรับแปลงเสียงเป็นข้อความ",
+    },
+    "web-ready-pdf": {
+      name: "PDF พร้อมสำหรับเว็บ",
+      description: "บีบอัด PDF และทำให้เป็นเชิงเส้นเพื่อเปิดดูในเบราว์เซอร์ได้เร็วขึ้น",
+    },
+    "shrink-scanned-pdf": {
+      name: "ย่อ PDF ที่สแกน",
+      description: "แปลงหน้าที่สแกนเป็นโทนสีเทา บีบอัดอย่างหนัก และทำให้เป็นเชิงเส้นสำหรับแชร์",
+    },
+    "markdown-report-pdf": {
+      name: "รายงาน Markdown เป็น PDF",
+      description: "แสดง Markdown เป็น PDF เพิ่มเลขหน้า และบีบอัดผลลัพธ์",
+    },
+    "print-booklet-pdf": {
+      name: "สมุดเล่มพร้อมพิมพ์",
+      description: "เพิ่มเลขหน้า แล้วจัดหน้า PDF เป็นสมุดเล่มสำหรับพับและเย็บ",
+    },
+    "pdf-to-epub": {
+      name: "PDF เป็น EPUB",
+      description: "แปลง PDF ข้อความเป็น Markdown และแพ็กเป็น EPUB สำหรับเครื่องอ่านอีบุ๊ก",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word เป็น PDF สำหรับแชร์",
+      description: "แปลงเอกสาร Word เป็น PDF บีบอัด และทำให้เป็นเชิงเส้นเพื่อแชร์ได้ง่าย",
+    },
+    "csv-to-pdf": {
+      name: "CSV เป็น PDF",
+      description: "แปลงไฟล์ CSV เป็น Excel ส่งออกเป็น PDF และบีบอัดสำหรับแชร์",
+    },
+    "csv-to-xml": {
+      name: "CSV เป็น XML",
+      description: "แปลงไฟล์ CSV เป็น JSON แล้วแปลงต่อเป็น XML",
+    },
+    "chart-share-image": {
+      name: "แผนภูมิเป็นภาพสำหรับแชร์",
+      description: "แปลงข้อมูล CSV หรือ JSON เป็นกราฟแท่งและส่งออกเป็น WebP ที่บีบอัดแล้ว",
+    },
   },
   featureBundles: {
     "blip-image-captioning": {
@@ -7264,6 +7445,10 @@ export const th: TranslationKeys = {
     transcription: {
       name: "ถอดเสียง",
       description: "แปลงเสียงพูดเป็นข้อความสำหรับเสียงและวิดีโอ (คำบรรยาย)",
+    },
+    "stem-separation": {
+      name: "แยกสเต็ม",
+      description: "แยกเพลงเป็นเสียงร้อง กลอง เบส และสเต็มอื่น",
     },
   },
   commonUi: {

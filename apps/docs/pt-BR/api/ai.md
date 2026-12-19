@@ -1,8 +1,8 @@
 ---
 description: "Referência do motor de IA com todas as ferramentas de ML locais. Remoção de fundo, ampliação, OCR, detecção de rostos, restauração de fotos e muito mais."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 3514246ef717
+i18n_output_hash: 08557e4d1a7e
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA é detectado automaticamente e usado por tempos de execução que o 
 
 A aceleração por iGPU Intel/AMD via VA-API, Quick Sync ou OpenCL não é suportada para inferência de IA hoje. Mapear `/dev/dri` em um contêiner não acelera essas ferramentas do sidecar Python a menos que uma GPU NVIDIA compatível com CUDA esteja disponível.
 
-20 ferramentas de IA no sidecar Python em quatro modalidades (imagem, áudio, vídeo, documento), mais 2 ferramentas com capacidades opcionais de IA. Todos os modelos rodam localmente - nenhuma conexão com a internet é necessária após o download inicial do modelo.
+21 ferramentas de IA no sidecar Python em quatro modalidades (imagem, áudio, vídeo, documento), mais 2 ferramentas com capacidades opcionais de IA. Todos os modelos rodam localmente - nenhuma conexão com a internet é necessária após o download inicial do modelo.
 
 ## Arquitetura {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ A maioria das ferramentas de IA requer um ou mais pacotes de recursos antes de s
 | `photo-restoration` | 4-5 GB | 4 GB de RAM (~3 GB livres) | reparo de arranhões e pipeline de restauração | restore-photo |
 | `ocr` | ~208-234 MiB baixado / ~409-488 MiB instalado | 4 GiB de memória efetiva configurada (`fast` roda com 2 GB) | Modelos opcionais RapidOCR 3.9.1, ONNX Runtime 1.20.1 e PP-OCR fixado | ocr, ocr-pdf (somente `balanced` e `best`) |
 | `transcription` | 800-900 MB | 4 GB de RAM (~2 GB livres) | modelos de fala para texto faster-whisper | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB de RAM (~4 GB livres) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Ferramentas com dependências entre pacotes:
 
@@ -89,14 +91,15 @@ Os arquivos dos pacotes e o runtime de OCR preciso são baixados de huggingface.
 
 Em **Configurações → Recursos de IA** há um botão **Instalar tudo** que enfileira todos os pacotes que o host consegue executar. Ele ignora tudo o que já está instalado, ignora os pacotes reportados como incompatíveis com o host e tenta novamente um pacote com falha uma vez antes de seguir adiante. Para uma instância normal, esse botão é a resposta completa, e nada abaixo é necessário.
 
-Dimensione o disco antes. Juntos, os pacotes ocupam cerca de 20-25 GB instalados, e eles ficam em `/data/ai` no volume de dados, não na imagem, então sobrevivem a `docker compose down` e à recriação do contêiner. Você os instala uma vez por host, não uma vez por atualização.
+Dimensione o disco antes. Juntos, os pacotes ocupam cerca de 24-30 GB instalados, e eles ficam em `/data/ai` no volume de dados, não na imagem, então sobrevivem a `docker compose down` e à recriação do contêiner. Você os instala uma vez por host, não uma vez por atualização.
 
-Para provisionamento não assistido, quando ninguém vai clicar em nada, envie cada pacote ao endpoint de instalação com uma chave de API de administrador. O servidor os enfileira, então envie todos os nove sem esperar:
+Para provisionamento não assistido, quando ninguém vai clicar em nada, envie cada pacote ao endpoint de instalação com uma chave de API de administrador. O servidor os enfileira, então envie todos os dez sem esperar:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

@@ -1,8 +1,8 @@
 ---
 description: "Tutte le variabili d'ambiente di SnapOtter con i valori predefiniti. Configuri autenticazione, storage, modelli AI, analytics e altro."
-i18n_source_hash: ea271af3f2a7
-i18n_provenance: machine
-i18n_output_hash: 78396ab9e6fa
+i18n_source_hash: 512c56d91e2d
+i18n_provenance: human
+i18n_output_hash: 055a49a908e6
 i18n_hash_version: 2
 ---
 
@@ -132,8 +132,12 @@ Nota sulla telemetria: la modalità embedded eredita l'impostazione predefinita 
 | `MAX_PDF_PAGES` | `0` (illimitato) | Numero massimo di pagine PDF per la conversione da PDF a immagine. Imposti 0 per nessun limite. |
 | `MAX_VIDEO_DURATION_S` | `0` (illimitato) | Video più lungo che gli strumenti video accettano, in secondi. I file più lunghi vengono rifiutati prima dell'elaborazione, con la durata e il limite nell'errore. Imposti 0 per nessun limite. |
 | `MAX_AUDIO_DURATION_S` | `0` (illimitato) | Lo stesso, per gli strumenti audio. |
+| `STEM_MAX_DURATION_S` | `1200` | Brano più lungo accettato dalla separazione degli stem, in secondi (20 minuti per impostazione predefinita). Demucs tiene l'intero brano in memoria più volte, quindi l'uso di memoria cresce con la durata. Un brano più lungo riceve un `400` che indica il limite. Imposta 0 per nessun limite e assicurati che il container abbia abbastanza memoria. |
 | `MAX_VIDEO_BITRATE_KBPS` | `0` (illimitato) | Bitrate complessivo più alto che gli strumenti video accettano, in kilobit al secondo. Imposti 0 per nessun limite. |
 | `REVERSE_VIDEO_MAX_DURATION_S` | `300` | Clip più lungo che Inverti video accetta, in secondi. Il filtro di inversione memorizza l'intero clip prima di scrivere i fotogrammi, quindi un caricamento lungo consuma memoria molto superiore alla sua dimensione. Un clip più lungo riceve un `400` che indica la durata del clip e il limite configurato. Imposti 0 per nessun limite specifico dell'inversione; `MAX_VIDEO_DURATION_S` e la scadenza del job restano validi. |
+| `VIDEO_UPSCALE_MAX_DURATION_S` | `30` | Clip più lungo che Ingrandisci video accetta, in secondi. Ogni fotogramma passa per l’upscaler IA, quindi il costo cresce con la durata del clip. Un clip più lungo riceve un `400` che indica la sua durata e il limite. Con 0 non c’è limite; `MAX_VIDEO_DURATION_S` e la scadenza del job continuano ad applicarsi. |
+| `VIDEO_UPSCALE_MAX_FRAMES` | `900` | Numero massimo di fotogrammi che Ingrandisci video accetta in un clip, contati dopo la decodifica. I fotogrammi restano su disco come file PNG mentre il job è in esecuzione. Con 0 non c’è limite. |
+| `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS` | `8847360` | Fotogramma in uscita più grande che Ingrandisci video produce, come larghezza per altezza (il valore predefinito è circa 4K). Un fattore che lo superasse riceve un `400`. Con 0 non c’è limite. |
 | `PREVIEW_TIMEOUT_S` | `300` | Limite di tempo per la codifica di una clip di anteprima nel browser di un file video o audio, in secondi. Le anteprime dei documenti usano invece `LIBREOFFICE_TIMEOUT_S`. Imposti 0 per nessun limite. |
 | `LIBREOFFICE_TIMEOUT_S` | `120` | Limite di tempo per una conversione LibreOffice (Word, Excel e PowerPoint in PDF, i convertitori di documenti e le anteprime dei documenti), in secondi. Imposti `0` per nessun limite. |
 | `GS_TIMEOUT_S` | `120` | Limite di tempo per una passata di Ghostscript durante la conversione di PDF in Grayscale PDF, PDF/A Convert e Compress PDF, in secondi. Imposti `0` per nessun limite. Si applica anche il limite del job (`JOB_TIMEOUT_FAST_S` per Grayscale PDF e PDF/A Convert). |

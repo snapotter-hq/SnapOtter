@@ -34,10 +34,12 @@ export const SCRIPT_BUNDLE_MAP: Record<string, string> = {
   outpaint: "object-eraser-colorize",
   colorize: "object-eraser-colorize",
   upscale: "upscale-enhance",
+  upscale_video: "upscale-enhance",
   enhance_faces: "upscale-enhance",
   noise_removal: "upscale-enhance",
   restore: "photo-restoration",
   transcribe: "transcription",
+  stem_separation: "stem-separation",
 };
 
 /**
@@ -56,10 +58,12 @@ export const SCRIPT_TOOL_LABEL: Readonly<Record<string, string>> = {
   outpaint: "ai-canvas-expand",
   colorize: "colorize",
   upscale: "upscale",
+  upscale_video: "upscale-video",
   enhance_faces: "enhance-faces",
   noise_removal: "noise-removal",
   restore: "restore-photo",
   transcribe: "transcribe-audio",
+  stem_separation: "stem-separation",
 };
 
 /**
@@ -83,6 +87,7 @@ export const BUNDLE_CPU_FREE_MEMORY_BYTES: Readonly<Record<string, number>> = {
   "upscale-enhance": 2.5 * GIB,
   "blip-image-captioning": 3 * GIB,
   "photo-restoration": 3 * GIB,
+  "stem-separation": 4 * GIB,
   "inpaint-hq": 6 * GIB,
 };
 
@@ -118,6 +123,7 @@ export const BUNDLE_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
   "photo-restoration": "onnx",
   ocr: null,
   transcription: "ctranslate2",
+  "stem-separation": "torch",
 };
 
 /**
@@ -135,10 +141,12 @@ export const SCRIPT_GPU_FRAMEWORK: Readonly<Record<string, GpuFramework | null>>
   outpaint: "onnx",
   colorize: "onnx",
   upscale: "torch",
+  upscale_video: "torch",
   enhance_faces: "torch",
   noise_removal: "torch",
   restore: "onnx",
   transcribe: "ctranslate2",
+  stem_separation: "torch",
 };
 
 export interface SidecarMemoryOptions {

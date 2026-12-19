@@ -879,6 +879,11 @@ export const en = {
       name: "Smart Crop",
       description: "Smart subject, face, or trim-based cropping",
     },
+    "remove-text-watermark": {
+      name: "Remove Text Watermark",
+      description:
+        "Erase text watermarks automatically, from fixed regions or by detecting the text",
+    },
     "product-photo-finish": {
       name: "Product Photo Finish",
       description: "Crop studio product photos around the object and lift the exposure",
@@ -918,6 +923,10 @@ export const en = {
     "transcribe-audio": {
       name: "Transcribe Audio",
       description: "Convert speech to text with AI-powered transcription",
+    },
+    "stem-separation": {
+      name: "Stem Separation",
+      description: "Split a song into vocals, drums, bass and other stems with AI",
     },
     "auto-subtitles": {
       name: "Auto Subtitles",
@@ -1113,6 +1122,10 @@ export const en = {
     "interpolate-video": {
       name: "Interpolate Video",
       description: "Raise the frame rate by generating new in-between frames",
+    },
+    "upscale-video": {
+      name: "Upscale Video",
+      description: "Enlarge a video 2x or 4x with AI, frame by frame",
     },
     "video-color": {
       name: "Video Color",
@@ -1551,6 +1564,14 @@ export const en = {
       previousPage: "Previous page",
       nextPage: "Next page",
       inputNotPreviewable: "Preview not available for this file type",
+    },
+    "remove-gif-background": {
+      name: "Remove GIF Background",
+      description: "AI background removal for animated GIFs, WebP, and APNG",
+    },
+    "sign-pdf": {
+      name: "Sign PDF",
+      description: "Draw, type, or upload a signature and place it anywhere on a PDF",
     },
   },
   toolSettings: {
@@ -2541,6 +2562,53 @@ export const en = {
       submitFace: "Face Crop",
       submitTrim: "Trim Borders",
     },
+    "remove-text-watermark": {
+      description:
+        "Erases watermark text and fills the gap. Mark where the watermark sits, let detection find the text, or do both.",
+      regions: "Regions",
+      regionsHint:
+        "Positions are percentages of the image, so a saved preset fits photos of any size.",
+      regionLabel: "Region {n}",
+      regionX: "Left",
+      regionY: "Top",
+      regionWidth: "Width",
+      regionHeight: "Height",
+      addRegion: "Add region",
+      removeRegion: "Remove region",
+      templateBottomStrip: "Bottom strip",
+      templateTopStrip: "Top strip",
+      templateCenterBand: "Center band",
+      templateBottomRight: "Bottom right",
+      detect: "Detect text automatically",
+      detectHint:
+        "Finds text with OCR and erases only that. With regions set, only text inside them is erased.",
+      sensitivity: "Sensitivity",
+      sensitivityHint: "Higher also erases text the detector is less sure about.",
+      padding: "Padding",
+      paddingHint: "Extra space around each piece of text, as a percent of its height.",
+      detector: "Detector",
+      detectorFast: "Fast",
+      detectorBalanced: "Balanced",
+      detectorBest: "Best",
+      detectorHint: "Balanced and Best need the OCR pack from Settings > AI Features.",
+      language: "Text language",
+      languages: {
+        auto: "Auto",
+        en: "English",
+        de: "German",
+        fr: "French",
+        es: "Spanish",
+        zh: "Chinese",
+        ja: "Japanese",
+        ko: "Korean",
+        ar: "Arabic",
+      },
+      outputFormat: "Output Format",
+      needsRegionOrDetect: "Add a region or turn on detection to continue.",
+      submit: "Remove Watermark",
+      submitBatch: "Remove Watermarks ({count} files)",
+      progressLabel: "Removing watermark",
+    },
     "product-photo-finish": {
       margin: "Margin",
       marginHint: "Space kept around the object, as a percent of its size",
@@ -2874,6 +2942,22 @@ export const en = {
       submitBatch: "Transcribe ({count} files)",
       progressLabel: "Transcribing audio",
       noSpeechDetected: "No speech was detected in this file.",
+    },
+    "stem-separation": {
+      modeLabel: "Stems",
+      modeTwoStem: "Vocals + accompaniment",
+      modeFourStem: "Vocals, drums, bass + other",
+      modeHint:
+        "Two stems give you an acapella and an instrumental. Four stems also split the backing track into drums, bass, and other.",
+      modelLabel: "Quality",
+      modelStandard: "Standard",
+      modelHigh: "High quality",
+      modelHint:
+        "High quality runs four models and takes about four times as long. On a CPU, a song can take several times its length.",
+      formatLabel: "Stem Format",
+      submit: "Separate Stems",
+      submitBatch: "Separate Stems ({count} files)",
+      progressLabel: "Separating stems",
     },
     "auto-subtitles": {
       language: "Language",
@@ -4068,6 +4152,15 @@ export const en = {
       submit: "Interpolate",
       submitBatch: "Interpolate ({count} files)",
       progressLabel: "Interpolating frames",
+    },
+    "upscale-video": {
+      scale: "Upscale factor",
+      hint: "Runs the AI upscaler on every frame, then rebuilds the video with the original audio. It's slow even on a GPU, and clips are limited in length and output size.",
+      gpuRequired:
+        "Video upscaling needs a GPU, and this server doesn't have one available. A CPU run wouldn't finish in any useful time.",
+      submit: "Upscale video",
+      submitBatch: "Upscale video ({count} files)",
+      progressLabel: "Upscaling frames",
     },
     "video-color": {
       brightness: "Brightness",
@@ -7003,6 +7096,12 @@ export const en = {
       SELF_LOCKOUT: "This change would lock you out.",
       SOURCE_FPS_UNKNOWN:
         "The source frame rate couldn't be read. Choose a target frame rate instead of a multiplier.",
+      UPSCALE_VIDEO_GPU_REQUIRED:
+        "Video upscaling needs a GPU, and this server doesn't have one available. Use a host with an NVIDIA GPU, or upscale single frames with the Upscale tool.",
+      UPSCALE_VIDEO_LIMIT:
+        "This clip is over the server's Video Upscale limit for length, frame count, or output size. Trim it or choose 2x, or ask an administrator to raise the limit.",
+      VIDEO_FRAMES_UNREADABLE:
+        "The video's frames couldn't be read, so it can't be upscaled. Re-export the clip and try again.",
       SETTING_DECRYPTION_FAILED: "This setting couldn't be read. Enter it again.",
       STAGED_DISCARD_FAILED:
         "The staged file couldn't be discarded. Refresh the page and try again, and ask your server admin to check the logs if it keeps happening.",
@@ -7333,6 +7432,95 @@ export const en = {
       name: "Restore old photo",
       description: "Repair, colorize, and upscale an old or damaged photo with AI.",
     },
+    "anonymize-photo": {
+      name: "Anonymize photo",
+      description: "Blur every detected face, strip metadata, and compress before sharing.",
+    },
+    "product-photo-white": {
+      name: "Product photo on white",
+      description: "Remove the background onto white, square-crop to 1600px, and compress.",
+    },
+    "profile-avatar": {
+      name: "Profile avatar",
+      description: "Crop to a rounded square avatar and export a transparent WebP.",
+    },
+    "scan-cleanup": {
+      name: "Clean up a document scan",
+      description: "Trim page edges, enhance a document photo, resize to 2000px, and compress.",
+    },
+    "gif-web-share": {
+      name: "GIF optimizer",
+      description: "Optimize a GIF and convert it to a smaller animated WebP.",
+    },
+    "web-ready-video": {
+      name: "Web-ready video",
+      description: "Convert to MP4, scale to 1080p, and compress for web uploads.",
+    },
+    "vertical-social-video": {
+      name: "Vertical social clip",
+      description:
+        "Fill a 9:16 frame with a blurred backdrop, add a handle watermark, and compress.",
+    },
+    "short-gif-clip": {
+      name: "Short GIF clip",
+      description: "Trim two seconds from each end, scale to 480px, and export a 6-second GIF.",
+    },
+    "video-to-clean-mp3": {
+      name: "Video to clean audio",
+      description:
+        "Extract audio from a video, remove noise and silence, normalize, and export a compact MP3.",
+    },
+    "muted-webm-loop": {
+      name: "Muted background loop",
+      description:
+        "Remove audio, downscale and compress a clip, then convert it to WebM for loops.",
+    },
+    "voice-memo-cleanup": {
+      name: "Clean up a voice memo",
+      description:
+        "Reduce background noise, cut dead air, normalize loudness, and export a small MP3.",
+    },
+    "transcription-prep": {
+      name: "Prep audio for transcription",
+      description:
+        "Trim silence, soften noise, level loudness, and export a 16 kHz WAV for speech-to-text.",
+    },
+    "web-ready-pdf": {
+      name: "Web-ready PDF",
+      description: "Compress a PDF and linearize it for fast viewing in the browser.",
+    },
+    "shrink-scanned-pdf": {
+      name: "Shrink a scanned PDF",
+      description: "Convert scanned pages to grayscale, compress hard, and linearize for sharing.",
+    },
+    "markdown-report-pdf": {
+      name: "Markdown report PDF",
+      description: "Render Markdown as a PDF, add page numbers, and compress the result.",
+    },
+    "print-booklet-pdf": {
+      name: "Print-ready booklet",
+      description: "Add page numbers, then impose the PDF as a fold-and-staple booklet.",
+    },
+    "pdf-to-epub": {
+      name: "PDF to EPUB",
+      description: "Convert a text PDF to Markdown and package it as an EPUB for e-readers.",
+    },
+    "word-to-shareable-pdf": {
+      name: "Word to shareable PDF",
+      description: "Convert a Word document to PDF, compress it, and linearize for easy sharing.",
+    },
+    "csv-to-pdf": {
+      name: "CSV to PDF",
+      description: "Convert a CSV file to Excel, export it as a PDF, and compress it for sharing.",
+    },
+    "csv-to-xml": {
+      name: "CSV to XML",
+      description: "Convert a CSV file to JSON, then transform it into XML.",
+    },
+    "chart-share-image": {
+      name: "Chart to shareable image",
+      description: "Turn CSV or JSON data into a bar chart and export a compressed WebP.",
+    },
   },
   featureBundles: {
     "background-removal": {
@@ -7371,6 +7559,10 @@ export const en = {
     transcription: {
       name: "Transcription",
       description: "Speech to text for audio and video (subtitles)",
+    },
+    "stem-separation": {
+      name: "Stem Separation",
+      description: "Split music into vocals, drums, bass and other stems",
     },
   },
   commonUi: {

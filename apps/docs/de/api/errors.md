@@ -1,9 +1,9 @@
 ---
 description: "Das Format des Fehlerkörpers, die stabilen Codes und was bei jedem Code zu tun ist."
 title: "Fehlercodes"
-i18n_source_hash: e104b1229c38
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: cb1f35268835
+i18n_output_hash: 34af9c6b9246
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Tools, Batch-Läufe und Pipelines, die ein optionales KI-Bundle benötigen, verw
 | `ENCRYPTION_UNSUPPORTED` | 400 | Das Verschlüsselungsverfahren dieser Office-Datei wird nicht unterstützt. | Speichern Sie die Datei in einer Office-App als modernes .xlsx, .docx oder .pptx und versuchen Sie es erneut. |
 | `NO_AUDIO_TRACK` | 400 | Die Datei hat keinen Audiostream, den ein Audio-Tool verwenden könnte. | Senden Sie eine Datei mit Audio. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg konnte das Audio oder Video nicht lesen: Es hat keine Pakete, keine Codec-Parameter, kein `moov`-Atom oder Daten gefunden, die es nicht parsen kann. | Prüfen Sie, ob die Datei in einem Mediaplayer abgespielt wird, oder exportieren Sie sie neu und versuchen Sie es dann erneut. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Video hochskalieren braucht eine GPU, und für den KI-Sidecar ist auf diesem Server keine verfügbar. | Betreiben Sie SnapOtter auf einem Host mit NVIDIA-GPU oder nutzen Sie das Werkzeug Bildskalierung für einzelne Bilder. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | Der Clip überschreitet `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` oder `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. Die Meldung nennt, welches Limit gemeint ist. | Kürzen Sie den Clip, wählen Sie 2x oder bitten Sie einen Administrator, das Limit zu erhöhen. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Video hochskalieren konnte die Bildrate des Videos nicht lesen oder keine Einzelbilder dekodieren. | Exportieren Sie den Clip erneut und versuchen Sie es noch einmal. |
 | `SOURCE_FPS_UNKNOWN` | 400 | Die Bildrate der Quelle konnte nicht gelesen werden, daher ließ sich kein Multiplikator auflösen. | Wählen Sie eine Zielbildrate statt eines Multiplikators oder exportieren Sie den Clip mit lesbarer Bildrate erneut. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Die Länge des Audios konnte nicht gelesen werden, daher lässt sich keine Zieldateigröße planen. | Verwenden Sie stattdessen den Bitraten-Modus, oder exportieren Sie die Datei neu und versuchen Sie es erneut. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | Die Zielgröße wurde für ein Ausgabeformat angefordert, dessen Dateigröße nicht seiner Bitrate folgt: Vorbis ist hier VBR, FLAC und WAV sind verlustfrei. | Wählen Sie die Ausgabe MP3 oder M4A, oder wechseln Sie in den Bitraten-Modus. |

@@ -77,6 +77,7 @@ const EN = {
   "sidebar.cat.format": "Format",
   "sidebar.cat.aiTools": "AI Tools",
   "sidebar.sec.apiReference": "API reference",
+  "sidebar.sec.errorCodes": "Error codes",
   "sidebar.sec.project": "Project",
   "sidebar.page.cli": "CLI",
   "sidebar.page.imageEngine": "Image engine",
@@ -98,6 +99,7 @@ const EN = {
   "sidebar.guide.telemetry": "What SnapOtter collects",
   "sidebar.guide.supportedFormats": "Supported Formats",
   "sidebar.guide.hardware": "Hardware requirements",
+  "sidebar.guide.lowResource": "Low-resource setups",
   "sidebar.guide.dockerTags": "Docker tags",
   "sidebar.guide.developer": "Developer guide",
   "sidebar.guide.translations": "Translation guide",
@@ -107,9 +109,33 @@ const EN = {
   "fund.label": "Fund Development",
   // GitHubStars.vue
   "github.star": "Star",
+  "github.starTitle": "Star on GitHub",
+  "github.stargazers": "Stargazers",
   // Machine-translation banner
   "banner.text": "This page was machine-translated. Spotted a mistake?",
   "banner.cta": "Help improve it.",
+  "banner.dismiss": "Dismiss",
+  // Pagefind search UI (config.mts)
+  "search.btnPlaceholder": "Search",
+  "search.placeholder": "Search tools, guides, and the API…",
+  "search.emptyText": "No matches found. Try a different term or check the spelling.",
+  "search.heading": "{{searchResult}} results",
+  // VitePress default theme labels (config.mts)
+  "theme.darkModeSwitchTitle": "Switch to dark theme",
+  "theme.lightModeSwitchTitle": "Switch to light theme",
+  "theme.darkModeSwitchLabel": "Appearance",
+  "theme.sidebarMenuLabel": "Menu",
+  "theme.returnToTopLabel": "Return to top",
+  "theme.langMenuLabel": "Change language",
+  "theme.skipToContentLabel": "Skip to content",
+  "theme.docFooterPrev": "Previous page",
+  "theme.docFooterNext": "Next page",
+  "theme.lastUpdatedText": "Last updated",
+  "theme.outlineTitle": "On this page",
+  "theme.footerMessage":
+    'Released under the <a href="https://github.com/snapotter-hq/snapotter/blob/main/LICENSE">AGPLv3 License</a>.',
+  "theme.footerCopyright":
+    'AI-friendly docs available at <a href="/llms.txt">/llms.txt</a> · <a href="/llms-full.txt">/llms-full.txt</a>',
   // not-found (Layout.vue)
   "notFound.heading": "Hello from the otter side!",
   "notFound.text": "This page swam away. Let's get you back on track.",

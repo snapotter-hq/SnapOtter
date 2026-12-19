@@ -1,9 +1,9 @@
 ---
 title: "Felkoder"
 description: "Felsvarets form, de stabila koderna och vad du ska göra åt var och en."
-i18n_source_hash: e104b1229c38
+i18n_source_hash: 851c7990e63c
 i18n_provenance: machine
-i18n_output_hash: 19ca5bf05e93
+i18n_output_hash: deb6d26d4a7f
 i18n_hash_version: 2
 ---
 
@@ -195,6 +195,9 @@ Verktyg, batchkörningar och pipelines som behöver ett valfritt AI-paket använ
 | `ENCRYPTION_UNSUPPORTED` | 400 | Det här Office-filens krypteringsschema stöds inte. | Spara om den som modern .xlsx, .docx eller .pptx i en Office-app och försök igen. |
 | `NO_AUDIO_TRACK` | 400 | Filen har ingen ljudström som ett ljudverktyg kan använda. | Skicka en fil som har ljud. |
 | `MEDIA_UNDECODABLE` | 400 | ffmpeg kunde inte läsa ljudet eller videon: den hittade inga paket, inga kodekparametrar, ingen `moov`-atom eller data som den inte kan tolka. | Kontrollera att filen spelas upp i en mediespelare, eller exportera den på nytt, och försök sedan igen. |
+| `UPSCALE_VIDEO_GPU_REQUIRED` | 400 | Uppskala video kräver en GPU, och den här servern har ingen tillgänglig för AI-sidecaren. | Kör SnapOtter på en värd med NVIDIA-GPU, eller använd verktyget Bilduppskalning på enskilda bildrutor. |
+| `UPSCALE_VIDEO_LIMIT` | 400 | Klippet överskrider `VIDEO_UPSCALE_MAX_DURATION_S`, `VIDEO_UPSCALE_MAX_FRAMES` eller `VIDEO_UPSCALE_MAX_OUTPUT_PIXELS`. Meddelandet anger vilken. | Korta ned klippet, välj 2x eller be en administratör höja gränsen. |
+| `VIDEO_FRAMES_UNREADABLE` | 400 | Uppskala video kunde inte läsa videons bildfrekvens eller avkoda någon bildruta. | Exportera klippet igen och försök på nytt. |
 | `SOURCE_FPS_UNKNOWN` | 400 | Källans bildfrekvens kunde inte läsas, så en multiplikator kunde inte beräknas. | Välj en målbildfrekvens i stället för en multiplikator, eller exportera om klippet med en läsbar bildfrekvens. |
 | `AUDIO_DURATION_UNKNOWN` | 400 | Ljudets längd kunde inte läsas, så en målfilstorlek kan inte planeras. | Använd bitrateläget i stället, eller exportera om filen och försök igen. |
 | `AUDIO_TARGET_FORMAT_UNSUPPORTED` | 400 | En målstorlek begärdes för ett utformat vars filstorlek inte följer bitraten: Vorbis är VBR här, och FLAC och WAV är förlustfria. | Välj MP3- eller M4A-utdata, eller byt till bitrateläget. |

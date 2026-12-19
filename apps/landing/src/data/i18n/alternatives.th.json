@@ -6,6 +6,13 @@
     "outputHash": "653711cc37b5",
     "stale": false
   },
+  "alt:adobe-acrobat-online:category": {
+    "text": "เครื่องมือ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "779b5ce6b6b7",
+    "stale": false
+  },
   "alt:adobe-acrobat-online:faqs.0.a": {
     "text": "ไม่ใช่ทุกเวิร์กโฟลว์ของ Acrobat SnapOtter เหมาะที่สุดเมื่อคุณต้องการการประมวลผล PDF แบบ self-hosted ทั้งการแปลง OCR การบีบอัด การจัดการหน้า และการทำงานอัตโนมัติ ส่วน Acrobat ยังคงเป็นแพลตฟอร์มเอกสารบนเดสก์ท็อปและคลาวด์ที่ครบเครื่อง",
     "_sourceHash": "ce39eff159c3",
@@ -209,11 +216,39 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:adobe-acrobat-online:sources.0.label": {
+    "text": "Adobe Acrobat online",
+    "_sourceHash": "32e665f88c5b",
+    "provenance": "machine",
+    "outputHash": "32e665f88c5b",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.1.label": {
+    "text": "ราคา Adobe Acrobat",
+    "_sourceHash": "06bfcf08b84c",
+    "provenance": "machine",
+    "outputHash": "d981f9f53dbe",
+    "stale": false
+  },
+  "alt:adobe-acrobat-online:sources.2.label": {
+    "text": "ตัวแก้ไข PDF ออนไลน์ของ Adobe",
+    "_sourceHash": "e3e1317b6291",
+    "provenance": "machine",
+    "outputHash": "4829b2a2fe80",
+    "stale": false
+  },
   "alt:bentopdf:breadth": {
     "text": "หาก PDF คืองานทั้งหมดและคุณต้องการให้การประมวลผลอยู่บนอุปกรณ์ของแต่ละคน ให้เลือก BentoPDF โฮสต์เบากว่ามากเพราะเป็นไฟล์สแตติก และเรื่องความเป็นส่วนตัวก็เรียบง่ายกว่าของเรา SnapOtter คุ้มกับการติดตั้งที่หนักกว่าเมื่อ PDF เป็นเพียงส่วนหนึ่งของงาน เซิร์ฟเวอร์เดียวกันจัดการภาพ วิดีโอ เสียง และการแปลงไฟล์ รับงานผ่าน REST API และรันงาน OCR หรือการเข้ารหัสที่ใช้เวลานานบนฮาร์ดแวร์ของเซิร์ฟเวอร์ แทนที่จะรันในแท็บเบราว์เซอร์",
     "_sourceHash": "96d16c73ae81",
     "provenance": "machine",
     "outputHash": "067c63c74b9d",
+    "stale": false
+  },
+  "alt:bentopdf:category": {
+    "text": "เครื่องมือ PDF ในเบราว์เซอร์",
+    "_sourceHash": "7b198290cc24",
+    "provenance": "machine",
+    "outputHash": "7b688b16dbee",
     "stale": false
   },
   "alt:bentopdf:faqs.0.a": {
@@ -433,11 +468,32 @@
     "outputHash": "dc34fa1f8e79",
     "stale": false
   },
+  "alt:bentopdf:sources.0.label": {
+    "text": "BentoPDF README",
+    "_sourceHash": "780c5853c81c",
+    "provenance": "machine",
+    "outputHash": "780c5853c81c",
+    "stale": false
+  },
+  "alt:bentopdf:sources.1.label": {
+    "text": "การอนุญาตใช้งาน BentoPDF",
+    "_sourceHash": "26d87787283c",
+    "provenance": "machine",
+    "outputHash": "fd4fd57e649f",
+    "stale": false
+  },
   "alt:cloudconvert:breadth": {
     "text": "CloudConvert ครอบคลุมกว้างและเป็นมิตรกับ API สำหรับการแปลงไฟล์ ส่วน SnapOtter แปลงข้ามฟอร์แมตทั้งภาพ วิดีโอ เสียง PDF และไฟล์ แล้วยังเพิ่มการบีบอัด การแก้ไข OCR การถอดเสียง และไปป์ไลน์ในเครื่อง",
     "_sourceHash": "0c13071698b7",
     "provenance": "machine",
     "outputHash": "b6a09dedb80c",
+    "stale": false
+  },
+  "alt:cloudconvert:category": {
+    "text": "การแปลงไฟล์",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "d27effb5c22e",
     "stale": false
   },
   "alt:cloudconvert:faqs.0.a": {
@@ -643,11 +699,46 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:cloudconvert:sources.0.label": {
+    "text": "ผลิตภัณฑ์ CloudConvert",
+    "_sourceHash": "ea66d33db70e",
+    "provenance": "machine",
+    "outputHash": "24f59bbc2017",
+    "stale": false
+  },
+  "alt:cloudconvert:sources.1.label": {
+    "text": "ราคา CloudConvert",
+    "_sourceHash": "4da77f47e97d",
+    "provenance": "machine",
+    "outputHash": "01e6cca1c51e",
+    "stale": false
+  },
+  "alt:cloudconvert:whatYouDoToday": {
+    "text": "คุณส่งไฟล์ไปยังคลาวด์ของ CloudConvert รอการแปลง แล้วดาวน์โหลดผลลัพธ์ มักเชื่อมเข้ากับแอปผ่าน API แบบโฮสต์และจ่ายเงินต่อการแปลงหนึ่งครั้ง",
+    "_sourceHash": "964c7efd494d",
+    "provenance": "machine",
+    "outputHash": "767b2c43644b",
+    "stale": false
+  },
+  "alt:cloudconvert:whyRisky": {
+    "text": "ทุกไฟล์ที่ส่งผ่าน API จะออกจากเครือข่ายของคุณ และค่าใช้จ่ายเพิ่มตามปริมาณ สำหรับไฟล์ที่ผู้ใช้อัปโหลดหรือเอกสารภายใน บุคคลที่สามจะจัดการข้อมูลของคุณและคุณต้องรับเงื่อนไขการเก็บรักษาของพวกเขา ซึ่งไม่มีข้อใดใช้ได้ในสภาพแวดล้อมแบบ air-gapped หรือ on-prem",
+    "_sourceHash": "95b8b1938c45",
+    "provenance": "machine",
+    "outputHash": "cb63ebe2feec",
+    "stale": false
+  },
   "alt:convertio:breadth": {
     "text": "Convertio สะดวกสำหรับการแปลงแบบรวดเร็วและการใช้ API สำหรับนักพัฒนา ส่วน SnapOtter เก็บการแปลงไว้ในเครื่องและเพิ่มการประมวลผลไฟล์ที่กว้างกว่า ทั้งการบีบอัด การแก้ไข OCR การถอดเสียง การจัดการ PDF และไปป์ไลน์ที่ทำซ้ำได้",
     "_sourceHash": "d0aaba5397f8",
     "provenance": "machine",
     "outputHash": "48152a177575",
+    "stale": false
+  },
+  "alt:convertio:category": {
+    "text": "การแปลงไฟล์",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "d27effb5c22e",
     "stale": false
   },
   "alt:convertio:faqs.0.a": {
@@ -853,11 +944,32 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:convertio:sources.0.label": {
+    "text": "ผลิตภัณฑ์ Convertio",
+    "_sourceHash": "2609df797369",
+    "provenance": "machine",
+    "outputHash": "4d5f0ca3a317",
+    "stale": false
+  },
+  "alt:convertio:sources.1.label": {
+    "text": "ขีดจำกัดแพ็กเกจฟรีของ Convertio",
+    "_sourceHash": "3658fdbf1e11",
+    "provenance": "machine",
+    "outputHash": "171ef6533540",
+    "stale": false
+  },
   "alt:convertx:breadth": {
     "text": "ConvertX เป็นเครื่องมือแปลงที่โฟกัสเฉพาะทางและรองรับฟอร์แมตจำนวนมหาศาล ส่วน SnapOtter แปลงได้เช่นกัน แล้วยังเพิ่มการบีบอัด การแก้ไข การลบข้อมูลลับ OCR การถอดเสียง และไปป์ไลน์ จึงเหมาะเมื่อการแปลงเป็นเพียงขั้นตอนหนึ่งในหลาย ๆ ขั้น",
     "_sourceHash": "e7ab93bba8fd",
     "provenance": "machine",
     "outputHash": "f56d98b11328",
+    "stale": false
+  },
+  "alt:convertx:category": {
+    "text": "การแปลงไฟล์แบบโฮสต์เอง",
+    "_sourceHash": "baefe6a48364",
+    "provenance": "machine",
+    "outputHash": "ee25296e76cd",
     "stale": false
   },
   "alt:convertx:faqs.0.a": {
@@ -1063,11 +1175,25 @@
     "outputHash": "673722dd77f3",
     "stale": false
   },
+  "alt:convertx:sources.0.label": {
+    "text": "ConvertX GitHub",
+    "_sourceHash": "5534db804da1",
+    "provenance": "machine",
+    "outputHash": "5534db804da1",
+    "stale": false
+  },
   "alt:freeconvert:breadth": {
     "text": "FreeConvert มีประโยชน์สำหรับการแปลงไฟล์ออนไลน์แบบรวดเร็วในหลายหมวดหมู่ ส่วน SnapOtter ครอบคลุมการแปลงด้วย แล้วยังเพิ่มเครื่องมือภาพในเครื่อง เวิร์กโฟลว์วิดีโอ/เสียง PDF ไฟล์บีบอัด เครื่องมือไฟล์ API และไปป์ไลน์",
     "_sourceHash": "d4ae3acfe4da",
     "provenance": "machine",
     "outputHash": "d805784c6b18",
+    "stale": false
+  },
+  "alt:freeconvert:category": {
+    "text": "การแปลงไฟล์",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "d27effb5c22e",
     "stale": false
   },
   "alt:freeconvert:faqs.0.a": {
@@ -1273,11 +1399,32 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:freeconvert:sources.0.label": {
+    "text": "ผลิตภัณฑ์ FreeConvert",
+    "_sourceHash": "63b8e849d1bc",
+    "provenance": "machine",
+    "outputHash": "801aeb00cc96",
+    "stale": false
+  },
+  "alt:freeconvert:sources.1.label": {
+    "text": "ราคา FreeConvert",
+    "_sourceHash": "58d88b654773",
+    "provenance": "machine",
+    "outputHash": "2ae5c74730f0",
+    "stale": false
+  },
   "alt:gotenberg:breadth": {
     "text": "หากคุณเป็นนักพัฒนาที่สร้างใบแจ้งหนี้หรือรายงานจาก HTML ภายในผลิตภัณฑ์ของตัวเอง ให้ใช้ Gotenberg นั่นคือสิ่งที่มันถูกสร้างมา พร้อมการแก้ไข PDF/A และ PDF/UA การเซ็นชื่อ และการกรอกฟอร์มในคำขอเดียวกัน SnapOtter เหมาะกับทีมไม่แพ้สคริปต์ มีอินเทอร์เฟซบนเบราว์เซอร์สำหรับคน API สำหรับระบบอัตโนมัติ และเครื่องมือภาพ วิดีโอ และเสียงที่ Gotenberg ไม่ครอบคลุม",
     "_sourceHash": "1d55dbdd3cad",
     "provenance": "machine",
     "outputHash": "8958c29868a9",
+    "stale": false
+  },
+  "alt:gotenberg:category": {
+    "text": "API แปลงเอกสารเป็น PDF",
+    "_sourceHash": "9835d7faf2e4",
+    "provenance": "machine",
+    "outputHash": "cf977e328bed",
     "stale": false
   },
   "alt:gotenberg:faqs.0.a": {
@@ -1511,11 +1658,32 @@
     "outputHash": "dc34fa1f8e79",
     "stale": false
   },
+  "alt:gotenberg:sources.0.label": {
+    "text": "Gotenberg README",
+    "_sourceHash": "0910794ba5df",
+    "provenance": "machine",
+    "outputHash": "0910794ba5df",
+    "stale": false
+  },
+  "alt:gotenberg:sources.1.label": {
+    "text": "เอกสาร Gotenberg",
+    "_sourceHash": "52c01c90ab51",
+    "provenance": "machine",
+    "outputHash": "a557d9a0fb0c",
+    "stale": false
+  },
   "alt:ilovepdf:breadth": {
     "text": "iLovePDF โดดเด่นในงาน PDF ออนไลน์ ส่วน SnapOtter จับคู่เครื่องมือ PDF เข้ากับเครื่องมือด้านภาพ วิดีโอ เสียง และไฟล์ ทำให้การดีพลอยเดียวจัดการทั้งสัญญา วิดีโอบันทึกหน้าจอ และการตัดต่อพอดแคสต์ได้",
     "_sourceHash": "9d2f9f123b8f",
     "provenance": "machine",
     "outputHash": "5d94121b27b3",
+    "stale": false
+  },
+  "alt:ilovepdf:category": {
+    "text": "เครื่องมือ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "779b5ce6b6b7",
     "stale": false
   },
   "alt:ilovepdf:faqs.0.a": {
@@ -1721,11 +1889,32 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:ilovepdf:sources.0.label": {
+    "text": "เครื่องมือ iLovePDF",
+    "_sourceHash": "100036de12ee",
+    "provenance": "machine",
+    "outputHash": "4092bec82250",
+    "stale": false
+  },
+  "alt:ilovepdf:sources.1.label": {
+    "text": "ราคา iLovePDF",
+    "_sourceHash": "99ac442b2464",
+    "provenance": "machine",
+    "outputHash": "a4c1fdf1e2b2",
+    "stale": false
+  },
   "alt:it-tools:breadth": {
     "text": "โฮมแล็บจำนวนมากควรรันทั้งสองตัว IT-Tools เป็นแอปสแตติกขนาดเล็ก ใช้ docker run คำสั่งเดียว และเก่งงานที่รับข้อความเข้าและส่งข้อความออก SnapOtter เป็นการติดตั้งที่ใหญ่กว่ามากและมุ่งที่ไฟล์ เช่น ย่อรูป บีบอัดวิดีโอ รวม PDF และถอดเสียง ส่วนที่ทับซ้อนกันมีน้อย ส่วนใหญ่คือ QR code และการแปลง JSON, YAML และ CSV",
     "_sourceHash": "269182d4d7d7",
     "provenance": "machine",
     "outputHash": "996989db50fe",
+    "stale": false
+  },
+  "alt:it-tools:category": {
+    "text": "ยูทิลิตี้สำหรับนักพัฒนา",
+    "_sourceHash": "eed9ded430bf",
+    "provenance": "machine",
+    "outputHash": "ea09efddb2b6",
     "stale": false
   },
   "alt:it-tools:faqs.0.a": {
@@ -1910,11 +2099,39 @@
     "outputHash": "dc34fa1f8e79",
     "stale": false
   },
+  "alt:it-tools:sources.0.label": {
+    "text": "IT-Tools README",
+    "_sourceHash": "9fc7c50f9eaa",
+    "provenance": "machine",
+    "outputHash": "9fc7c50f9eaa",
+    "stale": false
+  },
+  "alt:it-tools:sources.1.label": {
+    "text": "รายการเครื่องมือ IT-Tools (ซอร์ส)",
+    "_sourceHash": "6a0f9dd67202",
+    "provenance": "machine",
+    "outputHash": "d49d502d3089",
+    "stale": false
+  },
+  "alt:it-tools:sources.2.label": {
+    "text": "IT-Tools Dockerfile",
+    "_sourceHash": "4cd80c9c2037",
+    "provenance": "machine",
+    "outputHash": "4cd80c9c2037",
+    "stale": false
+  },
   "alt:online-convert:breadth": {
     "text": "Online-Convert ครอบคลุมหมวดหมู่การแปลงหลายอย่างและมีระบบนิเวศ API ผ่าน API2Convert ส่วน SnapOtter ถูกสร้างมาสำหรับการดีพลอยแบบส่วนตัวที่การแปลง การบีบอัด งาน PDF การประมวลผลเสียง/วิดีโอ และเครื่องมือ AI ในเครื่องอยู่ในสแตกเดียว",
     "_sourceHash": "64b3843396d2",
     "provenance": "machine",
     "outputHash": "2ec0018f4e77",
+    "stale": false
+  },
+  "alt:online-convert:category": {
+    "text": "การแปลงไฟล์",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "d27effb5c22e",
     "stale": false
   },
   "alt:online-convert:faqs.0.a": {
@@ -2120,11 +2337,39 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:online-convert:sources.0.label": {
+    "text": "ผลิตภัณฑ์ Online-Convert",
+    "_sourceHash": "5f7fd168c5ee",
+    "provenance": "machine",
+    "outputHash": "eacfcd5b559a",
+    "stale": false
+  },
+  "alt:online-convert:sources.1.label": {
+    "text": "ราคา Online-Convert",
+    "_sourceHash": "66fe9eba313c",
+    "provenance": "machine",
+    "outputHash": "4a63f9cd8886",
+    "stale": false
+  },
+  "alt:online-convert:sources.2.label": {
+    "text": "API2Convert",
+    "_sourceHash": "5f68a167b3f4",
+    "provenance": "machine",
+    "outputHash": "5f68a167b3f4",
+    "stale": false
+  },
   "alt:otter-ai:breadth": {
     "text": "Otter.ai สร้างขึ้นรอบ ๆ การประชุม การจดโน้ต และการทำงานร่วมกัน ส่วน SnapOtter โฟกัสที่การแปลงเสียงเป็นข้อความในเครื่อง พร้อมเวิร์กโฟลว์เสียงส่วนที่เหลือ ทั้งการตัด ปรับระดับเสียง ลดสัญญาณรบกวน แปลงฟอร์แมต ซับไตเติลวิดีโอ รวมถึงเครื่องมือด้านภาพ PDF และไฟล์",
     "_sourceHash": "690228a06555",
     "provenance": "machine",
     "outputHash": "4e28f3591d5e",
+    "stale": false
+  },
+  "alt:otter-ai:category": {
+    "text": "การถอดเสียง",
+    "_sourceHash": "30bf7b9b9540",
+    "provenance": "machine",
+    "outputHash": "39e05bee72fb",
     "stale": false
   },
   "alt:otter-ai:faqs.0.a": {
@@ -2330,11 +2575,53 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:otter-ai:sources.0.label": {
+    "text": "ผลิตภัณฑ์ Otter.ai",
+    "_sourceHash": "9e286c7dcb9e",
+    "provenance": "machine",
+    "outputHash": "472b45dff8d8",
+    "stale": false
+  },
+  "alt:otter-ai:sources.1.label": {
+    "text": "ราคา Otter.ai",
+    "_sourceHash": "92f8d40f0342",
+    "provenance": "machine",
+    "outputHash": "255c220b9c42",
+    "stale": false
+  },
+  "alt:otter-ai:sources.2.label": {
+    "text": "แพ็กเกจฟรีของ Otter.ai",
+    "_sourceHash": "8d90d29512f4",
+    "provenance": "machine",
+    "outputHash": "2c5872417d84",
+    "stale": false
+  },
+  "alt:otter-ai:whatYouDoToday": {
+    "text": "คุณอัปโหลดไฟล์บันทึกเสียงหรือเชื่อมต่อการประชุม แล้ว Otter.ai จะถอดเสียงบนคลาวด์พร้อมเก็บไฟล์เสียงและข้อความถอดเสียงไว้บนเซิร์ฟเวอร์ตามแพ็กเกจของคุณ",
+    "_sourceHash": "87cf0508be9d",
+    "provenance": "machine",
+    "outputHash": "795b10832a89",
+    "stale": false
+  },
+  "alt:otter-ai:whyRisky": {
+    "text": "เสียงการประชุมมีเนื้อหาที่เป็นความลับหนาแน่น และบริการถอดเสียงแบบโฮสต์จะประมวลผลและเก็บรักษาตามเงื่อนไขที่คุณไม่ได้กำหนด สำหรับการสนทนาที่มีข้อบังคับหรือมีความละเอียดอ่อน เรื่องนี้ตรวจสอบได้ยากและไม่สามารถรันแบบออฟไลน์ได้เลย",
+    "_sourceHash": "2f3c28e8cbe0",
+    "provenance": "machine",
+    "outputHash": "c24387f12724",
+    "stale": false
+  },
   "alt:removebg:breadth": {
     "text": "remove.bg มุ่งเน้นทำงานเดียวและทำได้ดี ส่วน SnapOtter รันการลบพื้นหลังในเครื่อง แล้วยังเพิ่มการบีบอัด การแปลงไฟล์ การขยายความละเอียด OCR และเครื่องมืออื่นๆ ทั้งหมดในการติดตั้งเดียว",
     "_sourceHash": "a6e13984792c",
     "provenance": "machine",
     "outputHash": "60ea7f23444f",
+    "stale": false
+  },
+  "alt:removebg:category": {
+    "text": "การลบพื้นหลัง",
+    "_sourceHash": "719d0ee714fc",
+    "provenance": "machine",
+    "outputHash": "e1d17e53f52a",
     "stale": false
   },
   "alt:removebg:faqs.0.a": {
@@ -2540,11 +2827,39 @@
     "outputHash": "2defe3af3412",
     "stale": false
   },
+  "alt:removebg:sources.0.label": {
+    "text": "remove.bg",
+    "_sourceHash": "2cf8b7596ab0",
+    "provenance": "machine",
+    "outputHash": "2cf8b7596ab0",
+    "stale": false
+  },
+  "alt:removebg:whatYouDoToday": {
+    "text": "คุณอัปโหลดภาพไปยัง remove.bg หรือ API ของบริการ แล้วระบบจะส่งภาพที่ลบพื้นหลังแล้วกลับมาโดยคิดเครดิตต่อภาพที่ประมวลผลบนเซิร์ฟเวอร์",
+    "_sourceHash": "a943e512367b",
+    "provenance": "machine",
+    "outputHash": "449cc6649e64",
+    "stale": false
+  },
+  "alt:removebg:whyRisky": {
+    "text": "การลบพื้นหลังมักใช้กับภาพที่ละเอียดอ่อนที่สุดของคุณ เช่นภาพสินค้าที่ยังไม่เปิดตัว ภาพถ่ายบุคคล และไฟล์ที่ผู้ใช้อัปโหลด การส่งแต่ละภาพไปยัง API บนคลาวด์แบบคิดเครดิตต่อภาพหมายความว่าบุคคลที่สามจะเห็นภาพเหล่านั้น และค่าใช้จ่ายจะพุ่งสูงขึ้นพอดีตอนที่คุณต้องการประมวลผลเป็นชุดหลายพันภาพ",
+    "_sourceHash": "6a355cebc1a2",
+    "provenance": "machine",
+    "outputHash": "8e4ec36c5314",
+    "stale": false
+  },
   "alt:smallpdf:breadth": {
     "text": "Smallpdf โฟกัสที่งาน PDF ซึ่งก็ตรงกับสิ่งที่หลายคนต้องการพอดี SnapOtter ครอบคลุมงานสายนั้นด้วยการรวม แยก บีบอัด แปลง ลบข้อมูลลับ OCR และอื่น ๆ แล้วยังเพิ่มเวิร์กโฟลว์ด้านภาพ วิดีโอ เสียง และไฟล์ไว้ในการดีพลอยเดียวกัน",
     "_sourceHash": "f9e4c7657edb",
     "provenance": "machine",
     "outputHash": "0a8a6fe44af8",
+    "stale": false
+  },
+  "alt:smallpdf:category": {
+    "text": "เครื่องมือ PDF",
+    "_sourceHash": "8dc7830ff420",
+    "provenance": "machine",
+    "outputHash": "779b5ce6b6b7",
     "stale": false
   },
   "alt:smallpdf:faqs.0.a": {
@@ -2764,11 +3079,32 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:smallpdf:sources.0.label": {
+    "text": "เครื่องมือ Smallpdf",
+    "_sourceHash": "da25f23d2f08",
+    "provenance": "machine",
+    "outputHash": "20d8d0b22ddf",
+    "stale": false
+  },
+  "alt:smallpdf:sources.1.label": {
+    "text": "ราคา Smallpdf",
+    "_sourceHash": "495ea502a895",
+    "provenance": "machine",
+    "outputHash": "d9f6c3dc2e0c",
+    "stale": false
+  },
   "alt:squoosh:breadth": {
     "text": "หากต้องการบีบอัดภาพเดียวพร้อมดูผลของการปรับค่าโคเดกทุกครั้ง Squoosh ยากที่จะเอาชนะ และไม่ต้องติดตั้งอะไร SnapOtter เหมาะเมื่อคุณมีโฟลเดอร์ภาพ ต้องการค่าเดิมทุกครั้ง หรือต้องการการบีบอัดเป็นขั้นตอนหนึ่งในไปป์ไลน์ข้างการปรับขนาด การลบเมทาดาทา และการแปลง โดยเรียกจากสคริปต์ผ่าน REST API",
     "_sourceHash": "52be82f6e5c2",
     "provenance": "machine",
     "outputHash": "852468404133",
+    "stale": false
+  },
+  "alt:squoosh:category": {
+    "text": "การบีบอัดภาพ",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "fbbab79614fc",
     "stale": false
   },
   "alt:squoosh:faqs.0.a": {
@@ -2953,11 +3289,32 @@
     "outputHash": "dc34fa1f8e79",
     "stale": false
   },
+  "alt:squoosh:sources.0.label": {
+    "text": "Squoosh README",
+    "_sourceHash": "91f3a63e4039",
+    "provenance": "machine",
+    "outputHash": "91f3a63e4039",
+    "stale": false
+  },
+  "alt:squoosh:sources.1.label": {
+    "text": "แอป Squoosh",
+    "_sourceHash": "e33e59f8fff8",
+    "provenance": "machine",
+    "outputHash": "a13205d61043",
+    "stale": false
+  },
   "alt:stirling-pdf:breadth": {
     "text": "หากคุณทำงานกับ PDF อย่างเดียว Stirling-PDF เป็นตัวเลือกที่ยอดเยี่ยมและลงลึกกับ PDF มากกว่า มีไคลเอนต์เดสก์ท็อปและเซิร์ฟเวอร์ MCP ในตัวสำหรับผู้ช่วย AI ซึ่ง SnapOtter ไม่มี แต่หากคุณต้องย่อรูป แปลงวิดีโอ ถอดเสียง หรือประมวลผลไฟล์เป็นชุดด้วย SnapOtter จัดการทั้งหมดได้ในการติดตั้งเดียว แทนที่จะรันหลายเครื่องมือควบคู่กัน",
     "_sourceHash": "12c61447a8b5",
     "provenance": "machine",
     "outputHash": "37ab4112385d",
+    "stale": false
+  },
+  "alt:stirling-pdf:category": {
+    "text": "PDF แบบโฮสต์เอง",
+    "_sourceHash": "15b3b240e375",
+    "provenance": "machine",
+    "outputHash": "78a7719c2871",
     "stale": false
   },
   "alt:stirling-pdf:faqs.0.a": {
@@ -3219,11 +3576,39 @@
     "outputHash": "3bbb96f04f84",
     "stale": false
   },
+  "alt:stirling-pdf:sources.0.label": {
+    "text": "Stirling-PDF GitHub",
+    "_sourceHash": "cb24ea19547b",
+    "provenance": "machine",
+    "outputHash": "cb24ea19547b",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.1.label": {
+    "text": "เอกสาร Stirling-PDF",
+    "_sourceHash": "012ea1281c48",
+    "provenance": "machine",
+    "outputHash": "79388524078e",
+    "stale": false
+  },
+  "alt:stirling-pdf:sources.2.label": {
+    "text": "เซิร์ฟเวอร์ MCP ของ Stirling-PDF",
+    "_sourceHash": "39a6be08b9f3",
+    "provenance": "machine",
+    "outputHash": "e476baa0e167",
+    "stale": false
+  },
   "alt:tinypng:breadth": {
     "text": "TinyPNG ยอดเยี่ยมเมื่องานคือการบีบอัดภาพ ส่วน SnapOtter บีบอัด PNG, JPEG, WebP และ AVIF แล้วยังทำต่อได้ทั้งปรับขนาด ครอป แปลงไฟล์ ใส่ลายน้ำ เครื่องมือเมทาดาทา รวมถึงเวิร์กโฟลว์วิดีโอ เสียง PDF และไฟล์",
     "_sourceHash": "baf335e6d1e7",
     "provenance": "machine",
     "outputHash": "05237947a7d8",
+    "stale": false
+  },
+  "alt:tinypng:category": {
+    "text": "การบีบอัดภาพ",
+    "_sourceHash": "10041b94b302",
+    "provenance": "machine",
+    "outputHash": "fbbab79614fc",
     "stale": false
   },
   "alt:tinypng:faqs.0.a": {
@@ -3429,11 +3814,39 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:tinypng:sources.0.label": {
+    "text": "TinyPNG / Tinify",
+    "_sourceHash": "5a5d56eaf09b",
+    "provenance": "machine",
+    "outputHash": "5a5d56eaf09b",
+    "stale": false
+  },
+  "alt:tinypng:whatYouDoToday": {
+    "text": "คุณลากภาพเข้าไปใน TinyPNG หรือเรียก Tinify API แล้วระบบจะบีบอัดบนเซิร์ฟเวอร์ของ Tinify โดยนับแต่ละภาพรวมกับโควตารายเดือน",
+    "_sourceHash": "d9fc72ab6765",
+    "provenance": "machine",
+    "outputHash": "68d7dac5a236",
+    "stale": false
+  },
+  "alt:tinypng:whyRisky": {
+    "text": "ไฟล์ต้นฉบับถูกอัปโหลดไปยังบุคคลที่สามเพื่อบีบอัด และโควตาฟรีจำกัดไว้เพียงไม่กี่ร้อยภาพต่อเดือน สำหรับภาพสินค้าหรือภาพที่มีผู้คนหรือข้อมูลอยู่ในเฟรม นั่นคือการอัปโหลดที่คุณอาจไม่อยากทำ",
+    "_sourceHash": "5bab15d65377",
+    "provenance": "machine",
+    "outputHash": "11b66380f005",
+    "stale": false
+  },
   "alt:tinywow:breadth": {
     "text": "TinyWow สะดวกเมื่อคุณต้องการเครื่องมือบนเบราว์เซอร์แบบรวดเร็วและไม่อยากติดตั้งอะไร ส่วน SnapOtter ถูกสร้างมาสำหรับอีกด้านของการแลกเปลี่ยนนั้น คือการดีพลอยแบบส่วนตัว เวิร์กโฟลว์ภายในองค์กร ไปป์ไลน์ที่ทำซ้ำได้ และการประมวลผลไฟล์ในเครื่องทั้งภาพ วิดีโอ เสียง PDF และไฟล์",
     "_sourceHash": "13847e15e3a5",
     "provenance": "machine",
     "outputHash": "203e0863b398",
+    "stale": false
+  },
+  "alt:tinywow:category": {
+    "text": "กล่องเครื่องมือออนไลน์แบบโฮสต์",
+    "_sourceHash": "d5765b88b775",
+    "provenance": "machine",
+    "outputHash": "88c036a42a7f",
     "stale": false
   },
   "alt:tinywow:faqs.0.a": {
@@ -3653,11 +4066,39 @@
     "outputHash": "d02b672ee5a8",
     "stale": false
   },
+  "alt:tinywow:sources.0.label": {
+    "text": "เครื่องมือ TinyWow",
+    "_sourceHash": "763b9b724494",
+    "provenance": "machine",
+    "outputHash": "20a3fea0f22d",
+    "stale": false
+  },
+  "alt:tinywow:sources.1.label": {
+    "text": "แผนการสนับสนุนของ TinyWow",
+    "_sourceHash": "7689bce976ba",
+    "provenance": "machine",
+    "outputHash": "0c0d15d8c132",
+    "stale": false
+  },
+  "alt:tinywow:sources.2.label": {
+    "text": "นโยบายการลบไฟล์ของ TinyWow",
+    "_sourceHash": "981ac6987da3",
+    "provenance": "machine",
+    "outputHash": "a003d20dcf11",
+    "stale": false
+  },
   "alt:vert:breadth": {
     "text": "เลือก VERT หากงานของคุณคือการแปลงไฟล์และอยากให้ทำบนอุปกรณ์ของแต่ละคน โฮสต์เบากว่าและอินเทอร์เฟซสร้างมาเพื่องานนั้นโดยเฉพาะ วิดีโอเป็นข้อยกเว้น คำถามที่พบบ่อยของ VERT ระบุว่าไฟล์วิดีโอถูกอัปโหลดไปยังเซิร์ฟเวอร์ของ VERT และคุณโฮสต์ daemon vertd ของตัวเองแทนได้ SnapOtter รันทุกงานบนเซิร์ฟเวอร์ของคุณ รวมถึงวิดีโอ และวางการแปลงไว้ข้างการปรับขนาด การบีบอัด การปกปิดข้อมูล OCR และไปป์ไลน์",
     "_sourceHash": "2b80bdbad2e4",
     "provenance": "machine",
     "outputHash": "9d5577a1e193",
+    "stale": false
+  },
+  "alt:vert:category": {
+    "text": "การแปลงไฟล์",
+    "_sourceHash": "af51a0ded08d",
+    "provenance": "machine",
+    "outputHash": "d27effb5c22e",
     "stale": false
   },
   "alt:vert:faqs.0.a": {
@@ -3833,6 +4274,20 @@
     "_sourceHash": "fe41013b40f0",
     "provenance": "machine",
     "outputHash": "dc34fa1f8e79",
+    "stale": false
+  },
+  "alt:vert:sources.0.label": {
+    "text": "VERT README",
+    "_sourceHash": "102bcbc30c8f",
+    "provenance": "machine",
+    "outputHash": "102bcbc30c8f",
+    "stale": false
+  },
+  "alt:vert:sources.1.label": {
+    "text": "คำถามที่พบบ่อยของ VERT",
+    "_sourceHash": "58c92faa8871",
+    "provenance": "machine",
+    "outputHash": "89e889afbf28",
     "stale": false
   }
 }

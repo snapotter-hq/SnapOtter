@@ -1,8 +1,8 @@
 ---
 description: "KI-Engine-Referenz mit allen lokalen ML-Werkzeugen. Hintergrundentfernung, Hochskalierung, OCR, Gesichtserkennung, Fotorestaurierung und mehr."
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 825e16e46980
+i18n_output_hash: c884eb8efc79
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA wird automatisch erkannt und von Laufzeiten verwendet, die es unters
 
 Eine iGPU-Beschleunigung von Intel/AMD über VA-API, Quick Sync oder OpenCL wird für KI-Inferenz derzeit nicht unterstützt. Das Durchreichen von `/dev/dri` in einen Container beschleunigt diese Python-Sidecar-Werkzeuge nicht, sofern keine CUDA-fähige NVIDIA-GPU verfügbar ist.
 
-20 KI-Werkzeuge im Python-Sidecar über vier Modalitäten hinweg (Bild, Audio, Video, Dokument), plus 2 Werkzeuge mit optionalen KI-Fähigkeiten. Alle Modelle laufen lokal - nach dem ersten Modell-Download ist kein Internet erforderlich.
+21 KI-Werkzeuge im Python-Sidecar über vier Modalitäten hinweg (Bild, Audio, Video, Dokument), plus 2 Werkzeuge mit optionalen KI-Fähigkeiten. Alle Modelle laufen lokal - nach dem ersten Modell-Download ist kein Internet erforderlich.
 
 
 ## Architektur {#architecture}
@@ -46,6 +46,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -72,6 +73,7 @@ Die meisten KI-Tools erfordern ein oder mehrere Funktionspakete, bevor sie ausge
 | `photo-restoration` | 4-5 GB | 4 GB RAM (~3 GB frei) | Kratzerreparatur und Restaurierungs-Pipeline | restore-photo |
 | `ocr` | ~208-234 MiB herunterladen / ~409-488 MiB installiert | 4 GiB effektiver Speicher (konfiguriert) (`fast` läuft mit 2 GB) | Optionale Modelle RapidOCR 3.9.1, ONNX Runtime 1.20.1 und angeheftete PP-OCR-Modelle | ocr, ocr-pdf (nur `balanced` und `best`) |
 | `transcription` | 800-900 MB | 4 GB RAM (~2 GB frei) | faster-whisper Sprache-zu-Text-Modelle | transcribe-audio, auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM (~4 GB frei) | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 Werkzeuge mit bundleübergreifenden Abhängigkeiten:
 
@@ -90,14 +92,15 @@ Bundle-Archive und die genaue OCR-Laufzeit werden von huggingface.co heruntergel
 
 Unter **Einstellungen → KI-Funktionen** gibt es eine Schaltfläche **Alle installieren**, die jedes Bundle in die Warteschlange stellt, das der Host ausführen kann. Sie überspringt alles, was bereits installiert ist, überspringt Bundles, die als mit dem Host inkompatibel gemeldet werden, und versucht ein fehlgeschlagenes Bundle einmal erneut, bevor sie weitermacht. Für eine normale Instanz ist diese Schaltfläche die ganze Antwort, und nichts von dem folgenden Verfahren ist nötig.
 
-Kalkulieren Sie zuerst den Speicherplatz ein. Zusammen belegen die Bundles installiert etwa 20-25 GB, und sie landen in `/data/ai` auf dem Daten-Volume statt im Image, sodass sie `docker compose down` und das Neuerstellen des Containers überstehen. Sie installieren sie einmal pro Host, nicht einmal pro Upgrade.
+Kalkulieren Sie zuerst den Speicherplatz ein. Zusammen belegen die Bundles installiert etwa 24-30 GB, und sie landen in `/data/ai` auf dem Daten-Volume statt im Image, sodass sie `docker compose down` und das Neuerstellen des Containers überstehen. Sie installieren sie einmal pro Host, nicht einmal pro Upgrade.
 
-Für die unbeaufsichtigte Bereitstellung, bei der niemand etwas anklicken wird, senden Sie jedes Bundle mit einem Admin-API-Schlüssel an den Installationsendpunkt. Der Server stellt sie in die Warteschlange, also senden Sie alle neun, ohne zu warten:
+Für die unbeaufsichtigte Bereitstellung, bei der niemand etwas anklicken wird, senden Sie jedes Bundle mit einem Admin-API-Schlüssel an den Installationsendpunkt. Der Server stellt sie in die Warteschlange, also senden Sie alle zehn, ohne zu warten:
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

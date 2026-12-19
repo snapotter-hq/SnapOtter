@@ -1,8 +1,8 @@
 ---
 description: "AI 引擎参考，涵盖所有本地 ML 工具。抠图、放大、OCR、人脸检测、照片修复等。"
-i18n_source_hash: 86cab5956645
+i18n_source_hash: f061640f805e
 i18n_provenance: machine
-i18n_output_hash: 11df817f5330
+i18n_output_hash: f49ef6661e90
 i18n_hash_version: 2
 ---
 
@@ -14,7 +14,7 @@ NVIDIA CUDA 由支持它的运行时自动检测和使用。OCR 在每个主机�
 
 目前不支持通过 VA-API、Quick Sync 或 OpenCL 使用 Intel/AMD 集成显卡加速 AI 推理。将 `/dev/dri` 映射到容器中并不会加速这些 Python 边车工具，除非有支持 CUDA 的 NVIDIA GPU 可用。
 
-20 个 Python 边车 AI 工具，覆盖四种模态（图像、音频、视频、文档），另有 2 个具备可选 AI 能力的工具。所有模型均在本地运行，首次下载模型后无需联网。
+21 个 Python 边车 AI 工具，覆盖四种模态（图像、音频、视频、文档），另有 2 个具备可选 AI 能力的工具。所有模型均在本地运行，首次下载模型后无需联网。
 
 ## 架构 {#architecture}
 
@@ -45,6 +45,7 @@ Node.js Tool Route
       |-- red_eye_removal.py  (landmark + color analysis)
       |-- restore.py          (scratch repair + enhancement + denoising)
       |-- transcribe.py       (faster-whisper speech-to-text)
+      |-- stem_separation.py  (Demucs music stem separation)
       +-- install_feature.py  (on-demand bundle installer)
 ```
 
@@ -71,6 +72,7 @@ Docker 镜像随附应用程序以及通用运行时。大型模型归档会按�
 | `photo-restoration` | 4-5 GB | 4 GB RAM（约 3 GB 可用） | 划痕修复与修复流水线 | restore-photo |
 | `ocr` | ~208-234 MiB 下载 / ~409-488 MiB 安装 | 4 GiB 配置的有效内存（`fast` 可在 2 GB 上运行） | 可选 RapidOCR 3.9.1、ONNX Runtime 1.20.1 和固定 PP-OCR 模型 | ocr、ocr-pdf（仅限 `balanced` 和 `best`） |
 | `transcription` | 800-900 MB | 4 GB RAM（约 2 GB 可用） | faster-whisper 语音转文本模型 | transcribe-audio、auto-subtitles |
+| `stem-separation` | 2-3 GB | 4 GB RAM（约 3 GB 可用） | Demucs htdemucs and htdemucs_ft music stem separation | stem-separation |
 
 具有跨包依赖的工具：
 
@@ -89,15 +91,16 @@ Docker 镜像随附应用程序以及通用运行时。大型模型归档会按�
 
 设置中的 AI 功能页面有一个 **Install All** 按钮，会排队安装主机能够运行的所有功能包。它会跳过已经安装的内容，跳过被报告为与主机不兼容的功能包，并对失败的功能包重试一次后再继续。对于普通实例，这个按钮就是全部答案，下面的内容都不需要。
 
-先规划好磁盘空间。所有功能包安装后合计约 20-25 GB，它们会存放在数据卷的 `/data/ai` 中，而不是镜像里，因此能在 `docker compose down` 和重新创建容器后保留下来。每台主机只需安装一次，而不是每次升级都安装。
+先规划好磁盘空间。所有功能包安装后合计约 24-30 GB，它们会存放在数据卷的 `/data/ai` 中，而不是镜像里，因此能在 `docker compose down` 和重新创建容器后保留下来。每台主机只需安装一次，而不是每次升级都安装。
 
-在无人值守、没有人会去点击按钮的预配场景中，可以使用管理员 API 密钥将每个功能包 POST 到安装端点。服务器会将它们排队，因此可以一次性发送全部九个，无需等待：
+在无人值守、没有人会去点击按钮的预配场景中，可以使用管理员 API 密钥将每个功能包 POST 到安装端点。服务器会将它们排队，因此可以一次性发送全部十个，无需等待：
 
 ```bash
 KEY=si_your_admin_key
 for b in background-removal face-detection object-eraser-colorize inpaint-hq \
 
-         upscale-enhance blip-image-captioning photo-restoration ocr transcription; do
+         upscale-enhance blip-image-captioning photo-restoration ocr transcription \
+         stem-separation; do
   curl -sX POST -H "Authorization: Bearer $KEY" \
     http://localhost:1349/api/v1/admin/features/$b/install
 done

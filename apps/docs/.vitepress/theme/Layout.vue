@@ -11,6 +11,7 @@ import MachineTranslationBanner from "./MachineTranslationBanner.vue";
 const { Layout } = DefaultTheme;
 const { lang } = useData();
 const locale = computed(() => normalizeLocale(lang.value));
+const homeHref = computed(() => (locale.value === "en" ? "/" : `/${locale.value}/`));
 </script>
 
 <template>
@@ -30,7 +31,7 @@ const locale = computed(() => normalizeLocale(lang.value));
         <span class="not-found-otter">🦦</span>
         <h1 class="not-found-heading">{{ t(locale, "notFound.heading") }}</h1>
         <p class="not-found-text">{{ t(locale, "notFound.text") }}</p>
-        <a href="/" class="not-found-link">{{ t(locale, "notFound.link") }}</a>
+        <a :href="homeHref" class="not-found-link">{{ t(locale, "notFound.link") }}</a>
       </div>
     </template>
   </Layout>
