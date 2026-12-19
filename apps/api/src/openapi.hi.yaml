@@ -5684,6 +5684,107 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: टेक्स्ट वॉटरमार्क हटाएं
+      description: |
+        टेक्स्ट वॉटरमार्क मिटाएँ। तय क्षेत्र दें (इमेज के अंश के रूप में, इसलिए एक प्रीसेट हर फ़ोटो के आकार में फ़िट बैठता है), OCR से टेक्स्ट ढूँढने के लिए डिटेक्शन चालू करें, या दोनों करें: तब डिटेक्शन क्षेत्रों के भीतर ही रहता है। मास्क को LaMa से इनपेंट किया जाता है। डिटेक्शन में कुछ न मिलने पर इमेज चेतावनी के साथ बिना बदलाव के लौटती है। ऑब्जेक्ट इरेज़र फ़ीचर बंडल ज़रूरी है; Balanced और Best डिटेक्टर के लिए OCR पैक भी चाहिए।
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: प्रोसेस करने के लिए इमेज फ़ाइल
+                settings:
+                  type: string
+                  description: |
+                    विकल्पों के साथ JSON स्ट्रिंग:
+                    - `regions` (array, अधिकतम 8, डिफ़ॉल्ट []) - इमेज के 0-1 अंश के रूप में आयत `{x, y, width, height}`
+                    - `detect` (boolean, डिफ़ॉल्ट false) - क्षेत्रों को जैसा बनाया गया है वैसा मिटाने के बजाय OCR से टेक्स्ट ढूँढें
+                    - `sensitivity` (integer 0-100, डिफ़ॉल्ट 50) - अधिक मान उस टेक्स्ट को भी मिटाता है जिसके बारे में डिटेक्टर कम निश्चित है
+                    - `padding` (integer 0-100, डिफ़ॉल्ट 20) - हर टेक्स्ट बॉक्स की ऊँचाई का प्रतिशत हर ओर जोड़ा जाता है
+                    - `detector` (string, डिफ़ॉल्ट "fast") - इनमें से एक: fast, balanced, best
+                    - `language` (string, डिफ़ॉल्ट "en") - इनमें से एक: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, डिफ़ॉल्ट "png") - इनमें से एक: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, वैकल्पिक) - jpeg, webp और avif के लिए आउटपुट गुणवत्ता
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: SSE प्रगति ट्रैकिंग के लिए क्लाइंट द्वारा दिया गया जॉब ID
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: अतुल्यकालिक प्रोसेसिंग के लिए स्वीकार किया गया। प्रगति SSE पर /api/v1/jobs/{jobId}/progress से ट्रैक करें।
+          headers:
+            Location:
+              description: जॉब का स्टेटस URL (statusUrl के समान मान)।
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: अमान्य इनपुट
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: प्रमाणीकरण आवश्यक है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: फ़ीचर इंस्टॉल नहीं है
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: प्रोसेसिंग विफल रही
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35962,6 +36063,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: 72dc5e177592
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 3af5c12bf0af
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 1069c73e97ed
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -41210,6 +41319,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: c00ddf368708
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 0ccdbf3a2dac
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: a45a3f061000
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 9c546596dc87
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: abac7305daf6
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 9a5d866a56c5
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 793a6b875fe9
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: c2cc14123e88
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: e163c093596e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 53cb1ad3ee04
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine

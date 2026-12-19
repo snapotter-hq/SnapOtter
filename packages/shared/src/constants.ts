@@ -1025,6 +1025,7 @@ export const PYTHON_SIDECAR_TOOLS = [
   "upscale-video",
   "blur-faces",
   "erase-object",
+  "remove-text-watermark",
   "ocr",
   "ocr-pdf",
   "colorize",

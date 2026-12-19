@@ -165,6 +165,13 @@ export const CATALOG: CatalogTool[] = [
     executionHint: "long",
   },
   {
+    id: "remove-text-watermark",
+    name: "Remove Text Watermark",
+    section: "image",
+    modality: "image",
+    executionHint: "long",
+  },
+  {
     id: "ocr",
     name: "Extract Text from Image (OCR)",
     section: "image",

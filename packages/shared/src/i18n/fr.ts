@@ -907,6 +907,11 @@ export const fr: TranslationKeys = {
       name: "Recadrage intelligent",
       description: "Recadrage intelligent par sujet, visage ou rognage automatique",
     },
+    "remove-text-watermark": {
+      name: "Supprimer le filigrane texte",
+      description:
+        "Supprimez automatiquement les filigranes texte, à partir de zones fixes ou en détectant le texte",
+    },
     "product-photo-finish": {
       name: "Finition photo produit",
       description: "Recadre les photos produit de studio autour de l'objet et relève l'exposition",
@@ -2650,6 +2655,56 @@ export const fr: TranslationKeys = {
       maxDimensionExceeded: "Utilisez une taille comprise entre 1 et {max} px.",
       cropAreaExceeded:
         "Ce recadrage dépasse la limite de {max} pixels. Réduisez la largeur, la hauteur ou la marge intérieure.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Supprime le texte du filigrane et comble le vide. Indiquez où se trouve le filigrane, laissez la détection trouver le texte, ou combinez les deux.",
+      regions: "Zones",
+      regionsHint:
+        "Les positions sont des pourcentages de l'image, donc un préréglage enregistré convient aux photos de toute taille.",
+      regionLabel: "Zone {n}",
+      regionX: "Gauche",
+      regionY: "Haut",
+      regionWidth: "Largeur",
+      regionHeight: "Hauteur",
+      addRegion: "Ajouter une zone",
+      removeRegion: "Supprimer la zone",
+      templateBottomStrip: "Bandeau du bas",
+      templateTopStrip: "Bandeau du haut",
+      templateCenterBand: "Bande centrale",
+      templateBottomRight: "En bas à droite",
+      detect: "Détecter le texte automatiquement",
+      detectHint:
+        "Trouve le texte avec l'OCR et supprime uniquement celui-ci. Si des zones sont définies, seul le texte qu'elles contiennent est supprimé.",
+      sensitivity: "Sensibilité",
+      sensitivityHint:
+        "Une valeur plus élevée supprime aussi le texte dont le détecteur est moins sûr.",
+      padding: "Marge",
+      paddingHint:
+        "Espace supplémentaire autour de chaque morceau de texte, en pourcentage de sa hauteur.",
+      detector: "Détecteur",
+      detectorFast: "Rapide",
+      detectorBalanced: "Équilibré",
+      detectorBest: "Optimal",
+      detectorHint:
+        "Équilibré et Optimal nécessitent le pack OCR depuis Paramètres > Fonctions IA.",
+      language: "Langue du texte",
+      languages: {
+        auto: "Auto",
+        en: "Anglais",
+        de: "Allemand",
+        fr: "Français",
+        es: "Espagnol",
+        zh: "Chinois",
+        ja: "Japonais",
+        ko: "Coréen",
+        ar: "Arabe",
+      },
+      outputFormat: "Format de sortie",
+      needsRegionOrDetect: "Ajoutez une zone ou activez la détection pour continuer.",
+      submit: "Supprimer le filigrane",
+      submitBatch: "Supprimer les filigranes ({count} fichiers)",
+      progressLabel: "Suppression du filigrane",
     },
     "product-photo-finish": {
       margin: "Marge",

@@ -528,6 +528,7 @@ function buildBaseTheme() {
                   { text: "Remove Background", link: "/tools/image/remove-background" },
                   { text: "Image Upscaling", link: "/tools/image/upscale" },
                   { text: "Object Eraser", link: "/tools/image/erase-object" },
+                  { text: "Remove Text Watermark", link: "/tools/image/remove-text-watermark" },
                   { text: "Extract Text from Image (OCR)", link: "/tools/image/ocr" },
                   { text: "Blur Faces & PII", link: "/tools/image/blur-faces" },
                   { text: "Smart Crop", link: "/tools/image/smart-crop" },

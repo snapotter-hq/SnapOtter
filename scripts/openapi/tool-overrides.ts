@@ -723,6 +723,12 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
     settingsDescription:
       'JSON string with options:\n- `margin` (integer 0-50, default 6) - Space kept around the object, as a percent of its size split across both sides\n- `liftStrength` (number 0-2, default 1) - Multiplier on the exposure lift; 0 leaves the exposure alone\n- `backdrop` (string, default "keep") - One of: keep, color\n- `backgroundColor` (string, default "#ffffff") - Hex color used when backdrop is color\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
   },
+  "remove-text-watermark": {
+    description:
+      "Erase a text watermark. Give fixed regions (fractions of the image, so one preset fits any\nphoto size), turn on detection to find the text with OCR, or both: detection then stays inside\nthe regions. The mask is inpainted with LaMa. When detection finds nothing the image comes back\nunchanged with a warning. Requires the Object Eraser feature bundle; the Balanced and Best\ndetectors also need the OCR pack.\n",
+    settingsDescription:
+      'JSON string with options:\n- `regions` (array, max 8, default []) - Rectangles `{x, y, width, height}` as fractions 0-1 of the image\n- `detect` (boolean, default false) - Find text with OCR instead of erasing the regions as drawn\n- `sensitivity` (integer 0-100, default 50) - Higher also erases text the detector is less sure about\n- `padding` (integer 0-100, default 20) - Percent of each text box height added on every side\n- `detector` (string, default "fast") - One of: fast, balanced, best\n- `language` (string, default "en") - One of: auto, en, de, fr, es, zh, ja, ko, ar\n- `outputFormat` (string, default "png") - One of: png, jpeg, webp, avif\n- `quality` (integer 1-100, optional) - Output quality for jpeg, webp, and avif\n',
+  },
   "image-enhancement": {
     operationId: "enhanceImage",
     summary: "Image enhancement",

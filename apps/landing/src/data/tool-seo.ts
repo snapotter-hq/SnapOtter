@@ -4731,6 +4731,44 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
       },
     ],
   },
+  "remove-text-watermark": {
+    searchTitle: "Remove Text Watermarks from Images in Bulk",
+    h1: "Remove Text Watermarks from Images, Automatically",
+    longDescription:
+      "Erase text watermarks without painting a mask. Give the tool the region where the watermark sits, as fractions of the image so one saved preset fits every photo size, or let OCR find the text and erase only that. The mask is filled in with the same LaMa inpainting as Object Eraser. It runs as a batch and through the API, so a folder of supplier photos or an n8n workflow needs no manual step. Everything stays on your own server.",
+    useCases: [
+      "Clean a batch of supplier product photos that share one watermark position",
+      "Erase a text overlay from images you own or have the rights to edit",
+      "Automate watermark cleanup in an n8n or API workflow with no hand-drawn masks",
+      "Detect text only inside a chosen strip so labels elsewhere in the photo are left alone",
+    ],
+    features: [
+      "Fixed regions saved as named presets that scale to any image size",
+      "OCR text detection with a sensitivity control",
+      "Limit detection to the regions you choose",
+      "LaMa inpainting fills the gap",
+      "Batch and REST API, one request per file",
+      "PNG, JPEG, WebP, and AVIF output",
+    ],
+    faqs: [
+      {
+        q: "How is this different from Object Eraser?",
+        a: "Object Eraser needs a mask you paint on each image. This tool builds the mask for you, from a fixed region or from detected text, so it can run over a whole batch and through the API.",
+      },
+      {
+        q: "What if my watermark is always in the same place?",
+        a: "Draw it once as a region and save the settings as a preset. Regions are fractions of the image, so the same preset lines up on photos of different sizes.",
+      },
+      {
+        q: "What happens when no text is found?",
+        a: "The image comes back unchanged with a warning, so a batch does not stop on one clean photo.",
+      },
+      {
+        q: "Does it need an AI model?",
+        a: "Yes. It uses the Object Eraser feature bundle for inpainting. The Fast detector uses the Tesseract that ships in the image. The Balanced and Best detectors need the optional OCR pack.",
+      },
+    ],
+  },
   ocr: {
     searchTitle: "OCR - Extract Text from Image Online",
     longDescription:

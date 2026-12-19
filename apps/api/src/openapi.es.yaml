@@ -5685,6 +5685,111 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: Eliminar marca de agua de texto
+      description: |
+        Elimina una marca de agua de texto. Indica regiones fijas (fracciones de la imagen, de modo que un
+        solo ajuste preestablecido sirve para cualquier tamaño de foto), activa la detección para encontrar el texto con OCR, o ambas: la detección se queda entonces dentro
+        de las regiones. La máscara se rellena con inpainting de LaMa. Cuando la detección no encuentra nada, la imagen se devuelve
+        sin cambios con una advertencia. Requiere el paquete de funciones Borrador de objetos; los detectores Balanced y Best
+        necesitan además el paquete de OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Archivo de imagen que se va a procesar
+                settings:
+                  type: string
+                  description: |
+                    Cadena JSON con opciones:
+                    - `regions` (array, máx. 8, predeterminado []) - Rectángulos `{x, y, width, height}` como fracciones de 0 a 1 de la imagen
+                    - `detect` (boolean, predeterminado false) - Encuentra texto con OCR en lugar de borrar las regiones tal como se dibujaron
+                    - `sensitivity` (integer 0-100, predeterminado 50) - Un valor más alto también borra el texto del que el detector está menos seguro
+                    - `padding` (integer 0-100, predeterminado 20) - Porcentaje de la altura de cada cuadro de texto que se añade por todos los lados
+                    - `detector` (string, predeterminado "fast") - Uno de: fast, balanced, best
+                    - `language` (string, predeterminado "en") - Uno de: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, predeterminado "png") - Uno de: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, opcional) - Calidad de salida para jpeg, webp y avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID de trabajo proporcionado por el cliente para el seguimiento del progreso mediante SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Aceptado para procesamiento asíncrono. Sigue el progreso mediante SSE en /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL de estado del trabajo (mismo valor que statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Entrada no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Se requiere autenticación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Función no instalada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Error de procesamiento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35969,6 +36074,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: 5f4c36ba2324
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: 2c262ca3a6f3
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 4be4ba28145a
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -41217,6 +41330,42 @@ x-i18n:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: 4a167514916e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 48e368efd88e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: 344b0d43b542
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: 7a6df362ade8
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: a9685dca205e
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 72a60498aae5
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: 2a1311c973c9
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 7b0d20b62bc4
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 27ee8190df23
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: 0b143f3763bd
     ptr:/paths/~1api~1v1~1tools~1image~1ai-canvas-expand/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
       sourceHash: 7190b7cc02d1
       provenance: machine

@@ -895,6 +895,11 @@ export const es: TranslationKeys = {
       name: "Recorte inteligente",
       description: "Recorte inteligente por sujeto, rostro o bordes",
     },
+    "remove-text-watermark": {
+      name: "Eliminar marca de agua de texto",
+      description:
+        "Elimina marcas de agua de texto automáticamente, desde regiones fijas o detectando el texto",
+    },
     "product-photo-finish": {
       name: "Acabado de foto de producto",
       description: "Recorta fotos de producto de estudio alrededor del objeto y sube la exposición",
@@ -2623,6 +2628,55 @@ export const es: TranslationKeys = {
       maxDimensionExceeded: "Usa un tamaño de 1 a {max} px.",
       cropAreaExceeded:
         "Este recorte supera el límite de {max} píxeles. Reduce el ancho, el alto o el relleno.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Borra el texto de la marca de agua y rellena el hueco. Marca dónde está la marca de agua, deja que la detección encuentre el texto, o haz ambas cosas.",
+      regions: "Regiones",
+      regionsHint:
+        "Las posiciones son porcentajes de la imagen, así que un ajuste guardado sirve para fotos de cualquier tamaño.",
+      regionLabel: "Región {n}",
+      regionX: "Izquierda",
+      regionY: "Arriba",
+      regionWidth: "Ancho",
+      regionHeight: "Alto",
+      addRegion: "Añadir región",
+      removeRegion: "Quitar región",
+      templateBottomStrip: "Franja inferior",
+      templateTopStrip: "Franja superior",
+      templateCenterBand: "Banda central",
+      templateBottomRight: "Abajo a la derecha",
+      detect: "Detectar texto automáticamente",
+      detectHint:
+        "Encuentra texto con OCR y borra solo eso. Si hay regiones definidas, solo se borra el texto que quede dentro.",
+      sensitivity: "Sensibilidad",
+      sensitivityHint:
+        "Un valor más alto también borra texto del que el detector está menos seguro.",
+      padding: "Relleno",
+      paddingHint:
+        "Espacio adicional alrededor de cada fragmento de texto, como porcentaje de su altura.",
+      detector: "Detector",
+      detectorFast: "Rápido",
+      detectorBalanced: "Equilibrado",
+      detectorBest: "Mejor",
+      detectorHint: "Equilibrado y Mejor necesitan el paquete de OCR de Ajustes > Funciones de IA.",
+      language: "Idioma del texto",
+      languages: {
+        auto: "Automático",
+        en: "Inglés",
+        de: "Alemán",
+        fr: "Francés",
+        es: "Español",
+        zh: "Chino",
+        ja: "Japonés",
+        ko: "Coreano",
+        ar: "Árabe",
+      },
+      outputFormat: "Formato de salida",
+      needsRegionOrDetect: "Añade una región o activa la detección para continuar.",
+      submit: "Eliminar marca de agua",
+      submitBatch: "Eliminar marcas de agua ({count} archivos)",
+      progressLabel: "Eliminando marca de agua",
     },
     "product-photo-finish": {
       margin: "Margen",

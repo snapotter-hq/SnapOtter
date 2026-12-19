@@ -908,6 +908,11 @@ export const tr: TranslationKeys = {
       name: "Akıllı Kırpma",
       description: "Konu, yüz veya kenarlık tabanlı akıllı kırpma",
     },
+    "remove-text-watermark": {
+      name: "Metin Filigranı Kaldırma",
+      description:
+        "Metin filigranlarını sabit bölgelerden veya metni algılayarak otomatik olarak silin",
+    },
     "product-photo-finish": {
       name: "Ürün Fotoğrafı Cilası",
       description: "Stüdyo ürün fotoğraflarını nesnenin etrafından kırpar ve pozlamayı yükseltir",
@@ -2638,6 +2643,54 @@ export const tr: TranslationKeys = {
       maxDimensionExceeded: "1 ile {max} px arasında bir boyut kullanın.",
       cropAreaExceeded:
         "Bu kırpma {max} piksel sınırını aşıyor. Genişliği, yüksekliği veya dolguyu azaltın.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Filigran metnini siler ve boşluğu doldurur. Filigranın bulunduğu yeri işaretleyin, algılamanın metni bulmasına izin verin ya da ikisini birlikte kullanın.",
+      regions: "Bölgeler",
+      regionsHint:
+        "Konumlar görüntünün yüzdesi olarak verilir, bu yüzden kayıtlı bir ön ayar her boyuttaki fotoğrafa uyar.",
+      regionLabel: "Bölge {n}",
+      regionX: "Sol",
+      regionY: "Üst",
+      regionWidth: "Genişlik",
+      regionHeight: "Yükseklik",
+      addRegion: "Bölge ekle",
+      removeRegion: "Bölgeyi kaldır",
+      templateBottomStrip: "Alt şerit",
+      templateTopStrip: "Üst şerit",
+      templateCenterBand: "Orta bant",
+      templateBottomRight: "Sağ alt",
+      detect: "Metni otomatik algıla",
+      detectHint:
+        "Metni OCR ile bulur ve yalnızca onu siler. Bölgeler ayarlıysa yalnızca içlerindeki metin silinir.",
+      sensitivity: "Hassasiyet",
+      sensitivityHint: "Yüksek değer, algılayıcının daha az emin olduğu metinleri de siler.",
+      padding: "Dolgu",
+      paddingHint: "Her metin parçasının çevresindeki ek boşluk, yüksekliğinin yüzdesi olarak.",
+      detector: "Algılayıcı",
+      detectorFast: "Hızlı",
+      detectorBalanced: "Dengeli",
+      detectorBest: "En İyi",
+      detectorHint:
+        "Dengeli ve En İyi için Ayarlar > AI Özellikleri bölümündeki OCR paketi gerekir.",
+      language: "Metin dili",
+      languages: {
+        auto: "Otomatik",
+        en: "İngilizce",
+        de: "Almanca",
+        fr: "Fransızca",
+        es: "İspanyolca",
+        zh: "Çince",
+        ja: "Japonca",
+        ko: "Korece",
+        ar: "Arapça",
+      },
+      outputFormat: "Çıktı Biçimi",
+      needsRegionOrDetect: "Devam etmek için bir bölge ekleyin veya algılamayı açın.",
+      submit: "Filigranı Kaldır",
+      submitBatch: "Filigranları Kaldır ({count} dosya)",
+      progressLabel: "Filigran kaldırılıyor",
     },
     "product-photo-finish": {
       margin: "Kenar boşluğu",

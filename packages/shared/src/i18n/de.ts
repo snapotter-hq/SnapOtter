@@ -910,6 +910,11 @@ export const de: TranslationKeys = {
       name: "Intelligenter Zuschnitt",
       description: "Intelligenter Motiv-, Gesichts- oder Randzuschnitt",
     },
+    "remove-text-watermark": {
+      name: "Textwasserzeichen entfernen",
+      description:
+        "Textwasserzeichen automatisch entfernen, aus festen Bereichen oder durch Texterkennung",
+    },
     "product-photo-finish": {
       name: "Produktfoto-Feinschliff",
       description: "Studio-Produktfotos um das Objekt zuschneiden und die Belichtung anheben",
@@ -2649,6 +2654,56 @@ export const de: TranslationKeys = {
       maxDimensionExceeded: "Verwenden Sie eine Größe von 1 bis {max} px.",
       cropAreaExceeded:
         "Dieser Zuschnitt überschreitet das Limit von {max} Pixeln. Verringern Sie Breite, Höhe oder Abstand.",
+    },
+    "remove-text-watermark": {
+      description:
+        "Entfernt Wasserzeichentext und füllt die Lücke. Markieren Sie, wo das Wasserzeichen sitzt, lassen Sie die Erkennung den Text finden, oder nutzen Sie beides.",
+      regions: "Bereiche",
+      regionsHint:
+        "Positionen sind Prozentwerte des Bildes, daher passt eine gespeicherte Vorgabe auf Fotos jeder Größe.",
+      regionLabel: "Bereich {n}",
+      regionX: "Links",
+      regionY: "Oben",
+      regionWidth: "Breite",
+      regionHeight: "Höhe",
+      addRegion: "Bereich hinzufügen",
+      removeRegion: "Bereich entfernen",
+      templateBottomStrip: "Untere Leiste",
+      templateTopStrip: "Obere Leiste",
+      templateCenterBand: "Mittleres Band",
+      templateBottomRight: "Unten rechts",
+      detect: "Text automatisch erkennen",
+      detectHint:
+        "Findet Text per OCR und entfernt nur diesen. Sind Bereiche gesetzt, wird nur Text darin entfernt.",
+      sensitivity: "Empfindlichkeit",
+      sensitivityHint:
+        "Eine höhere Einstellung entfernt auch Text, bei dem sich der Detektor unsicherer ist.",
+      padding: "Abstand",
+      paddingHint: "Zusätzlicher Platz um jedes Textstück, in Prozent seiner Höhe.",
+      detector: "Detektor",
+      detectorFast: "Schnell",
+      detectorBalanced: "Ausgewogen",
+      detectorBest: "Beste",
+      detectorHint:
+        "Ausgewogen und Beste benötigen das OCR-Paket unter Einstellungen > KI-Funktionen.",
+      language: "Textsprache",
+      languages: {
+        auto: "Automatisch",
+        en: "Englisch",
+        de: "Deutsch",
+        fr: "Französisch",
+        es: "Spanisch",
+        zh: "Chinesisch",
+        ja: "Japanisch",
+        ko: "Koreanisch",
+        ar: "Arabisch",
+      },
+      outputFormat: "Ausgabeformat",
+      needsRegionOrDetect:
+        "Fügen Sie einen Bereich hinzu oder aktivieren Sie die Erkennung, um fortzufahren.",
+      submit: "Wasserzeichen entfernen",
+      submitBatch: "Wasserzeichen entfernen ({count} Dateien)",
+      progressLabel: "Wasserzeichen wird entfernt",
     },
     "product-photo-finish": {
       margin: "Rand",

@@ -350,6 +350,11 @@ const EraseObjectSettings = lazy(() =>
     default: m.EraseObjectSettings,
   })),
 );
+const RemoveTextWatermarkSettings = lazy(() =>
+  import("@/components/tools/remove-text-watermark-settings").then((m) => ({
+    default: m.RemoveTextWatermarkSettings,
+  })),
+);
 const SmartCropSettings = lazy(() =>
   import("@/components/tools/smart-crop-settings").then((m) => ({
     default: m.SmartCropSettings,
@@ -1208,6 +1213,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["blur-faces", { Settings: BlurFacesSettings }],
   ["enhance-faces", { Settings: EnhanceFacesSettings }],
   ["erase-object", { Settings: EraseObjectSettingsWrapper as never }],
+  ["remove-text-watermark", { Settings: RemoveTextWatermarkSettings }],
   ["smart-crop", { Settings: SmartCropSettings }],
   ["product-photo-finish", { Settings: ProductPhotoFinishSettings }],
   ["image-enhancement", { livePreview: true, Settings: ImageEnhancementSettings as never }],

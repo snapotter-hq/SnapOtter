@@ -5680,6 +5680,111 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /api/v1/tools/image/remove-text-watermark:
+    post:
+      operationId: removeTextWatermark
+      tags:
+        - Image
+      summary: Xóa hình mờ văn bản
+      description: |
+        Xóa hình mờ văn bản. Cho các vùng cố định (theo tỷ lệ của ảnh, nên một preset dùng được cho
+        mọi kích thước ảnh), bật phát hiện để tìm văn bản bằng OCR, hoặc cả hai: khi đó việc phát hiện chỉ diễn ra
+        trong các vùng. Mặt nạ được inpaint bằng LaMa. Khi phát hiện không tìm thấy gì, ảnh được trả về
+        nguyên vẹn kèm cảnh báo. Yêu cầu đã cài gói tính năng Xóa đối tượng; các bộ phát hiện Balanced và Best
+        còn cần gói OCR.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Tệp ảnh cần xử lý
+                settings:
+                  type: string
+                  description: |
+                    Chuỗi JSON với các tùy chọn:
+                    - `regions` (array, tối đa 8, mặc định []) - Các hình chữ nhật `{x, y, width, height}` theo tỷ lệ 0-1 của ảnh
+                    - `detect` (boolean, mặc định false) - Tìm văn bản bằng OCR thay vì xóa các vùng đúng như đã vẽ
+                    - `sensitivity` (integer 0-100, mặc định 50) - Giá trị cao hơn cũng xóa cả văn bản mà bộ phát hiện kém chắc chắn hơn
+                    - `padding` (integer 0-100, mặc định 20) - Phần trăm chiều cao của mỗi khung văn bản được thêm vào mọi cạnh
+                    - `detector` (string, mặc định "fast") - Một trong: fast, balanced, best
+                    - `language` (string, mặc định "en") - Một trong: auto, en, de, fr, es, zh, ja, ko, ar
+                    - `outputFormat` (string, mặc định "png") - Một trong: png, jpeg, webp, avif
+                    - `quality` (integer 1-100, tùy chọn) - Chất lượng đầu ra cho jpeg, webp và avif
+                clientJobId:
+                  type: string
+                  pattern: ^(?!\d+$)(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$
+                  maxLength: 128
+                  description: ID tác vụ do client cung cấp để theo dõi tiến độ qua SSE
+            example:
+              file: photo.png
+              settings: '{}'
+              clientJobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+      responses:
+        '202':
+          description: Đã nhận để xử lý bất đồng bộ. Theo dõi tiến trình qua SSE tại /api/v1/jobs/{jobId}/progress.
+          headers:
+            Location:
+              description: URL trạng thái của tác vụ (cùng giá trị với statusUrl).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  statusUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e
+                  progressUrl:
+                    type: string
+                    example: /api/v1/jobs/3f9c2a1e/progress
+                  jobId:
+                    type: string
+                  async:
+                    type: boolean
+                    example: true
+              example:
+                statusUrl: /api/v1/jobs/3f9c2a1e
+                progressUrl: /api/v1/jobs/3f9c2a1e/progress
+                jobId: 3f2c8a1e-6b7d-4c9a-9e1f-2a5b8c7d6e4f
+                async: true
+        '400':
+          description: Đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Yêu cầu xác thực
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnauthorizedError'
+        '409':
+          description: Tính năng chưa được cài đặt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureNotInstalledError'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          description: Xử lý thất bại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/v1/tools/image/ai-canvas-expand:
     post:
       operationId: aiCanvasExpand
@@ -35960,6 +36065,14 @@ x-i18n:
       sourceHash: 9d6614ed28c6
       provenance: machine
       outputHash: fdfe90f81a28
+    paths./api/v1/tools/image/remove-text-watermark.post.summary:
+      sourceHash: 69d96202e8ae
+      provenance: machine
+      outputHash: ca398a0d7eef
+    paths./api/v1/tools/image/remove-text-watermark.post.description:
+      sourceHash: b5460edf0c8c
+      provenance: machine
+      outputHash: 5a731bcd2ce6
     paths./api/v1/tools/image/ai-canvas-expand.post.summary:
       sourceHash: 990aeca723ff
       provenance: machine
@@ -41205,6 +41318,42 @@ x-i18n:
       provenance: machine
       outputHash: a13f41d8f06f
     ptr:/paths/~1api~1v1~1tools~1image~1erase-object/post/responses/422/description:
+      sourceHash: 88ca7e4a48e4
+      provenance: machine
+      outputHash: b37c5ac0ab61
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/file/description:
+      sourceHash: 98a38389e6c1
+      provenance: machine
+      outputHash: 739e46e1c697
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/settings/description:
+      sourceHash: 171f2f47f171
+      provenance: machine
+      outputHash: c62b8e2b8ed7
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/requestBody/content/multipart~1form-data/schema/properties/clientJobId/description:
+      sourceHash: 9e6b02fdac57
+      provenance: machine
+      outputHash: a3e04710f689
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/description:
+      sourceHash: 2480a3a6861c
+      provenance: machine
+      outputHash: f096aeebe224
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/202/headers/Location/description:
+      sourceHash: e4b6285b4516
+      provenance: machine
+      outputHash: 1e847242b7c4
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/400/description:
+      sourceHash: c9bbbe834722
+      provenance: machine
+      outputHash: a091fcb7735c
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/401/description:
+      sourceHash: 0fcfb12dfad0
+      provenance: machine
+      outputHash: 1f29415afcea
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/409/description:
+      sourceHash: 204c6ed175a5
+      provenance: machine
+      outputHash: 60440a801ad7
+    ptr:/paths/~1api~1v1~1tools~1image~1remove-text-watermark/post/responses/422/description:
       sourceHash: 88ca7e4a48e4
       provenance: machine
       outputHash: b37c5ac0ab61
