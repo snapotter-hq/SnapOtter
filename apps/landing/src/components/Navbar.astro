@@ -2,15 +2,12 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
 import { enOnlyHref, localizeHref } from "@/lib/i18n-page";
-import { formatCompact, getStarCount } from "@/lib/stats";
+import MilestoneBanner from "./MilestoneBanner.astro";
 
 interface Props {
   locale?: string;
 }
 const { locale = "en" } = Astro.props;
-
-// Fetched at build time; refreshed by the scheduled landing rebuild.
-const starCount = formatCompact(await getStarCount());
 
 type NavItem = { label: string; href: string; external?: boolean; desc?: string };
 const productLinks: NavItem[] = [
@@ -30,12 +27,22 @@ const productLinks: NavItem[] = [
     desc: t(locale, "nav.product.alternatives.desc"),
   },
 ];
-const links: NavItem[] = [
-  { label: t(locale, "nav.enterprise"), href: localizeHref(locale, "/#enterprise") },
-  { label: t(locale, "nav.pricing"), href: localizeHref(locale, "/#pricing") },
+const pricingLink: NavItem = {
+  label: t(locale, "nav.pricing"),
+  href: localizeHref(locale, "/#pricing"),
+};
+const resourceLinks: NavItem[] = [
   { label: t(locale, "nav.docs"), href: "https://docs.snapotter.com", external: true },
+  { label: t(locale, "nav.enterprise"), href: localizeHref(locale, "/#enterprise") },
   { label: t(locale, "nav.talkToHuman"), href: localizeHref(locale, "/contact") },
 ];
+// Two grouped menus around one plain link, like the Plausible and Firefox navs:
+// few top-level choices, the rest one click deeper.
+const menus = [
+  { id: "product", label: t(locale, "nav.product"), items: productLinks, wide: true },
+  { id: "resources", label: t(locale, "nav.resources"), items: resourceLinks, wide: false },
+];
+const downloadHref = localizeHref(locale, "/#download");
 ---
 
 <nav class="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-gradient-to-r after:from-transparent after:via-primary/20 after:to-transparent">
@@ -49,48 +56,49 @@ const links: NavItem[] = [
 
     <!-- Desktop nav links. The gap tightens from 1024 to 1279px, where the
          longer localized labels leave least room (#4521). -->
-    <div class="hidden items-center gap-4 lg:flex xl:gap-6" data-nav-links>
-      <!-- Product dropdown: hover opens it, and a click toggles data-open (see the
-           script below). It used to open on :focus-within instead, but Safari
-           doesn't focus a button on mouse click, so clicks did nothing there (#5080).
-           Escape, or a click that closes it, sets data-dismissed to hide a hovered
+    <div class="hidden items-center gap-5 lg:flex xl:gap-8" data-nav-links>
+      <!-- Dropdowns: hover opens one, and a click toggles data-open (see the script
+           below). They used to open on :focus-within instead, but Safari doesn't
+           focus a button on mouse click, so clicks did nothing there (#5080).
+           Escape, or a click that closes one, sets data-dismissed to hide a hovered
            panel until the pointer leaves or a click reopens it (WCAG 1.4.13, #5197).
            The panel is a list of links, so the button is a disclosure with no
            aria-haspopup (#5183). -->
-      <div class="group relative" data-product-menu>
-        <button
-          type="button"
-          class="flex items-center gap-1 whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground group-data-[open]:text-foreground"
-          aria-expanded="false"
-          aria-controls="product-menu"
-        >
-          {t(locale, "nav.product")}
-          <svg class="h-4 w-4 transition-transform group-hover:group-not-data-[dismissed]:rotate-180 group-data-[open]:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-        <!-- pt clears the button-to-navbar-bottom gap so the panel opens below the
-             navbar's bottom border line instead of overlapping up through it. -->
-        <div id="product-menu" class="absolute left-0 top-full hidden pt-8 group-hover:group-not-data-[dismissed]:block group-data-[open]:block">
-          <div class="w-64 rounded-xl border border-border bg-surface p-2 shadow-lg">
-            {productLinks.map((item) => (
-              <a
-                href={item.href}
-                class="block rounded-lg px-3 py-2 transition-colors hover:bg-background-alt"
-              >
-                <span class="block text-sm font-semibold text-foreground">{item.label}</span>
-                <span class="mt-0.5 block text-xs text-muted">{item.desc}</span>
-              </a>
-            ))}
+      {menus.map((menu, i) => (
+        <Fragment>
+          {i === 1 && (
+            <a href={pricingLink.href} class="whitespace-nowrap text-[0.9375rem] font-medium text-muted transition-colors hover:text-foreground">
+              {pricingLink.label}
+            </a>
+          )}
+          <div class="group relative" data-nav-menu data-product-menu={menu.id === "product" ? "" : undefined}>
+            <button
+              type="button"
+              class="flex items-center gap-1 whitespace-nowrap text-[0.9375rem] font-medium text-muted transition-colors hover:text-foreground group-data-[open]:text-foreground"
+              aria-expanded="false"
+              aria-controls={`${menu.id}-menu`}
+            >
+              {menu.label}
+              <svg class="h-4 w-4 transition-transform group-hover:group-not-data-[dismissed]:rotate-180 group-data-[open]:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <!-- pt clears the button-to-navbar-bottom gap so the panel opens below the
+                 navbar's bottom border line instead of overlapping up through it. -->
+            <div id={`${menu.id}-menu`} class="absolute left-0 top-full hidden pt-8 group-hover:group-not-data-[dismissed]:block group-data-[open]:block">
+              <div class:list={["rounded-xl border border-border bg-surface p-2 shadow-lg", menu.wide ? "w-64" : "w-56"]}>
+                {menu.items.map((item) => (
+                  <a
+                    href={item.href}
+                    class="block rounded-lg px-3 py-2 transition-colors hover:bg-background-alt"
+                    {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <span class="block text-sm font-semibold text-foreground">{item.label}</span>
+                    {item.desc && <span class="mt-0.5 block text-xs text-muted">{item.desc}</span>}
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-      {links.map((item) => (
-        <a
-          href={item.href}
-          class="whitespace-nowrap text-sm font-medium text-muted transition-colors hover:text-foreground"
-          {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        >
-          {item.label}
-        </a>
+        </Fragment>
       ))}
     </div>
 
@@ -100,37 +108,22 @@ const links: NavItem[] = [
          mobile menu. -->
     <div class="hidden shrink-0 items-center gap-2 md:flex xl:gap-3" data-nav-ctas>
       <a
-        href="https://github.com/snapotter-hq/snapotter"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group flex items-center overflow-hidden rounded-lg border border-border text-sm font-medium transition-colors hover:bg-background-alt"
-        data-star-button
-      >
-        <span class="flex items-center gap-1.5 px-3 py-1.5 group-data-[compact]:px-2" aria-hidden="true">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-          <span class="whitespace-nowrap group-data-[compact]:hidden">{t(locale, "nav.star")}</span>
-        </span>
-        <span class="flex items-center gap-1 self-stretch border-s border-border px-2.5 group-data-[compact]:px-2" aria-hidden="true">
-          <svg class="h-3.5 w-3.5 text-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          <span class="text-xs">{starCount}</span>
-        </span>
-        <span class="sr-only">{`${t(locale, "home.openSource.star")} (${starCount})`}</span>
-      </a>
-      <a
         href={localizeHref(locale, "/contact")}
         class="hidden whitespace-nowrap rounded-lg border border-border px-4 py-1.5 text-sm font-medium transition-colors hover:bg-background-alt md:block lg:hidden 2xl:block"
       >
         {t(locale, "nav.bookDemo")}
       </a>
+      <!-- Release note sits beside Download. Hidden below xl, where the row has no room. -->
+      <div class="hidden xl:block">
+        <MilestoneBanner locale={locale} />
+      </div>
       <a
-        href="https://docs.snapotter.com/guide/getting-started.html"
-        data-cta="install"
+        href={downloadHref}
+        data-cta="download"
         data-cta-location="nav"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-primary whitespace-nowrap rounded-lg px-4 py-1.5 text-sm font-semibold"
+        class="btn-primary whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-semibold"
       >
-        {t(locale, "nav.install")}
+        {t(locale, "nav.download")}
       </a>
     </div>
 
@@ -152,7 +145,7 @@ const links: NavItem[] = [
 
   <!-- Mobile menu panel -->
   <div id="mobile-menu" class="hidden border-t border-border bg-surface px-6 py-4 lg:hidden">
-    {[...productLinks, ...links].map((item) => (
+    {[...productLinks, pricingLink, ...resourceLinks].map((item) => (
       <a
         href={item.href}
         class="block py-2.5 text-sm font-medium text-muted transition-colors hover:text-foreground"
@@ -163,32 +156,18 @@ const links: NavItem[] = [
     ))}
     <div class="mt-3 flex flex-col gap-2">
       <a
-        href="https://github.com/snapotter-hq/snapotter"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium"
-      >
-        {t(locale, "home.openSource.star")}
-        <span class="flex items-center gap-1 text-xs text-muted">
-          <svg class="h-3.5 w-3.5 text-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-          {starCount}
-        </span>
-      </a>
-      <a
         href={localizeHref(locale, "/contact")}
         class="block rounded-lg border border-border px-4 py-2 text-center text-sm font-medium"
       >
         {t(locale, "nav.bookDemo")}
       </a>
       <a
-        href="https://docs.snapotter.com/guide/getting-started.html"
-        data-cta="install"
+        href={downloadHref}
+        data-cta="download"
         data-cta-location="nav-mobile"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-primary block rounded-lg px-4 py-2 text-center text-sm font-semibold"
+        class="btn-primary block rounded-full px-4 py-2 text-center text-sm font-semibold"
       >
-        {t(locale, "nav.install")}
+        {t(locale, "nav.download")}
       </a>
     </div>
   </div>
@@ -207,53 +186,40 @@ const links: NavItem[] = [
     });
   }
 
-  const productMenu = document.querySelector<HTMLElement>("[data-product-menu]");
-  const productButton = productMenu?.querySelector("button");
-  if (productMenu && productButton) {
+  for (const menuEl of document.querySelectorAll<HTMLElement>("[data-nav-menu]")) {
+    const trigger = menuEl.querySelector("button");
+    if (!trigger) continue;
     const setOpen = (open: boolean) => {
-      productButton.setAttribute("aria-expanded", String(open));
-      productMenu.toggleAttribute("data-open", open);
-      if (open) productMenu.removeAttribute("data-dismissed");
+      trigger.setAttribute("aria-expanded", String(open));
+      menuEl.toggleAttribute("data-open", open);
+      if (open) menuEl.removeAttribute("data-dismissed");
     };
-    productButton.addEventListener("click", () => {
-      const open = productButton.getAttribute("aria-expanded") !== "true";
+    trigger.addEventListener("click", () => {
+      const open = trigger.getAttribute("aria-expanded") !== "true";
       setOpen(open);
       // The pointer is still over the button, so hover alone would keep the
       // panel showing under aria-expanded="false" (#5197).
-      if (!open && productMenu.matches(":hover")) productMenu.setAttribute("data-dismissed", "");
+      if (!open && menuEl.matches(":hover")) menuEl.setAttribute("data-dismissed", "");
     });
     document.addEventListener("click", (event) => {
-      if (!productMenu.contains(event.target as Node)) setOpen(false);
+      if (!menuEl.contains(event.target as Node)) setOpen(false);
     });
     // A null relatedTarget is a click on something unfocusable, like the panel's
     // padding; the document click handler above already covers clicks outside.
-    productMenu.addEventListener("focusout", (event) => {
+    menuEl.addEventListener("focusout", (event) => {
       const next = event.relatedTarget as Node | null;
-      if (next && !productMenu.contains(next)) setOpen(false);
+      if (next && !menuEl.contains(next)) setOpen(false);
     });
-    productMenu.addEventListener("mouseleave", () => {
-      productMenu.removeAttribute("data-dismissed");
+    menuEl.addEventListener("mouseleave", () => {
+      menuEl.removeAttribute("data-dismissed");
     });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape") return;
-      const hovered = productMenu.matches(":hover");
-      if (!hovered && productButton.getAttribute("aria-expanded") !== "true") return;
+      const hovered = menuEl.matches(":hover");
+      if (!hovered && trigger.getAttribute("aria-expanded") !== "true") return;
       setOpen(false);
-      if (hovered) productMenu.setAttribute("data-dismissed", "");
-      if (productMenu.contains(document.activeElement)) productButton.focus();
+      if (hovered) menuEl.setAttribute("data-dismissed", "");
+      if (menuEl.contains(document.activeElement)) trigger.focus();
     });
-  }
-
-  // Some locales leave no room for the Star label beside the nav links, so drop
-  // it (keeping the octocat and count) whenever the row would overflow.
-  const row = document.querySelector<HTMLElement>("[data-nav-row]");
-  const star = document.querySelector<HTMLElement>("[data-star-button]");
-  if (row && star) {
-    const fit = () => {
-      delete star.dataset.compact;
-      if (row.scrollWidth > row.clientWidth) star.dataset.compact = "";
-    };
-    fit();
-    window.addEventListener("resize", fit);
   }
 </script>

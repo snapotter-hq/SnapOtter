@@ -1,0 +1,76 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { t } from "@/i18n";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  locale?: string;
+}
+const { locale = "en" } = Astro.props;
+
+// The four strongest reasons get tall cards; the rest sit in a plain checklist
+// beneath them so nothing is said twice.
+const headline = [
+  {
+    id: "private",
+    icon: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  },
+  {
+    id: "free",
+    icon: '<path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/>',
+  },
+  {
+    id: "ai",
+    icon: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',
+  },
+  {
+    id: "open",
+    icon: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  },
+].map((c) => ({
+  ...c,
+  eyebrow: t(locale, `home.why.${c.id}.eyebrow`),
+  title: t(locale, `home.why.${c.id}.title`),
+  desc: t(locale, `home.why.${c.id}.desc`),
+}));
+
+const more = ["tools", "batch", "editor", "api"].map((id) => ({
+  id,
+  title: t(locale, `home.why.${id}.title`),
+  desc: t(locale, `home.why.${id}.desc`),
+}));
+---
+
+<section class="px-6 py-16 md:py-24" id="why">
+  <div class="mx-auto max-w-6xl">
+    <SectionHeading title={t(locale, "home.why.title")} subtitle={t(locale, "home.why.subtitle")} />
+
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {headline.map((c) => (
+        <li class="reveal flex flex-col items-center rounded-3xl bg-gradient-to-b from-primary-subtle to-surface px-7 pt-9 pb-8 text-center ring-1 ring-border">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary-ink">{c.eyebrow}</p>
+          <h3 class="mt-3 min-h-[3.75rem] font-display text-2xl leading-tight font-bold text-foreground">{c.title}</h3>
+          <div class="flex items-center justify-center py-8">
+            <span class="flex h-20 w-20 items-center justify-center rounded-3xl bg-surface text-primary-ink shadow-sm ring-1 ring-border">
+              <svg class="h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={c.icon}></svg>
+            </span>
+          </div>
+          <p class="text-base leading-relaxed text-muted">{c.desc}</p>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="mt-16 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+      {more.map((r) => (
+        <li class="reveal flex gap-3">
+          <svg class="mt-1 h-5 w-5 shrink-0 text-primary-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <div>
+            <h3 class="text-lg font-medium leading-snug text-foreground">{r.title}</h3>
+            <p class="mt-2 text-base leading-relaxed text-muted">{r.desc}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

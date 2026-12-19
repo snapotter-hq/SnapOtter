@@ -147,7 +147,7 @@ code, pre, kbd {
   border-radius: 50%;
   filter: blur(80px);
   background: radial-gradient(ellipse, rgba(224, 120, 50, 0.14) 0%, transparent 70%);
-  animation: mesh-drift 18s ease-in-out infinite;
+  animation: mesh-drift 45s ease-in-out infinite;
 }
 .hero-mesh::after {
   content: "";
@@ -159,7 +159,7 @@ code, pre, kbd {
   border-radius: 50%;
   filter: blur(90px);
   background: radial-gradient(ellipse, rgba(192, 101, 32, 0.10) 0%, transparent 70%);
-  animation: mesh-drift-alt 22s ease-in-out infinite;
+  animation: mesh-drift-alt 55s ease-in-out infinite;
 }
 .hero-mesh-extra {
   position: absolute;
@@ -172,7 +172,7 @@ code, pre, kbd {
   filter: blur(100px);
   background: radial-gradient(circle, rgba(224, 120, 50, 0.06) 0%, transparent 70%);
   pointer-events: none;
-  animation: mesh-drift 25s ease-in-out infinite reverse;
+  animation: mesh-drift 65s ease-in-out infinite reverse;
 }
 
 /* ─── HERO SHADERGRADIENT WARM-WASH LOOP ─── */
@@ -184,7 +184,10 @@ code, pre, kbd {
   overflow: hidden;
   pointer-events: none;
   opacity: 1;
-  transform: scale(1.05); /* push blurred edges off-screen for a full-bleed band */
+  /* Scale pushes blurred edges off-screen for a full-bleed band; the translate is a
+     slight pointer parallax set by the hero script (0 until the pointer moves). */
+  transform: translate3d(var(--hero-px, 0px), var(--hero-py, 0px), 0) scale(1.08);
+  will-change: transform;
   filter: blur(6px) saturate(1.06);
   /* Deep-warm fallback keeps white hero text legible if the asset ever fails to load. */
   background-color: #7e3d24;
@@ -202,6 +205,26 @@ code, pre, kbd {
   height: 100%;
   object-fit: cover;
 }
+/* Soft warm light that trails the pointer. Position is set by the hero script. */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(circle, rgba(255, 226, 190, 0.95) 0%, rgba(255, 200, 150, 0.4) 35%, transparent 68%);
+  will-change: transform;
+}
+.hero-glow[data-active] {
+  opacity: 0.85;
+}
+
 /* On small screens, drop the video and keep the still poster to save battery/data. */
 @media (max-width: 767px) {
   .hero-gradient video {
@@ -217,6 +240,9 @@ code, pre, kbd {
   .hero-mesh::after,
   .hero-mesh-extra {
     animation: none;
+  }
+  .hero-glow {
+    display: none;
   }
 }
 

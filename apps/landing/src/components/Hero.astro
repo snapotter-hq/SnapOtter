@@ -2,27 +2,43 @@
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
-import CategoryCards from "./CategoryCards.astro";
-import HeroQuickstart from "./HeroQuickstart.astro";
+import { DOWNLOAD_URL } from "@/lib/download";
+import { downloadsPerSecond } from "@/lib/downloads-rate";
+import { getImagePulls } from "@/lib/stats";
+import HeroAppWindow from "./HeroAppWindow.astro";
 import HeroSearch from "./HeroSearch.astro";
-import HeroTestimonialStrip from "./HeroTestimonialStrip.astro";
-import MilestoneBanner from "./MilestoneBanner.astro";
-import TrustSignals from "./TrustSignals.astro";
 
 interface Props {
   locale?: string;
 }
 const { locale = "en" } = Astro.props;
 
-const trustBadges = [
-  t(locale, "home.hero.badge.selfHosted"),
-  t(locale, "home.hero.badge.openSource"),
-  t(locale, "home.hero.badge.noUploads"),
-  t(locale, "home.hero.badge.free"),
-];
+// Resolved here and handed to the script, so the label swap needs no
+// translation table on the client.
+// The headline is "qualities, then what it replaces": a newline in the string marks
+// where the second part (set in a warm tint) begins. A locale without one stays plain.
+const [titleLead = "", ...titleRest] = t(locale, "home.hero.title").split("\n");
+const titleAccent = titleRest.join(" ");
+
+// The real total (Docker Hub plus GHCR) as of this build, and the average rate it has
+// been growing at. The script starts from the real total and adds rate x time since the
+// build, so the figure keeps moving between daily rebuilds without ever running ahead of
+// the measured pace.
+const { total: downloadsTarget } = await getImagePulls();
+const builtAt = Date.now();
+const downloadsRate = downloadsPerSecond(downloadsTarget, builtAt);
+const downloadedParts = t(locale, "home.hero.downloadsSoFar", { count: "{count}" }).split(
+  "{count}",
+);
+
+const downloadLabels = {
+  macos: t(locale, "home.hero.downloadFor.macos"),
+  windows: t(locale, "home.hero.downloadFor.windows"),
+  linux: t(locale, "home.hero.downloadFor.linux"),
+};
 ---
 
-<section class="relative overflow-hidden px-6 pt-24 pb-12 md:pt-24 md:pb-16">
+<section id="hero" class="relative overflow-hidden px-6 pt-32 pb-20 md:pt-36 md:pb-24">
   <!-- Gradient mesh background (CSS fallback beneath the shadergradient loop) -->
   <div class="hero-mesh" aria-hidden="true"></div>
   <div class="hero-mesh-extra" aria-hidden="true"></div>
@@ -37,22 +53,17 @@ const trustBadges = [
     </video>
   </div>
 
-  <div class="relative mx-auto max-w-4xl text-center">
-    <MilestoneBanner locale={locale} />
+  <div class="hero-glow" aria-hidden="true"></div>
 
-    <!-- Trust badges -->
-    <div class="animate-fade-up flex flex-wrap items-center justify-center gap-2">
-      {trustBadges.map((badge) => (
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-          <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          {badge}
-        </span>
-      ))}
-    </div>
+  <div class="relative mx-auto max-w-5xl text-center">
+    <!-- Eyebrow: one short label that says what the product is before the headline does. -->
+    <p class="animate-fade-up mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-white sm:text-sm" style="text-shadow: 0 1px 12px rgba(90, 20, 0, 0.3);">
+      {t(locale, "home.hero.eyebrow")}
+    </p>
 
     <!-- Headline: names the buying trigger (the network boundary), not "the cloud" -->
-    <h1 class="animate-fade-up mt-8 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl" style="animation-delay: 0.1s; text-shadow: 0 2px 30px rgba(90, 20, 0, 0.28);">
-      {t(locale, "home.hero.title")}
+    <h1 class="animate-fade-up font-display text-balance text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl" style="animation-delay: 0.1s; text-shadow: 0 2px 30px rgba(90, 20, 0, 0.28);">
+      <span class="sm:whitespace-nowrap">{titleLead}</span>{titleAccent && <Fragment>{" "}<span class="text-[#FFE3C4] sm:block sm:whitespace-nowrap">{titleAccent}</span></Fragment>}
     </h1>
 
     <!-- Subtitle: capability breadth plus the infrastructure surfaces -->
@@ -60,19 +71,171 @@ const trustBadges = [
       {t(locale, "home.hero.subtitle")}
     </p>
 
+    <!-- Two plain choices: get the app, or try it first. The download label names the
+         visitor's OS; the static markup is the generic fallback, so it still works
+         with JavaScript off. -->
+    <div class="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style="animation-delay: 0.18s;">
+      <a
+        href={DOWNLOAD_URL}
+        id="hero-download"
+        data-cta="download"
+        data-cta-location="hero"
+        data-labels={JSON.stringify(downloadLabels)}
+        class="btn-primary inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-lg font-semibold"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span data-hero-download-label>{t(locale, "home.hero.download")}</span>
+      </a>
+      <a
+        href="https://demo.snapotter.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cta="live-demo"
+        data-cta-location="hero"
+        class="inline-flex items-center rounded-full bg-white px-8 py-4 text-lg font-semibold text-primary-ink shadow-sm transition-shadow hover:shadow-md"
+      >
+        {t(locale, "home.hero.tryBrowser")}
+      </a>
+    </div>
+
+    <!-- Total downloads, counted up once on load. The static markup already holds the
+         final number, so it is correct without JavaScript. -->
+    {downloadsTarget > 0 && (
+      <p class="animate-fade-up mt-5 text-[0.8125rem] text-white" title={t(locale, "home.hero.downloadsNote")} style="animation-delay: 0.22s; text-shadow: 0 1px 12px rgba(90, 20, 0, 0.3);">
+        {downloadedParts[0]}<span
+          class="font-medium tabular-nums"
+          data-downloads-count
+          data-total={downloadsTarget}
+          data-rate={downloadsRate.toFixed(5)}
+          data-built={builtAt}
+          data-locale={locale}
+        >{downloadsTarget.toLocaleString(locale)}</span>{downloadedParts[1]}
+      </p>
+    )}
+
     <!-- Hero tool search -->
     <HeroSearch locale={locale} />
-
-    <!-- Category cards -->
-    <CategoryCards locale={locale} />
-
-    <!-- Self-host one-command quickstart + live demo -->
-    <HeroQuickstart locale={locale} />
-
-    <!-- Stats strip -->
-    <TrustSignals locale={locale} />
-
-    <!-- Social-proof strip: a one-row teaser for the full Testimonials section -->
-    <HeroTestimonialStrip locale={locale} />
   </div>
+
+  <HeroAppWindow locale={locale} />
 </section>
+
+<script>
+  import { type DesktopOs, detectOs, type UaData } from "../lib/download";
+
+  const link = document.getElementById("hero-download");
+  const label = link?.querySelector<HTMLElement>("[data-hero-download-label]");
+  const labels = JSON.parse(link?.dataset.labels ?? "{}") as Record<DesktopOs, string>;
+
+  const nav = navigator as Navigator & { userAgentData?: UaData };
+  const os = detectOs(nav.userAgent, nav.userAgentData, nav.maxTouchPoints);
+  if (os && label && labels[os]) {
+    label.textContent = labels[os];
+    link?.setAttribute("data-cta-detail", os);
+  }
+</script>
+
+<script>
+  // Slow the loop for a calmer feel, and let the background lean toward the pointer.
+  // Skipped for reduced motion and touch devices; the CSS animations stay as the fallback.
+  const hero = document.getElementById("hero");
+  const video = hero?.querySelector<HTMLVideoElement>(".hero-gradient video");
+  const glow = hero?.querySelector<HTMLElement>(".hero-glow");
+  const gradient = hero?.querySelector<HTMLElement>(".hero-gradient");
+  const calm = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (video && calm) video.playbackRate = 0.4;
+
+  const canFollow = calm && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (hero && glow && gradient && canFollow) {
+    const PARALLAX = 22;
+    const EASE = 0.06;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    let visible = true;
+
+    const tick = () => {
+      x += (tx - x) * EASE;
+      y += (ty - y) * EASE;
+      glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      const w = hero.clientWidth || 1;
+      const h = hero.clientHeight || 1;
+      gradient.style.setProperty("--hero-px", `${((0.5 - x / w) * PARALLAX).toFixed(2)}px`);
+      gradient.style.setProperty("--hero-py", `${((0.5 - y / h) * PARALLAX).toFixed(2)}px`);
+      const settled = Math.abs(tx - x) < 0.2 && Math.abs(ty - y) < 0.2;
+      frame = visible && !settled ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (!frame && visible) frame = requestAnimationFrame(tick);
+    };
+
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect();
+      if (!glow.hasAttribute("data-active")) {
+        x = tx = e.clientX - r.left;
+        y = ty = e.clientY - r.top;
+        glow.setAttribute("data-active", "");
+      }
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+      wake();
+    });
+    hero.addEventListener("pointerleave", () => glow.removeAttribute("data-active"));
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      wake();
+    }).observe(hero);
+  }
+</script>
+
+<script>
+  // The downloads figure: the real total from the last build, plus the measured average
+  // rate times the time since that build. It counts up from 0 once when it scrolls into
+  // view, then keeps ticking. The age is capped so a stalled rebuild can't let the
+  // estimate drift far from the last real reading.
+  const counter = document.querySelector<HTMLElement>("[data-downloads-count]");
+  if (counter) {
+    const total = Number(counter.dataset.total);
+    const rate = Number(counter.dataset.rate);
+    const built = Number(counter.dataset.built);
+    const locale = counter.dataset.locale || "en";
+    const MAX_AGE_MS = 3 * 86_400_000;
+    const estimate = () =>
+      total + Math.floor((rate * Math.min(Math.max(Date.now() - built, 0), MAX_AGE_MS)) / 1000);
+    const show = (n: number) => {
+      counter.textContent = n.toLocaleString(locale);
+    };
+
+    const tick = () => {
+      show(estimate());
+      setInterval(() => show(estimate()), 1000);
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No motion: show the current estimate once.
+      show(estimate());
+    } else {
+      const DURATION = 1800;
+      const run = () => {
+        const start = performance.now();
+        const step = (now: number) => {
+          const progress = Math.min((now - start) / DURATION, 1);
+          const eased = 1 - (1 - progress) ** 4;
+          show(Math.round(estimate() * eased));
+          if (progress < 1) requestAnimationFrame(step);
+          else tick();
+        };
+        requestAnimationFrame(step);
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        run();
+      });
+      observer.observe(counter);
+    }
+  }
+</script>

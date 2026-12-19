@@ -93,10 +93,11 @@ describe("trackCtaClick", () => {
  */
 describe("landing CTA markup", () => {
   const cases: Array<[file: string, cta: string, location: string]> = [
-    ["apps/landing/src/components/HeroQuickstart.astro", "docker-copy", "hero"],
-    ["apps/landing/src/components/HeroQuickstart.astro", "live-demo", "hero"],
-    ["apps/landing/src/components/Navbar.astro", "install", "nav"],
-    ["apps/landing/src/components/Navbar.astro", "install", "nav-mobile"],
+    ["apps/landing/src/components/Hero.astro", "download", "hero"],
+    ["apps/landing/src/components/Hero.astro", "live-demo", "hero"],
+    ["apps/landing/src/components/DownloadPlatforms.astro", "download", "platforms"],
+    ["apps/landing/src/components/Navbar.astro", "download", "nav"],
+    ["apps/landing/src/components/Navbar.astro", "download", "nav-mobile"],
     ["apps/landing/src/components/StickyMobileCta.astro", "install", "sticky-mobile"],
     ["apps/landing/src/components/StickyMobileCta.astro", "live-demo", "sticky-mobile"],
     ["apps/landing/src/components/Pricing.astro", "install", "pricing"],

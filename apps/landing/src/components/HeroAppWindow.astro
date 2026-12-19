@@ -1,0 +1,83 @@
+---
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { t } from "@/i18n";
+
+interface Props {
+  locale?: string;
+}
+const { locale = "en" } = Astro.props;
+---
+
+<!-- The real app in a window frame, cropped at the bottom and faded into the page so
+     it reads as "there's more below". The frame's chrome follows the visitor's OS
+     (macOS by default; the script below switches it), so it looks like their app.
+     Decorative: no controls. -->
+<div class="hero-window animate-fade-up relative mx-auto mt-14 max-w-5xl" data-os="macos" style="animation-delay: 0.3s;">
+  <div class="hero-window-frame overflow-hidden bg-white shadow-[0_30px_80px_-30px_rgba(60,35,15,0.45)] ring-1 ring-black/5">
+    <!-- macOS: traffic lights on the left -->
+    <div class="bar-macos flex items-center gap-1.5 border-b border-border bg-background px-4 py-3" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#febc2e]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
+    </div>
+    <!-- Windows: icon and title on the left, minimize / maximize / close on the right -->
+    <div class="bar-windows hidden items-center justify-between border-b border-border bg-background ps-3 text-xs text-foreground" aria-hidden="true">
+      <span class="flex items-center gap-2 py-2"><img src="/logo.png" alt="" class="h-4 w-4" width="16" height="16" />SnapOtter</span>
+      <span class="flex self-stretch">
+        <span class="flex w-11 items-center justify-center"><svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 6h10"/></svg></span>
+        <span class="flex w-11 items-center justify-center"><svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="1.5" y="1.5" width="9" height="9"/></svg></span>
+        <span class="flex w-11 items-center justify-center"><svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M1 1l10 10M11 1L1 11"/></svg></span>
+      </span>
+    </div>
+    <!-- Linux: centered title and a round close button on the right -->
+    <div class="bar-linux hidden items-center justify-between border-b border-border bg-background px-3 py-2 text-xs font-semibold text-foreground" aria-hidden="true">
+      <span class="w-6"></span>
+      <span>SnapOtter</span>
+      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-background-alt"><svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></span>
+    </div>
+    <div class="relative max-h-[28rem] overflow-hidden sm:max-h-[34rem]">
+      <img
+        src="/screenshots/app-home.webp"
+        alt={t(locale, "home.hero.screenshotAlt")}
+        width="1360"
+        height="850"
+        class="block w-full"
+        fetchpriority="low"
+      />
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white to-transparent"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hero-window-frame {
+    border-radius: 1rem;
+  }
+  .hero-window[data-os="windows"] .hero-window-frame {
+    border-radius: 0.5rem;
+  }
+  .hero-window[data-os="linux"] .hero-window-frame {
+    border-radius: 0.75rem;
+  }
+  .hero-window[data-os="windows"] .bar-macos,
+  .hero-window[data-os="linux"] .bar-macos,
+  .hero-window[data-os="macos"] .bar-windows,
+  .hero-window[data-os="linux"] .bar-windows,
+  .hero-window[data-os="macos"] .bar-linux,
+  .hero-window[data-os="windows"] .bar-linux {
+    display: none;
+  }
+  .hero-window[data-os="windows"] .bar-windows,
+  .hero-window[data-os="linux"] .bar-linux {
+    display: flex;
+  }
+</style>
+
+<script>
+  import { detectOs, type UaData } from "../lib/download";
+
+  const frame = document.querySelector<HTMLElement>(".hero-window");
+  const nav = navigator as Navigator & { userAgentData?: UaData };
+  const os = detectOs(nav.userAgent, nav.userAgentData, nav.maxTouchPoints);
+  if (frame && os) frame.dataset.os = os;
+</script>

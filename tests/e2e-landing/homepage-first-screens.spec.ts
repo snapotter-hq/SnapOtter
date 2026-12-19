@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -8,50 +6,18 @@ import { expect, test } from "@playwright/test";
  * short FAQ near the top instead of below the enterprise pitch.
  */
 
-const DIST = path.resolve(__dirname, "../../apps/landing/dist");
-
 test.describe("homepage first screens", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
   });
 
-  test("says it's free right under the install command, within two screens", async ({ page }) => {
-    const free = page.getByText(/Free and open source under AGPLv3, with every tool included\./);
-    await expect(free).toBeVisible();
-    await expect(free).toContainText("SAML SSO");
-
-    const docker = page.locator("#hero-docker-copy");
-    for (const el of [free, docker]) {
-      const box = await el.boundingBox();
-      if (!box) throw new Error("element has no layout box");
-      expect(box.y + box.height).toBeLessThan(900 * 2);
-    }
-  });
-
-  test("shows where to sign in next to the Docker command", async ({ page }) => {
-    const hint = page.getByTestId("hero-login-hint");
-    await expect(hint).toHaveText(
-      "Then open http://localhost:1349 and sign in with admin / admin (you'll be asked to change it).",
-    );
-    await expect(hint.locator("code")).toHaveText(["http://localhost:1349", "admin / admin"]);
-  });
-
-  test("links the six most-used jobs under the search, in order", async ({ page }) => {
-    const links = page.getByTestId("hero-top-jobs").getByRole("link");
-    await expect(links).toHaveCount(6);
-    const hrefs = await links.evaluateAll((els) => els.map((a) => a.getAttribute("href")));
-    expect(hrefs).toEqual([
-      "/tools/image/remove-background/",
-      "/tools/pdf/compress-pdf/",
-      "/tools/image/convert/",
-      "/tools/image/resize/",
-      "/tools/pdf/merge-pdf/",
-      "/tools/image/ocr/",
-    ]);
-    for (const href of hrefs) {
-      expect(fs.existsSync(path.join(DIST, href ?? "", "index.html")), String(href)).toBe(true);
-    }
+  test("leads with one download button and no self-host command", async ({ page }) => {
+    const download = page.locator("#hero-download");
+    await expect(download).toBeVisible();
+    await expect(download).toHaveText(/Download (for (Mac|Windows|Linux)|the app)/);
+    await expect(page.locator("#hero-docker-copy")).toHaveCount(0);
+    await expect(page.getByTestId("hero-top-jobs")).toHaveCount(0);
   });
 
   test("puts the short FAQ right after the hero, honest about telemetry", async ({ page }) => {

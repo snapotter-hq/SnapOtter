@@ -13,7 +13,15 @@ test.describe("Landing Homepage", () => {
     const nav = page.locator("nav");
     await expect(page.getByText("SnapOtter").first()).toBeVisible();
     await expect(nav.getByRole("button", { name: "Product" })).toBeVisible();
-    for (const name of ["Enterprise", "Pricing", "Docs", "Talk to a human"]) {
+    await expect(nav.getByRole("button", { name: "Resources" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Pricing" }).first()).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Download" }).first()).toBeVisible();
+  });
+
+  test("Resources dropdown reveals Docs, Enterprise and Talk to a human", async ({ page }) => {
+    const nav = page.locator("nav");
+    await nav.getByRole("button", { name: "Resources" }).hover();
+    for (const name of ["Docs", "Enterprise", "Talk to a human"]) {
       await expect(nav.getByRole("link", { name }).first()).toBeVisible();
     }
   });
@@ -34,37 +42,37 @@ test.describe("Landing Homepage", () => {
   });
 
   test("hero renders the headline", async ({ page }) => {
-    await expect(page.locator("h1")).toContainText("Free file tools that run on your own server.");
+    await expect(page.locator("h1")).toContainText(
+      "Free and privacy-friendly alternative to online file tools",
+    );
   });
 
   test("hero renders the subtitle", async ({ page }) => {
     await expect(
-      page.getByText("200+ open-source tools and local AI, installed with one Docker command."),
+      page.getByText(
+        /200\+ tools, no uploads, no accounts, no limits, all running on your own system/,
+      ),
     ).toBeVisible();
   });
 
-  test("hero renders the milestone banner linking to the v2.4.0 release", async ({ page }) => {
-    const banner = page.locator("[data-milestone-banner]");
+  test("nav renders the milestone banner linking to the v2.4.0 release", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const banner = page.locator("nav [data-milestone-banner]");
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText("SnapOtter v2.4.0 is out.");
+    await expect(banner).toContainText("v2.4.0 is out");
     await expect(banner).toHaveAttribute(
       "href",
       "https://github.com/snapotter-hq/SnapOtter/releases/tag/v2.4.0",
     );
   });
 
-  test("milestone banner fits a phone viewport", async ({ page }) => {
+  test("milestone banner steps aside on narrow viewports", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    const banner = page.locator("[data-milestone-banner]");
-    await expect(banner).toBeVisible();
-    const box = await banner.boundingBox();
-    if (!box) throw new Error("milestone banner has no bounding box");
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(375);
+    await expect(page.locator("nav [data-milestone-banner]")).toBeHidden();
   });
 
   test("hero renders trust badges", async ({ page }) => {
-    for (const badge of ["Self-hosted", "Open source", "No uploads", "Free to use"]) {
+    for (const badge of ["Free to use", "Unlimited, no caps", "100% private", "Open source"]) {
       await expect(page.getByText(badge, { exact: true }).first()).toBeVisible();
     }
   });
@@ -73,9 +81,14 @@ test.describe("Landing Homepage", () => {
     await expect(page.getByPlaceholder("Search tools")).toBeVisible();
   });
 
+  test("the hero search is focused on load so the caret blinks", async ({ page }) => {
+    await expect(page.getByPlaceholder("Search tools")).toBeFocused();
+  });
+
   test("typing with nothing focused fills the hero search", async ({ page }) => {
     const search = page.getByPlaceholder("Search tools");
     await expect(search).toBeVisible();
+    await search.blur();
 
     await page.keyboard.type("pdf");
 
@@ -87,6 +100,8 @@ test.describe("Landing Homepage", () => {
   test("pressing space scrolls the page instead of starting a search", async ({ page }) => {
     const search = page.getByPlaceholder("Search tools");
     await expect(search).toBeVisible();
+    // The box takes focus on load, where Space would type into it.
+    await search.blur();
 
     await page.keyboard.press("Space");
 
@@ -110,6 +125,7 @@ test.describe("Landing Homepage", () => {
 
   test("typing does nothing once the hero search is scrolled out of view", async ({ page }) => {
     const search = page.getByPlaceholder("Search tools");
+    await search.blur();
     await page.evaluate(() => {
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
     });
@@ -132,20 +148,6 @@ test.describe("Landing Homepage", () => {
 
     // Appending instead of honouring the caret would produce "abx".
     await expect(search).toHaveValue("axb");
-  });
-
-  test("hero modality cards render", async ({ page }) => {
-    const cards = ["Image Tools", "Video Tools", "Audio Tools", "PDF & Documents", "File Tools"];
-    for (const card of cards) {
-      await expect(page.getByText(card, { exact: true }).first()).toBeVisible();
-    }
-  });
-
-  test("trust signals show stats", async ({ page }) => {
-    await expect(page.getByText("Processing Tools")).toBeVisible();
-    await expect(page.getByText("GitHub Stars", { exact: true })).toBeVisible();
-    await expect(page.getByText("Image Pulls")).toBeVisible();
-    await expect(page.getByText("Languages", { exact: true })).toBeVisible();
   });
 
   test("tool catalog section renders heading and browse link", async ({ page }) => {
@@ -277,15 +279,15 @@ test.describe("Navbar layout at the desktop breakpoint", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/uk/");
 
+    // Structure, not wording: the new menu labels reach each locale in the
+    // translation pass, and this test is about everything fitting at 1280px.
     const links = page.locator("[data-nav-links]");
-    await expect(links.getByRole("button", { name: "Продукт" })).toBeVisible();
-    for (const name of ["Enterprise", "Ціни", "Документація", "Поспілкуватися з людиною"]) {
-      await expect(links.getByRole("link", { name })).toBeVisible();
-    }
+    await expect(links.getByRole("button")).toHaveCount(2);
+    await expect(links.getByRole("button").first()).toBeVisible();
+    await expect(links.getByRole("link", { name: "Ціни" })).toBeVisible();
 
     const ctas = page.locator("[data-nav-ctas]");
-    await expect(ctas.locator("[data-star-button]")).toBeVisible();
-    await expect(ctas.getByRole("link", { name: "Встановити" })).toBeVisible();
+    await expect(ctas.locator('[data-cta="download"]')).toBeVisible();
   });
 
   test("returns Book a Demo to the desktop nav on very wide screens", async ({ page }) => {
@@ -294,41 +296,5 @@ test.describe("Navbar layout at the desktop breakpoint", () => {
     await expect(
       page.locator("[data-nav-ctas]").getByRole("link", { name: "Замовити демо" }),
     ).toBeVisible();
-  });
-});
-
-test.describe("Navbar Star button", () => {
-  test("shows the Star label and count on a wide English nav", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/");
-    const star = page.locator("[data-star-button]");
-    await expect(star).toHaveAttribute("href", "https://github.com/snapotter-hq/snapotter");
-    await expect(star).not.toHaveAttribute("data-compact");
-    await expect(star.getByText("Star", { exact: true })).toBeVisible();
-    await expect(star).toHaveAccessibleName(/^Star on GitHub \(.+\)$/);
-  });
-
-  test("drops the label when a localized nav would overflow", async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 800 });
-    await page.goto("/uk/");
-    const star = page.locator("[data-star-button]");
-    await expect(star.getByText("Зірка", { exact: true })).toBeVisible();
-
-    // No real locale overflows at 1024 any more (#4521), so force the row wider
-    // than its container to exercise the resize fallback itself.
-    await page
-      .locator("[data-nav-links] > a")
-      .first()
-      .evaluate((el) => {
-        el.textContent = "Поспілкуватися з людиною ".repeat(8);
-      });
-    const row = page.locator("[data-nav-row]");
-    await expect
-      .poll(() => row.evaluate((el) => el.scrollWidth - el.clientWidth))
-      .toBeGreaterThan(0);
-
-    await page.evaluate(() => window.dispatchEvent(new Event("resize")));
-    await expect(star).toHaveAttribute("data-compact", "");
-    await expect(star.getByText("Зірка", { exact: true })).toBeHidden();
   });
 });
