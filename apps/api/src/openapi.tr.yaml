@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11423,12 +11445,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Ana makine uyumluluğu. OCR bunu her zaman bildirir. Eski bir paket, yalnızca bu ana makine onu çalıştıramıyorsa incompatible bildirir, aksi halde alanı göndermez. Uzak çalışanın nedeni, `compatibility` compatible veya incompatible olduğunda ya da eski bir paket `compatibility` alanını atladığında `compatibilityReason` içinde görünebilir.
+                          description: Ana makine uyumluluğu. OCR bunu her zaman bildirir. Eski bir paket, yalnızca bu ana makine onu çalıştıramıyorsa incompatible bildirir, aksi halde alanı göndermez. Uzak çalışanın nedeni, `compatibility` compatible, incompatible veya invalid olduğunda ya da eski bir paket `compatibility` alanını atladığında `compatibilityReason` içinde görünebilir.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: Paketin burada neden çalıştırılamayacağı veya yüklenemeyeceği. Ana makine nedenleri, x86-64 kitaplıkları AVX gerektirdiğinde ve bu işlemcide AVX olmadığında `cpu-no-avx` ile OCR çalışma zamanı nedenleri `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` ve `unsupported-host` değerleridir. Uzak çalışan ağ geçidi nedenleri, çalışan `AI_REMOTE_TOKEN` değerini reddettiğinde `remote-unauthorized`, çalışan yanıt vermediğinde ve yerel kurulum yardımcı olmayacağında `remote-unreachable`, çalışanda paket (OCR için OCR çalışma zamanı) bulunmadığında ve `AI_REMOTE_FALLBACK=none` olduğunda `remote-bundle-missing` değerleridir. Çalışanın OCR çalışma zamanı nedenleri `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` veya `remote-ocr-version-mismatch` değerleridir. Çalışan ağ geçidi nedenleri, `compatibility` compatible olduğunda veya atlandığında görünebilir ve `compatibility` incompatible veya invalid olduğunda `remote-unauthorized`, ana makine nedeninin yerini alabilir. Çalışanın OCR çalışma zamanı nedenleri, `compatibility` incompatible olduğunda görünür. Uyumlu eski paketlerde, bir çalışan nedeni geçerli değilse gönderilmez.
+                          description: Paketin burada neden çalıştırılamayacağı veya yüklenemeyeceği. Ana makine nedenleri, x86-64 kitaplıkları AVX gerektirdiğinde ve bu işlemcide AVX olmadığında `cpu-no-avx` ile OCR çalışma zamanı nedenleri `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` ve `unsupported-host` değerleridir. Uzak çalışan ağ geçidi nedenleri, çalışan `AI_REMOTE_TOKEN` değerini reddettiğinde `remote-unauthorized`, çalışan yanıt vermediğinde ve yerel kurulum yardımcı olmayacağında `remote-unreachable`, çalışanda paket (OCR için OCR çalışma zamanı) bulunmadığında ve `AI_REMOTE_FALLBACK=none` olduğunda `remote-bundle-missing` değerleridir. Çalışanın OCR çalışma zamanı nedenleri `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` veya `remote-ocr-version-mismatch` değerleridir. Çalışan ağ geçidi nedenleri, `compatibility` compatible, incompatible veya invalid olduğunda ya da eski bir paket `compatibility` alanını atladığında görünebilir ve ana makine nedeninin yerini alabilir. Çalışanın OCR çalışma zamanı nedenleri, `compatibility` incompatible olduğunda görünür. Uyumlu eski paketlerde, bir çalışan nedeni geçerli değilse gönderilmez.
                         selectedTarget:
                           type:
                             - string
@@ -43033,13 +43055,13 @@ x-i18n:
       provenance: machine
       outputHash: fd72cca77be2
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 2eaf17edc580
+      outputHash: fe2dbc69a077
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 6da45291dbe5
+      outputHash: c7b2f9609d06
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

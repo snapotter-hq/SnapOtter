@@ -323,6 +323,9 @@ def _verify_gif_cpu_oom_handling():
                 open(os.path.join(tmpdir, f"{m_name}.onnx"), "wb").close()
 
             fake_gpu = types.ModuleType("gpu")
+            fake_gpu.record_execution_device = lambda _device: None
+            fake_gpu.ensure_execution_allowed = lambda _device: None
+            fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
             fake_gpu.onnx_providers = lambda: (["CPUExecutionProvider"], "cpu")
             fake_model_paths = types.ModuleType("model_paths")
             fake_model_paths.ensure_rembg_model_home = lambda: None
@@ -800,6 +803,9 @@ def _verify_gif_cuda_session_host_oom():
     fake_sessions = types.ModuleType("rembg.sessions")
     fake_sessions.sessions_class = []
     fake_gpu = types.ModuleType("gpu")
+    fake_gpu.record_execution_device = lambda _device: None
+    fake_gpu.ensure_execution_allowed = lambda _device: None
+    fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     fake_gpu.onnx_providers = lambda: (
         ["CUDAExecutionProvider", "CPUExecutionProvider"],
         "cuda",
@@ -1440,6 +1446,9 @@ def _verify_remove_bg_oom_handling():
     fake_sessions = types.ModuleType("rembg.sessions")
     fake_sessions.sessions_class = []
     fake_gpu = types.ModuleType("gpu")
+    fake_gpu.record_execution_device = lambda _device: None
+    fake_gpu.ensure_execution_allowed = lambda _device: None
+    fake_gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     fake_gpu.onnx_providers = lambda: (
         (["CUDAExecutionProvider", "CPUExecutionProvider"], "cuda")
         if active_device[0] == "cuda"

@@ -1,4 +1,4 @@
-import { appUrl } from "@/lib/app-url";
+import { jobProgressUrl } from "@/lib/job-progress-url";
 import type { ProgressFrame } from "@/lib/progress-frames";
 
 const SSE_STALL_TIMEOUT_MS = 5 * 60_000;
@@ -38,6 +38,7 @@ export function followQueuedJob(
   jobId: string,
   signal: AbortSignal,
   onProgress: (percent: number) => void,
+  progressUrl?: string | null,
 ): Promise<unknown> {
   return new Promise((resolve, reject) => {
     let es: EventSource | null = null;
@@ -62,7 +63,7 @@ export function followQueuedJob(
     const open = () => {
       if (done) return;
       es?.close();
-      es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+      es = new EventSource(jobProgressUrl(jobId, progressUrl));
       es.onmessage = (event) => {
         let frame: ProgressFrame;
         try {

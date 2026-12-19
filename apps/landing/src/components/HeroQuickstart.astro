@@ -48,10 +48,10 @@ const loginHintParts = t(locale, "home.quickstart.loginHint", {
     class="so-cmd group relative inline-flex max-w-full items-center gap-3 rounded-xl border border-white/10 bg-terminal-bg px-4 py-3.5 text-start font-mono text-[0.8125rem] leading-[1.7] text-terminal-fg"
     data-copy={DOCKER_CMD}
     data-copied-status={t(locale, "home.quickstart.copiedStatus")}
-    aria-label={t(locale, "home.quickstart.copyAria")}
+    aria-label={`${t(locale, "home.quickstart.copyAria")}: ${DOCKER_CMD}`}
     title={t(locale, "home.quickstart.copyTitle")}
   >
-    <span class="shrink-0 select-none font-bold text-terminal-green">$</span>
+    <span class="shrink-0 select-none font-bold text-terminal-green" aria-hidden="true">$</span>
     <span dir="ltr" class="flex min-w-0 flex-1 items-center overflow-x-auto">
       <code class="whitespace-nowrap">{DOCKER_CMD}</code>
       <span class="so-caret ms-0.5 inline-block h-[1.05em] w-2 shrink-0 bg-terminal-green" aria-hidden="true"></span>
@@ -60,7 +60,7 @@ const loginHintParts = t(locale, "home.quickstart.loginHint", {
       <svg class="copy-idle h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       <svg class="copy-done hidden h-4 w-4 text-terminal-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
     </span>
-    <span class="copy-toast pointer-events-none absolute -top-7 end-3 rounded-md bg-foreground px-2 py-0.5 font-body text-[0.6875rem] font-semibold text-white opacity-0 transition-opacity">{t(locale, "home.quickstart.copied")}</span>
+    <span class="copy-toast pointer-events-none absolute -top-7 end-3 rounded-md bg-foreground px-2 py-0.5 font-body text-[0.6875rem] font-semibold text-white opacity-0 transition-opacity" aria-hidden="true">{t(locale, "home.quickstart.copied")}</span>
   </button>
 
   <p

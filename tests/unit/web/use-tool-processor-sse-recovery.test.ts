@@ -165,6 +165,35 @@ describe("useToolProcessor SSE recovery", () => {
     unmount();
   });
 
+  it("reconnects at the server-issued token URL when a restricted 202 carries one (#6417)", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ canceled: true }))),
+    );
+    const file = new File([new ArrayBuffer(64)], "photo.png", { type: "image/png" });
+    useFileStore.getState().setFiles([file]);
+    const { result, unmount } = renderHook(() => useToolProcessor("upscale"));
+
+    act(() => {
+      result.current.processFiles([file], {});
+    });
+    act(() => {
+      xhrs[0].status = 202;
+      xhrs[0].responseText = JSON.stringify({
+        jobId: "11111111-1111-4111-8111-111111111111",
+        async: true,
+        progressUrl: "/api/v1/jobs/11111111-1111-4111-8111-111111111111/progress?token=job-cap",
+      });
+      xhrs[0].onload?.();
+    });
+
+    expect(MockEventSource.instances.at(-1)?.url).toBe(
+      "/api/v1/jobs/11111111-1111-4111-8111-111111111111/progress?token=job-cap",
+    );
+
+    unmount();
+  });
+
   // #1287: the onmessage catch used to wrap the whole handler, so a throw
   // while handling a completion frame was swallowed and the run sat at
   // "processing" until the stall timer, which only reconnected into the same

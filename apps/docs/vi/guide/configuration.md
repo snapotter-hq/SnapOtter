@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 791c4f384f4d
+i18n_source_hash: 9dd7f7a7a9fc
 i18n_provenance: machine
-i18n_output_hash: f70fd00e6104
+i18n_output_hash: 445564ae84d4
 i18n_hash_version: 2
 ---
 
@@ -188,6 +188,16 @@ Một máy chủ nhỏ, như NAS hoặc mini PC, có thể giao việc suy luậ
 | `AI_PRELOAD_BUNDLES` | (trống) | Cài các bundle tính năng AI này trên worker trước khi nó nhận yêu cầu, không cần cơ sở dữ liệu hay đăng nhập quản trị. Đặt `all`, hoặc danh sách ID phân tách bằng dấu phẩy từ [bảng bundle](/vi/api/ai#feature-bundles). Các bundle đã cài sẽ được bỏ qua. Worker bỏ qua `ocr`, vì runtime OCR chính xác có trình cài đặt riêng mà thiết lập này không chạy. |
 
 Để khởi động worker trên máy có GPU NVIDIA, hãy tải `docker/docker-compose-ai-worker.yml` từ bản phát hành bạn đang chạy, đặt `AI_REMOTE_TOKEN` và `AI_PRELOAD_BUNDLES` vào tệp `.env` bên cạnh nó, rồi khởi động bằng `docker compose -f docker-compose-ai-worker.yml up -d`. Sau đó đặt `AI_REMOTE_URL` và cùng `AI_REMOTE_TOKEN` trên máy chủ SnapOtter và khởi động lại máy chủ. Worker trả lời `GET /livez` mà không cần token, và kiểm tra tình trạng của nó dùng chính điểm này.
+
+**OCR chính xác trên worker.** `AI_PRELOAD_BUNDLES` của worker bỏ qua `ocr`, vì gói chính xác có trình cài đặt có chữ ký riêng. Hãy cài một lần bằng image SnapOtter cùng bản phát hành với worker, trên ổ dữ liệu của worker, khi worker đang dừng:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Container dùng một lần chạy ứng dụng thông thường với cơ sở dữ liệu tích hợp trong lúc trình cài đặt làm việc, và gói nằm lại trên ổ dữ liệu dùng chung. Khởi động lại worker sau khi cài xong; `/v1/capabilities` sẽ báo `ocrRuntime.available: true`. Runtime gắn với phiên bản SnapOtter, nên hãy lặp lại bước này sau khi nâng cấp worker.
 
 Worker giao tiếp bằng HTTP không mã hóa. Hãy giữ nó trong mạng tin cậy hoặc VPN, hoặc đặt một reverse proxy có TLS phía trước, và đừng bao giờ công khai cổng của nó ra Internet.
 

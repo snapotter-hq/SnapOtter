@@ -389,8 +389,16 @@ for cuda_exc in (
             ("/tmp/model.onnx", cuda_providers),
             ("/tmp/model.onnx", ["CPUExecutionProvider"]),
         ], calls
-        info_event = json.loads(err_buf.getvalue().strip())
-        assert "CUDA init failed" in info_event["info"] and "falling back to CPU" in info_event["info"], info_event
+        events = [
+            json.loads(line)
+            for line in err_buf.getvalue().splitlines()
+            if line.strip().startswith("{")
+        ]
+        info_events = [event for event in events if "info" in event]
+        assert info_events and all(
+            "CUDA init failed" in event["info"] and "falling back to CPU" in event["info"]
+            for event in info_events
+        ), events
 
 # 3. Successful CUDA init returns session and device without fallback (default and explicit providers, #3611).
 for explicit_providers in (None, list(cuda_providers)):

@@ -386,6 +386,8 @@ components:
             - unhealthy
         version:
           type: string
+        warning:
+          type: string
     AdminHealthResponse:
       type: object
       properties:
@@ -445,6 +447,16 @@ components:
           properties:
             gpu:
               type: boolean
+            device:
+              type: string
+              enum:
+                - cuda
+                - cpu
+              nullable: true
+            gpuExpected:
+              type: boolean
+            gpuFallback:
+              type: boolean
             dispatcher:
               type: object
               properties:
@@ -470,6 +482,16 @@ components:
                     - consecutive_failures
                     - max_requests
                   nullable: true
+                device:
+                  type: string
+                  enum:
+                    - cuda
+                    - cpu
+                  nullable: true
+                gpuExpected:
+                  type: boolean
+                gpuFallback:
+                  type: boolean
         media:
           type: object
           properties:
@@ -11430,12 +11452,12 @@ paths:
                             - compatible
                             - incompatible
                             - invalid
-                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле. Причина удалённого воркера всё равно может появиться в `compatibilityReason`, когда `compatibility` равно compatible или incompatible, или когда устаревший пакет опускает `compatibility`.
+                          description: Совместимость с хостом. OCR всегда её сообщает. Устаревший пакет сообщает incompatible, только если этот хост не может его запустить, и в остальных случаях опускает поле. Причина удалённого воркера всё равно может появиться в `compatibilityReason`, когда `compatibility` равно compatible, incompatible или invalid, или когда устаревший пакет опускает `compatibility`.
                         compatibilityReason:
                           type:
                             - string
                             - 'null'
-                          description: 'Почему пакет нельзя запустить или установить на этом хосте. Причины хоста: `cpu-no-avx`, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает, и причины OCR-рантайма `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` и `unsupported-host`. Причины блокировки удалённого воркера: `remote-unauthorized`, когда воркер отклонил `AI_REMOTE_TOKEN`; `remote-unreachable`, когда воркер не ответил и локальная установка не помогла бы; и `remote-bundle-missing`, когда у воркера нет пакета (для OCR, OCR-рантайма) и `AI_REMOTE_FALLBACK=none`. Причины OCR-рантайма воркера: `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` или `remote-ocr-version-mismatch`. Причины блокировки воркера могут появиться, когда `compatibility` равно compatible или опущено, а `remote-unauthorized` может заменить причину хоста, когда `compatibility` равно incompatible или invalid. Причины OCR-рантайма воркера появляются, когда `compatibility` равно incompatible. Опускается для совместимых устаревших пакетов, если причина воркера не применима.'
+                          description: 'Почему пакет нельзя запустить или установить на этом хосте. Причины хоста: `cpu-no-avx`, когда его библиотекам x86-64 нужен AVX, а этот процессор его не поддерживает, и причины OCR-рантайма `descriptor-missing`, `descriptor-invalid`, `artifact-incompatible`, `insufficient-memory`, `memory-capacity-unknown` и `unsupported-host`. Причины блокировки удалённого воркера: `remote-unauthorized`, когда воркер отклонил `AI_REMOTE_TOKEN`; `remote-unreachable`, когда воркер не ответил и локальная установка не помогла бы; и `remote-bundle-missing`, когда у воркера нет пакета (для OCR, OCR-рантайма) и `AI_REMOTE_FALLBACK=none`. Причины OCR-рантайма воркера: `not-installed`, `invalid-runtime`, `unsupported-host`, `probe-failed` или `remote-ocr-version-mismatch`. Причины блокировки воркера могут появиться, когда `compatibility` равно compatible, incompatible или invalid или когда устаревший пакет опускает `compatibility`, и могут заменить причину хоста. Причины OCR-рантайма воркера появляются, когда `compatibility` равно incompatible. Опускается для совместимых устаревших пакетов, если причина воркера не применима.'
                         selectedTarget:
                           type:
                             - string
@@ -43041,13 +43063,13 @@ x-i18n:
       provenance: machine
       outputHash: 0baac0669172
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibility/description:
-      sourceHash: b00d560e6f9b
+      sourceHash: ffd73e92e267
       provenance: machine
-      outputHash: 5c4bcd639a45
+      outputHash: 7fe34451c04b
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/compatibilityReason/description:
-      sourceHash: ed7a979ada0b
+      sourceHash: 5fbbdd685a02
       provenance: machine
-      outputHash: 6f827359fac8
+      outputHash: a7c97734f504
     ptr:/paths/~1api~1v1~1features/get/responses/200/content/application~1json/schema/properties/bundles/items/properties/selectedTarget/description:
       sourceHash: 2a52a90e57cd
       provenance: machine

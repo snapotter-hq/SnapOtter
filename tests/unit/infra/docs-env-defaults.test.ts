@@ -279,6 +279,7 @@ const OFF_THE_REFERENCE_PAGES = new Map([
     "library orphan sweep grace period; documented in .env.example",
   ],
   ["LIBRARY_ORPHAN_SWEEP_DRY_RUN", "library orphan sweep dry-run flag; documented in .env.example"],
+  ["AI_REQUIRE_GPU", "opt-in strict GPU mode for the AI sidecar; documented in .env.example"],
   ["WEBDAV_SOURCE_URL", "remote input WebDAV base URL; documented in .env.example"],
   ["WEBDAV_SOURCE_USERNAME", "remote input WebDAV username; documented in .env.example"],
   ["WEBDAV_SOURCE_PASSWORD", "remote input WebDAV password; documented in .env.example"],

@@ -1,8 +1,8 @@
 ---
 description: "جميع متغيرات البيئة في SnapOtter مع قيمها الافتراضية. اضبط المصادقة والتخزين ونماذج الذكاء الاصطناعي والتحليلات وغيرها."
-i18n_source_hash: 791c4f384f4d
+i18n_source_hash: 9dd7f7a7a9fc
 i18n_provenance: machine
-i18n_output_hash: 4cf114083f6a
+i18n_output_hash: 2b2c2662492c
 i18n_hash_version: 2
 ---
 
@@ -188,6 +188,16 @@ i18n_hash_version: 2
 | `AI_PRELOAD_BUNDLES` | (فارغ) | يثبّت حزم ميزات الذكاء الاصطناعي هذه على العامل قبل أن يبدأ قبول الطلبات، من دون قاعدة بيانات أو تسجيل دخول مسؤول. اضبطه على `all` أو على قائمة معرّفات مفصولة بفواصل من [جدول الحزم](/ar/api/ai#feature-bundles). تُتخطى الحزم المثبّتة مسبقًا. يتخطى العامل `ocr` لأن لبيئة تشغيل OCR الدقيقة برنامج تثبيت خاصًا بها لا يشغّله هذا الإعداد. |
 
 لتشغيل عامل على جهاز مزوّد بوحدة GPU من NVIDIA، نزّل `docker/docker-compose-ai-worker.yml` من الإصدار الذي تشغّله، وضع `AI_REMOTE_TOKEN` و`AI_PRELOAD_BUNDLES` في ملف `.env` بجانبه، ثم شغّله بالأمر `docker compose -f docker-compose-ai-worker.yml up -d`. بعد ذلك اضبط `AI_REMOTE_URL` والقيمة نفسها لـ `AI_REMOTE_TOKEN` على خادم SnapOtter وأعد تشغيله. يجيب العامل على `GET /livez` من دون رمز، وهذا ما يستخدمه فحص سلامته.
+
+**OCR الدقيق على العامل.** يتخطى `AI_PRELOAD_BUNDLES` في العامل `ocr`، لأن الحزمة الدقيقة لها برنامج تثبيت موقّع خاص بها. ثبّتها مرة واحدة باستخدام صورة SnapOtter من الإصدار نفسه الذي يستخدمه العامل، على حجم بيانات العامل، بينما العامل متوقف:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+يشغّل الحاوية لمرة واحدة التطبيق العادي مع قواعد البيانات المدمجة فيه أثناء عمل برنامج التثبيت، وتبقى الحزمة على حجم البيانات المشترك. أعد تشغيل العامل بعد انتهاء التثبيت؛ حينها يبلّغ `/v1/capabilities` عن `ocrRuntime.available: true`. ترتبط بيئة التشغيل بإصدار SnapOtter، لذا أعد هذه الخطوة بعد ترقية العامل.
 
 يتواصل العامل عبر HTTP غير مشفّر. أبقِه على شبكة موثوقة أو شبكة VPN، أو ضع أمامه وكيلًا عكسيًا يدعم TLS، ولا تنشر منفذه على الإنترنت أبدًا.
 

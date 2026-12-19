@@ -5,10 +5,36 @@
  * Verifies: add steps, configure settings, run pipeline, progress UI,
  * downloadable result, and no console errors.
  */
+import fs from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { fixture, instrument, isClean, issuesSummary, uploadFiles } from "./qa-helpers";
+import {
+  fixture,
+  imageInfo,
+  imageSaturation,
+  instrument,
+  isClean,
+  issuesSummary,
+  magicMatches,
+  uploadFiles,
+} from "./qa-helpers";
 
 const FIXTURE_PNG = fixture("image", "formats", "sample.png");
+
+/**
+ * Helper: open /automate in the pipeline builder. The page now lands on the
+ * template gallery, so click "Start from scratch" when it is showing, then
+ * wait for the builder heading.
+ */
+async function gotoAutomate(page: Page) {
+  await page.goto("/automate", { waitUntil: "domcontentloaded" });
+  const start = page.getByTestId("automate-start-from-scratch");
+  const builder = page.locator("text=Pipeline Builder");
+  await expect(start.or(builder).first()).toBeVisible({ timeout: 15_000 });
+  if (await start.isVisible()) {
+    await start.click();
+  }
+  await expect(builder).toBeVisible({ timeout: 15_000 });
+}
 
 /**
  * Helper: add a tool to the pipeline by clicking its entry in the left palette.
@@ -28,9 +54,8 @@ test.describe("Pipeline Builder UI", () => {
   }) => {
     const issues = instrument(page);
 
-    // Navigate to the automate page
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    // Open the pipeline builder
+    await gotoAutomate(page);
 
     // ---- Upload a file via the semantic upload control ----
     await uploadFiles(page, FIXTURE_PNG);
@@ -56,13 +81,12 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Resize/ })
       .first();
     await step1Header.click();
-    await page.waitForTimeout(500);
 
-    // Find the Width input -- it should be labeled "Width" and be a number input
-    const widthInput = page.locator("input[placeholder='Auto']").first();
-    if (await widthInput.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await widthInput.fill("100");
-    }
+    // Set Width to 100px. The input's id is stable; its placeholder changes
+    // from "Auto" to the source width once a file is loaded.
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible({ timeout: 10_000 });
+    await widthInput.fill("100");
 
     // Expand step 2 (Adjust Colors)
     const step2Header = builderArea
@@ -70,16 +94,11 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Adjust Colors/ })
       .first();
     await step2Header.click();
-    await page.waitForTimeout(800);
 
-    // Set the Effect dropdown to grayscale
-    const effectSelect = page
-      .locator("select")
-      .filter({ has: page.locator("option[value='grayscale']") })
-      .first();
-    if (await effectSelect.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await effectSelect.selectOption("grayscale");
-    }
+    // Set the Effect to grayscale
+    const grayscaleBtn = page.getByRole("button", { name: /^grayscale$/i }).first();
+    await expect(grayscaleBtn).toBeVisible({ timeout: 10_000 });
+    await grayscaleBtn.click();
 
     // Expand step 3 (Convert)
     const step3Header = builderArea
@@ -87,16 +106,11 @@ test.describe("Pipeline Builder UI", () => {
       .filter({ hasText: /Convert/ })
       .first();
     await step3Header.click();
-    await page.waitForTimeout(800);
 
     // Set format to webp
-    const formatSelect = page
-      .locator("select")
-      .filter({ has: page.locator("option[value='webp']") })
-      .first();
-    if (await formatSelect.isVisible({ timeout: 3_000 }).catch(() => false)) {
-      await formatSelect.selectOption("webp");
-    }
+    const formatSelect = page.locator("#convert-target-format");
+    await expect(formatSelect).toBeVisible({ timeout: 10_000 });
+    await formatSelect.selectOption("webp");
 
     // ---- Run the pipeline ----
     const processBtn = page.getByRole("button", { name: /Process/i }).first();
@@ -104,23 +118,36 @@ test.describe("Pipeline Builder UI", () => {
     await processBtn.click();
 
     // ---- Wait for completion ----
-    // Process button becomes enabled again after pipeline completes
-    await expect(processBtn).toBeEnabled({ timeout: 120_000 });
-    await page.waitForTimeout(1_000);
+    // Resolution is either a downloadable result or a surfaced pipeline error,
+    // so a rejected run fails immediately with the visible error text.
+    const downloadBtn = page.getByRole("button", { name: /^Download$/i }).first();
+    const pipelineError = page.locator(".text-destructive-ink").first();
+    await expect(downloadBtn.or(pipelineError).first()).toBeVisible({ timeout: 120_000 });
+    if (await pipelineError.isVisible().catch(() => false)) {
+      const text = await pipelineError.innerText().catch(() => "");
+      throw new Error(`Pipeline UI error displayed: ${text.trim()}`);
+    }
+    await expect(downloadBtn, "pipeline produces a downloadable result").toBeVisible();
+    await expect(page.locator(".text-destructive-ink"), "no pipeline error shown").toHaveCount(0);
 
     // ---- Verify the preview updated ----
     // After processing, the preview panel should show size info (arrow between sizes)
-    const sizeInfo = page.locator("text=/\\u2192|\\u2794|\\u279c/").first(); // right arrow chars
-    const hasPreview = await sizeInfo.isVisible({ timeout: 10_000 }).catch(() => false);
+    await expect(
+      page.locator("text=/\\u2192|\\u2794|\\u279c/").first(), // right arrow chars
+      "preview shows the before/after sizes",
+    ).toBeVisible({ timeout: 10_000 });
 
-    if (!hasPreview) {
-      // Also check for error
-      const errorEl = page.locator(".text-destructive-ink, .text-red-500").first();
-      const errorText = await errorEl.textContent().catch(() => null);
-      if (errorText) {
-        console.log(`Pipeline UI error displayed: ${errorText}`);
-      }
-    }
+    // ---- Verify the downloaded result ----
+    const dlPromise = page.waitForEvent("download", { timeout: 30_000 });
+    await downloadBtn.click();
+    const dl = await dlPromise;
+    const dlPath = await dl.path();
+    expect(dlPath, "downloaded result was saved").toBeTruthy();
+    const buf = fs.readFileSync(dlPath ?? "");
+    expect(magicMatches(buf, "webp"), `expected webp, got ${dl.suggestedFilename()}`).toBe(true);
+    const info = imageInfo(dlPath ?? "");
+    expect(info.width, "resize width applied").toBe(100);
+    expect(imageSaturation(dlPath ?? ""), "grayscale effect applied").toBeLessThan(15);
 
     // ---- Assert no console errors / 5xx ----
     const clean = isClean(issues);
@@ -134,14 +161,24 @@ test.describe("Pipeline Builder UI", () => {
   test("save and load a pipeline from the builder", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Add 2 steps
     await addToolStep(page, "resize");
     await addToolStep(page, "border");
 
     await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
+
+    // Resize needs a size or the save endpoint rejects the step settings.
+    const builderArea = page.locator(".flex-1.flex.flex-col.overflow-hidden");
+    const resizeHeader = builderArea
+      .locator("[role='button']")
+      .filter({ hasText: /Resize/ })
+      .first();
+    await resizeHeader.click();
+    const widthInput = page.locator("#resize-width");
+    await expect(widthInput).toBeVisible({ timeout: 10_000 });
+    await widthInput.fill("100");
 
     // Click Save button
     const saveBtn = page.getByRole("button", { name: /Save/i }).first();
@@ -158,26 +195,36 @@ test.describe("Pipeline Builder UI", () => {
       .first();
     await confirmSave.click();
 
-    // Wait for save
-    await page.waitForTimeout(2_000);
+    // Verify it appears in the saved list (bottom of left pane). The list is
+    // refreshed from the server after the save POST succeeds, so a failed save
+    // fails here instead of silently skipping the load check.
+    const savedItems = page.getByRole("button", { name: /QA UI Test Pipeline/ });
+    const savedItem = savedItems.first();
+    await expect(savedItem, "saved pipeline appears in the list").toBeVisible({
+      timeout: 10_000,
+    });
 
-    // Verify it appears in the saved list (bottom of left pane)
-    const savedItem = page.locator("text=QA UI Test Pipeline").first();
-    const isSaved = await savedItem.isVisible({ timeout: 5_000 }).catch(() => false);
+    // Add a third step so loading the saved 2-step pipeline visibly replaces
+    // the builder state instead of matching the steps already on screen.
+    await addToolStep(page, "compress");
+    await expect(page.locator("text=3 steps configured")).toBeVisible({ timeout: 5_000 });
 
-    if (isSaved) {
-      // Load it
-      await savedItem.click();
-      await page.waitForTimeout(1_000);
-      await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
-    }
+    // Load it and confirm both saved steps are restored.
+    await savedItem.click();
+    await expect(page.locator("text=2 steps configured")).toBeVisible({ timeout: 5_000 });
+    const stepHeaders = builderArea.locator("[role='button'][aria-expanded]");
+    await expect(stepHeaders, "both saved steps are restored").toHaveCount(2);
+    await expect(stepHeaders.filter({ hasText: /Resize/ })).toHaveCount(1);
+    await expect(stepHeaders.filter({ hasText: /Border & Frame/ })).toHaveCount(1);
 
-    // Cleanup
-    const deleteBtn = page.locator("button[title='Delete pipeline']").first();
-    if (await deleteBtn.isVisible({ timeout: 2_000 }).catch(() => false)) {
-      await deleteBtn.click();
-      await page.waitForTimeout(1_000);
-    }
+    // Cleanup: require the delete control and confirm the saved item is gone.
+    const savedRow = savedItem.locator("..");
+    const deleteBtn = savedRow.locator("button[title='Delete pipeline']");
+    await expect(deleteBtn, "saved pipeline has a delete control").toBeVisible({
+      timeout: 5_000,
+    });
+    await deleteBtn.click();
+    await expect(savedItems, "saved pipeline is deleted").toHaveCount(0, { timeout: 10_000 });
 
     expect(issues.serverErrors, "No server 5xx errors").toHaveLength(0);
   });
@@ -185,8 +232,7 @@ test.describe("Pipeline Builder UI", () => {
   test("pipeline builder shows empty state and add-tools prompt", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Verify empty state
     await expect(page.locator("text=/add tools|click to add/i").first()).toBeVisible({
@@ -203,8 +249,7 @@ test.describe("Pipeline Builder UI", () => {
   test("removing a step updates the builder count", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     // Add 2 steps
     await addToolStep(page, "resize");
@@ -230,8 +275,7 @@ test.describe("Pipeline Builder UI", () => {
   test("process button disabled when no file uploaded", async ({ page }) => {
     const issues = instrument(page);
 
-    await page.goto("/automate", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("text=Pipeline Builder")).toBeVisible({ timeout: 15_000 });
+    await gotoAutomate(page);
 
     await addToolStep(page, "resize");
     await expect(page.locator("text=1 step configured")).toBeVisible({ timeout: 5_000 });

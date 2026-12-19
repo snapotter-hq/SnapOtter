@@ -64,6 +64,9 @@ def _supported_compute_types(device):
 
 def _load_transcribe(gpu_available):
     gpu_mod = types.ModuleType("gpu")
+    gpu_mod.record_execution_device = lambda _device: None
+    gpu_mod.ensure_execution_allowed = lambda _device: None
+    gpu_mod.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
     gpu_mod.ctranslate2_gpu_available = lambda: gpu_available
     sys.modules["gpu"] = gpu_mod
     path = os.path.join(PYTHON_DIR, "transcribe.py")

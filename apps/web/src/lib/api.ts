@@ -205,6 +205,7 @@ export function translatedCodeMessage(
 ): string | undefined {
   const table: Partial<Record<string, string>> = {
     ...t.errors.codes,
+    "ai-remote-unauthorized": t.errors.remoteWorkerUnauthorized,
     AUTH_REQUIRED: t.errors.sessionEnded,
     FORBIDDEN: t.errors.forbidden,
     IP_NOT_ALLOWED: t.auth.ipNotAllowed,

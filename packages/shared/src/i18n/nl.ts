@@ -6359,6 +6359,11 @@ export const nl: TranslationKeys = {
       aiGpuYes: "Ja",
       aiGpuNo: "Nee (CPU)",
       aiDispatcher: "Dispatcher",
+      aiDevice: "Uitvoeringsapparaat",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA werd verwacht, maar de AI-sidecar draait op de CPU. Controleer het GPU-stuurprogramma en de CUDA-bibliotheken.",
       mediaHeading: "Mediatools",
       mediaHealthy: "Gezond",
       mediaUnhealthy: "Niet gezond",
@@ -6727,6 +6732,10 @@ export const nl: TranslationKeys = {
     clickToAdd: "Klik om toe te voegen aan pipeline",
     savedLabel: "Opgeslagen",
     templatesLabel: "Sjablonen",
+    templatesGalleryHeading: "Begin met een sjabloon",
+    templatesGalleryIntro:
+      "Kies een kant-en-klare keten van tools, of begin leeg en bouw je eigen keten.",
+    startFromScratch: "Vanaf nul beginnen",
     importButton: "Importeren",
     noSavedPipelines: "Geen opgeslagen pipelines",
     browseTemplates: "Sjablonen bekijken",
@@ -7078,6 +7087,8 @@ export const nl: TranslationKeys = {
     resetFailed:
       "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      GPU_REQUIRED:
+        "GPU-versnelling is vereist (AI_REQUIRE_GPU=1), maar CUDA is niet beschikbaar. Repareer het GPU-stuurprogramma of de CUDA-bibliotheken, of verwijder AI_REQUIRE_GPU en probeer het opnieuw.",
       AUDIO_DURATION_UNKNOWN:
         "De lengte van de audio kon niet worden gelezen, dus een doelgrootte kan niet worden berekend. Gebruik de bitratemodus.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

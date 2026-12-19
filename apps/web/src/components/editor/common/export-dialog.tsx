@@ -48,6 +48,7 @@ import { useTimeouts } from "@/hooks/use-timeouts";
 import { captureHandledError, track } from "@/lib/analytics";
 import { failedAnswerMessage, formatHeaders } from "@/lib/api";
 import { format, formatDateTime } from "@/lib/format";
+import { jobProgressUrl, progressUrlFromPayload } from "@/lib/job-progress-url";
 import { openFileInput } from "@/lib/open-file-input";
 import {
   checkToolResult,
@@ -172,6 +173,7 @@ export function subscribeExportJobProgress(
   jobId: string,
   handlers: ProgressHandlers,
   toolId = "editor-export",
+  progressUrl?: string | null,
 ): ProgressSubscription {
   let es: EventSource | null = null;
   let stall: ReturnType<typeof setTimeout> | null = null;
@@ -215,7 +217,7 @@ export function subscribeExportJobProgress(
     if (es && es.readyState === EventSource.OPEN) return;
     if (es) es.close();
     try {
-      es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+      es = new EventSource(jobProgressUrl(jobId, progressUrl));
     } catch {
       return;
     }
@@ -705,44 +707,50 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
                 return;
               }
               let failedOnce = false;
-              const subscription = subscribeExportJobProgress(jobId, {
-                onComplete: (result) => {
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  download(result.downloadUrl);
-                },
-                onFailed: (failure) => {
-                  if (failedOnce) return;
-                  failedOnce = true;
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  const isTrackingBug = "reason" in failure && failure.reason === "trackingFailed";
-                  console.error("Server-side export failed:", failure);
-                  toast.error(jobFailureMessage(failure, t.errors));
-                  if (isTrackingBug) {
+              const subscription = subscribeExportJobProgress(
+                jobId,
+                {
+                  onComplete: (result) => {
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    download(result.downloadUrl);
+                  },
+                  onFailed: (failure) => {
+                    if (failedOnce) return;
+                    failedOnce = true;
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    const isTrackingBug =
+                      "reason" in failure && failure.reason === "trackingFailed";
+                    console.error("Server-side export failed:", failure);
+                    toast.error(jobFailureMessage(failure, t.errors));
+                    if (isTrackingBug) {
+                      void captureHandledError(
+                        new SafeError("Editor export failed", { kind: "bug" }),
+                        {
+                          error_class: "bug",
+                          tool_id: "editor-export",
+                        },
+                      );
+                    }
+                    report("failed", isTrackingBug ? "bug" : "server-convert");
+                  },
+                  onStall: () => {
+                    stopExportRef.current = () => {};
+                    finishExport();
+                    toast.error(t.errors.timeout);
                     void captureHandledError(
-                      new SafeError("Editor export failed", { kind: "bug" }),
-                      {
-                        error_class: "bug",
-                        tool_id: "editor-export",
-                      },
+                      new SafeError("Server-side export timed out waiting for job progress", {
+                        kind: "operational",
+                      }),
+                      { error_class: "operational", tool_id: "editor-export" },
                     );
-                  }
-                  report("failed", isTrackingBug ? "bug" : "server-convert");
+                    report("failed", "server-pending");
+                  },
                 },
-                onStall: () => {
-                  stopExportRef.current = () => {};
-                  finishExport();
-                  toast.error(t.errors.timeout);
-                  void captureHandledError(
-                    new SafeError("Server-side export timed out waiting for job progress", {
-                      kind: "operational",
-                    }),
-                    { error_class: "operational", tool_id: "editor-export" },
-                  );
-                  report("failed", "server-pending");
-                },
-              });
+                "editor-export",
+                progressUrlFromPayload(rawBody),
+              );
               if (!subscription.opened) {
                 subscription.stop();
                 stopExportRef.current = () => {};

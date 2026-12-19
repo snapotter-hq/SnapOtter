@@ -38,6 +38,9 @@ rembg.remove = lambda data, session=None, **kw: b"png"
 sessions = types.ModuleType("rembg.sessions")
 sessions.sessions_class = []
 gpu = types.ModuleType("gpu")
+gpu.record_execution_device = lambda _device: None
+gpu.ensure_execution_allowed = lambda _device: None
+gpu.GpuRequiredError = type("GpuRequiredError", (RuntimeError,), {})
 gpu.emit_info = info.append
 gpu.session_device = lambda _session, providers: "cuda" if "CUDAExecutionProvider" in providers else "cpu"
 model_paths = types.ModuleType("model_paths")

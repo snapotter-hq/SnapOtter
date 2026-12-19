@@ -30,6 +30,9 @@ const HEALTH = {
   },
   ai: {
     gpu: false,
+    device: "cpu",
+    gpuExpected: false,
+    gpuFallback: false,
     dispatcher: {
       running: true,
       ready: true,
@@ -100,8 +103,34 @@ describe("system health section", () => {
     expect(screen.getByTestId("system-health-queue-delayed")).toHaveTextContent("1");
     expect(screen.getByText("image")).toBeInTheDocument();
     expect(screen.getByTestId("system-health-ai-gpu")).toHaveTextContent(s.aiGpuNo);
+    expect(screen.getByTestId("system-health-ai-device")).toHaveTextContent(s.aiDeviceCpu);
     expect(screen.getByTestId("system-health-dispatcher")).toHaveTextContent(s.dispatcherReady);
     expect(screen.getByTestId("system-health-media")).toHaveTextContent(s.mediaHealthy);
+    expect(screen.queryByTestId("system-health-ai-fallback")).toBeNull();
+  });
+
+  it("warns when the GPU probe sees a GPU but the sidecar runs on CPU", async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path === "/v1/admin/health") {
+        return {
+          ...HEALTH,
+          ai: {
+            ...HEALTH.ai,
+            gpu: true,
+            device: "cpu",
+            gpuExpected: true,
+            gpuFallback: true,
+          },
+        };
+      }
+      throw new Error(`unexpected GET ${path}`);
+    });
+
+    render(<SystemHealthSection />);
+
+    expect(await screen.findByTestId("system-health-ai-gpu")).toHaveTextContent(s.aiGpuYes);
+    expect(screen.getByTestId("system-health-ai-device")).toHaveTextContent(s.aiDeviceCpu);
+    expect(screen.getByTestId("system-health-ai-fallback")).toHaveTextContent(s.aiFallbackWarning);
   });
 
   it("shows a translated error state when the request fails", async () => {

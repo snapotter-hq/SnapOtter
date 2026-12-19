@@ -6274,6 +6274,11 @@ export const ja: TranslationKeys = {
       aiGpuYes: "はい",
       aiGpuNo: "いいえ (CPU)",
       aiDispatcher: "ディスパッチャー",
+      aiDevice: "実行デバイス",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA が期待されていましたが、AI サイドカーは CPU で実行されています。GPU ドライバーと CUDA ライブラリを確認してください。",
       mediaHeading: "メディアツール",
       mediaHealthy: "正常",
       mediaUnhealthy: "異常",
@@ -6637,6 +6642,9 @@ export const ja: TranslationKeys = {
     clickToAdd: "クリックでPipelineに追加",
     savedLabel: "保存済み",
     templatesLabel: "テンプレート",
+    templatesGalleryHeading: "テンプレートから始める",
+    templatesGalleryIntro: "すぐに使えるツールの連携を選ぶか、ゼロから自分の連携を作成しましょう。",
+    startFromScratch: "ゼロから作成",
     importButton: "インポート",
     noSavedPipelines: "保存されたPipelineはありません",
     browseTemplates: "テンプレートを参照",
@@ -6984,6 +6992,8 @@ export const ja: TranslationKeys = {
     resetFailed:
       "リセットできませんでした。もう一度お試しください。それでも失敗する場合は、サーバー管理者にログの確認を依頼してください。",
     codes: {
+      GPU_REQUIRED:
+        "GPU アクセラレーションが必要です (AI_REQUIRE_GPU=1) が、CUDA を利用できません。GPU ドライバーまたは CUDA ライブラリを修正するか、AI_REQUIRE_GPU を解除してから再試行してください。",
       AUDIO_DURATION_UNKNOWN:
         "音声の長さを読み取れないため、目標サイズを計算できません。ビットレートモードを使用してください。",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

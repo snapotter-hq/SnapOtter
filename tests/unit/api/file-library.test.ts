@@ -3,6 +3,7 @@ import { env } from "../../../apps/api/src/config.js";
 import {
   isFileLibraryEnabled,
   isFileLibraryEnabledFor,
+  isFileLibraryEnabledForJobUser,
 } from "../../../apps/api/src/lib/file-library.js";
 
 const original = {
@@ -87,5 +88,52 @@ describe("isFileLibraryEnabledFor", () => {
     expect(isFileLibraryEnabledFor(signedInUser)).toBe(true);
     expect(isFileLibraryEnabledFor(adminUser)).toBe(true);
     expect(isFileLibraryEnabledFor(null)).toBe(true);
+  });
+});
+
+describe("isFileLibraryEnabledForJobUser", () => {
+  it("keeps the library for a signed-in job on an optional-auth restricted instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledForJobUser("user-1")).toBe(true);
+  });
+
+  it("withholds the library for an anonymous job on an optional-auth restricted instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledForJobUser("anonymous")).toBe(false);
+    expect(isFileLibraryEnabledForJobUser(null)).toBe(false);
+  });
+
+  it("keeps the library for the admin anonymous role on an optional-auth instance", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "optional";
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isFileLibraryEnabledForJobUser("user-1")).toBe(true);
+    expect(isFileLibraryEnabledForJobUser("anonymous")).toBe(true);
+    expect(isFileLibraryEnabledForJobUser(null)).toBe(true);
+  });
+
+  it("keeps the no-login instance gate for auth-off jobs even when a payload names a real user", () => {
+    env.AUTH_ENABLED = false;
+    env.AUTH_MODE = "disabled";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledForJobUser("user-1")).toBe(false);
+    expect(isFileLibraryEnabledForJobUser("anonymous")).toBe(false);
+
+    env.ANONYMOUS_ROLE = "admin";
+    expect(isFileLibraryEnabledForJobUser("user-1")).toBe(true);
+    expect(isFileLibraryEnabledForJobUser("anonymous")).toBe(true);
+  });
+
+  it("keeps the library for every job when auth is required", () => {
+    env.AUTH_ENABLED = true;
+    env.AUTH_MODE = "required";
+    env.ANONYMOUS_ROLE = "user";
+    expect(isFileLibraryEnabledForJobUser("user-1")).toBe(true);
+    expect(isFileLibraryEnabledForJobUser("anonymous")).toBe(true);
+    expect(isFileLibraryEnabledForJobUser(null)).toBe(true);
   });
 });

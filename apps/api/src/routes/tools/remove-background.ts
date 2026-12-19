@@ -147,6 +147,8 @@ export const phase1SettingsSchema = z
   })
   .superRefine((s, ctx) => {
     for (const key of PHASE_2_BACKGROUND_FIELDS) {
+      // "transparent" is the Phase 1 default, so 2.2 clients that send it explicitly keep working (#6559).
+      if (key === "backgroundType" && s[key] === "transparent") continue;
       if (s[key] !== undefined) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

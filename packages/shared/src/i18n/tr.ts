@@ -6341,6 +6341,11 @@ export const tr: TranslationKeys = {
       aiGpuYes: "Evet",
       aiGpuNo: "Hayır (CPU)",
       aiDispatcher: "Dağıtıcı",
+      aiDevice: "Yürütme aygıtı",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "CUDA bekleniyordu, ancak AI sidecar CPU üzerinde çalışıyor. GPU sürücüsünü ve CUDA kitaplıklarını denetleyin.",
       mediaHeading: "Medya araçları",
       mediaHealthy: "Sağlıklı",
       mediaUnhealthy: "Sağlıksız",
@@ -6702,6 +6707,10 @@ export const tr: TranslationKeys = {
     clickToAdd: "Pipeline'a eklemek için tıklayın",
     savedLabel: "Kaydedildi",
     templatesLabel: "Şablonlar",
+    templatesGalleryHeading: "Bir şablonla başla",
+    templatesGalleryIntro:
+      "Hazır bir araç zinciri seçin ya da sıfırdan başlayıp kendi zincirinizi oluşturun.",
+    startFromScratch: "Sıfırdan başla",
     importButton: "İçe Aktar",
     noSavedPipelines: "Kayıtlı Pipeline yok",
     browseTemplates: "Şablonlara göz at",
@@ -7047,6 +7056,8 @@ export const tr: TranslationKeys = {
     resetFailed:
       "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
+      GPU_REQUIRED:
+        "GPU hızlandırması gerekli (AI_REQUIRE_GPU=1), ancak CUDA kullanılamıyor. GPU sürücüsünü veya CUDA kitaplıklarını düzeltin ya da AI_REQUIRE_GPU ayarını kaldırıp yeniden deneyin.",
       AUDIO_DURATION_UNKNOWN:
         "Sesin süresi okunamadı, bu yüzden hedef boyut hesaplanamıyor. Bit hızı modunu kullanın.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

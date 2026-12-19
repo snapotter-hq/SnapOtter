@@ -1,8 +1,8 @@
 ---
 description: "すべての SnapOtter 環境変数とデフォルト値。認証、ストレージ、AI モデル、分析などを設定します。"
-i18n_source_hash: 791c4f384f4d
+i18n_source_hash: 9dd7f7a7a9fc
 i18n_provenance: machine
-i18n_output_hash: 5077986919ed
+i18n_output_hash: 350b204eb74d
 i18n_hash_version: 2
 ---
 
@@ -188,6 +188,16 @@ NAS やミニ PC のような小型サーバーは、AI 推論を GPU を搭載�
 | `AI_PRELOAD_BUNDLES` | (空) | ワーカーがリクエストを受け付ける前に、これらの AI 機能バンドルをインストールします。データベースや管理者ログインは不要です。`all`、または[バンドル一覧](/ja/api/ai#feature-bundles)の ID をカンマ区切りで指定します。インストール済みのバンドルはスキップします。高精度 OCR ランタイムには専用のインストーラーがあり、この設定では実行されないため、ワーカーは `ocr` をスキップします。 |
 
 NVIDIA GPU 搭載マシンでワーカーを起動するには、使用しているリリースから `docker/docker-compose-ai-worker.yml` をダウンロードし、同じ場所の `.env` ファイルに `AI_REMOTE_TOKEN` と `AI_PRELOAD_BUNDLES` を書き、`docker compose -f docker-compose-ai-worker.yml up -d` で起動します。次に SnapOtter サーバーで `AI_REMOTE_URL` と同じ `AI_REMOTE_TOKEN` を設定して再起動します。ワーカーは `GET /livez` にトークンなしで応答し、ヘルスチェックはこれを使います。
+
+**ワーカーでの高精度 OCR。** ワーカーの `AI_PRELOAD_BUNDLES` は `ocr` をスキップします。高精度パックには専用の署名付きインストーラーがあるためです。ワーカーを停止した状態で、ワーカーと同じリリースの SnapOtter イメージを使い、ワーカーのデータボリューム上で一度インストールします:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+一時コンテナーはインストーラーの実行中、組み込みデータベース付きの通常のアプリを動かし、パックは共有データボリュームに残ります。インストール完了後にワーカーを再起動すると、`/v1/capabilities` が `ocrRuntime.available: true` を返します。ランタイムは SnapOtter のバージョンに紐付くため、ワーカーをアップグレードしたらこの手順をやり直してください。
 
 ワーカーは暗号化されていない HTTP で通信します。信頼できるネットワークか VPN 内に置くか、TLS 対応のリバースプロキシを前段に置いてください。ポートをインターネットに公開してはいけません。
 

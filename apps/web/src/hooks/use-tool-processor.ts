@@ -19,6 +19,7 @@ import { featureIncompatibleMessage, featureNotInstalledMessage } from "@/lib/bu
 import { CancelRefusedError, failedCancelRequest, readCancelAnswer } from "@/lib/cancel-refusal";
 import { format, plural } from "@/lib/format";
 import { isJobControlAvailable } from "@/lib/instance-capabilities";
+import { jobProgressUrl, progressUrlFromResponseText } from "@/lib/job-progress-url";
 import {
   checkToolResult,
   failedFrameMessage,
@@ -168,6 +169,7 @@ export function useToolProcessor(toolId: string) {
   const activeEntryIdsRef = useRef<ReadonlySet<string> | null>(null);
   const activeEntryFilesRef = useRef<ReadonlyMap<string, File> | null>(null);
   const asyncModeRef = useRef(false);
+  const progressUrlRef = useRef<string | null>(null);
   const reconnectSSERef = useRef<(force?: boolean) => void>(() => {});
   // Save mode captured at run start (#495). Only "overwrite" re-anchors
   // serverFileId to the saved result, so "new" keeps deriving from the
@@ -789,7 +791,7 @@ export function useToolProcessor(toolId: string) {
       }
 
       try {
-        const es = new EventSource(appUrl(`/api/v1/jobs/${jobId}/progress`));
+        const es = new EventSource(jobProgressUrl(jobId, progressUrlRef.current));
         eventSourceRef.current = es;
         if (asyncModeRef.current) resetStallTimer();
 
@@ -1322,6 +1324,7 @@ export function useToolProcessor(toolId: string) {
         activeEntryIdsRef.current = runEntryIds;
         activeEntryFilesRef.current = runEntryFiles;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
         if (useFileStore.getState().activeJobId !== null) {
           setActiveJob(null, null);
         }
@@ -1605,9 +1608,15 @@ export function useToolProcessor(toolId: string) {
           if (storeWasReset()) return;
 
           if (xhr.status === 202) {
+            const nextProgressUrl = progressUrlFromResponseText(xhr.responseText);
+            const progressUrlChanged =
+              nextProgressUrl !== null &&
+              jobProgressUrl(clientJobId, nextProgressUrl) !==
+                jobProgressUrl(clientJobId, progressUrlRef.current);
+            if (nextProgressUrl) progressUrlRef.current = nextProgressUrl;
             asyncModeRef.current = true;
             setActiveJob(clientJobId, cancelCurrentJob);
-            if (!eventSourceRef.current) reconnectSSE(true);
+            if (progressUrlChanged || !eventSourceRef.current) reconnectSSE(true);
             resetStallTimer();
             return;
           }
@@ -1926,6 +1935,7 @@ export function useToolProcessor(toolId: string) {
         activeEntryIdsRef.current = runEntryIds;
         activeEntryFilesRef.current = runEntryFiles;
         asyncModeRef.current = false;
+        progressUrlRef.current = null;
 
         setProcessing(true);
         setProgress({ phase: "uploading", percent: 0, elapsed: 0 });
@@ -2500,8 +2510,32 @@ export function useToolProcessor(toolId: string) {
             // a fresh source: a sync-mode SSE error during the long wait nulls
             // the ref, and the replay-on-connect recovers anything missed.
             asyncModeRef.current = true;
-            reconnectSSE(true);
+            let capture: Promise<void> | null = null;
+            try {
+              progressUrlRef.current =
+                progressUrlFromResponseText(xhr.responseText) ?? progressUrlRef.current;
+            } catch {
+              // responseType is blob for batches, so responseText is unreadable.
+              const body = xhr.response;
+              if (body && typeof (body as Blob).text === "function") {
+                capture = (body as Blob)
+                  .text()
+                  .then((text) => {
+                    progressUrlRef.current =
+                      progressUrlFromResponseText(text) ?? progressUrlRef.current;
+                  })
+                  .catch(() => {});
+              }
+            }
             resetStallTimer();
+            if (capture) {
+              void capture.finally(() => {
+                if (activeJobIdRef.current !== clientJobId) return;
+                reconnectSSE(true);
+              });
+            } else {
+              reconnectSSE(true);
+            }
             return;
           }
 

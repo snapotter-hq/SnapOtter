@@ -6345,6 +6345,11 @@ export const ptBR: TranslationKeys = {
       aiGpuYes: "Sim",
       aiGpuNo: "Não (CPU)",
       aiDispatcher: "Despachante",
+      aiDevice: "Dispositivo de execução",
+      aiDeviceCuda: "GPU (CUDA)",
+      aiDeviceCpu: "CPU",
+      aiFallbackWarning:
+        "O CUDA era esperado, mas o sidecar de IA está rodando na CPU. Verifique o driver da GPU e as bibliotecas CUDA.",
       mediaHeading: "Ferramentas de mídia",
       mediaHealthy: "Saudável",
       mediaUnhealthy: "Com problemas",
@@ -6713,6 +6718,10 @@ export const ptBR: TranslationKeys = {
     clickToAdd: "Clique para adicionar ao Pipeline",
     savedLabel: "Salvo",
     templatesLabel: "Modelos",
+    templatesGalleryHeading: "Comece com um modelo",
+    templatesGalleryIntro:
+      "Escolha uma sequência de ferramentas pronta ou comece do zero e monte a sua.",
+    startFromScratch: "Começar do zero",
     importButton: "Importar",
     noSavedPipelines: "Nenhum Pipeline salvo",
     browseTemplates: "Explorar modelos",
@@ -7066,6 +7075,8 @@ export const ptBR: TranslationKeys = {
     resetFailed:
       "Não foi possível redefinir. Tente novamente e peça ao administrador do servidor para verificar os logs se continuar falhando.",
     codes: {
+      GPU_REQUIRED:
+        "A aceleração por GPU é obrigatória (AI_REQUIRE_GPU=1), mas o CUDA não está disponível. Corrija o driver da GPU ou as bibliotecas CUDA, ou remova AI_REQUIRE_GPU e tente novamente.",
       AUDIO_DURATION_UNKNOWN:
         "Não foi possível ler a duração do áudio, então um tamanho alvo não pode ser calculado. Use o modo de taxa de bits.",
       AUDIO_TARGET_FORMAT_UNSUPPORTED:

@@ -77,15 +77,20 @@ test.describe("Automate Page", () => {
 
   // --- Page Rendering ---
 
-  test("automate page renders pipeline builder", async ({ loggedInPage: page }) => {
+  test("automate page opens on the template gallery", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
-    await expect(
-      page.getByText(/add tools from the palette|chain tools into a pipeline/i).first(),
-    ).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+    await expect(page.getByTestId("automate-start-from-scratch")).toBeVisible();
+    await expect(page.getByTestId("template-card-email-friendly")).toBeVisible();
+    await expect(page.getByText("No steps yet")).not.toBeVisible();
   });
 
-  test("shows empty state message when no steps", async ({ loggedInPage: page }) => {
+  test("start from scratch opens the blank canvas with empty state", async ({
+    loggedInPage: page,
+  }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
+    await expect(page.getByTestId("templates-gallery")).not.toBeVisible();
     // The empty-state prompt (t.automate.addToolsPrompt) renders in both the canvas
     // header and the pipeline-builder body when no steps exist, so scope to the first.
     await expect(
@@ -95,6 +100,7 @@ test.describe("Automate Page", () => {
 
   test("shows dropzone when no file uploaded", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
     // The Dropzone section should be visible with its upload button
     await expect(page.locator("section[aria-label='File drop zone']")).toBeVisible();
     await expect(page.getByRole("button", { name: /upload from computer/i })).toBeVisible();
@@ -107,6 +113,7 @@ test.describe("Automate Page", () => {
 
   test("has Process button (disabled when no steps or file)", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
     const processBtn = page.getByRole("button", {
       name: "Process",
       exact: true,
@@ -171,6 +178,7 @@ test.describe("Automate Page", () => {
 
   test("can upload a file via dropzone", async ({ loggedInPage: page }) => {
     await gotoAutomate(page);
+    await page.getByTestId("automate-start-from-scratch").click();
     await uploadTestFile(page);
 
     // File name should be visible in the left panel file info section

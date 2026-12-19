@@ -1,8 +1,8 @@
 ---
 description: "Усі змінні середовища SnapOtter зі значеннями за замовчуванням. Налаштування автентифікації, сховища, моделей ШІ, аналітики та іншого."
-i18n_source_hash: 791c4f384f4d
+i18n_source_hash: 9dd7f7a7a9fc
 i18n_provenance: machine
-i18n_output_hash: 78a1b52c7027
+i18n_output_hash: 3c0318868233
 i18n_hash_version: 2
 ---
 
@@ -188,6 +188,16 @@ i18n_hash_version: 2
 | `AI_PRELOAD_BUNDLES` | (порожньо) | Встановлює ці пакети функцій AI на воркер, перш ніж він почне приймати запити, без бази даних і входу адміністратора. Вкажіть `all` або список ідентифікаторів через кому з [таблиці пакетів](/uk/api/ai#feature-bundles). Уже встановлені пакети пропускаються. Воркер пропускає `ocr`, бо точне середовище OCR має власний інсталятор, який цей параметр не запускає. |
 
 Щоб запустити воркер на машині з GPU NVIDIA, завантажте `docker/docker-compose-ai-worker.yml` з релізу, який ви використовуєте, вкажіть `AI_REMOTE_TOKEN` і `AI_PRELOAD_BUNDLES` у файлі `.env` поруч із ним і запустіть його командою `docker compose -f docker-compose-ai-worker.yml up -d`. Потім задайте `AI_REMOTE_URL` і той самий `AI_REMOTE_TOKEN` на сервері SnapOtter і перезапустіть його. Воркер відповідає на `GET /livez` без токена, і саме це використовує його перевірка стану.
+
+**Точний OCR на воркері.** `AI_PRELOAD_BUNDLES` воркера пропускає `ocr`, бо точний пакет має власний підписаний інсталятор. Встановіть його один раз образом SnapOtter тієї самої версії, що й воркер, на томі даних воркера, поки воркер зупинено:
+
+```bash
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install up -d --wait ocr-install
+docker exec SnapOtter-ai-worker-ocr snapotter-features preload --bundles ocr
+docker compose -f docker-compose-ai-worker.yml --profile ocr-install rm -sf ocr-install
+```
+
+Одноразовий контейнер запускає звичайний застосунок із вбудованими базами даних на час роботи інсталятора, і пакет залишається на спільному томі даних. Після завершення встановлення знову запустіть воркер; `/v1/capabilities` тоді повідомить `ocrRuntime.available: true`. Середовище виконання прив'язане до версії SnapOtter, тому повторіть цей крок після оновлення воркера.
 
 Воркер працює через нешифрований HTTP. Тримайте його в довіреній мережі або VPN чи поставте перед ним зворотний проксі з TLS і ніколи не публікуйте його порт в інтернет.
 

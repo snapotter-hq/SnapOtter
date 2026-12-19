@@ -24,7 +24,7 @@ const options = LANDING_LOCALES.map((code) => ({
     class="flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-background-alt"
     aria-haspopup="listbox"
     aria-expanded="false"
-    aria-label={t(locale, "switcher.label")}
+    aria-label={`${t(locale, "switcher.label")}: ${nativeName(locale)}`}
     data-switcher-button
   >
     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

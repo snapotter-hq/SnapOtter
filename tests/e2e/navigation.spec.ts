@@ -75,12 +75,11 @@ test.describe("Navigation", () => {
     await expect(page).toHaveURL("/image/resize");
   });
 
-  test("automate page shows pipeline builder", async ({ loggedInPage: page }) => {
+  test("automate page opens on the template gallery", async ({ loggedInPage: page }) => {
     await page.goto("/automate");
 
-    // Should show pipeline builder heading (automate-page.tsx line 802-804,
-    // t.automate.pipelineBuilder = "Pipeline Builder")
-    await expect(page.getByText(/pipeline/i).first()).toBeVisible();
+    await expect(page.getByTestId("templates-gallery")).toBeVisible();
+    await expect(page.getByTestId("automate-start-from-scratch")).toBeVisible();
   });
 
   test("home page shows categories", async ({ loggedInPage: page }) => {
