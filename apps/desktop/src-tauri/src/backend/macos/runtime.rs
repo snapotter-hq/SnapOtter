@@ -791,6 +791,8 @@ while True:
             unpacked_size,
             installed_bytes: unpacked_size,
             image_digest: String::new(),
+            fs_uuid: None,
+            unpacked_sha256: None,
         }
     }
 

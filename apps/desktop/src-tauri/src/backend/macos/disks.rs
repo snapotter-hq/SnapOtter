@@ -313,7 +313,7 @@ fn image_file(role: Role) -> Option<(&'static str, bool)> {
         Role::RootfsExt4 => Some(("rootfs.img", true)),
         Role::Kernel => Some(("kernel", false)),
         Role::Initrd => Some(("initrd", false)),
-        Role::RootfsTar => None,
+        Role::RootfsTar | Role::RootfsVhdx => None,
     }
 }
 
@@ -708,6 +708,8 @@ printf '%s|%s|%s|%s' "$count" "$PORT" "$SNAPOTTER_DESKTOP_TOKEN" "$WORKSPACE_PAT
             unpacked_size,
             installed_bytes: unpacked_size,
             image_digest: String::new(),
+            fs_uuid: None,
+            unpacked_sha256: None,
         }
     }
 

@@ -426,6 +426,8 @@ mod tests {
             unpacked_size,
             installed_bytes: 0,
             image_digest: String::new(),
+            fs_uuid: None,
+            unpacked_sha256: None,
         }
     }
 

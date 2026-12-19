@@ -42,6 +42,16 @@ impl Platform {
             Platform::MacosArm64 => &[Role::RootfsExt4, Role::Kernel, Role::Initrd],
         }
     }
+
+    /// Artifacts a platform may also carry. Each one installs on its own, in
+    /// place of `roles()`, for a backend that asks for it: Windows attaches
+    /// the prebuilt disk instead of unpacking the tar into its distro.
+    pub fn optional_roles(self) -> &'static [Role] {
+        match self {
+            Platform::LinuxAmd64 => &[Role::RootfsVhdx],
+            Platform::MacosArm64 => &[],
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize)]
@@ -49,6 +59,9 @@ impl Platform {
 pub enum Role {
     RootfsTar,
     RootfsExt4,
+    /// The linux-amd64 rootfs as a read-only ext4 filesystem in a dynamic
+    /// VHDX, which Windows attaches with `wsl --mount --vhd --bare`.
+    RootfsVhdx,
     Kernel,
     Initrd,
 }
@@ -58,6 +71,7 @@ impl Role {
         match self {
             Role::RootfsTar => ".tar.zst",
             Role::RootfsExt4 => "-rootfs.img.zst",
+            Role::RootfsVhdx => "-rootfs.vhdx.zst",
             Role::Kernel => "-kernel.zst",
             Role::Initrd => "-initrd.zst",
         }
@@ -90,6 +104,17 @@ pub struct Artifact {
     /// Disk the installed artifact takes.
     pub installed_bytes: u64,
     pub image_digest: String,
+    /// rootfs-vhdx only: the ext4 filesystem's UUID, unique to each runtime
+    /// version, which the launcher finds the attached disk by. Every distro
+    /// labels its disk the same, so a label can't tell two disks apart.
+    #[serde(default)]
+    pub fs_uuid: Option<String>,
+    /// rootfs-vhdx only: the sha256 of the decompressed VHDX. The shell
+    /// hashes what it writes and checks this before the file takes its
+    /// final name, since the disk is attached as is, with no unpack to
+    /// catch a bad byte.
+    #[serde(default)]
+    pub unpacked_sha256: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -126,6 +151,20 @@ impl Manifest {
         self.artifacts
             .iter()
             .filter(|a| a.platform == platform)
+            .collect()
+    }
+
+    /// What a backend downloads and installs: the one `prefer` artifact
+    /// when the manifest has it, else the platform's `roles()`.
+    pub fn install_set(&self, platform: Platform, prefer: Option<Role>) -> Vec<&Artifact> {
+        let all = self.artifacts_for(platform);
+        if let Some(role) = prefer {
+            if let Some(a) = all.iter().find(|a| a.role == role) {
+                return vec![*a];
+            }
+        }
+        all.into_iter()
+            .filter(|a| platform.roles().contains(&a.role))
             .collect()
     }
 }
@@ -324,6 +363,16 @@ fn is_hex(s: &str, len: usize) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
+/// 8-4-4-4-12 lowercase hex, the form blkid and mke2fs print.
+fn is_uuid(s: &str) -> bool {
+    let groups: Vec<&str> = s.split('-').collect();
+    groups.len() == 5
+        && groups
+            .iter()
+            .zip([8, 4, 4, 4, 12])
+            .all(|(g, len)| is_hex(g, len))
+}
+
 fn is_digest(s: &str) -> bool {
     s.strip_prefix("sha256:").is_some_and(|h| is_hex(h, 64))
 }
@@ -412,7 +461,7 @@ fn check_fields(m: &Manifest) -> Result<(), ManifestError> {
     let mut seen: Vec<&Artifact> = Vec::new();
     for (i, a) in m.artifacts.iter().enumerate() {
         let at = format!("artifacts[{i}]");
-        if !a.platform.roles().contains(&a.role) {
+        if !a.platform.roles().contains(&a.role) && !a.platform.optional_roles().contains(&a.role) {
             return Err(invalid(format!(
                 "{at}: {} has no {:?} artifact",
                 a.platform.as_str(),
@@ -451,10 +500,35 @@ fn check_fields(m: &Manifest) -> Result<(), ManifestError> {
                 "{at}: image_digest must be sha256:<64 hex>"
             )));
         }
+        let disk = a.role == Role::RootfsVhdx;
+        match (&a.fs_uuid, disk) {
+            (Some(u), true) if is_uuid(u) => {}
+            (None, false) => {}
+            (_, true) => {
+                return Err(invalid(format!("{at}: fs_uuid must be a lowercase UUID")));
+            }
+            (Some(_), false) => return Err(invalid(format!("{at}: unknown key fs_uuid"))),
+        }
+        match (&a.unpacked_sha256, disk) {
+            (Some(h), true) if is_hex(h, 64) => {}
+            (None, false) => {}
+            (_, true) => {
+                return Err(invalid(format!(
+                    "{at}: unpacked_sha256 must be 64 lowercase hex"
+                )));
+            }
+            (Some(_), false) => {
+                return Err(invalid(format!("{at}: unknown key unpacked_sha256")));
+            }
+        }
     }
     for platform in Platform::ALL {
         let present: Vec<&&Artifact> = seen.iter().filter(|a| a.platform == platform).collect();
-        if !present.is_empty() && present.len() < platform.roles().len() {
+        let required = present
+            .iter()
+            .filter(|a| platform.roles().contains(&a.role))
+            .count();
+        if !present.is_empty() && required < platform.roles().len() {
             return Err(invalid(format!("{} is incomplete", platform.as_str())));
         }
         if present
@@ -920,6 +994,131 @@ pub mod tests {
         assert_eq!(parse_err(&upper).code, "manifest_invalid");
         let no_kernel = data.replace(r#""role": "kernel""#, r#""role": "initrd""#);
         assert_eq!(parse_err(&no_kernel).code, "manifest_invalid");
+    }
+
+    const UUID: &str = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c";
+
+    /// `sample` plus a linux-amd64 rootfs-vhdx entry ending in `tail`.
+    fn with_vhdx(tail: &str) -> String {
+        let data = sample(RV);
+        let vhdx = format!(
+            r#"{{ "platform": "linux-amd64", "role": "rootfs-vhdx", "file": "snapotter-runtime-{RV}-linux-amd64-rootfs.vhdx.zst",
+      "size": 2199000000, "sha256": "{SHA}", "unpacked_size": 7080000000, "installed_bytes": 7080000000,
+      "image_digest": "sha256:{}"{tail} }},
+    {{ "platform": "macos-arm64", "role": "rootfs-ext4","#,
+            "9".repeat(64)
+        );
+        data.replacen(
+            r#"{ "platform": "macos-arm64", "role": "rootfs-ext4","#,
+            &vhdx,
+            1,
+        )
+    }
+
+    fn vhdx_fields() -> String {
+        format!(
+            r#", "fs_uuid": "{UUID}", "unpacked_sha256": "{}""#,
+            "a".repeat(64)
+        )
+    }
+
+    #[test]
+    fn a_vhdx_is_optional_and_replaces_the_tar_only_when_asked_for() {
+        let m = parse(with_vhdx(&vhdx_fields()).as_bytes(), RV, "0.1.0").unwrap();
+        let vhdx = m
+            .install_set(Platform::LinuxAmd64, Some(Role::RootfsVhdx))
+            .into_iter()
+            .map(|a| (a.role, a.fs_uuid.clone()))
+            .collect::<Vec<_>>();
+        assert_eq!(vhdx, [(Role::RootfsVhdx, Some(UUID.to_string()))]);
+        let plain = m.install_set(Platform::LinuxAmd64, None);
+        assert_eq!(plain.len(), 1);
+        assert_eq!(plain[0].role, Role::RootfsTar);
+        assert_eq!(plain[0].fs_uuid, None);
+        assert_eq!(m.install_set(Platform::MacosArm64, None).len(), 3);
+        // A manifest without the disk still installs the tar for Windows.
+        let old = parse(sample(RV).as_bytes(), RV, "0.1.0").unwrap();
+        let fallback = old.install_set(Platform::LinuxAmd64, Some(Role::RootfsVhdx));
+        assert_eq!(fallback.len(), 1);
+        assert_eq!(fallback[0].role, Role::RootfsTar);
+        assert_eq!(
+            artifact_file(RV, Platform::LinuxAmd64, Role::RootfsVhdx),
+            "snapotter-runtime-2.3.0-r1-linux-amd64-rootfs.vhdx.zst"
+        );
+    }
+
+    #[test]
+    fn the_vhdx_fields_belong_to_the_vhdx_alone() {
+        let hex = "a".repeat(64);
+        let bad = [
+            ("no fields", with_vhdx("")),
+            (
+                "no uuid",
+                with_vhdx(&format!(r#", "unpacked_sha256": "{hex}""#)),
+            ),
+            ("no hash", with_vhdx(&format!(r#", "fs_uuid": "{UUID}""#))),
+            (
+                "upper uuid",
+                with_vhdx(&format!(
+                    r#", "fs_uuid": "{}", "unpacked_sha256": "{hex}""#,
+                    UUID.to_uppercase()
+                )),
+            ),
+            (
+                "uuid without dashes",
+                with_vhdx(&format!(
+                    r#", "fs_uuid": "{}", "unpacked_sha256": "{hex}""#,
+                    UUID.replace('-', "")
+                )),
+            ),
+            (
+                "short hash",
+                with_vhdx(&format!(
+                    r#", "fs_uuid": "{UUID}", "unpacked_sha256": "abc""#
+                )),
+            ),
+            (
+                "uuid on the tar",
+                with(
+                    r#""role": "rootfs-tar","#,
+                    &format!(r#""role": "rootfs-tar", "fs_uuid": "{UUID}","#),
+                ),
+            ),
+            (
+                "hash on the tar",
+                with(
+                    r#""role": "rootfs-tar","#,
+                    &format!(r#""role": "rootfs-tar", "unpacked_sha256": "{hex}","#),
+                ),
+            ),
+            ("vhdx on macos", {
+                let d = with_vhdx(&vhdx_fields());
+                d.replacen(
+                    r#""platform": "linux-amd64", "role": "rootfs-vhdx""#,
+                    r#""platform": "macos-arm64", "role": "rootfs-vhdx""#,
+                    1,
+                )
+            }),
+            ("vhdx without the tar", {
+                let d = with_vhdx(&vhdx_fields());
+                let start = d
+                    .find(r#"{ "platform": "linux-amd64", "role": "rootfs-tar""#)
+                    .unwrap();
+                let end = d[start..].find("},").unwrap() + start + 2;
+                format!("{}{}", &d[..start], &d[end..])
+            }),
+            (
+                "vhdx from another image",
+                with_vhdx(&vhdx_fields()).replacen(
+                    &format!(r#""image_digest": "sha256:{}", "fs_uuid""#, "9".repeat(64)),
+                    &format!(r#""image_digest": "sha256:{}", "fs_uuid""#, "7".repeat(64)),
+                    1,
+                ),
+            ),
+        ];
+        for (name, data) in bad {
+            assert_eq!(parse_err(&data).code, "manifest_invalid", "{name}");
+        }
     }
 
     /// One field replaced, everything else as in `sample`.
