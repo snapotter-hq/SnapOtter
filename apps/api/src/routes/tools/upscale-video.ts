@@ -11,6 +11,7 @@ import {
   videoContentType,
   videoEncodeArgsForContainer,
 } from "../../lib/media-tool.js";
+import { probeSmartCutSource } from "../../lib/smart-cut.js";
 import {
   assertVideoUpscaleAllowed,
   assertVideoUpscaleBundleInstalled,
@@ -168,6 +169,34 @@ function bandPercent(from: number, to: number, fraction: number): number {
   return Math.round(from + (to - from) * clamped);
 }
 
+/**
+ * Height of the frame as the viewer sees it. A 90 or 270 degree display
+ * rotation swaps the stored width and height.
+ */
+export function displayHeight(video: {
+  width?: number;
+  height?: number;
+  rotation?: number;
+}): number {
+  const sideways = Math.abs(video.rotation ?? 0) % 180 === 90;
+  return (sideways ? video.width : video.height) ?? 0;
+}
+
+/**
+ * Encode progress percentage on the 90-99 band. The denominator is the longer
+ * of the video and audio tracks, because out_time keeps running through an
+ * audio tail past the end of the video.
+ */
+export function encodeProgressPercent(
+  outTimeMs: number,
+  videoDurationS: number,
+  audioDurationS = 0,
+): number {
+  const durationS = Math.max(videoDurationS, audioDurationS);
+  if (!(durationS > 0)) return ENCODE_END;
+  return bandPercent(UPSCALE_END, ENCODE_END, outTimeMs / (durationS * 1000));
+}
+
 export function registerUpscaleVideo(app: FastifyInstance) {
   createToolRoute(app, {
     toolId: "upscale-video",
@@ -210,7 +239,9 @@ export function registerUpscaleVideo(app: FastifyInstance) {
         );
       }
       const fps = roundFps(video.fps);
-      const audioCodecs = info.streams.filter((s) => s.type === "audio").map((s) => s.codec);
+      const audioStreams = info.streams.filter((s) => s.type === "audio");
+      const audioCodecs = audioStreams.map((s) => s.codec);
+      const audioDurationS = Math.max(0, ...audioStreams.map((s) => s.durationS ?? 0));
       const encodeStage = ["Encoding video", ...planAudio(audioCodecs, origExt).notes].join(". ");
 
       assertVideoUpscaleAllowed(
@@ -223,6 +254,8 @@ export function registerUpscaleVideo(app: FastifyInstance) {
         settings.scale,
         gpuAvailable,
       );
+      const rotation = (await probeSmartCutSource(inPath, ctx.signal))?.rotation ?? 0;
+      const hd = displayHeight({ width: video.width, height: video.height, rotation }) >= 720;
 
       const framesDir = join(ctx.scratchDir, "frames-in");
       const upscaledDir = join(ctx.scratchDir, "frames-out");
@@ -251,6 +284,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
             code: "VIDEO_FRAMES_UNREADABLE",
           });
         assertVideoUpscaleFrameCount(frames);
+        const videoDurationS = frames / fps;
 
         await upscaleFrames(
           framesDir,
@@ -269,7 +303,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
               outPath,
               fps,
               ext: origExt,
-              hd: (video.height ?? 0) >= 720,
+              hd,
               audioCodecs,
             }),
           ),
@@ -279,7 +313,7 @@ export function registerUpscaleVideo(app: FastifyInstance) {
             onProgress: (p) => {
               if (p.outTimeMs !== null) {
                 ctx.report(
-                  bandPercent(UPSCALE_END, ENCODE_END, p.outTimeMs / ((frames / fps) * 1000)),
+                  encodeProgressPercent(p.outTimeMs, videoDurationS, audioDurationS),
                   encodeStage,
                 );
               }
