@@ -30,7 +30,10 @@ if [ "${RELEASE:-0}" = 1 ]; then
 else
   unset APPLE_SIGNING_IDENTITY APPLE_CERTIFICATE APPLE_API_KEY APPLE_API_ISSUER
   if [ "$FLEET" = 1 ]; then
-    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --features fleet-test
+    # A fleet build may point the updater at a local http fixture; tied to the
+    # fleet-test feature, never to a release build.
+    printf '%s\n' '{"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}' > "$STAMP"
+    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --features fleet-test --config "$STAMP"
   else
     pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg
   fi
