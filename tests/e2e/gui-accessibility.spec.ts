@@ -1,5 +1,19 @@
 import { expect, openSettings, test, uploadTestImage, waitForProcessing } from "./helpers";
 
+// The home page focuses its search box on open. Blurring alone leaves the
+// sequential focus starting point on the search field, so the next Tab lands
+// after it; move the starting point back to the top of the document first.
+async function resetFocusToDocumentStart(page: import("@playwright/test").Page): Promise<void> {
+  await page.evaluate(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+    const body = document.body;
+    body.tabIndex = -1;
+    body.focus();
+    body.removeAttribute("tabindex");
+  });
+}
+
 // ---------------------------------------------------------------------------
 // GUI Accessibility: ARIA semantics, focus management, keyboard navigation
 // ---------------------------------------------------------------------------
@@ -1429,6 +1443,12 @@ test.describe("Skip-to-Content Link", () => {
   test("skip-to-content link exists and is the first focusable element", async ({
     loggedInPage: page,
   }) => {
+    // The home page focuses its search box on open, so drop that default
+    // focus before tabbing from the top of the document.
+    const search = page.locator("[data-search-input]");
+    await expect(search).toBeFocused();
+    await resetFocusToDocumentStart(page);
+
     // The skip link should be the very first focusable element on the page.
     // It is typically visually hidden until focused.
     await page.keyboard.press("Tab");
@@ -1459,15 +1479,21 @@ test.describe("Skip-to-Content Link", () => {
   });
 
   test("skip-to-content link becomes visible on focus", async ({ loggedInPage: page }) => {
+    const search = page.locator("[data-search-input]");
+    await expect(search).toBeFocused();
+    await resetFocusToDocumentStart(page);
+
     // Press Tab to focus the skip link
     await page.keyboard.press("Tab");
 
     // The skip link should become visible when focused (not display:none or invisible)
-    const skipLink = page.locator("a:focus, button:focus").first();
+    const skipLink = page.locator("a:focus").first();
+    await expect(skipLink).toHaveAttribute("href", /#main-content$/);
     const box = await skipLink.boundingBox();
 
     // The element should have a non-zero bounding box when focused
     // (it is visually hidden off-screen or with sr-only until focused)
+    expect(box).toBeTruthy();
     if (box) {
       expect(box.width).toBeGreaterThan(0);
       expect(box.height).toBeGreaterThan(0);
@@ -1479,6 +1505,9 @@ test.describe("Skip-to-Content Link", () => {
     // target) exists before we activate the link.
     await page.waitForLoadState("networkidle");
     await page.locator("#main-content").waitFor({ state: "attached" });
+    const search = page.locator("[data-search-input]");
+    await expect(search).toBeFocused();
+    await resetFocusToDocumentStart(page);
 
     // Press Tab to reach the skip link, then activate it
     await page.keyboard.press("Tab");
