@@ -612,6 +612,8 @@ test.describe("Keyboard Shortcuts - Rapid Sequences", () => {
   test("rapid Cmd/Ctrl+Shift+D toggles do not corrupt theme state", async ({
     loggedInPage: page,
   }) => {
+    await blurHomeSearch(page);
+
     const initial = await page.evaluate(() => document.documentElement.classList.contains("dark"));
 
     // Toggle 4 times quickly
