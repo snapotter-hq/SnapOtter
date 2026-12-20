@@ -532,16 +532,19 @@ impl Worker {
             )),
             Err(e) => {
                 // The runtime is already stopped, so the way back is a
-                // restart of the version that's still in place.
+                // restart of the version that's still in place. If an Apple
+                // event quit is waiting, skip the dialog so it can finish.
                 self.log(&format!("updates: install failed: {e}"));
-                self.tell(
-                    &t.failed_title,
-                    &t.install_failed_body,
-                    MessageDialogKind::Error,
-                );
+                if !crate::app::appkit_termination_pending(&self.app) {
+                    self.tell(
+                        &t.failed_title,
+                        &t.install_failed_body,
+                        MessageDialogKind::Error,
+                    );
+                }
             }
         }
-        crate::app::relaunch(&self.app);
+        crate::app::restart_after_update(&self.app);
     }
 }
 

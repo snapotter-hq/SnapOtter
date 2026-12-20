@@ -17,6 +17,7 @@ use crate::app::ShellLog;
 use crate::diagnostics::{drawer_tail, render_report, ReportInput, Scrubber};
 use crate::menu::Menus;
 use crate::paths::Layout;
+use crate::quit_flow::QuitFlow;
 use crate::state::ShellState;
 use crate::supervisor::Command;
 use crate::webview;
@@ -173,6 +174,7 @@ pub struct AppState {
     pub layout: Layout,
     pub cancel: Arc<AtomicBool>,
     pub quitting: AtomicBool,
+    pub quit_flow: QuitFlow,
     pub log: Arc<ShellLog>,
     pub facts: DiagFacts,
     /// Held for the app's lifetime: one shell per root.
