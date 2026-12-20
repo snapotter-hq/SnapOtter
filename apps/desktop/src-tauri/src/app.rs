@@ -1248,6 +1248,9 @@ mod tests {
         let source = include_str!("app.rs");
         let call = concat!("if display_missing", "(&|name| std::env::var(name).ok())");
         assert_eq!(source.matches(call).count(), 1);
+        let check = source.find(call).unwrap();
+        let gtk = source.find("let app = tauri::Builder::default()").unwrap();
+        assert!(check < gtk, "display check must run before GTK init");
     }
 
     #[test]

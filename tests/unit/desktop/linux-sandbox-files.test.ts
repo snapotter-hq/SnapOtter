@@ -1,5 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -117,5 +126,103 @@ do_remove
     expect(current.status, current.stderr).toBe(0);
     expect(current.bwrap).toBe(true);
     expect(current.profile).toBe(true);
+  });
+
+  function runDebScript(
+    scriptName: string,
+    args: string[],
+    opts: { parseOk: boolean; loadOk?: boolean; withProfile?: boolean },
+  ) {
+    const dir = mkdtempSync(join(tmpdir(), "so-debscript-"));
+    try {
+      const sys = join(dir, "sysapparmor");
+      const etc = join(dir, "etcapparmor");
+      const share = join(dir, "share");
+      const bindir = join(dir, "bin");
+      const log = join(dir, "parser.log");
+      for (const d of [sys, etc, share, bindir]) {
+        mkdirSync(d, { recursive: true });
+      }
+      const source = join(share, "snapotter-bwrap.apparmor");
+      writeFileSync(
+        source,
+        "profile snapotter-bwrap /usr/lib/snapotter/bwrap flags=(unconfined) {\n  userns,\n}\n",
+      );
+      const profile = join(etc, "snapotter-bwrap");
+      if (opts.withProfile) writeFileSync(profile, "old");
+      const stub = join(bindir, "apparmor_parser");
+      writeFileSync(
+        stub,
+        `#!/bin/sh
+printf '%s\\n' "$*" >> '${log}'
+case "$1" in
+  -Q) exit ${opts.parseOk ? 0 : 1} ;;
+  -r) exit ${opts.loadOk === false ? 1 : 0} ;;
+  -R) exit 0 ;;
+esac
+`,
+      );
+      chmodSync(stub, 0o755);
+      const script = readFileSync(resolve(LINUX, scriptName), "utf8")
+        .replaceAll("/sys/kernel/security/apparmor", sys)
+        .replaceAll("/usr/share/snapotter/snapotter-bwrap.apparmor", source)
+        .replaceAll("/etc/apparmor.d/snapotter-bwrap", profile)
+        .replaceAll("/etc/apparmor.d", etc);
+      const file = join(dir, "script.sh");
+      writeFileSync(file, script);
+      const res = spawnSync("/bin/sh", [file, ...args], {
+        encoding: "utf8",
+        env: { ...process.env, PATH: `${bindir}:${process.env.PATH ?? ""}` },
+      });
+      return {
+        status: res.status,
+        stderr: res.stderr,
+        profileExists: existsSync(profile),
+        profileText: existsSync(profile) ? readFileSync(profile, "utf8") : "",
+        log: existsSync(log) ? readFileSync(log, "utf8") : "",
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("deb postinst copies and loads the profile only when apparmor_parser accepts it", () => {
+    const old = runDebScript("deb-postinst.sh", ["configure"], { parseOk: false });
+    expect(old.status, old.stderr).toBe(0);
+    expect(old.log).toContain("-Q");
+    expect(old.log).not.toContain("-r -W");
+    expect(old.profileExists).toBe(false);
+
+    const current = runDebScript("deb-postinst.sh", ["configure"], { parseOk: true });
+    expect(current.status, current.stderr).toBe(0);
+    expect(current.log).toContain("-Q");
+    expect(current.log).toContain("-r -W");
+    expect(current.profileExists).toBe(true);
+    expect(current.profileText).toContain("profile snapotter-bwrap");
+
+    const loadFail = runDebScript("deb-postinst.sh", ["configure"], {
+      parseOk: true,
+      loadOk: false,
+    });
+    expect(loadFail.status).toBe(0);
+    expect(loadFail.stderr).toContain("didn't load");
+  });
+
+  it("deb prerm unloads and removes the generated profile on remove but not upgrade", () => {
+    const removed = runDebScript("deb-prerm.sh", ["remove"], {
+      parseOk: true,
+      withProfile: true,
+    });
+    expect(removed.status, removed.stderr).toBe(0);
+    expect(removed.log).toContain("-R");
+    expect(removed.profileExists).toBe(false);
+
+    const upgraded = runDebScript("deb-prerm.sh", ["upgrade", "2.4.1"], {
+      parseOk: true,
+      withProfile: true,
+    });
+    expect(upgraded.status, upgraded.stderr).toBe(0);
+    expect(upgraded.log).toBe("");
+    expect(upgraded.profileExists).toBe(true);
   });
 });
