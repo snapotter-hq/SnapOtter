@@ -125,10 +125,10 @@ SnapOtter стежить за вільним місцем там, де лежа�
 
 Ваші файли лишаються в `~/.local/share/snapotter/` після будь-якого з двох способів. Видаліть цю теку, якщо вони вам не потрібні.
 
-- **`.deb`:** пакет називається `snap-otter` (завантажений файл: `snapotter_<version>_amd64.deb`). Виконайте:
+- **`.deb`:** пакет називається `snapotter` (завантажений файл: `snapotter_<version>_amd64.deb`). Виконайте:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Це видаляє застосунок, його копію `bwrap` і профіль AppArmor.

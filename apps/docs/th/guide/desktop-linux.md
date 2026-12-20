@@ -125,10 +125,10 @@ SnapOtter คอยดูพื้นที่ว่างในที่ที�
 
 ไฟล์ของคุณยังอยู่ใน `~/.local/share/snapotter/` ไม่ว่าจะถอนด้วยวิธีใด หากไม่ต้องการก็ลบโฟลเดอร์นั้น
 
-- **`.deb`:** แพ็กเกจชื่อ `snap-otter` (ไฟล์ที่ดาวน์โหลดคือ `snapotter_<version>_amd64.deb`) รัน:
+- **`.deb`:** แพ็กเกจชื่อ `snapotter` (ไฟล์ที่ดาวน์โหลดคือ `snapotter_<version>_amd64.deb`) รัน:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   คำสั่งนี้ลบแอป สำเนา `bwrap` และโปรไฟล์ AppArmor ของแอป

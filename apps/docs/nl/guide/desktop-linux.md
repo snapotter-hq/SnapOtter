@@ -125,10 +125,10 @@ GPU-gebruik staat standaard aan. Met een geïnstalleerd NVIDIA-stuurprogramma ge
 
 Uw bestanden blijven na beide routes in `~/.local/share/snapotter/` staan. Verwijder die map als u ze niet wilt bewaren.
 
-- **`.deb`:** het pakket heet `snap-otter` (het gedownloade bestand is `snapotter_<version>_amd64.deb`). Voer uit:
+- **`.deb`:** het pakket heet `snapotter` (het gedownloade bestand is `snapotter_<version>_amd64.deb`). Voer uit:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Dit verwijdert de app, haar kopie van `bwrap` en haar AppArmor-profiel.

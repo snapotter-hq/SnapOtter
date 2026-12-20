@@ -125,10 +125,10 @@ L'utilisation du GPU est activée par défaut. Avec un pilote NVIDIA installé, 
 
 Vos fichiers restent dans `~/.local/share/snapotter/` quelle que soit la méthode. Supprimez ce dossier si vous n'en voulez plus.
 
-- **`.deb` :** le paquet s'appelle `snap-otter` (le fichier téléchargé est `snapotter_<version>_amd64.deb`). Exécutez :
+- **`.deb` :** le paquet s'appelle `snapotter` (le fichier téléchargé est `snapotter_<version>_amd64.deb`). Exécutez :
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Cela supprime l'application, sa copie de `bwrap` et son profil AppArmor.

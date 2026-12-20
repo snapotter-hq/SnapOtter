@@ -125,10 +125,10 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 どちらの方法でも、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
 
-- **`.deb`:** パッケージ名は `snap-otter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
+- **`.deb`:** パッケージ名は `snapotter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   これでアプリ、同梱の `bwrap` のコピー、AppArmor プロファイルが削除されます。

@@ -125,10 +125,10 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 تبقى ملفاتك في `~/.local/share/snapotter/` بعد أي من الطريقتين. احذف ذلك المجلد إن لم تكن تريدها.
 
-- **حزمة `.deb`:** اسم الحزمة `snap-otter` (والملف المنزَّل هو `snapotter_<version>_amd64.deb`). شغّل:
+- **حزمة `.deb`:** اسم الحزمة `snapotter` (والملف المنزَّل هو `snapotter_<version>_amd64.deb`). شغّل:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   يزيل هذا التطبيق ونسخته من `bwrap` وملف تعريف AppArmor الخاص به.

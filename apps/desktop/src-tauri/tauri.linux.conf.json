@@ -1,4 +1,5 @@
 {
+  "productName": "snapotter",
   "mainBinaryName": "snapotter",
   "bundle": {
     "resources": {
@@ -8,6 +9,8 @@
     "linux": {
       "deb": {
         "depends": ["libselinux1", "libcap2"],
+        "conflicts": ["snap-otter"],
+        "replaces": ["snap-otter"],
         "files": {
           "/usr/lib/snapotter/bwrap": "linux/bwrap",
           "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor"

@@ -125,10 +125,10 @@ O uso da GPU vem ativado por padrão. Com um driver NVIDIA instalado, o SnapOtte
 
 Seus arquivos continuam em `~/.local/share/snapotter/` nos dois casos. Exclua essa pasta se não quiser mantê-los.
 
-- **`.deb`:** o pacote se chama `snap-otter` (o arquivo baixado é `snapotter_<version>_amd64.deb`). Execute:
+- **`.deb`:** o pacote se chama `snapotter` (o arquivo baixado é `snapotter_<version>_amd64.deb`). Execute:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Isso remove o aplicativo, a cópia dele de `bwrap` e o perfil do AppArmor.
