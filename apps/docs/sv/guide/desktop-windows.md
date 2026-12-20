@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: 39a48fddf7c8
+i18n_source_hash: cfc63ec8ccf2
+i18n_provenance: human
+i18n_output_hash: 76eb6b96c6ab
 i18n_hash_version: 2
 ---
 # SnapOtter för Windows {#snapotter-for-windows}
@@ -116,6 +116,8 @@ SnapOtter kontrollerar det lediga utrymmet på den enhet som innehåller dess da
 - **Allt annat**: felkortet har **Copy diagnostics**, som utelämnar ditt användarnamn och din hemmapp, och **Repair runtime**, som laddar ned körmiljön igen och behåller dina filer.
 
 ## Avinstallera {#uninstall}
+
+För att ta bort körmiljön, filerna och inställningarna medan appen är installerad väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn. Den ber om bekräftelse, stoppar SnapOtter, tar bort SnapOtter-distributionen och dess disk och öppnar konfigurationsskärmen igen. Dina andra distributioner berörs inte.
 
 Öppna **Settings > Apps**, välj **SnapOtter** och välj **Uninstall**. Avinstallationsprogrammet frågar om programdata ska tas bort:
 

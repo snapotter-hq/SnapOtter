@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9e038bc6cba0
-i18n_provenance: machine
-i18n_output_hash: 35eb66d231b1
+i18n_source_hash: 37b270b1eb42
+i18n_provenance: human
+i18n_output_hash: 452bdf23fdd6
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -123,7 +123,9 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 ## アンインストール {#uninstall}
 
-どちらの方法でも、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
+アプリ内からランタイム、ファイル、設定を削除するには、SnapOtter メニューの **SnapOtter のデータを削除…** を選択します。確認を求め、SnapOtter を停止し、データとウインドウのストレージを削除して、セットアップ画面を再び開きます。
+
+下のどちらの方法でアプリを削除しても、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
 
 - **`.deb`:** パッケージ名は `snapotter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
 

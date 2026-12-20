@@ -7607,6 +7607,16 @@ export const hi: TranslationKeys = {
       zoom: "ज़ूम करें",
       checkUpdates: "अपडेट के लिए जाँचें…",
       autoUpdates: "अपडेट अपने आप जाँचें",
+      removeData: "SnapOtter डेटा हटाएँ…",
+    },
+    reset: {
+      title: "SnapOtter डेटा हटाएँ?",
+      body: "इससे SnapOtter रुक जाएगा और इस कंप्यूटर पर इसका रनटाइम, आपकी SnapOtter फ़ाइलें, डेटाबेस, सेटिंग्स और विंडो डेटा हटा दिए जाएंगे। कंप्यूटर पर अन्य जगहों की फ़ाइलों को नहीं छुआ जाएगा। इसे पूर्ववत नहीं किया जा सकता है।",
+      confirm: "डेटा हटाएँ",
+      cancel: "रद्द करें",
+      failedTitle: "SnapOtter का सारा डेटा नहीं हटाया जा सका",
+      failedBody:
+        "SnapOtter का कुछ डेटा नहीं हटाया जा सका। फिर से कोशिश करें, या SnapOtter बंद करके उसका डेटा फ़ोल्डर स्वयं हटाएँ।",
     },
     update: {
       downloading: "अपडेट डाउनलोड हो रहा है…",

@@ -7995,6 +7995,16 @@ export const it: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Cerca aggiornamenti…",
       autoUpdates: "Cerca aggiornamenti automaticamente",
+      removeData: "Rimuovi i dati di SnapOtter…",
+    },
+    reset: {
+      title: "Rimuovere i dati di SnapOtter?",
+      body: "Questa operazione arresta SnapOtter e cancella il suo ambiente di esecuzione, i tuoi file di SnapOtter, i database, le impostazioni e i dati della finestra su questo computer. I file altrove sul computer non vengono toccati. L'operazione non può essere annullata.",
+      confirm: "Rimuovi dati",
+      cancel: "Annulla",
+      failedTitle: "Impossibile rimuovere tutti i dati di SnapOtter",
+      failedBody:
+        "Alcuni dati di SnapOtter non sono stati rimossi. Riprova, oppure chiudi SnapOtter ed elimina manualmente la sua cartella dati.",
     },
     update: {
       downloading: "Download dell'aggiornamento…",

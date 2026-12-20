@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9e038bc6cba0
-i18n_provenance: machine
-i18n_output_hash: e61fdfa0dd7b
+i18n_source_hash: 37b270b1eb42
+i18n_provenance: human
+i18n_output_hash: 3a12fb3f8b49
 i18n_hash_version: 2
 ---
 # SnapOtter pour Linux {#snapotter-for-linux}
@@ -123,7 +123,9 @@ L'utilisation du GPU est activée par défaut. Avec un pilote NVIDIA installé, 
 
 ## Désinstallation {#uninstall}
 
-Vos fichiers restent dans `~/.local/share/snapotter/` quelle que soit la méthode. Supprimez ce dossier si vous n'en voulez plus.
+Pour supprimer l'environnement d'exécution, vos fichiers et vos paramètres depuis l'application, choisissez **Supprimer les données de SnapOtter…** dans le menu SnapOtter. Une confirmation est demandée, puis SnapOtter s'arrête, ses données et le stockage de la fenêtre sont supprimés, et l'écran de configuration réapparaît.
+
+Si vous supprimez l'application par l'une des deux méthodes ci-dessous, vos fichiers restent dans `~/.local/share/snapotter/`. Supprimez ce dossier si vous n'en voulez plus.
 
 - **`.deb` :** le paquet s'appelle `snapotter` (le fichier téléchargé est `snapotter_<version>_amd64.deb`). Exécutez :
 

@@ -7957,6 +7957,16 @@ export const tr: TranslationKeys = {
       zoom: "Yakınlaştır",
       checkUpdates: "Güncellemeleri denetle…",
       autoUpdates: "Güncellemeleri otomatik denetle",
+      removeData: "SnapOtter Verilerini Kaldır…",
+    },
+    reset: {
+      title: "SnapOtter Verileri Kaldırılsın mı?",
+      body: "Bu işlem SnapOtter'ı durdurur ve bu bilgisayardaki çalışma ortamını, SnapOtter dosyalarınızı, veritabanlarını, ayarları ve pencere verilerini siler. Bilgisayarınızın başka yerlerindeki dosyalara dokunulmaz. Bu işlem geri alınamaz.",
+      confirm: "Verileri Kaldır",
+      cancel: "İptal",
+      failedTitle: "SnapOtter verilerinin tümü kaldırılamadı",
+      failedBody:
+        "Bazı SnapOtter verileri kaldırılamadı. Yeniden deneyin veya SnapOtter'dan çıkıp veri klasörünü kendiniz silin.",
     },
     update: {
       downloading: "Güncelleme indiriliyor…",

@@ -19,7 +19,9 @@ use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{
+    DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
+};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::backend::{self, BackendContext};
@@ -62,14 +64,18 @@ static RETURN_TO: Mutex<Option<String>> = Mutex::new(None);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
 /// file name.
-pub struct ShellLog(Mutex<Option<File>>);
+pub struct ShellLog {
+    path: PathBuf,
+    file: Mutex<Option<File>>,
+}
 
 impl ShellLog {
     pub fn open(path: &Path) -> Self {
         let _ = paths::rotate_log(path);
-        Self(Mutex::new(
-            OpenOptions::new().create(true).append(true).open(path).ok(),
-        ))
+        Self {
+            path: path.to_path_buf(),
+            file: Mutex::new(OpenOptions::new().create(true).append(true).open(path).ok()),
+        }
     }
 
     pub fn line(&self, msg: &str) {
@@ -77,9 +83,25 @@ impl ShellLog {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        if let Some(f) = self.0.lock().unwrap().as_mut() {
+        if let Some(f) = self.file.lock().unwrap().as_mut() {
             let _ = writeln!(f, "{secs} {msg}");
         }
+    }
+
+    /// Releases the log file so its folder can be deleted (Windows refuses
+    /// to remove an open file) while a reset clears the old data.
+    pub fn close(&self) {
+        *self.file.lock().unwrap() = None;
+    }
+
+    /// Starts a fresh log after a reset recreated the layout.
+    pub fn reopen(&self, layout: &Layout) {
+        let _ = layout.ensure();
+        *self.file.lock().unwrap() = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path)
+            .ok();
     }
 }
 
@@ -385,6 +407,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         "SnapOtter desktop {} starting",
         env!("CARGO_PKG_VERSION")
     ));
+    let webview_paths = webview_storage_paths(app);
+    if let Err(e) = paths::finish_webview_cleanup(&layout, &webview_paths) {
+        log.line(&format!("clearing old window data failed: {e}"));
+    }
     // A fleet-test build says so in its log, and logging the marker keeps
     // it in the binary for check-release-binary.sh (plan §1.5).
     if let Some(marker) = keys::FLEET_MARKER {
@@ -416,6 +442,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let session: Arc<Mutex<Option<String>>> = Arc::default();
     let (tx, rx) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
+    let reset_cancel = Arc::new(AtomicBool::new(false));
     let facts = DiagFacts {
         backend: backend
             .as_ref()
@@ -431,9 +458,12 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         session: session.clone(),
         layout: layout.clone(),
         cancel: cancel.clone(),
+        reset_cancel: reset_cancel.clone(),
         quitting: AtomicBool::new(false),
         quit_flow: QuitFlow::new(),
+        resetting: AtomicBool::new(false),
         log: log.clone(),
+        webview_paths,
         facts,
         _lock: lock,
     });
@@ -578,6 +608,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         hooks,
         rx,
         cancel,
+        reset_cancel,
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
@@ -690,6 +721,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
         "quit" => begin_quit(app),
         menu::CLOSE_WINDOW_ID => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
+        "remove_data" => request_remove_data(app),
         "check_updates" => {
             if let Some(u) = app.try_state::<Updates>() {
                 u.request(updater::Request::Check { manual: true });
@@ -971,7 +1003,8 @@ fn stop_for_update(app: &AppHandle) -> bool {
     st.quitting.store(true, Ordering::SeqCst);
     st.log.line("stopping the runtime to install an update");
     let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    if !supervisor::request_quit(&tx, &st.cancel, supervisor::QUIT_WAIT) {
+    let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
+    if !supervisor::request_quit(&tx, &st.cancel, wait) {
         st.log
             .line("no clean stop confirmed (the supervisor timed out or never started)");
     }
@@ -1018,6 +1051,171 @@ pub(crate) fn appkit_termination_pending(app: &AppHandle) -> bool {
         let _ = app;
         false
     }
+}
+
+/// The WebView storage paths this build owns, from Tauri's path resolver.
+fn webview_storage_paths(app: &AppHandle) -> Vec<PathBuf> {
+    let home = app
+        .path()
+        .home_dir()
+        .ok()
+        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+        .unwrap_or_default();
+    let data = app.path().data_dir().unwrap_or_default();
+    let local = app.path().local_data_dir().unwrap_or_default();
+    paths::webview_storage_paths(&home, &data, &local)
+}
+
+/// The menu's Remove SnapOtter Data item. Confirms first, then runs the
+/// stop and deletion on a worker thread (native dialogs block the calling
+/// thread, and the menu handler runs on the UI thread). One reset at a time.
+pub fn request_remove_data(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    if st.quitting.load(Ordering::SeqCst) {
+        return;
+    }
+    if st.resetting.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let worker_app = app.clone();
+    if std::thread::Builder::new()
+        .name("reset-data".into())
+        .spawn(move || reset_data_worker(worker_app))
+        .is_err()
+    {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.resetting.store(false, Ordering::SeqCst);
+        }
+    }
+}
+
+/// Cancel goes in the first slot so it is the default Return action on macOS
+/// and Windows; the destructive button is the alternate.
+fn reset_confirmation_buttons(n: &NativeStrings) -> MessageDialogButtons {
+    MessageDialogButtons::OkCancelCustom(n.reset.cancel.clone(), n.reset.confirm.clone())
+}
+
+fn reset_confirmation_result(result: &MessageDialogResult, n: &NativeStrings) -> bool {
+    matches!(result, MessageDialogResult::Custom(label) if label == &n.reset.confirm)
+}
+
+/// Whether the supervisor got past stopping the runtime and ran the reset.
+/// A stop failure or a caller-side error deleted nothing, so app-side
+/// session, WebView and setting cleanup must not run on those paths.
+fn reset_deleted_data(result: &Result<supervisor::ResetOutcome, String>) -> bool {
+    matches!(
+        result,
+        Ok(supervisor::ResetOutcome::Done | supervisor::ResetOutcome::Partial(_))
+    )
+}
+
+fn reset_failure(result: &Result<supervisor::ResetOutcome, String>) -> Option<String> {
+    match result {
+        Ok(supervisor::ResetOutcome::Done) => None,
+        Ok(supervisor::ResetOutcome::Partial(e) | supervisor::ResetOutcome::StopFailed(e)) => {
+            Some(e.clone())
+        }
+        Err(e) => Some(e.clone()),
+    }
+}
+
+/// A quit waits for the normal stop grace, or long enough for an in-flight
+/// reset to finish its deletion and Windows unregister first.
+fn quit_wait(resetting: bool) -> Duration {
+    if resetting {
+        supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+    } else {
+        supervisor::QUIT_WAIT
+    }
+}
+
+fn reset_data_worker(app: AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    let native = st.native.lock().unwrap().clone();
+    let dialog = app
+        .dialog()
+        .message(&native.reset.body)
+        .title(&native.reset.title)
+        .kind(MessageDialogKind::Warning);
+    let dialog = match app.get_webview_window("main") {
+        Some(w) => dialog.parent(&w),
+        None => dialog,
+    };
+    let answer = dialog
+        .buttons(reset_confirmation_buttons(&native))
+        .blocking_show_with_result();
+    let confirmed = reset_confirmation_result(&answer, &native);
+    if !confirmed || st.quitting.load(Ordering::SeqCst) {
+        st.resetting.store(false, Ordering::SeqCst);
+        return;
+    }
+    // Close the log first so Windows lets the supervisor delete its folder.
+    st.log.close();
+    let tx = st.tx.lock().unwrap().clone();
+    let result = supervisor::request_reset(&tx, &st.reset_cancel, supervisor::RESET_WAIT);
+    st.log.reopen(&st.layout);
+    st.log.line("remove data: confirmed");
+    let deleted = reset_deleted_data(&result);
+    let failure = reset_failure(&result);
+    if deleted {
+        *st.session.lock().unwrap() = None;
+        APP_PORT.store(0, Ordering::SeqCst);
+        *RETURN_TO.lock().unwrap() = None;
+        if let Some(path) = keys::session_file() {
+            let _ = std::fs::remove_file(path);
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            if let Err(e) = w.clear_all_browsing_data() {
+                st.log
+                    .line(&format!("remove data: clearing browsing data failed: {e}"));
+            }
+        }
+        let failed = paths::remove_paths(&st.webview_paths);
+        if !failed.is_empty() {
+            st.log.line(&format!(
+                "remove data: {} window storage path(s) still in use; retrying next launch",
+                failed.len()
+            ));
+        }
+        // The running WebView can write its files again after deletion, and
+        // Windows keeps them locked until the process exits. Retry before the
+        // next window is created.
+        if let Err(e) = st.layout.mark_webview_cleanup() {
+            st.log.line(&format!(
+                "remove data: scheduling window cleanup failed: {e}"
+            ));
+        }
+        // A fresh shell.json has update checks on again.
+        if let Some(updates) = app.try_state::<Updates>() {
+            updates.auto.store(true, Ordering::SeqCst);
+            updates.request(updater::Request::SettingChanged);
+        }
+        if let Some(menus) = app.try_state::<menu::Menus>() {
+            menus.set_auto_updates_checked(true);
+        }
+    }
+    match failure {
+        None => st.log.line("remove data: done"),
+        Some(e) => {
+            st.log.line(&format!("remove data: failed: {e}"));
+            if !st.quitting.load(Ordering::SeqCst) {
+                let n = st.native.lock().unwrap().clone();
+                app.dialog()
+                    .message(n.reset.failed_body)
+                    .title(n.reset.failed_title)
+                    .kind(MessageDialogKind::Warning)
+                    .blocking_show();
+            }
+        }
+    }
+    if deleted && !st.quitting.load(Ordering::SeqCst) {
+        show_bundled_page(&app, None);
+    }
+    st.resetting.store(false, Ordering::SeqCst);
 }
 
 /// Opens one of the shell's own links (the download page) in the browser.
@@ -1326,19 +1524,22 @@ fn start_quit_worker(app: &AppHandle, st: &AppState) {
     let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let cancel = st.cancel.clone();
     let log = st.log.clone();
+    let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
     let worker_app = app.clone();
     let worker_tx = tx.clone();
     let worker_cancel = cancel.clone();
     let worker_log = log.clone();
     let spawned = std::thread::Builder::new()
         .name("quit".into())
-        .spawn(move || run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log));
+        .spawn(move || {
+            run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log, wait)
+        });
     if let Err(e) = spawned {
         log.line(&format!(
             "could not start the quit worker ({e}); stopping inline"
         ));
         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+            if !supervisor::request_quit(&tx, &cancel, wait) {
                 log.line(
                     "no clean stop confirmed (the supervisor timed out or never started); exiting",
                 );
@@ -1353,9 +1554,10 @@ fn run_quit_worker(
     tx: mpsc::Sender<Command>,
     cancel: Arc<AtomicBool>,
     log: Arc<ShellLog>,
+    wait: Duration,
 ) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+        if !supervisor::request_quit(&tx, &cancel, wait) {
             log.line(
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
             );
@@ -1970,6 +2172,77 @@ mod tests {
         let got = lock_and_open_log(&layout, RELAUNCH_LOCK_WAIT, &mut |d| waited += d).unwrap();
         assert!(got.is_none());
         assert_eq!(waited, RELAUNCH_LOCK_WAIT);
+    }
+
+    #[test]
+    fn the_reset_dialog_defaults_to_cancel_and_needs_the_confirm_button() {
+        let n = NativeStrings::english();
+        match reset_confirmation_buttons(&n) {
+            MessageDialogButtons::OkCancelCustom(first, second) => {
+                assert_eq!(first, n.reset.cancel);
+                assert_eq!(second, n.reset.confirm);
+            }
+            other => panic!("unexpected buttons: {other:?}"),
+        }
+        for result in [
+            MessageDialogResult::Ok,
+            MessageDialogResult::Yes,
+            MessageDialogResult::No,
+            MessageDialogResult::Cancel,
+            MessageDialogResult::Custom(n.reset.cancel.clone()),
+        ] {
+            assert!(!reset_confirmation_result(&result, &n), "{result:?}");
+        }
+        assert!(reset_confirmation_result(
+            &MessageDialogResult::Custom(n.reset.confirm.clone()),
+            &n
+        ));
+    }
+
+    #[test]
+    fn a_stop_abort_skips_all_app_side_cleanup_but_a_partial_reset_runs_it() {
+        use supervisor::ResetOutcome;
+        let stop_failed: Result<ResetOutcome, String> = Ok(ResetOutcome::StopFailed(
+            "stopping the runtime: fake".into(),
+        ));
+        assert!(!reset_deleted_data(&stop_failed));
+        assert!(reset_failure(&stop_failed).is_some_and(|e| e.contains("stopping the runtime")));
+        let timed_out: Result<ResetOutcome, String> = Err("the reset timed out".into());
+        assert!(!reset_deleted_data(&timed_out));
+        let partial: Result<ResetOutcome, String> =
+            Ok(ResetOutcome::Partial("removing runtimes: fake".into()));
+        assert!(reset_deleted_data(&partial));
+        assert!(reset_failure(&partial).is_some());
+        let done: Result<ResetOutcome, String> = Ok(ResetOutcome::Done);
+        assert!(reset_deleted_data(&done));
+        assert_eq!(reset_failure(&done), None);
+    }
+
+    #[test]
+    fn quitting_during_a_reset_waits_for_the_reset_window() {
+        assert_eq!(quit_wait(false), supervisor::QUIT_WAIT);
+        assert_eq!(
+            quit_wait(true),
+            supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+        );
+        assert!(quit_wait(true) > supervisor::QUIT_WAIT);
+    }
+
+    #[test]
+    fn the_shell_log_reopens_into_a_fresh_folder_after_a_reset() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let log = ShellLog::open(&layout.shell_log());
+        log.line("before");
+        log.close();
+        layout.clear_data().unwrap();
+        assert!(!layout.logs().exists());
+        log.reopen(&layout);
+        log.line("after");
+        let text = std::fs::read_to_string(layout.shell_log()).unwrap();
+        assert!(text.contains("after"), "{text}");
+        assert!(!text.contains("before"), "{text}");
     }
 
     #[test]

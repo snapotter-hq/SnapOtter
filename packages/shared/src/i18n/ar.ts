@@ -7929,6 +7929,16 @@ export const ar: TranslationKeys = {
       zoom: "تكبير/تصغير",
       checkUpdates: "التحقق من وجود تحديثات…",
       autoUpdates: "التحقق من وجود تحديثات تلقائيًا",
+      removeData: "إزالة بيانات SnapOtter…",
+    },
+    reset: {
+      title: "هل تريد إزالة بيانات SnapOtter؟",
+      body: "سيؤدي هذا إلى إيقاف SnapOtter وحذف بيئة التشغيل وملفات SnapOtter وقواعد البيانات والإعدادات وبيانات النافذة على هذا الكمبيوتر. لن تُمس الملفات الموجودة في أماكن أخرى على الكمبيوتر. لا يمكن التراجع عن هذا الإجراء.",
+      confirm: "إزالة البيانات",
+      cancel: "إلغاء",
+      failedTitle: "تعذرت إزالة جميع بيانات SnapOtter",
+      failedBody:
+        "تعذرت إزالة بعض بيانات SnapOtter. حاول مرة أخرى، أو أنهِ SnapOtter واحذف مجلد بياناته بنفسك.",
     },
     update: {
       downloading: "جارٍ تنزيل التحديث…",

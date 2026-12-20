@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8716bd9f0e9f
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 00b78a317597
+i18n_output_hash: a766153a4220
 i18n_hash_version: 2
 ---
 # SnapOtter voor Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter vraagt een minuut na het opstarten en daarna eenmaal per dag bij `dl.s
 
 1. Sluit SnapOtter af.
 2. Sleep SnapOtter uit Programma's naar de prullenmand.
-3. Om ook uw gegevens te verwijderen, verwijdert u `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` en `~/Library/Preferences/com.snapotter.desktop.plist`. Alleen de app naar de prullenmand slepen laat ze staan.
+3. Om ook uw gegevens te verwijderen, kiest u **SnapOtter-gegevens verwijderen…** in het SnapOtter-menu voordat u de app naar de prullenmand sleept, of verwijdert u `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` en `~/Library/Preferences/com.snapotter.desktop.plist` na het afsluiten. Alleen de app naar de prullenmand slepen laat ze staan.

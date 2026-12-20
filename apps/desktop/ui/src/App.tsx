@@ -90,6 +90,7 @@ export function App() {
       .setNativeStrings({
         quit: t.menu.quit,
         diagnostics: t.menu.diagnostics,
+        removeData: t.menu.removeData,
         about: t.menu.about,
         hide: t.menu.hide,
         hideOthers: t.menu.hideOthers,
@@ -114,6 +115,7 @@ export function App() {
         downloadFailedBody: t.failure.saveBody,
         openFailedTitle: t.failure.openFileTitle,
         openFailedBody: t.failure.openFileBody,
+        reset: t.reset,
         update: t.update,
       })
       .catch(() => undefined);

@@ -77,7 +77,7 @@ describe("Linux packaging", () => {
       );
       expect(text, page).toContain("/usr/share/snapotter/snapotter-bwrap.apparmor");
       if (page !== pages[0]) {
-        expect(text, page).toContain("i18n_provenance: machine");
+        expect(text, page).toMatch(/^i18n_provenance: (human|machine)$/m);
       }
     }
     const problems = read("ui/src/Problems.tsx");
