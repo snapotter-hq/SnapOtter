@@ -50,7 +50,7 @@ SERVE_RUNTIME=${SERVE_RUNTIME:-$REPO/docker/desktop/serve-runtime.py}
 
 preflight() {
   local missing=0 t
-  for t in Xvfb xdpyinfo xdotool xprop dbus-run-session node python3 curl ss pgrep ps timeout; do
+  for t in Xvfb xdpyinfo xdotool xprop import dbus-run-session node python3 curl ss pgrep ps timeout; do
     command -v "$t" >/dev/null 2>&1 || {
       echo "missing: $t"
       missing=1

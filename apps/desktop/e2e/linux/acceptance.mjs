@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { saveScreenshot } from "./screenshot.mjs";
 import { Fatal, Session, waitFor } from "./wd.mjs";
 
 const {
@@ -17,6 +18,7 @@ const {
   DATA_ROOT,
   DOWNLOADS,
   EVIDENCE,
+  FORMAT,
   SERVE_LOG,
   RV,
   WD_URL = "http://127.0.0.1:4444",
@@ -98,10 +100,11 @@ function pressKey(key) {
   sh("xdotool", ["windowfocus", "--sync", windowId(), "key", "--clearmodifiers", key]);
 }
 async function shot(s, name) {
+  const file = join(EVIDENCE, `${PHASE}-${name}.png`);
   try {
-    writeFileSync(join(EVIDENCE, `${PHASE}-${name}.png`), await s.screenshot());
+    await saveScreenshot({ format: FORMAT, session: s, file, windowId });
   } catch (e) {
-    note(`no screenshot ${name}: ${e.message}`);
+    check(`screenshot ${name} is saved`, false, e.message);
   }
 }
 
