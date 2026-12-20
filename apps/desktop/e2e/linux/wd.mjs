@@ -21,11 +21,17 @@ export class Session {
     return s;
   }
 
-  async cmd(method, path, body) {
+  async cmd(method, path, body, timeoutMs = 0) {
     const res = await fetch(`${this.base}/session/${this.id}${path}`, {
       method,
       headers: { "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined,
+    }).catch((e) => {
+      if (timeoutMs > 0 && e.name === "TimeoutError") {
+        throw new Error(`${method} ${path}: timed out after ${timeoutMs} ms`);
+      }
+      throw e;
     });
     const json = await res.json().catch(() => ({}));
     if (json.value?.error) {
@@ -67,8 +73,8 @@ export class Session {
       args,
     });
   }
-  async screenshot() {
-    return Buffer.from(await this.cmd("GET", "/screenshot"), "base64");
+  async screenshot(timeoutMs = 5_000) {
+    return Buffer.from(await this.cmd("GET", "/screenshot", undefined, timeoutMs), "base64");
   }
   async delete() {
     try {
