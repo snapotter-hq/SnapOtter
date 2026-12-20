@@ -65,4 +65,21 @@ describe("Remove SnapOtter Data in the desktop page", () => {
     );
     expect(await screen.findByTestId("setup-start")).toBeTruthy();
   });
+
+  it("shows the reset failure card when the runtime could not be stopped", async () => {
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() =>
+      mocks.emit?.({
+        phase: "failed",
+        stage: "vm_boot",
+        code: "runtime_stop_failed",
+        log_tail: [],
+        relaunch: false,
+      }),
+    );
+    expect(await screen.findByText(en.desktop.reset.failedTitle)).toBeTruthy();
+    expect(screen.getByText(en.desktop.reset.failedBody)).toBeTruthy();
+    expect(screen.getByTestId("retry")).toBeTruthy();
+  });
 });

@@ -222,6 +222,16 @@ export function Problem({
           </Card>
         );
       }
+      if (state.code === "runtime_stop_failed") {
+        return (
+          <Card title={t.reset.failedTitle} error>
+            <p>{t.reset.failedBody}</p>
+            <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
+            <Retry t={t} />
+            <Diagnostics t={t} />
+          </Card>
+        );
+      }
       const copy = failureCopy(state.stage, state.code, state.relaunch);
       if (state.relaunch) {
         // The supervisor never started, so Retry and Repair have no one to

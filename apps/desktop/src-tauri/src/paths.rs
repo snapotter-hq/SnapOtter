@@ -598,6 +598,15 @@ mod tests {
         let hooks = include_str!("../windows/hooks.nsh");
         assert!(hooks.contains(r#"RMDir /r "$LOCALAPPDATA\com.snapotter.desktop""#));
         assert!(hooks.contains(r#"Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup""#));
+        // The WSL folder is removed only when the distro is gone.
+        let check = hooks.find("${If} $0 != 0").unwrap();
+        let skip = hooks.find("StrCpy $SnapOtterRemoveWsl 0").unwrap();
+        let guarded = hooks.find("${If} $SnapOtterRemoveWsl = 1").unwrap();
+        let rmdir = hooks
+            .find(r#"RMDir /r "$LOCALAPPDATA\SnapOtter\wsl""#)
+            .unwrap();
+        assert!(check < skip && skip < guarded && guarded < rmdir);
+        assert!(hooks.contains("MessageBox MB_OK|MB_ICONEXCLAMATION"));
     }
 
     #[test]

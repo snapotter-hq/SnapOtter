@@ -14,6 +14,7 @@
 
 Var SnapOtterWsl
 Var SnapOtterRegistered
+Var SnapOtterRemoveWsl
 
 !macro SNAPOTTER_FIND_WSL
   ; The installer is 32-bit, so $SYSDIR is SysWOW64, which has no wsl.exe.
@@ -61,6 +62,7 @@ Var SnapOtterRegistered
 
   !insertmacro SNAPOTTER_FIND_WSL
   !insertmacro SNAPOTTER_FIND_DISTRO
+  StrCpy $SnapOtterRemoveWsl 1
   ${If} $SnapOtterRegistered = 1
   ${AndIf} ${FileExists} "$SnapOtterWsl"
     ; Stop the runtime so no file in the app's data is in use.
@@ -68,9 +70,17 @@ Var SnapOtterRegistered
     Pop $0
     ${If} $DeleteAppDataCheckboxState = 1
     ${AndIf} $UpdateMode <> 1
-      ; Deletes the distro's VHDX too.
+      ; Deletes the distro's VHDX too, but only if WSL actually dropped the
+      ; distro: deleting the folder while it is still registered would leave
+      ; WSL pointing at a missing disk. Check the registry again on failure.
       nsExec::Exec '"$SnapOtterWsl" --unregister SnapOtter'
       Pop $0
+      ${If} $0 != 0
+        !insertmacro SNAPOTTER_FIND_DISTRO
+        ${If} $SnapOtterRegistered = 1
+          StrCpy $SnapOtterRemoveWsl 0
+        ${EndIf}
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 
@@ -79,7 +89,14 @@ Var SnapOtterRegistered
     ; The shell's files (paths.rs), the Windows backend's, and WebView2's
     ; user data folder. wsl\ is empty once the distro is unregistered, or
     ; holds an orphaned VHDX when WSL itself was removed first.
-    RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
+    ${If} $SnapOtterRemoveWsl = 1
+      RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
+    ${Else}
+      ; Keep the registered distro's disk and tell the user how to finish.
+      IfSilent SnapOtterWslKept
+      MessageBox MB_OK|MB_ICONEXCLAMATION "SnapOtter could not remove the SnapOtter WSL distribution, so its disk was kept. Run wsl --unregister SnapOtter in PowerShell, then delete %LOCALAPPDATA%\SnapOtter."
+      SnapOtterWslKept:
+    ${EndIf}
     RMDir /r "$LOCALAPPDATA\SnapOtter\downloads"
     RMDir /r "$LOCALAPPDATA\SnapOtter\logs"
     Delete "$LOCALAPPDATA\SnapOtter\shell.json"

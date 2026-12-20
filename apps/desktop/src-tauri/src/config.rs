@@ -39,8 +39,8 @@ pub struct ShellConfig {
     #[serde(default = "on")]
     pub check_updates: bool,
     /// The setup card's download and disk figures from the last manifest,
-    /// kept so a warm launch can show setup after a reset without the
-    /// network. Cleared on a reset; refreshed by the next manifest fetch.
+    /// kept across a reset when known so a warm launch can show setup
+    /// without the network. Refreshed by the next manifest fetch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup_download_bytes: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

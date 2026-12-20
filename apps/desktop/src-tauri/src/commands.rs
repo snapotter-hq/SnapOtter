@@ -194,7 +194,11 @@ pub struct AppState {
     /// The current session token, only so Copy Diagnostics can scrub it.
     pub session: Arc<Mutex<Option<String>>>,
     pub layout: Layout,
+    /// Quit's cancel flag. Set once and never cleared while the app runs.
     pub cancel: Arc<AtomicBool>,
+    /// Reset's interrupt flag, separate from quit so neither can erase the
+    /// other when both happen together.
+    pub reset_cancel: Arc<AtomicBool>,
     pub quitting: AtomicBool,
     /// True while the Remove SnapOtter Data worker runs (dialog included).
     pub resetting: AtomicBool,

@@ -302,6 +302,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let session: Arc<Mutex<Option<String>>> = Arc::default();
     let (tx, rx) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
+    let reset_cancel = Arc::new(AtomicBool::new(false));
     let facts = DiagFacts {
         backend: backend
             .as_ref()
@@ -320,6 +321,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         session: session.clone(),
         layout: layout.clone(),
         cancel: cancel.clone(),
+        reset_cancel: reset_cancel.clone(),
         quitting: AtomicBool::new(false),
         resetting: AtomicBool::new(false),
         log: log.clone(),
@@ -445,6 +447,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         hooks,
         rx,
         cancel,
+        reset_cancel,
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
@@ -819,6 +822,36 @@ fn reset_confirmation_result(result: &MessageDialogResult, n: &NativeStrings) ->
     matches!(result, MessageDialogResult::Custom(label) if label == &n.reset.confirm)
 }
 
+/// Whether the supervisor got past stopping the runtime and ran the reset.
+/// A stop failure or a caller-side error deleted nothing, so app-side
+/// session, WebView and setting cleanup must not run on those paths.
+fn reset_deleted_data(result: &Result<supervisor::ResetOutcome, String>) -> bool {
+    matches!(
+        result,
+        Ok(supervisor::ResetOutcome::Done | supervisor::ResetOutcome::Partial(_))
+    )
+}
+
+fn reset_failure(result: &Result<supervisor::ResetOutcome, String>) -> Option<String> {
+    match result {
+        Ok(supervisor::ResetOutcome::Done) => None,
+        Ok(supervisor::ResetOutcome::Partial(e) | supervisor::ResetOutcome::StopFailed(e)) => {
+            Some(e.clone())
+        }
+        Err(e) => Some(e.clone()),
+    }
+}
+
+/// A quit waits for the normal stop grace, or long enough for an in-flight
+/// reset to finish its deletion and Windows unregister first.
+fn quit_wait(resetting: bool) -> Duration {
+    if resetting {
+        supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+    } else {
+        supervisor::QUIT_WAIT
+    }
+}
+
 fn reset_data_worker(app: AppHandle) {
     let Some(st) = app.try_state::<AppState>() else {
         return;
@@ -844,47 +877,51 @@ fn reset_data_worker(app: AppHandle) {
     // Close the log first so Windows lets the supervisor delete its folder.
     st.log.close();
     let tx = st.tx.lock().unwrap().clone();
-    let result = supervisor::request_reset(&tx, &st.cancel, supervisor::RESET_WAIT);
+    let result = supervisor::request_reset(&tx, &st.reset_cancel, supervisor::RESET_WAIT);
     st.log.reopen(&st.layout);
     st.log.line("remove data: confirmed");
-    *st.session.lock().unwrap() = None;
-    APP_PORT.store(0, Ordering::SeqCst);
-    *RETURN_TO.lock().unwrap() = None;
-    if let Some(path) = keys::session_file() {
-        let _ = std::fs::remove_file(path);
-    }
-    if let Some(w) = app.get_webview_window("main") {
-        if let Err(e) = w.clear_all_browsing_data() {
-            st.log
-                .line(&format!("remove data: clearing browsing data failed: {e}"));
+    let deleted = reset_deleted_data(&result);
+    let failure = reset_failure(&result);
+    if deleted {
+        *st.session.lock().unwrap() = None;
+        APP_PORT.store(0, Ordering::SeqCst);
+        *RETURN_TO.lock().unwrap() = None;
+        if let Some(path) = keys::session_file() {
+            let _ = std::fs::remove_file(path);
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            if let Err(e) = w.clear_all_browsing_data() {
+                st.log
+                    .line(&format!("remove data: clearing browsing data failed: {e}"));
+            }
+        }
+        let failed = paths::remove_paths(&st.webview_paths);
+        if !failed.is_empty() {
+            st.log.line(&format!(
+                "remove data: {} window storage path(s) still in use; retrying next launch",
+                failed.len()
+            ));
+        }
+        // The running WebView can write its files again after deletion, and
+        // Windows keeps them locked until the process exits. Retry before the
+        // next window is created.
+        if let Err(e) = st.layout.mark_webview_cleanup() {
+            st.log.line(&format!(
+                "remove data: scheduling window cleanup failed: {e}"
+            ));
+        }
+        // A fresh shell.json has update checks on again.
+        if let Some(updates) = app.try_state::<Updates>() {
+            updates.auto.store(true, Ordering::SeqCst);
+            updates.request(updater::Request::SettingChanged);
+        }
+        if let Some(menus) = app.try_state::<menu::Menus>() {
+            menus.set_auto_updates_checked(true);
         }
     }
-    let failed = paths::remove_paths(&st.webview_paths);
-    if !failed.is_empty() {
-        st.log.line(&format!(
-            "remove data: {} window storage path(s) still in use; retrying next launch",
-            failed.len()
-        ));
-    }
-    // The running WebView can write its files again after deletion, and
-    // Windows keeps them locked until the process exits. Retry before the
-    // next window is created.
-    if let Err(e) = st.layout.mark_webview_cleanup() {
-        st.log.line(&format!(
-            "remove data: scheduling window cleanup failed: {e}"
-        ));
-    }
-    // A fresh shell.json has update checks on again.
-    if let Some(updates) = app.try_state::<Updates>() {
-        updates.auto.store(true, Ordering::SeqCst);
-        updates.request(updater::Request::SettingChanged);
-    }
-    if let Some(menus) = app.try_state::<menu::Menus>() {
-        menus.set_auto_updates_checked(true);
-    }
-    match result {
-        Ok(()) => st.log.line("remove data: done"),
-        Err(e) => {
+    match failure {
+        None => st.log.line("remove data: done"),
+        Some(e) => {
             st.log.line(&format!("remove data: failed: {e}"));
             if !st.quitting.load(Ordering::SeqCst) {
                 let n = st.native.lock().unwrap().clone();
@@ -896,7 +933,7 @@ fn reset_data_worker(app: AppHandle) {
             }
         }
     }
-    if !st.quitting.load(Ordering::SeqCst) {
+    if deleted && !st.quitting.load(Ordering::SeqCst) {
         show_bundled_page(&app, None);
     }
     st.resetting.store(false, Ordering::SeqCst);
@@ -1155,9 +1192,10 @@ pub fn begin_quit(app: &AppHandle) {
     let tx = st.tx.lock().unwrap().clone();
     let cancel = st.cancel.clone();
     let log = st.log.clone();
+    let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
     let app = app.clone();
     std::thread::spawn(move || {
-        if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+        if !supervisor::request_quit(&tx, &cancel, wait) {
             log.line(
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
             );
@@ -1533,6 +1571,35 @@ mod tests {
             &MessageDialogResult::Custom(n.reset.confirm.clone()),
             &n
         ));
+    }
+
+    #[test]
+    fn a_stop_abort_skips_all_app_side_cleanup_but_a_partial_reset_runs_it() {
+        use supervisor::ResetOutcome;
+        let stop_failed: Result<ResetOutcome, String> = Ok(ResetOutcome::StopFailed(
+            "stopping the runtime: fake".into(),
+        ));
+        assert!(!reset_deleted_data(&stop_failed));
+        assert!(reset_failure(&stop_failed).is_some_and(|e| e.contains("stopping the runtime")));
+        let timed_out: Result<ResetOutcome, String> = Err("the reset timed out".into());
+        assert!(!reset_deleted_data(&timed_out));
+        let partial: Result<ResetOutcome, String> =
+            Ok(ResetOutcome::Partial("removing runtimes: fake".into()));
+        assert!(reset_deleted_data(&partial));
+        assert!(reset_failure(&partial).is_some());
+        let done: Result<ResetOutcome, String> = Ok(ResetOutcome::Done);
+        assert!(reset_deleted_data(&done));
+        assert_eq!(reset_failure(&done), None);
+    }
+
+    #[test]
+    fn quitting_during_a_reset_waits_for_the_reset_window() {
+        assert_eq!(quit_wait(false), supervisor::QUIT_WAIT);
+        assert_eq!(
+            quit_wait(true),
+            supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+        );
+        assert!(quit_wait(true) > supervisor::QUIT_WAIT);
     }
 
     #[test]
