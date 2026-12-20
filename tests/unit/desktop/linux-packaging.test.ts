@@ -90,6 +90,8 @@ describe("Linux packaging", () => {
   });
 
   it("builds Linux bundles on Ubuntu 22.04 with a compatible bwrap and checks GLIBC 2.35", () => {
+    // Spelled out so Biome does not read GitHub's ${{ ... }} syntax as a template placeholder.
+    const runnerTempBwrap = "$" + "{{ runner.temp }}/bwrap";
     const release = load(read("../../.github/workflows/desktop-release.yml")) as {
       jobs: Record<
         string,
@@ -114,7 +116,7 @@ describe("Linux packaging", () => {
     );
     expect(rBuildBwrap).toBeGreaterThanOrEqual(0);
     expect(rBuildBwrap).toBeLessThan(rBuildLinux);
-    expect(rSteps[rBuildLinux].env?.BWRAP_SOURCE).toBe("${{ runner.temp }}/bwrap");
+    expect(rSteps[rBuildLinux].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
     const rPackages = String(rSteps.find((s) => s.with?.packages)?.with?.packages ?? "").split(
       /\s+/u,
     );
@@ -137,8 +139,8 @@ describe("Linux packaging", () => {
     expect(bwrap).toBeGreaterThanOrEqual(0);
     expect(bwrap).toBeLessThan(stage);
     expect(stage).toBeLessThan(bundles);
-    expect(sSteps[stage].env?.BWRAP_SOURCE).toBe("${{ runner.temp }}/bwrap");
-    expect(sSteps[bundles].env?.BWRAP_SOURCE).toBe("${{ runner.temp }}/bwrap");
+    expect(sSteps[stage].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
+    expect(sSteps[bundles].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
 
     const bwrapScript = read("scripts/build-bwrap-compatible.sh");
     expect(bwrapScript).toContain("version=0.9.0");
