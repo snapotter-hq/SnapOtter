@@ -26,6 +26,7 @@ use crate::ports::{self, PortPlan, Ports};
 use crate::preflight::{self, DiskLevel};
 use crate::readiness::{self, ReadyError};
 use crate::state::{FailedStage, ShellState};
+use crate::telemetry::TelemetryEvent;
 use crate::token;
 
 pub const STOP_GRACE: Duration = Duration::from_secs(15);
@@ -277,6 +278,10 @@ pub struct Hooks {
     /// its own child window, and coming back to the window often sends no
     /// Focused(true)). None where the Focused events are the source.
     pub focus_now: Box<dyn Fn() -> Option<bool> + Send>,
+    /// Desktop lifecycle telemetry sink (telemetry.rs). Never panics and
+    /// never blocks the state machine for long: an unreachable runtime keeps
+    /// events queued for the next boot.
+    pub telemetry: Box<dyn Fn(TelemetryEvent) + Send>,
 }
 
 pub struct Parts {
@@ -323,6 +328,10 @@ pub struct Supervisor {
     idle: IdleClock,
     /// Whether the last activity check failed, so a failure logs once.
     idle_check_failing: bool,
+    /// When the current setup/boot attempt started, for its completion or
+    /// failure event; None outside an attempt (and after Ready).
+    attempt_started: Option<Instant>,
+    attempt_trigger: Option<&'static str>,
 }
 
 impl Supervisor {
@@ -350,6 +359,8 @@ impl Supervisor {
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
             idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
+            attempt_started: None,
+            attempt_trigger: None,
         }
     }
 
@@ -361,7 +372,7 @@ impl Supervisor {
             self.log(&format!("cleanup_stale: {e}"));
         }
         if self.runtime_installed() {
-            self.boot(false);
+            self.boot(false, "launch");
         } else {
             self.check_manifest(false);
         }
@@ -419,6 +430,7 @@ impl Supervisor {
         if self.quitting() {
             return;
         }
+        self.report_failure(stage, code);
         self.log(&format!("failed {} {code}: {detail}", stage.as_str()));
         let scrubber = self.scrubber();
         let log_tail = tail_lines(&self.layout.runtime_log(), DRAWER_LINES)
@@ -437,12 +449,40 @@ impl Supervisor {
         self.fail(e.stage, &e.code, &e.detail);
     }
 
+    fn start_attempt(&mut self, trigger: &'static str) {
+        self.attempt_started = Some(Instant::now());
+        self.attempt_trigger = Some(trigger);
+        (self.hooks.telemetry)(TelemetryEvent::setup_started(
+            trigger,
+            self.backend.setup_host_status(),
+        ));
+    }
+
+    fn finish_attempt(&mut self, took: Duration) {
+        let duration = self.attempt_started.map(|t| t.elapsed()).unwrap_or(took);
+        let trigger = self.attempt_trigger.take();
+        self.attempt_started = None;
+        (self.hooks.telemetry)(TelemetryEvent::setup_completed(trigger, duration));
+    }
+
+    fn report_failure(&mut self, stage: FailedStage, code: &str) {
+        let duration = self.attempt_started.map(|t| t.elapsed());
+        let trigger = self.attempt_trigger.take();
+        self.attempt_started = None;
+        (self.hooks.telemetry)(TelemetryEvent::setup_failed(stage, code, trigger, duration));
+    }
+
+    fn report_prereq(&self, prereq: &str, outcome: &str, error_code: Option<&str>) {
+        (self.hooks.telemetry)(TelemetryEvent::prereq_action(prereq, outcome, error_code));
+    }
+
     /// The disk filled up mid-download: the same card as the preflight, with
     /// the `.part` kept so Retry resumes once space is freed.
     fn download_disk_full(&mut self, refs: &[&Artifact], e: &SourceError) {
         if self.quitting() {
             return;
         }
+        self.report_failure(FailedStage::DiskLow, "disk_low");
         self.log(&format!("download stopped, disk full: {}", e.detail));
         let need = preflight::needed_bytes(refs, partial_bytes(&self.layout.downloads(), refs));
         let free = self.backend.free_disk_bytes().unwrap_or(0);
@@ -512,26 +552,40 @@ impl Supervisor {
                 if self.quitting() {
                     return;
                 }
+                let prereq_kind = prereq_label(&prereq);
                 match outcome {
                     // Back to wherever the launch was: a warm one boots,
                     // a first run carries on installing.
-                    Ok(PrereqOutcome::Completed) => self.resume(),
-                    Ok(PrereqOutcome::Declined) => self.set(ShellState::NeedsPrereq {
-                        prereq,
-                        declined: true,
-                    }),
-                    Ok(PrereqOutcome::RebootRequired) => self.set(after_reboot_required(prereq)),
-                    Ok(PrereqOutcome::Failed { error_code }) => {
-                        self.fail(FailedStage::Prereq, &error_code, "")
+                    Ok(PrereqOutcome::Completed) => {
+                        self.report_prereq(prereq_kind, "completed", None);
+                        self.resume();
                     }
-                    Err(e) => self.fail(FailedStage::Prereq, e.code, &e.detail),
+                    Ok(PrereqOutcome::Declined) => {
+                        self.report_prereq(prereq_kind, "declined", None);
+                        self.set(ShellState::NeedsPrereq {
+                            prereq,
+                            declined: true,
+                        });
+                    }
+                    Ok(PrereqOutcome::RebootRequired) => {
+                        self.report_prereq(prereq_kind, "reboot_required", None);
+                        self.set(after_reboot_required(prereq));
+                    }
+                    Ok(PrereqOutcome::Failed { error_code }) => {
+                        self.report_prereq(prereq_kind, "failed", Some(&error_code));
+                        self.fail(FailedStage::Prereq, &error_code, "");
+                    }
+                    Err(e) => {
+                        self.report_prereq(prereq_kind, "failed", Some(e.code));
+                        self.fail(FailedStage::Prereq, e.code, &e.detail);
+                    }
                 }
             }
             Command::UseNewPort => {
                 if matches!(self.state, ShellState::PortBusy { .. }) {
                     self.cfg.port = None;
                     self.save_cfg();
-                    self.boot(false);
+                    self.boot(false, "retry");
                 }
             }
             Command::OpenApp => {
@@ -582,7 +636,7 @@ impl Supervisor {
     /// was on.
     fn wake(&mut self, why: &str) {
         self.log(&format!("idle: waking the runtime ({why})"));
-        self.boot(false);
+        self.boot(false, "wake");
     }
 
     /// A saved analytics choice means the user already pressed Start (now or
@@ -590,7 +644,7 @@ impl Supervisor {
     /// the setup card again, also when the manifest never arrived.
     fn resume(&mut self) {
         if self.runtime_installed() {
-            self.boot(false);
+            self.boot(false, "retry");
         } else if self.cfg.analytics_first_boot.is_none() {
             self.check_manifest(false);
         } else if self.manifest.is_some() {
@@ -651,6 +705,12 @@ impl Supervisor {
             .collect();
         let refs: Vec<&Artifact> = arts.iter().collect();
         let dir = self.layout.downloads();
+        let trigger = if self.cfg.installed_runtime.is_some() {
+            "upgrade"
+        } else {
+            "setup"
+        };
+        self.start_attempt(trigger);
 
         self.set(ShellState::Checking);
         if !self.prereqs_ready() {
@@ -659,11 +719,12 @@ impl Supervisor {
         let need = preflight::needed_bytes(&refs, partial_bytes(&dir, &refs));
         match self.backend.free_disk_bytes() {
             Ok(free) if free < need => {
+                self.report_failure(FailedStage::DiskLow, "disk_low");
                 return self.set(ShellState::DiskLow {
                     free_bytes: free,
                     needed_bytes: need,
                     stopped: false,
-                })
+                });
             }
             Ok(_) => {}
             Err(e) => self.log(&format!("free disk unknown: {e}")),
@@ -743,7 +804,7 @@ impl Supervisor {
         if self.quitting() {
             return;
         }
-        self.boot(true);
+        self.boot(true, "setup");
     }
 
     /// Asked on every launch, warm ones included, and before the disk check:
@@ -767,15 +828,20 @@ impl Supervisor {
         }
     }
 
-    fn boot(&mut self, cold: bool) {
+    fn boot(&mut self, cold: bool, trigger: &'static str) {
         self.stop_runtime();
         // A cold boot comes straight from install_and_boot, which already
-        // asked. Asking twice costs Windows two more starts of its distro.
+        // started this attempt. Asking twice costs Windows two more starts of
+        // its distro.
+        if !cold {
+            self.start_attempt(trigger);
+        }
         if !cold && !self.prereqs_ready() {
             return;
         }
         if let Ok(free) = self.backend.free_disk_bytes() {
             if preflight::disk_level(free) == DiskLevel::Stop {
+                self.report_failure(FailedStage::DiskLow, "disk_low");
                 return self.set(ShellState::DiskLow {
                     free_bytes: free,
                     needed_bytes: preflight::WARN_BELOW_BYTES,
@@ -849,6 +915,7 @@ impl Supervisor {
         match result {
             Ok(took) => {
                 self.log(&format!("runtime ready in {} ms", took.as_millis()));
+                self.finish_attempt(took);
                 (self.hooks.open_app)(ports.app, &session);
                 self.handle = Some(handle);
                 self.ports = Some(ports);
@@ -921,6 +988,7 @@ impl Supervisor {
             }
             DiskLevel::Stop => {
                 self.stop_runtime();
+                self.report_failure(FailedStage::DiskLow, "disk_low");
                 self.set(ShellState::DiskLow {
                     free_bytes: free,
                     needed_bytes: preflight::WARN_BELOW_BYTES,
@@ -1007,6 +1075,17 @@ fn after_reboot_required(prereq: Prereq) -> ShellState {
             declined: false,
         },
         _ => ShellState::RebootRequired,
+    }
+}
+
+fn prereq_label(prereq: &Prereq) -> &'static str {
+    match prereq {
+        Prereq::ApparmorPolicy => "apparmor_policy",
+        Prereq::WslInstall => "wsl_install",
+        Prereq::WslMemory { .. } => "wsl_memory",
+        Prereq::WslUpdate => "wsl_update",
+        Prereq::WslReboot => "wsl_reboot",
+        Prereq::Blocked { .. } => "blocked",
     }
 }
 
@@ -1098,6 +1177,7 @@ mod tests {
         busy_once_left: Arc<AtomicBool>,
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
+        events: Arc<Mutex<Vec<TelemetryEvent>>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -1135,7 +1215,9 @@ mod tests {
         let states = Arc::new(Mutex::new(Vec::new()));
         let opened = Arc::new(Mutex::new(Vec::new()));
         let warned = Arc::new(Mutex::new(Vec::new()));
+        let events = Arc::new(Mutex::new(Vec::new()));
         let (s, o, w) = (states.clone(), opened.clone(), warned.clone());
+        let ev = events.clone();
         let download_error = Arc::new(Mutex::new(None));
         let cancel = Arc::new(AtomicBool::new(false));
         let verify_error = Arc::new(Mutex::new(None));
@@ -1175,6 +1257,7 @@ mod tests {
             left,
             busy_once_left,
             window_focus,
+            events,
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -1209,6 +1292,7 @@ mod tests {
                 }),
                 leave_app: Box::new(move || *lf.lock().unwrap() += 1),
                 focus_now: Box::new(move || *wf.lock().unwrap()),
+                telemetry: Box::new(move |event| ev.lock().unwrap().push(event)),
             },
             rx,
             cancel,
@@ -2241,6 +2325,104 @@ mod tests {
             pubkeys: vec![],
             allow_http,
         })
+    }
+
+    #[test]
+    fn setup_lifecycle_events_cover_started_failed_and_completed() {
+        let r = rig(|_| {}, |_| {}, true);
+        *r.verify_error.lock().unwrap() = Some("sha256_mismatch".into());
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        {
+            let events = r.events.lock().unwrap();
+            assert!(
+                events.iter().any(|e| {
+                    e.event == "desktop_setup_started" && e.properties["trigger"] == "setup"
+                }),
+                "{events:?}"
+            );
+            assert!(
+                events.iter().any(|e| {
+                    e.event == "desktop_setup_failed"
+                        && e.properties["failed_stage"] == "verify_sig"
+                        && e.properties["error_code"] == "sha256_mismatch"
+                        && e.properties["trigger"] == "setup"
+                        && e.properties["duration_ms"].is_u64()
+                }),
+                "{events:?}"
+            );
+        }
+        *r.verify_error.lock().unwrap() = None;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        {
+            let events = r.events.lock().unwrap();
+            assert!(
+                events.iter().any(|e| {
+                    e.event == "desktop_setup_completed"
+                        && e.properties["trigger"] == "setup"
+                        && e.properties["duration_ms"].is_u64()
+                }),
+                "{events:?}"
+            );
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| e.event == "desktop_setup_started"
+                        && e.properties["trigger"] == "setup")
+                    .count(),
+                2,
+                "the retry is its own setup attempt: {events:?}"
+            );
+        }
+        quit(&r);
+    }
+
+    #[test]
+    fn a_prerequisite_action_reports_its_outcome() {
+        let r = rig(
+            |b| *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy),
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "prereq", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        r.tx.send(Command::RunPrereq).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let events = r.events.lock().unwrap();
+        assert!(
+            events.iter().any(|e| {
+                e.event == "desktop_prereq_action"
+                    && e.properties["prereq"] == "apparmor_policy"
+                    && e.properties["outcome"] == "completed"
+            }),
+            "{events:?}"
+        );
+        drop(events);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_crash_after_ready_reports_a_vm_boot_failure() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(137));
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        let events = r.events.lock().unwrap();
+        assert!(
+            events.iter().any(|e| {
+                e.event == "desktop_setup_failed"
+                    && e.properties["failed_stage"] == "vm_boot"
+                    && e.properties["error_code"] == "runtime_crashed"
+            }),
+            "{events:?}"
+        );
+        drop(events);
+        quit(&r);
     }
 
     #[test]

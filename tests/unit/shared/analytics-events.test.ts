@@ -2,8 +2,8 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
-  it("has exactly 35 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(35);
+  it("has exactly 41 event keys", () => {
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(41);
   });
 
   it("contains the expected keys", () => {
@@ -40,6 +40,12 @@ describe("ANALYTICS_EVENTS", () => {
     expect(ANALYTICS_EVENTS).toHaveProperty("FEEDBACK_PROMPT_SHOWN");
     expect(ANALYTICS_EVENTS).toHaveProperty("FEEDBACK_PROMPT_DISMISSED");
     expect(ANALYTICS_EVENTS).toHaveProperty("TOOL_RUN_DEGRADED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_SETUP_STARTED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_SETUP_COMPLETED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_SETUP_FAILED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_PREREQ_ACTION");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_UPDATE_CHECKED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("DESKTOP_UPDATE_ACTION");
   });
 
   it("TOOL_RUN_DEGRADED has the correct snake_case value", () => {

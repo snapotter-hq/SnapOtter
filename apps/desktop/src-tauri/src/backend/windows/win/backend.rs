@@ -628,6 +628,10 @@ impl Backend for Shared {
         }
     }
 
+    fn setup_host_status(&self) -> Option<&'static str> {
+        Some(self.0.host_status().wsl_status())
+    }
+
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         self.0.check_prereqs()
     }

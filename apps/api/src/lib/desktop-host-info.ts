@@ -4,6 +4,7 @@ import { isDesktopMode } from "./desktop-mode.js";
 type DesktopHostProperties = Pick<
   InstanceStartedProperties,
   | "host_os"
+  | "host_arch"
   | "install_format"
   | "runtime_backend"
   | "host_ram_gb"
@@ -12,6 +13,7 @@ type DesktopHostProperties = Pick<
 >;
 
 const HOST_OS = ["win32", "darwin", "linux"] as const;
+const HOST_ARCH = ["arm64", "amd64"] as const;
 const INSTALL_FORMATS = ["exe-nsis", "dmg", "appimage", "deb"] as const;
 const RUNTIME_BACKENDS = ["wsl2", "vz-vfkit", "bwrap"] as const;
 
@@ -58,6 +60,8 @@ export function desktopHostProperties(env: NodeJS.ProcessEnv = process.env): Des
   const props: DesktopHostProperties = {};
   const hostOs = oneOf(HOST_OS, env.SNAPOTTER_HOST_OS);
   if (hostOs) props.host_os = hostOs;
+  const hostArch = oneOf(HOST_ARCH, env.SNAPOTTER_HOST_ARCH);
+  if (hostArch) props.host_arch = hostArch;
   const installFormat = oneOf(INSTALL_FORMATS, env.SNAPOTTER_INSTALL_FORMAT);
   if (installFormat) props.install_format = installFormat;
   const backend = oneOf(RUNTIME_BACKENDS, env.SNAPOTTER_RUNTIME_BACKEND);

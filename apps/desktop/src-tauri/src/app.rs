@@ -6,7 +6,7 @@
 //! the shell log, the window title or a command line.
 
 use std::collections::HashMap;
-use std::fs::{File, OpenOptions};
+use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU16, AtomicU64, Ordering};
@@ -31,6 +31,7 @@ use crate::paths::{self, Layout};
 use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
+use crate::telemetry::{Telemetry, TelemetryEvent};
 use crate::token;
 use crate::updater::{self, Updates};
 use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
@@ -251,6 +252,23 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         log.line(marker);
     }
 
+    let telemetry = Telemetry::load(layout.telemetry_queue(), log.clone());
+    // Confirm the previous process's update install attempt once the new shell
+    // is up. The marker is written before invoking the installer, so a crash
+    // before the relaunch still reports honestly on the next launch.
+    if let Ok(version) = fs::read_to_string(layout.pending_update()) {
+        let version = version.trim().to_string();
+        if !version.is_empty() {
+            let action = if version == env!("CARGO_PKG_VERSION") {
+                "install_completed"
+            } else {
+                "install_failed"
+            };
+            telemetry.report(TelemetryEvent::update_action(action, Some(&version)));
+        }
+        let _ = fs::remove_file(layout.pending_update());
+    }
+
     let ctx = BackendContext {
         root: root.clone(),
         resource_dir: app.path().resource_dir().ok(),
@@ -302,16 +320,29 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 
     build_window(app, log.clone(), check_updates)?;
     watch_signals(app.clone());
-    start_updater(app, install_format, check_updates, log.clone())?;
+    start_updater(
+        app,
+        install_format,
+        check_updates,
+        log.clone(),
+        telemetry.clone(),
+        layout.clone(),
+    )?;
 
     // Fails before the supervisor exists. The page reads this state with
     // get_state when it loads; Retry has nothing to talk to, so quitting
     // and relaunching is the way out (the cards for these codes say so).
-    let early = |stage: FailedStage, code: &str, detail: &str| {
-        log.line(&format!("cannot start: {code}: {detail}"));
-        let failed = ShellState::failed_early(stage, code);
-        *state.lock().unwrap() = failed.clone();
-        let _ = app.emit("shell://state", &failed);
+    let early = {
+        let telemetry = telemetry.clone();
+        let state = state.clone();
+        let log = log.clone();
+        move |stage: FailedStage, code: &str, detail: &str| {
+            telemetry.report(TelemetryEvent::setup_failed(stage, code, None, None));
+            log.line(&format!("cannot start: {code}: {detail}"));
+            let failed = ShellState::failed_early(stage, code);
+            *state.lock().unwrap() = failed.clone();
+            let _ = app.emit("shell://state", &failed);
+        }
     };
     let backend = match backend {
         Ok(b) => b,
@@ -339,8 +370,12 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         emit: {
             let app = app.clone();
             let state = state.clone();
+            let telemetry = telemetry.clone();
             Box::new(move |s| {
                 forget_port_unless_ready(s, &APP_PORT);
+                if !matches!(s, ShellState::Ready) {
+                    telemetry.clear_endpoint();
+                }
                 *state.lock().unwrap() = s.clone();
                 let _ = app.emit("shell://state", s);
                 if !matches!(s, ShellState::Ready) {
@@ -351,11 +386,13 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         open_app: {
             let app = app.clone();
             let session = session.clone();
+            let telemetry = telemetry.clone();
             Box::new(move |port, token| {
                 // Before navigating: the navigation handler allows the app's
                 // origin only once it knows the port.
                 APP_PORT.store(port, Ordering::SeqCst);
                 *session.lock().unwrap() = Some(token.to_string());
+                telemetry.set_endpoint(port, token);
                 write_session_file(port, token);
                 let Some(w) = app.get_webview_window("main") else {
                     return;
@@ -398,6 +435,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             Box::new(move || leave_app_for_idle(&app))
         },
         focus_now: Box::new(window_focus_now),
+        telemetry: {
+            let telemetry = telemetry.clone();
+            Box::new(move |event| telemetry.report(event))
+        },
     };
     let resume_with = resume_setup(
         &std::env::args().collect::<Vec<_>>(),
@@ -650,7 +691,10 @@ fn start_updater(
     install_format: Option<backend::InstallFormat>,
     check_updates: bool,
     log: Arc<ShellLog>,
+    telemetry: Arc<Telemetry>,
+    layout: Layout,
 ) -> std::io::Result<()> {
+    let marker_log = log.clone();
     let host = updater::Host {
         busy: {
             let app = app.clone();
@@ -660,6 +704,20 @@ fn start_updater(
             let app = app.clone();
             Box::new(move || stop_for_update(&app))
         },
+        telemetry,
+        mark_update_pending: Box::new(move |version| {
+            let path = layout.pending_update();
+            let result = match version {
+                Some(v) => fs::write(&path, v),
+                None => match fs::remove_file(&path) {
+                    Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+                    other => other,
+                },
+            };
+            if let Err(e) = result {
+                marker_log.line(&format!("saving the pending update marker failed: {e}"));
+            }
+        }),
         log,
     };
     let updates = updater::start(

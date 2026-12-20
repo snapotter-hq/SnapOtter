@@ -426,17 +426,44 @@ describe("privacy invariants (#1022)", () => {
     );
   });
 
-  it("stamps instance_id on every event, the first pageview included", async () => {
-    await mod.initAnalytics(enabledConfig);
+  it("stamps instance_id, app_version and deploy_mode on every event, the first pageview included", async () => {
+    await mod.initAnalytics({ ...enabledConfig, deployMode: "desktop" });
     const [, options] = mockInit.mock.calls[0] as unknown as [
       string,
       { before_send: (e: unknown) => { properties: Record<string, unknown> } },
     ];
     const result = options.before_send({
-      properties: { $current_url: "https://x.test/login" },
+      properties: {
+        $current_url: "https://x.test/login",
+        deploy_mode: "caller-cannot-override",
+      },
     });
     expect(result.properties.instance_id).toBe("inst-1");
     expect(result.properties.app_version).toBe(APP_VERSION);
+    expect(result.properties.deploy_mode).toBe("desktop");
+  });
+
+  it("drops SDK extension events but keeps $pageview, $pageleave and $web_vitals", async () => {
+    await mod.initAnalytics(enabledConfig);
+    const [, options] = mockInit.mock.calls[0] as unknown as [
+      string,
+      { before_send: (e: unknown) => { properties: Record<string, unknown> } | null },
+    ];
+    for (const event of [
+      "$conversations_loaded",
+      "$exception",
+      "$autocapture",
+      "$dead_click",
+      "$rageclick",
+      "$opt_in",
+      "$identify",
+      "$set",
+    ]) {
+      expect(options.before_send({ event, properties: {} }), event).toBeNull();
+    }
+    for (const event of ["$pageview", "$pageleave", "$web_vitals", "tool_opened"]) {
+      expect(options.before_send({ event, properties: {} }), event).not.toBeNull();
+    }
   });
 
   it("strips nested web-vitals navigation URLs and identifies $set copies", async () => {

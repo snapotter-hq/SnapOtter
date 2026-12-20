@@ -25,16 +25,25 @@ async function defaultReader(): Promise<boolean | undefined> {
 }
 
 /**
- * Runtime kill switch honored in ALL builds: SNAPOTTER_TELEMETRY=0|false|off.
+ * Runtime kill switch honored in ALL builds: SNAPOTTER_TELEMETRY=0|false|off
+ * (also `ANALYTICS_ENABLED=0|false|off`; see below).
  *
  * ANALYTICS_ENABLED=false|0|off is honored as an alias. It is the opt-out
  * variable historically documented on the Docker Hub README but never wired in
  * 2.x, so a user who set it was still tracked. Treating it as a kill signal
  * makes that documented opt-out genuinely stop egress.
+ *
+ * SNAPOTTER_ANALYTICS=0|false|off is the build-arg name people also put on the
+ * container environment (Compose forwards it). Honoring it at runtime makes
+ * that spelling a real kill switch instead of a silent no-op.
  */
 export function telemetryEnvKilled(): boolean {
   const off = (v: string | undefined) => v === "0" || v === "false" || v === "off";
-  return off(process.env.SNAPOTTER_TELEMETRY) || off(process.env.ANALYTICS_ENABLED);
+  return (
+    off(process.env.SNAPOTTER_TELEMETRY) ||
+    off(process.env.ANALYTICS_ENABLED) ||
+    off(process.env.SNAPOTTER_ANALYTICS)
+  );
 }
 
 /** Opt-in diagnostic verbosity for a single (usually self-hosted) instance. */

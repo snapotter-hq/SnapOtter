@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { insertToolJobAlias } from "../../jobs/enqueue.js";
 import { INVALID_CLIENT_JOB_ID_ERROR, parseClientJobIdField } from "../../jobs/types.js";
+import { analyticsDistinctId } from "../../lib/analytics-distinct-id.js";
 import {
   type CaptureOptions,
   captureHtml,
@@ -228,7 +229,7 @@ export function registerHtmlToImage(app: FastifyInstance) {
             settings,
             clientJobId: clientJobId ?? undefined,
             kind: "tool",
-            analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+            analyticsDistinctId: analyticsDistinctId(request),
           },
           inputFileCount: 0,
           totalInputSize: 0,

@@ -223,6 +223,11 @@ pub trait Backend: Send {
     fn port_available(&self, port: u16) -> bool {
         crate::ports::loopback_port_free(port)
     }
+    /// Low-cardinality host readiness label for `desktop_setup_started`; None
+    /// off Windows (the only OS with a WSL prerequisite).
+    fn setup_host_status(&self) -> Option<&'static str> {
+        None
+    }
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError>;
     /// Runs the consented fix for `prereq`. May block for a long time (a
     /// password prompt, a UAC dialog), so it polls `cancelled` (the shell is

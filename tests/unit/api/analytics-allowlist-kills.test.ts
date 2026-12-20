@@ -2,6 +2,14 @@ import {
   AI_BUNDLE_ACTIONS,
   AI_INSTALL_ERROR_KINDS,
   AUTH_LOGIN_FAILURE_REASONS,
+  DESKTOP_PREREQ_KINDS,
+  DESKTOP_PREREQ_OUTCOMES,
+  DESKTOP_SETUP_STAGES,
+  DESKTOP_SETUP_TRIGGERS,
+  DESKTOP_UPDATE_ACTIONS,
+  DESKTOP_UPDATE_CHECK_RESULTS,
+  DESKTOP_UPDATE_TRIGGERS,
+  DESKTOP_WSL_STATUSES,
   TOOL_USED_STEPS,
 } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
@@ -52,6 +60,7 @@ const ALLOWED: Record<string, string[]> = {
     "gpu_present",
     "app_version",
     "host_os",
+    "host_arch",
     "install_format",
     "runtime_backend",
     "host_ram_gb",
@@ -60,6 +69,58 @@ const ALLOWED: Record<string, string[]> = {
   ],
   auth_login: ["method", "app_version"],
   auth_login_failed: ["method", "reason", "app_version"],
+  desktop_setup_started: [
+    "trigger",
+    "wsl_status",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
+  desktop_setup_completed: [
+    "trigger",
+    "duration_ms",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
+  desktop_setup_failed: [
+    "failed_stage",
+    "error_code",
+    "trigger",
+    "duration_ms",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
+  desktop_prereq_action: [
+    "prereq",
+    "outcome",
+    "error_code",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
+  desktop_update_checked: [
+    "trigger",
+    "result",
+    "target_version",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
+  desktop_update_action: [
+    "action",
+    "target_version",
+    "host_os",
+    "install_format",
+    "runtime_backend",
+    "app_version",
+  ],
 };
 
 // Closed-set keys need a member of their set to survive sanitization; a made-up
@@ -70,6 +131,17 @@ function survivingValue(event: string, key: string): unknown {
   if (event === "auth_login_failed" && key === "reason") return AUTH_LOGIN_FAILURE_REASONS[0];
   if (event === "ai_bundle_action" && key === "action") return AI_BUNDLE_ACTIONS[0];
   if (event === "ai_bundle_action" && key === "error_kind") return AI_INSTALL_ERROR_KINDS[0];
+  if (event === "desktop_setup_started" && key === "trigger") return DESKTOP_SETUP_TRIGGERS[0];
+  if (event === "desktop_setup_started" && key === "wsl_status") return DESKTOP_WSL_STATUSES[0];
+  if (event === "desktop_setup_completed" && key === "trigger") return DESKTOP_SETUP_TRIGGERS[0];
+  if (event === "desktop_setup_failed" && key === "failed_stage") return DESKTOP_SETUP_STAGES[0];
+  if (event === "desktop_setup_failed" && key === "trigger") return DESKTOP_SETUP_TRIGGERS[0];
+  if (event === "desktop_prereq_action" && key === "prereq") return DESKTOP_PREREQ_KINDS[0];
+  if (event === "desktop_prereq_action" && key === "outcome") return DESKTOP_PREREQ_OUTCOMES[0];
+  if (event === "desktop_update_checked" && key === "trigger") return DESKTOP_UPDATE_TRIGGERS[0];
+  if (event === "desktop_update_checked" && key === "result")
+    return DESKTOP_UPDATE_CHECK_RESULTS[0];
+  if (event === "desktop_update_action" && key === "action") return DESKTOP_UPDATE_ACTIONS[0];
   return "value";
 }
 

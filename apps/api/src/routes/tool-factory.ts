@@ -25,6 +25,7 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../jobs/types.js";
+import { analyticsDistinctId } from "../lib/analytics-distinct-id.js";
 import { reportEngineUnavailable } from "../lib/engine-unavailable.js";
 import { markQueueEventsJobFailure, markUpstreamError, reportError } from "../lib/error-report.js";
 import { formatZodErrors, friendlyError } from "../lib/errors.js";
@@ -828,7 +829,7 @@ export function createToolRoute<T>(app: FastifyInstance, config: ToolRouteConfig
               saveMode,
               clientJobId: clientJobId ?? undefined,
               kind: "tool",
-              analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+              analyticsDistinctId: analyticsDistinctId(request),
             },
             executionHint: toolMeta?.executionHint,
             inputFileCount: received.length,

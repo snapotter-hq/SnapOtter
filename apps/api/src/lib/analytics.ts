@@ -21,6 +21,7 @@ import type { PostHog } from "posthog-node";
 import { db, schema } from "../db/index.js";
 import { sanitizeEventProperties } from "./analytics-allowlist.js";
 import { analyticsEnabled, bakedEnabled, onAnalyticsDisabled } from "./analytics-gate.js";
+import { deployMode } from "./deploy-mode.js";
 import { logger } from "./logger.js";
 
 let posthogClient: PostHog | null = null;
@@ -147,14 +148,16 @@ export async function trackEvent(
       distinctId: distinctId ?? instanceId ?? "unknown",
       event,
       // After the gates above, so opted-out instances send nothing. Spread last
-      // so a call site can't claim another release (#4215). instance_id stays
-      // after the allowlist so fleet rollups work for server events too and a
-      // call site can never point an event at another instance. $ip goes after
-      // the allowlist, which would drop it: without it PostHog stores the
+      // so a call site can't claim another release (#4215). instance_id and
+      // deploy_mode stay after the allowlist so fleet rollups and per-install-
+      // type splits work for every server event, and a call site can never
+      // point an event at another instance or another install type. $ip goes
+      // after the allowlist, which would drop it: without it PostHog stores the
       // instance's public IP whenever the project keeps client IPs (#4583).
       properties: {
         ...sanitizeEventProperties(event, { ...properties, app_version: APP_VERSION }),
         ...(instanceId && { instance_id: instanceId }),
+        deploy_mode: deployMode(),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });
@@ -253,6 +256,7 @@ export async function captureFeedback(
       properties: {
         ...cleanFeedbackProperties(properties),
         ...(instanceId && { instance_id: instanceId }),
+        deploy_mode: deployMode(),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });

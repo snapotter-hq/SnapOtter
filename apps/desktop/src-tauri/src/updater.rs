@@ -34,6 +34,7 @@ use crate::backend::InstallFormat;
 use crate::commands::{AppState, UpdateStrings};
 use crate::manifest;
 use crate::menu::Menus;
+use crate::telemetry::{Telemetry, TelemetryEvent};
 
 pub const ENDPOINT: &str = "https://dl.snapotter.com/latest.json";
 /// Where a `.deb` user gets the new version.
@@ -195,6 +196,10 @@ pub enum Request {
     SettingChanged,
 }
 
+/// Writes or clears the pending-update marker the next launch reads to report
+/// install_completed vs install_failed.
+pub type MarkUpdatePending = Box<dyn Fn(Option<&str>) + Send>;
+
 /// What the updater needs from the rest of the app (app.rs).
 pub struct Host {
     /// Whether the runtime is doing anything a restart would cut short.
@@ -202,6 +207,8 @@ pub struct Host {
     /// Stops the runtime the way Quit does, without exiting. False when a
     /// quit is already under way, so there's nothing left to update.
     pub stop_runtime: Box<dyn Fn() -> bool + Send>,
+    pub telemetry: Arc<Telemetry>,
+    pub mark_update_pending: MarkUpdatePending,
     pub log: Arc<ShellLog>,
 }
 
@@ -271,6 +278,10 @@ enum Answer {
 impl Worker {
     fn log(&self, line: &str) {
         self.host.log.line(line);
+    }
+
+    fn report(&self, event: TelemetryEvent) {
+        self.host.telemetry.report(event);
     }
 
     fn run(mut self, rx: Receiver<Request>) {
@@ -350,7 +361,9 @@ impl Worker {
 
     fn check(&mut self, manual: bool) {
         let t = self.strings();
+        let trigger = if manual { "manual" } else { "auto" };
         if self.source.keys.is_empty() {
+            self.report(TelemetryEvent::update_checked(trigger, "unavailable", None));
             self.log("updates: this build has no release keys, so it can't check");
             if manual {
                 self.tell(
@@ -365,6 +378,7 @@ impl Worker {
         match self.find() {
             Err(e) => {
                 // Offline is normal; never more than a log line unless asked.
+                self.report(TelemetryEvent::update_checked(trigger, "failed", None));
                 self.log(&format!("updates: check failed: {e}"));
                 if manual {
                     self.tell(
@@ -375,13 +389,22 @@ impl Worker {
                 }
             }
             Ok(None) => {
+                self.report(TelemetryEvent::update_checked(trigger, "up_to_date", None));
                 self.log("updates: up to date");
                 if manual {
                     let body = UpdateStrings::fill(&t.current_body, "", &self.current());
                     self.tell(&t.current_title, &body, MessageDialogKind::Info);
                 }
             }
-            Ok(Some(update)) => self.offer(update, manual, &t),
+            Ok(Some(update)) => {
+                let version = update.version.clone();
+                self.report(TelemetryEvent::update_checked(
+                    trigger,
+                    "available",
+                    Some(&version),
+                ));
+                self.offer(update, manual, &t);
+            }
         }
         self.menu_activity(false, false);
     }
@@ -448,7 +471,10 @@ impl Worker {
                 let body = UpdateStrings::fill(&t.deb_body, &version, &current);
                 match self.ask(&t.available_title, &body, &t.open_downloads, &t.later) {
                     Answer::Yes => crate::app::open_link(&self.app, DOWNLOAD_PAGE),
-                    Answer::No => self.put_off = Some(version),
+                    Answer::No => {
+                        self.report(TelemetryEvent::update_action("declined", Some(&version)));
+                        self.put_off = Some(version);
+                    }
                 }
             }
             HowToApply::Install => {
@@ -456,6 +482,7 @@ impl Worker {
                 match self.ask(&t.available_title, &body, &t.install, &t.later) {
                     Answer::Yes => self.install(update, t),
                     Answer::No => {
+                        self.report(TelemetryEvent::update_action("declined", Some(&version)));
                         self.log(&format!("updates: {version} put off"));
                         self.put_off = Some(version);
                     }
@@ -465,12 +492,27 @@ impl Worker {
     }
 
     fn install(&mut self, update: Update, t: &UpdateStrings) {
+        let version = update.version.clone();
         self.menu_activity(true, true);
+        self.report(TelemetryEvent::update_action(
+            "download_started",
+            Some(&version),
+        ));
         let bytes = tauri::async_runtime::block_on(update.download(|_, _| {}, || {}));
         self.menu_activity(true, false);
         let bytes = match bytes {
-            Ok(b) => b,
+            Ok(b) => {
+                self.report(TelemetryEvent::update_action(
+                    "download_completed",
+                    Some(&version),
+                ));
+                b
+            }
             Err(e) => {
+                self.report(TelemetryEvent::update_action(
+                    "download_failed",
+                    Some(&version),
+                ));
                 self.log(&format!("updates: download failed: {e}"));
                 self.tell(
                     &t.failed_title,
@@ -492,6 +534,7 @@ impl Worker {
         }
         if ask_before_restart(&busy) {
             if let Answer::No = self.ask(&t.busy_title, &t.busy_body, &t.restart_anyway, &t.later) {
+                self.report(TelemetryEvent::update_action("declined", Some(&version)));
                 self.log("updates: restart put off while the runtime was busy");
                 self.put_off = Some(update.version.clone());
                 return;
@@ -501,6 +544,13 @@ impl Worker {
             self.log("updates: a quit is already under way, not installing");
             return;
         }
+        // The marker is the next launch's evidence of whether the installer
+        // changed the version; write it before the installer can exit us.
+        (self.host.mark_update_pending)(Some(&version));
+        self.report(TelemetryEvent::update_action(
+            "install_started",
+            Some(&version),
+        ));
         // Windows: install() starts the installer and exits this process;
         // the installer restarts the app once this process is gone, so that
         // relaunch can't race the root lock.
@@ -510,6 +560,11 @@ impl Worker {
                 update.version
             )),
             Err(e) => {
+                (self.host.mark_update_pending)(None);
+                self.report(TelemetryEvent::update_action(
+                    "install_failed",
+                    Some(&version),
+                ));
                 // The runtime is already stopped, so the way back is a
                 // restart of the version that's still in place.
                 self.log(&format!("updates: install failed: {e}"));

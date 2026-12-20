@@ -7,6 +7,7 @@ import {
 } from "@snapotter/shared";
 import type { FastifyRequest } from "fastify";
 import { trackEvent } from "./analytics.js";
+import { analyticsDistinctId } from "./analytics-distinct-id.js";
 import { analyticsEnabled } from "./analytics-gate.js";
 import { safeFormatTag } from "./error-report.js";
 import type { ToolRequestAuditContext } from "./tool-audit.js";
@@ -96,8 +97,7 @@ export function emitInlineToolUsed(
   ctx.telemetrySent = true;
   if (!analyticsEnabled()) return;
 
-  const distinctHeader = request.headers?.["x-posthog-distinct-id"];
-  const distinctId = typeof distinctHeader === "string" ? distinctHeader : undefined;
+  const distinctId = analyticsDistinctId(request);
   const base = toolUsedDimensions({
     toolId: ctx.toolId,
     durationMs: Date.now() - ctx.startTime,
