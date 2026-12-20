@@ -144,6 +144,28 @@ test.describe("Landing Homepage", () => {
     await expect(search).toHaveValue("axb");
   });
 
+  test("compare demo moves the divider and names both file sizes", async ({ page }) => {
+    const section = page.locator("#compare");
+    await expect(section.getByRole("heading", { name: "Same photo. 92% smaller." })).toBeVisible();
+    await expect(section.getByText("Original")).toBeVisible();
+    await expect(section.getByText("Compressed")).toBeVisible();
+
+    const frame = section.locator(".compare-frame");
+    await expect(frame).toHaveCSS("--pos", "50%");
+    await section.getByRole("slider", { name: "Compare original and compressed" }).fill("20");
+    await expect(frame).toHaveCSS("--pos", "20%");
+  });
+
+  test("privacy ledger lists what leaves the system", async ({ page }) => {
+    const ledger = page.locator("li", { hasText: "Usage stats" });
+    await expect(page.getByText("What leaves your system")).toBeVisible();
+    await expect(ledger.getByText("On by default")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Read the telemetry guide" })).toHaveAttribute(
+      "href",
+      "https://docs.snapotter.com/guide/telemetry",
+    );
+  });
+
   test("tool catalog section renders heading and browse link", async ({ page }) => {
     await expect(page.getByText("One platform. Every file workflow.")).toBeVisible();
     await expect(page.getByLabel("Search landing tools")).toBeVisible();

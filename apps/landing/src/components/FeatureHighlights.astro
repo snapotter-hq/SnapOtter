@@ -28,6 +28,13 @@ const aiTools = [
   t(locale, "home.features.ai.bgReplace"),
   t(locale, "home.features.ai.blurBackground"),
 ];
+
+const ledger = ["files", "names", "usage", "crash"].map((id) => ({
+  label: t(locale, `home.features.f1.ledger.${id}.label`),
+  detail: t(locale, `home.features.f1.ledger.${id}.detail`),
+  status: t(locale, `home.features.f1.ledger.${id}.status`),
+  never: id === "files" || id === "names",
+}));
 ---
 
 <section class="px-6 py-20 md:py-28">
@@ -58,45 +65,24 @@ const aiTools = [
         </p>
       </div>
       <div class="md:order-2">
-        <div class="rounded-xl border border-border bg-surface p-6 md:p-8">
-          <!-- Outer infrastructure box -->
-          <div class="rounded-lg border-2 border-dashed border-primary/30 p-5">
-            <span class="mb-4 block text-xs font-semibold uppercase tracking-wider text-primary-ink">{t(locale, "home.features.f1.yourInfra")}</span>
-            <div class="grid grid-cols-2 gap-4">
-              <div class="flex flex-col items-center gap-2 rounded-lg bg-primary-subtle p-4">
-                <svg class="h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="3" width="20" height="18" rx="2" />
-                  <path d="M8 12h8M8 16h5" />
-                  <circle cx="18" cy="7" r="1" fill="currentColor" />
-                </svg>
-                <span class="text-xs font-semibold text-primary-ink">{t(locale, "home.features.f1.snapotter")}</span>
-              </div>
-              <div class="flex flex-col items-center gap-2 rounded-lg bg-primary-subtle p-4">
-                <svg class="h-8 w-8 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
-                  <polyline points="13 2 13 9 20 9" />
-                </svg>
-                <span class="text-xs font-semibold text-primary-ink">{t(locale, "home.features.f1.yourFiles")}</span>
-              </div>
-            </div>
-            <!-- Internal arrows -->
-            <div class="mt-4 flex items-center justify-center gap-2">
-              <svg class="h-4 w-20 text-primary/50" viewBox="0 0 80 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                <line x1="8" y1="8" x2="32" y2="8" />
-                <polygon points="30,4 38,8 30,12" fill="currentColor" stroke="none" />
-                <line x1="42" y1="8" x2="66" y2="8" />
-                <polygon points="48,12 40,8 48,4" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <p class="mt-3 text-center text-xs text-muted">{t(locale, "home.features.f1.dataBoundary")}</p>
-          </div>
-          <!-- External cloud: blocked -->
-          <div class="mt-4 flex items-center justify-center gap-3 rounded-lg border border-danger/20 bg-danger/5 px-4 py-2.5">
-            <svg class="h-4 w-4 shrink-0 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            </svg>
-            <span class="text-xs text-danger-ink">{t(locale, "home.features.f1.noExternal")}</span>
-          </div>
+        <div class="rounded-2xl border border-border bg-surface">
+          <p class="border-b border-border px-6 py-4 text-sm font-semibold text-foreground">{t(locale, "home.features.f1.ledger.title")}</p>
+          <ul class="divide-y divide-border">
+            {ledger.map((row) => (
+              <li class="flex items-start justify-between gap-4 px-6 py-4">
+                <div>
+                  <p class="text-sm font-semibold text-foreground">{row.label}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-muted">{row.detail}</p>
+                </div>
+                <span class:list={["mt-0.5 shrink-0 rounded-full px-3 py-1 text-xs font-semibold", row.never ? "bg-primary-subtle text-primary-ink" : "ring-1 ring-border text-muted"]}>
+                  {row.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="border-t border-border px-6 py-4 text-sm">
+            <a href="https://docs.snapotter.com/guide/telemetry" class="font-medium text-primary-ink underline underline-offset-4 hover:text-primary-ink-strong">{t(locale, "home.features.f1.ledger.link")}</a>
+          </p>
         </div>
       </div>
     </div>

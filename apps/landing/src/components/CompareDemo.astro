@@ -1,0 +1,101 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { t } from "@/i18n";
+import { COMPARE_DEMO, formatBytes, savedPercent } from "@/lib/compare-demo";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  locale?: string;
+}
+const { locale = "en" } = Astro.props;
+
+const { original, compressed, width, height } = COMPARE_DEMO;
+const originalSize = formatBytes(original.bytes, locale);
+const compressedSize = formatBytes(compressed.bytes, locale);
+const percent = savedPercent(original.bytes, compressed.bytes);
+---
+
+<section class="px-6 py-16 md:py-24" id="compare">
+  <div class="mx-auto max-w-5xl">
+    <SectionHeading
+      title={t(locale, "home.compare.title", { percent })}
+      subtitle={t(locale, "home.compare.subtitle", { original: originalSize, compressed: compressedSize })}
+    />
+
+    <div class="reveal" data-compare>
+      <div
+        class="compare-frame relative overflow-hidden rounded-2xl bg-surface shadow-xl ring-1 ring-border"
+        style={`aspect-ratio: ${width} / ${height}; --pos: 50%;`}
+      >
+        <img
+          src={original.src}
+          alt={t(locale, "home.compare.alt")}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover"
+        />
+        <img
+          src={compressed.src}
+          alt=""
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          class="compare-top absolute inset-0 h-full w-full object-cover"
+        />
+
+        <div class="compare-handle pointer-events-none absolute inset-y-0 w-0.5 bg-surface shadow-md" aria-hidden="true">
+          <span class="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-foreground shadow-lg ring-1 ring-border">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg>
+          </span>
+        </div>
+
+        <span class="pointer-events-none absolute bottom-4 start-4 rounded-full bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-sm ring-1 ring-border">
+          {t(locale, "home.compare.original")} <span class="text-muted">{originalSize}</span>
+        </span>
+        <span class="pointer-events-none absolute bottom-4 end-4 rounded-full bg-surface px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-sm ring-1 ring-border">
+          {t(locale, "home.compare.compressed")} <span class="text-muted">{compressedSize}</span>
+        </span>
+
+        <input
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="50"
+          aria-label={t(locale, "home.compare.handle")}
+          class="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+        />
+      </div>
+      <p class="mt-4 text-center text-sm text-muted">{t(locale, "home.compare.credit")}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .compare-top {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+  .compare-handle {
+    inset-inline-start: var(--pos);
+    transform: translateX(-50%);
+  }
+  .compare-frame:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary-ink);
+    outline-offset: 4px;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-compare]").forEach((root) => {
+    const frame = root.querySelector<HTMLElement>(".compare-frame");
+    const input = root.querySelector<HTMLInputElement>("input[type=range]");
+    if (!frame || !input) return;
+    const sync = () => frame.style.setProperty("--pos", `${input.value}%`);
+    input.addEventListener("input", sync);
+    sync();
+  });
+</script>

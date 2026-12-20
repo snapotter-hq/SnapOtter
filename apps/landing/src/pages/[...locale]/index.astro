@@ -1,6 +1,7 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import CompareDemo from "@/components/CompareDemo.astro";
 import DownloadPlatforms from "@/components/DownloadPlatforms.astro";
 import EnterpriseSection from "@/components/EnterpriseSection.astro";
 import FeatureHighlights from "@/components/FeatureHighlights.astro";
@@ -138,6 +139,7 @@ const navSchema = {
          the hero; the quick answers and pricing follow, and the enterprise pitch
          moves below the product sections (#5011). -->
     <Hero locale={locale} />
+    <CompareDemo locale={locale} />
     <WhyUse locale={locale} />
     <PeopleLove locale={locale} />
     <DownloadPlatforms locale={locale} />
