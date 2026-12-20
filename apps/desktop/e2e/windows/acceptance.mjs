@@ -784,6 +784,10 @@ async function uninstallKeep() {
 }
 
 async function uninstallDelete() {
+  // Marker files the app and telemetry queue write under the data root; the
+  // uninstaller must remove them or RMDir fails and leaves the root behind.
+  putText(`${APPDATA_SCP}/pending-telemetry.json`, "[]\n");
+  putText(`${APPDATA_SCP}/pending-update`, "test\n");
   const shotPs = `${BASE_PS}\\shot-uninstall.png`;
   const r = interactive("uninstall-ui.ps1", { args: ["delete", shotPs], timeout: 300 });
   for (const line of r.out.split("\n")) if (line) note(line);
@@ -801,6 +805,11 @@ async function uninstallDelete() {
   check("the program is gone", s.exe === false);
   check("the distro is gone", !(s.distros ?? []).includes("SnapOtter"), JSON.stringify(s.distros));
   check("the data folder is gone", s.vhdx === false && s.shell_json === false);
+  check(
+    "the data root, pending telemetry and update marker are gone",
+    s.root_exists === false && (s.root_children ?? []).length === 0,
+    `root_exists ${s.root_exists}: ${JSON.stringify(s.root_children ?? [])}`,
+  );
   check("the WebView2 data is gone", s.webview_data === false);
   const w = ssh(
     `powershell -NoProfile -ExecutionPolicy Bypass -File ${BASE_PS}\\scripts\\check-wsl-untouched.ps1; exit $LASTEXITCODE`,
