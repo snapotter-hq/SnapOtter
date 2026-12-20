@@ -7764,7 +7764,7 @@ export const ptBR: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Última atualização: 24 de junho de 2026",
+    lastUpdated: "Última atualização: 20 de dezembro de 2026",
     overview: {
       heading: "Visão geral",
       body: "O SnapOtter é um aplicativo de processamento de arquivos auto-hospedado e de código aberto. Sua instância é operada e controlada inteiramente por quem a implantou. Esta política descreve como o próprio software trata os seus dados.",
@@ -7775,7 +7775,7 @@ export const ptBR: TranslationKeys = {
     },
     analytics: {
       heading: "Análises",
-      body: "O SnapOtter inclui análises básicas (uso das ferramentas, relatórios de erro) para ajudar a melhorar o software. Seus arquivos, nomes de arquivos e dados pessoais nunca fazem parte disso. As análises ficam ativadas por padrão e podem ser desativadas em tempo de execução. Um administrador pode desativar as análises de produto anônimas em Configurações > Sistema > {privacy}, sem precisar reiniciar nem recompilar. Para desligá-las de vez em tempo de compilação, compile com {code}, o que as remove por completo do bundle. Tudo funciona normalmente sem elas.",
+      body: 'O SnapOtter inclui análises básicas (uso de ferramentas, relatórios de erros) para ajudar a melhorar o software. Seus arquivos, nomes de arquivos e dados pessoais nunca fazem parte disso. As análises vêm ativadas por padrão e podem ser desativadas em tempo de execução. No aplicativo desktop, a configuração inicial mostra uma caixa já marcada "Compartilhar relatórios anônimos de uso e falhas"; desmarque-a antes de iniciar a configuração para começar com as análises desativadas. Um administrador pode desativar as análises de produto anônimas em Configurações > Sistema > {privacy}, sem reiniciar nem recompilar. Para uma desativação definitiva na compilação, compile com {code}, que as remove completamente do pacote. Tudo funciona normalmente sem elas.',
       feedbackBody:
         "O SnapOtter também inclui pedidos de feedback opcionais. O feedback só é enviado quando você o envia, e apenas quando as análises estão ativadas. Os eventos de feedback vão para o PostHog como {code}. Nome de contato, e-mail e empresa são enviados somente se você marcar a caixa de permissão de contato. O SnapOtter não anexa ao feedback arquivos, nomes de arquivos, caminhos de envio, saída de OCR ou transcrição, texto de documentos privados nem logs brutos de erro.",
     },
@@ -7785,7 +7785,7 @@ export const ptBR: TranslationKeys = {
     },
     thirdParty: {
       heading: "Serviços de terceiros",
-      body: "Todo o processamento acontece localmente; seus arquivos nunca são enviados a lugar nenhum. As análises de uso anônimas usam PostHog e Sentry, conforme descrito acima. Os recursos com AI rodam localmente, com modelos que já vêm no pacote. Nenhum outro serviço externo é contatado.",
+      body: "Todo o processamento acontece localmente; seus arquivos nunca são enviados a lugar nenhum. As análises de uso anônimas e os relatórios de falhas vão para o PostHog e o Sentry, conforme descrito acima. Os recursos com AI rodam localmente depois que seus modelos são instalados; modelos e pacotes de recursos de IA opcionais são baixados do Hugging Face (huggingface.co, ou um espelho configurado com HF_ENDPOINT) quando você os instala. O aplicativo desktop verifica dl.snapotter.com em busca de atualizações e baixa de lá o runtime e qualquer atualização que você aprovar. Os sites públicos do SnapOtter usam suas próprias análises sob uma política de privacidade separada. Exceto pelos serviços que você mesmo configurar, esses são os únicos serviços externos contatados pelo SnapOtter.",
     },
     openSource: {
       heading: "Código aberto",
@@ -7793,7 +7793,7 @@ export const ptBR: TranslationKeys = {
     },
     yourControl: {
       heading: "Seu controle",
-      body: "Como o SnapOtter é auto-hospedado, quem opera a instância tem controle total sobre todos os dados. Você pode excluir seus dados quando quiser, removendo os arquivos do servidor ou apagando o banco de dados. Nenhum dado existe fora da sua infraestrutura.",
+      body: "Como o SnapOtter é auto-hospedado, quem opera a instância tem controle total sobre os arquivos e dados armazenados nela. Você pode excluir seus dados quando quiser, removendo os arquivos do servidor ou apagando o banco de dados. As análises anônimas e os relatórios de falhas enviados ao PostHog e ao Sentry, e as solicitações de download para dl.snapotter.com e Hugging Face, ficam fora da sua infraestrutura conforme descrito acima.",
     },
   },
   desktop: {

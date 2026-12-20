@@ -7732,7 +7732,7 @@ export const tr: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Son güncelleme: 24 Haziran 2026",
+    lastUpdated: "Son güncelleme: 20 Aralık 2026",
     overview: {
       heading: "Genel Bakış",
       body: "SnapOtter, kendi sunucunuzda barındırılan açık kaynaklı bir dosya işleme uygulamasıdır. Örneğiniz tamamen onu kuran kişi tarafından işletilir ve denetlenir. Bu politika, yazılımın verilerinizi nasıl ele aldığını anlatır.",
@@ -7743,7 +7743,7 @@ export const tr: TranslationKeys = {
     },
     analytics: {
       heading: "Analitik",
-      body: "SnapOtter, yazılımı geliştirmeye yardımcı olması için temel analitik (araç kullanımı, hata raporları) içerir. Dosyalarınız, dosya adlarınız ve kişisel verileriniz buna hiçbir zaman dahil edilmez. Analitik varsayılan olarak açıktır ve çalışma sırasında kapatılabilir. Bir yönetici, anonim ürün analitiğini Ayarlar > Sistem > {privacy} altından kapatabilir; yeniden başlatma veya yeniden derleme gerekmez. Derleme aşamasında tümüyle kapatmak için {code} ile derleyin; bu, analitiği paketten tamamen çıkarır. Analitik olmadan da her şey normal çalışır.",
+      body: 'SnapOtter, yazılımı geliştirmeye yardımcı olması için temel analitik (araç kullanımı, hata raporları) içerir. Dosyalarınız, dosya adlarınız ve kişisel verileriniz buna hiçbir zaman dahil edilmez. Analitik varsayılan olarak açıktır ve çalışma sırasında kapatılabilir. Masaüstü uygulamasında ilk kurulum, önceden işaretli "Anonim kullanım ve çökme raporlarını paylaş" kutusunu gösterir; analizi kapalı başlatmak için kuruluma başlamadan önce işaretini kaldırın. Bir yönetici, anonim ürün analitiğini Ayarlar > Sistem > {privacy} altından kapatabilir; yeniden başlatma veya yeniden derleme gerekmez. Derleme aşamasında tümüyle kapatmak için {code} ile derleyin; bu, analitiği paketten tamamen çıkarır. Analitik olmadan da her şey normal çalışır.',
       feedbackBody:
         "SnapOtter ayrıca isteğe bağlı geri bildirim istemleri içerir. Geri bildirim yalnızca siz gönderdiğinizde ve yalnızca analitik açıkken iletilir. Geri bildirim olayları PostHog'a {code} olarak gider. İletişim adı, e-posta ve şirket bilgisi yalnızca iletişim izni kutusunu işaretlerseniz gönderilir. SnapOtter geri bildirime dosya, dosya adı, yükleme yolu, OCR/transkripsiyon çıktısı, özel belge metni veya ham hata günlüğü eklemez.",
     },
@@ -7753,7 +7753,7 @@ export const tr: TranslationKeys = {
     },
     thirdParty: {
       heading: "Üçüncü Taraf Hizmetler",
-      body: "Tüm işlemler yerelde gerçekleşir; dosyalarınız hiçbir yere gönderilmez. Anonim kullanım analitiği, yukarıda anlatıldığı gibi PostHog ve Sentry ile sağlanır. AI destekli özellikler, paketle gelen modelleri kullanarak yerelde çalışır. Başka hiçbir harici hizmetle bağlantı kurulmaz.",
+      body: "Tüm işlemler yerelde gerçekleşir; dosyalarınız hiçbir yere gönderilmez. Anonim kullanım analitiği ve çökme raporları, yukarıda anlatıldığı gibi PostHog ve Sentry'ye gider. AI destekli özellikler, modelleri kurulduktan sonra yerelde çalışır; isteğe bağlı AI modelleri ve özellik paketleri kurduğunuzda Hugging Face'ten (huggingface.co veya HF_ENDPOINT ile yapılandırdığınız bir ayna) indirilir. Masaüstü uygulaması güncellemeler için dl.snapotter.com adresini denetler ve çalışma ortamını ve onayladığınız güncellemeleri oradan indirir. Genel SnapOtter web siteleri ayrı bir gizlilik politikası kapsamında kendi analitiklerini kullanır. Kendi yapılandırdığınız hizmetler dışında, SnapOtter'ın bağlantı kurduğu tek harici hizmetler bunlardır.",
     },
     openSource: {
       heading: "Açık Kaynak",
@@ -7761,7 +7761,7 @@ export const tr: TranslationKeys = {
     },
     yourControl: {
       heading: "Denetim Sizde",
-      body: "SnapOtter kendi sunucunuzda barındırıldığı için tüm veriler üzerindeki tam denetim, örneği işleten kişidedir. Sunucudaki dosyaları kaldırarak veya veritabanını silerek verilerinizi istediğiniz zaman silebilirsiniz. Altyapınızın dışında hiçbir veri bulunmaz.",
+      body: "SnapOtter kendi sunucunuzda barındırıldığı için örneği işleten kişi, örnekte saklanan dosyalar ve veriler üzerinde tam denetime sahiptir. Sunucudaki dosyaları kaldırarak veya veritabanını silerek verilerinizi istediğiniz zaman silebilirsiniz. PostHog ve Sentry'ye gönderilen anonim analitik ve çökme raporları ile dl.snapotter.com ve Hugging Face'e yapılan indirme istekleri, yukarıda anlatıldığı gibi altyapınızın dışında bulunur.",
     },
   },
   desktop: {
