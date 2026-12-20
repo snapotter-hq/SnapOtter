@@ -42,6 +42,48 @@ const DESKTOP_MIME_OVERRIDES: Record<string, string> = {
 };
 const NO_DESKTOP_MIME = new Set(["gpr", "ptx"]);
 
+// Variables the pinned Tauri CLI 2.12.4 bundler passes to a custom desktop
+// template. It predates `exec_arg` (added in 2.13.1), so any placeholder not
+// in this set silently renders as empty in the packaged .deb and AppImage.
+const TAURI_2_12_TEMPLATE_VARS = new Set([
+  "name",
+  "comment",
+  "exec",
+  "icon",
+  "categories",
+  "mime_type",
+  "long_description",
+]);
+
+function mimesFor(list: Association[]): string {
+  return list.flatMap((a) => (a.mimeType ? [a.mimeType] : [])).join(";");
+}
+
+function renderDesktopEntry(template: string, mimeType: string): string {
+  for (const match of template.matchAll(/\{\{\s*([a-z_]+)\s*\}\}/gu)) {
+    const name = match[1];
+    if (!TAURI_2_12_TEMPLATE_VARS.has(name)) {
+      throw new Error(`unknown Tauri 2.12.4 desktop template variable {{${name}}}`);
+    }
+  }
+  const values: Record<string, string> = {
+    name: "SnapOtter",
+    comment: "File tools that run on your own computer",
+    exec: "snapotter",
+    icon: "snapotter",
+    categories: "Graphics;",
+    mime_type: mimeType,
+  };
+  let rendered = template.replace(
+    /\{\{#if mime_type\}\}\n?([\s\S]*?)\{\{\/if\}\}\n?/gu,
+    (_m, body: string) => (mimeType ? body : ""),
+  );
+  for (const [key, value] of Object.entries(values)) {
+    rendered = rendered.replaceAll(`{{${key}}}`, value);
+  }
+  return rendered;
+}
+
 describe("desktop file associations", () => {
   it("cover every input extension the web app's tools accept, with no wildcard", () => {
     const wanted = new Set<string>();
@@ -92,8 +134,15 @@ describe("desktop file associations", () => {
 
   it("are written into the Linux desktop entry, with files passed on the command line", () => {
     const template = read("src-tauri/linux/snapotter.desktop");
-    expect(template).toContain("Exec={{exec}}{{exec_arg}}");
+    expect(template).toContain("Exec={{exec}} %F");
+    expect(template).not.toContain("{{exec_arg}}");
     expect(template).toMatch(/^\{\{#if mime_type\}\}\nMimeType=\{\{mime_type\}\}\n\{\{\/if\}\}$/mu);
+    const mimes = mimesFor(associations);
+    const rendered = renderDesktopEntry(template, mimes);
+    expect(rendered).toContain("Exec=snapotter %F\n");
+    expect(rendered).toContain(`MimeType=${mimes}\n`);
+    expect(rendered).toContain("StartupWMClass=snapotter\n");
+    expect(rendered).not.toMatch(/\{\{[^}]*\}\}/u);
   });
 
   it("are checked by the macOS acceptance harness for Open With", () => {
