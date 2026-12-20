@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 3f37e7ddb336
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
-i18n_output_hash: 1772b5b99c58
+i18n_output_hash: 461e4dc0cd34
 i18n_hash_version: 2
 ---
 # SnapOtter för Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Om WSL inte är installerat än visar SnapOtter kortet **Install WSL**. Installa
 ## Start och avstängning {#startup-and-shutdown}
 
 Efter konfigurationen är SnapOtter redo på cirka 30 sekunder på testbärbaren. Om du stänger fönstret stoppas allt på ett rent sätt på cirka 5 sekunder.
+
+## Öppna filer {#open-files}
+
+SnapOtter visas i Windows meny **Open With** för de filtyper som verktygen tar emot. Att öppna en fil som stöds på det sättet för fram SnapOtter-fönstret och läser in filen i ett passande verktyg, även när SnapOtter redan körs. Att dra en fil till SnapOtter-fönstret lägger den i det öppna verktygets uppladdningsområde.
 
 ## Minne och AI-verktyg {#memory-and-ai}
 

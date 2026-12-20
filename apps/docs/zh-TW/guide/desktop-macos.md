@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: a5797930d58b
+i18n_source_hash: 3f1030cf4668
 i18n_provenance: human
-i18n_output_hash: 5b74b4845ffe
+i18n_output_hash: 1b9577a7ceb7
 i18n_hash_version: 2
 ---
 # SnapOtter Mac 版 {#snapotter-for-mac}
@@ -36,6 +36,10 @@ shasum -a 256 SnapOtter-<version>.dmg
 完成設定後，在 M2 Max 上冷啟動約 6 到 7 秒即可就緒（M4 Air 上為 11 秒），最近執行過的話約 5 到 6 秒（Air 上為 8 秒）。按 Cmd+Q 結束會在約 3 秒內乾淨地停止所有處理序。關機或重新啟動 Mac 也會如此。
 
 如果斷電或強制重新啟動，你可能會丟失最後幾秒的更改。早已完成的檔案是安全的。
+
+## 開啟檔案 {#open-files}
+
+對於工具支援的檔案類型，SnapOtter 會出現在 Finder 的 **Open With** 選單中。以這種方式開啟支援的檔案、使用 `open -a SnapOtter.app <file>`，或將檔案拖到 Dock 中的 SnapOtter 圖示上，都會將視窗帶到前景，並把檔案載入對應的工具中。而將檔案拖到 SnapOtter 視窗上時，會使用工具的拖放區域。
 
 ## 記憶體與 AI 工具 {#memory-and-ai}
 

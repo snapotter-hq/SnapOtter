@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 3cf3ce67840e
+i18n_source_hash: 7c9891aa3509
 i18n_provenance: human
-i18n_output_hash: 4d258dad75c3
+i18n_output_hash: 38502e73de30
 i18n_hash_version: 2
 ---
 # SnapOtter dla Linuksa {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter przetwarza Twoje pliki w piaskownicy (`bwrap`, z projektu bubblewrap).
   Używa ono `pkexec`, żeby umieścić kopię `bwrap` w `/usr/local/lib/snapotter/bwrap`, a gdy AppArmor w systemie akceptuje profil, instaluje go w `/etc/apparmor.d/snapotter-bwrap-local`. Profil wskazuje wyłącznie ten jeden plik, więc `/usr/bin/bwrap` pozostaje tak ograniczony jak wcześniej.
 
 W dystrybucjach, które nie ograniczają piaskownicy, żaden z tych kroków nie jest potrzebny.
+
+## Otwieranie plików {#open-files}
+
+SnapOtter pojawia się w menu **Open With** menedżera plików dla typów plików obsługiwanych przez jego narzędzia. Otwarcie obsługiwanego pliku w ten sposób lub podanie go w wierszu poleceń za pomocą `snapotter <file>` albo `./SnapOtter-<version>.AppImage <file>` przenosi uruchomione okno na wierzch i wczytuje plik do pasującego narzędzia. Przeciągnięcie pliku na okno SnapOtter umieszcza go w obszarze przesyłania otwartego narzędzia.
 
 ## Weryfikacja pobranego pliku {#verify}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 3f37e7ddb336
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
-i18n_output_hash: 3cc79554510e
+i18n_output_hash: ff565a9b8c3c
 i18n_hash_version: 2
 ---
 # SnapOtter Windows 版 {#snapotter-for-windows}
@@ -48,6 +48,10 @@ SnapOtter 桌面應用程式在你自己的電腦上執行與 Docker 映像檔�
 ## 啟動與關閉 {#startup-and-shutdown}
 
 完成設定後，在測試筆記型電腦上約 30 秒即可就緒。關閉視窗會在約 5 秒內乾淨地停止所有處理序。
+
+## 開啟檔案 {#open-files}
+
+對於工具支援的檔案類型，SnapOtter 會出現在 Windows 的 **Open With** 選單中。以這種方式開啟支援的檔案會將 SnapOtter 視窗帶到前景，並把檔案載入對應的工具中，即使 SnapOtter 已經在執行。將檔案拖到 SnapOtter 視窗上會放入目前開啟工具的上傳區域。
 
 ## 記憶體與 AI 工具 {#memory-and-ai}
 

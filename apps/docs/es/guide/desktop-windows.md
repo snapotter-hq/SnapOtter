@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 3f37e7ddb336
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
-i18n_output_hash: 7ccd7c52cd66
+i18n_output_hash: d30f6c42bc83
 i18n_hash_version: 2
 ---
 # SnapOtter para Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Si WSL todavía no está instalado, SnapOtter muestra una tarjeta **Install WSL*
 ## Inicio y cierre {#startup-and-shutdown}
 
 Tras la configuración, SnapOtter está listo en unos 30 segundos en el portátil de pruebas. Cerrar la ventana lo detiene todo de forma limpia en unos 5 segundos.
+
+## Abrir archivos {#open-files}
+
+SnapOtter aparece en el menú **Open With** de Windows para los tipos de archivo que aceptan sus herramientas. Abrir un archivo compatible de esa forma trae la ventana de SnapOtter al frente y carga el archivo en una herramienta compatible, incluso cuando SnapOtter ya está en ejecución. Arrastrar un archivo a la ventana de SnapOtter lo suelta en el área de subida de la herramienta abierta.
 
 ## Memoria y herramientas de IA {#memory-and-ai}
 

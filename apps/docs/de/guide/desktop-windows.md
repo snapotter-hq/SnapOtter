@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 3f37e7ddb336
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
-i18n_output_hash: 848573437119
+i18n_output_hash: e3138054b71c
 i18n_hash_version: 2
 ---
 # SnapOtter für Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Ist WSL noch nicht installiert, zeigt SnapOtter eine Karte **Install WSL**. Die 
 ## Start und Beenden {#startup-and-shutdown}
 
 Nach der Einrichtung ist SnapOtter auf dem Testlaptop nach etwa 30 Sekunden bereit. Das Schließen des Fensters hält alles in etwa 5 Sekunden sauber an.
+
+## Dateien öffnen {#open-files}
+
+SnapOtter erscheint im Menü **Open With** von Windows für die Dateitypen, die seine Werkzeuge akzeptieren. Wenn Sie eine unterstützte Datei auf diese Weise öffnen, wird das SnapOtter-Fenster in den Vordergrund geholt und die Datei in einem passenden Werkzeug geladen, auch wenn SnapOtter bereits läuft. Wenn Sie eine Datei auf das SnapOtter-Fenster ziehen, wird sie in den Upload-Bereich des geöffneten Werkzeugs abgelegt.
 
 ## Arbeitsspeicher und KI-Werkzeuge {#memory-and-ai}
 

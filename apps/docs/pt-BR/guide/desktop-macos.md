@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: a5797930d58b
+i18n_source_hash: 3f1030cf4668
 i18n_provenance: human
-i18n_output_hash: 433f01857710
+i18n_output_hash: 30cac20bf928
 i18n_hash_version: 2
 ---
 # SnapOtter para Mac {#snapotter-for-mac}
@@ -36,6 +36,10 @@ Compare o resultado com a linha desse arquivo em `SHA256SUMS`. O arquivo de chec
 Depois da configuração, o SnapOtter fica pronto em cerca de 6 a 7 segundos a partir de uma inicialização a frio em um M2 Max (11 segundos no Air M4), e em cerca de 5 a 6 segundos (8 segundos no Air) quando foi usado recentemente. Sair com Cmd+Q encerra tudo de forma limpa em cerca de 3 segundos. Desligar ou reiniciar o Mac faz o mesmo.
 
 Se a energia cair ou você forçar uma reinicialização, pode perder as alterações dos últimos segundos. Arquivos que você terminou há algum tempo estão seguros.
+
+## Abrir arquivos {#open-files}
+
+O SnapOtter aparece no menu **Open With** do Finder para os tipos de arquivo que suas ferramentas aceitam. Abrir um arquivo compatível dessa forma, com `open -a SnapOtter.app <file>`, ou arrastá-lo para o ícone do SnapOtter no Dock traz a janela para frente e carrega o arquivo em uma ferramenta compatível. Arrastar um arquivo para a janela do SnapOtter usa a área de soltar da ferramenta.
 
 ## Memória e ferramentas de IA {#memory-and-ai}
 

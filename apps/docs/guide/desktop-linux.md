@@ -63,6 +63,10 @@ SnapOtter processes your files inside a sandbox (`bwrap`, from the bubblewrap pr
 
 On distributions that don't restrict the sandbox, neither step is needed.
 
+## Open files {#open-files}
+
+SnapOtter appears in your file manager's **Open With** menu for the file types its tools accept. Opening a supported file that way, or passing it on the command line with `snapotter <file>` or `./SnapOtter-<version>.AppImage <file>`, brings the running window forward and loads the file into a matching tool. Dragging a file onto the SnapOtter window drops it into the open tool's upload area.
+
 ## Verify your download {#verify}
 
 Each release has a `SHA256SUMS` file next to the installers, and the `.deb` and AppImage have minisign signatures. Use the versioned links from the [download page](https://snapotter.com/download), because the checksum file lists versioned file names (`snapotter_<version>_amd64.deb`, not the `latest/` alias).
