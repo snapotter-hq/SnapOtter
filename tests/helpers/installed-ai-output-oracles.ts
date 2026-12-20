@@ -1,3 +1,8 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { probeMedia } from "@snapotter/media-engine";
+import AdmZip from "adm-zip";
 import sharp from "sharp";
 
 const KNOWN_TRANSCRIPT_TERMS = [
@@ -469,6 +474,91 @@ export async function expectRegionRewritten(
   );
 }
 
+/**
+ * Text watermark removal: the configured band must lose the high-frequency
+ * edges of the printed text, while the rest of the photo stays intact. A no-op
+ * leaves the band's edge energy unchanged; replacing the whole image fails the
+ * preservation check below the band.
+ */
+export async function expectTextWatermarkRemoved(
+  input: Buffer,
+  output: Buffer,
+  region: Readonly<{ height: number; width: number; x: number; y: number }>,
+): Promise<void> {
+  const [before, after] = await Promise.all([rawRgb(input), rawRgb(output)]);
+  expectSameDimensions(before, after);
+
+  const left = Math.min(before.width - 1, Math.max(0, Math.round(region.x * before.width)));
+  const top = Math.min(before.height - 1, Math.max(0, Math.round(region.y * before.height)));
+  const right = Math.min(
+    before.width,
+    Math.max(left + 1, Math.round((region.x + region.width) * before.width)),
+  );
+  const bottom = Math.min(
+    before.height,
+    Math.max(top + 1, Math.round((region.y + region.height) * before.height)),
+  );
+  const edgeEnergy = (image: RawRgbImage): { comparisons: number; energy: number } => {
+    let energy = 0;
+    let comparisons = 0;
+    for (let y = top; y < bottom; y += 1) {
+      for (let x = left; x < right; x += 1) {
+        const current = luminance(image, x, y);
+        if (x + 1 < right) {
+          energy += Math.abs(current - luminance(image, x + 1, y));
+          comparisons += 1;
+        }
+        if (y + 1 < bottom) {
+          energy += Math.abs(current - luminance(image, x, y + 1));
+          comparisons += 1;
+        }
+      }
+    }
+    return { comparisons, energy };
+  };
+
+  const beforeEdges = edgeEnergy(before);
+  const afterEdges = edgeEnergy(after);
+  assertOracle(beforeEdges.comparisons > 0, "watermark band lies outside the image");
+  assertOracle(
+    beforeEdges.energy / beforeEdges.comparisons > 1.5,
+    "input watermark band has no measurable text edges to remove",
+  );
+  const ratio =
+    afterEdges.energy / afterEdges.comparisons / (beforeEdges.energy / beforeEdges.comparisons);
+  assertOracle(
+    ratio < 0.55,
+    `watermark band high-frequency energy ratio ${ratio.toFixed(3)} is not below 0.55`,
+  );
+
+  // Leave room for the mask dilation and feather seam around the band, then
+  // require the rest of the image to remain materially unchanged.
+  const preservedTop = Math.min(
+    before.height,
+    bottom + Math.max(16, Math.round(before.height * 0.15)),
+  );
+  let changed = 0;
+  let inspected = 0;
+  let totalDifference = 0;
+  for (let y = preservedTop; y < before.height; y += 1) {
+    for (let x = 0; x < before.width; x += 1) {
+      const difference = pixelDifference(before, after, y * before.width + x);
+      inspected += 1;
+      totalDifference += difference;
+      if (difference >= 10) changed += 1;
+    }
+  }
+  assertOracle(inspected > 0, "no pixels remain below the watermark band");
+  assertOracle(
+    changed / inspected < 0.01,
+    `${((changed / inspected) * 100).toFixed(2)}% of pixels below the watermark band changed`,
+  );
+  assertOracle(
+    totalDifference / inspected < 2,
+    `mean pixel difference below the watermark band is ${(totalDifference / inspected).toFixed(2)}`,
+  );
+}
+
 /** Noise removal / restoration: high-frequency energy must fall. */
 export async function expectHighFrequencyEnergyReduced(
   input: Buffer,
@@ -578,4 +668,168 @@ export async function expectAnimatedFrames(output: Buffer, minimumFrames = 2): P
     pages >= minimumFrames,
     `artifact has ${pages} frame(s), expected at least ${minimumFrames}`,
   );
+}
+
+/**
+ * Product photo finish: the subject must be cropped below the source raster,
+ * and the requested colour backdrop must appear behind a still-visible subject.
+ */
+export async function expectProductPhotoFinished(input: Buffer, output: Buffer): Promise<void> {
+  const [before, after] = await Promise.all([rawRgb(input), rawRgb(output)]);
+  assertOracle(
+    after.width <= before.width && after.height <= before.height,
+    `product photo output ${after.width}x${after.height} is larger than input ${before.width}x${before.height}`,
+  );
+  assertOracle(
+    after.width < before.width || after.height < before.height,
+    "product photo output was not cropped around the subject",
+  );
+  let red = 0;
+  const pixels = after.width * after.height;
+  for (let pixel = 0; pixel < pixels; pixel += 1) {
+    const offset = pixel * 3;
+    const r = after.data[offset];
+    const g = after.data[offset + 1];
+    const b = after.data[offset + 2];
+    if (r >= 180 && r >= g * 2 && r >= b * 2) red += 1;
+  }
+  const redFraction = red / pixels;
+  assertOracle(
+    redFraction > 0.1,
+    `red backdrop covers only ${(redFraction * 100).toFixed(1)}% of the product photo`,
+  );
+  assertOracle(
+    redFraction < 0.85,
+    `red backdrop covers ${(redFraction * 100).toFixed(1)}% of the product photo, leaving too little subject`,
+  );
+}
+
+/** Upscale Video: dimensions scale exactly, and timing plus audio survive. */
+export async function expectVideoUpscaled(
+  input: Buffer,
+  output: Buffer,
+  scale: number,
+): Promise<void> {
+  const dir = await mkdtemp(join(tmpdir(), "ai-video-oracle-"));
+  try {
+    const inputPath = join(dir, "input.video");
+    const outputPath = join(dir, "output.video");
+    await Promise.all([writeFile(inputPath, input), writeFile(outputPath, output)]);
+    const [before, after] = await Promise.all([probeMedia(inputPath), probeMedia(outputPath)]);
+    const beforeVideo = before.streams.find((s) => s.type === "video" && !s.attachedPic);
+    const afterVideo = after.streams.find((s) => s.type === "video" && !s.attachedPic);
+    assertOracle(beforeVideo !== undefined, "input clip has no readable video stream");
+    assertOracle(
+      beforeVideo.width !== undefined && beforeVideo.height !== undefined,
+      "input clip has no readable video dimensions",
+    );
+    assertOracle(afterVideo !== undefined, "output clip has no readable video stream");
+    assertOracle(
+      afterVideo.width !== undefined && afterVideo.height !== undefined,
+      "output clip has no readable video dimensions",
+    );
+    assertOracle(
+      afterVideo.width === beforeVideo.width * scale &&
+        afterVideo.height === beforeVideo.height * scale,
+      `output video is ${afterVideo.width}x${afterVideo.height}, expected ${beforeVideo.width * scale}x${beforeVideo.height * scale}`,
+    );
+    if (beforeVideo.fps !== undefined && afterVideo.fps !== undefined) {
+      assertOracle(
+        Math.abs(afterVideo.fps - beforeVideo.fps) <= 0.1,
+        `output frame rate ${afterVideo.fps} fps differs from input ${beforeVideo.fps} fps`,
+      );
+    }
+    if (before.durationS !== null && after.durationS !== null) {
+      const tolerance = Math.max(0.25, before.durationS * 0.1);
+      assertOracle(
+        Math.abs(after.durationS - before.durationS) <= tolerance,
+        `output duration ${after.durationS}s differs from input ${before.durationS}s`,
+      );
+    }
+    const beforeAudio = before.streams.filter((s) => s.type === "audio").length;
+    const afterAudio = after.streams.filter((s) => s.type === "audio").length;
+    assertOracle(
+      afterAudio >= beforeAudio,
+      `output has ${afterAudio} audio stream(s), input had ${beforeAudio}`,
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/** Alt text: one short sentence that names fixture-specific content. */
+export function expectAltTextCaption(text: string, terms: readonly string[], minimum = 1): void {
+  const caption = text.trim();
+  assertOracle(caption.length >= 12, "caption is too short");
+  assertOracle(
+    caption.length <= 80,
+    `caption is ${caption.length} chars, over the 80-char short limit`,
+  );
+  assertOracle(!/[\r\n]/u.test(caption), "caption is not a single line");
+  assertOracle(/[.!?]$/u.test(caption), "caption does not end with sentence punctuation");
+  expectRecognizedTerms(caption, terms, minimum);
+}
+
+/**
+ * Stem separation: the archive carries every named stem for the requested
+ * mode, each a decodable audio file matching the input's duration and rate.
+ */
+export async function expectStemSeparationArchive(
+  input: Buffer,
+  output: Buffer,
+  options: Readonly<{
+    base: string;
+    format: "flac" | "mp3" | "wav";
+    mode: "four-stem" | "two-stem";
+  }>,
+): Promise<void> {
+  const stems =
+    options.mode === "four-stem"
+      ? ["drums", "bass", "other", "vocals"]
+      : ["vocals", "accompaniment"];
+  const expected = stems.map((stem) => `${options.base}_${stem}.${options.format}`).sort();
+  const dir = await mkdtemp(join(tmpdir(), "ai-stem-oracle-"));
+  try {
+    const inputPath = join(dir, `input.${options.format}`);
+    await writeFile(inputPath, input);
+    const inputInfo = await probeMedia(inputPath);
+    const inputAudio = inputInfo.streams.find((s) => s.type === "audio");
+
+    const zip = new AdmZip(output);
+    const entries = zip.getEntries().filter((entry) => !entry.isDirectory);
+    const names = entries.map((entry) => entry.entryName).sort();
+    assertOracle(
+      JSON.stringify(names) === JSON.stringify(expected),
+      `archive entries ${names.join(", ")} do not match expected ${expected.join(", ")}`,
+    );
+
+    for (const entry of entries) {
+      const data = entry.getData();
+      assertOracle(data.length > 1_000, `${entry.entryName} is only ${data.length} bytes`);
+      const safeName = entry.entryName.replace(/[^A-Za-z0-9._-]/gu, "_");
+      const memberPath = join(dir, safeName);
+      await writeFile(memberPath, data);
+      const info = await probeMedia(memberPath);
+      const audio = info.streams.find((s) => s.type === "audio");
+      assertOracle(Boolean(audio), `${entry.entryName} has no audio stream`);
+      if (inputAudio?.sampleRate && audio?.sampleRate) {
+        assertOracle(
+          audio.sampleRate === inputAudio.sampleRate,
+          `${entry.entryName} is ${audio.sampleRate} Hz, input was ${inputAudio.sampleRate} Hz`,
+        );
+      }
+      if (inputInfo.durationS !== null && inputInfo.durationS > 0) {
+        const duration = audio?.durationS ?? info.durationS;
+        const tolerance = Math.max(0.25, inputInfo.durationS * 0.05);
+        assertOracle(
+          duration !== null &&
+            duration !== undefined &&
+            Math.abs(duration - inputInfo.durationS) <= tolerance,
+          `${entry.entryName} duration ${duration ?? "unknown"}s differs from input ${inputInfo.durationS}s`,
+        );
+      }
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
