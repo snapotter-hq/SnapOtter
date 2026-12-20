@@ -13,6 +13,7 @@ import {
   llmsSidebar,
   stripHeadingIdsFromLlmsOutputs,
 } from "./llms-sidebar.mjs";
+import { stripTranslatedSitemapItems } from "./sitemap-items.mts";
 import { copySponsorLogos, sponsorAssetsPlugin } from "./sponsors-assets.mjs";
 
 const NON_EN = SUPPORTED_LOCALES.filter((l) => l.code !== "en");
@@ -167,10 +168,12 @@ export default defineConfig({
   // Only the English tree is submitted. The translated trees are noindexed in
   // transformHead below, and submitting pages we ask Google not to index is a
   // contradiction that shows up in Search Console as sitemap coverage errors.
-  // Drops the submitted count from 3,822 to 182.
+  // The helper also drops each surviving item's locale `links`, because
+  // VitePress would otherwise emit them as xhtml:link alternates to noindexed
+  // translations.
   sitemap: {
     hostname: HOSTNAME,
-    transformItems: (items) => items.filter((item) => !TRANSLATED_PREFIX.test(item.url)),
+    transformItems: (items) => stripTranslatedSitemapItems(items, TRANSLATED_PREFIX),
   },
 
   // VitePress defaults to shiki's `github-light`, whose comment (#6a737d, 4.45:1)
@@ -268,6 +271,7 @@ export default defineConfig({
       isLocale,
       title: pageData.title,
       description: pageData.description,
+      softwareVersion: pkg.version,
     })) {
       head.push(["script", { type: "application/ld+json" }, JSON.stringify(schema)]);
     }
@@ -344,7 +348,7 @@ Every tool has its own page at \`https://docs.snapotter.com/tools/<section>/<too
 
 ## Source
 
-- [GitHub](https://github.com/snapotter-hq/snapotter)
+- [GitHub](https://github.com/snapotter-hq/SnapOtter)
 - License: AGPLv3 (commercial license also available)
 `,
         customTemplateVariables: {

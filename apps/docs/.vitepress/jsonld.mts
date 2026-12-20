@@ -2,6 +2,7 @@
 // imports so it stays a pure function the unit test can exercise directly
 // (tests/unit/docs/jsonld.test.ts). config.mts wires the output into
 // transformHead as <script type="application/ld+json"> tags.
+import { SITE_IDENTITY } from "../../../packages/shared/src/site-identity.ts";
 
 export interface SectionCrumb {
   name: string;
@@ -28,18 +29,32 @@ export interface JsonLdInput {
   isLocale: boolean;
   title: string;
   description?: string;
+  softwareVersion: string;
 }
 
 const CONTEXT = "https://schema.org";
 
-const ORG_SAME_AS = [
-  "https://github.com/snapotter-hq/snapotter",
-  "https://x.com/SnapOtterHQ",
-  "https://discord.gg/hr3s7HPUsr",
-  "https://hub.docker.com/r/snapotter/snapotter",
-];
+function organization() {
+  return {
+    "@type": "Organization",
+    "@id": SITE_IDENTITY.organizationId,
+    name: SITE_IDENTITY.name,
+    url: SITE_IDENTITY.url,
+    logo: { "@type": "ImageObject", url: SITE_IDENTITY.logo },
+    sameAs: [...SITE_IDENTITY.sameAs],
+  };
+}
 
-function homeSchemas(hostname: string): Array<Record<string, unknown>> {
+function organizationRef() {
+  return {
+    "@type": "Organization",
+    "@id": SITE_IDENTITY.organizationId,
+    name: SITE_IDENTITY.name,
+    url: SITE_IDENTITY.url,
+  };
+}
+
+function homeSchemas(hostname: string, softwareVersion: string): Array<Record<string, unknown>> {
   return [
     {
       "@context": CONTEXT,
@@ -48,17 +63,12 @@ function homeSchemas(hostname: string): Array<Record<string, unknown>> {
       url: hostname,
       description:
         "Documentation for SnapOtter, the open-source self-hosted file-processing suite: setup guides, REST API reference, and per-tool docs.",
-      publisher: {
-        "@type": "Organization",
-        name: "SnapOtter",
-        logo: { "@type": "ImageObject", url: "https://snapotter.com/logo.png" },
-        sameAs: ORG_SAME_AS,
-      },
+      publisher: organization(),
     },
     {
       "@context": CONTEXT,
       "@type": "SoftwareApplication",
-      name: "SnapOtter",
+      name: SITE_IDENTITY.name,
       applicationCategory: "UtilitiesApplication",
       operatingSystem: "Docker, Linux, macOS, Windows",
       description:
@@ -66,7 +76,9 @@ function homeSchemas(hostname: string): Array<Record<string, unknown>> {
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       license: "https://www.gnu.org/licenses/agpl-3.0.en.html",
       downloadUrl: "https://hub.docker.com/r/snapotter/snapotter",
-      url: "https://snapotter.com",
+      url: SITE_IDENTITY.url,
+      softwareVersion,
+      publisher: organizationRef(),
     },
   ];
 }
@@ -106,7 +118,7 @@ function techArticle(
     // image and author are Google-recommended Article fields. Every docs page
     // shares the site OG image and is authored by the project.
     image: `${hostname}/og-image.png`,
-    author: { "@type": "Organization", name: "SnapOtter", url: "https://snapotter.com" },
+    author: organizationRef(),
     url: `${hostname}/${enRel}`,
     inLanguage: "en",
     isPartOf: { "@type": "WebSite", name: "SnapOtter Docs", url: hostname },
@@ -114,9 +126,9 @@ function techArticle(
 }
 
 export function buildJsonLd(input: JsonLdInput): Array<Record<string, unknown>> {
-  const { hostname, enRel, isLocale, title, description } = input;
+  const { hostname, enRel, isLocale, title, description, softwareVersion } = input;
   // Only the indexable English pages carry structured data.
   if (isLocale) return [];
-  if (enRel === "") return homeSchemas(hostname);
+  if (enRel === "") return homeSchemas(hostname, softwareVersion);
   return [breadcrumb(hostname, enRel, title), techArticle(hostname, enRel, title, description)];
 }
