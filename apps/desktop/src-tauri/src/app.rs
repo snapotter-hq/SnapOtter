@@ -521,7 +521,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
-        "close_window" => begin_quit(app),
+        menu::CLOSE_WINDOW_ID => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
         "check_updates" => {
             if let Some(u) = app.try_state::<Updates>() {
