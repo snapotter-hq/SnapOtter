@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: db026b75a7f0
 i18n_provenance: machine
-i18n_output_hash: 0c3a296dfd1f
+i18n_output_hash: 3ae26ba19f25
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-المفتاح العام هو `current` في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع. يستخدم التطبيق المفتاح نفسه للتحقق من بيئة التشغيل ومن تحديثاته. ويمكنك التحقق من حزمة `.deb` أو AppImage مباشرةً بالطريقة نفسها، باستخدام `<file>.minisig`.
+المفتاح العام هو السطر الثاني من قيمة `current` بعد فك ترميز base64 في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع. يستخدم التطبيق المفتاح نفسه للتحقق من بيئة التشغيل ومن تحديثاته. ويمكنك التحقق من حزمة `.deb` أو AppImage مباشرةً بالطريقة نفسها، باستخدام `<file>.minisig`.
 
 ## التحديثات {#updates}
 

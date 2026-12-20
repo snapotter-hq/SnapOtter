@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: 110a69a9ed1b
+i18n_output_hash: 365c60f04d7c
 i18n_hash_version: 2
 ---
 # SnapOtter dla Maca {#snapotter-for-mac}
@@ -29,7 +29,7 @@ Każde wydanie ma plik `SHA256SUMS` obok instalatorów. Użyj linku z numerem we
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-Porównaj wynik z wierszem dla tego pliku w `SHA256SUMS`. Plik sum kontrolnych jest też podpisany za pomocą [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); klucz publiczny to `current` w [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) w repozytorium. Notaryzacja to kontrola samej firmy Apple, więc sam obraz dysku nie ma podpisu minisign.
+Porównaj wynik z wierszem dla tego pliku w `SHA256SUMS`. Plik sum kontrolnych jest też podpisany za pomocą [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); klucz publiczny to druga linia wartości `current` zdekodowanej z base64 w [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) w repozytorium. Notaryzacja to kontrola samej firmy Apple, więc sam obraz dysku nie ma podpisu minisign.
 
 ## Uruchamianie i zamykanie {#startup-and-shutdown}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: afb69c96cdf6
+i18n_output_hash: ebd0fe9eec6b
 i18n_hash_version: 2
 ---
 # SnapOtter Mac 版 {#snapotter-for-mac}
@@ -29,7 +29,7 @@ SnapOtter 桌面应用在你自己的 Mac 上运行与 Docker 镜像相同的工
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-把结果与 `SHA256SUMS` 中该文件对应的那一行进行比较。校验和文件同样使用 [minisign](https://jedisct1.github.io/minisign/) 签名（`SHA256SUMS.minisig`）；公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current`。公证是 Apple 自己的检查，所以磁盘映像本身没有 minisign 签名。
+把结果与 `SHA256SUMS` 中该文件对应的那一行进行比较。校验和文件同样使用 [minisign](https://jedisct1.github.io/minisign/) 签名（`SHA256SUMS.minisig`）；公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current` 经 base64 解码后的第二行。公证是 Apple 自己的检查，所以磁盘映像本身没有 minisign 签名。
 
 ## 启动与关闭 {#startup-and-shutdown}
 

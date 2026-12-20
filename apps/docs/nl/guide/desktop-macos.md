@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: 27611dda4fbd
+i18n_output_hash: 094d5c47c964
 i18n_hash_version: 2
 ---
 # SnapOtter voor Mac {#snapotter-for-mac}
@@ -29,7 +29,7 @@ Elke release heeft naast de installatiebestanden een bestand `SHA256SUMS`. Gebru
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-Vergelijk het resultaat met de regel voor dat bestand in `SHA256SUMS`. Het controlegetalbestand is ook ondertekend met [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); de publieke sleutel is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in de repository. Notarisatie is de eigen controle van Apple, dus de schijfkopie zelf heeft geen minisign-handtekening.
+Vergelijk het resultaat met de regel voor dat bestand in `SHA256SUMS`. Het controlegetalbestand is ook ondertekend met [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); de publieke sleutel is de tweede regel van de base64-gedecodeerde waarde `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in de repository. Notarisatie is de eigen controle van Apple, dus de schijfkopie zelf heeft geen minisign-handtekening.
 
 ## Starten en afsluiten {#startup-and-shutdown}
 

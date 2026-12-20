@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: 179bf2eeba78
+i18n_output_hash: 9cf81d5a4335
 i18n_hash_version: 2
 ---
 # SnapOtter pour Windows {#snapotter-for-windows}
@@ -33,7 +33,7 @@ Chaque version comporte un fichier `SHA256SUMS` à côté des installateurs. La 
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Comparez le résultat avec la ligne correspondant à ce fichier dans `SHA256SUMS`. Le fichier de sommes de contrôle est aussi signé avec [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`) ; la clé publique est `current` dans [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) du dépôt.
+Comparez le résultat avec la ligne correspondant à ce fichier dans `SHA256SUMS`. Le fichier de sommes de contrôle est aussi signé avec [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`) ; la clé publique est la deuxième ligne de la valeur `current` décodée en base64 dans [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) du dépôt.
 
 ## Premier lancement {#first-run}
 

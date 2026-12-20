@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: 8816b1bc9df8
+i18n_output_hash: f0c09ae3d502
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Windows {#snapotter-for-windows}
@@ -33,7 +33,7 @@ i18n_hash_version: 2
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-นำผลลัพธ์ไปเทียบกับบรรทัดของไฟล์นั้นใน `SHA256SUMS` ไฟล์ checksum ลงนามด้วย [minisign](https://jedisct1.github.io/minisign/) ด้วย (`SHA256SUMS.minisig`) คีย์สาธารณะคือ `current` ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี
+นำผลลัพธ์ไปเทียบกับบรรทัดของไฟล์นั้นใน `SHA256SUMS` ไฟล์ checksum ลงนามด้วย [minisign](https://jedisct1.github.io/minisign/) ด้วย (`SHA256SUMS.minisig`) คีย์สาธารณะคือบรรทัดที่สองของค่า `current` ที่ถอดรหัส base64 ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี
 
 ## การรันครั้งแรก {#first-run}
 

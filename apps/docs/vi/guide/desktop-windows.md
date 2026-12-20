@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: 48c856145a8d
+i18n_output_hash: 122c6f57ddc1
 i18n_hash_version: 2
 ---
 # SnapOtter cho Windows {#snapotter-for-windows}
@@ -33,7 +33,7 @@ Mỗi bản phát hành có một tệp `SHA256SUMS` cạnh các trình cài đ�
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-So sánh kết quả với dòng của tệp đó trong `SHA256SUMS`. Tệp checksum cũng được ký bằng [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); khóa công khai là `current` trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn.
+So sánh kết quả với dòng của tệp đó trong `SHA256SUMS`. Tệp checksum cũng được ký bằng [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); khóa công khai là dòng thứ hai của giá trị `current` đã giải mã base64 trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn.
 
 ## Lần chạy đầu tiên {#first-run}
 

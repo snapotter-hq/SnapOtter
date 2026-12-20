@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: de25b27186b3
+i18n_output_hash: 405a0a437be6
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Windows {#snapotter-for-windows}
@@ -33,7 +33,7 @@ Setiap rilis memiliki file `SHA256SUMS` di samping installer. Halaman unduhan me
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum juga ditandatangani dengan [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); kunci publiknya adalah `current` di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori.
+Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum juga ditandatangani dengan [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); kunci publiknya adalah baris kedua dari nilai `current` yang didekodekan base64 di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori.
 
 ## Pertama kali dijalankan {#first-run}
 

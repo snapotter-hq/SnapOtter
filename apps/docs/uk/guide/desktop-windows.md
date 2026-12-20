@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: c9a601747501
+i18n_output_hash: df1b9ca277a9
 i18n_hash_version: 2
 ---
 # SnapOtter для Windows {#snapotter-for-windows}
@@ -33,7 +33,7 @@ i18n_hash_version: 2
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Порівняйте результат з рядком для цього файлу в `SHA256SUMS`. Файл контрольних сум також підписано за допомогою [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); відкритий ключ: `current` у [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) у репозиторії.
+Порівняйте результат з рядком для цього файлу в `SHA256SUMS`. Файл контрольних сум також підписано за допомогою [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); відкритий ключ: другий рядок значення `current`, декодованого з base64, у [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) у репозиторії.
 
 ## Перший запуск {#first-run}
 

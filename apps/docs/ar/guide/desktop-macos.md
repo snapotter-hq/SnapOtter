@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: 9fcde54a4ea1
+i18n_output_hash: 037b839d54c7
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Mac {#snapotter-for-mac}
@@ -29,7 +29,7 @@ i18n_hash_version: 2
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-قارن النتيجة بالسطر الخاص بذلك الملف في `SHA256SUMS`. ملف المجاميع الاختبارية موقَّع أيضًا بـ[minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`)؛ والمفتاح العام هو `current` في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع. التوثيق (notarization) فحص من Apple نفسها، لذا ليس لصورة القرص توقيع minisign.
+قارن النتيجة بالسطر الخاص بذلك الملف في `SHA256SUMS`. ملف المجاميع الاختبارية موقَّع أيضًا بـ[minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`)؛ والمفتاح العام هو السطر الثاني من قيمة `current` بعد فك ترميز base64 في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع. التوثيق (notarization) فحص من Apple نفسها، لذا ليس لصورة القرص توقيع minisign.
 
 ## بدء التشغيل والإيقاف {#startup-and-shutdown}
 

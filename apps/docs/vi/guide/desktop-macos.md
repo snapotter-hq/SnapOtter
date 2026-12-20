@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: 75f8af818ea5
+i18n_output_hash: d435bfdc1078
 i18n_hash_version: 2
 ---
 # SnapOtter cho Mac {#snapotter-for-mac}
@@ -29,7 +29,7 @@ Mỗi bản phát hành có một tệp `SHA256SUMS` cạnh các trình cài đ�
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-So sánh kết quả với dòng của tệp đó trong `SHA256SUMS`. Tệp checksum cũng được ký bằng [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); khóa công khai là `current` trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn. Công chứng là cơ chế kiểm tra riêng của Apple, nên bản thân ảnh đĩa không có chữ ký minisign.
+So sánh kết quả với dòng của tệp đó trong `SHA256SUMS`. Tệp checksum cũng được ký bằng [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); khóa công khai là dòng thứ hai của giá trị `current` đã giải mã base64 trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn. Công chứng là cơ chế kiểm tra riêng của Apple, nên bản thân ảnh đĩa không có chữ ký minisign.
 
 ## Khởi động và tắt {#startup-and-shutdown}
 

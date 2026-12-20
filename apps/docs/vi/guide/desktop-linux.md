@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: db026b75a7f0
 i18n_provenance: machine
-i18n_output_hash: 7237acb5451c
+i18n_output_hash: d36d34699a79
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-Khóa công khai là `current` trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn. Ứng dụng dùng cùng khóa này để kiểm tra runtime và các bản cập nhật. Bạn có thể xác minh trực tiếp `.deb` hoặc AppImage theo cách tương tự, dùng `<file>.minisig`.
+Khóa công khai là dòng thứ hai của giá trị `current` đã giải mã base64 trong [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) của kho mã nguồn. Ứng dụng dùng cùng khóa này để kiểm tra runtime và các bản cập nhật. Bạn có thể xác minh trực tiếp `.deb` hoặc AppImage theo cách tương tự, dùng `<file>.minisig`.
 
 ## Cập nhật {#updates}
 

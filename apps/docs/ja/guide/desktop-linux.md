@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: db026b75a7f0
 i18n_provenance: machine
-i18n_output_hash: e3094687c9db
+i18n_output_hash: 777dea847ded
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` です。アプリも同じ鍵を使って、ランタイムとアップデートを検証します。`.deb` や AppImage も、`<file>.minisig` を使って同じ方法で直接検証できます。
+公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` を base64 デコードした値の 2 行目です。アプリも同じ鍵を使って、ランタイムとアップデートを検証します。`.deb` や AppImage も、`<file>.minisig` を使って同じ方法で直接検証できます。
 
 ## アップデート {#updates}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: 53fe8a48ae35
 i18n_provenance: machine
-i18n_output_hash: 42dc3b838908
+i18n_output_hash: 42aa7bd5e643
 i18n_hash_version: 2
 ---
 # Mac 版 SnapOtter {#snapotter-for-mac}
@@ -29,7 +29,7 @@ SnapOtter のデスクトップアプリは、Docker イメージと同じツー
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-結果を、`SHA256SUMS` にあるそのファイルの行と比較してください。チェックサムファイルは [minisign](https://jedisct1.github.io/minisign/)（`SHA256SUMS.minisig`）でも署名されており、公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` です。公証は Apple 独自のチェックなので、ディスクイメージ自体には minisign 署名がありません。
+結果を、`SHA256SUMS` にあるそのファイルの行と比較してください。チェックサムファイルは [minisign](https://jedisct1.github.io/minisign/)（`SHA256SUMS.minisig`）でも署名されており、公開鍵は、リポジトリ内の [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) にある `current` を base64 デコードした値の 2 行目です。公証は Apple 独自のチェックなので、ディスクイメージ自体には minisign 署名がありません。
 
 ## 起動と終了 {#startup-and-shutdown}
 

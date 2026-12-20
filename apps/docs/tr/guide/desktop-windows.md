@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: dca1667bc6d4
 i18n_provenance: machine
-i18n_output_hash: b3ba56c132cb
+i18n_output_hash: 8d889822a4d7
 i18n_hash_version: 2
 ---
 # Windows için SnapOtter {#snapotter-for-windows}
@@ -33,7 +33,7 @@ Her sürümde kurulum dosyalarının yanında bir `SHA256SUMS` dosyası bulunur.
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlama toplamı dosyası ayrıca [minisign](https://jedisct1.github.io/minisign/) ile imzalanmıştır (`SHA256SUMS.minisig`); genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde `current` olarak bulunur.
+Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlama toplamı dosyası ayrıca [minisign](https://jedisct1.github.io/minisign/) ile imzalanmıştır (`SHA256SUMS.minisig`); genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde base64 ile çözülmüş `current` değerinin ikinci satırıdır.
 
 ## İlk çalıştırma {#first-run}
 
