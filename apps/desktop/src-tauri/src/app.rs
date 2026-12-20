@@ -6,6 +6,7 @@
 //! the shell log, the window title or a command line.
 
 use std::collections::HashMap;
+use std::ffi::{OsStr, OsString};
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -150,7 +151,7 @@ pub(crate) fn open_failed_message(app: &AppHandle) -> String {
 /// Files the OS asked us to open (Open With, file manager argv): bring the
 /// window forward, queue them, and hand them to the runtime page once it is
 /// ready. Only the count is logged, never a path or file name.
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn open_external_files(app: &AppHandle, paths: &[PathBuf]) {
     if paths.is_empty() {
         return;
@@ -214,14 +215,15 @@ pub fn run() {
         // starts. Its arguments are not logged: they could hold anything.
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             bring_window_forward(app);
-            // Linux file managers launch a second process with the selected
-            // files as arguments; the plugin hands them to this window.
-            #[cfg(target_os = "linux")]
+            // Linux file managers and Windows Open With launch a second
+            // process with the selected files as arguments; the plugin hands
+            // them to this window.
+            #[cfg(any(target_os = "linux", target_os = "windows"))]
             {
                 let paths = crate::opened_files::paths_from_second_launch(&args, &cwd);
                 open_external_files(app, &paths);
             }
-            #[cfg(not(target_os = "linux"))]
+            #[cfg(not(any(target_os = "linux", target_os = "windows")))]
             let _ = cwd;
             // Windows' RunOnce resume after a WSL install (Plan 5) found
             // this shell already open: check the prerequisites again, as
@@ -321,7 +323,8 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // A relaunch the shell started itself (relaunch()) waits for the old
     // process to let go of the lock; any other launch gives way at once,
     // after the single-instance plugin has focused the running window.
-    let lock_wait = lock_wait_for(&std::env::args().collect::<Vec<_>>());
+    let startup_args: Vec<OsString> = std::env::args_os().collect();
+    let lock_wait = lock_wait_for(&startup_args);
     let Some((lock, log)) = lock_and_open_log(&layout, lock_wait, &mut std::thread::sleep)? else {
         eprintln!("another SnapOtter is already running on this root");
         app.exit(0);
@@ -387,9 +390,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         _lock: lock,
     });
 
-    // A Linux file manager (or `snapotter file.png`) passes files on the
-    // first launch's command line. They wait until the runtime page loads.
-    #[cfg(target_os = "linux")]
+    // A Linux file manager or Windows Open With passes files on the first
+    // launch's command line. They wait until the runtime page loads.
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     let opened_at_launch = {
         let paths = crate::opened_files::paths_from_current_args();
         let result = crate::opened_files::queue(&paths);
@@ -406,7 +409,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     };
 
     build_window(app, log.clone(), check_updates)?;
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     if opened_at_launch {
         show_open_failed(app);
     }
@@ -508,10 +511,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         },
         focus_now: Box::new(window_focus_now),
     };
-    let resume_with = resume_setup(
-        &std::env::args().collect::<Vec<_>>(),
-        cfg.analytics_first_boot,
-    );
+    let resume_with = resume_setup(&startup_args, cfg.analytics_first_boot);
     let idle = idle::timing();
     log.line(&format!(
         "idle stop after {} s out of focus",
@@ -559,9 +559,15 @@ pub(crate) const RELAUNCH_ARG: &str = "--relaunched";
 pub(crate) const RELAUNCH_LOCK_WAIT: Duration = Duration::from_secs(15);
 const LOCK_POLL: Duration = Duration::from_millis(100);
 
+/// Whether any argument after the executable equals `flag`. Args stay OS
+/// strings so a non-UTF-8 file path can't make startup panic.
+fn has_flag<S: AsRef<OsStr>>(args: &[S], flag: &str) -> bool {
+    args.iter().skip(1).any(|a| a.as_ref() == OsStr::new(flag))
+}
+
 /// RELAUNCH_LOCK_WAIT for a relaunch, zero for every other launch.
-fn lock_wait_for(args: &[String]) -> Duration {
-    if args.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+fn lock_wait_for<S: AsRef<OsStr>>(args: &[S]) -> Duration {
+    if has_flag(args, RELAUNCH_ARG) {
         RELAUNCH_LOCK_WAIT
     } else {
         Duration::ZERO
@@ -571,7 +577,7 @@ fn lock_wait_for(args: &[String]) -> Duration {
 /// The relaunch's arguments: this process's, plus RELAUNCH_ARG once.
 fn relaunch_args(args: &[std::ffi::OsString]) -> Vec<std::ffi::OsString> {
     let mut out = args.to_vec();
-    if !out.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+    if !has_flag(&out, RELAUNCH_ARG) {
         out.push(RELAUNCH_ARG.into());
     }
     out
@@ -723,7 +729,24 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 Some(RootLoadAction::ReplaceTo(target)) => {
                     if w.eval(webview::replace_location_script(&target)).is_ok() {
                         // Wait for the replacement load; delivering to this
-                        // root page would race the navigation.
+                        // root page would race the navigation. If the script
+                        // never runs, navigate after a short fallback.
+                        let attempt = RETURN_ATTEMPT.fetch_add(1, Ordering::SeqCst) + 1;
+                        let w = w.clone();
+                        let port = app_port();
+                        std::thread::spawn(move || {
+                            std::thread::sleep(RETURN_FALLBACK);
+                            let current = w.url().ok();
+                            let still_ready = port.is_some() && app_port() == port;
+                            if should_return_fall_back(
+                                current.as_ref(),
+                                port,
+                                RETURN_ATTEMPT.load(Ordering::SeqCst) == attempt,
+                                still_ready,
+                            ) {
+                                let _ = w.navigate(target);
+                            }
+                        });
                         return;
                     }
                 }
@@ -897,15 +920,15 @@ pub(crate) fn open_link(app: &AppHandle, url: &str) {
 const WRY_DEFAULT_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 
 /// Whether a second launch came from the RunOnce resume entry.
-fn wants_resume(args: &[String]) -> bool {
-    args.iter().skip(1).any(|a| a == "--resume-setup")
+fn wants_resume<S: AsRef<OsStr>>(args: &[S]) -> bool {
+    has_flag(args, "--resume-setup")
 }
 
 /// A first launch from the RunOnce entry (Windows' restart after a WSL
 /// install, Plan 5) carries on with the setup the user already started,
 /// with the analytics choice they made, instead of showing setup's first
 /// card again. None when there's nothing to carry on with.
-fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<bool> {
+fn resume_setup<S: AsRef<OsStr>>(args: &[S], analytics_first_boot: Option<bool>) -> Option<bool> {
     analytics_first_boot.filter(|_| wants_resume(args))
 }
 
@@ -1077,6 +1100,25 @@ enum RootLoadAction {
     ReplaceTo(Url),
     /// Opened files are waiting: forget the remembered page and deliver here.
     Deliver,
+}
+
+/// How long the idle-return script gets to take the window off the root page
+/// before the handler navigates to the remembered page itself.
+const RETURN_FALLBACK: Duration = Duration::from_secs(4);
+
+/// Counts idle-return replacements, so a fallback only acts for the latest one.
+static RETURN_ATTEMPT: AtomicU64 = AtomicU64::new(0);
+
+/// Whether the idle-return fallback should navigate: the script didn't move
+/// the window off the root, a newer replacement hasn't started, and the
+/// runtime is still Ready on the same port.
+fn should_return_fall_back(
+    current: Option<&Url>,
+    port: Option<u16>,
+    latest: bool,
+    still_ready: bool,
+) -> bool {
+    latest && still_ready && current.is_some_and(|u| is_app_page(u, port) && u.path() == "/")
 }
 
 /// A root load returns to its remembered page unless opened files are waiting,
@@ -1390,6 +1432,19 @@ mod tests {
     }
 
     #[test]
+    fn a_stalled_idle_return_falls_back_only_while_still_on_the_root() {
+        let p = Some(1349);
+        let root = u("http://127.0.0.1:1349/");
+        let tool = u("http://127.0.0.1:1349/editor#layer");
+        assert!(should_return_fall_back(Some(&root), p, true, true));
+        assert!(!should_return_fall_back(Some(&tool), p, true, true));
+        assert!(!should_return_fall_back(Some(&root), p, false, true));
+        assert!(!should_return_fall_back(Some(&root), p, true, false));
+        assert!(!should_return_fall_back(None, p, true, true));
+        assert!(!should_return_fall_back(Some(&root), None, true, true));
+    }
+
+    #[test]
     fn opened_files_win_over_the_idle_return_page() {
         let p = Some(1349);
         let root = u("http://127.0.0.1:1349/");
@@ -1461,6 +1516,28 @@ mod tests {
         forget_port_unless_ready(&ShellState::Starting { cold: false }, &port);
         assert_eq!(port.load(Ordering::SeqCst), 0);
     }
+    #[test]
+    fn startup_args_with_a_non_utf8_path_do_not_panic() {
+        let mut args = vec![OsString::from("snapotter")];
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStringExt;
+            args.push(OsString::from_vec(b"photo-\xff.png".to_vec()));
+        }
+        #[cfg(not(unix))]
+        args.push(OsString::from("photo.png"));
+        assert_eq!(lock_wait_for(&args), Duration::ZERO);
+        assert!(!wants_resume(&args));
+        assert_eq!(resume_setup(&args, Some(true)), None);
+        let mut relaunch = args.clone();
+        relaunch.push(OsString::from(RELAUNCH_ARG));
+        assert_eq!(lock_wait_for(&relaunch), RELAUNCH_LOCK_WAIT);
+        let mut resume = args;
+        resume.push(OsString::from("--resume-setup"));
+        assert!(wants_resume(&resume));
+        assert_eq!(resume_setup(&resume, Some(true)), Some(true));
+    }
+
     #[test]
     fn only_a_relaunch_waits_for_the_lock() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();

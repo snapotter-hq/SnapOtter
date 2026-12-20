@@ -1,10 +1,20 @@
 // Called by the shell in the app's page after it uploaded the files the OS
 // asked it to open to /api/v1/upload. Fetches each from its same-origin
 // download URL, rebuilds File objects, and replays a drop on the matching
-// tool page's dropzone, its page-level drop container, or the home upload
-// list. On failure it shows the shell's localized error message in the page,
-// because the runtime origin has no IPC to report back to the shell.
-(files, errorMessage) => {
+// tool page's dropzone or page-level drop container, or the home upload list.
+// It sets a completion marker in the URL fragment so the shell can wait
+// before moving to another route, and shows the shell's localized error
+// message in the page on failure because the runtime origin has no IPC.
+(files, errorMessage, marker) => {
+  let signaled = false;
+  const signal = (ok) => {
+    if (signaled) return;
+    signaled = true;
+    try {
+      const base = String(marker || "snapotter-open");
+      window.location.hash = `${base}-${ok ? "ok" : "error"}`;
+    } catch (_) {}
+  };
   const showError = () => {
     const message = errorMessage || "Couldn't open the file";
     const existing = document.getElementById("snapotter-open-error");
@@ -18,10 +28,24 @@
     document.body.appendChild(box);
     setTimeout(() => box.remove(), 10000);
   };
-  const findDropTarget = () =>
-    document.querySelector('[data-testid="home-dropzone"]') ||
-    document.querySelector("section.border-dashed") ||
-    document.querySelector("main#main-content > div.h-full");
+  const findDropTargets = () => {
+    const seen = new Set();
+    const out = [];
+    for (const selector of [
+      '[data-testid="home-dropzone"]',
+      "section.border-dashed",
+      '[data-testid="tool-page-drop"]',
+      "main#main-content > div.h-full",
+    ]) {
+      for (const element of document.querySelectorAll(selector)) {
+        if (!seen.has(element)) {
+          seen.add(element);
+          out.push(element);
+        }
+      }
+    }
+    return out;
+  };
   const fetchFiles = async () => {
     const out = [];
     let failed = 0;
@@ -46,40 +70,52 @@
     }
     return { out, failed };
   };
+  const makeEvent = (type, dataTransfer) => {
+    let event;
+    try {
+      event = new DragEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        dataTransfer,
+      });
+    } catch (_) {
+      event = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    }
+    if (event.dataTransfer !== dataTransfer) {
+      Object.defineProperty(event, "dataTransfer", { value: dataTransfer, configurable: true });
+    }
+    return event;
+  };
   const drop = (dropped) => {
-    const zone = findDropTarget();
-    if (!zone) return "retry";
-    const dataTransfer = new DataTransfer();
-    for (const file of dropped) dataTransfer.items.add(file);
-    if (dataTransfer.files.length === 0) {
-      console.error("snapotter: the page refused synthetic File objects");
-      showError();
-      return "error";
-    }
-    for (const type of ["dragenter", "dragover", "drop"]) {
-      let event;
-      try {
-        event = new DragEvent(type, {
-          bubbles: true,
-          cancelable: true,
-          composed: true,
-          dataTransfer,
-        });
-      } catch (_) {
-        event = new Event(type, { bubbles: true, cancelable: true, composed: true });
+    const targets = findDropTargets();
+    if (targets.length === 0) return "retry";
+    for (const zone of targets) {
+      const dataTransfer = new DataTransfer();
+      for (const file of dropped) dataTransfer.items.add(file);
+      if (dataTransfer.files.length === 0) {
+        console.error("snapotter: the page refused synthetic File objects");
+        showError();
+        return "error";
       }
-      if (event.dataTransfer !== dataTransfer) {
-        Object.defineProperty(event, "dataTransfer", { value: dataTransfer, configurable: true });
+      let dropEvent = null;
+      for (const type of ["dragenter", "dragover", "drop"]) {
+        const event = makeEvent(type, dataTransfer);
+        zone.dispatchEvent(event);
+        if (type === "drop") dropEvent = event;
       }
-      zone.dispatchEvent(event);
+      // A real drop target calls preventDefault in its drop handler. A
+      // container for a loading or error branch does not, so keep looking.
+      if (dropEvent?.defaultPrevented) return "ok";
     }
-    return "ok";
+    return "retry";
   };
   fetchFiles()
     .then(({ out, failed }) => {
       if (out.length === 0) {
         console.error("snapotter: no opened file could be fetched");
         showError();
+        signal(false);
         return;
       }
       let tries = 100;
@@ -87,9 +123,13 @@
         const result = drop(out);
         if (result === "ok") {
           if (failed > 0) showError();
+          signal(true);
           return;
         }
-        if (result === "error") return;
+        if (result === "error") {
+          signal(false);
+          return;
+        }
         const input = document.querySelector("[data-search-input]");
         if (input) {
           const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -98,8 +138,9 @@
         }
         if (--tries > 0) setTimeout(tryDrop, 100);
         else {
-          console.error("snapotter: no dropzone found for opened files");
+          console.error("snapotter: no drop target accepted the opened files");
           showError();
+          signal(false);
         }
       };
       tryDrop();
@@ -107,5 +148,6 @@
     .catch((err) => {
       console.error("snapotter: opened-files bridge failed", err);
       showError();
+      signal(false);
     });
 };

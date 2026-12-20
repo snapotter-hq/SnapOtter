@@ -14,7 +14,7 @@ use std::io::{self, Cursor, Read};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, Url};
@@ -32,9 +32,15 @@ pub const MAX_OPENED_FILES: usize = 32;
 pub const MAX_OPENED_BYTES: u64 = 512 * 1024 * 1024;
 
 /// Transient upload failures are retried this many times before the shell
-/// shows the user an error and leaves the files queued for a later open.
+/// shows the user an error and drops those paths.
 const MAX_TRANSIENT_RETRIES: u32 = 2;
 const RETRY_DELAY: Duration = Duration::from_millis(1500);
+/// Overall request timeout, large enough for the 512 MB batch cap over loopback.
+const UPLOAD_TIMEOUT: Duration = Duration::from_secs(300);
+/// How long the shell waits for the page bridge to signal a finished drop.
+const BRIDGE_WAIT_TIMEOUT: Duration = Duration::from_secs(60);
+const BRIDGE_POLL: Duration = Duration::from_millis(50);
+const BRIDGE_MARKER_PREFIX: &str = "snapotter-open-";
 
 /// The file paths waiting to be handed to the runtime page. Never logged.
 static PENDING: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
@@ -143,21 +149,21 @@ pub fn route_for_path(path: &Path) -> Option<&'static str> {
         .find_map(|(exts, route)| exts.contains(&ext).then_some(*route))
 }
 
-/// Splits a batch into the first file's route (or "/" for unknown types) and
-/// the rest, so mixed selections are delivered to each matching tool page in
-/// separate passes instead of one tool rejecting the other types.
-fn split_for_route(paths: Vec<PathBuf>) -> (&'static str, Vec<PathBuf>, Vec<PathBuf>) {
-    let route = paths.first().and_then(|p| route_for_path(p)).unwrap_or("/");
+/// Takes the next route's batch from `pending`, leaving other routes queued.
+/// Each route is delivered on its own page and in turn.
+fn plan_next_route(pending: &mut Vec<PathBuf>) -> Option<(&'static str, Vec<PathBuf>)> {
+    let route = route_for_path(pending.first()?).unwrap_or("/");
     let mut batch = Vec::new();
     let mut rest = Vec::new();
-    for path in paths {
+    for path in pending.drain(..) {
         if route_for_path(&path).unwrap_or("/") == route {
             batch.push(path);
         } else {
             rest.push(path);
         }
     }
-    (route, batch, rest)
+    *pending = rest;
+    Some((route, batch))
 }
 
 /// The regular local files among `file://` URLs from a macOS open event.
@@ -171,7 +177,7 @@ pub fn paths_from_urls(urls: &[Url]) -> Vec<PathBuf> {
 }
 
 /// The regular local files named on this process's command line.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 pub fn paths_from_current_args() -> Vec<PathBuf> {
     let args: Vec<OsString> = std::env::args_os().collect();
     let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/"));
@@ -221,8 +227,14 @@ pub fn queue(paths: &[PathBuf]) -> QueueResult {
     result
 }
 
+#[cfg(test)]
 fn take_pending() -> Vec<PathBuf> {
     PENDING.lock().unwrap().drain(..).collect()
+}
+
+fn take_next_batch() -> Option<(&'static str, Vec<PathBuf>)> {
+    let mut pending = PENDING.lock().unwrap();
+    plan_next_route(&mut pending)
 }
 
 fn requeue_front(paths: Vec<PathBuf>) {
@@ -260,8 +272,7 @@ pub fn deliver(app: &AppHandle) {
 
 fn run_delivery(app: AppHandle) {
     loop {
-        let paths = take_pending();
-        if paths.is_empty() {
+        let Some((route, batch)) = take_next_batch() else {
             DELIVERING.store(false, Ordering::SeqCst);
             if has_pending()
                 && DELIVERING
@@ -271,11 +282,7 @@ fn run_delivery(app: AppHandle) {
                 continue;
             }
             break;
-        }
-        let (route, batch, rest) = split_for_route(paths);
-        if !rest.is_empty() {
-            requeue_front(rest);
-        }
+        };
         let Some((port, token, window)) = deliver_target(&app, route) else {
             requeue_front(batch);
             DELIVERING.store(false, Ordering::SeqCst);
@@ -295,14 +302,39 @@ fn run_delivery(app: AppHandle) {
         if !uploaded.is_empty() {
             let files: Vec<UploadedRef> = uploaded.iter().map(|(_, file)| file.clone()).collect();
             let message = crate::app::open_failed_message(&app);
-            match window.eval(open_files_bridge_script(&files, &message)) {
-                Ok(()) => {
-                    log_line(
-                        &app,
-                        &format!("handed {} opened file(s) to the app", uploaded.len()),
-                    );
-                    RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
-                }
+            let marker = format!(
+                "{BRIDGE_MARKER_PREFIX}{}",
+                hex::encode(crate::token::random_bytes::<12>())
+            );
+            match window.eval(open_files_bridge_script(&files, &message, &marker)) {
+                Ok(()) => match wait_for_bridge(&window, route, &marker) {
+                    BridgeWait::Done { ok } => {
+                        clear_bridge_marker(&window, route);
+                        if ok {
+                            log_line(
+                                &app,
+                                &format!("handed {} opened file(s) to the app", uploaded.len()),
+                            );
+                            RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
+                        } else {
+                            log_line(
+                                &app,
+                                "the opened-files bridge reported an error in the page",
+                            );
+                        }
+                    }
+                    BridgeWait::LeftPage => {
+                        log_line(
+                            &app,
+                            "the page changed before the opened-files bridge finished",
+                        );
+                    }
+                    BridgeWait::Timeout => {
+                        log_line(&app, "the opened-files bridge did not finish in time");
+                        show_error = true;
+                        retry_paths.extend(uploaded.drain(..).map(|(path, _)| path));
+                    }
+                },
                 Err(e) => {
                     log_line(&app, &format!("could not show opened files: {e}"));
                     show_error = true;
@@ -312,32 +344,107 @@ fn run_delivery(app: AppHandle) {
         }
         if !retry_paths.is_empty() {
             let attempts = RETRY_ATTEMPTS.fetch_add(1, Ordering::SeqCst) + 1;
-            requeue_front(retry_paths);
-            DELIVERING.store(false, Ordering::SeqCst);
-            if attempts <= MAX_TRANSIENT_RETRIES {
-                let retry_app = app.clone();
-                let spawned = std::thread::Builder::new()
-                    .name("open-files-retry".into())
-                    .spawn(move || {
-                        std::thread::sleep(RETRY_DELAY);
-                        deliver(&retry_app);
-                    });
-                if spawned.is_err() {
-                    log_line(&app, "could not schedule an opened-files retry");
+            match retry_action(attempts, retry_paths) {
+                RetryAction::Retry(paths) => {
+                    requeue_front(paths);
+                    DELIVERING.store(false, Ordering::SeqCst);
+                    let retry_app = app.clone();
+                    let spawned = std::thread::Builder::new()
+                        .name("open-files-retry".into())
+                        .spawn(move || {
+                            std::thread::sleep(RETRY_DELAY);
+                            deliver(&retry_app);
+                        });
+                    if spawned.is_err() {
+                        log_line(&app, "could not schedule an opened-files retry");
+                        show_error = true;
+                    }
+                    if show_error {
+                        crate::app::show_open_failed(&app);
+                    }
+                    return;
+                }
+                RetryAction::GiveUp => {
+                    // Drop the paths that exhausted retries and carry on with
+                    // any other routes still queued.
+                    RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
                     show_error = true;
                 }
-            } else {
-                RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
-                show_error = true;
             }
-            if show_error {
-                crate::app::show_open_failed(&app);
-            }
-            return;
         }
         if show_error {
             crate::app::show_open_failed(&app);
         }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum BridgeSignal {
+    Done { ok: bool },
+    LeftPage,
+}
+
+fn bridge_signal(url: &Url, route: &str, marker: &str) -> Option<BridgeSignal> {
+    if let Some(frag) = url.fragment() {
+        if frag == marker || frag == format!("{marker}-ok") {
+            return Some(BridgeSignal::Done { ok: true });
+        }
+        if frag == format!("{marker}-error") {
+            return Some(BridgeSignal::Done { ok: false });
+        }
+    }
+    if url.path() != route {
+        return Some(BridgeSignal::LeftPage);
+    }
+    None
+}
+
+enum BridgeWait {
+    Done { ok: bool },
+    LeftPage,
+    Timeout,
+}
+
+fn wait_for_bridge(window: &tauri::WebviewWindow, route: &str, marker: &str) -> BridgeWait {
+    let deadline = Instant::now() + BRIDGE_WAIT_TIMEOUT;
+    loop {
+        if let Ok(url) = window.url() {
+            match bridge_signal(&url, route, marker) {
+                Some(BridgeSignal::Done { ok }) => return BridgeWait::Done { ok },
+                Some(BridgeSignal::LeftPage) => return BridgeWait::LeftPage,
+                None => {}
+            }
+        }
+        if Instant::now() >= deadline {
+            return BridgeWait::Timeout;
+        }
+        std::thread::sleep(BRIDGE_POLL);
+    }
+}
+
+fn clear_bridge_marker(window: &tauri::WebviewWindow, route: &str) {
+    let on_route = window.url().is_ok_and(|u| {
+        u.path() == route
+            && u.fragment()
+                .is_some_and(|f| f.starts_with(BRIDGE_MARKER_PREFIX))
+    });
+    if on_route {
+        let _ = window
+            .eval("history.replaceState(history.state, '', location.pathname + location.search)");
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum RetryAction {
+    Retry(Vec<PathBuf>),
+    GiveUp,
+}
+
+fn retry_action(attempts: u32, paths: Vec<PathBuf>) -> RetryAction {
+    if attempts <= MAX_TRANSIENT_RETRIES {
+        RetryAction::Retry(paths)
+    } else {
+        RetryAction::GiveUp
     }
 }
 
@@ -403,11 +510,21 @@ fn js_json<T: Serialize + ?Sized>(value: &T) -> String {
         .replace('\u{2029}', "\\u2029")
 }
 
-/// js/open-files-bridge.js called with the uploaded file refs and the
-/// localized error message for any failure the page can report.
-pub(crate) fn open_files_bridge_script(files: &[UploadedRef], message: &str) -> String {
+/// js/open-files-bridge.js called with the uploaded file refs, the localized
+/// error message for any failure the page can report, and the completion
+/// marker it sets in the URL fragment once the drop is done.
+pub(crate) fn open_files_bridge_script(
+    files: &[UploadedRef],
+    message: &str,
+    marker: &str,
+) -> String {
     let body = OPEN_FILES_BRIDGE_JS.trim_end().trim_end_matches(';');
-    format!("({body}\n)({}, {})", js_json(files), js_json(message))
+    format!(
+        "({body}\n)({}, {}, {})",
+        js_json(files),
+        js_json(message),
+        js_json(marker)
+    )
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -453,6 +570,14 @@ struct UploadOutcome {
     permanent_errors: usize,
 }
 
+fn upload_client(timeout: Duration) -> Result<reqwest::blocking::Client, reqwest::Error> {
+    reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(timeout)
+        .no_proxy()
+        .build()
+}
+
 /// Uploads each path as its own request, so two opened files with the same
 /// basename get separate job ids and neither overwrites the other. A file
 /// that disappeared or is rejected is skipped while the rest of the batch
@@ -464,11 +589,7 @@ fn upload_each(port: u16, token: &str, paths: &[PathBuf]) -> UploadOutcome {
         errors: Vec::new(),
         permanent_errors: 0,
     };
-    let client = match reqwest::blocking::Client::builder()
-        .connect_timeout(Duration::from_secs(5))
-        .no_proxy()
-        .build()
-    {
+    let client = match upload_client(UPLOAD_TIMEOUT) {
         Ok(client) => client,
         Err(e) => {
             outcome.errors.push(format!("client: {}", e.without_url()));
@@ -637,6 +758,7 @@ mod tests {
     use super::*;
     use std::io::Write;
     use std::net::{TcpListener, TcpStream};
+    use std::sync::mpsc;
     use std::sync::Mutex as StdMutex;
 
     static QUEUE_TEST_LOCK: StdMutex<()> = StdMutex::new(());
@@ -736,18 +858,34 @@ mod tests {
     }
 
     #[test]
-    fn a_mixed_selection_splits_by_route() {
+    fn a_mixed_selection_delivers_every_route_in_turn() {
         let a = PathBuf::from("/x/a.png");
         let b = PathBuf::from("/x/b.pdf");
         let c = PathBuf::from("/x/c.png");
-        let (route, batch, rest) = split_for_route(vec![a.clone(), b.clone(), c.clone()]);
+        let mut pending = vec![a.clone(), b.clone(), c.clone()];
+        let (route, batch) = plan_next_route(&mut pending).unwrap();
         assert_eq!(route, "/image/convert");
-        assert_eq!(batch, vec![a, c]);
-        assert_eq!(rest, vec![b.clone()]);
-        let (route, batch, rest) = split_for_route(rest);
+        assert_eq!(batch, vec![a, c.clone()]);
+        assert_eq!(pending, vec![b.clone()], "other route stays queued");
+        let (route, batch) = plan_next_route(&mut pending).unwrap();
         assert_eq!(route, "/pdf/compress-pdf");
         assert_eq!(batch, vec![b]);
-        assert!(rest.is_empty());
+        assert!(pending.is_empty());
+        assert!(plan_next_route(&mut pending).is_none());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_startup_args_open_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("photo.png");
+        std::fs::write(&path, "x").unwrap();
+        let args = vec![
+            OsString::from("snapotter-desktop.exe"),
+            OsString::from("--resume-setup"),
+            path.as_os_str().to_os_string(),
+        ];
+        assert_eq!(paths_from_os_args(&args, dir.path()), vec![path]);
     }
 
     #[test]
@@ -772,18 +910,70 @@ mod tests {
             job_id: "job\u{2028}1".into(),
             name: "a\u{2029}b.png".into(),
         }];
-        let js = open_files_bridge_script(&files, "line1\u{2028}line2\u{2029}end");
+        let js = open_files_bridge_script(
+            &files,
+            "line1\u{2028}line2\u{2029}end",
+            "snapotter-open-abc",
+        );
         assert!(js.starts_with('('), "{js}");
         assert!(js.contains("/api/v1/download/"));
         assert!(js.contains("home-dropzone"));
         assert!(js.contains("DataTransfer"));
+        assert!(js.contains("defaultPrevented"));
         assert!(!js.contains('\u{2028}'), "raw U+2028 in script");
         assert!(!js.contains('\u{2029}'), "raw U+2029 in script");
         assert!(js.contains("\\u2028"), "{js}");
         assert!(js.contains("\\u2029"), "{js}");
+        assert!(js.contains("\"snapotter-open-abc\""), "{js}");
         assert!(
             !js.contains("};\n)"),
             "the file's trailing semicolon is dropped"
+        );
+    }
+
+    #[test]
+    fn bridge_signals_are_read_from_the_fragment_or_a_page_change() {
+        let marker = "snapotter-open-abc";
+        let route = "/image/convert";
+        let base = "http://127.0.0.1:1349";
+        let at = |path: &str| Url::parse(&format!("{base}{path}")).unwrap();
+        assert_eq!(bridge_signal(&at(route), route, marker), None);
+        assert_eq!(
+            bridge_signal(&at("/image/convert#snapotter-open-abc-ok"), route, marker),
+            Some(BridgeSignal::Done { ok: true })
+        );
+        assert_eq!(
+            bridge_signal(
+                &at("/image/convert#snapotter-open-abc-error"),
+                route,
+                marker
+            ),
+            Some(BridgeSignal::Done { ok: false })
+        );
+        assert_eq!(
+            bridge_signal(&at("/pdf/compress-pdf"), route, marker),
+            Some(BridgeSignal::LeftPage)
+        );
+        assert_eq!(
+            bridge_signal(&at("/image/convert#other"), route, marker),
+            None
+        );
+    }
+
+    #[test]
+    fn retry_exhaustion_drops_the_paths_instead_of_requeueing_them() {
+        let paths = vec![PathBuf::from("/x/a.png")];
+        assert_eq!(
+            retry_action(1, paths.clone()),
+            RetryAction::Retry(paths.clone())
+        );
+        assert_eq!(
+            retry_action(MAX_TRANSIENT_RETRIES, paths.clone()),
+            RetryAction::Retry(paths.clone())
+        );
+        assert_eq!(
+            retry_action(MAX_TRANSIENT_RETRIES + 1, paths),
+            RetryAction::GiveUp
         );
     }
 
@@ -943,6 +1133,33 @@ mod tests {
         assert_eq!(outcome.uploaded.len(), 0);
         assert_eq!(outcome.retry, vec![file]);
         assert_eq!(outcome.errors.len(), 1);
+        server.join().unwrap();
+    }
+
+    #[test]
+    fn an_upload_that_never_answers_times_out_as_transient() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("photo.png");
+        std::fs::write(&file, "x").unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (accepted_tx, accepted_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _request = read_http_request(&mut stream);
+            accepted_tx.send(()).unwrap();
+            let _ = release_rx.recv();
+            drop(stream);
+        });
+        let client = upload_client(Duration::from_millis(200)).unwrap();
+        let result = upload_file(&client, port, "tok", &file);
+        assert!(
+            matches!(result, Err(UploadFailure::Transient(_))),
+            "{result:?}"
+        );
+        accepted_rx.recv().unwrap();
+        release_tx.send(()).unwrap();
         server.join().unwrap();
     }
 
