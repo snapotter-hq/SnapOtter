@@ -47,6 +47,10 @@ static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
 /// clears it on any other state.
 static APP_PORT: AtomicU16 = AtomicU16::new(0);
 
+/// Whether the window has finished loading the runtime's page. Opened files
+/// wait for it so the page's listener exists before they are handed over.
+static APP_PAGE_LOADED: AtomicBool = AtomicBool::new(false);
+
 /// The app page the window was on when an idle stop took it away (path,
 /// query and fragment only). The first load of the app's root after the
 /// next open goes back there.
@@ -90,14 +94,52 @@ fn is_bundled_now(url: &Url) -> bool {
 fn forget_port_unless_ready(s: &ShellState, port: &AtomicU16) {
     if !matches!(s, ShellState::Ready) {
         port.store(0, Ordering::SeqCst);
+        APP_PAGE_LOADED.store(false, Ordering::SeqCst);
     }
 }
 
-fn app_port() -> Option<u16> {
+pub(crate) fn app_port() -> Option<u16> {
     match APP_PORT.load(Ordering::SeqCst) {
         0 => None,
         p => Some(p),
     }
+}
+
+pub(crate) fn app_page_loaded() -> bool {
+    APP_PAGE_LOADED.load(Ordering::SeqCst)
+}
+
+/// The app's own page, not the session exchange's bare HTML page that
+/// immediately replaces itself with `/`. Only the app page has the web app's
+/// listener for opened files.
+pub(crate) fn is_app_page(url: &Url, port: Option<u16>) -> bool {
+    webview::is_app_origin(url, port) && !url.path().starts_with("/__desktop/")
+}
+
+/// Brings the one window forward for a second launch or an OS open request.
+pub(crate) fn bring_window_forward(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+/// Files the OS asked us to open (Open With, file manager argv): bring the
+/// window forward, queue them, and hand them to the runtime page once it is
+/// ready. Only the count is logged, never a path or file name.
+pub(crate) fn open_external_files(app: &AppHandle, paths: &[PathBuf]) {
+    if paths.is_empty() {
+        return;
+    }
+    bring_window_forward(app);
+    let added = crate::opened_files::queue(paths);
+    if added > 0 {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.log.line(&format!("queued {added} opened file(s)"));
+        }
+    }
+    crate::opened_files::deliver(app);
 }
 
 /// webview.rs's policy, plus the dev server in a dev build.
@@ -137,12 +179,17 @@ pub fn run() {
     let app = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
         // starts. Its arguments are not logged: they could hold anything.
-        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            bring_window_forward(app);
+            // Linux file managers launch a second process with the selected
+            // files as arguments; the plugin hands them to this window.
+            #[cfg(target_os = "linux")]
+            {
+                let paths = crate::opened_files::paths_from_second_launch(&args, &cwd);
+                open_external_files(app, &paths);
             }
+            #[cfg(not(target_os = "linux"))]
+            let _ = cwd;
             // Windows' RunOnce resume after a WSL install (Plan 5) found
             // this shell already open: check the prerequisites again, as
             // Retry does. A first launch from that entry is setup()'s
@@ -185,6 +232,13 @@ pub fn run() {
         } => {
             api.prevent_exit();
             begin_quit(handle);
+        }
+        // macOS delivers Open With and Dock drops as file URLs to the running
+        // or freshly launched app.
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => {
+            let paths = crate::opened_files::paths_from_urls(&urls);
+            open_external_files(handle, &paths);
         }
         RunEvent::WindowEvent {
             event: tauri::WindowEvent::CloseRequested { api, .. },
@@ -299,6 +353,17 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         facts,
         _lock: lock,
     });
+
+    // A Linux file manager (or `snapotter file.png`) passes files on the
+    // first launch's command line. They wait until the runtime page loads.
+    #[cfg(target_os = "linux")]
+    {
+        let paths = crate::opened_files::paths_from_current_args();
+        let added = crate::opened_files::queue(&paths);
+        if added > 0 {
+            log.line(&format!("queued {added} opened file(s)"));
+        }
+    }
 
     build_window(app, log.clone(), check_updates)?;
     watch_signals(app.clone());
@@ -533,6 +598,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
 
     let nav_app = app.clone();
     let new_window_app = app.clone();
+    let deliver_app = app.clone();
     let namer = Arc::new(DownloadNamer::default());
     let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
     let log_for_drops = log.clone();
@@ -585,7 +651,15 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
             }
             NewWindowResponse::Deny
         })
-        .on_page_load(|w, payload| {
+        .on_page_load(move |w, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                if is_bundled_now(payload.url())
+                    || webview::is_app_origin(payload.url(), app_port())
+                {
+                    APP_PAGE_LOADED.store(false, Ordering::SeqCst);
+                }
+                return;
+            }
             if payload.event() != PageLoadEvent::Finished {
                 return;
             }
@@ -598,6 +672,12 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
             }
             if let Some(target) = return_target(payload.url(), app_port(), &RETURN_TO) {
                 let _ = w.eval(webview::replace_location_script(&target));
+            }
+            // Files opened from the OS wait for the runtime page; hand them
+            // over as soon as it has finished loading.
+            if is_app_page(payload.url(), app_port()) {
+                APP_PAGE_LOADED.store(true, Ordering::SeqCst);
+                crate::opened_files::deliver(&deliver_app);
             }
         })
         .on_download(move |w, event| {
@@ -1153,6 +1233,19 @@ mod tests {
             decide_new_window(&u("http://localhost:5174/"), None, Some(&dev)),
             NewWindowAction::Ignore
         );
+    }
+
+    #[test]
+    fn the_opened_files_handoff_waits_for_the_app_page_not_the_session_page() {
+        let p = Some(1349);
+        assert!(is_app_page(&u("http://127.0.0.1:1349/"), p));
+        assert!(is_app_page(&u("http://127.0.0.1:1349/image/compress"), p));
+        assert!(!is_app_page(
+            &u("http://127.0.0.1:1349/__desktop/session?t=secret"),
+            p
+        ));
+        assert!(!is_app_page(&u("tauri://localhost/index.html"), p));
+        assert!(!is_app_page(&u("http://127.0.0.1:1349/"), None));
     }
 
     #[test]

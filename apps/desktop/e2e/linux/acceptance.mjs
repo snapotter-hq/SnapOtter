@@ -506,6 +506,20 @@ async function first(s) {
     ]) === "200",
   );
 
+  const fixture = join(FX, "image/formats/sample.png");
+  try {
+    execFileSync(APP, [fixture], { timeout: 30_000, stdio: "ignore" });
+    await waitFor(
+      "the opened file in the upload list",
+      () => s.exec("return document.body.innerText.includes('sample.png')"),
+      30_000,
+    );
+    check("a file passed on the command line reaches the upload list", true);
+    await s.exec("document.querySelector('[data-testid=home-dropzone-clear]')?.click()");
+  } catch (e) {
+    check("a file passed on the command line reaches the upload list", false, e.message);
+  }
+
   // Image tool, downloaded with a real key press.
   await runTool(
     s,
