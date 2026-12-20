@@ -21,14 +21,17 @@ function caseBlock(toolId: string): string {
 }
 
 describe("desktop ai-matrix oracle coverage", () => {
-  it("defines at least one oracle case for every tool object-eraser-colorize enables", () => {
+  it("defines at least one oracle case for every tool a feature bundle enables", () => {
     const caseToolIds = new Set(
       [...casesSource.matchAll(/toolId:\s*"([^"]+)"/g)].map((match) => match[1]),
     );
-    const enabledTools = FEATURE_BUNDLES["object-eraser-colorize"].enablesTools;
+    const enabledTools = new Set(
+      Object.values(FEATURE_BUNDLES).flatMap((bundle) => bundle.enablesTools),
+    );
 
-    expect(enabledTools).toContain("remove-text-watermark");
-    expect(enabledTools.filter((toolId) => !caseToolIds.has(toolId))).toEqual([]);
+    expect(enabledTools.size).toBeGreaterThan(0);
+    expect(enabledTools.has("remove-text-watermark")).toBe(true);
+    expect([...enabledTools].filter((toolId) => !caseToolIds.has(toolId))).toEqual([]);
   });
 
   it("covers object-eraser-colorize's remove-text-watermark with a fixed-region watermark case", () => {
@@ -42,5 +45,35 @@ describe("desktop ai-matrix oracle coverage", () => {
       existsSync(path.join(root, "tests/fixtures/image/valid/watermark.jpg")),
       "remove-text-watermark fixture must exist",
     ).toBe(true);
+  });
+
+  it.each([
+    {
+      toolId: "product-photo-finish",
+      fixture: "tests/fixtures/image/valid/portrait-color.jpg",
+      oracle: "await expectProductPhotoFinished(input, out)",
+    },
+    {
+      toolId: "upscale-video",
+      fixture: "tests/fixtures/video/formats/tiny.mp4",
+      oracle: "await expectVideoUpscaled(input, out, 2)",
+    },
+    {
+      toolId: "alt-text",
+      fixture: "tests/fixtures/image/valid/portrait-color.jpg",
+      oracle: 'expectAltTextCaption(out.toString("utf8"), ALT_TEXT_TERMS)',
+    },
+    {
+      toolId: "stem-separation",
+      fixture: "tests/fixtures/audio/valid/speech-10s.wav",
+      oracle: "await expectStemSeparationArchive(input, out,",
+    },
+  ])("$toolId has a fixture, settings, and tool-specific oracle", ({ toolId, fixture, oracle }) => {
+    const block = caseBlock(toolId);
+
+    expect(block).toContain("fixture:");
+    expect(block).toContain("settings:");
+    expect(block).toContain(oracle);
+    expect(existsSync(path.join(root, fixture)), `${toolId} fixture must exist`).toBe(true);
   });
 });

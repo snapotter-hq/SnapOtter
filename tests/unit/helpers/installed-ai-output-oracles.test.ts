@@ -1,15 +1,24 @@
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ffmpegAvailable, runFfmpeg } from "@snapotter/media-engine";
+import AdmZip from "adm-zip";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { createGradientBackground } from "../../../apps/api/src/lib/bg-effects.js";
 import {
+  expectAltTextCaption,
   expectBackgroundBlurEnergyReduced,
   expectConfiguredBackground,
   expectForegroundPreserved,
   expectKnownTranscript,
   expectObservablePixelChange,
+  expectProductPhotoFinished,
   expectSrtArtifact,
+  expectStemSeparationArchive,
   expectTextWatermarkRemoved,
+  expectVideoUpscaled,
   expectVttArtifact,
 } from "../../helpers/installed-ai-output-oracles.js";
 
@@ -205,5 +214,125 @@ describe("installed AI output oracles", () => {
     await expect(expectTextWatermarkRemoved(watermark, wholeImageBlur, region)).rejects.toThrow(
       "below the watermark band changed",
     );
+  });
+
+  it("requires product photo finish to crop below the input and show backdrop plus subject", async () => {
+    const input = await sharp({
+      create: { width: 100, height: 100, channels: 3, background: "#808080" },
+    })
+      .png()
+      .toBuffer();
+    const subject = await sharp({
+      create: { width: 30, height: 30, channels: 3, background: "#2040c0" },
+    })
+      .png()
+      .toBuffer();
+    const finished = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
+    })
+      .composite([{ input: subject, left: 15, top: 15 }])
+      .png()
+      .toBuffer();
+
+    await expect(expectProductPhotoFinished(input, finished)).resolves.toBeUndefined();
+    await expect(expectProductPhotoFinished(input, input)).rejects.toThrow("was not cropped");
+    const noBackdrop = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#2040c0" },
+    })
+      .png()
+      .toBuffer();
+    await expect(expectProductPhotoFinished(input, noBackdrop)).rejects.toThrow(
+      "red backdrop covers only",
+    );
+    const allRed = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
+    })
+      .png()
+      .toBuffer();
+    await expect(expectProductPhotoFinished(input, allRed)).rejects.toThrow(
+      "leaving too little subject",
+    );
+  });
+
+  it("requires one short caption sentence that names the fixture's subject", () => {
+    const terms = ["man", "person", "suit", "tie", "glasses"];
+    expect(() =>
+      expectAltTextCaption("A man wearing glasses and a suit and tie.\n", terms),
+    ).not.toThrow();
+    expect(() => expectAltTextCaption("A bowl of fruit on a wooden table.", terms)).toThrow(
+      "recognized 0/5",
+    );
+    expect(() => expectAltTextCaption("A man in a suit", terms)).toThrow("sentence punctuation");
+    expect(() => expectAltTextCaption("A man in a suit.\n\nSecond line.", terms)).toThrow(
+      "single line",
+    );
+  });
+
+  describe.skipIf(!ffmpegAvailable())("media output oracles", () => {
+    it("requires video upscaling to scale dimensions and keep fps, duration, audio", async () => {
+      const dir = await mkdtemp(join(tmpdir(), "video-oracle-test-"));
+      try {
+        const input = readFileSync("tests/fixtures/video/formats/tiny.mp4");
+        const inputPath = join(dir, "input.mp4");
+        const outputPath = join(dir, "output.mp4");
+        await writeFile(inputPath, input);
+        await runFfmpeg([
+          "-y",
+          "-i",
+          inputPath,
+          "-vf",
+          "scale=128:128",
+          "-c:v",
+          "libx264",
+          "-preset",
+          "ultrafast",
+          "-c:a",
+          "copy",
+          outputPath,
+        ]);
+        const upscaled = readFileSync(outputPath);
+
+        await expect(expectVideoUpscaled(input, upscaled, 2)).resolves.toBeUndefined();
+        await expect(expectVideoUpscaled(input, input, 2)).rejects.toThrow("expected 128x128");
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    }, 30_000);
+
+    it("requires every named stem and matching audio in the separation archive", async () => {
+      const wav = readFileSync("tests/fixtures/audio/formats/tiny.wav");
+      const archive = new AdmZip();
+      archive.addFile("tiny_vocals.wav", wav);
+      archive.addFile("tiny_accompaniment.wav", wav);
+
+      await expect(
+        expectStemSeparationArchive(wav, archive.toBuffer(), {
+          base: "tiny",
+          format: "wav",
+          mode: "two-stem",
+        }),
+      ).resolves.toBeUndefined();
+
+      const missing = new AdmZip();
+      missing.addFile("tiny_vocals.wav", wav);
+      await expect(
+        expectStemSeparationArchive(wav, missing.toBuffer(), {
+          base: "tiny",
+          format: "wav",
+          mode: "two-stem",
+        }),
+      ).rejects.toThrow("archive entries");
+
+      const emptyStem = new AdmZip();
+      emptyStem.addFile("tiny_vocals.wav", Buffer.from("x"));
+      emptyStem.addFile("tiny_accompaniment.wav", wav);
+      await expect(
+        expectStemSeparationArchive(wav, emptyStem.toBuffer(), {
+          base: "tiny",
+          format: "wav",
+          mode: "two-stem",
+        }),
+      ).rejects.toThrow("is only 1 bytes");
+    });
   });
 });
