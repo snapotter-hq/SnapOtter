@@ -17,7 +17,7 @@
 //! (`ensure_distro`, part of the prerequisites), so that is a plain failure
 //! here, never a refusal. `--unmount` needs the full absolute path.
 
-use super::cli::WslCli;
+use super::cli::{WslCallError, WslCli};
 use super::errors::WslErrorKind;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -111,14 +111,19 @@ pub fn attach(cli: &dyn WslCli, disk: &Path) -> Result<(), AttachError> {
 /// path: a bare `wsl --unmount` would detach the user's own disks too.
 pub fn detach(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
     let path = disk.to_string_lossy();
-    let out = cli
-        .run(&["--unmount", &path], None, ATTACH_TIMEOUT)
-        .map_err(|e| e.to_string())?;
+    let out = match cli.run(&["--unmount", &path], None, ATTACH_TIMEOUT) {
+        Ok(out) => out,
+        // Without wsl.exe no VM can hold the disk open; delete is safe.
+        Err(WslCallError::NotInstalled) => return Ok(()),
+        Err(e) => return Err(e.to_string()),
+    };
     if out.success() {
         return Ok(());
     }
     match out.error_kind() {
         WslErrorKind::Other(code) if is_not_attached(&code) => Ok(()),
+        // WSL's optional component missing means no VM is running either.
+        WslErrorKind::WslNotInstalled => Ok(()),
         kind => Err(kind.code()),
     }
 }
@@ -236,6 +241,16 @@ mod tests {
             detach(&busy, Path::new(DISK)),
             Err("ERROR_SHARING_VIOLATION".into())
         );
+        // No WSL at all: nothing can be holding the disk, so removing it is
+        // safe and must not fail the runtime removal.
+        assert_eq!(
+            detach(&unmount(FakeResponse::NotInstalled), Path::new(DISK)),
+            Ok(())
+        );
+        let no_wsl = unmount(FakeWsl::fail(
+            "Error code: Wsl/Service/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED",
+        ));
+        assert_eq!(detach(&no_wsl, Path::new(DISK)), Ok(()));
     }
 
     #[test]

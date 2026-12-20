@@ -52,7 +52,8 @@ Var SnapOtterRegistered
 ; time and always the full path: a bare `wsl --unmount` would detach the
 ; user's own disks too, and a relative path is not found.
 !macro SNAPOTTER_DETACH_DISKS
-  ${If} ${FileExists} "$SnapOtterWsl"
+  ${If} $SnapOtterRegistered = 1
+  ${AndIf} ${FileExists} "$SnapOtterWsl"
     ClearErrors
     FindFirst $R7 $R8 "$LOCALAPPDATA\SnapOtter\runtimes\*"
     ${DoUntil} ${Errors}

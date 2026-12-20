@@ -1188,6 +1188,18 @@ mod tests {
         manifest_ok: bool,
         focused: bool,
     ) -> Rig {
+        rig_with_disk(edit_backend, edit_cfg, manifest_ok, focused, true)
+    }
+
+    /// `with_disk = false` builds the manifest as an older runtime has it,
+    /// with only the platform's required artifacts.
+    fn rig_with_disk(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
+        with_disk: bool,
+    ) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
         layout.ensure().unwrap();
@@ -1200,15 +1212,17 @@ mod tests {
         }
         let mut manifest =
             manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
-        // A Windows disk beside the tar, which only a backend that prefers
-        // it installs.
-        let mut disk = manifest.artifacts_for(manifest::Platform::LinuxAmd64)[0].clone();
-        disk.role = manifest::Role::RootfsVhdx;
-        disk.file = manifest::artifact_file(V, disk.platform, disk.role);
-        disk.size = 2_000_000_000;
-        disk.fs_uuid = Some("4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c".into());
-        disk.unpacked_sha256 = Some("a".repeat(64));
-        manifest.artifacts.insert(1, disk);
+        if with_disk {
+            // A Windows disk beside the tar, which only a backend that prefers
+            // it installs.
+            let mut disk = manifest.artifacts_for(manifest::Platform::LinuxAmd64)[0].clone();
+            disk.role = manifest::Role::RootfsVhdx;
+            disk.file = manifest::artifact_file(V, disk.platform, disk.role);
+            disk.size = 2_000_000_000;
+            disk.fs_uuid = Some("4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c".into());
+            disk.unpacked_sha256 = Some("a".repeat(64));
+            manifest.artifacts.insert(1, disk);
+        }
         let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
@@ -1587,6 +1601,28 @@ mod tests {
         assert_eq!(
             installs(&r),
             [format!("install {V} files=1 roles=RootfsVhdx")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_manifest_without_the_disk_installs_the_tar_for_a_backend_that_prefers_it() {
+        // Older runtimes (r8) carry no rootfs-vhdx; the disk preference must
+        // fall back to the tar the manifest has.
+        let r = rig_with_disk(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+            true,
+            false,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
         );
         assert_eq!(*r.download_count.lock().unwrap(), 1);
         quit(&r);
