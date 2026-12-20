@@ -24,7 +24,9 @@ $exe = Join-Path $appRoot "snapotter-desktop.exe"
 $uninstaller = Join-Path $appRoot "uninstall.exe"
 $publicScript = "C:\Users\Public\standard-user.ps1"
 $setupPublic = "C:\Users\Public\snapotter-setup-su.exe"
-$resultFile = Join-Path $userProfile "su-result.txt"
+# Per action: the launch wrapper writes its app_exit result when the app
+# exits, which can land after the close action already wrote closed=yes.
+$resultFile = Join-Path $userProfile "su-result-$Action.txt"
 $runtimeVersion = if ($Version -ne "") {
   $Version
 } elseif ($env:SU_TEST_RV) {

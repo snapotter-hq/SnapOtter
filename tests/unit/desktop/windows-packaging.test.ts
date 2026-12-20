@@ -49,6 +49,14 @@ describe("Windows NSIS packaging", () => {
     );
   });
 
+  it("keeps the Standard-user action results in separate files", () => {
+    // The launch wrapper writes app_exit when the app exits, which can land
+    // after the close action wrote closed=yes. One shared result file lost it.
+    const ps = read("e2e/windows/ps/standard-user.ps1");
+    expect(ps).toContain("su-result-$Action.txt");
+    expect(ps).not.toContain('"su-result.txt"');
+  });
+
   it("skips signing cleanly only when all three variables are unset", () => {
     const sign = read("scripts/windows-sign.ps1");
     expect(sign).toContain("SNAPOTTER_RELEASE_BUILD");
