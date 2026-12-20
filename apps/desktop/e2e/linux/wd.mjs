@@ -2,6 +2,9 @@
 // no npm packages. Only the commands acceptance.mjs uses.
 const ELEMENT = "element-6066-11e4-a52e-4f735466cecf";
 
+/** WebDriver screenshot request timeout; a stalled driver must not hang a phase. */
+export const SCREENSHOT_TIMEOUT_MS = 5_000;
+
 export class Session {
   constructor(base, id) {
     this.base = base;
@@ -22,18 +25,30 @@ export class Session {
   }
 
   async cmd(method, path, body, timeoutMs = 0) {
-    const res = await fetch(`${this.base}/session/${this.id}${path}`, {
-      method,
-      headers: { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined,
-    }).catch((e) => {
-      if (timeoutMs > 0 && e.name === "TimeoutError") {
-        throw new Error(`${method} ${path}: timed out after ${timeoutMs} ms`);
-      }
+    const signal = timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined;
+    const timedOut = () => new Error(`${method} ${path}: timed out after ${timeoutMs} ms`);
+    let res;
+    let text;
+    try {
+      res = await fetch(`${this.base}/session/${this.id}${path}`, {
+        method,
+        headers: { "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      });
+      text = await res.text();
+    } catch (e) {
+      if (timeoutMs > 0 && (e.name === "TimeoutError" || signal?.aborted)) throw timedOut();
       throw e;
-    });
-    const json = await res.json().catch(() => ({}));
+    }
+    let json = {};
+    if (text) {
+      try {
+        json = JSON.parse(text);
+      } catch {
+        json = {};
+      }
+    }
     if (json.value?.error) {
       throw new Error(`${method} ${path}: ${json.value.error}: ${json.value.message}`);
     }
@@ -73,7 +88,7 @@ export class Session {
       args,
     });
   }
-  async screenshot(timeoutMs = 5_000) {
+  async screenshot(timeoutMs = SCREENSHOT_TIMEOUT_MS) {
     return Buffer.from(await this.cmd("GET", "/screenshot", undefined, timeoutMs), "base64");
   }
   async delete() {
