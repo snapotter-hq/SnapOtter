@@ -18,7 +18,9 @@ use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_dialog::{
+    DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
+};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::backend::{self, BackendContext};
@@ -807,21 +809,34 @@ pub fn request_remove_data(app: &AppHandle) {
     }
 }
 
+/// Cancel goes in the first slot so it is the default Return action on macOS
+/// and Windows; the destructive button is the alternate.
+fn reset_confirmation_buttons(n: &NativeStrings) -> MessageDialogButtons {
+    MessageDialogButtons::OkCancelCustom(n.reset.cancel.clone(), n.reset.confirm.clone())
+}
+
+fn reset_confirmation_result(result: &MessageDialogResult, n: &NativeStrings) -> bool {
+    matches!(result, MessageDialogResult::Custom(label) if label == &n.reset.confirm)
+}
+
 fn reset_data_worker(app: AppHandle) {
     let Some(st) = app.try_state::<AppState>() else {
         return;
     };
     let native = st.native.lock().unwrap().clone();
-    let confirmed = app
+    let dialog = app
         .dialog()
         .message(&native.reset.body)
         .title(&native.reset.title)
-        .kind(MessageDialogKind::Warning)
-        .buttons(MessageDialogButtons::OkCancelCustom(
-            native.reset.confirm.clone(),
-            native.reset.cancel.clone(),
-        ))
-        .blocking_show();
+        .kind(MessageDialogKind::Warning);
+    let dialog = match app.get_webview_window("main") {
+        Some(w) => dialog.parent(&w),
+        None => dialog,
+    };
+    let answer = dialog
+        .buttons(reset_confirmation_buttons(&native))
+        .blocking_show_with_result();
+    let confirmed = reset_confirmation_result(&answer, &native);
     if !confirmed || st.quitting.load(Ordering::SeqCst) {
         st.resetting.store(false, Ordering::SeqCst);
         return;
@@ -1493,6 +1508,31 @@ mod tests {
         let got = lock_and_open_log(&layout, RELAUNCH_LOCK_WAIT, &mut |d| waited += d).unwrap();
         assert!(got.is_none());
         assert_eq!(waited, RELAUNCH_LOCK_WAIT);
+    }
+
+    #[test]
+    fn the_reset_dialog_defaults_to_cancel_and_needs_the_confirm_button() {
+        let n = NativeStrings::english();
+        match reset_confirmation_buttons(&n) {
+            MessageDialogButtons::OkCancelCustom(first, second) => {
+                assert_eq!(first, n.reset.cancel);
+                assert_eq!(second, n.reset.confirm);
+            }
+            other => panic!("unexpected buttons: {other:?}"),
+        }
+        for result in [
+            MessageDialogResult::Ok,
+            MessageDialogResult::Yes,
+            MessageDialogResult::No,
+            MessageDialogResult::Cancel,
+            MessageDialogResult::Custom(n.reset.cancel.clone()),
+        ] {
+            assert!(!reset_confirmation_result(&result, &n), "{result:?}");
+        }
+        assert!(reset_confirmation_result(
+            &MessageDialogResult::Custom(n.reset.confirm.clone()),
+            &n
+        ));
     }
 
     #[test]

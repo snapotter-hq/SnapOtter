@@ -11,7 +11,9 @@ use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
 use crate::backend::windows::probe::{probe_host, to_prereq, HostFacts, HostStatus};
 use crate::backend::windows::runtime_life::{self, Recovery, Timing};
-use crate::backend::windows::setup_state::{after_install, SparseState, WslSetupState};
+use crate::backend::windows::setup_state::{
+    after_install, record_sparse_result, SparseState, WslSetupState,
+};
 use crate::backend::windows::{DISTRO, LAUNCHER_VERSION};
 use crate::backend::{
     Backend, BackendContext, BackendError, BackendKind, BootRequest, ExitStatus, HostArch,
@@ -284,7 +286,7 @@ impl WindowsBackend {
             return;
         }
         self.stop_sparse.store(false, Ordering::SeqCst);
-        let (cli, lock, stop, state, path) = (
+        let (cli, distro_lock, stop, state, path) = (
             self.cli.clone(),
             self.distro_lock.clone(),
             self.stop_sparse.clone(),
@@ -298,12 +300,14 @@ impl WindowsBackend {
                 18,
                 Duration::from_secs(10),
                 &std::thread::sleep,
-                &lock,
+                &distro_lock,
                 &|| stop.load(Ordering::SeqCst),
             );
-            let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
-            s.sparse = result;
-            let _ = s.save(&path);
+            // A reset sets stop before taking distro_lock and deleting the
+            // state file, so checking under that lock means a late save can't
+            // recreate wsl-setup.json after the deletion.
+            let _guard = lock(&distro_lock);
+            record_sparse_result(&state, &path, &stop, result);
         });
     }
 

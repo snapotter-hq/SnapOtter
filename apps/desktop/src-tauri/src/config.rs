@@ -38,6 +38,13 @@ pub struct ShellConfig {
     /// on unless the user turned it off, and independent of analytics.
     #[serde(default = "on")]
     pub check_updates: bool,
+    /// The setup card's download and disk figures from the last manifest,
+    /// kept so a warm launch can show setup after a reset without the
+    /// network. Cleared on a reset; refreshed by the next manifest fetch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_download_bytes: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_disk_bytes: Option<u64>,
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -64,6 +71,8 @@ impl ShellConfig {
             installed_runtime: None,
             gpu: GpuMode::Auto,
             check_updates: true,
+            setup_download_bytes: None,
+            setup_disk_bytes: None,
             extra: serde_json::Map::new(),
         }
     }
@@ -161,6 +170,23 @@ mod tests {
             serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(back["wsl"]["distro"], "SnapOtter");
         assert_eq!(back["pg_port"], 23456);
+    }
+
+    #[test]
+    fn persisted_setup_sizes_survive_a_round_trip_and_fresh_clears_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("shell.json");
+        let mut cfg = load_or_create(&path).unwrap();
+        cfg.setup_download_bytes = Some(2_000_000_000);
+        cfg.setup_disk_bytes = Some(12_000_000_000);
+        save(&path, &cfg).unwrap();
+        let back = load_or_create(&path).unwrap();
+        assert_eq!(back.setup_download_bytes, Some(2_000_000_000));
+        assert_eq!(back.setup_disk_bytes, Some(12_000_000_000));
+        save(&path, &ShellConfig::fresh()).unwrap();
+        let fresh = load_or_create(&path).unwrap();
+        assert_eq!(fresh.setup_download_bytes, None);
+        assert_eq!(fresh.setup_disk_bytes, None);
     }
 
     #[test]

@@ -12,7 +12,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::backend::{
-    Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+    Backend, BackendError, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle,
+    VerifiedArtifact,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -38,9 +39,11 @@ pub const RUNTIME_LOG_MAX: u64 = 10 * 1024 * 1024;
 /// How long the app waits for Quit to be answered: the runtime's stop grace,
 /// plus room for a download, an unpack or a prereq to notice the cancel flag.
 pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
-/// How long the app waits for ResetData to be answered: a clean stop, the
-/// deletion, and Windows unregistering its distro (300 s there).
-pub const RESET_WAIT: Duration = Duration::from_secs(360);
+/// How long the app waits for ResetData to be answered. Covers the Windows
+/// worst case: STOP_GRACE (15), stop.sh's extra 30 s, boot.sh's 10 s exit
+/// wait and a 60 s terminate backstop, then the distro list, terminate and
+/// unregister timeouts (60 + 60 + 300), plus 65 s of slack (600 s total).
+pub const RESET_WAIT: Duration = Duration::from_secs(600);
 
 pub enum Command {
     StartSetup {
@@ -98,7 +101,12 @@ pub fn request_reset(
     }
     match done_rx.recv_timeout(wait) {
         Ok(result) => result,
-        Err(_) => Err("the reset timed out".into()),
+        Err(_) => {
+            // A timed-out request must not leave cancel set, or the next
+            // setup would abort immediately and hide its failure card.
+            cancel.store(was_cancelled, Ordering::SeqCst);
+            Err("the reset timed out".into())
+        }
     }
 }
 
@@ -397,7 +405,7 @@ impl Supervisor {
         loop {
             match self.rx.recv_timeout(self.tick) {
                 Ok(Command::Quit { done }) => {
-                    self.stop_runtime();
+                    let _ = self.stop_runtime();
                     let _ = done.send(());
                     return;
                 }
@@ -407,7 +415,7 @@ impl Supervisor {
                     self.watch();
                 }
                 Err(RecvTimeoutError::Disconnected) => {
-                    self.stop_runtime();
+                    let _ = self.stop_runtime();
                     return;
                 }
             }
@@ -516,7 +524,7 @@ impl Supervisor {
                 }
             }
             Command::Repair => {
-                self.stop_runtime();
+                let _ = self.stop_runtime();
                 if let Err(e) = self.backend.remove_runtime(&self.target) {
                     self.log(&format!("remove_runtime: {e}"));
                 }
@@ -594,15 +602,26 @@ impl Supervisor {
 
     /// Stops the runtime, removes every runtime and all of SnapOtter's data,
     /// writes a fresh shell.json (new instance id) and shows the setup card.
-    /// Every step is attempted even if an earlier one fails; the first
-    /// failure comes back to the caller while the shell stays usable.
+    /// If stopping fails nothing is deleted; those failures and any later
+    /// deletion failure come back to the caller while the shell stays usable.
     fn reset_data(&mut self) -> Result<(), String> {
+        // The cancel flag interrupted any setup in progress; clear it first
+        // so a failure below can show its card and setup can start again.
+        self.cancel.store(false, Ordering::SeqCst);
         self.log("remove data: confirmed");
-        self.stop_runtime();
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            return Err(format!("stopping the runtime: {e}"));
+        }
         self.handle = None;
         self.ports = None;
         self.session = None;
         self.last_session = None;
+        let known_sizes = self
+            .manifest
+            .as_ref()
+            .and_then(|m| self.setup_sizes(m))
+            .or_else(|| self.cached_setup_sizes());
         let mut errors = Vec::new();
         if let Err(e) = self.backend.remove_data() {
             errors.push(format!("removing runtimes and data: {e}"));
@@ -620,12 +639,30 @@ impl Supervisor {
         self.idle.restart(Instant::now());
         self.idle_check_failing = false;
         self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
-        // The cancel flag was ours to interrupt any setup in progress; clear
-        // it before the setup state goes out so the user can start again.
-        self.cancel.store(false, Ordering::SeqCst);
-        match self.manifest.clone() {
-            Some(m) => self.show_setup(m),
-            None => self.check_manifest(false),
+        if let Some((download_bytes, disk_bytes)) = known_sizes {
+            self.show_setup_sizes(download_bytes, disk_bytes);
+        } else if let Some(m) = self.manifest.clone() {
+            if self.setup_sizes(&m).is_none() {
+                errors.push("runtime manifest has no artifacts for this platform".into());
+            }
+            self.show_setup(m);
+        } else {
+            // No manifest was fetched on this warm launch and no sizes were
+            // saved: setup needs the network, and a failure is part of the
+            // reset result rather than a silent ok.
+            match self.source.manifest() {
+                Ok(m) => {
+                    self.manifest = Some(m.clone());
+                    self.show_setup(m);
+                }
+                Err(e) => {
+                    errors.push(format!(
+                        "fetching runtime manifest: {}: {}",
+                        e.code, e.detail
+                    ));
+                    self.fail_source(e);
+                }
+            }
         }
         for line in &errors {
             self.log(&format!("remove data: {line}"));
@@ -686,6 +723,9 @@ impl Supervisor {
             Err(e) => return self.fail_source(e),
         };
         self.manifest = Some(m.clone());
+        if let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) {
+            self.remember_setup_sizes(download_bytes, disk_bytes);
+        }
         if auto_install {
             self.install_and_boot();
         } else {
@@ -693,20 +733,54 @@ impl Supervisor {
         }
     }
 
-    /// The setup card for a fetched manifest. Uses the cached manifest after
-    /// a reset, so a reset needs no network to return to setup.
-    fn show_setup(&mut self, m: Manifest) {
+    /// The setup card's figures for a manifest, or None when it has no
+    /// artifacts for this platform.
+    fn setup_sizes(&self, m: &Manifest) -> Option<(u64, u64)> {
         let arts = m.artifacts_for(self.backend.platform());
         if arts.is_empty() {
+            return None;
+        }
+        Some((
+            preflight::download_bytes(&arts),
+            preflight::needed_bytes(&arts, 0),
+        ))
+    }
+
+    fn cached_setup_sizes(&self) -> Option<(u64, u64)> {
+        self.cfg.setup_download_bytes.zip(self.cfg.setup_disk_bytes)
+    }
+
+    /// Saves the setup card figures so a warm launch can show setup after a
+    /// reset without the network. Only writes shell.json when they change.
+    fn remember_setup_sizes(&mut self, download_bytes: u64, disk_bytes: u64) {
+        if self.cfg.setup_download_bytes != Some(download_bytes)
+            || self.cfg.setup_disk_bytes != Some(disk_bytes)
+        {
+            self.cfg.setup_download_bytes = Some(download_bytes);
+            self.cfg.setup_disk_bytes = Some(disk_bytes);
+            self.save_cfg();
+        }
+    }
+
+    /// The setup card for a fetched manifest.
+    fn show_setup(&mut self, m: Manifest) {
+        let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) else {
             return self.fail(
                 FailedStage::Download,
                 "manifest_invalid",
                 "no artifacts for this platform",
             );
-        }
+        };
+        self.remember_setup_sizes(download_bytes, disk_bytes);
+        self.show_setup_sizes(download_bytes, disk_bytes);
+    }
+
+    /// The setup card with sizes already known (from a manifest or the
+    /// persisted figures), without fetching anything.
+    fn show_setup_sizes(&mut self, download_bytes: u64, disk_bytes: u64) {
         let needs = ShellState::NeedsSetup {
-            download_bytes: preflight::download_bytes(&arts),
-            disk_bytes: preflight::needed_bytes(&arts, 0),
+            download_bytes,
+            disk_bytes,
             ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
             is_upgrade: self.cfg.installed_runtime.is_some(),
             notes: self
@@ -725,8 +799,13 @@ impl Supervisor {
             return;
         }
         let Some(m) = self.manifest.clone() else {
-            return self.check_manifest(false);
+            return self.check_manifest(true);
         };
+        // Persist the setup figures for a later warm launch, including one
+        // installing from a manifest a reset kept in memory.
+        if let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) {
+            self.remember_setup_sizes(download_bytes, disk_bytes);
+        }
         let arts: Vec<Artifact> = m
             .artifacts_for(self.backend.platform())
             .into_iter()
@@ -851,7 +930,7 @@ impl Supervisor {
     }
 
     fn boot(&mut self, cold: bool) {
-        self.stop_runtime();
+        let _ = self.stop_runtime();
         // A cold boot comes straight from install_and_boot, which already
         // asked. Asking twice costs Windows two more starts of its distro.
         if !cold && !self.prereqs_ready() {
@@ -1003,7 +1082,7 @@ impl Supervisor {
                 }
             }
             DiskLevel::Stop => {
-                self.stop_runtime();
+                let _ = self.stop_runtime();
                 self.set(ShellState::DiskLow {
                     free_bytes: free,
                     needed_bytes: preflight::WARN_BELOW_BYTES,
@@ -1057,25 +1136,38 @@ impl Supervisor {
             }
             return false;
         }
-        self.stop_runtime();
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            return false;
+        }
         self.log("idle: runtime stopped; paused until the window is back");
         self.set(ShellState::Paused);
         true
     }
 
-    fn stop_runtime(&mut self) {
+    /// Stops the runtime through its handle. Err when stop failed and the
+    /// handle is still held: the process may still be running, so deletion
+    /// must wait for a later stop that succeeds.
+    fn stop_runtime(&mut self) -> Result<(), BackendError> {
         let Some(mut handle) = self.handle.take() else {
-            return;
+            return Ok(());
         };
         self.session = None;
         self.set(ShellState::Stopping);
         match handle.stop(STOP_GRACE) {
-            Ok(o) => self.log(&format!(
-                "runtime stopped in {} ms, clean={}",
-                o.took.as_millis(),
-                o.clean
-            )),
-            Err(e) => self.log(&format!("stopping the runtime failed: {e}")),
+            Ok(o) => {
+                self.log(&format!(
+                    "runtime stopped in {} ms, clean={}",
+                    o.took.as_millis(),
+                    o.clean
+                ));
+                Ok(())
+            }
+            Err(e) => {
+                self.log(&format!("stopping the runtime failed: {e}"));
+                self.handle = Some(handle);
+                Err(e)
+            }
         }
     }
 }
@@ -1181,6 +1273,7 @@ mod tests {
         busy_once_left: Arc<AtomicBool>,
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
+        stop_fails: Arc<Mutex<bool>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -1258,6 +1351,7 @@ mod tests {
             left,
             busy_once_left,
             window_focus,
+            stop_fails: backend.stop_fails.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -2121,9 +2215,126 @@ mod tests {
                 ..
             }
         ));
-        // The shell is still usable after the reset.
+        // The shell is still usable after the reset, and the next install
+        // saves the setup figures again for another warm-launch reset.
         r.tx.send(Command::StartSetup { analytics: false }).unwrap();
         wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.setup_download_bytes, Some(2_072_341_264));
+        assert_eq!(saved.setup_disk_bytes, Some(14_118_284_560));
+        quit(&r);
+    }
+
+    #[test]
+    fn the_reset_wait_covers_the_windows_worst_case() {
+        // stop grace 15 + stop.sh slack 30 + exit wait 10 + terminate
+        // backstop 60 + distro list 60 + terminate 60 + unregister 300.
+        assert!(RESET_WAIT >= Duration::from_secs(535), "{RESET_WAIT:?}");
+    }
+
+    #[test]
+    fn a_timed_out_reset_restores_the_cancel_flag() {
+        let (tx, _rx) = channel::<Command>();
+        let cancel = AtomicBool::new(false);
+        let err = request_reset(&tx, &cancel, Duration::from_millis(10)).unwrap_err();
+        assert!(err.contains("timed out"), "{err}");
+        assert!(!cancel.load(Ordering::SeqCst));
+        let cancel = AtomicBool::new(true);
+        let err = request_reset(&tx, &cancel, Duration::from_millis(10)).unwrap_err();
+        assert!(err.contains("timed out"), "{err}");
+        assert!(cancel.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn reset_from_warm_ready_offline_uses_the_saved_setup_sizes() {
+        let r = rig(
+            |_| {},
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.setup_download_bytes = Some(2_072_341_264);
+                c.setup_disk_bytes = Some(14_118_284_560);
+            },
+            false,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(old.setup_download_bytes, Some(2_072_341_264));
+        let result = request_reset(&r.tx, &r.cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(()));
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(
+            setup,
+            ShellState::NeedsSetup {
+                download_bytes: 2_072_341_264,
+                disk_bytes: 14_118_284_560,
+                ram_short: false,
+                is_upgrade: false,
+                notes: vec![],
+                analytics_saved: None,
+            }
+        );
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.setup_download_bytes, None);
+        assert_eq!(saved.setup_disk_bytes, None);
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_offline_without_saved_sizes_surfaces_the_manifest_error() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let err = request_reset(&r.tx, &r.cancel, Duration::from_secs(10)).unwrap_err();
+        assert!(err.contains("fetching runtime manifest"), "{err}");
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(failed, ShellState::Failed { stage: FailedStage::Download, ref code, .. } if code == "network"),
+            "{failed:?}"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_stop_aborts_the_reset_without_deleting_data() {
+        let r = rig(
+            |b| b.stop_fails = Arc::new(Mutex::new(true)),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        let layout = Layout::new(r.dir.path().to_path_buf());
+        std::fs::create_dir_all(layout.root().join("runtimes").join(V)).unwrap();
+        std::fs::write(layout.root().join("runtimes").join(V).join("file"), b"x").unwrap();
+        std::fs::create_dir_all(layout.root().join("data")).unwrap();
+        std::fs::write(layout.root().join("data").join("library.db"), b"x").unwrap();
+        std::fs::create_dir_all(layout.downloads()).unwrap();
+        std::fs::write(layout.downloads().join("partial"), b"x").unwrap();
+        let err = request_reset(&r.tx, &r.cancel, Duration::from_secs(10)).unwrap_err();
+        assert!(err.contains("stopping the runtime"), "{err}");
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert!(layout.root().join("runtimes").join(V).join("file").exists());
+        assert!(layout.root().join("data").join("library.db").exists());
+        assert!(layout.downloads().join("partial").exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(failed, ShellState::Failed { ref code, .. } if code == "runtime_stop_failed"),
+            "{failed:?}"
+        );
+        // The handle is kept, so a later stop that works completes the reset.
+        *r.stop_fails.lock().unwrap() = false;
+        let result = request_reset(&r.tx, &r.cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(()));
+        assert_eq!(r.calls.lock().unwrap().stops, 2);
+        assert!(!layout.root().join("runtimes").exists());
+        assert!(!layout.root().join("data").exists());
+        assert!(!layout.downloads().exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
         quit(&r);
     }
 

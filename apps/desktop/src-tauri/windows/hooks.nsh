@@ -76,9 +76,9 @@ Var SnapOtterRegistered
 
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
-    ; The shell's files (paths.rs) and the Windows backend's. wsl\ is empty
-    ; once the distro is unregistered, or holds an orphaned VHDX when WSL
-    ; itself was removed first.
+    ; The shell's files (paths.rs), the Windows backend's, and WebView2's
+    ; user data folder. wsl\ is empty once the distro is unregistered, or
+    ; holds an orphaned VHDX when WSL itself was removed first.
     RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
     RMDir /r "$LOCALAPPDATA\SnapOtter\downloads"
     RMDir /r "$LOCALAPPDATA\SnapOtter\logs"
@@ -87,6 +87,7 @@ Var SnapOtterRegistered
     Delete "$LOCALAPPDATA\SnapOtter\wsl-setup.json"
     Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup"
     Delete "$LOCALAPPDATA\SnapOtter\fleet-test-restart-requested"
+    RMDir /r "$LOCALAPPDATA\com.snapotter.desktop"
   ${EndIf}
 !macroend
 

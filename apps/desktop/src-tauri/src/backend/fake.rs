@@ -46,6 +46,8 @@ pub struct FakeBackend {
     pub caps_its_own_log: bool,
     /// `remove_data` fails, leaving the fake's runtimes and data behind.
     pub remove_data_fails: bool,
+    /// Stop attempts fail while true, like a runtime that won't exit.
+    pub stop_fails: Arc<Mutex<bool>>,
 }
 
 impl FakeBackend {
@@ -64,6 +66,7 @@ impl FakeBackend {
             prereq_hangs: false,
             caps_its_own_log: false,
             remove_data_fails: false,
+            stop_fails: Arc::new(Mutex::new(false)),
         }
     }
 
@@ -77,6 +80,7 @@ pub struct FakeHandle {
     die: Arc<Mutex<Option<ExitStatus>>>,
     calls: Arc<Mutex<Calls>>,
     caps_its_own_log: bool,
+    stop_fails: Arc<Mutex<bool>>,
 }
 
 impl RuntimeHandle for FakeHandle {
@@ -86,6 +90,9 @@ impl RuntimeHandle for FakeHandle {
 
     fn stop(&mut self, _grace: Duration) -> Result<StopOutcome, BackendError> {
         self.calls.lock().unwrap().stops += 1;
+        if *self.stop_fails.lock().unwrap() {
+            return Err(BackendError::new("stop_failed", "fake"));
+        }
         self.exit = Some(ExitStatus::Code(0));
         Ok(StopOutcome {
             clean: true,
@@ -225,6 +232,7 @@ impl Backend for FakeBackend {
             die: self.die.clone(),
             calls: self.calls.clone(),
             caps_its_own_log: self.caps_its_own_log,
+            stop_fails: self.stop_fails.clone(),
         }))
     }
 }

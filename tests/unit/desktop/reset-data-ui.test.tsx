@@ -45,9 +45,13 @@ describe("Remove SnapOtter Data in the desktop page", () => {
     expect(sent?.reset.confirm).toBe("Remove Data");
   });
 
-  it("shows the setup card after the shell resets from the running app", async () => {
+  it("shows setup again after the shell stops and rechecks during a reset", async () => {
     render(<App />);
     await screen.findByTestId("app-back");
+    act(() => mocks.emit?.({ phase: "stopping" }));
+    expect(await screen.findByText(en.desktop.progress.stopping)).toBeTruthy();
+    act(() => mocks.emit?.({ phase: "checking" }));
+    expect(screen.queryByTestId("app-back")).toBeNull();
     act(() =>
       mocks.emit?.({
         phase: "needs_setup",

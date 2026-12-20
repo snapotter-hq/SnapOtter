@@ -28,11 +28,13 @@ pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
             first = Some(e);
         }
     };
+    let mut remove_install_dir = true;
     let exists = match d.exists() {
         Ok(v) => v,
         Err(DistroError::Wsl(WslErrorKind::WslNotInstalled)) => false,
         Err(e) => {
             note(format!("listing distros: {e}"));
+            remove_install_dir = false;
             false
         }
     };
@@ -42,13 +44,16 @@ pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
         }
         if let Err(e) = d.unregister() {
             note(format!("unregistering the distro: {e}"));
+            // Keep the VHDX folder while the distro is still registered;
+            // deleting it would leave WSL pointing at a missing disk.
+            remove_install_dir = false;
         }
     }
-    for path in [
-        install_dir(root),
-        root.join("wsl-setup.json"),
-        root.join("wsl-setup.json.tmp"),
-    ] {
+    let mut paths = vec![root.join("wsl-setup.json"), root.join("wsl-setup.json.tmp")];
+    if remove_install_dir {
+        paths.push(install_dir(root));
+    }
+    for path in paths {
         if let Err(e) = crate::extract::remove_tree(&path) {
             note(format!("removing {}: {e}", path.display()));
         }
@@ -733,10 +738,12 @@ mod tests {
     }
 
     #[test]
-    fn remove_data_reports_a_failed_unregister_and_still_removes_the_folder() {
+    fn remove_data_reports_a_failed_unregister_and_keeps_the_folder() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("SnapOtter");
         fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
         let fake = FakeWsl::new(vec![
             (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
             (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
@@ -750,7 +757,27 @@ mod tests {
             format!("{err}").contains("unregistering the distro"),
             "{err}"
         );
-        assert!(!root.join("wsl").exists());
+        assert!(
+            root.join("wsl/ext4.vhdx").exists(),
+            "folder stays registered"
+        );
+        assert!(!root.join("wsl-setup.json").exists());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn remove_data_keeps_the_folder_when_the_distro_list_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        let fake = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
+        )]);
+        let err = remove_data(&fake, &root).unwrap_err();
+        assert!(format!("{err}").contains("listing distros"), "{err}");
+        assert!(root.join("wsl/ext4.vhdx").exists());
         fake.assert_done();
     }
 

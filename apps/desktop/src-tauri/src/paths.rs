@@ -124,6 +124,7 @@ pub fn macos_webview_paths(home: &Path) -> Vec<PathBuf> {
     vec![
         home.join("Library/WebKit").join(APP_IDENTIFIER),
         home.join("Library/Caches").join(APP_IDENTIFIER),
+        home.join("Library/HTTPStorages").join(APP_IDENTIFIER),
         home.join("Library/Preferences")
             .join(format!("{APP_IDENTIFIER}.plist")),
     ]
@@ -520,6 +521,7 @@ mod tests {
             vec![
                 PathBuf::from("/home/sam/Library/WebKit/com.snapotter.desktop"),
                 PathBuf::from("/home/sam/Library/Caches/com.snapotter.desktop"),
+                PathBuf::from("/home/sam/Library/HTTPStorages/com.snapotter.desktop"),
                 PathBuf::from("/home/sam/Library/Preferences/com.snapotter.desktop.plist"),
             ]
         );
@@ -589,6 +591,13 @@ mod tests {
         assert!(!l.downloads().exists());
         assert!(l.shell_lock().exists());
         assert!(l.shell_config().exists());
+    }
+
+    #[test]
+    fn the_windows_uninstaller_removes_snapotters_webview_data() {
+        let hooks = include_str!("../windows/hooks.nsh");
+        assert!(hooks.contains(r#"RMDir /r "$LOCALAPPDATA\com.snapotter.desktop""#));
+        assert!(hooks.contains(r#"Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup""#));
     }
 
     #[test]
