@@ -2,7 +2,7 @@
 Type=Application
 Name={{name}}
 Comment={{comment}}
-Exec={{exec}}{{exec_arg}}
+Exec={{exec}} %F
 Icon={{icon}}
 Terminal=false
 Categories={{categories}}
