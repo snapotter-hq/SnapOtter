@@ -8021,7 +8021,7 @@ export const de: TranslationKeys = {
       retry: "Erneut versuchen",
       openFileTitle: "Datei konnte nicht geöffnet werden",
       openFileBody:
-        "SnapOtter konnte die geöffnete Datei nicht an die App übergeben. Versuche es erneut oder öffne sie direkt in SnapOtter.",
+        "SnapOtter konnte die geöffnete Datei nicht an die App übergeben. Versuchen Sie es erneut oder öffnen Sie sie direkt in SnapOtter.",
     },
     diagnostics: {
       title: "Diagnose",
