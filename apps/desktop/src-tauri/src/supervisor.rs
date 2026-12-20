@@ -346,6 +346,9 @@ pub struct Supervisor {
     idle: IdleClock,
     /// Whether the last activity check failed, so a failure logs once.
     idle_check_failing: bool,
+    /// Set while a start failure is reinstalling the usual artifacts, so a
+    /// second ARTIFACT_UNUSABLE shows the failure card instead of recursing.
+    disk_fallback_active: bool,
 }
 
 impl Supervisor {
@@ -374,6 +377,7 @@ impl Supervisor {
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
             idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
+            disk_fallback_active: false,
         }
     }
 
@@ -892,14 +896,21 @@ impl Supervisor {
             // The installed runtime can't run here any more (Windows: its
             // disk won't attach); the backend has removed it, so install the
             // usual set and boot that.
-            Err(e) if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role().is_none() => {
+            Err(e)
+                if e.code == ARTIFACT_UNUSABLE
+                    && self.backend.preferred_role().is_none()
+                    && !self.disk_fallback_active =>
+            {
                 self.log(&format!(
                     "start: {}; installing the runtime again",
                     e.detail
                 ));
                 self.cfg.installed_runtime = None;
                 self.save_cfg();
-                return self.check_manifest(true);
+                self.disk_fallback_active = true;
+                self.check_manifest(true);
+                self.disk_fallback_active = false;
+                return;
             }
             Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
@@ -1678,6 +1689,32 @@ mod tests {
         );
         let saved = config::load_or_create(&r.cfg_path).unwrap();
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_second_unusable_start_shows_a_failure_card_without_recursing() {
+        let r = rig(
+            |b| b.start_always_unusable = true,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == ARTIFACT_UNUSABLE),
+            "{f:?}"
+        );
+        let calls = r.calls.lock().unwrap().log.clone();
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("start ")).count(),
+            2,
+            "{calls:?}"
+        );
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("install ")).count(),
+            1,
+            "{calls:?}"
+        );
         quit(&r);
     }
 

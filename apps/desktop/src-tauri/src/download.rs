@@ -169,13 +169,15 @@ impl PartHash {
         *self = Self::new();
         let mut file = File::open(part).map_err(io_err)?.take(have);
         let mut buf = vec![0u8; CHUNK];
+        let mut read = 0u64;
         loop {
             let n = file.read(&mut buf).map_err(io_err)?;
             if n == 0 {
                 break;
             }
             self.update(&buf[..n]);
-            if !progress(have) {
+            read += n as u64;
+            if !progress(read) {
                 return Ok(false);
             }
         }
@@ -966,6 +968,23 @@ mod tests {
         assert_eq!(err.code, "cancelled");
         assert_eq!(s.count.load(Ordering::SeqCst), 0, "nothing was requested");
         assert_eq!(std::fs::metadata(&part).unwrap().len(), 100_000);
+    }
+
+    #[test]
+    fn a_rehash_reports_its_running_offset() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let len = CHUNK * 2 + 123;
+        std::fs::write(&part, vec![5u8; len]).unwrap();
+        let mut hash = PartHash::new();
+        let mut seen = Vec::new();
+        assert!(hash
+            .cover(&part, len as u64, &mut |done| {
+                seen.push(done);
+                true
+            })
+            .unwrap());
+        assert_eq!(seen, vec![CHUNK as u64, (CHUNK * 2) as u64, len as u64]);
     }
 
     #[test]
