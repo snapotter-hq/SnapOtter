@@ -7,7 +7,7 @@
 //! install) so the adapter maps them to `BackendError` unchanged.
 
 use crate::backend::VerifiedArtifact;
-use crate::extract::{remove_tree, zstd_reader, ExtractError};
+use crate::extract::{is_disk_full, remove_tree, zstd_reader, ExtractError};
 use crate::manifest::Role;
 use std::collections::BTreeMap;
 use std::fs;
@@ -43,9 +43,12 @@ fn err(code: &'static str, detail: impl Into<String>) -> ExtractError {
 
 fn io_err(context: &str) -> impl Fn(io::Error) -> ExtractError + '_ {
     move |e| {
-        let full = e.kind() == io::ErrorKind::StorageFull || e.raw_os_error() == Some(libc::ENOSPC);
         err(
-            if full { "disk_full" } else { "extract_failed" },
+            if is_disk_full(&e) {
+                "disk_full"
+            } else {
+                "extract_failed"
+            },
             format!("{context}: {e}"),
         )
     }
@@ -818,6 +821,22 @@ printf '%s|%s|%s|%s' "$count" "$PORT" "$SNAPOTTER_DESKTOP_TOKEN" "$WORKSPACE_PAT
         let err = install_images(&target, &verified(&f), &mut |done, _| done < total).unwrap_err();
         assert_eq!(err.code, "cancelled");
         assert!(!target.exists());
+    }
+
+    #[test]
+    fn a_full_or_quota_disk_error_is_tagged_disk_full() {
+        for error in [
+            io::Error::from(io::ErrorKind::StorageFull),
+            io::Error::from(io::ErrorKind::QuotaExceeded),
+            io::Error::from_raw_os_error(libc::ENOSPC),
+            io::Error::from_raw_os_error(libc::EDQUOT),
+        ] {
+            let tagged = io_err("writing the image file")(error);
+            assert_eq!(tagged.code, "disk_full");
+            assert!(tagged.detail.contains("writing the image file"));
+        }
+        let other = io_err("writing the image file")(io::Error::from_raw_os_error(5));
+        assert_eq!(other.code, "extract_failed");
     }
 
     #[test]
