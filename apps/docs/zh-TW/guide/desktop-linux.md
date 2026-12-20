@@ -125,10 +125,10 @@ GPU 預設啟用。安裝了 NVIDIA 驅動後，SnapOtter 會自動把 GPU 交�
 
 無論採用哪種方式，你的檔案都會留在 `~/.local/share/snapotter/` 中。如果不想保留，請刪除該資料夾。
 
-- **`.deb`**：套件名為 `snap-otter`（下載的檔案是 `snapotter_<version>_amd64.deb`）。執行：
+- **`.deb`**：套件名為 `snapotter`（下載的檔案是 `snapotter_<version>_amd64.deb`）。執行：
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   這會移除應用程式、它內建的 `bwrap` 副本和它的 AppArmor 設定檔。

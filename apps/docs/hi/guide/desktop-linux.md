@@ -125,10 +125,10 @@ GPU का इस्तेमाल डिफ़ॉल्ट रूप से �
 
 दोनों तरीकों के बाद आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
 
-- **`.deb`:** पैकेज का नाम `snap-otter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
+- **`.deb`:** पैकेज का नाम `snapotter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   इससे ऐप, उसकी `bwrap` कॉपी और उसकी AppArmor प्रोफ़ाइल हट जाती है।

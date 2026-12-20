@@ -119,10 +119,10 @@ GPU use is on by default. With an NVIDIA driver installed, SnapOtter hands the G
 
 Your files stay in `~/.local/share/snapotter/` after either route. Delete that folder if you don't want them.
 
-- **`.deb`:** the package is named `snap-otter` (the downloaded file is `snapotter_<version>_amd64.deb`). Run:
+- **`.deb`:** the package is named `snapotter`. Run:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   This removes the app, its `bwrap` copy and its AppArmor profile.

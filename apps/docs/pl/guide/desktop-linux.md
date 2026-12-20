@@ -125,10 +125,10 @@ Korzystanie z GPU jest domyślnie włączone. Gdy zainstalowany jest sterownik N
 
 Twoje pliki zostają w `~/.local/share/snapotter/` po obu sposobach. Usuń ten folder, jeśli ich nie chcesz.
 
-- **`.deb`:** pakiet nazywa się `snap-otter` (pobrany plik to `snapotter_<version>_amd64.deb`). Uruchom:
+- **`.deb`:** pakiet nazywa się `snapotter` (pobrany plik to `snapotter_<version>_amd64.deb`). Uruchom:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Usuwa to aplikację, jej kopię `bwrap` i profil AppArmor.

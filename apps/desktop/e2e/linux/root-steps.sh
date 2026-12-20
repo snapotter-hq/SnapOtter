@@ -13,7 +13,7 @@
 #   remove-deb        removes the package (user data stays), then reports what's left
 #   status            package, helper and loaded profiles
 set -euo pipefail
-PACKAGE=snap-otter
+PACKAGE=snapotter
 export DEBIAN_FRONTEND=noninteractive
 
 if [ "$(id -u)" != 0 ]; then

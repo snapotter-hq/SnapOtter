@@ -125,10 +125,10 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 Tệp của bạn vẫn nằm trong `~/.local/share/snapotter/` sau cả hai cách gỡ. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
 
-- **`.deb`:** gói có tên `snap-otter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
+- **`.deb`:** gói có tên `snapotter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Lệnh này gỡ ứng dụng, bản sao `bwrap` của nó và hồ sơ AppArmor của nó.

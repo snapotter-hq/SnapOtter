@@ -125,10 +125,10 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 Her iki yoldan sonra da dosyalarınız `~/.local/share/snapotter/` içinde kalır. İstemiyorsanız o klasörü silin.
 
-- **`.deb`:** paketin adı `snap-otter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
+- **`.deb`:** paketin adı `snapotter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Bu, uygulamayı, `bwrap` kopyasını ve AppArmor profilini kaldırır.

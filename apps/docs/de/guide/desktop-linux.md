@@ -125,10 +125,10 @@ Die GPU-Nutzung ist standardmäßig aktiviert. Ist ein NVIDIA-Treiber installier
 
 Ihre Dateien bleiben nach beiden Wegen in `~/.local/share/snapotter/` erhalten. Löschen Sie diesen Ordner, wenn Sie sie nicht behalten möchten.
 
-- **`.deb`:** Das Paket heißt `snap-otter` (die heruntergeladene Datei ist `snapotter_<version>_amd64.deb`). Führen Sie aus:
+- **`.deb`:** Das Paket heißt `snapotter` (die heruntergeladene Datei ist `snapotter_<version>_amd64.deb`). Führen Sie aus:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Das entfernt die App, ihre Kopie von `bwrap` und ihr AppArmor-Profil.

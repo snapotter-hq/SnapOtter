@@ -125,10 +125,10 @@ GPU-användning är på som standard. Med en NVIDIA-drivrutin installerad lämna
 
 Dina filer ligger kvar i `~/.local/share/snapotter/` oavsett vilken väg du tar. Ta bort den mappen om du inte vill behålla dem.
 
-- **`.deb`:** paketet heter `snap-otter` (den nedladdade filen är `snapotter_<version>_amd64.deb`). Kör:
+- **`.deb`:** paketet heter `snapotter` (den nedladdade filen är `snapotter_<version>_amd64.deb`). Kör:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Det tar bort appen, dess kopia av `bwrap` och dess AppArmor-profil.

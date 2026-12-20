@@ -125,10 +125,10 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 File Anda tetap ada di `~/.local/share/snapotter/` setelah cara mana pun. Hapus folder itu jika Anda tidak menginginkannya.
 
-- **`.deb`:** paketnya bernama `snap-otter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
+- **`.deb`:** paketnya bernama `snapotter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Ini menghapus aplikasi, salinan `bwrap`-nya, dan profil AppArmor-nya.
