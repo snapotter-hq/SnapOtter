@@ -232,7 +232,9 @@ export function pipelineExecutedProps(
     // Per-file pipeline batch children carry parentId but stay kind
     // "pipeline-finalize"; without this they all reported is_batch=false.
     is_batch: data.kind === "batch-finalize" || data.parentId !== undefined,
-    file_count: data.totalFiles ?? 1,
+    // A per-file child emits one event per file, so its own file_count is 1;
+    // only a batch-finalize job represents the whole batch.
+    file_count: data.kind === "batch-finalize" ? (data.totalFiles ?? 1) : 1,
     duration_ms: durationMs,
     status,
     ...(errorCode && { error_code: errorCode }),

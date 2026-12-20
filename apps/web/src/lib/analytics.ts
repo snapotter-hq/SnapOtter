@@ -220,10 +220,13 @@ const CAMPAIGN_KEYS = new Set([
   "sccid",
   "irclid",
   "_kx",
+  "oppref",
+  "bfcid",
 ]);
 const SDK_COPY_PREFIX = /^\$(session_entry|initial)_/;
 // Properties built from a full stored URL, which keep their query string.
-// navigationURL rides inside the nested $web_vitals_*_event objects.
+// navigationURL and url ride inside nested $web_vitals_*_event objects
+// (navigationURL at the top level and LCP attribution.url).
 const URL_PROPERTIES = new Set([
   "$current_url",
   "$referrer",
@@ -232,6 +235,7 @@ const URL_PROPERTIES = new Set([
   "$initial_current_url",
   "$initial_referrer",
   "navigationURL",
+  "url",
 ]);
 
 const stripUrl = (u: unknown) => (typeof u === "string" ? u.replace(/[?#].*$/, "") : u);
@@ -355,9 +359,10 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
           // logs batch (#4145).
           logs: { captureConsoleLogs: false },
           // The app has its own feedback flow. Remote config must not inject
-          // PostHog surveys or the conversations widget into self-hosted
-          // instances (their bootstrap events were reaching every project).
+          // PostHog surveys, product tours, or the conversations widget into
+          // self-hosted instances (their bootstrap events were reaching every project).
           disable_conversations: true,
+          disable_product_tours: true,
           disable_surveys: true,
           // Fire $pageview on SPA history changes, not just the initial hard
           // load, so react-router route changes (tool pages, editor, automate,
@@ -385,7 +390,9 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
               // version (#4215) or instance_id.
               props.app_version = APP_VERSION;
               if (config.instanceId) props.instance_id = config.instanceId;
-              scrubProperties(props);
+              // posthog-js also places $set / $set_once on the event itself,
+              // so scrub the whole event, not only its properties bag.
+              scrubProperties(event as unknown as Record<string, unknown>);
               // Without the proxy the connection IP is the visitor's own, and
               // PostHog stores it whenever the project keeps client IPs. Through
               // /ingest it's the instance's IP, left alone so the project's

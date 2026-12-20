@@ -48,6 +48,7 @@ describe("publicSiteAnalyticsConfig", () => {
       mask_personal_data_properties: true,
       capture_exceptions: false,
       disable_conversations: true,
+      disable_product_tours: true,
       disable_surveys: true,
     });
   });

@@ -420,6 +420,7 @@ describe("privacy invariants (#1022)", () => {
         capture_exceptions: false,
         logs: { captureConsoleLogs: false },
         disable_conversations: true,
+        disable_product_tours: true,
         disable_surveys: true,
       }),
     );
@@ -442,13 +443,19 @@ describe("privacy invariants (#1022)", () => {
     await mod.initAnalytics(enabledConfig);
     const [, options] = mockInit.mock.calls[0] as unknown as [
       string,
-      { before_send: (e: unknown) => { properties: Record<string, unknown> } },
+      {
+        before_send: (e: unknown) => {
+          properties: Record<string, unknown>;
+          $set_once?: Record<string, unknown>;
+        };
+      },
     ];
     const result = options.before_send({
       properties: {
         $web_vitals_LCP_event: {
           $current_url: "https://x.test/a?q=1",
           navigationURL: "https://x.test/a?section=image#top",
+          attribution: { url: "https://x.test/poster.webp?v=5#frag" },
         },
         $set: {
           $current_url: "https://x.test/b?utm_source=newsletter",
@@ -456,12 +463,19 @@ describe("privacy invariants (#1022)", () => {
         },
         $set_once: { $initial_referrer: "https://ref.test/?gclid=abc" },
       },
+      $set_once: { $initial_current_url: "https://x.test/c?gclid=abc", oppref: "x" },
     });
     expect(
       (result.properties.$web_vitals_LCP_event as { navigationURL: string }).navigationURL,
     ).toBe("https://x.test/a");
+    expect(
+      (result.properties.$web_vitals_LCP_event as { attribution: { url: string } }).attribution.url,
+    ).toBe("https://x.test/poster.webp");
     expect(result.properties.$set).toEqual({ $current_url: "https://x.test/b" });
     expect(result.properties.$set_once).toEqual({ $initial_referrer: "https://ref.test/" });
+    expect(result.$set_once).toEqual({
+      $initial_current_url: "https://x.test/c",
+    });
   });
 
   describe("log egress gate (#4145)", () => {

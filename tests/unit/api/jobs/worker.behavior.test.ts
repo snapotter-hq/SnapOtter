@@ -2773,7 +2773,7 @@ describe("pipelineExecutedProps", () => {
         900,
         "completed",
       ),
-    ).toMatchObject({ is_batch: true, file_count: 4, status: "completed" });
+    ).toMatchObject({ is_batch: true, file_count: 1, status: "completed" });
   });
 
   it("adds error_code only when the failing step had one (#4216)", async () => {
