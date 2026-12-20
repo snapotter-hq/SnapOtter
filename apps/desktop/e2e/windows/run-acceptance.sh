@@ -17,10 +17,17 @@
 set -uo pipefail
 : "${RV:?set RV to the fleet runtime version}"
 export RV LABEL=${LABEL:-w14}
+export RUNTIME_BASE=${RUNTIME_BASE:-http://192.168.0.248:18400}
 REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$REPO" || exit 1
 HERE=apps/desktop/e2e/windows
 LOCK=/Users/sidd/Desktop/Personal/Projects/SnapOtter/.claude/scripts/fix-issue/lock.sh
+LOCK_OWNER=${LOCK_OWNER:-plan5-w17}
+if [ -n "${LOCK_PID:-}" ]; then
+  "$LOCK" wait test-slot@windows "$LOCK_OWNER" "$LOCK_PID"
+else
+  "$LOCK" wait test-slot@windows "$LOCK_OWNER"
+fi
 BASE_PS='C:\Users\user\snapotter-desktop'
 export EVIDENCE=${EVIDENCE:-${TMPDIR:-/tmp}/plan5-evidence/$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$EVIDENCE"
@@ -53,11 +60,10 @@ untouched() {
   [ "$rc" = 0 ] || printf '%s\n' "$out"
 }
 
-"$LOCK" wait test-slot@windows plan5-w17
 cleanup() {
   [ -n "${TUNNEL:-}" ] && kill "$TUNNEL" 2>/dev/null
   rm -rf "$SECRETS"
-  [ "${KEEP_SLOT:-0}" = 1 ] || "$LOCK" release test-slot@windows plan5-w17
+  [ "${KEEP_SLOT:-0}" = 1 ] || "$LOCK" release test-slot@windows "$LOCK_OWNER"
 }
 trap cleanup EXIT
 
@@ -65,7 +71,7 @@ echo "--- preflight (evidence $EVIDENCE)"
 ssh windows "New-Item -ItemType Directory -Force $BASE_PS\\scripts | Out-Null" >/dev/null 2>&1
 scp -q "$HERE"/ps/*.ps1 windows:C:/Users/user/snapotter-desktop/scripts/
 check "the fleet server answers from the laptop" 200 \
-  "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head http://192.168.0.248:18400/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
+  "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head $RUNTIME_BASE/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
 untouched preflight
 neighbours preflight
 

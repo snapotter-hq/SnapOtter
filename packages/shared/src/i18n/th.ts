@@ -7666,6 +7666,9 @@ export const th: TranslationKeys = {
       title: "SnapOtter เริ่มทำงานไม่ได้",
       downloadTitle: "การดาวน์โหลดไม่เสร็จสมบูรณ์",
       verifyTitle: "ตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้",
+      portalTitle: "เครือข่ายของคุณบล็อกการดาวน์โหลด",
+      portalBody:
+        "พร็อกซี VPN หรือหน้าเข้าสู่ระบบ Wi-Fi ตอบกลับแทนเซิร์ฟเวอร์ดาวน์โหลดของ SnapOtter ลงชื่อเข้าใช้เครือข่ายหรือปิดพร็อกซี แล้วลองอีกครั้ง",
       extractTitle: "แตกไฟล์รันไทม์ไม่ได้",
       healthTitle: "SnapOtter ใช้เวลาเริ่มทำงานนานเกินไป",
       prereqTitle: "เพิ่มสิทธิ์ไม่ได้",

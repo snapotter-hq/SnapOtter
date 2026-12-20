@@ -7939,6 +7939,9 @@ export const ptBR: TranslationKeys = {
       title: "Não foi possível iniciar o SnapOtter",
       downloadTitle: "O download não foi concluído",
       verifyTitle: "Não foi possível verificar o download",
+      portalTitle: "Sua rede bloqueou o download",
+      portalBody:
+        "Um proxy, VPN ou página de login do Wi-Fi respondeu no lugar do servidor de download do SnapOtter. Conecte-se à rede ou desative o proxy e tente novamente.",
       extractTitle: "Não foi possível descompactar o ambiente de execução",
       healthTitle: "O SnapOtter está demorando demais para iniciar",
       prereqTitle: "Não foi possível adicionar a permissão",

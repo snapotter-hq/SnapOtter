@@ -88,6 +88,7 @@ pub fn session_url(port: u16, session: &str) -> String {
 /// instead (see `install_and_boot`).
 pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
     ("network", FailedStage::Download),
+    ("network_portal", FailedStage::Download),
     ("insecure_url", FailedStage::Download),
     ("too_many_redirects", FailedStage::Download),
     ("response_too_large", FailedStage::Download),
@@ -199,11 +200,23 @@ impl Source for RemoteSource {
             .fetcher
             .get_small(&url, MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = self
+        if let Some(what) = manifest::intercepted_response(&data, None) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig_bytes = self
             .fetcher
             .get_small(&format!("{url}.sig"), MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = String::from_utf8(sig)
+        if let Some(what) = manifest::intercepted_response(&data, Some(&sig_bytes)) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig = String::from_utf8(sig_bytes)
             .map_err(|_| SourceError::new("sig_invalid", "the signature is not UTF-8"))?;
         manifest::verify_and_parse(
             &data,
@@ -2200,6 +2213,7 @@ mod tests {
     fn every_source_code_has_a_stage() {
         let download = [
             "network",
+            "network_portal",
             "http_404",
             "http_503",
             "insecure_url",
@@ -2264,6 +2278,34 @@ mod tests {
             (e.stage, e.code.as_str()),
             (FailedStage::Download, "network")
         );
+    }
+
+    #[test]
+    fn the_remote_source_reports_an_html_captive_portal_as_network_portal() {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = l.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let body = "<!doctype html><html><body>Sign in to Wi-Fi</body></html>";
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        });
+        let e = remote(&format!("http://127.0.0.1:{port}"), true)
+            .manifest()
+            .unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::Download, "network_portal")
+        );
+        assert!(e.detail.contains("HTML page"), "{}", e.detail);
+        server.join().unwrap();
     }
 
     #[test]

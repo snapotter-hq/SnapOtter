@@ -7786,6 +7786,9 @@ export const en = {
       title: "SnapOtter couldn't start",
       downloadTitle: "The download didn't finish",
       verifyTitle: "The download couldn't be verified",
+      portalTitle: "Your network blocked the download",
+      portalBody:
+        "A proxy, VPN or Wi-Fi sign-in page answered instead of SnapOtter's download server. Sign in to the network or turn off the proxy, then try again.",
       extractTitle: "The runtime couldn't be unpacked",
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",

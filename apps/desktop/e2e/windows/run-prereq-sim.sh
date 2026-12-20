@@ -15,8 +15,21 @@
 # value is real; it's removed again on exit.
 #
 # KEEP_INSTALLED=1 skips the uninstall at the end.
+# FIXTURE=1 serves a locally signed synthetic runtime from this Mac through
+# an ssh reverse tunnel instead of the fleet server, so the cards and the
+# post-reboot resume can run without ubuntu_gpu. RUNTIME_BASE and
+# TEST_PUBKEY_FILE override the server and its test key for any other host.
 set -uo pipefail
-: "${RV:?set RV to the fleet runtime version}" "${LABEL:?set LABEL to the build label}"
+if [ "${FIXTURE:-0}" = 1 ]; then
+  export RV=${RV:-0.0.0-r1}
+else
+  : "${RV:?set RV to the fleet runtime version}"
+  export RV
+fi
+: "${LABEL:?set LABEL to the build label}"
+RUNTIME_BASE=${RUNTIME_BASE:-http://192.168.0.248:18400}
+FIXTURE_PID=""
+FIXTURE_TUNNEL=""
 REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$REPO" || exit 1
 W=apps/desktop/scripts/windows-fleet.sh
@@ -28,6 +41,17 @@ SIM_SCP=C:/Users/user/snapotter-desktop/sim
 APPDATA='$env:LOCALAPPDATA\SnapOtter'
 RUNONCE='HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce'
 LOCK=/Users/sidd/Desktop/Personal/Projects/SnapOtter/.claude/scripts/fix-issue/lock.sh
+LOCK_OWNER=${LOCK_OWNER:-plan5-w18}
+# When another script already holds the slot, pass its owner and PID so
+# lock.sh treats this run as re-entrant instead of waiting on itself.
+lock_wait() {
+  if [ -n "${LOCK_PID:-}" ]; then
+    "$LOCK" wait test-slot@windows "$LOCK_OWNER" "$LOCK_PID"
+  else
+    "$LOCK" wait test-slot@windows "$LOCK_OWNER"
+  fi
+}
+lock_release() { "$LOCK" release test-slot@windows "$LOCK_OWNER"; }
 export EVIDENCE=${EVIDENCE:-${TMPDIR:-/tmp}/plan5-evidence/sim-$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$EVIDENCE"
 FAILED=0
@@ -72,20 +96,49 @@ reset() {
   fi
 }
 
-"$LOCK" wait test-slot@windows plan5-w18
+lock_wait
 cleanup() {
   close_app >/dev/null
+  [ -n "$FIXTURE_TUNNEL" ] && kill "$FIXTURE_TUNNEL" 2>/dev/null
+  [ -n "$FIXTURE_PID" ] && kill "$FIXTURE_PID" 2>/dev/null
   rsh "reg delete $RUNONCE /v SnapOtterSetup /f 2>&1 | Out-Null; Remove-Item -Force $APPDATA\\fleet-test-restart-requested -ErrorAction SilentlyContinue" >/dev/null
   rsh "powershell -NoProfile -ExecutionPolicy Bypass -File $BASE\\scripts\\run-interactive.ps1 -Cleanup" >/dev/null
   rm -rf "$SCRATCH"
-  "$LOCK" release test-slot@windows
+  [ "${KEEP_SLOT:-0}" = 1 ] || lock_release
 }
 trap cleanup EXIT
+
+if [ "${FIXTURE:-0}" = 1 ]; then
+  echo "--- synthetic fixture runtime (no fleet server needed)"
+  TAURI_CLI=${TAURI_CLI:-$REPO/apps/desktop/node_modules/.bin/tauri}
+  node "$HERE/make-fixture-runtime.mjs" --out "$EVIDENCE/fixtures" --tauri "$TAURI_CLI" --rv "$RV" \
+    >"$EVIDENCE/fixture-build.json" || exit 1
+  node "$HERE/fixture-runtime.mjs" --root "$EVIDENCE/fixtures" --port 18401 \
+    --throttle-bytes-per-sec 300000 --log "$EVIDENCE/fixture.log" >"$EVIDENCE/fixture.out" 2>&1 &
+  FIXTURE_PID=$!
+  ssh -N -o ExitOnForwardFailure=yes -R 18401:127.0.0.1:18401 windows >"$EVIDENCE/tunnel.out" 2>&1 &
+  FIXTURE_TUNNEL=$!
+  RUNTIME_BASE=http://127.0.0.1:18401/good
+  TEST_PUBKEY_FILE="$EVIDENCE/fixtures/test-public-key.txt"
+  OK=0
+  DEADLINE=$((SECONDS + 30))
+  while [ "$SECONDS" -lt "$DEADLINE" ]; do
+    kill -0 "$FIXTURE_TUNNEL" 2>/dev/null || break
+    [ "$(ssh windows "curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:18401/good/$RV/runtime-manifest.json" 2>/dev/null | tr -d '\r\n')" = 200 ] && OK=1 && break
+    sleep 0.5
+  done
+  check "the fixture runtime answers from the laptop" 1 "$OK"
+  [ "$OK" = 1 ] || exit 1
+fi
 
 echo "--- preflight (evidence $EVIDENCE)"
 rsh "New-Item -ItemType Directory -Force $BASE\\scripts, $SIM | Out-Null" >/dev/null
 scp -q "$PS"/*.ps1 windows:C:/Users/user/snapotter-desktop/scripts/ 2>&1 | quiet
-scp -q "ubuntu_gpu:/home/siddharth/desktop-runtime/out/$RV/test-public-key.txt" "$EVIDENCE/test-public-key.txt" || exit 1
+if [ -n "${TEST_PUBKEY_FILE:-}" ]; then
+  cp "$TEST_PUBKEY_FILE" "$EVIDENCE/test-public-key.txt"
+else
+  scp -q "ubuntu_gpu:/home/siddharth/desktop-runtime/out/$RV/test-public-key.txt" "$EVIDENCE/test-public-key.txt" || exit 1
+fi
 REAL_WSLCONFIG=$(hash_wslconfig)
 remote_ps check-wsl-untouched.ps1
 check "preflight: the laptop's own distros match the baseline" 0 "$?"
@@ -94,7 +147,7 @@ close_app >/dev/null
 "$W" interactive "$PS/install.ps1" --timeout 300 -- "$BASE\\$LABEL\\SnapOtter-setup.exe" 2>&1 | quiet
 check "the $LABEL installer installed" True "$(jqs "d['exe']")"
 
-COMMON=(--env "SNAPOTTER_TEST_RUNTIME_BASE=http://192.168.0.248:18400"
+COMMON=(--env "SNAPOTTER_TEST_RUNTIME_BASE=$RUNTIME_BASE"
   --env "SNAPOTTER_TEST_RUNTIME_VERSION=$RV"
   --env "SNAPOTTER_TEST_PUBKEY=$(tr -d '\r\n' <"$EVIDENCE/test-public-key.txt")"
   --env "SNAPOTTER_TEST_WEBVIEW_DEBUG_PORT=9222"
@@ -235,7 +288,10 @@ reset distro
 check "after: RunOnce is gone" "" "$(jqs "d['run_once'] or ''")"
 check "after: the real .wslconfig is untouched" "$REAL_WSLCONFIG" "$(hash_wslconfig)"
 if [ "${KEEP_INSTALLED:-0}" != 1 ]; then
-  "$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\shot-uninstall.png" 2>&1 | quiet | tail -n 1
+  UN_OUT=$("$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\shot-uninstall.png" 2>&1)
+  UN_RC=$?
+  printf '%s\n' "$UN_OUT" | quiet | tail -n 1
+  check "after: the uninstaller UI finished" 0 "$UN_RC"
   check "after: uninstalled" False "$(jqs "d['exe']")"
 fi
 remote_ps check-wsl-untouched.ps1

@@ -7947,6 +7947,9 @@ export const nl: TranslationKeys = {
       title: "SnapOtter kon niet starten",
       downloadTitle: "De download is niet voltooid",
       verifyTitle: "De download kon niet worden geverifieerd",
+      portalTitle: "Je netwerk heeft de download geblokkeerd",
+      portalBody:
+        "Een proxy, VPN of wifi-inlogpagina antwoordde in plaats van de downloadserver van SnapOtter. Meld je aan op het netwerk of schakel de proxy uit en probeer het opnieuw.",
       extractTitle: "De runtime kon niet worden uitgepakt",
       healthTitle: "SnapOtter doet er te lang over om te starten",
       prereqTitle: "De toestemming kon niet worden toegevoegd",

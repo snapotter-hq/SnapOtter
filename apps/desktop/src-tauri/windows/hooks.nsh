@@ -51,6 +51,10 @@ Var SnapOtterRegistered
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Tauri's uninstaller runs MUI_UNGETLANGUAGE, which shows an "Installer
+  ; Language" dialog when this value is missing. Save the installer's chosen
+  ; language so the uninstaller opens straight on its own page.
+  WriteRegStr HKCU "${MANUPRODUCTKEY}" "Installer Language" $LANGUAGE
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
@@ -90,4 +94,9 @@ Var SnapOtterRegistered
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
+  ; Tauri removes the program, shortcuts and registry keys before this hook.
+  ; A custom install folder (/D=...) is not the data root, so nothing else
+  ; removes %LOCALAPPDATA%\SnapOtter once our files there are gone. RMDir
+  ; without /r only takes the folder when it is empty, so kept data stays.
+  RMDir "$LOCALAPPDATA\SnapOtter"
 !macroend
