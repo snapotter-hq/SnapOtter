@@ -115,7 +115,11 @@ pub fn prepare_tmp(tmp: &Path, version: &str) -> io::Result<()> {
 }
 
 fn io_backend(code: &'static str) -> impl Fn(io::Error) -> BackendError {
-    move |e| BackendError::new(code, e.to_string())
+    move |e| {
+        let full = e.kind() == io::ErrorKind::StorageFull
+            || matches!(e.raw_os_error(), Some(28) | Some(112));
+        BackendError::new(if full { "disk_full" } else { code }, e.to_string())
+    }
 }
 
 impl LinuxBackend {
@@ -710,5 +714,13 @@ mod tests {
         assert!(fs::read_to_string(&log)
             .unwrap()
             .contains("desktop-linux-init: stopped, exit 0"));
+    }
+
+    #[test]
+    fn a_full_disk_io_error_is_tagged_disk_full() {
+        let enospc = io::Error::from_raw_os_error(28);
+        let other = io::Error::from_raw_os_error(5);
+        assert_eq!(io_backend("extract_failed")(enospc).code, "disk_full");
+        assert_eq!(io_backend("extract_failed")(other).code, "extract_failed");
     }
 }
