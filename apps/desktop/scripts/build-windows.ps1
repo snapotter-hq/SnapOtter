@@ -24,9 +24,14 @@ $stray = Get-ChildItem -Recurse -Force -Filter "._*" .. | Select-Object -First 1
 if ($stray) { Write-Output "AppleDouble file $($stray.FullName) in the tree: ship with COPYFILE_DISABLE=1"; exit 1 }
 
 # The UI is prebuilt on the Mac (the laptop has no Node), so skip Tauri's
-# beforeBuildCommand.
+# beforeBuildCommand. Fleet builds may point the updater at a local http
+# fixture; release-shaped builds keep Tauri's https-only default.
 $override = Join-Path $base "$Label\no-before-build.json"
-Set-Content -Path $override -Value '{"build":{"beforeBuildCommand":""}}' -Encoding ascii
+$overrideJson = '{"build":{"beforeBuildCommand":""}}'
+if ($Fleet) {
+  $overrideJson = '{"build":{"beforeBuildCommand":""},"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
+}
+Set-Content -Path $override -Value $overrideJson -Encoding ascii
 
 $tauriArgs = @("tauri", "build", "--config", $override)
 if ($Fleet) { $tauriArgs += @("--features", "fleet-test") }
