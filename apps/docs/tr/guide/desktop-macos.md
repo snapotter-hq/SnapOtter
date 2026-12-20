@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 4be1a1f42e21
+i18n_source_hash: ffec100218cd
+i18n_provenance: human
+i18n_output_hash: 8490769d881f
 i18n_hash_version: 2
 ---
 # Mac için SnapOtter {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter başladıktan bir dakika sonra ve ardından günde bir kez yeni sürü
 
 1. SnapOtter'dan çıkın.
 2. SnapOtter'ı Applications'tan Çöp Sepeti'ne (Trash) sürükleyin.
-3. Verilerinizi de silmek için `~/Library/Application Support/SnapOtter` klasörünü kaldırın. Uygulamayı yalnızca Çöp Sepeti'ne sürüklemek onu yerinde bırakır.
+3. Verilerinizi de silmek için uygulamayı Çöp Sepeti'ne sürüklemeden önce SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin veya çıktıktan sonra `~/Library/Application Support/SnapOtter` klasörünü kaldırın. Uygulamayı yalnızca Çöp Sepeti'ne sürüklemek onu yerinde bırakır.

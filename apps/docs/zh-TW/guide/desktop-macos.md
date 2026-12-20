@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 461b3cbad40d
+i18n_source_hash: ffec100218cd
+i18n_provenance: human
+i18n_output_hash: 91393b31daf0
 i18n_hash_version: 2
 ---
 # SnapOtter Mac 版 {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter 在啟動一分鐘後檢查 `dl.snapotter.com` 是否有新版本，�
 
 1. 結束 SnapOtter。
 2. 把 SnapOtter 從「應用程式」拖到垃圾桶。
-3. 如果也要刪除你的資料，請移除 `~/Library/Application Support/SnapOtter`。只把應用程式拖進垃圾桶會保留這些資料。
+3. 如果也要刪除你的資料，請在把應用程式拖進垃圾桶之前，從 SnapOtter 選單選擇 **移除 SnapOtter 資料…**，或在結束後移除 `~/Library/Application Support/SnapOtter`。只把應用程式拖進垃圾桶會保留這些資料。

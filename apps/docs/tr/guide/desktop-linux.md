@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
-i18n_provenance: machine
-i18n_output_hash: c4e4c3bc8d06
+i18n_source_hash: b09612f48f79
+i18n_provenance: human
+i18n_output_hash: c687dd4d97a3
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -123,7 +123,9 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 ## Kaldırma {#uninstall}
 
-Her iki yoldan sonra da dosyalarınız `~/.local/share/snapotter/` içinde kalır. İstemiyorsanız o klasörü silin.
+Çalışma ortamını, dosyalarınızı ve ayarlarınızı uygulamanın içinden kaldırmak için SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin. Onay ister, SnapOtter'ı durdurur, verilerini ve pencere depolamasını kaldırır ve kurulum ekranını yeniden açar.
+
+Aşağıdaki iki yoldan biriyle uygulamayı kaldırmak dosyalarınızı `~/.local/share/snapotter/` içinde bırakır. İstemiyorsanız o klasörü silin.
 
 - **`.deb`:** paketin adı `snap-otter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
 

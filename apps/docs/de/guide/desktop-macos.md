@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 8165824069a5
+i18n_source_hash: ffec100218cd
+i18n_provenance: human
+i18n_output_hash: bcf072d11ec2
 i18n_hash_version: 2
 ---
 # SnapOtter für Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter fragt eine Minute nach dem Start und danach einmal am Tag bei `dl.snap
 
 1. Beenden Sie SnapOtter.
 2. Ziehen Sie SnapOtter aus „Programme" in den Papierkorb.
-3. Um auch Ihre Daten zu löschen, entfernen Sie `~/Library/Application Support/SnapOtter`. Zieht man nur die App in den Papierkorb, bleiben sie erhalten.
+3. Um auch Ihre Daten zu löschen, wählen Sie vor dem Verschieben der App in den Papierkorb **SnapOtter-Daten entfernen…** im SnapOtter-Menü, oder entfernen Sie `~/Library/Application Support/SnapOtter` nach dem Beenden. Zieht man nur die App in den Papierkorb, bleiben sie erhalten.

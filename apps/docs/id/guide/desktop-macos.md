@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 3b6fcb5844d0
+i18n_source_hash: ffec100218cd
+i18n_provenance: human
+i18n_output_hash: f94dd154f94d
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter memeriksa `dl.snapotter.com` untuk versi baru satu menit setelah dimul
 
 1. Keluar dari SnapOtter.
 2. Seret SnapOtter dari Applications ke Trash.
-3. Untuk menghapus data Anda juga, hapus `~/Library/Application Support/SnapOtter`. Hanya menyeret aplikasi ke Trash akan meninggalkannya di tempat.
+3. Untuk menghapus data Anda juga, pilih **Hapus Data SnapOtter…** di menu SnapOtter sebelum menyeret aplikasi ke Trash, atau hapus `~/Library/Application Support/SnapOtter` setelah keluar. Hanya menyeret aplikasi ke Trash akan meninggalkannya di tempat.

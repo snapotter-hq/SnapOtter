@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
-i18n_provenance: machine
-i18n_output_hash: 8bf462f387d3
+i18n_source_hash: b09612f48f79
+i18n_provenance: human
+i18n_output_hash: b801022d4bce
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -123,7 +123,9 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 ## Hapus instalasi {#uninstall}
 
-File Anda tetap ada di `~/.local/share/snapotter/` setelah cara mana pun. Hapus folder itu jika Anda tidak menginginkannya.
+Untuk menghapus runtime, file, dan pengaturan Anda dari dalam aplikasi, pilih **Hapus Data SnapOtter…** di menu SnapOtter. Menu itu meminta konfirmasi, menghentikan SnapOtter, menghapus data dan penyimpanan jendelanya, lalu membuka kembali layar pengaturan.
+
+Menghapus aplikasi dengan salah satu cara di bawah ini tetap meninggalkan file Anda di `~/.local/share/snapotter/`. Hapus folder itu jika Anda tidak menginginkannya.
 
 - **`.deb`:** paketnya bernama `snap-otter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
 
