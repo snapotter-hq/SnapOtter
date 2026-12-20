@@ -5,10 +5,12 @@ use super::cli::{WslCallError, WslCli};
 use super::errors::WslErrorKind;
 use super::meminfo;
 use super::setup_state::SparseState;
+use super::vhd;
 use super::DISTRO;
+use crate::backend::RUNTIME_DISK_DETACH_BUDGET;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Where the distro's VHD lives: `%LOCALAPPDATA%\SnapOtter\wsl` (Plan 5 spec
 /// change 1). The uninstall hook deletes this folder by name.
@@ -21,11 +23,9 @@ pub fn install_dir(root: &Path) -> PathBuf {
 /// `--unregister` do not detach them. An attached file stays open and cannot
 /// be deleted, and `--unmount` needs the full absolute path.
 const RUNTIMES_DIR: &str = "runtimes";
-const DISK_FILE: &str = "runtime.vhdx";
-const DETACH_TIMEOUT: Duration = Duration::from_secs(120);
 
 fn runtime_disks(root: &Path) -> std::io::Result<Vec<PathBuf>> {
-    let entries = match std::fs::read_dir(root.join(RUNTIMES_DIR)) {
+    let entries = match std::fs::read_dir(vhd::runtimes_dir(root)) {
         Ok(entries) => entries,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
         Err(e) => return Err(e),
@@ -36,7 +36,7 @@ fn runtime_disks(root: &Path) -> std::io::Result<Vec<PathBuf>> {
         if !entry.file_type()?.is_dir() {
             continue;
         }
-        let disk = entry.path().join(DISK_FILE);
+        let disk = entry.path().join(vhd::DISK_FILE);
         if std::fs::symlink_metadata(&disk)
             .map(|meta| meta.is_file())
             .unwrap_or(false)
@@ -48,47 +48,19 @@ fn runtime_disks(root: &Path) -> std::io::Result<Vec<PathBuf>> {
     Ok(disks)
 }
 
-fn is_not_attached(code: &str) -> bool {
-    let code = code.to_ascii_uppercase();
-    code.contains("NOT_ATTACHED") || code.contains("NOT_MOUNTED") || code == "ERROR_FILE_NOT_FOUND"
-}
-
-/// Detaches one runtime disk from the WSL VM. A disk that is already
-/// detached, or a machine without WSL, counts as success. Only ever this
-/// full path: a bare `wsl --unmount` would detach the user's own disks too.
-fn detach_runtime_disk(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
-    let path = disk.to_string_lossy();
-    let out = match cli.run(&["--unmount", &path], None, DETACH_TIMEOUT) {
-        Ok(out) => out,
-        Err(WslCallError::NotInstalled) => return Ok(()),
-        Err(e) => return Err(e.to_string()),
-    };
-    if out.success() {
-        return Ok(());
-    }
-    match out.error_kind() {
-        WslErrorKind::Other(code) if is_not_attached(&code) => Ok(()),
-        WslErrorKind::WslNotInstalled => Ok(()),
-        kind => Err(kind.code()),
-    }
-}
-
-fn clear_readonly(path: &Path) {
-    if let Ok(meta) = std::fs::metadata(path) {
-        let mut perms = meta.permissions();
-        if perms.readonly() {
-            #[allow(clippy::permissions_set_readonly_false)]
-            perms.set_readonly(false);
-            let _ = std::fs::set_permissions(path, perms);
-        }
-    }
-}
-
 /// Unregisters the SnapOtter distro, if it exists, and removes its folder
 /// (the VHDX), its runtime disks plus the backend's setup state under `root`.
 /// Only distros named SnapOtter are ever touched. A missing WSL or distro is
 /// fine: orphaned VHDX folders and runtime disks still go.
 pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
+    remove_data_with_budget(cli, root, RUNTIME_DISK_DETACH_BUDGET)
+}
+
+fn remove_data_with_budget(
+    cli: &dyn WslCli,
+    root: &Path,
+    detach_budget: Duration,
+) -> Result<(), DistroError> {
     let d = Distro::new(cli);
     let mut first: Option<String> = None;
     let mut note = |e: String| {
@@ -117,8 +89,9 @@ pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
             remove_install_dir = false;
         }
     }
-    // wsl-setup.json also holds the disk setup state, so deleting it resets
-    // that state along with the rest of the backend's setup.
+    // Delete the backend's setup state file; the Windows backend saves the
+    // disk preference back afterwards so a reset does not re-ask a host that
+    // already knows disks don't attach.
     let mut paths = vec![root.join("wsl-setup.json"), root.join("wsl-setup.json.tmp")];
     if remove_install_dir {
         paths.push(install_dir(root));
@@ -127,9 +100,20 @@ pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
         match runtime_disks(root) {
             Ok(disks) => {
                 let mut all_detached = true;
+                let deadline = Instant::now() + detach_budget;
                 for disk in &disks {
-                    match detach_runtime_disk(cli, disk) {
-                        Ok(()) => clear_readonly(disk),
+                    let remaining = deadline.saturating_duration_since(Instant::now());
+                    if remaining.is_zero() {
+                        note(format!(
+                            "detaching {}: no time left in the {} s detach budget",
+                            disk.display(),
+                            detach_budget.as_secs()
+                        ));
+                        all_detached = false;
+                        break;
+                    }
+                    match vhd::detach_within(cli, disk, remaining) {
+                        Ok(()) => vhd::clear_readonly(disk),
                         Err(e) => {
                             note(format!("detaching {}: {e}", disk.display()));
                             all_detached = false;
@@ -226,6 +210,19 @@ pub struct LauncherStatus {
     /// The installed runtimes that run from an attached disk (rootfs-vhdx),
     /// from layout 7 on. Empty from an older launcher, which has none.
     pub disks: Vec<String>,
+}
+
+impl LauncherStatus {
+    /// Installed from a rootfs-vhdx disk; the shell attaches the disk before
+    /// a start and boot.sh mounts it.
+    pub fn runs_from_disk(&self, version: &str) -> bool {
+        self.disks.iter().any(|v| v == version)
+    }
+
+    /// Installed from an unpacked rootfs-tar; boot.sh runs it directly.
+    pub fn runs_from_tar(&self, version: &str) -> bool {
+        self.installed.iter().any(|v| v == version) && !self.runs_from_disk(version)
+    }
 }
 
 /// status.sh's `key=value` lines. The first three keys must be there; the
@@ -713,6 +710,11 @@ mod tests {
         .unwrap();
         assert_eq!(s.installed, ["2.3.0-r1", "2.4.0-r1"]);
         assert_eq!(s.disks, ["2.4.0-r1"]);
+        assert!(s.runs_from_disk("2.4.0-r1"));
+        assert!(!s.runs_from_tar("2.4.0-r1"));
+        assert!(!s.runs_from_disk("2.3.0-r1"));
+        assert!(s.runs_from_tar("2.3.0-r1"));
+        assert!(!s.runs_from_tar("9.9.9-r1"));
     }
 
     #[test]
@@ -1005,23 +1007,28 @@ mod tests {
     }
 
     #[test]
-    fn detach_accepts_a_disk_that_is_already_detached_or_has_no_wsl() {
-        let disk = Path::new("/r/SnapOtter/runtimes/2.4.0-r1/runtime.vhdx");
-        for out in [
-            "The system cannot find the file specified. Error code: Wsl/Service/DetachDisk/ERROR_FILE_NOT_FOUND",
-            "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_ATTACHED",
-            "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_MOUNTED",
-            "Error code: Wsl/Service/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED",
-        ] {
-            let path = disk.to_string_lossy();
-            let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeWsl::fail(out))]);
-            assert_eq!(detach_runtime_disk(&fake, disk), Ok(()), "{out}");
-            fake.assert_done();
-        }
-        let path = disk.to_string_lossy();
-        let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeResponse::NotInstalled)]);
-        assert_eq!(detach_runtime_disk(&fake, disk), Ok(()));
+    fn remove_data_stops_detaching_when_its_budget_is_gone() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        let disk = root.join("runtimes/2.4.0-r1/runtime.vhdx");
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        // No --unmount is expected: the zero budget must report timeout
+        // instead of calling wsl.exe past the shared deadline.
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unregister", "SnapOtter"], FakeWsl::ok("")),
+        ]);
+        let err = remove_data_with_budget(&fake, &root, Duration::ZERO).unwrap_err();
+        let message = format!("{err}");
+        assert!(message.contains("detaching"), "{message}");
+        assert!(message.contains("budget"), "{message}");
         fake.assert_done();
+        assert!(disk.exists());
+        assert!(root.join("runtimes").exists());
+        assert!(!root.join("wsl-setup.json").exists());
     }
 
     #[test]

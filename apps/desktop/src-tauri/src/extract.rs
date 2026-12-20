@@ -26,6 +26,13 @@ fn xerr(code: &'static str, detail: impl Into<String>) -> ExtractError {
     }
 }
 
+/// Raw OS error numbers so the Windows build compiles without the Unix-only
+/// `libc` dependency. ENOSPC is 28 on Unix; EDQUOT is 69 on macOS and 122 on
+/// Linux. On Windows the ErrorKind check catches ERROR_DISK_FULL (112).
+pub(crate) const ENOSPC: i32 = 28;
+#[cfg(unix)]
+pub(crate) const EDQUOT: i32 = if cfg!(target_os = "macos") { 69 } else { 122 };
+
 /// True when an I/O error means the filesystem is out of space or a quota.
 /// The tar crate rewraps errors with context, which keeps the kind but drops
 /// the raw OS code, so the kind check is what still sees StorageFull and
@@ -39,11 +46,11 @@ pub(crate) fn is_disk_full(e: &io::Error) -> bool {
     ) {
         return true;
     }
-    if e.raw_os_error() == Some(libc::ENOSPC) {
+    if e.raw_os_error() == Some(ENOSPC) {
         return true;
     }
     #[cfg(unix)]
-    if e.raw_os_error() == Some(libc::EDQUOT) {
+    if e.raw_os_error() == Some(EDQUOT) {
         return true;
     }
     false
@@ -770,12 +777,12 @@ mod tests {
             "disk_full"
         );
         assert_eq!(
-            from_io(io::Error::from_raw_os_error(libc::ENOSPC)).code,
+            from_io(io::Error::from_raw_os_error(ENOSPC)).code,
             "disk_full"
         );
         #[cfg(unix)]
         assert_eq!(
-            from_io(io::Error::from_raw_os_error(libc::EDQUOT)).code,
+            from_io(io::Error::from_raw_os_error(EDQUOT)).code,
             "disk_full"
         );
         assert_eq!(

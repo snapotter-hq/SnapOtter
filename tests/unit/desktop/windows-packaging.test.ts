@@ -26,6 +26,32 @@ describe("Windows NSIS packaging", () => {
     expect(pre).not.toContain("NSIS_HOOK_POSTUNINSTALL");
   });
 
+  it("detaches runtime disks only when the WSL folder is removed too", () => {
+    const pre = hooks.slice(
+      hooks.indexOf("!macro NSIS_HOOK_PREUNINSTALL"),
+      hooks.indexOf("!macro NSIS_HOOK_POSTUNINSTALL"),
+    );
+    const guarded = pre.indexOf("${If} $SnapOtterRemoveWsl = 1");
+    const detach = pre.indexOf("!insertmacro SNAPOTTER_DETACH_DISKS", guarded);
+    const runtimes = pre.indexOf('RMDir /r "$LOCALAPPDATA\\SnapOtter\\runtimes"', guarded);
+    const wsl = pre.indexOf('RMDir /r "$LOCALAPPDATA\\SnapOtter\\wsl"', guarded);
+    const kept = pre.indexOf("${Else}", guarded);
+    expect(guarded).toBeGreaterThanOrEqual(0);
+    expect(detach).toBeGreaterThan(guarded);
+    expect(runtimes).toBeGreaterThan(detach);
+    expect(wsl).toBeGreaterThan(runtimes);
+    expect(kept).toBeGreaterThan(wsl);
+    const macro = hooks.slice(
+      hooks.indexOf("!macro SNAPOTTER_DETACH_DISKS"),
+      hooks.indexOf("!macroend", hooks.indexOf("!macro SNAPOTTER_DETACH_DISKS")),
+    );
+    expect(macro).toContain('${If} ${FileExists} "$SnapOtterWsl"');
+    expect(macro).not.toContain("$SnapOtterRegistered");
+    expect(macro).toContain("runtime.vhdx");
+    expect(macro).toContain("${If} ${Errors}");
+    expect(pre).not.toContain("$SnapOtterDetachDisks");
+  });
+
   it("removes an empty data root after a custom install folder is uninstalled", () => {
     // With /D=... the install folder isn't %LOCALAPPDATA%\SnapOtter, so
     // Tauri's RMDir "$INSTDIR" can't remove the emptied data root.

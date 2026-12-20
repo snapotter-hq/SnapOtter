@@ -598,14 +598,32 @@ mod tests {
         let hooks = include_str!("../windows/hooks.nsh");
         assert!(hooks.contains(r#"RMDir /r "$LOCALAPPDATA\com.snapotter.desktop""#));
         assert!(hooks.contains(r#"Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup""#));
-        // The WSL folder is removed only when the distro is gone.
+        // The detach macro scans runtimes for actual runtime.vhdx files and
+        // keys off the usable wsl.exe path, not the distro check, so a
+        // manually unregistered distro still has its attached disks detached.
+        let detach_macro = hooks.find("!macro SNAPOTTER_DETACH_DISKS").unwrap();
+        let detach_body =
+            &hooks[detach_macro..hooks[detach_macro..].find("!macroend").unwrap() + detach_macro];
+        assert!(detach_body.contains("${If} ${FileExists} \"$SnapOtterWsl\""));
+        assert!(!detach_body.contains("$SnapOtterRegistered"));
+        assert!(detach_body.contains("runtime.vhdx"));
+        assert!(detach_body.contains("FindFirst $R7 $R8"));
+        assert!(detach_body.contains("${If} ${Errors}"));
+        // The WSL folder, runtimes and detach only go when the distro is gone.
         let check = hooks.find("${If} $0 != 0").unwrap();
         let skip = hooks.find("StrCpy $SnapOtterRemoveWsl 0").unwrap();
         let guarded = hooks.find("${If} $SnapOtterRemoveWsl = 1").unwrap();
+        let detach = hooks
+            .find("!insertmacro SNAPOTTER_DETACH_DISKS\n      RMDir /r")
+            .unwrap();
+        let runtimes = hooks
+            .find(r#"RMDir /r "$LOCALAPPDATA\SnapOtter\runtimes""#)
+            .unwrap();
         let rmdir = hooks
             .find(r#"RMDir /r "$LOCALAPPDATA\SnapOtter\wsl""#)
             .unwrap();
-        assert!(check < skip && skip < guarded && guarded < rmdir);
+        assert!(check < skip && skip < guarded && guarded < detach);
+        assert!(detach < runtimes && runtimes < rmdir);
         assert!(hooks.contains("MessageBox MB_OK|MB_ICONEXCLAMATION"));
     }
 

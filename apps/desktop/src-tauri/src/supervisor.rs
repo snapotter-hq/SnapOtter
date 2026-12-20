@@ -42,8 +42,9 @@ pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
 /// How long the app waits for ResetData to be answered. Covers the Windows
 /// worst case: STOP_GRACE (15), stop.sh's extra 30 s, boot.sh's 10 s exit
 /// wait and a 60 s terminate backstop, then the distro list, terminate and
-/// unregister timeouts (60 + 60 + 300), plus 65 s of slack (600 s total).
-pub const RESET_WAIT: Duration = Duration::from_secs(600);
+/// unregister timeouts (60 + 60 + 300) = 535 s, plus the runtime-disk detach
+/// budget (120 s), plus 65 s of slack (720 s total).
+pub const RESET_WAIT: Duration = Duration::from_secs(720);
 
 /// What a confirmed reset did. StopFailed deleted nothing, so the app leaves
 /// its session, WebView storage and settings alone; Partial stopped the
@@ -407,6 +408,9 @@ pub struct Supervisor {
     idle: IdleClock,
     /// Whether the last activity check failed, so a failure logs once.
     idle_check_failing: bool,
+    /// A boot already tried falling back from an unusable disk runtime; a
+    /// second unusable start must fail the card rather than recurse.
+    disk_fallback_tried: bool,
 }
 
 impl Supervisor {
@@ -436,6 +440,7 @@ impl Supervisor {
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
             idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
+            disk_fallback_tried: false,
         }
     }
 
@@ -574,6 +579,7 @@ impl Supervisor {
                 }
             }
             Command::Retry => {
+                self.disk_fallback_tried = false;
                 if self.state == ShellState::Paused {
                     self.wake("the paused card's button");
                 } else if matches!(
@@ -798,9 +804,14 @@ impl Supervisor {
             Err(e) => return self.fail_source(e),
         };
         self.manifest = Some(m.clone());
-        if let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) {
-            self.remember_setup_sizes(download_bytes, disk_bytes);
-        }
+        let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) else {
+            return self.fail(
+                FailedStage::Download,
+                "manifest_invalid",
+                "no artifacts for this platform",
+            );
+        };
+        self.remember_setup_sizes(download_bytes, disk_bytes);
         if auto_install {
             self.install_and_boot();
         } else {
@@ -1102,8 +1113,14 @@ impl Supervisor {
             Ok(h) => h,
             // The installed runtime can't run here any more (Windows: its
             // disk won't attach); the backend has removed it, so install the
-            // usual set and boot that.
-            Err(e) if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role().is_none() => {
+            // usual set and boot that. Only once per boot chain: a backend
+            // still returning ARTIFACT_UNUSABLE fails instead of recursing.
+            Err(e)
+                if e.code == ARTIFACT_UNUSABLE
+                    && self.backend.preferred_role().is_none()
+                    && !self.disk_fallback_tried =>
+            {
+                self.disk_fallback_tried = true;
                 self.log(&format!(
                     "start: {}; installing the runtime again",
                     e.detail
@@ -1137,6 +1154,7 @@ impl Supervisor {
                 self.disk_warned = false;
                 self.last_disk_check = Instant::now();
                 self.idle.restart(Instant::now());
+                self.disk_fallback_tried = false;
                 self.set(ShellState::Ready);
             }
             Err(ReadyError::Exited(status)) => self.fail(
@@ -1311,6 +1329,7 @@ fn after_reboot_required(prereq: Prereq) -> ShellState {
 mod tests {
     use super::*;
     use crate::backend::fake::{Calls, FakeBackend, StartBehavior};
+    use crate::backend::RUNTIME_DISK_DETACH_BUDGET;
     use crate::backend::{ExitStatus, Prereq, PrereqOutcome, PrereqStatus};
     use std::sync::mpsc::channel;
     use std::sync::Mutex;
@@ -1397,6 +1416,7 @@ mod tests {
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
         stop_fails: Arc<Mutex<bool>>,
+        from_preferred: Arc<Mutex<Vec<String>>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -1432,6 +1452,24 @@ mod tests {
         focused: bool,
         with_disk: bool,
     ) -> Rig {
+        rig_with_manifest(
+            edit_backend,
+            edit_cfg,
+            manifest_ok,
+            focused,
+            with_disk,
+            |_| {},
+        )
+    }
+
+    fn rig_with_manifest(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
+        with_disk: bool,
+        edit_manifest: impl FnOnce(&mut Manifest),
+    ) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
         layout.ensure().unwrap();
@@ -1455,6 +1493,7 @@ mod tests {
             disk.unpacked_sha256 = Some("a".repeat(64));
             manifest.artifacts.insert(1, disk);
         }
+        edit_manifest(&mut manifest);
         let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
@@ -1506,6 +1545,7 @@ mod tests {
             busy_once_left,
             window_focus,
             stop_fails: backend.stop_fails.clone(),
+            from_preferred: backend.from_preferred.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -1916,6 +1956,80 @@ mod tests {
         );
         let saved = config::load_or_create(&r.cfg_path).unwrap();
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_manifest_with_no_artifacts_fails_even_when_auto_installing() {
+        let r = rig_with_manifest(
+            |_| {},
+            |c| c.analytics_first_boot = Some(true),
+            true,
+            true,
+            false,
+            |m| m.artifacts.clear(),
+        );
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(
+                failed,
+                ShellState::Failed {
+                    stage: FailedStage::Download,
+                    ref code,
+                    ..
+                } if code == "manifest_invalid"
+            ),
+            "{failed:?}"
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_second_unusable_start_fails_instead_of_looping() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = None;
+                b.always_unusable_on_start = true;
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(
+                failed,
+                ShellState::Failed {
+                    stage: FailedStage::VmBoot,
+                    ref code,
+                    ..
+                } if code == ARTIFACT_UNUSABLE
+            ),
+            "{failed:?}"
+        );
+        assert_eq!(installs(&r).len(), 1, "one tar fallback install only");
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_clears_the_preferred_artifact_tracking() {
+        let r = rig(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(*r.from_preferred.lock().unwrap(), vec![V.to_string()]);
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        assert!(r.from_preferred.lock().unwrap().is_empty());
         quit(&r);
     }
 
@@ -2604,8 +2718,13 @@ mod tests {
     #[test]
     fn the_reset_wait_covers_the_windows_worst_case() {
         // stop grace 15 + stop.sh slack 30 + exit wait 10 + terminate
-        // backstop 60 + distro list 60 + terminate 60 + unregister 300.
-        assert!(RESET_WAIT >= Duration::from_secs(535), "{RESET_WAIT:?}");
+        // backstop 60 + distro list 60 + terminate 60 + unregister 300,
+        // plus the 120 s runtime-disk detach budget.
+        assert!(
+            RESET_WAIT.as_secs() >= 535 + RUNTIME_DISK_DETACH_BUDGET.as_secs(),
+            "{RESET_WAIT:?} vs {:?}",
+            RUNTIME_DISK_DETACH_BUDGET
+        );
     }
 
     #[test]

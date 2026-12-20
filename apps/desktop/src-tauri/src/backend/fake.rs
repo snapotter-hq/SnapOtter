@@ -58,6 +58,8 @@ pub struct FakeBackend {
     /// `start` of a runtime installed from the preferred artifact refuses
     /// with ARTIFACT_UNUSABLE.
     pub preferred_wont_start: bool,
+    /// `start` refuses with ARTIFACT_UNUSABLE even for a tar runtime.
+    pub always_unusable_on_start: bool,
     /// The versions installed from the preferred artifact.
     pub from_preferred: Arc<Mutex<Vec<String>>>,
 }
@@ -83,6 +85,7 @@ impl FakeBackend {
             prefer: Arc::default(),
             preferred_unusable: false,
             preferred_wont_start: false,
+            always_unusable_on_start: false,
             from_preferred: Arc::default(),
         }
     }
@@ -248,6 +251,7 @@ impl Backend for FakeBackend {
             let _ = crate::extract::remove_tree(&self.root.join(name));
         }
         self.installed.lock().unwrap().clear();
+        self.from_preferred.lock().unwrap().clear();
         Ok(())
     }
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -266,6 +270,9 @@ impl Backend for FakeBackend {
                 .open(req.log_path)
                 .unwrap();
             writeln!(log, "boot with token {token}").unwrap();
+        }
+        if self.always_unusable_on_start {
+            return Err(BackendError::new(super::ARTIFACT_UNUSABLE, "fake disk"));
         }
         if self.preferred_wont_start
             && self

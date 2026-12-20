@@ -4,8 +4,10 @@
 ; Tauri's uninstaller asks whether to delete the application data. The WSL
 ; distro holds the user's library, so it goes only when that box is ticked,
 ; and never during an updater run (/UPDATE) or a silent uninstall, where the
-; box is never shown. These hooks only ever name the SnapOtter distro, and
-; only call wsl.exe once the registry says that distro exists.
+; box is never shown. These hooks only ever name the SnapOtter distro. They
+; call wsl.exe for it once the registry says that distro exists, except to
+; detach a leftover runtime disk, which is safe without the distro and needed
+; when the distro was unregistered by hand.
 ;
 ; The program and the data share %LOCALAPPDATA%\SnapOtter (a per-user
 ; install), so data is deleted by name, never with RMDir /r on $INSTDIR,
@@ -53,20 +55,27 @@ Var SnapOtterRemoveWsl
 ; time and always the full path: a bare `wsl --unmount` would detach the
 ; user's own disks too, and a relative path is not found.
 !macro SNAPOTTER_DETACH_DISKS
-  ${If} $SnapOtterRegistered = 1
-  ${AndIf} ${FileExists} "$SnapOtterWsl"
+  ${If} ${FileExists} "$SnapOtterWsl"
     ClearErrors
     FindFirst $R7 $R8 "$LOCALAPPDATA\SnapOtter\runtimes\*"
-    ${DoUntil} ${Errors}
-      ${If} $R8 != "."
-      ${AndIf} $R8 != ".."
-      ${AndIf} ${FileExists} "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"
-        nsExec::Exec '"$SnapOtterWsl" --unmount "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"'
-        Pop $0
-      ${EndIf}
-      FindNext $R7 $R8
-    ${Loop}
-    FindClose $R7
+    ${If} ${Errors}
+      ; No runtimes folder: nothing to detach.
+    ${Else}
+      ${Do}
+        ${If} $R8 != "."
+        ${AndIf} $R8 != ".."
+        ${AndIf} ${FileExists} "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"
+          nsExec::Exec '"$SnapOtterWsl" --unmount "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"'
+          Pop $0
+        ${EndIf}
+        ClearErrors
+        FindNext $R7 $R8
+        ${If} ${Errors}
+          ${Break}
+        ${EndIf}
+      ${Loop}
+      FindClose $R7
+    ${EndIf}
   ${EndIf}
 !macroend
 
@@ -113,11 +122,11 @@ Var SnapOtterRemoveWsl
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
     ; The shell's files (paths.rs), the Windows backend's, and WebView2's
-    ; user data folder. wsl\ is empty once the distro is unregistered, or
-    ; holds an orphaned VHDX when WSL itself was removed first.
-    !insertmacro SNAPOTTER_DETACH_DISKS
-    RMDir /r "$LOCALAPPDATA\SnapOtter\runtimes"
+    ; user data folder. A kept distro keeps its runtime disks too, matching
+    ; distro::remove_data's failed-unregister behavior.
     ${If} $SnapOtterRemoveWsl = 1
+      !insertmacro SNAPOTTER_DETACH_DISKS
+      RMDir /r "$LOCALAPPDATA\SnapOtter\runtimes"
       RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
     ${Else}
       ; Keep the registered distro's disk and tell the user how to finish.

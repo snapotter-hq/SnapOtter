@@ -110,8 +110,14 @@ pub fn attach(cli: &dyn WslCli, disk: &Path) -> Result<(), AttachError> {
 /// Detach `disk`. A disk that isn't attached is success. Only ever this
 /// path: a bare `wsl --unmount` would detach the user's own disks too.
 pub fn detach(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
+    detach_within(cli, disk, ATTACH_TIMEOUT)
+}
+
+/// Like `detach`, with a caller-chosen timeout so Remove Data can keep the
+/// whole reset inside the supervisor's deadline.
+pub fn detach_within(cli: &dyn WslCli, disk: &Path, timeout: Duration) -> Result<(), String> {
     let path = disk.to_string_lossy();
-    let out = match cli.run(&["--unmount", &path], None, ATTACH_TIMEOUT) {
+    let out = match cli.run(&["--unmount", &path], None, timeout) {
         Ok(out) => out,
         // Without wsl.exe no VM can hold the disk open; delete is safe.
         Err(WslCallError::NotInstalled) => return Ok(()),
@@ -128,6 +134,19 @@ pub fn detach(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
     }
 }
 
+/// Clears the read-only attribute Windows won't delete a file with; the same
+/// attribute also makes an attach fail for an account that may attach.
+pub(super) fn clear_readonly(path: &Path) {
+    if let Ok(meta) = std::fs::metadata(path) {
+        let mut perms = meta.permissions();
+        if perms.readonly() {
+            #[allow(clippy::permissions_set_readonly_false)]
+            perms.set_readonly(false);
+            let _ = std::fs::set_permissions(path, perms);
+        }
+    }
+}
+
 /// Detach the disk of `version` and delete its folder. A folder that was
 /// never there is fine.
 pub fn discard(cli: &dyn WslCli, root: &Path, version: &str) -> Result<(), String> {
@@ -138,17 +157,7 @@ pub fn discard(cli: &dyn WslCli, root: &Path, version: &str) -> Result<(), Strin
     let disk = disk_path(root, version);
     if disk.exists() {
         detach(cli, &disk)?;
-        // Windows won't delete a read-only file, and the attribute is also
-        // the one thing that makes an attach fail for an account that may
-        // attach (HCS E_ACCESSDENIED), so it may well be set here.
-        if let Ok(meta) = std::fs::metadata(&disk) {
-            let mut perms = meta.permissions();
-            if perms.readonly() {
-                #[allow(clippy::permissions_set_readonly_false)]
-                perms.set_readonly(false);
-                let _ = std::fs::set_permissions(&disk, perms);
-            }
-        }
+        clear_readonly(&disk);
     }
     std::fs::remove_dir_all(&dir).map_err(|e| format!("deleting {}: {e}", dir.display()))
 }
@@ -231,6 +240,8 @@ mod tests {
         for out in [
             "The system cannot find the file specified. Error code: Wsl/Service/DetachDisk/ERROR_FILE_NOT_FOUND",
             "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_ATTACHED",
+            "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_MOUNTED",
+            "Error code: Wsl/Service/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED",
         ] {
             assert_eq!(detach(&unmount(FakeWsl::fail(out)), Path::new(DISK)), Ok(()), "{out}");
         }

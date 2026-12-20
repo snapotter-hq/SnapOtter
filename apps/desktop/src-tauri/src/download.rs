@@ -174,7 +174,7 @@ impl PartHash {
                 break;
             }
             self.update(&buf[..n]);
-            if !progress(have) {
+            if !progress(self.len) {
                 return Ok(false);
             }
         }
@@ -948,6 +948,24 @@ mod tests {
     }
 
     #[test]
+    fn rehashing_a_partial_file_reports_bytes_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, vec![7u8; 600_000]).unwrap();
+        let mut seen = Vec::new();
+        let mut hash = PartHash::new();
+        assert!(hash
+            .cover(&part, 600_000, &mut |done| {
+                seen.push(done);
+                true
+            })
+            .unwrap());
+        assert!(seen.windows(2).all(|w| w[0] < w[1]), "{seen:?}");
+        assert_eq!(seen.last().copied(), Some(600_000));
+        assert_eq!(hash.len, 600_000);
+    }
+
+    #[test]
     fn a_cancel_while_rehashing_the_prefix_keeps_the_part() {
         let data = body();
         let s = serve(data.clone(), Mode::Ranges);
@@ -1499,13 +1517,13 @@ mod tests {
         for error in [
             io::Error::from(io::ErrorKind::StorageFull),
             io::Error::from(io::ErrorKind::QuotaExceeded),
-            io::Error::from_raw_os_error(libc::ENOSPC),
+            io::Error::from_raw_os_error(crate::extract::ENOSPC),
         ] {
             assert_eq!(io_err(error).code, "disk_full");
         }
         #[cfg(unix)]
         assert_eq!(
-            io_err(io::Error::from_raw_os_error(libc::EDQUOT)).code,
+            io_err(io::Error::from_raw_os_error(crate::extract::EDQUOT)).code,
             "disk_full"
         );
         assert_eq!(

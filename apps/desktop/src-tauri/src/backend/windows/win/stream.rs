@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 const BAD_USAGE: i32 = 64;
 const NOT_A_RUNTIME: i32 = 65;
 const ALREADY_INSTALLED: i32 = 73;
+const INSTALLED_FROM_DISK: i32 = 76;
 
 /// After the last byte, extract.sh still moves the tree, syncs 7 GB and
 /// sizes it. After a cancel, tar only has to notice the EOF.
@@ -26,6 +27,7 @@ const DISCARD_WAIT: Duration = Duration::from_secs(2);
 #[derive(Debug)]
 pub enum StreamError {
     AlreadyInstalled,
+    InstalledFromDisk,
     NotARuntime(String),
     /// `on_bytes` returned false. `cleanup` is set when the partial tree
     /// could not be removed (the next install of that version replaces it).
@@ -43,6 +45,7 @@ impl std::fmt::Display for StreamError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::AlreadyInstalled => write!(f, "runtime already installed"),
+            Self::InstalledFromDisk => write!(f, "runtime is installed from a disk"),
             Self::NotARuntime(m) => write!(f, "not a SnapOtter runtime: {m}"),
             Self::Cancelled { cleanup: None } => write!(f, "cancelled"),
             Self::Cancelled { cleanup: Some(e) } => write!(f, "cancelled; cleanup failed: {e}"),
@@ -214,7 +217,7 @@ fn wait_bounded(child: &mut Child, timeout: Duration) -> std::io::Result<Option<
 /// argument (extract.sh created nothing).
 fn needs_discard(fed: &Fed, status: Option<i32>) -> bool {
     match status {
-        Some(ALREADY_INSTALLED | LOCK_BUSY | BAD_USAGE) => false,
+        Some(ALREADY_INSTALLED | INSTALLED_FROM_DISK | LOCK_BUSY | BAD_USAGE) => false,
         // A cut-short tar can end on a block boundary and pass, so a cancel
         // or a read error is discarded even when extract.sh says 0.
         Some(0) => matches!(fed, Fed::Cancelled | Fed::ReadFailed(_)),
@@ -225,6 +228,7 @@ fn needs_discard(fed: &Fed, status: Option<i32>) -> bool {
 fn verdict(fed: Fed, status: Option<i32>, stderr: &[u8]) -> Result<(), StreamError> {
     match (status, fed) {
         (Some(ALREADY_INSTALLED), _) => Err(StreamError::AlreadyInstalled),
+        (Some(INSTALLED_FROM_DISK), _) => Err(StreamError::InstalledFromDisk),
         (_, Fed::Cancelled) => Err(StreamError::Cancelled { cleanup: None }),
         (_, Fed::ReadFailed(e)) => Err(StreamError::Io(e)),
         // tar stops at the end-of-archive blocks and may leave padding
@@ -471,6 +475,14 @@ mod tests {
         .unwrap_err();
         assert!(matches!(err, StreamError::AlreadyInstalled), "{err}");
         let err = stream_into(
+            exit_now(76),
+            &mut bytes(4 << 20),
+            &mut |_| true,
+            &no_cleanup,
+        )
+        .unwrap_err();
+        assert!(matches!(err, StreamError::InstalledFromDisk), "{err}");
+        let err = stream_into(
             exit_now(75),
             &mut bytes(4 << 20),
             &mut |_| true,
@@ -534,6 +546,7 @@ mod tests {
         assert!(needs_discard(&Fed::Cancelled, Some(0)));
         assert!(needs_discard(&Fed::All, None));
         assert!(!needs_discard(&Fed::Cancelled, Some(LOCK_BUSY)));
+        assert!(!needs_discard(&Fed::All, Some(INSTALLED_FROM_DISK)));
     }
 
     /// Accepts `limit` bytes, then fails every write like a closed pipe.

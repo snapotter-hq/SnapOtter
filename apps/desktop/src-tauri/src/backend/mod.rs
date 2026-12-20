@@ -23,6 +23,10 @@ use crate::manifest::{Artifact, Platform, Role};
 /// the runtime again before booting.
 pub const ARTIFACT_UNUSABLE: &str = "artifact_unusable";
 
+/// How long Remove Data may spend detaching Windows runtime disks once the
+/// distro is stopped. The supervisor's RESET_WAIT includes this budget.
+pub const RUNTIME_DISK_DETACH_BUDGET: Duration = Duration::from_secs(120);
+
 #[cfg(target_os = "linux")]
 pub mod linux;
 

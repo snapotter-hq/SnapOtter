@@ -100,6 +100,16 @@ impl WslSetupState {
         std::fs::write(&tmp, bytes)?;
         std::fs::rename(&tmp, path)
     }
+
+    /// Remove Data clears the backend's setup state but keeps the disk
+    /// preference, so a host that already knows disks don't attach, or that
+    /// already attached one, does not rediscover that on every reset.
+    pub fn kept_for_reset(&self) -> Self {
+        Self {
+            disk: self.disk.clone(),
+            ..Self::default()
+        }
+    }
 }
 
 /// Records a background sparse retry's result. Returns false without touching
@@ -254,6 +264,32 @@ mod tests {
         assert!(!dir.path().join("wsl-setup.json.tmp").exists());
         std::fs::write(&path, "{ not json").unwrap();
         assert_eq!(WslSetupState::load(&path), WslSetupState::default());
+    }
+
+    #[test]
+    fn reset_keeps_only_the_disk_preference() {
+        for disk in [
+            DiskState::Works,
+            DiskState::Unusable {
+                code: "WSL_E_ELEVATION_NEEDED_TO_MOUNT_DISK".into(),
+            },
+        ] {
+            let state = WslSetupState {
+                install_boot_epoch: Some(7),
+                sparse: SparseState::Done,
+                launcher_version: Some("7".into()),
+                memory_declined: true,
+                disk: disk.clone(),
+            };
+            let kept = state.kept_for_reset();
+            assert_eq!(
+                kept,
+                WslSetupState {
+                    disk,
+                    ..Default::default()
+                }
+            );
+        }
     }
 
     #[test]
