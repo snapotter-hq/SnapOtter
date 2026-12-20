@@ -2781,7 +2781,7 @@ describe("pipelineExecutedProps", () => {
     const base = { kind: "pipeline-finalize" } as const;
 
     expect(pipelineExecutedProps(base, 2, ["a", "b"], 5, "failed", "FILE_TOO_LARGE")).toMatchObject(
-      { error_code: "FILE_TOO_LARGE" },
+      { error_code: "file_too_large" },
     );
     expect(pipelineExecutedProps(base, 2, ["a", "b"], 5, "failed")).not.toHaveProperty(
       "error_code",

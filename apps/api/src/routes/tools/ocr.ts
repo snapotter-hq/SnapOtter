@@ -13,6 +13,7 @@ import {
   parseSaveModeField,
   type ToolJobData,
 } from "../../jobs/types.js";
+import { analyticsDistinctId } from "../../lib/analytics-distinct-id.js";
 import { NO_TEXT_DETECTED_WARNING } from "../../lib/empty-result-warnings.js";
 import { formatZodErrors, stripInternalPaths } from "../../lib/errors.js";
 import { asInputErrorIfUndecodable } from "../../lib/image-error.js";
@@ -317,7 +318,7 @@ export function registerOcr(app: FastifyInstance) {
         fileId: fileId ?? undefined,
         saveMode,
         kind: "ai-tool",
-        analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+        analyticsDistinctId: analyticsDistinctId(request),
       };
       try {
         await enqueueToolJob(jobData);

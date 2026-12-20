@@ -20,6 +20,7 @@ export const ON = {
   sentryDsnWeb: "",
   posthogSampleRate: 1,
   instanceId: "inst",
+  deployMode: "embedded" as const,
 };
 export const OFF = { ...ON, enabled: false };
 

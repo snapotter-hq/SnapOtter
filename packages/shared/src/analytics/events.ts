@@ -64,6 +64,15 @@ export const ANALYTICS_EVENTS = {
   // event is the only way an operator learns their reverse proxy is killing
   // every sync wait.
   TOOL_RUN_DEGRADED: "tool_run_degraded",
+  // Desktop shell lifecycle, reported over the local desktop API so it stays
+  // behind the same analytics gate and property allowlist as every other
+  // server event (spec §6.2).
+  DESKTOP_SETUP_STARTED: "desktop_setup_started",
+  DESKTOP_SETUP_COMPLETED: "desktop_setup_completed",
+  DESKTOP_SETUP_FAILED: "desktop_setup_failed",
+  DESKTOP_PREREQ_ACTION: "desktop_prereq_action",
+  DESKTOP_UPDATE_CHECKED: "desktop_update_checked",
+  DESKTOP_UPDATE_ACTION: "desktop_update_action",
 } as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS];
@@ -195,9 +204,12 @@ export interface InstanceStartedProperties {
   app_version: string;
   // Desktop app only (deploy_mode "desktop"): facts about the computer, from
   // the shell. Inside the runtime, os_platform is always "linux", and under WSL
-  // and the VM, memory and disk are the guest's. There's no host_arch: each
-  // runtime is built for its host's architecture, so arch is already the host's.
+  // and the VM, memory and disk are the guest's. `arch` is the running process's
+  // architecture (also the host's in every normal build); `host_arch` is what
+  // the shell reports for the computer itself, so an emulated runtime (Rosetta
+  // or ARM64 Windows running an x64 WSL distro) stays visible.
   host_os?: "win32" | "darwin" | "linux";
+  host_arch?: "arm64" | "amd64";
   install_format?: "exe-nsis" | "dmg" | "appimage" | "deb";
   runtime_backend?: "wsl2" | "vz-vfkit" | "bwrap";
   host_ram_gb?: number;
@@ -321,6 +333,110 @@ export interface ToolClientErrorProperties {
   /** Present only when the crash happened on a tool route. */
   tool_id?: string;
   phase?: ToolClientErrorPhase;
+}
+
+/** What started a desktop setup or runtime boot attempt. */
+export const DESKTOP_SETUP_TRIGGERS = ["setup", "upgrade", "launch", "retry", "wake"] as const;
+export type DesktopSetupTrigger = (typeof DESKTOP_SETUP_TRIGGERS)[number];
+
+/** Same vocabulary as `FailedStage::as_str()` in the desktop shell. */
+export const DESKTOP_SETUP_STAGES = [
+  "prereq",
+  "download",
+  "verify_sig",
+  "extract",
+  "vm_boot",
+  "health_timeout",
+  "disk_low",
+] as const;
+export type DesktopSetupStage = (typeof DESKTOP_SETUP_STAGES)[number];
+
+/** Same vocabulary as `HostStatus::wsl_status()` on Windows. */
+export const DESKTOP_WSL_STATUSES = [
+  "ready",
+  "unsupported_arm",
+  "missing_virt",
+  "missing_wsl",
+] as const;
+export type DesktopWslStatus = (typeof DESKTOP_WSL_STATUSES)[number];
+
+/** The prerequisite card a desktop user saw or acted on. */
+export const DESKTOP_PREREQ_KINDS = [
+  "apparmor_policy",
+  "wsl_install",
+  "wsl_memory",
+  "wsl_update",
+  "wsl_reboot",
+  "blocked",
+] as const;
+export type DesktopPrereqKind = (typeof DESKTOP_PREREQ_KINDS)[number];
+
+/** Same vocabulary as `PrereqOutcome` in the desktop shell. */
+export const DESKTOP_PREREQ_OUTCOMES = [
+  "completed",
+  "reboot_required",
+  "declined",
+  "failed",
+] as const;
+export type DesktopPrereqOutcome = (typeof DESKTOP_PREREQ_OUTCOMES)[number];
+
+export const DESKTOP_UPDATE_TRIGGERS = ["auto", "manual"] as const;
+export type DesktopUpdateTrigger = (typeof DESKTOP_UPDATE_TRIGGERS)[number];
+
+export const DESKTOP_UPDATE_CHECK_RESULTS = [
+  "up_to_date",
+  "available",
+  "failed",
+  "unavailable",
+] as const;
+export type DesktopUpdateCheckResult = (typeof DESKTOP_UPDATE_CHECK_RESULTS)[number];
+
+export const DESKTOP_UPDATE_ACTIONS = [
+  "declined",
+  "download_started",
+  "download_completed",
+  "download_failed",
+  "install_started",
+  "install_completed",
+  "install_failed",
+] as const;
+export type DesktopUpdateAction = (typeof DESKTOP_UPDATE_ACTIONS)[number];
+
+export interface DesktopSetupStartedProperties {
+  trigger: DesktopSetupTrigger;
+  /** Windows WSL readiness at the start of the attempt; absent on other OSes. */
+  wsl_status?: DesktopWslStatus;
+}
+
+export interface DesktopSetupCompletedProperties {
+  trigger?: DesktopSetupTrigger;
+  duration_ms: number;
+}
+
+export interface DesktopSetupFailedProperties {
+  failed_stage: DesktopSetupStage;
+  /** Fixed snake_case code from the shell; never a message or path. */
+  error_code?: string;
+  trigger?: DesktopSetupTrigger;
+  duration_ms?: number;
+}
+
+export interface DesktopPrereqActionProperties {
+  prereq: DesktopPrereqKind;
+  outcome: DesktopPrereqOutcome;
+  error_code?: string;
+}
+
+export interface DesktopUpdateCheckedProperties {
+  trigger: DesktopUpdateTrigger;
+  result: DesktopUpdateCheckResult;
+  /** Signed newer version the check offered or installed, when there is one. */
+  target_version?: string;
+}
+
+export interface DesktopUpdateActionProperties {
+  action: DesktopUpdateAction;
+  target_version?: string;
 }
 
 export interface BatchProcessedProperties {

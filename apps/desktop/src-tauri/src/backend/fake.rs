@@ -62,6 +62,8 @@ pub struct FakeBackend {
     pub start_always_unusable: bool,
     /// The versions installed from the preferred artifact.
     pub from_preferred: Arc<Mutex<Vec<String>>>,
+    /// `wsl_status` the combined prerequisite probe reports; None off Windows.
+    pub host_status: Option<&'static str>,
 }
 
 impl FakeBackend {
@@ -87,6 +89,7 @@ impl FakeBackend {
             preferred_wont_start: false,
             start_always_unusable: false,
             from_preferred: Arc::default(),
+            host_status: None,
         }
     }
 
@@ -161,6 +164,12 @@ impl Backend for FakeBackend {
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         self.note("check_prereqs".into());
         Ok(self.prereq.lock().unwrap().clone())
+    }
+    fn check_prereqs_with_host_status(
+        &self,
+    ) -> (Option<&'static str>, Result<PrereqStatus, BackendError>) {
+        self.note("check_prereqs_with_host_status".into());
+        (self.host_status, self.check_prereqs())
     }
     fn run_prereq(
         &self,

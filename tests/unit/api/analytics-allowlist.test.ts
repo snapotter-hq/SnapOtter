@@ -81,6 +81,7 @@ describe("sanitizeEventProperties", () => {
       gpu_present: true,
       app_version: "2.4.0",
       host_os: "win32",
+      host_arch: "amd64",
       install_format: "exe-nsis",
       runtime_backend: "wsl2",
       host_ram_gb: 16,
@@ -105,6 +106,78 @@ describe("app_version (#4215)", () => {
     expect(sanitizeEventProperties(event, { app_version: "2.3.0" })).toEqual({
       app_version: "2.3.0",
     });
+  });
+});
+
+describe("desktop shell lifecycle events", () => {
+  it("keeps the closed-set setup fields and drops free text", () => {
+    expect(
+      sanitizeEventProperties("desktop_setup_failed", {
+        failed_stage: "download",
+        error_code: "sha256_mismatch",
+        trigger: "setup",
+        duration_ms: 1200,
+        host_os: "darwin",
+        install_format: "dmg",
+        runtime_backend: "vz-vfkit",
+        log_tail: ["/Users/alice/secret.txt"],
+        detail: "connection refused to https://example.invalid",
+      }),
+    ).toEqual({
+      failed_stage: "download",
+      error_code: "sha256_mismatch",
+      trigger: "setup",
+      duration_ms: 1200,
+      host_os: "darwin",
+      install_format: "dmg",
+      runtime_backend: "vz-vfkit",
+    });
+  });
+
+  it("drops a code or stage outside its closed set or safe shape", () => {
+    expect(
+      sanitizeEventProperties("desktop_setup_failed", {
+        failed_stage: "download",
+        error_code: "/Users/alice/Library/Application Support/SnapOtter",
+        trigger: "setup",
+      }),
+    ).toEqual({ failed_stage: "download", trigger: "setup" });
+    expect(
+      sanitizeEventProperties("desktop_setup_failed", {
+        failed_stage: "disk exploded",
+        error_code: "network",
+      }),
+    ).toEqual({ error_code: "network" });
+  });
+
+  it("keeps update version strings only when they look like a release version", () => {
+    expect(
+      sanitizeEventProperties("desktop_update_checked", {
+        trigger: "auto",
+        result: "available",
+        target_version: "2.5.0",
+      }),
+    ).toEqual({ trigger: "auto", result: "available", target_version: "2.5.0" });
+    expect(
+      sanitizeEventProperties("desktop_update_checked", {
+        trigger: "auto",
+        result: "available",
+        target_version: "https://evil.example/2.5.0",
+      }),
+    ).toEqual({ trigger: "auto", result: "available" });
+  });
+
+  it("drops prereq outcomes outside the closed list", () => {
+    expect(
+      sanitizeEventProperties("desktop_prereq_action", {
+        prereq: "wsl_install",
+        outcome: "completed",
+        error_code: "wsl_error",
+      }),
+    ).toEqual({ prereq: "wsl_install", outcome: "completed", error_code: "wsl_error" });
+    expect(
+      sanitizeEventProperties("desktop_prereq_action", { prereq: "wsl_install", outcome: "ok" }),
+    ).toEqual({ prereq: "wsl_install" });
   });
 });
 

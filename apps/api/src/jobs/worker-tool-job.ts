@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import { env } from "../config.js";
 import { db, schema } from "../db/index.js";
 import { trackEvent } from "../lib/analytics.js";
+import { normalizeAnalyticsErrorCode } from "../lib/analytics-error-code.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
 import { isBinarySpawnFailure } from "../lib/binary-overrides.js";
 import { classifyError, reportError, safeFormatTag } from "../lib/error-report.js";
@@ -977,7 +978,7 @@ export async function processToolJob(
               ? "timeout"
               : isCanceled
                 ? "cancelled"
-                : (extractErrorCode(err) ?? "processing"),
+                : normalizeAnalyticsErrorCode(extractErrorCode(err) ?? "processing"),
             // A coarse, low-cardinality reason bucket so "why do tools fail" is
             // answerable without leaking messages: bad input, environment, or
             // our bug (classifyError's "expected" == bad user input).

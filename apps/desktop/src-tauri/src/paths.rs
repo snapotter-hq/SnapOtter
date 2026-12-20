@@ -35,6 +35,17 @@ impl Layout {
         self.logs().join("shell.log")
     }
 
+    /// Bounded desktop lifecycle events waiting for a ready runtime.
+    pub fn telemetry_queue(&self) -> PathBuf {
+        self.root.join("pending-telemetry.json")
+    }
+
+    /// Marker for an update that started installing and hasn't been confirmed
+    /// on the next launch yet.
+    pub fn pending_update(&self) -> PathBuf {
+        self.root.join("pending-update")
+    }
+
     pub fn runtime_log(&self) -> PathBuf {
         self.logs().join("runtime.log")
     }
@@ -299,6 +310,11 @@ mod tests {
         assert_eq!(l.runtime_log(), PathBuf::from("/r/logs/runtime.log"));
         assert_eq!(l.shell_log(), PathBuf::from("/r/logs/shell.log"));
         assert_eq!(l.downloads(), PathBuf::from("/r/downloads"));
+        assert_eq!(
+            l.telemetry_queue(),
+            PathBuf::from("/r/pending-telemetry.json")
+        );
+        assert_eq!(l.pending_update(), PathBuf::from("/r/pending-update"));
     }
 
     #[test]

@@ -14,6 +14,7 @@ const origEnv = process.env.NODE_ENV;
 const origOverride = process.env.ANALYTICS_BAKED_OVERRIDE;
 const origTelemetry = process.env.SNAPOTTER_TELEMETRY;
 const origAnalyticsEnabled = process.env.ANALYTICS_ENABLED;
+const origAnalytics = process.env.SNAPOTTER_ANALYTICS;
 
 beforeEach(() => {
   __resetGateForTests();
@@ -21,6 +22,7 @@ beforeEach(() => {
   process.env.ANALYTICS_BAKED_OVERRIDE = "on"; // force bake on for these unit tests
   delete process.env.SNAPOTTER_TELEMETRY; // ambient kill switch would poison the suite
   delete process.env.ANALYTICS_ENABLED; // same: an ambient opt-out alias would poison the suite
+  delete process.env.SNAPOTTER_ANALYTICS; // same: the build-arg spelling is a runtime alias too
 });
 
 afterEach(() => {
@@ -31,6 +33,8 @@ afterEach(() => {
   else process.env.SNAPOTTER_TELEMETRY = origTelemetry;
   if (origAnalyticsEnabled === undefined) delete process.env.ANALYTICS_ENABLED;
   else process.env.ANALYTICS_ENABLED = origAnalyticsEnabled;
+  if (origAnalytics === undefined) delete process.env.SNAPOTTER_ANALYTICS;
+  else process.env.SNAPOTTER_ANALYTICS = origAnalytics;
   __setReaderForTests(null);
 });
 
@@ -118,6 +122,32 @@ describe("ANALYTICS_ENABLED opt-out alias", () => {
   it("is honored in production builds", () => {
     process.env.NODE_ENV = "production";
     process.env.ANALYTICS_ENABLED = "false";
+    expect(telemetryEnvKilled()).toBe(true);
+    expect(bakedEnabled()).toBe(false);
+  });
+});
+
+describe("SNAPOTTER_ANALYTICS runtime kill alias", () => {
+  it("SNAPOTTER_ANALYTICS=off kills telemetry like SNAPOTTER_TELEMETRY=0", () => {
+    process.env.SNAPOTTER_ANALYTICS = "off";
+    expect(telemetryEnvKilled()).toBe(true);
+    expect(bakedEnabled()).toBe(false);
+  });
+  it("matches 0, false, off and nothing else", () => {
+    for (const v of ["0", "false", "off"]) {
+      process.env.SNAPOTTER_ANALYTICS = v;
+      expect(telemetryEnvKilled()).toBe(true);
+    }
+    for (const v of ["on", "true", "1", ""]) {
+      process.env.SNAPOTTER_ANALYTICS = v;
+      expect(telemetryEnvKilled()).toBe(false);
+    }
+    delete process.env.SNAPOTTER_ANALYTICS;
+    expect(telemetryEnvKilled()).toBe(false);
+  });
+  it("is honored in production builds", () => {
+    process.env.NODE_ENV = "production";
+    process.env.SNAPOTTER_ANALYTICS = "off";
     expect(telemetryEnvKilled()).toBe(true);
     expect(bakedEnabled()).toBe(false);
   });
