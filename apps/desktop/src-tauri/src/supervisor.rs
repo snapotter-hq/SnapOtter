@@ -12,7 +12,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::backend::{
-    Backend, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle, VerifiedArtifact,
+    Backend, BackendError, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle,
+    VerifiedArtifact,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -449,13 +450,15 @@ impl Supervisor {
         self.fail(e.stage, &e.code, &e.detail);
     }
 
-    fn start_attempt(&mut self, trigger: &'static str) {
+    fn start_attempt(&mut self, trigger: &'static str, wsl_status: Option<&'static str>) {
+        // A prereq or port-busy card pauses one attempt; resuming keeps its
+        // start time and trigger and does not emit a second started event.
+        if self.attempt_started.is_some() {
+            return;
+        }
         self.attempt_started = Some(Instant::now());
         self.attempt_trigger = Some(trigger);
-        (self.hooks.telemetry)(TelemetryEvent::setup_started(
-            trigger,
-            self.backend.setup_host_status(),
-        ));
+        (self.hooks.telemetry)(TelemetryEvent::setup_started(trigger, wsl_status));
     }
 
     fn finish_attempt(&mut self, took: Duration) {
@@ -710,10 +713,10 @@ impl Supervisor {
         } else {
             "setup"
         };
-        self.start_attempt(trigger);
-
         self.set(ShellState::Checking);
-        if !self.prereqs_ready() {
+        let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
+        self.start_attempt(trigger, wsl_status);
+        if !self.handle_prereq_result(prereq_result) {
             return;
         }
         let need = preflight::needed_bytes(&refs, partial_bytes(&dir, &refs));
@@ -811,8 +814,8 @@ impl Supervisor {
     /// a sandbox helper can go missing after the runtime was installed (a
     /// .deb user moving to the AppImage, or --remove-sandbox-helper), and
     /// only the permission card can put it back.
-    fn prereqs_ready(&mut self) -> bool {
-        match self.backend.check_prereqs() {
+    fn handle_prereq_result(&mut self, result: Result<PrereqStatus, BackendError>) -> bool {
+        match result {
             Ok(PrereqStatus::Ready) => true,
             Ok(PrereqStatus::Needs(prereq)) => {
                 self.set(ShellState::NeedsPrereq {
@@ -831,13 +834,14 @@ impl Supervisor {
     fn boot(&mut self, cold: bool, trigger: &'static str) {
         self.stop_runtime();
         // A cold boot comes straight from install_and_boot, which already
-        // started this attempt. Asking twice costs Windows two more starts of
-        // its distro.
+        // started this attempt and checked prerequisites. Asking twice costs
+        // Windows two more starts of its distro.
         if !cold {
-            self.start_attempt(trigger);
-        }
-        if !cold && !self.prereqs_ready() {
-            return;
+            let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
+            self.start_attempt(trigger, wsl_status);
+            if !self.handle_prereq_result(prereq_result) {
+                return;
+            }
         }
         if let Ok(free) = self.backend.free_disk_bytes() {
             if preflight::disk_level(free) == DiskLevel::Stop {
@@ -1676,6 +1680,25 @@ mod tests {
         );
         r.tx.send(Command::UseNewPort).unwrap();
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        {
+            let events = r.events.lock().unwrap();
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| e.event == "desktop_setup_started")
+                    .count(),
+                1,
+                "a port-busy pause stays one attempt: {events:?}"
+            );
+            assert_eq!(
+                events
+                    .iter()
+                    .filter(|e| e.event == "desktop_setup_completed")
+                    .count(),
+                1,
+                "{events:?}"
+            );
+        }
         let new_port = r.opened.lock().unwrap()[0].0;
         assert_ne!(new_port, 1349);
         assert_eq!(
@@ -2380,6 +2403,31 @@ mod tests {
     }
 
     #[test]
+    fn a_setup_attempt_reads_the_combined_host_status_once() {
+        let r = rig(|b| b.host_status = Some("missing_wsl"), |_| {}, true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = r.calls.lock().unwrap().log.clone();
+        assert_eq!(
+            log.iter()
+                .filter(|l| *l == "check_prereqs_with_host_status")
+                .count(),
+            1,
+            "one probe feeds both the prereq check and the started event: {log:?}"
+        );
+        let events = r.events.lock().unwrap();
+        assert!(
+            events.iter().any(|e| {
+                e.event == "desktop_setup_started" && e.properties["wsl_status"] == "missing_wsl"
+            }),
+            "{events:?}"
+        );
+        drop(events);
+        quit(&r);
+    }
+
+    #[test]
     fn a_prerequisite_action_reports_its_outcome() {
         let r = rig(
             |b| *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::ApparmorPolicy),
@@ -2400,6 +2448,29 @@ mod tests {
                     && e.properties["prereq"] == "apparmor_policy"
                     && e.properties["outcome"] == "completed"
             }),
+            "{events:?}"
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| e.event == "desktop_setup_started")
+                .count(),
+            1,
+            "the prereq pause stays one setup attempt: {events:?}"
+        );
+        assert!(
+            events
+                .iter()
+                .filter(|e| e.event == "desktop_setup_completed")
+                .all(|e| e.properties["trigger"] == "setup"),
+            "{events:?}"
+        );
+        assert_eq!(
+            events
+                .iter()
+                .filter(|e| e.event == "desktop_setup_completed")
+                .count(),
+            1,
             "{events:?}"
         );
         drop(events);

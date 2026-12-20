@@ -36,6 +36,96 @@ use crate::manifest;
 use crate::menu::Menus;
 use crate::telemetry::{Telemetry, TelemetryEvent};
 
+/// The pending-update marker the next launch reads to confirm whether the
+/// previous process's install attempt changed the shell version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PendingUpdate {
+    Missing,
+    Empty,
+    Corrupt,
+    Version(String),
+}
+
+/// Classify the marker file read. Any byte content that is not a usable
+/// version is corrupt, and a read error other than NotFound is corrupt too, so
+/// the marker is always removed and reported once instead of retrying forever.
+pub fn parse_pending_update(read: Result<Vec<u8>, std::io::Error>) -> PendingUpdate {
+    match read {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => PendingUpdate::Missing,
+        Err(_) => PendingUpdate::Corrupt,
+        Ok(bytes) => match String::from_utf8(bytes) {
+            Ok(text) => {
+                let trimmed = text.trim();
+                if trimmed.is_empty() {
+                    PendingUpdate::Empty
+                } else {
+                    PendingUpdate::Version(trimmed.to_string())
+                }
+            }
+            Err(_) => PendingUpdate::Corrupt,
+        },
+    }
+}
+
+/// The launch-time telemetry event for a pending-update marker, if any.
+pub fn pending_update_event(
+    update: &PendingUpdate,
+    current_version: &str,
+) -> Option<TelemetryEvent> {
+    match update {
+        PendingUpdate::Missing => None,
+        PendingUpdate::Empty | PendingUpdate::Corrupt => {
+            Some(TelemetryEvent::update_action("install_failed", None))
+        }
+        PendingUpdate::Version(version) => {
+            let action = if version == current_version {
+                "install_completed"
+            } else {
+                "install_failed"
+            };
+            Some(TelemetryEvent::update_action(action, Some(version)))
+        }
+    }
+}
+
+fn record_download_result(ok: bool, version: &str, report: &dyn Fn(TelemetryEvent)) {
+    report(TelemetryEvent::update_action(
+        if ok {
+            "download_completed"
+        } else {
+            "download_failed"
+        },
+        Some(version),
+    ));
+}
+
+fn record_install_started(
+    version: &str,
+    mark: &dyn Fn(Option<&str>),
+    report: &dyn Fn(TelemetryEvent),
+) {
+    mark(Some(version));
+    report(TelemetryEvent::update_action(
+        "install_started",
+        Some(version),
+    ));
+}
+
+fn record_install_result(
+    ok: bool,
+    version: &str,
+    mark: &dyn Fn(Option<&str>),
+    report: &dyn Fn(TelemetryEvent),
+) {
+    if !ok {
+        mark(None);
+        report(TelemetryEvent::update_action(
+            "install_failed",
+            Some(version),
+        ));
+    }
+}
+
 pub const ENDPOINT: &str = "https://dl.snapotter.com/latest.json";
 /// Where a `.deb` user gets the new version.
 pub const DOWNLOAD_PAGE: &str = "https://snapotter.com/download";
@@ -500,19 +590,15 @@ impl Worker {
         ));
         let bytes = tauri::async_runtime::block_on(update.download(|_, _| {}, || {}));
         self.menu_activity(true, false);
+        let telemetry = self.host.telemetry.clone();
+        let report = move |event| telemetry.report(event);
         let bytes = match bytes {
             Ok(b) => {
-                self.report(TelemetryEvent::update_action(
-                    "download_completed",
-                    Some(&version),
-                ));
+                record_download_result(true, &version, &report);
                 b
             }
             Err(e) => {
-                self.report(TelemetryEvent::update_action(
-                    "download_failed",
-                    Some(&version),
-                ));
+                record_download_result(false, &version, &report);
                 self.log(&format!("updates: download failed: {e}"));
                 self.tell(
                     &t.failed_title,
@@ -546,25 +632,19 @@ impl Worker {
         }
         // The marker is the next launch's evidence of whether the installer
         // changed the version; write it before the installer can exit us.
-        (self.host.mark_update_pending)(Some(&version));
-        self.report(TelemetryEvent::update_action(
-            "install_started",
-            Some(&version),
-        ));
+        record_install_started(&version, &|v| (self.host.mark_update_pending)(v), &report);
         // Windows: install() starts the installer and exits this process;
         // the installer restarts the app once this process is gone, so that
         // relaunch can't race the root lock.
-        match update.install(&bytes) {
-            Ok(()) => self.log(&format!(
-                "updates: installed {}, restarting",
-                update.version
-            )),
-            Err(e) => {
-                (self.host.mark_update_pending)(None);
-                self.report(TelemetryEvent::update_action(
-                    "install_failed",
-                    Some(&version),
+        let installed = match update.install(&bytes) {
+            Ok(()) => {
+                self.log(&format!(
+                    "updates: installed {}, restarting",
+                    update.version
                 ));
+                true
+            }
+            Err(e) => {
                 // The runtime is already stopped, so the way back is a
                 // restart of the version that's still in place.
                 self.log(&format!("updates: install failed: {e}"));
@@ -573,8 +653,15 @@ impl Worker {
                     &t.install_failed_body,
                     MessageDialogKind::Error,
                 );
+                false
             }
-        }
+        };
+        record_install_result(
+            installed,
+            &version,
+            &|v| (self.host.mark_update_pending)(v),
+            &report,
+        );
         crate::app::relaunch(&self.app);
     }
 }
@@ -746,5 +833,88 @@ mod tests {
     fn no_page_may_call_the_updater_plugin() {
         let cap = include_str!("../capabilities/default.json");
         assert!(!cap.contains("updater"), "the shell drives updates itself");
+    }
+
+    #[test]
+    fn pending_update_markers_recover_every_outcome() {
+        let missing = parse_pending_update(Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "missing",
+        )));
+        assert_eq!(missing, PendingUpdate::Missing);
+        assert_eq!(pending_update_event(&missing, "2.5.0"), None);
+
+        let empty = parse_pending_update(Ok(b"  \n".to_vec()));
+        assert_eq!(empty, PendingUpdate::Empty);
+        assert_eq!(
+            pending_update_event(&empty, "2.5.0"),
+            Some(TelemetryEvent::update_action("install_failed", None))
+        );
+
+        let corrupt = parse_pending_update(Ok(vec![0xff, 0xfe]));
+        assert_eq!(corrupt, PendingUpdate::Corrupt);
+        assert_eq!(
+            pending_update_event(&corrupt, "2.5.0"),
+            Some(TelemetryEvent::update_action("install_failed", None))
+        );
+
+        let unreadable = parse_pending_update(Err(std::io::Error::new(
+            std::io::ErrorKind::PermissionDenied,
+            "denied",
+        )));
+        assert_eq!(
+            unreadable,
+            PendingUpdate::Corrupt,
+            "a failed read must still clear the marker once"
+        );
+
+        let matching = parse_pending_update(Ok(b"2.5.0\n".to_vec()));
+        assert_eq!(matching, PendingUpdate::Version("2.5.0".into()));
+        assert_eq!(
+            pending_update_event(&matching, "2.5.0"),
+            Some(TelemetryEvent::update_action(
+                "install_completed",
+                Some("2.5.0")
+            ))
+        );
+
+        let mismatched = parse_pending_update(Ok(b"2.5.0\n".to_vec()));
+        assert_eq!(
+            pending_update_event(&mismatched, "2.4.0"),
+            Some(TelemetryEvent::update_action(
+                "install_failed",
+                Some("2.5.0")
+            ))
+        );
+    }
+
+    #[test]
+    fn updater_outcomes_drive_fake_telemetry_and_marker_hooks() {
+        use std::cell::RefCell;
+        let events = RefCell::new(Vec::new());
+        let marks = RefCell::new(Vec::new());
+        let report = |event| events.borrow_mut().push(event);
+        let mark = |version: Option<&str>| marks.borrow_mut().push(version.map(str::to_string));
+
+        record_download_result(true, "2.5.0", &report);
+        record_download_result(false, "2.5.0", &report);
+        record_install_started("2.5.0", &mark, &report);
+        record_install_result(true, "2.5.0", &mark, &report);
+        record_install_result(false, "2.5.0", &mark, &report);
+
+        assert_eq!(
+            *events.borrow(),
+            vec![
+                TelemetryEvent::update_action("download_completed", Some("2.5.0")),
+                TelemetryEvent::update_action("download_failed", Some("2.5.0")),
+                TelemetryEvent::update_action("install_started", Some("2.5.0")),
+                TelemetryEvent::update_action("install_failed", Some("2.5.0")),
+            ]
+        );
+        assert_eq!(
+            *marks.borrow(),
+            vec![Some("2.5.0".to_string()), None],
+            "success leaves the marker for the next launch; failure clears it"
+        );
     }
 }

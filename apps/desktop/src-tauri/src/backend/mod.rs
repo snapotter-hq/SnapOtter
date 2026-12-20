@@ -223,12 +223,15 @@ pub trait Backend: Send {
     fn port_available(&self, port: u16) -> bool {
         crate::ports::loopback_port_free(port)
     }
-    /// Low-cardinality host readiness label for `desktop_setup_started`; None
-    /// off Windows (the only OS with a WSL prerequisite).
-    fn setup_host_status(&self) -> Option<&'static str> {
-        None
-    }
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError>;
+    /// Prerequisite check plus a low-cardinality host readiness label for
+    /// `desktop_setup_started`, captured from the same probe. Windows returns
+    /// the WSL status here so one setup attempt runs `wsl --version` once.
+    fn check_prereqs_with_host_status(
+        &self,
+    ) -> (Option<&'static str>, Result<PrereqStatus, BackendError>) {
+        (None, self.check_prereqs())
+    }
     /// Runs the consented fix for `prereq`. May block for a long time (a
     /// password prompt, a UAC dialog), so it polls `cancelled` (the shell is
     /// quitting) and then gives up within a second, killing what it started

@@ -17,6 +17,17 @@ const HOST_ARCH = ["arm64", "amd64"] as const;
 const INSTALL_FORMATS = ["exe-nsis", "dmg", "appimage", "deb"] as const;
 const RUNTIME_BACKENDS = ["wsl2", "vz-vfkit", "bwrap"] as const;
 
+/** Host facts only the server launch environment may supply. */
+export const DESKTOP_HOST_FACT_KEYS = [
+  "host_os",
+  "host_arch",
+  "install_format",
+  "runtime_backend",
+  "host_ram_gb",
+  "host_cpus",
+  "host_free_disk_gb",
+] as const;
+
 // Ceilings far past any desktop machine. With the rounding below they keep the
 // numbers as coarse as every other event property, whatever the shell sends.
 const MAX_RAM_GB = 4096;

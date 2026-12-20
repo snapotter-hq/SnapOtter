@@ -353,7 +353,24 @@ impl WindowsBackend {
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         // Any launch resumes setup, so the RunOnce entry has done its job.
         let _ = resume::disarm();
-        let status = to_prereq(&self.host_status())?;
+        let status = self.host_status();
+        self.prereq_status_after_probe(&status)
+    }
+
+    fn check_prereqs_with_host_status(
+        &self,
+    ) -> (Option<&'static str>, Result<PrereqStatus, BackendError>) {
+        let _ = resume::disarm();
+        let status = self.host_status();
+        let label = status.wsl_status();
+        (Some(label), self.prereq_status_after_probe(&status))
+    }
+
+    fn prereq_status_after_probe(
+        &self,
+        host_status: &HostStatus,
+    ) -> Result<PrereqStatus, BackendError> {
+        let status = to_prereq(host_status)?;
         if status != PrereqStatus::Ready {
             return Ok(status);
         }
@@ -628,12 +645,14 @@ impl Backend for Shared {
         }
     }
 
-    fn setup_host_status(&self) -> Option<&'static str> {
-        Some(self.0.host_status().wsl_status())
-    }
-
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         self.0.check_prereqs()
+    }
+
+    fn check_prereqs_with_host_status(
+        &self,
+    ) -> (Option<&'static str>, Result<PrereqStatus, BackendError>) {
+        self.0.check_prereqs_with_host_status()
     }
 
     fn run_prereq(

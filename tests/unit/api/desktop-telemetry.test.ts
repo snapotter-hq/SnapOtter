@@ -1,7 +1,10 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sanitizeEventProperties } from "../../../apps/api/src/lib/analytics-allowlist.js";
-import { desktopHostProperties } from "../../../apps/api/src/lib/desktop-host-info.js";
+import {
+  DESKTOP_HOST_FACT_KEYS,
+  desktopHostProperties,
+} from "../../../apps/api/src/lib/desktop-host-info.js";
 import { desktopTelemetryRoutes } from "../../../apps/api/src/routes/desktop-telemetry.js";
 
 const mockTrackEvent = vi.hoisted(() => vi.fn());
@@ -95,6 +98,40 @@ describe("desktop telemetry route", () => {
     });
     expect(safe).not.toHaveProperty("filename");
     expect(safe).not.toHaveProperty("log_tail");
+  });
+
+  it("drops host facts supplied by the request when the launch env has none", async () => {
+    vi.stubEnv("SNAPOTTER_HOST_OS", "");
+    vi.stubEnv("SNAPOTTER_HOST_ARCH", "");
+    vi.stubEnv("SNAPOTTER_INSTALL_FORMAT", "");
+    vi.stubEnv("SNAPOTTER_RUNTIME_BACKEND", "");
+    vi.stubEnv("SNAPOTTER_HOST_RAM_GB", "");
+    vi.stubEnv("SNAPOTTER_HOST_CPUS", "");
+    vi.stubEnv("SNAPOTTER_HOST_FREE_DISK_GB", "");
+    const a = await build();
+    const res = await a.inject({
+      method: "POST",
+      url: "/api/v1/desktop/events",
+      payload: {
+        event: "desktop_setup_started",
+        properties: {
+          trigger: "setup",
+          host_os: "linux",
+          host_arch: "arm64",
+          install_format: "deb",
+          runtime_backend: "bwrap",
+          host_ram_gb: 512,
+          host_cpus: 128,
+          host_free_disk_gb: 2000,
+        },
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    const [, properties] = mockTrackEvent.mock.calls[0];
+    expect(properties).toEqual({ trigger: "setup" });
+    expect(
+      Object.keys(properties).some((key) => DESKTOP_HOST_FACT_KEYS.includes(key as never)),
+    ).toBe(false);
   });
 
   it("rejects an event outside the desktop event set", async () => {

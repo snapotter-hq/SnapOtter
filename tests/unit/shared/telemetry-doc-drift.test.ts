@@ -17,6 +17,10 @@ import {
   TOOL_USED_STEPS,
 } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
+import {
+  FEEDBACK_BASE_PROPERTIES,
+  FEEDBACK_STRING_PROPERTIES,
+} from "../../../apps/api/src/lib/analytics.js";
 import { ANALYTICS_ALLOWLIST } from "../../../apps/api/src/lib/analytics-allowlist.js";
 
 const doc = readFileSync(fileURLToPath(new URL("../../../TELEMETRY.md", import.meta.url)), "utf8");
@@ -61,58 +65,52 @@ describe("TELEMETRY.md event dictionary", () => {
     expect(missing).toEqual([]);
   });
 
-  it("documents every closed-set enum used by an analytics event", () => {
-    const groups: Record<string, readonly string[]> = {
-      AI_BUNDLE_ACTIONS,
-      AI_INSTALL_ERROR_KINDS,
-      AUTH_LOGIN_FAILURE_REASONS,
-      TOOL_USED_STEPS,
-      DESKTOP_SETUP_TRIGGERS,
-      DESKTOP_SETUP_STAGES,
-      DESKTOP_WSL_STATUSES,
-      DESKTOP_PREREQ_KINDS,
-      DESKTOP_PREREQ_OUTCOMES,
-      DESKTOP_UPDATE_TRIGGERS,
-      DESKTOP_UPDATE_CHECK_RESULTS,
-      DESKTOP_UPDATE_ACTIONS,
-    };
+  it("documents every closed-set enum value in the event row that uses it", () => {
+    const groups: Array<[string, readonly string[], string[]]> = [
+      ["AI_BUNDLE_ACTIONS", AI_BUNDLE_ACTIONS, ["ai_bundle_action"]],
+      ["AI_INSTALL_ERROR_KINDS", AI_INSTALL_ERROR_KINDS, ["ai_bundle_action"]],
+      ["AUTH_LOGIN_FAILURE_REASONS", AUTH_LOGIN_FAILURE_REASONS, ["auth_login_failed"]],
+      ["TOOL_USED_STEPS", TOOL_USED_STEPS, ["tool_used"]],
+      ["DESKTOP_SETUP_TRIGGERS", DESKTOP_SETUP_TRIGGERS, ["desktop_setup_started"]],
+      ["DESKTOP_SETUP_STAGES", DESKTOP_SETUP_STAGES, ["desktop_setup_failed"]],
+      ["DESKTOP_WSL_STATUSES", DESKTOP_WSL_STATUSES, ["desktop_setup_started"]],
+      ["DESKTOP_PREREQ_KINDS", DESKTOP_PREREQ_KINDS, ["desktop_prereq_action"]],
+      ["DESKTOP_PREREQ_OUTCOMES", DESKTOP_PREREQ_OUTCOMES, ["desktop_prereq_action"]],
+      ["DESKTOP_UPDATE_TRIGGERS", DESKTOP_UPDATE_TRIGGERS, ["desktop_update_checked"]],
+      ["DESKTOP_UPDATE_CHECK_RESULTS", DESKTOP_UPDATE_CHECK_RESULTS, ["desktop_update_checked"]],
+      ["DESKTOP_UPDATE_ACTIONS", DESKTOP_UPDATE_ACTIONS, ["desktop_update_action"]],
+    ];
     const missing: string[] = [];
-    for (const [name, values] of Object.entries(groups)) {
-      for (const value of values) {
-        if (!doc.includes(`\`${value}\``)) missing.push(`${name}.${value}`);
+    for (const [name, values, events] of groups) {
+      for (const event of events) {
+        const row = documentedKeysFor(event);
+        for (const value of values) {
+          if (!row.includes(`\`${value}\``)) missing.push(`${name}.${value} @ ${event}`);
+        }
       }
     }
     expect(missing).toEqual([]);
   });
 
-  it("documents every feedback property and the public-site CTA event", () => {
+  it("documents every feedback property in each feedback event row", () => {
     const feedbackKeys = [
-      "feedback_version",
-      "source",
-      "contact_ok",
-      "survey_id",
-      "prompt_variant",
-      "sentiment",
-      "feedback_type",
-      "message",
-      "contact_email",
-      "contact_name",
-      "company",
-      "tool_id",
-      "search_query",
-      "job_status",
-      "install_method",
-      "usage_type",
-      "important_areas",
-      "friction_area",
-      "prior_tool",
-      "selfhost_motivation",
-      "discovery_source",
-      "error_category",
-    ];
-    expect(missingKeySpans(doc, feedbackKeys)).toEqual([]);
+      ...FEEDBACK_BASE_PROPERTIES.filter((key) => !ENVELOPE_KEYS.has(key)),
+      ...FEEDBACK_STRING_PROPERTIES,
+    ].filter((key, index, all) => all.indexOf(key) === index);
+    const missing: string[] = [];
+    for (const event of ["feedback_submitted", "onboarding_survey_submitted"]) {
+      const row = documentedKeysFor(event);
+      for (const key of missingKeySpans(row, feedbackKeys)) {
+        missing.push(`${event}.${key}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("documents the public-site CTA event and its properties", () => {
     expect(doc).toContain("`landing_cta_clicked`");
-    expect(missingKeySpans(doc, ["cta", "location", "href", "locale"])).toEqual([]);
+    const row = documentedKeysFor("landing_cta_clicked");
+    expect(missingKeySpans(row, ["cta", "location", "detail", "href", "locale"])).toEqual([]);
   });
 
   it("documents the SDK extension-event filter on client events", () => {

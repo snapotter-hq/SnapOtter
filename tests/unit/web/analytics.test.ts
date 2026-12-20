@@ -443,6 +443,19 @@ describe("privacy invariants (#1022)", () => {
     expect(result.properties.deploy_mode).toBe("desktop");
   });
 
+  it("clears a caller-supplied deploy_mode when the instance config has none", async () => {
+    await mod.initAnalytics(enabledConfig);
+    const [, options] = mockInit.mock.calls[0] as unknown as [
+      string,
+      { before_send: (e: unknown) => { properties: Record<string, unknown> } },
+    ];
+    const result = options.before_send({
+      event: "tool_opened",
+      properties: { tool_id: "resize", deploy_mode: "spoofed" },
+    });
+    expect(result.properties).not.toHaveProperty("deploy_mode");
+  });
+
   it("drops SDK extension events but keeps $pageview, $pageleave and $web_vitals", async () => {
     await mod.initAnalytics(enabledConfig);
     const [, options] = mockInit.mock.calls[0] as unknown as [

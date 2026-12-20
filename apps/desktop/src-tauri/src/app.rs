@@ -255,18 +255,19 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let telemetry = Telemetry::load(layout.telemetry_queue(), log.clone());
     // Confirm the previous process's update install attempt once the new shell
     // is up. The marker is written before invoking the installer, so a crash
-    // before the relaunch still reports honestly on the next launch.
-    if let Ok(version) = fs::read_to_string(layout.pending_update()) {
-        let version = version.trim().to_string();
-        if !version.is_empty() {
-            let action = if version == env!("CARGO_PKG_VERSION") {
-                "install_completed"
-            } else {
-                "install_failed"
-            };
-            telemetry.report(TelemetryEvent::update_action(action, Some(&version)));
+    // before the relaunch still reports honestly on the next launch. Empty,
+    // corrupt, or unreadable markers are reported once and removed too.
+    let marker_path = layout.pending_update();
+    let marker = updater::parse_pending_update(fs::read(&marker_path));
+    if let Some(event) = updater::pending_update_event(&marker, env!("CARGO_PKG_VERSION")) {
+        telemetry.report(event);
+    }
+    if marker != updater::PendingUpdate::Missing {
+        match fs::remove_file(&marker_path) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => log.line(&format!("removing the pending update marker failed: {e}")),
         }
-        let _ = fs::remove_file(layout.pending_update());
     }
 
     let ctx = BackendContext {

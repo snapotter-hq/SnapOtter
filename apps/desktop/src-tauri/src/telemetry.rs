@@ -11,7 +11,7 @@
 use std::collections::VecDeque;
 use std::fs;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -163,13 +163,111 @@ fn classify_status(status: u16) -> Delivery {
 struct Inner {
     queue: VecDeque<TelemetryEvent>,
     endpoint: Option<(u16, String)>,
+    dirty: bool,
+    shutdown: bool,
 }
 
-pub struct Telemetry {
+/// State shared with the dedicated telemetry worker thread. The worker owns
+/// all HTTP and file I/O; callers only enqueue or change the endpoint under a
+/// short mutex, so `open_app` and the supervisor never wait on the queue,
+/// disk, or a stalled loopback request.
+struct Shared {
     inner: Mutex<Inner>,
+    wake: Condvar,
     path: PathBuf,
     log: Arc<ShellLog>,
     client: reqwest::blocking::Client,
+}
+
+const RETRY_BACKOFF: Duration = Duration::from_millis(500);
+
+pub struct Telemetry {
+    shared: Arc<Shared>,
+}
+
+impl Drop for Telemetry {
+    fn drop(&mut self) {
+        let mut inner = self.shared.inner.lock().unwrap_or_else(|e| e.into_inner());
+        inner.shutdown = true;
+        self.shared.wake.notify_all();
+    }
+}
+
+impl Shared {
+    fn send(&self, port: u16, token: &str, event: &TelemetryEvent) -> Delivery {
+        let Ok(body) = serde_json::to_vec(event) else {
+            return Delivery::Drop;
+        };
+        let response = self
+            .client
+            .post(format!("http://127.0.0.1:{port}/api/v1/desktop/events"))
+            .header(reqwest::header::COOKIE, format!("{DESKTOP_COOKIE}={token}"))
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(body)
+            .send();
+        match response {
+            Ok(r) => classify_status(r.status().as_u16()),
+            Err(_) => Delivery::Retry,
+        }
+    }
+
+    fn persist_locked(&self, inner: &Inner) {
+        let events: Vec<&TelemetryEvent> = inner.queue.iter().collect();
+        let body = serde_json::to_vec(&events).unwrap_or_else(|_| b"[]".to_vec());
+        let mut tmp = self.path.as_os_str().to_owned();
+        tmp.push(".tmp");
+        let tmp = PathBuf::from(tmp);
+        let written = fs::write(&tmp, body).and_then(|_| fs::rename(&tmp, &self.path));
+        if let Err(e) = written {
+            self.log
+                .line(&format!("saving pending telemetry failed: {e}"));
+        }
+    }
+
+    fn flush_loop(self: Arc<Self>) {
+        let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            if inner.shutdown {
+                return;
+            }
+            let has_send = inner.endpoint.is_some() && !inner.queue.is_empty();
+            if !inner.dirty && !has_send {
+                inner = self.wake.wait(inner).unwrap_or_else(|e| e.into_inner());
+                continue;
+            }
+            if inner.dirty {
+                self.persist_locked(&inner);
+                inner.dirty = false;
+            }
+            let Some((port, token)) = inner.endpoint.clone() else {
+                continue;
+            };
+            let Some(event) = inner.queue.front().cloned() else {
+                continue;
+            };
+            drop(inner);
+            let delivery = self.send(port, &token, &event);
+            inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+            match delivery {
+                Delivery::Sent | Delivery::Drop => {
+                    inner.queue.pop_front();
+                    inner.dirty = true;
+                }
+                Delivery::Retry => {}
+            }
+            if inner.dirty {
+                self.persist_locked(&inner);
+                inner.dirty = false;
+            }
+            if matches!(delivery, Delivery::Retry) {
+                let (guard, _) = self
+                    .wake
+                    .wait_timeout(inner, RETRY_BACKOFF)
+                    .unwrap_or_else(|e| e.into_inner());
+                inner = guard;
+            }
+        }
+    }
 }
 
 impl Telemetry {
@@ -194,86 +292,56 @@ impl Telemetry {
             .no_proxy()
             .build()
             .expect("a reqwest client builds");
-        Arc::new(Self {
+        let shared = Arc::new(Shared {
             inner: Mutex::new(Inner {
                 queue,
                 endpoint: None,
+                dirty: false,
+                shutdown: false,
             }),
+            wake: Condvar::new(),
             path,
-            log,
+            log: log.clone(),
             client,
-        })
+        });
+        let worker = shared.clone();
+        if let Err(e) = std::thread::Builder::new()
+            .name("telemetry".into())
+            .spawn(move || worker.flush_loop())
+        {
+            log.line(&format!("starting the telemetry worker failed: {e}"));
+        }
+        Arc::new(Self { shared })
     }
 
     pub fn report(&self, event: TelemetryEvent) {
-        let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.shared.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.queue.len() >= MAX_PENDING {
             inner.queue.pop_front();
         }
         inner.queue.push_back(event);
-        self.flush_locked(&mut inner);
+        inner.dirty = true;
+        self.shared.wake.notify_one();
     }
 
-    /// Point the queue at the running runtime and drain what it can take.
+    /// Point the queue at the running runtime. Returns at once; the worker
+    /// drains the queue off the supervisor thread.
     pub fn set_endpoint(&self, port: u16, token: &str) {
-        let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.shared.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.endpoint = Some((port, token.to_string()));
-        self.flush_locked(&mut inner);
+        self.shared.wake.notify_one();
     }
 
     /// The runtime is gone; keep events queued for the next ready runtime.
     pub fn clear_endpoint(&self) {
-        let mut inner = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.shared.inner.lock().unwrap_or_else(|e| e.into_inner());
         inner.endpoint = None;
+        self.shared.wake.notify_one();
     }
 
     #[cfg(test)]
     fn pending(&self) -> usize {
-        self.inner.lock().unwrap().queue.len()
-    }
-
-    fn send(&self, port: u16, token: &str, event: &TelemetryEvent) -> Delivery {
-        let Ok(body) = serde_json::to_vec(event) else {
-            return Delivery::Drop;
-        };
-        let response = self
-            .client
-            .post(format!("http://127.0.0.1:{port}/api/v1/desktop/events"))
-            .header(reqwest::header::COOKIE, format!("{DESKTOP_COOKIE}={token}"))
-            .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(body)
-            .send();
-        match response {
-            Ok(r) => classify_status(r.status().as_u16()),
-            Err(_) => Delivery::Retry,
-        }
-    }
-
-    fn flush_locked(&self, inner: &mut Inner) {
-        if let Some((port, token)) = inner.endpoint.clone() {
-            while let Some(event) = inner.queue.front() {
-                match self.send(port, &token, event) {
-                    Delivery::Sent | Delivery::Drop => {
-                        inner.queue.pop_front();
-                    }
-                    Delivery::Retry => break,
-                }
-            }
-        }
-        self.persist_locked(inner);
-    }
-
-    fn persist_locked(&self, inner: &Inner) {
-        let events: Vec<&TelemetryEvent> = inner.queue.iter().collect();
-        let body = serde_json::to_vec(&events).unwrap_or_else(|_| b"[]".to_vec());
-        let mut tmp = self.path.as_os_str().to_owned();
-        tmp.push(".tmp");
-        let tmp = PathBuf::from(tmp);
-        let written = fs::write(&tmp, body).and_then(|_| fs::rename(&tmp, &self.path));
-        if let Err(e) = written {
-            self.log
-                .line(&format!("saving pending telemetry failed: {e}"));
-        }
+        self.shared.inner.lock().unwrap().queue.len()
     }
 }
 
@@ -283,9 +351,25 @@ mod tests {
     use std::io::{Read, Write};
     use std::net::TcpListener;
     use std::sync::mpsc;
+    use std::time::Instant;
 
     fn log_for(dir: &tempfile::TempDir) -> Arc<ShellLog> {
         Arc::new(ShellLog::open(&dir.path().join("shell.log")))
+    }
+
+    fn wait_for(what: &str, pred: impl Fn() -> bool) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while !pred() {
+            assert!(Instant::now() < deadline, "timed out waiting for {what}");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
+    fn saved_events(path: &PathBuf) -> Vec<TelemetryEvent> {
+        fs::read_to_string(path)
+            .ok()
+            .and_then(|s| serde_json::from_str(&s).ok())
+            .unwrap_or_default()
     }
 
     #[test]
@@ -367,6 +451,7 @@ mod tests {
             Some("2.5.0"),
         ));
         assert_eq!(t.pending(), 2);
+        wait_for("the queue file", || saved_events(&path).len() == 2);
 
         let reloaded = Telemetry::load(path.clone(), log_for(&dir));
         assert_eq!(reloaded.pending(), 2);
@@ -428,7 +513,7 @@ mod tests {
         });
 
         t.set_endpoint(port, "test-token");
-        assert_eq!(t.pending(), 0);
+        wait_for("the worker to drain the queue", || t.pending() == 0);
         let request = rx.recv_timeout(Duration::from_secs(5)).unwrap();
         assert!(
             request.starts_with("POST /api/v1/desktop/events "),
@@ -442,7 +527,42 @@ mod tests {
         );
         assert!(request.contains("\"desktop_setup_started\""), "{request}");
         assert!(request.contains("\"trigger\":\"setup\""), "{request}");
-        assert_eq!(fs::read_to_string(path).unwrap(), "[]");
+        wait_for("the emptied queue file", || {
+            fs::read_to_string(&path).is_ok_and(|s| s == "[]")
+        });
+    }
+
+    #[test]
+    fn reporting_and_setting_endpoint_never_block_the_caller() {
+        let dir = tempfile::tempdir().unwrap();
+        let t = Telemetry::load(dir.path().join("pending-telemetry.json"), log_for(&dir));
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let (accepted_tx, accepted_rx) = mpsc::channel();
+        let holder = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let _ = accepted_tx.send(());
+            // Hold the request open past the 500 ms sleep in the test so a
+            // synchronous flush in the caller would be obvious.
+            std::thread::sleep(Duration::from_millis(300));
+            let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}");
+        });
+
+        let started = Instant::now();
+        t.report(TelemetryEvent::setup_started("launch", None));
+        t.set_endpoint(port, "token");
+        t.report(TelemetryEvent::update_action("declined", Some("2.5.0")));
+        let elapsed = started.elapsed();
+        assert!(
+            elapsed < Duration::from_millis(200),
+            "caller blocked for {elapsed:?}"
+        );
+        assert!(
+            accepted_rx.recv_timeout(Duration::from_secs(5)).is_ok(),
+            "the worker should have connected on its own thread"
+        );
+        drop(t);
+        holder.join().unwrap();
     }
 
     #[test]
@@ -454,15 +574,12 @@ mod tests {
         assert!(matches!(classify_status(503), Delivery::Retry));
 
         let dir = tempfile::tempdir().unwrap();
-        let t = Telemetry::load(dir.path().join("pending-telemetry.json"), log_for(&dir));
+        let path = dir.path().join("pending-telemetry.json");
+        let t = Telemetry::load(path.clone(), log_for(&dir));
         t.report(TelemetryEvent::setup_started("launch", None));
         // Nothing listening on this port: the event stays queued and persisted.
         t.set_endpoint(1, "token");
         assert_eq!(t.pending(), 1);
-        let saved: Vec<TelemetryEvent> =
-            fs::read_to_string(dir.path().join("pending-telemetry.json"))
-                .map(|s| serde_json::from_str(&s).unwrap())
-                .unwrap();
-        assert_eq!(saved.len(), 1);
+        wait_for("the persisted queue", || saved_events(&path).len() == 1);
     }
 }

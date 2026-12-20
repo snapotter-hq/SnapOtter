@@ -53,12 +53,12 @@ The desktop app (`deploy_mode` `desktop`) reports its setup, boot, prerequisite,
 | --- | --- | --- |
 | `desktop_setup_started` | A setup or boot attempt starts | `trigger` (`setup`, `upgrade`, `launch`, `retry`, `wake`), `wsl_status` (`ready`, `unsupported_arm`, `missing_virt`, `missing_wsl`; Windows only), `host_os`, `install_format`, `runtime_backend` |
 | `desktop_setup_completed` | A setup or boot attempt reaches Ready | `trigger`, `duration_ms`, `host_os`, `install_format`, `runtime_backend` |
-| `desktop_setup_failed` | A setup or boot attempt fails, including a runtime crash or a disk-low stop | `failed_stage` (`prereq`, `download`, `verify_sig`, `extract`, `vm_boot`, `health_timeout`, `disk_low`), `error_code` (fixed snake_case code), `trigger`, `duration_ms`, `host_os`, `install_format`, `runtime_backend` |
+| `desktop_setup_failed` | A setup or boot attempt fails, including a runtime crash or a disk-low stop | `failed_stage` (`prereq`, `download`, `verify_sig`, `extract`, `vm_boot`, `health_timeout`, `disk_low`), `error_code` (fixed snake_case code), `trigger` and `duration_ms` when a matching `desktop_setup_started` was active, `host_os`, `install_format`, `runtime_backend` |
 | `desktop_prereq_action` | A prerequisite card action ends | `prereq` (`apparmor_policy`, `wsl_install`, `wsl_memory`, `wsl_update`, `wsl_reboot`, `blocked`), `outcome` (`completed`, `reboot_required`, `declined`, `failed`), `error_code` on failure, `host_os`, `install_format`, `runtime_backend` |
 | `desktop_update_checked` | An update check finishes or a build cannot check | `trigger` (`auto`, `manual`), `result` (`up_to_date`, `available`, `failed`, `unavailable`), `target_version` when a signed newer version is offered, `host_os`, `install_format`, `runtime_backend` |
 | `desktop_update_action` | An update download or install attempt ends, or the user declines an offer | `action` (`declined`, `download_started`, `download_completed`, `download_failed`, `install_started`, `install_completed`, `install_failed`), `target_version`, `host_os`, `install_format`, `runtime_backend` |
 
-The updater's network call itself (`GET https://dl.snapotter.com/latest.json`) stays outside the analytics gate and carries no identifier (see below); only its outcome is reported as one of the events above, and only while analytics is on.
+The updater's network call itself (`GET https://dl.snapotter.com/latest.json`) stays outside the analytics gate and carries no identifier (see below); only its outcome is reported as one of the events above, and only while analytics is on. A `desktop_setup_started` attempt stays open across a prerequisite or port-busy card and resumes without a duplicate, so one flow emits one started and one terminal event. Failures outside an active attempt (early shell startup errors, a runtime crash after Ready, or a disk-low stop after Ready) emit `desktop_setup_failed` on its own without `trigger` or `duration_ms`.
 
 ### Feedback events
 
@@ -66,8 +66,8 @@ Both ride `POST /api/v1/feedback` and go through `cleanFeedbackProperties()`, a 
 
 | Event | Fires when | Key properties |
 | --- | --- | --- |
-| `feedback_submitted` | A user submits genuine feedback (nav button, tool result, failed job, search miss, admin installer card) | `feedback_version`, `source`, `sentiment`, `feedback_type`, `message`, `survey_id`, `prompt_variant`, `tool_id`, `search_query`, `job_status`, `install_method`, `usage_type`, `important_areas`, `friction_area`, `error_category`, `contact_ok`, and, only with consent, `contact_email`, `contact_name`, `company` |
-| `onboarding_survey_submitted` | A user completes the onboarding usage survey (`source: onboarding`) | `usage_type`, `prior_tool`, `selfhost_motivation`, `discovery_source`, `survey_id`, `prompt_variant` |
+| `feedback_submitted` | A user submits genuine feedback (nav button, tool result, failed job, search miss, admin installer card) | `feedback_version`, `source`, `contact_ok`, `survey_id`, `prompt_variant`, `sentiment`, `feedback_type`, `message`, `contact_email`, `contact_name`, `company`, `tool_id`, `search_query`, `job_status`, `install_method`, `usage_type`, `important_areas`, `friction_area`, `prior_tool`, `selfhost_motivation`, `discovery_source`, `error_category` (contact details only with consent; `search_query` is the user-typed missing-tool query, the only free-text query ever sent) |
+| `onboarding_survey_submitted` | A user completes the onboarding usage survey (`source: onboarding`) | `feedback_version`, `source`, `contact_ok`, `survey_id`, `prompt_variant`, `sentiment`, `feedback_type`, `message`, `contact_email`, `contact_name`, `company`, `tool_id`, `search_query`, `job_status`, `install_method`, `usage_type`, `important_areas`, `friction_area`, `prior_tool`, `selfhost_motivation`, `discovery_source`, `error_category` (the survey normally fills the onboarding fields: `usage_type`, `prior_tool`, `selfhost_motivation`, `discovery_source`) |
 
 The onboarding survey is a profiling questionnaire, not feedback, so it gets its own event. Splitting the two keeps onboarding responses from swamping feedback metrics.
 

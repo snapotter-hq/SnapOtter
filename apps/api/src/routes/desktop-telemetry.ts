@@ -2,8 +2,10 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { trackEvent } from "../lib/analytics.js";
-import { desktopHostProperties } from "../lib/desktop-host-info.js";
+import { DESKTOP_HOST_FACT_KEYS, desktopHostProperties } from "../lib/desktop-host-info.js";
 import { isDesktopMode } from "../lib/desktop-mode.js";
+
+const DESKTOP_HOST_FACT_KEY_SET = new Set<string>(DESKTOP_HOST_FACT_KEYS);
 
 // The desktop events the shell can report over this local route. Closed set so
 // a buggy or compromised page cannot invent server events; the property
@@ -42,9 +44,16 @@ export async function desktopTelemetryRoutes(app: FastifyInstance): Promise<void
       if (!parsed.success) {
         return reply.status(400).send({ error: "Invalid desktop event", code: "VALIDATION_ERROR" });
       }
+      // Host facts come only from the validated launch environment. Strip any
+      // same-named keys from the request body so a build without a fact (a dev
+      // build has no install_format) cannot have one supplied by the caller.
+      const bodyProperties: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(parsed.data.properties)) {
+        if (!DESKTOP_HOST_FACT_KEY_SET.has(key)) bodyProperties[key] = value;
+      }
       void trackEvent(
         parsed.data.event,
-        { ...parsed.data.properties, ...desktopHostProperties() },
+        { ...bodyProperties, ...desktopHostProperties() },
         undefined,
         { ignoreSampleRate: true },
       );

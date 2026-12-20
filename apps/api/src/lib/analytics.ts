@@ -52,6 +52,38 @@ export interface FeedbackEventProperties {
   error_category?: FeedbackErrorCategory;
 }
 
+// The feedback properties cleanFeedbackProperties copies as strings. Exported
+// so the telemetry dictionary drift test checks each event row against the real
+// property set instead of a hand-maintained list.
+export const FEEDBACK_STRING_PROPERTIES = [
+  "survey_id",
+  "prompt_variant",
+  "sentiment",
+  "feedback_type",
+  "message",
+  "contact_email",
+  "contact_name",
+  "company",
+  "tool_id",
+  "search_query",
+  "job_status",
+  "install_method",
+  "usage_type",
+  "friction_area",
+  "prior_tool",
+  "selfhost_motivation",
+  "discovery_source",
+  "error_category",
+] as const satisfies readonly (keyof FeedbackEventProperties)[];
+
+export const FEEDBACK_BASE_PROPERTIES = [
+  "feedback_version",
+  "app_version",
+  "source",
+  "contact_ok",
+  "important_areas",
+] as const;
+
 export async function initAnalytics(): Promise<void> {
   if (!bakedEnabled()) return;
 
@@ -199,26 +231,7 @@ function cleanFeedbackProperties(properties: FeedbackEventProperties): Record<st
     if (typeof value === "string" && value.length > 0) out[to] = value;
   };
 
-  copyString("survey_id");
-  copyString("prompt_variant");
-  copyString("sentiment");
-  copyString("feedback_type");
-  copyString("message");
-  copyString("contact_email");
-  copyString("contact_name");
-  copyString("company");
-  copyString("tool_id");
-  // Intentional: this is the user-typed query from a missing-tool feature request,
-  // not the tool-telemetry "search query" that analytics-allowlist.ts never forwards.
-  copyString("search_query");
-  copyString("job_status");
-  copyString("install_method");
-  copyString("usage_type");
-  copyString("friction_area");
-  copyString("prior_tool");
-  copyString("selfhost_motivation");
-  copyString("discovery_source");
-  copyString("error_category");
+  for (const key of FEEDBACK_STRING_PROPERTIES) copyString(key);
 
   if (properties.important_areas?.length) {
     out.important_areas = properties.important_areas;

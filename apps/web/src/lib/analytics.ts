@@ -401,9 +401,12 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
             if (props) {
               // Stamped here, not only as a super property: register() runs
               // after an await, and a $pageview captured before it carried no
-              // version (#4215), instance_id, or deploy_mode.
+              // version (#4215), instance_id, or deploy_mode. Clear any
+              // caller-supplied deploy_mode first so an unknown config cannot
+              // inherit a spoofed value.
               props.app_version = APP_VERSION;
               if (config.instanceId) props.instance_id = config.instanceId;
+              delete props.deploy_mode;
               if (config.deployMode) props.deploy_mode = config.deployMode;
               // posthog-js also places $set / $set_once on the event itself,
               // so scrub the whole event, not only its properties bag.
