@@ -66,7 +66,24 @@ describe("Remove SnapOtter Data in the desktop page", () => {
     expect(await screen.findByTestId("setup-start")).toBeTruthy();
   });
 
-  it("shows the reset failure card when the runtime could not be stopped", async () => {
+  it("shows the reset failure card when a reset cannot stop the runtime", async () => {
+    render(<App />);
+    await screen.findByTestId("app-back");
+    act(() =>
+      mocks.emit?.({
+        phase: "failed",
+        stage: "vm_boot",
+        code: "reset_stop_failed",
+        log_tail: [],
+        relaunch: false,
+      }),
+    );
+    expect(await screen.findByText(en.desktop.reset.failedTitle)).toBeTruthy();
+    expect(screen.getByText(en.desktop.reset.failedBody)).toBeTruthy();
+    expect(screen.getByTestId("retry")).toBeTruthy();
+  });
+
+  it("uses generic stop copy when a non-reset operation cannot stop the runtime", async () => {
     render(<App />);
     await screen.findByTestId("app-back");
     act(() =>
@@ -78,8 +95,9 @@ describe("Remove SnapOtter Data in the desktop page", () => {
         relaunch: false,
       }),
     );
-    expect(await screen.findByText(en.desktop.reset.failedTitle)).toBeTruthy();
-    expect(screen.getByText(en.desktop.reset.failedBody)).toBeTruthy();
+    expect(await screen.findByText(en.desktop.failure.stopTitle)).toBeTruthy();
+    expect(screen.getByText(en.desktop.failure.stopBody)).toBeTruthy();
+    expect(screen.queryByText(en.desktop.reset.failedTitle)).toBeNull();
     expect(screen.getByTestId("retry")).toBeTruthy();
   });
 });

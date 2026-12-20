@@ -224,7 +224,7 @@ export function Problem({
           </Card>
         );
       }
-      if (state.code === "runtime_stop_failed") {
+      if (state.code === "reset_stop_failed") {
         return (
           <Card title={t.reset.failedTitle} error>
             <p>{t.reset.failedBody}</p>

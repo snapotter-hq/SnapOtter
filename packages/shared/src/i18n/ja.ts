@@ -7851,6 +7851,9 @@ export const ja: TranslationKeys = {
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",
       crashedTitle: "SnapOtter が予期せず停止しました",
+      stopTitle: "SnapOtter を停止できませんでした",
+      stopBody:
+        "ランタイムがまだ実行中なので、何も変更または削除されていません。もう一度試すか、SnapOtter を終了して開き直してください。",
       shellTooOldTitle: "続けるには SnapOtter を更新してください",
       shellTooOldBody:
         "この SnapOtter はランタイムに対してバージョンが古すぎます。最新の SnapOtter をインストールしてから、もう一度開いてください。ファイルと設定はそのまま残ります。",

@@ -78,10 +78,17 @@ export type FailureTitleKey =
   | "healthTitle"
   | "prereqTitle"
   | "crashedTitle"
+  | "stopTitle"
   | "shellTooOldTitle"
   | "relaunchTitle"
-  | "portalTitle";
-export type FailureBodyKey = "body" | "shellTooOldBody" | "relaunchBody" | "portalBody";
+  | "portalTitle"
+  | "stopTitle";
+export type FailureBodyKey =
+  | "body"
+  | "stopBody"
+  | "shellTooOldBody"
+  | "relaunchBody"
+  | "portalBody";
 
 const STAGE_TITLES: Record<string, FailureTitleKey> = {
   download: "downloadTitle",
@@ -108,6 +115,7 @@ export function failureCopy(
   if (relaunch) return { title: "relaunchTitle", body: "relaunchBody" };
   if (code === "shell_too_old") return { title: "shellTooOldTitle", body: "shellTooOldBody" };
   if (code === "network_portal") return { title: "portalTitle", body: "portalBody" };
+  if (code === "runtime_stop_failed") return { title: "stopTitle", body: "stopBody" };
   if (code === "runtime_crashed") return { title: "crashedTitle", body: "body" };
   return { title: STAGE_TITLES[stage] ?? "title", body: "body" };
 }
