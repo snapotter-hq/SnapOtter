@@ -1,8 +1,8 @@
 //! Fleet-test CLI for the macOS VM, the role A2's host/vm.sh played: install a
 //! runtime, boot it with the test control channel, send it commands, stop it.
-//! Same code paths as the app, no UI. Built only with `--features fleet-test`;
-//! on other OSes it exits with an error, so a Linux or Windows
-//! `cargo build --features fleet-test` still succeeds.
+//! Same code paths as the app, no UI. Built only with
+//! `--features vmctl-cli --bin vmctl` (which enables `fleet-test`); on other
+//! OSes it exits with an error, so a Linux or Windows build still succeeds.
 //!
 //!   vmctl paths
 //!   vmctl install <artifact dir holding runtime-manifest.json>
