@@ -22,7 +22,15 @@ describe("Windows NSIS packaging", () => {
     expect(pre).toContain("$DeleteAppDataCheckboxState = 1");
     expect(pre).toContain("$UpdateMode <> 1");
     expect(pre).toContain("--unregister SnapOtter");
-    for (const name of ["wsl", "downloads", "logs", "shell.json", "wsl-setup.json"]) {
+    for (const name of [
+      "wsl",
+      "downloads",
+      "logs",
+      "shell.json",
+      "wsl-setup.json",
+      "pending-telemetry.json",
+      "pending-update",
+    ]) {
       expect(pre).toContain(name);
     }
     expect(pre).not.toContain("NSIS_HOOK_POSTUNINSTALL");

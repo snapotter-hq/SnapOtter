@@ -278,6 +278,8 @@ SnapOtterPostDone:
     Delete "$LOCALAPPDATA\SnapOtter\shell.lock"
     Delete "$LOCALAPPDATA\SnapOtter\wsl-setup.json"
     Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup"
+    Delete "$LOCALAPPDATA\SnapOtter\pending-telemetry.json"
+    Delete "$LOCALAPPDATA\SnapOtter\pending-update"
     Delete "$LOCALAPPDATA\SnapOtter\fleet-test-restart-requested"
     RMDir /r "$LOCALAPPDATA\com.snapotter.desktop"
   ${EndIf}
