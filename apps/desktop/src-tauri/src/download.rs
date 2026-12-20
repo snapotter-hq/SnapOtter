@@ -1277,7 +1277,7 @@ mod tests {
         for error in [
             io::Error::from(io::ErrorKind::StorageFull),
             io::Error::from(io::ErrorKind::QuotaExceeded),
-            io::Error::from_raw_os_error(libc::ENOSPC),
+            io::Error::from_raw_os_error(28),
         ] {
             assert_eq!(io_err(error).code, "disk_full");
         }

@@ -39,7 +39,8 @@ pub(crate) fn is_disk_full(e: &io::Error) -> bool {
     ) {
         return true;
     }
-    if e.raw_os_error() == Some(libc::ENOSPC) {
+    // ENOSPC is 28 on Linux, macOS and Windows; raw 28 avoids libc on Windows.
+    if e.raw_os_error() == Some(28) {
         return true;
     }
     #[cfg(unix)]
@@ -769,10 +770,7 @@ mod tests {
             from_io(io::Error::from(io::ErrorKind::QuotaExceeded)).code,
             "disk_full"
         );
-        assert_eq!(
-            from_io(io::Error::from_raw_os_error(libc::ENOSPC)).code,
-            "disk_full"
-        );
+        assert_eq!(from_io(io::Error::from_raw_os_error(28)).code, "disk_full");
         #[cfg(unix)]
         assert_eq!(
             from_io(io::Error::from_raw_os_error(libc::EDQUOT)).code,
