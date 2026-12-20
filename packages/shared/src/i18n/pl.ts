@@ -7802,7 +7802,7 @@ export const pl: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Ostatnia aktualizacja: 24 czerwca 2026",
+    lastUpdated: "Ostatnia aktualizacja: 20 grudnia 2026",
     overview: {
       heading: "Przegląd",
       body: "SnapOtter to samodzielnie hostowana aplikacja open source do przetwarzania plików. Twoją instancją zarządza i w pełni ją kontroluje ten, kto ją wdrożył. Ta polityka opisuje, jak samo oprogramowanie obchodzi się z Twoimi danymi.",
@@ -7813,7 +7813,7 @@ export const pl: TranslationKeys = {
     },
     analytics: {
       heading: "Analityka",
-      body: "SnapOtter zawiera podstawową analitykę (użycie narzędzi, raporty o błędach), która pomaga ulepszać oprogramowanie. Twoje pliki, ich nazwy i dane osobowe nigdy do niej nie trafiają. Analityka jest domyślnie włączona i można ją wyłączyć w trakcie działania. Administrator wyłącza anonimowe analizy produktu w Ustawienia > System > {privacy}, bez ponownego uruchamiania czy przebudowy. Aby wyłączyć ją na stałe już przy kompilacji, zbuduj aplikację z {code}, co całkowicie usunie ją z pakietu. Bez niej wszystko działa normalnie.",
+      body: 'SnapOtter zawiera podstawową analitykę (użycie narzędzi, raporty o błędach), aby pomóc w ulepszaniu oprogramowania. Twoje pliki, nazwy plików i dane osobowe nigdy nie są jej częścią. Analityka jest domyślnie włączona i można ją wyłączyć w czasie działania. W aplikacji desktopowej pierwsza konfiguracja pokazuje wcześniej zaznaczone pole "Udostępniaj anonimowe raporty o użyciu i awariach"; odznacz je przed rozpoczęciem konfiguracji, aby zacząć z wyłączoną analityką. Administrator może wyłączyć anonimową analitykę produktu w Ustawieniach > System > {privacy}, bez ponownego uruchamiania i przebudowy. Aby wyłączyć ją na stałe podczas kompilacji, zbuduj z {code}, co całkowicie usuwa ją z pakietu. Wszystko działa normalnie bez niej.',
       feedbackBody:
         "SnapOtter zawiera też opcjonalne prośby o opinię. Opinia jest wysyłana wyłącznie wtedy, gdy ją prześlesz, i tylko przy włączonej analityce. Zdarzenia opinii trafiają do PostHog jako {code}. Imię, adres e-mail i firma są wysyłane tylko wtedy, gdy zaznaczysz zgodę na kontakt. SnapOtter nie dołącza do opinii plików, ich nazw, ścieżek przesyłania, wyników OCR ani transkrypcji, treści prywatnych dokumentów ani surowych logów błędów.",
     },
@@ -7823,7 +7823,7 @@ export const pl: TranslationKeys = {
     },
     thirdParty: {
       heading: "Usługi zewnętrzne",
-      body: "Całe przetwarzanie odbywa się lokalnie; Twoje pliki nigdzie nie są wysyłane. Anonimowe analizy użycia opierają się na PostHog i Sentry, jak opisano powyżej. Funkcje oparte na AI działają lokalnie na dołączonych modelach. Żadne inne usługi zewnętrzne nie są odpytywane.",
+      body: "Całe przetwarzanie odbywa się lokalnie; Twoje pliki nigdzie nie są wysyłane. Anonimowe analizy użycia i raporty o awariach trafiają do PostHog i Sentry, jak opisano powyżej. Funkcje AI działają lokalnie po zainstalowaniu ich modeli; opcjonalne modele i pakiety funkcji AI są pobierane z Hugging Face (huggingface.co lub mirrora skonfigurowanego przez HF_ENDPOINT) podczas instalacji. Aplikacja desktopowa sprawdza dl.snapotter.com pod kątem aktualizacji i pobiera z niego środowisko wykonawcze oraz każdą zatwierdzoną aktualizację. Publiczne strony SnapOtter prowadzą własną analitykę na podstawie osobnej polityki prywatności. Poza usługami, które skonfigurujesz samodzielnie, są to jedyne usługi zewnętrzne, z którymi łączy się SnapOtter.",
     },
     openSource: {
       heading: "Open source",
@@ -7831,7 +7831,7 @@ export const pl: TranslationKeys = {
     },
     yourControl: {
       heading: "Twoja kontrola",
-      body: "Ponieważ SnapOtter jest hostowany samodzielnie, operator instancji ma pełną kontrolę nad wszystkimi danymi. Możesz w dowolnej chwili usunąć swoje dane, kasując pliki z serwera lub usuwając bazę danych. Żadne dane nie istnieją poza Twoją infrastrukturą.",
+      body: "Ponieważ SnapOtter jest hostowany samodzielnie, operator instancji ma pełną kontrolę nad plikami i danymi przechowywanymi w instancji. Możesz w dowolnej chwili usunąć swoje dane, kasując pliki z serwera lub usuwając bazę danych. Anonimowe analizy i raporty o awariach wysyłane do PostHog i Sentry oraz żądania pobrania kierowane do dl.snapotter.com i Hugging Face istnieją poza Twoją infrastrukturą, jak opisano powyżej.",
     },
   },
   desktop: {

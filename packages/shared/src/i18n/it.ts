@@ -7768,7 +7768,7 @@ export const it: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Ultimo aggiornamento: 24 giugno 2026",
+    lastUpdated: "Ultimo aggiornamento: 20 dicembre 2026",
     overview: {
       heading: "Panoramica",
       body: "SnapOtter è un'applicazione open source e self-hosted per l'elaborazione dei file. La tua istanza è gestita e controllata interamente da chi l'ha installata. Questa informativa descrive come il software tratta i tuoi dati.",
@@ -7779,7 +7779,7 @@ export const it: TranslationKeys = {
     },
     analytics: {
       heading: "Analisi",
-      body: "SnapOtter include analisi di base (utilizzo degli strumenti, segnalazioni di errore) per aiutare a migliorare il software. I tuoi file, i nomi dei file e i dati personali non ne fanno mai parte. Le analisi sono attive per impostazione predefinita e possono essere disattivate in qualsiasi momento. Un amministratore può disattivare le analisi di prodotto anonime da Impostazioni > Sistema > {privacy}, senza riavvii né ricompilazioni. Per disattivarle in modo definitivo già in fase di compilazione, compila con {code}: le rimuove del tutto dal bundle. Senza di esse tutto funziona normalmente.",
+      body: 'SnapOtter include analisi di base (utilizzo degli strumenti, segnalazioni di errore) per aiutare a migliorare il software. I tuoi file, i loro nomi e i dati personali non ne fanno mai parte. Le analisi sono attive per impostazione predefinita e possono essere disattivate in fase di esecuzione. Nell\'app desktop, la prima configurazione mostra una casella già selezionata "Condividi report anonimi di utilizzo e arresti anomali"; deselezionala prima di avviare la configurazione per iniziare con le analisi disattivate. Un amministratore può disattivare le analisi di prodotto anonime in Impostazioni > Sistema > {privacy}, senza riavvio né nuova compilazione. Per una disattivazione definitiva in fase di compilazione, compila con {code}, che le rimuove del tutto dal bundle. Tutto funziona normalmente senza.',
       feedbackBody:
         "SnapOtter include anche richieste di feedback facoltative. Il feedback viene inviato solo quando lo invii tu, e solo se le analisi sono attive. Gli eventi di feedback arrivano a PostHog come {code}. Nome, email e azienda del contatto vengono inviati solo se selezioni la casella di consenso al contatto. SnapOtter non allega al feedback file, nomi di file, percorsi di caricamento, output di OCR o trascrizione, testo di documenti privati o log di errore grezzi.",
     },
@@ -7789,7 +7789,7 @@ export const it: TranslationKeys = {
     },
     thirdParty: {
       heading: "Servizi di terze parti",
-      body: "Tutta l'elaborazione avviene localmente; i tuoi file non vengono mai inviati da nessuna parte. Le analisi d'uso anonime si appoggiano a PostHog e Sentry, come descritto sopra. Le funzionalità basate sull'IA vengono eseguite localmente con i modelli inclusi. Nessun altro servizio esterno viene contattato.",
+      body: "Tutta l'elaborazione avviene localmente; i tuoi file non vengono mai inviati da nessuna parte. Le analisi d'uso anonime e le segnalazioni di arresto anomalo vanno a PostHog e Sentry, come descritto sopra. Le funzionalità basate sull'IA vengono eseguite localmente dopo aver installato i modelli; i modelli e i bundle di funzionalità IA opzionali vengono scaricati da Hugging Face (huggingface.co, o un mirror configurato con HF_ENDPOINT) quando li installi. L'app desktop controlla dl.snapotter.com per gli aggiornamenti e scarica da lì il runtime e ogni aggiornamento approvato. I siti pubblici SnapOtter usano le proprie analisi secondo un'informativa separata. A parte i servizi configurati da te, questi sono gli unici servizi esterni contattati da SnapOtter.",
     },
     openSource: {
       heading: "Open source",
@@ -7797,7 +7797,7 @@ export const it: TranslationKeys = {
     },
     yourControl: {
       heading: "Il tuo controllo",
-      body: "Poiché SnapOtter è self-hosted, chi gestisce l'istanza ha il controllo completo su tutti i dati. Puoi eliminare i tuoi dati quando vuoi rimuovendo i file dal server o cancellando il database. Nessun dato esiste al di fuori della tua infrastruttura.",
+      body: "Poiché SnapOtter è self-hosted, chi gestisce l'istanza ha il controllo completo sui file e sui dati archiviati nell'istanza. Puoi eliminare i tuoi dati quando vuoi rimuovendo i file dal server o cancellando il database. Le analisi anonime e le segnalazioni di arresto anomalo inviate a PostHog e Sentry, e le richieste di download a dl.snapotter.com e Hugging Face, esistono al di fuori della tua infrastruttura come descritto sopra.",
     },
   },
   desktop: {

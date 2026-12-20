@@ -7828,7 +7828,7 @@ export const de: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Zuletzt aktualisiert: 24. Juni 2026",
+    lastUpdated: "Zuletzt aktualisiert: 20. Dezember 2026",
     overview: {
       heading: "Überblick",
       body: "SnapOtter ist eine selbst gehostete Open-Source-Anwendung zur Dateiverarbeitung. Ihre Instanz wird vollständig von der Person betrieben und kontrolliert, die sie bereitgestellt hat. Diese Erklärung beschreibt, wie die Software selbst mit Ihren Daten umgeht.",
@@ -7839,7 +7839,7 @@ export const de: TranslationKeys = {
     },
     analytics: {
       heading: "Analyse",
-      body: "SnapOtter enthält eine einfache Analyse (Werkzeugnutzung, Fehlerberichte), um die Software zu verbessern. Ihre Dateien, Dateinamen und persönlichen Daten sind davon nie betroffen. Die Analyse ist standardmäßig aktiviert und lässt sich zur Laufzeit abschalten. Ein Administrator kann anonyme Produktanalysen unter Einstellungen > System > {privacy} deaktivieren, ohne Neustart und ohne neuen Build. Wer sie schon beim Bauen hart abschalten will, baut mit {code}; damit fällt sie komplett aus dem Bundle. Alles andere funktioniert auch ohne sie ganz normal.",
+      body: "SnapOtter enthält eine einfache Analyse (Werkzeugnutzung, Fehlerberichte), um die Software zu verbessern. Ihre Dateien, Dateinamen und persönlichen Daten sind davon nie betroffen. Die Analyse ist standardmäßig aktiviert und lässt sich zur Laufzeit abschalten. In der Desktop-App zeigt die Ersteinrichtung ein vorangekreuztes Kästchen „Anonyme Nutzungs- und Absturzberichte teilen“; entfernen Sie das Kreuz vor dem Start der Einrichtung, um mit deaktivierter Analyse zu beginnen. Ein Administrator kann anonyme Produktanalysen unter Einstellungen > System > {privacy} deaktivieren, ohne Neustart und ohne neuen Build. Wer sie schon beim Bauen hart abschalten will, baut mit {code}; damit fällt sie komplett aus dem Bundle. Alles andere funktioniert auch ohne sie ganz normal.",
       feedbackBody:
         "SnapOtter blendet außerdem optionale Feedback-Hinweise ein. Feedback wird nur gesendet, wenn Sie es absenden, und nur solange die Analyse aktiviert ist. Feedback-Ereignisse gehen als {code} an PostHog. Name, E-Mail und Firma werden nur übertragen, wenn Sie das Kontakt-Häkchen setzen. SnapOtter hängt keine Dateien, Dateinamen, Upload-Pfade, OCR- und Transkriptionsergebnisse, privaten Dokumenttexte oder rohen Fehlerprotokolle an Feedback an.",
     },
@@ -7849,7 +7849,7 @@ export const de: TranslationKeys = {
     },
     thirdParty: {
       heading: "Dienste von Drittanbietern",
-      body: "Die gesamte Verarbeitung läuft lokal; Ihre Dateien werden nirgendwohin gesendet. Anonyme Nutzungsanalysen laufen über PostHog und Sentry, wie oben beschrieben. AI-Funktionen arbeiten lokal mit mitgelieferten Modellen. Weitere externe Dienste werden nicht kontaktiert.",
+      body: "Die gesamte Verarbeitung läuft lokal; Ihre Dateien werden nirgendwohin gesendet. Anonyme Nutzungsanalysen und Absturzberichte gehen an PostHog und Sentry, wie oben beschrieben. AI-Funktionen arbeiten lokal, sobald ihre Modelle installiert sind; optionale AI-Modelle und Funktionsbündel werden bei der Installation von Hugging Face (huggingface.co oder einem Spiegel, den Sie mit HF_ENDPOINT konfigurieren) heruntergeladen. Die Desktop-App prüft dl.snapotter.com auf Updates und lädt ihre Laufzeit sowie jedes von Ihnen bestätigte Update von dort herunter. Die öffentlichen SnapOtter-Websites betreiben ihre eigene Analyse unter einer separaten Datenschutzerklärung. Abgesehen von Diensten, die Sie selbst konfigurieren, sind dies die einzigen externen Dienste, die SnapOtter kontaktiert.",
     },
     openSource: {
       heading: "Open Source",
@@ -7857,7 +7857,7 @@ export const de: TranslationKeys = {
     },
     yourControl: {
       heading: "Ihre Kontrolle",
-      body: "Da SnapOtter selbst gehostet wird, hat der Instanzbetreiber die volle Kontrolle über alle Daten. Sie können Ihre Daten jederzeit löschen, indem Sie Dateien vom Server entfernen oder die Datenbank löschen. Außerhalb Ihrer eigenen Infrastruktur existieren keine Daten.",
+      body: "Da SnapOtter selbst gehostet wird, hat der Instanzbetreiber die volle Kontrolle über die auf der Instanz gespeicherten Dateien und Daten. Sie können Ihre Daten jederzeit löschen, indem Sie Dateien vom Server entfernen oder die Datenbank löschen. Anonyme Analysen und Absturzberichte an PostHog und Sentry sowie Download-Anfragen an dl.snapotter.com und Hugging Face befinden sich außerhalb Ihrer Infrastruktur, wie oben beschrieben.",
     },
   },
   desktop: {
