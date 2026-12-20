@@ -77,6 +77,9 @@ test.describe("Meta Tags", () => {
 test.describe("Keyboard Navigation", () => {
   test("Tab key moves focus through navbar links", async ({ page }) => {
     await page.goto("/");
+    // The hero search takes focus on load, so Tab would continue from there.
+    // Drop it first to test the tab order from the top of the page.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press("Tab");
     const firstFocused = await page.evaluate(() => document.activeElement?.tagName);
     expect(firstFocused).toBe("A");

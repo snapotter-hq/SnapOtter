@@ -147,8 +147,8 @@ test.describe("Landing Homepage", () => {
   test("compare demo moves the divider and names both file sizes", async ({ page }) => {
     const section = page.locator("#compare");
     await expect(section.getByRole("heading", { name: "Same photo. 92% smaller." })).toBeVisible();
-    await expect(section.getByText("Original")).toBeVisible();
-    await expect(section.getByText("Compressed")).toBeVisible();
+    await expect(section.getByText("Original 1.3 MB")).toBeVisible();
+    await expect(section.getByText("Compressed 110 KB")).toBeVisible();
 
     const frame = section.locator(".compare-frame");
     await expect(frame).toHaveCSS("--pos", "50%");
