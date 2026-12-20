@@ -17,6 +17,11 @@
 # Otherwise `build` builds it on ubuntu_gpu with wsl-launcher/build.sh and
 # keeps it in apps/desktop/wsl-launcher/dist/ (git ignores it), and `ship`
 # sends whatever copy is there.
+#
+# A fleet-test build reads its runtime source and test hooks from
+# SNAPOTTER_TEST_* at launch. Its updater test overrides are
+# SNAPOTTER_TEST_UPDATE_ENDPOINT and SNAPOTTER_TEST_UPDATE_PUBKEY; other debug
+# builds use SNAPOTTER_DEV_UPDATE_*.
 set -euo pipefail
 HOST=${WINDOWS_HOST:-windows}
 LINUX_HOST=${LAUNCHER_BUILD_HOST:-ubuntu_gpu}
