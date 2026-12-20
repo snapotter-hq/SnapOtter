@@ -39,6 +39,7 @@ pub(crate) fn is_disk_full(e: &io::Error) -> bool {
     ) {
         return true;
     }
+    #[cfg(unix)]
     if e.raw_os_error() == Some(libc::ENOSPC) {
         return true;
     }
@@ -769,6 +770,7 @@ mod tests {
             from_io(io::Error::from(io::ErrorKind::QuotaExceeded)).code,
             "disk_full"
         );
+        #[cfg(unix)]
         assert_eq!(
             from_io(io::Error::from_raw_os_error(libc::ENOSPC)).code,
             "disk_full"
