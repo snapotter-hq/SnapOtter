@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # Builds a desktop test image for this tree: the published SnapOtter image
 # pinned below, with this tree's compiled API and workspace packages, web
-# build, boot scripts and sources layered over it (Plan 1's B10 recipe). The
-# s6 run script starts node against dist/tracing.js, dist/instrument.js and
-# dist/index.js, so the recipe builds those with the same builder as
-# docker/Dockerfile instead of relying on the published image's old dist.
-# The served SPA must also be this tree's Vite build, and the API resolves
-# @snapotter/* through the production export condition, so the workspace
-# manifests and production node_modules come from this tree's lockfile too.
-# The builder stages run on the build platform and the final stage is COPY
-# only, so the arm64 image builds on an amd64 host without emulation. The boot
-# scripts get 0755 explicitly, because a checkout under umask 002 makes them
-# group-writable and COPY keeps that. Fleet tests only: a release runtime
-# always exports a published image by digest. The base pin must not be older
-# than package.json's version, and the tree must not add a runtime dependency
-# the published base lacks install metadata for.
+# build, runtime assets, helper scripts, boot scripts and sources layered
+# over it (Plan 1's B10 recipe). The s6 run script starts node against
+# dist/tracing.js, dist/instrument.js and dist/index.js, so the recipe builds
+# those with the same builder as docker/Dockerfile instead of relying on the
+# published image's old dist. The served SPA must also be this tree's Vite
+# build, and the API resolves @snapotter/* through the production export
+# condition, so the workspace manifests and production node_modules come from
+# this tree's lockfile too. The builder stages run on the build platform and
+# the final stage is COPY only, so the arm64 image builds on an amd64 host
+# without emulation. The boot scripts get 0755 explicitly, because a checkout
+# under umask 002 makes them group-writable and COPY keeps that. Fleet tests
+# only: a release runtime always exports a published image by digest. The
+# base pin must not be older than package.json's version, and the tree must
+# not add a runtime dependency the published base lacks install metadata for.
 #   build-test-image.sh <amd64|arm64> <tag>   (run from the tree root)
 set -euo pipefail
 arch=${1:?arch}
@@ -26,18 +26,36 @@ case $arch in
   *) echo "arch must be amd64 or arm64" >&2; exit 2 ;;
 esac
 tree_version=$(node -p 'require("./package.json").version')
-if ! node -e '
-  const parse = (v) => v.split(".").map(Number);
+set +e
+node -e '
+  const parse = (v) => {
+    const match = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(v);
+    return match ? match.slice(1, 4).map(Number) : null;
+  };
   const [base, tree] = process.argv.slice(1).map(parse);
-  if (base.length !== 3 || tree.length !== 3 || [...base, ...tree].some((n) => !Number.isInteger(n))) process.exit(2);
+  if (!base || !tree) process.exit(2);
   for (let i = 0; i < 3; i++) {
     if (base[i] !== tree[i]) process.exit(base[i] > tree[i] ? 0 : 1);
   }
   process.exit(0);
-' "$base_version" "$tree_version"; then
-  echo "base image is $base_version, older than this tree's package.json version $tree_version; update the base pin" >&2
-  exit 1
-fi
+' "$base_version" "$tree_version"
+version_rc=$?
+set -e
+case $version_rc in
+  0) ;;
+  1)
+    echo "base image is $base_version, older than this tree's package.json version $tree_version; update the base pin" >&2
+    exit 1
+    ;;
+  *)
+    echo "cannot compare base image version '$base_version' with this tree's package.json version '$tree_version'" >&2
+    exit 2
+    ;;
+esac
+# The final stage's better-sqlite3 binary comes from the base image path for
+# this lockfile version, so look it up before building.
+sqlite_version=$(sed -n 's/^  better-sqlite3@\([^:]*\):$/\1/p' pnpm-lock.yaml | head -n 1)
+[ -n "$sqlite_version" ] || { echo "cannot find better-sqlite3 in pnpm-lock.yaml" >&2; exit 1; }
 # COPY --chmod needs BuildKit.
 export DOCKER_BUILDKIT=1
 dockerfile=$(cat << EOF
@@ -91,17 +109,30 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store/v3 \\
     npm pkg delete scripts.prepare && \\
     node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync("package.json","utf8")); p.pnpm={...p.pnpm,supportedArchitectures:{os:["linux"],cpu:[process.argv[1]],libc:["glibc"]}}; fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\\n");' "\$pnpm_cpu" && \\
     pnpm install --frozen-lockfile --prod --ignore-scripts
+RUN case "\$TARGETARCH" in amd64) native_cpu=x64 ;; arm64) native_cpu=arm64 ;; *) echo "unsupported TARGETARCH=\$TARGETARCH" >&2; exit 1 ;; esac; \\
+    for pkg in "@img+sharp-linux-\$native_cpu" "@img+sharp-libvips-linux-\$native_cpu" "@neplex+vectorizer-linux-\$native_cpu-gnu"; do \\
+      dir=\$(ls -d "node_modules/.pnpm/\$pkg"@*/ 2>/dev/null | head -n 1 || true); \\
+      [ -n "\$dir" ] || { echo "missing target-arch native package \$pkg for \$TARGETARCH" >&2; exit 1; }; \\
+      find "\$dir" -type f | grep -qE '\\.(node|so(\\.|\$))' || { echo "missing native binding in \$pkg for \$TARGETARCH" >&2; exit 1; }; \\
+    done
 
 FROM $base
 # Merge this tree's production node_modules. The base keeps the target-arch
 # better-sqlite3 build that COPY does not overwrite (runtime-deps skips
-# install scripts), while optional native packages are selected above.
+# install scripts); every other target-arch native package is checked in
+# runtime-deps, and the final stage verifies the better-sqlite3 ELF machine.
 COPY --from=runtime-deps /app /app
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --chmod=0755 docker/entrypoint-lib.sh /usr/local/bin/entrypoint-lib.sh
 COPY --chmod=0755 docker/embedded-lib.sh /usr/local/bin/embedded-lib.sh
 COPY --chmod=0755 docker/embedded/postgres-bootstrap.sh /usr/local/bin/embedded-postgres-bootstrap.sh
+COPY --chmod=0755 docker/reseed-ai-venv.sh /usr/local/bin/reseed-ai-venv.sh
 COPY --chmod=0755 docker/snapotter-admin /usr/local/bin/snapotter-admin
+COPY --chmod=0755 docker/snapotter-features /usr/local/bin/snapotter-features
+COPY docker/feature-manifest.json /app/docker/feature-manifest.json
+COPY docker/wait-for-postgres.mjs /app/docker/wait-for-postgres.mjs
+COPY LICENSE /app/LICENSE
+COPY docker/fontconfig/35-snapotter-aptos.conf /etc/fonts/conf.d/
 COPY docker/s6/s6-rc.d /etc/s6-overlay/s6-rc.d
 COPY --from=builder /app/apps/api/dist /app/apps/api/dist
 COPY --from=builder /app/packages/shared/dist /app/packages/shared/dist
@@ -112,8 +143,10 @@ COPY --from=builder /app/packages/ai/dist /app/packages/ai/dist
 COPY --from=builder /app/packages/enterprise/dist /app/packages/enterprise/dist
 COPY apps/api/src /app/apps/api/src
 COPY apps/api/drizzle /app/apps/api/drizzle
+COPY apps/api/static /app/apps/api/static
 COPY packages/shared/src /app/packages/shared/src
 COPY packages/ai/src /app/packages/ai/src
+COPY packages/ai/python /app/packages/ai/python
 COPY packages/enterprise/src /app/packages/enterprise/src
 COPY packages/image-engine/src /app/packages/image-engine/src
 COPY packages/media-engine/src /app/packages/media-engine/src
@@ -136,22 +169,60 @@ while IFS= read -r f; do
   cmp -s "$tmp/built/$f" "$tmp/served/$f" || { echo "FAIL $tag serves a different apps/web/dist/$f than this tree builds" >&2; exit 1; }
 done < "$tmp/files"
 echo "web dist ok: $(wc -l < "$tmp/files" | tr -d ' ') files match this tree's build"
-# The s6 run script imports these before dist/index.js; fail the recipe if a
-# future change to the build leaves one out instead of discovering it on boot.
-for f in apps/api/dist/index.js apps/api/dist/tracing.js apps/api/dist/instrument.js \
-  packages/shared/dist/index.js packages/image-engine/dist/index.js \
-  packages/media-engine/dist/index.js packages/doc-engine/dist/index.js \
-  packages/ai/dist/index.js packages/enterprise/dist/index.js; do
-  docker cp "$cid:/app/$f" "$tmp/one" > /dev/null 2>&1 && [ -s "$tmp/one" ] || {
-    echo "FAIL $tag is missing /app/$f" >&2
+# The s6 run script imports these before dist/index.js, and the API reads the
+# static fonts, AI Python files and feature manifest at runtime. Fail the
+# recipe if a future change leaves one out instead of discovering it on boot.
+for f in \
+  /app/apps/api/dist/index.js /app/apps/api/dist/tracing.js /app/apps/api/dist/instrument.js \
+  /app/packages/shared/dist/index.js /app/packages/image-engine/dist/index.js \
+  /app/packages/media-engine/dist/index.js /app/packages/doc-engine/dist/index.js \
+  /app/packages/ai/dist/index.js /app/packages/enterprise/dist/index.js \
+  /app/apps/api/static/fonts/LiberationSans-Regular.ttf \
+  /app/packages/ai/python/install_feature.py /app/docker/feature-manifest.json \
+  /app/docker/wait-for-postgres.mjs /usr/local/bin/snapotter-features \
+  /usr/local/bin/reseed-ai-venv.sh; do
+  docker cp "$cid:$f" "$tmp/one" > /dev/null 2>&1 && [ -s "$tmp/one" ] || {
+    echo "FAIL $tag is missing $f" >&2
     exit 1
   }
   rm -f "$tmp/one"
+done
+for pair in \
+  "apps/api/static/fonts/LiberationSans-Regular.ttf:/app/apps/api/static/fonts/LiberationSans-Regular.ttf" \
+  "docker/feature-manifest.json:/app/docker/feature-manifest.json" \
+  "packages/ai/python/install_feature.py:/app/packages/ai/python/install_feature.py" \
+  "docker/snapotter-features:/usr/local/bin/snapotter-features" \
+  "docker/reseed-ai-venv.sh:/usr/local/bin/reseed-ai-venv.sh"; do
+  src=${pair%%:*}
+  dst=${pair#*:}
+  docker cp "$cid:$dst" "$tmp/tree-file" > /dev/null 2>&1
+  cmp -s "$src" "$tmp/tree-file" || {
+    echo "FAIL $tag has a different $dst than this tree" >&2
+    exit 1
+  }
 done
 docker cp "$cid:/app/packages/shared/package.json" "$tmp/shared-package.json" > /dev/null
 grep -q '"snapotter-prod"' "$tmp/shared-package.json" || {
   echo "FAIL $tag has no snapotter-prod export condition in packages/shared/package.json" >&2
   exit 1
 }
+# better-sqlite3 is installed without postinstall scripts, so its binary is
+# the base image's target-arch build. Check the path for this lockfile version
+# and the ELF machine, which works for arm64 without running it.
+native="$tmp/better_sqlite3.node"
+docker cp "$cid:/app/node_modules/.pnpm/better-sqlite3@$sqlite_version/node_modules/better-sqlite3/build/Release/better_sqlite3.node" "$native" > /dev/null 2>&1 || {
+  echo "FAIL $tag is missing the target-arch better-sqlite3 native binary" >&2
+  exit 1
+}
+[ "$(od -An -tx1 -N4 "$native" | tr -d ' \n')" = "7f454c46" ] || {
+  echo "FAIL $tag better-sqlite3 native binary is not an ELF file" >&2
+  exit 1
+}
+case $arch in amd64) want_machine=3e ;; arm64) want_machine=b7 ;; esac
+[ "$(od -An -tx1 -j18 -N2 "$native" | tr -d ' \n')" = "${want_machine}00" ] || {
+  echo "FAIL $tag better-sqlite3 native binary is not a linux/$arch ELF binary" >&2
+  exit 1
+}
+echo "native ok: better-sqlite3 binary matches $arch"
 echo "api dist ok: built entrypoints and workspace dist are in the image"
 echo "built $tag ($arch) from $base"
