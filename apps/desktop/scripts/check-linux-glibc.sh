@@ -21,6 +21,11 @@ for bundle in "$@"; do
       mkdir -p "$root"
       (cd "$root" && "$bundle" --appimage-extract >/dev/null)
       root="$root/squashfs-root"
+      if [ ! -d "$root" ]; then
+        echo "check-linux-glibc: $bundle: AppImage extraction produced no squashfs-root" >&2
+        status=1
+        continue
+      fi
       ;;
     *)
       root="$bundle"
@@ -29,6 +34,9 @@ for bundle in "$@"; do
   if ! python3 -I - "$root" "$bundle" <<'PY'
 import os, re, subprocess, sys
 root, label = sys.argv[1], os.path.basename(sys.argv[2])
+if not os.path.isdir(root) or not os.access(root, os.R_OK | os.X_OK):
+    print(f"check-linux-glibc: {label}: {root} is not a readable directory", file=sys.stderr)
+    sys.exit(1)
 bad = []
 for base, _dirs, files in os.walk(root):
     for name in files:
@@ -41,7 +49,19 @@ for base, _dirs, files in os.walk(root):
                     continue
         except OSError:
             continue
-        out = subprocess.run(["objdump", "-T", path], capture_output=True, text=True).stdout
+        try:
+            proc = subprocess.run(["objdump", "-T", path], capture_output=True, text=True)
+        except OSError as exc:
+            print(f"check-linux-glibc: {label}: could not run objdump: {exc}", file=sys.stderr)
+            sys.exit(1)
+        if proc.returncode != 0:
+            detail = proc.stderr.strip() or f"exit {proc.returncode}"
+            print(
+                f"check-linux-glibc: {label}: objdump failed on {os.path.relpath(path, root)}: {detail}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        out = proc.stdout
         for ver in re.findall(r"GLIBC_(\d+)\.(\d+)(?:\.\d+)?", out):
             major, minor = int(ver[0]), int(ver[1])
             if major > 2 or (major == 2 and minor > 35):

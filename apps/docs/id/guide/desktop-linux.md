@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: aa7990e832aa
+i18n_output_hash: 972a42082f8b
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -116,7 +116,7 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 ## Pemecahan masalah {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor`, atau instal ulang paketnya.
+- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, atau instal ulang paketnya.
 - **"The permission couldn't be added"** (AppImage): coba lagi, dan pastikan agen autentikasi polkit sedang berjalan. `pkexec` tidak dapat meminta kata sandi Anda tanpanya.
 - **"Port 1349 is in use"**: tutup program yang memakainya lalu klik **Try again**, atau klik **Use a different port**. Port baru mengatur ulang preferensi yang disimpan jendela, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.
 - **Hal lain**: kartu galat memiliki **Copy diagnostics**, yang tidak menyertakan nama pengguna dan folder home Anda, serta **Repair runtime**, yang mengunduh ulang runtime dan tetap menyimpan file Anda.

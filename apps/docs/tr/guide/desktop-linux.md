@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 5441723547f2
+i18n_output_hash: 09ca02c71e2b
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -116,7 +116,7 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 ## Sorun giderme {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor` komutunu çalıştırın veya paketi yeniden kurun.
+- **"The sandbox permission is missing"** (`.deb`): `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` komutunu çalıştırın veya paketi yeniden kurun.
 - **"The permission couldn't be added"** (AppImage): yeniden deneyin ve bir polkit kimlik doğrulama aracısının çalıştığını kontrol edin. `pkexec` o olmadan parolanızı isteyemez.
 - **"Port 1349 is in use"**: portu kullanan programı kapatıp **Try again** düğmesine tıklayın veya **Use a different port** düğmesine tıklayın. Yeni bir port, pencerenin sakladığı tercihleri sıfırlar; örneğin tema, dil, kayıtlı imzalar ve düzenleyicinin otomatik kaydı.
 - **Başka herhangi bir sorun**: hata kartında kullanıcı adınızı ve ana klasörünüzü hariç tutan **Copy diagnostics** ile çalışma zamanını yeniden indirip dosyalarınızı koruyan **Repair runtime** bulunur.

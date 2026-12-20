@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 4021e717e8f4
+i18n_output_hash: 34fe83ad16a6
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -116,7 +116,7 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 ## Khắc phục sự cố {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): chạy `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor`, hoặc cài lại gói.
+- **"The sandbox permission is missing"** (`.deb`): chạy `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, hoặc cài lại gói.
 - **"The permission couldn't be added"** (AppImage): thử lại, và kiểm tra xem tác nhân xác thực polkit có đang chạy không. Không có nó, `pkexec` không thể hỏi mật khẩu của bạn.
 - **"Port 1349 is in use"**: đóng chương trình đang dùng cổng đó rồi nhấp **Try again**, hoặc nhấp **Use a different port**. Cổng mới sẽ đặt lại các tùy chọn mà cửa sổ lưu giữ, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.
 - **Mọi trường hợp khác**: thẻ lỗi có **Copy diagnostics**, lược bỏ tên người dùng và thư mục home của bạn, và **Repair runtime**, tải lại runtime và giữ nguyên tệp của bạn.

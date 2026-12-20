@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 3115e9217365
+i18n_output_hash: 5f65474e7fa1
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -116,7 +116,7 @@ GPU 사용은 기본적으로 켜져 있습니다. NVIDIA 드라이버가 설치
 
 ## 문제 해결 {#troubleshooting}
 
-- **"The sandbox permission is missing"**(`.deb`): `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor`를 실행하거나 패키지를 다시 설치하세요.
+- **"The sandbox permission is missing"**(`.deb`): `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`를 실행하거나 패키지를 다시 설치하세요.
 - **"The permission couldn't be added"**(AppImage): 다시 시도하고, polkit 인증 에이전트가 실행 중인지 확인하세요. `pkexec`는 인증 에이전트가 없으면 비밀번호를 물어볼 수 없습니다.
 - **"Port 1349 is in use"**: 해당 포트를 사용하는 프로그램을 닫고 **Try again**을 클릭하거나, **Use a different port**를 클릭하세요. 포트를 바꾸면 테마, 언어, 저장한 서명, 편집기 자동 저장 등 창이 기억하는 환경설정이 초기화됩니다.
 - **그 밖의 경우**: 오류 카드에는 사용자 이름과 홈 폴더를 제외하는 **Copy diagnostics**와, 런타임을 다시 내려받고 내 파일은 유지하는 **Repair runtime**이 있습니다.

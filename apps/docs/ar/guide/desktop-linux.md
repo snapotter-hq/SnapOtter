@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: f1d022f10b01
+i18n_output_hash: c8f1421e22cb
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -116,7 +116,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): شغّل `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor`، أو أعد تثبيت الحزمة.
+- **"The sandbox permission is missing"** (`.deb`): شغّل `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`، أو أعد تثبيت الحزمة.
 - **"The permission couldn't be added"** (AppImage): حاول مرة أخرى، وتأكد من أن وكيل مصادقة polkit يعمل. فلا يستطيع `pkexec` طلب كلمة المرور بدونه.
 - **"Port 1349 is in use"**: أغلق البرنامج الذي يستخدمه وانقر **Try again**، أو انقر **Use a different port**. المنفذ الجديد يعيد ضبط التفضيلات التي تحفظها النافذة، مثل السمة واللغة والتوقيعات المحفوظة والحفظ التلقائي في المحرر.
 - **أي شيء آخر**: تتضمن بطاقة الخطأ **Copy diagnostics**، التي تستثني اسم المستخدم ومجلد المنزل، و**Repair runtime**، التي تنزّل بيئة التشغيل مجددًا وتبقي ملفاتك.

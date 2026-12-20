@@ -1,6 +1,17 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
@@ -56,22 +67,24 @@ describe("Linux packaging", () => {
         .map((e) => resolve(docs, e.name, "guide/desktop-linux.md")),
     ];
     expect(pages.length).toBeGreaterThanOrEqual(21);
+    const copyAndLoad =
+      "sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap";
     for (const page of pages) {
       const text = readFileSync(page, "utf8");
-      expect(text, page).toContain(
+      expect(text, page).toContain(copyAndLoad);
+      expect(text, page).not.toContain(
         "sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor",
       );
-      expect(text, page).not.toContain("sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap");
       expect(text, page).toContain("/usr/share/snapotter/snapotter-bwrap.apparmor");
       if (page !== pages[0]) {
         expect(text, page).toContain("i18n_provenance: machine");
       }
     }
     const problems = read("ui/src/Problems.tsx");
-    expect(problems).toContain(
+    expect(problems).toContain(copyAndLoad);
+    expect(problems).not.toContain(
       "sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor",
     );
-    expect(problems).not.toContain("sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap");
     const en = read("../../packages/shared/src/i18n/en.ts");
     expect(en).toContain("installs the profile, but it isn't active on this system");
   });
@@ -138,6 +151,48 @@ describe("Linux packaging", () => {
     const build = read("scripts/build-linux.sh");
     expect(build).toContain("check-linux-glibc.sh");
     expect(read("scripts/ci-install-bwrap.sh")).toContain("src-tauri/linux/bwrap");
+  });
+
+  it("check-linux-glibc.sh fails on missing bundles, objdump failures and newer GLIBC", () => {
+    const dir = mkdtempSync(join(tmpdir(), "so-glibc-"));
+    try {
+      const bin = join(dir, "bin");
+      const bundle = join(dir, "bundle");
+      mkdirSync(bin);
+      mkdirSync(bundle);
+      const stub = join(bin, "objdump");
+      writeFileSync(
+        stub,
+        `#!/bin/sh
+if [ "\${STUB_OBJDUMP_FAIL:-}" = 1 ]; then
+  echo "objdump: not an ELF" >&2
+  exit 2
+fi
+printf '%s\n' "\${STUB_OBJDUMP_OUTPUT:-}"
+`,
+      );
+      chmodSync(stub, 0o755);
+      writeFileSync(join(bundle, "fake.elf"), Buffer.from("\x7fELFfake"));
+      const script = resolve(D, "scripts/check-linux-glibc.sh");
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` };
+      const run = (args: string[], extra: Record<string, string> = {}) =>
+        spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...env, ...extra } });
+      const ok = run([bundle], { STUB_OBJDUMP_OUTPUT: "0000 g DF .text 1 GLIBC_2.34" });
+      expect(ok.status, ok.stderr).toBe(0);
+      expect(ok.stdout).toContain("all bundles need at most GLIBC 2.35");
+      const newer = run([bundle], { STUB_OBJDUMP_OUTPUT: "0000 g DF .text 1 GLIBC_2.38" });
+      expect(newer.status).not.toBe(0);
+      expect(newer.stderr).toContain("needs GLIBC_2.38");
+      const objfail = run([bundle], { STUB_OBJDUMP_FAIL: "1" });
+      expect(objfail.status).not.toBe(0);
+      expect(objfail.stderr).toContain("objdump failed");
+      const missing = run([join(dir, "missing")]);
+      expect(missing.status).not.toBe(0);
+      const notDir = run([join(bundle, "fake.elf")]);
+      expect(notDir.status).not.toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("ships the AppImage helper and its bwrap as resources", () => {

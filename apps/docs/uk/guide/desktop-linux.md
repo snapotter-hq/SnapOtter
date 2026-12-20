@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 00046dbcb1d0
+i18n_output_hash: 76b443aa12f2
 i18n_hash_version: 2
 ---
 # SnapOtter для Linux {#snapotter-for-linux}
@@ -116,7 +116,7 @@ SnapOtter стежить за вільним місцем там, де лежа�
 
 ## Усунення несправностей {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): виконайте `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor` або перевстановіть пакет.
+- **"The sandbox permission is missing"** (`.deb`): виконайте `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` або перевстановіть пакет.
 - **"The permission couldn't be added"** (AppImage): спробуйте ще раз і перевірте, чи працює агент автентифікації polkit. Без нього `pkexec` не може запитати пароль.
 - **"Port 1349 is in use"**: закрийте програму, що його займає, і натисніть **Try again**, або натисніть **Use a different port**. Новий порт скидає налаштування, які зберігає вікно, як-от тему, мову, збережені підписи й автозбереження редактора.
 - **Усе інше**: на картці помилки є **Copy diagnostics**, яка не містить вашого імені користувача й домашньої теки, та **Repair runtime**, яка завантажує середовище виконання заново й зберігає ваші файли.

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: ce15bcb1df3c
+i18n_output_hash: d035b3af5370
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -116,7 +116,7 @@ SnapOtter คอยดูพื้นที่ว่างในที่ที�
 
 ## การแก้ปัญหา {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): รัน `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor` หรือติดตั้งแพ็กเกจใหม่
+- **"The sandbox permission is missing"** (`.deb`): รัน `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` หรือติดตั้งแพ็กเกจใหม่
 - **"The permission couldn't be added"** (AppImage): ลองอีกครั้ง และตรวจสอบว่า polkit authentication agent กำลังทำงานอยู่ `pkexec` ขอรหัสผ่านจากคุณไม่ได้หากไม่มี
 - **"Port 1349 is in use"**: ปิดโปรแกรมที่ใช้พอร์ตนั้นแล้วคลิก **Try again** หรือคลิก **Use a different port** การเปลี่ยนพอร์ตจะรีเซ็ตค่ากำหนดที่หน้าต่างจดจำไว้ เช่น ธีม ภาษา ลายเซ็นที่บันทึกไว้ และการบันทึกอัตโนมัติของตัวแก้ไข
 - **กรณีอื่น**: การ์ดข้อผิดพลาดมี **Copy diagnostics** ซึ่งไม่รวมชื่อผู้ใช้และโฮมโฟลเดอร์ของคุณ และ **Repair runtime** ซึ่งดาวน์โหลดรันไทม์ใหม่โดยเก็บไฟล์ของคุณไว้

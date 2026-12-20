@@ -209,6 +209,82 @@ esac
     expect(loadFail.stderr).toContain("didn't load");
   });
 
+  function runCiInstall(parseOk: boolean) {
+    const dir = mkdtempSync(join(tmpdir(), "so-ci-bwrap-"));
+    try {
+      const scripts = join(dir, "scripts");
+      const linuxSrc = join(dir, "src-tauri/linux");
+      const share = join(dir, "usr/share/snapotter");
+      const lib = join(dir, "usr/lib/snapotter");
+      const etc = join(dir, "etcapparmor");
+      const sys = join(dir, "sysapparmor");
+      const bindir = join(dir, "bin");
+      for (const d of [scripts, linuxSrc, etc, sys, bindir]) mkdirSync(d, { recursive: true });
+      writeFileSync(join(linuxSrc, "snapotter-bwrap.apparmor"), debProfile);
+      const fakeBwrap = join(dir, "fake-bwrap");
+      writeFileSync(fakeBwrap, "#!/bin/sh\nexit 0\n");
+      chmodSync(fakeBwrap, 0o755);
+      const log = join(dir, "parser.log");
+      const stub = join(bindir, "apparmor_parser");
+      writeFileSync(
+        stub,
+        `#!/bin/sh
+printf '%s\n' "$*" >> '${log}'
+case "$1" in
+  -Q) exit ${parseOk ? 0 : 1} ;;
+  -r) exit 0 ;;
+esac
+`,
+      );
+      chmodSync(stub, 0o755);
+      const script = readFileSync(
+        resolve(import.meta.dirname, "../../../apps/desktop/scripts/ci-install-bwrap.sh"),
+        "utf8",
+      )
+        .replaceAll("/sys/kernel/security/apparmor", sys)
+        .replaceAll("/usr/lib/snapotter", lib)
+        .replaceAll("/usr/share/snapotter", share)
+        .replaceAll("/etc/apparmor.d", etc);
+      const file = join(scripts, "ci-install-bwrap.sh");
+      writeFileSync(file, script);
+      const res = spawnSync("/bin/bash", [file], {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          PATH: `${bindir}:${process.env.PATH ?? ""}`,
+          BWRAP_SOURCE: fakeBwrap,
+        },
+      });
+      const profile = join(etc, "snapotter-bwrap");
+      return {
+        status: res.status,
+        stderr: res.stderr,
+        profileExists: existsSync(profile),
+        profileText: existsSync(profile) ? readFileSync(profile, "utf8") : "",
+        installed: existsSync(join(lib, "bwrap")),
+        log: existsSync(log) ? readFileSync(log, "utf8") : "",
+      };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("ci-install-bwrap copies and loads the profile only when apparmor_parser accepts it", () => {
+    const old = runCiInstall(false);
+    expect(old.status, old.stderr).toBe(0);
+    expect(old.log).toContain("-Q");
+    expect(old.log).not.toContain("-r -W");
+    expect(old.profileExists).toBe(false);
+    expect(old.installed).toBe(true);
+
+    const current = runCiInstall(true);
+    expect(current.status, current.stderr).toBe(0);
+    expect(current.log).toContain("-Q");
+    expect(current.log).toContain("-r -W");
+    expect(current.profileExists).toBe(true);
+    expect(current.profileText).toContain("profile snapotter-bwrap");
+  });
+
   it("deb prerm unloads and removes the generated profile on remove but not upgrade", () => {
     const removed = runDebScript("deb-prerm.sh", ["remove"], {
       parseOk: true,

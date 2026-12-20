@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 24ed7af45e91
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 37d70737ec0c
+i18n_output_hash: 35eb66d231b1
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -116,7 +116,7 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 ## トラブルシューティング {#troubleshooting}
 
-- **"The sandbox permission is missing"**（`.deb`）: `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor` を実行するか、パッケージを再インストールしてください。
+- **"The sandbox permission is missing"**（`.deb`）: `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` を実行するか、パッケージを再インストールしてください。
 - **"The permission couldn't be added"**（AppImage）: もう一度試し、polkit の認証エージェントが動作していることを確認してください。`pkexec` は、認証エージェントがないとパスワードを求められません。
 - **"Port 1349 is in use"**: そのポートを使っているプログラムを閉じて **Try again** をクリックするか、**Use a different port** をクリックしてください。ポートを変えると、テーマ、言語、保存した署名、エディターの自動保存など、ウィンドウが保持している設定がリセットされます。
 - **それ以外の場合**: エラーカードには、ユーザー名とホームフォルダーを含めない **Copy diagnostics** と、ランタイムをもう一度ダウンロードしてファイルは残す **Repair runtime** があります。

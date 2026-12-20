@@ -60,8 +60,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-22.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-22.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
       - name: Bubblewrap 0.9.0 built against Ubuntu 22.04 glibc
@@ -112,8 +112,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-24.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-24.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
       - name: Stage bwrap (tauri-build wants every bundle resource to exist)
@@ -162,8 +162,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-24.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-24.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
       - name: Stage bwrap (tauri-build wants every bundle resource to exist)
