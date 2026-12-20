@@ -7918,6 +7918,9 @@ export const tr: TranslationKeys = {
         "SnapOtter başlatılamadı ve buradan yeniden denemek işe yaramaz. SnapOtter'ı kapatıp tekrar açın. Sorun sürerse aşağıdaki hata kodunu bize gönderin.",
       code: "Hata kodu: {code}",
       retry: "Tekrar dene",
+      openFileTitle: "Dosya açılamadı",
+      openFileBody:
+        "SnapOtter açılan dosyayı uygulamaya iletemedi. Tekrar deneyin veya dosyayı SnapOtter içinden açın.",
     },
     diagnostics: {
       title: "Tanılama",

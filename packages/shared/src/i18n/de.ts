@@ -8019,6 +8019,9 @@ export const de: TranslationKeys = {
         "SnapOtter konnte nicht starten, und ein erneuter Versuch hilft an dieser Stelle nicht. Beenden Sie SnapOtter und öffnen Sie es wieder. Wenn das öfter passiert, schicken Sie uns den Fehlercode unten.",
       code: "Fehlercode: {code}",
       retry: "Erneut versuchen",
+      openFileTitle: "Datei konnte nicht geöffnet werden",
+      openFileBody:
+        "SnapOtter konnte die geöffnete Datei nicht an die App übergeben. Versuche es erneut oder öffne sie direkt in SnapOtter.",
     },
     diagnostics: {
       title: "Diagnose",

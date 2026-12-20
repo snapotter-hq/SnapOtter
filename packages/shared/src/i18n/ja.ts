@@ -7855,6 +7855,9 @@ export const ja: TranslationKeys = {
         "SnapOtter を起動できませんでした。ここからやり直しても改善しません。SnapOtter を終了してから、もう一度開いてください。何度も起きる場合は、下のエラーコードを送ってください。",
       code: "エラーコード: {code}",
       retry: "再試行",
+      openFileTitle: "ファイルを開けませんでした",
+      openFileBody:
+        "SnapOtter は開いたファイルをアプリに渡せませんでした。もう一度試すか、SnapOtter 内から開いてください。",
     },
     diagnostics: {
       title: "診断",

@@ -23,10 +23,27 @@ class FakeDragEvent extends MouseEvent {
   }
 }
 
-/** Runs open-files-bridge.js the way the shell does: called with jobId and file names. */
-function runBridge(jobId: string, files: string[]) {
+function runBridge(files: { jobId: string; name: string }[], message = "Couldn't open the file") {
   const fn = new Function(`return (${bridgeJs.trim().replace(/;$/, "")});`)();
-  fn(jobId, files);
+  fn(files, message);
+}
+
+function waitForBanner(): Promise<HTMLElement> {
+  return new Promise((resolve) => {
+    const existing = document.getElementById("snapotter-open-error");
+    if (existing) {
+      resolve(existing);
+      return;
+    }
+    const observer = new MutationObserver(() => {
+      const box = document.getElementById("snapotter-open-error");
+      if (box) {
+        observer.disconnect();
+        resolve(box);
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
 }
 
 describe("the open-files bridge script", () => {
@@ -74,18 +91,22 @@ describe("the open-files bridge script", () => {
     }
     const done = new Promise<void>((resolve) => zone.addEventListener("drop", () => resolve()));
 
-    runBridge("job-1", ["a b.png", "b.pdf"]);
+    runBridge([
+      { jobId: "job-1", name: "a b.png" },
+      { jobId: "job-2", name: "b.pdf" },
+    ]);
     await done;
 
-    expect(fetched).toEqual(["/api/v1/download/job-1/a%20b.png", "/api/v1/download/job-1/b.pdf"]);
+    expect(fetched).toEqual(["/api/v1/download/job-1/a%20b.png", "/api/v1/download/job-2/b.pdf"]);
     expect(seen).toEqual(["dragenter", "dragover", "drop"]);
     expect(dropped.map((f) => [f.name, f.type, f.size])).toEqual([
       ["a b.png", "image/png", 9],
       ["b.pdf", "application/pdf", 5],
     ]);
+    expect(document.getElementById("snapotter-open-error")).toBeNull();
   });
 
-  it("skips a file that failed to download and still drops the rest", async () => {
+  it("skips a file that failed to download, drops the rest and reports the failure", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string) => {
@@ -101,9 +122,43 @@ describe("the open-files bridge script", () => {
         resolve();
       }),
     );
-    runBridge("job-2", ["gone.png", "kept.png"]);
+    runBridge(
+      [
+        { jobId: "job-2", name: "gone.png" },
+        { jobId: "job-2", name: "kept.png" },
+      ],
+      "Could not open",
+    );
     await done;
     expect(dropped.map((f) => f.name)).toEqual(["kept.png"]);
+    const banner = await waitForBanner();
+    expect(banner.textContent).toBe("Could not open");
+    expect(banner.getAttribute("role")).toBe("alert");
+  });
+
+  it("targets a page-level drop container when no dropzone is mounted", async () => {
+    document.body.innerHTML =
+      '<main id="main-content"><div id="page-drop" class="flex h-full w-full"></div></main>';
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    let dropped: File[] = [];
+    let bubbles = false;
+    const done = new Promise<void>((resolve) => {
+      const main = document.getElementById("main-content") as HTMLElement;
+      main.addEventListener("drop", (event) => {
+        bubbles = event.bubbles;
+        dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
+        resolve();
+      });
+    });
+    runBridge([{ jobId: "job-3", name: "x.png" }]);
+    await done;
+    expect(bubbles).toBe(true);
+    expect(dropped.map((f) => f.name)).toEqual(["x.png"]);
   });
 
   it("clears a home search and waits for the dropzone to mount", async () => {
@@ -130,21 +185,45 @@ describe("the open-files bridge script", () => {
         async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
       ),
     );
-    runBridge("job-3", ["x.png"]);
+    runBridge([{ jobId: "job-4", name: "x.png" }]);
     expect(await dropped).toEqual(["x.png"]);
     expect(cleared).toBe(true);
   });
 
-  it("dispatches nothing when every download fails", async () => {
-    const fetchMock = vi.fn(async () => new Response(null, { status: 404 }));
-    vi.stubGlobal("fetch", fetchMock);
-    const drops = vi.fn();
-    document.addEventListener("drop", drops);
-    runBridge("job-4", ["gone.png"]);
-    await fetchMock.mock.results[0]?.value;
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(drops).not.toHaveBeenCalled();
-    document.removeEventListener("drop", drops);
+  it("shows the shell's error when every download fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 404 })),
+    );
+    const banner = waitForBanner();
+    runBridge([{ jobId: "job-5", name: "gone.png" }], "Couldn't open the file");
+    const box = await banner;
+    expect(box.textContent).toBe("Couldn't open the file");
+    expect(box.getAttribute("role")).toBe("alert");
+  });
+
+  it("reports an error instead of silently accepting an empty DataTransfer", async () => {
+    class EmptyDataTransfer {
+      files: File[] = [];
+      items = { add: () => {} };
+      get types() {
+        return [];
+      }
+    }
+    vi.stubGlobal("DataTransfer", EmptyDataTransfer);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    const dropListener = vi.fn();
+    document.addEventListener("drop", dropListener);
+    const banner = waitForBanner();
+    runBridge([{ jobId: "job-6", name: "x.png" }], "Couldn't open the file");
+    const box = await banner;
+    expect(box.textContent).toBe("Couldn't open the file");
+    expect(dropListener).not.toHaveBeenCalled();
+    document.removeEventListener("drop", dropListener);
   });
 });

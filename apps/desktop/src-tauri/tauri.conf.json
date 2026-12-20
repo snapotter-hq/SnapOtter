@@ -178,14 +178,14 @@
       {
         "name": "AIFF audio",
         "ext": ["aif", "aiff"],
-        "mimeType": "audio/aiff",
+        "mimeType": "audio/x-aiff",
         "role": "Editor",
         "rank": "Alternate"
       },
       {
         "name": "AMR audio",
         "ext": ["amr"],
-        "mimeType": "audio/amr",
+        "mimeType": "audio/AMR",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -220,7 +220,7 @@
       {
         "name": "Opus audio",
         "ext": ["opus"],
-        "mimeType": "audio/opus",
+        "mimeType": "audio/x-opus+ogg",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -290,7 +290,7 @@
       {
         "name": "FITS image",
         "ext": ["fits"],
-        "mimeType": "image/fits",
+        "mimeType": "application/fits",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -416,7 +416,7 @@
       {
         "name": "DPX image",
         "ext": ["dpx"],
-        "mimeType": "image/x-dpx",
+        "mimeType": "image/dpx",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -444,7 +444,6 @@
       {
         "name": "GPR file",
         "ext": ["gpr"],
-        "mimeType": "image/x-gopro-gpr",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -484,13 +483,6 @@
         "rank": "Alternate"
       },
       {
-        "name": "RWL file",
-        "ext": ["rwl"],
-        "mimeType": "image/x-leica-rwl",
-        "role": "Editor",
-        "rank": "Alternate"
-      },
-      {
         "name": "MEF file",
         "ext": ["mef"],
         "mimeType": "image/x-mamiya-mef",
@@ -526,8 +518,8 @@
         "rank": "Alternate"
       },
       {
-        "name": "RW2 file",
-        "ext": ["rw2"],
+        "name": "Panasonic RAW image",
+        "ext": ["rw2", "rwl"],
         "mimeType": "image/x-panasonic-rw2",
         "role": "Editor",
         "rank": "Alternate"
@@ -542,7 +534,6 @@
       {
         "name": "PTX file",
         "ext": ["ptx"],
-        "mimeType": "image/x-pentax-ptx",
         "role": "Editor",
         "rank": "Alternate"
       },
@@ -632,8 +623,15 @@
       },
       {
         "name": "Text file",
-        "ext": ["ass", "log", "txt"],
+        "ext": ["log", "txt"],
         "mimeType": "text/plain",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "SubStation Alpha subtitles",
+        "ext": ["ass"],
+        "mimeType": "text/x-ssa",
         "role": "Editor",
         "rank": "Alternate"
       },

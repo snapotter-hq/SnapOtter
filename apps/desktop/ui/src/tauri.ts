@@ -73,6 +73,9 @@ export interface NativeStrings {
   decimalSeparator: string;
   checkUpdates: string;
   autoUpdates: string;
+  /** Shown when files opened from the OS could not be handed to the app. */
+  openFailedTitle: string;
+  openFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
 }

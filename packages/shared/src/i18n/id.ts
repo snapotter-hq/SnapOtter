@@ -7908,6 +7908,9 @@ export const id: TranslationKeys = {
         "SnapOtter tidak bisa dimulai, dan mencoba lagi dari sini tidak akan membantu. Tutup SnapOtter lalu buka lagi. Jika terus terjadi, kirimkan kode kesalahan di bawah ini kepada kami.",
       code: "Kode kesalahan: {code}",
       retry: "Coba lagi",
+      openFileTitle: "Tidak dapat membuka file",
+      openFileBody:
+        "SnapOtter tidak dapat menyerahkan file yang dibuka ke aplikasi. Coba lagi, atau buka dari dalam SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostik",

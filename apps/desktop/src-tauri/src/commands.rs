@@ -52,6 +52,9 @@ pub struct NativeStrings {
     pub decimal_separator: String,
     pub check_updates: String,
     pub auto_updates: String,
+    /// Shown when files opened from the OS could not be handed to the app.
+    pub open_failed_title: String,
+    pub open_failed_body: String,
     pub update: UpdateStrings,
 }
 
@@ -140,6 +143,8 @@ impl NativeStrings {
             decimal_separator: ".".into(),
             check_updates: "Check for Updates…".into(),
             auto_updates: "Check for Updates Automatically".into(),
+            open_failed_title: "Couldn't open the file".into(),
+            open_failed_body: "SnapOtter couldn't hand the opened file to the app. Try again, or open it from inside SnapOtter.".into(),
             update: UpdateStrings::english(),
         }
     }
@@ -408,7 +413,7 @@ mod tests {
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
             "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
-            "checkUpdates":"cu","autoUpdates":"au","update":{
+            "checkUpdates":"cu","autoUpdates":"au","openFailedTitle":"oft","openFailedBody":"ofb","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
             "later":"l","debBody":"db","openDownloads":"od","currentTitle":"ct",
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
@@ -427,10 +432,12 @@ mod tests {
         assert_eq!(
             (
                 n.auto_updates.as_str(),
+                n.open_failed_title.as_str(),
+                n.open_failed_body.as_str(),
                 n.update.available_body.as_str(),
                 n.update.restart_anyway.as_str()
             ),
-            ("au", "ab", "ra")
+            ("au", "oft", "ofb", "ab", "ra")
         );
     }
 }

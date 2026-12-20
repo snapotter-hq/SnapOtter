@@ -7960,6 +7960,9 @@ export const nl: TranslationKeys = {
         "SnapOtter kon niet starten en opnieuw proberen helpt vanaf hier niet. Sluit SnapOtter af en open het opnieuw. Gebeurt het vaker, stuur ons dan de foutcode hieronder.",
       code: "Foutcode: {code}",
       retry: "Opnieuw proberen",
+      openFileTitle: "Kan het bestand niet openen",
+      openFileBody:
+        "SnapOtter kon het geopende bestand niet aan de app geven. Probeer het opnieuw of open het vanuit SnapOtter.",
     },
     diagnostics: {
       title: "Diagnose",

@@ -125,19 +125,52 @@ pub(crate) fn bring_window_forward(app: &AppHandle) {
     }
 }
 
+/// Shows a native warning dialog when an opened file could not be delivered.
+pub(crate) fn show_open_failed(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    let n = st.native.lock().unwrap().clone();
+    app.dialog()
+        .message(n.open_failed_body)
+        .title(n.open_failed_title)
+        .kind(MessageDialogKind::Warning)
+        .show(|_| {});
+}
+
+/// The localized message handed to the page bridge for its own failures.
+pub(crate) fn open_failed_message(app: &AppHandle) -> String {
+    let n = app
+        .try_state::<AppState>()
+        .map(|st| st.native.lock().unwrap().clone())
+        .unwrap_or_else(NativeStrings::english);
+    format!("{}\n{}", n.open_failed_title, n.open_failed_body)
+}
+
 /// Files the OS asked us to open (Open With, file manager argv): bring the
 /// window forward, queue them, and hand them to the runtime page once it is
 /// ready. Only the count is logged, never a path or file name.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) fn open_external_files(app: &AppHandle, paths: &[PathBuf]) {
     if paths.is_empty() {
         return;
     }
     bring_window_forward(app);
-    let added = crate::opened_files::queue(paths);
-    if added > 0 {
+    let result = crate::opened_files::queue(paths);
+    if result.added > 0 {
         if let Some(st) = app.try_state::<AppState>() {
-            st.log.line(&format!("queued {added} opened file(s)"));
+            st.log
+                .line(&format!("queued {} opened file(s)", result.added));
         }
+    }
+    if result.rejected > 0 {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.log.line(&format!(
+                "left out {} opened file(s) over the batch limit or unreadable",
+                result.rejected
+            ));
+        }
+        show_open_failed(app);
     }
     crate::opened_files::deliver(app);
 }
@@ -357,15 +390,26 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // A Linux file manager (or `snapotter file.png`) passes files on the
     // first launch's command line. They wait until the runtime page loads.
     #[cfg(target_os = "linux")]
-    {
+    let opened_at_launch = {
         let paths = crate::opened_files::paths_from_current_args();
-        let added = crate::opened_files::queue(&paths);
-        if added > 0 {
-            log.line(&format!("queued {added} opened file(s)"));
+        let result = crate::opened_files::queue(&paths);
+        if result.added > 0 {
+            log.line(&format!("queued {} opened file(s)", result.added));
         }
-    }
+        if result.rejected > 0 {
+            log.line(&format!(
+                "left out {} opened file(s) over the batch limit or unreadable",
+                result.rejected
+            ));
+        }
+        result.rejected > 0
+    };
 
     build_window(app, log.clone(), check_updates)?;
+    #[cfg(target_os = "linux")]
+    if opened_at_launch {
+        show_open_failed(app);
+    }
     watch_signals(app.clone());
     start_updater(app, install_format, check_updates, log.clone())?;
 
@@ -670,8 +714,21 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 let _ = BUNDLED_URL.set(url);
                 return;
             }
-            if let Some(target) = return_target(payload.url(), app_port(), &RETURN_TO) {
-                let _ = w.eval(webview::replace_location_script(&target));
+            match root_load_action(
+                payload.url(),
+                app_port(),
+                &RETURN_TO,
+                crate::opened_files::has_pending(),
+            ) {
+                Some(RootLoadAction::ReplaceTo(target)) => {
+                    if w.eval(webview::replace_location_script(&target)).is_ok() {
+                        // Wait for the replacement load; delivering to this
+                        // root page would race the navigation.
+                        return;
+                    }
+                }
+                Some(RootLoadAction::Deliver) => {}
+                None => {}
             }
             // Files opened from the OS wait for the runtime page; hand them
             // over as soon as it has finished loading.
@@ -1013,6 +1070,33 @@ fn return_target(loaded: &Url, port: Option<u16>, slot: &Mutex<Option<String>>) 
     (target.origin() == loaded.origin()).then_some(target)
 }
 
+/// What a finished root load should do before opened files are considered.
+#[derive(Debug, PartialEq, Eq)]
+enum RootLoadAction {
+    /// Go back to the page the idle stop took the window away from.
+    ReplaceTo(Url),
+    /// Opened files are waiting: forget the remembered page and deliver here.
+    Deliver,
+}
+
+/// A root load returns to its remembered page unless opened files are waiting,
+/// in which case their route wins and the remembered page is dropped.
+fn root_load_action(
+    loaded: &Url,
+    port: Option<u16>,
+    slot: &Mutex<Option<String>>,
+    opened_pending: bool,
+) -> Option<RootLoadAction> {
+    if !webview::is_app_origin(loaded, port) || loaded.path() != "/" {
+        return None;
+    }
+    if opened_pending {
+        *slot.lock().unwrap() = None;
+        return Some(RootLoadAction::Deliver);
+    }
+    return_target(loaded, port, slot).map(RootLoadAction::ReplaceTo)
+}
+
 /// Navigates from outside the webview callback that asked for it, so the
 /// load goes through the event loop instead of re-entering the webview.
 /// The navigation handler checks the URL again when it starts.
@@ -1303,6 +1387,42 @@ mod tests {
         assert_eq!(return_target(&root, Some(1349), &slot), None);
         let slot = Mutex::new(Some("/editor".to_string()));
         assert_eq!(return_target(&root, None, &slot), None, "not Ready");
+    }
+
+    #[test]
+    fn opened_files_win_over_the_idle_return_page() {
+        let p = Some(1349);
+        let root = u("http://127.0.0.1:1349/");
+        let slot = Mutex::new(Some("/editor#layer".to_string()));
+        let action = root_load_action(&root, p, &slot, false);
+        assert_eq!(
+            action,
+            Some(RootLoadAction::ReplaceTo(u(
+                "http://127.0.0.1:1349/editor#layer"
+            )))
+        );
+        assert_eq!(slot.lock().unwrap().as_deref(), None, "taken once");
+
+        let slot = Mutex::new(Some("/editor#layer".to_string()));
+        assert_eq!(
+            root_load_action(&root, p, &slot, true),
+            Some(RootLoadAction::Deliver)
+        );
+        assert_eq!(slot.lock().unwrap().as_deref(), None, "idle page dropped");
+        assert_eq!(
+            root_load_action(&root, p, &slot, true),
+            Some(RootLoadAction::Deliver)
+        );
+        assert_eq!(root_load_action(&root, p, &slot, false), None);
+        assert_eq!(
+            root_load_action(&u("http://127.0.0.1:1349/image/convert"), p, &slot, true),
+            None
+        );
+        assert_eq!(
+            root_load_action(&u("http://127.0.0.1:1349/"), None, &slot, true),
+            None,
+            "not Ready"
+        );
     }
 
     #[test]
