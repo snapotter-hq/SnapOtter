@@ -38,15 +38,25 @@ const REQUIRED_EVENTS = [
   "starter_job_clicked",
   "tool_run_degraded",
   "landing_cta_clicked",
+  "desktop_setup_started",
+  "desktop_setup_completed",
+  "desktop_setup_failed",
+  "desktop_prereq_action",
+  "desktop_update_checked",
+  "desktop_update_action",
 ];
 
 const REQUIRED_DESKTOP_MARKERS = [
+  "deploy_mode",
   "host_os",
+  "host_arch",
   "install_format",
   "runtime_backend",
   "host_ram_gb",
   "host_cpus",
   "host_free_disk_gb",
+  "failed_stage",
+  "target_version",
 ];
 
 function guidePath(locale: string): string {
@@ -69,7 +79,12 @@ describe("telemetry guide accuracy", () => {
     const translations = await loadTranslations(locale);
     const gaps = [
       ...missing(guide, [translations.desktop.setup.analytics]),
-      ...missing(guide, ["SNAPOTTER_ANALYTICS_DEFAULT=off"]),
+      ...missing(guide, [
+        "SNAPOTTER_ANALYTICS_DEFAULT=off",
+        "SNAPOTTER_ANALYTICS=off",
+        "SNAPOTTER_TELEMETRY=off",
+        "ANALYTICS_ENABLED=false",
+      ]),
       ...missing(guide, REQUIRED_EVENTS),
       ...missing(guide, REQUIRED_DESKTOP_MARKERS),
     ];
