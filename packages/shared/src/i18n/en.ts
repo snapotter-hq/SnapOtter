@@ -7790,6 +7790,9 @@ export const en = {
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",
       crashedTitle: "SnapOtter stopped unexpectedly",
+      stopTitle: "SnapOtter couldn't stop",
+      stopBody:
+        "The runtime is still running, so nothing was changed or removed. Try again, or quit SnapOtter and reopen it.",
       shellTooOldTitle: "Update SnapOtter to continue",
       shellTooOldBody:
         "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",

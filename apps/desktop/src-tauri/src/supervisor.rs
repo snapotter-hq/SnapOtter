@@ -628,7 +628,7 @@ impl Supervisor {
         self.reset_cancel.store(false, Ordering::SeqCst);
         self.log("remove data: confirmed");
         if let Err(e) = self.stop_runtime() {
-            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            self.fail(FailedStage::VmBoot, "reset_stop_failed", &e.to_string());
             return ResetOutcome::StopFailed(format!("stopping the runtime: {e}"));
         }
         self.handle = None;
@@ -2412,7 +2412,7 @@ mod tests {
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
         assert!(
-            matches!(failed, ShellState::Failed { ref code, .. } if code == "runtime_stop_failed"),
+            matches!(failed, ShellState::Failed { ref code, .. } if code == "reset_stop_failed"),
             "{failed:?}"
         );
         // A Retry that boots must not start another runtime while stop fails.

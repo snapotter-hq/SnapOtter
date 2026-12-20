@@ -78,6 +78,13 @@ describe("setup page text helpers", () => {
     expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
   });
 
+  it("uses generic stop copy for non-reset runtime stop failures", () => {
+    const stop = failureCopy("vm_boot", "runtime_stop_failed");
+    expect(stop).toEqual({ title: "stopTitle", body: "stopBody" });
+    expect(en.desktop.failure[stop.title]).toBe("SnapOtter couldn't stop");
+    expect(en.desktop.failure[stop.body]).toContain("still running");
+  });
+
   it("says a runtime that died after it was ready stopped, not that it couldn't start", () => {
     const crashed = failureCopy("vm_boot", "runtime_crashed");
     expect(crashed).toEqual({ title: "crashedTitle", body: "body" });

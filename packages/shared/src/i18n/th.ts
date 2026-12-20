@@ -7670,6 +7670,8 @@ export const th: TranslationKeys = {
       healthTitle: "SnapOtter ใช้เวลาเริ่มทำงานนานเกินไป",
       prereqTitle: "เพิ่มสิทธิ์ไม่ได้",
       crashedTitle: "SnapOtter หยุดทำงานโดยไม่คาดคิด",
+      stopTitle: "ไม่สามารถหยุด SnapOtter ได้",
+      stopBody: "รันไทม์ยังทำงานอยู่ จึงไม่มีการเปลี่ยนแปลงหรือลบสิ่งใด ลองอีกครั้ง หรือออกจาก SnapOtter แล้วเปิดใหม่",
       shellTooOldTitle: "อัปเดต SnapOtter เพื่อดำเนินการต่อ",
       shellTooOldBody:
         "SnapOtter เวอร์ชันนี้เก่าเกินไปสำหรับรันไทม์ของตัวเอง ติดตั้ง SnapOtter เวอร์ชันล่าสุด แล้วเปิดอีกครั้ง ไฟล์และการตั้งค่าของคุณจะยังอยู่ครบ",

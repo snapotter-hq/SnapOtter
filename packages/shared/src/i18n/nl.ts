@@ -7951,6 +7951,9 @@ export const nl: TranslationKeys = {
       healthTitle: "SnapOtter doet er te lang over om te starten",
       prereqTitle: "De toestemming kon niet worden toegevoegd",
       crashedTitle: "SnapOtter is onverwacht gestopt",
+      stopTitle: "SnapOtter kon niet worden gestopt",
+      stopBody:
+        "De runtime draait nog, dus er is niets gewijzigd of verwijderd. Probeer het opnieuw, of sluit SnapOtter af en open het opnieuw.",
       shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
       shellTooOldBody:
         "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",

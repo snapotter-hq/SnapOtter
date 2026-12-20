@@ -7853,6 +7853,9 @@ export const vi: TranslationKeys = {
       healthTitle: "SnapOtter khởi động quá lâu",
       prereqTitle: "Không thể thêm quyền",
       crashedTitle: "SnapOtter đã dừng đột ngột",
+      stopTitle: "Không thể dừng SnapOtter",
+      stopBody:
+        "Môi trường chạy vẫn đang hoạt động nên không có gì bị thay đổi hay xóa. Hãy thử lại, hoặc thoát SnapOtter và mở lại.",
       shellTooOldTitle: "Cập nhật SnapOtter để tiếp tục",
       shellTooOldBody:
         "Phiên bản SnapOtter này quá cũ so với môi trường chạy của nó. Hãy cài đặt phiên bản SnapOtter mới nhất, rồi mở lại. Tệp và cài đặt của bạn vẫn được giữ nguyên.",

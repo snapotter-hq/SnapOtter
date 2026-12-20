@@ -7559,6 +7559,9 @@ export const hi: TranslationKeys = {
       healthTitle: "SnapOtter को शुरू होने में बहुत समय लग रहा है",
       prereqTitle: "अनुमति नहीं जोड़ी जा सकी",
       crashedTitle: "SnapOtter अचानक बंद हो गया",
+      stopTitle: "SnapOtter को रोका नहीं जा सका",
+      stopBody:
+        "रनटाइम अभी भी चल रहा है, इसलिए कुछ भी बदला या हटाया नहीं गया। फिर से कोशिश करें, या SnapOtter बंद करके दोबारा खोलें।",
       shellTooOldTitle: "जारी रखने के लिए SnapOtter अपडेट करें",
       shellTooOldBody:
         "SnapOtter का यह वर्ज़न अपने रनटाइम के लिए बहुत पुराना है। SnapOtter का नया वर्ज़न इंस्टॉल करें, फिर इसे दोबारा खोलें। आपकी फ़ाइलें और सेटिंग्स सुरक्षित रहती हैं।",

@@ -7391,6 +7391,9 @@ export const zhTW: TranslationKeys = {
       healthTitle: "SnapOtter 啟動時間過長",
       prereqTitle: "無法新增權限",
       crashedTitle: "SnapOtter 意外停止運作",
+      stopTitle: "無法停止 SnapOtter",
+      stopBody:
+        "執行階段仍在執行，因此沒有變更或刪除任何內容。請再試一次，或結束 SnapOtter 後重新開啟。",
       shellTooOldTitle: "請更新 SnapOtter 以繼續",
       shellTooOldBody:
         "此版本的 SnapOtter 太舊，無法使用它的執行階段。請安裝最新版本的 SnapOtter，然後重新開啟。您的檔案和設定會保留。",

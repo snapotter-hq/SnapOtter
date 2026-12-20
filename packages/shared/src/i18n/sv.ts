@@ -7900,6 +7900,9 @@ export const sv: TranslationKeys = {
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",
       crashedTitle: "SnapOtter stoppades oväntat",
+      stopTitle: "Det gick inte att stoppa SnapOtter",
+      stopBody:
+        "Körmiljön körs fortfarande, så inget ändrades eller togs bort. Försök igen, eller avsluta SnapOtter och öppna det igen.",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",

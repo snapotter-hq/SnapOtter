@@ -7981,6 +7981,9 @@ export const pl: TranslationKeys = {
       healthTitle: "SnapOtter uruchamia się zbyt długo",
       prereqTitle: "Nie udało się dodać uprawnienia",
       crashedTitle: "SnapOtter nieoczekiwanie przestał działać",
+      stopTitle: "Nie udało się zatrzymać SnapOtter",
+      stopBody:
+        "Środowisko uruchomieniowe nadal działa, więc nic nie zostało zmienione ani usunięte. Spróbuj ponownie lub zakończ SnapOtter i uruchom go ponownie.",
       shellTooOldTitle: "Zaktualizuj SnapOtter, aby kontynuować",
       shellTooOldBody:
         "Ta wersja SnapOtter jest zbyt stara dla swojego środowiska uruchomieniowego. Zainstaluj najnowszą wersję SnapOtter, a potem otwórz go ponownie. Twoje pliki i ustawienia zostają.",

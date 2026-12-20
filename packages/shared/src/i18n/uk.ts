@@ -7966,6 +7966,9 @@ export const uk: TranslationKeys = {
       healthTitle: "SnapOtter запускається занадто довго",
       prereqTitle: "Не вдалося додати дозвіл",
       crashedTitle: "Робота SnapOtter несподівано припинилася",
+      stopTitle: "Не вдалося зупинити SnapOtter",
+      stopBody:
+        "Середовище виконання все ще працює, тому нічого не змінено й не видалено. Спробуйте ще раз або вийдіть зі SnapOtter і відкрийте його знову.",
       shellTooOldTitle: "Оновіть SnapOtter, щоб продовжити",
       shellTooOldBody:
         "Ця версія SnapOtter застаріла для свого середовища виконання. Установіть останню версію SnapOtter і відкрийте його знову. Ваші файли та налаштування збережуться.",

@@ -7899,6 +7899,9 @@ export const id: TranslationKeys = {
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",
       crashedTitle: "SnapOtter berhenti secara tak terduga",
+      stopTitle: "SnapOtter tidak dapat dihentikan",
+      stopBody:
+        "Runtime masih berjalan, jadi tidak ada yang diubah atau dihapus. Coba lagi, atau keluar dari SnapOtter lalu buka kembali.",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",

@@ -7881,6 +7881,9 @@ export const ar: TranslationKeys = {
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
       prereqTitle: "تعذّرت إضافة الإذن",
       crashedTitle: "توقّف SnapOtter بشكل غير متوقّع",
+      stopTitle: "تعذر إيقاف SnapOtter",
+      stopBody:
+        "بيئة التشغيل لا تزال تعمل، لذا لم يتم تغيير أو حذف أي شيء. حاول مرة أخرى، أو أنهِ SnapOtter وأعد فتحه.",
       shellTooOldTitle: "حدّث SnapOtter للمتابعة",
       shellTooOldBody:
         "هذا الإصدار من SnapOtter أقدم من بيئة التشغيل التي يحتاجها. ثبّت أحدث إصدار من SnapOtter، ثم افتحه مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",
