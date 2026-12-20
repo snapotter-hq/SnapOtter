@@ -7554,6 +7554,8 @@ export const hi: TranslationKeys = {
     failure: {
       title: "SnapOtter शुरू नहीं हो सका",
       downloadTitle: "डाउनलोड पूरा नहीं हुआ",
+      saveBody:
+        "फ़ाइल सेव नहीं हो सकी। जाँचें कि फ़ोल्डर में लिखा जा सकता है और खाली जगह है, फिर दोबारा कोशिश करें। macOS पर, अगर आपने Downloads फ़ोल्डर तक पहुँच अस्वीकार की है, तो System Settings > Privacy & Security > Files and Folders में SnapOtter को अनुमति दें।",
       verifyTitle: "डाउनलोड की पुष्टि नहीं हो सकी",
       portalTitle: "आपके नेटवर्क ने डाउनलोड रोक दिया",
       portalBody:
@@ -7583,6 +7585,7 @@ export const hi: TranslationKeys = {
       back: "SnapOtter पर वापस जाएँ",
     },
     menu: {
+      close: "बंद करें",
       quit: "SnapOtter बंद करें",
       diagnostics: "डायग्नोस्टिक्स",
       about: "SnapOtter के बारे में",

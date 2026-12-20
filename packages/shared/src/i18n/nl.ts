@@ -7946,6 +7946,8 @@ export const nl: TranslationKeys = {
     failure: {
       title: "SnapOtter kon niet starten",
       downloadTitle: "De download is niet voltooid",
+      saveBody:
+        "Het bestand kon niet worden opgeslagen. Controleer of de map schrijfbaar is en voldoende vrije ruimte heeft, en probeer het opnieuw. Als u op macOS de toegang tot de map Downloads hebt geweigerd, sta SnapOtter dan toe in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.",
       verifyTitle: "De download kon niet worden geverifieerd",
       portalTitle: "Je netwerk heeft de download geblokkeerd",
       portalBody:
@@ -7975,6 +7977,7 @@ export const nl: TranslationKeys = {
       back: "Terug naar SnapOtter",
     },
     menu: {
+      close: "Sluiten",
       quit: "SnapOtter afsluiten",
       diagnostics: "Diagnose",
       about: "Over SnapOtter",

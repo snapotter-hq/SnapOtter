@@ -7386,6 +7386,8 @@ export const zhTW: TranslationKeys = {
     failure: {
       title: "SnapOtter 無法啟動",
       downloadTitle: "下載未完成",
+      saveBody:
+        "無法儲存檔案。請檢查資料夾是否可寫入且有足夠空間，然後重試。在 macOS 上，如果你拒絕存取「下載」檔案夾，請在「系統設定」>「隱私權與安全性」>「檔案和檔案夾」中允許 SnapOtter。",
       verifyTitle: "無法驗證下載內容",
       portalTitle: "您的網路封鎖了下載",
       portalBody:
@@ -7415,6 +7417,7 @@ export const zhTW: TranslationKeys = {
       back: "返回 SnapOtter",
     },
     menu: {
+      close: "關閉",
       quit: "結束 SnapOtter",
       diagnostics: "診斷",
       about: "關於 SnapOtter",

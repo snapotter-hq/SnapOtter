@@ -7785,6 +7785,8 @@ export const en = {
     failure: {
       title: "SnapOtter couldn't start",
       downloadTitle: "The download didn't finish",
+      saveBody:
+        "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "The download couldn't be verified",
       portalTitle: "Your network blocked the download",
       portalBody:
@@ -7814,6 +7816,7 @@ export const en = {
       back: "Back to SnapOtter",
     },
     menu: {
+      close: "Close",
       quit: "Quit SnapOtter",
       diagnostics: "Diagnostics",
       about: "About SnapOtter",
