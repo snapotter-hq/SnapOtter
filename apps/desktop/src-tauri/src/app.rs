@@ -334,6 +334,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     });
 
     build_window(app, log.clone(), check_updates)?;
+    #[cfg(target_os = "macos")]
+    if !macos_terminate::install(app) {
+        log.line("could not install the macOS terminate handler");
+    }
     watch_signals(app.clone());
     start_updater(app, install_format, check_updates, log.clone())?;
 
@@ -1057,6 +1061,10 @@ pub fn begin_quit(app: &AppHandle) {
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
             );
         }
+        #[cfg(target_os = "macos")]
+        if macos_terminate::reply_if_pending() {
+            return;
+        }
         app.exit(0);
     });
 }
@@ -1077,6 +1085,134 @@ fn watch_signals(app: AppHandle) {
 
 #[cfg(not(unix))]
 fn watch_signals(_app: AppHandle) {}
+
+/// AppKit's Apple event quit (Dock > Quit, AppleScript, logout) calls
+/// `applicationShouldTerminate:` on the app delegate instead of Tauri's
+/// `RunEvent::ExitRequested`. Without a handler AppKit terminates at once,
+/// leaving vfkit, gvproxy and the VM behind, so put the clean quit on the
+/// delegate Tao installs.
+#[cfg(target_os = "macos")]
+mod macos_terminate {
+    use std::ffi::{c_char, c_void, CStr};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Mutex;
+    use tauri::AppHandle;
+
+    /// The delegate method selector and its Objective-C encoding.
+    const SELECTOR: &CStr = c"applicationShouldTerminate:";
+    const SIGNATURE: &CStr = c"q@:@";
+    /// NSApplicationTerminateReply: NSTerminateCancel = 0, NSTerminateNow = 1,
+    /// NSTerminateLater = 2. Returning later keeps AppKit waiting while
+    /// `begin_quit` stops the VM; the worker then answers the pending request.
+    const NST_TERMINATE_LATER: isize = 2;
+
+    static APP: Mutex<Option<AppHandle>> = Mutex::new(None);
+    static TERMINATE_PENDING: AtomicBool = AtomicBool::new(false);
+
+    #[link(name = "objc")]
+    extern "C" {
+        fn objc_getClass(name: *const c_char) -> *mut c_void;
+        fn sel_registerName(name: *const c_char) -> *mut c_void;
+        fn object_getClass(obj: *mut c_void) -> *mut c_void;
+        fn class_replaceMethod(
+            cls: *mut c_void,
+            name: *mut c_void,
+            imp: *const c_void,
+            types: *const c_char,
+        ) -> *mut c_void;
+        fn objc_msgSend();
+    }
+
+    // libdispatch's main queue is the address of this object; the SDK's
+    // dispatch_get_main_queue() is an inline wrapper around it.
+    #[link(name = "System")]
+    extern "C" {
+        static _dispatch_main_q: c_void;
+        fn dispatch_async_f(
+            queue: *mut c_void,
+            context: *mut c_void,
+            work: extern "C" fn(*mut c_void),
+        );
+    }
+
+    extern "C" fn should_terminate(
+        _this: *mut c_void,
+        _cmd: *mut c_void,
+        _sender: *mut c_void,
+    ) -> isize {
+        // Set before begin_quit so the worker answers AppKit even when a quit
+        // was already under way.
+        TERMINATE_PENDING.store(true, Ordering::SeqCst);
+        if let Ok(slot) = APP.lock() {
+            if let Some(app) = slot.as_ref() {
+                crate::app::begin_quit(app);
+            }
+        }
+        NST_TERMINATE_LATER
+    }
+
+    unsafe fn send_id(receiver: *mut c_void, selector: &CStr) -> *mut c_void {
+        type SendId = unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void;
+        let send: SendId = std::mem::transmute(objc_msgSend as *const ());
+        send(receiver, sel_registerName(selector.as_ptr()))
+    }
+
+    unsafe fn shared_application() -> *mut c_void {
+        send_id(
+            objc_getClass(c"NSApplication".as_ptr()),
+            c"sharedApplication",
+        )
+    }
+
+    extern "C" fn reply_on_main(_context: *mut c_void) {
+        // SAFETY: called by libdispatch on the main queue, where AppKit wants
+        // replyToApplicationShouldTerminate: and where NSApplication exists.
+        unsafe {
+            let nsapp = shared_application();
+            let sel = sel_registerName(c"replyToApplicationShouldTerminate:".as_ptr());
+            type Reply = unsafe extern "C" fn(*mut c_void, *mut c_void, u8);
+            let reply: Reply = std::mem::transmute(objc_msgSend as *const ());
+            reply(nsapp, sel, 1);
+        }
+    }
+
+    /// Answers a pending AppKit termination after the clean stop. True when it
+    /// did, so the worker leaves the exit to AppKit; false for every other
+    /// quit path, which calls app.exit(0).
+    pub fn reply_if_pending() -> bool {
+        if !TERMINATE_PENDING.swap(false, Ordering::SeqCst) {
+            return false;
+        }
+        // SAFETY: the main queue is process-wide and the callback outlives
+        // the call (a plain extern "C" fn).
+        let queue = std::ptr::addr_of!(_dispatch_main_q).cast_mut().cast();
+        unsafe { dispatch_async_f(queue, std::ptr::null_mut(), reply_on_main) };
+        true
+    }
+
+    /// Installs the delegate method on whatever app delegate AppKit has now.
+    /// False when there isn't one, so setup can log it instead of silently
+    /// losing the clean quit. Called once from setup on the main thread.
+    pub fn install(app: &AppHandle) -> bool {
+        if let Ok(mut slot) = APP.lock() {
+            *slot = Some(app.clone());
+        }
+        // SAFETY: the selector and encoding are static NUL-terminated strings;
+        // `should_terminate` matches `q@:@`. NSApplication and its delegate
+        // exist by the time Tauri calls setup.
+        unsafe {
+            let delegate = send_id(shared_application(), c"delegate");
+            if delegate.is_null() {
+                return false;
+            }
+            let cls = object_getClass(delegate);
+            let sel = sel_registerName(SELECTOR.as_ptr());
+            let imp = should_terminate as *const () as *const c_void;
+            class_replaceMethod(cls, sel, imp, SIGNATURE.as_ptr());
+            true
+        }
+    }
+}
 
 /// Fleet builds only (plan §1.5): where a harness reads the port and token.
 /// Owner-only, also when the file was already there with a wider mode.
