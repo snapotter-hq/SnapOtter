@@ -81,7 +81,8 @@ pub fn how_to_apply(format: Option<InstallFormat>) -> HowToApply {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UpdateSource {
     pub endpoint: String,
-    /// Current, then next, then (dev builds only) a local test key.
+    /// Baked release current and next keys, then any test key from a debug
+    /// override; empty in a test build without one.
     pub keys: Vec<String>,
 }
 
@@ -228,6 +229,12 @@ impl Updates {
     }
 }
 
+/// Automatic checks run only when the setting is on and there is at least one
+/// key to verify with.
+pub fn automatic_checks_active(setting: bool, has_keys: bool) -> bool {
+    setting && has_keys
+}
+
 /// Starts the updater thread and returns its handle.
 pub fn start(
     app: AppHandle,
@@ -242,7 +249,7 @@ pub fn start(
         "updates: {} keys, {:?}, automatic checks {}",
         source.keys.len(),
         how,
-        if auto.load(Ordering::SeqCst) {
+        if automatic_checks_active(auto.load(Ordering::SeqCst), !source.keys.is_empty()) {
             "on"
         } else {
             "off"
@@ -289,7 +296,10 @@ impl Worker {
         loop {
             // With automatic checks off (or nothing to trust) only a manual
             // request wakes the thread.
-            let automatic = self.auto.load(Ordering::SeqCst) && !self.source.keys.is_empty();
+            let automatic = automatic_checks_active(
+                self.auto.load(Ordering::SeqCst),
+                !self.source.keys.is_empty(),
+            );
             let next = if automatic {
                 rx.recv_timeout(schedule.wait(SystemTime::now()))
             } else {
@@ -657,6 +667,14 @@ mod tests {
             crate::release_rules::RELEASE_UPDATE_ENDPOINT,
             "https://dl.snapotter.com/latest.json"
         );
+    }
+
+    #[test]
+    fn automatic_checks_need_the_setting_and_a_key() {
+        assert!(automatic_checks_active(true, true));
+        assert!(!automatic_checks_active(true, false));
+        assert!(!automatic_checks_active(false, true));
+        assert!(!automatic_checks_active(false, false));
     }
 
     #[test]

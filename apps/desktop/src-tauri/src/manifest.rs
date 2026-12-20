@@ -226,7 +226,8 @@ pub fn signature_key_id(sig_b64: &str) -> Result<[u8; 8], ManifestError> {
 }
 
 /// Verifies `data` (the exact fetched manifest bytes) against the trusted keys
-/// (current, next, then a fleet test key). The signer is chosen by key id;
+/// the runtime source supplies: the release current and next keys, or a fleet
+/// build's test key. The signer is chosen by key id;
 /// only prehashed "ED" signatures count, and the global signature over the
 /// trusted comment must verify too. Any malformed key fails the whole check.
 pub fn verify_signature(

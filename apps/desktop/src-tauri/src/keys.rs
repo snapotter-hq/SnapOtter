@@ -1,7 +1,7 @@
 //! Where the runtime comes from and which keys sign it (plan §1.2 step 1).
 //! build.rs bakes the release values only in a release build
 //! (SNAPOTTER_RELEASE_BUILD=1) and leaves them empty in a test build. A
-//! `fleet-test` build reads its own base, version and extra key at launch
+//! `fleet-test` build reads its own base, version and test key at launch
 //! (plan §1.5). Code that reads a `SNAPOTTER_TEST_*` variable exists only in
 //! `fleet-test` items.
 
@@ -11,8 +11,9 @@ include!(concat!(env!("OUT_DIR"), "/runtime_source.rs"));
 pub struct RuntimeSource {
     pub base: String,
     pub version: String,
-    /// Tauri-format public keys: current, next, then a fleet test key.
-    /// manifest::verify_signature picks the signer by key id.
+    /// Tauri-format public keys: current and next in a release build; a
+    /// fleet-test build trusts only its test key. manifest::verify_signature
+    /// picks the signer by key id.
     pub pubkeys: Vec<String>,
     pub allow_http: bool,
 }
@@ -74,6 +75,16 @@ pub fn fleet_source(
     Ok(src)
 }
 
+/// The runtime version for Copy Diagnostics: the source's version when it
+/// resolved, otherwise the pinned runtime-target version baked at build time.
+/// Test builds have no runtime source but still need this in diagnostics.
+pub fn diagnostic_version(source: &Result<RuntimeSource, SourceConfigError>) -> String {
+    source
+        .as_ref()
+        .map(|s| s.version.clone())
+        .unwrap_or_else(|_| RELEASE_VERSION.to_string())
+}
+
 pub fn runtime_source() -> Result<RuntimeSource, SourceConfigError> {
     #[cfg(feature = "fleet-test")]
     {
@@ -128,6 +139,15 @@ mod tests {
         assert!(!src.allow_http);
     }
 
+    #[cfg(not(feature = "fleet-test"))]
+    #[test]
+    fn a_test_build_keeps_its_runtime_version_for_diagnostics() {
+        let source = runtime_source();
+        assert!(source.is_err());
+        assert!(!RELEASE_VERSION.is_empty());
+        assert_eq!(diagnostic_version(&source), RELEASE_VERSION);
+    }
+
     #[test]
     fn a_test_build_bakes_an_empty_release_key_list() {
         assert!(RELEASE_KEYS.is_empty());
@@ -165,9 +185,8 @@ mod tests {
         assert!(src.allow_http);
         assert_eq!(src.base, "http://127.0.0.1:18400");
         assert_eq!(src.version, "0.0.0-r1");
-        assert_eq!(src.pubkeys.last().unwrap(), "a2V5");
-        // The release keys stay trusted, ahead of the test key.
-        assert_eq!(&src.pubkeys[..src.pubkeys.len() - 1], RELEASE_KEYS);
+        assert!(RELEASE_KEYS.is_empty());
+        assert_eq!(src.pubkeys, vec![key.clone().unwrap()]);
 
         for (b, v, k, missing) in [
             (None, version, key.clone(), "SNAPOTTER_TEST_RUNTIME_BASE"),
