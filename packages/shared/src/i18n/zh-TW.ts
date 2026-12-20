@@ -7310,7 +7310,7 @@ export const zhTW: TranslationKeys = {
       sandboxDeclined: "尚未新增權限，因此 SnapOtter 暫時無法啟動。",
       policyMissingTitle: "缺少沙箱權限",
       policyMissingBody:
-        "SnapOtter 安裝套件會安裝該權限，但它尚未生效。請重新安裝套件，或在終端機中執行：",
+        "SnapOtter 安裝套件會安裝設定檔，但它在此系統上尚未生效。請重新安裝套件，或在終端機中載入已安裝的設定檔：",
       unsupportedArchTitle: "尚不支援這台電腦",
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位元 Intel 或 AMD 處理器。",
       rebootTitle: "重新啟動以完成",

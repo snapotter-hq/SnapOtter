@@ -40,6 +40,8 @@ pub struct FakeBackend {
     /// `install_runtime` writes a partial tree and keeps reporting progress
     /// until told to stop, then removes the tree.
     pub install_hangs: bool,
+    /// When set, `install_runtime` fails with this error code after progress.
+    pub install_error: Arc<Mutex<Option<&'static str>>>,
     /// `run_prereq` waits until cancelled, like an unanswered password prompt.
     pub prereq_hangs: bool,
     /// Handles say their own writer caps runtime.log, like Windows'.
@@ -59,6 +61,7 @@ impl FakeBackend {
             busy_ports: Arc::default(),
             die: Arc::default(),
             install_hangs: false,
+            install_error: Arc::new(Mutex::new(None)),
             prereq_hangs: false,
             caps_its_own_log: false,
         }
@@ -175,6 +178,9 @@ impl Backend for FakeBackend {
         }
         if !progress(1, 1) {
             return Err(BackendError::new("cancelled", "the shell is quitting"));
+        }
+        if let Some(code) = *self.install_error.lock().unwrap() {
+            return Err(BackendError::new(code, "fake"));
         }
         self.installed.lock().unwrap().push(version.to_string());
         Ok(())

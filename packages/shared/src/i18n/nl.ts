@@ -7865,7 +7865,7 @@ export const nl: TranslationKeys = {
       sandboxDeclined: "De toestemming is niet toegevoegd, dus SnapOtter kan nog niet starten.",
       policyMissingTitle: "De sandbox-toestemming ontbreekt",
       policyMissingBody:
-        "Het SnapOtter-pakket installeert deze, maar ze is niet actief. Installeer het pakket opnieuw, of voer dit uit in een terminal:",
+        "Het SnapOtter-pakket installeert het profiel, maar het is op dit systeem niet actief. Installeer het pakket opnieuw, of laad het geïnstalleerde profiel in een terminal:",
       unsupportedArchTitle: "Deze computer wordt nog niet ondersteund",
       unsupportedArchBody: "SnapOtter voor Linux heeft een 64-bits Intel- of AMD-processor nodig.",
       rebootTitle: "Herstart om af te ronden",

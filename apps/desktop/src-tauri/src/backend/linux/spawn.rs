@@ -24,9 +24,9 @@ const CHILD_PID_TIMEOUT: Duration = Duration::from_secs(20);
 /// killed too (--die-with-parent then takes the init down).
 const KILL_WAIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(50);
-/// launch.env is written whole into a pipe before bwrap starts, so it must
-/// fit the pipe's buffer (64 KiB by default, less under a tight
-/// pipe-user-pages-soft) or the write blocks forever. A real one is a few KiB.
+/// launch.env travels over a pipe from a writer thread started after bwrap,
+/// so a small pipe under a tight pipe-user-pages-soft can't deadlock the
+/// start. The cap bounds that thread's allocation and the pipe volume.
 const MAX_ENV_BYTES: usize = 32 * 1024;
 
 fn os_err(code: &'static str, e: io::Error) -> BackendError {
@@ -155,6 +155,29 @@ pub fn spawn(
     log: &Path,
     pid_file: &Path,
 ) -> Result<LinuxHandle, BackendError> {
+    spawn_with_env_pipe_size(bwrap, args, env_sh, log, pid_file, None)
+}
+
+#[cfg(test)]
+fn spawn_with_small_env_pipe(
+    bwrap: &Path,
+    args: &[OsString],
+    env_sh: &str,
+    log: &Path,
+    pid_file: &Path,
+    bytes: libc::c_int,
+) -> Result<LinuxHandle, BackendError> {
+    spawn_with_env_pipe_size(bwrap, args, env_sh, log, pid_file, Some(bytes))
+}
+
+fn spawn_with_env_pipe_size(
+    bwrap: &Path,
+    args: &[OsString],
+    env_sh: &str,
+    log: &Path,
+    pid_file: &Path,
+    env_pipe_bytes: Option<libc::c_int>,
+) -> Result<LinuxHandle, BackendError> {
     let start_err = |e| os_err("sandbox_start_failed", e);
     if env_sh.len() > MAX_ENV_BYTES {
         return Err(BackendError::new(
@@ -167,11 +190,18 @@ pub fn spawn(
     }
     let (status_r, status_w) = cloexec_pipe().map_err(start_err)?;
     let (env_r, env_w) = cloexec_pipe().map_err(start_err)?;
-    // At most MAX_ENV_BYTES, so this can't block before bwrap reads it.
-    // Dropping the File closes the write end.
-    File::from(env_w)
-        .write_all(env_sh.as_bytes())
-        .map_err(start_err)?;
+    if let Some(bytes) = env_pipe_bytes {
+        // Tests shrink the env pipe to simulate a tight pipe-user-pages-soft
+        // without touching the host sysctl.
+        // SAFETY: F_SETPIPE_SZ only changes the capacity of our own pipe.
+        if unsafe { libc::fcntl(env_w.as_raw_fd(), libc::F_SETPIPE_SZ, bytes) } < 0 {
+            return Err(start_err(io::Error::last_os_error()));
+        }
+    }
+    // The launch env is written by a thread after bwrap starts. A pipe can
+    // be as small as 8 KiB under a tight pipe-user-pages-soft, so a blocking
+    // write before spawn would deadlock whenever env_sh exceeded that (and
+    // forever if bwrap exited before reading it).
     // The low originals must close now: a status write end left open here
     // means the reader never sees EOF when bwrap dies before reporting.
     let status_w = {
@@ -217,6 +247,12 @@ pub fn spawn(
     // env read never ends.
     drop(status_w);
     drop(env_r);
+    let env_bytes = env_sh.as_bytes().to_vec();
+    let _env_writer = std::thread::spawn(move || {
+        // BrokenPipe means bwrap exited before reading the env; the status
+        // reader and the wait below already report that failure.
+        let _ = File::from(env_w).write_all(&env_bytes);
+    });
 
     let exit_code = Arc::new(Mutex::new(None));
     let (pid_tx, pid_rx) = mpsc::channel();
@@ -713,5 +749,81 @@ mod tests {
         .err()
         .unwrap();
         assert!(!e.detail.contains("32 KiB"), "{}", e.detail);
+    }
+
+    #[test]
+    fn a_large_env_over_a_4k_pipe_does_not_block_spawn() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let fake = dir.path().join("fake-bwrap");
+        fs::write(
+            &fake,
+            "#!/bin/sh\nprintf '{\"child-pid\": %d}\\n' \"$$\" >&3\nexec sleep 30\n",
+        )
+        .unwrap();
+        fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+        let env_sh = format!("export A='{}'\n", "x".repeat(30_000));
+        let log = dir.path().join("runtime.log");
+        let pid_file = dir.path().join("runtime.pid");
+        // Run in a detached thread so a regression that blocks before spawn
+        // fails after the timeout instead of hanging the suite.
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let started = Instant::now();
+            let result = spawn_with_small_env_pipe(&fake, &[], &env_sh, &log, &pid_file, 4096);
+            let elapsed = started.elapsed();
+            let ok = result.is_ok();
+            drop(result);
+            let _ = tx.send((ok, elapsed));
+        });
+        let (ok, elapsed) = rx
+            .recv_timeout(Duration::from_secs(2))
+            .expect("spawn waited for the env writer");
+        assert!(ok, "spawn failed");
+        assert!(elapsed < Duration::from_secs(2));
+    }
+
+    #[test]
+    fn a_large_env_over_a_4k_pipe_still_reaches_a_reader() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let fake = dir.path().join("fake-bwrap");
+        let out = dir.path().join("env.out");
+        fs::write(
+            &fake,
+            format!(
+                "#!/bin/sh\nprintf '{{\"child-pid\": %d}}\\n' \"$$\" >&3\ncat <&4 > '{}'\n",
+                out.display()
+            ),
+        )
+        .unwrap();
+        fs::set_permissions(&fake, fs::Permissions::from_mode(0o755)).unwrap();
+        let env_sh = format!("export A='{}'\n", "y".repeat(30_000));
+        let log = dir.path().join("runtime.log");
+        let pid_file = dir.path().join("runtime.pid");
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = (|| -> Result<(), String> {
+                let mut handle =
+                    spawn_with_small_env_pipe(&fake, &[], &env_sh, &log, &pid_file, 4096)
+                        .map_err(|e| format!("spawn failed: {}", e.detail))?;
+                let deadline = Instant::now() + Duration::from_secs(5);
+                loop {
+                    if fs::read_to_string(&out).ok().as_deref() == Some(env_sh.as_str()) {
+                        break;
+                    }
+                    if Instant::now() >= deadline {
+                        return Err("env never reached the reader".to_string());
+                    }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                let _ = handle.stop(Duration::from_secs(2));
+                Ok(())
+            })();
+            let _ = tx.send(result);
+        });
+        rx.recv_timeout(Duration::from_secs(8))
+            .expect("spawn or env reader blocked")
+            .unwrap();
     }
 }

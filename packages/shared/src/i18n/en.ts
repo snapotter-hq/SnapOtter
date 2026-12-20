@@ -7706,7 +7706,7 @@ export const en = {
       sandboxDeclined: "The permission wasn't added, so SnapOtter can't start yet.",
       policyMissingTitle: "The sandbox permission is missing",
       policyMissingBody:
-        "The SnapOtter package installs it, but it isn't active. Reinstall the package, or run this in a terminal:",
+        "The SnapOtter package installs the profile, but it isn't active on this system. Reinstall the package, or load the installed profile in a terminal:",
       unsupportedArchTitle: "This computer isn't supported yet",
       unsupportedArchBody: "SnapOtter for Linux needs a 64-bit Intel or AMD processor.",
       rebootTitle: "Restart to finish",

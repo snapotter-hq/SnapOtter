@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 8bf462f387d3
+i18n_output_hash: 972a42082f8b
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -58,14 +58,14 @@ Layar pengaturan memiliki kotak centang **Share anonymous usage and crash report
 
 SnapOtter memproses file Anda di dalam sandbox (`bwrap`, dari proyek bubblewrap). Ubuntu 24.04 dan yang lebih baru membatasi jenis sandbox yang dibutuhkan, sehingga ada yang harus memberikan izinnya.
 
-- `.deb` menyertakan salinan `bwrap` sendiri di `/usr/lib/snapotter/bwrap`, ditambah profil AppArmor di `/etc/apparmor.d/snapotter-bwrap` yang hanya mengizinkan salinan itu membuat sandbox. Paket ini memuat profil tersebut untuk Anda.
+- `.deb` menyertakan salinan `bwrap` sendiri di `/usr/lib/snapotter/bwrap` dan profil AppArmor di `/usr/share/snapotter/snapotter-bwrap.apparmor`. Pada sistem yang membatasi sandbox (Ubuntu 24.04 dan setelahnya), paket menyalin profil ke `/etc/apparmor.d/snapotter-bwrap` dan memuatnya untuk Anda.
 - AppImage tidak dapat memasang file ke seluruh sistem sendirian, jadi ia meminta izin satu kali. Klik **Add the permission** lalu masukkan kata sandi Anda. Dari terminal, Anda bisa melakukan hal yang sama dengan:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Perintah ini memakai `pkexec` untuk menempatkan salinan `bwrap` di `/usr/local/lib/snapotter/bwrap` dan profil di `/etc/apparmor.d/snapotter-bwrap-local`. Profil itu hanya menyebut satu file tersebut, sehingga `/usr/bin/bwrap` tetap dibatasi seperti sebelumnya.
+  Perintah ini memakai `pkexec` untuk menempatkan salinan `bwrap` di `/usr/local/lib/snapotter/bwrap` dan, jika AppArmor sistem menerima profil itu, memasangnya di `/etc/apparmor.d/snapotter-bwrap-local`. Profil itu hanya menyebut satu file tersebut, sehingga `/usr/bin/bwrap` tetap dibatasi seperti sebelumnya.
 
 Pada distribusi yang tidak membatasi sandbox, kedua langkah ini tidak diperlukan.
 
@@ -116,7 +116,7 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 ## Pemecahan masalah {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, atau instal ulang paketnya.
+- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, atau instal ulang paketnya.
 - **"The permission couldn't be added"** (AppImage): coba lagi, dan pastikan agen autentikasi polkit sedang berjalan. `pkexec` tidak dapat meminta kata sandi Anda tanpanya.
 - **"Port 1349 is in use"**: tutup program yang memakainya lalu klik **Try again**, atau klik **Use a different port**. Port baru mengatur ulang preferensi yang disimpan jendela, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.
 - **Hal lain**: kartu galat memiliki **Copy diagnostics**, yang tidak menyertakan nama pengguna dan folder home Anda, serta **Repair runtime**, yang mengunduh ulang runtime dan tetap menyimpan file Anda.

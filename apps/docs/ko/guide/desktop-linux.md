@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 9e038bc6cba0
 i18n_provenance: machine
-i18n_output_hash: 8548fcb46024
+i18n_output_hash: 5f65474e7fa1
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -58,14 +58,14 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 
 SnapOtter는 샌드박스(bubblewrap 프로젝트의 `bwrap`) 안에서 파일을 처리합니다. Ubuntu 24.04 이상은 필요한 종류의 샌드박스를 제한하므로, 이를 허용하는 단계가 필요합니다.
 
-- `.deb`에는 `bwrap`의 자체 사본이 `/usr/lib/snapotter/bwrap`에 들어 있고, 그 사본만 샌드박스를 만들 수 있게 허용하는 AppArmor 프로파일이 `/etc/apparmor.d/snapotter-bwrap`에 들어 있습니다. 프로파일은 패키지가 불러옵니다.
+- `.deb`에는 `bwrap`의 자체 사본이 `/usr/lib/snapotter/bwrap`에, AppArmor 프로파일이 `/usr/share/snapotter/snapotter-bwrap.apparmor`에 들어 있습니다. 샌드박스를 제한하는 시스템(Ubuntu 24.04 이상)에서는 패키지가 프로파일을 `/etc/apparmor.d/snapotter-bwrap`에 복사하고 불러옵니다.
 - AppImage는 스스로 시스템 전체에 파일을 설치할 수 없으므로 한 번 물어봅니다. **Add the permission**을 클릭하고 비밀번호를 입력하세요. 터미널에서는 다음 명령으로 같은 작업을 할 수 있습니다:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  이 명령은 `pkexec`를 사용해 `bwrap` 사본을 `/usr/local/lib/snapotter/bwrap`에, 프로파일을 `/etc/apparmor.d/snapotter-bwrap-local`에 둡니다. 프로파일은 그 파일 하나만 지정하므로 `/usr/bin/bwrap`의 제한은 이전과 같습니다.
+  이 명령은 `pkexec`를 사용해 `bwrap` 사본을 `/usr/local/lib/snapotter/bwrap`에 두고, 이 시스템의 AppArmor가 프로파일을 허용하면 `/etc/apparmor.d/snapotter-bwrap-local`에 설치합니다. 프로파일은 그 파일 하나만 지정하므로 `/usr/bin/bwrap`의 제한은 이전과 같습니다.
 
 샌드박스를 제한하지 않는 배포판에서는 두 단계 모두 필요 없습니다.
 
@@ -116,7 +116,7 @@ GPU 사용은 기본적으로 켜져 있습니다. NVIDIA 드라이버가 설치
 
 ## 문제 해결 {#troubleshooting}
 
-- **"The sandbox permission is missing"**(`.deb`): `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`를 실행하거나 패키지를 다시 설치하세요.
+- **"The sandbox permission is missing"**(`.deb`): `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`를 실행하거나 패키지를 다시 설치하세요.
 - **"The permission couldn't be added"**(AppImage): 다시 시도하고, polkit 인증 에이전트가 실행 중인지 확인하세요. `pkexec`는 인증 에이전트가 없으면 비밀번호를 물어볼 수 없습니다.
 - **"Port 1349 is in use"**: 해당 포트를 사용하는 프로그램을 닫고 **Try again**을 클릭하거나, **Use a different port**를 클릭하세요. 포트를 바꾸면 테마, 언어, 저장한 서명, 편집기 자동 저장 등 창이 기억하는 환경설정이 초기화됩니다.
 - **그 밖의 경우**: 오류 카드에는 사용자 이름과 홈 폴더를 제외하는 **Copy diagnostics**와, 런타임을 다시 내려받고 내 파일은 유지하는 **Repair runtime**이 있습니다.
