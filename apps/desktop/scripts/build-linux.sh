@@ -2,7 +2,8 @@
 # Builds the Linux .deb and AppImage into apps/desktop/dist-linux/.
 #   build-linux.sh           release-shaped, no test hooks
 #   build-linux.sh --fleet   with the fleet-test feature (plan §1.5)
-# Run on Ubuntu 24.04 with the Tauri Linux build deps and bubblewrap.
+# Run on Ubuntu 22.04 (glibc 2.35) with the Tauri Linux build deps; set
+# BWRAP_SOURCE to the bwrap from build-bwrap-compatible.sh.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -43,6 +44,7 @@ chmod 0755 "$app_out"
 if [ -z "$suffix" ]; then
   "$here/scripts/check-release-binary.sh" "$deb_out"
   "$here/scripts/check-release-binary.sh" "$app_out"
+  "$here/scripts/check-linux-glibc.sh" "$deb_out" "$app_out"
 fi
 (cd "$out" && sha256sum "$(basename "$deb_out")" "$(basename "$app_out")" > "SHA256SUMS${suffix}")
 ls -l "$out"
