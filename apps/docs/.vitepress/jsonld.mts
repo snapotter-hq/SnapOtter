@@ -39,6 +39,7 @@ function organization() {
     "@type": "Organization",
     "@id": SITE_IDENTITY.organizationId,
     name: SITE_IDENTITY.name,
+    legalName: SITE_IDENTITY.legalName,
     url: SITE_IDENTITY.url,
     logo: { "@type": "ImageObject", url: SITE_IDENTITY.logo },
     sameAs: [...SITE_IDENTITY.sameAs],
@@ -50,6 +51,7 @@ function organizationRef() {
     "@type": "Organization",
     "@id": SITE_IDENTITY.organizationId,
     name: SITE_IDENTITY.name,
+    legalName: SITE_IDENTITY.legalName,
     url: SITE_IDENTITY.url,
   };
 }

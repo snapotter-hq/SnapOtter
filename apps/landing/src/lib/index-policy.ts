@@ -13,6 +13,19 @@
 // Three consumers need the same answer: the page head (robots meta and hreflang),
 // and astro.config.mjs (sitemap filter). Like en-only-paths.ts, this file stays
 // free of `astro:*` and `@/` imports so the config can load it.
+//
+// Written criteria for a future trial that lifts noindex on a preset page or a
+// localized alternatives page:
+// 1. Demand: the page appears in Search Console or Bing AI Performance queries,
+//    a prompt-panel draw, or a logged support request from the same intent.
+// 2. Unique substance: the page has tool-specific copy, a working demo, real
+//    limits, supported formats, example outputs, or benchmark data that a
+//    generic preset page does not carry.
+// 3. Small batch: add one path at a time to INDEXED_KEEP_PATHS, never bulk
+//    reindex, and leave the default noindex policy in place for everything else.
+// 4. Review window: check impressions, clicks, and grounding queries after 60 to
+//    90 days. Remove the keep path again if the page earns neither retrieval nor
+//    engagement. Do not expand a trial while the spam-policy risk is unresolved.
 
 import { COMPRESS_PRESETS, CONVERSION_PRESETS, SUPPORTED_LOCALES } from "@snapotter/shared";
 
