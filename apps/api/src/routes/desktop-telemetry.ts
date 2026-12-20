@@ -33,34 +33,32 @@ const desktopEventBodySchema = z.object({
  * for every other server event.
  */
 export async function desktopTelemetryRoutes(app: FastifyInstance): Promise<void> {
-  app.post(
-    "/api/v1/desktop/events",
-    { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      if (!isDesktopMode()) {
-        return reply.status(404).send({ error: "Not found", code: "NOT_FOUND" });
-      }
-      const parsed = desktopEventBodySchema.safeParse(request.body);
-      if (!parsed.success) {
-        return reply.status(400).send({ error: "Invalid desktop event", code: "VALIDATION_ERROR" });
-      }
-      // Host facts come only from the validated launch environment. Strip any
-      // same-named keys from the request body so a build without a fact (a dev
-      // build has no install_format) cannot have one supplied by the caller.
-      const bodyProperties: Record<string, unknown> = {};
-      for (const [key, value] of Object.entries(parsed.data.properties)) {
-        if (!DESKTOP_HOST_FACT_KEY_SET.has(key)) bodyProperties[key] = value;
-      }
-      void trackEvent(
-        parsed.data.event,
-        { ...bodyProperties, ...desktopHostProperties() },
-        undefined,
-        { ignoreSampleRate: true },
-      );
-      // Always 200 once valid, including while analytics is off: the shell
-      // clears its local queue so an opted-out install sends nothing later.
-      return reply.send({ ok: true });
-    },
-  );
+  // No per-route limit: this loopback, desktop-token route inherits the global
+  // limiter and is not part of the public API reference.
+  app.post("/api/v1/desktop/events", async (request: FastifyRequest, reply: FastifyReply) => {
+    if (!isDesktopMode()) {
+      return reply.status(404).send({ error: "Not found", code: "NOT_FOUND" });
+    }
+    const parsed = desktopEventBodySchema.safeParse(request.body);
+    if (!parsed.success) {
+      return reply.status(400).send({ error: "Invalid desktop event", code: "VALIDATION_ERROR" });
+    }
+    // Host facts come only from the validated launch environment. Strip any
+    // same-named keys from the request body so a build without a fact (a dev
+    // build has no install_format) cannot have one supplied by the caller.
+    const bodyProperties: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(parsed.data.properties)) {
+      if (!DESKTOP_HOST_FACT_KEY_SET.has(key)) bodyProperties[key] = value;
+    }
+    void trackEvent(
+      parsed.data.event,
+      { ...bodyProperties, ...desktopHostProperties() },
+      undefined,
+      { ignoreSampleRate: true },
+    );
+    // Always 200 once valid, including while analytics is off: the shell
+    // clears its local queue so an opted-out install sends nothing later.
+    return reply.send({ ok: true });
+  });
   app.log.info("Desktop telemetry routes registered");
 }
