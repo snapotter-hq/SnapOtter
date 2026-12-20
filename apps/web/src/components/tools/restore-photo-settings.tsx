@@ -73,7 +73,7 @@ export function RestorePhotoControls({
     t,
     colorizeBundle ?? {
       id: COLORIZE_BUNDLE_ID,
-      name: FEATURE_BUNDLES[COLORIZE_BUNDLE_ID]?.name ?? "Object Eraser & Colorize",
+      name: t.featureBundles["object-eraser-colorize"].name,
     },
   );
 
@@ -253,9 +253,7 @@ export function RestorePhotoControls({
                     featureIncompatibleMessage(t, {
                       feature: colorizeBundle?.id ?? COLORIZE_BUNDLE_ID,
                       featureName:
-                        colorizeBundle?.name ??
-                        FEATURE_BUNDLES[COLORIZE_BUNDLE_ID]?.name ??
-                        "Object Eraser & Colorize",
+                        colorizeBundle?.name ?? t.featureBundles["object-eraser-colorize"].name,
                       compatibilityReason: colorizeBundle?.compatibilityReason ?? undefined,
                     }))
                   : format(t.features.requiresDownload, { size: colorizeSize }))}
