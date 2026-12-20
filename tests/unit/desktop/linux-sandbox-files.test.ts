@@ -177,6 +177,7 @@ esac
       return {
         status: res.status,
         stderr: res.stderr,
+        sourcePath: source,
         profileExists: existsSync(profile),
         profileText: existsSync(profile) ? readFileSync(profile, "utf8") : "",
         log: existsSync(log) ? readFileSync(log, "utf8") : "",
@@ -216,6 +217,13 @@ esac
     expect(removed.status, removed.stderr).toBe(0);
     expect(removed.log).toContain("-R");
     expect(removed.profileExists).toBe(false);
+
+    const fromSource = runDebScript("deb-prerm.sh", ["remove"], {
+      parseOk: true,
+      withProfile: false,
+    });
+    expect(fromSource.status, fromSource.stderr).toBe(0);
+    expect(fromSource.log).toContain(`-R ${fromSource.sourcePath}`);
 
     const upgraded = runDebScript("deb-prerm.sh", ["upgrade", "2.4.1"], {
       parseOk: true,
