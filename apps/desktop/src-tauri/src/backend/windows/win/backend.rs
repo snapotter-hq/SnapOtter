@@ -767,6 +767,7 @@ impl WindowsBackend {
     /// Attach the version's disk before boot, only when the launcher says
     /// that version is installed from a disk. A runtime.vhdx left behind by
     /// a failed disk install must not be attached for a tar-installed runtime.
+    #[cfg(test)]
     fn attach_installed_disk(&self, version: &str) -> Result<(), BackendError> {
         let _guard = lock(&self.distro_lock);
         self.attach_installed_disk_locked(version)

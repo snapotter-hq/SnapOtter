@@ -931,8 +931,8 @@ mod tests {
     fn remove_data_unmounts_each_runtime_disk_then_removes_runtimes() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("SnapOtter");
-        let newer = root.join("runtimes/2.4.0-r1/runtime.vhdx");
-        let older = root.join("runtimes/2.3.0-r1/runtime.vhdx");
+        let newer = vhd::disk_path(&root, "2.4.0-r1");
+        let older = vhd::disk_path(&root, "2.3.0-r1");
         fs::create_dir_all(newer.parent().unwrap()).unwrap();
         fs::create_dir_all(older.parent().unwrap()).unwrap();
         fs::write(&newer, b"disk one").unwrap();
@@ -965,7 +965,7 @@ mod tests {
     fn remove_data_without_wsl_removes_orphaned_runtime_disks() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("SnapOtter");
-        let disk = root.join("runtimes/2.4.0-r1/runtime.vhdx");
+        let disk = vhd::disk_path(&root, "2.4.0-r1");
         fs::create_dir_all(disk.parent().unwrap()).unwrap();
         fs::write(&disk, b"disk").unwrap();
         let disk_arg = disk.to_string_lossy().to_string();
@@ -982,7 +982,7 @@ mod tests {
     fn remove_data_keeps_runtime_disks_when_detach_fails() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("SnapOtter");
-        let disk = root.join("runtimes/2.4.0-r1/runtime.vhdx");
+        let disk = vhd::disk_path(&root, "2.4.0-r1");
         fs::create_dir_all(disk.parent().unwrap()).unwrap();
         fs::write(&disk, b"disk").unwrap();
         fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
@@ -1010,7 +1010,7 @@ mod tests {
     fn remove_data_stops_detaching_when_its_budget_is_gone() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("SnapOtter");
-        let disk = root.join("runtimes/2.4.0-r1/runtime.vhdx");
+        let disk = vhd::disk_path(&root, "2.4.0-r1");
         fs::create_dir_all(disk.parent().unwrap()).unwrap();
         fs::write(&disk, b"disk").unwrap();
         fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
