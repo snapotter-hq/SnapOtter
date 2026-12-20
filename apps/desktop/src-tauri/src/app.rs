@@ -1531,9 +1531,7 @@ fn start_quit_worker(app: &AppHandle, st: &AppState) {
     let worker_log = log.clone();
     let spawned = std::thread::Builder::new()
         .name("quit".into())
-        .spawn(move || {
-            run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log, wait)
-        });
+        .spawn(move || run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log, wait));
     if let Err(e) = spawned {
         log.line(&format!(
             "could not start the quit worker ({e}); stopping inline"
