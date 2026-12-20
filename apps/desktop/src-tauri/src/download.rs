@@ -948,24 +948,6 @@ mod tests {
     }
 
     #[test]
-    fn rehashing_a_partial_file_reports_bytes_read() {
-        let dir = tempfile::tempdir().unwrap();
-        let part = dir.path().join("a.part");
-        std::fs::write(&part, vec![7u8; 600_000]).unwrap();
-        let mut seen = Vec::new();
-        let mut hash = PartHash::new();
-        assert!(hash
-            .cover(&part, 600_000, &mut |done| {
-                seen.push(done);
-                true
-            })
-            .unwrap());
-        assert!(seen.windows(2).all(|w| w[0] < w[1]), "{seen:?}");
-        assert_eq!(seen.last().copied(), Some(600_000));
-        assert_eq!(hash.len, 600_000);
-    }
-
-    #[test]
     fn a_cancel_while_rehashing_the_prefix_keeps_the_part() {
         let data = body();
         let s = serve(data.clone(), Mode::Ranges);
@@ -983,6 +965,23 @@ mod tests {
         assert_eq!(err.code, "cancelled");
         assert_eq!(s.count.load(Ordering::SeqCst), 0, "nothing was requested");
         assert_eq!(std::fs::metadata(&part).unwrap().len(), 100_000);
+    }
+
+    #[test]
+    fn a_rehash_reports_its_running_offset() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let len = CHUNK * 2 + 123;
+        std::fs::write(&part, vec![5u8; len]).unwrap();
+        let mut hash = PartHash::new();
+        let mut seen = Vec::new();
+        assert!(hash
+            .cover(&part, len as u64, &mut |done| {
+                seen.push(done);
+                true
+            })
+            .unwrap());
+        assert_eq!(seen, vec![CHUNK as u64, (CHUNK * 2) as u64, len as u64]);
     }
 
     #[test]

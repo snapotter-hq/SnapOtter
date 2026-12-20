@@ -14,6 +14,9 @@ mkdir -p "$STATE"
 # deletes partial trees, so all of them take this lock.
 exec 8>"$STATE/extract.lock"
 flock -n 8 || die 75 "another install is running"
+# Distinct statuses: 73 is a tar runtime already there (the shell keeps it),
+# 76 is a disk runtime whose marker the shell must remove before a tar
+# install, so an exit 73 can never be mistaken for a tar that was unpacked.
 [ ! -e "$RUNTIMES/$VER.complete" ] || die 73 "runtime $VER is already installed"
 [ ! -e "$RUNTIMES/$VER.disk" ] || die 76 "runtime $VER is installed from a disk"
 PART="$RUNTIMES/.partial-$VER"

@@ -45,7 +45,9 @@ describe("Windows NSIS packaging", () => {
       hooks.indexOf("!macro SNAPOTTER_DETACH_DISKS"),
       hooks.indexOf("!macroend", hooks.indexOf("!macro SNAPOTTER_DETACH_DISKS")),
     );
-    expect(macro).toContain('${If} ${FileExists} "$SnapOtterWsl"');
+    expect(macro).toContain("${If} $SnapOtterWslReady = 1");
+    expect(macro).toContain('${AndIf} ${FileExists} "$SnapOtterWsl"');
+    expect(hooks).toContain("!insertmacro SNAPOTTER_FIND_WSL_READY");
     expect(macro).not.toContain("$SnapOtterRegistered");
     expect(macro).toContain("runtime.vhdx");
     expect(macro).toContain("${If} ${Errors}");

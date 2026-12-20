@@ -4,10 +4,10 @@
 ; Tauri's uninstaller asks whether to delete the application data. The WSL
 ; distro holds the user's library, so it goes only when that box is ticked,
 ; and never during an updater run (/UPDATE) or a silent uninstall, where the
-; box is never shown. These hooks only ever name the SnapOtter distro. They
-; call wsl.exe for it once the registry says that distro exists, except to
-; detach a leftover runtime disk, which is safe without the distro and needed
-; when the distro was unregistered by hand.
+; box is never shown. These hooks only ever name the SnapOtter distro, and
+; call wsl.exe only once the registry says WSL has a registered distro (any
+; distro counts, so leftover runtime disks are still detached after the user
+; unregistered SnapOtter by hand).
 ;
 ; The program and the data share %LOCALAPPDATA%\SnapOtter (a per-user
 ; install), so data is deleted by name, never with RMDir /r on $INSTDIR,
@@ -16,6 +16,7 @@
 
 Var SnapOtterWsl
 Var SnapOtterRegistered
+Var SnapOtterWslReady
 Var SnapOtterRemoveWsl
 
 !macro SNAPOTTER_FIND_WSL
@@ -50,12 +51,33 @@ Var SnapOtterRemoveWsl
   ${Loop}
 !macroend
 
+; Sets $SnapOtterWslReady to 1 when WSL has a registered distro for this user,
+; which means wsl.exe can be called without the inbox stub offering to install
+; WSL. Any distro counts, not just SnapOtter: a user who unregistered SnapOtter
+; by hand may still have a runtime disk attached to the WSL VM.
+!macro SNAPOTTER_FIND_WSL_READY
+  StrCpy $SnapOtterWslReady 0
+  ${If} $SnapOtterRegistered = 1
+    StrCpy $SnapOtterWslReady 1
+  ${Else}
+    ClearErrors
+    EnumRegKey $R5 HKCU "Software\Microsoft\Windows\CurrentVersion\Lxss" 0
+    ${If} ${Errors}
+    ${OrIf} $R5 == ""
+      StrCpy $SnapOtterWslReady 0
+    ${Else}
+      StrCpy $SnapOtterWslReady 1
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 ; Detaches each runtime disk (runtimes\<ver>\runtime.vhdx) from the WSL VM,
 ; which keeps an attached file open, so RMDir can delete it. One path at a
 ; time and always the full path: a bare `wsl --unmount` would detach the
 ; user's own disks too, and a relative path is not found.
 !macro SNAPOTTER_DETACH_DISKS
-  ${If} ${FileExists} "$SnapOtterWsl"
+  ${If} $SnapOtterWslReady = 1
+  ${AndIf} ${FileExists} "$SnapOtterWsl"
     ClearErrors
     FindFirst $R7 $R8 "$LOCALAPPDATA\SnapOtter\runtimes\*"
     ${If} ${Errors}
@@ -97,6 +119,7 @@ Var SnapOtterRemoveWsl
 
   !insertmacro SNAPOTTER_FIND_WSL
   !insertmacro SNAPOTTER_FIND_DISTRO
+  !insertmacro SNAPOTTER_FIND_WSL_READY
   StrCpy $SnapOtterRemoveWsl 1
   ${If} $SnapOtterRegistered = 1
   ${AndIf} ${FileExists} "$SnapOtterWsl"

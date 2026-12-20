@@ -604,7 +604,9 @@ mod tests {
         let detach_macro = hooks.find("!macro SNAPOTTER_DETACH_DISKS").unwrap();
         let detach_body =
             &hooks[detach_macro..hooks[detach_macro..].find("!macroend").unwrap() + detach_macro];
-        assert!(detach_body.contains("${If} ${FileExists} \"$SnapOtterWsl\""));
+        assert!(detach_body.contains("$SnapOtterWslReady = 1"));
+        assert!(detach_body.contains("${AndIf} ${FileExists} \"$SnapOtterWsl\""));
+        assert!(hooks.contains("!insertmacro SNAPOTTER_FIND_WSL_READY"));
         assert!(!detach_body.contains("$SnapOtterRegistered"));
         assert!(detach_body.contains("runtime.vhdx"));
         assert!(detach_body.contains("FindFirst $R7 $R8"));

@@ -408,9 +408,9 @@ pub struct Supervisor {
     idle: IdleClock,
     /// Whether the last activity check failed, so a failure logs once.
     idle_check_failing: bool,
-    /// A boot already tried falling back from an unusable disk runtime; a
-    /// second unusable start must fail the card rather than recurse.
-    disk_fallback_tried: bool,
+    /// Set while a start failure is reinstalling the usual artifacts, so a
+    /// second ARTIFACT_UNUSABLE shows the failure card instead of recursing.
+    disk_fallback_active: bool,
 }
 
 impl Supervisor {
@@ -440,7 +440,7 @@ impl Supervisor {
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
             idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
-            disk_fallback_tried: false,
+            disk_fallback_active: false,
         }
     }
 
@@ -579,7 +579,6 @@ impl Supervisor {
                 }
             }
             Command::Retry => {
-                self.disk_fallback_tried = false;
                 if self.state == ShellState::Paused {
                     self.wake("the paused card's button");
                 } else if matches!(
@@ -1113,21 +1112,22 @@ impl Supervisor {
             Ok(h) => h,
             // The installed runtime can't run here any more (Windows: its
             // disk won't attach); the backend has removed it, so install the
-            // usual set and boot that. Only once per boot chain: a backend
-            // still returning ARTIFACT_UNUSABLE fails instead of recursing.
+            // usual set and boot that.
             Err(e)
                 if e.code == ARTIFACT_UNUSABLE
                     && self.backend.preferred_role().is_none()
-                    && !self.disk_fallback_tried =>
+                    && !self.disk_fallback_active =>
             {
-                self.disk_fallback_tried = true;
                 self.log(&format!(
                     "start: {}; installing the runtime again",
                     e.detail
                 ));
                 self.cfg.installed_runtime = None;
                 self.save_cfg();
-                return self.check_manifest(true);
+                self.disk_fallback_active = true;
+                self.check_manifest(true);
+                self.disk_fallback_active = false;
+                return;
             }
             Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
@@ -1154,7 +1154,6 @@ impl Supervisor {
                 self.disk_warned = false;
                 self.last_disk_check = Instant::now();
                 self.idle.restart(Instant::now());
-                self.disk_fallback_tried = false;
                 self.set(ShellState::Ready);
             }
             Err(ReadyError::Exited(status)) => self.fail(
@@ -1991,28 +1990,28 @@ mod tests {
     }
 
     #[test]
-    fn a_second_unusable_start_fails_instead_of_looping() {
+    fn a_second_unusable_start_shows_a_failure_card_without_recursing() {
         let r = rig(
-            |b| {
-                *b.prefer.lock().unwrap() = None;
-                b.always_unusable_on_start = true;
-            },
+            |b| b.start_always_unusable = true,
             |c| c.installed_runtime = Some(V.into()),
             true,
         );
-        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
         assert!(
-            matches!(
-                failed,
-                ShellState::Failed {
-                    stage: FailedStage::VmBoot,
-                    ref code,
-                    ..
-                } if code == ARTIFACT_UNUSABLE
-            ),
-            "{failed:?}"
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == ARTIFACT_UNUSABLE),
+            "{f:?}"
         );
-        assert_eq!(installs(&r).len(), 1, "one tar fallback install only");
+        let calls = r.calls.lock().unwrap().log.clone();
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("start ")).count(),
+            2,
+            "{calls:?}"
+        );
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("install ")).count(),
+            1,
+            "{calls:?}"
+        );
         quit(&r);
     }
 

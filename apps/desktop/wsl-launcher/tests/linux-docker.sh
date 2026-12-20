@@ -317,7 +317,7 @@ if [ "$MODE" = fake ]; then
   check "status says it is a disk" "disks=$DRV" "$(docker exec "$C" /opt/launcher/status.sh | grep '^disks=')"
   check "mounted read-only" ro "$(docker exec "$C" awk -v m="/runtimes/$DRV" '$2 == m { split($4, o, ","); print o[1] }' /proc/mounts)"
   check "the block device is read-only" 1 "$(docker exec "$C" blockdev --getro "$LOOP")"
-  check "an extract of a disk runtime is refused" 76 \
+  check "an extract of a disk-installed version is refused as a disk" 76 \
     "$(docker exec -i "$C" /opt/launcher/extract.sh "$DRV" </dev/null >/dev/null 2>&1; echo $?)"
   # What a stopped distro looks like at its next start: the disk still
   # attached, its mount gone. boot.sh mounts it again.

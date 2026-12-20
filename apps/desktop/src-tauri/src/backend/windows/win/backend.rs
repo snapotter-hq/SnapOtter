@@ -74,15 +74,19 @@ fn lock(m: &Mutex<()>) -> std::sync::MutexGuard<'_, ()> {
 
 impl WindowsBackend {
     pub fn new(ctx: BackendContext) -> Self {
-        let state_path = ctx.root.join("wsl-setup.json");
         let resources = ctx.resource_dir.clone().unwrap_or_default();
+        Self::with_cli(ctx.root, &resources, Arc::new(RealWsl))
+    }
+
+    fn with_cli(root: PathBuf, resources: &Path, cli: Arc<dyn WslCli>) -> Self {
+        let state_path = root.join("wsl-setup.json");
         Self {
-            cli: Arc::new(RealWsl),
-            install_dir: distro::install_dir(&ctx.root),
-            launcher_tar: distro::launcher_tar(&resources),
+            cli,
+            install_dir: distro::install_dir(&root),
+            launcher_tar: distro::launcher_tar(resources),
             state: Arc::new(Mutex::new(WslSetupState::load(&state_path))),
             state_path,
-            root: ctx.root,
+            root,
             exe: std::env::current_exe().unwrap_or_default(),
             distro_lock: Arc::new(Mutex::new(())),
             stop_sparse: Arc::new(AtomicBool::new(false)),
@@ -420,6 +424,25 @@ impl WindowsBackend {
         })
     }
 
+    /// Detach and delete a runtime disk without holding `distro_lock`, for
+    /// callers that are not already serialized with the sparse-retry thread.
+    fn discard_disk(&self, version: &str) -> Result<(), String> {
+        let _guard = lock(&self.distro_lock);
+        vhd::discard(self.cli.as_ref(), &self.root, version)
+    }
+
+    /// remove.sh first, which unmounts a disk runtime, then the disk itself.
+    /// Caller holds `distro_lock`.
+    fn remove_runtime_locked(&self, version: &str) -> Result<(), BackendError> {
+        if self.distro().exists().unwrap_or(false) {
+            self.distro()
+                .remove_runtime(version)
+                .map_err(distro_err("remove_failed"))?;
+        }
+        vhd::discard(self.cli.as_ref(), &self.root, version)
+            .map_err(|e| BackendError::new("remove_failed", e))
+    }
+
     /// The prebuilt disk, until attaching one has failed here.
     fn preferred_role(&self) -> Option<Role> {
         let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
@@ -431,27 +454,15 @@ impl WindowsBackend {
 
     /// Remember that disks don't attach here and say so in the core's terms:
     /// the core then installs the tar instead.
-    fn mark_disk_unusable(&self, code: &str, detail: String) -> BackendError {
+    fn disk_unusable(&self, code: &str) -> BackendError {
         self.with_state(|s| {
             s.disk = DiskState::Unusable {
                 code: code.to_string(),
             }
         });
-        BackendError::new(ARTIFACT_UNUSABLE, detail)
-    }
-
-    fn disk_unusable(&self, code: &str) -> BackendError {
-        self.mark_disk_unusable(
-            code,
-            format!("the runtime disk did not attach ({code}); using the tar from now on"),
-        )
-    }
-
-    fn disk_cleanup_failed(&self, detail: impl Into<String>) -> BackendError {
-        let detail = detail.into();
-        self.mark_disk_unusable(
-            "disk_cleanup_failed",
-            format!("cleaning up the runtime disk failed ({detail}); using the tar from now on"),
+        BackendError::new(
+            ARTIFACT_UNUSABLE,
+            format!("the runtime disk is not usable ({code}); using the tar from now on"),
         )
     }
 
@@ -516,13 +527,11 @@ impl WindowsBackend {
             ));
         };
         // What an install cut short left of this version may still be
-        // attached, and an attached file can't be replaced. If it can't be
-        // cleared, stop asking for disks and let the tar path take over.
-        {
-            let _guard = lock(&self.distro_lock);
-            if let Err(e) = vhd::discard(self.cli.as_ref(), &self.root, version) {
-                return Err(self.disk_cleanup_failed(e));
-            }
+        // attached, and an attached file can't be replaced. A disk that
+        // can't be cleaned up makes the disk path unusable here; the core
+        // then installs the tar instead of failing on the leftover disk.
+        if let Err(e) = self.discard_disk(version) {
+            return Err(self.disk_unusable(&format!("disk_cleanup_failed: {e}")));
         }
         let disk = vhd::disk_path(&self.root, version);
         std::fs::create_dir_all(vhd::disk_dir(&self.root, version))
@@ -535,13 +544,21 @@ impl WindowsBackend {
             .map_err(|e| BackendError::new(e.code, e.detail))
             .and_then(|()| self.attach_and_mount(version, &disk, uuid));
         if let Err(e) = result {
-            let cleanup = {
-                let _guard = lock(&self.distro_lock);
-                vhd::discard(self.cli.as_ref(), &self.root, version)
-            };
-            if let Err(cleanup) = cleanup {
-                return Err(self
-                    .disk_cleanup_failed(format!("{}; discarding the disk: {cleanup}", e.detail)));
+            let cleanup = self.discard_disk(version);
+            if let Err(c) = cleanup {
+                // Keep ARTIFACT_UNUSABLE so the core still falls back to the
+                // tar; install_tar retries the cleanup under its lock and
+                // fails there if the disk still can't be removed.
+                if e.code == ARTIFACT_UNUSABLE {
+                    return Err(BackendError::new(
+                        ARTIFACT_UNUSABLE,
+                        format!("{}; removing the disk failed: {c}", e.detail),
+                    ));
+                }
+                return Err(BackendError::new(
+                    "extract_failed",
+                    format!("{}: {}; removing the disk failed: {c}", e.code, e.detail),
+                ));
             }
             // The unpacked copy serves, as the tar path treats it too.
             return if e.code == "already_installed" {
@@ -590,20 +607,74 @@ impl WindowsBackend {
         }
     }
 
-    /// Clears a version's distro markers and host disk before installing the
-    /// tar, so a leftover `.disk` marker or attached vhdx cannot make
-    /// extract.sh report it already installed (73 or 76) or sit beside the
-    /// tar runtime.
-    fn prepare_tar_target(&self, version: &str) -> Result<(), BackendError> {
-        let d = self.distro();
-        if d.exists().unwrap_or(false) {
-            d.remove_runtime(version)
-                .map_err(|e| BackendError::new("extract_failed", e.to_string()))?;
+    /// Clear any leftover disk runtime of `version` before unpacking the
+    /// tar: remove.sh unmounts it and removes its marker, then the host disk
+    /// is detached and deleted. Caller holds `distro_lock`.
+    fn clear_disk_before_tar(&self, version: &str) -> Result<(), BackendError> {
+        let has_host_disk = vhd::disk_dir(&self.root, version).exists();
+        let has_disk_marker = if self.distro().exists().unwrap_or(false) {
+            let status = self
+                .distro()
+                .status()
+                .map_err(distro_err("wsl_launcher_failed"))?;
+            status.disks.iter().any(|v| v == version)
+        } else {
+            false
+        };
+        if has_disk_marker {
+            self.distro().remove_runtime(version).map_err(|e| {
+                BackendError::new(
+                    "extract_failed",
+                    format!("removing the leftover disk runtime of {version}: {e}"),
+                )
+            })?;
         }
-        if let Err(e) = vhd::discard(self.cli.as_ref(), &self.root, version) {
-            return Err(self.disk_cleanup_failed(format!("leftover runtime disk: {e}")));
+        if has_host_disk {
+            vhd::discard(self.cli.as_ref(), &self.root, version).map_err(|e| {
+                BackendError::new(
+                    "extract_failed",
+                    format!("removing the leftover runtime disk of {version}: {e}"),
+                )
+            })?;
         }
         Ok(())
+    }
+
+    fn install_tar_with(
+        &self,
+        version: &str,
+        total: u64,
+        progress: &mut dyn FnMut(u64, u64) -> bool,
+        mut extract: impl FnMut(&mut dyn FnMut(u64) -> bool) -> Result<(), stream::StreamError>,
+    ) -> Result<(), BackendError> {
+        let mut oversized = false;
+        let _guard = lock(&self.distro_lock);
+        self.clear_disk_before_tar(version)?;
+        let result = extract(&mut |done| {
+            // A stream that decompresses past the manifest's size stops
+            // here instead of filling the VHD.
+            if done > total {
+                oversized = true;
+                return false;
+            }
+            progress(done, total)
+        });
+        match result {
+            Ok(()) | Err(stream::StreamError::AlreadyInstalled) => Ok(()),
+            Err(stream::StreamError::DiskInstalled) => Err(BackendError::new(
+                "extract_failed",
+                format!("runtime {version} is installed from a disk, not a tar"),
+            )),
+            Err(stream::StreamError::Cancelled { cleanup }) if oversized => Err(BackendError::new(
+                "extract_failed",
+                format!("decompressed past the manifest's {total} bytes; cleanup: {cleanup:?}"),
+            )),
+            Err(e @ stream::StreamError::Cancelled { .. }) => {
+                Err(BackendError::new("cancelled", e.to_string()))
+            }
+            Err(stream::StreamError::NotARuntime(m)) => Err(BackendError::new("not_a_runtime", m)),
+            Err(e) => Err(BackendError::new("extract_failed", e.to_string())),
+        }
     }
 
     fn install_tar(
@@ -617,65 +688,9 @@ impl WindowsBackend {
             .map_err(|e| BackendError::new("extract_failed", e.to_string()))?;
         let mut tar = crate::extract::zstd_reader(compressed)
             .map_err(|e| BackendError::new("extract_failed", e.to_string()))?;
-        let mut oversized = false;
-        let _guard = lock(&self.distro_lock);
-        self.prepare_tar_target(version)?;
-        let result = stream::extract(DISTRO, version, &mut tar, &mut |done| {
-            // A stream that decompresses past the manifest's size stops
-            // here instead of filling the VHD.
-            if done > total {
-                oversized = true;
-                return false;
-            }
-            progress(done, total)
-        });
-        match result {
-            Ok(()) => Ok(()),
-            Err(stream::StreamError::AlreadyInstalled) => {
-                // extract.sh exits 73 for a `.complete` marker and 76 for a
-                // `.disk` marker. Only the former is a tar runtime; a disk
-                // runtime must not be mistaken for a finished tar install.
-                let status = self
-                    .distro()
-                    .status()
-                    .map_err(distro_err("wsl_launcher_failed"))?;
-                if status.runs_from_tar(version) {
-                    Ok(())
-                } else if status.runs_from_disk(version) {
-                    Err(self.disk_cleanup_failed(format!(
-                        "runtime {version} is installed from a disk, not the tar"
-                    )))
-                } else {
-                    Err(BackendError::new(
-                        "extract_failed",
-                        format!("runtime {version} was reported installed but is not listed"),
-                    ))
-                }
-            }
-            Err(stream::StreamError::InstalledFromDisk) => Err(self.disk_cleanup_failed(format!(
-                "runtime {version} is installed from a disk, not the tar"
-            ))),
-            Err(stream::StreamError::Cancelled { cleanup }) if oversized => Err(BackendError::new(
-                "extract_failed",
-                format!("decompressed past the manifest's {total} bytes; cleanup: {cleanup:?}"),
-            )),
-            Err(e @ stream::StreamError::Cancelled { .. }) => {
-                Err(BackendError::new("cancelled", e.to_string()))
-            }
-            Err(stream::StreamError::NotARuntime(m)) => Err(BackendError::new("not_a_runtime", m)),
-            Err(e) => Err(BackendError::new("extract_failed", e.to_string())),
-        }
-    }
-
-    /// remove.sh first, which unmounts a disk runtime, then the disk itself.
-    fn remove_runtime_locked(&self, version: &str) -> Result<(), BackendError> {
-        if self.distro().exists().unwrap_or(false) {
-            self.distro()
-                .remove_runtime(version)
-                .map_err(distro_err("remove_failed"))?;
-        }
-        vhd::discard(self.cli.as_ref(), &self.root, version)
-            .map_err(|e| BackendError::new("remove_failed", e))
+        self.install_tar_with(version, total, progress, |on_bytes| {
+            stream::extract(DISTRO, version, &mut tar, on_bytes)
+        })
     }
 
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
@@ -716,21 +731,6 @@ impl WindowsBackend {
         }
     }
 
-    /// Whether an installed runtime runs from an attached disk. A leftover
-    /// runtime.vhdx beside a tar runtime must not be attached: boot.sh won't
-    /// mount it, and a failed attach would send the tar fallback in circles.
-    fn disk_attach_needed(&self, version: &str) -> Result<bool, BackendError> {
-        let disk = vhd::disk_path(&self.root, version);
-        if !disk.is_file() {
-            return Ok(false);
-        }
-        let status = self
-            .distro()
-            .status()
-            .map_err(distro_err("wsl_launcher_failed"))?;
-        Ok(status.runs_from_disk(version))
-    }
-
     /// A runtime a crashed shell left behind (spec 4.2 Lifetime): stop it,
     /// then stop the distro. Nothing to do when WSL or the distro is missing.
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -756,6 +756,57 @@ impl WindowsBackend {
         d.terminate().map_err(distro_err("wsl_terminate_failed"))
     }
 
+    fn installed_from_disk(&self, version: &str) -> Result<bool, BackendError> {
+        let status = self
+            .distro()
+            .status()
+            .map_err(distro_err("wsl_launcher_failed"))?;
+        Ok(status.runs_from_disk(version))
+    }
+
+    /// Attach the version's disk before boot, only when the launcher says
+    /// that version is installed from a disk. A runtime.vhdx left behind by
+    /// a failed disk install must not be attached for a tar-installed runtime.
+    fn attach_installed_disk(&self, version: &str) -> Result<(), BackendError> {
+        let _guard = lock(&self.distro_lock);
+        self.attach_installed_disk_locked(version)
+    }
+
+    fn attach_installed_disk_locked(&self, version: &str) -> Result<(), BackendError> {
+        let disk = vhd::disk_path(&self.root, version);
+        if !disk.is_file() {
+            return Ok(());
+        }
+        if !self.installed_from_disk(version)? {
+            // An unmarked runtime.vhdx is leftover from a failed disk
+            // install, not this runtime's disk: try to remove it and never
+            // attach it over a tar-installed runtime.
+            let _ = vhd::discard(self.cli.as_ref(), &self.root, version);
+            return Ok(());
+        }
+        match vhd::attach(self.cli.as_ref(), &disk) {
+            Ok(()) => Ok(()),
+            // This account can't attach disks (any more): the runtime goes,
+            // and the core installs it again from the tar. If removing it
+            // fails, surface the cleanup failure instead of falling through
+            // to a tar install with the leftover disk still in the way.
+            Err(AttachError::Denied(code)) => {
+                let disk_err = self.disk_unusable(&code);
+                if let Err(e) = self.remove_runtime_locked(version) {
+                    return Err(BackendError::new(
+                        "remove_failed",
+                        format!(
+                            "{}; removing the runtime failed: {}",
+                            disk_err.detail, e.detail
+                        ),
+                    ));
+                }
+                Err(disk_err)
+            }
+            Err(AttachError::Failed(code)) => Err(BackendError::new("wsl_attach_failed", code)),
+        }
+    }
+
     fn start(&self, req: &BootRequest<'_>) -> Result<Box<dyn RuntimeHandle>, BackendError> {
         self.stop_sparse.store(true, Ordering::SeqCst);
         // Goes to boot.sh over stdin only (env_protocol), never on argv.
@@ -766,32 +817,12 @@ impl WindowsBackend {
             .collect();
         let _guard = lock(&self.distro_lock);
         // A restart of the WSL VM (Windows, or wsl --shutdown) detaches the
-        // disk, so it's attached on every start of a disk runtime; boot.sh
-        // mounts it. A tar runtime ignores leftover disk files.
-        if self.disk_attach_needed(req.runtime_version)? {
-            let disk = vhd::disk_path(&self.root, req.runtime_version);
-            match vhd::attach(self.cli.as_ref(), &disk) {
-                Ok(()) => {}
-                // This account can't attach disks (any more): remove every
-                // trace of the disk runtime before handing over to the tar
-                // path, so a leftover `.disk` marker cannot fake an install.
-                Err(AttachError::Denied(code)) => {
-                    if let Err(cleanup) = self.remove_runtime_locked(req.runtime_version) {
-                        return Err(BackendError::new(
-                            "wsl_attach_failed",
-                            format!(
-                                "the runtime disk was denied ({code}) and could not be removed: {}",
-                                cleanup.detail
-                            ),
-                        ));
-                    }
-                    return Err(self.disk_unusable(&code));
-                }
-                Err(AttachError::Failed(code)) => {
-                    return Err(BackendError::new("wsl_attach_failed", code));
-                }
-            }
-        }
+        // disk, so a disk runtime is attached again on every start; boot.sh
+        // mounts it. Only a version actually installed from a disk is
+        // attached: a leftover runtime.vhdx must not attach over a tar.
+        // Holding distro_lock across attach and launch keeps the sparse
+        // retry thread out between them.
+        self.attach_installed_disk_locked(req.runtime_version)?;
         let inner = lifetime::start(
             DISTRO,
             req.runtime_version,
@@ -959,9 +990,391 @@ impl Backend for Shared {
 mod tests {
     use super::*;
     use crate::backend::windows::cli::fake::{FakeResponse, FakeWsl};
-    use crate::launch_env::LaunchEnv;
+    use crate::backend::windows::cli::WslOutput;
+    use crate::manifest::{artifact_file, Artifact, Platform, Role};
+    use sha2::{Digest, Sha256};
     use std::fs;
 
+    const V: &str = "2.4.0-r1";
+    const UUID: &str = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c";
+
+    fn sha(data: &[u8]) -> String {
+        hex::encode(Sha256::digest(data))
+    }
+
+    fn status_call() -> Vec<&'static str> {
+        vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/status.sh",
+        ]
+    }
+
+    fn backend(root: &Path, fake: Arc<FakeWsl>) -> WindowsBackend {
+        WindowsBackend::with_cli(root.to_path_buf(), Path::new(""), fake)
+    }
+
+    fn statuses(installed: &str, disks: &str) -> FakeResponse {
+        FakeWsl::ok(&format!(
+            "launcher=7\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
+        ))
+    }
+
+    fn artifact_for(path: &Path, data: &[u8]) -> Artifact {
+        Artifact {
+            platform: Platform::LinuxAmd64,
+            role: Role::RootfsVhdx,
+            file: artifact_file(V, Platform::LinuxAmd64, Role::RootfsVhdx),
+            size: fs::metadata(path).unwrap().len(),
+            sha256: String::new(),
+            unpacked_size: data.len() as u64,
+            installed_bytes: data.len() as u64,
+            image_digest: String::new(),
+            fs_uuid: Some(UUID.into()),
+            unpacked_sha256: Some(sha(data)),
+        }
+    }
+
+    fn zstd_file(dir: &Path, data: &[u8]) -> PathBuf {
+        let path = dir.join("disk.vhdx.zst");
+        fs::write(&path, zstd::encode_all(data, 3).unwrap()).unwrap();
+        path
+    }
+
+    fn disk_reply(code: i32, stderr: &str) -> FakeResponse {
+        FakeResponse::Out(WslOutput {
+            exit_code: Some(code),
+            stdout: String::new(),
+            stderr: stderr.into(),
+        })
+    }
+
+    #[test]
+    fn a_tar_install_does_not_attach_a_leftover_disk() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"leftover").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (status_call(), statuses("2.4.0-r1", "")),
+            (vec!["--unmount", path.as_str()], FakeWsl::ok("")),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        backend.attach_installed_disk(V).unwrap();
+        fake.assert_done();
+        assert!(!vhd::disk_dir(root.path(), V).exists());
+    }
+
+    #[test]
+    fn a_denied_start_attach_requires_runtime_removal_before_fallback() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"disk").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (status_call(), statuses("2.4.0-r1", "2.4.0-r1")),
+            (
+                vec!["--mount", "--vhd", path.as_str(), "--bare"],
+                FakeWsl::fail("Error code: Wsl/Service/AttachDisk/HCS/E_ACCESSDENIED"),
+            ),
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/remove.sh",
+                    V,
+                ],
+                disk_reply(
+                    1,
+                    "remove.sh: cannot unmount the disk of runtime 2.4.0-r1\n",
+                ),
+            ),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend.attach_installed_disk(V).unwrap_err();
+        assert_eq!(err.code, "remove_failed", "{err:?}");
+        assert!(
+            err.detail.contains("removing the runtime failed"),
+            "{err:?}"
+        );
+        assert_eq!(backend.preferred_role(), None);
+        assert!(disk.exists());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_disk_install_is_attached_before_boot() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"disk").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (status_call(), statuses("2.4.0-r1", "2.4.0-r1")),
+            (
+                vec!["--mount", "--vhd", path.as_str(), "--bare"],
+                FakeWsl::ok(""),
+            ),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        backend.attach_installed_disk(V).unwrap();
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_pre_decode_cleanup_failure_falls_back_to_the_tar() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"stuck").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let dir = tempfile::tempdir().unwrap();
+        let data = b"not decoded";
+        let src = zstd_file(dir.path(), data);
+        let artifact = artifact_for(&src, data);
+        let fake = Arc::new(FakeWsl::new(vec![(
+            vec!["--unmount", path.as_str()],
+            FakeWsl::fail("Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION"),
+        )]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend
+            .install_disk(
+                V,
+                &VerifiedArtifact {
+                    artifact: &artifact,
+                    path: &src,
+                },
+                &mut |_, _| true,
+            )
+            .unwrap_err();
+        assert_eq!(err.code, ARTIFACT_UNUSABLE, "{err:?}");
+        assert_eq!(backend.preferred_role(), None);
+        assert!(matches!(
+            *backend.state.lock().unwrap(),
+            WslSetupState {
+                disk: DiskState::Unusable { .. },
+                ..
+            }
+        ));
+        assert!(disk.exists());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_post_error_cleanup_failure_is_surfaced() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        let dir = tempfile::tempdir().unwrap();
+        let data = b"vhdx bytes";
+        let src = zstd_file(dir.path(), data);
+        let artifact = artifact_for(&src, data);
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (
+                vec!["--mount", "--vhd", path.as_str(), "--bare"],
+                FakeWsl::fail("Error code: Wsl/Service/AttachDisk/HCS/E_ACCESSDENIED"),
+            ),
+            (
+                vec!["--unmount", path.as_str()],
+                FakeWsl::fail("Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION"),
+            ),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend
+            .install_disk(
+                V,
+                &VerifiedArtifact {
+                    artifact: &artifact,
+                    path: &src,
+                },
+                &mut |_, _| true,
+            )
+            .unwrap_err();
+        assert_eq!(err.code, ARTIFACT_UNUSABLE, "{err:?}");
+        assert!(err.detail.contains("removing the disk failed"), "{err:?}");
+        assert!(err.detail.contains("ERROR_SHARING_VIOLATION"), "{err:?}");
+        assert!(disk.exists());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn an_already_unpacked_copy_keeps_when_disk_cleanup_works_but_fails_loudly_otherwise() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        let path = disk.to_string_lossy().into_owned();
+        let dir = tempfile::tempdir().unwrap();
+        let data = b"vhdx bytes";
+        let src = zstd_file(dir.path(), data);
+        let artifact = artifact_for(&src, data);
+        let mount_call = vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/mount.sh",
+            V,
+            UUID,
+        ];
+        let fake = Arc::new(FakeWsl::new(vec![
+            (
+                vec!["--mount", "--vhd", path.as_str(), "--bare"],
+                FakeWsl::ok(""),
+            ),
+            (
+                mount_call,
+                disk_reply(73, "mount.sh: runtime 2.4.0-r1 is already installed\n"),
+            ),
+            (
+                vec!["--unmount", path.as_str()],
+                FakeWsl::fail("Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION"),
+            ),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend
+            .install_disk(
+                V,
+                &VerifiedArtifact {
+                    artifact: &artifact,
+                    path: &src,
+                },
+                &mut |_, _| true,
+            )
+            .unwrap_err();
+        assert_eq!(err.code, "extract_failed", "{err:?}");
+        assert!(err.detail.contains("removing the disk failed"), "{err:?}");
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_tar_install_removes_a_leftover_disk_and_its_marker() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"leftover").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (
+                vec!["--list", "--quiet"],
+                FakeWsl::ok("Ubuntu\r\nSnapOtter\r\n"),
+            ),
+            (status_call(), statuses("2.4.0-r1", "2.4.0-r1")),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/remove.sh",
+                    V,
+                ],
+                FakeWsl::ok(""),
+            ),
+            (vec!["--unmount", path.as_str()], FakeWsl::ok("")),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        backend.clear_disk_before_tar(V).unwrap();
+        fake.assert_done();
+        assert!(!vhd::disk_dir(root.path(), V).exists());
+    }
+
+    #[test]
+    fn a_tar_install_surfaces_a_leftover_disk_cleanup_failure() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"stuck").unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (status_call(), statuses("2.4.0-r1", "2.4.0-r1")),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/remove.sh",
+                    V,
+                ],
+                disk_reply(
+                    1,
+                    "remove.sh: cannot unmount the disk of runtime 2.4.0-r1\n",
+                ),
+            ),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend.clear_disk_before_tar(V).unwrap_err();
+        assert_eq!(err.code, "extract_failed", "{err:?}");
+        assert!(err.detail.contains("leftover disk runtime"), "{err:?}");
+        assert!(disk.exists());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_tar_install_clears_a_leftover_disk_before_extracting() {
+        let root = tempfile::tempdir().unwrap();
+        let disk = vhd::disk_path(root.path(), V);
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"leftover").unwrap();
+        let path = disk.to_string_lossy().into_owned();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (status_call(), statuses("2.4.0-r1", "2.4.0-r1")),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "/opt/launcher/remove.sh",
+                    V,
+                ],
+                FakeWsl::ok(""),
+            ),
+            (vec!["--unmount", path.as_str()], FakeWsl::ok("")),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let mut extracted = false;
+        backend
+            .install_tar_with(V, 0, &mut |_, _| true, |_| {
+                extracted = true;
+                Ok(())
+            })
+            .unwrap();
+        assert!(extracted);
+        fake.assert_done();
+        assert!(!vhd::disk_dir(root.path(), V).exists());
+    }
+
+    #[test]
+    fn a_tar_install_does_not_treat_a_disk_marker_as_an_installed_tar() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (status_call(), statuses("", "")),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        let err = backend
+            .install_tar_with(V, 0, &mut |_, _| true, |_| {
+                Err(stream::StreamError::DiskInstalled)
+            })
+            .unwrap_err();
+        assert_eq!(err.code, "extract_failed", "{err:?}");
+        assert!(err.detail.contains("installed from a disk"), "{err:?}");
+        fake.assert_done();
+    }
     fn install_format() -> Option<InstallFormat> {
         let dir = tempfile::tempdir().unwrap();
         let (backend, _) = create(BackendContext {
@@ -969,42 +1382,6 @@ mod tests {
             resource_dir: None,
         });
         backend.install_format()
-    }
-
-    fn test_backend(root: &Path, cli: Arc<dyn WslCli>, state: WslSetupState) -> WindowsBackend {
-        let state_path = root.join("wsl-setup.json");
-        WindowsBackend {
-            cli,
-            root: root.to_path_buf(),
-            install_dir: distro::install_dir(root),
-            launcher_tar: root.join("launcher.tar"),
-            state_path,
-            exe: PathBuf::new(),
-            state: Arc::new(Mutex::new(state)),
-            distro_lock: Arc::new(Mutex::new(())),
-            stop_sparse: Arc::new(AtomicBool::new(false)),
-            status_mem_kib: Mutex::new(None),
-            listening: Mutex::new(None),
-        }
-    }
-
-    fn status_call(disk: bool) -> (Vec<&'static str>, FakeResponse) {
-        let output = if disk {
-            "launcher=7\nrunning=no\ninstalled=2.4.0-r1\ndisks=2.4.0-r1\nboot_lock=free\n"
-        } else {
-            "launcher=7\nrunning=no\ninstalled=2.4.0-r1\nboot_lock=free\n"
-        };
-        (
-            vec![
-                "-d",
-                "SnapOtter",
-                "-u",
-                "root",
-                "--",
-                "/opt/launcher/status.sh",
-            ],
-            FakeWsl::ok(output),
-        )
     }
 
     #[cfg(all(feature = "fleet-test", debug_assertions))]
@@ -1046,8 +1423,11 @@ mod tests {
             ..Default::default()
         };
         initial.save(&root.join("wsl-setup.json")).unwrap();
-        let fake = FakeWsl::new(vec![(vec!["--list", "--quiet"], FakeWsl::ok("Ubuntu\r\n"))]);
-        let backend = test_backend(&root, Arc::new(fake), initial);
+        let fake = Arc::new(FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::ok("Ubuntu\r\n"),
+        )]));
+        let backend = backend(&root, fake);
         backend.remove_data().unwrap();
         assert_eq!(backend.preferred_role(), None);
         let saved = WslSetupState::load(&backend.state_path);
@@ -1062,176 +1442,11 @@ mod tests {
     }
 
     #[test]
-    fn tar_cleanup_removes_the_disk_marker_and_leftover_disk() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("SnapOtter");
-        let disk = vhd::disk_path(&root, "2.4.0-r1");
-        fs::create_dir_all(disk.parent().unwrap()).unwrap();
-        fs::write(&disk, b"vhdx").unwrap();
-        let disk_arg = disk.to_string_lossy().to_string();
-        let fake = FakeWsl::new(vec![
-            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
-            (
-                vec![
-                    "-d",
-                    "SnapOtter",
-                    "-u",
-                    "root",
-                    "--",
-                    "/opt/launcher/remove.sh",
-                    "2.4.0-r1",
-                ],
-                FakeWsl::ok(""),
-            ),
-            (vec!["--unmount", &disk_arg], FakeWsl::ok("")),
-        ]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        backend.prepare_tar_target("2.4.0-r1").unwrap();
-        assert!(!disk.exists());
-        assert_eq!(backend.preferred_role(), Some(Role::RootfsVhdx));
-    }
-
-    #[test]
-    fn tar_cleanup_surfaces_a_detach_failure_as_artifact_unusable() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("SnapOtter");
-        let disk = vhd::disk_path(&root, "2.4.0-r1");
-        fs::create_dir_all(disk.parent().unwrap()).unwrap();
-        fs::write(&disk, b"vhdx").unwrap();
-        let disk_arg = disk.to_string_lossy().to_string();
-        let fake = FakeWsl::new(vec![
-            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
-            (
-                vec![
-                    "-d",
-                    "SnapOtter",
-                    "-u",
-                    "root",
-                    "--",
-                    "/opt/launcher/remove.sh",
-                    "2.4.0-r1",
-                ],
-                FakeWsl::ok(""),
-            ),
-            (
-                vec!["--unmount", &disk_arg],
-                FakeWsl::fail("Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION"),
-            ),
-        ]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        let err = backend.prepare_tar_target("2.4.0-r1").unwrap_err();
-        assert_eq!(err.code, ARTIFACT_UNUSABLE, "{}", err.detail);
-        assert_eq!(backend.preferred_role(), None);
-        assert!(disk.exists());
-    }
-
-    #[test]
-    fn disk_attach_is_only_needed_for_a_disk_backed_runtime() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("SnapOtter");
-        let disk = vhd::disk_path(&root, "2.4.0-r1");
-        fs::create_dir_all(disk.parent().unwrap()).unwrap();
-        fs::write(&disk, b"vhdx").unwrap();
-
-        let fake = FakeWsl::new(vec![status_call(false)]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        assert!(!backend.disk_attach_needed("2.4.0-r1").unwrap());
-
-        let fake = FakeWsl::new(vec![status_call(true)]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        assert!(backend.disk_attach_needed("2.4.0-r1").unwrap());
-
-        // Without a host disk file, status.sh is not even called.
-        let root2 = dir.path().join("SnapOtter2");
-        let fake = FakeWsl::new(vec![]);
-        let backend = test_backend(&root2, Arc::new(fake), WslSetupState::default());
-        assert!(!backend.disk_attach_needed("2.4.0-r1").unwrap());
-    }
-
-    fn start_request<'a>(env: &'a LaunchEnv, log: &'a Path) -> BootRequest<'a> {
-        BootRequest {
-            runtime_version: "2.4.0-r1",
-            port: 1349,
-            env,
-            log_path: log,
-            gpu: crate::config::GpuMode::Auto,
-        }
-    }
-
-    #[test]
-    fn a_denied_disk_start_removes_the_runtime_before_falling_back() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("SnapOtter");
-        let disk = vhd::disk_path(&root, "2.4.0-r1");
-        fs::create_dir_all(disk.parent().unwrap()).unwrap();
-        fs::write(&disk, b"vhdx").unwrap();
-        let disk_arg = disk.to_string_lossy().to_string();
-        let mount = vec!["--mount", "--vhd", disk_arg.as_str(), "--bare"];
-        let fake = FakeWsl::new(vec![
-            status_call(true),
-            (
-                mount,
-                FakeWsl::fail("Error code: Wsl/Service/AttachDisk/HCS/E_ACCESSDENIED"),
-            ),
-            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
-            (
-                vec![
-                    "-d",
-                    "SnapOtter",
-                    "-u",
-                    "root",
-                    "--",
-                    "/opt/launcher/remove.sh",
-                    "2.4.0-r1",
-                ],
-                FakeWsl::ok(""),
-            ),
-            (vec!["--unmount", &disk_arg], FakeWsl::ok("")),
-        ]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        let env = LaunchEnv::default();
-        let log = root.join("runtime.log");
-        let err = backend.start(&start_request(&env, &log)).unwrap_err();
-        assert_eq!(err.code, ARTIFACT_UNUSABLE, "{}", err.detail);
-        assert_eq!(backend.preferred_role(), None);
-        assert!(!disk.exists());
-    }
-
-    #[test]
-    fn a_denied_disk_start_with_a_failed_removal_does_not_fall_back() {
-        let dir = tempfile::tempdir().unwrap();
-        let root = dir.path().join("SnapOtter");
-        let disk = vhd::disk_path(&root, "2.4.0-r1");
-        fs::create_dir_all(disk.parent().unwrap()).unwrap();
-        fs::write(&disk, b"vhdx").unwrap();
-        let disk_arg = disk.to_string_lossy().to_string();
-        let mount = vec!["--mount", "--vhd", disk_arg.as_str(), "--bare"];
-        let fake = FakeWsl::new(vec![
-            status_call(true),
-            (
-                mount,
-                FakeWsl::fail("Error code: Wsl/Service/AttachDisk/HCS/E_ACCESSDENIED"),
-            ),
-            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
-            (
-                vec![
-                    "-d",
-                    "SnapOtter",
-                    "-u",
-                    "root",
-                    "--",
-                    "/opt/launcher/remove.sh",
-                    "2.4.0-r1",
-                ],
-                FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
-            ),
-        ]);
-        let backend = test_backend(&root, Arc::new(fake), WslSetupState::default());
-        let env = LaunchEnv::default();
-        let log = root.join("runtime.log");
-        let err = backend.start(&start_request(&env, &log)).unwrap_err();
-        assert_eq!(err.code, "wsl_attach_failed", "{}", err.detail);
-        assert_eq!(backend.preferred_role(), Some(Role::RootfsVhdx));
-        assert!(disk.exists());
+    fn a_start_without_a_host_disk_never_asks_status() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![]));
+        let backend = backend(root.path(), fake.clone());
+        backend.attach_installed_disk(V).unwrap();
+        fake.assert_done();
     }
 }
