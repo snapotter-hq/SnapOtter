@@ -2762,6 +2762,20 @@ describe("pipelineExecutedProps", () => {
     ).toMatchObject({ is_batch: false, file_count: 1, status: "failed" });
   });
 
+  it("marks a per-file pipeline batch child as is_batch", async () => {
+    const { pipelineExecutedProps } = await loadWorker();
+
+    expect(
+      pipelineExecutedProps(
+        { kind: "pipeline-finalize", parentId: "batch-parent", totalFiles: 4 },
+        2,
+        ["resize", "compress"],
+        900,
+        "completed",
+      ),
+    ).toMatchObject({ is_batch: true, file_count: 4, status: "completed" });
+  });
+
   it("adds error_code only when the failing step had one (#4216)", async () => {
     const { pipelineExecutedProps } = await loadWorker();
     const base = { kind: "pipeline-finalize" } as const;

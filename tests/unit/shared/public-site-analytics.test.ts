@@ -46,6 +46,9 @@ describe("publicSiteAnalyticsConfig", () => {
       session_recording: { maskAllInputs: true },
       person_profiles: "identified_only",
       mask_personal_data_properties: true,
+      capture_exceptions: false,
+      disable_conversations: true,
+      disable_surveys: true,
     });
   });
 

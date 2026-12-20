@@ -44,6 +44,12 @@ export function publicSiteAnalyticsConfig(host: string) {
     // so attribution survives and the privacy page's "never to identify you"
     // stays true.
     mask_personal_data_properties: true,
+    // The privacy page lists pageviews, clicks, performance, and replays; keep
+    // project remote config from adding exception autocapture, surveys, or the
+    // conversations widget on the public sites.
+    capture_exceptions: false,
+    disable_conversations: true,
+    disable_surveys: true,
   } as const;
 }
 

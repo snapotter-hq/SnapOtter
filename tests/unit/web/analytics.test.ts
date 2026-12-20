@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { AnalyticsConfig } from "@snapotter/shared";
+import { type AnalyticsConfig, APP_VERSION } from "@snapotter/shared";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockInit = vi.fn(() => ({
@@ -239,6 +239,32 @@ describe("analytics lib (baked model)", () => {
       expect(() => mod.track("pre_init_event")).not.toThrow();
     });
 
+    it("buffers events fired before init and flushes them once analytics starts", async () => {
+      mod.track("tool_opened", { tool_id: "resize", filename: "secret.png" });
+      expect(mockCapture).not.toHaveBeenCalled();
+
+      await mod.initAnalytics(enabledConfig);
+
+      expect(mockCapture).toHaveBeenCalledWith("tool_opened", { tool_id: "resize" });
+    });
+
+    it("drops buffered events when the instance turns out to be disabled", async () => {
+      mod.track("tool_opened", { tool_id: "resize" });
+      await mod.initAnalytics(disabledConfig);
+
+      expect(mockCapture).not.toHaveBeenCalled();
+      mod.track("tool_opened", { tool_id: "crop" });
+      expect(mockCapture).not.toHaveBeenCalled();
+    });
+
+    it("drops buffered events when the tab opts out before the SDK starts", async () => {
+      mod.track("tool_opened", { tool_id: "resize" });
+      mod.optOut();
+      await mod.initAnalytics(enabledConfig);
+
+      expect(mockCapture).not.toHaveBeenCalled();
+    });
+
     it("swallows exceptions from posthog.capture", async () => {
       await mod.initAnalytics(enabledConfig);
       mockCapture.mockImplementationOnce(() => {
@@ -367,15 +393,56 @@ describe("privacy invariants (#1022)", () => {
     );
   });
 
-  it("sets exception and console-log capture locally so project remote config cannot enable them (#2285)", async () => {
+  it("sets exception, console-log, conversations and survey capture locally so project remote config cannot enable them (#2285)", async () => {
     await mod.initAnalytics(enabledConfig);
     expect(mockInit).toHaveBeenCalledWith(
       "phc_test",
       expect.objectContaining({
         capture_exceptions: false,
         logs: { captureConsoleLogs: false },
+        disable_conversations: true,
+        disable_surveys: true,
       }),
     );
+  });
+
+  it("stamps instance_id on every event, the first pageview included", async () => {
+    await mod.initAnalytics(enabledConfig);
+    const [, options] = mockInit.mock.calls[0] as unknown as [
+      string,
+      { before_send: (e: unknown) => { properties: Record<string, unknown> } },
+    ];
+    const result = options.before_send({
+      properties: { $current_url: "https://x.test/login" },
+    });
+    expect(result.properties.instance_id).toBe("inst-1");
+    expect(result.properties.app_version).toBe(APP_VERSION);
+  });
+
+  it("strips nested web-vitals navigation URLs and identifies $set copies", async () => {
+    await mod.initAnalytics(enabledConfig);
+    const [, options] = mockInit.mock.calls[0] as unknown as [
+      string,
+      { before_send: (e: unknown) => { properties: Record<string, unknown> } },
+    ];
+    const result = options.before_send({
+      properties: {
+        $web_vitals_LCP_event: {
+          $current_url: "https://x.test/a?q=1",
+          navigationURL: "https://x.test/a?section=image#top",
+        },
+        $set: {
+          $current_url: "https://x.test/b?utm_source=newsletter",
+          utm_source: "newsletter",
+        },
+        $set_once: { $initial_referrer: "https://ref.test/?gclid=abc" },
+      },
+    });
+    expect(
+      (result.properties.$web_vitals_LCP_event as { navigationURL: string }).navigationURL,
+    ).toBe("https://x.test/a");
+    expect(result.properties.$set).toEqual({ $current_url: "https://x.test/b" });
+    expect(result.properties.$set_once).toEqual({ $initial_referrer: "https://ref.test/" });
   });
 
   describe("log egress gate (#4145)", () => {

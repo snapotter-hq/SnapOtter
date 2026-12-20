@@ -63,6 +63,29 @@ let sentryPossible = true;
 const MAX_PENDING_HANDLED_ERRORS = 25;
 const pendingHandledErrors: Array<{ error: Error; tags?: Record<string, string> }> = [];
 const pendingTags = new Map<string, string>();
+// Client events fired before analytics is configured (or while posthog-js is
+// starting) wait here and flush once the SDK is live. Cleared on opt-out or a
+// disabled/PostHog-less instance so nothing from an opted-out tab is replayed.
+const MAX_PENDING_EVENTS = 100;
+const pendingEvents: Array<{ event: string; properties: Record<string, unknown> }> = [];
+// Whether the current instance config has a PostHog key. A Sentry-only bake
+// must not hold events for a sink that will never exist.
+let hasPostHogKey = false;
+
+function dropPendingEvents(): void {
+  pendingEvents.length = 0;
+}
+
+function flushPendingEvents(): void {
+  if (!enabled || !posthog || pendingEvents.length === 0) return;
+  for (const { event, properties } of pendingEvents.splice(0)) {
+    try {
+      posthog.capture(event, properties);
+    } catch {
+      // never throw
+    }
+  }
+}
 
 // Each key list is pinned to the event's shared properties interface: the
 // argument type rejects a key the interface does not declare and one it declares
@@ -116,6 +139,7 @@ const ALLOWED: Record<string, ReadonlySet<string>> = {
   pipeline_saved: allowedKeys<PipelineSavedProperties>({ step_count: 1 }),
   pipeline_template_selected: allowedKeys<PipelineTemplateSelectedProperties>({ template_id: 1 }),
   starter_job_clicked: allowedKeys<StarterJobClickedProperties>({ tool_id: 1 }),
+  sponsor_clicked: new Set<string>([]),
   tool_suggestion_clicked: allowedKeys<ToolSuggestionClickedProperties>({
     source_tool_id: 1,
     target_tool_id: 1,
@@ -199,24 +223,52 @@ const CAMPAIGN_KEYS = new Set([
 ]);
 const SDK_COPY_PREFIX = /^\$(session_entry|initial)_/;
 // Properties built from a full stored URL, which keep their query string.
-const URL_PROPERTIES = [
+// navigationURL rides inside the nested $web_vitals_*_event objects.
+const URL_PROPERTIES = new Set([
   "$current_url",
   "$referrer",
   "$session_entry_url",
   "$session_entry_referrer",
   "$initial_current_url",
   "$initial_referrer",
-];
+  "navigationURL",
+]);
 
-function removeCampaignProperties(props: Record<string, unknown>): void {
+const stripUrl = (u: unknown) => (typeof u === "string" ? u.replace(/[?#].*$/, "") : u);
+
+/**
+ * Strip URLs and campaign parameters from every property path posthog-js
+ * writes to, top-level or nested ($web_vitals_*_event, $set, $set_once).
+ */
+function scrubProperties(props: Record<string, unknown>, depth = 0): void {
   for (const key of Object.keys(props)) {
-    if (CAMPAIGN_KEYS.has(key.replace(SDK_COPY_PREFIX, ""))) delete props[key];
+    if (CAMPAIGN_KEYS.has(key.replace(SDK_COPY_PREFIX, ""))) {
+      delete props[key];
+      continue;
+    }
+    const value = props[key];
+    if (URL_PROPERTIES.has(key)) {
+      props[key] = stripUrl(value);
+      continue;
+    }
+    if (depth >= 4 || !value || typeof value !== "object") continue;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item && typeof item === "object" && !Array.isArray(item)) {
+          scrubProperties(item as Record<string, unknown>, depth + 1);
+        }
+      }
+    } else {
+      scrubProperties(value as Record<string, unknown>, depth + 1);
+    }
   }
 }
 
 export function initAnalytics(config: AnalyticsConfig): Promise<void> {
   decided = true;
+  hasPostHogKey = config.enabled && !!config.posthogApiKey;
   if (!config.enabled) {
+    dropPendingEvents();
     discardPendingSentry();
     return Promise.resolve();
   }
@@ -250,6 +302,7 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
     // Web-DSN-only bake: no PostHog key, so skip the PostHog SDK entirely
     // (mirrors the API guard) instead of feeding it an empty key.
     initialized = true;
+    dropPendingEvents();
   } else {
     let chunkLoaded = false;
     try {
@@ -300,6 +353,11 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
           // switch the logs extension on, so gateRequestsOnOptOut drops every
           // logs batch (#4145).
           logs: { captureConsoleLogs: false },
+          // The app has its own feedback flow. Remote config must not inject
+          // PostHog surveys or the conversations widget into self-hosted
+          // instances (their bootstrap events were reaching every project).
+          disable_conversations: true,
+          disable_surveys: true,
           // Fire $pageview on SPA history changes, not just the initial hard
           // load, so react-router route changes (tool pages, editor, automate,
           // files) are captured. capture_pageleave gives accurate time-on-page.
@@ -323,27 +381,15 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
             if (props) {
               // Stamped here, not only as a super property: register() runs
               // after an await, and a $pageview captured before it carried no
-              // version (#4215).
+              // version (#4215) or instance_id.
               props.app_version = APP_VERSION;
-              const strip = (u: unknown) => (typeof u === "string" ? u.replace(/[?#].*$/, "") : u);
-              for (const key of URL_PROPERTIES) {
-                if (key in props) props[key] = strip(props[key]);
-              }
-              removeCampaignProperties(props);
+              if (config.instanceId) props.instance_id = config.instanceId;
+              scrubProperties(props);
               // Without the proxy the connection IP is the visitor's own, and
               // PostHog stores it whenever the project keeps client IPs. Through
               // /ingest it's the instance's IP, left alone so the project's
               // discard setting can still geolocate the event first (#4583).
               if (!config.posthogProxyPath) props.$ip = POSTHOG_IP_PLACEHOLDER;
-              // $web_vitals_*_event objects nest their own $current_url, which
-              // skips the top-level strip above, so walk them too (#1022).
-              for (const key of Object.keys(props)) {
-                if (!key.startsWith("$web_vitals_")) continue;
-                const nested = props[key] as Record<string, unknown>;
-                if (nested && typeof nested === "object" && "$current_url" in nested) {
-                  nested.$current_url = strip(nested.$current_url);
-                }
-              }
             }
             return event;
           },
@@ -389,6 +435,9 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
       console.warn("[analytics] PostHog super properties failed:", err);
     }
   }
+  // Events recorded before the config arrived (tool_opened, pipeline_opened,
+  // early feedback) flush now that the SDK and its super properties are live.
+  flushPendingEvents();
 
   // startSentry() itself stops short if the tab was opted out by now.
   if (sentryConfig) await startSentry(sentryConfig);
@@ -576,11 +625,21 @@ function discardPendingSentry(): void {
 }
 
 export function track(event: string, properties?: Record<string, unknown>): void {
-  if (!enabled || !posthog) return;
-  try {
-    posthog.capture(event, sanitize(event, properties));
-  } catch {
-    // never throw
+  // Sanitize at the call boundary whether the event is sent now or buffered,
+  // so raw free text never waits in memory.
+  const clean = sanitize(event, properties);
+  if (enabled && posthog) {
+    try {
+      posthog.capture(event, clean);
+    } catch {
+      // never throw
+    }
+    return;
+  }
+  // A disabled tab or a Sentry-only bake has no PostHog sink; never hold events.
+  if (decided && (!enabled || !hasPostHogKey)) return;
+  if (pendingEvents.length < MAX_PENDING_EVENTS) {
+    pendingEvents.push({ event, properties: clean });
   }
 }
 
@@ -619,6 +678,7 @@ export async function applyInstanceAnalytics(config: AnalyticsConfig | null): Pr
     // The enabled answer carries the authoritative DSN state; remember it
     // before optIn() can run without the config (#4032).
     sentryPossible = !!config.sentryDsnWeb;
+    hasPostHogKey = !!config.posthogApiKey;
     // A tab that started and was then opted out resumes; any other starts.
     if (initialized && !enabled) optIn();
     // Sentry failed to start earlier (a chunk that didn't load, say): retry.
@@ -632,6 +692,8 @@ export async function applyInstanceAnalytics(config: AnalyticsConfig | null): Pr
   // setting is unknown (the first fetch failed), not off, so the buffer stays
   // for a later answer to decide (#2196).
   else if (config) {
+    hasPostHogKey = false;
+    dropPendingEvents();
     discardEarlyErrors();
     discardPendingSentry();
   }
@@ -714,7 +776,8 @@ export function optOut(): void {
   decided = true;
   enabled = false;
   wanted = false;
-  // Errors buffered so far belong to this opted-out tab; drop them (#2197).
+  // Errors and events buffered so far belong to this opted-out tab; drop them (#2197).
+  dropPendingEvents();
   discardEarlyErrors();
   discardPendingSentry();
   try {

@@ -215,7 +215,7 @@ export function contentTypeForFilename(name: string): string {
  * pipeline run.
  */
 export function pipelineExecutedProps(
-  data: Pick<ToolJobData, "kind" | "totalFiles">,
+  data: Pick<ToolJobData, "kind" | "totalFiles" | "parentId">,
   totalSteps: number,
   toolIds: string[],
   durationMs: number,
@@ -229,7 +229,9 @@ export function pipelineExecutedProps(
   return {
     step_count: totalSteps,
     tool_ids: toolIds,
-    is_batch: data.kind === "batch-finalize",
+    // Per-file pipeline batch children carry parentId but stay kind
+    // "pipeline-finalize"; without this they all reported is_batch=false.
+    is_batch: data.kind === "batch-finalize" || data.parentId !== undefined,
     file_count: data.totalFiles ?? 1,
     duration_ms: durationMs,
     status,
