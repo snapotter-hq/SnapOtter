@@ -116,14 +116,14 @@ pub fn prepare_tmp(tmp: &Path, version: &str) -> io::Result<()> {
 
 fn io_backend(code: &'static str) -> impl Fn(io::Error) -> BackendError {
     move |e| {
-        // EDQUOT (122) arrives as QuotaExceeded on modern Rust and as a raw
-        // errno on older std; ENOSPC (28) is StorageFull. 112 is EHOSTDOWN on
-        // Linux, not a disk error.
-        let full = matches!(
-            e.kind(),
-            io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded
-        ) || matches!(e.raw_os_error(), Some(libc::ENOSPC) | Some(libc::EDQUOT));
-        BackendError::new(if full { "disk_full" } else { code }, e.to_string())
+        BackendError::new(
+            if extract::is_disk_full(&e) {
+                "disk_full"
+            } else {
+                code
+            },
+            e.to_string(),
+        )
     }
 }
 
