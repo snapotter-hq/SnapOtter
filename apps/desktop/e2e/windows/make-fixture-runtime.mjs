@@ -118,12 +118,21 @@ function manifest({ installedBytes, unpackedSize = tar.length }) {
   )}\n`;
 }
 
-// Throwaway minisign key, generated and used only here.
+// Throwaway minisign key, generated and used only here. Strip any release
+// signing variables from the environment the Tauri signer inherits.
+const signerEnv = { ...process.env };
+for (const name of [
+  "TAURI_SIGNING_PRIVATE_KEY",
+  "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+  "TAURI_SIGNING_PRIVATE_KEY_PATH",
+]) {
+  delete signerEnv[name];
+}
 const key = path.join(out, "test.key");
 const pub = `${key}.pub`;
 execFileSync(values.tauri, ["signer", "generate", "--ci", "--force", "--write-keys", key], {
   stdio: "ignore",
-  env: { ...process.env, CI: "true" },
+  env: { ...signerEnv, CI: "true" },
 });
 chmodSync(key, 0o600);
 copyFileSync(pub, path.join(out, "test-public-key.txt"));
@@ -132,7 +141,7 @@ function sign(dir, name) {
   execFileSync(values.tauri, ["signer", "sign", path.join(dir, name)], {
     stdio: "ignore",
     env: {
-      ...process.env,
+      ...signerEnv,
       CI: "true",
       TAURI_SIGNING_PRIVATE_KEY_PATH: key,
       TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "",

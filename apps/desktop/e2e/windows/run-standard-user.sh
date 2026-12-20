@@ -46,10 +46,10 @@ has() {
   if grep -a -F -q -- "$2" <<<"$3"; then check "$1" 1 1; else check "$1" 1 0; fi
 }
 su() {
-  "$W" interactive "$PS/standard-user.ps1" --level Highest --timeout 300 -- "$@" 2>&1 | quiet
+  "$W" interactive "$PS/standard-user.ps1" --level Highest --timeout 300 --env "SU_TEST_RV=$RV" -- "$@" 2>&1 | quiet
 }
 su_launch() {
-  "$W" interactive "$PS/standard-user.ps1" --no-wait --level Highest --timeout 60 -- launch "$1" 2>&1 | quiet | tail -n 1
+  "$W" interactive "$PS/standard-user.ps1" --no-wait --level Highest --timeout 60 --env "SU_TEST_RV=$RV" -- launch "$1" 2>&1 | quiet | tail -n 1
 }
 sim() {
   local out rc
@@ -89,11 +89,14 @@ ssh -N -o ExitOnForwardFailure=yes -R 18401:127.0.0.1:18401 windows >"$EVIDENCE/
 TUNNEL=$!
 FIX_BASE=http://127.0.0.1:18401
 OK=0
-for _ in $(seq 1 30); do
+DEADLINE=$((SECONDS + 30))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+  kill -0 "$TUNNEL" 2>/dev/null || break
   [ "$(ssh windows "curl.exe -s -o NUL -w '%{http_code}' $FIX_BASE/good/$RV/runtime-manifest.json" 2>/dev/null | quiet | head -n 1)" = 200 ] && OK=1 && break
-  sleep 1
+  sleep 0.5
 done
 check "the laptop reaches the fixture runtime" 1 "$OK"
+[ "$OK" = 1 ] || exit 1
 
 echo "--- temporary Standard user (evidence $EVIDENCE)"
 ssh windows "New-Item -ItemType Directory -Force $BASE\\scripts | Out-Null" >/dev/null 2>&1
@@ -101,8 +104,13 @@ scp -q "$PS"/*.ps1 windows:C:/Users/user/snapotter-desktop/scripts/ 2>&1 | quiet
 scp -q "$EVIDENCE/fixtures/test-public-key.txt" windows:C:/Users/Public/fixture-pubkey.txt 2>&1 | quiet
 ssh windows "Copy-Item 'C:\\Users\\user\\snapotter-desktop\\$LABEL\\SnapOtter-setup.exe' 'C:\\Users\\Public\\snapotter-setup-su.exe' -Force" >/dev/null 2>&1
 OUT=$(su setup)
-USER_CREATED=1
+echo "$OUT" | sed 's/^/     /'
+if grep -a -F -q 'enabled=True' <<<"$OUT"; then USER_CREATED=1; fi
 has "the temporary Standard user was created" "enabled=True" "$OUT"
+if [ "$USER_CREATED" != 1 ]; then
+  echo "setup did not create the Standard user"
+  exit 1
+fi
 
 echo "--- per-user install as the Standard user"
 OUT=$(su install)
@@ -126,7 +134,7 @@ has "the download completed and the fake runtime ran" "Error code: runtime_exite
 OUT=$(su status)
 echo "$OUT" | sed 's/^/     /'
 has "the app's distro was imported under the Standard user" "distros=SnapOtter" "$OUT"
-has "the runtime is installed in that distro" "installed=0.0.0-r1" "$OUT"
+has "the runtime is installed in that distro" "installed=$RV" "$OUT"
 has "the runtime is not left running" "running=no" "$OUT"
 has "the app data is under the space and non-ASCII profile path" "profile_path_ok=True" "$OUT"
 has "the distro VHDX is under that profile path" "vhdx=True" "$OUT"

@@ -20,7 +20,12 @@
 # post-reboot resume can run without ubuntu_gpu. RUNTIME_BASE and
 # TEST_PUBKEY_FILE override the server and its test key for any other host.
 set -uo pipefail
-export RV=${RV:-0.0.0-r1}
+if [ "${FIXTURE:-0}" = 1 ]; then
+  export RV=${RV:-0.0.0-r1}
+else
+  : "${RV:?set RV to the fleet runtime version}"
+  export RV
+fi
 : "${LABEL:?set LABEL to the build label}"
 RUNTIME_BASE=${RUNTIME_BASE:-http://192.168.0.248:18400}
 FIXTURE_PID=""
@@ -115,10 +120,15 @@ if [ "${FIXTURE:-0}" = 1 ]; then
   FIXTURE_TUNNEL=$!
   RUNTIME_BASE=http://127.0.0.1:18401/good
   TEST_PUBKEY_FILE="$EVIDENCE/fixtures/test-public-key.txt"
-  for _ in $(seq 1 30); do
-    [ "$(ssh windows "curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:18401/good/$RV/runtime-manifest.json" 2>/dev/null | tr -d '\r\n')" = 200 ] && break
-    sleep 1
+  OK=0
+  DEADLINE=$((SECONDS + 30))
+  while [ "$SECONDS" -lt "$DEADLINE" ]; do
+    kill -0 "$FIXTURE_TUNNEL" 2>/dev/null || break
+    [ "$(ssh windows "curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:18401/good/$RV/runtime-manifest.json" 2>/dev/null | tr -d '\r\n')" = 200 ] && OK=1 && break
+    sleep 0.5
   done
+  check "the fixture runtime answers from the laptop" 1 "$OK"
+  [ "$OK" = 1 ] || exit 1
 fi
 
 echo "--- preflight (evidence $EVIDENCE)"
@@ -278,7 +288,10 @@ reset distro
 check "after: RunOnce is gone" "" "$(jqs "d['run_once'] or ''")"
 check "after: the real .wslconfig is untouched" "$REAL_WSLCONFIG" "$(hash_wslconfig)"
 if [ "${KEEP_INSTALLED:-0}" != 1 ]; then
-  "$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\shot-uninstall.png" 2>&1 | quiet | tail -n 1
+  UN_OUT=$("$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\shot-uninstall.png" 2>&1)
+  UN_RC=$?
+  printf '%s\n' "$UN_OUT" | quiet | tail -n 1
+  check "after: the uninstaller UI finished" 0 "$UN_RC"
   check "after: uninstalled" False "$(jqs "d['exe']")"
 fi
 remote_ps check-wsl-untouched.ps1

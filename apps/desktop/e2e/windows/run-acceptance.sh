@@ -60,7 +60,6 @@ untouched() {
   [ "$rc" = 0 ] || printf '%s\n' "$out"
 }
 
-"$LOCK" wait test-slot@windows plan5-w17
 cleanup() {
   [ -n "${TUNNEL:-}" ] && kill "$TUNNEL" 2>/dev/null
   rm -rf "$SECRETS"

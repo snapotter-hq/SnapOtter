@@ -5,28 +5,36 @@
 # test-user step with Start-Process -Credential, which only works from an
 # interactive desktop session.
 #   standard-user.ps1 [-Action setup|install|launch|close|status|uninstall|reset|cleanup]
-#                     [-Base <runtime base URL>]
+#                     [-Base <runtime base URL>] [-Version <runtime version>]
 # The user name is "Snap T" + U+00EB + "st" (a space and a non-ASCII letter),
 # built from a char code so this file stays ASCII for PowerShell 5.1.
 param(
   [ValidateSet("setup", "install", "launch", "close", "status", "uninstall", "reset", "cleanup")]
   [string]$Action = "setup",
   [string]$Base = "http://127.0.0.1:18401/good",
+  [string]$Version = "",
   [switch]$AsUser
 )
 $ErrorActionPreference = "Continue"
 $name = "Snap T" + [char]0xEB + "st"
 $password = "SnapT3st!Pass"
-$profile = "C:\Users\$name"
-$appRoot = Join-Path $profile "AppData\Local\SnapOtter"
+$userProfile = "C:\Users\$name"
+$appRoot = Join-Path $userProfile "AppData\Local\SnapOtter"
 $exe = Join-Path $appRoot "snapotter-desktop.exe"
 $uninstaller = Join-Path $appRoot "uninstall.exe"
 $publicScript = "C:\Users\Public\standard-user.ps1"
 $setupPublic = "C:\Users\Public\snapotter-setup-su.exe"
-$resultFile = Join-Path $profile "su-result.txt"
+$resultFile = Join-Path $userProfile "su-result.txt"
+$runtimeVersion = if ($Version -ne "") {
+  $Version
+} elseif ($env:SU_TEST_RV) {
+  $env:SU_TEST_RV
+} else {
+  "0.0.0-r1"
+}
 
 function Say-Result($text) {
-  if (Test-Path -LiteralPath $profile) {
+  if (Test-Path -LiteralPath $userProfile) {
     Set-Content -Path $resultFile -Value $text -Encoding utf8
   }
   Write-Output $text
@@ -35,6 +43,20 @@ function Say-Result($text) {
 function Test-Shortcut {
   $programs = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
   [bool](Get-ChildItem -Path $programs -Recurse -Filter "SnapOtter*.lnk" -ErrorAction SilentlyContinue | Select-Object -First 1)
+}
+
+function Wait-ProcessExit($process, [int]$Seconds) {
+  $deadline = (Get-Date).AddSeconds($Seconds)
+  while (-not $process.HasExited -and (Get-Date) -lt $deadline) {
+    [void]$process.WaitForExit(250)
+  }
+  return $process.HasExited
+}
+
+function Stop-TestUserProcesses {
+  Get-Process -IncludeUserName -ErrorAction SilentlyContinue |
+    Where-Object { $_.UserName -like "*\$name" } |
+    ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
 }
 
 if ($AsUser) {
@@ -50,7 +72,7 @@ if ($AsUser) {
     }
     "launch" {
       $env:SNAPOTTER_TEST_RUNTIME_BASE = $Base
-      $env:SNAPOTTER_TEST_RUNTIME_VERSION = "0.0.0-r1"
+      $env:SNAPOTTER_TEST_RUNTIME_VERSION = $runtimeVersion
       $env:SNAPOTTER_TEST_PUBKEY = (Get-Content "C:\Users\Public\fixture-pubkey.txt" -Raw).Trim()
       $env:SNAPOTTER_TEST_WEBVIEW_DEBUG_PORT = "9222"
       $p = Start-Process -FilePath $exe -PassThru
@@ -62,7 +84,7 @@ if ($AsUser) {
       $p = Get-Process snapotter-desktop -ErrorAction SilentlyContinue | Select-Object -First 1
       if (-not $p) { Say-Result "closed=no_app"; exit 0 }
       if (-not $p.CloseMainWindow()) { Say-Result "closed=no_window"; exit 1 }
-      if (-not $p.WaitForExit(90000)) { Say-Result "closed=timeout"; exit 1 }
+      if (-not (Wait-ProcessExit $p 90)) { Say-Result "closed=timeout"; exit 1 }
       Say-Result "closed=yes"
       exit 0
     }
@@ -109,14 +131,32 @@ function Invoke-AsUser([string]$UserAction) {
   $pass = ConvertTo-SecureString $password -AsPlainText -Force
   $cred = New-Object System.Management.Automation.PSCredential(".\$name", $pass)
   Remove-Item -Force $resultFile -ErrorAction SilentlyContinue
-  $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $publicScript, "-AsUser", "-Action", $UserAction, "-Base", $Base)
+  $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $publicScript, "-AsUser", "-Action", $UserAction, "-Base", $Base, "-Version", $runtimeVersion)
   $p = Start-Process -FilePath "powershell.exe" -Credential $cred -LoadUserProfile -ArgumentList $a -PassThru -WindowStyle Hidden
   return $p
 }
 
 switch ($Action) {
   "setup" {
+    # Clear anything a failed earlier run left behind, including a locked
+    # swap.vhdx. A profile that can't be removed fails setup with the path.
     Get-LocalUser -Name $name -ErrorAction SilentlyContinue | ForEach-Object { Remove-LocalUser -Name $_.Name }
+    $profiles = @(Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue | Where-Object { $_.LocalPath -eq $userProfile })
+    foreach ($prof in $profiles) { Remove-CimInstance -InputObject $prof -ErrorAction SilentlyContinue }
+    if (Test-Path -LiteralPath $userProfile) {
+      Stop-TestUserProcesses
+      & takeown.exe /F $userProfile /R /D Y 2>&1 | Out-Null
+      & icacls.exe $userProfile /grant "administrators:F" /T /C 2>&1 | Out-Null
+      $deadline = (Get-Date).AddSeconds(10)
+      while ((Test-Path -LiteralPath $userProfile) -and (Get-Date) -lt $deadline) {
+        Remove-Item -LiteralPath $userProfile -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $userProfile) { Start-Sleep -Milliseconds 250 }
+      }
+    }
+    if (Test-Path -LiteralPath $userProfile) {
+      Write-Output "stale_profile=$userProfile cannot be removed (reboot or unlock WSL swap.vhdx first)"
+      exit 1
+    }
     $pass = ConvertTo-SecureString $password -AsPlainText -Force
     New-LocalUser -Name $name -Password $pass -FullName "Snap Test" -Description "temporary SnapOtter Standard user test" -PasswordNeverExpires | Out-Null
     Add-LocalGroupMember -Group "Users" -Member $name
@@ -160,23 +200,31 @@ switch ($Action) {
     exit $p.ExitCode
   }
   "cleanup" {
-    $p = Invoke-AsUser "reset"
-    $p.WaitForExit()
-    Get-Process -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like "*\$name" } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
-    Start-Sleep -Seconds 2
+    $hadUser = [bool](Get-LocalUser -Name $name -ErrorAction SilentlyContinue)
+    if ($hadUser) {
+      $p = Invoke-AsUser "reset"
+      $p.WaitForExit()
+    }
+    Stop-TestUserProcesses
+    $deadline = (Get-Date).AddSeconds(10)
+    while (@(Get-Process -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like "*\$name" }).Count -gt 0 -and (Get-Date) -lt $deadline) {
+      Stop-TestUserProcesses
+      if (@(Get-Process -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like "*\$name" }).Count -gt 0) { Start-Sleep -Milliseconds 250 }
+    }
     Remove-LocalUser -Name $name -ErrorAction SilentlyContinue
-    $profiles = @(Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue | Where-Object { $_.LocalPath -eq $profile })
+    $profiles = @(Get-CimInstance Win32_UserProfile -ErrorAction SilentlyContinue | Where-Object { $_.LocalPath -eq $userProfile })
     foreach ($prof in $profiles) { Remove-CimInstance -InputObject $prof -ErrorAction SilentlyContinue }
-    for ($try = 0; $try -lt 5 -and (Test-Path -LiteralPath $profile); $try++) {
-      Get-Process -IncludeUserName -ErrorAction SilentlyContinue | Where-Object { $_.UserName -like "*\$name" } | ForEach-Object { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
-      & takeown.exe /F $profile /R /D Y 2>&1 | Out-Null
-      & icacls.exe $profile /grant "administrators:F" /T /C 2>&1 | Out-Null
-      Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
-      if (Test-Path -LiteralPath $profile) { Start-Sleep -Seconds 2 }
+    $deadline = (Get-Date).AddSeconds(20)
+    while ((Test-Path -LiteralPath $userProfile) -and (Get-Date) -lt $deadline) {
+      Stop-TestUserProcesses
+      & takeown.exe /F $userProfile /R /D Y 2>&1 | Out-Null
+      & icacls.exe $userProfile /grant "administrators:F" /T /C 2>&1 | Out-Null
+      Remove-Item -LiteralPath $userProfile -Recurse -Force -ErrorAction SilentlyContinue
+      if (Test-Path -LiteralPath $userProfile) { Start-Sleep -Milliseconds 250 }
     }
     Remove-Item -Force $publicScript, $setupPublic, "C:\Users\Public\fixture-pubkey.txt" -ErrorAction SilentlyContinue
-    $publicLeft = @(Get-ChildItem "C:\Users\Public" -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "asuser*" -or $_.Name -like "standard-user*" -or $_.Name -like "su-*" -or $_.Name -like "snapotter-setup-su*" } | ForEach-Object Name)
-    Write-Output "user_gone=$(-not [bool](Get-LocalUser -Name $name -ErrorAction SilentlyContinue)) profile_exists=$(Test-Path -LiteralPath $profile) public_left=$($publicLeft.Count)"
+    $publicLeft = @(Get-ChildItem "C:\Users\Public" -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "asuser*" -or $_.Name -like "standard-user*" -or $_.Name -like "su-*" -or $_.Name -like "snapotter-setup-su*" -or $_.Name -like "fixture-pubkey*" } | ForEach-Object Name)
+    Write-Output "user_gone=$(-not [bool](Get-LocalUser -Name $name -ErrorAction SilentlyContinue)) profile_exists=$(Test-Path -LiteralPath $userProfile) public_left=$($publicLeft.Count)"
   }
   default {
     Write-Output "unknown_action=$Action"
