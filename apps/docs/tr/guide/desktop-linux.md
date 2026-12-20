@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: ed200a45e23f
+i18n_output_hash: fe9abf5af123
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -83,7 +83,7 @@ Sağlama toplamı dosyasının kendisini doğrulamak için [minisign](https://je
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-Genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde `current` olarak bulunur. Uygulama aynı anahtarı çalışma zamanını ve güncellemelerini doğrulamak için kullanır. `.deb` veya AppImage'ı da `<file>.minisig` kullanarak aynı şekilde doğrudan doğrulayabilirsiniz.
+Genel anahtar, depodaki [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) içinde base64 ile çözülmüş `current` değerinin ikinci satırıdır. Uygulama aynı anahtarı çalışma zamanını ve güncellemelerini doğrulamak için kullanır. `.deb` veya AppImage'ı da `<file>.minisig` kullanarak aynı şekilde doğrudan doğrulayabilirsiniz.
 
 ## Güncellemeler {#updates}
 

@@ -27,7 +27,7 @@ Each release has a `SHA256SUMS` file next to the installers. The download page l
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-Compare the result with the line for that file in `SHA256SUMS`. The checksum file is also signed with [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); the public key is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository.
+Compare the result with the line for that file in `SHA256SUMS`. The checksum file is also signed with [minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`); the public key is the second line of the base64-decoded `current` value in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in the repository.
 
 ## First run {#first-run}
 

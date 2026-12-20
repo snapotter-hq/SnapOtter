@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cfc63ec8ccf2
+i18n_source_hash: 3f37e7ddb336
 i18n_provenance: human
-i18n_output_hash: 2709e86b6a09
+i18n_output_hash: 1b813af454f4
 i18n_hash_version: 2
 ---
 # Windows용 SnapOtter {#snapotter-for-windows}
@@ -33,7 +33,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-결과를 `SHA256SUMS`에 있는 해당 파일의 줄과 비교하세요. 체크섬 파일은 [minisign](https://jedisct1.github.io/minisign/)(`SHA256SUMS.minisig`)으로도 서명되어 있으며, 공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`입니다.
+결과를 `SHA256SUMS`에 있는 해당 파일의 줄과 비교하세요. 체크섬 파일은 [minisign](https://jedisct1.github.io/minisign/)(`SHA256SUMS.minisig`)으로도 서명되어 있으며, 공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`를 base64 디코딩한 값의 두 번째 줄입니다.
 
 ## 첫 실행 {#first-run}
 

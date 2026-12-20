@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: 1ba0869a64a6
+i18n_output_hash: 1b401784fa8a
 i18n_hash_version: 2
 ---
 # SnapOtter per Linux {#snapotter-for-linux}
@@ -83,7 +83,7 @@ Per controllare il file dei checksum stesso, installa [minisign](https://jedisct
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-La chiave pubblica è `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) nel repository. L'app usa la stessa chiave per verificare il proprio runtime e i propri aggiornamenti. Puoi verificare allo stesso modo anche il `.deb` o l'AppImage direttamente, usando `<file>.minisig`.
+La chiave pubblica è la seconda riga del valore `current` decodificato da base64 in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) nel repository. L'app usa la stessa chiave per verificare il proprio runtime e i propri aggiornamenti. Puoi verificare allo stesso modo anche il `.deb` o l'AppImage direttamente, usando `<file>.minisig`.
 
 ## Aggiornamenti {#updates}
 

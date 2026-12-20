@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 60f2fd9ac764
+i18n_source_hash: a5797930d58b
 i18n_provenance: human
-i18n_output_hash: bf1541198d48
+i18n_output_hash: 22df171dca4c
 i18n_hash_version: 2
 ---
 # Mac용 SnapOtter {#snapotter-for-mac}
@@ -29,7 +29,7 @@ SnapOtter 데스크톱 앱은 Docker 이미지와 같은 도구를 Docker 없이
 shasum -a 256 SnapOtter-<version>.dmg
 ```
 
-결과를 `SHA256SUMS`에 있는 해당 파일의 줄과 비교하세요. 체크섬 파일은 [minisign](https://jedisct1.github.io/minisign/)(`SHA256SUMS.minisig`)으로도 서명되어 있으며, 공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`입니다. 공증은 Apple 자체의 검사이므로 디스크 이미지 자체에는 minisign 서명이 없습니다.
+결과를 `SHA256SUMS`에 있는 해당 파일의 줄과 비교하세요. 체크섬 파일은 [minisign](https://jedisct1.github.io/minisign/)(`SHA256SUMS.minisig`)으로도 서명되어 있으며, 공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`를 base64 디코딩한 값의 두 번째 줄입니다. 공증은 Apple 자체의 검사이므로 디스크 이미지 자체에는 minisign 서명이 없습니다.
 
 ## 시작과 종료 {#startup-and-shutdown}
 

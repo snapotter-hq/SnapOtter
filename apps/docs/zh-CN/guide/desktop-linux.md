@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: 649d8cc84af1
+i18n_output_hash: 14e84691633e
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current`。应用也用同一把密钥来校验它的运行时和更新。你同样可以用 `<file>.minisig` 以相同方式直接验证 `.deb` 或 AppImage。
+公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current` 经 base64 解码后的第二行。应用也用同一把密钥来校验它的运行时和更新。你同样可以用 `<file>.minisig` 以相同方式直接验证 `.deb` 或 AppImage。
 
 ## 更新 {#updates}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: 1d6c81207ee1
+i18n_output_hash: 9365a2142924
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` है। ऐप अपना रनटाइम और अपडेट जाँचने के लिए यही की इस्तेमाल करता है। आप `.deb` या AppImage को भी सीधे इसी तरह सत्यापित कर सकते हैं, `<file>.minisig` के साथ।
+पब्लिक की रिपॉज़िटरी में [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) में `current` के base64-डिकोड किए गए मान की दूसरी पंक्ति है। ऐप अपना रनटाइम और अपडेट जाँचने के लिए यही की इस्तेमाल करता है। आप `.deb` या AppImage को भी सीधे इसी तरह सत्यापित कर सकते हैं, `<file>.minisig` के साथ।
 
 ## अपडेट {#updates}
 

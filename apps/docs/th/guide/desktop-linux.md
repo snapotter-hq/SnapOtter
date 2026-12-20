@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: 914c9d279f59
+i18n_output_hash: 441fa16af40c
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-คีย์สาธารณะคือ `current` ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี แอปใช้คีย์เดียวกันตรวจสอบรันไทม์และการอัปเดต คุณตรวจ `.deb` หรือ AppImage โดยตรงด้วยวิธีเดียวกันได้ โดยใช้ `<file>.minisig`
+คีย์สาธารณะคือบรรทัดที่สองของค่า `current` ที่ถอดรหัส base64 ใน [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) ในรีโพซิทอรี แอปใช้คีย์เดียวกันตรวจสอบรันไทม์และการอัปเดต คุณตรวจ `.deb` หรือ AppImage โดยตรงด้วยวิธีเดียวกันได้ โดยใช้ `<file>.minisig`
 
 ## การอัปเดต {#updates}
 

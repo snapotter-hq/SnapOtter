@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 3cf3ce67840e
 i18n_provenance: human
-i18n_output_hash: bf0a5dd73ac8
+i18n_output_hash: 2884b4fec0cf
 i18n_hash_version: 2
 ---
 # SnapOtter для Linux {#snapotter-for-linux}
@@ -83,7 +83,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-Відкритий ключ: `current` у [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) у репозиторії. Застосунок використовує той самий ключ, щоб перевіряти своє середовище виконання й оновлення. Пакет `.deb` або AppImage можна перевірити напряму так само, використавши `<file>.minisig`.
+Відкритий ключ: другий рядок значення `current`, декодованого з base64, у [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) у репозиторії. Застосунок використовує той самий ключ, щоб перевіряти своє середовище виконання й оновлення. Пакет `.deb` або AppImage можна перевірити напряму так само, використавши `<file>.minisig`.
 
 ## Оновлення {#updates}
 
