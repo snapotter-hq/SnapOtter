@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { buildJsonLd, SECTION_CRUMB } from "../../../apps/docs/.vitepress/jsonld.mjs";
 
 const HOSTNAME = "https://docs.snapotter.com";
-const base = { hostname: HOSTNAME, isLocale: false };
+const base = { hostname: HOSTNAME, isLocale: false, softwareVersion: "2.4.0" };
 
 type Schema = Record<string, unknown>;
 type Crumb = { position: number; name: string; item: string };
@@ -26,13 +26,32 @@ describe("buildJsonLd", () => {
     expect(out).toEqual([]);
   });
 
-  test("home page carries WebSite and SoftwareApplication and no breadcrumb", () => {
+  test("home page carries WebSite and SoftwareApplication with aligned identity and version", () => {
     const out = buildJsonLd({ ...base, enRel: "", title: "SnapOtter Docs", description: "d" });
     const types = out.map((s) => s["@type"]);
     expect(types).toContain("WebSite");
     expect(types).toContain("SoftwareApplication");
     expect(types).not.toContain("BreadcrumbList");
-    expect(byType(out, "SoftwareApplication")?.name).toBe("SnapOtter");
+    const site = byType(out, "WebSite");
+    const software = byType(out, "SoftwareApplication");
+    expect(software?.name).toBe("SnapOtter");
+    expect(software?.softwareVersion).toBe("2.4.0");
+    expect(software?.publisher).toMatchObject({
+      "@id": "https://snapotter.com/#organization",
+      name: "SnapOtter",
+    });
+    expect(site?.publisher).toMatchObject({
+      "@id": "https://snapotter.com/#organization",
+      name: "SnapOtter",
+      sameAs: expect.arrayContaining([
+        "https://github.com/snapotter-hq/SnapOtter",
+        "https://docs.snapotter.com/",
+        "https://github.com/snapotter-hq/SnapOtter/pkgs/container/snapotter",
+      ]),
+    });
+    expect(JSON.stringify(site?.publisher)).not.toContain(
+      "https://github.com/snapotter-hq/snapotter",
+    );
   });
 
   test("content page emits a BreadcrumbList then a TechArticle", () => {
@@ -59,6 +78,7 @@ describe("buildJsonLd", () => {
     const out = buildJsonLd({ ...base, enRel: "guide/architecture", title: "Architecture" });
     expect(byType(out, "TechArticle")?.author).toEqual({
       "@type": "Organization",
+      "@id": "https://snapotter.com/#organization",
       name: "SnapOtter",
       url: "https://snapotter.com",
     });

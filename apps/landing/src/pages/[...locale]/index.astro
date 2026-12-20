@@ -1,6 +1,7 @@
 ---
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import { SITE_IDENTITY } from "@snapotter/shared";
 import EnterpriseSection from "@/components/EnterpriseSection.astro";
 import FeatureHighlights from "@/components/FeatureHighlights.astro";
 import Footer from "@/components/Footer.astro";
@@ -15,6 +16,7 @@ import ToolGrid from "@/components/ToolGrid.astro";
 import { LANDING_LOCALES, t } from "@/i18n";
 import Base from "@/layouts/Base.astro";
 import { localizeHref } from "@/lib/i18n-page";
+import pkg from "../../../../../package.json";
 
 export function getStaticPaths() {
   return LANDING_LOCALES.map((locale) => ({
@@ -40,17 +42,14 @@ const websiteSchema = {
     "Open-source file toolkit with 200+ tools for images, PDFs, documents, video and audio, running on your own server.",
   publisher: {
     "@type": "Organization",
-    name: "SnapOtter",
+    "@id": SITE_IDENTITY.organizationId,
+    name: SITE_IDENTITY.name,
+    url: SITE_IDENTITY.url,
     logo: {
       "@type": "ImageObject",
-      url: "https://snapotter.com/logo.png",
+      url: SITE_IDENTITY.logo,
     },
-    sameAs: [
-      "https://github.com/snapotter-hq/SnapOtter",
-      "https://x.com/SnapOtterHQ",
-      "https://discord.gg/hr3s7HPUsr",
-      "https://hub.docker.com/r/snapotter/snapotter",
-    ],
+    sameAs: [...SITE_IDENTITY.sameAs],
   },
 };
 
@@ -67,6 +66,13 @@ const softwareSchema = {
   },
   license: "https://www.gnu.org/licenses/agpl-3.0.en.html",
   downloadUrl: "https://hub.docker.com/r/snapotter/snapotter",
+  softwareVersion: pkg.version,
+  publisher: {
+    "@type": "Organization",
+    "@id": SITE_IDENTITY.organizationId,
+    name: SITE_IDENTITY.name,
+    url: SITE_IDENTITY.url,
+  },
   featureList: [
     "200+ file processing tools",
     "5 modalities: image, video, audio, PDF, files",

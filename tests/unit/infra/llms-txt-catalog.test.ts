@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CONVERSION_PRESET_BY_ID, SECTIONS, TOOLS, toolSection } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
+import {
+  buildLandingLlmsTxt,
+  LANDING_LLMS_PATH,
+} from "../../../apps/landing/scripts/generate-llms-txt.js";
+import { ALTERNATIVES } from "../../../apps/landing/src/data/alternatives.js";
+import { USE_CASES } from "../../../apps/landing/src/data/use-cases.js";
 
 /**
  * Three llms.txt surfaces, all of which drifted:
@@ -91,73 +97,42 @@ describe("repo-root llms.txt", () => {
 describe("landing llms.txt", () => {
   const text = read("apps/landing/public/llms.txt");
 
-  /**
-   * The landing copy groups and abbreviates on purpose, so a name here is
-   * allowed to be a group label rather than a tool. Every entry below is a
-   * deliberate label; a renamed tool that lands here is a bug, not a label.
-   */
-  const CURATED_LABELS = new Set([
-    "Background Removal (rembg)",
-    "Super-Resolution (RealESRGAN 2x/4x)",
-    "Object Eraser (LaMa inpainting)",
-    "local image/PDF OCR (Tesseract or RapidOCR with PP-OCR ONNX models)",
-    "Speech Transcription (faster-whisper)",
-    "Face Detection (MediaPipe)",
-    "AI Canvas Expand (outpainting)",
-  ]);
-
-  const TOOL_LIST_PREFIXES = [
-    "Core:",
-    "Adjustments:",
-    "AI-Powered:",
-    "Watermark & Overlay:",
-    "Analysis:",
-    "Layout:",
-    "PDF:",
-    "Conversion:",
-  ];
-
-  /** Split on commas that sit outside a parenthetical, so "(2x/4x, RealESRGAN)" stays whole. */
-  function splitTopLevel(list: string): string[] {
-    const parts: string[] = [];
-    let depth = 0;
-    let current = "";
-    for (const ch of list) {
-      if (ch === "(") depth += 1;
-      else if (ch === ")") depth -= 1;
-      if (ch === "," && depth === 0) {
-        parts.push(current);
-        current = "";
-        continue;
-      }
-      current += ch;
-    }
-    parts.push(current);
-    return parts.map((p) => p.trim()).filter(Boolean);
-  }
-
-  function listedTools(): string[] {
-    const out: string[] = [];
-    for (const line of text.split("\n")) {
-      const prefix = TOOL_LIST_PREFIXES.find((p) => line.startsWith(p));
-      if (!prefix) continue;
-      out.push(...splitTopLevel(line.slice(prefix.length).replace(/\.$/, "")));
-    }
-    return out;
-  }
-
-  it("collected the grouped tool lists", () => {
-    expect(listedTools().length).toBeGreaterThan(60);
+  it("matches the catalog builder output", () => {
+    expect(text).toBe(buildLandingLlmsTxt());
+    expect(readFileSync(LANDING_LLMS_PATH, "utf8")).toBe(text);
   });
 
-  it("names tools the catalog still ships", () => {
-    const unknown = listedTools().filter((entry) => {
-      if (CURATED_LABELS.has(entry)) return false;
-      // "Convert Image (JPEG/PNG/...)" is the catalog name plus a format hint.
-      const bare = entry.replace(/\s*\([^)]*\)\s*$/, "").trim();
-      return !CATALOG_NAMES.has(entry) && !CATALOG_NAMES.has(bare);
-    });
-    expect(unknown).toEqual([]);
+  it("links every tool page once with its absolute URL", () => {
+    for (const tool of TOOLS) {
+      const url = `https://snapotter.com/tools/${toolSection(tool)}/${tool.id}/`;
+      expect(text, tool.id).toContain(`[${tool.name}](${url})`);
+    }
+    expect(
+      new Set(
+        [...text.matchAll(/\]\((https:\/\/snapotter\.com\/tools\/[^)]+)\)/g)].map((m) => m[1]),
+      ).size,
+    ).toBe(TOOLS.length);
+  });
+
+  it("links every alternative and self-hosted guide", () => {
+    for (const alternative of ALTERNATIVES) {
+      expect(text, alternative.slug).toContain(
+        `[${alternative.h1}](https://snapotter.com/alternatives/${alternative.slug}/)`,
+      );
+    }
+    for (const useCase of USE_CASES) {
+      expect(text, useCase.slug).toContain(
+        `[${useCase.h1}](https://snapotter.com/self-hosted/${useCase.slug}/)`,
+      );
+    }
+  });
+
+  it("names only catalog tools in tool links", () => {
+    const names = [...text.matchAll(/^- \[([^\]]+)\]\(https:\/\/snapotter\.com\/tools\//gm)].map(
+      (m) => m[1],
+    );
+    expect(names.length).toBe(TOOLS.length);
+    for (const name of names) expect(CATALOG_NAMES.has(name), name).toBe(true);
   });
 
   it("keeps the 200+ phrasing and carries no exact tool count", () => {
