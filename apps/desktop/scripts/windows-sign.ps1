@@ -11,21 +11,36 @@
 # line; SNAPOTTER_RELEASE_BUILD=1 still fails instead of shipping unsigned.
 param([Parameter(Mandatory = $true)][string]$File)
 $ErrorActionPreference = "Stop"
-if (-not (Test-Path $File)) { Write-Output "windows-sign: no file at $File"; exit 1 }
-$missing = @()
-foreach ($name in "SIGNTOOL_EXE", "ARTIFACT_SIGNING_DLIB", "ARTIFACT_SIGNING_METADATA") {
+if (-not (Test-Path -LiteralPath $File)) { Write-Output "windows-sign: no file at $File"; exit 1 }
+$names = "SIGNTOOL_EXE", "ARTIFACT_SIGNING_DLIB", "ARTIFACT_SIGNING_METADATA"
+$empty = @()
+$invalid = @()
+foreach ($name in $names) {
   $value = [Environment]::GetEnvironmentVariable($name)
-  if (-not $value -or -not (Test-Path $value)) { $missing += $name }
+  if (-not $value) {
+    $empty += $name
+  } elseif (-not (Test-Path -LiteralPath $value)) {
+    $invalid += $name
+  }
 }
-if ($missing.Count -gt 0) {
+if ($invalid.Count -gt 0) {
+  Write-Output "windows-sign: $($invalid -join ', ') points to a missing file"
+  exit 1
+}
+if ($empty.Count -eq $names.Count) {
   # Local builds have no signing secrets: skip cleanly and say so. A release
   # build must never quietly produce an unsigned file, so it still fails.
   if ([Environment]::GetEnvironmentVariable("SNAPOTTER_RELEASE_BUILD") -eq "1") {
-    Write-Output "windows-sign: $($missing -join ', ') unset or missing"
+    Write-Output "windows-sign: $($empty -join ', ') unset or missing"
     exit 1
   }
-  Write-Output "windows-sign: skipped unsigned build ($($missing -join ', ') unset or missing)"
+  Write-Output "windows-sign: skipped unsigned build (signing tools are not configured)"
   exit 0
+}
+if ($empty.Count -gt 0) {
+  # A typo in one variable must not turn signing into a silent skip.
+  Write-Output "windows-sign: $($empty -join ', ') unset; all three signing variables are required"
+  exit 1
 }
 
 # Artifact Signing certificates last three days, so the RFC 3161 timestamp is

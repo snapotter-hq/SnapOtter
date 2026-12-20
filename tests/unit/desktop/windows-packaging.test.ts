@@ -15,13 +15,15 @@ describe("Windows NSIS packaging", () => {
   });
 
   it("deletes the shell data and distro only when asked, never in an update", () => {
-    const pre = hooks.slice(hooks.indexOf("NSIS_HOOK_PREUNINSTALL"));
+    const start = hooks.indexOf("!macro NSIS_HOOK_PREUNINSTALL");
+    const pre = hooks.slice(start, hooks.indexOf("!macroend", start));
     expect(pre).toContain("$DeleteAppDataCheckboxState = 1");
     expect(pre).toContain("$UpdateMode <> 1");
     expect(pre).toContain("--unregister SnapOtter");
     for (const name of ["wsl", "downloads", "logs", "shell.json", "wsl-setup.json"]) {
       expect(pre).toContain(name);
     }
+    expect(pre).not.toContain("NSIS_HOOK_POSTUNINSTALL");
   });
 
   it("removes an empty data root after a custom install folder is uninstalled", () => {
@@ -33,12 +35,32 @@ describe("Windows NSIS packaging", () => {
     expect(post.slice(0, next)).not.toContain("RMDir /r");
   });
 
-  it("skips signing cleanly on a local build but never on a release build", () => {
+  it("saves the install language so the uninstaller skips its language dialog", () => {
+    // Tauri's un.onInit inserts MUI_UNGETLANGUAGE unconditionally; it only
+    // skips the dialog when HKCU\Software\<vendor>\<product>\Installer Language
+    // is set. The installer pages never save it because the selector is off.
+    expect(winConf.bundle.windows.nsis.displayLanguageSelector).toBe(false);
+    const install = hooks.slice(
+      hooks.indexOf("NSIS_HOOK_POSTINSTALL"),
+      hooks.indexOf("NSIS_HOOK_PREUNINSTALL"),
+    );
+    expect(install).toContain(
+      'WriteRegStr HKCU "${MANUPRODUCTKEY}" "Installer Language" $LANGUAGE',
+    );
+  });
+
+  it("skips signing cleanly only when all three variables are unset", () => {
     const sign = read("scripts/windows-sign.ps1");
     expect(sign).toContain("SNAPOTTER_RELEASE_BUILD");
     expect(sign).toContain("skipped unsigned build");
     expect(sign).toMatch(
       /if \(\[Environment\]::GetEnvironmentVariable\("SNAPOTTER_RELEASE_BUILD"\) -eq "1"\)/u,
     );
+    expect(sign).toContain("Test-Path -LiteralPath $File");
+    expect(sign).toContain("Test-Path -LiteralPath $value");
+    expect(sign).toContain("points to a missing file");
+    expect(sign).toContain("$empty.Count -eq $names.Count");
+    expect(sign).toContain("$empty.Count -gt 0");
+    expect(sign).toContain("all three signing variables are required");
   });
 });
