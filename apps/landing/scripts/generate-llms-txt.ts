@@ -4,8 +4,8 @@
 import { realpathSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SECTIONS, TOOLS, toolSection } from "@snapotter/shared";
-import { ALTERNATIVES } from "../src/data/alternatives.ts";
-import { USE_CASES } from "../src/data/use-cases.ts";
+import { ALTERNATIVES } from "../src/data/alternatives.js";
+import { USE_CASES } from "../src/data/use-cases.js";
 
 const BASE = "https://snapotter.com";
 

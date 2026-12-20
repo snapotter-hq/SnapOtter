@@ -2,7 +2,7 @@
 // imports so it stays a pure function the unit test can exercise directly
 // (tests/unit/docs/jsonld.test.ts). config.mts wires the output into
 // transformHead as <script type="application/ld+json"> tags.
-import { SITE_IDENTITY } from "../../../packages/shared/src/site-identity.ts";
+import { SITE_IDENTITY } from "../../../packages/shared/src/site-identity.js";
 
 export interface SectionCrumb {
   name: string;
