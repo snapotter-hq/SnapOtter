@@ -282,10 +282,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .map(|b| b.kind().as_env())
             .unwrap_or("none"),
         install_format: install_format.map(|f| f.as_env()),
-        runtime_version: source
-            .as_ref()
-            .map(|s| s.version.clone())
-            .unwrap_or_default(),
+        runtime_version: keys::diagnostic_version(&source),
     };
     app.manage(AppState {
         tx: Mutex::new(tx),

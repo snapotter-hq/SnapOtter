@@ -5,13 +5,18 @@
 //!   bundle with the release key, bound to its version (sign-release.sh).
 //!   The check is a plain GET of that file with no identifiers.
 //! - Trust comes from docker/desktop/release-keys.json, which build.rs bakes
-//!   into RELEASE_KEYS. The plugin verifies with one key, so the shell reads
-//!   the key id the update's signature names and hands the plugin that key,
-//!   current or next. Any other signer is refused. tauri.conf.json's
-//!   `plugins.updater.pubkey` is empty on purpose: nothing uses it, and an
-//!   empty key verifies nothing. `requireSignedVersion` is on there.
-//! - A build without the keys (any test build) never checks: there would be
-//!   nothing to verify against. A manual check says updates are off.
+//!   into RELEASE_KEYS only for a release build (SNAPOTTER_RELEASE_BUILD=1),
+//!   and the endpoint it bakes alongside it. The plugin verifies with one key,
+//!   so the shell reads the key id the update's signature names and hands the
+//!   plugin that key, current or next. Any other signer is refused.
+//!   tauri.conf.json's `plugins.updater.pubkey` is empty on purpose: nothing
+//!   uses it, and an empty key verifies nothing. `requireSignedVersion` is on
+//!   there.
+//! - A test build has no release keys or endpoint baked in, so it never
+//!   checks: there would be nothing to verify against. A manual check says
+//!   updates are off. Debug builds can point at a local endpoint and add a
+//!   test key through SNAPOTTER_DEV_UPDATE_ENDPOINT and
+//!   SNAPOTTER_DEV_UPDATE_PUBKEY.
 //! - Automatic checks are their own setting (shell.json `check_updates`), on
 //!   by default and independent of analytics: a minute after launch, then
 //!   once a day. Their failures are only logged.
@@ -35,7 +40,9 @@ use crate::commands::{AppState, UpdateStrings};
 use crate::manifest;
 use crate::menu::Menus;
 
-pub const ENDPOINT: &str = "https://dl.snapotter.com/latest.json";
+/// The release endpoint build.rs bakes into a release build; empty in a test
+/// build. `release_rules::RELEASE_UPDATE_ENDPOINT` is the release value.
+pub const ENDPOINT: &str = crate::keys::RELEASE_UPDATE_ENDPOINT;
 /// Where a `.deb` user gets the new version.
 pub const DOWNLOAD_PAGE: &str = "https://snapotter.com/download";
 /// Long enough after launch not to compete with the runtime's start.
@@ -74,21 +81,25 @@ pub fn how_to_apply(format: Option<InstallFormat>) -> HowToApply {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UpdateSource {
     pub endpoint: String,
-    /// Current, then next, then (dev builds only) a local test key.
+    /// Baked release current and next keys, then any test key from a debug
+    /// override; empty in a test build without one.
     pub keys: Vec<String>,
 }
 
 /// The release values, plus in a debug build the local overrides for an
 /// end-to-end test: SNAPOTTER_DEV_UPDATE_ENDPOINT replaces the endpoint and
-/// SNAPOTTER_DEV_UPDATE_PUBKEY adds a trusted key. Release builds never
-/// read either (`allow_overrides` is `cfg!(debug_assertions)`).
+/// SNAPOTTER_DEV_UPDATE_PUBKEY adds a trusted key. Only debug builds read
+/// them (`allow_overrides` is `cfg!(debug_assertions)`). A test build starts
+/// with no endpoint and no keys, so nothing is trusted until an override
+/// supplies them.
 pub fn source_from(
     get: &dyn Fn(&str) -> Option<String>,
+    release_endpoint: &str,
     release_keys: &[&str],
     allow_overrides: bool,
 ) -> UpdateSource {
     let mut src = UpdateSource {
-        endpoint: ENDPOINT.to_string(),
+        endpoint: release_endpoint.to_string(),
         keys: release_keys.iter().map(|k| k.to_string()).collect(),
     };
     if allow_overrides {
@@ -110,6 +121,7 @@ pub fn source_from(
 pub fn update_source() -> UpdateSource {
     source_from(
         &|name| std::env::var(name).ok(),
+        ENDPOINT,
         crate::keys::RELEASE_KEYS,
         cfg!(debug_assertions),
     )
@@ -217,6 +229,12 @@ impl Updates {
     }
 }
 
+/// Automatic checks run only when the setting is on and there is at least one
+/// key to verify with.
+pub fn automatic_checks_active(setting: bool, has_keys: bool) -> bool {
+    setting && has_keys
+}
+
 /// Starts the updater thread and returns its handle.
 pub fn start(
     app: AppHandle,
@@ -231,7 +249,7 @@ pub fn start(
         "updates: {} keys, {:?}, automatic checks {}",
         source.keys.len(),
         how,
-        if auto.load(Ordering::SeqCst) {
+        if automatic_checks_active(auto.load(Ordering::SeqCst), !source.keys.is_empty()) {
             "on"
         } else {
             "off"
@@ -278,7 +296,10 @@ impl Worker {
         loop {
             // With automatic checks off (or nothing to trust) only a manual
             // request wakes the thread.
-            let automatic = self.auto.load(Ordering::SeqCst) && !self.source.keys.is_empty();
+            let automatic = automatic_checks_active(
+                self.auto.load(Ordering::SeqCst),
+                !self.source.keys.is_empty(),
+            );
             let next = if automatic {
                 rx.recv_timeout(schedule.wait(SystemTime::now()))
             } else {
@@ -592,29 +613,68 @@ mod tests {
             "SNAPOTTER_DEV_UPDATE_PUBKEY" => Some(" a2V5\n".into()),
             _ => None,
         };
-        let release = source_from(&env, &["cur", "next"], false);
-        assert_eq!(release.endpoint, "https://dl.snapotter.com/latest.json");
+        let release_endpoint = crate::release_rules::RELEASE_UPDATE_ENDPOINT;
+        let release = source_from(&env, release_endpoint, &["cur", "next"], false);
+        assert_eq!(release.endpoint, release_endpoint);
         assert_eq!(release.keys, vec!["cur", "next"]);
 
-        let dev = source_from(&env, &["cur", "next"], true);
+        let dev = source_from(&env, release_endpoint, &["cur", "next"], true);
         assert_eq!(dev.endpoint, "http://127.0.0.1:8123/latest.json");
         assert_eq!(dev.keys, vec!["cur", "next", "a2V5"]);
+    }
 
-        // A test build with no release keys has nothing to trust.
-        assert!(source_from(&|_| None, &[], true).keys.is_empty());
-        assert_eq!(
-            source_from(&|_| Some("  ".into()), &[], true).endpoint,
-            ENDPOINT
+    #[test]
+    fn test_builds_have_no_release_endpoint_or_keys() {
+        // cargo test builds without SNAPOTTER_RELEASE_BUILD=1.
+        assert!(ENDPOINT.is_empty());
+        assert!(crate::keys::RELEASE_KEYS.is_empty());
+        assert!(crate::keys::RELEASE_BASE.is_empty());
+
+        // No overrides: nothing to trust and nowhere to look.
+        let test = source_from(&|_| None, ENDPOINT, crate::keys::RELEASE_KEYS, true);
+        assert!(test.endpoint.is_empty());
+        assert!(test.keys.is_empty());
+
+        // A debug override is the only way a test build reaches a local
+        // updater; blank values are ignored.
+        let overridden = source_from(
+            &|name| match name {
+                "SNAPOTTER_DEV_UPDATE_ENDPOINT" => {
+                    Some(" http://127.0.0.1:8123/latest.json\n".into())
+                }
+                "SNAPOTTER_DEV_UPDATE_PUBKEY" => Some(" a2V5\n".into()),
+                _ => None,
+            },
+            ENDPOINT,
+            crate::keys::RELEASE_KEYS,
+            true,
         );
+        assert_eq!(overridden.endpoint, "http://127.0.0.1:8123/latest.json");
+        assert_eq!(overridden.keys, vec!["a2V5"]);
+
+        let blank = source_from(&|_| Some("  ".into()), ENDPOINT, &[], true);
+        assert!(blank.endpoint.is_empty());
+        assert!(blank.keys.is_empty());
     }
 
     #[test]
     fn the_endpoint_is_the_release_pipelines_latest_json() {
         // scripts/desktop/desktop-release.mjs DL_BASE plus latest.json at the
-        // production root.
+        // production root. build.rs bakes this only in a release build.
         let js = include_str!("../../../../scripts/desktop/desktop-release.mjs");
         assert!(js.contains("export const DL_BASE = \"https://dl.snapotter.com\";"));
-        assert_eq!(ENDPOINT, "https://dl.snapotter.com/latest.json");
+        assert_eq!(
+            crate::release_rules::RELEASE_UPDATE_ENDPOINT,
+            "https://dl.snapotter.com/latest.json"
+        );
+    }
+
+    #[test]
+    fn automatic_checks_need_the_setting_and_a_key() {
+        assert!(automatic_checks_active(true, true));
+        assert!(!automatic_checks_active(true, false));
+        assert!(!automatic_checks_active(false, true));
+        assert!(!automatic_checks_active(false, false));
     }
 
     #[test]
@@ -673,7 +733,7 @@ mod tests {
         let updater = &conf["plugins"]["updater"];
         assert_eq!(
             updater["pubkey"], "",
-            "keys come from release-keys.json via build.rs"
+            "keys come from release-keys.json via build.rs in release builds"
         );
         assert_eq!(updater["requireSignedVersion"], true);
         assert!(

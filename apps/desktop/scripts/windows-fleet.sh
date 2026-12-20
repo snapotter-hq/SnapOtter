@@ -67,9 +67,10 @@ ship() {
   (
     cd "$REPO"
     {
-      # docker/desktop: build.rs reads release-keys.json and
-      # runtime-hosting.json from there when they exist. scripts/desktop:
-      # updater.rs include_str!s desktop-release.mjs to pin its URL layout.
+      # docker/desktop: build.rs validates release-keys.json and
+      # runtime-hosting.json when they exist, and bakes them only for a
+      # SNAPOTTER_RELEASE_BUILD=1 build. scripts/desktop: updater.rs
+      # include_str!s desktop-release.mjs to pin its URL layout.
       git ls-files -co --exclude-standard -- apps/desktop docker/desktop scripts/desktop \
         | grep -v -e '/node_modules/' -e '/target/' -e '/dist/'
       # The prebuilt UI: the laptop has no Node, so the Mac builds it.
