@@ -167,6 +167,35 @@ describe("desktop-release.yml", () => {
     );
   });
 
+  it("tells the truth about what a test build embeds", () => {
+    const kind = wf.jobs.prepare.steps.find((s) => s.id === "kind");
+    expect(kind?.run).toContain(
+      "so the shells embed no release keys, runtime base URL or updater endpoint.",
+    );
+    // Only the prepare job's release_build output can turn on the release
+    // build flag, and production refuses a test build.
+    const expr = "$" + "{{ needs.prepare.outputs.release_build == 'true' && '1' || '' }}";
+    for (const name of ["windows", "macos", "linux"]) {
+      expect(wf.jobs[name].env?.SNAPOTTER_RELEASE_BUILD, name).toBe(expr);
+    }
+    expect(kind?.run).toContain('echo "release_build=false" >> "$GITHUB_OUTPUT"');
+    const guard = wf.jobs.publish.steps.find((s) => s.if === "inputs.upload == 'production'");
+    expect(guard?.run).toContain('[ "$RELEASE_BUILD" != true ]');
+  });
+
+  it("keeps test builds out of the baked release values", () => {
+    const read = (p: string) => readFileSync(path.join(root, p), "utf8");
+    // desktop-build.yml and the local scripts call these without the release
+    // flag, so their shells have no release keys, base URL or endpoint.
+    expect(read("apps/desktop/scripts/build-linux.sh")).not.toContain("SNAPOTTER_RELEASE_BUILD");
+    expect(read("apps/desktop/scripts/build-windows.ps1")).toContain(
+      "Remove-Item Env:\\SNAPOTTER_RELEASE_BUILD",
+    );
+    expect(read("apps/desktop/scripts/build-macos.sh").match(/SNAPOTTER_RELEASE_BUILD/g)).toEqual([
+      "SNAPOTTER_RELEASE_BUILD",
+    ]);
+  });
+
   it("signs with the lockfile's signer and checks production before uploading", () => {
     const install = step("publish", (s) =>
       (s.run ?? "").includes("npm ci --prefix docker/desktop/signer --ignore-scripts"),

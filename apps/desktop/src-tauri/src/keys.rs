@@ -1,7 +1,9 @@
 //! Where the runtime comes from and which keys sign it (plan §1.2 step 1).
-//! build.rs bakes the release values; a `fleet-test` build reads its own
-//! base, version and extra key at launch (plan §1.5). Code that reads a
-//! `SNAPOTTER_TEST_*` variable exists only in `fleet-test` items.
+//! build.rs bakes the release values only in a release build
+//! (SNAPOTTER_RELEASE_BUILD=1) and leaves them empty in a test build. A
+//! `fleet-test` build reads its own base, version and extra key at launch
+//! (plan §1.5). Code that reads a `SNAPOTTER_TEST_*` variable exists only in
+//! `fleet-test` items.
 
 include!(concat!(env!("OUT_DIR"), "/runtime_source.rs"));
 
@@ -83,7 +85,7 @@ pub fn runtime_source() -> Result<RuntimeSource, SourceConfigError> {
         if src.base.is_empty() {
             return Err(SourceConfigError {
                 code: "no_runtime_source",
-                detail: "docker/desktop/runtime-hosting.json was missing at build time".into(),
+                detail: "this is not a release build, so it has no release runtime base".into(),
             });
         }
         Ok(src)
@@ -113,22 +115,22 @@ mod tests {
         assert_eq!(FLEET_MARKER, None);
         assert_eq!(window_title(), "SnapOtter");
         assert!(session_file().is_none());
-        match runtime_source() {
-            Ok(src) => {
-                assert!(!src.allow_http);
-                assert!(src.base.starts_with("https://dl.snapotter.com/runtime"));
-                // A dev build may have the hosting file without release-keys.json;
-                // build.rs only bakes a complete pair, or nothing.
-                assert!(src.pubkeys.is_empty() || src.pubkeys.len() == 2);
-            }
-            Err(e) => assert_eq!(e.code, "no_runtime_source"),
-        }
+        // cargo test builds without SNAPOTTER_RELEASE_BUILD=1, so it is a test
+        // build: no release base, keys or updater endpoint are baked in.
+        assert!(RELEASE_BASE.is_empty());
+        assert!(RELEASE_KEYS.is_empty());
+        assert!(RELEASE_UPDATE_ENDPOINT.is_empty());
+        let e = runtime_source().unwrap_err();
+        assert_eq!(e.code, "no_runtime_source");
+        let src = release_source();
+        assert!(src.base.is_empty());
+        assert!(src.pubkeys.is_empty());
+        assert!(!src.allow_http);
     }
 
     #[test]
-    fn the_release_keys_are_current_then_next() {
-        // build.rs only bakes a complete, valid pair, or nothing.
-        assert!(RELEASE_KEYS.is_empty() || RELEASE_KEYS.len() == 2);
+    fn a_test_build_bakes_an_empty_release_key_list() {
+        assert!(RELEASE_KEYS.is_empty());
         assert_eq!(release_source().pubkeys, RELEASE_KEYS);
         assert!(!release_source().allow_http);
     }
