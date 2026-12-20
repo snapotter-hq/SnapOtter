@@ -829,6 +829,59 @@ mod tests {
         assert!(!csp.contains("dl.snapotter.com"));
     }
 
+    /// Lines inside the shell `if ...; then` branch at `marker`, up to the
+    /// matching `else`, `elif` or `fi` at the same indentation.
+    fn shell_fleet_branch(script: &str, marker: &str) -> String {
+        let lines: Vec<&str> = script.lines().collect();
+        let start = lines
+            .iter()
+            .position(|l| l.trim() == marker)
+            .unwrap_or_else(|| panic!("missing branch {marker}"));
+        let indent_len = lines[start].len() - lines[start].trim_start().len();
+        let indent = &lines[start][..indent_len];
+        let mut branch = String::new();
+        for line in &lines[start + 1..] {
+            let trimmed = line.trim_start();
+            let lead = &line[..line.len() - trimmed.len()];
+            if lead == indent
+                && (trimmed == "else" || trimmed == "fi" || trimmed.starts_with("elif "))
+            {
+                break;
+            }
+            branch.push_str(line);
+            branch.push('\n');
+        }
+        branch
+    }
+
+    /// Body of every `if ($Fleet) { ... }` block in a PowerShell script.
+    fn ps_fleet_blocks(script: &str) -> Vec<String> {
+        let lines: Vec<&str> = script.lines().collect();
+        let mut blocks = Vec::new();
+        let mut i = 0;
+        while i < lines.len() {
+            if lines[i].trim() == "if ($Fleet) {" {
+                let indent_len = lines[i].len() - lines[i].trim_start().len();
+                let indent = &lines[i][..indent_len];
+                let mut block = String::new();
+                i += 1;
+                while i < lines.len() {
+                    let trimmed = lines[i].trim_start();
+                    let lead = &lines[i][..lines[i].len() - trimmed.len()];
+                    if lead == indent && trimmed.starts_with('}') {
+                        break;
+                    }
+                    block.push_str(lines[i]);
+                    block.push('\n');
+                    i += 1;
+                }
+                blocks.push(block);
+            }
+            i += 1;
+        }
+        blocks
+    }
+
     #[test]
     fn plain_http_update_endpoints_are_allowed_only_in_fleet_builds() {
         let conf: serde_json::Value =
@@ -836,28 +889,58 @@ mod tests {
         assert!(conf["plugins"]["updater"]
             .get("dangerousInsecureTransportProtocol")
             .is_none());
+
+        for (script, marker) in [
+            (
+                include_str!("../../scripts/build-linux.sh"),
+                r#"if [ "${1:-}" = "--fleet" ]; then"#,
+            ),
+            (
+                include_str!("../../scripts/build-macos.sh"),
+                r#"if [ "$FLEET" = 1 ]; then"#,
+            ),
+        ] {
+            let branch = shell_fleet_branch(script, marker);
+            assert!(branch.contains("--features fleet-test"), "{marker}");
+            for flag in ["dangerousInsecureTransportProtocol", "--config"] {
+                assert!(branch.contains(flag), "{marker} lacks {flag}");
+                assert_eq!(
+                    script.matches(flag).count(),
+                    branch.matches(flag).count(),
+                    "{flag} must stay inside {marker}"
+                );
+            }
+        }
+
         let windows = include_str!("../../scripts/build-windows.ps1");
-        assert!(windows.contains(
-            r#"if ($Fleet) {
-  $overrideJson = '{"build":{"beforeBuildCommand":""},"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
-}"#
-        ));
+        let blocks = ps_fleet_blocks(windows);
+        assert!(
+            !blocks.is_empty(),
+            "build-windows.ps1 has no $Fleet branches"
+        );
+        let gated =
+            |needle: &str| -> usize { blocks.iter().map(|b| b.matches(needle).count()).sum() };
         assert_eq!(
             windows
                 .matches("dangerousInsecureTransportProtocol")
                 .count(),
             1
         );
-        for script in [
-            include_str!("../../scripts/build-linux.sh"),
-            include_str!("../../scripts/build-macos.sh"),
-        ] {
-            assert!(script.contains("--features fleet-test"));
-            assert_eq!(
-                script.matches("dangerousInsecureTransportProtocol").count(),
-                1
-            );
-        }
+        assert_eq!(gated("dangerousInsecureTransportProtocol"), 1);
+        assert!(blocks.iter().any(|b| {
+            b.contains("plugins")
+                && b.contains("updater")
+                && b.contains("dangerousInsecureTransportProtocol")
+        }));
+        assert!(blocks
+            .iter()
+            .any(|b| b.contains("--features") && b.contains("fleet-test")));
+        // The shared beforeBuildCommand override always passes --config; no
+        // other --config may appear outside a fleet branch.
+        assert_eq!(windows.matches("--config").count() - gated("--config"), 1);
+        let default_override = r#"$overrideJson = '{"build":{"beforeBuildCommand":""}}'"#;
+        assert_eq!(windows.matches(default_override).count(), 1);
+        assert!(blocks.iter().all(|b| !b.contains(default_override)));
     }
 
     #[test]

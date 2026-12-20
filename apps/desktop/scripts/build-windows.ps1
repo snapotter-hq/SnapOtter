@@ -2,7 +2,9 @@
 #   build-windows.ps1 -Label <label> [-Fleet]
 # -Fleet turns on Plan 3's fleet-test feature (test runtime source, Plan 5's
 # Windows test hooks). A build without it is release-shaped but unsigned;
-# real releases come only from Plan 6's workflow.
+# real releases come only from Plan 6's workflow. At launch the fleet build's
+# updater reads SNAPOTTER_TEST_UPDATE_ENDPOINT and SNAPOTTER_TEST_UPDATE_PUBKEY
+# to test a local latest.json signed with a throwaway key.
 param([Parameter(Mandatory = $true)][string]$Label, [switch]$Fleet)
 # Continue, not Stop: under Stop, PowerShell 5.1 turns a native tool's stderr
 # line into a terminating error. Exit codes are checked explicitly instead.
@@ -27,14 +29,17 @@ if ($stray) { Write-Output "AppleDouble file $($stray.FullName) in the tree: shi
 # beforeBuildCommand. Fleet builds may point the updater at a local http
 # fixture; release-shaped builds keep Tauri's https-only default.
 $override = Join-Path $base "$Label\no-before-build.json"
-$overrideJson = '{"build":{"beforeBuildCommand":""}}'
 if ($Fleet) {
   $overrideJson = '{"build":{"beforeBuildCommand":""},"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
+} else {
+  $overrideJson = '{"build":{"beforeBuildCommand":""}}'
 }
 Set-Content -Path $override -Value $overrideJson -Encoding ascii
 
 $tauriArgs = @("tauri", "build", "--config", $override)
-if ($Fleet) { $tauriArgs += @("--features", "fleet-test") }
+if ($Fleet) {
+  $tauriArgs += @("--features", "fleet-test")
+}
 & cargo @tauriArgs
 if ($LASTEXITCODE -ne 0) { Write-Output "cargo tauri build failed ($LASTEXITCODE)"; exit 1 }
 
