@@ -277,6 +277,7 @@ export function initAnalytics(config: AnalyticsConfig): Promise<void> {
     // A web-DSN-less instance can never replay the boot buffer; drop it.
     sentryPossible = !!config.sentryDsnWeb;
     if (!sentryPossible) discardPendingSentry();
+    if (!hasPostHogKey) dropPendingEvents();
     return Promise.resolve();
   }
   // The instance allows telemetry, so this tab does: Sentry's beforeSend
@@ -802,6 +803,9 @@ export function optIn(): void {
   decided = true;
   enabled = true;
   wanted = true;
+  // The settings dialog calls this before the config refetch lands. Hold
+  // events during that window; a PostHog-less answer drops them on arrival.
+  hasPostHogKey = true;
   try {
     // captureEventName: false: resuming capture is not a per-user consent signal
     // in this product, so don't emit a noisy $opt_in event (see initAnalytics).

@@ -265,6 +265,25 @@ describe("analytics lib (baked model)", () => {
       expect(mockCapture).not.toHaveBeenCalled();
     });
 
+    it("buffers events while a re-enable refetches the config", async () => {
+      await mod.initAnalytics(disabledConfig);
+      mod.optIn();
+      mod.track("tool_opened", { tool_id: "resize" });
+
+      await mod.applyInstanceAnalytics(enabledConfig);
+
+      expect(mockCapture).toHaveBeenCalledWith("tool_opened", { tool_id: "resize" });
+    });
+
+    it("drops buffered events on a Sentry-only bake with no PostHog key", async () => {
+      const sentryOnly = { ...enabledConfig, posthogApiKey: "" };
+      mod.track("tool_opened", { tool_id: "resize" });
+      await mod.initAnalytics(sentryOnly);
+      mod.track("tool_opened", { tool_id: "crop" });
+
+      expect(mockCapture).not.toHaveBeenCalled();
+    });
+
     it("swallows exceptions from posthog.capture", async () => {
       await mod.initAnalytics(enabledConfig);
       mockCapture.mockImplementationOnce(() => {
