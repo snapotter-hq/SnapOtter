@@ -75,6 +75,36 @@ check "the fleet server answers from the laptop" 200 \
 untouched preflight
 neighbours preflight
 
+# File association registry checks: save HKCU\Software\Classes before the
+# installer runs, then compare after install and after each uninstall.
+python3 -I - "$REPO/apps/desktop/src-tauri/tauri.conf.json" "$EVIDENCE/assoc-exts.txt" <<'PYEOF'
+import json, sys
+conf = json.load(open(sys.argv[1], encoding="utf-8"))
+assoc = conf.get("bundle", {}).get("fileAssociations", [])
+exts = []
+for a in assoc:
+    for e in a.get("ext", []):
+        e = str(e).lstrip(".")
+        if e and e not in exts:
+            exts.append(e)
+open(sys.argv[2], "w", encoding="utf-8").write("\n".join(exts) + ("\n" if exts else ""))
+PYEOF
+scp -q "$EVIDENCE/assoc-exts.txt" "windows:C:/Users/user/snapotter-desktop/scripts/assoc-exts.txt" 2>&1 | quiet
+registry_snapshot() {
+  ssh windows "powershell -NoProfile -ExecutionPolicy Bypass -File $BASE_PS\\scripts\\registry-classes.ps1 -ExtensionsFile $BASE_PS\\scripts\\assoc-exts.txt" 2>&1 | quiet >"$1"
+}
+registry_snapshot "$EVIDENCE/registry-before.json"
+check "the pre-install registry snapshot was captured" 0 \
+  "$(python3 -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8-sig"))' "$EVIDENCE/registry-before.json" >/dev/null 2>&1; echo $?)"
+registry_compare() {
+  local phase=$1 mode=$2 out rc
+  registry_snapshot "$EVIDENCE/registry-$phase-$mode.json"
+  out=$(node "$HERE/registry-check.mjs" "$mode" "$EVIDENCE/registry-before.json" "$EVIDENCE/registry-$phase-$mode.json" 2>&1)
+  rc=$?
+  [ -z "$out" ] || printf '%s\n' "$out" >&2
+  return "$rc"
+}
+
 # The app port and token for the held app, from the session file the
 # fleet-test build writes. The token goes to a 0600 header file, never argv.
 hold_session() {
@@ -189,6 +219,18 @@ for phase in $PHASES; do
   fi
   untouched "$phase"
   neighbours "$phase"
+  case "$phase" in
+    install)
+      registry_compare "$phase" defaults
+      check "after $phase: file associations keep the per-user default handlers" 0 "$?"
+      registry_compare "$phase" openwith
+      check "after $phase: Windows Open With offers every configured file type" 0 "$?"
+      ;;
+    uninstall-keep | uninstall-delete)
+      registry_compare "$phase" baseline
+      check "after $phase: HKCU\\Software\\Classes matches the pre-install baseline" 0 "$?"
+      ;;
+  esac
 done
 
 echo "evidence: $EVIDENCE"

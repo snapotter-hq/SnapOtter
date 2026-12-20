@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const D = resolve(import.meta.dirname, "../../../apps/desktop");
@@ -47,6 +49,92 @@ describe("Windows NSIS packaging", () => {
     expect(install).toMatch(
       /WriteRegStr HKCU "\$\{MANUPRODUCTKEY\}" "Installer Language" \$LANGUAGE/u,
     );
+  });
+
+  it("keeps file associations off the default handler and restores the baseline", () => {
+    // Tauri 2.12.4's NSIS template ignores rank Alternate and calls
+    // APP_ASSOCIATE for every extension; its APP_UNASSOCIATE leaves the
+    // _backup value and an empty default on a missing baseline. The hooks
+    // snapshot the baseline before Tauri writes, move associations to
+    // OpenWithProgids without touching the default, and undo all of it.
+    const pre = hooks.slice(
+      hooks.indexOf("NSIS_HOOK_PREINSTALL"),
+      hooks.indexOf("NSIS_HOOK_POSTINSTALL"),
+    );
+    expect(hooks).toContain(
+      '!define SNAPOTTER_ASSOC_KEY "Software\\SnapOtter\\InstallerFileAssoc"',
+    );
+    expect(pre).toContain("EnumRegValue");
+    expect(pre).toContain("OpenWithProgids");
+    expect(pre).toContain("\\Baseline");
+    expect(pre).toContain("\\BaselineDefault");
+
+    const post = hooks.slice(
+      hooks.indexOf("NSIS_HOOK_POSTINSTALL"),
+      hooks.indexOf("NSIS_HOOK_PREUNINSTALL"),
+    );
+    expect(post).toContain(
+      'StrCpy $SnapOtterAssocExpected "$\\"$INSTDIR\\snapotter-desktop.exe$\\" $\\"%1$\\""',
+    );
+    expect(post).toContain("\\$SnapOtterAssocProgId\\shell\\open\\command");
+    expect(post).toContain('\\$SnapOtterAssocName\\OpenWithProgids" "$SnapOtterAssocProgId" ""');
+    expect(post).toContain("DeleteRegValue HKCU");
+    expect(post).toContain("$SnapOtterAssocBackupName");
+
+    const un = hooks.slice(hooks.indexOf("NSIS_HOOK_POSTUNINSTALL"));
+    expect(un).toContain("DeleteRegValue HKCU");
+    expect(un).toContain("\\OpenWithProgids");
+    expect(un).toContain("DeleteRegKey /ifempty HKCU");
+    expect(un).toMatch(/DeleteRegKey HKCU "\$\{SNAPOTTER_ASSOC_KEY\}"/u);
+  });
+
+  it("checks HKCU file association baseline in the Windows acceptance run", () => {
+    const acceptance = read("e2e/windows/run-acceptance.sh");
+    expect(acceptance).toContain("registry-classes.ps1");
+    expect(acceptance).toContain("registry-check.mjs");
+    expect(acceptance).toContain("fileAssociations");
+    expect(acceptance).toContain("uninstall-keep | uninstall-delete");
+    const snapshot = read("e2e/windows/ps/registry-classes.ps1");
+    expect(snapshot).toContain("HKCU:\\Software\\Classes");
+    expect(snapshot).toContain("installer_assoc_key");
+    const check = read("e2e/windows/registry-check.mjs");
+    expect(check).toContain("OpenWithProgids");
+    expect(check).toContain("installer_assoc_key");
+  });
+
+  it("registry-check fails on a changed default or a leftover class key", () => {
+    const dir = mkdtempSync(join(tmpdir(), "so-registry-check-"));
+    try {
+      const check = resolve(D, "e2e/windows/registry-check.mjs");
+      const before = {
+        exts: { ".png": { values: {}, subkeys: {} } },
+        classes: ["pngfile"],
+        merged: { png: "pngfile" },
+        installer_assoc_key: false,
+      };
+      const clean = structuredClone(before);
+      const dirty = structuredClone(before);
+      dirty.exts[".png"].values[""] = { kind: "String", value: "PNG image" };
+      dirty.classes.push("PNG image");
+      const write = (name: string, data: unknown) => {
+        const file = join(dir, name);
+        writeFileSync(file, JSON.stringify(data));
+        return file;
+      };
+      const beforeFile = write("before.json", before);
+      const cleanFile = write("clean.json", clean);
+      const dirtyFile = write("dirty.json", dirty);
+      const run = (mode: string, after: string) =>
+        spawnSync(process.execPath, [check, mode, beforeFile, after], {
+          encoding: "utf8",
+        });
+      expect(run("defaults", cleanFile).status).toBe(0);
+      expect(run("baseline", cleanFile).status).toBe(0);
+      expect(run("defaults", dirtyFile).status).toBe(1);
+      expect(run("baseline", dirtyFile).status).toBe(1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("keeps the Standard-user action results in separate files", () => {
