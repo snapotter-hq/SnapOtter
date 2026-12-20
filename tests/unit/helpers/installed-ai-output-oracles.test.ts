@@ -9,6 +9,7 @@ import {
   expectKnownTranscript,
   expectObservablePixelChange,
   expectSrtArtifact,
+  expectTextWatermarkRemoved,
   expectVttArtifact,
 } from "../../helpers/installed-ai-output-oracles.js";
 
@@ -166,5 +167,43 @@ describe("installed AI output oracles", () => {
       expectConfiguredBackground(gradient, "red-blue-gradient"),
     ).resolves.toBeUndefined();
     await expect(expectConfiguredBackground(red, "red-blue-gradient")).rejects.toThrow();
+  });
+
+  it("requires the watermark text band to lose its edges while the rest of the photo survives", async () => {
+    const watermark = readFileSync("tests/fixtures/image/valid/watermark.jpg");
+    const region = { x: 0.04, y: 0.11, width: 0.93, height: 0.11 };
+    const meta = await sharp(watermark).metadata();
+    const width = meta.width ?? 0;
+    const height = meta.height ?? 0;
+    const left = Math.round(region.x * width);
+    const top = Math.round(region.y * height);
+    const bandWidth = Math.round((region.x + region.width) * width) - left;
+    const bandHeight = Math.round((region.y + region.height) * height) - top;
+    const smoothedBand = await sharp(watermark)
+      .extract({ left, top, width: bandWidth, height: bandHeight })
+      .blur(20)
+      .png()
+      .toBuffer();
+    const erased = await sharp(watermark)
+      .composite([{ input: smoothedBand, left, top }])
+      .png()
+      .toBuffer();
+
+    await expect(expectTextWatermarkRemoved(watermark, erased, region)).resolves.toBeUndefined();
+    await expect(expectTextWatermarkRemoved(watermark, watermark, region)).rejects.toThrow(
+      "watermark band high-frequency energy ratio",
+    );
+    const flat = await sharp({
+      create: { width: 100, height: 100, channels: 3, background: "#808080" },
+    })
+      .png()
+      .toBuffer();
+    await expect(
+      expectTextWatermarkRemoved(flat, flat, { x: 0, y: 0, width: 1, height: 1 }),
+    ).rejects.toThrow("no measurable text edges");
+    const wholeImageBlur = await sharp(watermark).blur(20).png().toBuffer();
+    await expect(expectTextWatermarkRemoved(watermark, wholeImageBlur, region)).rejects.toThrow(
+      "below the watermark band changed",
+    );
   });
 });

@@ -38,6 +38,7 @@ import {
   expectRegionRewritten,
   expectSameSizeButChanged,
   expectSrtArtifact,
+  expectTextWatermarkRemoved,
   expectUpscaled,
 } from "../helpers/installed-ai-output-oracles.js";
 
@@ -94,6 +95,11 @@ const SAMPLE = `${FIXTURES}/image/valid/sample-photo.jpg`;
 const ISOLATED = `${FIXTURES}/image/valid/portrait-isolated.png`;
 const OCR_CLEAN = `${FIXTURES}/image/valid/ocr-clean.png`;
 const OCR_JA = `${FIXTURES}/image/valid/ocr-japanese.png`;
+const WATERMARK = `${FIXTURES}/image/valid/watermark.jpg`;
+// The fixture's translucent "Text Watermark Sample" band sits in the top sky,
+// roughly x 40..680 and y 64..90 of its 720x480 raster. Pad it so the mask
+// covers anti-aliased glyph edges and the feather seam stays clear of the text.
+const WATERMARK_REGION = { x: 0.04, y: 0.11, width: 0.93, height: 0.11 } as const;
 // animated.gif is a flat synthetic gradient with no subject, so a cut-out
 // legitimately erases every pixel. The Simpsons clip has a real subject.
 const ANIMATED = `${FIXTURES}/image/valid/animated-simpsons.gif`;
@@ -316,6 +322,27 @@ const CASES: ToolCase[] = [
           );
         }
       }
+    },
+  },
+  {
+    // Fixed-region erasing is the contract that works with only the eraser
+    // bundle; detection's fast tier is built in, but the accurate tiers need
+    // the optional OCR pack. The watermark fixture proves the text edges are
+    // actually gone rather than the region merely re-encoded.
+    toolId: "remove-text-watermark",
+    fixture: WATERMARK,
+    contentType: "image/jpeg",
+    settings: {
+      regions: [WATERMARK_REGION],
+      detect: false,
+      outputFormat: "png",
+      quality: 95,
+    },
+    expectedMime: "image/png",
+    oracle: "watermark band edge energy ratio < 0.55, area below band unchanged",
+    verify: async (out, input) => {
+      await expectNonDegenerateImage(out);
+      await expectTextWatermarkRemoved(input, out, WATERMARK_REGION);
     },
   },
   {

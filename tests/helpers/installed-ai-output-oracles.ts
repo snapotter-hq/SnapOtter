@@ -469,6 +469,91 @@ export async function expectRegionRewritten(
   );
 }
 
+/**
+ * Text watermark removal: the configured band must lose the high-frequency
+ * edges of the printed text, while the rest of the photo stays intact. A no-op
+ * leaves the band's edge energy unchanged; replacing the whole image fails the
+ * preservation check below the band.
+ */
+export async function expectTextWatermarkRemoved(
+  input: Buffer,
+  output: Buffer,
+  region: Readonly<{ height: number; width: number; x: number; y: number }>,
+): Promise<void> {
+  const [before, after] = await Promise.all([rawRgb(input), rawRgb(output)]);
+  expectSameDimensions(before, after);
+
+  const left = Math.min(before.width - 1, Math.max(0, Math.round(region.x * before.width)));
+  const top = Math.min(before.height - 1, Math.max(0, Math.round(region.y * before.height)));
+  const right = Math.min(
+    before.width,
+    Math.max(left + 1, Math.round((region.x + region.width) * before.width)),
+  );
+  const bottom = Math.min(
+    before.height,
+    Math.max(top + 1, Math.round((region.y + region.height) * before.height)),
+  );
+  const edgeEnergy = (image: RawRgbImage): { comparisons: number; energy: number } => {
+    let energy = 0;
+    let comparisons = 0;
+    for (let y = top; y < bottom; y += 1) {
+      for (let x = left; x < right; x += 1) {
+        const current = luminance(image, x, y);
+        if (x + 1 < right) {
+          energy += Math.abs(current - luminance(image, x + 1, y));
+          comparisons += 1;
+        }
+        if (y + 1 < bottom) {
+          energy += Math.abs(current - luminance(image, x, y + 1));
+          comparisons += 1;
+        }
+      }
+    }
+    return { comparisons, energy };
+  };
+
+  const beforeEdges = edgeEnergy(before);
+  const afterEdges = edgeEnergy(after);
+  assertOracle(beforeEdges.comparisons > 0, "watermark band lies outside the image");
+  assertOracle(
+    beforeEdges.energy / beforeEdges.comparisons > 1.5,
+    "input watermark band has no measurable text edges to remove",
+  );
+  const ratio =
+    afterEdges.energy / afterEdges.comparisons / (beforeEdges.energy / beforeEdges.comparisons);
+  assertOracle(
+    ratio < 0.55,
+    `watermark band high-frequency energy ratio ${ratio.toFixed(3)} is not below 0.55`,
+  );
+
+  // Leave room for the mask dilation and feather seam around the band, then
+  // require the rest of the image to remain materially unchanged.
+  const preservedTop = Math.min(
+    before.height,
+    bottom + Math.max(16, Math.round(before.height * 0.15)),
+  );
+  let changed = 0;
+  let inspected = 0;
+  let totalDifference = 0;
+  for (let y = preservedTop; y < before.height; y += 1) {
+    for (let x = 0; x < before.width; x += 1) {
+      const difference = pixelDifference(before, after, y * before.width + x);
+      inspected += 1;
+      totalDifference += difference;
+      if (difference >= 10) changed += 1;
+    }
+  }
+  assertOracle(inspected > 0, "no pixels remain below the watermark band");
+  assertOracle(
+    changed / inspected < 0.01,
+    `${((changed / inspected) * 100).toFixed(2)}% of pixels below the watermark band changed`,
+  );
+  assertOracle(
+    totalDifference / inspected < 2,
+    `mean pixel difference below the watermark band is ${(totalDifference / inspected).toFixed(2)}`,
+  );
+}
+
 /** Noise removal / restoration: high-frequency energy must fall. */
 export async function expectHighFrequencyEnergyReduced(
   input: Buffer,
