@@ -7977,6 +7977,9 @@ export const pl: TranslationKeys = {
       title: "SnapOtter nie mógł się uruchomić",
       downloadTitle: "Pobieranie nie zostało ukończone",
       verifyTitle: "Nie udało się zweryfikować pobranego pliku",
+      portalTitle: "Twoja sieć zablokowała pobieranie",
+      portalBody:
+        "Serwer proxy, VPN lub strona logowania do Wi-Fi odpowiedziały zamiast serwera pobierania SnapOtter. Zaloguj się do sieci lub wyłącz proxy, a następnie spróbuj ponownie.",
       extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
       healthTitle: "SnapOtter uruchamia się zbyt długo",
       prereqTitle: "Nie udało się dodać uprawnienia",

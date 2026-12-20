@@ -7877,6 +7877,9 @@ export const ar: TranslationKeys = {
       title: "تعذّر تشغيل SnapOtter",
       downloadTitle: "لم يكتمل التنزيل",
       verifyTitle: "تعذّر التحقق من التنزيل",
+      portalTitle: "حجبت شبكتك التنزيل",
+      portalBody:
+        "ردّ وكيل أو VPN أو صفحة تسجيل دخول إلى Wi-Fi بدلًا من خادم تنزيل SnapOtter. سجّل الدخول إلى الشبكة أو أوقف الوكيل، ثم حاول مرة أخرى.",
       extractTitle: "تعذّر فك ضغط بيئة التشغيل",
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
       prereqTitle: "تعذّرت إضافة الإذن",

@@ -7842,6 +7842,9 @@ export const ja: TranslationKeys = {
       title: "SnapOtter を起動できませんでした",
       downloadTitle: "ダウンロードが完了しませんでした",
       verifyTitle: "ダウンロードを検証できませんでした",
+      portalTitle: "ネットワークがダウンロードをブロックしました",
+      portalBody:
+        "プロキシ、VPN、または Wi-Fi のログインページが SnapOtter のダウンロードサーバーの代わりに応答しました。ネットワークにログインするかプロキシを無効にしてから、もう一度お試しください。",
       extractTitle: "ランタイムを展開できませんでした",
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",

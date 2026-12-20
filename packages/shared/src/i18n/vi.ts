@@ -7849,6 +7849,9 @@ export const vi: TranslationKeys = {
       title: "SnapOtter không thể khởi động",
       downloadTitle: "Quá trình tải xuống chưa hoàn tất",
       verifyTitle: "Không thể xác minh bản tải xuống",
+      portalTitle: "Mạng của bạn đã chặn tải xuống",
+      portalBody:
+        "Một proxy, VPN hoặc trang đăng nhập Wi-Fi đã phản hồi thay cho máy chủ tải xuống của SnapOtter. Hãy đăng nhập vào mạng hoặc tắt proxy, rồi thử lại.",
       extractTitle: "Không thể giải nén môi trường chạy",
       healthTitle: "SnapOtter khởi động quá lâu",
       prereqTitle: "Không thể thêm quyền",

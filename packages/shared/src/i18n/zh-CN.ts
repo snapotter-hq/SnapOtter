@@ -7380,6 +7380,9 @@ export const zhCN: TranslationKeys = {
       title: "SnapOtter 无法启动",
       downloadTitle: "下载未完成",
       verifyTitle: "无法校验下载内容",
+      portalTitle: "您的网络阻止了下载",
+      portalBody:
+        "代理、VPN 或 Wi-Fi 登录页代替 SnapOtter 的下载服务器作出了响应。请登录网络或关闭代理，然后重试。",
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",
       prereqTitle: "无法添加权限",

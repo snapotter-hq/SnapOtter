@@ -16,6 +16,7 @@ W=apps/desktop/scripts/windows-fleet.sh
 HERE=apps/desktop/e2e/windows
 PS=$HERE/ps
 BASE='C:\Users\user\snapotter-desktop'
+CUSTOM="$BASE\\dir with spaces\\SnapOtter"
 APPDATA='$env:LOCALAPPDATA\SnapOtter'
 RUNONCE='HKCU\Software\Microsoft\Windows\CurrentVersion\RunOnce'
 LOCK=/Users/sidd/Desktop/Personal/Projects/SnapOtter/.claude/scripts/fix-issue/lock.sh
@@ -108,6 +109,7 @@ cleanup() {
   [ -n "$TUNNEL" ] && kill "$TUNNEL" 2>/dev/null
   [ -n "$FIXPID" ] && kill "$FIXPID" 2>/dev/null
   rsh "reg delete $RUNONCE /v SnapOtterSetup /f 2>&1 | Out-Null; Remove-Item -Force $APPDATA\\fleet-test-restart-requested -ErrorAction SilentlyContinue" >/dev/null
+  rsh "if (Test-Path -LiteralPath '$CUSTOM\\uninstall.exe') { Start-Process -FilePath '$CUSTOM\\uninstall.exe' -ArgumentList '/S' -Wait }; Remove-Item -Recurse -Force '$BASE\\dir with spaces' -ErrorAction SilentlyContinue; \$k = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SnapOtter' -ErrorAction SilentlyContinue; if (\$k -and \$k.InstallLocation -like '*dir with spaces*') { Remove-Item 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\SnapOtter' -ErrorAction SilentlyContinue }" >/dev/null
   rsh "powershell -NoProfile -ExecutionPolicy Bypass -File $BASE\\scripts\\run-interactive.ps1 -Cleanup" >/dev/null
   [ "${KEEP_SLOT:-0}" = 1 ] || lock_release
 }
@@ -126,11 +128,14 @@ ssh -N -o ExitOnForwardFailure=yes -R 18401:127.0.0.1:18401 windows >"$EVIDENCE/
 TUNNEL=$!
 FIX_BASE=http://127.0.0.1:18401
 OK=0
-for _ in $(seq 1 30); do
+DEADLINE=$((SECONDS + 30))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+  kill -0 "$TUNNEL" 2>/dev/null || break
   [ "$(ssh windows "curl.exe -s -o NUL -w '%{http_code}' $FIX_BASE/good/$RV/runtime-manifest.json" 2>/dev/null | quiet | head -n 1)" = 200 ] && OK=1 && break
-  sleep 1
+  sleep 0.5
 done
 check "the laptop reaches the fixture runtime through the reverse tunnel" 1 "$OK"
+[ "$OK" = 1 ] || exit 1
 
 echo "--- preflight (evidence $EVIDENCE)"
 rsh "New-Item -ItemType Directory -Force $BASE\\scripts | Out-Null" >/dev/null
@@ -152,7 +157,7 @@ echo "--- captive portal returning HTML"
 reset
 reset_log
 launch "$FIX_BASE/html"
-card setup-error "The download couldn't be verified" "Error code: sig_invalid" "Try again"
+card setup-error "Your network blocked the download" "proxy" "Wi-Fi" "Error code: network_portal" "Try again"
 check "the portal's manifest request was seen" 1 "$(log_count html "\"path\":\"/html/$RV/runtime-manifest.json\"")"
 check "no download file is left" 0 "$(downloads_count)"
 close_app >/dev/null
@@ -166,7 +171,7 @@ card setup-error "Not enough disk space" "Free up some space, then try again." "
 check "low disk refused before any artifact request" 0 "$(log_count lowdisk 'snapotter-runtime-')"
 check "no download file is left" 0 "$(downloads_count)"
 check "the launcher distro was imported into the empty WSL" True "$(jqs "'SnapOtter' in d['distros']")"
-check "the launcher distro has no runtime yet" False "$(jqs "'installed=0.0.0-r1' in d['launcher_status']")"
+check "the launcher distro has no runtime yet" False "$(jqs "'installed=$RV' in d['launcher_status']")"
 check "the launcher distro is not running" True "$(jqs "'running=no' in d['launcher_status']")"
 close_app >/dev/null
 
@@ -183,7 +188,7 @@ check "retry was clicked" 0 "$?"
 card setup-error "Error code: runtime_exited"
 check "the retry downloaded the artifact again" 2 "$(log_count corrupt-once 'snapotter-runtime-')"
 check "downloads are clean after the retry" 0 "$(downloads_count)"
-check "the retry installed a complete runtime" True "$(jqs "'installed=0.0.0-r1' in d['launcher_status']")"
+check "the retry installed a complete runtime" True "$(jqs "'installed=$RV' in d['launcher_status']")"
 close_app >/dev/null
 
 echo "--- truncated archive once, then retry clean"
@@ -199,7 +204,7 @@ check "retry was clicked" 0 "$?"
 card setup-error "Error code: runtime_exited"
 check "the retry downloaded the artifact again" 2 "$(log_count truncated-once 'snapotter-runtime-')"
 check "downloads are clean after the retry" 0 "$(downloads_count)"
-check "the retry installed a complete runtime" True "$(jqs "'installed=0.0.0-r1' in d['launcher_status']")"
+check "the retry installed a complete runtime" True "$(jqs "'installed=$RV' in d['launcher_status']")"
 close_app >/dev/null
 
 echo "--- download cut mid-way, resumed inside the same Start"
@@ -211,7 +216,7 @@ card setup-error "Error code: runtime_exited"
 check "the cut was resumed with a Range request" 1 "$(log_count drop-once '"range":"bytes=1048576-"')"
 check "the artifact was fetched in two requests" 2 "$(log_count drop-once 'snapotter-runtime-')"
 check "downloads are clean after the install" 0 "$(downloads_count)"
-check "the runtime installed" True "$(jqs "'installed=0.0.0-r1' in d['launcher_status']")"
+check "the runtime installed" True "$(jqs "'installed=$RV' in d['launcher_status']")"
 close_app >/dev/null
 
 echo "--- app closed mid-download, reopened and resumed from the .part"
@@ -223,7 +228,8 @@ sim expect-text setup-progress " MB of " >/dev/null
 check "the download progress UI shows the live size" 0 "$?"
 sim card setup-progress >/dev/null
 BYTES=""
-for _ in $(seq 1 60); do
+DEADLINE=$((SECONDS + 30))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
   BYTES=$(part_bytes)
   [ -n "$BYTES" ] && [ "$BYTES" -gt 500000 ] && break
   sleep 0.5
@@ -232,16 +238,16 @@ check "the .part grew past 500 kB before the close" 1 "$([ -n "$BYTES" ] && [ "$
 close_app >/dev/null
 LEFT=$(part_bytes)
 check "the .part survives the close" 1 "$([ -n "$LEFT" ] && [ "$LEFT" -gt 500000 ] && echo 1 || echo 0)"
-CLOSED_CFG=$(rsh "Get-Content $APPDATA\\shell.json")
-check "the closed run recorded no installed runtime" "" \
-  "$(python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("installed_runtime") or "")' <<<"$CLOSED_CFG")"
+CLOSED_CFG=$(rsh "if (Test-Path $APPDATA\\shell.json) { Get-Content $APPDATA\\shell.json }")
+CLOSED_RT=$(python3 -I -c 'import json,sys; d=json.load(sys.stdin); print(d.get("installed_runtime") or "")' <<<"$CLOSED_CFG" 2>/dev/null || echo "unreadable")
+check "the closed run recorded no installed runtime" "" "$CLOSED_RT"
 reset_log
 launch "$FIX_BASE/good"
 sim start >/dev/null
 card setup-error "Error code: runtime_exited"
 check "the reopened run resumed with a Range request" 1 "$(log_count good '"status":206')"
 check "downloads are clean after the resumed install" 0 "$(downloads_count)"
-check "the resumed run installed the runtime" True "$(jqs "'installed=0.0.0-r1' in d['launcher_status']")"
+check "the resumed run installed the runtime" True "$(jqs "'installed=$RV' in d['launcher_status']")"
 close_app >/dev/null
 
 echo "--- custom install folder with spaces, then clean uninstall"
@@ -249,7 +255,6 @@ close_app >/dev/null
 "$W" interactive "$PS/uninstall-silent.ps1" --timeout 300 2>&1 | quiet | tail -n 1
 check "the default install was removed first" False "$(jqs "d['exe']")"
 rsh "wsl.exe --terminate SnapOtter 2>&1 | Out-Null; wsl.exe --unregister SnapOtter 2>&1 | Out-Null; Remove-Item -Recurse -Force $APPDATA, \$env:LOCALAPPDATA\\com.snapotter.desktop -ErrorAction SilentlyContinue" >/dev/null
-CUSTOM="$BASE\\dir with spaces\\SnapOtter"
 "$W" interactive "$PS/install-to.ps1" --timeout 300 -- "$BASE\\$LABEL\\SnapOtter-setup.exe" "$CUSTOM" 2>&1 | quiet
 check "the custom-folder installer ran clean" 0 "$?"
 check "the custom folder holds the program" True "$(remote_ps 'leftovers.ps1 -Root "C:\\Users\\user\\snapotter-desktop\\dir with spaces\\SnapOtter"' | grep -a '^{' | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["exe"])')"
@@ -263,10 +268,19 @@ launch_exe() {
 launch_exe
 check "the app starts from the folder with spaces" 0 "$(sim expect-text setup-start 'Start setup' >/dev/null; echo $?)"
 close_app >/dev/null
-"$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\custom-uninstall.png" "$CUSTOM\\uninstall.exe" 2>&1 | quiet | tail -n 1
-check "the custom-folder uninstaller finished" 0 "$?"
-sleep 2
-LEFT_JSON=$(remote_ps leftovers.ps1 | grep -a '^{' | head -n 1)
+UN_OUT=$("$W" interactive "$PS/uninstall-ui.ps1" --timeout 300 -- delete "$BASE\\custom-uninstall.png" "$CUSTOM\\uninstall.exe" 2>&1)
+UN_RC=$?
+printf '%s\n' "$UN_OUT" | quiet | tail -n 1
+check "the custom-folder uninstaller finished" 0 "$UN_RC"
+LEFT_JSON=""
+DEADLINE=$((SECONDS + 30))
+while [ "$SECONDS" -lt "$DEADLINE" ]; do
+  LEFT_JSON=$(remote_ps leftovers.ps1 | grep -a '^{' | head -n 1)
+  if python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); raise SystemExit(0 if not d["exe"] and not d["root_exists"] and not d["uninstall_key"] else 1)' "$LEFT_JSON" 2>/dev/null; then
+    break
+  fi
+  sleep 0.25
+done
 check "the program and its folder are gone" False "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["exe"])' "$LEFT_JSON")"
 check "the custom folder itself is gone" False "$(remote_ps 'leftovers.ps1 -Root "C:\\Users\\user\\snapotter-desktop\\dir with spaces\\SnapOtter"' | grep -a '^{' | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["root_exists"])')"
 check "the data root is gone" False "$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["root_exists"])' "$LEFT_JSON")"

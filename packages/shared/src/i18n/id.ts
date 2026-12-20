@@ -7895,6 +7895,9 @@ export const id: TranslationKeys = {
       title: "SnapOtter tidak bisa dimulai",
       downloadTitle: "Unduhan tidak selesai",
       verifyTitle: "Unduhan tidak dapat diverifikasi",
+      portalTitle: "Jaringan Anda memblokir unduhan",
+      portalBody:
+        "Proxy, VPN, atau halaman masuk Wi-Fi menjawab alih-alih server unduhan SnapOtter. Masuk ke jaringan atau matikan proxy, lalu coba lagi.",
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",

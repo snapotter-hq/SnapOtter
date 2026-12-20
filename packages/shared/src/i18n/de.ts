@@ -8006,6 +8006,9 @@ export const de: TranslationKeys = {
       title: "SnapOtter konnte nicht gestartet werden",
       downloadTitle: "Der Download wurde nicht abgeschlossen",
       verifyTitle: "Der Download konnte nicht verifiziert werden",
+      portalTitle: "Ihr Netzwerk hat den Download blockiert",
+      portalBody:
+        "Ein Proxy, VPN oder eine WLAN-Anmeldeseite hat statt des SnapOtter-Downloadservers geantwortet. Melden Sie sich im Netzwerk an oder deaktivieren Sie den Proxy, und versuchen Sie es dann erneut.",
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
