@@ -76,6 +76,8 @@ fn main() {
             unpacked_size: unpacked_size(&archive).unwrap_or_else(|e| die(e)),
             installed_bytes: 0,
             image_digest: String::new(),
+            fs_uuid: None,
+            unpacked_sha256: None,
         };
         backend
             .install_runtime(

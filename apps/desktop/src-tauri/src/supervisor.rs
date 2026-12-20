@@ -8,12 +8,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::backend::{
     Backend, BackendError, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle,
-    VerifiedArtifact,
+    VerifiedArtifact, ARTIFACT_UNUSABLE,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -220,12 +220,19 @@ pub fn partial_bytes(dir: &Path, artifacts: &[&Artifact]) -> u64 {
 pub struct RemoteSource {
     src: RuntimeSource,
     fetcher: Fetcher,
+    /// The part `download` just finished and the sha256 it hashed while
+    /// writing it, for `verify` to use instead of reading the file again.
+    hashed: Mutex<Option<(PathBuf, String)>>,
 }
 
 impl RemoteSource {
     pub fn new(src: RuntimeSource) -> Self {
         let fetcher = Fetcher::new(src.allow_http);
-        Self { src, fetcher }
+        Self {
+            src,
+            fetcher,
+            hashed: Mutex::new(None),
+        }
     }
 }
 
@@ -278,6 +285,7 @@ impl Source for RemoteSource {
         dir: &Path,
         progress: &mut dyn FnMut(u64) -> bool,
     ) -> Result<PathBuf, SourceError> {
+        *self.hashed.lock().unwrap() = None;
         fs::create_dir_all(dir).map_err(io_error)?;
         // A file under its final name passed `verify` before (a crash between
         // the rename and the install); `verify` checks it again.
@@ -290,15 +298,27 @@ impl Source for RemoteSource {
         }
         let part = part_path(dir, a);
         let url = artifact_url(&self.src.base, &self.src.version, &a.file);
-        self.fetcher
+        let stats = self
+            .fetcher
             .get_resumable(&url, &part, a.size, progress)
             .map_err(download_error)?;
+        *self.hashed.lock().unwrap() = stats.sha256.map(|h| (part.clone(), h));
         Ok(part)
     }
 
     fn verify(&self, a: &Artifact, file: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
-        // verify_file deletes the file on either mismatch.
-        download::verify_file(file, a.size, &a.sha256).map_err(download_error)?;
+        // Only the digest of this very file counts; any other file (one found
+        // complete on disk) is read in full.
+        let hashed = self
+            .hashed
+            .lock()
+            .unwrap()
+            .take()
+            .filter(|(p, _)| p == file)
+            .map(|(_, h)| h);
+        // verify_downloaded deletes the file on either mismatch.
+        download::verify_downloaded(file, a.size, &a.sha256, hashed.as_deref())
+            .map_err(download_error)?;
         let done = final_path(dir, a);
         if file != done {
             fs::rename(file, &done).map_err(io_error)?;
@@ -372,6 +392,8 @@ pub struct Supervisor {
     disk_check_every: Duration,
     random: Box<dyn FnMut() -> u16 + Send>,
     state: ShellState,
+    /// When `state` entered its current phase.
+    phase_since: Instant,
     manifest: Option<Manifest>,
     handle: Option<Box<dyn RuntimeHandle>>,
     ports: Option<Ports>,
@@ -403,6 +425,7 @@ impl Supervisor {
             disk_check_every: p.disk_check_every,
             random: p.random,
             state: ShellState::Checking,
+            phase_since: Instant::now(),
             manifest: None,
             handle: None,
             ports: None,
@@ -448,7 +471,19 @@ impl Supervisor {
         }
     }
 
+    /// Logs each change of phase with how long the one just left lasted,
+    /// so a user's shell log shows where a first run spent its time.
+    /// Progress updates within a phase go straight to `emit` and log nothing.
     fn set(&mut self, s: ShellState) {
+        let (from, to) = (self.state.phase(), s.phase());
+        if from != to {
+            let took = self.phase_since.elapsed();
+            self.phase_since = Instant::now();
+            self.log(&format!(
+                "phase {from} took {} ms, now {to}",
+                took.as_millis()
+            ));
+        }
         (self.hooks.emit)(&s);
         self.state = s;
     }
@@ -776,7 +811,7 @@ impl Supervisor {
     /// The setup card's figures for a manifest, or None when it has no
     /// artifacts for this platform.
     fn setup_sizes(&self, m: &Manifest) -> Option<(u64, u64)> {
-        let arts = m.artifacts_for(self.backend.platform());
+        let arts = m.install_set(self.backend.platform(), self.backend.preferred_role());
         if arts.is_empty() {
             return None;
         }
@@ -841,13 +876,14 @@ impl Supervisor {
         let Some(m) = self.manifest.clone() else {
             return self.check_manifest(true);
         };
+        let prefer = self.backend.preferred_role();
         // Persist the setup figures for a later warm launch, including one
         // installing from a manifest a reset kept in memory.
         if let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) {
             self.remember_setup_sizes(download_bytes, disk_bytes);
         }
         let arts: Vec<Artifact> = m
-            .artifacts_for(self.backend.platform())
+            .install_set(self.backend.platform(), prefer)
             .into_iter()
             .cloned()
             .collect();
@@ -877,6 +913,13 @@ impl Supervisor {
             let start_bytes = fs::metadata(part_path(&dir, a))
                 .map(|m| m.len())
                 .unwrap_or(0);
+            // Through `set`, unlike the progress updates, so the download is a
+            // phase of its own in the log rather than part of "checking".
+            self.set(ShellState::Downloading {
+                done: before + start_bytes,
+                total,
+                bytes_per_sec: 0,
+            });
             let started = Instant::now();
             let mut last: Option<Instant> = None;
             let emit = &self.hooks.emit;
@@ -941,6 +984,18 @@ impl Supervisor {
         if let Err(e) = result {
             if e.code == "disk_full" {
                 return self.disk_full(&refs, "unpacking", &e.detail);
+            }
+            // The backend gave up on what it asked for (Windows: a disk it
+            // can't attach). Its download is no use; fetch the usual set.
+            if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role() != prefer {
+                self.log(&format!(
+                    "install: {}; installing the usual artifacts",
+                    e.detail
+                ));
+                for f in &files {
+                    let _ = fs::remove_file(f);
+                }
+                return self.install_and_boot();
             }
             return self.fail(FailedStage::Extract, e.code, &e.detail);
         }
@@ -1045,6 +1100,18 @@ impl Supervisor {
         });
         let mut handle = match started {
             Ok(h) => h,
+            // The installed runtime can't run here any more (Windows: its
+            // disk won't attach); the backend has removed it, so install the
+            // usual set and boot that.
+            Err(e) if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role().is_none() => {
+                self.log(&format!(
+                    "start: {}; installing the runtime again",
+                    e.detail
+                ));
+                self.cfg.installed_runtime = None;
+                self.save_cfg();
+                return self.check_manifest(true);
+            }
             Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
         let deadline = self.backend.boot_timeout();
@@ -1334,6 +1401,8 @@ mod tests {
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
         reset_cancel: Arc<AtomicBool>,
+        /// Every line the supervisor sent to the shell log.
+        shell_log: Arc<Mutex<Vec<String>>>,
         dir: tempfile::TempDir,
     }
 
@@ -1351,6 +1420,18 @@ mod tests {
         manifest_ok: bool,
         focused: bool,
     ) -> Rig {
+        rig_with_disk(edit_backend, edit_cfg, manifest_ok, focused, true)
+    }
+
+    /// `with_disk = false` builds the manifest as an older runtime has it,
+    /// with only the platform's required artifacts.
+    fn rig_with_disk(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
+        with_disk: bool,
+    ) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
         layout.ensure().unwrap();
@@ -1361,8 +1442,19 @@ mod tests {
         if cfg.installed_runtime.is_some() {
             backend.installed.lock().unwrap().push(V.to_string());
         }
-        let manifest =
+        let mut manifest =
             manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        if with_disk {
+            // A Windows disk beside the tar, which only a backend that prefers
+            // it installs.
+            let mut disk = manifest.artifacts_for(manifest::Platform::LinuxAmd64)[0].clone();
+            disk.role = manifest::Role::RootfsVhdx;
+            disk.file = manifest::artifact_file(V, disk.platform, disk.role);
+            disk.size = 2_000_000_000;
+            disk.fs_uuid = Some("4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c".into());
+            disk.unpacked_sha256 = Some("a".repeat(64));
+            manifest.artifacts.insert(1, disk);
+        }
         let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
@@ -1382,6 +1474,8 @@ mod tests {
         let busy_once_left = Arc::new(AtomicBool::new(false));
         let window_focus = Arc::new(Mutex::new(None));
         let wf = window_focus.clone();
+        let shell_log = Arc::new(Mutex::new(Vec::new()));
+        let sl = shell_log.clone();
         let (act_after, ch, lf, lf2, bol) = (
             activity_after.clone(),
             checks.clone(),
@@ -1416,6 +1510,7 @@ mod tests {
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
             reset_cancel: reset_cancel.clone(),
+            shell_log,
             dir,
         };
         let mut n = 0u16;
@@ -1437,7 +1532,7 @@ mod tests {
                 open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
                 disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
                 probe: Box::new(move |_| ready.load(Ordering::SeqCst)),
-                log: Box::new(|_| {}),
+                log: Box::new(move |l| sl.lock().unwrap().push(l.to_string())),
                 activity: Box::new(move |_, _| {
                     *ch.lock().unwrap() += 1;
                     if bol.load(Ordering::SeqCst) && *lf2.lock().unwrap() > 0 {
@@ -1664,6 +1759,37 @@ mod tests {
         for p in ["downloading", "verifying", "unpacking", "starting"] {
             assert!(phases.iter().any(|x| x == p), "{p} missing from {phases:?}");
         }
+        // One timed line per phase change, in order, so a user's log shows
+        // where the first run spent its time.
+        let timed: Vec<(String, String)> = r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|l| {
+                let rest = l.strip_prefix("phase ")?;
+                let (from, rest) = rest.split_once(" took ")?;
+                let (ms, to) = rest.split_once(" ms, now ")?;
+                ms.parse::<u128>().ok()?;
+                Some((from.to_string(), to.to_string()))
+            })
+            .collect();
+        let tail: Vec<(&str, &str)> = timed
+            .iter()
+            .map(|(f, t)| (f.as_str(), t.as_str()))
+            .skip_while(|(_, t)| *t != "downloading")
+            .collect();
+        assert_eq!(
+            tail,
+            [
+                ("checking", "downloading"),
+                ("downloading", "verifying"),
+                ("verifying", "unpacking"),
+                ("unpacking", "starting"),
+                ("starting", "ready"),
+            ],
+            "{timed:?}"
+        );
         let (port, session) = r.opened.lock().unwrap()[0].clone();
         assert_eq!(port, 1349);
         assert_eq!(
@@ -1677,6 +1803,119 @@ mod tests {
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
+        quit(&r);
+    }
+
+    fn installs(r: &Rig) -> Vec<String> {
+        let calls = r.calls.lock().unwrap();
+        calls
+            .log
+            .iter()
+            .filter(|l| l.starts_with("install "))
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn a_backend_that_prefers_the_disk_downloads_only_the_disk() {
+        let r = rig(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+        );
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    download_bytes: 2_000_000_000,
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsVhdx")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_manifest_without_the_disk_installs_the_tar_for_a_backend_that_prefers_it() {
+        // Older runtimes (r8) carry no rootfs-vhdx; the disk preference must
+        // fall back to the tar the manifest has.
+        let r = rig_with_disk(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+            true,
+            false,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_disk_the_backend_cannot_use_is_replaced_by_the_tar_without_a_failure_card() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_unusable = true;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [
+                format!("install {V} files=1 roles=RootfsVhdx"),
+                format!("install {V} files=1 roles=RootfsTar"),
+            ]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 2);
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        // The disk's download goes once it's no use.
+        assert_eq!(fs::read_dir(&r.downloads).unwrap().count(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_installed_disk_that_wont_start_any_more_is_reinstalled_from_the_tar() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_wont_start = true;
+                b.from_preferred.lock().unwrap().push(V.into());
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
+        );
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         quit(&r);
     }
 
@@ -3038,6 +3277,33 @@ mod tests {
             .unwrap();
         assert_eq!(done, final_path(dir.path(), &a));
         assert!(!part.exists());
+        assert_eq!(fs::read(done).unwrap(), body);
+    }
+    #[test]
+    fn verify_uses_the_download_digest_only_for_that_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let body = b"runtime";
+        let sha = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(body));
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let mut a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        a.size = body.len() as u64;
+        a.sha256 = sha;
+        let part = part_path(dir.path(), &a);
+        let src = remote("https://example.invalid", false);
+
+        // A digest recorded for this part is trusted over the bytes, so a
+        // wrong one fails although the file itself is fine.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((part.clone(), "0".repeat(64)));
+        let e = src.verify(&a, &part, dir.path()).unwrap_err();
+        assert_eq!(e.code, "sha256_mismatch");
+        assert!(!part.exists());
+        assert!(src.hashed.lock().unwrap().is_none(), "used up");
+
+        // One recorded for another file is ignored, and the file is read.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((dir.path().join("other"), "0".repeat(64)));
+        let done = src.verify(&a, &part, dir.path()).unwrap();
         assert_eq!(fs::read(done).unwrap(), body);
     }
 }

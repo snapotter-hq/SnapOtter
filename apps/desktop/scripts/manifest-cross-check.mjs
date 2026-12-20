@@ -137,6 +137,20 @@ function referenceVerdict(bytes, sig, rv) {
   }
 }
 
+// linux-amd64's optional disk, as build-runtime.sh writes it, after the tar.
+const vhdx =
+  (extra = {}) =>
+  (m) => {
+    const tar = m.artifacts[0];
+    m.artifacts.splice(1, 0, {
+      ...tar,
+      role: "rootfs-vhdx",
+      file: lib.artifactFile(RV, "linux-amd64", "rootfs-vhdx"),
+      fs_uuid: "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c",
+      unpacked_sha256: "e".repeat(64),
+      ...extra,
+    });
+  };
 const parsed = () => JSON.parse(base);
 const json = (m) => lib.serializeManifest(m);
 const edit = (f) => {
@@ -214,6 +228,25 @@ const cases = [
   ["top_array", "[1]\n", RV],
   ["source_rev_short", edit((m) => (m.source_revision = "abc")), RV],
   ["index_digest_bad", edit((m) => (m.image_index_digest = "sha256:1")), RV],
+  ["vhdx", edit(vhdx()), RV],
+  ["vhdx_no_uuid", edit(vhdx({ fs_uuid: undefined })), RV],
+  ["vhdx_upper_uuid", edit(vhdx({ fs_uuid: "4B0C7A52-1F3E-5D6A-9B8C-0D1E2F3A4B5C" })), RV],
+  ["vhdx_short_hash", edit(vhdx({ unpacked_sha256: "e" })), RV],
+  ["vhdx_on_mac", edit(vhdx({ platform: "macos-arm64" })), RV],
+  [
+    "vhdx_without_tar",
+    edit((m) => {
+      vhdx()(m);
+      m.artifacts.splice(0, 1);
+    }),
+    RV,
+  ],
+  ["vhdx_other_image", edit(vhdx({ image_digest: `sha256:${"d".repeat(64)}` })), RV],
+  [
+    "uuid_on_tar",
+    edit((m) => (m.artifacts[0].fs_uuid = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c")),
+    RV,
+  ],
   // Signature-level cases over the untouched manifest.
   [
     "sig_legacy_label",

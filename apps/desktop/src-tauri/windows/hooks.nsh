@@ -48,6 +48,28 @@ Var SnapOtterRemoveWsl
   ${Loop}
 !macroend
 
+; Detaches each runtime disk (runtimes\<ver>\runtime.vhdx) from the WSL VM,
+; which keeps an attached file open, so RMDir can delete it. One path at a
+; time and always the full path: a bare `wsl --unmount` would detach the
+; user's own disks too, and a relative path is not found.
+!macro SNAPOTTER_DETACH_DISKS
+  ${If} $SnapOtterRegistered = 1
+  ${AndIf} ${FileExists} "$SnapOtterWsl"
+    ClearErrors
+    FindFirst $R7 $R8 "$LOCALAPPDATA\SnapOtter\runtimes\*"
+    ${DoUntil} ${Errors}
+      ${If} $R8 != "."
+      ${AndIf} $R8 != ".."
+      ${AndIf} ${FileExists} "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"
+        nsExec::Exec '"$SnapOtterWsl" --unmount "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"'
+        Pop $0
+      ${EndIf}
+      FindNext $R7 $R8
+    ${Loop}
+    FindClose $R7
+  ${EndIf}
+!macroend
+
 !macro NSIS_HOOK_PREINSTALL
 !macroend
 
@@ -93,6 +115,8 @@ Var SnapOtterRemoveWsl
     ; The shell's files (paths.rs), the Windows backend's, and WebView2's
     ; user data folder. wsl\ is empty once the distro is unregistered, or
     ; holds an orphaned VHDX when WSL itself was removed first.
+    !insertmacro SNAPOTTER_DETACH_DISKS
+    RMDir /r "$LOCALAPPDATA\SnapOtter\runtimes"
     ${If} $SnapOtterRemoveWsl = 1
       RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
     ${Else}

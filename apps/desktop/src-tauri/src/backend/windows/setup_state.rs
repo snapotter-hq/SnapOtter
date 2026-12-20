@@ -18,6 +18,21 @@ pub enum SparseState {
     Unsupported,
 }
 
+/// Whether runtimes install from the prebuilt disk (rootfs-vhdx) or the tar.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "state")]
+pub enum DiskState {
+    /// Not tried yet: the next install asks for the disk.
+    #[default]
+    Untried,
+    /// A disk attached here before.
+    Works,
+    /// Attaching failed with `code` (wsl.exe's symbol); every later install
+    /// takes the tar. Kept for good: the tar always works, and a second
+    /// 2 GB download to find out again costs more than the faster install.
+    Unusable { code: String },
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct WslSetupState {
@@ -28,6 +43,7 @@ pub struct WslSetupState {
     pub launcher_version: Option<String>,
     /// The user chose "Continue without OCR and AI" on the memory card.
     pub memory_declined: bool,
+    pub disk: DiskState,
 }
 
 /// A boot time computed as now minus uptime wobbles by a second or two.
@@ -108,6 +124,24 @@ pub fn record_sparse_result(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_disk_choice_survives_a_save_and_a_file_from_before_it_is_untried() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("wsl-setup.json");
+        let state = WslSetupState {
+            disk: DiskState::Unusable {
+                code: "WSL_E_ELEVATION_NEEDED_TO_MOUNT_DISK".into(),
+            },
+            ..Default::default()
+        };
+        state.save(&path).unwrap();
+        assert_eq!(WslSetupState::load(&path), state);
+        std::fs::write(&path, r#"{"sparse":"done","memory_declined":true}"#).unwrap();
+        let old = WslSetupState::load(&path);
+        assert_eq!(old.disk, DiskState::Untried);
+        assert!(old.memory_declined);
+    }
 
     fn installed_at(epoch: u64) -> WslSetupState {
         WslSetupState {
@@ -213,6 +247,7 @@ mod tests {
             sparse: SparseState::Done,
             launcher_version: Some("1".into()),
             memory_declined: true,
+            disk: DiskState::Works,
         };
         s.save(&path).unwrap();
         assert_eq!(WslSetupState::load(&path), s);

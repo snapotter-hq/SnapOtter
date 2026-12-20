@@ -108,6 +108,8 @@ describe("export scripts", () => {
       ["bash", "docker/desktop/check-runtime.sh"],
       ["sh", "docker/desktop/assemble-rootfs.sh"],
       ["sh", "docker/desktop/check-runtime-ext4.sh"],
+      ["sh", "docker/desktop/make-vhdx.sh"],
+      ["sh", "docker/desktop/check-runtime-vhdx.sh"],
     ]) {
       expect(spawnSync(shell, ["-n", path.join(root, file)]).status, file).toBe(0);
     }

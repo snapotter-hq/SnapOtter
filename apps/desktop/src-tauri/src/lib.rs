@@ -6,6 +6,7 @@ pub mod app;
 pub mod backend;
 pub mod commands;
 pub mod config;
+pub mod decode;
 pub mod diagnostics;
 pub mod download;
 pub mod extract;
