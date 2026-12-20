@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 31a974610048
+i18n_output_hash: 51dd64efbf86
 i18n_hash_version: 2
 ---
 # Mac 版 SnapOtter {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI ツールは Mac のプロセッサー上で動作します。Apple は仮想
 
 ## ディスク容量 {#disk-space}
 
-ファイルと AI モデルは、1 つのディスクイメージ `~/Library/Application Support/SnapOtter/vm/data.img` にまとまっています。Finder では 256 GB と表示されますが、実際に使うのは SnapOtter が書き込んだ分だけです。「情報を見る」で「ディスク上」の値を確認してください。初回起動後は約 430 MiB で、OCR モデルをインストールすると約 860 MiB になります。SnapOtter でファイルを削除すると、その分の容量は Mac に戻ります。SnapOtter の設定は `~/Library/Application Support/SnapOtter/shell.json` に、保存されたブラウザーデータ（署名、テンプレート、エディターの自動保存）は `~/Library/WebKit/com.snapotter.desktop` にあります。
+ファイルと AI モデルは、1 つのディスクイメージ `~/Library/Application Support/SnapOtter/vm/data.img` にまとまっています。Finder では 256 GB と表示されますが、実際に使うのは SnapOtter が書き込んだ分だけです。「情報を見る」で「ディスク上」の値を確認してください。初回起動後は約 430 MiB で、OCR モデルをインストールすると約 860 MiB になります。SnapOtter でファイルを削除すると、その分の容量は Mac に戻ります。SnapOtter のシェル設定（保存されたポートやアップデートの確認など）は `~/Library/Application Support/SnapOtter/shell.json` に、保存されたブラウザーデータ（署名、テンプレート、エディターの自動保存）は `~/Library/WebKit/com.snapotter.desktop` にあります。
 
 SnapOtter が確認するのは、ディスクイメージではなく Mac の空き容量です。実際に不足するのはそちらだからです。空きが 5 GB を下回ると警告を表示します。2 GB を下回ると、書き込みが失敗し始める前に VM を停止し、空き容量を確保して **Try again** を選ぶと再び起動します。
 

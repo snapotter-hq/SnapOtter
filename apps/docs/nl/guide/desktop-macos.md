@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: dfb48832cd66
+i18n_output_hash: 00b78a317597
 i18n_hash_version: 2
 ---
 # SnapOtter voor Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI-tools draaien op de processor van uw Mac. Apple geeft virtuele machines geen 
 
 ## Schijfruimte {#disk-space}
 
-Uw bestanden en AI-modellen staan in één schijfkopie, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder toont die als 256 GB, maar ze neemt alleen de ruimte in die SnapOtter heeft beschreven. Gebruik Info opvragen en kijk bij "op schijf". Na de eerste start is het ongeveer 430 MiB, en na het installeren van de OCR-modellen ongeveer 860 MiB. Bestanden verwijderen in SnapOtter geeft de ruimte terug aan uw Mac. Uw SnapOtter-instellingen staan in `~/Library/Application Support/SnapOtter/shell.json`, en opgeslagen browsergegevens (handtekeningen, sjablonen, automatisch opslaan van de editor) staan in `~/Library/WebKit/com.snapotter.desktop`.
+Uw bestanden en AI-modellen staan in één schijfkopie, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder toont die als 256 GB, maar ze neemt alleen de ruimte in die SnapOtter heeft beschreven. Gebruik Info opvragen en kijk bij "op schijf". Na de eerste start is het ongeveer 430 MiB, en na het installeren van de OCR-modellen ongeveer 860 MiB. Bestanden verwijderen in SnapOtter geeft de ruimte terug aan uw Mac. De shell-instellingen van SnapOtter, zoals opgeslagen poorten en updatecontroles, staan in `~/Library/Application Support/SnapOtter/shell.json`, en opgeslagen browsergegevens (handtekeningen, sjablonen, automatisch opslaan van de editor) staan in `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter controleert de vrije ruimte van uw Mac, niet die van de schijfkopie, want dat is het getal dat opraakt. Onder 5 GB vrij toont het een waarschuwing. Onder 2 GB stopt het de VM voordat schrijfacties mislukken, en start het opnieuw zodra u ruimte hebt vrijgemaakt en **Try again** hebt gekozen.
 

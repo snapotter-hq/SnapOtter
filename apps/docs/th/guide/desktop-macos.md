@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 106a75573002
+i18n_output_hash: a9bd8efd9735
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ SnapOtter ให้เครื่องเสมือนใช้หน่ว�
 
 ## พื้นที่ดิสก์ {#disk-space}
 
-ไฟล์และโมเดล AI ของคุณอยู่ในดิสก์อิมเมจเดียว คือ `~/Library/Application Support/SnapOtter/vm/data.img` Finder แสดงว่าใหญ่ 256 GB แต่ใช้พื้นที่เท่าที่ SnapOtter เขียนจริงเท่านั้น ใช้ Get Info แล้วดูที่ "on disk" หลังเริ่มใช้ครั้งแรกจะอยู่ที่ประมาณ 430 MiB และการติดตั้งโมเดล OCR ทำให้เพิ่มเป็นประมาณ 860 MiB การลบไฟล์ใน SnapOtter จะคืนพื้นที่ให้ Mac ของคุณ การตั้งค่า SnapOtter ของคุณอยู่ใน `~/Library/Application Support/SnapOtter/shell.json` และข้อมูลเบราว์เซอร์ที่บันทึกไว้ (ลายเซ็น เทมเพลต การบันทึกอัตโนมัติของตัวแก้ไข) อยู่ใน `~/Library/WebKit/com.snapotter.desktop`
+ไฟล์และโมเดล AI ของคุณอยู่ในดิสก์อิมเมจเดียว คือ `~/Library/Application Support/SnapOtter/vm/data.img` Finder แสดงว่าใหญ่ 256 GB แต่ใช้พื้นที่เท่าที่ SnapOtter เขียนจริงเท่านั้น ใช้ Get Info แล้วดูที่ "on disk" หลังเริ่มใช้ครั้งแรกจะอยู่ที่ประมาณ 430 MiB และการติดตั้งโมเดล OCR ทำให้เพิ่มเป็นประมาณ 860 MiB การลบไฟล์ใน SnapOtter จะคืนพื้นที่ให้ Mac ของคุณ การตั้งค่าเชลล์ของ SnapOtter เช่น พอร์ตที่บันทึกไว้และการตรวจสอบการอัปเดต อยู่ใน `~/Library/Application Support/SnapOtter/shell.json` และข้อมูลเบราว์เซอร์ที่บันทึกไว้ (ลายเซ็น เทมเพลต การบันทึกอัตโนมัติของตัวแก้ไข) อยู่ใน `~/Library/WebKit/com.snapotter.desktop`
 
 SnapOtter ตรวจพื้นที่ว่างของ Mac ไม่ใช่ของดิสก์อิมเมจ เพราะนั่นคือตัวเลขที่หมดได้จริง ต่ำกว่า 5 GB จะแสดงคำเตือน ต่ำกว่า 2 GB จะหยุด VM ก่อนที่การเขียนข้อมูลจะเริ่มล้มเหลว และเริ่มใหม่อีกครั้งเมื่อคุณเพิ่มพื้นที่ว่างแล้วเลือก **Try again**
 

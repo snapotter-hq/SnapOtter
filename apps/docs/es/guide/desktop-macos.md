@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 6faa345625ff
+i18n_output_hash: 58e8053a2d18
 i18n_hash_version: 2
 ---
 # SnapOtter para Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Las herramientas de IA se ejecutan en el procesador de tu Mac. Apple no da a las
 
 ## Espacio en disco {#disk-space}
 
-Tus archivos y modelos de IA viven en una sola imagen de disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder la muestra como de 256 GB, pero solo ocupa el espacio que SnapOtter ha escrito. Usa Obtener información y mira "en disco". Tras el primer inicio ocupa unos 430 MiB, y instalar los modelos de OCR la lleva a unos 860 MiB. Al eliminar archivos en SnapOtter, el espacio se devuelve a tu Mac. Tus ajustes de SnapOtter viven en `~/Library/Application Support/SnapOtter/shell.json`, y los datos guardados del navegador (firmas, plantillas y autoguardado del editor) viven en `~/Library/WebKit/com.snapotter.desktop`.
+Tus archivos y modelos de IA viven en una sola imagen de disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder la muestra como de 256 GB, pero solo ocupa el espacio que SnapOtter ha escrito. Usa Obtener información y mira "en disco". Tras el primer inicio ocupa unos 430 MiB, y instalar los modelos de OCR la lleva a unos 860 MiB. Al eliminar archivos en SnapOtter, el espacio se devuelve a tu Mac. Los ajustes de la interfaz de SnapOtter, como los puertos guardados y las comprobaciones de actualizaciones, viven en `~/Library/Application Support/SnapOtter/shell.json`, y los datos guardados del navegador (firmas, plantillas y autoguardado del editor) viven en `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter comprueba el espacio libre de tu Mac, no el de la imagen de disco, porque ese es el número que se agota. Por debajo de 5 GB libres muestra una advertencia. Por debajo de 2 GB detiene la VM antes de que empiecen a fallar las escrituras, y la vuelve a iniciar cuando has liberado espacio y eliges **Try again**.
 

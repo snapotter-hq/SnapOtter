@@ -46,7 +46,7 @@ AI tools run on your Mac's processor. Apple doesn't give virtual machines access
 
 ## Disk space {#disk-space}
 
-Your files and AI models live in one disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder shows it as 256 GB, but it only takes the space SnapOtter has written. Use Get Info and look at "on disk". After the first start it's about 430 MiB, and installing the OCR models brings it to about 860 MiB. Deleting files in SnapOtter gives the space back to your Mac. Your SnapOtter settings live in `~/Library/Application Support/SnapOtter/shell.json`, and saved browser data (signatures, templates, editor autosaves) lives in `~/Library/WebKit/com.snapotter.desktop`.
+Your files and AI models live in one disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder shows it as 256 GB, but it only takes the space SnapOtter has written. Use Get Info and look at "on disk". After the first start it's about 430 MiB, and installing the OCR models brings it to about 860 MiB. Deleting files in SnapOtter gives the space back to your Mac. SnapOtter's shell settings, such as saved ports and update checks, live in `~/Library/Application Support/SnapOtter/shell.json`, and saved browser data (signatures, templates, editor autosaves) lives in `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter checks your Mac's free space, not the disk image's, because that's the number that runs out. Below 5 GB free it shows a warning. Below 2 GB it stops the VM before writes start failing, and starts it again once you've freed space and chosen **Try again**.
 

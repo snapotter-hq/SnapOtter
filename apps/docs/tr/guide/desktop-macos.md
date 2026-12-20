@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 88823a8e9f97
+i18n_output_hash: 237b5c896522
 i18n_hash_version: 2
 ---
 # Mac için SnapOtter {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Yapay zekâ araçları Mac'inizin işlemcisinde çalışır. Apple sanal makinel
 
 ## Disk alanı {#disk-space}
 
-Dosyalarınız ve yapay zekâ modelleriniz tek bir disk imajında, `~/Library/Application Support/SnapOtter/vm/data.img` içinde durur. Finder bunu 256 GB gösterir, ama imaj yalnızca SnapOtter'ın yazdığı kadar yer kaplar. Get Info'yu kullanın ve "on disk" değerine bakın. İlk başlatmadan sonra yaklaşık 430 MiB'dir; OCR modellerini kurmak onu yaklaşık 860 MiB'ye çıkarır. SnapOtter'da dosya silmek alanı Mac'inize geri verir. SnapOtter ayarlarınız `~/Library/Application Support/SnapOtter/shell.json` içinde, kayıtlı tarayıcı verileri (imzalar, şablonlar, düzenleyicinin otomatik kaydı) ise `~/Library/WebKit/com.snapotter.desktop` içinde durur.
+Dosyalarınız ve yapay zekâ modelleriniz tek bir disk imajında, `~/Library/Application Support/SnapOtter/vm/data.img` içinde durur. Finder bunu 256 GB gösterir, ama imaj yalnızca SnapOtter'ın yazdığı kadar yer kaplar. Get Info'yu kullanın ve "on disk" değerine bakın. İlk başlatmadan sonra yaklaşık 430 MiB'dir; OCR modellerini kurmak onu yaklaşık 860 MiB'ye çıkarır. SnapOtter'da dosya silmek alanı Mac'inize geri verir. Kayıtlı bağlantı noktaları ve güncelleme denetimleri gibi SnapOtter kabuk ayarları `~/Library/Application Support/SnapOtter/shell.json` içinde, kayıtlı tarayıcı verileri (imzalar, şablonlar, düzenleyicinin otomatik kaydı) ise `~/Library/WebKit/com.snapotter.desktop` içinde durur.
 
 SnapOtter, disk imajının değil Mac'inizin boş alanını denetler, çünkü tükenen sayı odur. 5 GB'ın altında boş alanda uyarı gösterir. 2 GB'ın altında, yazmalar başarısız olmaya başlamadan önce sanal makineyi durdurur; yer açıp **Try again** seçtiğinizde yeniden başlatır.
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 1e515f328d4c
+i18n_output_hash: e9ca01a3c756
 i18n_hash_version: 2
 ---
 # SnapOtter Mac 版 {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI 工具執行在 Mac 的處理器上。Apple 不允許虛擬機器存取 GPU�
 
 ## 磁碟空間 {#disk-space}
 
-你的檔案和 AI 模型都存放在一個磁碟映像檔中，即 `~/Library/Application Support/SnapOtter/vm/data.img`。Finder 把它顯示為 256 GB，但它實際只佔用 SnapOtter 已寫入的空間。請使用「取得資訊」並查看「磁碟上」的大小。首次啟動後約為 430 MiB，安裝 OCR 模型後約為 860 MiB。在 SnapOtter 中刪除檔案會把空間還給你的 Mac。SnapOtter 的設定保存在 `~/Library/Application Support/SnapOtter/shell.json` 中，儲存的瀏覽器資料（簽名、範本、編輯器自動儲存）保存在 `~/Library/WebKit/com.snapotter.desktop` 中。
+你的檔案和 AI 模型都存放在一個磁碟映像檔中，即 `~/Library/Application Support/SnapOtter/vm/data.img`。Finder 把它顯示為 256 GB，但它實際只佔用 SnapOtter 已寫入的空間。請使用「取得資訊」並查看「磁碟上」的大小。首次啟動後約為 430 MiB，安裝 OCR 模型後約為 860 MiB。在 SnapOtter 中刪除檔案會把空間還給你的 Mac。SnapOtter 的殼層設定（例如儲存的連接埠和更新檢查）保存在 `~/Library/Application Support/SnapOtter/shell.json` 中，儲存的瀏覽器資料（簽名、範本、編輯器自動儲存）保存在 `~/Library/WebKit/com.snapotter.desktop` 中。
 
 SnapOtter 檢查的是 Mac 的可用空間，而不是磁碟映像檔的，因為真正會耗盡的是前者。可用空間低於 5 GB 時會顯示警告。低於 2 GB 時，它會在寫入開始失敗之前停止虛擬機器，待你釋放空間並選擇 **Try again** 後再重新啟動。
 

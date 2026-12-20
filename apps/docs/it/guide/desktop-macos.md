@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: d2fad6d43932
+i18n_output_hash: 67dc3061b9c2
 i18n_hash_version: 2
 ---
 # SnapOtter per Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Gli strumenti di IA girano sul processore del tuo Mac. Apple non dà alle macchi
 
 ## Spazio su disco {#disk-space}
 
-I tuoi file e i modelli di IA stanno in un'unica immagine disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Il Finder la mostra da 256 GB, ma occupa solo lo spazio che SnapOtter ha scritto. Usa Ottieni informazioni e guarda "su disco". Dopo il primo avvio è circa 430 MiB, e installando i modelli OCR arriva a circa 860 MiB. Eliminando file in SnapOtter, lo spazio torna al tuo Mac. Le impostazioni di SnapOtter stanno in `~/Library/Application Support/SnapOtter/shell.json`, e i dati salvati del browser (firme, template, salvataggio automatico dell'editor) stanno in `~/Library/WebKit/com.snapotter.desktop`.
+I tuoi file e i modelli di IA stanno in un'unica immagine disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Il Finder la mostra da 256 GB, ma occupa solo lo spazio che SnapOtter ha scritto. Usa Ottieni informazioni e guarda "su disco". Dopo il primo avvio è circa 430 MiB, e installando i modelli OCR arriva a circa 860 MiB. Eliminando file in SnapOtter, lo spazio torna al tuo Mac. Le impostazioni della shell di SnapOtter, come porte salvate e controllo degli aggiornamenti, stanno in `~/Library/Application Support/SnapOtter/shell.json`, e i dati salvati del browser (firme, template, salvataggio automatico dell'editor) stanno in `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter controlla lo spazio libero del tuo Mac, non quello dell'immagine disco, perché è quello che si esaurisce. Sotto i 5 GB liberi mostra un avviso. Sotto i 2 GB ferma la VM prima che le scritture comincino a fallire, e la riavvia quando hai liberato spazio e hai scelto **Try again**.
 

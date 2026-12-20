@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 86bdf61cb1f9
+i18n_output_hash: ed8d30914523
 i18n_hash_version: 2
 ---
 # SnapOtter för Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI-verktygen körs på din Macs processor. Apple ger inte virtuella maskiner til
 
 ## Diskutrymme {#disk-space}
 
-Dina filer och AI-modeller ligger i en enda diskavbild, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder visar den som 256 GB, men den tar bara det utrymme som SnapOtter har skrivit. Använd Visa info och titta på "på disk". Efter första starten är den cirka 430 MiB, och när OCR-modellerna installeras blir den cirka 860 MiB. När du tar bort filer i SnapOtter får din Mac tillbaka utrymmet. Dina SnapOtter-inställningar ligger i `~/Library/Application Support/SnapOtter/shell.json`, och sparade webbläsardata (signaturer, mallar, redigerarens autospar) ligger i `~/Library/WebKit/com.snapotter.desktop`.
+Dina filer och AI-modeller ligger i en enda diskavbild, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder visar den som 256 GB, men den tar bara det utrymme som SnapOtter har skrivit. Använd Visa info och titta på "på disk". Efter första starten är den cirka 430 MiB, och när OCR-modellerna installeras blir den cirka 860 MiB. När du tar bort filer i SnapOtter får din Mac tillbaka utrymmet. SnapOtters skalinställningar, som sparade portar och uppdateringskontroller, ligger i `~/Library/Application Support/SnapOtter/shell.json`, och sparade webbläsardata (signaturer, mallar, redigerarens autospar) ligger i `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter kontrollerar din Macs lediga utrymme, inte diskavbildens, eftersom det är det som tar slut. Under 5 GB ledigt visas en varning. Under 2 GB stoppas den virtuella maskinen innan skrivningar börjar misslyckas, och den startas igen när du har frigjort utrymme och valt **Try again**.
 

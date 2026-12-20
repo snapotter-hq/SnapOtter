@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 2186d56b7996
+i18n_source_hash: 8716bd9f0e9f
 i18n_provenance: human
-i18n_output_hash: 0a7070864026
+i18n_output_hash: f91913555c2f
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Alat AI berjalan di prosesor Mac Anda. Apple tidak memberi mesin virtual akses k
 
 ## Ruang disk {#disk-space}
 
-File dan model AI Anda disimpan dalam satu disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder menampilkannya sebesar 256 GB, tetapi ia hanya memakai ruang yang sudah ditulis SnapOtter. Gunakan Get Info dan lihat "on disk". Setelah dijalankan pertama kali, ukurannya sekitar 430 MiB, dan menginstal model OCR menaikkannya menjadi sekitar 860 MiB. Menghapus file di SnapOtter mengembalikan ruangnya ke Mac Anda. Pengaturan SnapOtter Anda disimpan di `~/Library/Application Support/SnapOtter/shell.json`, dan data browser yang tersimpan (tanda tangan, templat, simpan otomatis editor) disimpan di `~/Library/WebKit/com.snapotter.desktop`.
+File dan model AI Anda disimpan dalam satu disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder menampilkannya sebesar 256 GB, tetapi ia hanya memakai ruang yang sudah ditulis SnapOtter. Gunakan Get Info dan lihat "on disk". Setelah dijalankan pertama kali, ukurannya sekitar 430 MiB, dan menginstal model OCR menaikkannya menjadi sekitar 860 MiB. Menghapus file di SnapOtter mengembalikan ruangnya ke Mac Anda. Pengaturan shell SnapOtter, seperti port yang disimpan dan pemeriksaan pembaruan, disimpan di `~/Library/Application Support/SnapOtter/shell.json`, dan data browser yang tersimpan (tanda tangan, templat, simpan otomatis editor) disimpan di `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter memeriksa ruang kosong di Mac Anda, bukan di disk image, karena itulah angka yang bisa habis. Di bawah 5 GB kosong, SnapOtter menampilkan peringatan. Di bawah 2 GB, SnapOtter menghentikan VM sebelum penulisan mulai gagal, lalu memulainya lagi setelah Anda mengosongkan ruang dan memilih **Try again**.
 
