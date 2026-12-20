@@ -43,6 +43,10 @@ If WSL isn't installed yet, SnapOtter shows an **Install WSL** card. Installing 
 
 After setup, SnapOtter is ready in about 30 seconds on the test laptop. Closing the window stops everything cleanly in about 5 seconds.
 
+## Open files {#open-files}
+
+SnapOtter appears in Windows' **Open With** menu for the file types its tools accept. Opening a supported file that way brings the SnapOtter window forward and loads the file into a matching tool, including when SnapOtter is already running. Dragging a file onto the SnapOtter window drops it into the open tool's upload area.
+
 ## Memory and AI tools {#memory-and-ai}
 
 WSL has one memory limit, shared by all your Linux distributions and Docker Desktop. It's set in `%USERPROFILE%\.wslconfig`, and by default it's half of your RAM. If WSL has less than 4.5 GB, SnapOtter shows a card that says OCR and the AI tools won't run. You can:

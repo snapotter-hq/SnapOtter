@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: 4af1f85d826d
 i18n_provenance: machine
-i18n_output_hash: c073a6814107
+i18n_output_hash: 331633ee3654
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ i18n_hash_version: 2
 ## بدء التشغيل والإيقاف {#startup-and-shutdown}
 
 بعد الإعداد يكون SnapOtter جاهزًا خلال نحو 30 ثانية على الحاسوب المحمول المستخدم في الاختبار. وإغلاق النافذة يوقف كل شيء بسلاسة خلال نحو 5 ثوانٍ.
+
+## فتح الملفات {#open-files}
+
+يظهر SnapOtter في قائمة **Open With** في Windows لأنواع الملفات التي تقبلها أدواته. فتح ملف مدعوم بهذه الطريقة ينقل نافذة SnapOtter إلى المقدمة ويحمّل الملف في أداة مناسبة، حتى عندما يكون SnapOtter قيد التشغيل بالفعل. أما سحب ملف إلى نافذة SnapOtter فيضعه في منطقة رفع الأداة المفتوحة.
 
 ## الذاكرة وأدوات الذكاء الاصطناعي {#memory-and-ai}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: d832ea3a7992
 i18n_provenance: machine
-i18n_output_hash: 5d4c41421a1c
+i18n_output_hash: c8265393aef1
 i18n_hash_version: 2
 ---
 # SnapOtter pour Mac {#snapotter-for-mac}
@@ -36,6 +36,10 @@ Comparez le résultat avec la ligne correspondant à ce fichier dans `SHA256SUMS
 Après la configuration, SnapOtter est prêt en 6 à 7 secondes environ depuis un démarrage à froid sur un M2 Max (11 secondes sur le M4 Air), et en 5 à 6 secondes environ (8 secondes sur l'Air) s'il a tourné récemment. Quitter avec Cmd+Q arrête tout proprement en 3 secondes environ. Éteindre ou redémarrer votre Mac produit le même effet.
 
 En cas de coupure de courant ou de redémarrage forcé, vous pouvez perdre les modifications des dernières secondes. Les fichiers que vous avez terminés il y a un moment sont en sécurité.
+
+## Ouvrir des fichiers {#open-files}
+
+SnapOtter apparaît dans le menu **Open With** du Finder pour les types de fichiers que ses outils acceptent. Ouvrir un fichier pris en charge de cette façon, avec `open -a SnapOtter.app <file>`, ou le faire glisser sur l'icône SnapOtter du Dock ramène la fenêtre au premier plan et charge le fichier dans un outil adapté. Faire glisser un fichier sur la fenêtre SnapOtter utilise plutôt la zone de dépôt de l'outil.
 
 ## Mémoire et outils d'IA {#memory-and-ai}
 

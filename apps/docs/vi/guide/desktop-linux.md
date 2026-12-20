@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: d14c6e018feb
 i18n_provenance: machine
-i18n_output_hash: 7237acb5451c
+i18n_output_hash: d105de36db55
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter xử lý tệp của bạn bên trong một sandbox (`bwrap`, từ d�
   Nó dùng `pkexec` để đặt một bản sao `bwrap` tại `/usr/local/lib/snapotter/bwrap` và một hồ sơ tại `/etc/apparmor.d/snapotter-bwrap-local`. Hồ sơ chỉ nêu đúng tệp đó, nên `/usr/bin/bwrap` vẫn bị hạn chế như trước.
 
 Trên các bản phân phối không hạn chế sandbox, cả hai bước đều không cần thiết.
+
+## Mở tệp {#open-files}
+
+SnapOtter xuất hiện trong menu **Open With** của trình quản lý tệp cho các loại tệp mà công cụ của nó chấp nhận. Mở tệp được hỗ trợ theo cách đó, hoặc truyền tệp trên dòng lệnh bằng `snapotter <file>` hoặc `./SnapOtter-<version>.AppImage <file>`, sẽ đưa cửa sổ đang chạy lên trước và tải tệp vào công cụ phù hợp. Kéo tệp vào cửa sổ SnapOtter sẽ đặt tệp vào vùng tải lên của công cụ đang mở.
 
 ## Xác minh bản tải xuống {#verify}
 

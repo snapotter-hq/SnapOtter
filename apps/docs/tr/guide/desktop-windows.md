@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
+i18n_source_hash: 4af1f85d826d
 i18n_provenance: machine
-i18n_output_hash: b3ba56c132cb
+i18n_output_hash: e13c79e2e298
 i18n_hash_version: 2
 ---
 # Windows için SnapOtter {#snapotter-for-windows}
@@ -48,6 +48,10 @@ WSL henüz kurulu değilse SnapOtter bir **Install WSL** kartı gösterir. Kurul
 ## Başlatma ve kapatma {#startup-and-shutdown}
 
 Kurulumdan sonra SnapOtter test dizüstünde yaklaşık 30 saniyede hazır olur. Pencereyi kapatmak her şeyi yaklaşık 5 saniyede düzgünce durdurur.
+
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için Windows'un **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak, SnapOtter zaten çalışıyor olsa bile SnapOtter penceresini öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek onu açık aracın yükleme alanına bırakır.
 
 ## Bellek ve yapay zekâ araçları {#memory-and-ai}
 

@@ -31,6 +31,10 @@ After setup, SnapOtter is ready in about 6 to 7 seconds from a cold start on an 
 
 If the power cuts out or you force a restart, you can lose the last few seconds of changes. Files you finished a while ago are safe.
 
+## Open files {#open-files}
+
+SnapOtter appears in Finder's **Open With** menu for the file types its tools accept. Opening a supported file that way, with `open -a SnapOtter.app <file>`, or by dragging it onto the SnapOtter icon in the Dock brings the window forward and loads the file into a matching tool. Dragging a file onto the SnapOtter window uses the tool's drop area instead.
+
 ## Memory and AI tools {#memory-and-ai}
 
 SnapOtter gives its virtual machine half of your Mac's memory, at least 4.5 GB and at most 8 GB:

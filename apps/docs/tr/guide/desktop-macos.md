@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
+i18n_source_hash: d832ea3a7992
 i18n_provenance: machine
-i18n_output_hash: 4be1a1f42e21
+i18n_output_hash: f9514d9b86e8
 i18n_hash_version: 2
 ---
 # Mac için SnapOtter {#snapotter-for-mac}
@@ -36,6 +36,10 @@ Sonucu `SHA256SUMS` içindeki o dosyaya ait satırla karşılaştırın. Sağlam
 Kurulumdan sonra SnapOtter, M2 Max'te soğuk başlangıçtan yaklaşık 6 ila 7 saniyede (M4 Air'de 11 saniye), yakın zamanda çalıştıysa yaklaşık 5 ila 6 saniyede (Air'de 8 saniye) hazır olur. Cmd+Q ile çıkmak her şeyi yaklaşık 3 saniyede düzgünce durdurur. Mac'inizi kapatmak veya yeniden başlatmak da aynısını yapar.
 
 Elektrik kesilirse veya yeniden başlatmaya zorlarsanız son birkaç saniyelik değişiklikleri kaybedebilirsiniz. Bir süre önce bitirdiğiniz dosyalar güvendedir.
+
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için Finder'ın **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak, `open -a SnapOtter.app <file>` ile açmak veya Dock'taki SnapOtter simgesine sürüklemek pencereyi öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek bunun yerine aracın bırakma alanını kullanır.
 
 ## Bellek ve yapay zekâ araçları {#memory-and-ai}
 
