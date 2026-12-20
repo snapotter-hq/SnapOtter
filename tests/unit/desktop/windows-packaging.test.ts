@@ -44,8 +44,8 @@ describe("Windows NSIS packaging", () => {
       hooks.indexOf("NSIS_HOOK_POSTINSTALL"),
       hooks.indexOf("NSIS_HOOK_PREUNINSTALL"),
     );
-    expect(install).toContain(
-      'WriteRegStr HKCU "${MANUPRODUCTKEY}" "Installer Language" $LANGUAGE',
+    expect(install).toMatch(
+      /WriteRegStr HKCU "\$\{MANUPRODUCTKEY\}" "Installer Language" \$LANGUAGE/u,
     );
   });
 
