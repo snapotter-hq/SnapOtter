@@ -7815,7 +7815,7 @@ export const sv: TranslationKeys = {
       sandboxDeclined: "Behörigheten lades inte till, så SnapOtter kan inte starta än.",
       policyMissingTitle: "Sandlådebehörigheten saknas",
       policyMissingBody:
-        "SnapOtter-paketet installerar den, men den är inte aktiv. Installera om paketet eller kör detta i en terminal:",
+        "SnapOtter-paketet installerar profilen, men den är inte aktiv på det här systemet. Installera om paketet eller läs in den installerade profilen i en terminal:",
       unsupportedArchTitle: "Den här datorn stöds inte än",
       unsupportedArchBody: "SnapOtter för Linux kräver en 64-bitars Intel- eller AMD-processor.",
       rebootTitle: "Starta om för att slutföra",

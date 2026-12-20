@@ -7798,7 +7798,7 @@ export const ar: TranslationKeys = {
       sandboxDeclined: "لم تتم إضافة الإذن، لذا لا يستطيع SnapOtter العمل بعد.",
       policyMissingTitle: "إذن بيئة الحماية مفقود",
       policyMissingBody:
-        "تثبّته حزمة SnapOtter، لكنه غير مفعّل. أعد تثبيت الحزمة، أو شغّل هذا الأمر في الطرفية:",
+        "تثبّت حزمة SnapOtter ملف التعريف، لكنه غير مفعّل على هذا النظام. أعد تثبيت الحزمة، أو حمّل ملف التعريف المثبّت في الطرفية:",
       unsupportedArchTitle: "هذا الكمبيوتر غير مدعوم بعد",
       unsupportedArchBody: "يحتاج SnapOtter لنظام Linux إلى معالج Intel أو AMD بنظام 64 بت.",
       rebootTitle: "أعد التشغيل للإنهاء",

@@ -7861,7 +7861,7 @@ export const it: TranslationKeys = {
         "L'autorizzazione non è stata aggiunta, quindi SnapOtter non può ancora avviarsi.",
       policyMissingTitle: "Manca l'autorizzazione della sandbox",
       policyMissingBody:
-        "Il pacchetto di SnapOtter la installa, ma non è attiva. Reinstalla il pacchetto oppure esegui questo comando in un terminale:",
+        "Il pacchetto di SnapOtter installa il profilo, ma non è attivo su questo sistema. Reinstalla il pacchetto oppure carica il profilo installato in un terminale:",
       unsupportedArchTitle: "Questo computer non è ancora supportato",
       unsupportedArchBody: "SnapOtter per Linux richiede un processore Intel o AMD a 64 bit.",
       rebootTitle: "Riavvia per completare",

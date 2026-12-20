@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 24ed7af45e91
 i18n_provenance: machine
-i18n_output_hash: 178658d64e72
+i18n_output_hash: e01f6f06d651
 i18n_hash_version: 2
 ---
 # SnapOtter für Linux {#snapotter-for-linux}
@@ -58,14 +58,14 @@ Der Einrichtungsbildschirm enthält das Kontrollkästchen **Share anonymous usag
 
 SnapOtter verarbeitet Ihre Dateien in einer Sandbox (`bwrap`, aus dem Projekt bubblewrap). Ubuntu 24.04 und neuer schränken die Art von Sandbox ein, die dafür nötig ist, deshalb muss etwas sie freigeben.
 
-- Das `.deb` bringt eine eigene Kopie von `bwrap` unter `/usr/lib/snapotter/bwrap` mit, dazu ein AppArmor-Profil unter `/etc/apparmor.d/snapotter-bwrap`, das nur dieser Kopie erlaubt, die Sandbox zu erzeugen. Das Paket lädt das Profil für Sie.
+- Das `.deb` bringt eine eigene Kopie von `bwrap` unter `/usr/lib/snapotter/bwrap` und ein AppArmor-Profil unter `/usr/share/snapotter/snapotter-bwrap.apparmor` mit. Auf Systemen, die die Sandbox einschränken (Ubuntu 24.04 und später), kopiert das Paket das Profil nach `/etc/apparmor.d/snapotter-bwrap` und lädt es für Sie.
 - Das AppImage kann nicht selbst systemweit Dateien installieren, deshalb fragt es einmal nach. Klicken Sie auf **Add the permission** und geben Sie Ihr Passwort ein. Aus einem Terminal geht dasselbe mit:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Dabei legt `pkexec` eine Kopie von `bwrap` unter `/usr/local/lib/snapotter/bwrap` und ein Profil unter `/etc/apparmor.d/snapotter-bwrap-local` ab. Das Profil nennt genau diese eine Datei, deshalb bleibt `/usr/bin/bwrap` so eingeschränkt wie zuvor.
+  Dabei legt `pkexec` eine Kopie von `bwrap` unter `/usr/local/lib/snapotter/bwrap` ab und installiert, wenn das AppArmor des Systems das Profil unterstützt, dieses unter `/etc/apparmor.d/snapotter-bwrap-local`. Das Profil nennt genau diese eine Datei, deshalb bleibt `/usr/bin/bwrap` so eingeschränkt wie zuvor.
 
 Auf Distributionen, die die Sandbox nicht einschränken, ist keiner der beiden Schritte nötig.
 
@@ -116,7 +116,7 @@ Die GPU-Nutzung ist standardmäßig aktiviert. Ist ein NVIDIA-Treiber installier
 
 ## Fehlerbehebung {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): Führen Sie `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` aus oder installieren Sie das Paket neu.
+- **"The sandbox permission is missing"** (`.deb`): Führen Sie `sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor` aus oder installieren Sie das Paket neu.
 - **"The permission couldn't be added"** (AppImage): Versuchen Sie es erneut und prüfen Sie, ob ein polkit-Authentifizierungsagent läuft. Ohne ihn kann `pkexec` nicht nach Ihrem Passwort fragen.
 - **"Port 1349 is in use"**: Schließen Sie das Programm, das ihn belegt, und klicken Sie auf **Try again**, oder klicken Sie auf **Use a different port**. Ein neuer Port setzt Einstellungen zurück, die das Fenster speichert, etwa Design, Sprache, gespeicherte Signaturen und die automatische Speicherung des Editors.
 - **Alles andere**: Die Fehlerkarte bietet **Copy diagnostics**, das Ihren Benutzernamen und Ihren Home-Ordner auslässt, und **Repair runtime**, das die Laufzeitumgebung erneut herunterlädt und Ihre Dateien behält.
