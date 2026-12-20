@@ -7957,6 +7957,9 @@ export const ptBR: TranslationKeys = {
         "O SnapOtter não conseguiu iniciar, e tentar de novo daqui não vai resolver. Feche o SnapOtter e abra outra vez. Se continuar acontecendo, envie para nós o código de erro abaixo.",
       code: "Código de erro: {code}",
       retry: "Tentar novamente",
+      openFileTitle: "Não foi possível abrir o arquivo",
+      openFileBody:
+        "O SnapOtter não conseguiu entregar o arquivo aberto ao aplicativo. Tente novamente ou abra-o dentro do SnapOtter.",
     },
     diagnostics: {
       title: "Diagnóstico",

@@ -7895,6 +7895,9 @@ export const ar: TranslationKeys = {
         "تعذّر تشغيل SnapOtter، ولن تفيد إعادة المحاولة من هنا. أغلق SnapOtter ثم افتحه مرة أخرى. إذا تكرر ذلك، أرسل لنا رمز الخطأ أدناه.",
       code: "رمز الخطأ: {code}",
       retry: "إعادة المحاولة",
+      openFileTitle: "تعذر فتح الملف",
+      openFileBody:
+        "تعذر على SnapOtter تسليم الملف المفتوح إلى التطبيق. حاول مرة أخرى، أو افتحه من داخل SnapOtter.",
     },
     diagnostics: {
       title: "التشخيص",

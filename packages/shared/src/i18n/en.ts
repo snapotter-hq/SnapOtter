@@ -7804,6 +7804,9 @@ export const en = {
         "SnapOtter couldn't start, and trying again won't help from here. Quit SnapOtter and open it again. If it keeps happening, send us the error code below.",
       code: "Error code: {code}",
       retry: "Try again",
+      openFileTitle: "Couldn't open the file",
+      openFileBody:
+        "SnapOtter couldn't hand the opened file to the app. Try again, or open it from inside SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostics",

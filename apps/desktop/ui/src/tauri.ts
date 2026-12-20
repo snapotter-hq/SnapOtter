@@ -76,6 +76,9 @@ export interface NativeStrings {
   autoUpdates: string;
   downloadFailedTitle: string;
   downloadFailedBody: string;
+  /** Shown when files opened from the OS could not be handed to the app. */
+  openFailedTitle: string;
+  openFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
 }

@@ -112,6 +112,8 @@ export function App() {
         autoUpdates: t.menu.autoUpdates,
         downloadFailedTitle: t.failure.downloadTitle,
         downloadFailedBody: t.failure.saveBody,
+        openFailedTitle: t.failure.openFileTitle,
+        openFailedBody: t.failure.openFileBody,
         update: t.update,
       })
       .catch(() => undefined);
