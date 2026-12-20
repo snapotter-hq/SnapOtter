@@ -7941,6 +7941,8 @@ export const it: TranslationKeys = {
     failure: {
       title: "SnapOtter non è riuscito ad avviarsi",
       downloadTitle: "Il download non è stato completato",
+      saveBody:
+        "Impossibile salvare il file. Verifica che la cartella sia scrivibile e abbia spazio libero, poi riprova. Su macOS, se hai negato l'accesso alla cartella Download, consenti SnapOtter in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.",
       verifyTitle: "Non è stato possibile verificare il download",
       extractTitle: "Non è stato possibile estrarre l'ambiente di esecuzione",
       healthTitle: "SnapOtter impiega troppo tempo ad avviarsi",

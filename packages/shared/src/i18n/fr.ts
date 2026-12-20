@@ -7980,6 +7980,8 @@ export const fr: TranslationKeys = {
     failure: {
       title: "SnapOtter n'a pas pu démarrer",
       downloadTitle: "Le téléchargement ne s'est pas terminé",
+      saveBody:
+        "Le fichier n'a pas pu être enregistré. Vérifiez que le dossier est accessible en écriture et dispose d'espace libre, puis réessayez. Sous macOS, si vous avez refusé l'accès au dossier Téléchargements, autorisez SnapOtter dans Réglages Système > Confidentialité et sécurité > Fichiers et dossiers.",
       verifyTitle: "Le téléchargement n'a pas pu être vérifié",
       extractTitle: "L'environnement d'exécution n'a pas pu être décompressé",
       healthTitle: "SnapOtter met trop de temps à démarrer",

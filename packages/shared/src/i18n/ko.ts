@@ -7769,6 +7769,8 @@ export const ko: TranslationKeys = {
     failure: {
       title: "SnapOtter를 시작하지 못했습니다",
       downloadTitle: "다운로드가 완료되지 않았습니다",
+      saveBody:
+        "파일을 저장하지 못했습니다. 폴더에 쓸 수 있고 여유 공간이 있는지 확인한 뒤 다시 시도하세요. macOS에서 다운로드 폴더 접근을 거부했다면 시스템 설정 > 개인정보 보호 및 보안 > 파일 및 폴더에서 SnapOtter를 허용하세요.",
       verifyTitle: "다운로드를 확인하지 못했습니다",
       extractTitle: "런타임의 압축을 풀지 못했습니다",
       healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",

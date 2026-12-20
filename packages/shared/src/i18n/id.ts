@@ -7894,6 +7894,8 @@ export const id: TranslationKeys = {
     failure: {
       title: "SnapOtter tidak bisa dimulai",
       downloadTitle: "Unduhan tidak selesai",
+      saveBody:
+        "File tidak dapat disimpan. Periksa apakah folder dapat ditulis dan memiliki ruang kosong, lalu coba lagi. Di macOS, jika Anda menolak akses ke folder Downloads, izinkan SnapOtter di System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "Unduhan tidak dapat diverifikasi",
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",

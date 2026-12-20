@@ -7904,6 +7904,8 @@ export const tr: TranslationKeys = {
     failure: {
       title: "SnapOtter başlatılamadı",
       downloadTitle: "İndirme tamamlanmadı",
+      saveBody:
+        "Dosya kaydedilemedi. Klasörün yazılabilir ve boş alanının yeterli olduğundan emin olun, ardından tekrar deneyin. macOS'ta İndirilenler klasörüne erişimi reddettiyseniz, Sistem Ayarları > Gizlilik ve Güvenlik > Dosyalar ve Klasörler bölümünde SnapOtter'a izin verin.",
       verifyTitle: "İndirme doğrulanamadı",
       extractTitle: "Çalışma ortamı açılamadı",
       healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",

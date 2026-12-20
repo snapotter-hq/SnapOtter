@@ -110,6 +110,8 @@ export function App() {
         ...diskUnitFields(t.units, locale),
         checkUpdates: t.menu.checkUpdates,
         autoUpdates: t.menu.autoUpdates,
+        downloadFailedTitle: t.failure.downloadTitle,
+        downloadFailedBody: t.failure.saveBody,
         update: t.update,
       })
       .catch(() => undefined);

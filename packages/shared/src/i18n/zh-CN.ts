@@ -7379,6 +7379,8 @@ export const zhCN: TranslationKeys = {
     failure: {
       title: "SnapOtter 无法启动",
       downloadTitle: "下载未完成",
+      saveBody:
+        "无法保存文件。请检查文件夹是否可写并且有足够空间，然后重试。在 macOS 上，如果你拒绝了访问“下载”文件夹，请在“系统设置”>“隐私与安全性”>“文件和文件夹”中允许 SnapOtter。",
       verifyTitle: "无法校验下载内容",
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",

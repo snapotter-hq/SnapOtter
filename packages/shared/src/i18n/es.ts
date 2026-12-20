@@ -7939,6 +7939,8 @@ export const es: TranslationKeys = {
     failure: {
       title: "SnapOtter no pudo iniciarse",
       downloadTitle: "La descarga no terminó",
+      saveBody:
+        "No se pudo guardar el archivo. Comprueba que la carpeta se pueda escribir y tenga espacio libre, y vuelve a intentarlo. En macOS, si denegaste el acceso a la carpeta Descargas, permite SnapOtter en Ajustes del Sistema > Privacidad y seguridad > Archivos y carpetas.",
       verifyTitle: "No se pudo verificar la descarga",
       extractTitle: "No se pudo descomprimir el entorno de ejecución",
       healthTitle: "SnapOtter tarda demasiado en iniciarse",
