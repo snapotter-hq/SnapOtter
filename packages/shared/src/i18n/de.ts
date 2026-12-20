@@ -8050,6 +8050,16 @@ export const de: TranslationKeys = {
       zoom: "Zoomen",
       checkUpdates: "Nach Updates suchen…",
       autoUpdates: "Automatisch nach Updates suchen",
+      removeData: "SnapOtter-Daten entfernen…",
+    },
+    reset: {
+      title: "SnapOtter-Daten entfernen?",
+      body: "Dadurch wird SnapOtter beendet und seine Laufzeitumgebung, Ihre SnapOtter-Dateien, Datenbanken, Einstellungen und Fensterdaten auf diesem Computer werden gelöscht. Dateien an anderen Orten auf dem Computer bleiben unberührt. Dies kann nicht rückgängig gemacht werden.",
+      confirm: "Daten entfernen",
+      cancel: "Abbrechen",
+      failedTitle: "Nicht alle SnapOtter-Daten konnten entfernt werden",
+      failedBody:
+        "Einige SnapOtter-Daten konnten nicht entfernt werden. Versuchen Sie es erneut, oder beenden Sie SnapOtter und löschen Sie seinen Datenordner selbst.",
     },
     update: {
       downloading: "Update wird geladen…",

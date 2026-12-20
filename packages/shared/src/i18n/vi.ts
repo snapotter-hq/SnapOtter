@@ -7892,6 +7892,16 @@ export const vi: TranslationKeys = {
       zoom: "Phóng to/thu nhỏ",
       checkUpdates: "Kiểm tra bản cập nhật…",
       autoUpdates: "Tự động kiểm tra bản cập nhật",
+      removeData: "Xóa dữ liệu SnapOtter…",
+    },
+    reset: {
+      title: "Xóa dữ liệu SnapOtter?",
+      body: "Thao tác này sẽ dừng SnapOtter và xóa môi trường chạy, tệp SnapOtter, cơ sở dữ liệu, cài đặt và dữ liệu cửa sổ của bạn trên máy tính này. Các tệp ở nơi khác trên máy tính không bị ảnh hưởng. Không thể hoàn tác thao tác này.",
+      confirm: "Xóa dữ liệu",
+      cancel: "Hủy",
+      failedTitle: "Không thể xóa toàn bộ dữ liệu SnapOtter",
+      failedBody:
+        "Một số dữ liệu SnapOtter không thể xóa được. Hãy thử lại, hoặc thoát SnapOtter và tự xóa thư mục dữ liệu của nó.",
     },
     update: {
       downloading: "Đang tải bản cập nhật…",

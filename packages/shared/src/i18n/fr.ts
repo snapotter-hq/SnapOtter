@@ -8025,6 +8025,16 @@ export const fr: TranslationKeys = {
       zoom: "Réduire/agrandir",
       checkUpdates: "Rechercher les mises à jour…",
       autoUpdates: "Rechercher les mises à jour automatiquement",
+      removeData: "Supprimer les données de SnapOtter…",
+    },
+    reset: {
+      title: "Supprimer les données de SnapOtter ?",
+      body: "Cette action arrête SnapOtter et supprime son environnement d'exécution, vos fichiers SnapOtter, bases de données, paramètres et données de fenêtre sur cet ordinateur. Les fichiers situés ailleurs sur l'ordinateur ne sont pas touchés. Cette action est irréversible.",
+      confirm: "Supprimer les données",
+      cancel: "Annuler",
+      failedTitle: "Impossible de supprimer toutes les données de SnapOtter",
+      failedBody:
+        "Certaines données de SnapOtter n'ont pas pu être supprimées. Réessayez, ou quittez SnapOtter et supprimez vous-même son dossier de données.",
     },
     update: {
       downloading: "Téléchargement de la mise à jour…",

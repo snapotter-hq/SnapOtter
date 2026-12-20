@@ -7423,6 +7423,15 @@ export const zhCN: TranslationKeys = {
       zoom: "缩放",
       checkUpdates: "检查更新…",
       autoUpdates: "自动检查更新",
+      removeData: "移除 SnapOtter 数据…",
+    },
+    reset: {
+      title: "移除 SnapOtter 数据？",
+      body: "这会停止 SnapOtter，并删除它在此电脑上的运行时、你的 SnapOtter 文件、数据库、设置和窗口数据。电脑上其他位置的文件不会受到影响。此操作无法撤销。",
+      confirm: "移除数据",
+      cancel: "取消",
+      failedTitle: "无法移除全部 SnapOtter 数据",
+      failedBody: "部分 SnapOtter 数据无法移除。请重试，或退出 SnapOtter 后自行删除其数据文件夹。",
     },
     update: {
       downloading: "正在下载更新…",

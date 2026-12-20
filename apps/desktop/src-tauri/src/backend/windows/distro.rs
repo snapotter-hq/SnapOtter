@@ -16,6 +16,49 @@ pub fn install_dir(root: &Path) -> PathBuf {
     root.join("wsl")
 }
 
+/// Unregisters the SnapOtter distro, if it exists, and removes its folder
+/// (the VHDX) plus the backend's setup state under `root`. Only distros
+/// named SnapOtter are ever touched. A missing WSL or distro is fine: an
+/// orphaned VHDX folder still goes.
+pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
+    let d = Distro::new(cli);
+    let mut first: Option<String> = None;
+    let mut note = |e: String| {
+        if first.is_none() {
+            first = Some(e);
+        }
+    };
+    let exists = match d.exists() {
+        Ok(v) => v,
+        Err(DistroError::Wsl(WslErrorKind::WslNotInstalled)) => false,
+        Err(e) => {
+            note(format!("listing distros: {e}"));
+            false
+        }
+    };
+    if exists {
+        if let Err(e) = d.terminate() {
+            note(format!("terminating the distro: {e}"));
+        }
+        if let Err(e) = d.unregister() {
+            note(format!("unregistering the distro: {e}"));
+        }
+    }
+    for path in [
+        install_dir(root),
+        root.join("wsl-setup.json"),
+        root.join("wsl-setup.json.tmp"),
+    ] {
+        if let Err(e) = crate::extract::remove_tree(&path) {
+            note(format!("removing {}: {e}", path.display()));
+        }
+    }
+    match first {
+        Some(message) => Err(DistroError::Call(message)),
+        None => Ok(()),
+    }
+}
+
 /// The launcher tar the NSIS installer bundles. It sits under its own
 /// resource folder, not `wsl\`, so the uninstaller never touches the live
 /// distro's folder when it removes resources (W13).
@@ -323,6 +366,7 @@ mod tests {
     use super::*;
     use crate::backend::windows::cli::fake::{FakeResponse, FakeWsl};
     use crate::backend::windows::cli::WslOutput;
+    use std::fs;
     use std::time::Duration;
 
     fn exit(code: i32, stderr: &str) -> FakeResponse {
@@ -643,6 +687,70 @@ mod tests {
         d.terminate().unwrap();
         d.unregister().unwrap();
         assert!(d.terminate().is_err());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn remove_data_unregisters_only_snapotter_and_removes_its_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        let keep = dir.path().join("keep.txt");
+        fs::write(&keep, b"keep").unwrap();
+        let fake = FakeWsl::new(vec![
+            (
+                vec!["--list", "--quiet"],
+                FakeWsl::ok("Ubuntu\r\nSnapOtter\r\n"),
+            ),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unregister", "SnapOtter"], FakeWsl::ok("")),
+        ]);
+        remove_data(&fake, &root).unwrap();
+        fake.assert_done();
+        assert!(!root.join("wsl").exists());
+        assert!(!root.join("wsl-setup.json").exists());
+        assert_eq!(fs::read(&keep).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn remove_data_without_the_distro_or_wsl_removes_orphaned_files() {
+        let dir = tempfile::tempdir().unwrap();
+        for script in [
+            vec![(vec!["--list", "--quiet"], FakeWsl::ok("Ubuntu\r\n"))],
+            vec![(vec!["--list", "--quiet"], FakeResponse::NotInstalled)],
+        ] {
+            let root = dir.path().join("SnapOtter");
+            fs::create_dir_all(root.join("wsl")).unwrap();
+            fs::write(root.join("wsl/ext4.vhdx"), b"orphan").unwrap();
+            fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+            let fake = FakeWsl::new(script);
+            remove_data(&fake, &root).unwrap();
+            assert!(!root.join("wsl").exists());
+            assert!(!root.join("wsl-setup.json").exists());
+        }
+    }
+
+    #[test]
+    fn remove_data_reports_a_failed_unregister_and_still_removes_the_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (
+                vec!["--unregister", "SnapOtter"],
+                FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
+            ),
+        ]);
+        let err = remove_data(&fake, &root).unwrap_err();
+        assert!(
+            format!("{err}").contains("unregistering the distro"),
+            "{err}"
+        );
+        assert!(!root.join("wsl").exists());
         fake.assert_done();
     }
 

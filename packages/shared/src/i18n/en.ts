@@ -7829,6 +7829,16 @@ export const en = {
       zoom: "Zoom",
       checkUpdates: "Check for Updates…",
       autoUpdates: "Check for Updates Automatically",
+      removeData: "Remove SnapOtter Data…",
+    },
+    reset: {
+      title: "Remove SnapOtter Data?",
+      body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.",
+      confirm: "Remove Data",
+      cancel: "Cancel",
+      failedTitle: "Couldn't remove all SnapOtter data",
+      failedBody:
+        "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.",
     },
     update: {
       downloading: "Downloading Update…",

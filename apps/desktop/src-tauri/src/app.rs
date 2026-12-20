@@ -18,7 +18,7 @@ use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::backend::{self, BackendContext};
@@ -54,14 +54,18 @@ static RETURN_TO: Mutex<Option<String>> = Mutex::new(None);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
 /// file name.
-pub struct ShellLog(Mutex<Option<File>>);
+pub struct ShellLog {
+    path: PathBuf,
+    file: Mutex<Option<File>>,
+}
 
 impl ShellLog {
     pub fn open(path: &Path) -> Self {
         let _ = paths::rotate_log(path);
-        Self(Mutex::new(
-            OpenOptions::new().create(true).append(true).open(path).ok(),
-        ))
+        Self {
+            path: path.to_path_buf(),
+            file: Mutex::new(OpenOptions::new().create(true).append(true).open(path).ok()),
+        }
     }
 
     pub fn line(&self, msg: &str) {
@@ -69,9 +73,25 @@ impl ShellLog {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        if let Some(f) = self.0.lock().unwrap().as_mut() {
+        if let Some(f) = self.file.lock().unwrap().as_mut() {
             let _ = writeln!(f, "{secs} {msg}");
         }
+    }
+
+    /// Releases the log file so its folder can be deleted (Windows refuses
+    /// to remove an open file) while a reset clears the old data.
+    pub fn close(&self) {
+        *self.file.lock().unwrap() = None;
+    }
+
+    /// Starts a fresh log after a reset recreated the layout.
+    pub fn reopen(&self, layout: &Layout) {
+        let _ = layout.ensure();
+        *self.file.lock().unwrap() = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path)
+            .ok();
     }
 }
 
@@ -245,6 +265,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         "SnapOtter desktop {} starting",
         env!("CARGO_PKG_VERSION")
     ));
+    let webview_paths = webview_storage_paths(app);
+    if let Err(e) = paths::finish_webview_cleanup(&layout, &webview_paths) {
+        log.line(&format!("clearing old window data failed: {e}"));
+    }
     // A fleet-test build says so in its log, and logging the marker keeps
     // it in the binary for check-release-binary.sh (plan §1.5).
     if let Some(marker) = keys::FLEET_MARKER {
@@ -295,7 +319,9 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         layout: layout.clone(),
         cancel: cancel.clone(),
         quitting: AtomicBool::new(false),
+        resetting: AtomicBool::new(false),
         log: log.clone(),
+        webview_paths,
         facts,
         _lock: lock,
     });
@@ -522,6 +548,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
+        "remove_data" => request_remove_data(app),
         "check_updates" => {
             if let Some(u) = app.try_state::<Updates>() {
                 u.request(updater::Request::Check { manual: true });
@@ -740,6 +767,124 @@ fn stop_for_update(app: &AppHandle) -> bool {
             .line("no clean stop confirmed (the supervisor timed out or never started)");
     }
     true
+}
+
+/// The WebView storage paths this build owns, from Tauri's path resolver.
+fn webview_storage_paths(app: &AppHandle) -> Vec<PathBuf> {
+    let home = app
+        .path()
+        .home_dir()
+        .ok()
+        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+        .unwrap_or_default();
+    let data = app.path().data_dir().unwrap_or_default();
+    let local = app.path().local_data_dir().unwrap_or_default();
+    paths::webview_storage_paths(&home, &data, &local)
+}
+
+/// The menu's Remove SnapOtter Data item. Confirms first, then runs the
+/// stop and deletion on a worker thread (native dialogs block the calling
+/// thread, and the menu handler runs on the UI thread). One reset at a time.
+pub fn request_remove_data(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    if st.quitting.load(Ordering::SeqCst) {
+        return;
+    }
+    if st.resetting.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let worker_app = app.clone();
+    if std::thread::Builder::new()
+        .name("reset-data".into())
+        .spawn(move || reset_data_worker(worker_app))
+        .is_err()
+    {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.resetting.store(false, Ordering::SeqCst);
+        }
+    }
+}
+
+fn reset_data_worker(app: AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    let native = st.native.lock().unwrap().clone();
+    let confirmed = app
+        .dialog()
+        .message(&native.reset.body)
+        .title(&native.reset.title)
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            native.reset.confirm.clone(),
+            native.reset.cancel.clone(),
+        ))
+        .blocking_show();
+    if !confirmed || st.quitting.load(Ordering::SeqCst) {
+        st.resetting.store(false, Ordering::SeqCst);
+        return;
+    }
+    // Close the log first so Windows lets the supervisor delete its folder.
+    st.log.close();
+    let tx = st.tx.lock().unwrap().clone();
+    let result = supervisor::request_reset(&tx, &st.cancel, supervisor::RESET_WAIT);
+    st.log.reopen(&st.layout);
+    st.log.line("remove data: confirmed");
+    *st.session.lock().unwrap() = None;
+    APP_PORT.store(0, Ordering::SeqCst);
+    *RETURN_TO.lock().unwrap() = None;
+    if let Some(path) = keys::session_file() {
+        let _ = std::fs::remove_file(path);
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        if let Err(e) = w.clear_all_browsing_data() {
+            st.log
+                .line(&format!("remove data: clearing browsing data failed: {e}"));
+        }
+    }
+    let failed = paths::remove_paths(&st.webview_paths);
+    if !failed.is_empty() {
+        st.log.line(&format!(
+            "remove data: {} window storage path(s) still in use; retrying next launch",
+            failed.len()
+        ));
+    }
+    // The running WebView can write its files again after deletion, and
+    // Windows keeps them locked until the process exits. Retry before the
+    // next window is created.
+    if let Err(e) = st.layout.mark_webview_cleanup() {
+        st.log.line(&format!(
+            "remove data: scheduling window cleanup failed: {e}"
+        ));
+    }
+    // A fresh shell.json has update checks on again.
+    if let Some(updates) = app.try_state::<Updates>() {
+        updates.auto.store(true, Ordering::SeqCst);
+        updates.request(updater::Request::SettingChanged);
+    }
+    if let Some(menus) = app.try_state::<menu::Menus>() {
+        menus.set_auto_updates_checked(true);
+    }
+    match result {
+        Ok(()) => st.log.line("remove data: done"),
+        Err(e) => {
+            st.log.line(&format!("remove data: failed: {e}"));
+            if !st.quitting.load(Ordering::SeqCst) {
+                let n = st.native.lock().unwrap().clone();
+                app.dialog()
+                    .message(n.reset.failed_body)
+                    .title(n.reset.failed_title)
+                    .kind(MessageDialogKind::Warning)
+                    .blocking_show();
+            }
+        }
+    }
+    if !st.quitting.load(Ordering::SeqCst) {
+        show_bundled_page(&app, None);
+    }
+    st.resetting.store(false, Ordering::SeqCst);
 }
 
 /// Opens one of the shell's own links (the download page) in the browser.
@@ -1348,6 +1493,23 @@ mod tests {
         let got = lock_and_open_log(&layout, RELAUNCH_LOCK_WAIT, &mut |d| waited += d).unwrap();
         assert!(got.is_none());
         assert_eq!(waited, RELAUNCH_LOCK_WAIT);
+    }
+
+    #[test]
+    fn the_shell_log_reopens_into_a_fresh_folder_after_a_reset() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let log = ShellLog::open(&layout.shell_log());
+        log.line("before");
+        log.close();
+        layout.clear_data().unwrap();
+        assert!(!layout.logs().exists());
+        log.reopen(&layout);
+        log.line("after");
+        let text = std::fs::read_to_string(layout.shell_log()).unwrap();
+        assert!(text.contains("after"), "{text}");
+        assert!(!text.contains("before"), "{text}");
     }
 
     #[test]

@@ -38,6 +38,9 @@ pub const RUNTIME_LOG_MAX: u64 = 10 * 1024 * 1024;
 /// How long the app waits for Quit to be answered: the runtime's stop grace,
 /// plus room for a download, an unpack or a prereq to notice the cancel flag.
 pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
+/// How long the app waits for ResetData to be answered: a clean stop, the
+/// deletion, and Windows unregistering its distro (300 s there).
+pub const RESET_WAIT: Duration = Duration::from_secs(360);
 
 pub enum Command {
     StartSetup {
@@ -55,6 +58,11 @@ pub enum Command {
     /// The menu's "Check for Updates Automatically" changed; saved here
     /// because the supervisor owns shell.json.
     SetUpdateChecks(bool),
+    /// The menu's "Remove SnapOtter Data" was confirmed: stop the runtime,
+    /// delete runtimes/data, write a fresh shell.json and show setup again.
+    ResetData {
+        done: Sender<Result<(), String>>,
+    },
     Quit {
         done: Sender<()>,
     },
@@ -71,6 +79,27 @@ pub fn request_quit(tx: &Sender<Command>, cancel: &AtomicBool, wait: Duration) -
         return false;
     }
     done_rx.recv_timeout(wait).is_ok()
+}
+
+/// Asks the supervisor to remove all SnapOtter data. Sets the cancel flag so
+/// a download, an unpack, a prereq or a readiness wait in progress ends
+/// before the reset runs. Restores the flag if the supervisor isn't running,
+/// so a failed request leaves the shell able to try again.
+pub fn request_reset(
+    tx: &Sender<Command>,
+    cancel: &AtomicBool,
+    wait: Duration,
+) -> Result<(), String> {
+    let was_cancelled = cancel.swap(true, Ordering::SeqCst);
+    let (done_tx, done_rx) = mpsc::channel();
+    if tx.send(Command::ResetData { done: done_tx }).is_err() {
+        cancel.store(was_cancelled, Ordering::SeqCst);
+        return Err("the supervisor isn't running".into());
+    }
+    match done_rx.recv_timeout(wait) {
+        Ok(result) => result,
+        Err(_) => Err("the reset timed out".into()),
+    }
 }
 
 /// The exact URL the window opens (no trailing slash: Plan 1 Part C).
@@ -555,7 +584,57 @@ impl Supervisor {
                     self.save_cfg();
                 }
             }
+            Command::ResetData { done } => {
+                let result = self.reset_data();
+                let _ = done.send(result);
+            }
             Command::Quit { .. } => {}
+        }
+    }
+
+    /// Stops the runtime, removes every runtime and all of SnapOtter's data,
+    /// writes a fresh shell.json (new instance id) and shows the setup card.
+    /// Every step is attempted even if an earlier one fails; the first
+    /// failure comes back to the caller while the shell stays usable.
+    fn reset_data(&mut self) -> Result<(), String> {
+        self.log("remove data: confirmed");
+        self.stop_runtime();
+        self.handle = None;
+        self.ports = None;
+        self.session = None;
+        self.last_session = None;
+        let mut errors = Vec::new();
+        if let Err(e) = self.backend.remove_data() {
+            errors.push(format!("removing runtimes and data: {e}"));
+        }
+        if let Err(e) = self.layout.clear_data() {
+            errors.push(format!("removing logs and downloads: {e}"));
+        }
+        let cfg = ShellConfig::fresh();
+        if let Err(e) = config::save(&self.layout.shell_config(), &cfg) {
+            errors.push(format!("writing shell.json: {e}"));
+        }
+        self.cfg = cfg;
+        self.disk_warned = false;
+        self.last_disk_check = Instant::now();
+        self.idle.restart(Instant::now());
+        self.idle_check_failing = false;
+        self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
+        // The cancel flag was ours to interrupt any setup in progress; clear
+        // it before the setup state goes out so the user can start again.
+        self.cancel.store(false, Ordering::SeqCst);
+        match self.manifest.clone() {
+            Some(m) => self.show_setup(m),
+            None => self.check_manifest(false),
+        }
+        for line in &errors {
+            self.log(&format!("remove data: {line}"));
+        }
+        if errors.is_empty() {
+            self.log("remove data: done");
+            Ok(())
+        } else {
+            Err(errors.join("; "))
         }
     }
 
@@ -606,35 +685,39 @@ impl Supervisor {
             Ok(m) => m,
             Err(e) => return self.fail_source(e),
         };
-        let needs = {
-            let arts = m.artifacts_for(self.backend.platform());
-            if arts.is_empty() {
-                return self.fail(
-                    FailedStage::Download,
-                    "manifest_invalid",
-                    "no artifacts for this platform",
-                );
-            }
-            ShellState::NeedsSetup {
-                download_bytes: preflight::download_bytes(&arts),
-                disk_bytes: preflight::needed_bytes(&arts, 0),
-                ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
-                is_upgrade: self.cfg.installed_runtime.is_some(),
-                notes: self
-                    .backend
-                    .setup_notes()
-                    .into_iter()
-                    .map(String::from)
-                    .collect(),
-                analytics_saved: self.cfg.analytics_first_boot,
-            }
-        };
-        self.manifest = Some(m);
+        self.manifest = Some(m.clone());
         if auto_install {
             self.install_and_boot();
         } else {
-            self.set(needs);
+            self.show_setup(m);
         }
+    }
+
+    /// The setup card for a fetched manifest. Uses the cached manifest after
+    /// a reset, so a reset needs no network to return to setup.
+    fn show_setup(&mut self, m: Manifest) {
+        let arts = m.artifacts_for(self.backend.platform());
+        if arts.is_empty() {
+            return self.fail(
+                FailedStage::Download,
+                "manifest_invalid",
+                "no artifacts for this platform",
+            );
+        }
+        let needs = ShellState::NeedsSetup {
+            download_bytes: preflight::download_bytes(&arts),
+            disk_bytes: preflight::needed_bytes(&arts, 0),
+            ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
+            is_upgrade: self.cfg.installed_runtime.is_some(),
+            notes: self
+                .backend
+                .setup_notes()
+                .into_iter()
+                .map(String::from)
+                .collect(),
+            analytics_saved: self.cfg.analytics_first_boot,
+        };
+        self.set(needs);
     }
 
     fn install_and_boot(&mut self) {
@@ -1972,6 +2055,155 @@ mod tests {
             .unwrap()
             .iter()
             .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_reset_without_a_supervisor_restores_the_cancel_flag() {
+        let (tx, rx) = channel::<Command>();
+        drop(rx);
+        let cancel = AtomicBool::new(false);
+        assert!(request_reset(&tx, &cancel, Duration::ZERO).is_err());
+        assert!(!cancel.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn reset_while_ready_stops_the_runtime_removes_data_and_shows_setup() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.tx.send(Command::SetUpdateChecks(false)).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let old = loop {
+            let saved = std::fs::read_to_string(&r.cfg_path)
+                .ok()
+                .and_then(|t| serde_json::from_str::<ShellConfig>(&t).ok());
+            if let Some(c) = saved.filter(|c| !c.check_updates) {
+                break c;
+            }
+            assert!(Instant::now() < deadline, "the old config was never saved");
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        let layout = Layout::new(r.dir.path().to_path_buf());
+        std::fs::create_dir_all(layout.root().join("runtimes").join(V)).unwrap();
+        std::fs::write(layout.root().join("runtimes").join(V).join("file"), b"x").unwrap();
+        std::fs::create_dir_all(layout.root().join("data")).unwrap();
+        std::fs::write(layout.root().join("data").join("library.db"), b"x").unwrap();
+        std::fs::create_dir_all(layout.downloads()).unwrap();
+        std::fs::write(layout.downloads().join("partial"), b"x").unwrap();
+        std::fs::create_dir_all(layout.logs()).unwrap();
+        std::fs::write(layout.runtime_log(), b"old runtime log").unwrap();
+        let result = request_reset(&r.tx, &r.cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(()));
+        assert_eq!(r.calls.lock().unwrap().stops, 1, "stopped the runtime once");
+        assert!(r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l == "remove_data"));
+        assert!(!layout.root().join("runtimes").exists());
+        assert!(!layout.root().join("data").exists());
+        assert!(!layout.downloads().exists());
+        assert!(!layout.logs().exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id, "a new instance id");
+        assert!(config::valid_instance_id(&saved.instance_id));
+        assert_eq!(saved.installed_runtime, None);
+        assert_eq!(saved.port, None);
+        assert_eq!(saved.analytics_first_boot, None);
+        assert!(saved.check_updates, "the fresh config defaults are back");
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(matches!(
+            setup,
+            ShellState::NeedsSetup {
+                analytics_saved: None,
+                ..
+            }
+        ));
+        // The shell is still usable after the reset.
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_during_setup_cancels_the_download_and_returns_to_setup() {
+        let r = rig(|_| {}, |_| {}, true);
+        r.download_hangs.store(true, Ordering::SeqCst);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "downloading", |s| {
+            matches!(s, ShellState::Downloading { .. })
+        });
+        let result = request_reset(&r.tx, &r.cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(()));
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(!log.iter().any(|l| l.starts_with("start ")), "{log:?}");
+        assert!(!r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l.starts_with("install ")));
+        assert!(!r.dir.path().join("downloads").exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.analytics_first_boot, None);
+        assert_eq!(saved.installed_runtime, None);
+        wait_for(&r, "setup again", |s| {
+            matches!(s, ShellState::NeedsSetup { .. })
+        });
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_while_paused_returns_to_setup_without_starting_the_runtime() {
+        let r = paused_rig();
+        let (stops, before) = {
+            let calls = r.calls.lock().unwrap();
+            (calls.stops, calls.log.len())
+        };
+        assert_eq!(stops, 1, "the idle stop already stopped it");
+        let result = request_reset(&r.tx, &r.cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(()));
+        let calls = r.calls.lock().unwrap();
+        assert_eq!(calls.stops, stops);
+        assert!(
+            !calls.log[before..].iter().any(|l| l.starts_with("start ")),
+            "{:?}",
+            &calls.log[before..]
+        );
+        drop(calls);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_reset_still_resets_the_shell_and_reports_the_error() {
+        let r = rig(
+            |b| b.remove_data_fails = true,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        let err = request_reset(&r.tx, &r.cancel, Duration::from_secs(10)).unwrap_err();
+        assert!(err.contains("remove_failed"), "{err}");
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.installed_runtime, None);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        // A failed cleanup reports once and leaves the shell able to run setup.
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
         quit(&r);
     }
 

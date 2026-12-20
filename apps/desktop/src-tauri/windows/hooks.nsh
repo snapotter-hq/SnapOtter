@@ -85,6 +85,7 @@ Var SnapOtterRegistered
     Delete "$LOCALAPPDATA\SnapOtter\shell.json"
     Delete "$LOCALAPPDATA\SnapOtter\shell.lock"
     Delete "$LOCALAPPDATA\SnapOtter\wsl-setup.json"
+    Delete "$LOCALAPPDATA\SnapOtter\webview-cleanup"
     Delete "$LOCALAPPDATA\SnapOtter\fleet-test-restart-requested"
   ${EndIf}
 !macroend

@@ -44,6 +44,8 @@ pub struct FakeBackend {
     pub prereq_hangs: bool,
     /// Handles say their own writer caps runtime.log, like Windows'.
     pub caps_its_own_log: bool,
+    /// `remove_data` fails, leaving the fake's runtimes and data behind.
+    pub remove_data_fails: bool,
 }
 
 impl FakeBackend {
@@ -61,6 +63,7 @@ impl FakeBackend {
             install_hangs: false,
             prereq_hangs: false,
             caps_its_own_log: false,
+            remove_data_fails: false,
         }
     }
 
@@ -182,6 +185,17 @@ impl Backend for FakeBackend {
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
         self.note(format!("remove {version}"));
         self.installed.lock().unwrap().retain(|v| v != version);
+        Ok(())
+    }
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.note("remove_data".into());
+        if self.remove_data_fails {
+            return Err(BackendError::new("remove_failed", "fake"));
+        }
+        for name in ["runtimes", "data"] {
+            let _ = crate::extract::remove_tree(&self.root.join(name));
+        }
+        self.installed.lock().unwrap().clear();
         Ok(())
     }
     fn cleanup_stale(&self) -> Result<(), BackendError> {

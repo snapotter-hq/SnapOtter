@@ -7813,6 +7813,16 @@ export const ko: TranslationKeys = {
       zoom: "확대/축소",
       checkUpdates: "업데이트 확인…",
       autoUpdates: "자동으로 업데이트 확인",
+      removeData: "SnapOtter 데이터 삭제…",
+    },
+    reset: {
+      title: "SnapOtter 데이터를 삭제할까요?",
+      body: "SnapOtter를 중지하고 이 컴퓨터의 런타임, SnapOtter 파일, 데이터베이스, 설정 및 창 데이터를 삭제합니다. 컴퓨터의 다른 위치에 있는 파일은 건드리지 않습니다. 이 작업은 되돌릴 수 없습니다.",
+      confirm: "데이터 삭제",
+      cancel: "취소",
+      failedTitle: "SnapOtter 데이터를 모두 삭제하지 못했습니다",
+      failedBody:
+        "일부 SnapOtter 데이터를 삭제하지 못했습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 데이터 폴더를 직접 삭제하세요.",
     },
     update: {
       downloading: "업데이트 다운로드 중…",

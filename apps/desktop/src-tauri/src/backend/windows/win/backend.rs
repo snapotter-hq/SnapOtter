@@ -482,6 +482,19 @@ impl WindowsBackend {
             .map_err(distro_err("remove_failed"))
     }
 
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.stop_sparse.store(true, Ordering::SeqCst);
+        let _guard = lock(&self.distro_lock);
+        let result = distro::remove_data(self.cli.as_ref(), &self.root);
+        *self.state.lock().unwrap_or_else(|e| e.into_inner()) = WslSetupState::default();
+        *self
+            .status_mem_kib
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = None;
+        *self.listening.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        result.map_err(|e| BackendError::new("remove_data_failed", e.to_string()))
+    }
+
     /// A runtime a crashed shell left behind (spec 4.2 Lifetime): stop it,
     /// then stop the distro. Nothing to do when WSL or the distro is missing.
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -655,6 +668,10 @@ impl Backend for Shared {
 
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
         self.0.remove_runtime(version)
+    }
+
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.0.remove_data()
     }
 
     fn cleanup_stale(&self) -> Result<(), BackendError> {

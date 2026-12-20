@@ -7990,6 +7990,16 @@ export const nl: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Zoek naar updates…",
       autoUpdates: "Automatisch zoeken naar updates",
+      removeData: "SnapOtter-gegevens verwijderen…",
+    },
+    reset: {
+      title: "SnapOtter-gegevens verwijderen?",
+      body: "Dit stopt SnapOtter en verwijdert de runtime, je SnapOtter-bestanden, databases, instellingen en venstergegevens op deze computer. Bestanden elders op je computer blijven onaangeroerd. Dit kan niet ongedaan worden gemaakt.",
+      confirm: "Gegevens verwijderen",
+      cancel: "Annuleren",
+      failedTitle: "Niet alle SnapOtter-gegevens konden worden verwijderd",
+      failedBody:
+        "Sommige SnapOtter-gegevens konden niet worden verwijderd. Probeer het opnieuw, of sluit SnapOtter af en verwijder de gegevensmap zelf.",
     },
     update: {
       downloading: "Update downloaden…",

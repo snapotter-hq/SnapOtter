@@ -8020,6 +8020,16 @@ export const pl: TranslationKeys = {
       zoom: "Zmień rozmiar",
       checkUpdates: "Sprawdź aktualizacje…",
       autoUpdates: "Automatycznie sprawdzaj aktualizacje",
+      removeData: "Usuń dane SnapOtter…",
+    },
+    reset: {
+      title: "Usunąć dane SnapOtter?",
+      body: "Spowoduje to zatrzymanie SnapOtter i usunięcie środowiska uruchomieniowego, Twoich plików SnapOtter, baz danych, ustawień i danych okna na tym komputerze. Pliki w innych miejscach na komputerze pozostaną nietknięte. Tej operacji nie można cofnąć.",
+      confirm: "Usuń dane",
+      cancel: "Anuluj",
+      failedTitle: "Nie udało się usunąć wszystkich danych SnapOtter",
+      failedBody:
+        "Niektórych danych SnapOtter nie udało się usunąć. Spróbuj ponownie lub zakończ SnapOtter i usuń jego folder danych ręcznie.",
     },
     update: {
       downloading: "Pobieranie aktualizacji…",

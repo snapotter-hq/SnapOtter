@@ -43,6 +43,33 @@ impl Layout {
         self.root.join("downloads")
     }
 
+    /// Retry mark for WebView data that a reset couldn't remove while the
+    /// window was open. The next launch clears it before creating a window.
+    pub fn webview_cleanup_marker(&self) -> PathBuf {
+        self.root.join("webview-cleanup")
+    }
+
+    /// Removes the shell-owned data under the root: logs and artifact
+    /// downloads. The backend deletes runtimes and user data; `shell.lock`
+    /// stays because this process holds it, and `shell.json` is replaced
+    /// with a fresh one by the caller.
+    pub fn clear_data(&self) -> io::Result<()> {
+        let mut first = None;
+        for path in [self.logs(), self.downloads()] {
+            if let Err(e) = crate::extract::remove_tree(&path) {
+                first.get_or_insert(e);
+            }
+        }
+        match first {
+            Some(e) => Err(e),
+            None => Ok(()),
+        }
+    }
+
+    pub fn mark_webview_cleanup(&self) -> io::Result<()> {
+        fs::write(self.webview_cleanup_marker(), b"")
+    }
+
     /// Creates the root and logs/ readable by this user only on unix: the
     /// root holds the runtime's data and the logs name the user's files.
     pub fn ensure(&self) -> io::Result<()> {
@@ -82,6 +109,84 @@ pub fn default_root(data_dir: &Path, local_data_dir: &Path) -> PathBuf {
         local_data_dir.join("SnapOtter")
     } else {
         data_dir.join("SnapOtter")
+    }
+}
+
+/// The Tauri bundle identifier, used for the WebView's own data folders.
+pub const APP_IDENTIFIER: &str = "com.snapotter.desktop";
+
+/// The WebKit data, cache and preferences paths this app owns on macOS.
+/// Nothing outside the bundle identifier is touched.
+pub fn macos_webview_paths(home: &Path) -> Vec<PathBuf> {
+    if home.as_os_str().is_empty() {
+        return Vec::new();
+    }
+    vec![
+        home.join("Library/WebKit").join(APP_IDENTIFIER),
+        home.join("Library/Caches").join(APP_IDENTIFIER),
+        home.join("Library/Preferences")
+            .join(format!("{APP_IDENTIFIER}.plist")),
+    ]
+}
+
+/// WebKitGTK keeps its data, cache and cookies in Tauri's app-local data
+/// directory on Linux.
+pub fn linux_webview_paths(data_dir: &Path) -> Vec<PathBuf> {
+    if data_dir.as_os_str().is_empty() {
+        return Vec::new();
+    }
+    vec![data_dir.join(APP_IDENTIFIER)]
+}
+
+/// Tauri gives WebView2 `app_local_data_dir()` as its user data folder on
+/// Windows (`%LOCALAPPDATA%\com.snapotter.desktop`).
+pub fn windows_webview_paths(local_data_dir: &Path) -> Vec<PathBuf> {
+    if local_data_dir.as_os_str().is_empty() {
+        return Vec::new();
+    }
+    vec![local_data_dir.join(APP_IDENTIFIER)]
+}
+
+/// The WebView storage this OS's build owns. `data_dir` and `local_data_dir`
+/// are Tauri's path resolver's answers.
+pub fn webview_storage_paths(home: &Path, data_dir: &Path, local_data_dir: &Path) -> Vec<PathBuf> {
+    if cfg!(target_os = "macos") {
+        macos_webview_paths(home)
+    } else if cfg!(target_os = "linux") {
+        linux_webview_paths(data_dir)
+    } else if cfg!(target_os = "windows") {
+        windows_webview_paths(local_data_dir)
+    } else {
+        Vec::new()
+    }
+}
+
+/// Deletes files and directories, continuing past failures so one stubborn
+/// path doesn't leave the rest behind. Returns each path that failed.
+pub fn remove_paths(paths: &[PathBuf]) -> Vec<(PathBuf, io::Error)> {
+    let mut failed = Vec::new();
+    for path in paths {
+        if let Err(e) = crate::extract::remove_tree(path) {
+            failed.push((path.clone(), e));
+        }
+    }
+    failed
+}
+
+/// Runs a cleanup a reset scheduled for the next launch, before the window
+/// exists. The marker stays when a path still can't be removed, so the next
+/// launch tries again. True when a pending cleanup ran.
+pub fn finish_webview_cleanup(layout: &Layout, paths: &[PathBuf]) -> io::Result<bool> {
+    if fs::symlink_metadata(layout.webview_cleanup_marker()).is_err() {
+        return Ok(false);
+    }
+    if let Some((_, e)) = remove_paths(paths).into_iter().next() {
+        return Err(e);
+    }
+    match fs::remove_file(layout.webview_cleanup_marker()) {
+        Ok(()) => Ok(true),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(true),
+        Err(e) => Err(e),
     }
 }
 
@@ -405,5 +510,101 @@ mod tests {
         assert!(!LogCap::new(10)
             .check(&dir.path().join("runtime.log"))
             .unwrap());
+    }
+
+    #[test]
+    fn webview_paths_name_only_snapotters_own_storage() {
+        let home = Path::new("/home/sam");
+        assert_eq!(
+            macos_webview_paths(home),
+            vec![
+                PathBuf::from("/home/sam/Library/WebKit/com.snapotter.desktop"),
+                PathBuf::from("/home/sam/Library/Caches/com.snapotter.desktop"),
+                PathBuf::from("/home/sam/Library/Preferences/com.snapotter.desktop.plist"),
+            ]
+        );
+        assert_eq!(
+            linux_webview_paths(Path::new("/home/sam/.local/share")),
+            vec![PathBuf::from(
+                "/home/sam/.local/share/com.snapotter.desktop"
+            )]
+        );
+        assert_eq!(
+            windows_webview_paths(Path::new("/Users/sam/AppData/Local")),
+            vec![PathBuf::from(
+                "/Users/sam/AppData/Local/com.snapotter.desktop"
+            )]
+        );
+        // An unknown home must not turn into a relative delete.
+        assert!(macos_webview_paths(Path::new("")).is_empty());
+        assert!(linux_webview_paths(Path::new("")).is_empty());
+        assert!(windows_webview_paths(Path::new("")).is_empty());
+    }
+
+    #[test]
+    fn removing_paths_leaves_siblings_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let webkit = dir.path().join("WebKit/com.snapotter.desktop");
+        fs::create_dir_all(&webkit).unwrap();
+        fs::write(webkit.join("Cookies.db"), b"x").unwrap();
+        let plist = dir.path().join("com.snapotter.desktop.plist");
+        fs::write(&plist, b"x").unwrap();
+        let keep = dir.path().join("other-app");
+        fs::create_dir_all(&keep).unwrap();
+        fs::write(keep.join("data"), b"keep").unwrap();
+        let failed = remove_paths(&[webkit.clone(), plist.clone(), dir.path().join("missing")]);
+        assert!(failed.is_empty(), "{failed:?}");
+        assert!(!webkit.exists());
+        assert!(!plist.exists());
+        assert_eq!(fs::read(keep.join("data")).unwrap(), b"keep");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn removing_a_symlinked_storage_path_does_not_touch_its_target() {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("precious");
+        fs::create_dir_all(&target).unwrap();
+        fs::write(target.join("file"), b"keep").unwrap();
+        let link = dir.path().join("com.snapotter.desktop");
+        symlink(&target, &link).unwrap();
+        assert!(remove_paths(std::slice::from_ref(&link)).is_empty());
+        assert!(!link.exists());
+        assert_eq!(fs::read(target.join("file")).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn clear_data_removes_logs_and_downloads_but_keeps_the_lock_and_config() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = Layout::new(dir.path().join("root"));
+        l.ensure().unwrap();
+        fs::write(l.downloads().join("runtime.tar.zst"), b"x").unwrap();
+        fs::write(l.shell_log(), b"old shell log").unwrap();
+        fs::write(l.runtime_log(), b"old runtime log").unwrap();
+        fs::write(l.shell_lock(), b"").unwrap();
+        fs::write(l.shell_config(), b"{}").unwrap();
+        l.clear_data().unwrap();
+        assert!(!l.logs().exists());
+        assert!(!l.downloads().exists());
+        assert!(l.shell_lock().exists());
+        assert!(l.shell_config().exists());
+    }
+
+    #[test]
+    fn a_pending_webview_cleanup_runs_once_and_clears_its_marker() {
+        let dir = tempfile::tempdir().unwrap();
+        let l = Layout::new(dir.path().join("root"));
+        l.ensure().unwrap();
+        let webkit = dir.path().join("WebKit/com.snapotter.desktop");
+        fs::create_dir_all(&webkit).unwrap();
+        fs::write(webkit.join("Cookies.db"), b"x").unwrap();
+        l.mark_webview_cleanup().unwrap();
+        l.clear_data().unwrap();
+        assert!(l.webview_cleanup_marker().exists());
+        assert!(finish_webview_cleanup(&l, std::slice::from_ref(&webkit)).unwrap());
+        assert!(!webkit.exists());
+        assert!(!l.webview_cleanup_marker().exists());
+        assert!(!finish_webview_cleanup(&l, &[webkit]).unwrap());
     }
 }

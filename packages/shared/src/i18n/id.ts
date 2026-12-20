@@ -7938,6 +7938,16 @@ export const id: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Periksa pembaruan…",
       autoUpdates: "Periksa pembaruan secara otomatis",
+      removeData: "Hapus Data SnapOtter…",
+    },
+    reset: {
+      title: "Hapus Data SnapOtter?",
+      body: "Ini akan menghentikan SnapOtter dan menghapus runtime, file SnapOtter Anda, basis data, pengaturan, dan data jendela di komputer ini. File di tempat lain di komputer Anda tidak disentuh. Tindakan ini tidak dapat dibatalkan.",
+      confirm: "Hapus Data",
+      cancel: "Batal",
+      failedTitle: "Tidak dapat menghapus semua data SnapOtter",
+      failedBody:
+        "Sebagian data SnapOtter tidak dapat dihapus. Coba lagi, atau keluar dari SnapOtter dan hapus folder datanya sendiri.",
     },
     update: {
       downloading: "Mengunduh pembaruan…",

@@ -7939,6 +7939,16 @@ export const sv: TranslationKeys = {
       zoom: "Zooma",
       checkUpdates: "Sök efter uppdateringar…",
       autoUpdates: "Sök efter uppdateringar automatiskt",
+      removeData: "Ta bort SnapOtter-data…",
+    },
+    reset: {
+      title: "Ta bort SnapOtter-data?",
+      body: "Det här stoppar SnapOtter och tar bort körmiljön, dina SnapOtter-filer, databaser, inställningar och fönsterdata på den här datorn. Filer på andra platser på datorn påverkas inte. Det går inte att ångra.",
+      confirm: "Ta bort data",
+      cancel: "Avbryt",
+      failedTitle: "Det gick inte att ta bort all SnapOtter-data",
+      failedBody:
+        "Viss SnapOtter-data kunde inte tas bort. Försök igen, eller avsluta SnapOtter och ta bort dess datamapp själv.",
     },
     update: {
       downloading: "Hämtar uppdatering…",

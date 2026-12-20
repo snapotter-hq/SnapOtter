@@ -7709,6 +7709,16 @@ export const th: TranslationKeys = {
       zoom: "ซูม",
       checkUpdates: "ตรวจหาอัปเดต…",
       autoUpdates: "ตรวจหาอัปเดตโดยอัตโนมัติ",
+      removeData: "ลบข้อมูล SnapOtter…",
+    },
+    reset: {
+      title: "ลบข้อมูล SnapOtter?",
+      body: "การดำเนินการนี้จะหยุด SnapOtter และลบรันไทม์ ไฟล์ SnapOtter ฐานข้อมูล การตั้งค่า และข้อมูลหน้าต่างบนคอมพิวเตอร์เครื่องนี้ ไฟล์ในตำแหน่งอื่นบนคอมพิวเตอร์จะไม่ถูกแตะต้อง ไม่สามารถเลิกทำได้",
+      confirm: "ลบข้อมูล",
+      cancel: "ยกเลิก",
+      failedTitle: "ไม่สามารถลบข้อมูล SnapOtter ทั้งหมดได้",
+      failedBody:
+        "ไม่สามารถลบข้อมูล SnapOtter บางส่วนได้ ลองอีกครั้ง หรือออกจาก SnapOtter แล้วลบโฟลเดอร์ข้อมูลด้วยตนเอง",
     },
     update: {
       downloading: "กำลังดาวน์โหลดอัปเดต…",
