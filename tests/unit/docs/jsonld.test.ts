@@ -43,6 +43,7 @@ describe("buildJsonLd", () => {
     expect(site?.publisher).toMatchObject({
       "@id": "https://snapotter.com/#organization",
       name: "SnapOtter",
+      legalName: "Chocolate Wafers General Trading Pte. Ltd.",
       sameAs: expect.arrayContaining([
         "https://github.com/snapotter-hq/SnapOtter",
         "https://docs.snapotter.com/",
@@ -80,6 +81,7 @@ describe("buildJsonLd", () => {
       "@type": "Organization",
       "@id": "https://snapotter.com/#organization",
       name: "SnapOtter",
+      legalName: "Chocolate Wafers General Trading Pte. Ltd.",
       url: "https://snapotter.com",
     });
   });

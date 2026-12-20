@@ -4,6 +4,7 @@
 export const SITE_IDENTITY = {
   organizationId: "https://snapotter.com/#organization",
   name: "SnapOtter",
+  legalName: "Chocolate Wafers General Trading Pte. Ltd.",
   url: "https://snapotter.com",
   logo: "https://snapotter.com/logo.png",
   sameAs: [
