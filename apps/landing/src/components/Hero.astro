@@ -2,7 +2,7 @@
 // biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 import { t } from "@/i18n";
-import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL } from "@/lib/download";
+import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL, SERVER_GUIDE_URL } from "@/lib/download";
 import { downloadsPerSecond } from "@/lib/downloads-rate";
 import { localizeHref } from "@/lib/i18n-page";
 import { getImagePulls } from "@/lib/stats";
@@ -37,6 +37,20 @@ const downloadLabels = {
   windows: t(locale, "home.hero.downloadFor.windows"),
   linux: t(locale, "home.hero.downloadFor.linux"),
 };
+
+// The chevron next to the main button lists every platform, for anyone who is not on
+// the system we detected.
+const otherSystems = [
+  { id: "macos", logo: "/logos/apple.svg" },
+  { id: "windows", logo: "/logos/windows.svg" },
+  { id: "linux", logo: "/logos/linux.svg" },
+  { id: "server", logo: "/logos/docker.svg" },
+].map((p) => ({
+  ...p,
+  name: t(locale, `home.platforms.${p.id}.name`),
+  note: t(locale, `home.platforms.${p.id}.note`),
+  isServer: p.id === "server",
+}));
 ---
 
 <section id="hero" class="relative overflow-hidden px-6 pt-32 pb-20 md:pt-36 md:pb-24">
@@ -75,19 +89,71 @@ const downloadLabels = {
     <!-- Two plain choices: get the app, or try it first. The download label names the
          visitor's OS; the static markup is the generic fallback, so it still works
          with JavaScript off. -->
-    <div class="animate-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style="animation-delay: 0.18s;">
-      <a
-        href={DOWNLOAD_URL}
-        {...DOWNLOAD_LINK_ATTRS}
-        id="hero-download"
-        data-cta="download"
-        data-cta-location="hero"
-        data-labels={JSON.stringify(downloadLabels)}
-        class="btn-primary inline-flex items-center gap-2.5 rounded-full px-8 py-4 text-lg font-semibold"
-      >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-        <span data-hero-download-label>{t(locale, "home.hero.download")}</span>
-      </a>
+    <div class="animate-fade-up relative z-40 mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style="animation-delay: 0.18s;">
+      <!-- Split button: the main half downloads for the detected system, the chevron
+           half opens the other platforms. -->
+      <div class="relative" data-download-split>
+        <div class="btn-primary inline-flex items-stretch rounded-full">
+          <a
+            href={DOWNLOAD_URL}
+            {...DOWNLOAD_LINK_ATTRS}
+            id="hero-download"
+            data-cta="download"
+            data-cta-location="hero"
+            data-labels={JSON.stringify(downloadLabels)}
+            class="inline-flex items-center gap-2.5 rounded-s-full py-4 ps-8 pe-6 text-lg font-semibold transition-colors hover:bg-black/5"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span data-hero-download-label>{t(locale, "home.hero.download")}</span>
+          </a>
+          <button
+            type="button"
+            aria-expanded="false"
+            aria-controls="hero-download-menu"
+            aria-label={t(locale, "home.hero.moreDownloads")}
+            data-download-toggle
+            class="flex items-center rounded-e-full border-s border-black/20 px-4 transition-colors hover:bg-black/5"
+          >
+            <svg class="h-5 w-5 transition-transform [[aria-expanded=true]>&]:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <ul
+          id="hero-download-menu"
+          hidden
+          class="absolute start-1/2 top-full z-40 mt-3 w-72 -translate-x-1/2 overflow-hidden rounded-2xl border border-border bg-surface py-2 text-start shadow-xl rtl:translate-x-1/2"
+        >
+          {otherSystems.map((p) => (
+            <li>
+              <a
+                href={p.isServer ? SERVER_GUIDE_URL : DOWNLOAD_URL}
+                data-cta={p.isServer ? "install" : "download"}
+                data-cta-location="hero-menu"
+                data-cta-detail={p.id}
+                {...(p.isServer ? { target: "_blank", rel: "noopener noreferrer" } : DOWNLOAD_LINK_ATTRS)}
+                class="flex items-center gap-3 px-4 py-2.5 no-underline transition-colors hover:bg-primary-subtle"
+              >
+                <img src={p.logo} alt="" class="h-6 w-6 shrink-0" width="24" height="24" />
+                <span class="flex flex-col">
+                  <span class="text-sm font-semibold text-foreground">{p.name}</span>
+                  <span class="text-xs text-muted">{p.note}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+          <li class="mt-1 border-t border-border pt-1">
+            <a
+              href={localizeHref(locale, "/download")}
+              data-cta="download"
+              data-cta-location="hero-menu"
+              data-cta-detail="all"
+              class="block px-4 py-2.5 text-sm font-medium text-primary-ink no-underline transition-colors hover:bg-primary-subtle"
+            >
+              {t(locale, "home.hero.allDownloads")}
+            </a>
+          </li>
+        </ul>
+      </div>
       <a
         href="https://demo.snapotter.com"
         target="_blank"
@@ -99,19 +165,6 @@ const downloadLabels = {
         {t(locale, "home.hero.tryBrowser")}
       </a>
     </div>
-
-    <!-- A quiet way out for anyone on a different system than the one detected. -->
-    <p class="animate-fade-up mt-4" style="animation-delay: 0.2s;">
-      <a
-        href={localizeHref(locale, "/download")}
-        data-cta="download"
-        data-cta-location="hero-other"
-        class="text-sm font-medium text-white underline decoration-white underline-offset-4 transition-opacity hover:opacity-80"
-        style="text-shadow: 0 1px 12px rgba(90, 20, 0, 0.3);"
-      >
-        {t(locale, "home.hero.otherPlatforms")}
-      </a>
-    </p>
 
     <!-- Total downloads, counted up once on load. The static markup already holds the
          final number, so it is correct without JavaScript. -->
@@ -134,6 +187,27 @@ const downloadLabels = {
 
   <HeroAppWindow locale={locale} />
 </section>
+
+<script>
+  const split = document.querySelector<HTMLElement>("[data-download-split]");
+  const toggle = split?.querySelector<HTMLButtonElement>("[data-download-toggle]");
+  const menu = document.getElementById("hero-download-menu");
+  if (split && toggle && menu) {
+    const setOpen = (open: boolean) => {
+      menu.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    };
+    toggle.addEventListener("click", () => setOpen(menu.hidden));
+    document.addEventListener("click", (e) => {
+      if (!split.contains(e.target as Node)) setOpen(false);
+    });
+    split.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || menu.hidden) return;
+      setOpen(false);
+      toggle.focus();
+    });
+  }
+</script>
 
 <script>
   import { type DesktopOs, detectOs, type UaData } from "../lib/download";

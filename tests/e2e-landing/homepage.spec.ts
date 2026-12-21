@@ -48,10 +48,24 @@ test.describe("Landing Homepage", () => {
     );
   });
 
-  test("hero offers a quiet link to the download page for other systems", async ({ page }) => {
-    await expect(
-      page.locator("#hero").getByRole("link", { name: "Download for another system" }),
-    ).toHaveAttribute("href", "/download/");
+  test("hero download has a dropdown with the other systems", async ({ page }) => {
+    const toggle = page.getByRole("button", { name: "More download options" });
+    const menu = page.locator("#hero-download-menu");
+    await expect(menu).toBeHidden();
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    for (const name of ["Mac", "Windows", "Linux", "Server"]) {
+      await expect(menu.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+    }
+    await expect(menu.getByRole("link", { name: "All downloads and guides" })).toHaveAttribute(
+      "href",
+      "/download/",
+    );
+
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(toggle).toBeFocused();
   });
 
   test("hero renders the subtitle", async ({ page }) => {
