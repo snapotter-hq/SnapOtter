@@ -1,12 +1,16 @@
 import { useEffect } from "react";
+import { readingOrder } from "@/lib/pdf-editor/align";
 import { ownsNavigationKeys, shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
+import { objectCaps } from "@/lib/pdf-editor/object-transform";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { OBJECT_ACTIVATORS } from "./objects/registry";
 import {
   copySelection,
   cutSelection,
   deleteSelection,
   duplicateSelection,
   nudgeSelection,
+  pageDisplayRotation,
   pasteClipboard,
   selectAllOnPage,
 } from "./selection-actions";
@@ -28,6 +32,46 @@ function hasTextSelection(): boolean {
   return selection !== null && !selection.isCollapsed && selection.toString().length > 0;
 }
 
+function inPageViewport(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(".pdf-editor-viewport") !== null;
+}
+
+/**
+ * Tab and Shift+Tab walk the current page's objects in reading order. Past
+ * either end the selection clears and the key goes back to the browser, so
+ * focus can leave the page instead of being trapped.
+ */
+function cycleObjects(backward: boolean): boolean {
+  const state = usePdfEditorStore.getState();
+  if (state.tool !== "select") return false;
+  const page = state.doc.pages[state.currentPage];
+  if (!page) return false;
+  const order = readingOrder(
+    state.doc.objects.filter((o) => o.pageId === page.id && objectCaps(o).selectable),
+    pageDisplayRotation(page.id, state),
+  );
+  if (order.length === 0) return false;
+  const at =
+    state.selection.length === 1 ? order.findIndex((o) => o.id === state.selection[0]) : -1;
+  const next = at === -1 ? (backward ? order.length - 1 : 0) : at + (backward ? -1 : 1);
+  if (next < 0 || next >= order.length) {
+    state.select([]);
+    return false;
+  }
+  state.select([order[next].id]);
+  return true;
+}
+
+function activateSelection(): boolean {
+  const state = usePdfEditorStore.getState();
+  if (state.selection.length !== 1) return false;
+  const object = state.doc.objects.find((o) => o.id === state.selection[0]);
+  const activate = object && OBJECT_ACTIVATORS[object.type];
+  if (!object || !activate) return false;
+  activate(object);
+  return true;
+}
+
 /**
  * Runs one selection shortcut for a keydown. Returns whether it acted (the
  * caller then prevents the browser default).
@@ -47,6 +91,10 @@ export function runSelectionShortcut(event: KeyboardEvent): boolean {
     if (!hasSelection) return false;
     state.select([]);
     return true;
+  }
+  if (!mod && inPageViewport(event.target)) {
+    if (event.key === "Tab") return cycleObjects(event.shiftKey);
+    if (event.key === "Enter") return activateSelection();
   }
   if (!mod) {
     if (ownsNavigationKeys(event.target)) return false;

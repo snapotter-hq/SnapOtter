@@ -10,6 +10,7 @@ import { ObjectContextMenu } from "./object-context-menu";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
 import { SaveWarnings } from "./save-warnings";
+import { SelectionAnnouncer } from "./selection-announcer";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useSelectionShortcuts } from "./use-selection-shortcuts";
@@ -82,6 +83,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
         <ObjectContextMenu />
+        <SelectionAnnouncer />
       </div>
     );
   }
@@ -109,6 +111,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       </div>
       <StatusBar viewport={viewportRef} />
       <ObjectContextMenu />
+      <SelectionAnnouncer />
     </div>
   );
 }

@@ -3,14 +3,16 @@ import "@testing-library/jest-dom/vitest";
 import type { EditObject, PageRef } from "@snapotter/shared";
 import { emptyEditDocument } from "@snapotter/shared";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ObjectContextMenu } from "../../../apps/web/src/components/pdf-editor/object-context-menu.js";
 import { ObjectLayer } from "../../../apps/web/src/components/pdf-editor/object-layer.js";
+import { OBJECT_ACTIVATORS } from "../../../apps/web/src/components/pdf-editor/objects/registry.js";
 import {
   type PageGeometry,
   PageGeometryProvider,
 } from "../../../apps/web/src/components/pdf-editor/page-geometry-context.js";
 import { MultiProperties } from "../../../apps/web/src/components/pdf-editor/properties/multi-properties.js";
+import { SelectionAnnouncer } from "../../../apps/web/src/components/pdf-editor/selection-announcer.js";
 import { useSelectionOverlay } from "../../../apps/web/src/components/pdf-editor/selection-overlay-store.js";
 import { runSelectionShortcut } from "../../../apps/web/src/components/pdf-editor/use-selection-shortcuts.js";
 import { clearClipboard } from "../../../apps/web/src/lib/pdf-editor/object-clipboard.js";
@@ -261,6 +263,69 @@ describe("selection shortcuts", () => {
     expect(runSelectionShortcut(key("ArrowLeft"))).toBe(false);
     expect(runSelectionShortcut(key("Delete"))).toBe(false);
     expect(runSelectionShortcut(key("v", { ctrlKey: true }))).toBe(false);
+  });
+});
+
+describe("keyboard focus through objects", () => {
+  function inViewport(k: string, init: KeyboardEventInit = {}) {
+    const viewport = document.createElement("section");
+    viewport.className = "pdf-editor-viewport";
+    const event = key(k, init);
+    Object.defineProperty(event, "target", { value: viewport });
+    return event;
+  }
+
+  it("walks the current page's objects in reading order with Tab and Shift+Tab", () => {
+    // c is highest on the page, then a, then b to its right on the same line.
+    const a = { ...whiteout("a", "p1", 100), rect: { x0: 100, y0: 300, x1: 150, y1: 350 } };
+    const b = { ...whiteout("b", "p1", 300), rect: { x0: 300, y0: 302, x1: 350, y1: 352 } };
+    const c = { ...whiteout("c", "p1", 200), rect: { x0: 200, y0: 50, x1: 250, y1: 100 } };
+    open([a, b, c, whiteout("other", "p2")] as EditObject[]);
+    const order: string[] = [];
+    while (runSelectionShortcut(inViewport("Tab"))) order.push(store.getState().selection[0]);
+    expect(order).toEqual(["c", "a", "b"]);
+    // Past the last object, focus leaves the page and the selection clears.
+    expect(store.getState().selection).toEqual([]);
+    expect(runSelectionShortcut(inViewport("Tab", { shiftKey: true }))).toBe(true);
+    expect(store.getState().selection).toEqual(["b"]);
+    expect(runSelectionShortcut(inViewport("Tab", { shiftKey: true }))).toBe(true);
+    expect(store.getState().selection).toEqual(["a"]);
+  });
+
+  it("leaves Tab alone outside the page viewport or with another tool", () => {
+    open([whiteout("a")]);
+    expect(runSelectionShortcut(key("Tab"))).toBe(false);
+    store.getState().setTool("ink");
+    expect(runSelectionShortcut(inViewport("Tab"))).toBe(false);
+  });
+
+  it("hands Enter to the activator registered for the selected type", () => {
+    const activate = vi.fn();
+    OBJECT_ACTIVATORS.textBox = activate;
+    try {
+      open([textBox("t"), whiteout("w")]);
+      store.getState().select(["w"]);
+      expect(runSelectionShortcut(inViewport("Enter"))).toBe(false);
+      store.getState().select(["t"]);
+      expect(runSelectionShortcut(inViewport("Enter"))).toBe(true);
+      expect(activate).toHaveBeenCalledWith(expect.objectContaining({ id: "t" }));
+    } finally {
+      delete OBJECT_ACTIVATORS.textBox;
+    }
+  });
+
+  it("announces what got selected, politely", () => {
+    open([textBox("t"), whiteout("w")]);
+    render(<SelectionAnnouncer />);
+    const status = screen.getByTestId("pe-selection-status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("");
+    act(() => store.getState().select(["t"]));
+    expect(status).toHaveTextContent("Text box selected");
+    act(() => store.getState().select(["t", "w"]));
+    expect(status).toHaveTextContent("2 objects selected");
+    act(() => store.getState().select([]));
+    expect(status).toHaveTextContent("Selection cleared");
   });
 });
 

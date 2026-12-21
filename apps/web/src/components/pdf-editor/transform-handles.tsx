@@ -154,6 +154,13 @@ export function TransformHandles({
             );
           })}
         <polygon
+          className="pe-focus-ring stroke-primary/40"
+          points={corners.map((p) => `${p.x},${p.y}`).join(" ")}
+          fill="none"
+          strokeWidth={6}
+          strokeLinejoin="round"
+        />
+        <polygon
           data-testid="pe-selection-frame"
           points={corners.map((p) => `${p.x},${p.y}`).join(" ")}
           fill="none"

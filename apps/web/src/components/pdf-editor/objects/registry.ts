@@ -40,3 +40,9 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
   return OBJECT_RENDERERS[type] ?? GenericObject;
 }
+
+/**
+ * What Enter does to a single selected object of a type (a text box starts
+ * editing). Registered by the task that builds the type, next to its renderer.
+ */
+export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObject) => void>> = {};

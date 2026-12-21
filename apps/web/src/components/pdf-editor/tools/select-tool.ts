@@ -387,6 +387,8 @@ export function selectPagePointerDown(
   }
   if (event.button !== 0) return;
   useSelectionOverlay.getState().closeMenu();
+  // Keyboard editing (arrows, Delete, Tab through objects) follows the pointer onto the page.
+  event.currentTarget.closest<HTMLElement>(".pdf-editor-viewport")?.focus({ preventScroll: true });
 
   const handleEl = target.closest<HTMLElement>("[data-pe-handle]");
   if (handleEl) {

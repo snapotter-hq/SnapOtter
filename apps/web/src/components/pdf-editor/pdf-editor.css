@@ -140,3 +140,13 @@
     height: 44px;
   }
 }
+
+/* The keyboard focus ring of the selected object: shown only while the page
+ * viewport has keyboard focus (Tab through objects, arrows), not after clicks. */
+.pdf-editor-viewport .pe-focus-ring {
+  display: none;
+}
+
+.pdf-editor-viewport:focus-visible .pe-focus-ring {
+  display: inline;
+}
