@@ -177,7 +177,9 @@ def _require(args, key):
 
 def _check_assets(ops, sources, images, attachment_paths):
     """ASSET_MISSING before any work when an op names an asset id that was not
-    handed over. Paths are checked by the modules when they open them."""
+    handed over. Paths are checked by the modules when they open them. The
+    signing certificate (export.digitalSignature.certAssetId) is not an apply
+    asset: the API signs in a separate step and never passes it here."""
 
     def need(asset_id, table, what):
         if asset_id not in table:

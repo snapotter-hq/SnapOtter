@@ -867,3 +867,19 @@ def test_page_mode_is_kept_without_attachments(tmp_path):
     apply({"input": base, "output": out, "ops": ops_doc([base_ref("p0", 0)]), "date": "2026-12-22"})
     with fitz.open(out) as result:
         assert result.xref_get_key(result.pdf_catalog(), "PageMode") == ("name", "/UseOutlines")
+
+
+def test_digital_signature_cert_is_not_an_apply_asset(tmp_path):
+    base = make_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    signature = {
+        "certAssetId": "cert",
+        "certPassword": "",
+        "field": {"kind": "new", "pageId": "p0", "rect": r(72, 400, 272, 450)},
+        "reason": "",
+        "location": "",
+        "contactInfo": "",
+    }
+    ops = ops_doc([base_ref("p0", 0)], export={"digitalSignature": signature})
+    result = apply({"input": base, "output": out, "ops": ops, "date": "2026-12-22"})
+    assert result["pages"] == 1 and os.path.exists(out)
