@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -30,6 +30,7 @@ import { registerVignette } from "../../../apps/api/src/routes/tools/vignette.js
 import { registerWatermarkText } from "../../../apps/api/src/routes/tools/watermark-text.js";
 import { fixtures, readFixture } from "../../fixtures/index.js";
 import { defaultSettingsFor } from "../../helpers/tool-default-settings.js";
+import { toolRouteFiles } from "../../helpers/tool-route-files.js";
 
 /**
  * Issue #5133: autoOrient keeps page 1 of a rotated multi-page TIFF it can't
@@ -228,8 +229,8 @@ describe("every page-keeping tool declares its output format (#5133)", () => {
     "circle-crop.ts",
     "rounded-crop.ts",
   ]);
-  const pageAware = readdirSync(dir)
-    .filter((f) => f.endsWith(".ts") && !NEVER_TIFF.has(f))
+  const pageAware = toolRouteFiles(dir)
+    .filter((f) => !NEVER_TIFF.has(f))
     .filter((f) =>
       /\b(readTiffPagesFor|runPerFrame|readAnimationFor|isMultiPageTiff)\(/.test(
         readFileSync(join(dir, f), "utf8"),
