@@ -15,9 +15,21 @@ export const PLATFORM_ROLES = Object.freeze({
   "linux-amd64": Object.freeze(["rootfs-tar"]),
   "macos-arm64": Object.freeze(["rootfs-ext4", "kernel", "initrd"]),
 });
+// Artifacts a platform may also carry. Each installs on its own in place of
+// the platform's roles, for a shell that asks for it: Windows attaches the
+// prebuilt rootfs-vhdx disk instead of unpacking the tar into its distro.
+export const OPTIONAL_ROLES = Object.freeze({
+  "linux-amd64": Object.freeze(["rootfs-vhdx"]),
+  "macos-arm64": Object.freeze([]),
+});
+// Keys only the disk carries: its filesystem UUID, which the launcher finds
+// the attached disk by, and the sha256 of the decompressed VHDX, which the
+// shell checks before it attaches the file.
+const DISK_KEYS = ["fs_uuid", "unpacked_sha256"];
 const ROLE_SUFFIX = {
   "rootfs-tar": ".tar.zst",
   "rootfs-ext4": "-rootfs.img.zst",
+  "rootfs-vhdx": "-rootfs.vhdx.zst",
   kernel: "-kernel.zst",
   initrd: "-initrd.zst",
 };
@@ -45,7 +57,9 @@ const ARTIFACT_KEYS = [
 ];
 // Own-property lookup: a platform named "constructor" must be unknown, not a TypeError.
 const rolesFor = (platform) =>
-  Object.hasOwn(PLATFORM_ROLES, platform) ? PLATFORM_ROLES[platform] : undefined;
+  Object.hasOwn(PLATFORM_ROLES, platform)
+    ? [...PLATFORM_ROLES[platform], ...OPTIONAL_ROLES[platform]]
+    : undefined;
 const isRealTime = (value) =>
   Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString() === value.replace("Z", ".000Z");
@@ -55,6 +69,7 @@ const RUNTIME_VERSION = /^((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))-r([1-
 const DIGEST = /^sha256:[0-9a-f]{64}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const GIT_SHA = /^[0-9a-f]{40}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const UTC_SECONDS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 export function runtimeVersion(imageVersion, revision) {
@@ -93,7 +108,12 @@ function keyErrors(object, keys, where) {
 function artifactErrors(artifact, index, runtime, seen) {
   const where = `artifacts[${index}]`;
   if (!isObject(artifact)) return [`${where} is not an object`];
-  const errors = keyErrors(artifact, ARTIFACT_KEYS, where);
+  const disk = artifact.role === "rootfs-vhdx";
+  const errors = keyErrors(
+    artifact,
+    disk ? [...ARTIFACT_KEYS, ...DISK_KEYS] : ARTIFACT_KEYS,
+    where,
+  );
   const roles = rolesFor(artifact.platform);
   if (!roles) return [...errors, `${where}: unknown platform ${artifact.platform}`];
   if (!roles.includes(artifact.role)) {
@@ -112,6 +132,12 @@ function artifactErrors(artifact, index, runtime, seen) {
   if (!isString(artifact.sha256, SHA256)) errors.push(`${where}: sha256 must be 64 lowercase hex`);
   if (!isString(artifact.image_digest, DIGEST)) {
     errors.push(`${where}: image_digest must be sha256:<64 hex>`);
+  }
+  if (disk && !isString(artifact.fs_uuid, UUID)) {
+    errors.push(`${where}: fs_uuid must be a lowercase UUID`);
+  }
+  if (disk && !isString(artifact.unpacked_sha256, SHA256)) {
+    errors.push(`${where}: unpacked_sha256 must be 64 lowercase hex`);
   }
   return errors;
 }
@@ -157,8 +183,9 @@ export function validateManifest(manifest, { requireAllPlatforms = false } = {})
     );
   });
   for (const [platform, roles] of Object.entries(PLATFORM_ROLES)) {
-    const present = roles.filter((role) => seen.has(`${platform}/${role}`));
-    if (present.length > 0 && present.length < roles.length) {
+    const required = roles.filter((role) => seen.has(`${platform}/${role}`));
+    const present = rolesFor(platform).filter((role) => seen.has(`${platform}/${role}`));
+    if (present.length > 0 && required.length < roles.length) {
       errors.push(`${platform} is incomplete: needs ${roles.join(", ")}`);
     }
     if (present.length === 0 && requireAllPlatforms) errors.push(`${platform} is missing`);
@@ -168,8 +195,8 @@ export function validateManifest(manifest, { requireAllPlatforms = false } = {})
   return errors;
 }
 
-const ORDER = Object.entries(PLATFORM_ROLES).flatMap(([platform, roles]) =>
-  roles.map((role) => `${platform}/${role}`),
+const ORDER = Object.keys(PLATFORM_ROLES).flatMap((platform) =>
+  rolesFor(platform).map((role) => `${platform}/${role}`),
 );
 
 export function buildManifest({
@@ -227,10 +254,11 @@ export async function artifactEntry(
   unpackedSize,
   installedBytes,
   imageDigest,
+  disk,
 ) {
   const file = artifactFile(rv, platform, role);
   const full = path.join(dir, file);
-  return {
+  const entry = {
     platform,
     role,
     file,
@@ -240,6 +268,11 @@ export async function artifactEntry(
     installed_bytes: installedBytes,
     image_digest: imageDigest,
   };
+  if (disk) {
+    entry.fs_uuid = disk.fsUuid;
+    entry.unpacked_sha256 = disk.unpackedSha256;
+  }
+  return entry;
 }
 
 export async function fileErrors(dir, manifest) {
@@ -290,8 +323,16 @@ async function writePart(values, need) {
   const rv = need("runtime-version");
   const artifacts = [];
   for (const spec of values.entry ?? []) {
-    const match = /^([a-z0-9-]+)=(\d+),(\d+)$/.exec(spec);
-    if (!match) throw new Error(`--entry must be role=unpacked_size,installed_bytes, got ${spec}`);
+    // The disk's entry adds its filesystem UUID and decompressed sha256.
+    const match = /^([a-z0-9-]+)=(\d+),(\d+)(?:,([0-9a-f-]+),([0-9a-f]+))?$/.exec(spec);
+    if (!match) {
+      throw new Error(
+        `--entry must be role=unpacked_size,installed_bytes[,fs_uuid,unpacked_sha256], got ${spec}`,
+      );
+    }
+    if ((match[1] === "rootfs-vhdx") !== (match[4] !== undefined)) {
+      throw new Error(`only a rootfs-vhdx entry carries fs_uuid,unpacked_sha256, got ${spec}`);
+    }
     artifacts.push(
       await artifactEntry(
         dir,
@@ -301,12 +342,16 @@ async function writePart(values, need) {
         Number(match[2]),
         Number(match[3]),
         need("image-digest"),
+        match[4] && { fsUuid: match[4], unpackedSha256: match[5] },
       ),
     );
   }
   if (!rolesFor(platform)) throw new Error(`unknown platform ${platform}`);
-  const want = [...rolesFor(platform)].sort();
-  const got = artifacts.map((artifact) => artifact.role).sort();
+  const want = [...PLATFORM_ROLES[platform]].sort();
+  const got = artifacts
+    .map((artifact) => artifact.role)
+    .filter((role) => !OPTIONAL_ROLES[platform].includes(role))
+    .sort();
   if (want.length === 0 || JSON.stringify(got) !== JSON.stringify(want)) {
     throw new Error(`${platform} needs entries for ${want.join(", ")}`);
   }

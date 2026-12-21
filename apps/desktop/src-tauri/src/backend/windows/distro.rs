@@ -172,6 +172,13 @@ pub const TEST_DISTRO_PREFIX: &str = "SoPlan5";
 /// Exit status of a launcher script that couldn't take its lock (lib.sh).
 pub const LOCK_BUSY: i32 = 75;
 
+/// Exit statuses of mount.sh and boot.sh (lib.sh's mount_disk): the disk
+/// holds no runtime of that version, no attached disk has the UUID, and
+/// the version is already installed from a tar.
+pub const NOT_A_RUNTIME: i32 = 65;
+pub const DISK_NOT_ATTACHED: i32 = 67;
+pub const ALREADY_INSTALLED: i32 = 73;
+
 #[derive(Debug)]
 pub enum DistroError {
     Wsl(WslErrorKind),
@@ -216,6 +223,9 @@ pub struct LauncherStatus {
     pub mem_total_kib: Option<u64>,
     /// Whether some process holds boot.sh's lock, from layout 5 on.
     pub boot_lock_held: Option<bool>,
+    /// The installed runtimes that run from an attached disk (rootfs-vhdx),
+    /// from layout 7 on. Empty from an older launcher, which has none.
+    pub disks: Vec<String>,
 }
 
 /// status.sh's `key=value` lines. The first three keys must be there; the
@@ -226,6 +236,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
     let mut installed = None;
     let mut mem_total_kib = None;
     let mut boot_lock_held = None;
+    let mut disks = Vec::new();
     for line in text.lines() {
         match line.split_once('=') {
             Some(("launcher", v)) => launcher = Some(v.trim().to_string()),
@@ -235,6 +246,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
             }
             Some(("memtotal_kib", v)) => mem_total_kib = v.trim().parse().ok(),
             Some(("boot_lock", v)) => boot_lock_held = Some(v.trim() == "held"),
+            Some(("disks", v)) => disks = v.split_whitespace().map(String::from).collect(),
             _ => {}
         }
     }
@@ -244,6 +256,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
         installed: installed?,
         mem_total_kib,
         boot_lock_held,
+        disks,
     })
 }
 
@@ -393,6 +406,13 @@ impl<'a> Distro<'a> {
             }) => Ok(false),
             Err(e) => Err(e),
         }
+    }
+
+    /// Install `version` from the disk the shell attached, found by its
+    /// filesystem UUID (mount.sh).
+    pub fn mount_runtime(&self, version: &str, fs_uuid: &str) -> Result<(), DistroError> {
+        self.in_distro(&["/opt/launcher/mount.sh", version, fs_uuid], SHORT)
+            .map(|_| ())
     }
 
     pub fn remove_runtime(&self, version: &str) -> Result<(), DistroError> {
@@ -662,6 +682,7 @@ mod tests {
                 installed: vec!["2.3.0-r1".into(), "2.3.0-r2".into()],
                 mem_total_kib: None,
                 boot_lock_held: None,
+                disks: vec![],
             }
         );
         assert_eq!(d.ports_busy(&[1349, 5432]).unwrap(), vec![5432]);
@@ -681,6 +702,52 @@ mod tests {
         // An older launcher says nothing about either.
         let old = parse_status("launcher=4\nrunning=no\ninstalled=\n").unwrap();
         assert_eq!((old.mem_total_kib, old.boot_lock_held), (None, None));
+        assert!(old.disks.is_empty());
+    }
+
+    #[test]
+    fn status_names_the_runtimes_on_a_disk_from_layout_7() {
+        let s = parse_status(
+            "launcher=7\nrunning=no\ninstalled=2.3.0-r1 2.4.0-r1\ndisks=2.4.0-r1\nboot_lock=free\n",
+        )
+        .unwrap();
+        assert_eq!(s.installed, ["2.3.0-r1", "2.4.0-r1"]);
+        assert_eq!(s.disks, ["2.4.0-r1"]);
+    }
+
+    #[test]
+    fn mount_runtime_names_the_version_and_the_uuid() {
+        let uuid = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c";
+        let call = vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/mount.sh",
+            "2.4.0-r1",
+            uuid,
+        ];
+        let fake = FakeWsl::new(vec![
+            (call.clone(), FakeWsl::ok("mount: installed 2.4.0-r1\n")),
+            (
+                call,
+                FakeResponse::Out(WslOutput {
+                    exit_code: Some(DISK_NOT_ATTACHED),
+                    stdout: String::new(),
+                    stderr: "mount.sh: no attached disk has filesystem x\n".into(),
+                }),
+            ),
+        ]);
+        let d = Distro::new(&fake);
+        d.mount_runtime("2.4.0-r1", uuid).unwrap();
+        assert!(matches!(
+            d.mount_runtime("2.4.0-r1", uuid),
+            Err(DistroError::Launcher {
+                status: Some(DISK_NOT_ATTACHED),
+                ..
+            })
+        ));
     }
 
     #[test]

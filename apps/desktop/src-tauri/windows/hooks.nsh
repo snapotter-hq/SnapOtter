@@ -5,7 +5,7 @@
 ; distro holds the user's library, so it goes only when that box is ticked,
 ; and never during an updater run (/UPDATE) or a silent uninstall, where the
 ; box is never shown. These hooks only ever name the SnapOtter distro, and
-; only call wsl.exe once the registry says that distro exists.
+; only call wsl.exe once the registry says WSL has a registered distro.
 ;
 ; The program and the data share %LOCALAPPDATA%\SnapOtter (a per-user
 ; install), so data is deleted by name, never with RMDir /r on $INSTDIR,
@@ -14,6 +14,7 @@
 
 Var SnapOtterWsl
 Var SnapOtterRegistered
+Var SnapOtterWslReady
 Var SnapOtterRemoveWsl
 
 ; Tauri's NSIS template gives every bundle.fileAssociations extension an
@@ -73,6 +74,48 @@ Var SnapOtterAssocBackupName
     ${EndIf}
     IntOp $R4 $R4 + 1
   ${Loop}
+!macroend
+
+; Sets $SnapOtterWslReady to 1 when WSL has a registered distro for this user,
+; which means wsl.exe can be called without the inbox stub offering to install
+; WSL. Any distro counts, not just SnapOtter: a user who unregistered SnapOtter
+; by hand may still have a runtime disk attached to the WSL VM.
+!macro SNAPOTTER_FIND_WSL_READY
+  StrCpy $SnapOtterWslReady 0
+  ${If} $SnapOtterRegistered = 1
+    StrCpy $SnapOtterWslReady 1
+  ${Else}
+    ClearErrors
+    EnumRegKey $R5 HKCU "Software\Microsoft\Windows\CurrentVersion\Lxss" 0
+    ${If} ${Errors}
+    ${OrIf} $R5 == ""
+      StrCpy $SnapOtterWslReady 0
+    ${Else}
+      StrCpy $SnapOtterWslReady 1
+    ${EndIf}
+  ${EndIf}
+!macroend
+
+; Detaches each runtime disk (runtimes\<ver>\runtime.vhdx) from the WSL VM,
+; which keeps an attached file open, so RMDir can delete it. One path at a
+; time and always the full path: a bare `wsl --unmount` would detach the
+; user's own disks too, and a relative path is not found.
+!macro SNAPOTTER_DETACH_DISKS
+  ${If} $SnapOtterWslReady = 1
+  ${AndIf} ${FileExists} "$SnapOtterWsl"
+    ClearErrors
+    FindFirst $R7 $R8 "$LOCALAPPDATA\SnapOtter\runtimes\*"
+    ${DoUntil} ${Errors}
+      ${If} $R8 != "."
+      ${AndIf} $R8 != ".."
+      ${AndIf} ${FileExists} "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"
+        nsExec::Exec '"$SnapOtterWsl" --unmount "$LOCALAPPDATA\SnapOtter\runtimes\$R8\runtime.vhdx"'
+        Pop $0
+      ${EndIf}
+      FindNext $R7 $R8
+    ${Loop}
+    FindClose $R7
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
@@ -181,6 +224,7 @@ SnapOtterPostDone:
 
   !insertmacro SNAPOTTER_FIND_WSL
   !insertmacro SNAPOTTER_FIND_DISTRO
+  !insertmacro SNAPOTTER_FIND_WSL_READY
   StrCpy $SnapOtterRemoveWsl 1
   ${If} $SnapOtterRegistered = 1
   ${AndIf} ${FileExists} "$SnapOtterWsl"
@@ -209,6 +253,8 @@ SnapOtterPostDone:
     ; user data folder. wsl\ is empty once the distro is unregistered, or
     ; holds an orphaned VHDX when WSL itself was removed first.
     ${If} $SnapOtterRemoveWsl = 1
+      !insertmacro SNAPOTTER_DETACH_DISKS
+      RMDir /r "$LOCALAPPDATA\SnapOtter\runtimes"
       RMDir /r "$LOCALAPPDATA\SnapOtter\wsl"
     ${Else}
       ; Keep the registered distro's disk and tell the user how to finish.
