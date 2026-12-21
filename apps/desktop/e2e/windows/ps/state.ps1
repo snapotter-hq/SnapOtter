@@ -23,6 +23,12 @@ $env:WSL_UTF8 = "1"
 $Distro = "SnapOtter"
 $root = Join-Path $env:LOCALAPPDATA "SnapOtter"
 $exe = Join-Path $root "snapotter-desktop.exe"
+$exeVersion = ""
+if (Test-Path -LiteralPath $exe) {
+  $vi = (Get-Item -LiteralPath $exe).VersionInfo
+  if ($vi.ProductVersion) { $exeVersion = $vi.ProductVersion.Trim() }
+  elseif ($vi.FileVersion) { $exeVersion = $vi.FileVersion.Trim() }
+}
 
 function In-Distro {
   # Arguments go through --exec, so no Linux shell re-splits them.
@@ -43,6 +49,7 @@ $state = [ordered]@{
   boot_wsl_processes = $bootProcs.Count
   root_exists = Test-Path $root
   exe = Test-Path $exe
+  exe_version = $exeVersion
   uninstaller = Test-Path (Join-Path $root "uninstall.exe")
   uninstall_key = [bool](Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SnapOtter")
   shortcut = [bool](Get-ChildItem -Path (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs") -Recurse -Filter "SnapOtter*.lnk" -ErrorAction SilentlyContinue | Select-Object -First 1)
