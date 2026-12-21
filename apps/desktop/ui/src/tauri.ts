@@ -63,6 +63,7 @@ export interface NativeStrings {
   paste: string;
   selectAll: string;
   windowMenu: string;
+  close: string;
   minimize: string;
   zoom: string;
   diskWarnTitle: string;
@@ -76,6 +77,8 @@ export interface NativeStrings {
   autoUpdates: string;
   /** The Remove SnapOtter Data confirmation and failure dialog. */
   reset: DesktopResetStrings;
+  downloadFailedTitle: string;
+  downloadFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
 }

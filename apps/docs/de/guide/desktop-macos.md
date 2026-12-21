@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: bcf072d11ec2
+i18n_output_hash: c20f21367bb1
 i18n_hash_version: 2
 ---
 # SnapOtter für Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ KI-Werkzeuge laufen auf dem Prozessor Ihres Macs. Apple gibt virtuellen Maschine
 
 ## Speicherplatz {#disk-space}
 
-Ihre Dateien, Einstellungen und KI-Modelle liegen in einem einzigen Disk-Image, `~/Library/Application Support/SnapOtter/vm/data.img`. Der Finder zeigt es mit 256 GB an, es belegt aber nur den Platz, den SnapOtter tatsächlich beschrieben hat. Nutzen Sie „Informationen" und sehen Sie bei „auf dem Datenträger" nach. Nach dem ersten Start sind es etwa 66 MiB, und die Installation der OCR-Modelle bringt es auf etwa 855 MiB. Wenn Sie in SnapOtter Dateien löschen, gibt das Disk-Image den Platz an Ihren Mac zurück.
+Ihre Dateien und KI-Modelle liegen in einem einzigen Disk-Image, `~/Library/Application Support/SnapOtter/vm/data.img`. Der Finder zeigt es mit 256 GB an, es belegt aber nur den Platz, den SnapOtter tatsächlich beschrieben hat. Nutzen Sie „Informationen" und sehen Sie bei „auf dem Datenträger" nach. Nach dem ersten Start sind es etwa 430 MiB, und die Installation der OCR-Modelle bringt es auf etwa 860 MiB. Wenn Sie in SnapOtter Dateien löschen, gibt das Disk-Image den Platz an Ihren Mac zurück. Die Shell-Einstellungen von SnapOtter, etwa gespeicherte Ports und Update-Prüfungen, liegen in `~/Library/Application Support/SnapOtter/shell.json`, und gespeicherte Browserdaten (Signaturen, Vorlagen, die automatische Speicherung des Editors) liegen in `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter prüft den freien Platz Ihres Macs, nicht den des Disk-Images, denn diese Zahl geht zur Neige. Unter 5 GB frei erscheint eine Warnung. Unter 2 GB hält es die VM an, bevor Schreibvorgänge fehlschlagen, und startet sie wieder, sobald Sie Platz geschaffen und **Try again** gewählt haben.
 
@@ -86,4 +86,4 @@ SnapOtter fragt eine Minute nach dem Start und danach einmal am Tag bei `dl.snap
 
 1. Beenden Sie SnapOtter.
 2. Ziehen Sie SnapOtter aus „Programme" in den Papierkorb.
-3. Um auch Ihre Daten zu löschen, wählen Sie vor dem Verschieben der App in den Papierkorb **SnapOtter-Daten entfernen…** im SnapOtter-Menü, oder entfernen Sie `~/Library/Application Support/SnapOtter` nach dem Beenden. Zieht man nur die App in den Papierkorb, bleiben sie erhalten.
+3. Um auch Ihre Daten zu löschen, wählen Sie vor dem Verschieben der App in den Papierkorb **SnapOtter-Daten entfernen…** im SnapOtter-Menü, oder entfernen Sie `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` und `~/Library/Preferences/com.snapotter.desktop.plist` nach dem Beenden. Zieht man nur die App in den Papierkorb, bleiben sie erhalten.

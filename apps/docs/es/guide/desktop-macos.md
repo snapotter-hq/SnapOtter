@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: e7ab4623719a
+i18n_output_hash: b86442053597
 i18n_hash_version: 2
 ---
 # SnapOtter para Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Las herramientas de IA se ejecutan en el procesador de tu Mac. Apple no da a las
 
 ## Espacio en disco {#disk-space}
 
-Tus archivos, ajustes y modelos de IA viven en una sola imagen de disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder la muestra como de 256 GB, pero solo ocupa el espacio que SnapOtter ha escrito. Usa Obtener información y mira "en disco". Tras el primer inicio ocupa unos 66 MiB, y instalar los modelos de OCR la lleva a unos 855 MiB. Al eliminar archivos en SnapOtter, el espacio se devuelve a tu Mac.
+Tus archivos y modelos de IA viven en una sola imagen de disco, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder la muestra como de 256 GB, pero solo ocupa el espacio que SnapOtter ha escrito. Usa Obtener información y mira "en disco". Tras el primer inicio ocupa unos 430 MiB, y instalar los modelos de OCR la lleva a unos 860 MiB. Al eliminar archivos en SnapOtter, el espacio se devuelve a tu Mac. Los ajustes de la interfaz de SnapOtter, como los puertos guardados y las comprobaciones de actualizaciones, viven en `~/Library/Application Support/SnapOtter/shell.json`, y los datos guardados del navegador (firmas, plantillas y autoguardado del editor) viven en `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter comprueba el espacio libre de tu Mac, no el de la imagen de disco, porque ese es el número que se agota. Por debajo de 5 GB libres muestra una advertencia. Por debajo de 2 GB detiene la VM antes de que empiecen a fallar las escrituras, y la vuelve a iniciar cuando has liberado espacio y eliges **Try again**.
 
@@ -86,4 +86,4 @@ SnapOtter consulta `dl.snapotter.com` para ver si hay una versión nueva un minu
 
 1. Sal de SnapOtter.
 2. Arrastra SnapOtter desde Aplicaciones a la Papelera.
-3. Para eliminar también tus datos, elige **Eliminar datos de SnapOtter…** en el menú de SnapOtter antes de arrastrar la aplicación a la Papelera, o borra `~/Library/Application Support/SnapOtter` después de salir. Si solo arrastras la aplicación a la Papelera, esos datos se quedan donde están.
+3. Para eliminar también tus datos, elige **Eliminar datos de SnapOtter…** en el menú de SnapOtter antes de arrastrar la aplicación a la Papelera, o borra `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` y `~/Library/Preferences/com.snapotter.desktop.plist` después de salir. Si solo arrastras la aplicación a la Papelera, esos datos se quedan donde están.

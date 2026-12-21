@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: e991ab151bde
+i18n_output_hash: a766153a4220
 i18n_hash_version: 2
 ---
 # SnapOtter voor Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI-tools draaien op de processor van uw Mac. Apple geeft virtuele machines geen 
 
 ## Schijfruimte {#disk-space}
 
-Uw bestanden, instellingen en AI-modellen staan in één schijfkopie, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder toont die als 256 GB, maar ze neemt alleen de ruimte in die SnapOtter heeft beschreven. Gebruik Info opvragen en kijk bij "op schijf". Na de eerste start is het ongeveer 66 MiB, en na het installeren van de OCR-modellen ongeveer 855 MiB. Bestanden verwijderen in SnapOtter geeft de ruimte terug aan uw Mac.
+Uw bestanden en AI-modellen staan in één schijfkopie, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder toont die als 256 GB, maar ze neemt alleen de ruimte in die SnapOtter heeft beschreven. Gebruik Info opvragen en kijk bij "op schijf". Na de eerste start is het ongeveer 430 MiB, en na het installeren van de OCR-modellen ongeveer 860 MiB. Bestanden verwijderen in SnapOtter geeft de ruimte terug aan uw Mac. De shell-instellingen van SnapOtter, zoals opgeslagen poorten en updatecontroles, staan in `~/Library/Application Support/SnapOtter/shell.json`, en opgeslagen browsergegevens (handtekeningen, sjablonen, automatisch opslaan van de editor) staan in `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter controleert de vrije ruimte van uw Mac, niet die van de schijfkopie, want dat is het getal dat opraakt. Onder 5 GB vrij toont het een waarschuwing. Onder 2 GB stopt het de VM voordat schrijfacties mislukken, en start het opnieuw zodra u ruimte hebt vrijgemaakt en **Try again** hebt gekozen.
 
@@ -86,4 +86,4 @@ SnapOtter vraagt een minuut na het opstarten en daarna eenmaal per dag bij `dl.s
 
 1. Sluit SnapOtter af.
 2. Sleep SnapOtter uit Programma's naar de prullenmand.
-3. Om ook uw gegevens te verwijderen, kiest u **SnapOtter-gegevens verwijderen…** in het SnapOtter-menu voordat u de app naar de prullenmand sleept, of verwijdert u `~/Library/Application Support/SnapOtter` na het afsluiten. Alleen de app naar de prullenmand slepen laat ze staan.
+3. Om ook uw gegevens te verwijderen, kiest u **SnapOtter-gegevens verwijderen…** in het SnapOtter-menu voordat u de app naar de prullenmand sleept, of verwijdert u `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` en `~/Library/Preferences/com.snapotter.desktop.plist` na het afsluiten. Alleen de app naar de prullenmand slepen laat ze staan.

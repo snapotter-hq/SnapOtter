@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 0980cf8cf9f3
+i18n_output_hash: 155c40ebaaca
 i18n_hash_version: 2
 ---
 # Mac के लिए SnapOtter {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI टूल आपके Mac के प्रोसेसर पर चलत�
 
 ## डिस्क स्पेस {#disk-space}
 
-आपकी फ़ाइलें, सेटिंग और AI मॉडल एक ही डिस्क इमेज, `~/Library/Application Support/SnapOtter/vm/data.img`, में रहते हैं। Finder इसे 256 GB दिखाता है, लेकिन यह सिर्फ़ उतनी जगह लेती है जितनी SnapOtter ने लिखी है। Get Info इस्तेमाल करें और "on disk" देखें। पहली बार शुरू करने के बाद यह लगभग 66 MiB होती है, और OCR मॉडल इंस्टॉल करने पर लगभग 855 MiB हो जाती है। SnapOtter में फ़ाइलें हटाने से जगह आपके Mac को वापस मिल जाती है।
+आपकी फ़ाइलें और AI मॉडल एक ही डिस्क इमेज, `~/Library/Application Support/SnapOtter/vm/data.img`, में रहते हैं। Finder इसे 256 GB दिखाता है, लेकिन यह सिर्फ़ उतनी जगह लेती है जितनी SnapOtter ने लिखी है। Get Info इस्तेमाल करें और "on disk" देखें। पहली बार शुरू करने के बाद यह लगभग 430 MiB होती है, और OCR मॉडल इंस्टॉल करने पर लगभग 860 MiB हो जाती है। SnapOtter में फ़ाइलें हटाने से जगह आपके Mac को वापस मिल जाती है। SnapOtter की शेल सेटिंग, जैसे सेव किए गए पोर्ट और अपडेट जाँच, `~/Library/Application Support/SnapOtter/shell.json` में रहती हैं, और सेव किया गया ब्राउज़र डेटा (सिग्नेचर, टेम्पलेट, एडिटर का ऑटोसेव) `~/Library/WebKit/com.snapotter.desktop` में रहता है।
 
 SnapOtter आपके Mac की खाली जगह जाँचता है, डिस्क इमेज की नहीं, क्योंकि वही संख्या खत्म होती है। 5 GB से कम खाली होने पर वह चेतावनी दिखाता है। 2 GB से कम होने पर वह लिखने में गड़बड़ी शुरू होने से पहले VM बंद कर देता है, और जगह खाली करके **Try again** चुनने पर उसे फिर शुरू करता है।
 
@@ -86,4 +86,4 @@ SnapOtter शुरू होने के एक मिनट बाद और 
 
 1. SnapOtter बंद करें।
 2. SnapOtter को Applications से Trash में खींचें।
-3. अपना डेटा भी हटाने के लिए ऐप को Trash में खींचने से पहले SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें, या बाहर निकलने के बाद `~/Library/Application Support/SnapOtter` हटाएँ। सिर्फ़ ऐप को Trash में डालने से वह जगह पर ही रह जाता है।
+3. अपना डेटा भी हटाने के लिए ऐप को Trash में खींचने से पहले SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें, या बाहर निकलने के बाद `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` और `~/Library/Preferences/com.snapotter.desktop.plist` हटाएँ। सिर्फ़ ऐप को Trash में डालने से वह जगह पर ही रह जाता है।

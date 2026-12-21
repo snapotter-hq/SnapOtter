@@ -7938,6 +7938,8 @@ export const ptBR: TranslationKeys = {
     failure: {
       title: "Não foi possível iniciar o SnapOtter",
       downloadTitle: "O download não foi concluído",
+      saveBody:
+        "Não foi possível salvar o arquivo. Verifique se a pasta permite gravação e tem espaço livre, depois tente de novo. No macOS, se você negou o acesso à pasta Downloads, permita o SnapOtter em Ajustes do Sistema > Privacidade e Segurança > Arquivos e Pastas.",
       verifyTitle: "Não foi possível verificar o download",
       extractTitle: "Não foi possível descompactar o ambiente de execução",
       healthTitle: "O SnapOtter está demorando demais para iniciar",
@@ -7968,6 +7970,7 @@ export const ptBR: TranslationKeys = {
       back: "Voltar ao SnapOtter",
     },
     menu: {
+      close: "Fechar",
       quit: "Sair do SnapOtter",
       diagnostics: "Diagnóstico",
       about: "Sobre o SnapOtter",

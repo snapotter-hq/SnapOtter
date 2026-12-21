@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 88439cbe1830
+i18n_output_hash: 273ed8814926
 i18n_hash_version: 2
 ---
 # SnapOtter för Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI-verktygen körs på din Macs processor. Apple ger inte virtuella maskiner til
 
 ## Diskutrymme {#disk-space}
 
-Dina filer, inställningar och AI-modeller ligger i en enda diskavbild, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder visar den som 256 GB, men den tar bara det utrymme som SnapOtter har skrivit. Använd Visa info och titta på "på disk". Efter första starten är den cirka 66 MiB, och när OCR-modellerna installeras blir den cirka 855 MiB. När du tar bort filer i SnapOtter får din Mac tillbaka utrymmet.
+Dina filer och AI-modeller ligger i en enda diskavbild, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder visar den som 256 GB, men den tar bara det utrymme som SnapOtter har skrivit. Använd Visa info och titta på "på disk". Efter första starten är den cirka 430 MiB, och när OCR-modellerna installeras blir den cirka 860 MiB. När du tar bort filer i SnapOtter får din Mac tillbaka utrymmet. SnapOtters skalinställningar, som sparade portar och uppdateringskontroller, ligger i `~/Library/Application Support/SnapOtter/shell.json`, och sparade webbläsardata (signaturer, mallar, redigerarens autospar) ligger i `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter kontrollerar din Macs lediga utrymme, inte diskavbildens, eftersom det är det som tar slut. Under 5 GB ledigt visas en varning. Under 2 GB stoppas den virtuella maskinen innan skrivningar börjar misslyckas, och den startas igen när du har frigjort utrymme och valt **Try again**.
 
@@ -86,4 +86,4 @@ SnapOtter söker efter en ny version på `dl.snapotter.com` en minut efter start
 
 1. Avsluta SnapOtter.
 2. Dra SnapOtter från Program till Papperskorgen.
-3. För att ta bort dina data också väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn innan du drar appen till Papperskorgen, eller raderar `~/Library/Application Support/SnapOtter` efter att du avslutat. Om du bara drar appen till Papperskorgen blir den kvar.
+3. För att ta bort dina data också väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn innan du drar appen till Papperskorgen, eller raderar `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` och `~/Library/Preferences/com.snapotter.desktop.plist` efter att du avslutat. Om du bara drar appen till Papperskorgen blir den kvar.

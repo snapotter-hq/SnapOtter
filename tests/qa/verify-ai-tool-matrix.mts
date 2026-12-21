@@ -21,6 +21,7 @@ import { apiToolPath } from "../../packages/shared/src/constants.js";
 import { FEATURE_BUNDLES, getRequiredBundlesForTool } from "../../packages/shared/src/features.js";
 import { buildCenteredRectMask, meanAbsoluteDifference } from "../helpers/ai-fixture-builders.js";
 import {
+  expectAltTextCaption,
   expectAnimatedFrames,
   expectBackgroundBlurEnergyReduced,
   expectBackgroundCutOut,
@@ -33,12 +34,16 @@ import {
   expectKnownTranscript,
   expectNonDegenerateImage,
   expectObservablePixelChange,
+  expectProductPhotoFinished,
   expectRecognizedTerms,
   expectRedPixelsReduced,
   expectRegionRewritten,
   expectSameSizeButChanged,
   expectSrtArtifact,
+  expectStemSeparationArchive,
+  expectTextWatermarkRemoved,
   expectUpscaled,
+  expectVideoUpscaled,
 } from "../helpers/installed-ai-output-oracles.js";
 
 const BASE = (process.env.QA_BASE_URL ?? "").replace(/\/$/u, "");
@@ -94,11 +99,33 @@ const SAMPLE = `${FIXTURES}/image/valid/sample-photo.jpg`;
 const ISOLATED = `${FIXTURES}/image/valid/portrait-isolated.png`;
 const OCR_CLEAN = `${FIXTURES}/image/valid/ocr-clean.png`;
 const OCR_JA = `${FIXTURES}/image/valid/ocr-japanese.png`;
+const WATERMARK = `${FIXTURES}/image/valid/watermark.jpg`;
+// The fixture's translucent "Text Watermark Sample" band sits in the top sky,
+// roughly x 40..680 and y 64..90 of its 720x480 raster. Pad it so the mask
+// covers anti-aliased glyph edges and the feather seam stays clear of the text.
+const WATERMARK_REGION = { x: 0.04, y: 0.11, width: 0.93, height: 0.11 } as const;
 // animated.gif is a flat synthetic gradient with no subject, so a cut-out
 // legitimately erases every pixel. The Simpsons clip has a real subject.
 const ANIMATED = `${FIXTURES}/image/valid/animated-simpsons.gif`;
 const SPEECH_WAV = `${FIXTURES}/audio/valid/speech-10s.wav`;
 const SPEECH_MP4 = `${FIXTURES}/video/valid/speech-10s.mp4`;
+const TINY_MP4 = `${FIXTURES}/video/formats/tiny.mp4`;
+// The portrait fixture is a single clear subject; BLIP captions name the man,
+// his suit, tie, or glasses. Any one of these terms ties the caption to it.
+const ALT_TEXT_TERMS = [
+  "man",
+  "person",
+  "portrait",
+  "suit",
+  "tie",
+  "glasses",
+  "shirt",
+  "beard",
+  "smiling",
+  "face",
+  "male",
+  "gentleman",
+] as const;
 
 /** The English OCR fixture's known answer, checked word by word. */
 // ocr-clean.png literally reads "The quick brown fox 12345"; the oracle must
@@ -146,6 +173,25 @@ const CASES: ToolCase[] = [
       await expectObservablePixelChange(input, out);
       await expectBackgroundBlurEnergyReduced(input, out);
       await expectForegroundPreserved(input, out);
+    },
+  },
+  {
+    toolId: "product-photo-finish",
+    fixture: PORTRAIT,
+    contentType: "image/jpeg",
+    settings: {
+      margin: 6,
+      liftStrength: 0,
+      backdrop: "color",
+      backgroundColor: "#ff0000",
+      outputFormat: "png",
+      quality: 95,
+    },
+    expectedMime: "image/png",
+    oracle: "cropped below input size, red backdrop and subject both present",
+    verify: async (out, input) => {
+      await expectNonDegenerateImage(out);
+      await expectProductPhotoFinished(input, out);
     },
   },
   {
@@ -319,6 +365,27 @@ const CASES: ToolCase[] = [
     },
   },
   {
+    // Fixed-region erasing is the contract that works with only the eraser
+    // bundle; detection's fast tier is built in, but the accurate tiers need
+    // the optional OCR pack. The watermark fixture proves the text edges are
+    // actually gone rather than the region merely re-encoded.
+    toolId: "remove-text-watermark",
+    fixture: WATERMARK,
+    contentType: "image/jpeg",
+    settings: {
+      regions: [WATERMARK_REGION],
+      detect: false,
+      outputFormat: "png",
+      quality: 95,
+    },
+    expectedMime: "image/png",
+    oracle: "watermark band edge energy ratio < 0.55, area below band unchanged",
+    verify: async (out, input) => {
+      await expectNonDegenerateImage(out);
+      await expectTextWatermarkRemoved(input, out, WATERMARK_REGION);
+    },
+  },
+  {
     toolId: "colorize",
     fixture: PORTRAIT_BW,
     contentType: "image/jpeg",
@@ -357,6 +424,17 @@ const CASES: ToolCase[] = [
     verify: async (out, input) => {
       await expectNonDegenerateImage(out);
       await expectUpscaled(input, out, 2);
+    },
+  },
+  {
+    toolId: "upscale-video",
+    fixture: TINY_MP4,
+    contentType: "video/mp4",
+    settings: { scale: 2 },
+    expectedMime: "video/mp4",
+    oracle: "video dimensions exactly 2x, fps and duration preserved, audio kept",
+    verify: async (out, input) => {
+      await expectVideoUpscaled(input, out, 2);
     },
   },
   {
@@ -408,6 +486,15 @@ const CASES: ToolCase[] = [
     },
   },
   {
+    toolId: "alt-text",
+    fixture: PORTRAIT,
+    contentType: "image/jpeg",
+    settings: { length: "short", style: "neutral" },
+    expectedMime: "text/plain",
+    oracle: "single-sentence caption within 80 chars naming the portrait's subject",
+    verify: (out) => expectAltTextCaption(out.toString("utf8"), ALT_TEXT_TERMS),
+  },
+  {
     toolId: "ocr-pdf",
     fixture: `${FIXTURES}/document/valid/ocr-scanned.pdf`,
     contentType: "application/pdf",
@@ -440,6 +527,21 @@ const CASES: ToolCase[] = [
       const text = out.toString("utf8");
       expectSrtArtifact(text);
       expectKnownTranscript(text);
+    },
+  },
+  {
+    toolId: "stem-separation",
+    fixture: SPEECH_WAV,
+    contentType: "audio/wav",
+    settings: { mode: "two-stem", model: "htdemucs", outputFormat: "wav" },
+    expectedMime: "application/zip",
+    oracle: "ZIP with vocals and accompaniment WAV stems at input duration and rate",
+    verify: async (out, input) => {
+      await expectStemSeparationArchive(input, out, {
+        base: "speech-10s",
+        format: "wav",
+        mode: "two-stem",
+      });
     },
   },
 ];

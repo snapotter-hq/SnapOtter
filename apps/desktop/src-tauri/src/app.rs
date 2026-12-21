@@ -154,6 +154,39 @@ fn decide_new_window(url: &Url, port: Option<u16>, dev_url: Option<&Url>) -> New
     }
 }
 
+/// Records a finished window download, releases its reserved destination, and
+/// tells the user how to fix a failed save. macOS reports success=false both
+/// for write errors and when the user denied SnapOtter access to the Downloads
+/// folder; the dialog names the Files and Folders setting so the next attempt
+/// can succeed. A finished event for an unknown URL, or after quit started, is
+/// an aborted download and stays silent.
+struct FinishedDownload<'a> {
+    pending: &'a Mutex<HashMap<String, PathBuf>>,
+    namer: &'a DownloadNamer,
+    quitting: bool,
+    log: &'a ShellLog,
+    strings: &'a NativeStrings,
+    notify: &'a mut dyn FnMut(&str, &str),
+}
+
+fn record_download_finished(url: &str, success: bool, ctx: &mut FinishedDownload<'_>) {
+    let dest = ctx.pending.lock().unwrap().remove(url);
+    let was_pending = dest.is_some();
+    if let Some(dest) = dest {
+        ctx.namer.release(&dest);
+    }
+    ctx.log
+        .line(&format!("download finished, success={success}"));
+    if !success && was_pending && !ctx.quitting {
+        ctx.log
+            .line("download failed, showing the save help dialog");
+        (ctx.notify)(
+            &ctx.strings.download_failed_title,
+            &ctx.strings.download_failed_body,
+        );
+    }
+}
+
 pub fn run() {
     linux_env_defaults();
     let app = tauri::Builder::default()
@@ -552,6 +585,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
+        menu::CLOSE_WINDOW_ID => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
         "remove_data" => request_remove_data(app),
         "check_updates" => {
@@ -653,10 +687,31 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 }
                 DownloadEvent::Finished { url, success, .. } => {
                     // macOS reports no path here (§4.6), so use the one set above.
-                    if let Some(dest) = pending.lock().unwrap().remove(url.as_str()) {
-                        namer.release(&dest);
-                    }
-                    log.line(&format!("download finished, success={success}"));
+                    let app = w.app_handle().clone();
+                    let state = app.try_state::<AppState>();
+                    let quitting = state
+                        .as_ref()
+                        .is_some_and(|st| st.quitting.load(Ordering::SeqCst));
+                    let strings = state
+                        .as_ref()
+                        .map(|st| st.native.lock().unwrap().clone())
+                        .unwrap_or_else(NativeStrings::english);
+                    let mut notify = |title: &str, body: &str| {
+                        app.dialog()
+                            .message(body)
+                            .title(title)
+                            .kind(MessageDialogKind::Warning)
+                            .show(|_| {});
+                    };
+                    let mut ctx = FinishedDownload {
+                        pending: &pending,
+                        namer: &namer,
+                        quitting,
+                        log: &log,
+                        strings: &strings,
+                        notify: &mut notify,
+                    };
+                    record_download_finished(url.as_str(), success, &mut ctx);
                 }
                 _ => {}
             }
@@ -1636,5 +1691,87 @@ mod tests {
         assert!(std::fs::read_to_string(layout.shell_log())
             .unwrap()
             .contains("first shell"));
+    }
+
+    #[test]
+    fn a_failed_pending_download_shows_the_save_help_with_the_next_step() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = ShellLog::open(&dir.path().join("shell.log"));
+        let strings = NativeStrings::english();
+        let pending: Mutex<HashMap<String, PathBuf>> = Mutex::new(HashMap::new());
+        let namer = DownloadNamer::default();
+        let url = "https://example.test/file.png";
+        let reserved = namer.reserve(dir.path(), "file.png");
+        pending
+            .lock()
+            .unwrap()
+            .insert(url.to_string(), reserved.clone());
+        let mut shown: Vec<(String, String)> = Vec::new();
+        let mut notify = |title: &str, body: &str| {
+            shown.push((title.to_string(), body.to_string()));
+        };
+        let mut ctx = FinishedDownload {
+            pending: &pending,
+            namer: &namer,
+            quitting: false,
+            log: &log,
+            strings: &strings,
+            notify: &mut notify,
+        };
+        record_download_finished(url, false, &mut ctx);
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].0, "The download didn't finish");
+        assert!(shown[0]
+            .1
+            .contains("Privacy & Security > Files and Folders"));
+        assert!(shown[0].1.contains("SnapOtter"));
+        assert!(!pending.lock().unwrap().contains_key(url));
+        assert_eq!(
+            namer.reserve(dir.path(), "file.png"),
+            reserved,
+            "the finished download releases its reserved name"
+        );
+        let text = std::fs::read_to_string(dir.path().join("shell.log")).unwrap();
+        assert!(text.contains("download finished, success=false"));
+        assert!(text.contains("showing the save help dialog"));
+
+        let check = |url: &str, success: bool, quitting: bool, pending_url: bool| {
+            pending.lock().unwrap().clear();
+            if pending_url {
+                pending
+                    .lock()
+                    .unwrap()
+                    .insert(url.to_string(), dir.path().join("file.png"));
+            }
+            let mut calls = 0;
+            let mut notify = |_: &str, _: &str| calls += 1;
+            let mut ctx = FinishedDownload {
+                pending: &pending,
+                namer: &namer,
+                quitting,
+                log: &log,
+                strings: &strings,
+                notify: &mut notify,
+            };
+            record_download_finished(url, success, &mut ctx);
+            calls
+        };
+        assert_eq!(check(url, true, false, true), 0, "success stays silent");
+        assert_eq!(
+            check(url, false, false, false),
+            0,
+            "unknown URL is not a pending download"
+        );
+        assert_eq!(
+            check(url, false, true, true),
+            0,
+            "an aborted download during quit stays silent"
+        );
+        assert_eq!(
+            check(url, false, false, true),
+            1,
+            "a real failure shows help"
+        );
+        assert!(include_str!("app.rs").contains("record_download_finished("));
     }
 }

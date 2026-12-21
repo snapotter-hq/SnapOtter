@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 6c4061c27816
+i18n_output_hash: 4ba328e4bfec
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 ## مساحة القرص {#disk-space}
 
-توجد ملفاتك وإعداداتك ونماذج الذكاء الاصطناعي في صورة قرص واحدة، `~/Library/Application Support/SnapOtter/vm/data.img`. يعرضها Finder بحجم 256 غيغابايت، لكنها لا تشغل إلا المساحة التي كتبها SnapOtter فعلًا. استخدم Get Info وانظر إلى "on disk". بعد أول تشغيل يبلغ حجمها نحو 66 ميبيبايت، وتثبيت نماذج OCR يرفعه إلى نحو 855 ميبيبايت. حذف الملفات في SnapOtter يعيد المساحة إلى جهاز Mac.
+توجد ملفاتك ونماذج الذكاء الاصطناعي في صورة قرص واحدة، `~/Library/Application Support/SnapOtter/vm/data.img`. يعرضها Finder بحجم 256 غيغابايت، لكنها لا تشغل إلا المساحة التي كتبها SnapOtter فعلًا. استخدم Get Info وانظر إلى "on disk". بعد أول تشغيل يبلغ حجمها نحو 430 ميبيبايت، وتثبيت نماذج OCR يرفعه إلى نحو 860 ميبيبايت. حذف الملفات في SnapOtter يعيد المساحة إلى جهاز Mac. توجد إعدادات واجهة SnapOtter، مثل المنافذ المحفوظة وفحوص التحديثات، في `~/Library/Application Support/SnapOtter/shell.json`، وتوجد بيانات المتصفح المحفوظة (التوقيعات والقوالب والحفظ التلقائي في المحرر) في `~/Library/WebKit/com.snapotter.desktop`.
 
 يفحص SnapOtter المساحة الحرة في جهاز Mac لا في صورة القرص، لأن هذا هو الرقم الذي ينفد. دون 5 غيغابايت حرة يعرض تحذيرًا. ودون 2 غيغابايت يوقف الآلة الافتراضية قبل أن تبدأ عمليات الكتابة بالفشل، ويعيد تشغيلها بعد أن تفرغ مساحة وتختار **Try again**.
 
@@ -86,4 +86,4 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 1. أغلق SnapOtter.
 2. اسحب SnapOtter من Applications إلى سلة المهملات (Trash).
-3. لحذف بياناتك أيضًا، اختر **إزالة بيانات SnapOtter…** من قائمة SnapOtter قبل سحب التطبيق إلى سلة المهملات، أو أزل `~/Library/Application Support/SnapOtter` بعد الإغلاق. سحب التطبيق إلى سلة المهملات وحده يبقيها في مكانها.
+3. لحذف بياناتك أيضًا، اختر **إزالة بيانات SnapOtter…** من قائمة SnapOtter قبل سحب التطبيق إلى سلة المهملات، أو أزل `~/Library/Application Support/SnapOtter`، و`~/Library/WebKit/com.snapotter.desktop`، و`~/Library/Caches/com.snapotter.desktop`، و`~/Library/Preferences/com.snapotter.desktop.plist` بعد الإغلاق. سحب التطبيق إلى سلة المهملات وحده يبقيها في مكانها.

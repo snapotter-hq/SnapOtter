@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: ffec100218cd
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 70504036ddf7
+i18n_output_hash: bf1541198d48
 i18n_hash_version: 2
 ---
 # Mac용 SnapOtter {#snapotter-for-mac}
@@ -52,7 +52,7 @@ AI 도구는 Mac의 프로세서에서 실행됩니다. Apple은 가상 머신�
 
 ## 디스크 공간 {#disk-space}
 
-내 파일, 설정, AI 모델은 하나의 디스크 이미지 `~/Library/Application Support/SnapOtter/vm/data.img`에 들어 있습니다. Finder에는 256 GB로 표시되지만 실제로는 SnapOtter가 쓴 만큼만 차지합니다. 정보 가져오기에서 "디스크상 크기"를 확인하세요. 처음 시작한 뒤에는 약 66 MiB이고, OCR 모델을 설치하면 약 855 MiB가 됩니다. SnapOtter에서 파일을 삭제하면 공간이 Mac에 반환됩니다.
+내 파일과 AI 모델은 하나의 디스크 이미지 `~/Library/Application Support/SnapOtter/vm/data.img`에 들어 있습니다. Finder에는 256 GB로 표시되지만 실제로는 SnapOtter가 쓴 만큼만 차지합니다. 정보 가져오기에서 "디스크상 크기"를 확인하세요. 처음 시작한 뒤에는 약 430 MiB이고, OCR 모델을 설치하면 약 860 MiB가 됩니다. SnapOtter에서 파일을 삭제하면 공간이 Mac에 반환됩니다. 저장된 포트와 업데이트 확인 같은 SnapOtter 셸 설정은 `~/Library/Application Support/SnapOtter/shell.json`에 있고, 저장된 브라우저 데이터(서명, 템플릿, 편집기 자동 저장)는 `~/Library/WebKit/com.snapotter.desktop`에 있습니다.
 
 SnapOtter는 디스크 이미지가 아니라 Mac의 여유 공간을 확인합니다. 실제로 부족해지는 쪽이 그쪽이기 때문입니다. 여유 공간이 5 GB 미만이면 경고를 표시합니다. 2 GB 미만이면 쓰기가 실패하기 시작하기 전에 VM을 멈추고, 공간을 확보한 뒤 **Try again**을 선택하면 다시 시작합니다.
 
@@ -86,4 +86,4 @@ SnapOtter는 시작하고 1분 뒤에 `dl.snapotter.com`에서 새 버전을 확
 
 1. SnapOtter를 종료합니다.
 2. Applications에서 SnapOtter를 휴지통으로 끌어다 놓습니다.
-3. 데이터도 삭제하려면 앱을 휴지통으로 끌어다 놓기 전에 SnapOtter 메뉴에서 **SnapOtter 데이터 삭제…**를 선택하거나, 종료한 뒤 `~/Library/Application Support/SnapOtter`를 삭제하세요. 앱만 휴지통으로 옮기면 데이터는 그대로 남습니다.
+3. 데이터도 삭제하려면 앱을 휴지통으로 끌어다 놓기 전에 SnapOtter 메뉴에서 **SnapOtter 데이터 삭제…**를 선택하거나, 종료한 뒤 `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop`, `~/Library/Preferences/com.snapotter.desktop.plist`를 삭제하세요. 앱만 휴지통으로 옮기면 데이터는 그대로 남습니다.
