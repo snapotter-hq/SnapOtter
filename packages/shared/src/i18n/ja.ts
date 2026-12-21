@@ -7759,7 +7759,7 @@ export const ja: TranslationKeys = {
       sandboxDeclined: "許可が追加されなかったため、SnapOtter はまだ起動できません。",
       policyMissingTitle: "サンドボックスの許可がありません",
       policyMissingBody:
-        "SnapOtter のパッケージはこれをインストールしますが、有効になっていません。パッケージを再インストールするか、ターミナルで次を実行してください:",
+        "SnapOtter のパッケージはプロファイルをインストールしますが、このシステムでは有効になっていません。パッケージを再インストールするか、インストール済みのプロファイルをターミナルで読み込んでください:",
       unsupportedArchTitle: "このコンピューターはまだサポートされていません",
       unsupportedArchBody:
         "Linux 版 SnapOtter には 64 ビットの Intel または AMD プロセッサーが必要です。",

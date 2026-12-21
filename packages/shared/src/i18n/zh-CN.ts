@@ -7306,7 +7306,7 @@ export const zhCN: TranslationKeys = {
       sandboxDeclined: "未添加权限，因此 SnapOtter 暂时无法启动。",
       policyMissingTitle: "缺少沙盒权限",
       policyMissingBody:
-        "SnapOtter 安装包会安装该权限，但它尚未生效。请重新安装安装包，或在终端中运行：",
+        "SnapOtter 安装包会安装配置文件，但它在此系统上尚未生效。请重新安装安装包，或在终端中加载已安装的配置文件：",
       unsupportedArchTitle: "暂不支持这台电脑",
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位 Intel 或 AMD 处理器。",
       rebootTitle: "重启以完成",

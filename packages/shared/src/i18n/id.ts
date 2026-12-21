@@ -7813,7 +7813,7 @@ export const id: TranslationKeys = {
       sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
       policyMissingTitle: "Izin sandbox tidak ada",
       policyMissingBody:
-        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+        "Paket SnapOtter memasang profilnya, tetapi profil itu belum aktif di sistem ini. Pasang ulang paket, atau muat profil yang terpasang di terminal:",
       unsupportedArchTitle: "Komputer ini belum didukung",
       unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
       rebootTitle: "Mulai ulang untuk menyelesaikan",

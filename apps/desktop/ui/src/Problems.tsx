@@ -132,7 +132,9 @@ export function Problem({
           <Card title={t.prereq.policyMissingTitle}>
             <p>{t.prereq.policyMissingBody}</p>
             <p>
-              <code dir="ltr">sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap</code>
+              <code dir="ltr">
+                {`sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`}
+              </code>
             </p>
             <Retry t={t} />
           </Card>

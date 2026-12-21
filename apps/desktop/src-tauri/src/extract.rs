@@ -26,13 +26,37 @@ fn xerr(code: &'static str, detail: impl Into<String>) -> ExtractError {
     }
 }
 
+/// True when an I/O error means the filesystem is out of space or a quota.
+/// The tar crate rewraps errors with context, which keeps the kind but drops
+/// the raw OS code, so the kind check is what still sees StorageFull and
+/// QuotaExceeded. Raw ENOSPC covers older std; raw EDQUOT covers Linux 122
+/// and macOS 69. Windows ERROR_DISK_FULL (112) is not mapped here: Windows
+/// does not call extract_rootfs_tar_zst, and 112 is EHOSTDOWN on Linux.
+pub(crate) fn is_disk_full(e: &io::Error) -> bool {
+    if matches!(
+        e.kind(),
+        io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded
+    ) {
+        return true;
+    }
+    // ENOSPC is 28 on Linux, macOS and Windows; raw 28 avoids libc on Windows.
+    if e.raw_os_error() == Some(28) {
+        return true;
+    }
+    #[cfg(unix)]
+    if e.raw_os_error() == Some(libc::EDQUOT) {
+        return true;
+    }
+    false
+}
+
 fn from_io(e: io::Error) -> ExtractError {
-    // The tar crate rewraps errors with context, which keeps the kind but
-    // drops the raw OS code, so the kind is the check that sees a full disk.
-    let full =
-        e.kind() == io::ErrorKind::StorageFull || matches!(e.raw_os_error(), Some(28) | Some(112));
     xerr(
-        if full { "disk_full" } else { "extract_failed" },
+        if is_disk_full(&e) {
+            "disk_full"
+        } else {
+            "extract_failed"
+        },
         e.to_string(),
     )
 }
@@ -743,8 +767,22 @@ mod tests {
             "disk_full"
         );
         assert_eq!(
-            from_io(io::Error::from_raw_os_error(libc::ENOSPC)).code,
+            from_io(io::Error::from(io::ErrorKind::QuotaExceeded)).code,
             "disk_full"
+        );
+        assert_eq!(from_io(io::Error::from_raw_os_error(28)).code, "disk_full");
+        #[cfg(unix)]
+        assert_eq!(
+            from_io(io::Error::from_raw_os_error(libc::EDQUOT)).code,
+            "disk_full"
+        );
+        assert_eq!(
+            from_io(io::Error::from_raw_os_error(112)).code,
+            "extract_failed"
+        );
+        assert_eq!(
+            from_io(io::Error::from_raw_os_error(5)).code,
+            "extract_failed"
         );
         let wrapped = io::Error::new(io::ErrorKind::StorageFull, "failed to unpack `x`");
         assert_eq!(from_io(wrapped).code, "disk_full");

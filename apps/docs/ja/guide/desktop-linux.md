@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: b09612f48f79
+i18n_source_hash: 1acda0de5db9
 i18n_provenance: human
 i18n_output_hash: 78758cf77d52
 i18n_hash_version: 2
@@ -58,14 +58,14 @@ SnapOtter のデスクトップアプリは、Docker イメージと同じツー
 
 SnapOtter は、サンドボックス（bubblewrap プロジェクトの `bwrap`）の内部でファイルを処理します。Ubuntu 24.04 以降では、必要な種類のサンドボックスが制限されているため、その権限を付与する手順が必要です。
 
-- `.deb` には `bwrap` の専用コピーが `/usr/lib/snapotter/bwrap` に含まれており、さらに `/etc/apparmor.d/snapotter-bwrap` に AppArmor プロファイルが含まれています。このプロファイルは、そのコピーだけにサンドボックスの作成を許可します。プロファイルはパッケージが読み込みます。
+- `.deb` には `bwrap` の専用コピーが `/usr/lib/snapotter/bwrap` に、AppArmor プロファイルが `/usr/share/snapotter/snapotter-bwrap.apparmor` に含まれています。サンドボックスを制限するシステム（Ubuntu 24.04 以降）では、パッケージがプロファイルを `/etc/apparmor.d/snapotter-bwrap` にコピーして読み込みます。
 - AppImage は単独ではシステム全体にファイルをインストールできないため、一度だけ確認が出ます。**Add the permission** をクリックしてパスワードを入力してください。ターミナルからは次のコマンドで同じことができます:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  これは `pkexec` を使って、`bwrap` のコピーを `/usr/local/lib/snapotter/bwrap` に、プロファイルを `/etc/apparmor.d/snapotter-bwrap-local` に配置します。プロファイルが指定するのはそのファイル 1 つだけなので、`/usr/bin/bwrap` の制限は従来のままです。
+  これは `pkexec` を使って `bwrap` のコピーを `/usr/local/lib/snapotter/bwrap` に置き、このシステムの AppArmor がプロファイルを受け入れる場合は `/etc/apparmor.d/snapotter-bwrap-local` にインストールします。プロファイルが指定するのはそのファイル 1 つだけなので、`/usr/bin/bwrap` の制限は従来のままです。
 
 サンドボックスを制限していないディストリビューションでは、どちらの手順も不要です。
 
@@ -116,7 +116,7 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 ## トラブルシューティング {#troubleshooting}
 
-- **"The sandbox permission is missing"**（`.deb`）: `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` を実行するか、パッケージを再インストールしてください。
+- **"The sandbox permission is missing"**（`.deb`）: `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` を実行するか、パッケージを再インストールしてください。
 - **"The permission couldn't be added"**（AppImage）: もう一度試し、polkit の認証エージェントが動作していることを確認してください。`pkexec` は、認証エージェントがないとパスワードを求められません。
 - **"Port 1349 is in use"**: そのポートを使っているプログラムを閉じて **Try again** をクリックするか、**Use a different port** をクリックしてください。ポートを変えると、テーマ、言語、保存した署名、エディターの自動保存など、ウィンドウが保持している設定がリセットされます。
 - **それ以外の場合**: エラーカードには、ユーザー名とホームフォルダーを含めない **Copy diagnostics** と、ランタイムをもう一度ダウンロードしてファイルは残す **Repair runtime** があります。

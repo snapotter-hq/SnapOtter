@@ -7857,7 +7857,7 @@ export const ptBR: TranslationKeys = {
         "A permissão não foi adicionada, então o SnapOtter ainda não consegue iniciar.",
       policyMissingTitle: "A permissão do sandbox está faltando",
       policyMissingBody:
-        "O pacote do SnapOtter a instala, mas ela não está ativa. Reinstale o pacote ou execute isto em um terminal:",
+        "O pacote do SnapOtter instala o perfil, mas ele não está ativo neste sistema. Reinstale o pacote ou carregue o perfil instalado em um terminal:",
       unsupportedArchTitle: "Este computador ainda não é compatível",
       unsupportedArchBody:
         "O SnapOtter para Linux precisa de um processador Intel ou AMD de 64 bits.",

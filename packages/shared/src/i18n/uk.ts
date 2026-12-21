@@ -7880,7 +7880,7 @@ export const uk: TranslationKeys = {
       sandboxDeclined: "Дозвіл не додано, тому SnapOtter поки не може запуститися.",
       policyMissingTitle: "Бракує дозволу для пісочниці",
       policyMissingBody:
-        "Пакет SnapOtter встановлює його, але він не активний. Перевстановіть пакет або виконайте це в терміналі:",
+        "Пакет SnapOtter встановлює профіль, але він не активний у цій системі. Перевстановіть пакет або завантажте встановлений профіль у терміналі:",
       unsupportedArchTitle: "Цей комп'ютер поки не підтримується",
       unsupportedArchBody: "SnapOtter для Linux потребує 64-розрядного процесора Intel або AMD.",
       rebootTitle: "Перезавантажте для завершення",
