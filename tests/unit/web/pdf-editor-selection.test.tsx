@@ -139,6 +139,44 @@ describe("ObjectLayer", () => {
     expect(se.style.top).toBe("300px");
   });
 
+  it("widens hit proxies for fingers on coarse pointers", () => {
+    const ink = {
+      id: "i",
+      pageId: "p1",
+      type: "ink",
+      strokes: [
+        [
+          { x: 0, y: 0 },
+          { x: 10, y: 0 },
+        ],
+      ],
+      color: "#000000",
+      width: 2,
+      opacity: 1,
+    } as EditObject;
+    open([ink]);
+    const original = window.matchMedia;
+    const fake = (coarse: boolean) => (query: string) =>
+      ({
+        matches: coarse && query === "(pointer: coarse)",
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList;
+    try {
+      window.matchMedia = fake(false);
+      const fine = renderLayer();
+      // 2 pt stroke + 2 x 4 px at 2 px/pt.
+      expect(screen.getByTestId("pe-object-hit")).toHaveAttribute("stroke-width", "6");
+      fine.unmount();
+      window.matchMedia = fake(true);
+      renderLayer();
+      // 2 pt stroke + 2 x 12 px at 2 px/pt.
+      expect(screen.getByTestId("pe-object-hit")).toHaveAttribute("stroke-width", "14");
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("draws a drag preview in place of the stored object", () => {
     open([whiteout("a")]);
     renderLayer();

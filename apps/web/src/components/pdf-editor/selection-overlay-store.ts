@@ -27,6 +27,8 @@ export interface ContextMenuAt {
 interface SelectionOverlayState {
   /** Objects mid-drag, by id; the layer draws these in place of the stored ones. */
   preview: ReadonlyMap<string, EditObject> | null;
+  /** The page the preview's objects are on, so other pages ignore it. */
+  previewPageId: string | null;
   guides: SnapGuideLines | null;
   marquee: MarqueeBox | null;
   menu: ContextMenuAt | null;
@@ -39,16 +41,18 @@ interface SelectionOverlayState {
 
 export const useSelectionOverlay = create<SelectionOverlayState>()((set) => ({
   preview: null,
+  previewPageId: null,
   guides: null,
   marquee: null,
   menu: null,
   setPreview: (objects, guides = null) =>
     set({
       preview: objects ? new Map(objects.map((object) => [object.id, object])) : null,
+      previewPageId: objects?.[0]?.pageId ?? null,
       guides,
     }),
   setMarquee: (marquee) => set({ marquee }),
   openMenu: (menu) => set({ menu }),
   closeMenu: () => set((state) => (state.menu ? { menu: null } : state)),
-  reset: () => set({ preview: null, guides: null, marquee: null }),
+  reset: () => set({ preview: null, previewPageId: null, guides: null, marquee: null }),
 }));

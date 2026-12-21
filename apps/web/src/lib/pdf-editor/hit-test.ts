@@ -14,6 +14,8 @@ import type { EditObject, Point, Quad, Rect } from "@snapotter/shared";
 export const NOTE_ICON_SIZE = 16;
 /** Screen pixels a pointer may miss a thin stroke by and still hit it. */
 export const HIT_TOLERANCE_PX = 4;
+/** The same for a finger on a coarse pointer. */
+export const HIT_TOLERANCE_COARSE_PX = 12;
 
 export type HitShape =
   /** A box turned `rotation` degrees clockwise about its centre. */

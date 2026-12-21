@@ -1,6 +1,12 @@
 import { applyMatrix, type EditObject } from "@snapotter/shared";
 import { memo, useMemo } from "react";
-import { HIT_TOLERANCE_PX, objectShape, tolerance } from "@/lib/pdf-editor/hit-test";
+import { useMediaQuery } from "@/hooks/use-mobile";
+import {
+  HIT_TOLERANCE_COARSE_PX,
+  HIT_TOLERANCE_PX,
+  objectShape,
+  tolerance,
+} from "@/lib/pdf-editor/hit-test";
 import { objectCaps } from "@/lib/pdf-editor/object-transform";
 import {
   EMPTY_PAGE_OBJECTS,
@@ -36,11 +42,41 @@ const ObjectView = memo(function ObjectView({
   );
 });
 
+const HitProxy = memo(function HitProxy({
+  object,
+  slack,
+}: {
+  object: EditObject;
+  /** Extra stroke width, in U-space, that the pointer may miss by. */
+  slack: number;
+}) {
+  const caps = objectCaps(object);
+  const shape = objectShape(object);
+  if (!shape || !caps.selectable) return null;
+  const { d, area } = shapePath(shape);
+  return (
+    <path
+      data-pe-hit={object.id}
+      data-testid="pe-object-hit"
+      data-object-id={object.id}
+      d={d}
+      fill="transparent"
+      stroke="transparent"
+      strokeWidth={shapeStrokeWidth(shape) + slack}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      pointerEvents={area ? "all" : "stroke"}
+      style={{ touchAction: "none", cursor: caps.movable ? "move" : "default" }}
+    />
+  );
+});
+
 /**
  * Invisible copies of each object's shape that take the pointer for the
- * select tool, widened by the hit tolerance so thin strokes are easy to grab.
- * They are the only part of the layer that receives pointer events, so text
- * between objects stays selectable.
+ * select tool, widened by the hit tolerance (larger for fingers) so thin
+ * strokes are easy to grab. They are the only part of the layer that
+ * receives pointer events, so text between objects stays selectable. Each
+ * proxy is memoised on its object, so a drag re-renders only what moves.
  */
 function HitProxies({
   objects,
@@ -49,7 +85,8 @@ function HitProxies({
   objects: readonly EditObject[];
   geometry: PageGeometry;
 }) {
-  const slack = 2 * tolerance(HIT_TOLERANCE_PX, geometry.scale);
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const slack = 2 * tolerance(coarse ? HIT_TOLERANCE_COARSE_PX : HIT_TOLERANCE_PX, geometry.scale);
   return (
     <svg
       aria-hidden="true"
@@ -60,28 +97,9 @@ function HitProxies({
       style={{ touchAction: "none" }}
     >
       <g transform={`matrix(${geometry.uToViewport.join(" ")})`}>
-        {objects.map((object) => {
-          const caps = objectCaps(object);
-          const shape = objectShape(object);
-          if (!shape || !caps.selectable) return null;
-          const { d, area } = shapePath(shape);
-          return (
-            <path
-              key={object.id}
-              data-pe-hit={object.id}
-              data-testid="pe-object-hit"
-              data-object-id={object.id}
-              d={d}
-              fill="transparent"
-              stroke="transparent"
-              strokeWidth={shapeStrokeWidth(shape) + slack}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pointerEvents={area ? "all" : "stroke"}
-              style={{ touchAction: "none", cursor: caps.movable ? "move" : "default" }}
-            />
-          );
-        })}
+        {objects.map((object) => (
+          <HitProxy key={object.id} object={object} slack={slack} />
+        ))}
       </g>
     </svg>
   );
@@ -163,7 +181,10 @@ export function ObjectLayer() {
   );
   const selection = usePdfEditorStore((s) => s.selection);
   const interactive = usePdfEditorStore((s) => s.tool === "select");
-  const preview = useSelectionOverlay((s) => s.preview);
+  // Only the page a drag is on re-renders while it moves.
+  const preview = useSelectionOverlay((s) =>
+    s.previewPageId === geometry.pageId ? s.preview : null,
+  );
 
   const objects = useMemo(
     () => (preview ? stored.map((object) => preview.get(object.id) ?? object) : stored),
