@@ -14,6 +14,7 @@ import {
 import { MultiProperties } from "../../../apps/web/src/components/pdf-editor/properties/multi-properties.js";
 import { SelectionAnnouncer } from "../../../apps/web/src/components/pdf-editor/selection-announcer.js";
 import { useSelectionOverlay } from "../../../apps/web/src/components/pdf-editor/selection-overlay-store.js";
+import { selectPagePointerDown } from "../../../apps/web/src/components/pdf-editor/tools/select-tool.js";
 import { runSelectionShortcut } from "../../../apps/web/src/components/pdf-editor/use-selection-shortcuts.js";
 import { clearClipboard } from "../../../apps/web/src/lib/pdf-editor/object-clipboard.js";
 import { usePdfEditorStore } from "../../../apps/web/src/stores/pdf-editor-store.js";
@@ -372,6 +373,102 @@ describe("context menu and multi properties", () => {
     fireEvent.click(screen.getByTestId("pe-object-menu-front"));
     expect(store.getState().doc.objects.map((o) => o.id)).toEqual(["b", "c", "a"]);
     expect(screen.queryByTestId("pe-object-menu")).toBeNull();
+  });
+
+  function openMenuFrom(trigger: HTMLElement) {
+    trigger.focus();
+    render(<ObjectContextMenu />);
+    act(() => useSelectionOverlay.getState().openMenu({ clientX: 10, clientY: 10 }));
+    return screen.getByTestId("pe-object-menu");
+  }
+
+  it("moves with Home and End, and gives focus back on Escape and after an action", () => {
+    open([whiteout("a"), whiteout("b")]);
+    store.getState().select(["a"]);
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    try {
+      const menu = openMenuFrom(trigger);
+      expect(document.activeElement).toBe(screen.getByTestId("pe-object-menu-copy"));
+      fireEvent.keyDown(menu, { key: "End" });
+      expect(document.activeElement).toBe(screen.getByTestId("pe-object-menu-back"));
+      fireEvent.keyDown(menu, { key: "Home" });
+      expect(document.activeElement).toBe(screen.getByTestId("pe-object-menu-copy"));
+      fireEvent.keyDown(menu, { key: "Escape" });
+      expect(screen.queryByTestId("pe-object-menu")).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+      expect(store.getState().selection).toEqual(["a"]);
+
+      act(() => useSelectionOverlay.getState().openMenu({ clientX: 10, clientY: 10 }));
+      fireEvent.click(screen.getByTestId("pe-object-menu-duplicate"));
+      expect(document.activeElement).toBe(trigger);
+    } finally {
+      trigger.remove();
+    }
+  });
+
+  it("closes on Tab and when focus leaves it", () => {
+    open([whiteout("a")]);
+    store.getState().select(["a"]);
+    const trigger = document.createElement("button");
+    const elsewhere = document.createElement("button");
+    document.body.append(trigger, elsewhere);
+    try {
+      const menu = openMenuFrom(trigger);
+      fireEvent.keyDown(menu, { key: "Tab" });
+      expect(screen.queryByTestId("pe-object-menu")).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+
+      act(() => useSelectionOverlay.getState().openMenu({ clientX: 10, clientY: 10 }));
+      fireEvent.blur(screen.getByTestId("pe-object-menu-copy"), { relatedTarget: elsewhere });
+      expect(screen.queryByTestId("pe-object-menu")).toBeNull();
+    } finally {
+      trigger.remove();
+      elsewhere.remove();
+    }
+  });
+
+  it("treats Ctrl+click on macOS as the context click, not a toggle", () => {
+    open([whiteout("a"), whiteout("b", "p1", 300)]);
+    store.getState().select(["a", "b"]);
+    const page = document.createElement("div");
+    const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    hit.dataset.peHit = "b";
+    page.appendChild(hit);
+    const platform = Object.getOwnPropertyDescriptor(navigator, "platform");
+    Object.defineProperty(navigator, "platform", { value: "MacIntel", configurable: true });
+    try {
+      selectPagePointerDown(
+        {
+          button: 0,
+          ctrlKey: true,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          target: hit,
+          currentTarget: page,
+          pointerId: 1,
+          pointerType: "mouse",
+          clientX: 0,
+          clientY: 0,
+          preventDefault: () => {},
+        } as never,
+        {
+          pageId: "p1",
+          pageIndex: 0,
+          width: 612,
+          height: 792,
+          scale: 1,
+          rotation: 0,
+          uToViewport: [1, 0, 0, 1, 0, 0],
+          viewportToU: [1, 0, 0, 1, 0, 0],
+        },
+      );
+      expect(store.getState().selection).toEqual(["a", "b"]);
+    } finally {
+      if (platform) Object.defineProperty(navigator, "platform", platform);
+      else delete (navigator as unknown as Record<string, unknown>).platform;
+    }
   });
 
   it("aligns and distributes the selection as one undo step each", () => {

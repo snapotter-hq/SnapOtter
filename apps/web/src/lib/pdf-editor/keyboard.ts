@@ -56,3 +56,9 @@ export function ownsNavigationKeys(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   return target.closest(`${OWN_KEYS_ROLES},[data-owns-keys]`) !== null;
 }
+
+/** macOS, where Ctrl+click is the secondary (context menu) click. */
+export function isMacPlatform(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Mac|iPhone|iPad|iPod/.test(navigator.platform ?? "");
+}

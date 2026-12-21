@@ -47,6 +47,9 @@ export function ObjectContextMenu() {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
 
+  /** Where focus was before the menu took it, to give it back on close. */
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
   const open = menu !== null && hasSelection;
 
   useLayoutEffect(() => {
@@ -55,13 +58,31 @@ export function ObjectContextMenu() {
       setPosition(null);
       return;
     }
+    if (!el.contains(document.activeElement)) {
+      returnFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
     const { width, height } = el.getBoundingClientRect();
     setPosition({
       left: Math.max(EDGE_PX, Math.min(menu.clientX, window.innerWidth - width - EDGE_PX)),
       top: Math.max(EDGE_PX, Math.min(menu.clientY, window.innerHeight - height - EDGE_PX)),
     });
-    el.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus({ preventScroll: true });
   }, [menu]);
+
+  // Focus moves in once the menu is placed: a hidden element cannot take focus.
+  useEffect(() => {
+    const el = ref.current;
+    if (!position || !el || el.contains(document.activeElement)) return;
+    el.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus({ preventScroll: true });
+  }, [position]);
+
+  /** Close from the keyboard or an action: focus returns to where it was. */
+  const closeAndReturn = () => {
+    closeMenu();
+    const back = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if (back?.isConnected) back.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -118,15 +139,33 @@ export function ObjectContextMenu() {
   ];
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    event.preventDefault();
-    event.stopPropagation();
     const buttons = [
       ...(ref.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? []),
     ];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const next = (at + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
-    buttons[next]?.focus();
+    const focusAt = (index: number) => buttons[(index + buttons.length) % buttons.length]?.focus();
+    switch (event.key) {
+      case "ArrowDown":
+        focusAt(at + 1);
+        break;
+      case "ArrowUp":
+        focusAt(at - 1);
+        break;
+      case "Home":
+        focusAt(0);
+        break;
+      case "End":
+        focusAt(buttons.length - 1);
+        break;
+      case "Escape":
+      case "Tab":
+        closeAndReturn();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
   };
 
   return (
@@ -137,6 +176,9 @@ export function ObjectContextMenu() {
       data-testid="pe-object-menu"
       tabIndex={-1}
       onKeyDown={onKeyDown}
+      onBlur={(event) => {
+        if (!ref.current?.contains(event.relatedTarget as Node | null)) closeMenu();
+      }}
       className="fixed z-50 min-w-48 rounded-lg border border-border bg-card p-1 text-sm text-card-foreground shadow-lg"
       style={{
         left: position?.left ?? menu.clientX,
@@ -153,7 +195,7 @@ export function ObjectContextMenu() {
             data-testid={`pe-object-menu-${item.id}`}
             onClick={() => {
               item.run();
-              closeMenu();
+              closeAndReturn();
             }}
             className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-start hover:bg-muted focus-visible:bg-muted focus-visible:outline-none [&_svg]:h-4 [&_svg]:w-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
           >

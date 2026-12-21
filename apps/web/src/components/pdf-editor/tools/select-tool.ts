@@ -7,6 +7,7 @@ import {
 } from "@snapotter/shared";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { marqueeSelect, objectBounds, rectCenter, unionRects } from "@/lib/pdf-editor/hit-test";
+import { isMacPlatform } from "@/lib/pdf-editor/keyboard";
 import {
   displayDeltaToU,
   type Handle,
@@ -379,7 +380,8 @@ export function selectPagePointerDown(
   const store = usePdfEditorStore.getState();
   if (store.tool !== "select" || gesture) return;
   const target = event.target as Element;
-  if (event.button === 2) {
+  // On macOS Ctrl+click is the secondary click: it opens the menu and never toggles.
+  if (event.button === 2 || (event.button === 0 && event.ctrlKey && isMacPlatform())) {
     // A right click on an object picks it first, so the menu acts on it.
     const id = hitId(target);
     if (id && !store.selection.includes(id)) store.select([id]);
