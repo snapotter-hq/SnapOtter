@@ -105,3 +105,42 @@ export function encryptPermissions(
     fillForms: encrypt.allowFillForms,
   };
 }
+
+/** The passwords an edit document carries, kept apart from the document. */
+export interface EditSecrets {
+  userPassword?: string;
+  ownerPassword?: string;
+  certPassword?: string;
+}
+
+/**
+ * The save stores its edit document redacted (object storage, jobs row) and
+ * hands the worker only these strings through the queue payload.
+ */
+export function editSecrets(doc: EditDocument): EditSecrets {
+  const { encrypt, digitalSignature } = doc.export;
+  return {
+    ...(encrypt && { userPassword: encrypt.userPassword, ownerPassword: encrypt.ownerPassword }),
+    ...(digitalSignature && { certPassword: digitalSignature.certPassword }),
+  };
+}
+
+export function restoreEditSecrets(doc: EditDocument, secrets: EditSecrets): EditDocument {
+  const { encrypt, digitalSignature } = doc.export;
+  return {
+    ...doc,
+    export: {
+      ...doc.export,
+      encrypt: encrypt
+        ? {
+            ...encrypt,
+            userPassword: secrets.userPassword ?? "",
+            ownerPassword: secrets.ownerPassword ?? "",
+          }
+        : null,
+      digitalSignature: digitalSignature
+        ? { ...digitalSignature, certPassword: secrets.certPassword ?? "" }
+        : null,
+    },
+  };
+}

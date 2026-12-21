@@ -1,10 +1,16 @@
-import { type EditDocumentInput, editDocumentSchema } from "@snapotter/shared";
+import {
+  type EditDocumentInput,
+  editDocumentSchema,
+  redactEditDocumentSecrets,
+} from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import {
+  editSecrets,
   encryptPermissions,
   limitViolation,
   referencedAssets,
   resolveAssets,
+  restoreEditSecrets,
   signFieldFor,
 } from "../../../apps/api/src/lib/pdf-editor/apply-plan.js";
 import type { SessionAsset } from "../../../apps/api/src/lib/pdf-editor/session-store.js";
@@ -161,5 +167,31 @@ describe("encryptPermissions", () => {
         allowFillForms: false,
       }),
     ).toEqual({ print: false, copy: true, modify: false, annotate: true, fillForms: false });
+  });
+});
+
+describe("editSecrets and restoreEditSecrets", () => {
+  it("lifts the passwords out and puts them back", () => {
+    const d = doc({
+      export: {
+        encrypt: { userPassword: "u-pw", ownerPassword: "o-pw" },
+        digitalSignature: {
+          certAssetId: "cert",
+          certPassword: "c-pw",
+          field: { kind: "invisible" },
+        },
+      },
+    } as Partial<EditDocumentInput>);
+    const secrets = editSecrets(d);
+    expect(secrets).toEqual({ userPassword: "u-pw", ownerPassword: "o-pw", certPassword: "c-pw" });
+    const redacted = redactEditDocumentSecrets(d);
+    expect(JSON.stringify(redacted)).not.toMatch(/u-pw|o-pw|c-pw/);
+    expect(restoreEditSecrets(redacted, secrets)).toEqual(d);
+  });
+
+  it("is empty for a document without passwords", () => {
+    const d = doc();
+    expect(editSecrets(d)).toEqual({});
+    expect(restoreEditSecrets(redactEditDocumentSecrets(d), {})).toEqual(d);
   });
 });
