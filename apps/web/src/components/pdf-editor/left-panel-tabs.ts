@@ -16,6 +16,7 @@ import { AttachmentsPanel } from "./panels/attachments-panel";
 import { LayersPanel } from "./panels/layers-panel";
 import { OutlinePanel } from "./panels/outline-panel";
 import { PagesPanel } from "./panels/pages-panel";
+import { SearchPanel } from "./panels/search-panel";
 
 export interface LeftPanelTabProps {
   /** Scroll the viewport to a page by its position in doc.pages (closes the phone sheet). */
@@ -40,7 +41,7 @@ export interface LeftPanelTab {
 export const LEFT_PANEL_TABS: readonly LeftPanelTab[] = [
   { id: "pages", icon: LayoutGrid, labelKey: "pages", component: PagesPanel },
   { id: "outline", icon: Bookmark, labelKey: "outline", component: OutlinePanel },
-  { id: "search", icon: Search, labelKey: "search" },
+  { id: "search", icon: Search, labelKey: "search", component: SearchPanel },
   { id: "comments", icon: MessageSquare, labelKey: "comments" },
   { id: "attachments", icon: Paperclip, labelKey: "attachments", component: AttachmentsPanel },
   { id: "layers", icon: Layers, labelKey: "layers", component: LayersPanel },

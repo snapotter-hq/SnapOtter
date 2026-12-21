@@ -1,6 +1,10 @@
 import { en } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
-import { warningMessage } from "../../../apps/web/src/lib/pdf-editor/warnings.js";
+import {
+  replaceSkippedMessage,
+  warningMessage,
+} from "../../../apps/web/src/lib/pdf-editor/warnings.js";
+import { saveNoteCount } from "../../../apps/web/src/stores/pdf-editor-store.js";
 
 // Every ApplyWarning code in packages/shared/src/pdf-editor/inspect-types.ts.
 const CODES = [
@@ -33,5 +37,13 @@ describe("save warning messages", () => {
     expect(warningMessage(en, { code })).toBe(en.pdfEditor.warnings.unknown);
     const inherited = "toString" as unknown as (typeof CODES)[number];
     expect(warningMessage(en, { code: inherited })).toBe(en.pdfEditor.warnings.unknown);
+  });
+
+  it("counts replace-all matches the save skipped as one note with the number in it", () => {
+    expect(replaceSkippedMessage(en, 3)).toContain("3");
+    const save = { downloadUrl: "/x", savedFileId: null, warnings: [] };
+    expect(saveNoteCount({ ...save, replaceSkipped: 0 })).toBe(0);
+    expect(saveNoteCount({ ...save, replaceSkipped: 2 })).toBe(1);
+    expect(saveNoteCount(null)).toBe(0);
   });
 });

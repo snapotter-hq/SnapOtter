@@ -3,6 +3,7 @@ import { useMobile } from "@/hooks/use-mobile";
 import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
+import { FindReplaceDialog } from "./find-replace-dialog";
 import { ImageInsertInput } from "./image-insert-input";
 import { LeftPanel } from "./left-panel";
 import { LinkDialog } from "./link-dialog";
@@ -13,10 +14,12 @@ import { useEditorPaste } from "./paste";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
 import { SaveWarnings } from "./save-warnings";
+import { useSearchStore } from "./search-store";
 import { SelectionAnnouncer } from "./selection-announcer";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import { useSelectionShortcuts } from "./use-selection-shortcuts";
+import { useTextSearch } from "./use-text-search";
 import "./pdf-editor.css";
 
 /** Undo and redo from the keyboard, outside text fields (which keep their own undo). */
@@ -32,6 +35,35 @@ function useHistoryShortcuts() {
       else if ((key === "z" && event.shiftKey) || key === "y") redo();
       else return;
       event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
+/**
+ * Ctrl/Cmd+F opens the Search tab with its field focused; Ctrl/Cmd+H (and
+ * Cmd+Option+F, as macOS keeps Cmd+H for hiding the app) opens find and
+ * replace. Both take over the browser's own find, which cannot see edits.
+ */
+function useSearchShortcuts(openSearchPanel: () => void) {
+  const openRef = useRef(openSearchPanel);
+  openRef.current = openSearchPanel;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.defaultPrevented) return;
+      if (document.querySelector('[aria-modal="true"]:not([hidden])')) return;
+      const key = event.key.toLowerCase();
+      const replace = (key === "h" && !event.altKey) || (event.code === "KeyF" && event.altKey);
+      const find = key === "f" && !event.altKey && !event.shiftKey;
+      if (replace) {
+        event.preventDefault();
+        useSearchStore.getState().openDialog();
+      } else if (find) {
+        event.preventDefault();
+        openRef.current();
+        useSearchStore.getState().requestFocus("panel");
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -74,6 +106,16 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   useHistoryShortcuts();
   useSelectionShortcuts();
   useEditorPaste();
+  useTextSearch();
+  useSearchShortcuts(() => {
+    setPanels({ left: "search" });
+    if (isMobile) setSheet("panels");
+  });
+  const findReplaceOpen = useSearchStore((s) => s.dialogOpen);
+  // The phone's sheets cover the page; the dialog needs the page in view.
+  useEffect(() => {
+    if (findReplaceOpen && isMobile) setSheet(null);
+  }, [findReplaceOpen, isMobile]);
 
   if (isMobile) {
     return (
@@ -84,6 +126,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
           <DocumentViewport handleRef={viewportRef} compact />
           <MobilePageIndicator />
           <SaveWarnings viewport={viewportRef} />
+          <FindReplaceDialog viewport={viewportRef} />
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
         <ObjectContextMenu />
@@ -112,6 +155,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <div className="relative min-w-0 flex-1 bg-muted/40">
           <DocumentViewport handleRef={viewportRef} />
           <SaveWarnings viewport={viewportRef} />
+          <FindReplaceDialog viewport={viewportRef} />
         </div>
         {panels.properties && <PropertiesPanel className="w-64 shrink-0 border-s border-border" />}
       </div>

@@ -79,6 +79,14 @@ export interface PdfEditorLastSave {
   downloadUrl: string;
   savedFileId: string | null;
   warnings: ApplyWarning[];
+  /** Replace-all matches the server left alone because they cross two spans. */
+  replaceSkipped?: number;
+}
+
+/** How many notes the last save left: its warnings plus one for skipped replacements. */
+export function saveNoteCount(save: PdfEditorLastSave | null): number {
+  if (!save) return 0;
+  return save.warnings.length + ((save.replaceSkipped ?? 0) > 0 ? 1 : 0);
 }
 
 export interface PdfEditorPanels {

@@ -25,8 +25,10 @@ import {
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
+import { CANVAS_RENDERED_EVENT } from "./objects/text-edit-object";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
+import { SearchLayer } from "./search-layer";
 import { ToolCaptureLayer } from "./tool-capture-layer";
 import {
   selectPageContextMenu,
@@ -149,6 +151,7 @@ export const PageView = memo(function PageView({
         canvas.style.width = "100%";
         canvas.style.height = "100%";
         canvasHostRef.current?.replaceChildren(canvas);
+        canvasHostRef.current?.dispatchEvent(new Event(CANVAS_RENDERED_EVENT, { bubbles: true }));
         renderedOnceRef.current = true;
         setRendered(true);
         setFailed(false);
@@ -261,6 +264,7 @@ export const PageView = memo(function PageView({
       >
         <div ref={canvasHostRef} className="absolute inset-0 z-0" />
         <div ref={textHostRef} data-testid="pe-page-text" />
+        <SearchLayer />
         <ObjectLayer />
         <ToolCaptureLayer />
         {failed && (

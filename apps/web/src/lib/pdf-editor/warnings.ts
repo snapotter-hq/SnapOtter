@@ -1,4 +1,5 @@
 import type { ApplyWarning, TranslationKeys } from "@snapotter/shared";
+import { format } from "@/lib/format";
 
 type WarningCode = ApplyWarning["code"];
 
@@ -10,4 +11,9 @@ type WarningCode = ApplyWarning["code"];
 export function warningMessage(t: TranslationKeys, warning: Pick<ApplyWarning, "code">): string {
   const codes = t.pdfEditor.warnings.codes as Record<WarningCode, string>;
   return Object.hasOwn(codes, warning.code) ? codes[warning.code] : t.pdfEditor.warnings.unknown;
+}
+
+/** Copy for replace-all matches the save skipped because each crossed two differently styled spans. */
+export function replaceSkippedMessage(t: TranslationKeys, count: number): string {
+  return format(t.pdfEditor.warnings.replaceSkipped, { count });
 }

@@ -14,7 +14,7 @@ import {
 import { pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
 import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { saveNoteCount, usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 export type SaveAction = "save" | "library" | "download" | "print";
 
@@ -127,12 +127,13 @@ export function usePdfSave() {
       downloadUrl: result.downloadUrl,
       savedFileId: result.savedFileId,
       warnings: result.warnings,
+      replaceSkipped: result.replaceSkipped,
     };
     {
       const latest = usePdfEditorStore.getState();
       latest.setLastSave(lastSave);
       latest.setSaving(false);
-      if (result.warnings.length > 0) latest.setWarningsOpen(true);
+      if (saveNoteCount(lastSave) > 0) latest.setWarningsOpen(true);
     }
 
     // Only a save that reached its destination counts: a failed library

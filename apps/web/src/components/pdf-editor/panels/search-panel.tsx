@@ -1,0 +1,109 @@
+import { Replace, X } from "lucide-react";
+import { useTranslation } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { FindFields } from "../find-fields";
+import type { LeftPanelTabProps } from "../left-panel-tabs";
+import { removeReplaceAll } from "../search-actions";
+import { useSearchStore } from "../search-store";
+import { MAX_SEARCH_HITS } from "../use-text-search";
+
+/** Results shown in the list; the counter still counts every match. */
+const LIST_LIMIT = 500;
+
+/** The Search tab: find fields, every match with its page and context, and pending replacements. */
+export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
+  const { t } = useTranslation();
+  const labels = t.pdfEditor.search;
+  const hits = useSearchStore((s) => s.hits);
+  const active = useSearchStore((s) => s.active);
+  const pending = usePdfEditorStore((s) => s.doc.document.replaceAll);
+  const shown = hits.slice(0, LIST_LIMIT);
+
+  return (
+    <div data-testid="pe-search-panel" className="flex h-full min-h-0 flex-col">
+      <div className="flex flex-col gap-2 border-b border-border p-3">
+        <FindFields replace={false} onShowPage={onSelectPage} surface="panel" />
+        <button
+          type="button"
+          data-testid="pe-open-replace"
+          onClick={() => useSearchStore.getState().openDialog()}
+          className="flex h-8 items-center justify-center gap-1.5 rounded-md border border-border text-xs font-medium text-foreground hover:bg-muted"
+        >
+          <Replace size={14} aria-hidden="true" />
+          {labels.openReplace}
+        </button>
+      </div>
+      {pending.length > 0 && (
+        <section
+          data-testid="pe-replace-pending"
+          aria-label={labels.pendingTitle}
+          className="flex flex-col gap-1 border-b border-border p-3"
+        >
+          <h3 className="text-xs font-medium text-muted-foreground">{labels.pendingTitle}</h3>
+          <ul className="flex flex-col gap-1">
+            {pending.map((spec, index) => (
+              <li
+                // biome-ignore lint/suspicious/noArrayIndexKey: entries have no id and keep their order
+                key={index}
+                data-testid="pe-replace-pending-item"
+                className="flex items-center gap-1 text-xs text-foreground"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  {format(labels.pendingItem, { find: spec.find, replace: spec.replace })}
+                </span>
+                <button
+                  type="button"
+                  aria-label={labels.removePending}
+                  title={labels.removePending}
+                  data-testid="pe-replace-pending-remove"
+                  onClick={() => removeReplaceAll(index)}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <X size={12} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ol data-testid="pe-search-results" className="min-h-0 flex-1 overflow-y-auto py-1">
+        {shown.map((hit, index) => (
+          <li key={hit.id}>
+            <button
+              type="button"
+              data-testid="pe-search-result"
+              data-active={index === active ? "true" : "false"}
+              aria-current={index === active ? "true" : undefined}
+              onClick={() => {
+                useSearchStore.getState().setActive(index);
+                onSelectPage(hit.pageIndex);
+              }}
+              className={
+                index === active
+                  ? "flex w-full flex-col gap-0.5 bg-muted px-3 py-1.5 text-start"
+                  : "flex w-full flex-col gap-0.5 px-3 py-1.5 text-start hover:bg-muted/60"
+              }
+            >
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {format(labels.page, { page: hit.pageIndex + 1 })}
+              </span>
+              <span dir="auto" className="line-clamp-2 break-words text-xs text-foreground">
+                {hit.before}
+                <mark className="rounded-sm bg-amber-300/70 px-0.5 text-foreground">
+                  {hit.match}
+                </mark>
+                {hit.after}
+              </span>
+            </button>
+          </li>
+        ))}
+        {hits.length >= MAX_SEARCH_HITS && (
+          <li className="px-3 py-1.5 text-xs text-muted-foreground">
+            {format(labels.results, { count: `${MAX_SEARCH_HITS}+` })}
+          </li>
+        )}
+      </ol>
+    </div>
+  );
+}

@@ -2,7 +2,7 @@ import { TriangleAlert } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { saveNoteCount, usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { ViewportHandle } from "./document-viewport";
 
 interface StatusBarProps {
@@ -16,7 +16,7 @@ export function StatusBar({ viewport }: StatusBarProps) {
   const currentPage = usePdfEditorStore((s) => s.currentPage);
   const pageCount = usePdfEditorStore((s) => s.doc.pages.length);
   const zoom = usePdfEditorStore((s) => s.zoom);
-  const warnings = usePdfEditorStore((s) => s.lastSave?.warnings.length ?? 0);
+  const warnings = usePdfEditorStore((s) => saveNoteCount(s.lastSave));
   const warningsOpen = usePdfEditorStore((s) => s.warningsOpen);
   const setWarningsOpen = usePdfEditorStore((s) => s.setWarningsOpen);
   const [draft, setDraft] = useState(String(currentPage + 1));

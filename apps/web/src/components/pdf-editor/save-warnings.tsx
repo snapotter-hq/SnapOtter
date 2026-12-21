@@ -1,7 +1,7 @@
 import { TriangleAlert, X } from "lucide-react";
 import { type RefObject, useEffect } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { warningMessage } from "@/lib/pdf-editor/warnings";
+import { replaceSkippedMessage, warningMessage } from "@/lib/pdf-editor/warnings";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { ViewportHandle } from "./document-viewport";
 
@@ -18,6 +18,7 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
   const labels = t.pdfEditor.warnings;
   const open = usePdfEditorStore((s) => s.warningsOpen);
   const warnings = usePdfEditorStore((s) => s.lastSave?.warnings);
+  const replaceSkipped = usePdfEditorStore((s) => s.lastSave?.replaceSkipped ?? 0);
   const objects = usePdfEditorStore((s) => s.doc.objects);
   const pages = usePdfEditorStore((s) => s.doc.pages);
   const setOpen = usePdfEditorStore((s) => s.setWarningsOpen);
@@ -31,7 +32,7 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
-  if (!open || !warnings || warnings.length === 0) return null;
+  if (!open || !warnings || (warnings.length === 0 && replaceSkipped === 0)) return null;
 
   const focusObject = (objectId: string) => {
     const object = objects.find((o) => o.id === objectId);
@@ -64,6 +65,15 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
         </button>
       </header>
       <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+        {replaceSkipped > 0 && (
+          <li
+            data-testid="pe-save-warning"
+            data-code="REPLACE_SKIPPED"
+            className="flex items-start gap-2 px-3 py-2 text-xs text-foreground"
+          >
+            <span className="flex-1">{replaceSkippedMessage(t, replaceSkipped)}</span>
+          </li>
+        )}
         {warnings.map((warning, index) => {
           const target =
             warning.objectId && objects.some((o) => o.id === warning.objectId)
