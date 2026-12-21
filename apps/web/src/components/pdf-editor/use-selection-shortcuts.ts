@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
+import { ownsNavigationKeys, shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import {
   copySelection,
@@ -49,6 +49,7 @@ export function runSelectionShortcut(event: KeyboardEvent): boolean {
     return true;
   }
   if (!mod) {
+    if (ownsNavigationKeys(event.target)) return false;
     if (event.key === "Delete" || event.key === "Backspace") return deleteSelection();
     const arrow = ARROWS[event.key];
     if (arrow && hasSelection) {

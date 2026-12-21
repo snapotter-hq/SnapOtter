@@ -238,6 +238,24 @@ describe("selection shortcuts", () => {
     expect(runSelectionShortcut(key("Escape"))).toBe(false);
   });
 
+  it("leaves arrows and Delete to tabs, lists, sliders and menus", () => {
+    open([whiteout("a")]);
+    store.getState().select(["a"]);
+    for (const role of ["tab", "listbox", "slider", "menuitem", "option"]) {
+      const owner = document.createElement("div");
+      owner.setAttribute("role", role);
+      document.body.appendChild(owner);
+      for (const k of ["ArrowRight", "Delete", "Backspace"]) {
+        const event = key(k);
+        Object.defineProperty(event, "target", { value: owner });
+        expect(runSelectionShortcut(event), `${role} ${k}`).toBe(false);
+      }
+      owner.remove();
+    }
+    expect(rectOf("a")?.x0).toBe(100);
+    expect(store.getState().doc.objects).toHaveLength(1);
+  });
+
   it("leaves keys alone with nothing selected", () => {
     open([whiteout("a")]);
     expect(runSelectionShortcut(key("ArrowLeft"))).toBe(false);
