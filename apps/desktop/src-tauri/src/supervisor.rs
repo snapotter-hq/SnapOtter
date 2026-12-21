@@ -47,7 +47,9 @@ pub const RESET_WAIT: Duration = Duration::from_secs(600);
 
 /// What a confirmed reset did. StopFailed deleted nothing, so the app leaves
 /// its session, WebView storage and settings alone; Partial stopped the
-/// runtime and ran the reset, but at least one step failed.
+/// runtime and ran the reset, but at least one deletion step failed. Done
+/// means every deletion step succeeded, including when the post-reset setup
+/// manifest could not be fetched; the setup card is shown and can retry it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResetOutcome {
     Done,
@@ -370,6 +372,10 @@ pub struct Parts {
     /// Set by the app before it sends ResetData, so long setup work ends
     /// before the reset runs. Cleared only when the reset starts.
     pub reset_cancel: Arc<AtomicBool>,
+    /// Set by the supervisor once stopping succeeded and deletion is about
+    /// to start. The app uses it to decide whether a timed-out reset still
+    /// needs its session, WebView and setting cleanup.
+    pub reset_started: Arc<AtomicBool>,
     pub tick: Duration,
     pub disk_check_every: Duration,
     pub idle: IdleTiming,
@@ -388,6 +394,7 @@ pub struct Supervisor {
     rx: Receiver<Command>,
     cancel: Arc<AtomicBool>,
     reset_cancel: Arc<AtomicBool>,
+    reset_started: Arc<AtomicBool>,
     tick: Duration,
     disk_check_every: Duration,
     random: Box<dyn FnMut() -> u16 + Send>,
@@ -424,6 +431,7 @@ impl Supervisor {
             rx: p.rx,
             cancel: p.cancel,
             reset_cancel: p.reset_cancel,
+            reset_started: p.reset_started,
             tick: p.tick,
             disk_check_every: p.disk_check_every,
             random: p.random,
@@ -677,15 +685,22 @@ impl Supervisor {
     /// writes a fresh shell.json (new instance id) and shows the setup card.
     /// If stopping fails nothing is deleted; those failures and any later
     /// deletion failure come back to the caller while the shell stays usable.
+    /// A failure to fetch the setup manifest after deletion is only a setup
+    /// warning: the data is gone, the outcome is Done, and setup retries the
+    /// manifest when the user starts it.
     fn reset_data(&mut self) -> ResetOutcome {
         // The reset-only interrupt flag stopped setup work. Clearing it here
         // leaves any concurrent Quit set and lets a later setup run.
         self.reset_cancel.store(false, Ordering::SeqCst);
+        self.reset_started.store(false, Ordering::SeqCst);
         self.log("remove data: confirmed");
         if let Err(e) = self.stop_runtime() {
             self.fail(FailedStage::VmBoot, "reset_stop_failed", &e.to_string());
             return ResetOutcome::StopFailed(format!("stopping the runtime: {e}"));
         }
+        // Deletion may outlive RESET_WAIT; tell the app so it still clears
+        // its session, WebView and update state on a timeout.
+        self.reset_started.store(true, Ordering::SeqCst);
         self.handle = None;
         self.ports = None;
         self.session = None;
@@ -716,30 +731,34 @@ impl Supervisor {
         self.idle.restart(Instant::now());
         self.idle_check_failing = false;
         self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
+        let mut setup_warning = None;
         if let Some((download_bytes, disk_bytes)) = known_sizes {
             self.show_setup_sizes(download_bytes, disk_bytes);
         } else if let Some(m) = self.manifest.clone() {
             if self.setup_sizes(&m).is_none() {
-                errors.push("runtime manifest has no artifacts for this platform".into());
+                setup_warning = Some("runtime manifest has no artifacts for this platform".into());
             }
             self.show_setup(m);
         } else {
             // No manifest was fetched on this warm launch and no sizes were
-            // saved: setup needs the network, and a failure is part of the
-            // reset result rather than a silent ok.
+            // saved. Try once so the setup card can show them, but keep a
+            // failed fetch out of the deletion result: all data is gone.
             match self.source.manifest() {
                 Ok(m) => {
                     self.manifest = Some(m.clone());
                     self.show_setup(m);
                 }
                 Err(e) => {
-                    errors.push(format!(
+                    setup_warning = Some(format!(
                         "fetching runtime manifest: {}: {}",
                         e.code, e.detail
                     ));
-                    self.fail_source(e);
+                    self.show_setup_sizes(0, 0);
                 }
             }
+        }
+        if let Some(warning) = setup_warning {
+            self.log(&format!("remove data: setup: {warning}"));
         }
         for line in &errors {
             self.log(&format!("remove data: {line}"));
@@ -1419,6 +1438,7 @@ mod tests {
         /// Every line the supervisor sent to the shell log.
         shell_log: Arc<Mutex<Vec<String>>>,
         reset_cancel: Arc<AtomicBool>,
+        reset_started: Arc<AtomicBool>,
         dir: tempfile::TempDir,
     }
 
@@ -1480,6 +1500,7 @@ mod tests {
         let download_error = Arc::new(Mutex::new(None));
         let cancel = Arc::new(AtomicBool::new(false));
         let reset_cancel = Arc::new(AtomicBool::new(false));
+        let reset_started = Arc::new(AtomicBool::new(false));
         let verify_error = Arc::new(Mutex::new(None));
         let download_hangs = Arc::new(AtomicBool::new(false));
         let download_count = Arc::new(Mutex::new(0));
@@ -1527,6 +1548,7 @@ mod tests {
             cancel: cancel.clone(),
             shell_log,
             reset_cancel: reset_cancel.clone(),
+            reset_started: reset_started.clone(),
             dir,
         };
         let mut n = 0u16;
@@ -1562,6 +1584,7 @@ mod tests {
             rx,
             cancel,
             reset_cancel,
+            reset_started,
             tick: Duration::from_millis(20),
             disk_check_every: Duration::from_millis(40),
             idle: IdleTiming {
@@ -2647,6 +2670,39 @@ mod tests {
     }
 
     #[test]
+    fn a_timed_out_reset_that_started_deleting_sets_the_explicit_signal() {
+        let hangs = Arc::new(AtomicBool::new(true));
+        let backend_hangs = hangs.clone();
+        let r = rig(
+            move |b| b.remove_data_hangs = backend_hangs,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_millis(50));
+        assert!(
+            matches!(&result, Err(e) if e.contains("timed out")),
+            "{result:?}"
+        );
+        assert!(
+            r.reset_started.load(Ordering::SeqCst),
+            "the supervisor signals deletion started before it can time out"
+        );
+        assert!(r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l == "remove_data"));
+        hangs.store(false, Ordering::SeqCst);
+        wait_for(&r, "setup after the delayed reset", |s| {
+            matches!(s, ShellState::NeedsSetup { .. })
+        });
+        quit(&r);
+    }
+
+    #[test]
     fn reset_never_clears_the_quit_flag() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
@@ -2722,19 +2778,54 @@ mod tests {
     }
 
     #[test]
-    fn reset_offline_without_saved_sizes_surfaces_the_manifest_error() {
+    fn reset_offline_without_saved_sizes_shows_setup_instead_of_failing_deletion() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
         let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
-        assert!(
-            matches!(result, Ok(ResetOutcome::Partial(ref e)) if e.contains("fetching runtime manifest")),
-            "{result:?}"
+        assert_eq!(result, Ok(ResetOutcome::Done), "{result:?}");
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(
+            setup,
+            ShellState::NeedsSetup {
+                download_bytes: 0,
+                disk_bytes: 0,
+                ram_short: false,
+                is_upgrade: false,
+                notes: vec![],
+                analytics_saved: None,
+            }
         );
-        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
-        assert!(
-            matches!(failed, ShellState::Failed { stage: FailedStage::Download, ref code, .. } if code == "network"),
-            "{failed:?}"
-        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.installed_runtime, None);
+        assert_eq!(saved.setup_download_bytes, None);
+        assert_eq!(saved.setup_disk_bytes, None);
+        assert!(r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l == "remove_data"));
+        assert!(r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|l| l.contains("remove data: setup: fetching runtime manifest")));
+        assert!(!r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|l| l.contains("remove data: failed")));
         quit(&r);
     }
 
@@ -2760,6 +2851,10 @@ mod tests {
             "{result:?}"
         );
         assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert!(
+            !r.reset_started.load(Ordering::SeqCst),
+            "a failed stop did not start deleting"
+        );
         assert!(layout.root().join("runtimes").join(V).join("file").exists());
         assert!(layout.root().join("data").join("library.db").exists());
         assert!(layout.downloads().join("partial").exists());

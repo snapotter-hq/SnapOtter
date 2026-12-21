@@ -1,6 +1,7 @@
 //! A scripted backend for the supervisor's tests.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -60,6 +61,8 @@ pub struct FakeBackend {
     pub from_preferred: Arc<Mutex<Vec<String>>>,
     /// `remove_data` fails, leaving the fake's runtimes and data behind.
     pub remove_data_fails: bool,
+    /// `remove_data` waits until cleared, so a reset can time out mid-delete.
+    pub remove_data_hangs: Arc<AtomicBool>,
     /// Stop attempts fail while true, like a runtime that won't exit.
     pub stop_fails: Arc<Mutex<bool>>,
 }
@@ -86,6 +89,7 @@ impl FakeBackend {
             start_always_unusable: false,
             from_preferred: Arc::default(),
             remove_data_fails: false,
+            remove_data_hangs: Arc::new(AtomicBool::new(false)),
             stop_fails: Arc::new(Mutex::new(false)),
         }
     }
@@ -244,6 +248,9 @@ impl Backend for FakeBackend {
     }
     fn remove_data(&self) -> Result<(), BackendError> {
         self.note("remove_data".into());
+        while self.remove_data_hangs.load(Ordering::SeqCst) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
         if self.remove_data_fails {
             return Err(BackendError::new("remove_failed", "fake"));
         }
