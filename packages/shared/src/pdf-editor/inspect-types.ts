@@ -1,0 +1,181 @@
+import { z } from "zod";
+
+export type Matrix = [number, number, number, number, number, number];
+export interface URect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface InspectSpan {
+  /** `${pageIndex}:${block}:${line}:${span}`; stable for one source PDF. */
+  id: string;
+  text: string;
+  bbox: URect;
+  origin: { x: number; y: number };
+  dir: [number, number];
+  font: {
+    name: string;
+    xref: number | null;
+    flags: number;
+    size: number;
+    color: string;
+    embedded: boolean;
+    ascender: number;
+    descender: number;
+  };
+  /** Render mode 3 (OCR layer or hidden text). */
+  invisible: boolean;
+  lineId: string;
+}
+
+export type WidgetType =
+  | "text"
+  | "checkbox"
+  | "radio"
+  | "combo"
+  | "list"
+  | "signature"
+  | "button"
+  | "unknown";
+export interface InspectWidget {
+  xref: number;
+  name: string;
+  fieldType: WidgetType;
+  rect: URect;
+  value: string | boolean | string[];
+  options: string[];
+  onState: string | null;
+  required: boolean;
+  readOnly: boolean;
+  multiline: boolean;
+  comb: boolean;
+  password: boolean;
+  maxLength: number;
+  fontSize: number;
+  textColor: string;
+  tooltip: string;
+}
+
+export interface InspectAnnot {
+  xref: number;
+  /** PyMuPDF annot type name, e.g. "Highlight", "Ink", "Square", "FreeText", "Stamp". */
+  type: string;
+  rect: URect;
+  color: string | null;
+  fill: string | null;
+  opacity: number;
+  width: number;
+  dash: number[] | null;
+  contents: string;
+  author: string;
+  created: string;
+  modified: string;
+  quads?: [
+    { x: number; y: number },
+    { x: number; y: number },
+    { x: number; y: number },
+    { x: number; y: number },
+  ][];
+  points?: { x: number; y: number }[];
+  inkList?: { x: number; y: number }[][];
+  lineEnds?: [string, string];
+  icon?: string;
+  clouds?: number;
+  irtXref: number | null;
+  state: string | null;
+  /** PNG data URL of the appearance, for types the editor does not draw as vectors. */
+  appearance: string | null;
+}
+
+export interface InspectLink {
+  xref: number;
+  rect: URect;
+  kind: "uri" | "goto" | "other";
+  uri?: string;
+  page?: number;
+}
+
+export interface InspectPage {
+  index: number;
+  /** Original /Rotate of the page. */
+  rotation: 0 | 90 | 180 | 270;
+  /** page.rect at rotation 0 (U-space bounds). */
+  rect: URect;
+  mediabox: URect;
+  cropbox: URect;
+  /** page.transformation_matrix at rotation 0: PDF user space -> U-space. */
+  transform: Matrix;
+  label: string;
+  spans: InspectSpan[];
+  widgets: InspectWidget[];
+  annots: InspectAnnot[];
+  links: InspectLink[];
+}
+
+export interface OutlineItem {
+  title: string;
+  page: number;
+  y: number | null;
+  children: OutlineItem[];
+}
+
+export interface InspectDocument {
+  pageCount: number;
+  metadata: {
+    title: string;
+    author: string;
+    subject: string;
+    keywords: string;
+    creator: string;
+    producer: string;
+  };
+  outline: OutlineItem[];
+  attachments: { name: string; filename: string; size: number; description: string }[];
+  layers: { xref: number; name: string; on: boolean }[];
+  pageLabels: { startPage: number; style: string; prefix: string; firstNumber: number }[];
+  flags: {
+    tagged: boolean;
+    xfa: boolean;
+    hasSignatures: boolean;
+    hasForms: boolean;
+    encrypted: boolean;
+    scanned: boolean;
+  };
+}
+
+export interface InspectResult {
+  document: InspectDocument | null;
+  pages: InspectPage[];
+}
+
+export interface ApplyWarning {
+  code:
+    | "FONT_FALLBACK"
+    | "SPAN_NOT_FOUND"
+    | "TEXT_EDIT_REDACTED"
+    | "SIGNATURE_INVALIDATED"
+    | "FIELD_NOT_FOUND"
+    | "ANNOT_NOT_FOUND"
+    | "XFA_PRESENT"
+    | "TAGS_STALE";
+  objectId: string | null;
+  message: string;
+}
+
+export const inspectResultSchema = z.object({
+  document: z
+    .object({ pageCount: z.number().int().min(1) })
+    .passthrough()
+    .nullable(),
+  pages: z.array(
+    z
+      .object({
+        index: z.number().int(),
+        transform: z.array(z.number()).length(6),
+        spans: z.array(z.object({ id: z.string(), text: z.string() }).passthrough()),
+      })
+      .passthrough(),
+  ),
+});
