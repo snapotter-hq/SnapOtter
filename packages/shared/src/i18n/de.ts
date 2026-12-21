@@ -8005,6 +8005,8 @@ export const de: TranslationKeys = {
     failure: {
       title: "SnapOtter konnte nicht gestartet werden",
       downloadTitle: "Der Download wurde nicht abgeschlossen",
+      saveBody:
+        "Die Datei konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und genügend Speicher frei ist, und versuchen Sie es dann erneut. Wenn Sie unter macOS den Zugriff auf den Ordner „Downloads“ abgelehnt haben, erlauben Sie SnapOtter in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „Dateien und Ordner“.",
       verifyTitle: "Der Download konnte nicht verifiziert werden",
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
@@ -8032,6 +8034,7 @@ export const de: TranslationKeys = {
       back: "Zurück zu SnapOtter",
     },
     menu: {
+      close: "Schließen",
       quit: "SnapOtter beenden",
       diagnostics: "Diagnose",
       about: "Über SnapOtter",

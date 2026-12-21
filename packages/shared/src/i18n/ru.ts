@@ -7972,6 +7972,8 @@ export const ru: TranslationKeys = {
     failure: {
       title: "Не удалось запустить SnapOtter",
       downloadTitle: "Загрузка не завершилась",
+      saveBody:
+        "Не удалось сохранить файл. Проверьте, что папка доступна для записи и на диске есть свободное место, затем повторите попытку. В macOS, если вы запретили доступ к папке «Загрузки», разрешите SnapOtter в «Системные настройки» > «Конфиденциальность и безопасность» > «Файлы и папки».",
       verifyTitle: "Не удалось проверить загруженный файл",
       extractTitle: "Не удалось распаковать среду выполнения",
       healthTitle: "SnapOtter запускается слишком долго",
@@ -7998,6 +8000,7 @@ export const ru: TranslationKeys = {
       back: "Назад в SnapOtter",
     },
     menu: {
+      close: "Закрыть",
       quit: "Выйти из SnapOtter",
       diagnostics: "Диагностика",
       about: "О программе SnapOtter",

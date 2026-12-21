@@ -7665,6 +7665,8 @@ export const th: TranslationKeys = {
     failure: {
       title: "SnapOtter เริ่มทำงานไม่ได้",
       downloadTitle: "การดาวน์โหลดไม่เสร็จสมบูรณ์",
+      saveBody:
+        "บันทึกไฟล์ไม่สำเร็จ ตรวจสอบว่าโฟลเดอร์เขียนได้และมีพื้นที่ว่าง แล้วลองอีกครั้ง บน macOS หากคุณปฏิเสธการเข้าถึงโฟลเดอร์ Downloads ให้อนุญาต SnapOtter ใน System Settings > Privacy & Security > Files and Folders",
       verifyTitle: "ตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้",
       extractTitle: "แตกไฟล์รันไทม์ไม่ได้",
       healthTitle: "SnapOtter ใช้เวลาเริ่มทำงานนานเกินไป",
@@ -7691,6 +7693,7 @@ export const th: TranslationKeys = {
       back: "กลับไปที่ SnapOtter",
     },
     menu: {
+      close: "ปิด",
       quit: "ออกจาก SnapOtter",
       diagnostics: "ข้อมูลวินิจฉัย",
       about: "เกี่ยวกับ SnapOtter",

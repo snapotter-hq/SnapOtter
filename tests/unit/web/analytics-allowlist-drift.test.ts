@@ -27,6 +27,7 @@ const MIRROR: Record<string, string[]> = {
   pipeline_saved: ["step_count"],
   pipeline_template_selected: ["template_id"],
   starter_job_clicked: ["tool_id"],
+  sponsor_clicked: [],
   tool_suggestion_clicked: ["source_tool_id", "target_tool_id"],
   home_file_dropped: ["file_count", "input_format", "suggestion_count"],
   home_tool_suggestion_clicked: ["tool_id", "intent", "file_count"],

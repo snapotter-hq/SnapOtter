@@ -7976,6 +7976,8 @@ export const pl: TranslationKeys = {
     failure: {
       title: "SnapOtter nie mógł się uruchomić",
       downloadTitle: "Pobieranie nie zostało ukończone",
+      saveBody:
+        "Nie udało się zapisać pliku. Sprawdź, czy folder można zapisywać i czy jest wolne miejsce, a potem spróbuj ponownie. W systemie macOS, jeśli odmówiono dostępu do folderu Pobrane, zezwól aplikacji SnapOtter w Ustawieniach systemowych > Prywatność i bezpieczeństwo > Pliki i foldery.",
       verifyTitle: "Nie udało się zweryfikować pobranego pliku",
       extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
       healthTitle: "SnapOtter uruchamia się zbyt długo",
@@ -8002,6 +8004,7 @@ export const pl: TranslationKeys = {
       back: "Wróć do SnapOtter",
     },
     menu: {
+      close: "Zamknij",
       quit: "Zakończ SnapOtter",
       diagnostics: "Diagnostyka",
       about: "Informacje o SnapOtter",

@@ -3926,6 +3926,510 @@ export const TOOL_SEO: Record<string, ToolSeo> = {
     ],
   },
   // END conversion-presets
+  annotate: {
+    searchTitle: "Annotate Image Online with Arrows and Blur",
+    longDescription:
+      "Mark up a screenshot or photo with arrows, rectangles, circles, lines, text, freehand strokes, highlights, and blur regions. Pick a tool, draw on the canvas, then apply the annotations at the original image resolution. Everything runs on your own SnapOtter server.",
+    useCases: [
+      "Point out a bug in a screenshot with an arrow and a short callout",
+      "Hide an email address or account number with a blur region before sharing",
+      "Mark up a diagram, floor plan, or tutorial image without uploading it to a third-party editor",
+    ],
+    features: [
+      "Arrow, rectangle, ellipse, line, text, freehand, highlight, blur, and select tools",
+      "Editable objects until you apply, with undo, redo, delete, and fit-to-view controls",
+      "Blur regions are applied before other annotations so labels stay sharp over redacted areas",
+      "Output as PNG, JPEG, WebP, AVIF, TIFF, or the original format",
+      "Animated GIF, WebP, and APNG inputs keep every frame with the same annotations",
+      "API accepts structured annotation items or a transparent overlay PNG",
+    ],
+    faqs: [
+      {
+        q: "Can I blur part of an image instead of covering it with a solid box?",
+        a: "Yes. Choose the blur tool, drag over the sensitive area, and set the blur size and strength. The pixels are blurred in the output file and cannot be recovered from it, so keep the original if you might need it.",
+      },
+      {
+        q: "Are annotations editable after I apply them?",
+        a: "You can return to the canvas with Adjust settings and change the placed objects before applying again. The downloaded image is flattened, so it no longer has separate editable layers.",
+      },
+      {
+        q: "Can I annotate an animated image?",
+        a: "Yes. Animated GIF, WebP, and APNG inputs keep every frame, and each frame receives the same annotations.",
+      },
+      {
+        q: "Can I annotate images through the API?",
+        a: "Yes. POST /api/v1/tools/image/annotate accepts up to 200 annotation items in JSON settings, or a second file part containing a transparent PNG drawing layer.",
+      },
+    ],
+  },
+  "document-scanner": {
+    searchTitle: "Document Scanner: Crop and Flatten Page Photos",
+    longDescription:
+      "Turn a phone photo of a receipt, contract, or notes page into a flat, upright scan. SnapOtter finds the page edge, corrects the perspective, and lets you choose color, grayscale, or black-and-white output. You can also place the four corners yourself when automatic detection is not enough.",
+    useCases: [
+      "Clean up a receipt photo before filing expenses",
+      "Straighten a contract or form photographed at an angle",
+      "Create readable black-and-white study notes from a page on a desk",
+    ],
+    features: [
+      "Automatic page edge detection with a manual four-corner override",
+      "Color, grayscale, and black-and-white output modes",
+      "Longest side up to 6000 px with a default 2400 px cap",
+      "Applies EXIF orientation before detection so corners match the upright photo",
+      "Transparent areas become white and the output keeps the input image format",
+      "Available in the web app and REST API",
+    ],
+    faqs: [
+      {
+        q: "Why did automatic detection use the whole frame?",
+        a: "The tool did not find a clear page edge, so it returned the full frame and reported detected as false. Automatic detection works best when the page sits on a plain background with different brightness. Set the four corners yourself for a better result.",
+      },
+      {
+        q: "Does the scanner enlarge a small page?",
+        a: "No. It makes the scan smaller when needed so the longest side stays within maxDimension, but it does not make a scan larger.",
+      },
+      {
+        q: "Is the output a PDF?",
+        a: "No. Document Scanner returns an image in the same format as the input. Use Image to PDF afterward if you need a PDF file.",
+      },
+      {
+        q: "What happens to transparent areas?",
+        a: "Transparent areas become white, and the output format stays the same as the input format.",
+      },
+    ],
+  },
+  "image-dpi": {
+    searchTitle: "Set Image DPI for Printing: Metadata or Resample",
+    longDescription:
+      "Set the print resolution stored in an image, or resample the pixels so the print keeps its physical size at a new DPI. The metadata-only mode changes the density tag without recompressing a single pixel. Works with PNG, JPEG, and TIFF.",
+    useCases: [
+      "Tag a high-resolution photo at 300 DPI for a print shop without changing pixels",
+      "Resample a large scan down to a lower DPI while keeping its print dimensions",
+      "Check what density an image carried before sending it to print",
+    ],
+    features: [
+      "Metadata-only mode and pixel-resampling mode",
+      "DPI from 1 to 2400",
+      "Reports the input DPI in the response, or null when the file carried none",
+      "Supports PNG, JPEG, and TIFF, including multi-page TIFF in metadata-only mode",
+      "Refuses formats that drop density tags instead of pretending to set them",
+      "Available in the web app and REST API",
+    ],
+    faqs: [
+      {
+        q: "Will changing DPI resize my image?",
+        a: "Not in metadata-only mode. That mode changes the density tag and leaves every pixel alone, so the print size changes while the pixel count stays the same. Resample mode scales the pixels to hold the physical size at the new resolution.",
+      },
+      {
+        q: "Why does SnapOtter reject WebP or AVIF?",
+        a: "Those formats drop density values silently, so the tool refuses them with DPI_UNSUPPORTED_FORMAT rather than claiming a setting worked when it did not.",
+      },
+      {
+        q: "Can I set DPI on a multi-page TIFF?",
+        a: "Yes in metadata-only mode, which keeps every page. Resample mode is refused for a page stack because the density tag is global to the file.",
+      },
+      {
+        q: "What is the maximum DPI?",
+        a: "The tool accepts values from 1 to 2400 DPI. Resampling also respects the per-side pixel limit and the output pixel cap.",
+      },
+    ],
+  },
+  "multi-photo-extract": {
+    searchTitle: "Extract Separate Photos from a Scanned Album Page",
+    longDescription:
+      "Detect separate photos printed on a scanned album or contact sheet and crop each one into its own image file. SnapOtter looks for photo regions against the page background and returns them together in a ZIP archive. Tune the background threshold and minimum size for faded or tightly packed prints.",
+    useCases: [
+      "Split a scanned family album page into one file per photo",
+      "Separate several product photos placed on a single scanner bed",
+      "Batch extract photos from a stack of contact sheets",
+    ],
+    features: [
+      "Detects multiple photo rectangles on one image and crops each one",
+      "Adjustable background threshold, minimum photo area, and padding",
+      "Caps extraction at 50 photos per page with a default of 20",
+      "Outputs PNG, JPG, or WebP in a ZIP with numbered filenames",
+      "Batch mode extracts from several scanned pages at once",
+      "Runs locally on your own SnapOtter server",
+    ],
+    faqs: [
+      {
+        q: "What kind of input works best?",
+        a: "Scans with clear margins around each photo on a light, even background. Raise the background threshold for dark or noisy scans, and lower it if a pale photo is missed.",
+      },
+      {
+        q: "What happens if no photos are found?",
+        a: "The request fails with NO_PHOTOS_FOUND. Lower the background threshold or minimum photo size, or use a page with a lighter, more even background.",
+      },
+      {
+        q: "What do the extracted files look like?",
+        a: "You get a ZIP archive named after the source page. Each photo inside has a numbered filename such as page_photo_1.png, in the output format you selected.",
+      },
+      {
+        q: "Can I keep a small margin around each photo?",
+        a: "Yes. Set padding in pixels from 0 to 200. The crop is clamped to the image edges so padding never creates empty space outside the page.",
+      },
+    ],
+  },
+  "rounded-crop": {
+    searchTitle: "Rounded Crop: Rounded Square or Squircle Image",
+    longDescription:
+      "Crop an image into a rounded square or squircle with transparent corners, ready for app icons, favicons, avatars, and product tiles. Choose a corner radius for a rounded square or the fixed squircle curve, then adjust framing, border, background, and output size. Animated inputs keep their frames in WebP.",
+    useCases: [
+      "Generate a rounded app icon or favicon from a square logo",
+      "Turn a portrait into a rounded profile avatar with transparent corners",
+      "Frame product photos with a matching border and a consistent output size",
+    ],
+    features: [
+      "Rounded-square and squircle shapes",
+      "Corner radius from 0 to 50 percent of the shorter side for rounded squares",
+      "Zoom and horizontal or vertical offset controls for framing",
+      "Optional border width and border color, with transparent or solid background",
+      "Square output from 16 to 4096 px, or native crop size when omitted",
+      "PNG for still images and WebP for animated inputs",
+    ],
+    faqs: [
+      {
+        q: "What is the difference between a rounded square and a squircle?",
+        a: "A rounded square uses circular corner arcs with an adjustable radius. A squircle uses a fixed superellipse curve with a softer, more continuous transition, similar to an app icon shape.",
+      },
+      {
+        q: "Can I keep the corners transparent?",
+        a: "Yes. Transparent is the default background. Still images are saved as PNG, while animated inputs are saved as animated WebP so the rounded edge keeps clean alpha.",
+      },
+      {
+        q: "Do I have to resize the result to a square output size?",
+        a: "No. Leave output size empty to keep the native crop dimension. Set a value from 16 to 4096 px when an upload form or icon pack needs an exact square.",
+      },
+      {
+        q: "How is this different from Circle Crop?",
+        a: "Circle Crop always makes a full circle. Rounded Crop lets you choose a partial corner radius or a squircle, add a border, and control the framing and final size.",
+      },
+    ],
+  },
+  "signature-for-forms": {
+    searchTitle: "Signature for Forms: Crop, Clean, and Resize",
+    longDescription:
+      "Turn a photo or scan of a handwritten signature into a clean image for an online form. SnapOtter thresholds the scan into ink and paper, trims the empty margin, fits the ink inside the exact box you need, and compresses the file under a size cap without stretching the signature.",
+    useCases: [
+      "Fit a signature inside a 140 x 60 px upload box",
+      "Create a transparent-background PNG signature for a contract form",
+      "Compress a signature scan under a 10 KB limit without reshaping the ink",
+    ],
+    features: [
+      "Adjustable output width and height in pixels",
+      "White or transparent background, with transparent always returning PNG",
+      "Automatic ink trim and aspect-preserving fit inside the box",
+      "Configurable ink threshold from 1 to 254",
+      "File size cap up to 10240 KB and PNG or JPEG output",
+      "Reports the trimmed ink box and whether the format changed",
+    ],
+    faqs: [
+      {
+        q: "Why do I get NO_SIGNATURE_INK?",
+        a: "No pixel in the scan was dark enough at the current threshold. Raise the threshold or upload a darker, higher-contrast scan of the signature.",
+      },
+      {
+        q: "What if the file cannot fit under the size cap?",
+        a: "The request fails with TARGET_SIZE_UNREACHABLE. Raise maxSizeKb or use a smaller box. The tool will not silently shrink your requested dimensions to make the cap.",
+      },
+      {
+        q: "Can I get a transparent signature?",
+        a: "Yes. Set background to transparent and the output is a PNG with only the ink, even if you requested JPEG. The response sets formatChanged to true when that override happens.",
+      },
+      {
+        q: "Does the tool stretch my signature to fill the box?",
+        a: "No. The trimmed ink is fitted inside the width and height without changing its aspect ratio, and the rest of the box stays white or transparent.",
+      },
+    ],
+  },
+  "annotate-pdf": {
+    searchTitle: "Annotate PDF with Text Boxes, Shapes, and Lines",
+    longDescription:
+      "Add new text, rectangles, and lines to the pages of a PDF without printing and rescanning. Place items on any page, choose fonts, sizes, colors, fills, and stroke widths, and write the annotations into the PDF content. This tool adds content only; use Redact PDF to remove existing text.",
+    useCases: [
+      "Stamp Approved, Draft, or Reviewed labels on a contract",
+      "Draw boxes and callouts on a floor plan or report page",
+      "Add a header line or note to a form PDF",
+    ],
+    features: [
+      "Text, rectangle, and line items, up to 200 per request",
+      "Text from 4 to 144 pt in Helvetica, Times, or Courier, with bold and color options",
+      "Placement uses page fractions, so rotated pages and offset crop boxes are handled",
+      "Text shrinks to fit its box instead of overflowing",
+      "Standard PDF fonts need no server font installs",
+      "Fast synchronous processing with up to 2000 characters per text item",
+    ],
+    faqs: [
+      {
+        q: "Can I edit existing text in a PDF?",
+        a: "No. Annotate PDF adds new content only. Use Redact PDF when you need to remove existing text from the document.",
+      },
+      {
+        q: "Can I use non-Latin text?",
+        a: "No. Text uses the standard PDF fonts and accepts Latin letters, digits, and common punctuation. Characters outside the Latin range are rejected with a 400 error.",
+      },
+      {
+        q: "Are annotations editable after processing?",
+        a: "No. Items are written into the page content and cannot be edited in a PDF viewer afterward. Keep the original PDF if you may need to change the annotations and run the tool again.",
+      },
+      {
+        q: "Which fonts are available?",
+        a: "Use helv for Helvetica, tiro for Times, or cour for Courier. Each can be combined with bold, a hex color, and a font size from 4 to 144 pt.",
+      },
+    ],
+  },
+  "extract-pdf-images": {
+    searchTitle: "Extract Original Images from a PDF at Native Resolution",
+    longDescription:
+      "Pull the image files stored inside a PDF out as separate pictures at the resolution the publisher embedded. Unlike PDF to Image, which rasterizes whole pages, this tool returns the original pictures and leaves the page layout behind. Choose all pages or a page range, skip small images, and keep original bytes or re-encode as PNG or JPG.",
+    useCases: [
+      "Recover product photos from a supplier catalog PDF",
+      "Extract charts and diagrams from a research paper at native resolution",
+      "Get every photo from a multi-page brochure in one ZIP",
+    ],
+    features: [
+      "Extract from all pages or a range such as 1-3, 5, 8-10",
+      "Minimum size filter in pixels to skip icons and thumbnails",
+      "Keep original image bytes or re-encode as PNG or JPG",
+      "Merges soft masks into an alpha channel so each visible picture comes out once",
+      "Deduplicates pictures reused on more than one page",
+      "Caps runs at 1000 images and 512 MB of image data",
+    ],
+    faqs: [
+      {
+        q: "How is this different from PDF to Image?",
+        a: "PDF to Image rasterizes whole pages at a DPI you choose. Extract Images from PDF returns the original pictures embedded in the file and leaves the page layout behind.",
+      },
+      {
+        q: "Why is the output a ZIP?",
+        a: "When more than one image is extracted, the result is a ZIP archive. A single extracted image comes back as that image file.",
+      },
+      {
+        q: "Will the same picture appear twice?",
+        a: "No. A picture placed on more than one page is extracted once, and the duplicates field counts the repeats that were skipped.",
+      },
+      {
+        q: "Why did the request return ENGINE_UNAVAILABLE?",
+        a: "This tool needs PyMuPDF. It ships in the official SnapOtter image, so the error usually means a custom build left it out.",
+      },
+    ],
+  },
+  "fill-pdf-form": {
+    searchTitle: "Fill PDF Forms and Flatten the Result",
+    longDescription:
+      "Type values into a PDF's AcroForm fields and optionally flatten the result so the download is no longer an editable form. The web app lists every fillable field, disables read-only ones, and skips signatures. Use the API to fill up to 200 fields in one request.",
+    useCases: [
+      "Complete a grant, tax, or onboarding PDF form without a desktop editor",
+      "Pre-fill repeatable client details through the REST API before sending a PDF",
+      "Flatten a filled form so later viewers cannot change the answers",
+    ],
+    features: [
+      "Supports text, checkbox, radio group, combo box, and list box fields",
+      "Flatten on by default, with editable output optional",
+      "Repeated fields are filled on every page",
+      "Reports filled, unmatched, and read-only field names",
+      "Handles up to 200 field entries per request",
+      "Fast synchronous processing through the web app or API",
+    ],
+    faqs: [
+      {
+        q: "Why does my request fail with NO_FORM_FIELDS?",
+        a: "The PDF has no AcroForm fields. A scan with no text layer or a flat PDF cannot be filled here; it needs a form that already contains fillable fields.",
+      },
+      {
+        q: "Can I fill an XFA form?",
+        a: "No. XFA is a different format and is not supported. The request fails with XFA_FORM_UNSUPPORTED.",
+      },
+      {
+        q: "Can I sign the PDF with this tool?",
+        a: "No. Signature fields cannot be typed into, so they are skipped and reported as unmatched. Use Sign PDF to place a signature image instead.",
+      },
+      {
+        q: "How do I keep the form editable afterward?",
+        a: "Set flatten to false. The default is true, which bakes the filled values into the page content as static text.",
+      },
+    ],
+  },
+  "pdf-to-excel": {
+    searchTitle: "Convert PDF Tables to Excel or CSV",
+    longDescription:
+      "Pull tables out of a PDF into an Excel workbook or CSV files. By default each detected table becomes its own sheet named after its page. You can also switch to text mode to write one sheet per page with one row per text line, or limit processing to a page range.",
+    useCases: [
+      "Turn a bank statement or invoice table into a spreadsheet",
+      "Extract a financial table from a report for further analysis",
+      "Get one CSV per table from a multi-page PDF",
+    ],
+    features: [
+      "Table mode and text fallback mode",
+      "XLSX workbook with one sheet per table or page, or CSV output",
+      "Page ranges such as 1-3, 5, 8-10 with z for the last page",
+      "Cells are written as text so leading zeros and long account numbers survive",
+      "CSV formula injection protection adds a leading apostrophe to risky cells",
+      "Long-running job with progress events over SSE",
+    ],
+    faqs: [
+      {
+        q: "Why did my PDF fail with NO_TEXT_LAYER?",
+        a: "Every page in the selected range looks like a scan with no text layer. Run PDF OCR first, then convert the searchable PDF here.",
+      },
+      {
+        q: "Why are some tables merged or split?",
+        a: "Table detection reads the ruling lines a PDF draws around cells. A table separated only by whitespace can come back merged, split, or missing, so use text mode as the fallback for those pages.",
+      },
+      {
+        q: "Does this tool OCR scanned pages?",
+        a: "No. OCR is not part of this tool. Run PDF OCR first if the PDF contains scanned pages.",
+      },
+      {
+        q: "Will leading zeros be lost?",
+        a: "The XLSX output stores every cell as text, so leading zeros and long account numbers survive. CSV output adds a leading apostrophe to cells that could be read as formulas, and Excel may still offer to convert numeric-looking cells after the file opens.",
+      },
+    ],
+  },
+  base64: {
+    searchTitle: "Base64 Encode and Decode Text Online",
+    longDescription:
+      "Encode text as Base64 or decode Base64 back to readable text without sending it to a third-party service. The tool handles UTF-8 accents, CJK text, and emoji, accepts wrapped Base64 from emails or PEM bodies, and supports the URL-safe alphabet when encoding.",
+    useCases: [
+      "Encode a configuration snippet or test string for an API request",
+      "Decode a Base64 value copied from a log, email header, or token payload segment",
+      "Generate URL-safe Base64 without padding for a query parameter",
+    ],
+    features: [
+      "Encode and decode modes for text up to 1,000,000 characters",
+      "UTF-8 input and output so accented letters, CJK, and emoji round-trip intact",
+      "URL-safe alphabet with padding removed when encoding",
+      "Decoding ignores spaces and line breaks, so wrapped Base64 decodes as pasted",
+      "Accepts standard and URL-safe alphabets, but not a mix of the two",
+      "Runs on your own server and returns converted text without a file download",
+    ],
+    faqs: [
+      {
+        q: "Can I convert an image to Base64?",
+        a: "Use Image to Base64 for images, including an optional data URI prefix. This tool is for text.",
+      },
+      {
+        q: "Why did decoding fail with DECODED_DATA_NOT_TEXT?",
+        a: "The Base64 was valid but decoded to binary data such as an image or ZIP rather than UTF-8 text. This tool only returns text.",
+      },
+      {
+        q: "Does decoding require padding?",
+        a: "No. Decoding accepts input with or without = padding in the standard or URL-safe alphabet, but not a mix of both alphabets.",
+      },
+      {
+        q: "Is there a size limit?",
+        a: "The text field accepts up to 1,000,000 characters per request.",
+      },
+    ],
+  },
+  "convert-case": {
+    searchTitle: "Convert Text Case: UPPER, lower, Title, camelCase",
+    longDescription:
+      "Change pasted text to UPPER, lower, Title, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and more. The converter handles short words in titles, sentence boundaries, existing case changes in identifiers, and language-specific casing such as Turkish i. Text stays on your own server.",
+    useCases: [
+      "Normalize copied headings to title case or sentence case",
+      "Turn a prose label into camelCase, snake_case, or kebab-case for code",
+      "Fix ALL CAPS text from a legacy system before publishing",
+    ],
+    features: [
+      "Eleven case modes from upper and lower through title, sentence, camel, pascal, snake, and kebab",
+      "Title case keeps short English words lowercase unless they start or end a line",
+      "Sentence case recognizes line breaks and sentence punctuation without splitting URLs or decimals",
+      "Optional BCP 47 locale for language-specific letters such as Turkish i",
+      "Handles up to 1,000,000 characters per request",
+      "Runs locally with copyable output in the web app and a JSON API",
+    ],
+    faqs: [
+      {
+        q: "What is the difference between title and capitalized case?",
+        a: "Title case keeps short English words such as a, an, and, of, and the lowercase unless they start or end a line. Capitalized case capitalizes every word.",
+      },
+      {
+        q: "Does sentence case break on a domain name or decimal?",
+        a: "No. It starts a new sentence at the beginning of the text, after a line break, and after ., !, ? or an ellipsis followed by a space, so the dot in snapotter.com or 3.5 is not treated as a sentence end.",
+      },
+      {
+        q: "Can it convert text to camelCase or snake_case?",
+        a: "Yes. Camel, Pascal, snake, and kebab modes split on spaces, punctuation, and existing case changes, and convert each line on its own.",
+      },
+      {
+        q: "Does it handle Turkish casing?",
+        a: "Yes. Set locale to tr and i upper-cases to İ while I lower-cases to ı. German ß upper-cases to SS in every locale.",
+      },
+    ],
+  },
+  "csv-to-sql": {
+    searchTitle: "Convert CSV or Excel to SQL INSERT Statements",
+    longDescription:
+      "Turn a CSV, TSV, or Excel worksheet into SQL CREATE TABLE and batched INSERT statements for PostgreSQL, MySQL, or SQLite. The converter infers simple column types conservatively, quotes identifiers and values for the chosen dialect, and keeps nulls intact. Runs on your own SnapOtter server.",
+    useCases: [
+      "Load a spreadsheet export into PostgreSQL without a desktop client",
+      "Generate seed SQL for a SQLite test database from CSV",
+      "Move a small contact list from Excel into a MySQL table",
+    ],
+    features: [
+      "CSV, TSV, and XLSX input with worksheet selection",
+      "PostgreSQL, MySQL, and SQLite dialects",
+      "Optional CREATE TABLE statement and configurable rows per INSERT from 1 to 1000",
+      "Conservative type inference for integers, decimals, dates, timestamps, and text",
+      "Empty cells become NULL and quotes are escaped for the chosen dialect",
+      "Rejects duplicate column headers instead of guessing",
+    ],
+    faqs: [
+      {
+        q: "How are column types chosen?",
+        a: "Type inference stays conservative. It uses INTEGER or BIGINT only when every value is an integer, NUMERIC for decimals, DATE or TIMESTAMP for ISO dates, and TEXT otherwise.",
+      },
+      {
+        q: "What happens to empty cells?",
+        a: "Empty cells become NULL in the generated INSERT statements.",
+      },
+      {
+        q: "Why was my CSV rejected for duplicate headers?",
+        a: "Duplicate column names are ambiguous in SQL. Rename the duplicate headers in the source file and try the conversion again.",
+      },
+      {
+        q: "Can I select a worksheet in an Excel file?",
+        a: "Yes. Set sheet to the worksheet number you want, starting at 1. The default is the first worksheet.",
+      },
+    ],
+  },
+  "proportion-calculator": {
+    searchTitle: "Proportion Calculator: Solve the Rule of Three",
+    longDescription:
+      "Solve the rule of three from three known values and get the fourth. Use direct proportion for scaling recipes, prices, or image dimensions, or inverse proportion for rates such as workers and days. The web app keeps the values in place after each answer so you can change one number and try the next.",
+    useCases: [
+      "Scale a recipe or material quantity from three known amounts",
+      "Work out an unknown price when three related values are known",
+      "Solve an inverse rate such as how many workers finish a task in fewer days",
+    ],
+    features: [
+      "Direct and inverse proportion modes",
+      "Direct mode computes X = B × C ÷ A and inverse mode computes X = A × B ÷ C",
+      "Rounds to 15 significant digits so binary floating-point noise does not leak into answers",
+      "Rejects division by zero and overflow with a clear 400 error",
+      "Accepts decimal commas and Arabic-Indic or Devanagari digits in the web app",
+      "Available through the web app and a JSON API",
+    ],
+    faqs: [
+      {
+        q: "What is the difference between direct and inverse proportion?",
+        a: "Direct proportion reads A is to B as C is to X and computes X = B × C ÷ A. Inverse proportion reads A × B = C × X and computes X = A × B ÷ C.",
+      },
+      {
+        q: "Is this the rule-of-thirds photo grid?",
+        a: "No. This is the math proportion solver, not the rule-of-thirds photo composition grid.",
+      },
+      {
+        q: "Why do I get an error for a zero value?",
+        a: "In direct proportion a is the divisor, and in inverse proportion c is the divisor. Zero in either position returns a 400 error.",
+      },
+      {
+        q: "Does it accept a decimal comma?",
+        a: "Yes in the web app, where 1,5 and 1.5 both work. Thousands separators are not accepted.",
+      },
+    ],
+  },
   resize: {
     searchTitle: "Resize Images Online Free",
     longDescription:

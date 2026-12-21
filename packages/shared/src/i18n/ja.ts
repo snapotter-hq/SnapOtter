@@ -7841,6 +7841,8 @@ export const ja: TranslationKeys = {
     failure: {
       title: "SnapOtter を起動できませんでした",
       downloadTitle: "ダウンロードが完了しませんでした",
+      saveBody:
+        "ファイルを保存できませんでした。保存先フォルダーに書き込めることと空き容量があることを確認してから、もう一度お試しください。macOS でダウンロードフォルダーへのアクセスを拒否した場合は、システム設定 > プライバシーとセキュリティ > ファイルとフォルダで SnapOtter を許可してください。",
       verifyTitle: "ダウンロードを検証できませんでした",
       extractTitle: "ランタイムを展開できませんでした",
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
@@ -7867,6 +7869,7 @@ export const ja: TranslationKeys = {
       back: "SnapOtter に戻る",
     },
     menu: {
+      close: "閉じる",
       quit: "SnapOtter を終了",
       diagnostics: "診断",
       about: "SnapOtter について",

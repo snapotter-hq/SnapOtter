@@ -7848,6 +7848,8 @@ export const vi: TranslationKeys = {
     failure: {
       title: "SnapOtter không thể khởi động",
       downloadTitle: "Quá trình tải xuống chưa hoàn tất",
+      saveBody:
+        "Không thể lưu tệp. Hãy kiểm tra thư mục có thể ghi được và còn dung lượng trống, rồi thử lại. Trên macOS, nếu bạn đã từ chối quyền truy cập thư mục Downloads, hãy cho phép SnapOtter trong Cài đặt Hệ thống > Quyền riêng tư & Bảo mật > Tệp và thư mục.",
       verifyTitle: "Không thể xác minh bản tải xuống",
       extractTitle: "Không thể giải nén môi trường chạy",
       healthTitle: "SnapOtter khởi động quá lâu",
@@ -7874,6 +7876,7 @@ export const vi: TranslationKeys = {
       back: "Quay lại SnapOtter",
     },
     menu: {
+      close: "Đóng",
       quit: "Thoát SnapOtter",
       diagnostics: "Chẩn đoán",
       about: "Giới thiệu về SnapOtter",
