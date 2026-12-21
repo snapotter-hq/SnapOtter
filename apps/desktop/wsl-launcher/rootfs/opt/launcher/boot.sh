@@ -22,7 +22,13 @@ umask 077
 
 VER=${1:-}
 valid_version "$VER" || die 64 "bad runtime version"
-[ -f "$RUNTIMES/$VER.complete" ] || die 65 "runtime $VER is not installed"
+DISK=
+if [ -f "$RUNTIMES/$VER.disk" ]; then
+  DISK=$(cat "$RUNTIMES/$VER.disk")
+  valid_uuid "$DISK" || die 65 "runtime $VER has a bad disk marker"
+elif [ ! -f "$RUNTIMES/$VER.complete" ]; then
+  die 65 "runtime $VER is not installed"
+fi
 
 mkdir -p "$STATE"
 chmod 700 "$STATE"
@@ -30,6 +36,16 @@ chmod 700 "$STATE"
 # the lock stays held until the last process of a runtime is gone.
 exec 9>"$STATE/boot.lock" || die 1 "cannot open the boot lock"
 flock -n 9 || die 75 "a runtime is already running"
+if [ -n "$DISK" ]; then
+  rc=0
+  mount_disk "$VER" "$DISK" || rc=$?
+  case $rc in
+    0) ;;
+    "$DISK_NOT_ATTACHED") die "$DISK_NOT_ATTACHED" "the disk of runtime $VER is not attached" ;;
+    65) die 65 "the disk attached for $VER holds no runtime $VER" ;;
+    *) die 1 "cannot mount the disk of runtime $VER" ;;
+  esac
+fi
 
 # The environment file holds the session token. enter.sh moves it into the
 # runtime; whatever path boot.sh leaves by, no copy stays behind.

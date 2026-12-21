@@ -15,6 +15,21 @@ name() { node "$repo/scripts/desktop/runtime-manifest.mjs" name --runtime-versio
 case $platform in
   linux-amd64)
     zstd -dc --long=27 "$dir/$(name rootfs-tar)" | python3 -I "$here/check-runtime-tar.py" "$rv"
+    # The Windows disk: its decompressed sha256, then the same export rules
+    # read back through debugfs.
+    read -r uuid sha < <(python3 -I -c '
+import json, sys
+disk = [a for a in json.load(open(sys.argv[1]))["artifacts"] if a["role"] == "rootfs-vhdx"]
+print(disk[0]["fs_uuid"], disk[0]["unpacked_sha256"]) if disk else sys.exit("parts-linux-amd64.json has no rootfs-vhdx")
+' "$dir/parts-linux-amd64.json")
+    tmp=$(mktemp -d "$dir/check.XXXXXX")
+    trap 'docker run --rm --pull never -v "$tmp:/c" snapotter-runtime-helper:bookworm rm -rf /c/rootfs.img > /dev/null 2>&1; rm -rf "$tmp"' EXIT
+    zstd -q -d --long=27 "$dir/$(name rootfs-vhdx)" -o "$tmp/rootfs.vhdx"
+    echo "$sha  $tmp/rootfs.vhdx" | shasum -a 256 -c - > /dev/null
+    echo "vhdx sha256 ok"
+    docker run --rm --pull never --network none -v "$tmp:/c" -v "$here/check-runtime-vhdx.sh:/check.sh:ro" \
+      snapotter-runtime-helper:bookworm sh -c 'qemu-img convert -f vhdx -O raw /c/rootfs.vhdx /c/rootfs.img &&
+        rm /c/rootfs.vhdx && sh /check.sh "$1" "$2"' sh "$rv" "$uuid"
     ;;
   macos-arm64)
     tmp=$(mktemp -d "$dir/check.XXXXXX")
