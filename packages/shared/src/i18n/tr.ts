@@ -7824,7 +7824,7 @@ export const tr: TranslationKeys = {
       sandboxDeclined: "İzin eklenmedi, bu yüzden SnapOtter henüz başlayamıyor.",
       policyMissingTitle: "Korumalı alan izni eksik",
       policyMissingBody:
-        "SnapOtter paketi bunu kurar ancak etkin değil. Paketi yeniden kurun veya bir terminalde şunu çalıştırın:",
+        "SnapOtter paketi profili kurar ancak bu sistemde etkin değil. Paketi yeniden kurun veya kurulu profili bir terminalde yükleyin:",
       unsupportedArchTitle: "Bu bilgisayar henüz desteklenmiyor",
       unsupportedArchBody: "Linux için SnapOtter, 64 bit Intel veya AMD işlemci gerektirir.",
       rebootTitle: "Tamamlamak için yeniden başlatın",

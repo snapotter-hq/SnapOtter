@@ -7923,7 +7923,7 @@ export const de: TranslationKeys = {
         "Die Berechtigung wurde nicht hinzugefügt, daher kann SnapOtter noch nicht starten.",
       policyMissingTitle: "Die Sandbox-Berechtigung fehlt",
       policyMissingBody:
-        "Das SnapOtter-Paket installiert sie, aber sie ist nicht aktiv. Installieren Sie das Paket neu oder führen Sie dies in einem Terminal aus:",
+        "Das SnapOtter-Paket installiert das Profil, aber es ist auf diesem System nicht aktiv. Installieren Sie das Paket neu oder laden Sie das installierte Profil in einem Terminal:",
       unsupportedArchTitle: "Dieser Computer wird noch nicht unterstützt",
       unsupportedArchBody:
         "SnapOtter für Linux benötigt einen 64-Bit-Prozessor von Intel oder AMD.",

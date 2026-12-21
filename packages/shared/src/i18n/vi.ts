@@ -7769,7 +7769,7 @@ export const vi: TranslationKeys = {
       sandboxDeclined: "Quyền chưa được thêm nên SnapOtter chưa thể khởi động.",
       policyMissingTitle: "Thiếu quyền cho sandbox",
       policyMissingBody:
-        "Gói SnapOtter có cài quyền này nhưng nó chưa hoạt động. Hãy cài lại gói hoặc chạy lệnh sau trong terminal:",
+        "Gói SnapOtter cài hồ sơ nhưng hồ sơ chưa hoạt động trên hệ thống này. Hãy cài lại gói hoặc nạp hồ sơ đã cài trong terminal:",
       unsupportedArchTitle: "Máy tính này chưa được hỗ trợ",
       unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
       rebootTitle: "Khởi động lại để hoàn tất",
