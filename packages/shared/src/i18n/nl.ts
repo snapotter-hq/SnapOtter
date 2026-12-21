@@ -7773,7 +7773,7 @@ export const nl: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Laatst bijgewerkt: 24 juni 2026",
+    lastUpdated: "Laatst bijgewerkt: 20 december 2026",
     overview: {
       heading: "Overzicht",
       body: "SnapOtter is een zelfgehoste, opensource-toepassing voor bestandsverwerking. Je instantie wordt volledig beheerd en bestuurd door degene die deze heeft uitgerold. Dit beleid beschrijft hoe de software zelf met je gegevens omgaat.",
@@ -7784,7 +7784,7 @@ export const nl: TranslationKeys = {
     },
     analytics: {
       heading: "Analyse",
-      body: "SnapOtter bevat basisanalyse (gebruik van tools, foutrapporten) om de software te verbeteren. Je bestanden, bestandsnamen en persoonsgegevens maken daar nooit deel van uit. Analyse staat standaard aan en kan tijdens gebruik worden uitgeschakeld. Een beheerder kan anonieme productanalyse uitzetten bij Instellingen > Systeem > {privacy}, zonder herstart of herbouw. Wil je het al bij het compileren hard uitzetten, bouw dan met {code}; dat haalt het volledig uit de bundel. Alles werkt gewoon zonder.",
+      body: 'SnapOtter bevat basisanalyse (toolgebruik, foutrapporten) om de software te verbeteren. Je bestanden, bestandsnamen en persoonlijke gegevens maken daar nooit deel van uit. Analyse staat standaard aan en kan tijdens runtime worden uitgeschakeld. In de desktop-app toont de eerste installatie een vooraf aangevinkt vakje "Anonieme gebruiks- en crashrapporten delen"; vink het uit voordat je de installatie start om met analyse uit te beginnen. Een beheerder kan anonieme productanalyse uitschakelen onder Instellingen > Systeem > {privacy}, zonder herstart of nieuwe build. Voor een harde uitschakeling bij het bouwen bouw je met {code}, dat verwijdert de analyse volledig uit de bundel. Alles werkt normaal zonder.',
       feedbackBody:
         "SnapOtter bevat ook optionele feedbackverzoeken. Feedback wordt alleen verzonden als je die indient, en alleen als analyse aanstaat. Feedbackgebeurtenissen gaan naar PostHog als {code}. Contactnaam, e-mailadres en bedrijf worden alleen meegestuurd als je het vakje voor contactopname aanvinkt. SnapOtter voegt geen bestanden, bestandsnamen, uploadpaden, OCR- of transcriptie-uitvoer, privé-documenttekst of ruwe foutlogs toe aan feedback.",
     },
@@ -7794,7 +7794,7 @@ export const nl: TranslationKeys = {
     },
     thirdParty: {
       heading: "Diensten van derden",
-      body: "Alle verwerking gebeurt lokaal; je bestanden gaan nergens heen. Anonieme gebruiksanalyse loopt via PostHog en Sentry, zoals hierboven beschreven. AI-functies draaien lokaal met meegeleverde modellen. Er wordt met geen enkele andere externe dienst contact gelegd.",
+      body: "Alle verwerking gebeurt lokaal; je bestanden gaan nergens heen. Anonieme gebruiksanalyse en crashrapporten gaan naar PostHog en Sentry, zoals hierboven beschreven. AI-functies draaien lokaal zodra hun modellen zijn geïnstalleerd; optionele AI-modellen en functiebundels worden bij installatie gedownload van Hugging Face (huggingface.co, of een mirror die je instelt met HF_ENDPOINT). De desktop-app controleert dl.snapotter.com op updates en downloadt daar de runtime en elke update die je goedkeurt. De openbare SnapOtter-websites gebruiken hun eigen analyse onder een apart privacybeleid. Afgezien van diensten die je zelf instelt, zijn dit de enige externe diensten die SnapOtter contacteert.",
     },
     openSource: {
       heading: "Opensource",
@@ -7802,7 +7802,7 @@ export const nl: TranslationKeys = {
     },
     yourControl: {
       heading: "Jouw controle",
-      body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over alle gegevens. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Er staan geen gegevens buiten je eigen infrastructuur.",
+      body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over de bestanden en gegevens die op de instantie zijn opgeslagen. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Anonieme analyse en crashrapporten naar PostHog en Sentry, en downloadverzoeken naar dl.snapotter.com en Hugging Face, bestaan buiten je infrastructuur zoals hierboven beschreven.",
     },
   },
   desktop: {

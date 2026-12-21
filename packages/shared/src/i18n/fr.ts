@@ -7805,7 +7805,7 @@ export const fr: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Dernière mise à jour : 24 juin 2026",
+    lastUpdated: "Dernière mise à jour : 20 décembre 2026",
     overview: {
       heading: "Vue d'ensemble",
       body: "SnapOtter est une application de traitement de fichiers open source et auto-hébergée. Votre instance est exploitée et contrôlée entièrement par la personne qui l'a déployée. Cette politique décrit la façon dont le logiciel lui-même traite vos données.",
@@ -7816,7 +7816,7 @@ export const fr: TranslationKeys = {
     },
     analytics: {
       heading: "Statistiques",
-      body: "SnapOtter inclut des statistiques de base (utilisation des outils, rapports d'erreur) pour aider à améliorer le logiciel. Vos fichiers, leurs noms et vos données personnelles n'en font jamais partie. Les statistiques sont activées par défaut et peuvent être désactivées en cours d'exécution. Un administrateur peut couper les statistiques produit anonymes dans Paramètres > Système > {privacy}, sans redémarrage ni recompilation. Pour une désactivation définitive à la compilation, compilez avec {code}, ce qui les retire complètement du bundle. Tout fonctionne normalement sans elles.",
+      body: "SnapOtter inclut des statistiques de base (utilisation des outils, rapports d'erreur) pour aider à améliorer le logiciel. Vos fichiers, leurs noms et vos données personnelles n'en font jamais partie. Les statistiques sont activées par défaut et peuvent être désactivées en cours d'exécution. Dans l'application de bureau, la configuration initiale affiche une case cochée par défaut « Partager des rapports anonymes d'utilisation et de plantage » ; décochez-la avant de lancer la configuration pour commencer avec les statistiques désactivées. Un administrateur peut couper les statistiques produit anonymes dans Paramètres > Système > {privacy}, sans redémarrage ni recompilation. Pour une désactivation définitive à la compilation, compilez avec {code}, ce qui les retire complètement du bundle. Tout fonctionne normalement sans elles.",
       feedbackBody:
         "SnapOtter propose aussi des invites de commentaires facultatives. Un commentaire n'est envoyé que lorsque vous le soumettez, et uniquement si les statistiques sont activées. Les événements de commentaire partent vers PostHog sous le nom {code}. Le nom, l'e-mail et l'entreprise ne sont transmis que si vous cochez la case d'autorisation de contact. SnapOtter n'attache aux commentaires ni fichiers, ni noms de fichiers, ni chemins d'import, ni résultats d'OCR ou de transcription, ni texte de documents privés, ni journaux d'erreur bruts.",
     },
@@ -7826,7 +7826,7 @@ export const fr: TranslationKeys = {
     },
     thirdParty: {
       heading: "Services tiers",
-      body: "Tout le traitement a lieu localement ; vos fichiers ne sont envoyés nulle part. Les statistiques d'usage anonymes reposent sur PostHog et Sentry, comme décrit ci-dessus. Les fonctionnalités AI s'exécutent localement à partir des modèles fournis avec l'application. Aucun autre service externe n'est contacté.",
+      body: "Tout le traitement a lieu localement ; vos fichiers ne sont envoyés nulle part. Les statistiques d'usage anonymes et les rapports de plantage partent vers PostHog et Sentry, comme décrit ci-dessus. Les fonctionnalités AI s'exécutent localement une fois leurs modèles installés ; les modèles et paquets de fonctionnalités IA facultatifs sont téléchargés depuis Hugging Face (huggingface.co, ou un miroir configuré avec HF_ENDPOINT) lorsque vous les installez. L'application de bureau vérifie dl.snapotter.com pour les mises à jour et télécharge depuis ce site son environnement d'exécution et toute mise à jour que vous approuvez. Les sites publics SnapOtter utilisent leurs propres statistiques sous une politique de confidentialité distincte. Hormis les services que vous configurez vous-même, ce sont les seuls services externes contactés par SnapOtter.",
     },
     openSource: {
       heading: "Open source",
@@ -7834,7 +7834,7 @@ export const fr: TranslationKeys = {
     },
     yourControl: {
       heading: "Votre contrôle",
-      body: "Comme SnapOtter est auto-hébergé, l'exploitant de l'instance garde le contrôle total de toutes les données. Vous pouvez supprimer vos données à tout moment en retirant les fichiers du serveur ou en supprimant la base de données. Aucune donnée n'existe en dehors de votre infrastructure.",
+      body: "Comme SnapOtter est auto-hébergé, l'exploitant de l'instance garde le contrôle total des fichiers et des données stockés sur l'instance. Vous pouvez supprimer vos données à tout moment en retirant les fichiers du serveur ou en supprimant la base de données. Les statistiques anonymes et les rapports de plantage envoyés à PostHog et Sentry, ainsi que les demandes de téléchargement vers dl.snapotter.com et Hugging Face, existent en dehors de votre infrastructure, comme décrit ci-dessus.",
     },
   },
   desktop: {
