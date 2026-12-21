@@ -8232,5 +8232,54 @@ export const it: TranslationKeys = {
       body: "Le modifiche non salvate andranno perse.",
       confirm: "Chiudi senza salvare",
     },
+    save: {
+      save: "Salva",
+      menu: "Altre opzioni di salvataggio",
+      saveToLibrary: "Salva nella libreria",
+      download: "Scarica",
+      print: "Stampa",
+      saving: "Salvataggio {percent}%",
+      savingStarted: "Salvataggio in corso",
+      saved: "{filename} salvato",
+      savedToLibrary: "Salvato nella tua libreria",
+      failed: "Impossibile salvare il PDF.",
+      retry: "Riprova",
+      libraryFailed: "Impossibile aggiungere il PDF modificato alla tua libreria.",
+      libraryQuota: "La tua libreria è piena. Elimina alcuni file e riprova.",
+      printFailed: "Impossibile aprire il PDF per la stampa.",
+      sessionLost: "La sessione di modifica è terminata e non è stato possibile riavviarla.",
+    },
+    warnings: {
+      title: "Note dall'ultimo salvataggio",
+      open: "Mostra le note di salvataggio",
+      close: "Chiudi",
+      show: "Mostra nella pagina",
+      unknown: "Una parte di una modifica non è stata applicata con precisione.",
+      codes: {
+        FONT_FALLBACK: "Un font non era disponibile, quindi ne è stato usato uno simile.",
+        SPAN_NOT_FOUND:
+          "Parte del testo modificato non era più nella pagina, quindi è rimasta invariata.",
+        TEXT_EDIT_REDACTED: "Una modifica al testo in un'area oscurata è stata scartata.",
+        TEXT_OVERFLOW:
+          "Il testo sostitutivo è più lungo dell'originale e si sovrappone al testo successivo.",
+        REDACT_NO_MATCH: "Una ricerca di oscuramento non ha trovato corrispondenze.",
+        SIGNATURE_INVALIDATED: "Le tue modifiche invalidano una firma digitale esistente.",
+        FIELD_NOT_FOUND: "Un campo del modulo non è stato trovato, quindi è stato saltato.",
+        ANNOT_NOT_FOUND: "Un'annotazione esistente non è stata trovata, quindi è stata saltata.",
+        XFA_PRESENT:
+          "Questo PDF contiene un modulo XFA. Alcune app mostrano quel modulo al posto delle tue modifiche.",
+        TAGS_STALE:
+          "I tag di accessibilità del PDF potrebbero non corrispondere più alle pagine modificate.",
+        ROTATION_SNAPPED:
+          "La rotazione di una casella di testo è stata arrotondata al quarto di giro più vicino.",
+      },
+    },
+    draft: {
+      found: "Hai modifiche non salvate a questo PDF del {time}.",
+      listTitle: "Lavoro non salvato",
+      listItem: "Salvato {time}",
+      restore: "Ripristina",
+      discard: "Scarta",
+    },
   },
 } as const;

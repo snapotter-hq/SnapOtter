@@ -18,6 +18,7 @@ import {
   type ObjectPatch,
   removeObjects,
   removePages,
+  replaceDocument,
   rotatePages,
   setPages,
   updateDocumentOps,
@@ -101,6 +102,8 @@ interface PdfEditorState {
   canRedo: boolean;
   saving: boolean;
   lastSave: PdfEditorLastSave | null;
+  /** The last save's warning list is on screen. */
+  warningsOpen: boolean;
 
   openSession: (input: {
     session: PdfEditorSession;
@@ -109,8 +112,15 @@ interface PdfEditorState {
     inspectPages?: InspectPage[];
   }) => void;
   closeSession: () => void;
-  /** Replace the whole document without history (restoring a draft). */
+  /** The server replaced the session (it expired); same document, new id. */
+  setSessionId: (id: string) => void;
+  /** Replace the whole document without history. */
   loadDocument: (doc: EditDocument) => void;
+  /**
+   * Replace the whole document as one undoable step (restoring a draft), so
+   * the restored work counts as unsaved and undo returns to the file as opened.
+   */
+  restoreDocument: (doc: EditDocument) => void;
   mergeInspect: (result: { document?: InspectDocument | null; pages: InspectPage[] }) => void;
 
   addObject: (object: EditObject, options?: { select?: boolean }) => void;
@@ -138,6 +148,9 @@ interface PdfEditorState {
   setPanels: (patch: Partial<PdfEditorPanels>) => void;
   setSaving: (saving: boolean) => void;
   markSaved: (save?: PdfEditorLastSave) => void;
+  /** Record an output that does not save the document (print, or edits made during the save). */
+  setLastSave: (save: PdfEditorLastSave) => void;
+  setWarningsOpen: (open: boolean) => void;
 }
 
 // Held outside zustand state: it is mutable and nothing renders from it directly.
@@ -170,6 +183,7 @@ function freshState() {
     canRedo: false,
     saving: false,
     lastSave: null as PdfEditorLastSave | null,
+    warningsOpen: false,
   };
 }
 
@@ -228,6 +242,9 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       history = createHistory();
       set(freshState());
     },
+    setSessionId: (id) =>
+      set((state) => (state.session ? { session: { ...state.session, id } } : state)),
+    restoreDocument: (next) => commit((doc) => replaceDocument(doc, next), { select: [] }),
     loadDocument: (doc) => {
       history = createHistory();
       set({ doc, selection: [], ...historyFlags() });
@@ -302,6 +319,8 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       history.markSaved();
       set({ ...historyFlags(), saving: false, ...(save ? { lastSave: save } : {}) });
     },
+    setLastSave: (lastSave) => set({ lastSave }),
+    setWarningsOpen: (warningsOpen) => set({ warningsOpen }),
   };
 });
 

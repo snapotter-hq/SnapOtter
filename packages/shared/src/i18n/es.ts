@@ -8231,5 +8231,54 @@ export const es: TranslationKeys = {
       body: "Se perderán los cambios sin guardar.",
       confirm: "Cerrar sin guardar",
     },
+    save: {
+      save: "Guardar",
+      menu: "Más opciones de guardado",
+      saveToLibrary: "Guardar en la biblioteca",
+      download: "Descargar",
+      print: "Imprimir",
+      saving: "Guardando {percent} %",
+      savingStarted: "Guardando",
+      saved: "{filename} guardado",
+      savedToLibrary: "Guardado en tu biblioteca",
+      failed: "No se pudo guardar el PDF.",
+      retry: "Intentar de nuevo",
+      libraryFailed: "No se pudo añadir el PDF editado a tu biblioteca.",
+      libraryQuota: "Tu biblioteca está llena. Elimina algunos archivos e inténtalo de nuevo.",
+      printFailed: "No se pudo abrir el PDF para imprimirlo.",
+      sessionLost: "La sesión de edición terminó y no se pudo reiniciar.",
+    },
+    warnings: {
+      title: "Notas del último guardado",
+      open: "Mostrar notas de guardado",
+      close: "Cerrar",
+      show: "Mostrar en la página",
+      unknown: "Una parte de una edición no se pudo aplicar con exactitud.",
+      codes: {
+        FONT_FALLBACK: "Una fuente no estaba disponible, así que se usó una parecida.",
+        SPAN_NOT_FOUND:
+          "Parte del texto editado ya no estaba en la página, así que se dejó sin cambios.",
+        TEXT_EDIT_REDACTED: "Se descartó una edición de texto dentro de un área censurada.",
+        TEXT_OVERFLOW:
+          "El texto de reemplazo es más largo que el original y se superpone al texto siguiente.",
+        REDACT_NO_MATCH: "Una búsqueda de censura no encontró coincidencias.",
+        SIGNATURE_INVALIDATED: "Tus cambios invalidan una firma digital existente.",
+        FIELD_NOT_FOUND: "No se encontró un campo de formulario, así que se omitió.",
+        ANNOT_NOT_FOUND: "No se encontró una anotación existente, así que se omitió.",
+        XFA_PRESENT:
+          "Este PDF tiene un formulario XFA. Algunas aplicaciones muestran ese formulario en lugar de tus cambios.",
+        TAGS_STALE:
+          "Es posible que las etiquetas de accesibilidad del PDF ya no coincidan con las páginas editadas.",
+        ROTATION_SNAPPED:
+          "La rotación de un cuadro de texto se redondeó al cuarto de vuelta más cercano.",
+      },
+    },
+    draft: {
+      found: "Tienes cambios sin guardar en este PDF del {time}.",
+      listTitle: "Trabajo sin guardar",
+      listItem: "Guardado {time}",
+      restore: "Restaurar",
+      discard: "Descartar",
+    },
   },
 } as const;

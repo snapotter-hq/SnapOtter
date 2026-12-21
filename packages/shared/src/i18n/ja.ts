@@ -8133,6 +8133,54 @@ export const ja: TranslationKeys = {
       body: "保存されていない変更は失われます。",
       confirm: "保存せずに閉じる",
     },
+    save: {
+      save: "保存",
+      menu: "その他の保存オプション",
+      saveToLibrary: "ライブラリに保存",
+      download: "ダウンロード",
+      print: "印刷",
+      saving: "保存中 {percent}%",
+      savingStarted: "保存中",
+      saved: "{filename} を保存しました",
+      savedToLibrary: "ライブラリに保存しました",
+      failed: "PDFを保存できませんでした。",
+      retry: "再試行",
+      libraryFailed: "編集したPDFをライブラリに追加できませんでした。",
+      libraryQuota:
+        "ライブラリがいっぱいです。いくつかのファイルを削除してから再試行してください。",
+      printFailed: "印刷用にPDFを開けませんでした。",
+      sessionLost: "編集セッションが終了し、再開できませんでした。",
+    },
+    warnings: {
+      title: "前回の保存に関するメモ",
+      open: "保存時のメモを表示",
+      close: "閉じる",
+      show: "ページで表示",
+      unknown: "編集の一部を正確に適用できませんでした。",
+      codes: {
+        FONT_FALLBACK: "フォントが利用できなかったため、似たフォントを使用しました。",
+        SPAN_NOT_FOUND:
+          "編集したテキストの一部がページ上に見つからなかったため、変更しませんでした。",
+        TEXT_EDIT_REDACTED: "墨消し領域内のテキスト編集は破棄されました。",
+        TEXT_OVERFLOW: "置き換えたテキストが元より長く、後ろのテキストに重なっています。",
+        REDACT_NO_MATCH: "墨消しの検索で一致する箇所が見つかりませんでした。",
+        SIGNATURE_INVALIDATED: "変更により既存のデジタル署名が無効になります。",
+        FIELD_NOT_FOUND: "フォームフィールドが見つからなかったため、スキップしました。",
+        ANNOT_NOT_FOUND: "既存の注釈が見つからなかったため、スキップしました。",
+        XFA_PRESENT:
+          "このPDFにはXFAフォームがあります。アプリによっては編集内容の代わりにそのフォームが表示されます。",
+        TAGS_STALE:
+          "PDFのアクセシビリティタグが編集後のページと一致しなくなっている可能性があります。",
+        ROTATION_SNAPPED: "テキストボックスの回転を最も近い90度単位に丸めました。",
+      },
+    },
+    draft: {
+      found: "このPDFには {time} の未保存の変更があります。",
+      listTitle: "未保存の作業",
+      listItem: "{time} に保存",
+      restore: "復元",
+      discard: "破棄",
+    },
   },
 } as const;
 

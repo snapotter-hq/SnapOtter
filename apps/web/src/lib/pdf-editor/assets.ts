@@ -1,0 +1,165 @@
+import type { EditDocument } from "@snapotter/shared";
+import { type AssetKind, type UploadedAsset, uploadAsset } from "./api";
+
+/**
+ * Asset ids in an edit document are the id the server gave on the first
+ * upload, and they never change in the document, its history or a draft.
+ * When the session is recreated (expired, or a draft restored) the bytes go up
+ * again under new server ids; the registry remembers the current one, and the
+ * outgoing document is translated at save time. Mutating the document instead
+ * would leave undo steps pointing at ids the new session never had.
+ */
+export interface ClientAsset {
+  blob: Blob;
+  kind: AssetKind;
+  filename: string;
+  /** Where the bytes are uploaded now, or null when they must go up again. */
+  uploaded: { sessionId: string; serverId: string } | null;
+}
+
+const registry = new Map<string, ClientAsset>();
+
+export function registerAsset(
+  assetId: string,
+  asset: Omit<ClientAsset, "uploaded"> & { uploaded?: ClientAsset["uploaded"] },
+): void {
+  registry.set(assetId, { ...asset, uploaded: asset.uploaded ?? null });
+}
+
+export function getAsset(assetId: string): ClientAsset | undefined {
+  return registry.get(assetId);
+}
+
+export function getAssetBlob(assetId: string): Blob | undefined {
+  return registry.get(assetId)?.blob;
+}
+
+export function clearAssets(): void {
+  registry.clear();
+}
+
+export function assetEntries(): Array<[string, ClientAsset]> {
+  return [...registry];
+}
+
+/** Upload a file to the session and keep its bytes, so it can render offline and go up again. */
+export async function uploadEditorAsset(
+  sessionId: string,
+  file: File | Blob,
+  kind: AssetKind,
+  signal?: AbortSignal,
+): Promise<UploadedAsset> {
+  const uploaded = await uploadAsset(sessionId, file, kind, signal);
+  registerAsset(uploaded.assetId, {
+    blob: file,
+    kind,
+    filename: file instanceof File ? file.name : "asset",
+    uploaded: { sessionId, serverId: uploaded.assetId },
+  });
+  return uploaded;
+}
+
+/**
+ * Upload every asset the document uses that is not on this session yet, and
+ * return the canonical-to-server id map for the ids that differ. An asset
+ * missing from the registry is left alone: the server's ASSET_MISSING answer
+ * is the honest error for it.
+ */
+export async function ensureAssetsUploaded(
+  sessionId: string,
+  doc: EditDocument,
+  signal?: AbortSignal,
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  for (const assetId of referencedAssetIds(doc)) {
+    const asset = registry.get(assetId);
+    if (!asset) continue;
+    if (asset.uploaded?.sessionId !== sessionId) {
+      const file = new File([asset.blob], asset.filename, { type: asset.blob.type });
+      const { assetId: serverId } = await uploadAsset(sessionId, file, asset.kind, signal);
+      asset.uploaded = { sessionId, serverId };
+    }
+    const serverId = asset.uploaded?.serverId ?? assetId;
+    if (serverId !== assetId) map.set(assetId, serverId);
+  }
+  return map;
+}
+
+/** The server deletes a certificate right after the save that used it. */
+export function forgetConsumedCertificates(): void {
+  for (const asset of registry.values()) if (asset.kind === "cert") asset.uploaded = null;
+}
+
+/**
+ * Rewrite every asset id the document references through `fn`, returning a
+ * new document (the input is never mutated). The single list of places an
+ * edit document names an asset; keep it in step with the server's
+ * referencedAssets in apps/api/src/lib/pdf-editor/apply-plan.ts.
+ */
+export function mapAssetIds(doc: EditDocument, fn: (assetId: string) => string): EditDocument {
+  const pages = doc.pages.map((page) => {
+    if (page.kind === "source" && page.source !== "base") {
+      const source = fn(page.source);
+      return source === page.source ? page : { ...page, source };
+    }
+    if (page.kind === "image") {
+      const assetId = fn(page.assetId);
+      return assetId === page.assetId ? page : { ...page, assetId };
+    }
+    return page;
+  });
+  const objects = doc.objects.map((object) => {
+    if (object.type === "image") {
+      const assetId = fn(object.assetId);
+      return assetId === object.assetId ? object : { ...object, assetId };
+    }
+    if (object.type === "stamp" && object.stamp.kind === "image") {
+      const assetId = fn(object.stamp.assetId);
+      return assetId === object.stamp.assetId
+        ? object
+        : { ...object, stamp: { ...object.stamp, assetId } };
+    }
+    return object;
+  });
+  let document = doc.document;
+  const watermark = document.watermark;
+  if (watermark?.assetId) {
+    const assetId = fn(watermark.assetId);
+    if (assetId !== watermark.assetId)
+      document = { ...document, watermark: { ...watermark, assetId } };
+  }
+  const add = document.attachments.add;
+  if (add.length > 0) {
+    const mapped = add.map((item) => {
+      const assetId = fn(item.assetId);
+      return assetId === item.assetId ? item : { ...item, assetId };
+    });
+    if (mapped.some((item, i) => item !== add[i])) {
+      document = { ...document, attachments: { ...document.attachments, add: mapped } };
+    }
+  }
+  let exportOptions = doc.export;
+  const signature = exportOptions.digitalSignature;
+  if (signature) {
+    const certAssetId = fn(signature.certAssetId);
+    if (certAssetId !== signature.certAssetId) {
+      exportOptions = { ...exportOptions, digitalSignature: { ...signature, certAssetId } };
+    }
+  }
+  return { ...doc, pages, objects, document, export: exportOptions };
+}
+
+export function referencedAssetIds(doc: EditDocument): Set<string> {
+  const ids = new Set<string>();
+  mapAssetIds(doc, (assetId) => {
+    ids.add(assetId);
+    return assetId;
+  });
+  return ids;
+}
+
+/** Replace asset ids found in `map`; any other id stays. */
+export function remapAssetIds(doc: EditDocument, map: ReadonlyMap<string, string>): EditDocument {
+  if (map.size === 0) return doc;
+  return mapAssetIds(doc, (assetId) => map.get(assetId) ?? assetId);
+}

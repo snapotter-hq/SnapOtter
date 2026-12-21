@@ -8230,6 +8230,54 @@ export const ptBR: TranslationKeys = {
       body: "Suas alterações não salvas serão perdidas.",
       confirm: "Fechar sem salvar",
     },
+    save: {
+      save: "Salvar",
+      menu: "Mais opções de salvamento",
+      saveToLibrary: "Salvar na biblioteca",
+      download: "Baixar",
+      print: "Imprimir",
+      saving: "Salvando {percent}%",
+      savingStarted: "Salvando",
+      saved: "{filename} salvo",
+      savedToLibrary: "Salvo na sua biblioteca",
+      failed: "Não foi possível salvar o PDF.",
+      retry: "Tentar novamente",
+      libraryFailed: "Não foi possível adicionar o PDF editado à sua biblioteca.",
+      libraryQuota: "Sua biblioteca está cheia. Exclua alguns arquivos e tente novamente.",
+      printFailed: "Não foi possível abrir o PDF para impressão.",
+      sessionLost: "A sessão de edição terminou e não pôde ser reiniciada.",
+    },
+    warnings: {
+      title: "Observações do último salvamento",
+      open: "Mostrar observações do salvamento",
+      close: "Fechar",
+      show: "Mostrar na página",
+      unknown: "Parte de uma edição não pôde ser aplicada com exatidão.",
+      codes: {
+        FONT_FALLBACK: "Uma fonte não estava disponível, então foi usada uma parecida.",
+        SPAN_NOT_FOUND: "Parte do texto editado não estava mais na página, então ficou inalterada.",
+        TEXT_EDIT_REDACTED: "Uma edição de texto dentro de uma área ocultada foi descartada.",
+        TEXT_OVERFLOW:
+          "O texto de substituição é maior que o original e se sobrepõe ao texto seguinte.",
+        REDACT_NO_MATCH: "Uma busca de ocultação não encontrou resultados.",
+        SIGNATURE_INVALIDATED: "Suas alterações invalidam uma assinatura digital existente.",
+        FIELD_NOT_FOUND: "Um campo de formulário não foi encontrado, então foi ignorado.",
+        ANNOT_NOT_FOUND: "Uma anotação existente não foi encontrada, então foi ignorada.",
+        XFA_PRESENT:
+          "Este PDF tem um formulário XFA. Alguns aplicativos mostram esse formulário em vez das suas edições.",
+        TAGS_STALE:
+          "As tags de acessibilidade do PDF podem não corresponder mais às páginas editadas.",
+        ROTATION_SNAPPED:
+          "A rotação de uma caixa de texto foi arredondada para o quarto de volta mais próximo.",
+      },
+    },
+    draft: {
+      found: "Você tem alterações não salvas neste PDF de {time}.",
+      listTitle: "Trabalho não salvo",
+      listItem: "Salvo em {time}",
+      restore: "Restaurar",
+      discard: "Descartar",
+    },
   },
 } as const;
 

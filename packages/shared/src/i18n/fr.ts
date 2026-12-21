@@ -8273,5 +8273,55 @@ export const fr: TranslationKeys = {
       body: "Vos modifications non enregistrées seront perdues.",
       confirm: "Fermer sans enregistrer",
     },
+    save: {
+      save: "Enregistrer",
+      menu: "Plus d'options d'enregistrement",
+      saveToLibrary: "Enregistrer dans la bibliothèque",
+      download: "Télécharger",
+      print: "Imprimer",
+      saving: "Enregistrement {percent} %",
+      savingStarted: "Enregistrement en cours",
+      saved: "{filename} enregistré",
+      savedToLibrary: "Enregistré dans votre bibliothèque",
+      failed: "Le PDF n'a pas pu être enregistré.",
+      retry: "Réessayer",
+      libraryFailed: "Le PDF modifié n'a pas pu être ajouté à votre bibliothèque.",
+      libraryQuota: "Votre bibliothèque est pleine. Supprimez quelques fichiers et réessayez.",
+      printFailed: "Le PDF n'a pas pu être ouvert pour l'impression.",
+      sessionLost: "La session de modification s'est terminée et n'a pas pu être relancée.",
+    },
+    warnings: {
+      title: "Remarques sur le dernier enregistrement",
+      open: "Afficher les remarques d'enregistrement",
+      close: "Fermer",
+      show: "Afficher sur la page",
+      unknown: "Une partie d'une modification n'a pas pu être appliquée exactement.",
+      codes: {
+        FONT_FALLBACK:
+          "Une police n'était pas disponible, une police similaire a donc été utilisée.",
+        SPAN_NOT_FOUND:
+          "Du texte modifié ne se trouvait plus sur la page, il a donc été laissé tel quel.",
+        TEXT_EDIT_REDACTED: "Une modification de texte dans une zone caviardée a été ignorée.",
+        TEXT_OVERFLOW:
+          "Le texte de remplacement est plus long que l'original et chevauche le texte qui suit.",
+        REDACT_NO_MATCH: "Une recherche de caviardage n'a trouvé aucune correspondance.",
+        SIGNATURE_INVALIDATED: "Vos modifications invalident une signature numérique existante.",
+        FIELD_NOT_FOUND: "Un champ de formulaire est introuvable, il a donc été ignoré.",
+        ANNOT_NOT_FOUND: "Une annotation existante est introuvable, elle a donc été ignorée.",
+        XFA_PRESENT:
+          "Ce PDF contient un formulaire XFA. Certaines applications affichent ce formulaire à la place de vos modifications.",
+        TAGS_STALE:
+          "Les balises d'accessibilité du PDF ne correspondent peut-être plus aux pages modifiées.",
+        ROTATION_SNAPPED:
+          "La rotation d'une zone de texte a été arrondie au quart de tour le plus proche.",
+      },
+    },
+    draft: {
+      found: "Vous avez des modifications non enregistrées de ce PDF datant du {time}.",
+      listTitle: "Travail non enregistré",
+      listItem: "Enregistré le {time}",
+      restore: "Restaurer",
+      discard: "Supprimer",
+    },
   },
 } as const;

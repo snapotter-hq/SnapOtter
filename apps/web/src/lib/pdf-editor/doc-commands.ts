@@ -80,6 +80,30 @@ export function removeObjects(doc: EditDocument, ids: readonly string[]): Comman
   return createCommand("objects.remove", { objects: before }, { objects: after });
 }
 
+/** Swap in a whole other document (a restored draft) as one step. */
+export function replaceDocument(doc: EditDocument, next: EditDocument): Command | null {
+  if (deepEqual(doc, next)) return null;
+  const nextIds = new Set(next.objects.map((object) => object.id));
+  const currentIds = new Set(doc.objects.map((object) => object.id));
+  const before: ObjectChange[] = [
+    ...doc.objects.map((object, index) => ({ id: object.id, object, index })),
+    ...next.objects
+      .filter((object) => !currentIds.has(object.id))
+      .map((object) => ({ id: object.id, object: null, index: 0 })),
+  ];
+  const after: ObjectChange[] = [
+    ...next.objects.map((object, index) => ({ id: object.id, object, index })),
+    ...doc.objects
+      .filter((object) => !nextIds.has(object.id))
+      .map((object) => ({ id: object.id, object: null, index: 0 })),
+  ];
+  return createCommand(
+    "document.replace",
+    { pages: doc.pages, objects: before, document: doc.document, export: doc.export },
+    { pages: next.pages, objects: after, document: next.document, export: next.export },
+  );
+}
+
 export function setPages(doc: EditDocument, pages: PageRef[], label = "pages.set"): Command | null {
   if (pages.length === 0) throw new Error("a document needs at least one page");
   if (pages === doc.pages) return null;

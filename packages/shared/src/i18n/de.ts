@@ -8301,5 +8301,54 @@ export const de: TranslationKeys = {
       body: "Ihre nicht gespeicherten Änderungen gehen verloren.",
       confirm: "Ohne Speichern schließen",
     },
+    save: {
+      save: "Speichern",
+      menu: "Weitere Speicheroptionen",
+      saveToLibrary: "In Bibliothek speichern",
+      download: "Herunterladen",
+      print: "Drucken",
+      saving: "Speichern {percent} %",
+      savingStarted: "Wird gespeichert",
+      saved: "{filename} gespeichert",
+      savedToLibrary: "In Ihrer Bibliothek gespeichert",
+      failed: "Das PDF konnte nicht gespeichert werden.",
+      retry: "Erneut versuchen",
+      libraryFailed: "Das bearbeitete PDF konnte nicht zu Ihrer Bibliothek hinzugefügt werden.",
+      libraryQuota:
+        "Ihre Bibliothek ist voll. Löschen Sie einige Dateien und versuchen Sie es erneut.",
+      printFailed: "Das PDF konnte nicht zum Drucken geöffnet werden.",
+      sessionLost: "Die Bearbeitungssitzung wurde beendet und konnte nicht neu gestartet werden.",
+    },
+    warnings: {
+      title: "Hinweise zum letzten Speichern",
+      open: "Speicherhinweise anzeigen",
+      close: "Schließen",
+      show: "Auf der Seite zeigen",
+      unknown: "Ein Teil einer Bearbeitung konnte nicht exakt übernommen werden.",
+      codes: {
+        FONT_FALLBACK: "Eine Schriftart war nicht verfügbar, daher wurde eine ähnliche verwendet.",
+        SPAN_NOT_FOUND: "Ein bearbeiteter Text war nicht mehr auf der Seite und blieb unverändert.",
+        TEXT_EDIT_REDACTED: "Eine Textänderung in einem geschwärzten Bereich wurde verworfen.",
+        TEXT_OVERFLOW:
+          "Der Ersatztext ist länger als das Original und überlappt den nachfolgenden Text.",
+        REDACT_NO_MATCH: "Eine Schwärzungssuche hat keine Treffer gefunden.",
+        SIGNATURE_INVALIDATED: "Ihre Änderungen machen eine vorhandene digitale Signatur ungültig.",
+        FIELD_NOT_FOUND: "Ein Formularfeld wurde nicht gefunden und daher übersprungen.",
+        ANNOT_NOT_FOUND: "Eine vorhandene Anmerkung wurde nicht gefunden und daher übersprungen.",
+        XFA_PRESENT:
+          "Dieses PDF enthält ein XFA-Formular. Manche Programme zeigen dieses Formular statt Ihrer Änderungen.",
+        TAGS_STALE:
+          "Die Barrierefreiheits-Tags des PDFs passen möglicherweise nicht mehr zu den bearbeiteten Seiten.",
+        ROTATION_SNAPPED:
+          "Die Drehung eines Textfelds wurde auf die nächste Vierteldrehung gerundet.",
+      },
+    },
+    draft: {
+      found: "Sie haben ungespeicherte Änderungen an diesem PDF vom {time}.",
+      listTitle: "Ungespeicherte Arbeit",
+      listItem: "Gespeichert {time}",
+      restore: "Wiederherstellen",
+      discard: "Verwerfen",
+    },
   },
 } as const;

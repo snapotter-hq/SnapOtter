@@ -8241,5 +8241,55 @@ export const nl: TranslationKeys = {
       body: "Je niet-opgeslagen wijzigingen gaan verloren.",
       confirm: "Sluiten zonder opslaan",
     },
+    save: {
+      save: "Opslaan",
+      menu: "Meer opslagopties",
+      saveToLibrary: "Opslaan in bibliotheek",
+      download: "Downloaden",
+      print: "Afdrukken",
+      saving: "Opslaan {percent}%",
+      savingStarted: "Bezig met opslaan",
+      saved: "{filename} opgeslagen",
+      savedToLibrary: "Opgeslagen in je bibliotheek",
+      failed: "De PDF kon niet worden opgeslagen.",
+      retry: "Opnieuw proberen",
+      libraryFailed: "De bewerkte PDF kon niet aan je bibliotheek worden toegevoegd.",
+      libraryQuota: "Je bibliotheek is vol. Verwijder een paar bestanden en probeer het opnieuw.",
+      printFailed: "De PDF kon niet worden geopend om af te drukken.",
+      sessionLost: "De bewerkingssessie is beëindigd en kon niet opnieuw worden gestart.",
+    },
+    warnings: {
+      title: "Opmerkingen bij de laatste keer opslaan",
+      open: "Opslagopmerkingen tonen",
+      close: "Sluiten",
+      show: "Tonen op de pagina",
+      unknown: "Een deel van een bewerking kon niet exact worden toegepast.",
+      codes: {
+        FONT_FALLBACK:
+          "Een lettertype was niet beschikbaar, dus er is een vergelijkbaar lettertype gebruikt.",
+        SPAN_NOT_FOUND:
+          "Bewerkte tekst stond niet meer op de pagina en is daarom ongewijzigd gelaten.",
+        TEXT_EDIT_REDACTED: "Een tekstbewerking binnen een weggelakt gebied is verwijderd.",
+        TEXT_OVERFLOW:
+          "De vervangende tekst is langer dan het origineel en overlapt de tekst erna.",
+        REDACT_NO_MATCH: "Een zoekopdracht om weg te lakken heeft niets gevonden.",
+        SIGNATURE_INVALIDATED: "Je wijzigingen maken een bestaande digitale handtekening ongeldig.",
+        FIELD_NOT_FOUND: "Een formulierveld is niet gevonden en is overgeslagen.",
+        ANNOT_NOT_FOUND: "Een bestaande aantekening is niet gevonden en is overgeslagen.",
+        XFA_PRESENT:
+          "Deze PDF bevat een XFA-formulier. Sommige apps tonen dat formulier in plaats van je bewerkingen.",
+        TAGS_STALE:
+          "De toegankelijkheidstags van de PDF passen mogelijk niet meer bij de bewerkte pagina's.",
+        ROTATION_SNAPPED:
+          "De draaiing van een tekstvak is afgerond op de dichtstbijzijnde kwartslag.",
+      },
+    },
+    draft: {
+      found: "Je hebt niet-opgeslagen wijzigingen in deze PDF van {time}.",
+      listTitle: "Niet-opgeslagen werk",
+      listItem: "Opgeslagen {time}",
+      restore: "Herstellen",
+      discard: "Weggooien",
+    },
   },
 } as const;
