@@ -50,6 +50,21 @@ export function pageTexts(pdf: Buffer): string[] {
   return probe<{ pages: string[] }>({ op: "text", pdf: toFile(pdf) }).pages;
 }
 
+export interface ProbedPdf {
+  needsPass: boolean;
+  pages: Array<{
+    text: string;
+    annots: string[];
+    widgets: Array<{ name: string; value: unknown }>;
+    images: number;
+  }>;
+}
+
+/** Page texts, annotation types, widget values and image counts; `needsPass` without the right password. */
+export function probePdf(pdf: Buffer, password?: string): ProbedPdf {
+  return probe<ProbedPdf>({ op: "pdf", pdf: toFile(pdf), password: password ?? null });
+}
+
 /** The colour of one pixel of the page as displayed (72 dpi). */
 export function pagePixel(pdf: Buffer, page: number, x: number, y: number): number[] {
   return probe<{ rgb: number[] }>({ op: "pixel", pdf: toFile(pdf), page, x, y }).rgb;

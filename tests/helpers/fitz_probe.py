@@ -8,6 +8,8 @@
   text    {"pdf"} -> text per page.
   pixel   {"pdf","page","x","y"} -> rgb of one pixel of the page as displayed at 72 dpi.
   image   {"pdf","page","index","x","y"} -> rgb of one pixel of one page image.
+  pdf     {"pdf","password"} -> {"needsPass", "pages": [{"text", "annots", "widgets",
+          "images"}]}: annot type names, widget {name, value}, image count per page.
 """
 import json
 import sys
@@ -75,6 +77,26 @@ def image(op):
     return {"rgb": list(pm.pixel(op["x"], op["y"])), "count": len(doc[op["page"]].get_images())}
 
 
+def pdf(op):
+    doc = fitz.open(op["pdf"])
+    needs_pass = bool(doc.needs_pass)
+    if needs_pass:
+        if not op.get("password") or not doc.authenticate(op["password"]):
+            return {"needsPass": True, "pages": []}
+    pages = []
+    for page in doc:
+        pages.append(
+            {
+                "text": page.get_text(),
+                "annots": [a.type[1] for a in page.annots()],
+                "widgets": [{"name": w.field_name, "value": w.field_value} for w in page.widgets()],
+                "images": len(page.get_images()),
+            }
+        )
+    return {"needsPass": needs_pass, "pages": pages}
+
+
 if __name__ == "__main__":
     op = json.loads(sys.argv[1])
-    print(json.dumps({"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel}[op["op"]](op)))
+    ops = {"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel, "pdf": pdf}
+    print(json.dumps(ops[op["op"]](op)))
