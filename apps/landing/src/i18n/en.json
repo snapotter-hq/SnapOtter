@@ -353,6 +353,7 @@
   "home.hero.downloadsSoFar": "{count} downloads so far",
   "home.hero.downloadsNote": "Docker Hub and GitHub downloads. The figure is refreshed daily and estimated between updates.",
   "home.hero.tryBrowser": "View live demo",
+  "home.hero.otherPlatforms": "Download for another system",
   "home.hero.searchPlaceholder": "Find tools",
   "home.hero.searchEmpty": "No tools match. Try \"resize\", \"convert\", or \"compress\".",
   "home.why.title": "Why use SnapOtter?",

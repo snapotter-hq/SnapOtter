@@ -4,6 +4,7 @@
 import { t } from "@/i18n";
 import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL } from "@/lib/download";
 import { downloadsPerSecond } from "@/lib/downloads-rate";
+import { localizeHref } from "@/lib/i18n-page";
 import { getImagePulls } from "@/lib/stats";
 import HeroAppWindow from "./HeroAppWindow.astro";
 import HeroSearch from "./HeroSearch.astro";
@@ -98,6 +99,19 @@ const downloadLabels = {
         {t(locale, "home.hero.tryBrowser")}
       </a>
     </div>
+
+    <!-- A quiet way out for anyone on a different system than the one detected. -->
+    <p class="animate-fade-up mt-4" style="animation-delay: 0.2s;">
+      <a
+        href={localizeHref(locale, "/download")}
+        data-cta="download"
+        data-cta-location="hero-other"
+        class="text-sm font-medium text-white underline decoration-white underline-offset-4 transition-opacity hover:opacity-80"
+        style="text-shadow: 0 1px 12px rgba(90, 20, 0, 0.3);"
+      >
+        {t(locale, "home.hero.otherPlatforms")}
+      </a>
+    </p>
 
     <!-- Total downloads, counted up once on load. The static markup already holds the
          final number, so it is correct without JavaScript. -->

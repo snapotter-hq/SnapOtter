@@ -48,6 +48,12 @@ test.describe("Landing Homepage", () => {
     );
   });
 
+  test("hero offers a quiet link to the download page for other systems", async ({ page }) => {
+    await expect(
+      page.locator("#hero").getByRole("link", { name: "Download for another system" }),
+    ).toHaveAttribute("href", "/download/");
+  });
+
   test("hero renders the subtitle", async ({ page }) => {
     await expect(
       page.getByText(
