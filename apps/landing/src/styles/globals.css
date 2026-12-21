@@ -320,8 +320,8 @@ code, pre, kbd {
   margin-inline-end: 1.25rem;
 }
 
-/* Hold still while someone is reading a card or tabbing through the links. */
-.marquee:hover .marquee-track,
+/* Keeps drifting under the pointer. It holds still only for keyboard focus,
+   so tabbing through a card's links doesn't carry the link out from under you. */
 .marquee:focus-within .marquee-track {
   animation-play-state: paused;
 }
