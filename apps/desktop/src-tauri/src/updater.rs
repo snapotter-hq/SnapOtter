@@ -970,26 +970,37 @@ mod tests {
             .get("dangerousInsecureTransportProtocol")
             .is_none());
 
-        for (script, marker) in [
+        for (script, marker, fleet_config) in [
             (
                 include_str!("../../scripts/build-linux.sh"),
                 r#"if [ "${1:-}" = "--fleet" ]; then"#,
+                r#"--config "$fleet_config""#,
             ),
             (
                 include_str!("../../scripts/build-macos.sh"),
                 r#"if [ "$FLEET" = 1 ]; then"#,
+                r#"--config "$STAMP""#,
             ),
         ] {
+            assert!(script.contains("--config src-tauri/tauri.release.conf.json"));
             let branch = shell_fleet_branch(script, marker);
             assert!(branch.contains("--features fleet-test"), "{marker}");
-            for flag in ["dangerousInsecureTransportProtocol", "--config"] {
-                assert!(branch.contains(flag), "{marker} lacks {flag}");
-                assert_eq!(
-                    script.matches(flag).count(),
-                    branch.matches(flag).count(),
-                    "{flag} must stay inside {marker}"
-                );
-            }
+            assert!(
+                branch.contains(fleet_config),
+                "{marker} lacks {fleet_config}"
+            );
+            assert_eq!(
+                script.matches(fleet_config).count(),
+                branch.matches(fleet_config).count(),
+                "{fleet_config} must stay inside {marker}"
+            );
+            let flag = "dangerousInsecureTransportProtocol";
+            assert!(branch.contains(flag), "{marker} lacks {flag}");
+            assert_eq!(
+                script.matches(flag).count(),
+                branch.matches(flag).count(),
+                "{flag} must stay inside {marker}"
+            );
         }
 
         let windows = include_str!("../../scripts/build-windows.ps1");
@@ -1018,7 +1029,8 @@ mod tests {
         // The shared beforeBuildCommand override always passes --config; no
         // other --config may appear outside a fleet branch.
         assert_eq!(windows.matches("--config").count() - gated("--config"), 1);
-        let default_override = r#"$overrideJson = '{"build":{"beforeBuildCommand":""}}'"#;
+        let default_override =
+            r#"$overrideJson = '{"build":{"beforeBuildCommand":"","devUrl":null}}'"#;
         assert_eq!(windows.matches(default_override).count(), 1);
         assert!(blocks.iter().all(|b| !b.contains(default_override)));
     }
