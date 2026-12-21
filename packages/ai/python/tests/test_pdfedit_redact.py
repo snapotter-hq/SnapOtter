@@ -14,6 +14,7 @@ from pdfedit_fixtures import make_tight_leading_pdf  # noqa: E402
 from pdfedit_redact import (  # noqa: E402
     apply_redactions,
     find_text,
+    match_ranges,
     no_match_warnings,
     apply_text_edit_removals,
     filter_redacted_edits,
@@ -498,3 +499,12 @@ def test_whole_word_treats_cjk_as_word_boundaries():
     # Latin words still need boundaries.
     _, page = one_line_page("artist")
     assert find_text(page, "art", whole_word=True) == []
+
+
+def test_match_ranges_index_the_original_text():
+    text = "Straße  Invoice, invoices; STRASSE"
+    assert match_ranges(text, "invoice", whole_word=True) == [(8, 15)]
+    assert match_ranges(text, "invoice") == [(8, 15), (17, 24)]
+    assert match_ranges(text, "Invoice", case_sensitive=True) == [(8, 15)]
+    assert [text[a:b] for a, b in match_ranges(text, "strasse")] == ["Straße", "STRASSE"]
+    assert match_ranges(text, "straße invoice") == [(0, 15)]

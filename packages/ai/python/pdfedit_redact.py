@@ -28,7 +28,7 @@ of the apply by temporarily renaming their /Subtype.
 import unicodedata
 from contextlib import contextmanager
 
-from pdfedit_common import hex_to_rgb, load_fitz, rect
+from pdfedit_common import hex_to_rgb, load_fitz, rect, warning
 from pdfedit_fonts import CJK_SCRIPTS, script_of
 
 BAND_INSET = 0.3
@@ -44,10 +44,6 @@ def _assert_unrotated(page):
 def _text_flags(fitz):
     # Matches doc_editor_inspect, so span text and bboxes agree with the client.
     return fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP
-
-
-def _warning(code, object_id, message):
-    return {"code": code, "objectId": object_id, "message": message}
 
 
 def _band(box, horizontal=True):
@@ -170,7 +166,7 @@ def apply_text_edit_removals(page, edits):
         match = _find_span(lines, edit, used)
         if match is None:
             warnings.append(
-                _warning("SPAN_NOT_FOUND", edit.get("id"), "the original text was not found")
+                warning("SPAN_NOT_FOUND", edit.get("id"), "the original text was not found")
             )
             continue
         _, key, span, direction = match
@@ -290,6 +286,28 @@ def _spans_of(hay, needle, whole_word):
             start = hay.find(needle, start + 1)
 
 
+def match_ranges(text, query, case_sensitive=False, whole_word=False):
+    """[(start, end)] index ranges into `text` of each non-overlapping match
+    of query, with the same folding, whitespace and word-boundary rules as
+    find_text (but no line breaks: the text is one line)."""
+    needle = _fold(" ".join(query.split()), case_sensitive)
+    if not needle:
+        return []
+    seq, positions = [], []
+    for index, c in enumerate(text):
+        if c.isspace():
+            if seq and seq[-1][0] == " ":
+                continue
+            c = " "
+        seq.append((c,))
+        positions.append(index)
+    hay, owner = _haystack(seq, case_sensitive, set())
+    return [
+        (positions[owner[start]], positions[owner[end - 1]] + 1)
+        for start, end in _spans_of(hay, needle, whole_word)
+    ]
+
+
 def find_text(page, query, case_sensitive=False, whole_word=False):
     """Every match of query on the page, each a list of per-line groups of
     (char bbox, line dir).
@@ -321,7 +339,7 @@ def no_match_warnings(search_specs, hit_totals):
     """REDACT_NO_MATCH for every redactSearch entry with no hit on any of its
     pages; hit_totals is parallel to search_specs, summed over pages."""
     return [
-        _warning("REDACT_NO_MATCH", None, f'no text matched the redaction search "{spec["query"]}"')
+        warning("REDACT_NO_MATCH", None, f'no text matched the redaction search "{spec["query"]}"')
         for spec, total in zip(search_specs, hit_totals)
         if total == 0
     ]
@@ -441,7 +459,7 @@ def filter_redacted_edits(edits, rects):
         band = _band(rect(edit["bbox"]), _is_horizontal(edit.get("dir") or (1, 0)))
         if any(band.intersects(r) for r in rects):
             warnings.append(
-                _warning("TEXT_EDIT_REDACTED", edit.get("id"), "the edited text is under a redaction")
+                warning("TEXT_EDIT_REDACTED", edit.get("id"), "the edited text is under a redaction")
             )
         else:
             kept.append(edit)

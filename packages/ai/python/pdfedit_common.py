@@ -87,6 +87,11 @@ def point_dict(p):
     return {"x": float(p.x), "y": float(p.y)}
 
 
+def warning(code, object_id, message):
+    """An ApplyWarning dict of the shared contract."""
+    return {"code": code, "objectId": object_id, "message": message}
+
+
 def run(main, argv=None):
     """Run `main(args) -> dict` as a CLI: JSON in argv[1], one JSON line out."""
     argv = sys.argv if argv is None else argv
