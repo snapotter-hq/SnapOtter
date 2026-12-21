@@ -232,11 +232,18 @@ ai_worker_preload() {
   if [ -z "$(printf '%s' "${AI_PRELOAD_BUNDLES:-}" | tr -d '[:space:]')" ]; then
     return 0
   fi
+  # Install the traps before starting the child: a signal that lands between
+  # the fork and the trap would otherwise hit the default action (#6692).
+  _awp_pid=
+  _awp_sig=
+  trap '_awp_sig=TERM; [ -z "$_awp_pid" ] || kill -TERM "$_awp_pid" 2>/dev/null' TERM
+  trap '_awp_sig=INT; [ -z "$_awp_pid" ] || kill -INT "$_awp_pid" 2>/dev/null' INT
   "$@" &
   _awp_pid=$!
-  _awp_signaled=0
-  trap '_awp_signaled=1; kill -TERM "$_awp_pid" 2>/dev/null' TERM
-  trap '_awp_signaled=1; kill -INT "$_awp_pid" 2>/dev/null' INT
+  # Forward a signal that arrived before the child's PID was known.
+  if [ -n "$_awp_sig" ]; then
+    kill -"$_awp_sig" "$_awp_pid" 2>/dev/null
+  fi
   while :; do
     _awp_status=0
     wait "$_awp_pid" || _awp_status=$?
@@ -245,7 +252,7 @@ ai_worker_preload() {
     kill -0 "$_awp_pid" 2>/dev/null || break
   done
   trap - TERM INT
-  if [ "$_awp_signaled" = 1 ] && [ "$_awp_status" = 0 ]; then
+  if [ -n "$_awp_sig" ] && [ "$_awp_status" = 0 ]; then
     _awp_status=143
   fi
   return "$_awp_status"
