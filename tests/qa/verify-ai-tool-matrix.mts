@@ -73,6 +73,11 @@ interface AcceptedPayload {
   jobId?: string;
 }
 
+interface FeaturesInventory {
+  bundles: { id: string; status: string }[];
+  upscaleCpuMaxMp?: number | null;
+}
+
 interface ToolCase {
   /**
    * Tools whose real work sits behind a sub-route (passport-photo) or that need
@@ -87,6 +92,10 @@ interface ToolCase {
   /** Human note recorded in the evidence row. */
   oracle: string;
   settings: Record<string, unknown>;
+  /** Optional error-code -> skip-reason map when a live submission refuses due to host capability. */
+  skipOnCodes?: Record<string, string>;
+  /** Optional preflight skip check using /api/v1/features inventory. */
+  skipReason?: (inventory: FeaturesInventory) => string | null;
   toolId: string;
   verify: (output: Buffer, input: Buffer) => Promise<void> | void;
 }
@@ -436,6 +445,11 @@ const CASES: ToolCase[] = [
     settings: { scale: 2 },
     expectedMime: "video/mp4",
     oracle: "video dimensions exactly 2x, fps and duration preserved, audio kept",
+    skipReason: (inventory) =>
+      inventory.upscaleCpuMaxMp != null ? "requires GPU (CPU-only host)" : null,
+    skipOnCodes: {
+      UPSCALE_VIDEO_GPU_REQUIRED: "requires GPU (UPSCALE_VIDEO_GPU_REQUIRED)",
+    },
     verify: async (out, input) => {
       await expectVideoUpscaled(input, out, 2);
     },
@@ -708,7 +722,7 @@ async function downloadArtifactWithMime(
   return { bytes, mime };
 }
 
-async function runCase(token: string, spec: ToolCase): Promise<void> {
+async function runCase(token: string, spec: ToolCase): Promise<{ skippedReason?: string }> {
   const started = Date.now();
   const input = await readFile(spec.fixture);
 
@@ -737,7 +751,7 @@ async function runCase(token: string, spec: ToolCase): Promise<void> {
     });
     if (!gated)
       throw new Error(`${spec.toolId} was NOT gated: HTTP ${status} ${body.slice(0, 200)}`);
-    return;
+    return {};
   }
 
   if (spec.customRun) {
@@ -752,7 +766,7 @@ async function runCase(token: string, spec: ToolCase): Promise<void> {
       status: "pass",
       durationS: Number(((Date.now() - started) / 1000).toFixed(1)),
     });
-    return;
+    return {};
   }
 
   const { status, body } = await post(
@@ -763,6 +777,23 @@ async function runCase(token: string, spec: ToolCase): Promise<void> {
     spec.settings,
   );
   if (status !== 200 && status !== 202) {
+    const matchedSkip = spec.skipOnCodes
+      ? Object.entries(spec.skipOnCodes).find(([code]) => body.includes(code))
+      : undefined;
+    if (matchedSkip) {
+      const [, reason] = matchedSkip;
+      record({
+        cell: "tool",
+        toolId: spec.toolId,
+        bundles: getRequiredBundlesForTool(spec.toolId),
+        httpStatus: status,
+        status: "skipped",
+        reason,
+        settings: spec.settings,
+        durationS: Number(((Date.now() - started) / 1000).toFixed(1)),
+      });
+      return { skippedReason: reason };
+    }
     throw new Error(`${spec.toolId} submission HTTP ${status}: ${body.slice(0, 400)}`);
   }
   const { bytes: artifact, mime } = await downloadArtifactWithMime(JSON.parse(body), status);
@@ -786,6 +817,7 @@ async function runCase(token: string, spec: ToolCase): Promise<void> {
     status: "pass",
     durationS: Number(((Date.now() - started) / 1000).toFixed(1)),
   });
+  return {};
 }
 
 async function main(): Promise<void> {
@@ -794,9 +826,7 @@ async function main(): Promise<void> {
   const featuresResponse = await fetch(`${BASE}/api/v1/features`, {
     headers: { authorization: `Bearer ${token}` },
   });
-  const inventory = (await featuresResponse.json()) as {
-    bundles: { id: string; status: string }[];
-  };
+  const inventory = (await featuresResponse.json()) as FeaturesInventory;
   const installed = new Set(
     inventory.bundles.filter((b) => b.status === "installed").map((b) => b.id),
   );
@@ -838,6 +868,11 @@ async function main(): Promise<void> {
         skipped.push({ toolId: spec.toolId, reason: `requires ${missing.join(", ")}` });
         continue;
       }
+      const capabilitySkip = spec.skipReason?.(inventory);
+      if (capabilitySkip) {
+        skipped.push({ toolId: spec.toolId, reason: capabilitySkip });
+        continue;
+      }
     }
     runnable.push(spec);
   }
@@ -859,10 +894,17 @@ async function main(): Promise<void> {
   });
 
   let failures = 0;
+  let ran = 0;
   for (const spec of runnable) {
     try {
-      await runCase(token, spec);
+      const outcome = await runCase(token, spec);
+      if (outcome.skippedReason) {
+        skipped.push({ toolId: spec.toolId, reason: outcome.skippedReason });
+      } else {
+        ran += 1;
+      }
     } catch (error) {
+      ran += 1;
       failures += 1;
       record({
         cell: EXPECT === "gated" ? "gate" : "tool",
@@ -874,7 +916,7 @@ async function main(): Promise<void> {
       });
     }
   }
-  record({ cell: "summary", expect: EXPECT, ran: runnable.length, failures, skipped });
+  record({ cell: "summary", expect: EXPECT, ran, failures, skipped });
   if (failures > 0) process.exitCode = 1;
 }
 
