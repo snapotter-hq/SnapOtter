@@ -1,0 +1,219 @@
+import { randomUUID } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { qpdfPageCount } from "@snapotter/doc-engine";
+import { isEngineCrash } from "@snapotter/shared/server";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { z } from "zod";
+import { env } from "../../../config.js";
+import { reportEngineUnavailable } from "../../../lib/engine-unavailable.js";
+import { validateImageBuffer } from "../../../lib/file-validation.js";
+import { multipartFailure } from "../../../lib/multipart-parts.js";
+import { copyObjectToFile, deleteObject } from "../../../lib/object-storage.js";
+import { fontFilePath } from "../../../lib/pdf-editor/font-paths.js";
+import {
+  addAsset,
+  assetKey,
+  removeAsset,
+  type SessionAsset,
+  type SessionAssetKind,
+} from "../../../lib/pdf-editor/session-store.js";
+import { receiveUpload } from "../../../lib/upload-stream.js";
+import { InputValidationError } from "../../../modality/contract.js";
+import { validatePdfPath } from "../../../modality/document-input.js";
+import { displayName } from "./session.js";
+import {
+  ASSET_KINDS,
+  assetLimitBytes,
+  BASE,
+  CERT_EXTENSIONS,
+  CERT_MAX_BYTES,
+  DAMAGED_HINT,
+  IMAGE_FORMATS,
+  inputErrorBody,
+  jsonJob,
+  liveSession,
+  notFound,
+  type Params,
+  readObject,
+  runJsonJob,
+  safeExtension,
+  TOOL_ID,
+} from "./shared.js";
+
+export function registerAssetRoutes(app: FastifyInstance) {
+  // 3. Upload an asset.
+  app.post<{ Params: Params }>(`${BASE}/session/:id/assets`, async (request, reply) => {
+    const meta = await liveSession(request);
+    if (!meta) return notFound(reply);
+    const assetId = randomUUID();
+    let key: string | null = null;
+    let filename = "asset";
+    let size = 0;
+    let kindRaw: string | null = null;
+    let registered = false;
+    try {
+      try {
+        for await (const part of request.parts()) {
+          if (part.type === "file") {
+            if (key !== null || part.fieldname !== "file") {
+              part.file.resume();
+              continue;
+            }
+            filename = displayName(part.filename || "asset");
+            const name = `a-${assetId}.${safeExtension(filename)}`;
+            const upload = await receiveUpload(part, `pe-${meta.sessionId}`, {
+              maxBytes: assetLimitBytes(),
+              uniqueName: () => name,
+            });
+            key = upload.key;
+            size = upload.size;
+          } else if (part.fieldname === "kind" && kindRaw === null) {
+            kindRaw = String(part.value);
+          }
+        }
+      } catch (err) {
+        const failure = multipartFailure(err);
+        return reply.status(failure.status).send(failure.body);
+      }
+      if (!key) return reply.status(400).send({ error: "No file provided" });
+      const kind = z.enum(ASSET_KINDS).safeParse(kindRaw);
+      if (!kind.success) {
+        return reply.status(400).send({
+          error: `kind must be one of ${ASSET_KINDS.join(", ")}`,
+          code: "INVALID_ASSET_KIND",
+        });
+      }
+      const expectedKey = assetKey(meta.sessionId, assetId, safeExtension(filename));
+      if (key !== expectedKey) throw new Error("asset key does not match the session layout");
+      const rejection = await validateAsset(request, kind.data, key, filename, size);
+      if (rejection) return reply.status(rejection.status).send(rejection.body);
+
+      const asset: SessionAsset = { assetId, kind: kind.data, filename, key };
+      await addAsset(meta.sessionId, asset);
+      registered = true;
+      if (kind.data !== "pdf") return reply.send({ assetId });
+
+      const data = jsonJob(request, meta, key, {
+        mode: "inspect",
+        sessionId: meta.sessionId,
+        pages: [],
+        includeDocument: true,
+      });
+      const res = await runJsonJob(request, reply, data, (inspect) => ({ assetId, inspect }), {
+        assetId,
+      });
+      if (reply.statusCode >= 400) {
+        await removeAsset(meta.sessionId, assetId);
+        registered = false;
+      }
+      return res;
+    } finally {
+      if (!registered && key) {
+        await deleteObject(key).catch((err) => {
+          request.log.warn({ err, assetId }, "rejected PDF editor asset cleanup failed");
+        });
+      }
+    }
+  });
+
+  // 4. Fonts for the browser preview. Only catalog data builds the path.
+  app.get<{ Params: { fontId: string; style: string } }>(
+    `${BASE}/fonts/:fontId/:style`,
+    async (request, reply) => {
+      const path = fontFilePath(request.params.fontId, request.params.style);
+      if (!path) return reply.status(404).send({ error: "Font not installed" });
+      let size: number;
+      try {
+        size = (await stat(path)).size;
+      } catch {
+        return reply.status(404).send({ error: "Font not installed" });
+      }
+      return reply
+        .header("Content-Type", path.toLowerCase().endsWith(".otf") ? "font/otf" : "font/ttf")
+        .header("Content-Length", String(size))
+        .header("Cache-Control", "public, max-age=31536000, immutable")
+        .send(createReadStream(path));
+    },
+  );
+}
+
+/**
+ * Check an uploaded asset against its kind. Images must be PNG or JPEG (what
+ * PyMuPDF embeds as is), inserted PDFs must open without a password and stay
+ * inside the page limit, certificates are small PKCS#12 files.
+ */
+async function validateAsset(
+  request: FastifyRequest,
+  kind: SessionAssetKind,
+  key: string,
+  filename: string,
+  size: number,
+): Promise<{ status: number; body: Record<string, unknown> } | null> {
+  if (size === 0)
+    return { status: 400, body: { error: "The file is empty", code: "INVALID_ASSET" } };
+  if (kind === "cert") {
+    if (!CERT_EXTENSIONS.has(safeExtension(filename))) {
+      return {
+        status: 400,
+        body: { error: "A certificate must be a .p12 or .pfx file", code: "INVALID_ASSET" },
+      };
+    }
+    if (size > CERT_MAX_BYTES) {
+      return {
+        status: 413,
+        body: { error: "A certificate file is at most 100 KB", code: "ASSET_TOO_LARGE" },
+      };
+    }
+    return null;
+  }
+  if (kind === "image") {
+    const result = await validateImageBuffer(await readObject(key), filename);
+    if (!result.valid) {
+      return {
+        status: 400,
+        body: { error: `Invalid image: ${result.reason}`, code: "INVALID_ASSET" },
+      };
+    }
+    if (!IMAGE_FORMATS.has(result.format)) {
+      return { status: 400, body: { error: "Images must be PNG or JPEG", code: "INVALID_ASSET" } };
+    }
+    return null;
+  }
+  if (kind === "pdf") {
+    const scratch = await mkdtemp(join(tmpdir(), "edit-pdf-asset-"));
+    try {
+      const path = join(scratch, "asset.pdf");
+      await copyObjectToFile(key, path, { maxBytes: Number.MAX_SAFE_INTEGER });
+      try {
+        await validatePdfPath(path, { rejectPasswordProtected: true, log: request.log });
+        const pages = await qpdfPageCount(path);
+        if (env.PDF_EDITOR_MAX_PAGES > 0 && pages > env.PDF_EDITOR_MAX_PAGES) {
+          return {
+            status: 413,
+            body: {
+              error: `This PDF has ${pages} pages; the editor inserts up to ${env.PDF_EDITOR_MAX_PAGES}.`,
+              code: "TOO_MANY_PAGES",
+            },
+          };
+        }
+      } catch (err) {
+        if (err instanceof InputValidationError) {
+          if (err.statusCode >= 500) reportEngineUnavailable(err, TOOL_ID, request.log);
+          return inputErrorBody(err);
+        }
+        if (isEngineCrash(err)) throw err;
+        return {
+          status: 422,
+          body: { error: DAMAGED_HINT, code: "PDF_DAMAGED" },
+        };
+      }
+      return null;
+    } finally {
+      await rm(scratch, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+  return null;
+}

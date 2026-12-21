@@ -63,7 +63,7 @@ import { registerDocumentScanner } from "./document-scanner.js";
 import { registerDocxToMarkdown } from "./docx-to-markdown.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
-import { registerEditPdf } from "./edit-pdf.js";
+import { registerEditPdf } from "./edit-pdf/index.js";
 import { registerEmbedSubtitles } from "./embed-subtitles.js";
 import { registerEnhanceFaces } from "./enhance-faces.js";
 import { registerEpubConvert } from "./epub-convert.js";
