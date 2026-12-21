@@ -322,7 +322,7 @@ describe("self-hosted fleet runner routing (#4965)", () => {
     // hosted, an aggregator included, would hold every merge behind it.
     // The exceptions are the PR visual comparisons: the committed baselines
     // were rendered on the hosted OS images (Ubuntu 24.04 for linux,
-    // macos-latest for darwin), and the fleet's OS releases draw fonts
+    // macos-26 for darwin), and the fleet's OS releases draw fonts
     // differently, so they have to stay hosted (#1873, #6421).
     const HOSTED_ONLY = new Set(["e2e-visual-pr", "e2e-visual-pr-darwin"]);
     expect(

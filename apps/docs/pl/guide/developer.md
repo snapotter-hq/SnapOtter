@@ -1,8 +1,8 @@
 ---
 description: "Lokalna konfiguracja środowiska developerskiego, komendy, konwencje kodu oraz jak dodać nowe narzędzie do SnapOtter."
-i18n_source_hash: ebe019ca9339
+i18n_source_hash: 51bc3897c52f
 i18n_provenance: machine
-i18n_output_hash: aff67be62ee8
+i18n_output_hash: 4a904072f5f8
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Dodaj atrybut `data-testid` do swojego przycisku akcji (jak pokazano powyżej), 
 
 Testy zrzutów ekranu nie dopuszczają żadnego zmienionego piksela, a nowe narzędzie zmienia to, co renderują: liczbę narzędzi na stronie głównej i w katalogu, nową kartę w siatce oraz własną stronę, na której `tests/e2e/gui-visual-tools.spec.ts` kończy się błędem "snapshot doesn't exist", dopóki nie ma ona wzorca. Odśwież wzorce w tym samym PR co narzędzie, żeby nocne porównanie wizualne pozostało zielone.
 
-CI generuje wzorce zarówno dla `linux` (`ubuntu-24.04`), jak i `darwin` (`macos-latest`). Wypchnij swoją gałąź, a następnie uruchom na niej odświeżenie:
+CI generuje wzorce zarówno dla `linux` (`ubuntu-24.04`), jak i `darwin` (`macos-26`). Wypchnij swoją gałąź, a następnie uruchom na niej odświeżenie:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

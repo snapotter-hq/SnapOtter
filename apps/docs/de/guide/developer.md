@@ -1,8 +1,8 @@
 ---
 description: "Lokales Entwicklungs-Setup, Befehle, Code-Konventionen und wie man ein neues Tool zu SnapOtter hinzufügt."
-i18n_source_hash: ebe019ca9339
+i18n_source_hash: 51bc3897c52f
 i18n_provenance: machine
-i18n_output_hash: ca1da6f28adf
+i18n_output_hash: 1ee0be74fe94
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ Füge deinem Aktions-Button ein `data-testid`-Attribut hinzu (wie oben gezeigt),
 
 Die Screenshot-Tests erlauben null geänderte Pixel, und ein neues Tool ändert, was sie rendern: die Tool-Zahlen auf der Startseite und im Katalog, eine neue Karte im Raster und eine eigene Seite, an der `tests/e2e/gui-visual-tools.spec.ts` mit "snapshot doesn't exist" scheitert, bis sie eine Baseline hat. Aktualisiere die Baselines im selben PR wie das Tool, damit der nächtliche visuelle Vergleich grün bleibt.
 
-Die CI erzeugt sowohl die `linux`- (`ubuntu-24.04`) als auch die `darwin`-Baselines (`macos-latest`). Pushe deinen Branch und starte die Aktualisierung darauf:
+Die CI erzeugt sowohl die `linux`- (`ubuntu-24.04`) als auch die `darwin`-Baselines (`macos-26`). Pushe deinen Branch und starte die Aktualisierung darauf:
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed
