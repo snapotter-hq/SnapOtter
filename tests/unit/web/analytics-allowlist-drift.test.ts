@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 import { CLIENT_ANALYTICS_ALLOWLIST } from "../../../apps/web/src/lib/analytics.js";
@@ -50,5 +52,24 @@ describe("client analytics allowlist", () => {
     const known = new Set<string>(Object.values(ANALYTICS_EVENTS));
     const unknown = Object.keys(CLIENT_ANALYTICS_ALLOWLIST).filter((event) => !known.has(event));
     expect(unknown).toEqual([]);
+  });
+
+  it("documents every client allow-listed event property in its TELEMETRY.md row", () => {
+    const doc = readFileSync(
+      fileURLToPath(new URL("../../../TELEMETRY.md", import.meta.url)),
+      "utf8",
+    );
+    const envelopeKeys = new Set(["app_version", "instance_id", "deploy_mode"]);
+    const missing: string[] = [];
+    for (const [event, keys] of Object.entries(CLIENT_ANALYTICS_ALLOWLIST)) {
+      const row = doc.split("\n").find((line) => line.startsWith(`| \`${event}\` |`));
+      expect(row, `TELEMETRY.md has a row for ${event}`).toBeDefined();
+      for (const key of keys) {
+        if (!envelopeKeys.has(key) && !(row ?? "").includes(`\`${key}\``)) {
+          missing.push(`${event}.${key}`);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
   });
 });

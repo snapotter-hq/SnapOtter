@@ -51,6 +51,7 @@ async function loadInstrument(env: Record<string, string>): Promise<InitOptions>
   // Either kill switch would skip Sentry.init entirely.
   vi.stubEnv("SNAPOTTER_TELEMETRY", "");
   vi.stubEnv("ANALYTICS_ENABLED", "");
+  vi.stubEnv("SNAPOTTER_ANALYTICS", "");
   for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v);
   vi.spyOn(console, "log").mockImplementation(() => {});
   await import("../../../apps/api/src/instrument.js");

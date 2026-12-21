@@ -44,6 +44,7 @@ import {
   type ToolJobData,
   type ToolJobResult,
 } from "../jobs/types.js";
+import { analyticsDistinctId } from "../lib/analytics-distinct-id.js";
 import { autoOrient } from "../lib/auto-orient.js";
 import { type BatchFileError, compactFileErrors } from "../lib/batch-file-errors.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
@@ -875,7 +876,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                 inputRefs: [key],
                 filename: processFilename,
                 settings: resolvedSettingsList[i] as Record<string, unknown>,
-                analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+                analyticsDistinctId: analyticsDistinctId(request),
               } satisfies ToolJobData,
               // Children swallow failures via return markers, so a retry
               // would never run; attempts: 1 makes that explicit. A child can
@@ -982,7 +983,7 @@ export async function registerBatchRoutes(app: FastifyInstance): Promise<void> {
                   }),
                 ),
               },
-              analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+              analyticsDistinctId: analyticsDistinctId(request),
             } satisfies ToolJobData,
             opts: { jobId: parentId, attempts: 1 },
             children: flowChildren,

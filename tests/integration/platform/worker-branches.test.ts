@@ -841,7 +841,7 @@ describe("tool job failure paths", () => {
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       status: "failed",
-      error_code: "INPUT_MISSING",
+      error_code: "input_missing",
       error_kind: "operational",
     });
 

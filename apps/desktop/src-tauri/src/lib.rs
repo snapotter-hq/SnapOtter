@@ -24,6 +24,7 @@ pub mod readiness;
 pub mod release_rules;
 pub mod state;
 pub mod supervisor;
+pub mod telemetry;
 pub mod token;
 pub mod updater;
 pub mod webview;

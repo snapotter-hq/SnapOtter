@@ -320,6 +320,26 @@ describe("POST /api/v1/feedback", () => {
     );
   });
 
+  it("rejects a slug-shaped prompt variant outside the shared enum", async () => {
+    const token = await loginAsAdmin(testApp.app);
+    const res = await testApp.app.inject({
+      method: "POST",
+      url: "/api/v1/feedback",
+      headers: { authorization: `Bearer ${token}` },
+      payload: {
+        source: "global",
+        surveyId: "global-feedback-v1",
+        promptVariant: "not-a-real-variant",
+        sentiment: "great",
+      },
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(JSON.parse(res.body).details).toContainEqual(
+      expect.objectContaining({ path: "promptVariant" }),
+    );
+  });
+
   it("rejects invalid friction areas", async () => {
     const token = await loginAsAdmin(testApp.app);
     const res = await testApp.app.inject({

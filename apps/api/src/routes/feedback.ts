@@ -5,6 +5,7 @@ import {
   FEEDBACK_IMPORTANT_AREA_VALUES,
   FEEDBACK_INSTALL_METHOD_VALUES,
   FEEDBACK_PRIOR_TOOL_VALUES,
+  FEEDBACK_PROMPT_VARIANT_VALUES,
   FEEDBACK_SELFHOST_MOTIVATION_VALUES,
   FEEDBACK_SENTIMENT_VALUES,
   FEEDBACK_SOURCE_VALUES,
@@ -19,6 +20,7 @@ import {
   type FeedbackEventProperties,
   hasFeedbackSink,
 } from "../lib/analytics.js";
+import { analyticsDistinctId } from "../lib/analytics-distinct-id.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
 import { requireAuth } from "../plugins/auth.js";
 
@@ -45,12 +47,7 @@ const feedbackBodySchema = z
   .object({
     source: z.enum(FEEDBACK_SOURCE_VALUES),
     surveyId: z.enum(FEEDBACK_SURVEY_ID_VALUES).optional(),
-    promptVariant: z
-      .string()
-      .trim()
-      .max(80)
-      .regex(/^[a-z0-9_-]+$/)
-      .optional(),
+    promptVariant: z.enum(FEEDBACK_PROMPT_VARIANT_VALUES).optional(),
     sentiment: z.enum(FEEDBACK_SENTIMENT_VALUES).optional(),
     feedbackType: z.enum(FEEDBACK_TYPE_VALUES).optional(),
     message: optionalText(2000),
@@ -141,10 +138,7 @@ export async function feedbackRoutes(app: FastifyInstance): Promise<void> {
         return reply.send({ ok: true, accepted: false });
       }
 
-      await captureFeedback(
-        toPostHogProperties(parsed.data),
-        request.headers["x-posthog-distinct-id"] as string | undefined,
-      );
+      await captureFeedback(toPostHogProperties(parsed.data), analyticsDistinctId(request));
 
       return reply.send({ ok: true, accepted: true });
     },
