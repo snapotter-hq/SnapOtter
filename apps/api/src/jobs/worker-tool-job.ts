@@ -127,7 +127,7 @@ export function selectJobDispatch(toolId: string, kind: ToolJobData["kind"]): Jo
 export type JobDispatch = "ai-path" | "ai-handler" | "registry";
 
 function toolUsedBaseProps(data: ToolJobData, durationMs: number): Record<string, unknown> {
-  return toolUsedDimensions({
+  const dims = toolUsedDimensions({
     toolId: data.toolId,
     canonicalId: resolveCanonicalToolId(data.toolId),
     durationMs,
@@ -137,6 +137,7 @@ function toolUsedBaseProps(data: ToolJobData, durationMs: number): Record<string
       data.kind === "batch-child" || (data.kind === "pipeline-step" && data.parentId !== undefined),
     filename: data.filename,
   });
+  return data.step ? { ...dims, step: data.step } : dims;
 }
 
 const ABORT_ERROR_MESSAGE =
@@ -648,7 +649,7 @@ export async function processToolJob(
       jobsTotal.inc({ pool: data.pool, status: "completed" });
       jobDuration.observe({ pool: data.pool }, durationMs / 1000);
 
-      if (data.kind === "tool" || data.kind === "ai-tool") {
+      if ((data.kind === "tool" || data.kind === "ai-tool") && !data.step) {
         const inputFileCount = inputs.length > 0 ? inputs.length : data.inputRefs.length;
         const totalInputSize =
           inputs.length > 0

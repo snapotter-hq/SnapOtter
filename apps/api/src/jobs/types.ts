@@ -4,7 +4,7 @@
  * hand-written tool routes.
  */
 
-import { LIBRARY_SAVE_MODES, type LibrarySaveMode } from "@snapotter/shared";
+import { LIBRARY_SAVE_MODES, type LibrarySaveMode, type ToolUsedStep } from "@snapotter/shared";
 
 /** The five processing pools that partition work by resource profile. */
 export const POOLS = ["image", "media", "ai", "docs", "system"] as const;
@@ -65,6 +65,12 @@ export interface ToolJobData {
     | "pipeline-finalize"
     | "batch-child"
     | "batch-finalize";
+  /**
+   * Set on a job that is one stage of a tool's run rather than a run: the PDF
+   * editor's inspect, OCR and signature reads. Its tool_used carries the step,
+   * and it writes no TOOL_EXECUTED audit entry, so runs are not overcounted.
+   */
+  step?: ToolUsedStep;
   stepIndex?: number;
   totalSteps?: number;
   prevJobId?: string;

@@ -14,8 +14,9 @@ const TOOLS_PREFIX = "/api/v1/tools/";
 /**
  * Sub-routes under /api/v1/tools/:section/:toolId/* that are read-only
  * inspection/preview helpers, Phase 2 post-processing (/effects on an
- * already-audited remove-background job), or batch endpoints handled by
- * FlowProducer / emitInlineBatchAudit.
+ * already-audited remove-background job), batch endpoints handled by
+ * FlowProducer / emitInlineBatchAudit, or the PDF editor's session and font
+ * plumbing (its queued steps report through the worker; the save is the run).
  */
 const NON_INLINE_TOOL_SUB_ROUTES = new Set([
   "info",
@@ -24,6 +25,8 @@ const NON_INLINE_TOOL_SUB_ROUTES = new Set([
   "analyze",
   "effects",
   "batch",
+  "session",
+  "fonts",
 ]);
 
 /**
