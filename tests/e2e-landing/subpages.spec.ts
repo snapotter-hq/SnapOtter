@@ -30,6 +30,32 @@ test.describe("Contact Page", () => {
   });
 });
 
+test.describe("Download Page", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/download");
+  });
+
+  test("renders the heading and one card per platform", async ({ page }) => {
+    await expect(page.getByRole("heading", { level: 1, name: "Download SnapOtter" })).toBeVisible();
+    for (const id of ["macos", "windows", "linux", "server"]) {
+      await expect(page.locator(`[data-platform-card="${id}"]`)).toBeVisible();
+    }
+  });
+
+  test("lists how to get started on each system", async ({ page }) => {
+    const steps = page.getByRole("heading", { name: "Getting started" });
+    await expect(steps).toBeVisible();
+    await expect(page.getByText(/drag SnapOtter into your Applications folder/)).toBeVisible();
+  });
+
+  test("the server card and the team block point to the server guide", async ({ page }) => {
+    await expect(page.getByRole("link", { name: "Read the server guide" })).toHaveAttribute(
+      "href",
+      /docs\.snapotter\.com/,
+    );
+  });
+});
+
 test.describe("Privacy Page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/privacy");
@@ -116,6 +142,14 @@ test.describe("Cross-Page Navigation", () => {
     await page.getByRole("link", { name: "FAQ" }).click();
     await expect(page).toHaveURL("/faq/");
     await expect(page.getByText("Frequently Asked Questions")).toBeVisible();
+  });
+
+  test("navbar Download button opens the download page", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    await page.locator('nav [data-cta="download"]').first().click();
+    await expect(page).toHaveURL("/download/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Download SnapOtter");
   });
 
   test("navbar Talk to a human link navigates to /contact/", async ({ page }) => {

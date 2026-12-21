@@ -1,0 +1,108 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+import DownloadPlatforms from "@/components/DownloadPlatforms.astro";
+import Footer from "@/components/Footer.astro";
+import JsonLd from "@/components/JsonLd.astro";
+import Navbar from "@/components/Navbar.astro";
+import { LANDING_LOCALES, t } from "@/i18n";
+import Base from "@/layouts/Base.astro";
+import { DOWNLOAD_LINK_ATTRS, DOWNLOAD_URL, SERVER_GUIDE_URL } from "@/lib/download";
+import { localizeHref } from "@/lib/i18n-page";
+
+export function getStaticPaths() {
+  return LANDING_LOCALES.map((locale) => ({
+    params: { locale: locale === "en" ? undefined : locale },
+    props: { locale },
+  }));
+}
+
+const { locale } = Astro.props;
+const PATH = "/download";
+
+const steps = ["macos", "windows", "linux"].map((id) => ({
+  id,
+  name: t(locale, `home.platforms.${id}.name`),
+  body: t(locale, `download.steps.${id}`),
+}));
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: t(locale, "common.home"),
+      item: `https://snapotter.com${localizeHref(locale, "/")}`,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: t(locale, "download.title"),
+      item: `https://snapotter.com${localizeHref(locale, PATH)}`,
+    },
+  ],
+};
+---
+
+<Base
+  title={t(locale, "download.metaTitle")}
+  description={t(locale, "download.metaDescription")}
+  canonical={`https://snapotter.com${localizeHref(locale, PATH)}`}
+  locale={locale}
+  path={PATH}
+>
+  <Fragment slot="head">
+    <JsonLd data={[breadcrumbJsonLd]} />
+  </Fragment>
+
+  <Navbar locale={locale} />
+
+  <main id="main" class="pt-32 pb-20 md:pt-40 md:pb-28">
+    <div class="mx-auto max-w-3xl px-6 text-center">
+      <h1 class="reveal font-display text-4xl font-bold tracking-tight md:text-5xl">
+        {t(locale, "download.title")}
+      </h1>
+      <p class="reveal mt-4 text-lg text-muted md:text-xl">
+        {t(locale, "download.subtitle")}
+      </p>
+    </div>
+
+    <DownloadPlatforms locale={locale} hideHeading />
+
+    <section class="px-6 py-8 md:py-12">
+      <div class="mx-auto max-w-5xl">
+        <h2 class="reveal font-display text-2xl font-bold tracking-tight md:text-3xl">
+          {t(locale, "download.steps.title")}
+        </h2>
+        <ol class="mt-8 grid gap-5 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <li class="reveal rounded-2xl border border-border bg-surface p-6">
+              <span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-subtle text-sm font-bold text-primary-ink">{i + 1}</span>
+              <h3 class="mt-4 font-display text-lg font-bold">{s.name}</h3>
+              <p class="mt-2 text-base leading-relaxed text-muted">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="reveal mt-6 text-sm">
+          <a href={DOWNLOAD_URL} {...DOWNLOAD_LINK_ATTRS} class="font-medium text-primary-ink underline underline-offset-4 hover:text-primary-ink-strong">{t(locale, "download.releases")}</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="px-6 py-8 md:py-12">
+      <div class="reveal mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-b from-primary-subtle to-surface p-8 ring-1 ring-border md:flex-row md:items-center md:p-10">
+        <div class="max-w-xl">
+          <h2 class="font-display text-2xl font-bold tracking-tight">{t(locale, "download.server.title")}</h2>
+          <p class="mt-2 text-base leading-relaxed text-muted">{t(locale, "download.server.body")}</p>
+        </div>
+        <a href={SERVER_GUIDE_URL} target="_blank" rel="noopener noreferrer" data-cta="install" data-cta-location="download-page" class="btn-outline shrink-0 rounded-full px-6 py-2.5 text-sm font-semibold">
+          {t(locale, "download.server.cta")}
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <Footer locale={locale} path={PATH} />
+</Base>

@@ -7,8 +7,10 @@ import SectionHeading from "./SectionHeading.astro";
 
 interface Props {
   locale?: string;
+  // The /download page supplies its own h1, so it drops the section heading.
+  hideHeading?: boolean;
 }
-const { locale = "en" } = Astro.props;
+const { locale = "en", hideHeading = false } = Astro.props;
 
 const platforms = [
   // Real brand marks, used only to name the platform each download is for.
@@ -27,10 +29,12 @@ const platforms = [
 
 <section class="px-6 py-16 md:py-24" id="download" data-detected-label={t(locale, "home.platforms.detected")}>
   <div class="mx-auto max-w-5xl">
-    <SectionHeading
-      title={t(locale, "home.platforms.title")}
-      subtitle={t(locale, "home.platforms.subtitle")}
-    />
+    {!hideHeading && (
+      <SectionHeading
+        title={t(locale, "home.platforms.title")}
+        subtitle={t(locale, "home.platforms.subtitle")}
+      />
+    )}
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {platforms.map((p) => (
         <a

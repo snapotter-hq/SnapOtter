@@ -14,7 +14,7 @@ type NavItem = { label: string; href: string; external?: boolean; desc?: string 
 const productLinks: NavItem[] = [
   {
     label: t(locale, "nav.product.apps.label"),
-    href: localizeHref(locale, "/#download"),
+    href: localizeHref(locale, "/download"),
     desc: t(locale, "nav.product.apps.desc"),
   },
   {
@@ -48,7 +48,7 @@ const menus = [
   { id: "product", label: t(locale, "nav.product"), items: productLinks, wide: true },
   { id: "resources", label: t(locale, "nav.resources"), items: resourceLinks, wide: false },
 ];
-const downloadHref = localizeHref(locale, "/#download");
+const downloadHref = localizeHref(locale, "/download");
 ---
 
 <nav class="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-xl after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-gradient-to-r after:from-transparent after:via-primary/20 after:to-transparent">

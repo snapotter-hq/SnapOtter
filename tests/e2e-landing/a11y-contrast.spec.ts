@@ -20,6 +20,7 @@ const PAGES = [
   "/tools",
   "/enterprise",
   "/faq",
+  "/download",
   "/self-hosted",
   "/tools/image/resize/",
   "/tools/pdf/merge-pdf/",

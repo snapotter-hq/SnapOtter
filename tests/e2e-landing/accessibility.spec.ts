@@ -5,6 +5,7 @@ test.describe("Heading Hierarchy", () => {
     { path: "/", name: "Homepage" },
     { path: "/contact", name: "Contact" },
     { path: "/faq", name: "FAQ" },
+    { path: "/download", name: "Download" },
     { path: "/privacy", name: "Privacy" },
     { path: "/terms", name: "Terms" },
     { path: "/enterprise", name: "Enterprise" },
