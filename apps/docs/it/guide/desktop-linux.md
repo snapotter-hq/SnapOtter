@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: machine
-i18n_output_hash: 8b6bf03d314c
+i18n_output_hash: 53c81a290191
 i18n_hash_version: 2
 ---
 # SnapOtter per Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter elabora i tuoi file dentro una sandbox (`bwrap`, dal progetto bubblewr
   Usa `pkexec` per mettere una copia di `bwrap` in `/usr/local/lib/snapotter/bwrap` e, quando l'AppArmor del sistema accetta il profilo, lo installa in `/etc/apparmor.d/snapotter-bwrap-local`. Il profilo nomina solo quel file, quindi `/usr/bin/bwrap` resta limitato come prima.
 
 Sulle distribuzioni che non limitano la sandbox, nessuno dei due passaggi è necessario.
+
+## Aprire i file {#open-files}
+
+SnapOtter compare nel menu **Open With** del tuo gestore di file per i tipi di file accettati dai suoi strumenti. Aprire un file supportato in questo modo, o passarlo da riga di comando con `snapotter <file>` o `./SnapOtter-<version>.AppImage <file>`, porta la finestra in esecuzione in primo piano e carica il file in uno strumento adatto. Trascinare un file sulla finestra di SnapOtter lo inserisce nell'area di caricamento dello strumento aperto.
 
 ## Verifica il download {#verify}
 

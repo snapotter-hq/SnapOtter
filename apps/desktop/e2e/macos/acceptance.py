@@ -463,6 +463,16 @@ def install():
     main = f"{APP}/Contents/MacOS/{exe()}"
     with open(main, "rb") as f:
         check("the build is a fleet-test build", b"snapotter-fleet-test-build" in f.read())
+    doc_types = subprocess.run(
+        ["/usr/libexec/PlistBuddy", "-c", "Print :CFBundleDocumentTypes", f"{APP}/Contents/Info.plist"],
+        capture_output=True,
+        text=True,
+    )
+    check(
+        "the bundle registers document types for Open With",
+        doc_types.returncode == 0 and "png" in doc_types.stdout.lower(),
+        doc_types.stderr.strip()[-120:],
+    )
     for helper in ("vfkit", "gvproxy"):
         check(f"{helper} ships in Contents/MacOS", os.access(f"{APP}/Contents/MacOS/{helper}", os.X_OK))
     if subprocess.run(["xattr", "-p", "com.apple.quarantine", APP], capture_output=True).returncode == 0:
@@ -613,6 +623,14 @@ def first():
         f.write(f"first run to readiness: {took:.1f} s\n")
     ax("present", APP_ID, E["LABEL_SEARCH"], "120", secs=120)
     check("the window shows SnapOtter's search box", True)
+
+    fixture = os.path.join(FX, "image/formats/sample.png")
+    subprocess.run(["open", "-a", APP, fixture], check=True, timeout=30)
+    try:
+        ax("present", APP_ID, "sample.png", "30", secs=30)
+        check("open -a loads the file into the upload list", True)
+    except Fatal as e:
+        check("open -a loads the file into the upload list", False, str(e)[-160:])
 
     serve = read(E.get("SERVE_LOG", ""))
     rv = E["SNAPOTTER_TEST_RUNTIME_VERSION"]

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: machine
-i18n_output_hash: 4c745b4716c7
+i18n_output_hash: 6414c1bb8861
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter는 샌드박스(bubblewrap 프로젝트의 `bwrap`) 안에서 파일�
   이 명령은 `pkexec`를 사용해 `bwrap` 사본을 `/usr/local/lib/snapotter/bwrap`에 두고, 이 시스템의 AppArmor가 프로파일을 허용하면 `/etc/apparmor.d/snapotter-bwrap-local`에 설치합니다. 프로파일은 그 파일 하나만 지정하므로 `/usr/bin/bwrap`의 제한은 이전과 같습니다.
 
 샌드박스를 제한하지 않는 배포판에서는 두 단계 모두 필요 없습니다.
+
+## 파일 열기 {#open-files}
+
+SnapOtter는 도구가 지원하는 파일 형식에 대해 파일 관리자의 **Open With** 메뉴에 나타납니다. 지원되는 파일을 이 방식으로 열거나 명령줄에서 `snapotter <file>` 또는 `./SnapOtter-<version>.AppImage <file>`로 전달하면 실행 중인 창이 앞으로 나오고 파일이 알맞은 도구에 로드됩니다. SnapOtter 창에 파일을 끌어다 놓으면 열린 도구의 업로드 영역에 추가됩니다.
 
 ## 다운로드 확인 {#verify}
 

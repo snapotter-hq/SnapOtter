@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: machine
-i18n_output_hash: 09e3383a6dbe
+i18n_output_hash: 05b598d304d2
 i18n_hash_version: 2
 ---
 # SnapOtter pour Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter traite vos fichiers dans un bac à sable (`bwrap`, issu du projet bubb
   Il utilise `pkexec` pour placer une copie de `bwrap` dans `/usr/local/lib/snapotter/bwrap` et, lorsque l'AppArmor du système accepte le profil, l'installe dans `/etc/apparmor.d/snapotter-bwrap-local`. Le profil ne désigne que ce fichier, donc `/usr/bin/bwrap` reste aussi restreint qu'avant.
 
 Sur les distributions qui ne restreignent pas le bac à sable, aucune de ces deux étapes n'est nécessaire.
+
+## Ouvrir des fichiers {#open-files}
+
+SnapOtter apparaît dans le menu **Open With** de votre gestionnaire de fichiers pour les types de fichiers que ses outils acceptent. Ouvrir un fichier pris en charge de cette façon, ou le passer en ligne de commande avec `snapotter <file>` ou `./SnapOtter-<version>.AppImage <file>`, ramène la fenêtre en cours au premier plan et charge le fichier dans un outil adapté. Faire glisser un fichier sur la fenêtre SnapOtter le dépose dans la zone d'envoi de l'outil ouvert.
 
 ## Vérifier votre téléchargement {#verify}
 

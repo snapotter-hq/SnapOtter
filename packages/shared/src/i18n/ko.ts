@@ -7791,6 +7791,9 @@ export const ko: TranslationKeys = {
         "SnapOtter를 시작하지 못했습니다. 여기서 다시 시도해도 해결되지 않습니다. SnapOtter를 종료하고 다시 여세요. 같은 문제가 계속되면 아래 오류 코드를 보내 주세요.",
       code: "오류 코드: {code}",
       retry: "다시 시도",
+      openFileTitle: "파일을 열 수 없습니다",
+      openFileBody:
+        "SnapOtter가 연 파일을 앱에 전달하지 못했습니다. 다시 시도하거나 SnapOtter 안에서 파일을 여세요.",
     },
     diagnostics: {
       title: "진단",

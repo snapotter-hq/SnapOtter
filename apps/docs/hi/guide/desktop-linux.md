@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: machine
-i18n_output_hash: 3c1333c51631
+i18n_output_hash: be5ed2632ab6
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter आपकी फ़ाइलों को एक सैंडबॉक
   यह `pkexec` का इस्तेमाल करके `bwrap` की एक कॉपी `/usr/local/lib/snapotter/bwrap` पर रखता है और जब इस सिस्टम का AppArmor प्रोफ़ाइल स्वीकार करता है, तो उसे `/etc/apparmor.d/snapotter-bwrap-local` पर इंस्टॉल करता है। प्रोफ़ाइल सिर्फ़ उसी एक फ़ाइल का नाम लेती है, इसलिए `/usr/bin/bwrap` उतना ही प्रतिबंधित रहता है जितना पहले था।
 
 जिन डिस्ट्रो में सैंडबॉक्स पर पाबंदी नहीं है, वहाँ इनमें से किसी कदम की ज़रूरत नहीं।
+
+## फ़ाइलें खोलना {#open-files}
+
+SnapOtter उन फ़ाइल प्रकारों के लिए आपके फ़ाइल प्रबंधक के **Open With** मेन्यू में दिखता है जिन्हें उसके टूल स्वीकार करते हैं। किसी समर्थित फ़ाइल को इस तरह खोलने पर, या उसे कमांड लाइन पर `snapotter <file>` या `./SnapOtter-<version>.AppImage <file>` के साथ देने पर चल रही विंडो सामने आती है और फ़ाइल किसी मेल खाते टूल में लोड होती है। SnapOtter विंडो पर फ़ाइल खींचने पर वह खुले टूल के अपलोड क्षेत्र में चली जाती है।
 
 ## अपना डाउनलोड सत्यापित करें {#verify}
 

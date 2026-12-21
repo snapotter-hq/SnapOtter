@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cfc63ec8ccf2
+i18n_source_hash: e94da120b0ed
 i18n_provenance: human
-i18n_output_hash: 472789d87e43
+i18n_output_hash: c42beb0e9156
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Jika WSL belum terpasang, SnapOtter menampilkan kartu **Install WSL**. Pemasanga
 ## Memulai dan menutup {#startup-and-shutdown}
 
 Setelah pengaturan selesai, SnapOtter siap dalam sekitar 30 detik di laptop uji. Menutup jendela menghentikan semuanya dengan bersih dalam sekitar 5 detik.
+
+## Membuka file {#open-files}
+
+SnapOtter muncul di menu **Open With** Windows untuk jenis file yang diterima alatnya. Membuka file yang didukung dengan cara itu membawa jendela SnapOtter ke depan dan memuat file ke alat yang sesuai, termasuk saat SnapOtter sudah berjalan. Menyeret file ke jendela SnapOtter menaruhnya di area unggah alat yang terbuka.
 
 ## Memori dan alat AI {#memory-and-ai}
 

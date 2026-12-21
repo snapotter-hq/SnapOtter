@@ -7408,6 +7408,8 @@ export const zhTW: TranslationKeys = {
         "SnapOtter 無法啟動，從這裡重試也沒有用。請結束 SnapOtter，然後重新開啟。如果問題持續發生，請把下方的錯誤代碼傳給我們。",
       code: "錯誤代碼：{code}",
       retry: "重試",
+      openFileTitle: "無法開啟檔案",
+      openFileBody: "SnapOtter 無法將開啟的檔案交給應用程式。請重試，或在 SnapOtter 中開啟該檔案。",
     },
     diagnostics: {
       title: "診斷",

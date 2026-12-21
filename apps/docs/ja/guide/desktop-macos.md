@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 60f2fd9ac764
+i18n_source_hash: 3f2c868d375a
 i18n_provenance: human
-i18n_output_hash: c51aba3d9415
+i18n_output_hash: 4a3c1ad4cd1a
 i18n_hash_version: 2
 ---
 # Mac 版 SnapOtter {#snapotter-for-mac}
@@ -36,6 +36,10 @@ shasum -a 256 SnapOtter-<version>.dmg
 セットアップ後、SnapOtter は M2 Max のコールドスタートから約 6〜7 秒で使える状態になります（M4 Air では 11 秒）。最近実行していた場合は約 5〜6 秒です（Air では 8 秒）。Cmd+Q で終了すると、約 3 秒ですべてが安全に停止します。Mac のシャットダウンや再起動でも同様です。
 
 停電や強制再起動が起きると、直前の数秒分の変更が失われることがあります。しばらく前に完了したファイルは安全です。
+
+## ファイルを開く {#open-files}
+
+SnapOtter は、ツールが対応するファイル形式について Finder の **Open With** メニューに表示されます。対応するファイルをこの方法で開くか、`open -a SnapOtter.app <file>` で開くか、Dock の SnapOtter アイコンにドラッグすると、ウィンドウが手前に表示され、ファイルが対応するツールに読み込まれます。SnapOtter のウィンドウにファイルをドラッグした場合は、代わりにツールのドロップ領域が使われます。
 
 ## メモリと AI ツール {#memory-and-ai}
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 60f2fd9ac764
+i18n_source_hash: 3f2c868d375a
 i18n_provenance: human
-i18n_output_hash: c9548904b3a0
+i18n_output_hash: 4d9d9bbd82ca
 i18n_hash_version: 2
 ---
 # SnapOtter dla Maca {#snapotter-for-mac}
@@ -36,6 +36,10 @@ Porównaj wynik z wierszem dla tego pliku w `SHA256SUMS`. Plik sum kontrolnych j
 Po konfiguracji SnapOtter jest gotowy po około 6 do 7 sekundach od zimnego startu na M2 Max (11 sekund na M4 Air) i po około 5 do 6 sekundach (8 sekund na Air), gdy niedawno działał. Zamknięcie przez Cmd+Q czysto zatrzymuje wszystko w około 3 sekundy. Wyłączenie lub ponowne uruchomienie Maca robi to samo.
 
 Jeśli zasilanie nagle zniknie albo wymusisz restart, możesz stracić zmiany z ostatnich kilku sekund. Pliki, które skończyłeś jakiś czas temu, są bezpieczne.
+
+## Otwieranie plików {#open-files}
+
+SnapOtter pojawia się w menu **Open With** Findera dla typów plików obsługiwanych przez jego narzędzia. Otwarcie obsługiwanego pliku w ten sposób, za pomocą `open -a SnapOtter.app <file>`, lub przeciągnięcie go na ikonę SnapOtter w Docku przenosi okno na wierzch i wczytuje plik do pasującego narzędzia. Przeciągnięcie pliku na okno SnapOtter używa zamiast tego obszaru upuszczania narzędzia.
 
 ## Pamięć i narzędzia AI {#memory-and-ai}
 

@@ -111,6 +111,8 @@ export function App() {
         ...diskUnitFields(t.units, locale),
         checkUpdates: t.menu.checkUpdates,
         autoUpdates: t.menu.autoUpdates,
+        openFailedTitle: t.failure.openFileTitle,
+        openFailedBody: t.failure.openFileBody,
         reset: t.reset,
         downloadFailedTitle: t.failure.downloadTitle,
         downloadFailedBody: t.failure.saveBody,

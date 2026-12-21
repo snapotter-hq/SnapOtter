@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: machine
-i18n_output_hash: 2bbd544cc6c0
+i18n_output_hash: d03f7ce2ccb7
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter ประมวลผลไฟล์ของคุณภายใน 
   คำสั่งนี้ใช้ `pkexec` วางสำเนา `bwrap` ไว้ที่ `/usr/local/lib/snapotter/bwrap` และเมื่อ AppArmor ของระบบยอมรับโปรไฟล์ จะติดตั้งไว้ที่ `/etc/apparmor.d/snapotter-bwrap-local` โปรไฟล์ระบุเฉพาะไฟล์นั้นไฟล์เดียว ดังนั้น `/usr/bin/bwrap` จึงยังถูกจำกัดเหมือนเดิม
 
 บนดิสทริบิวชันที่ไม่จำกัด sandbox ไม่จำเป็นต้องทำทั้งสองขั้นตอน
+
+## เปิดไฟล์ {#open-files}
+
+SnapOtter ปรากฏในเมนู **Open With** ของตัวจัดการไฟล์สำหรับประเภทไฟล์ที่เครื่องมือรองรับ การเปิดไฟล์ที่รองรับด้วยวิธีนี้ หรือส่งไฟล์ผ่านบรรทัดคำสั่งด้วย `snapotter <file>` หรือ `./SnapOtter-<version>.AppImage <file>` จะนำหน้าต่างที่ทำงานอยู่ขึ้นมาและโหลดไฟล์ลงในเครื่องมือที่เหมาะสม การลากไฟล์ไปยังหน้าต่าง SnapOtter จะวางไฟล์ไว้ในพื้นที่อัปโหลดของเครื่องมือที่เปิดอยู่
 
 ## ตรวจสอบไฟล์ที่ดาวน์โหลด {#verify}
 
