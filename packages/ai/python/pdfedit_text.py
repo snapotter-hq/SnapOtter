@@ -155,6 +155,21 @@ class _PageFonts:
         return name
 
 
+def segment_runs(fonts, text, family, bold, italic):
+    """[Run] for `text`: one run per stretch drawn with one resolved font."""
+    runs = []
+    for run_text, key in fonts.segment(text, family, bold, italic):
+        font, insert_name, file, builtin = fonts.font_by_key(key)
+        if file is None and insert_name not in _BASE14:
+            # PyMuPDF's built-in CJK face: embedded from its buffer.
+            runs.append(Run(run_text, font, "pe" + insert_name, font.buffer, None))
+        elif file is None:
+            runs.append(Run(run_text, font, builtin, None, None))
+        else:
+            runs.append(Run(run_text, font, insert_name, None, file))
+    return runs
+
+
 def _runs(edit, text, fonts, doc, warnings):
     """[Run] covering `text`.
 
@@ -177,17 +192,7 @@ def _runs(edit, text, fonts, doc, warnings):
             )
         )
         family = _fallback_family(int(edit["originalFont"].get("flags") or 0))
-    runs = []
-    for run_text, key in fonts.segment(text, family, bold, italic):
-        font, insert_name, file, builtin = fonts.font_by_key(key)
-        if file is None and insert_name not in _BASE14:
-            # PyMuPDF's built-in CJK face: embedded from its buffer.
-            runs.append(Run(run_text, font, "pe" + insert_name, font.buffer, None))
-        elif file is None:
-            runs.append(Run(run_text, font, builtin, None, None))
-        else:
-            runs.append(Run(run_text, font, insert_name, None, file))
-    return runs
+    return segment_runs(fonts, text, family, bold, italic)
 
 
 def _direction(edit):
@@ -237,10 +242,9 @@ def _is_rtl(text):
     return False
 
 
-def _story_source(runs, size, color, rtl):
-    """(html, css, archive) laying the runs out on one unwrapped line."""
-    fitz = load_fitz()
-    archive = fitz.Archive()
+def styled_spans(runs, archive, extra_style=""):
+    """([<span> html], [@font-face css]) for the runs; font data goes into
+    archive. extra_style (css declarations) is added to every span."""
     faces, parts, seen = [], [], set()
     for run in runs:
         name = run.name
@@ -256,7 +260,15 @@ def _story_source(runs, size, color, rtl):
                 faces.append(f"@font-face {{font-family: {name}; src: url({member});}}")
                 seen.add(name)
             style = f"font-family: {name}; font-weight: normal; font-style: normal;"
-        parts.append(f'<span style="{style}">{html.escape(run.text)}</span>')
+        parts.append(f'<span style="{style} {extra_style}">{html.escape(run.text)}</span>')
+    return parts, faces
+
+
+def _story_source(runs, size, color, rtl):
+    """(html, css, archive) laying the runs out on one unwrapped line."""
+    fitz = load_fitz()
+    archive = fitz.Archive()
+    parts, faces = styled_spans(runs, archive)
     direction = ' dir="rtl"' if rtl else ""
     source = f"<body{direction}><p>{''.join(parts)}</p></body>"
     r, g, b = (round(v * 255) for v in color)
