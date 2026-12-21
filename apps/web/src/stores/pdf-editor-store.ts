@@ -180,7 +180,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
   /** Run a command builder against the current document, record it, update state. */
   const commit = (
     build: (doc: EditDocument) => Command | null,
-    options: { coalesceKey?: string; select?: string[] } = {},
+    options: { coalesceKey?: string; select?: string[]; pruneSelection?: boolean } = {},
   ) => {
     const command = build(get().doc);
     if (!command) return;
@@ -189,11 +189,12 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       command,
       options.coalesceKey ? { coalesceKey: options.coalesceKey, now: Date.now() } : undefined,
     );
-    set({
-      doc,
-      ...historyFlags(),
-      ...(options.select ? { selection: options.select } : {}),
-    });
+    const selection = options.select
+      ? options.select
+      : options.pruneSelection
+        ? prunedSelection(doc, get().selection)
+        : get().selection;
+    set({ doc, ...historyFlags(), selection });
   };
 
   /** Drop selected ids that no longer exist after the document changed. */
@@ -242,19 +243,27 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       commit((doc) => addObjects(doc, [object]), options?.select ? { select: [object.id] } : {}),
     addObjects: (objects) => commit((doc) => addObjects(doc, objects)),
     updateObject: (id, patch, options) => commit((doc) => updateObject(doc, id, patch), options),
-    removeObjects: (ids) => {
-      commit((doc) => removeObjects(doc, ids));
-      set((state) => ({ selection: prunedSelection(state.doc, state.selection) }));
-    },
-    setPages: (pages) => commit((doc) => setPages(doc, pages)),
+    removeObjects: (ids) => commit((doc) => removeObjects(doc, ids), { pruneSelection: true }),
+    setPages: (pages) =>
+      commit((doc) => {
+        const current = new Set(doc.pages.map((page) => page.id));
+        const next = new Set(pages.map((page) => page.id));
+        if (next.size !== pages.length) throw new Error("setPages: duplicate page ids");
+        const sameSet = next.size === current.size && [...next].every((id) => current.has(id));
+        if (!sameSet) {
+          throw new Error(
+            next.size < current.size || [...next].every((id) => current.has(id))
+              ? "setPages cannot drop pages: use removePages"
+              : "setPages cannot add pages: use insertPages or duplicatePages",
+          );
+        }
+        return setPages(doc, pages);
+      }),
     movePages: (pageIds, toIndex) => commit((doc) => movePages(doc, pageIds, toIndex)),
     rotatePages: (pageIds, delta) => commit((doc) => rotatePages(doc, pageIds, delta)),
     duplicatePages: (pageIds) => commit((doc) => duplicatePages(doc, pageIds)),
     insertPages: (pages, atIndex) => commit((doc) => insertPages(doc, pages, atIndex)),
-    removePages: (pageIds) => {
-      commit((doc) => removePages(doc, pageIds));
-      set((state) => ({ selection: prunedSelection(state.doc, state.selection) }));
-    },
+    removePages: (pageIds) => commit((doc) => removePages(doc, pageIds), { pruneSelection: true }),
     updateDocumentOps: (patch) => commit((doc) => updateDocumentOps(doc, patch)),
     updateExport: (patch) => commit((doc) => updateExport(doc, patch)),
 
@@ -268,7 +277,12 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       const doc = history.redo(get().doc);
       set({ doc, selection: prunedSelection(doc, get().selection), ...historyFlags() });
     },
-    select: (ids) => set({ selection: ids }),
+    select: (ids) =>
+      set((state) =>
+        ids.length === state.selection.length && ids.every((id, i) => id === state.selection[i])
+          ? state
+          : { selection: ids },
+      ),
     setTool: (tool) => set({ tool }),
     setToolOptions: (patch) =>
       set((state) => ({ toolOptions: { ...state.toolOptions, ...patch } })),
@@ -283,3 +297,39 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     },
   };
 });
+
+const EMPTY_OBJECTS: readonly EditObject[] = Object.freeze([]);
+let cachedFor: EditObject[] | null = null;
+let cachedPages = new Map<string, readonly EditObject[]>();
+
+/**
+ * Objects grouped by page id, z-order kept. Returns the same Map while the
+ * objects array is unchanged, and reuses a page's previous array when that
+ * page's objects are the same references, so one page's overlay does not
+ * re-render when another page changes. Pages without objects are absent from
+ * the map: read with `?? EMPTY_PAGE_OBJECTS`.
+ */
+export function selectObjectsByPage(
+  state: Pick<PdfEditorState, "doc">,
+): ReadonlyMap<string, readonly EditObject[]> {
+  const objects = state.doc.objects;
+  if (objects === cachedFor) return cachedPages;
+  const grouped = new Map<string, EditObject[]>();
+  for (const object of objects) {
+    const list = grouped.get(object.pageId);
+    if (list) list.push(object);
+    else grouped.set(object.pageId, [object]);
+  }
+  const next = new Map<string, readonly EditObject[]>();
+  for (const [pageId, list] of grouped) {
+    const previous = cachedPages.get(pageId);
+    const same =
+      previous && previous.length === list.length && previous.every((o, i) => o === list[i]);
+    next.set(pageId, same ? previous : list);
+  }
+  cachedFor = objects;
+  cachedPages = next;
+  return next;
+}
+
+export const EMPTY_PAGE_OBJECTS = EMPTY_OBJECTS;

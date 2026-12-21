@@ -182,6 +182,33 @@ describe("history", () => {
     expect(history.isDirtySinceSave).toBe(false);
   });
 
+  it("never coalesces into the entry exposed by an undo or redo", () => {
+    const history = createHistory();
+    let d = doc("p1");
+    const add = addObjects(d, [whiteout("a", "p1"), whiteout("b", "p1")]);
+    if (!add) throw new Error("expected a command");
+    d = add.apply(d);
+    history.push(add);
+    const move = (id: string, x: number, now: number) => {
+      const cmd = updateObject(d, id, { rect: { x0: x, y0: 0, x1: x + 10, y1: 10 } } as never);
+      if (!cmd) throw new Error("expected a command");
+      d = cmd.apply(d);
+      history.push(cmd, { coalesceKey: `drag:${id}`, now });
+    };
+    move("a", 5, 0);
+    move("b", 6, 100);
+    d = history.undo(d);
+    move("a", 9, 300);
+    // drag A, edit B undone, drag A again: the second drag is its own step
+    d = history.undo(d);
+    expect((d.objects[0] as { rect: { x0: number } }).rect.x0).toBe(5);
+
+    d = history.redo(d);
+    move("a", 11, 350);
+    d = history.undo(d);
+    expect((d.objects[0] as { rect: { x0: number } }).rect.x0).toBe(9);
+  });
+
   it("a new push drops the redo stack", () => {
     const history = createHistory();
     let d = doc("p1");

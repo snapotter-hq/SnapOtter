@@ -9,6 +9,7 @@ import { newId } from "../../../apps/web/src/lib/pdf-editor/ids.js";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
+  selectObjectsByPage,
   usePdfEditorStore,
 } from "../../../apps/web/src/stores/pdf-editor-store.js";
 
@@ -195,6 +196,76 @@ describe("pdf editor store", () => {
     expect(store.getState().doc.objects).toEqual([]);
     expect(store.getState().selection).toEqual([]);
     expect(store.getState().canUndo).toBe(false);
+  });
+});
+
+describe("store hardening", () => {
+  it("setPages only reorders or replaces the same page ids", () => {
+    open();
+    const s = () => store.getState();
+    const [p1, p2, p3] = s().doc.pages;
+    s().setPages([p3, p2, p1] as PageRef[]);
+    expect(s().doc.pages.map((p) => p.id)).toEqual(["pg3", "pg2", "pg1"]);
+    expect(() => s().setPages([p1] as PageRef[])).toThrow(/removePages/);
+    expect(() => s().setPages([...s().doc.pages, { ...(p1 as PageRef), id: "x" }])).toThrow(
+      /insertPages/,
+    );
+    expect(s().doc.pages.map((p) => p.id)).toEqual(["pg3", "pg2", "pg1"]);
+  });
+
+  it("removeObjects and removePages notify once, with selection already pruned", () => {
+    open();
+    const s = () => store.getState();
+    s().addObjects([whiteout("a", "pg1"), whiteout("b", "pg2")]);
+    s().select(["a", "b"]);
+    const seen: string[][] = [];
+    const unsub = store.subscribe((state) => seen.push(state.selection));
+    s().removeObjects(["a"]);
+    expect(seen).toEqual([["b"]]);
+    seen.length = 0;
+    s().removePages(["pg2"]);
+    expect(seen).toEqual([[]]);
+    unsub();
+  });
+
+  it("updateObject skips a structurally equal patch", () => {
+    open();
+    const s = () => store.getState();
+    s().addObject(whiteout("a", "pg1"));
+    s().markSaved();
+    s().updateObject("a", { rect: { x0: 0, y0: 0, x1: 10, y1: 10 }, color: "#ffffff" } as never);
+    expect(s().dirty).toBe(false);
+    s().updateObject("a", { rect: { x0: 0, y0: 0, x1: 11, y1: 10 } } as never);
+    expect(s().dirty).toBe(true);
+  });
+
+  it("select keeps the old array when ids are equal", () => {
+    open();
+    const s = () => store.getState();
+    s().select(["a", "b"]);
+    const before = s().selection;
+    s().select(["a", "b"]);
+    expect(s().selection).toBe(before);
+    s().select(["b", "a"]);
+    expect(s().selection).not.toBe(before);
+  });
+
+  it("selectObjectsByPage keeps per-page arrays stable when that page is unchanged", () => {
+    open();
+    const s = () => store.getState();
+    s().addObjects([whiteout("a", "pg1"), whiteout("b", "pg2")]);
+    const first = selectObjectsByPage(s());
+    expect(selectObjectsByPage(s())).toBe(first);
+    s().addObject(whiteout("c", "pg2"));
+    const second = selectObjectsByPage(s());
+    expect(second).not.toBe(first);
+    expect(second.get("pg1")).toBe(first.get("pg1"));
+    expect(second.get("pg2")).not.toBe(first.get("pg2"));
+    expect(second.get("pg2")?.map((o) => o.id)).toEqual(["b", "c"]);
+    s().updateObject("c", { color: "#000000" } as never);
+    const third = selectObjectsByPage(s());
+    expect(third.get("pg1")).toBe(second.get("pg1"));
+    expect(third.get("pg2")).not.toBe(second.get("pg2"));
   });
 });
 

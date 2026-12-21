@@ -128,6 +128,11 @@ export function createHistory(limit = DEFAULT_HISTORY_LIMIT): History {
   let savedSeq = 0;
 
   const topSeq = () => undoStack.at(-1)?.seq ?? 0;
+  // After an undo or redo the next push is a new gesture, whatever its key and timing.
+  const sealTop = () => {
+    const top = undoStack.at(-1);
+    if (top && top.key !== null) undoStack[undoStack.length - 1] = { ...top, key: null };
+  };
 
   return {
     push(command, options = {}) {
@@ -161,12 +166,14 @@ export function createHistory(limit = DEFAULT_HISTORY_LIMIT): History {
       const entry = undoStack.pop();
       if (!entry) return doc;
       redoStack.push(entry);
+      sealTop();
       return entry.command.revert(doc);
     },
     redo(doc) {
       const entry = redoStack.pop();
       if (!entry) return doc;
       undoStack.push(entry);
+      sealTop();
       return entry.command.apply(doc);
     },
     get canUndo() {

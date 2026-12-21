@@ -15,6 +15,18 @@ import { type IdFactory, newId } from "./ids";
 type PageRotation = PageRef["rotate"];
 export type ObjectPatch = Partial<EditObject>;
 
+/** Structural equality for plain JSON values (objects, arrays, primitives). */
+export function deepEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  if (keys.length !== Object.keys(right).length) return false;
+  return keys.every((key) => key in right && deepEqual(left[key], right[key]));
+}
+
 export function addObjects(doc: EditDocument, objects: EditObject[]): Command | null {
   if (objects.length === 0) return null;
   const pageIds = new Set(doc.pages.map((page) => page.id));
@@ -43,7 +55,7 @@ export function updateObject(doc: EditDocument, id: string, patch: ObjectPatch):
   const current = doc.objects[index] as EditObject;
   const { id: _id, type: _type, ...fields } = patch as Record<string, unknown>;
   const changed = Object.entries(fields).some(
-    ([key, value]) => (current as Record<string, unknown>)[key] !== value,
+    ([key, value]) => !deepEqual((current as Record<string, unknown>)[key], value),
   );
   if (!changed) return null;
   const next = { ...current, ...fields } as EditObject;
