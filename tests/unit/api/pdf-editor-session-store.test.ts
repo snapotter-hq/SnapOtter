@@ -1,0 +1,132 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { FakeRedis } from "../../helpers/fake-pdf-editor-redis.js";
+
+const redis = vi.hoisted(() => ({ current: null as unknown }));
+const deletePrefixMock = vi.hoisted(() => vi.fn());
+
+vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
+  sharedRedis: () => redis.current,
+}));
+vi.mock("../../../apps/api/src/lib/object-storage.js", () => ({
+  deletePrefix: deletePrefixMock,
+}));
+vi.mock("../../../apps/api/src/config.js", () => ({
+  env: { PDF_EDITOR_SESSION_TTL_HOURS: 24 },
+}));
+
+import {
+  addAsset,
+  assetKey,
+  createSession,
+  deleteSession,
+  EXPIRY_INDEX_KEY,
+  getSession,
+  listAssets,
+  removeAsset,
+  sourceKey,
+  touchSession,
+} from "../../../apps/api/src/lib/pdf-editor/session-store.js";
+
+const DAY = 24 * 3_600_000;
+const base = { filename: "a.pdf", fileId: null, pageCount: 3, encrypted: false };
+
+let fake: FakeRedis;
+
+beforeEach(() => {
+  fake = new FakeRedis();
+  redis.current = fake;
+  deletePrefixMock.mockReset();
+  deletePrefixMock.mockResolvedValue(undefined);
+  vi.useRealTimers();
+});
+
+describe("pdf editor session store", () => {
+  it("creates a session with createdAt, expiresAt and an expiry index entry", async () => {
+    const before = Date.now();
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    const meta = await getSession(sessionId, "u1");
+    expect(meta).toMatchObject({ sessionId, userId: "u1", pageCount: 3, filename: "a.pdf" });
+    expect(meta?.createdAt).toBeGreaterThanOrEqual(before);
+    expect(meta?.expiresAt).toBe((meta?.createdAt ?? 0) + DAY);
+    expect(fake.zscoreOf(EXPIRY_INDEX_KEY, sessionId)).toBe(meta?.expiresAt);
+  });
+
+  it("returns null for a missing session or another user's session", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    expect(await getSession(sessionId, "u2")).toBeNull();
+    expect(await getSession(sessionId, null)).toBeNull();
+    expect(await getSession("nope", "u1")).toBeNull();
+  });
+
+  it("treats a null user as its own identity", async () => {
+    const { sessionId } = await createSession({ userId: null, ...base });
+    expect(await getSession(sessionId, null)).not.toBeNull();
+    expect(await getSession(sessionId, "u1")).toBeNull();
+  });
+
+  it("touch extends the meta TTL, asset TTL and expiry score", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    await addAsset(sessionId, { assetId: "x1", kind: "image", filename: "i.png", key: "k" });
+    vi.setSystemTime(1_000_000 + 5 * 3_600_000);
+    const expiresAt = await touchSession(sessionId);
+    expect(expiresAt).toBe(1_000_000 + 5 * 3_600_000 + DAY);
+    expect(fake.zscoreOf(EXPIRY_INDEX_KEY, sessionId)).toBe(expiresAt);
+    expect(fake.ttlOf(`pdf-editor:s:${sessionId}`)).toBe(expiresAt);
+    expect(fake.ttlOf(`pdf-editor:a:${sessionId}`)).toBe(expiresAt);
+    expect((await getSession(sessionId, "u1"))?.expiresAt).toBe(expiresAt);
+  });
+
+  it("touch on a missing session returns null and indexes nothing", async () => {
+    expect(await touchSession("ghost")).toBeNull();
+    expect(fake.zscoreOf(EXPIRY_INDEX_KEY, "ghost")).toBeUndefined();
+  });
+
+  it("adds, lists and removes assets", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    const a = { assetId: "img-1", kind: "image" as const, filename: "i.png", key: "k1" };
+    const b = { assetId: "cert_2", kind: "cert" as const, filename: "c.p12", key: "k2" };
+    await addAsset(sessionId, a);
+    await addAsset(sessionId, b);
+    expect(await listAssets(sessionId)).toEqual(expect.arrayContaining([a, b]));
+    await removeAsset(sessionId, "img-1");
+    expect(await listAssets(sessionId)).toEqual([b]);
+  });
+
+  it("builds storage keys that satisfy the object key rules", async () => {
+    const { isValidObjectKey } = await vi.importActual<
+      typeof import("../../../apps/api/src/lib/object-storage.js")
+    >("../../../apps/api/src/lib/object-storage.js");
+    const id = "0b1c2d3e-aaaa-bbbb-cccc-1234567890ab";
+    expect(sourceKey(id)).toBe(`uploads/pe-${id}/source.pdf`);
+    expect(assetKey(id, "abc_1-2", "png")).toBe(`uploads/pe-${id}/a-abc_1-2.png`);
+    expect(isValidObjectKey(sourceKey(id))).toBe(true);
+    expect(isValidObjectKey(assetKey(id, "abc_1-2", "png"))).toBe(true);
+  });
+
+  it("rejects asset ids and extensions that could escape the session dir", () => {
+    expect(() => assetKey("s", "../x", "png")).toThrow();
+    expect(() => assetKey("s", "a/b", "png")).toThrow();
+    expect(() => assetKey("s", "ok", "p/g")).toThrow();
+    expect(() => assetKey("s", "x".repeat(65), "png")).toThrow();
+  });
+
+  it("deleteSession removes the storage prefix, keys and index entry", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    await addAsset(sessionId, { assetId: "a", kind: "pdf", filename: "p.pdf", key: "k" });
+    await deleteSession(sessionId);
+    expect(deletePrefixMock).toHaveBeenCalledWith(`uploads/pe-${sessionId}/`);
+    expect(await getSession(sessionId, "u1")).toBeNull();
+    expect(await listAssets(sessionId)).toEqual([]);
+    expect(fake.zscoreOf(EXPIRY_INDEX_KEY, sessionId)).toBeUndefined();
+  });
+
+  it("deleteSession keeps the session indexed when the storage delete fails", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    deletePrefixMock.mockRejectedValueOnce(new Error("disk"));
+    await expect(deleteSession(sessionId)).rejects.toThrow("disk");
+    expect(fake.zscoreOf(EXPIRY_INDEX_KEY, sessionId)).toBeDefined();
+    expect(await getSession(sessionId, "u1")).not.toBeNull();
+  });
+});
