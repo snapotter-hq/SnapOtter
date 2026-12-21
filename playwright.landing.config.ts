@@ -20,6 +20,17 @@ export default defineConfig({
   reporter: [["html", { open: "never", outputFolder: path.join(runRoot, "playwright-report") }]],
   use: {
     baseURL: endpoint.url,
+    // The cookie notice floats over the bottom-right corner and would intercept clicks
+    // there, so every spec starts with it dismissed. cookie-notice.spec.ts opts out.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(endpoint.url).origin,
+          localStorage: [{ name: "snapotter:cookie-notice", value: "dismissed" }],
+        },
+      ],
+    },
     screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },

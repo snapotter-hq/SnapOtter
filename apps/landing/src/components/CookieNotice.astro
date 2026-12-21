@@ -1,0 +1,90 @@
+---
+// biome-ignore-all lint/correctness/noUnusedImports: Astro template consumes component imports.
+// biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
+// A plain-words notice about the one analytics cookie this site sets. It informs; it
+// does not gate analytics, which the privacy page already discloses (#793). Dismissal
+// is remembered per browser.
+import { t } from "@/i18n";
+import { localizeHref } from "@/lib/i18n-page";
+
+interface Props {
+  locale?: string;
+}
+const { locale = "en" } = Astro.props;
+---
+
+<aside
+  data-cookie-notice
+  hidden
+  aria-label={t(locale, "cookie.title")}
+  class="cookie-notice fixed end-4 bottom-24 z-[60] w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-foreground p-5 text-start shadow-2xl ring-1 ring-black md:bottom-4"
+>
+  <button
+    type="button"
+    data-cookie-dismiss
+    aria-label={t(locale, "cookie.dismiss")}
+    class="absolute end-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-[#D9D4CC] transition-colors hover:bg-white/10 hover:text-white"
+  >
+    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+  </button>
+
+  <div class="flex items-end gap-3">
+    <div class="min-w-0 flex-1">
+      <p class="pe-8 font-display text-base font-bold text-white">{t(locale, "cookie.title")}</p>
+      <p class="mt-2 text-sm leading-relaxed text-[#D9D4CC]">{t(locale, "cookie.body")}</p>
+      <p class="mt-2 text-sm leading-relaxed text-[#D9D4CC]">{t(locale, "cookie.body2")}</p>
+      <a
+        href={localizeHref(locale, "/privacy")}
+        class="mt-3 inline-block text-sm font-medium text-white underline underline-offset-4 hover:no-underline"
+      >
+        {t(locale, "cookie.link")}
+      </a>
+    </div>
+    <img src="/logo.png" alt="" width="64" height="64" class="h-16 w-16 shrink-0" />
+  </div>
+</aside>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .cookie-notice:not([hidden]) {
+      animation: cookie-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  @keyframes cookie-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var notice = document.querySelector("[data-cookie-notice]");
+    if (!notice) return;
+    var KEY = "snapotter:cookie-notice";
+    try {
+      if (localStorage.getItem(KEY) === "dismissed") {
+        notice.remove();
+        return;
+      }
+    } catch (e) {}
+    // A beat after load, so it never competes with the first paint.
+    setTimeout(function () {
+      notice.hidden = false;
+    }, 1500);
+    var close = notice.querySelector("[data-cookie-dismiss]");
+    if (close) {
+      close.addEventListener("click", function () {
+        notice.hidden = true;
+        try {
+          localStorage.setItem(KEY, "dismissed");
+        } catch (e) {}
+      });
+    }
+  })();
+</script>

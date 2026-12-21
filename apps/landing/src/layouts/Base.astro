@@ -4,6 +4,7 @@
 import "@/styles/globals.css";
 import { TOOLS } from "@snapotter/shared";
 import Analytics from "@/components/Analytics.astro";
+import CookieNotice from "@/components/CookieNotice.astro";
 import LocaleRecallBanner from "@/components/LocaleRecallBanner.astro";
 import MachineTranslationBanner from "@/components/MachineTranslationBanner.astro";
 import StickyMobileCta from "@/components/StickyMobileCta.astro";
@@ -154,6 +155,7 @@ const htmlDir = dirFor(locale);
     <MachineTranslationBanner locale={locale} />
     <slot />
     {mobileCta && <StickyMobileCta locale={locale} />}
+    <CookieNotice locale={locale} />
 
     <script>
       import { installCtaTracking } from "../lib/cta-tracking";
