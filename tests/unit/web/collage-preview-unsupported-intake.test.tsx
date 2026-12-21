@@ -308,7 +308,17 @@ describe("CollagePreview rejects non-image files (#2863)", () => {
 
     // Dropping an image on UploadArea while processing is refused without aborting the run.
     const zone = screen.getByRole("region", { name: en.a11y.fileDropZone });
-    fireEvent.drop(zone, { dataTransfer: { files: [png("dropped.png")] } });
+    const dropEvent = new Event("drop", { bubbles: true, cancelable: true });
+    Object.defineProperty(dropEvent, "dataTransfer", {
+      value: { files: [png("dropped.png")] },
+    });
+    act(() => {
+      zone.dispatchEvent(dropEvent);
+    });
+    expect(dropEvent.defaultPrevented).toBe(true);
+    expect(
+      (dropEvent as Event & { snapotterOpenDropResult?: string }).snapotterOpenDropResult,
+    ).toBe("rejected");
     expect(toastInfoSpy).toHaveBeenCalledTimes(2);
     expect(abortSpy).not.toHaveBeenCalled();
     expect(useCollageStore.getState().images).toHaveLength(0);

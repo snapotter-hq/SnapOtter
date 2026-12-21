@@ -4,6 +4,7 @@ import { type DragEvent, useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useUploadLimitMb } from "@/hooks/use-upload-limit";
+import { signalDropResult } from "@/lib/drop-result";
 import { format, formatFileSize } from "@/lib/format";
 import {
   type HomeSuggestionIntent,
@@ -89,8 +90,8 @@ export function HomeFileDropzone() {
   }, [selectedFiles, settingsLoaded, visibility]);
 
   const handleIntake = useCallback(
-    (incoming: File[]) => {
-      if (incoming.length === 0) return;
+    (incoming: File[]): boolean => {
+      if (incoming.length === 0) return false;
 
       const accepted: File[] = [];
       const oversized: File[] = [];
@@ -113,7 +114,7 @@ export function HomeFileDropzone() {
         setSizeError(null);
       }
 
-      if (accepted.length === 0) return;
+      if (accepted.length === 0) return false;
 
       setSelectedItems(
         accepted.map((file) => ({
@@ -131,6 +132,7 @@ export function HomeFileDropzone() {
           suggestion_count: snapshot.totalMatches,
         });
       });
+      return true;
     },
     [limitBytes, limitMb, t.dropzone.fileTooLarge, visibility],
   );
@@ -168,7 +170,8 @@ export function HomeFileDropzone() {
       dragCounterRef.current = 0;
       setIsDragging(false);
       const dropped = Array.from(e.dataTransfer?.files ?? []);
-      handleIntake(dropped);
+      const accepted = handleIntake(dropped);
+      if (dropped.length > 0) signalDropResult(e, accepted ? "accepted" : "rejected");
     },
     [handleIntake],
   );

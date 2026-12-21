@@ -4,6 +4,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useTouchDevice } from "@/hooks/use-mobile";
 import { useUploadLimitMb } from "@/hooks/use-upload-limit";
 import { useUrlImport } from "@/hooks/use-url-import";
+import { signalDropResult } from "@/lib/drop-result";
 import { format } from "@/lib/format";
 import { openFileInput } from "@/lib/open-file-input";
 import { BYTES_PER_MB, formatUploadLimitMb } from "@/lib/upload-limit";
@@ -261,12 +262,16 @@ export function Dropzone({
       e.stopPropagation();
       setIsDragging(false);
       setError(null);
-      const { valid, rejected, oversized } = partitionFiles(
-        Array.from(e.dataTransfer?.files ?? []),
-      );
+      const dropped = Array.from(e.dataTransfer?.files ?? []);
+      const { valid, rejected, oversized } = partitionFiles(dropped);
       const message = rejectionMessage(oversized, rejected);
       if (message) setError(message);
-      if (valid.length > 0) onFiles?.(valid);
+      if (valid.length > 0 && onFiles) {
+        onFiles(valid);
+        signalDropResult(e, "accepted");
+      } else if (dropped.length > 0) {
+        signalDropResult(e, "rejected");
+      }
     },
     [onFiles, partitionFiles, rejectionMessage],
   );

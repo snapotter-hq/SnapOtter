@@ -6,6 +6,10 @@
 // before moving to another route, and shows the shell's localized error
 // message in the page on failure because the runtime origin has no IPC.
 (files, errorMessage, marker) => {
+  // Page drop handlers record "accepted" or "rejected" here once they decide
+  // whether to take the files. preventDefault() alone is not acceptance:
+  // handlers call it before checking whether intake is allowed.
+  const DROP_RESULT_PROPERTY = "snapotterOpenDropResult";
   let signaled = false;
   const signal = (ok) => {
     if (signaled) return;
@@ -90,12 +94,12 @@
   const drop = (dropped) => {
     const targets = findDropTargets();
     if (targets.length === 0) return "retry";
+    let rejected = false;
     for (const zone of targets) {
       const dataTransfer = new DataTransfer();
       for (const file of dropped) dataTransfer.items.add(file);
       if (dataTransfer.files.length === 0) {
         console.error("snapotter: the page refused synthetic File objects");
-        showError();
         return "error";
       }
       let dropEvent = null;
@@ -104,11 +108,13 @@
         zone.dispatchEvent(event);
         if (type === "drop") dropEvent = event;
       }
-      // A real drop target calls preventDefault in its drop handler. A
-      // container for a loading or error branch does not, so keep looking.
-      if (dropEvent?.defaultPrevented) return "ok";
+      const result = dropEvent?.[DROP_RESULT_PROPERTY];
+      if (result === "accepted") return "ok";
+      if (result === "rejected") rejected = true;
     }
-    return "retry";
+    // A target may have no mounted handler yet; retry until one exists. If a
+    // mounted handler explicitly turned the files down, stop and show why.
+    return rejected ? "error" : "retry";
   };
   fetchFiles()
     .then(({ out, failed }) => {
@@ -127,6 +133,7 @@
           return;
         }
         if (result === "error") {
+          showError();
           signal(false);
           return;
         }

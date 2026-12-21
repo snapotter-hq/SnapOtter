@@ -24,6 +24,11 @@ class FakeDragEvent extends MouseEvent {
 }
 
 const MARKER = "snapotter-open-test";
+const DROP_RESULT_PROPERTY = "snapotterOpenDropResult";
+
+function markDropResult(event: Event, result: "accepted" | "rejected") {
+  (event as unknown as Record<string, unknown>)[DROP_RESULT_PROPERTY] = result;
+}
 
 function runBridge(
   files: { jobId: string; name: string }[],
@@ -94,7 +99,10 @@ describe("the open-files bridge script", () => {
     const seen: string[] = [];
     for (const type of ["dragenter", "dragover", "drop"]) {
       zone.addEventListener(type, (event) => {
-        if (type === "drop") event.preventDefault();
+        if (type === "drop") {
+          event.preventDefault();
+          markDropResult(event, "accepted");
+        }
         seen.push(type);
         if (type === "drop") dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
       });
@@ -130,6 +138,7 @@ describe("the open-files bridge script", () => {
     const done = new Promise<void>((resolve) =>
       zone.addEventListener("drop", (event) => {
         event.preventDefault();
+        markDropResult(event, "accepted");
         dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
         resolve();
       }),
@@ -164,6 +173,7 @@ describe("the open-files bridge script", () => {
       const main = document.getElementById("main-content") as HTMLElement;
       main.addEventListener("drop", (event) => {
         event.preventDefault();
+        markDropResult(event, "accepted");
         bubbles = event.bubbles;
         dropped = (event as unknown as FakeDragEvent).dataTransfer.files;
         resolve();
@@ -214,6 +224,7 @@ describe("the open-files bridge script", () => {
         const zone = app.querySelector('[data-testid="home-dropzone"]') as HTMLElement;
         zone.addEventListener("drop", (event) => {
           event.preventDefault();
+          markDropResult(event, "accepted");
           resolve((event as unknown as FakeDragEvent).dataTransfer.files.map((f) => f.name));
         });
       });
@@ -239,6 +250,53 @@ describe("the open-files bridge script", () => {
     const box = await banner;
     expect(box.textContent).toBe("Couldn't open the file");
     expect(box.getAttribute("role")).toBe("alert");
+    expect(hash()).toBe(`${MARKER}-error`);
+  });
+
+  it("does not treat preventDefault without an acceptance signal as success", async () => {
+    vi.stubGlobal("setTimeout", (fn: () => void, ms = 0) => {
+      if (ms < 1000) fn();
+      return 0;
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    const zone = document.querySelector('[data-testid="home-dropzone"]') as HTMLElement;
+    let drops = 0;
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drops += 1;
+    });
+    const banner = waitForBanner();
+    runBridge([{ jobId: "job-7", name: "x.png" }], "Couldn't open the file");
+    const box = await banner;
+    expect(box.textContent).toBe("Couldn't open the file");
+    expect(drops).toBeGreaterThan(0);
+    expect(hash()).toBe(`${MARKER}-error`);
+  });
+
+  it("shows the error immediately when a page handler marks the drop rejected", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () => new Response("x", { status: 200, headers: { "content-type": "image/png" } }),
+      ),
+    );
+    const zone = document.querySelector('[data-testid="home-dropzone"]') as HTMLElement;
+    let drops = 0;
+    zone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drops += 1;
+      markDropResult(event, "rejected");
+    });
+    const banner = waitForBanner();
+    runBridge([{ jobId: "job-8", name: "x.png" }], "Can't take this file right now");
+    const box = await banner;
+    expect(box.textContent).toBe("Can't take this file right now");
+    expect(drops).toBe(1);
     expect(hash()).toBe(`${MARKER}-error`);
   });
 

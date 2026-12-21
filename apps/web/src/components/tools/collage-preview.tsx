@@ -28,6 +28,7 @@ import { type DragEvent, useCallback, useEffect, useRef, useState } from "react"
 import { expandAccept, isImageFile } from "@/components/common/dropzone";
 import { useTranslation } from "@/contexts/i18n-context";
 import { type CollageTemplate, getTemplateById } from "@/lib/collage-templates";
+import { signalDropResult } from "@/lib/drop-result";
 import { format } from "@/lib/format";
 import { showIntakeIgnored, showUnsupportedFileType } from "@/lib/intake-notice";
 import { openFileInput } from "@/lib/open-file-input";
@@ -115,10 +116,15 @@ function UploadArea() {
       const dropped = Array.from(e.dataTransfer?.files ?? []);
       const files = dropped.filter(isImageFile);
       if (files.length > 0) {
-        if (!allowCollageIntake(t.dropzone.ignoredWhileRunning)) return;
+        if (!allowCollageIntake(t.dropzone.ignoredWhileRunning)) {
+          signalDropResult(e, "rejected");
+          return;
+        }
         addImages(files);
+        signalDropResult(e, "accepted");
       } else if (dropped.length > 0) {
         showUnsupportedFileType(t.dropzone.unsupportedFileType);
+        signalDropResult(e, "rejected");
       }
     },
     [addImages, t],
