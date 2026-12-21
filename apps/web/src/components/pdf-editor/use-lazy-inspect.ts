@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
 import { inspectPages, isAbortError } from "@/lib/pdf-editor/api";
 import { InspectLoader } from "@/lib/pdf-editor/inspect-loader";
+import { withSessionRecovery } from "@/lib/pdf-editor/session-recovery";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 /**
@@ -22,8 +23,11 @@ export function useLazyInspect(sessionId: string | null, basePageCount: number) 
     let warned = false;
     const loader = new InspectLoader({
       pageCount: basePageCount,
+      // An expired session is recreated; the new id re-runs this effect.
       fetchRange: (from, to, signal) =>
-        inspectPages(sessionId, from, to, signal).then((result) => result.pages),
+        withSessionRecovery((id) => inspectPages(id, from, to, signal)).then(
+          (result) => result.pages,
+        ),
       onPages: (pages) => usePdfEditorStore.getState().mergeInspect({ pages }),
       onError: (err) => {
         if (isAbortError(err) || warned) return;

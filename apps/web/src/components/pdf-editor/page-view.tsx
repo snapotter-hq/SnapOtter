@@ -8,6 +8,7 @@ import type { PDFPageProxy } from "pdfjs-dist";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isAbortError } from "@/lib/pdf-editor/api";
+import { getAssetBlob } from "@/lib/pdf-editor/assets";
 import {
   fallbackPageTransform,
   overlayMatrices,
@@ -17,6 +18,7 @@ import {
   createTextLayer,
   type PageTextLayer,
   releasePage,
+  renderImagePage,
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
 import { ObjectLayer } from "./object-layer";
@@ -66,7 +68,7 @@ export const PageView = memo(function PageView({
   const textLayerRef = useRef<PageTextLayer | null>(null);
   const renderedOnceRef = useRef(false);
   const [page, setPage] = useState<PDFPageProxy | null>(null);
-  const [rendered, setRendered] = useState(pageRef.kind !== "source");
+  const [rendered, setRendered] = useState(pageRef.kind === "blank");
   const [failed, setFailed] = useState(false);
   const lastRotationRef = useRef(rotation);
   const viewRef = useRef({ scale, rotation });
@@ -155,6 +157,50 @@ export const PageView = memo(function PageView({
       controller.abort();
     };
   }, [page, scale, rotation]);
+
+  // An image page draws its asset the way the server will place it.
+  const imageWidth = pageRef.kind === "image" ? pageRef.width : 0;
+  const imageHeight = pageRef.kind === "image" ? pageRef.height : 0;
+  const imageAsset = pageRef.kind === "image" ? pageRef.assetId : null;
+  useEffect(() => {
+    if (!imageAsset) return;
+    const blob = getAssetBlob(imageAsset);
+    if (!blob) {
+      setFailed(true);
+      return;
+    }
+    const controller = new AbortController();
+    const run = async () => {
+      const canvas = document.createElement("canvas");
+      canvas.dataset.testid = "pe-page-canvas";
+      canvas.className = "absolute inset-0 block";
+      try {
+        await renderImagePage(blob, {
+          pageWidth: imageWidth,
+          pageHeight: imageHeight,
+          rotate: rotation,
+          scale,
+          canvas,
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        canvasHostRef.current?.replaceChildren(canvas);
+        renderedOnceRef.current = true;
+        setRendered(true);
+        setFailed(false);
+      } catch (err) {
+        if (isAbortError(err) || controller.signal.aborted) return;
+        setFailed(true);
+      }
+    };
+    const timer = window.setTimeout(run, renderedOnceRef.current ? RERENDER_DELAY_MS : 0);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [imageAsset, imageWidth, imageHeight, scale, rotation]);
 
   const view = useMemo<[number, number, number, number]>(() => {
     if (sourceInfo) return sourceInfo.view;

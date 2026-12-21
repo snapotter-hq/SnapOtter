@@ -2,13 +2,18 @@ import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { DraftBanner, DraftList } from "@/components/pdf-editor/draft-banner";
 import { PasswordDialog } from "@/components/pdf-editor/password-dialog";
 import { PdfDocumentsProvider } from "@/components/pdf-editor/pdf-documents-context";
 import { PdfEditorShell } from "@/components/pdf-editor/pdf-editor-shell";
 import { PdfEditorWelcome } from "@/components/pdf-editor/pdf-editor-welcome";
+import { SaveMenu } from "@/components/pdf-editor/save-menu";
+import { useDraftAutosave } from "@/components/pdf-editor/use-draft-autosave";
 import { usePdfOpen } from "@/components/pdf-editor/use-pdf-open";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { type DraftRecord, deleteDraft, listDrafts } from "@/lib/pdf-editor/draft";
 import { consumePdfEditorHandoff, type PdfEditorHandoff } from "@/lib/pdf-editor/handoff";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 
@@ -36,8 +41,38 @@ export function PdfEditorPage() {
   const { t } = useTranslation();
   const session = usePdfEditorStore((s) => s.session);
   usePageTitle(session ? `${session.filename} - ${t.pdfEditor.title}` : t.pdfEditor.title);
-  const { state, documents, open, submitPassword, retry, close } = usePdfOpen();
+  const { state, documents, openedFile, open, submitPassword, retry, close } = usePdfOpen();
+  const isMobile = useMobile();
   const [confirmClose, setConfirmClose] = useState(false);
+  const [restoredKey, setRestoredKey] = useState<string | null>(null);
+  const draft = useDraftAutosave({ file: openedFile, restoredKey });
+  const [drafts, setDrafts] = useState<DraftRecord[]>([]);
+
+  const idle = state.phase === "idle";
+  useEffect(() => {
+    if (!idle) return;
+    let cancelled = false;
+    void listDrafts().then((found) => {
+      if (!cancelled) setDrafts(found);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [idle]);
+
+  const restoreDraft = useCallback(
+    (record: DraftRecord) => {
+      setRestoredKey(record.key);
+      const file = new File([record.file], record.filename, { type: "application/pdf" });
+      void open({ file, ...(record.fileId ? { fileId: record.fileId } : {}), draft: record });
+    },
+    [open],
+  );
+
+  const discardListedDraft = useCallback((record: DraftRecord) => {
+    setDrafts((list) => list.filter((d) => d.key !== record.key));
+    void deleteDraft(record.key);
+  }, []);
 
   // Kept in a ref so StrictMode's second mount reopens the same handoff.
   const handoffRef = useRef<PdfEditorHandoff | null>(null);
@@ -48,10 +83,18 @@ export function PdfEditorPage() {
     void open({ file: handoff.file, ...(handoff.fileId ? { fileId: handoff.fileId } : {}) });
   }, [open]);
 
+  const { discard: discardDraft } = draft;
+  /** Closing on purpose, clean or with changes thrown away, ends the draft too. */
+  const closeDocument = useCallback(() => {
+    discardDraft();
+    setRestoredKey(null);
+    close();
+  }, [close, discardDraft]);
+
   const requestClose = useCallback(() => {
     if (usePdfEditorStore.getState().dirty) setConfirmClose(true);
-    else close();
-  }, [close]);
+    else closeDocument();
+  }, [closeDocument]);
 
   const ready = state.phase === "ready" && session !== null;
 
@@ -65,12 +108,41 @@ export function PdfEditorPage() {
       {ready ? (
         <PdfDocumentsProvider value={documents}>
           <h1 className="sr-only">{t.pdfEditor.title}</h1>
-          <PdfEditorShell onClose={requestClose} />
+          <PdfEditorShell
+            onClose={requestClose}
+            actions={<SaveMenu compact={isMobile} />}
+            banner={
+              draft.found && (
+                <DraftBanner
+                  draft={draft.found}
+                  onRestore={() => draft.found && restoreDraft(draft.found)}
+                  onDiscard={draft.discardFound}
+                />
+              )
+            }
+          />
         </PdfDocumentsProvider>
       ) : (
         <>
           <WelcomeTopBar />
-          <PdfEditorWelcome state={state} onOpen={open} onRetry={retry} onCancel={close} />
+          <PdfEditorWelcome
+            state={state}
+            onOpen={(request) => {
+              setRestoredKey(null);
+              void open(request);
+            }}
+            onRetry={retry}
+            onCancel={close}
+            footer={
+              idle && (
+                <DraftList
+                  drafts={drafts}
+                  onRestore={restoreDraft}
+                  onDiscard={discardListedDraft}
+                />
+              )
+            }
+          />
         </>
       )}
       {state.phase === "password" && (
@@ -88,7 +160,7 @@ export function PdfEditorPage() {
           confirmLabel={t.pdfEditor.closeConfirm.confirm}
           onConfirm={() => {
             setConfirmClose(false);
-            close();
+            closeDocument();
           }}
           onCancel={() => setConfirmClose(false)}
         />

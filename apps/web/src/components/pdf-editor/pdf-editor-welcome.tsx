@@ -1,5 +1,5 @@
 import { FilePen, FileUp, FolderOpen, LoaderCircle, TriangleAlert } from "lucide-react";
-import { type DragEvent, useId, useState } from "react";
+import { type DragEvent, type ReactNode, useId, useState } from "react";
 import { FileLibraryModal } from "@/components/common/file-library-modal";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -16,10 +16,18 @@ interface PdfEditorWelcomeProps {
   onOpen: (request: OpenRequest) => void;
   onRetry: () => void;
   onCancel: () => void;
+  /** Shown under the open card when idle (unsaved drafts). */
+  footer?: ReactNode;
 }
 
 /** The empty editor: drop or pick a PDF, open one from the library, and watch it upload. */
-export function PdfEditorWelcome({ state, onOpen, onRetry, onCancel }: PdfEditorWelcomeProps) {
+export function PdfEditorWelcome({
+  state,
+  onOpen,
+  onRetry,
+  onCancel,
+  footer,
+}: PdfEditorWelcomeProps) {
   const { t } = useTranslation();
   const labels = t.pdfEditor.welcome;
   const { libraryEnabled } = useAuth();
@@ -60,7 +68,7 @@ export function PdfEditorWelcome({ state, onOpen, onRetry, onCancel }: PdfEditor
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragOver(false);
       }}
       onDrop={busy ? (event) => event.preventDefault() : onDrop}
-      className="flex flex-1 items-center justify-center overflow-y-auto bg-muted/30 p-4"
+      className="flex flex-1 flex-col items-center justify-center-safe gap-4 overflow-y-auto bg-muted/30 p-4"
     >
       <div
         className={cn(
@@ -159,6 +167,7 @@ export function PdfEditorWelcome({ state, onOpen, onRetry, onCancel }: PdfEditor
           </>
         )}
       </div>
+      {!busy && footer}
       {libraryEnabled && (
         <FileLibraryModal
           open={libraryOpen}

@@ -17,6 +17,8 @@ export function StatusBar({ viewport }: StatusBarProps) {
   const pageCount = usePdfEditorStore((s) => s.doc.pages.length);
   const zoom = usePdfEditorStore((s) => s.zoom);
   const warnings = usePdfEditorStore((s) => s.lastSave?.warnings.length ?? 0);
+  const warningsOpen = usePdfEditorStore((s) => s.warningsOpen);
+  const setWarningsOpen = usePdfEditorStore((s) => s.setWarningsOpen);
   const [draft, setDraft] = useState(String(currentPage + 1));
   const [editing, setEditing] = useState(false);
   const cancelledRef = useRef(false);
@@ -75,10 +77,17 @@ export function StatusBar({ viewport }: StatusBarProps) {
       </span>
       <div className="flex-1" />
       {warnings > 0 && (
-        <span data-testid="pe-status-warnings" className="flex items-center gap-1 text-foreground">
+        <button
+          type="button"
+          data-testid="pe-status-warnings"
+          title={t.pdfEditor.warnings.open}
+          aria-expanded={warningsOpen}
+          onClick={() => setWarningsOpen(!warningsOpen)}
+          className="flex items-center gap-1 rounded px-1 text-foreground hover:bg-muted"
+        >
           <TriangleAlert size={12} className="text-primary" aria-hidden="true" />
           {format(labels.warnings, { count: warnings })}
-        </span>
+        </button>
       )}
     </footer>
   );

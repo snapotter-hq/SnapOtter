@@ -94,10 +94,15 @@ const NO_DOWNLOAD_TOOLS = new Set([
   "color-palette",
   "convert-case",
   "aspect-ratio-calculator",
-  // Only a link to /pdf-editor. Downloads fire RESULT_DOWNLOADED from the
-  // editor page itself (Task 4.4), so drop this entry when that lands.
-  "edit-pdf",
 ]);
+
+/**
+ * Tools whose registry entry only routes to a standalone editor page: the
+ * download happens on that page, so the scan reads its save code instead.
+ */
+const STANDALONE_DOWNLOAD_FILES: Record<string, string[]> = {
+  "edit-pdf": ["components/pdf-editor/use-pdf-save.ts"],
+};
 
 /** Tools where ToolPage suppresses ReviewPanel (panelOwnsResult), so useToolProcessor alone is not enough. */
 const PANEL_OWNS_RESULT_TOOLS = new Set(["sign-pdf", "ocr", "favicon", "image-to-pdf"]);
@@ -166,7 +171,10 @@ function resultsFileFor(toolId: string): string | null {
 }
 
 function panelFilesFor(toolId: string): string[] {
-  return [settingsFileFor(toolId), resultsFileFor(toolId)].filter((f): f is string => f !== null);
+  const standalone = (STANDALONE_DOWNLOAD_FILES[toolId] ?? []).map((f) => path.join(WEB_SRC, f));
+  return [settingsFileFor(toolId), resultsFileFor(toolId), ...standalone].filter(
+    (f): f is string => f !== null,
+  );
 }
 
 function downloadedCallsFor(toolId: string) {

@@ -8,6 +8,7 @@ import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
+import { SaveWarnings } from "./save-warnings";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
 import "./pdf-editor.css";
@@ -49,6 +50,8 @@ interface PdfEditorShellProps {
   onClose: () => void;
   /** Save and export controls for the top bar. */
   actions?: ReactNode;
+  /** A notice above the document (draft recovery). */
+  banner?: ReactNode;
 }
 
 /**
@@ -56,7 +59,7 @@ interface PdfEditorShellProps {
  * properties, status bar. Phone: compact top bar, full-width viewport, a
  * bottom bar opening sheets with the same tools and panels.
  */
-export function PdfEditorShell({ onClose, actions }: PdfEditorShellProps) {
+export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps) {
   const isMobile = useMobile();
   const viewportRef = useRef<ViewportHandle | null>(null);
   const panels = usePdfEditorStore((s) => s.panels);
@@ -68,9 +71,11 @@ export function PdfEditorShell({ onClose, actions }: PdfEditorShellProps) {
     return (
       <div data-testid="pe-shell" data-layout="mobile" className="flex min-h-0 flex-1 flex-col">
         <MobileTopBar onClose={onClose} actions={actions} />
+        {banner}
         <div className="relative min-h-0 flex-1 bg-muted/40">
           <DocumentViewport handleRef={viewportRef} compact />
           <MobilePageIndicator />
+          <SaveWarnings viewport={viewportRef} />
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
       </div>
@@ -80,6 +85,7 @@ export function PdfEditorShell({ onClose, actions }: PdfEditorShellProps) {
   return (
     <div data-testid="pe-shell" data-layout="desktop" className="flex min-h-0 flex-1 flex-col">
       <PdfEditorTopBar viewport={viewportRef} onClose={onClose} actions={actions} />
+      {banner}
       <div className="flex min-h-0 flex-1">
         <ToolRail />
         {panels.left && (
@@ -93,6 +99,7 @@ export function PdfEditorShell({ onClose, actions }: PdfEditorShellProps) {
         )}
         <div className="relative min-w-0 flex-1 bg-muted/40">
           <DocumentViewport handleRef={viewportRef} />
+          <SaveWarnings viewport={viewportRef} />
         </div>
         {panels.properties && <PropertiesPanel className="w-64 shrink-0 border-s border-border" />}
       </div>

@@ -9,12 +9,15 @@ import {
   getSource,
   isAbortError,
 } from "@/lib/pdf-editor/api";
+import { clearAssets, registerAsset } from "@/lib/pdf-editor/assets";
+import type { DraftRecord } from "@/lib/pdf-editor/draft";
 import { isPasswordError, pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
 import { newId } from "@/lib/pdf-editor/ids";
 import { loadPdf } from "@/lib/pdf-editor/pdfjs-doc";
+import { setRecoverySource } from "@/lib/pdf-editor/session-recovery";
 import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
-import { type PdfDocuments, readPageInfo } from "./pdf-documents-context";
+import { type LoadedPdf, type PdfDocuments, readPageInfo } from "./pdf-documents-context";
 
 export type OpenState =
   | { phase: "idle" }
@@ -28,6 +31,8 @@ export interface OpenRequest {
   file: File;
   /** Library file the PDF came from. */
   fileId?: string;
+  /** Unsaved work to put back once the file is open. */
+  draft?: DraftRecord;
 }
 
 const NO_DOCUMENTS: PdfDocuments = new Map();
@@ -36,6 +41,20 @@ function destroyQuietly(proxy: Promise<PDFDocumentProxy> | PDFDocumentProxy): vo
   void Promise.resolve(proxy)
     .then((p) => p.loadingTask.destroy())
     .catch(() => {});
+}
+
+/**
+ * Put a draft's assets back in the registry and load its inserted PDFs into
+ * pdf.js, keyed by asset id like any inserted PDF. They upload to the new
+ * session at the next save.
+ */
+async function loadDraftAssets(draft: DraftRecord, into: Map<string, LoadedPdf>): Promise<void> {
+  for (const [assetId, asset] of Object.entries(draft.assets)) {
+    registerAsset(assetId, { blob: asset.blob, kind: asset.kind, filename: asset.filename });
+    if (asset.kind !== "pdf") continue;
+    const proxy = await loadPdf(new Uint8Array(await asset.blob.arrayBuffer()));
+    into.set(assetId, { proxy, pages: await readPageInfo(proxy) });
+  }
 }
 
 /**
@@ -49,6 +68,8 @@ export function usePdfOpen() {
   tRef.current = t;
   const [state, setState] = useState<OpenState>({ phase: "idle" });
   const [documents, setDocuments] = useState<PdfDocuments>(NO_DOCUMENTS);
+  /** The file behind the open document, for drafts. */
+  const [openedFile, setOpenedFile] = useState<File | null>(null);
   const documentsRef = useRef<PdfDocuments>(NO_DOCUMENTS);
   const runRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -63,6 +84,9 @@ export function usePdfOpen() {
     for (const loaded of documentsRef.current.values()) destroyQuietly(loaded.proxy);
     documentsRef.current = NO_DOCUMENTS;
     setDocuments(NO_DOCUMENTS);
+    setOpenedFile(null);
+    setRecoverySource(null);
+    clearAssets();
     if (usePdfEditorStore.getState().session) usePdfEditorStore.getState().closeSession();
   }, []);
 
@@ -73,7 +97,7 @@ export function usePdfOpen() {
       teardown();
       const controller = new AbortController();
       abortRef.current = controller;
-      const { file, fileId } = request;
+      const { file, fileId, draft } = request;
       const filename = file.name;
       lastRequestRef.current = request;
       setState({ phase: "uploading", filename, progress: 0 });
@@ -152,7 +176,13 @@ export function usePdfOpen() {
             cropBox: null,
           });
         }
-        const loaded: PdfDocuments = new Map([["base", { proxy, pages: pageInfo }]]);
+        const loaded = new Map<string, LoadedPdf>([["base", { proxy, pages: pageInfo }]]);
+        if (draft) await loadDraftAssets(draft, loaded);
+        if (!live()) {
+          for (const entry of loaded.values()) destroyQuietly(entry.proxy);
+          void deleteSession(sessionId).catch(() => {});
+          return;
+        }
         documentsRef.current = loaded;
         setDocuments(loaded);
         usePdfEditorStore.getState().openSession({
@@ -161,6 +191,18 @@ export function usePdfOpen() {
           pages,
           inspectPages: inspect.pages,
         });
+        const decrypted = proxy;
+        setRecoverySource({
+          filename,
+          fileId: fileId ?? null,
+          // pdf.js holds the decrypted bytes of an encrypted input; the picked
+          // file would need the password again.
+          bytes: inspect.document?.flags.encrypted
+            ? async () => new Blob([(await decrypted.getData()).slice()])
+            : async () => file,
+        });
+        if (draft) usePdfEditorStore.getState().restoreDocument(draft.doc);
+        setOpenedFile(file);
         setState({ phase: "ready" });
       } catch (err) {
         if (proxy) destroyQuietly(proxy);
@@ -213,5 +255,5 @@ export function usePdfOpen() {
     return () => window.removeEventListener("pagehide", onPageHide);
   }, []);
 
-  return { state, documents, open, submitPassword, retry, close };
+  return { state, documents, openedFile, open, submitPassword, retry, close };
 }
