@@ -462,6 +462,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let (tx, rx) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
     let reset_cancel = Arc::new(AtomicBool::new(false));
+    let reset_started = Arc::new(AtomicBool::new(false));
     let facts = DiagFacts {
         backend: backend
             .as_ref()
@@ -478,6 +479,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         layout: layout.clone(),
         cancel: cancel.clone(),
         reset_cancel: reset_cancel.clone(),
+        reset_started: reset_started.clone(),
         quitting: AtomicBool::new(false),
         resetting: AtomicBool::new(false),
         quit_flow: QuitFlow::new(),
@@ -651,6 +653,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         rx,
         cancel,
         reset_cancel,
+        reset_started,
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
@@ -1132,12 +1135,29 @@ fn reset_confirmation_result(result: &MessageDialogResult, n: &NativeStrings) ->
 
 /// Whether the supervisor got past stopping the runtime and ran the reset.
 /// A stop failure or a caller-side error deleted nothing, so app-side
-/// session, WebView and setting cleanup must not run on those paths.
-fn reset_deleted_data(result: &Result<supervisor::ResetOutcome, String>) -> bool {
-    matches!(
-        result,
-        Ok(supervisor::ResetOutcome::Done | supervisor::ResetOutcome::Partial(_))
-    )
+/// session, WebView and setting cleanup must not run on those paths. On a
+/// timeout the supervisor's explicit signal says whether deletion may have
+/// started.
+fn reset_deleted_data(
+    result: &Result<supervisor::ResetOutcome, String>,
+    deletion_started: bool,
+) -> bool {
+    match result {
+        Ok(supervisor::ResetOutcome::Done | supervisor::ResetOutcome::Partial(_)) => true,
+        Ok(supervisor::ResetOutcome::StopFailed(_)) => false,
+        Err(_) => deletion_started,
+    }
+}
+
+/// Schedules the next launch's WebView cleanup after a reset. The running
+/// WebView can write its files again after deletion, and Windows keeps them
+/// locked until the process exits.
+fn schedule_webview_cleanup(layout: &Layout, log: &ShellLog) {
+    if let Err(e) = layout.mark_webview_cleanup() {
+        log.line(&format!(
+            "remove data: scheduling window cleanup failed: {e}"
+        ));
+    }
 }
 
 fn reset_failure(result: &Result<supervisor::ResetOutcome, String>) -> Option<String> {
@@ -1185,10 +1205,12 @@ fn reset_data_worker(app: AppHandle) {
     // Close the log first so Windows lets the supervisor delete its folder.
     st.log.close();
     let tx = st.tx.lock().unwrap().clone();
+    st.reset_started.store(false, Ordering::SeqCst);
     let result = supervisor::request_reset(&tx, &st.reset_cancel, supervisor::RESET_WAIT);
+    let deletion_started = st.reset_started.load(Ordering::SeqCst);
     st.log.reopen(&st.layout);
     st.log.line("remove data: confirmed");
-    let deleted = reset_deleted_data(&result);
+    let deleted = reset_deleted_data(&result, deletion_started);
     let failure = reset_failure(&result);
     if deleted {
         *st.session.lock().unwrap() = None;
@@ -1213,11 +1235,7 @@ fn reset_data_worker(app: AppHandle) {
         // The running WebView can write its files again after deletion, and
         // Windows keeps them locked until the process exits. Retry before the
         // next window is created.
-        if let Err(e) = st.layout.mark_webview_cleanup() {
-            st.log.line(&format!(
-                "remove data: scheduling window cleanup failed: {e}"
-            ));
-        }
+        schedule_webview_cleanup(&st.layout, &st.log);
         // A fresh shell.json has update checks on again.
         if let Some(updates) = app.try_state::<Updates>() {
             updates.auto.store(true, Ordering::SeqCst);
@@ -2267,17 +2285,42 @@ mod tests {
         let stop_failed: Result<ResetOutcome, String> = Ok(ResetOutcome::StopFailed(
             "stopping the runtime: fake".into(),
         ));
-        assert!(!reset_deleted_data(&stop_failed));
+        assert!(!reset_deleted_data(&stop_failed, false));
+        assert!(!reset_deleted_data(&stop_failed, true));
         assert!(reset_failure(&stop_failed).is_some_and(|e| e.contains("stopping the runtime")));
         let timed_out: Result<ResetOutcome, String> = Err("the reset timed out".into());
-        assert!(!reset_deleted_data(&timed_out));
+        assert!(!reset_deleted_data(&timed_out, false));
+        assert!(reset_deleted_data(&timed_out, true));
         let partial: Result<ResetOutcome, String> =
             Ok(ResetOutcome::Partial("removing runtimes: fake".into()));
-        assert!(reset_deleted_data(&partial));
+        assert!(reset_deleted_data(&partial, false));
         assert!(reset_failure(&partial).is_some());
         let done: Result<ResetOutcome, String> = Ok(ResetOutcome::Done);
-        assert!(reset_deleted_data(&done));
+        assert!(reset_deleted_data(&done, false));
         assert_eq!(reset_failure(&done), None);
+    }
+
+    #[test]
+    fn a_timed_out_reset_that_started_deleting_schedules_the_cleanup_marker() {
+        use supervisor::ResetOutcome;
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().join("root"));
+        layout.ensure().unwrap();
+        let log = ShellLog::open(&layout.shell_log());
+
+        let stop_failed: Result<ResetOutcome, String> = Ok(ResetOutcome::StopFailed(
+            "stopping the runtime: fake".into(),
+        ));
+        if reset_deleted_data(&stop_failed, false) {
+            schedule_webview_cleanup(&layout, &log);
+        }
+        assert!(!layout.webview_cleanup_marker().exists());
+
+        let timed_out: Result<ResetOutcome, String> = Err("the reset timed out".into());
+        if reset_deleted_data(&timed_out, true) {
+            schedule_webview_cleanup(&layout, &log);
+        }
+        assert!(layout.webview_cleanup_marker().exists());
     }
 
     #[test]

@@ -212,6 +212,9 @@ pub struct AppState {
     /// Reset's interrupt flag, separate from quit so neither can erase the
     /// other when both happen together.
     pub reset_cancel: Arc<AtomicBool>,
+    /// Set by the supervisor once reset stopped the runtime and began
+    /// deleting, so a timeout still runs app-side cleanup.
+    pub reset_started: Arc<AtomicBool>,
     pub quitting: AtomicBool,
     /// True while the Remove SnapOtter Data worker runs (dialog included).
     pub resetting: AtomicBool,
