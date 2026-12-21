@@ -122,6 +122,8 @@ DOCS_SCRIPTS = {
     "font_convert",
     "doc_editor_inspect",
     "doc_editor_apply",
+    "doc_editor_sign",
+    "doc_editor_sigs",
 }
 
 if DISPATCHER_PROFILE == "docs":
