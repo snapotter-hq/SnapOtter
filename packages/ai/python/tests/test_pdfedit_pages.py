@@ -1,0 +1,254 @@
+import json
+import os
+import subprocess
+import sys
+
+import pytest
+
+fitz = pytest.importorskip("fitz")
+
+HERE = os.path.dirname(__file__)
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, ".."))
+
+from pdfedit_common import InputError  # noqa: E402
+from pdfedit_fixtures import make_form_pdf, make_pdf  # noqa: E402
+from pdfedit_pages import build_document  # noqa: E402
+
+INSPECT = os.path.join(HERE, "..", "doc_editor_inspect.py")
+
+
+def three_page_pdf(tmp_path, name="three.pdf"):
+    return make_pdf(
+        tmp_path,
+        [{"text": [(72, 100, f"Page {i}", 12, "helv")]} for i in range(3)],
+        name=name,
+    )
+
+
+def ref(pid, index, source="base", rotate=0, crop=None):
+    return {
+        "id": pid,
+        "kind": "source",
+        "source": source,
+        "index": index,
+        "rotate": rotate,
+        "cropBox": crop,
+    }
+
+
+def texts(doc):
+    return [page.get_text().strip() for page in doc]
+
+
+def field_names(page):
+    return [w.field_name for w in page.widgets()]
+
+
+def test_reorder_changes_page_order(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    out, page_map, origin = build_document(
+        base, {}, {}, [ref("c", 2), ref("a", 0), ref("b", 1)]
+    )
+    assert texts(out) == ["Page 2", "Page 0", "Page 1"]
+    assert page_map == {"c": 0, "a": 1, "b": 2}
+    assert origin["c"] == ("base", 2)
+
+
+def test_duplicate_keeps_both(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    out, page_map, _ = build_document(base, {}, {}, [ref("a", 1), ref("b", 1)])
+    assert texts(out) == ["Page 1", "Page 1"]
+    assert page_map == {"a": 0, "b": 1}
+
+
+def test_blank_page_size(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    blank = {"id": "n", "kind": "blank", "width": 300, "height": 200, "rotate": 0, "cropBox": None}
+    out, page_map, origin = build_document(base, {}, {}, [ref("a", 0), blank])
+    assert out[1].rect == fitz.Rect(0, 0, 300, 200)
+    assert out[1].get_text() == ""
+    assert origin["n"] == ("blank", None)
+
+
+def test_rotation_is_absolute(tmp_path):
+    path = make_pdf(
+        tmp_path,
+        [{"rotate": 90, "text": [(72, 100, "Turned", 12, "helv")]}, {}],
+    )
+    base = fitz.open(path)
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=0), ref("b", 1, rotate=90)])
+    assert out[0].rotation == 0
+    assert out[1].rotation == 90
+
+
+def test_insert_pages_from_second_pdf(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    other = fitz.open(
+        make_pdf(tmp_path, [{"text": [(72, 100, "Other", 12, "helv")]}], name="other.pdf")
+    )
+    out, _, origin = build_document(
+        base, {"asset1": other}, {}, [ref("a", 0), ref("x", 0, source="asset1"), ref("b", 2)]
+    )
+    assert texts(out) == ["Page 0", "Other", "Page 2"]
+    assert origin["x"] == ("asset1", 0)
+
+
+def test_image_page_from_png(tmp_path):
+    pix = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 40, 20), False)
+    pix.set_rect(pix.irect, (255, 0, 0))
+    png = os.path.join(str(tmp_path), "red.png")
+    pix.save(png)
+    base = fitz.open(three_page_pdf(tmp_path))
+    img_ref = {
+        "id": "img",
+        "kind": "image",
+        "assetId": "pic",
+        "width": 400,
+        "height": 200,
+        "rotate": 0,
+        "cropBox": None,
+    }
+    out, _, origin = build_document(base, {}, {"pic": png}, [img_ref])
+    page = out[0]
+    assert page.rect == fitz.Rect(0, 0, 400, 200)
+    assert len(page.get_images()) == 1
+    assert page.get_pixmap().pixel(200, 100) == (255, 0, 0)
+    assert origin["img"] == ("image", "pic")
+
+
+def test_missing_assets_are_input_errors(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    with pytest.raises(InputError) as err:
+        build_document(base, {}, {}, [ref("a", 0, source="nope")])
+    assert err.value.code == "ASSET_MISSING"
+    img_ref = {
+        "id": "i",
+        "kind": "image",
+        "assetId": "gone",
+        "width": 100,
+        "height": 100,
+        "rotate": 0,
+        "cropBox": None,
+    }
+    with pytest.raises(InputError) as err:
+        build_document(base, {}, {}, [img_ref])
+    assert err.value.code == "ASSET_MISSING"
+    with pytest.raises(InputError):
+        build_document(base, {}, {}, [ref("a", 7)])
+
+
+def crop_fixture(tmp_path):
+    """A page whose MediaBox does not start at the origin and whose CropBox is
+    already offset, so U-space, PDF user space and PyMuPDF's mediabox frame
+    all differ. It has a blue square at U (100,100)-(120,120) and a word
+    outside the crop that is about to be set."""
+    doc = fitz.open()
+    page = doc.new_page(width=600, height=800)
+    doc.xref_set_key(page.xref, "MediaBox", "[10 20 610 820]")
+    page = doc[0]
+    page.set_cropbox(fitz.Rect(30, 40, 530, 740))
+    # U-space is relative to the crop's top-left (30, 40) in the mediabox frame.
+    page.draw_rect(fitz.Rect(100, 100, 120, 120), color=None, fill=(0, 0, 1))
+    page.insert_text((100, 95), "Inside", fontsize=10, fontname="helv")
+    page.insert_text((20, 400), "Outside", fontsize=10, fontname="helv")
+    path = os.path.join(str(tmp_path), "crop.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def inspect_page(path):
+    proc = subprocess.run(
+        [sys.executable, INSPECT, json.dumps({"input": path, "includeDocument": False})],
+        capture_output=True,
+        text=True,
+    )
+    return json.loads(proc.stdout)["pages"][0]
+
+
+@pytest.mark.parametrize("rotate", [0, 90])
+def test_crop_box_in_u_space(tmp_path, rotate):
+    base = fitz.open(crop_fixture(tmp_path))
+    crop = {"x0": 80, "y0": 70, "x1": 300, "y1": 250}
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=rotate, crop=crop)])
+    page = out[0]
+    assert page.rotation == rotate
+    # The new crop is the old crop's top-left plus the U offset, in the mediabox frame.
+    assert page.cropbox == fitz.Rect(110, 110, 330, 290)
+    path = os.path.join(str(tmp_path), f"cropped-{rotate}.pdf")
+    out.save(path)
+
+    inspected = inspect_page(path)
+    assert inspected["rotation"] == rotate
+    assert inspected["rect"] == {"x0": 0.0, "y0": 0.0, "x1": 220.0, "y1": 180.0}
+    words = {s["text"]: s["bbox"] for s in inspected["spans"]}
+    assert "Outside" not in words
+    # "Inside" started at U x=100 before the crop; the crop moved the origin by 80.
+    assert words["Inside"]["x0"] == pytest.approx(20, abs=0.5)
+
+    # The visible area: the blue square was at U (100,100)-(120,120), so after
+    # cropping at (80,70) it renders at (20,30)-(40,50) of the unrotated page.
+    reopened = fitz.open(path)
+    vis = reopened[0]
+    vis.set_rotation(0)
+    pix = vis.get_pixmap()
+    assert (pix.width, pix.height) == (220, 180)
+    assert pix.pixel(30, 40) == (0, 0, 255)
+    assert pix.pixel(10, 40) == (255, 255, 255)
+    assert pix.pixel(30, 60) == (255, 255, 255)
+
+
+def test_crop_box_is_clamped_to_the_media_box(tmp_path):
+    base = fitz.open(crop_fixture(tmp_path))
+    crop = {"x0": -100, "y0": -100, "x1": 5000, "y1": 5000}
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0, crop=crop)])
+    assert out[0].cropbox == fitz.Rect(10, 0, 610, 800)
+
+
+def test_empty_crop_box_is_an_input_error(tmp_path):
+    base = fitz.open(crop_fixture(tmp_path))
+    crop = {"x0": 5000, "y0": 5000, "x1": 6000, "y1": 6000}
+    with pytest.raises(InputError):
+        build_document(base, {}, {}, [ref("a", 0, crop=crop)])
+
+
+def test_form_widgets_survive_reorder_and_duplicates_are_renamed(tmp_path):
+    base = fitz.open(make_form_pdf(tmp_path))
+    base.new_page(pno=0)
+    base.new_page(pno=0)
+    original = ["name", "agree", "choice", "choice", "country", "tags"]
+    assert field_names(base[2]) == original
+
+    out, _, _ = build_document(base, {}, {}, [ref("f", 2), ref("a", 0), ref("f2", 2)])
+    assert field_names(out[0]) == original
+    assert field_names(out[2]) == [
+        "name#2",
+        "agree#2",
+        "choice#2",
+        "choice#2",
+        "country#2",
+        "tags#2",
+    ]
+    assert out[0].first_widget.field_value == "Ada"
+    # The source keeps its own names.
+    assert field_names(base[2]) == original
+
+
+def test_same_field_name_from_two_sources_is_renamed(tmp_path):
+    base = fitz.open(make_form_pdf(tmp_path, name="a.pdf"))
+    other = fitz.open(make_form_pdf(tmp_path, name="b.pdf"))
+    out, _, _ = build_document(base, {"o": other}, {}, [ref("a", 0), ref("b", 0, source="o")])
+    assert field_names(out[0])[0] == "name"
+    assert field_names(out[1])[0] == "name#2"
+
+
+def test_output_saves_and_reopens_with_fields(tmp_path):
+    base = fitz.open(make_form_pdf(tmp_path))
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
+    path = os.path.join(str(tmp_path), "out.pdf")
+    out.save(path, garbage=3, deflate=True)
+    reopened = fitz.open(path)
+    assert reopened.is_form_pdf
+    assert len(list(reopened[1].widgets())) == 6
+    assert field_names(reopened[1])[0] == "name#2"

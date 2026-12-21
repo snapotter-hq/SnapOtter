@@ -1,0 +1,231 @@
+"""Build the output document of the pdf editor from the client's PageRef list.
+
+Pages are copied with insert_pdf (annotations, links and widgets included),
+blank pages are created with new_page and image pages are a new page with the
+image fitted into it. Rotation and CropBox come from the PageRef.
+
+Form fields: insert_pdf renames colliding field names to "<name> [<xref>]" and
+only looks at the first two collisions, which also breaks radio groups whose
+buttons are separate same-named fields. The build instead gives every copied
+top-level field a unique placeholder name during insertion and assigns final
+names afterwards: fields keep their name the first time a source page is
+used, and the copy made by the n-th use of a page (or a same-named field from
+another source) becomes "<name>#n".
+"""
+
+import re
+
+from pdfedit_common import InputError, load_fitz
+
+_PLACEHOLDER = "pdfedit-field-{}"
+
+
+def _source_doc(base_doc, sources, key):
+    if key == "base":
+        return base_doc
+    doc = sources.get(key)
+    if doc is None:
+        raise InputError(f"inserted PDF {key} is missing", "ASSET_MISSING")
+    return doc
+
+
+def _top_field_xref(doc, xref):
+    """Follow /Parent links from a widget to its top-level field."""
+    seen = set()
+    while xref not in seen:
+        seen.add(xref)
+        kind, value = doc.xref_get_key(xref, "Parent")
+        if kind != "xref":
+            return xref
+        xref = int(value.split()[0])
+    return xref
+
+
+def _top_fields(doc, page_index):
+    """Top-level field xrefs of the widgets on one page, with their /T text."""
+    fields = {}
+    for xref, annot_type, _ in doc[page_index].annot_xrefs():
+        if annot_type != load_fitz().PDF_ANNOT_WIDGET:
+            continue
+        top = _top_field_xref(doc, xref)
+        if top in fields:
+            continue
+        kind, value = doc.xref_get_key(top, "T")
+        if kind == "string":
+            fields[top] = value
+    return fields
+
+
+def _insert_run(out, src, first, last, group, placeholders):
+    """Copy src pages first..last into out, tagging their fields with placeholders.
+
+    The source's own /T values are restored afterwards, so the same source can
+    be copied again (a duplicated page) and still carries its real names.
+    """
+    fitz = load_fitz()
+    renamed = {}
+    if src.is_form_pdf:
+        for index in range(first, last + 1):
+            for xref, name in _top_fields(src, index).items():
+                if xref in renamed:
+                    continue
+                marker = _PLACEHOLDER.format(len(placeholders))
+                placeholders[marker] = (group, name)
+                renamed[xref] = name
+                src.xref_set_key(xref, "T", fitz.get_pdf_str(marker))
+    try:
+        out.insert_pdf(src, from_page=first, to_page=last, annots=True, links=True, widgets=True)
+    finally:
+        for xref, name in renamed.items():
+            src.xref_set_key(xref, "T", fitz.get_pdf_str(name))
+
+
+def _finalize_field_names(out, placeholders):
+    """Replace placeholders with final names; see the module docstring."""
+    if not placeholders:
+        return
+    fitz = load_fitz()
+    kind, value = out.xref_get_key(out.pdf_catalog(), "AcroForm/Fields")
+    if kind == "xref":
+        value = out.xref_object(int(value.split()[0]), compressed=True)
+    elif kind != "array":
+        return
+    taken = set()
+    final = {}
+    top_xrefs = [int(m) for m in re.findall(r"(\d+)\s+\d+\s+R", value)]
+    entries = []
+    for xref in top_xrefs:
+        t_kind, t_value = out.xref_get_key(xref, "T")
+        if t_kind == "string" and t_value in placeholders:
+            entries.append((xref, placeholders[t_value]))
+        elif t_kind == "string":
+            taken.add(t_value)
+    for xref, (group, name) in entries:
+        key = (group, name)
+        if key not in final:
+            candidate, n = name, 1
+            while candidate in taken:
+                n += 1
+                candidate = f"{name}#{n}"
+            taken.add(candidate)
+            final[key] = candidate
+        out.xref_set_key(xref, "T", fitz.get_pdf_str(final[key]))
+
+
+def _media_frame(page):
+    """The MediaBox in the frame set_cropbox uses: x as in PDF user space, y
+    measured down from the MediaBox top, so y always starts at 0."""
+    fitz = load_fitz()
+    mb = page.mediabox
+    return fitz.Rect(mb.x0, 0, mb.x1, mb.height)
+
+
+def apply_crop_box(page, crop):
+    """Set the CropBox from a rect in U-space (the page at rotation 0, origin
+    at the current CropBox's top-left, y down).
+
+    U-space and the set_cropbox frame differ only by the current CropBox's
+    top-left (page.cropbox is reported in that frame), so the conversion is a
+    translation. Doing it at rotation 0 keeps it independent of /Rotate. The
+    result is clamped to the MediaBox, which set_cropbox requires.
+    """
+    fitz = load_fitz()
+    rotation = page.rotation
+    page.set_rotation(0)
+    try:
+        origin = page.cropbox.tl
+        wanted = fitz.Rect(crop["x0"], crop["y0"], crop["x1"], crop["y1"]) + (
+            origin.x,
+            origin.y,
+            origin.x,
+            origin.y,
+        )
+        clamped = wanted & _media_frame(page)
+        if clamped.is_empty:
+            raise InputError("crop box is outside the page", "INVALID_SETTINGS")
+        page.set_cropbox(clamped)
+    finally:
+        page.set_rotation(rotation)
+
+
+def _runs(page_refs):
+    """Group consecutive source refs that copy consecutive pages of one source,
+    with each page used for the same time (n-th use), into one insert_pdf call."""
+    uses = {}
+    runs = []
+    for ref in page_refs:
+        if ref["kind"] != "source":
+            runs.append({"kind": ref["kind"], "refs": [ref]})
+            continue
+        key = (ref["source"], ref["index"])
+        uses[key] = uses.get(key, 0) + 1
+        use = uses[key]
+        last = runs[-1] if runs else None
+        if (
+            last is not None
+            and last["kind"] == "source"
+            and last["source"] == ref["source"]
+            and last["use"] == use
+            and last["refs"][-1]["index"] + 1 == ref["index"]
+        ):
+            last["refs"].append(ref)
+        else:
+            runs.append(
+                {"kind": "source", "source": ref["source"], "use": use, "refs": [ref]}
+            )
+    return runs
+
+
+def build_document(base_doc, sources, image_assets, page_refs):
+    """Assemble the output PDF.
+
+    base_doc: the session PDF; sources: assetId -> opened fitz.Document of an
+    inserted PDF; image_assets: assetId -> image file path; page_refs: the
+    EditDocument's pages, in output order.
+
+    Returns (out_doc, page_map, origin): page_map is pageId -> output index;
+    origin is pageId -> (source key, source index) for copied pages,
+    ("blank", None) for blank pages and ("image", assetId) for image pages.
+
+    Source documents are modified while the build runs (field names, and
+    insert_pdf drops the widgets' /P) and should not be saved afterwards.
+    """
+    fitz = load_fitz()
+    out = fitz.open()
+    page_map = {}
+    origin = {}
+    placeholders = {}
+
+    for run_ in _runs(page_refs):
+        if run_["kind"] == "source":
+            src = _source_doc(base_doc, sources, run_["source"])
+            indices = [r["index"] for r in run_["refs"]]
+            if indices[-1] >= src.page_count:
+                raise InputError(
+                    f"page {indices[-1]} does not exist in {run_['source']}", "INVALID_SETTINGS"
+                )
+            group = (run_["source"], run_["use"])
+            _insert_run(out, src, indices[0], indices[-1], group, placeholders)
+            for r in run_["refs"]:
+                origin[r["id"]] = (run_["source"], r["index"])
+        else:
+            r = run_["refs"][0]
+            page = out.new_page(width=float(r["width"]), height=float(r["height"]))
+            if r["kind"] == "image":
+                path = image_assets.get(r["assetId"])
+                if path is None:
+                    raise InputError(f"image {r['assetId']} is missing", "ASSET_MISSING")
+                page.insert_image(page.rect, filename=path)
+                origin[r["id"]] = ("image", r["assetId"])
+            else:
+                origin[r["id"]] = ("blank", None)
+
+    _finalize_field_names(out, placeholders)
+
+    for index, r in enumerate(page_refs):
+        page_map[r["id"]] = index
+        page = out[index]
+        if r.get("cropBox"):
+            apply_crop_box(page, r["cropBox"])
+        page.set_rotation(int(r.get("rotate", 0)))
+    return out, page_map, origin
