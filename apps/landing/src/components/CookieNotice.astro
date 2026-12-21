@@ -3,7 +3,7 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: Astro template consumes frontmatter values.
 // A plain-words notice about the one analytics cookie this site sets. It informs; it
 // does not gate analytics, which the privacy page already discloses (#793). Dismissal
-// is remembered per browser.
+// is remembered per browser. It slides in once the visitor has scrolled a little.
 import { t } from "@/i18n";
 import { localizeHref } from "@/lib/i18n-page";
 
@@ -47,17 +47,17 @@ const { locale = "en" } = Astro.props;
 <style>
   @media (prefers-reduced-motion: no-preference) {
     .cookie-notice:not([hidden]) {
-      animation: cookie-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: cookie-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
   }
   @keyframes cookie-in {
     from {
       opacity: 0;
-      transform: translateY(16px);
+      transform: translateY(24px) scale(0.96);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
   }
 </style>
@@ -73,10 +73,16 @@ const { locale = "en" } = Astro.props;
         return;
       }
     } catch (e) {}
-    // A beat after load, so it never competes with the first paint.
-    setTimeout(function () {
+    // It waits until the visitor has scrolled a little, so the hero gets the first
+    // look and the notice arrives once they are reading.
+    var SHOW_AFTER = 320;
+    function onScroll() {
+      if (window.scrollY < SHOW_AFTER) return;
+      window.removeEventListener("scroll", onScroll);
       notice.hidden = false;
-    }, 1500);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     var close = notice.querySelector("[data-cookie-dismiss]");
     if (close) {
       close.addEventListener("click", function () {
