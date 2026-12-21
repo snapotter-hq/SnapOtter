@@ -865,6 +865,9 @@ const AnnotatePdfSettings = lazy(() =>
     default: m.AnnotatePdfSettings,
   })),
 );
+const EditPdfSettings = lazy(() =>
+  import("@/components/tools/edit-pdf-settings").then((m) => ({ default: m.EditPdfSettings })),
+);
 const SignPdfSettings = lazy(() =>
   import("@/components/tools/sign-pdf-settings").then((m) => ({ default: m.SignPdfSettings })),
 );
@@ -1361,6 +1364,7 @@ const ENTRY_CONFIG: ReadonlyArray<[string, RegistryEntryConfig]> = [
   ["fill-pdf-form", { accept: ".pdf", Settings: FillPdfFormSettings }],
   ["redact-pdf", { accept: ".pdf", Settings: RedactPdfSettings }],
   ["annotate-pdf", { accept: ".pdf", Settings: AnnotatePdfSettings }],
+  ["edit-pdf", { accept: ".pdf", Settings: EditPdfSettings }],
   ["sign-pdf", { accept: ".pdf", Settings: SignPdfSettings }],
   ["pdf-to-excel", { accept: ".pdf", Settings: PdfToExcelSettings }],
   ["pdf-to-text", { accept: ".pdf", Settings: PdfToTextSettings }],

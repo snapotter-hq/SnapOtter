@@ -1380,6 +1380,10 @@ export const hi: TranslationKeys = {
       name: "GIF बैकग्राउंड हटाएं",
       description: "एनिमेटेड GIF, WebP और APNG के लिए AI बैकग्राउंड रिमूवल",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF हस्ताक्षर",
       description: "हस्ताक्षर बनाएँ, टाइप करें या अपलोड करें और उसे PDF पर कहीं भी रखें",
@@ -4580,6 +4584,10 @@ export const hi: TranslationKeys = {
       flattenHint: "समतल किए गए मान बाद में संपादित नहीं किए जा सकते।",
       submit: "PDF भरें",
       progressLabel: "फ़ॉर्म भरा जा रहा है",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "सहेजा गया हस्ताक्षर",

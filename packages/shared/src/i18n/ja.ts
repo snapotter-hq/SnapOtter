@@ -1576,6 +1576,10 @@ export const ja: TranslationKeys = {
       name: "GIF 背景除去",
       description: "アニメーション GIF、WebP、APNG の AI 背景除去",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF 署名",
       description: "署名を手書き・入力・アップロードして、PDF の任意の場所に配置",
@@ -4802,6 +4806,10 @@ export const ja: TranslationKeys = {
       flattenHint: "結合した値は後から編集できません。",
       submit: "PDFに入力",
       progressLabel: "フォームに入力中",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "保存済みの署名",

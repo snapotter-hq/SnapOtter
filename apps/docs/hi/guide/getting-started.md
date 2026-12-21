@@ -152,7 +152,7 @@ pnpm dev
 | **Image** | 123 | फ़ोटो निकालें, Resize, Crop, Compress, Convert, Remove Background, Upscale, OCR, Watermark, Collage, Colorize, GIF Tools, format presets, एनोटेट करें |
 | **Video** | 65 | Trim, Crop, Compress, Convert, Merge, Extract Audio, Auto Subtitles, Video to GIF, Resize, Stabilize, format presets |
 | **Audio** | 59 | Trim, Merge, Convert, Normalize, Noise Reduction, Transcribe, Pitch Shift, Fade, Ringtone Maker, format presets |
-| **PDF और दस्तावेज़** | 41 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
+| **PDF और दस्तावेज़** | 42 | Merge, Split, Compress, OCR, Watermark, Redact, Rotate, Protect, Repair |
 | **अन्य फ़ाइलें** | 35 | CSV to JSON, JSON to XML, Merge CSVs, Split CSV, Create ZIP, Extract ZIP, Chart Maker, YAML/JSON, Convert Font, Proportion Calculator, Base64, CSV / Excel से SQL, Word to PDF, Excel to PDF, format presets |
 
 ### Pipelines {#pipelines}

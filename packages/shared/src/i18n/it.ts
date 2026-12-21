@@ -1624,6 +1624,10 @@ export const it: TranslationKeys = {
       name: "Rimuovi sfondo GIF",
       description: "Rimozione dello sfondo con IA per GIF animati, WebP e APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Firma PDF",
       description: "Disegna, digita o carica una firma e posizionala ovunque in un PDF",
@@ -4872,6 +4876,10 @@ export const it: TranslationKeys = {
       flattenHint: "I valori appiattiti non potranno più essere modificati.",
       submit: "Compila PDF",
       progressLabel: "Compilazione del modulo",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "firma salvata",

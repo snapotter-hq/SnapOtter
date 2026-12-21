@@ -1626,6 +1626,10 @@ export const tr: TranslationKeys = {
       name: "GIF Arka Plan Kaldır",
       description: "Animasyonlu GIF, WebP ve APNG için AI destekli arka plan kaldırma",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF İmzala",
       description:
@@ -4867,6 +4871,10 @@ export const tr: TranslationKeys = {
       flattenHint: "Düzleştirilen değerler sonradan düzenlenemez.",
       submit: "PDF Doldur",
       progressLabel: "Form dolduruluyor",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "kayıtlı imza",

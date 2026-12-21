@@ -1557,6 +1557,10 @@ export const ko: TranslationKeys = {
       name: "GIF 배경 제거",
       description: "애니메이션 GIF, WebP, APNG의 AI 배경 제거",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF 서명",
       description: "서명을 그리거나 입력하거나 업로드해 PDF 어디에든 배치",
@@ -4773,6 +4777,10 @@ export const ko: TranslationKeys = {
       flattenHint: "평탄화된 값은 나중에 편집할 수 없습니다.",
       submit: "PDF 작성",
       progressLabel: "양식 작성 중",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "저장된 서명",

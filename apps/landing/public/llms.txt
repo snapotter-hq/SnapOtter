@@ -295,6 +295,7 @@ Files are processed on your own server with no data sent to external APIs. Deplo
 - [PDF Page Numbers](https://snapotter.com/tools/pdf/pdf-page-numbers/): Add page numbers to every page
 - [Flatten PDF](https://snapotter.com/tools/pdf/flatten-pdf/): Bake forms and annotations into page content
 - [Redact PDF](https://snapotter.com/tools/pdf/redact-pdf/): Permanently remove text, or any area you draw, from a PDF (verified true redaction)
+- [PDF Editor](https://snapotter.com/tools/pdf/edit-pdf/): Edit PDF text, annotate, fill forms, sign, redact and reorder pages
 - [Sign PDF](https://snapotter.com/tools/pdf/sign-pdf/): Draw, type, or upload a signature and place it anywhere on a PDF
 - [Annotate PDF](https://snapotter.com/tools/pdf/annotate-pdf/): Add text boxes, rectangles and lines anywhere on a PDF
 - [Fill PDF Form](https://snapotter.com/tools/pdf/fill-pdf-form/): Type into a PDF's form fields and flatten the result

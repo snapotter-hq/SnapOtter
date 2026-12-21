@@ -1630,6 +1630,10 @@ export const de: TranslationKeys = {
       name: "GIF-Hintergrund entfernen",
       description: "AI-gestützte Hintergrundentfernung für animierte GIFs, WebP und APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF signieren",
       description:
@@ -4892,6 +4896,10 @@ export const de: TranslationKeys = {
       flattenHint: "Eingebrannte Werte lassen sich danach nicht mehr bearbeiten.",
       submit: "PDF ausfüllen",
       progressLabel: "Formular wird ausgefüllt",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "gespeicherte Unterschrift",

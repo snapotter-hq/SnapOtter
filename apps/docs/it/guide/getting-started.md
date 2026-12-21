@@ -152,7 +152,7 @@ pnpm dev
 | **Immagine** | 123 | Estrai foto, Ridimensiona, Ritaglia, Comprimi, Converti, Rimuovi sfondo, Upscale, OCR, Filigrana, Collage, Colorizza, Strumenti GIF, preset di formato, Annota immagine |
 | **Video** | 65 | Taglia, Ritaglia, Comprimi, Converti, Unisci, Estrai audio, Sottotitoli automatici, Video in GIF, Ridimensiona, Stabilizza, preset di formato |
 | **Audio** | 59 | Taglia, Unisci, Converti, Normalizza, Riduzione del rumore, Trascrivi, Cambio di tonalità, Dissolvenza, Creatore di suonerie, preset di formato |
-| **PDF e documenti** | 41 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Ruota, Proteggi, Ripara |
+| **PDF e documenti** | 42 | Unisci, Dividi, Comprimi, OCR, Filigrana, Oscura, Ruota, Proteggi, Ripara |
 | **Altri file** | 35 | CSV in JSON, JSON in XML, Unisci CSV, Dividi CSV, Crea ZIP, Estrai ZIP, Creatore di grafici, YAML/JSON, Converti font, Calcolatore di proporzioni, Base64, CSV / Excel in SQL, Word in PDF, Excel in PDF, preset di formato |
 
 ### Pipeline {#pipelines}

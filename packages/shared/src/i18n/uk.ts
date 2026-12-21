@@ -1624,6 +1624,10 @@ export const uk: TranslationKeys = {
       name: "Видалення фону GIF",
       description: "Видалення фону за допомогою AI для анімованих GIF, WebP і APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Підписання PDF",
       description: "Намалюйте, введіть або завантажте підпис і розмістіть його будь-де на PDF",
@@ -4897,6 +4901,10 @@ export const uk: TranslationKeys = {
       flattenHint: "Сплющені значення більше не можна буде редагувати.",
       submit: "Заповнити PDF",
       progressLabel: "Заповнення форми",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "збережений підпис",

@@ -1618,6 +1618,10 @@ export const sv: TranslationKeys = {
       name: "Ta bort GIF-bakgrund",
       description: "AI-driven bakgrundsborttagning för animerade GIF:ar, WebP och APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Signera PDF",
       description:
@@ -4851,6 +4855,10 @@ export const sv: TranslationKeys = {
       flattenHint: "Tillplattade värden kan inte redigeras efteråt.",
       submit: "Fyll i PDF",
       progressLabel: "Fyller i formulär",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "sparad signatur",

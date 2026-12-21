@@ -152,7 +152,7 @@ pnpm dev
 | **Bild** | 123 | Fotos extrahieren, Größe ändern, Zuschneiden, Komprimieren, Konvertieren, Hintergrund entfernen, Hochskalieren, OCR, Wasserzeichen, Collage, Kolorieren, GIF-Werkzeuge, Formatvorgaben, Bild kommentieren |
 | **Video** | 65 | Kürzen, Zuschneiden, Komprimieren, Konvertieren, Zusammenführen, Audio extrahieren, Automatische Untertitel, Video zu GIF, Größe ändern, Stabilisieren, Formatvorgaben |
 | **Audio** | 59 | Kürzen, Zusammenführen, Konvertieren, Normalisieren, Rauschreduzierung, Transkribieren, Tonhöhe ändern, Überblenden, Klingelton-Ersteller, Formatvorgaben |
-| **PDF & Dokumente** | 41 | Zusammenführen, Teilen, Komprimieren, OCR, Wasserzeichen, Schwärzen, Drehen, Schützen, Reparieren |
+| **PDF & Dokumente** | 42 | Zusammenführen, Teilen, Komprimieren, OCR, Wasserzeichen, Schwärzen, Drehen, Schützen, Reparieren |
 | **Andere Dateien** | 35 | CSV zu JSON, JSON zu XML, CSVs zusammenführen, CSV teilen, ZIP erstellen, ZIP extrahieren, Diagramm-Ersteller, YAML/JSON, Schriftart konvertieren, Proportionsrechner, Base64, CSV / Excel zu SQL, Word zu PDF, Excel zu PDF, Formatvorgaben |
 
 ### Pipelines {#pipelines}

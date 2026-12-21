@@ -249,6 +249,7 @@ export const TOOL_INTENT_MAP: Readonly<Record<string, HomeSuggestionIntent>> = {
   "rotate-pdf": "edit",
   "crop-pdf": "edit",
   "remove-pages": "edit",
+  "edit-pdf": "edit",
   "sign-pdf": "edit",
   "fill-pdf-form": "edit",
   "watermark-pdf": "edit",

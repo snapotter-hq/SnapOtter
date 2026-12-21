@@ -1621,6 +1621,10 @@ export const ptBR: TranslationKeys = {
       name: "Remover fundo de GIF",
       description: "Remoção de fundo com IA para GIFs animados, WebP e APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Assinar PDF",
       description:
@@ -4868,6 +4872,10 @@ export const ptBR: TranslationKeys = {
       flattenHint: "Os valores achatados não podem mais ser editados.",
       submit: "Preencher PDF",
       progressLabel: "Preenchendo formulário",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "assinatura salva",

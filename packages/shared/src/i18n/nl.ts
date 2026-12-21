@@ -1625,6 +1625,10 @@ export const nl: TranslationKeys = {
       name: "GIF-achtergrond verwijderen",
       description: "AI-achtergrondverwijdering voor geanimeerde GIF's, WebP en APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "PDF ondertekenen",
       description: "Teken, typ of upload een handtekening en plaats die waar je wilt op een PDF",
@@ -4878,6 +4882,10 @@ export const nl: TranslationKeys = {
       flattenHint: "Geflatten waarden kunnen daarna niet meer worden bewerkt.",
       submit: "PDF invullen",
       progressLabel: "Formulier invullen",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "opgeslagen handtekening",

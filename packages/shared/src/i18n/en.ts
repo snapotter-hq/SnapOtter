@@ -1569,6 +1569,10 @@ export const en = {
       name: "Remove GIF Background",
       description: "AI background removal for animated GIFs, WebP, and APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Sign PDF",
       description: "Draw, type, or upload a signature and place it anywhere on a PDF",
@@ -4781,6 +4785,10 @@ export const en = {
       flattenHint: "Baked values cannot be edited afterwards.",
       submit: "Fill PDF",
       progressLabel: "Filling form",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       deleteSignature: "delete signature",

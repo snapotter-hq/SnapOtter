@@ -1632,6 +1632,10 @@ export const fr: TranslationKeys = {
       name: "Supprimer l'arrière-plan d'un GIF",
       description: "Suppression d'arrière-plan par IA pour les GIF animés, WebP et APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Signer un PDF",
       description:
@@ -4890,6 +4894,10 @@ export const fr: TranslationKeys = {
       flattenHint: "Les valeurs aplaties ne pourront plus être modifiées.",
       submit: "Remplir le PDF",
       progressLabel: "Remplissage du formulaire",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "signature enregistrée",

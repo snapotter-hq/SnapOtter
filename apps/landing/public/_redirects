@@ -317,6 +317,8 @@
 /tools/flatten-pdf /tools/pdf/flatten-pdf/ 301
 /tools/redact-pdf/ /tools/pdf/redact-pdf/ 301
 /tools/redact-pdf /tools/pdf/redact-pdf/ 301
+/tools/edit-pdf/ /tools/pdf/edit-pdf/ 301
+/tools/edit-pdf /tools/pdf/edit-pdf/ 301
 /tools/sign-pdf/ /tools/pdf/sign-pdf/ 301
 /tools/sign-pdf /tools/pdf/sign-pdf/ 301
 /tools/annotate-pdf/ /tools/pdf/annotate-pdf/ 301

@@ -1619,6 +1619,10 @@ export const id: TranslationKeys = {
       name: "Hapus Latar Belakang GIF",
       description: "Penghapusan latar belakang dengan AI untuk GIF animasi, WebP, dan APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Tanda Tangani PDF",
       description: "Gambar, ketik, atau unggah tanda tangan lalu tempatkan di mana saja pada PDF",
@@ -4857,6 +4861,10 @@ export const id: TranslationKeys = {
       flattenHint: "Nilai yang sudah diratakan tidak dapat diedit lagi.",
       submit: "Isi PDF",
       progressLabel: "Mengisi formulir",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "tanda tangan tersimpan",

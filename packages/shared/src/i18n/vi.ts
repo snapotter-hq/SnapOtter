@@ -1616,6 +1616,10 @@ export const vi: TranslationKeys = {
       name: "Xóa nền GIF",
       description: "Xóa nền bằng AI cho GIF động, WebP và APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "Ký PDF",
       description: "Vẽ, nhập hoặc tải lên chữ ký rồi đặt nó ở bất kỳ đâu trên PDF",
@@ -4838,6 +4842,10 @@ export const vi: TranslationKeys = {
       flattenHint: "Giá trị đã làm phẳng không thể chỉnh sửa sau đó.",
       submit: "Điền PDF",
       progressLabel: "Đang điền biểu mẫu",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "chữ ký đã lưu",

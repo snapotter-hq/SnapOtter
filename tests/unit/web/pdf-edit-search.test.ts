@@ -22,12 +22,12 @@ describe("PDF editing discoverability (#733)", () => {
     for (const id of results.slice(0, 3)) {
       expect(PDF_EDIT_TOOLS.has(id)).toBe(true);
     }
-    expect(results).toContain("sign-pdf");
+    expect(results[0]).toBe("edit-pdf");
   });
 
-  it("'modify pdf' surfaces the PDF editing suite", () => {
+  it("'modify pdf' surfaces the PDF editor", () => {
     const results = search("modify pdf");
-    expect(results.slice(0, 3).some((id) => PDF_EDIT_TOOLS.has(id))).toBe(true);
+    expect(results.slice(0, 3)).toContain("edit-pdf");
   });
 
   it("'annotate pdf' leads to the annotate/sign tool", () => {
@@ -38,8 +38,8 @@ describe("PDF editing discoverability (#733)", () => {
     expect(search("annotate").slice(0, 5)).toContain("sign-pdf");
   });
 
-  it("'pdf editor' leads to the annotate/sign tool", () => {
-    expect(search("pdf editor").slice(0, 5)).toContain("sign-pdf");
+  it("'pdf editor' leads to the PDF editor", () => {
+    expect(search("pdf editor")[0]).toBe("edit-pdf");
   });
 
   // Regression guards: the generic edit keywords must not steal more specific

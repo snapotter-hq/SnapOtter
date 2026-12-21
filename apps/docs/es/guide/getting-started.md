@@ -152,7 +152,7 @@ pnpm dev
 | **Imagen** | 123 | Extraer fotos, Redimensionar, Recortar, Comprimir, Convertir, Eliminar fondo, Ampliar, OCR, Marca de agua, Collage, Colorear, Herramientas de GIF, preajustes de formato, Anotar imagen |
 | **Vídeo** | 65 | Cortar, Recortar encuadre, Comprimir, Convertir, Unir, Extraer audio, Subtítulos automáticos, Vídeo a GIF, Redimensionar, Estabilizar, preajustes de formato |
 | **Audio** | 59 | Cortar, Unir, Convertir, Normalizar, Reducción de ruido, Transcribir, Cambio de tono, Fundido, Creador de tonos de llamada, preajustes de formato |
-| **PDF y documentos** | 41 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |
+| **PDF y documentos** | 42 | Unir, Dividir, Comprimir, OCR, Marca de agua, Censurar, Rotar, Proteger, Reparar |
 | **Otros archivos** | 35 | CSV a JSON, JSON a XML, Unir CSV, Dividir CSV, Crear ZIP, Extraer ZIP, Creador de gráficos, YAML/JSON, Convertir fuente, Calculadora de proporciones, Base64, CSV / Excel a SQL, Word a PDF, Excel a PDF, preajustes de formato |
 
 ### Pipelines {#pipelines}

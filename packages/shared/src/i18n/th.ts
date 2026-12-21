@@ -1589,6 +1589,10 @@ export const th: TranslationKeys = {
       name: "ลบพื้นหลัง GIF",
       description: "ลบพื้นหลังด้วย AI สำหรับ GIF แบบเคลื่อนไหว WebP และ APNG",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "ลงนาม PDF",
       description: "วาด พิมพ์ หรืออัปโหลดลายเซ็น แล้ววางที่ตำแหน่งใดก็ได้บน PDF",
@@ -4761,6 +4765,10 @@ export const th: TranslationKeys = {
       flattenHint: "ค่าที่แบนราบแล้วจะแก้ไขไม่ได้อีก",
       submit: "กรอก PDF",
       progressLabel: "กำลังกรอกแบบฟอร์ม",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "ลายเซ็นที่บันทึกไว้",

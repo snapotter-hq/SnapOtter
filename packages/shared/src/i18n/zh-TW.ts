@@ -1326,6 +1326,10 @@ export const zhTW: TranslationKeys = {
       name: "移除 GIF 背景",
       description: "動態 GIF、WebP 和 APNG 的 AI 去背",
     },
+    "edit-pdf": {
+      name: "PDF Editor",
+      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+    },
     "sign-pdf": {
       name: "簽署 PDF",
       description: "繪製、輸入或上傳簽名，並將其放置在 PDF 的任何位置",
@@ -4490,6 +4494,10 @@ export const zhTW: TranslationKeys = {
       flattenHint: "壓平後的值將無法再編輯。",
       submit: "填寫 PDF",
       progressLabel: "正在填寫表單",
+    },
+    "edit-pdf": {
+      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
+      open: "Open PDF editor",
     },
     "sign-pdf": {
       savedSignature: "已儲存的簽名",
