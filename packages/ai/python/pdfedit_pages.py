@@ -118,6 +118,46 @@ def _finalize_field_names(out, placeholders):
         out.xref_set_key(xref, "T", fitz.get_pdf_str(final[key]))
 
 
+def _annot_entries(doc, page_index):
+    """(xref, subtype, raw /Rect) for each entry of a page's /Annots, in order."""
+    entries = []
+    for xref, annot_type, _ in doc[page_index].annot_xrefs():
+        kind, value = doc.xref_get_key(xref, "Rect")
+        if kind != "array":
+            continue
+        try:
+            box = tuple(float(v) for v in value.strip("[]").split())
+        except ValueError:
+            continue
+        if len(box) == 4:
+            entries.append((xref, annot_type, box))
+    return entries
+
+
+def _same_rect(a, b, tolerance=0.05):
+    return all(abs(x - y) <= tolerance for x, y in zip(a, b))
+
+
+def map_annot_xrefs(src, src_index, out, out_index):
+    """Source annotation/link/widget xref -> xref of its copy on the output page.
+
+    insert_pdf renumbers objects and does not keep /Annots order (widgets and
+    links are appended after the other annotations), so entries are paired in
+    order within each subtype and only when the raw /Rect agrees, which holds
+    because the copy is verbatim. Entries without a confident partner (a link
+    dropped because its target page is not in the output, say) are left out.
+    """
+    pending = _annot_entries(out, out_index)
+    mapping = {}
+    for xref, annot_type, box in _annot_entries(src, src_index):
+        for i, (out_xref, out_type, out_box) in enumerate(pending):
+            if out_type == annot_type and _same_rect(box, out_box):
+                mapping[xref] = out_xref
+                del pending[i]
+                break
+    return mapping
+
+
 def _media_frame(page):
     """The MediaBox in the frame set_cropbox uses: x as in PDF user space, y
     measured down from the MediaBox top, so y always starts at 0."""
@@ -208,9 +248,12 @@ def build_document(base_doc, sources, image_assets, page_refs):
     inserted PDF; image_assets: assetId -> image file path; page_refs: the
     EditDocument's pages, in output order.
 
-    Returns (out_doc, page_map, origin): page_map is pageId -> output index;
-    origin is pageId -> (source key, source index) for copied pages,
-    ("blank", None) for blank pages and ("image", assetId) for image pages.
+    Returns (out_doc, page_map, origin, xref_map): page_map is pageId ->
+    output index; origin is pageId -> (source key, source index) for copied
+    pages, ("blank", None) for blank pages and ("image", assetId) for image
+    pages; xref_map is pageId -> {source annotation, link or widget xref ->
+    its xref on that output page} (see map_annot_xrefs), empty for blank and
+    image pages. A duplicated page has its own map.
 
     Source documents are modified while the build runs (field names, and
     insert_pdf drops the widgets' /P) and should not be saved afterwards.
@@ -221,6 +264,7 @@ def build_document(base_doc, sources, image_assets, page_refs):
     origin = {}
     placeholders = {}
     copies = {}
+    xref_map = {}
 
     for run_ in _runs(page_refs):
         if run_["kind"] == "source":
@@ -232,9 +276,13 @@ def build_document(base_doc, sources, image_assets, page_refs):
                 )
             group = (run_["source"], run_["use"])
             copy = _copy_for_use(src, run_["use"], copies)
+            start = out.page_count
             _insert_run(out, copy, indices[0], indices[-1], group, placeholders)
-            for r in run_["refs"]:
+            for offset, r in enumerate(run_["refs"]):
                 origin[r["id"]] = (run_["source"], r["index"])
+                # The original source, not the per-use copy: ops carry the
+                # xrefs inspect read from the original.
+                xref_map[r["id"]] = map_annot_xrefs(src, r["index"], out, start + offset)
         else:
             r = run_["refs"][0]
             page = out.new_page(width=float(r["width"]), height=float(r["height"]))
@@ -246,6 +294,7 @@ def build_document(base_doc, sources, image_assets, page_refs):
                 origin[r["id"]] = ("image", r["assetId"])
             else:
                 origin[r["id"]] = ("blank", None)
+            xref_map[r["id"]] = {}
 
     _finalize_field_names(out, placeholders)
 
@@ -255,4 +304,4 @@ def build_document(base_doc, sources, image_assets, page_refs):
         if r.get("cropBox"):
             apply_crop_box(page, r["cropBox"])
         page.set_rotation(int(r.get("rotate", 0)))
-    return out, page_map, origin
+    return out, page_map, origin, xref_map

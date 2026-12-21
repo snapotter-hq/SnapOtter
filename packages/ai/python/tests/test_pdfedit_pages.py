@@ -47,7 +47,7 @@ def field_names(page):
 
 def test_reorder_changes_page_order(tmp_path):
     base = fitz.open(three_page_pdf(tmp_path))
-    out, page_map, origin = build_document(
+    out, page_map, origin, _ = build_document(
         base, {}, {}, [ref("c", 2), ref("a", 0), ref("b", 1)]
     )
     assert texts(out) == ["Page 2", "Page 0", "Page 1"]
@@ -57,7 +57,7 @@ def test_reorder_changes_page_order(tmp_path):
 
 def test_duplicate_keeps_both(tmp_path):
     base = fitz.open(three_page_pdf(tmp_path))
-    out, page_map, _ = build_document(base, {}, {}, [ref("a", 1), ref("b", 1)])
+    out, page_map, _, _ = build_document(base, {}, {}, [ref("a", 1), ref("b", 1)])
     assert texts(out) == ["Page 1", "Page 1"]
     assert page_map == {"a": 0, "b": 1}
 
@@ -65,7 +65,7 @@ def test_duplicate_keeps_both(tmp_path):
 def test_blank_page_size(tmp_path):
     base = fitz.open(three_page_pdf(tmp_path))
     blank = {"id": "n", "kind": "blank", "width": 300, "height": 200, "rotate": 0, "cropBox": None}
-    out, page_map, origin = build_document(base, {}, {}, [ref("a", 0), blank])
+    out, page_map, origin, _ = build_document(base, {}, {}, [ref("a", 0), blank])
     assert out[1].rect == fitz.Rect(0, 0, 300, 200)
     assert out[1].get_text() == ""
     assert origin["n"] == ("blank", None)
@@ -77,7 +77,7 @@ def test_rotation_is_absolute(tmp_path):
         [{"rotate": 90, "text": [(72, 100, "Turned", 12, "helv")]}, {}],
     )
     base = fitz.open(path)
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=0), ref("b", 1, rotate=90)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=0), ref("b", 1, rotate=90)])
     assert out[0].rotation == 0
     assert out[1].rotation == 90
 
@@ -87,7 +87,7 @@ def test_insert_pages_from_second_pdf(tmp_path):
     other = fitz.open(
         make_pdf(tmp_path, [{"text": [(72, 100, "Other", 12, "helv")]}], name="other.pdf")
     )
-    out, _, origin = build_document(
+    out, _, origin, _ = build_document(
         base, {"asset1": other}, {}, [ref("a", 0), ref("x", 0, source="asset1"), ref("b", 2)]
     )
     assert texts(out) == ["Page 0", "Other", "Page 2"]
@@ -109,7 +109,7 @@ def test_image_page_from_png(tmp_path):
         "rotate": 0,
         "cropBox": None,
     }
-    out, _, origin = build_document(base, {}, {"pic": png}, [img_ref])
+    out, _, origin, _ = build_document(base, {}, {"pic": png}, [img_ref])
     page = out[0]
     assert page.rect == fitz.Rect(0, 0, 400, 200)
     assert len(page.get_images()) == 1
@@ -171,7 +171,7 @@ def inspect_page(path):
 def test_crop_box_in_u_space(tmp_path, rotate):
     base = fitz.open(crop_fixture(tmp_path))
     crop = {"x0": 80, "y0": 70, "x1": 300, "y1": 250}
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=rotate, crop=crop)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0, rotate=rotate, crop=crop)])
     page = out[0]
     assert page.rotation == rotate
     # The new crop is the old crop's top-left plus the U offset, in the mediabox frame.
@@ -202,7 +202,7 @@ def test_crop_box_in_u_space(tmp_path, rotate):
 def test_crop_box_is_clamped_to_the_media_box(tmp_path):
     base = fitz.open(crop_fixture(tmp_path))
     crop = {"x0": -100, "y0": -100, "x1": 5000, "y1": 5000}
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0, crop=crop)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0, crop=crop)])
     assert out[0].cropbox == fitz.Rect(10, 0, 610, 800)
 
 
@@ -220,7 +220,7 @@ def test_form_widgets_survive_reorder_and_duplicates_are_renamed(tmp_path):
     original = ["name", "agree", "choice", "choice", "country", "tags"]
     assert field_names(base[2]) == original
 
-    out, _, _ = build_document(base, {}, {}, [ref("f", 2), ref("a", 0), ref("f2", 2)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("f", 2), ref("a", 0), ref("f2", 2)])
     assert field_names(out[0]) == original
     assert field_names(out[2]) == [
         "name#2",
@@ -238,14 +238,14 @@ def test_form_widgets_survive_reorder_and_duplicates_are_renamed(tmp_path):
 def test_same_field_name_from_two_sources_is_renamed(tmp_path):
     base = fitz.open(make_form_pdf(tmp_path, name="a.pdf"))
     other = fitz.open(make_form_pdf(tmp_path, name="b.pdf"))
-    out, _, _ = build_document(base, {"o": other}, {}, [ref("a", 0), ref("b", 0, source="o")])
+    out, _, _, _ = build_document(base, {"o": other}, {}, [ref("a", 0), ref("b", 0, source="o")])
     assert field_names(out[0])[0] == "name"
     assert field_names(out[1])[0] == "name#2"
 
 
 def test_output_saves_and_reopens_with_fields(tmp_path):
     base = fitz.open(make_form_pdf(tmp_path))
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
     path = os.path.join(str(tmp_path), "out.pdf")
     out.save(path, garbage=3, deflate=True)
     reopened = fitz.open(path)
@@ -291,7 +291,7 @@ def test_reordered_pages_keep_sharing_resources(tmp_path):
     shuffled = [ref(f"p{i}", i) for i in [*range(0, 60, 2), *range(1, 60, 2)]]
     sizes = []
     for refs in (in_order, reversed_, shuffled):
-        out, _, _ = build_document(fitz.open(path), {}, {}, refs)
+        out, _, _, _ = build_document(fitz.open(path), {}, {}, refs)
         sizes.append(saved_size(out))
         assert len({img[0] for page in out for img in page.get_images()}) == 1
     assert sizes[1] <= 2 * sizes[0]
@@ -301,7 +301,7 @@ def test_reordered_pages_keep_sharing_resources(tmp_path):
 def test_duplicated_pages_do_not_share_annotations(tmp_path):
     base = fitz.open(make_form_pdf(tmp_path))
     base[0].add_rect_annot(fitz.Rect(300, 300, 350, 350))
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0), ref("c", 0)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0), ref("c", 0)])
     xrefs = [{x for x, _, _ in page.annot_xrefs()} for page in out]
     assert all(len(x) == 7 for x in xrefs)
     assert not (xrefs[0] & xrefs[1]) and not (xrefs[1] & xrefs[2]) and not (xrefs[0] & xrefs[2])
@@ -314,5 +314,81 @@ def test_duplicating_pages_of_an_encrypted_base(tmp_path):
     path = make_pdf(tmp_path, [{"text": [(72, 100, "Locked", 12, "helv")]}], password="pw")
     base = fitz.open(path)
     base.authenticate("pw")
-    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
+    out, _, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
     assert texts(out) == ["Locked", "Locked"]
+
+
+def annotated_source(tmp_path):
+    """Page 1 of a 2-page PDF carries a Square, a FreeText, a link and two
+    widgets; page 0 has a Circle so page 1's xrefs are not the first ones."""
+    doc = fitz.open()
+    doc.new_page().add_circle_annot(fitz.Rect(10, 10, 40, 40))
+    page = doc.new_page()
+    page.insert_text((72, 100), "Linked text", fontsize=12, fontname="helv")
+    page.add_rect_annot(fitz.Rect(300, 300, 350, 350))
+    page.add_freetext_annot(fitz.Rect(72, 400, 250, 440), "Note", fontsize=11)
+    page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(72, 88, 140, 104), "uri": "https://e.x"})
+    for name, box in (("first", (72, 500, 200, 520)), ("second", (72, 540, 200, 560))):
+        widget = fitz.Widget()
+        widget.field_type = fitz.PDF_WIDGET_TYPE_TEXT
+        widget.field_name = name
+        widget.rect = fitz.Rect(*box)
+        page.add_widget(widget)
+    path = os.path.join(str(tmp_path), "annotated.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def raw_rect(doc, xref):
+    return [round(float(v), 2) for v in doc.xref_get_key(xref, "Rect")[1].strip("[]").split()]
+
+
+def test_xref_map_follows_annotations_links_and_widgets(tmp_path):
+    path = annotated_source(tmp_path)
+    original = fitz.open(path)
+    source_xrefs = {x: t for x, t, _ in original[1].annot_xrefs()}
+    assert sorted(source_xrefs.values()) == sorted(
+        [fitz.PDF_ANNOT_SQUARE, fitz.PDF_ANNOT_FREE_TEXT, fitz.PDF_ANNOT_LINK]
+        + [fitz.PDF_ANNOT_WIDGET] * 2
+    )
+
+    base = fitz.open(path)
+    out, page_map, _, xref_map = build_document(
+        base, {}, {}, [ref("dup", 1), ref("zero", 0), ref("one", 1)]
+    )
+    assert set(xref_map) == {"dup", "zero", "one"}
+    assert set(xref_map["zero"]) == {x for x, _, _ in original[0].annot_xrefs()}
+    for pid in ("dup", "one"):
+        mapping = xref_map[pid]
+        assert set(mapping) == set(source_xrefs)
+        page = out[page_map[pid]]
+        on_page = {x: t for x, t, _ in page.annot_xrefs()}
+        for src_xref, out_xref in mapping.items():
+            assert on_page[out_xref] == source_xrefs[src_xref]
+            assert raw_rect(out, out_xref) == raw_rect(original, src_xref)
+    # Each duplicate has its own objects.
+    assert not set(xref_map["dup"].values()) & set(xref_map["one"].values())
+
+
+def test_xref_map_skips_entries_it_cannot_match(tmp_path):
+    edited = fitz.open(annotated_source(tmp_path))
+    page = edited[1]
+    page.delete_link(page.get_links()[0])
+    # A link to page 0, which is not in the output, so insert_pdf drops it.
+    page.insert_link({"kind": fitz.LINK_GOTO, "from": fitz.Rect(72, 88, 140, 104), "page": 0})
+    base = fitz.open("pdf", edited.tobytes())
+    by_type = {t: x for x, t, _ in base[1].annot_xrefs()}
+
+    out, _, _, xref_map = build_document(base, {}, {}, [ref("one", 1)])
+
+    assert fitz.PDF_ANNOT_LINK not in {t for _, t, _ in out[0].annot_xrefs()}
+    assert by_type[fitz.PDF_ANNOT_LINK] not in xref_map["one"]
+    assert len(xref_map["one"]) == 4
+
+
+def test_blank_and_image_pages_have_empty_xref_maps(tmp_path):
+    base = fitz.open(three_page_pdf(tmp_path))
+    blank = {"id": "n", "kind": "blank", "width": 300, "height": 200, "rotate": 0, "cropBox": None}
+    _, _, _, xref_map = build_document(base, {}, {}, [blank])
+    assert xref_map == {"n": {}}
