@@ -615,6 +615,8 @@ RUN --mount=type=cache,target=/root/.cache/pip \
         "huggingface-hub[hf_xet,hf_transfer]==0.36.2" \
         pikepdf==10.8.0 \
         PyMuPDF==1.27.2.3 \
+        pyHanko==0.38.2 \
+        pyhanko-certvalidator==0.33.1 \
         weasyprint==70.0 \
         pdf2docx==0.5.13 \
         markdown==3.10.2 \
