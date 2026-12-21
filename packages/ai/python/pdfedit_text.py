@@ -24,6 +24,7 @@ from pdfedit_common import (
     load_fitz,
     point,
     point_dict,
+    require_unrotated,
     rect,
     rect_dict,
     warning,
@@ -67,7 +68,7 @@ class Run(NamedTuple):
 
 
 def _assert_unrotated(page):
-    assert page.rotation == 0, "pdfedit_text needs the page at rotation 0"
+    require_unrotated(page, "pdfedit_text")
 
 
 def _fallback_family(flags):

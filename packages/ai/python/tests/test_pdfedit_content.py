@@ -232,7 +232,7 @@ def test_annotation_text_box_rotation(tmp_path):
     insert_text_box(page, text_box(mode="annotation", rotation=90), FontResolver({}), warnings)
     assert warnings == []
     insert_text_box(page, text_box(id="t2", mode="annotation", rotation=45), FontResolver({}), warnings)
-    assert [w["objectId"] for w in warnings] == ["t2"]
+    assert [(w["code"], w["objectId"]) for w in warnings] == [("ROTATION_SNAPPED", "t2")]
 
 
 def test_annotation_text_box_warns_on_unsupported_characters(tmp_path):
@@ -245,7 +245,7 @@ def test_annotation_text_box_warns_on_unsupported_characters(tmp_path):
 def test_requires_unrotated_page(tmp_path):
     doc, page = open_page(tmp_path)
     page.set_rotation(90)
-    with pytest.raises(AssertionError):
+    with pytest.raises(RuntimeError):
         draw_whiteout(page, {"rect": {"x0": 0, "y0": 0, "x1": 10, "y1": 10}})
 
 
@@ -457,3 +457,119 @@ def test_result_survives_save_and_reopen(tmp_path):
     reopened = fitz.open(str(out))
     assert "Hello" in reopened[0].get_text()
     io.BytesIO()
+
+
+def test_text_box_extracts_with_ordinary_spaces(tmp_path):
+    doc, page = open_page(tmp_path)
+    insert_text_box(page, text_box(text="Hello big world"), FontResolver({}), [])
+    assert page.get_text().strip() == "Hello big world"
+    assert page.search_for("big world")
+
+
+def test_text_box_keeps_leading_and_repeated_spaces(tmp_path):
+    doc, page = open_page(tmp_path)
+    insert_text_box(page, text_box(text="  a   b"), FontResolver({}), [])
+    word = page.get_text("words")[0]
+    # the two leading spaces push the first word right of the box edge
+    assert word[0] > 100 + 5
+
+
+def test_same_font_boxes_do_not_multiply_the_file(tmp_path):
+    font = next((p for p in SYSTEM_FONTS if os.path.isfile(p)), None)
+    if font is None:
+        pytest.skip("no system TTF to stand in for Noto")
+    resolver = FontResolver({"noto-sans:regular": font})
+
+    def build(boxes_per_page, pages, name):
+        doc = fitz.open(make_pdf(tmp_path, [{}] * pages, name=name + "-in.pdf"))
+        for i in range(boxes_per_page * pages):
+            insert_text_box(doc[i % pages], text_box(id=f"t{i}", text=f"Box {i}"), resolver, [])
+        out = tmp_path / f"{name}.pdf"
+        doc.save(str(out), garbage=4, deflate=True)
+        return os.path.getsize(out)
+
+    one = build(1, 1, "one")
+    many = build(4, 5, "many")
+    assert many < 2 * one
+
+
+def run_image_subprocess(tmp_path, source, obj_json):
+    """Peak RSS growth (MB) and output size of insert_image on a fresh process."""
+    script = tmp_path / "rss.py"
+    script.write_text(
+        "import json, os, resource, sys\n"
+        f"sys.path.insert(0, {os.path.join(HERE, '..')!r})\n"
+        "import pymupdf as fitz\n"
+        "from pdfedit_content import insert_image\n"
+        "doc = fitz.open(); page = doc.new_page()\n"
+        "scale = 1 if sys.platform == 'darwin' else 1024\n"
+        "before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale\n"
+        "insert_image(page, json.loads(sys.argv[2]), {'a1': sys.argv[1]})\n"
+        "after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale\n"
+        "out = sys.argv[1] + '.out.pdf'\n"
+        "doc.save(out, garbage=4, deflate=True)\n"
+        "print(json.dumps({'mb': (after - before) / 1e6, 'size': os.path.getsize(out)}))\n"
+    )
+    import json
+    import subprocess
+
+    done = subprocess.run(
+        [sys.executable, str(script), source, json.dumps(obj_json)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+@pytest.fixture(scope="module")
+def big_jpeg(tmp_path_factory):
+    path = tmp_path_factory.mktemp("big") / "big.jpg"
+    Image.frombytes("RGB", (6000, 4000), os.urandom(6000 * 4000 * 3)).save(path, "JPEG", quality=80)
+    return str(path)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"crop": {"x0": 0.25, "y0": 0.25, "x1": 0.75, "y1": 0.75}},
+        {"opacity": 0.5},
+        {"crop": {"x0": 0, "y0": 0, "x1": 0.5, "y1": 0.5}, "rotation": 30},
+    ],
+    ids=["crop", "opacity", "crop-rotate"],
+)
+def test_large_jpeg_stays_small(tmp_path, big_jpeg, extra):
+    obj = {
+        "id": "i1",
+        "rect": {"x0": 100, "y0": 100, "x1": 300, "y1": 200},
+        "rotation": 0,
+        "assetId": "a1",
+        "opacity": 1,
+        "crop": None,
+        **extra,
+    }
+    result = run_image_subprocess(tmp_path, big_jpeg, obj)
+    assert result["mb"] < 400
+    # an embedded-as-is JPEG costs the file plus the PDF's own structure
+    assert result["size"] <= os.path.getsize(big_jpeg) + 32_000
+
+
+def test_opacity_keeps_the_jpeg_bytes(tmp_path):
+    doc, page = open_page(tmp_path)
+    jpg = tmp_path / "a.jpg"
+    Image.new("RGB", (60, 60), (0, 0, 0)).save(jpg, "JPEG")
+    insert_image(page, image_obj(opacity=0.5), {"a1": str(jpg)})
+    info = doc.extract_image(page.get_images()[0][0])
+    assert info["ext"] == "jpeg"
+    assert info["image"] == jpg.read_bytes()
+    assert 100 < pixel(page, 150, 125)[0] < 160
+
+
+def test_image_is_downscaled_to_300_dpi(tmp_path):
+    doc, page = open_page(tmp_path)
+    path = tmp_path / "wide.png"
+    Image.new("RGB", (3000, 1500), (255, 0, 0)).save(path)
+    # 100x50 pt at 300 dpi is about 417x208 px
+    insert_image(page, image_obj(crop={"x0": 0, "y0": 0, "x1": 1, "y1": 1}), {"a1": str(path)})
+    info = doc.extract_image(page.get_images()[0][0])
+    assert info["width"] <= 420 and info["height"] <= 210

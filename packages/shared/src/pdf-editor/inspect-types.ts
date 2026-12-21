@@ -166,7 +166,8 @@ export interface ApplyWarning {
     | "FIELD_NOT_FOUND"
     | "ANNOT_NOT_FOUND"
     | "XFA_PRESENT"
-    | "TAGS_STALE";
+    | "TAGS_STALE"
+    | "ROTATION_SNAPPED";
   objectId: string | null;
   message: string;
 }

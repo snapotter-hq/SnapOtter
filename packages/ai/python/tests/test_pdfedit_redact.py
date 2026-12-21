@@ -146,9 +146,9 @@ def test_rotated_page_is_refused(tmp_path):
     doc = fitz.open(make_tight_leading_pdf(tmp_path))
     page = doc[0]
     page.set_rotation(90)
-    with pytest.raises(AssertionError):
+    with pytest.raises(RuntimeError):
         apply_text_edit_removals(page, [])
-    with pytest.raises(AssertionError):
+    with pytest.raises(RuntimeError):
         apply_redactions(page, [], [])
 
 

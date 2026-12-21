@@ -297,7 +297,7 @@ def test_rotated_arabic_follows_the_line_direction():
 def test_rotated_page_is_refused():
     doc, page = one_page()
     page.set_rotation(90)
-    with pytest.raises(AssertionError):
+    with pytest.raises(RuntimeError):
         insert_text_edits(page, [], FontResolver({}), [])
 
 

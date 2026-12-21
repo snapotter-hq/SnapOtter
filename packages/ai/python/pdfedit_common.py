@@ -92,6 +92,13 @@ def warning(code, object_id, message):
     return {"code": code, "objectId": object_id, "message": message}
 
 
+def require_unrotated(page, module):
+    """Raise unless the page is at rotation 0. A real exception, not assert,
+    so python -O cannot strip the check."""
+    if page.rotation != 0:
+        raise RuntimeError(f"{module} needs the page at rotation 0")
+
+
 def run(main, argv=None):
     """Run `main(args) -> dict` as a CLI: JSON in argv[1], one JSON line out."""
     argv = sys.argv if argv is None else argv

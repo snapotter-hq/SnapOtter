@@ -28,7 +28,7 @@ of the apply by temporarily renaming their /Subtype.
 import unicodedata
 from contextlib import contextmanager
 
-from pdfedit_common import hex_to_rgb, load_fitz, rect, warning
+from pdfedit_common import hex_to_rgb, load_fitz, rect, require_unrotated, warning
 from pdfedit_fonts import CJK_SCRIPTS, script_of
 
 BAND_INSET = 0.3
@@ -38,7 +38,7 @@ _HELD_SUBTYPE = "/PdfEditHeld"
 
 
 def _assert_unrotated(page):
-    assert page.rotation == 0, "pdfedit_redact needs the page at rotation 0"
+    require_unrotated(page, "pdfedit_redact")
 
 
 def _text_flags(fitz):
