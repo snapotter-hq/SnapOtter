@@ -13,7 +13,9 @@ else and keeps the baseline exact.
 
 import html
 import math
+import sys
 import unicodedata
+from typing import NamedTuple
 
 from doc_editor_inspect import font_entries, is_invisible, match_font, trace_boxes
 from pdfedit_common import (
@@ -50,6 +52,18 @@ _BASE14 = {
     "cobi": ("monospace", True, True),
 }
 _HORIZONTAL_EPS = 1e-3
+# New text may run this far past the original span before it counts as longer.
+OVERFLOW_SLACK = 0.5
+
+
+class Run(NamedTuple):
+    """One stretch of the new text drawn with one font."""
+
+    text: str
+    font: object  # fitz.Font, for advance widths
+    name: str  # page resource name, or a Base-14 name
+    buffer: bytes | None
+    file: str | None
 
 
 def _assert_unrotated(page):
@@ -88,31 +102,61 @@ def _original_font(doc, edit, text):
         if ext == "n/a" or not buffer or subtype == "Type3":
             return None
         font = fitz.Font(fontbuffer=buffer)
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        print(f"pdfedit_text: cannot reuse font xref {xref}: {exc}", file=sys.stderr)
         return None
     return (font, buffer) if has_all_glyphs(font, text) else None
 
 
+def _font_dict_target(doc, page):
+    """(xref, key path) of the page's /Font resource dict for xref_set_key,
+    following indirect /Resources and /Font objects, or None when the page has
+    no /Resources of its own (inherited resources must not be shadowed)."""
+    kind, value = doc.xref_get_key(page.xref, "Resources")
+    if kind == "null":
+        return None
+    target, prefix = page.xref, "Resources/"
+    if kind == "xref":
+        target, prefix = int(value.split()[0]), ""
+    kind, value = doc.xref_get_key(target, f"{prefix}Font")
+    if kind == "xref":
+        return int(value.split()[0]), ""
+    return target, f"{prefix}Font/"
+
+
 class _PageFonts:
-    """Registers each font once per page and hands back its resource name."""
+    """Gives each run a font resource on the page, embedding each font once
+    per document.
 
-    def __init__(self, page):
+    font_cache maps resource names to the font xref inserted for them. On a
+    later page the name is pointed at that xref in the page's /Font dict, and
+    insert_font then finds it by name and inserts nothing (PyMuPDF keeps the
+    font's encoding info per document)."""
+
+    def __init__(self, page, font_cache):
         self.page = page
-        self.names = set()
+        self.cache = font_cache
 
-    def register(self, name, buffer=None, file=None):
-        if name in _BASE14 or name in self.names:
+    def register(self, run):
+        name = run.name
+        if name in _BASE14:
             return name
-        if file:
-            self.page.insert_font(fontname=name, fontfile=file)
-        else:
-            self.page.insert_font(fontname=name, fontbuffer=buffer)
-        self.names.add(name)
+        page, doc = self.page, self.page.parent
+        if name not in {f[4] for f in page.get_fonts()}:
+            cached = self.cache.get(name)
+            target = _font_dict_target(doc, page) if cached else None
+            if target is not None:
+                xref, path = target
+                doc.xref_set_key(xref, f"{path}{name}", f"{cached} 0 R")
+            elif run.file:
+                self.cache[name] = page.insert_font(fontname=name, fontfile=run.file)
+            else:
+                self.cache[name] = page.insert_font(fontname=name, fontbuffer=run.buffer)
         return name
 
 
 def _runs(edit, text, fonts, doc, warnings):
-    """[(run_text, fitz.Font, resource name, buffer, file)] covering `text`.
+    """[Run] covering `text`.
 
     The original font is used for the whole text when it has every glyph.
     Otherwise the text is segmented over the catalog font (the one named by
@@ -123,7 +167,7 @@ def _runs(edit, text, fonts, doc, warnings):
         original = _original_font(doc, edit, text)
         if original is not None:
             font, buffer = original
-            return [(text, font, f"E{edit['originalFont']['xref']}", buffer, None)]
+            return [Run(text, font, f"E{edit['originalFont']['xref']}", buffer, None)]
         warnings.append(
             warning(
                 "FONT_FALLBACK",
@@ -138,11 +182,11 @@ def _runs(edit, text, fonts, doc, warnings):
         font, insert_name, file, builtin = fonts.font_by_key(key)
         if file is None and insert_name not in _BASE14:
             # PyMuPDF's built-in CJK face: embedded from its buffer.
-            runs.append((run_text, font, "pe" + insert_name, font.buffer, None))
+            runs.append(Run(run_text, font, "pe" + insert_name, font.buffer, None))
         elif file is None:
-            runs.append((run_text, font, builtin, None, None))
+            runs.append(Run(run_text, font, builtin, None, None))
         else:
-            runs.append((run_text, font, insert_name, None, file))
+            runs.append(Run(run_text, font, insert_name, None, file))
     return runs
 
 
@@ -157,6 +201,7 @@ def _is_horizontal(direction):
 
 
 def _insert_plain(page, edit, runs, page_fonts):
+    """Write the runs along the line from the origin; return the advance."""
     fitz = load_fitz()
     size = float(edit["size"])
     color = hex_to_rgb(edit["color"])
@@ -166,18 +211,20 @@ def _insert_plain(page, edit, runs, page_fonts):
     # mirrored here: this maps the text's x axis onto (dx, dy) on the page.
     morph_matrix = None if _is_horizontal((dx, dy)) else fitz.Matrix(dx, -dy, dy, dx, 0, 0)
     at = fitz.Point(origin)
-    for run_text, font, name, buffer, file in runs:
-        resource = page_fonts.register(name, buffer=buffer, file=file)
+    total = 0.0
+    for run in runs:
         page.insert_text(
             at,
-            run_text,
+            run.text,
             fontsize=size,
-            fontname=resource,
+            fontname=page_fonts.register(run),
             color=color,
             morph=None if morph_matrix is None else (fitz.Point(at), morph_matrix),
         )
-        advance = font.text_length(run_text, fontsize=size)
+        advance = run.font.text_length(run.text, fontsize=size)
+        total += advance
         at = fitz.Point(at.x + dx * advance, at.y + dy * advance)
+    return total
 
 
 def _is_rtl(text):
@@ -195,7 +242,8 @@ def _story_source(runs, size, color, rtl):
     fitz = load_fitz()
     archive = fitz.Archive()
     faces, parts, seen = [], [], set()
-    for run_text, _font, name, buffer, file in runs:
+    for run in runs:
+        name = run.name
         if name in _BASE14:
             family, bold, italic = _BASE14[name]
             style = f"font-family: {family};"
@@ -204,11 +252,11 @@ def _story_source(runs, size, color, rtl):
         else:
             member = f"{name}.font"
             if name not in seen:
-                archive.add((file if file else buffer, member))
+                archive.add((run.file or run.buffer, member))
                 faces.append(f"@font-face {{font-family: {name}; src: url({member});}}")
                 seen.add(name)
             style = f"font-family: {name}; font-weight: normal; font-style: normal;"
-        parts.append(f'<span style="{style}">{html.escape(run_text)}</span>')
+        parts.append(f'<span style="{style}">{html.escape(run.text)}</span>')
     direction = ' dir="rtl"' if rtl else ""
     source = f"<body{direction}><p>{''.join(parts)}</p></body>"
     r, g, b = (round(v * 255) for v in color)
@@ -229,17 +277,21 @@ def _laid_out_line(page_rect, source, css, archive):
     (with scale_low=1, a story that does not fit is not written at all)."""
     fitz = load_fitz()
     scratch = fitz.open()
-    sp = scratch.new_page(width=page_rect.width, height=page_rect.height)
-    sp.insert_htmlbox(sp.rect, source, css=css, archive=archive, scale_low=0)
-    box, baseline = fitz.Rect(), None
-    for block in sp.get_text("dict")["blocks"]:
-        for line in block.get("lines", []):
-            for span in line["spans"]:
-                if not span["text"].strip():
-                    continue
-                box |= fitz.Rect(span["bbox"])
-                if baseline is None:
-                    baseline = span["origin"][1]
+    try:
+        sp = scratch.new_page(width=page_rect.width, height=page_rect.height)
+        sp.insert_htmlbox(sp.rect, source, css=css, archive=archive, scale_low=0)
+        box, baseline = fitz.Rect(), None
+        for block in sp.get_text("dict")["blocks"]:
+            for line in block.get("lines", []):
+                for span in line["spans"]:
+                    if not span["text"].strip():
+                        continue
+                    box |= fitz.Rect(span["bbox"])
+                    if baseline is None:
+                        baseline = span["origin"][1]
+    except BaseException:
+        scratch.close()
+        raise
     if baseline is None or box.is_empty:
         scratch.close()
         return None
@@ -256,28 +308,29 @@ def _line_extent(edit, direction):
 
 def _insert_shaped(page, edit, runs):
     """Shaped text: laid out by a Story on a scratch page, then placed so its
-    baseline start (or end, right to left) sits on the edit's line."""
+    baseline start (or end, right to left) sits on the edit's line. Returns
+    the advance of the laid-out line."""
     fitz = load_fitz()
-    text = "".join(r[0] for r in runs)
+    text = "".join(r.text for r in runs)
     size = float(edit["size"])
     rtl = _is_rtl(text)
     source, css, archive = _story_source(runs, size, hex_to_rgb(edit["color"]), rtl)
     width = size * (len(text) + 4) * 2 + 100
     laid = _laid_out_line(fitz.Rect(0, 0, width, size * 4), source, css, archive)
     if laid is None:
-        return
+        return 0.0
     scratch, box, baseline = laid
-    direction = _direction(edit)
-    dx, dy = direction
-    origin = point(edit["origin"])
-    if rtl:
-        reach = _line_extent(edit, direction)
-        anchor_page = fitz.Point(origin.x + dx * reach, origin.y + dy * reach)
-        anchor_src = fitz.Point(box.x1, baseline)
-    else:
-        anchor_page = origin
-        anchor_src = fitz.Point(box.x0, baseline)
     try:
+        direction = _direction(edit)
+        dx, dy = direction
+        origin = point(edit["origin"])
+        if rtl:
+            reach = _line_extent(edit, direction)
+            anchor_page = fitz.Point(origin.x + dx * reach, origin.y + dy * reach)
+            anchor_src = fitz.Point(box.x1, baseline)
+        else:
+            anchor_page = origin
+            anchor_src = fitz.Point(box.x0, baseline)
         if _is_horizontal(direction):
             shift = anchor_page - anchor_src
             page.insert_htmlbox(
@@ -287,7 +340,7 @@ def _insert_shaped(page, edit, runs):
                 archive=archive,
                 scale_low=0,
             )
-            return
+            return box.width
         # A rotated line: show the laid-out line as a form XObject turned onto
         # the edit's direction. show_pdf_page turns its content so that the x
         # axis points at (cos a, -sin a) and centers it in the target rect,
@@ -307,21 +360,64 @@ def _insert_shaped(page, edit, runs):
             target_center.y + half_h,
         )
         page.show_pdf_page(target, scratch, 0, clip=clip, rotate=angle)
+        return box.width
     finally:
         scratch.close()
 
 
-def insert_text_edits(page, edits, fonts, warnings):
+def _line_spans(page):
+    """(origin, dir, bbox) of every span now on the page, for overflow checks."""
+    fitz = load_fitz()
+    out = []
+    for direction, spans in _page_lines(page):
+        for span in spans:
+            if span["text"].strip():
+                out.append((fitz.Point(span["origin"]), direction, fitz.Rect(span["bbox"])))
+    return out
+
+
+def _runs_into_next_span(edit, advance, rtl, others):
+    """Whether text `advance` long, written for this edit, is longer than the
+    original span and reaches a span that follows it on the same line (or
+    precedes it, right to left)."""
+    direction = _direction(edit)
+    dx, dy = direction
+    reach = _line_extent(edit, direction)
+    if advance <= reach + OVERFLOW_SLACK:
+        return False
+    origin = point(edit["origin"])
+    size = float(edit["size"])
+    for other_origin, other_dir, box in others:
+        if other_dir[0] * dx + other_dir[1] * dy < 0.99:
+            continue
+        ox, oy = other_origin.x - origin.x, other_origin.y - origin.y
+        if abs(oy * dx - ox * dy) > size * 0.25:
+            continue
+        along = [(c.x - origin.x) * dx + (c.y - origin.y) * dy for c in (box.tl, box.tr, box.bl, box.br)]
+        start, end = min(along), max(along)
+        if rtl:
+            if reach - advance < end <= OVERFLOW_SLACK:
+                return True
+        elif reach - OVERFLOW_SLACK <= start < advance:
+            return True
+    return False
+
+
+def insert_text_edits(page, edits, fonts, warnings, font_cache=None):
     """Write each edit's new text where its original span was.
 
-    fonts is a pdfedit_fonts.FontResolver; warnings is appended to
-    (FONT_FALLBACK when the original font cannot be reused). Empty text means the span was only
-    removed. Returns the number of edits written.
+    fonts is a pdfedit_fonts.FontResolver. warnings is appended to:
+    FONT_FALLBACK when the original font cannot be reused, TEXT_OVERFLOW when
+    longer text runs into the next span on its line (it is still written).
+    Empty text means the span was only removed. font_cache is a dict the
+    caller keeps for the whole document so each font is embedded once; it is
+    tied to one document. Returns the number of edits written.
 
     Precondition: page.rotation == 0.
     """
     _assert_unrotated(page)
-    page_fonts = _PageFonts(page)
+    page_fonts = _PageFonts(page, {} if font_cache is None else font_cache)
+    others = _line_spans(page)
     written = 0
     for edit in edits:
         text = edit.get("text") or ""
@@ -329,9 +425,13 @@ def insert_text_edits(page, edits, fonts, warnings):
             continue
         runs = _runs(edit, text, fonts, page.parent, warnings)
         if needs_shaping(text):
-            _insert_shaped(page, edit, runs)
+            advance = _insert_shaped(page, edit, runs)
         else:
-            _insert_plain(page, edit, runs, page_fonts)
+            advance = _insert_plain(page, edit, runs, page_fonts)
+        if _runs_into_next_span(edit, advance, _is_rtl(text), others):
+            warnings.append(
+                warning("TEXT_OVERFLOW", edit.get("id"), "the new text overlaps the text after it")
+            )
         written += 1
     return written
 

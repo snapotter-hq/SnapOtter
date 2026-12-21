@@ -63,11 +63,11 @@ def edit_for(page, text, new, edit_id="e1", **overrides):
     return edit
 
 
-def apply(page, edits, fonts=None):
+def apply(page, edits, fonts=None, font_cache=None):
     found, warnings = apply_text_edit_removals(page, edits)
     assert len(found) == len(edits), warnings
     warnings = list(warnings)
-    insert_text_edits(page, found, fonts or FontResolver({}), warnings)
+    insert_text_edits(page, found, fonts or FontResolver({}), warnings, font_cache)
     return warnings
 
 
@@ -378,3 +378,121 @@ def test_replace_all_empty_replacement_removes():
     edits, _ = expand_replace_all(doc, {"p0": 0}, [{"find": "Invoice 1", "replace": ""}])
     run_edits(doc, edits)
     assert doc[0].get_text().splitlines() == ["Invoices are due, invoice now"]
+
+
+SAVE = {"garbage": 3, "deflate": True, "deflate_images": True, "deflate_fonts": True}
+
+
+def embedded_doc(pages):
+    """A saved and reopened document whose pages share one embedded font, as
+    the apply orchestrator sees an input file (no PyMuPDF font cache)."""
+    doc = fitz.open()
+    for _ in range(pages):
+        page = doc.new_page()
+        page.insert_font(fontname="F0", fontbuffer=fitz.Font("tiro").buffer)
+        page.insert_text((72, 100), "Hello world", fontsize=12, fontname="F0")
+    return fitz.open("pdf", doc.tobytes(**SAVE))
+
+
+def edit_all_pages(doc):
+    xref = next(f[0] for f in doc[0].get_fonts() if f[4] == "F0")
+    cache = {}
+    for page in doc:
+        edit = edit_for(page, "Hello world", f"Hallo page {page.number + 1}", f"e{page.number}")
+        edit["originalFont"]["xref"] = xref
+        assert apply(page, [edit], font_cache=cache) == []
+    return fitz.open("pdf", doc.tobytes(**SAVE))
+
+
+def test_reused_original_font_is_embedded_once_per_document():
+    copy = len(fitz.Font("tiro").buffer)
+    one_base = len(embedded_doc(1).tobytes(**SAVE))
+    one = edit_all_pages(embedded_doc(1))
+    three_base = len(embedded_doc(3).tobytes(**SAVE))
+    three = edit_all_pages(embedded_doc(3))
+    grew_one = len(one.tobytes(**SAVE)) - one_base
+    grew_three = len(three.tobytes(**SAVE)) - three_base
+    assert grew_three < copy
+    assert grew_three - grew_one < copy * 0.05
+    for page in three:
+        assert page.get_text().strip() == f"Hallo page {page.number + 1}"
+    new_fonts = {f[0] for page in three for f in page.get_fonts() if f[4].startswith("E")}
+    assert len(new_fonts) == 1
+
+
+def test_later_pages_reference_the_font_instead_of_inserting_it(monkeypatch):
+    # MuPDF also dedupes identical font buffers within one session; the cache
+    # makes the once-per-document embedding independent of that.
+    calls = []
+    original_insert_font = fitz.Page.insert_font
+
+    def counting(self, *args, **kwargs):
+        # insert_text calls insert_font by name alone; only a call with font
+        # data can embed a copy.
+        if kwargs.get("fontbuffer") or kwargs.get("fontfile"):
+            calls.append(kwargs.get("fontname"))
+        return original_insert_font(self, *args, **kwargs)
+
+    monkeypatch.setattr(fitz.Page, "insert_font", counting)
+    out = edit_all_pages(embedded_doc(3))
+    assert len([c for c in calls if c and c.startswith("E")]) == 1
+    for page in out:
+        assert page.get_text().strip() == f"Hallo page {page.number + 1}"
+
+
+def test_catalog_fonts_are_embedded_once_per_document():
+    doc = fitz.open()
+    for _ in range(3):
+        doc.new_page().insert_text((72, 100), "Hello world", fontsize=12, fontname="helv")
+    cache = {}
+    for page in doc:
+        edit = edit_for(page, "Hello world", "Hello 世界", font={"family": "noto-sans"})
+        apply(page, [edit], font_cache=cache)
+    cjk = {f[0] for page in doc for f in page.get_fonts() if f[3] != "Helvetica"}
+    assert len(cjk) == 1
+    for page in doc:
+        assert page.get_text().strip() == "Hello 世界"
+
+
+def two_span_line(second_at=None):
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "Total:", fontsize=11, fontname="helv")
+    x = second_at or 72 + fitz.get_text_length("Total: ", fontname="helv", fontsize=11)
+    page.insert_text((x, 100), "42", fontsize=11, fontname="tibo")
+    return doc, page
+
+
+def test_longer_text_running_into_the_next_span_warns():
+    doc, page = two_span_line()
+    warnings = apply(page, [edit_for(page, "Total:", "Grand total:", "e7")])
+    overflow = [w for w in warnings if w["code"] == "TEXT_OVERFLOW"]
+    assert len(overflow) == 1
+    assert overflow[0]["objectId"] == "e7"
+    assert "overlaps" in overflow[0]["message"]
+
+
+def test_longer_text_with_room_after_it_does_not_warn():
+    doc, page = two_span_line(second_at=400)
+    warnings = apply(page, [edit_for(page, "Total:", "Grand total:")])
+    assert "TEXT_OVERFLOW" not in [w["code"] for w in warnings]
+
+
+def test_shorter_text_does_not_warn():
+    doc, page = two_span_line()
+    warnings = apply(page, [edit_for(page, "Total:", "Sum:")])
+    assert "TEXT_OVERFLOW" not in [w["code"] for w in warnings]
+
+
+def test_text_on_other_lines_does_not_count_as_overflow():
+    doc, page = one_page("Short")
+    page.insert_text((100, 112), "Below the edited line", fontsize=11, fontname="helv")
+    warnings = apply(page, [edit_for(page, "Short", "A much longer replacement")])
+    assert "TEXT_OVERFLOW" not in [w["code"] for w in warnings]
+
+
+def test_shaped_text_running_into_the_next_span_warns():
+    doc, page = two_span_line()
+    edit = edit_for(page, "Total:", "नमस्ते दुनिया नमस्ते", font={"family": "noto-sans"})
+    warnings = apply(page, [edit])
+    assert "TEXT_OVERFLOW" in [w["code"] for w in warnings]
