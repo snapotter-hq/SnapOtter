@@ -7942,6 +7942,9 @@ export const es: TranslationKeys = {
       saveBody:
         "No se pudo guardar el archivo. Comprueba que la carpeta se pueda escribir y tenga espacio libre, y vuelve a intentarlo. En macOS, si denegaste el acceso a la carpeta Descargas, permite SnapOtter en Ajustes del Sistema > Privacidad y seguridad > Archivos y carpetas.",
       verifyTitle: "No se pudo verificar la descarga",
+      portalTitle: "Tu red bloqueó la descarga",
+      portalBody:
+        "Un proxy, una VPN o una página de inicio de sesión de Wi-Fi respondió en lugar del servidor de descargas de SnapOtter. Inicia sesión en la red o desactiva el proxy y vuelve a intentarlo.",
       extractTitle: "No se pudo descomprimir el entorno de ejecución",
       healthTitle: "SnapOtter tarda demasiado en iniciarse",
       prereqTitle: "No se pudo añadir el permiso",

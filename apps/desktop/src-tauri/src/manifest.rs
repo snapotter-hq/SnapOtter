@@ -522,6 +522,65 @@ pub fn parse(
     Ok(m)
 }
 
+/// The first non-whitespace byte, skipping an optional UTF-8 BOM.
+fn trimmed_body(bytes: &[u8]) -> &[u8] {
+    let bytes = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+    let start = bytes
+        .iter()
+        .position(|b| !b.is_ascii_whitespace())
+        .unwrap_or(bytes.len());
+    &bytes[start..]
+}
+
+/// Whether a response body is an HTML page (a captive portal or proxy login page).
+pub fn looks_like_html(bytes: &[u8]) -> bool {
+    trimmed_body(bytes).first() == Some(&b'<')
+}
+
+/// Whether a manifest body starts like the JSON object its schema expects.
+pub fn looks_like_json_object(bytes: &[u8]) -> bool {
+    trimmed_body(bytes).first() == Some(&b'{')
+}
+
+/// Whether a signature body looks like the base64 text Tauri writes: one
+/// base64 block (surrounding whitespace allowed) whose length is a multiple
+/// of four. A plain-text block page ("Please sign in") fails this.
+pub fn looks_like_signature(bytes: &[u8]) -> bool {
+    let body = trimmed_body(bytes);
+    let end = body
+        .iter()
+        .rposition(|b| !b.is_ascii_whitespace())
+        .map_or(0, |i| i + 1);
+    let body = &body[..end];
+    !body.is_empty()
+        && body.len().is_multiple_of(4)
+        && body
+            .iter()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
+}
+
+/// What a manifest or signature response actually held when it wasn't the
+/// runtime file at all, such as a captive portal's HTML login page or a
+/// proxy's plain-text block page. None means its shape is right and the
+/// signature check should decide.
+pub fn intercepted_response(manifest_body: &[u8], sig_body: Option<&[u8]>) -> Option<&'static str> {
+    if looks_like_html(manifest_body) {
+        return Some("an HTML page instead of the runtime manifest");
+    }
+    if !looks_like_json_object(manifest_body) {
+        return Some("a non-JSON response instead of the runtime manifest");
+    }
+    if let Some(sig) = sig_body {
+        if looks_like_html(sig) {
+            return Some("an HTML page instead of the manifest signature");
+        }
+        if !looks_like_signature(sig) {
+            return Some("a non-base64 response instead of the manifest signature");
+        }
+    }
+    None
+}
+
 pub fn verify_and_parse(
     data: &[u8],
     sig_b64: &str,
@@ -1087,5 +1146,50 @@ pub mod tests {
         }
         assert!(checked > 0, "no cases in {}", dir.display());
         eprintln!("cross-checked {checked} cases");
+    }
+
+    #[test]
+    fn html_and_non_json_responses_are_told_apart_from_signature_errors() {
+        let manifest = sample(RV);
+        let sig = STANDARD.encode("untrusted comment: signature\nAAAA\n");
+        assert_eq!(intercepted_response(manifest.as_bytes(), None), None);
+        assert_eq!(
+            intercepted_response(manifest.as_bytes(), Some(sig.as_bytes())),
+            None
+        );
+        // UTF-8 BOM and leading whitespace don't hide a valid JSON body.
+        let bom = format!("\u{feff}\n  {manifest}");
+        assert_eq!(
+            intercepted_response(bom.as_bytes(), Some(sig.as_bytes())),
+            None
+        );
+
+        let pages: [&[u8]; 2] = [
+            b"<!doctype html><html><body>Sign in</body></html>",
+            b"  \n<html><form></form></html>",
+        ];
+        for page in pages {
+            let what = intercepted_response(page, None).unwrap();
+            assert!(
+                what.contains("HTML page") && what.contains("manifest"),
+                "{what}"
+            );
+        }
+        let text = intercepted_response(b"Sign in to this Wi-Fi network", None).unwrap();
+        assert!(
+            text.contains("non-JSON") && text.contains("manifest"),
+            "{text}"
+        );
+        let html_sig =
+            intercepted_response(manifest.as_bytes(), Some(b"<html>login</html>")).unwrap();
+        assert!(
+            html_sig.contains("HTML page") && html_sig.contains("signature"),
+            "{html_sig}"
+        );
+        let text_sig = intercepted_response(manifest.as_bytes(), Some(b"Please sign in")).unwrap();
+        assert!(
+            text_sig.contains("non-base64") && text_sig.contains("signature"),
+            "{text_sig}"
+        );
     }
 }
