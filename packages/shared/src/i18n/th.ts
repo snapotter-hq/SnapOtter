@@ -7183,6 +7183,8 @@ export const th: TranslationKeys = {
     automate: "อัตโนมัติ",
     editor: "แก้ไข",
     editorBadge: "เบต้า",
+    pdfEditor: "แก้ไข PDF",
+    pdfEditorBadge: "เบต้า",
     files: "ไฟล์",
     jobs: "งาน",
     help: "ช่วยเหลือ",
@@ -7202,6 +7204,7 @@ export const th: TranslationKeys = {
     mobileNavAutomate: "อัตโนมัติ",
     mobileNavFiles: "ไฟล์",
     mobileNavSettings: "ตั้งค่า",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "สลับธีม",
     },
@@ -7772,6 +7775,23 @@ export const th: TranslationKeys = {
     time: {
       seconds: "{n} วินาที",
       minutes: "{n} นาที",
+    },
+  },
+  pdfEditor: {
+    title: "แก้ไข PDF",
+    welcome: {
+      heading: "แก้ไขไฟล์ PDF",
+      description: "เปิดไฟล์ PDF เพื่อแก้ไขข้อความ เพิ่มคำอธิบายประกอบ กรอกแบบฟอร์ม ลงนาม และจัดเรียงหน้าใหม่",
+      openFile: "เปิด PDF",
+      dropHint: "วางไฟล์ PDF ที่นี่ หรือเลือกจากอุปกรณ์ของคุณ",
+      openFromLibrary: "เปิดจากคลัง",
+    },
+    toolbar: {
+      undo: "เลิกทำ",
+      redo: "ทำซ้ำ",
+      zoomIn: "ขยาย",
+      zoomOut: "ย่อ",
+      save: "บันทึก",
     },
   },
 } as const;

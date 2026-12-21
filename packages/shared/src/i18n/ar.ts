@@ -7389,6 +7389,8 @@ export const ar: TranslationKeys = {
     automate: "أتمتة",
     editor: "المحرر",
     editorBadge: "تجريبي",
+    pdfEditor: "محرر PDF",
+    pdfEditorBadge: "تجريبي",
     files: "الملفات",
     jobs: "المهام",
     help: "المساعدة",
@@ -7408,6 +7410,7 @@ export const ar: TranslationKeys = {
     mobileNavAutomate: "أتمتة",
     mobileNavFiles: "الملفات",
     mobileNavSettings: "الإعدادات",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "تبديل السمة",
     },
@@ -7986,6 +7989,24 @@ export const ar: TranslationKeys = {
     time: {
       seconds: "{n} ث",
       minutes: "{n} د",
+    },
+  },
+  pdfEditor: {
+    title: "محرر PDF",
+    welcome: {
+      heading: "تحرير ملف PDF",
+      description:
+        "افتح ملف PDF لتحرير النص وإضافة التعليقات وتعبئة النماذج والتوقيع وإعادة ترتيب الصفحات.",
+      openFile: "فتح PDF",
+      dropHint: "أسقط ملف PDF هنا أو اخترْ ملفاً من جهازك",
+      openFromLibrary: "فتح من المكتبة",
+    },
+    toolbar: {
+      undo: "تراجع",
+      redo: "إعادة",
+      zoomIn: "تكبير",
+      zoomOut: "تصغير",
+      save: "حفظ",
     },
   },
 } as const;

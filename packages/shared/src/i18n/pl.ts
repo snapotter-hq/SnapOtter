@@ -7471,6 +7471,8 @@ export const pl: TranslationKeys = {
     automate: "Automatyzacja",
     editor: "Edytor",
     editorBadge: "Beta",
+    pdfEditor: "Edytor PDF",
+    pdfEditorBadge: "Beta",
     files: "Pliki",
     jobs: "Zadania",
     help: "Pomoc",
@@ -7490,6 +7492,7 @@ export const pl: TranslationKeys = {
     mobileNavAutomate: "Automatyzacja",
     mobileNavFiles: "Pliki",
     mobileNavSettings: "Ustawienia",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Przełącz motyw",
     },
@@ -8087,6 +8090,24 @@ export const pl: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "Edytor PDF",
+    welcome: {
+      heading: "Edytuj plik PDF",
+      description:
+        "Otwórz plik PDF, aby edytować tekst, dodawać adnotacje, wypełniać formularze, podpisywać i zmieniać kolejność stron.",
+      openFile: "Otwórz PDF",
+      dropHint: "Upuść plik PDF tutaj lub wybierz go z urządzenia",
+      openFromLibrary: "Otwórz z biblioteki",
+    },
+    toolbar: {
+      undo: "Cofnij",
+      redo: "Ponów",
+      zoomIn: "Powiększ",
+      zoomOut: "Pomniejsz",
+      save: "Zapisz",
     },
   },
 } as const;

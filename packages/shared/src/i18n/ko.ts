@@ -7281,6 +7281,8 @@ export const ko: TranslationKeys = {
     automate: "자동화",
     editor: "에디터",
     editorBadge: "베타",
+    pdfEditor: "PDF 편집기",
+    pdfEditorBadge: "베타",
     files: "파일",
     jobs: "작업",
     help: "도움말",
@@ -7300,6 +7302,7 @@ export const ko: TranslationKeys = {
     mobileNavAutomate: "자동화",
     mobileNavFiles: "파일",
     mobileNavSettings: "설정",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "테마 전환",
     },
@@ -7881,6 +7884,24 @@ export const ko: TranslationKeys = {
     time: {
       seconds: "{n}초",
       minutes: "{n}분",
+    },
+  },
+  pdfEditor: {
+    title: "PDF 편집기",
+    welcome: {
+      heading: "PDF 편집",
+      description:
+        "PDF를 열어 텍스트 편집, 주석 추가, 양식 작성, 서명, 페이지 순서 변경을 할 수 있습니다.",
+      openFile: "PDF 열기",
+      dropHint: "PDF를 여기에 놓거나 기기에서 선택하세요",
+      openFromLibrary: "라이브러리에서 열기",
+    },
+    toolbar: {
+      undo: "실행 취소",
+      redo: "다시 실행",
+      zoomIn: "확대",
+      zoomOut: "축소",
+      save: "저장",
     },
   },
 } as const;

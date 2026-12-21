@@ -7494,6 +7494,8 @@ export const de: TranslationKeys = {
     automate: "Automatisieren",
     editor: "Editor",
     editorBadge: "Beta",
+    pdfEditor: "PDF-Editor",
+    pdfEditorBadge: "Beta",
     files: "Dateien",
     jobs: "Jobs",
     help: "Hilfe",
@@ -7513,6 +7515,7 @@ export const de: TranslationKeys = {
     mobileNavAutomate: "Automatisieren",
     mobileNavFiles: "Dateien",
     mobileNavSettings: "Einstellungen",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Farbschema wechseln",
     },
@@ -8119,6 +8122,24 @@ export const de: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} Min.",
+    },
+  },
+  pdfEditor: {
+    title: "PDF-Editor",
+    welcome: {
+      heading: "PDF bearbeiten",
+      description:
+        "Öffnen Sie ein PDF, um Text zu bearbeiten, Anmerkungen hinzuzufügen, Formulare auszufüllen, zu signieren und Seiten neu anzuordnen.",
+      openFile: "PDF öffnen",
+      dropHint: "PDF hier ablegen oder eine Datei von Ihrem Gerät wählen",
+      openFromLibrary: "Aus Bibliothek öffnen",
+    },
+    toolbar: {
+      undo: "Rückgängig",
+      redo: "Wiederholen",
+      zoomIn: "Vergrößern",
+      zoomOut: "Verkleinern",
+      save: "Speichern",
     },
   },
 } as const;

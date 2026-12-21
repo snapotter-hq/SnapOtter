@@ -6902,6 +6902,8 @@ export const zhCN: TranslationKeys = {
     automate: "自动化",
     editor: "编辑器",
     editorBadge: "测试版",
+    pdfEditor: "PDF 编辑器",
+    pdfEditorBadge: "测试版",
     files: "文件",
     jobs: "任务",
     help: "帮助",
@@ -6921,6 +6923,7 @@ export const zhCN: TranslationKeys = {
     mobileNavAutomate: "自动化",
     mobileNavFiles: "文件",
     mobileNavSettings: "设置",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "切换主题",
     },
@@ -7484,6 +7487,23 @@ export const zhCN: TranslationKeys = {
     time: {
       seconds: "{n} 秒",
       minutes: "{n} 分钟",
+    },
+  },
+  pdfEditor: {
+    title: "PDF 编辑器",
+    welcome: {
+      heading: "编辑 PDF",
+      description: "打开 PDF 即可编辑文字、添加批注、填写表单、签名和重新排列页面。",
+      openFile: "打开 PDF",
+      dropHint: "将 PDF 拖放到此处，或从设备中选择",
+      openFromLibrary: "从媒体库打开",
+    },
+    toolbar: {
+      undo: "撤销",
+      redo: "重做",
+      zoomIn: "放大",
+      zoomOut: "缩小",
+      save: "保存",
     },
   },
 } as const;

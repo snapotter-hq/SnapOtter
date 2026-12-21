@@ -7470,6 +7470,8 @@ export const ru: TranslationKeys = {
     automate: "Автоматизация",
     editor: "Редактор",
     editorBadge: "Бета",
+    pdfEditor: "Редактор PDF",
+    pdfEditorBadge: "Бета",
     files: "Файлы",
     jobs: "Задачи",
     help: "Справка",
@@ -7489,6 +7491,7 @@ export const ru: TranslationKeys = {
     mobileNavAutomate: "Автоматизация",
     mobileNavFiles: "Файлы",
     mobileNavSettings: "Настройки",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Переключить тему",
     },
@@ -8084,6 +8087,24 @@ export const ru: TranslationKeys = {
     time: {
       seconds: "{n} с",
       minutes: "{n} мин",
+    },
+  },
+  pdfEditor: {
+    title: "Редактор PDF",
+    welcome: {
+      heading: "Редактирование PDF",
+      description:
+        "Откройте PDF, чтобы редактировать текст, добавлять аннотации, заполнять формы, подписывать и менять порядок страниц.",
+      openFile: "Открыть PDF",
+      dropHint: "Перетащите PDF сюда или выберите файл на устройстве",
+      openFromLibrary: "Открыть из библиотеки",
+    },
+    toolbar: {
+      undo: "Отменить",
+      redo: "Повторить",
+      zoomIn: "Увеличить",
+      zoomOut: "Уменьшить",
+      save: "Сохранить",
     },
   },
 } as const;

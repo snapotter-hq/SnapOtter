@@ -7347,6 +7347,8 @@ export const ja: TranslationKeys = {
     automate: "自動化",
     editor: "エディター",
     editorBadge: "ベータ",
+    pdfEditor: "PDFエディター",
+    pdfEditorBadge: "ベータ",
     files: "ファイル",
     jobs: "ジョブ",
     help: "ヘルプ",
@@ -7366,6 +7368,7 @@ export const ja: TranslationKeys = {
     mobileNavAutomate: "自動化",
     mobileNavFiles: "ファイル",
     mobileNavSettings: "設定",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "テーマ切り替え",
     },
@@ -7954,6 +7957,24 @@ export const ja: TranslationKeys = {
     time: {
       seconds: "{n} 秒",
       minutes: "{n} 分",
+    },
+  },
+  pdfEditor: {
+    title: "PDFエディター",
+    welcome: {
+      heading: "PDFを編集",
+      description:
+        "PDFを開いて、テキストの編集、注釈の追加、フォームの入力、署名、ページの並べ替えができます。",
+      openFile: "PDFを開く",
+      dropHint: "ここにPDFをドロップするか、デバイスから選択してください",
+      openFromLibrary: "ライブラリから開く",
+    },
+    toolbar: {
+      undo: "元に戻す",
+      redo: "やり直す",
+      zoomIn: "拡大",
+      zoomOut: "縮小",
+      save: "保存",
     },
   },
 } as const;

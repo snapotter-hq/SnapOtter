@@ -31,6 +31,9 @@ const SharePage = lazy(() => import("./pages/share-page").then((m) => ({ default
 const EditorPage = lazy(() =>
   import("./pages/editor-page").then((m) => ({ default: m.EditorPage })),
 );
+const PdfEditorPage = lazy(() =>
+  import("./pages/pdf-editor-page").then((m) => ({ default: m.PdfEditorPage })),
+);
 const ToolPage = lazy(() => import("./pages/tool-page").then((m) => ({ default: m.ToolPage })));
 const NotFoundPage = lazy(() =>
   import("./pages/not-found-page").then((m) => ({ default: m.NotFoundPage })),
@@ -208,6 +211,10 @@ export const routes: RouteObject[] = [
         ),
       },
       { path: "/editor", element: <EditorPage /> },
+      { path: "/pdf-editor", element: <PdfEditorPage /> },
+      // The edit-pdf tool card lands here; the editor is its own surface, so
+      // skip the tool page that would only link to it.
+      { path: "/pdf/edit-pdf", element: <Navigate to="/pdf-editor" replace /> },
       // Section URLs mirror the tool URL shape (/image, /image/resize), but
       // the tool list is the home page's filtered view. Send each section
       // there so the URL opens that filter instead of the 404 route (#4432).

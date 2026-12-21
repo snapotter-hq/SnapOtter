@@ -7434,6 +7434,8 @@ export const es: TranslationKeys = {
     automate: "Automatizar",
     editor: "Editor",
     editorBadge: "Beta",
+    pdfEditor: "Editor de PDF",
+    pdfEditorBadge: "Beta",
     files: "Archivos",
     jobs: "Tareas",
     help: "Ayuda",
@@ -7453,6 +7455,7 @@ export const es: TranslationKeys = {
     mobileNavAutomate: "Automatizar",
     mobileNavFiles: "Archivos",
     mobileNavSettings: "Configuración",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Cambiar tema",
     },
@@ -8052,6 +8055,24 @@ export const es: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "Editor de PDF",
+    welcome: {
+      heading: "Editar un PDF",
+      description:
+        "Abre un PDF para editar texto, añadir anotaciones, rellenar formularios, firmar y reordenar páginas.",
+      openFile: "Abrir PDF",
+      dropHint: "Suelta un PDF aquí o elige uno de tu dispositivo",
+      openFromLibrary: "Abrir desde la biblioteca",
+    },
+    toolbar: {
+      undo: "Deshacer",
+      redo: "Rehacer",
+      zoomIn: "Acercar",
+      zoomOut: "Alejar",
+      save: "Guardar",
     },
   },
 } as const;

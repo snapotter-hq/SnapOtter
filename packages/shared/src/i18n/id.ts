@@ -7396,6 +7396,8 @@ export const id: TranslationKeys = {
     automate: "Otomasi",
     editor: "Editor",
     editorBadge: "Beta",
+    pdfEditor: "Editor PDF",
+    pdfEditorBadge: "Beta",
     files: "File",
     jobs: "Tugas",
     help: "Bantuan",
@@ -7415,6 +7417,7 @@ export const id: TranslationKeys = {
     mobileNavAutomate: "Otomasi",
     mobileNavFiles: "File",
     mobileNavSettings: "Pengaturan",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Ganti tema",
     },
@@ -8006,6 +8009,24 @@ export const id: TranslationKeys = {
     time: {
       seconds: "{n} dtk",
       minutes: "{n} mnt",
+    },
+  },
+  pdfEditor: {
+    title: "Editor PDF",
+    welcome: {
+      heading: "Edit PDF",
+      description:
+        "Buka PDF untuk mengedit teks, menambah anotasi, mengisi formulir, menandatangani, dan menyusun ulang halaman.",
+      openFile: "Buka PDF",
+      dropHint: "Letakkan PDF di sini atau pilih dari perangkat Anda",
+      openFromLibrary: "Buka dari pustaka",
+    },
+    toolbar: {
+      undo: "Urungkan",
+      redo: "Ulangi",
+      zoomIn: "Perbesar",
+      zoomOut: "Perkecil",
+      save: "Simpan",
     },
   },
 } as const;

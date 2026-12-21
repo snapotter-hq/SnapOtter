@@ -7358,6 +7358,8 @@ export const vi: TranslationKeys = {
     automate: "Tự động hóa",
     editor: "Chỉnh sửa",
     editorBadge: "Beta",
+    pdfEditor: "Trình chỉnh sửa PDF",
+    pdfEditorBadge: "Beta",
     files: "Tệp",
     jobs: "Tác vụ",
     help: "Trợ giúp",
@@ -7377,6 +7379,7 @@ export const vi: TranslationKeys = {
     mobileNavAutomate: "Tự động hóa",
     mobileNavFiles: "Tệp",
     mobileNavSettings: "Cài đặt",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Chuyển đổi giao diện",
     },
@@ -7960,6 +7963,24 @@ export const vi: TranslationKeys = {
     time: {
       seconds: "{n} giây",
       minutes: "{n} phút",
+    },
+  },
+  pdfEditor: {
+    title: "Trình chỉnh sửa PDF",
+    welcome: {
+      heading: "Chỉnh sửa PDF",
+      description:
+        "Mở một tệp PDF để sửa văn bản, thêm chú thích, điền biểu mẫu, ký và sắp xếp lại các trang.",
+      openFile: "Mở PDF",
+      dropHint: "Thả tệp PDF vào đây hoặc chọn từ thiết bị của bạn",
+      openFromLibrary: "Mở từ thư viện",
+    },
+    toolbar: {
+      undo: "Hoàn tác",
+      redo: "Làm lại",
+      zoomIn: "Phóng to",
+      zoomOut: "Thu nhỏ",
+      save: "Lưu",
     },
   },
 } as const;

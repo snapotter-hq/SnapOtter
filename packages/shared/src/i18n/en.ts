@@ -7292,6 +7292,8 @@ export const en = {
     automate: "Automate",
     editor: "Editor",
     editorBadge: "Beta",
+    pdfEditor: "PDF Editor",
+    pdfEditorBadge: "Beta",
     files: "Files",
     jobs: "Jobs",
     sponsor: "Support us",
@@ -7312,6 +7314,7 @@ export const en = {
     mobileNavAutomate: "Automate",
     mobileNavFiles: "Files",
     mobileNavSettings: "Settings",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Toggle theme",
     },
@@ -7897,6 +7900,24 @@ export const en = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "PDF Editor",
+    welcome: {
+      heading: "Edit a PDF",
+      description:
+        "Open a PDF to edit text, add annotations, fill forms, sign and rearrange pages.",
+      openFile: "Open PDF",
+      dropHint: "Drop a PDF here or choose one from your device",
+      openFromLibrary: "Open from library",
+    },
+    toolbar: {
+      undo: "Undo",
+      redo: "Redo",
+      zoomIn: "Zoom in",
+      zoomOut: "Zoom out",
+      save: "Save",
     },
   },
 } as const;

@@ -7463,6 +7463,8 @@ export const uk: TranslationKeys = {
     automate: "Автоматизація",
     editor: "Редактор",
     editorBadge: "Бета",
+    pdfEditor: "Редактор PDF",
+    pdfEditorBadge: "Бета",
     files: "Файли",
     jobs: "Завдання",
     help: "Довідка",
@@ -7482,6 +7484,7 @@ export const uk: TranslationKeys = {
     mobileNavAutomate: "Автоматизація",
     mobileNavFiles: "Файли",
     mobileNavSettings: "Налаштування",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Перемкнути тему",
     },
@@ -8074,6 +8077,24 @@ export const uk: TranslationKeys = {
     time: {
       seconds: "{n} с",
       minutes: "{n} хв",
+    },
+  },
+  pdfEditor: {
+    title: "Редактор PDF",
+    welcome: {
+      heading: "Редагування PDF",
+      description:
+        "Відкрийте PDF, щоб редагувати текст, додавати анотації, заповнювати форми, підписувати та змінювати порядок сторінок.",
+      openFile: "Відкрити PDF",
+      dropHint: "Перетягніть PDF сюди або виберіть файл на пристрої",
+      openFromLibrary: "Відкрити з бібліотеки",
+    },
+    toolbar: {
+      undo: "Скасувати",
+      redo: "Повторити",
+      zoomIn: "Збільшити",
+      zoomOut: "Зменшити",
+      save: "Зберегти",
     },
   },
 } as const;

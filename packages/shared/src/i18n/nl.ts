@@ -7441,6 +7441,8 @@ export const nl: TranslationKeys = {
     automate: "Automatiseren",
     editor: "Editor",
     editorBadge: "Bèta",
+    pdfEditor: "PDF-editor",
+    pdfEditorBadge: "Bèta",
     files: "Bestanden",
     jobs: "Taken",
     help: "Help",
@@ -7460,6 +7462,7 @@ export const nl: TranslationKeys = {
     mobileNavAutomate: "Automatiseren",
     mobileNavFiles: "Bestanden",
     mobileNavSettings: "Instellingen",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Thema wisselen",
     },
@@ -8059,6 +8062,24 @@ export const nl: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "PDF-editor",
+    welcome: {
+      heading: "Een pdf bewerken",
+      description:
+        "Open een pdf om tekst te bewerken, aantekeningen toe te voegen, formulieren in te vullen, te ondertekenen en pagina's te herschikken.",
+      openFile: "Pdf openen",
+      dropHint: "Sleep hier een pdf naartoe of kies er een op je apparaat",
+      openFromLibrary: "Openen uit bibliotheek",
+    },
+    toolbar: {
+      undo: "Ongedaan maken",
+      redo: "Opnieuw",
+      zoomIn: "Inzoomen",
+      zoomOut: "Uitzoomen",
+      save: "Opslaan",
     },
   },
 } as const;

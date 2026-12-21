@@ -1,4 +1,11 @@
-import { FolderOpen, LayoutGrid, LogIn, Settings as SettingsIcon, Workflow } from "lucide-react";
+import {
+  FilePen,
+  FolderOpen,
+  LayoutGrid,
+  LogIn,
+  Settings as SettingsIcon,
+  Workflow,
+} from "lucide-react";
 import { Link } from "react-router";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,9 +30,10 @@ export function MobileBottomNav({ onSettingsClick }: MobileBottomNavProps) {
       className="fixed bottom-0 left-0 right-0 z-30 bg-background/95 backdrop-blur-sm border-t border-border flex items-center justify-around px-2 py-2"
       style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
     >
-      {/* The image editor is desktop-only and shows a fallback notice on mobile (#6309). */}
+      {/* The image editor is desktop-only and shows a fallback notice on mobile (#6309). The PDF editor has its own mobile layout. */}
       <MobileNavItem icon={LayoutGrid} label={t.appLayout.mobileNavTools} href="/" />
       <MobileNavItem icon={Workflow} label={t.appLayout.mobileNavAutomate} href="/automate" />
+      <MobileNavItem icon={FilePen} label={t.appLayout.mobileNavPdfEditor} href="/pdf-editor" />
       {libraryEnabled && (
         <MobileNavItem icon={FolderOpen} label={t.appLayout.mobileNavFiles} href="/files" />
       )}

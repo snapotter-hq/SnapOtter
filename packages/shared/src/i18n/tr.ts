@@ -7401,6 +7401,8 @@ export const tr: TranslationKeys = {
     automate: "Otomatikleştir",
     editor: "Düzenleyici",
     editorBadge: "Beta",
+    pdfEditor: "PDF Düzenleyici",
+    pdfEditorBadge: "Beta",
     files: "Dosyalar",
     jobs: "İşler",
     help: "Yardım",
@@ -7420,6 +7422,7 @@ export const tr: TranslationKeys = {
     mobileNavAutomate: "Otomatik",
     mobileNavFiles: "Dosyalar",
     mobileNavSettings: "Ayarlar",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Temayı değiştir",
     },
@@ -8017,6 +8020,24 @@ export const tr: TranslationKeys = {
     time: {
       seconds: "{n} sn",
       minutes: "{n} dk",
+    },
+  },
+  pdfEditor: {
+    title: "PDF Düzenleyici",
+    welcome: {
+      heading: "PDF düzenle",
+      description:
+        "Metni düzenlemek, not eklemek, form doldurmak, imzalamak ve sayfaları yeniden sıralamak için bir PDF açın.",
+      openFile: "PDF aç",
+      dropHint: "PDF'yi buraya bırakın veya cihazınızdan seçin",
+      openFromLibrary: "Kütüphaneden aç",
+    },
+    toolbar: {
+      undo: "Geri al",
+      redo: "Yinele",
+      zoomIn: "Yakınlaştır",
+      zoomOut: "Uzaklaştır",
+      save: "Kaydet",
     },
   },
 } as const;

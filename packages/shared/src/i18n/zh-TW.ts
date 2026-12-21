@@ -6906,6 +6906,8 @@ export const zhTW: TranslationKeys = {
     automate: "自動化",
     editor: "編輯器",
     editorBadge: "Beta",
+    pdfEditor: "PDF 編輯器",
+    pdfEditorBadge: "Beta",
     files: "檔案",
     jobs: "任務",
     help: "說明",
@@ -6925,6 +6927,7 @@ export const zhTW: TranslationKeys = {
     mobileNavAutomate: "自動化",
     mobileNavFiles: "檔案",
     mobileNavSettings: "設定",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "切換佈景主題",
     },
@@ -7492,6 +7495,23 @@ export const zhTW: TranslationKeys = {
     time: {
       seconds: "{n} 秒",
       minutes: "{n} 分鐘",
+    },
+  },
+  pdfEditor: {
+    title: "PDF 編輯器",
+    welcome: {
+      heading: "編輯 PDF",
+      description: "開啟 PDF 即可編輯文字、新增註解、填寫表單、簽名及重新排列頁面。",
+      openFile: "開啟 PDF",
+      dropHint: "將 PDF 拖放到此處，或從裝置中選取",
+      openFromLibrary: "從媒體櫃開啟",
+    },
+    toolbar: {
+      undo: "復原",
+      redo: "重做",
+      zoomIn: "放大",
+      zoomOut: "縮小",
+      save: "儲存",
     },
   },
 } as const;

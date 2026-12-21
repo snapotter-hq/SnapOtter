@@ -7069,6 +7069,8 @@ export const hi: TranslationKeys = {
     automate: "ऑटोमेट",
     editor: "एडिटर",
     editorBadge: "बीटा",
+    pdfEditor: "PDF एडिटर",
+    pdfEditorBadge: "बीटा",
     files: "फाइलें",
     jobs: "काम",
     help: "सहायता",
@@ -7088,6 +7090,7 @@ export const hi: TranslationKeys = {
     mobileNavAutomate: "ऑटोमेट",
     mobileNavFiles: "फाइलें",
     mobileNavSettings: "सेटिंग्स",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "थीम बदलें",
     },
@@ -7665,6 +7668,24 @@ export const hi: TranslationKeys = {
     time: {
       seconds: "{n} सेकंड",
       minutes: "{n} मिनट",
+    },
+  },
+  pdfEditor: {
+    title: "PDF एडिटर",
+    welcome: {
+      heading: "PDF संपादित करें",
+      description:
+        "टेक्स्ट संपादित करने, एनोटेशन जोड़ने, फ़ॉर्म भरने, हस्ताक्षर करने और पेज क्रम बदलने के लिए PDF खोलें।",
+      openFile: "PDF खोलें",
+      dropHint: "PDF यहाँ छोड़ें या अपने डिवाइस से चुनें",
+      openFromLibrary: "लाइब्रेरी से खोलें",
+    },
+    toolbar: {
+      undo: "पूर्ववत करें",
+      redo: "फिर से करें",
+      zoomIn: "ज़ूम इन",
+      zoomOut: "ज़ूम आउट",
+      save: "सहेजें",
     },
   },
 } as const;

@@ -7432,6 +7432,8 @@ export const ptBR: TranslationKeys = {
     automate: "Automatizar",
     editor: "Editor",
     editorBadge: "Beta",
+    pdfEditor: "Editor de PDF",
+    pdfEditorBadge: "Beta",
     files: "Arquivos",
     jobs: "Tarefas",
     help: "Ajuda",
@@ -7451,6 +7453,7 @@ export const ptBR: TranslationKeys = {
     mobileNavAutomate: "Automatizar",
     mobileNavFiles: "Arquivos",
     mobileNavSettings: "Configurações",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Alternar tema",
     },
@@ -8052,6 +8055,24 @@ export const ptBR: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "Editor de PDF",
+    welcome: {
+      heading: "Editar um PDF",
+      description:
+        "Abra um PDF para editar texto, adicionar anotações, preencher formulários, assinar e reorganizar páginas.",
+      openFile: "Abrir PDF",
+      dropHint: "Solte um PDF aqui ou escolha um no seu dispositivo",
+      openFromLibrary: "Abrir da biblioteca",
+    },
+    toolbar: {
+      undo: "Desfazer",
+      redo: "Refazer",
+      zoomIn: "Aumentar zoom",
+      zoomOut: "Diminuir zoom",
+      save: "Salvar",
     },
   },
 } as const;

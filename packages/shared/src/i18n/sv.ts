@@ -7395,6 +7395,8 @@ export const sv: TranslationKeys = {
     automate: "Automatisera",
     editor: "Redigerare",
     editorBadge: "Beta",
+    pdfEditor: "PDF-redigerare",
+    pdfEditorBadge: "Beta",
     files: "Filer",
     jobs: "Jobb",
     help: "Hjälp",
@@ -7414,6 +7416,7 @@ export const sv: TranslationKeys = {
     mobileNavAutomate: "Automatisera",
     mobileNavFiles: "Filer",
     mobileNavSettings: "Inställningar",
+    mobileNavPdfEditor: "PDF",
     topNav: {
       toggleTheme: "Växla tema",
     },
@@ -8008,6 +8011,24 @@ export const sv: TranslationKeys = {
     time: {
       seconds: "{n} s",
       minutes: "{n} min",
+    },
+  },
+  pdfEditor: {
+    title: "PDF-redigerare",
+    welcome: {
+      heading: "Redigera en PDF",
+      description:
+        "Öppna en PDF för att redigera text, lägga till anteckningar, fylla i formulär, signera och ordna om sidor.",
+      openFile: "Öppna PDF",
+      dropHint: "Släpp en PDF här eller välj en från din enhet",
+      openFromLibrary: "Öppna från biblioteket",
+    },
+    toolbar: {
+      undo: "Ångra",
+      redo: "Gör om",
+      zoomIn: "Zooma in",
+      zoomOut: "Zooma ut",
+      save: "Spara",
     },
   },
 } as const;

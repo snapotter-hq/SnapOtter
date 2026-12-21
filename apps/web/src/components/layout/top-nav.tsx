@@ -2,6 +2,7 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import {
   ChevronLeft,
   ChevronRight,
+  FilePen,
   FolderOpen,
   Globe,
   Heart,
@@ -51,6 +52,12 @@ function useNavLinks(): NavLinkItem[] {
     { label: t.sidebar.tools, href: "/", icon: LayoutGrid },
     { label: t.sidebar.automate, href: "/automate", icon: Workflow },
     { label: t.sidebar.editor, href: "/editor", icon: ImageEditIcon, badge: t.sidebar.editorBadge },
+    {
+      label: t.sidebar.pdfEditor,
+      href: "/pdf-editor",
+      icon: FilePen,
+      badge: t.sidebar.pdfEditorBadge,
+    },
     // Job history is withheld on a restricted no-login instance (#6115).
     ...(jobHistoryEnabled !== false
       ? [{ label: t.sidebar.jobs, href: "/jobs", icon: ListChecks }]
