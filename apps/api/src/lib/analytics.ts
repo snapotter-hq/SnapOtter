@@ -110,12 +110,17 @@ export function __getClientForTests(): PostHog | null {
   return posthogClient;
 }
 
-async function getInstanceId(): Promise<string> {
+let cachedInstanceId: string | null = null;
+
+async function getInstanceId(): Promise<string | null> {
+  if (cachedInstanceId) return cachedInstanceId;
   const [row] = await db
     .select()
     .from(schema.settings)
     .where(eq(schema.settings.key, "instance_id"));
-  return row?.value ?? "unknown";
+  const value = row?.value ?? null;
+  if (value) cachedInstanceId = value;
+  return value;
 }
 
 export async function trackEvent(
@@ -137,15 +142,19 @@ export async function trackEvent(
         return;
       }
     }
+    const instanceId = await getInstanceId();
     posthogClient.capture({
-      distinctId: distinctId ?? (await getInstanceId()),
+      distinctId: distinctId ?? instanceId ?? "unknown",
       event,
       // After the gates above, so opted-out instances send nothing. Spread last
-      // so a call site can't claim another release (#4215). $ip goes after the
-      // allowlist, which would drop it: without it PostHog stores the
+      // so a call site can't claim another release (#4215). instance_id stays
+      // after the allowlist so fleet rollups work for server events too and a
+      // call site can never point an event at another instance. $ip goes after
+      // the allowlist, which would drop it: without it PostHog stores the
       // instance's public IP whenever the project keeps client IPs (#4583).
       properties: {
         ...sanitizeEventProperties(event, { ...properties, app_version: APP_VERSION }),
+        ...(instanceId && { instance_id: instanceId }),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });
@@ -164,7 +173,7 @@ export async function getFlagPayload(key: string): Promise<unknown> {
     if (!analyticsEnabled() || !posthogClient) return null;
     const payload = await posthogClient.getFeatureFlagPayload(
       key,
-      await getInstanceId(),
+      (await getInstanceId()) ?? "unknown",
       undefined,
       { personProperties: { app_version: APP_VERSION }, sendFeatureFlagEvents: false },
     );
@@ -237,10 +246,15 @@ export async function captureFeedback(
       properties.source === "onboarding"
         ? ANALYTICS_EVENTS.ONBOARDING_SURVEY_SUBMITTED
         : ANALYTICS_EVENTS.FEEDBACK_SUBMITTED;
+    const instanceId = await getInstanceId();
     posthogClient.capture({
-      distinctId: distinctId ?? (await getInstanceId()),
+      distinctId: distinctId ?? instanceId ?? "unknown",
       event,
-      properties: { ...cleanFeedbackProperties(properties), $ip: POSTHOG_IP_PLACEHOLDER },
+      properties: {
+        ...cleanFeedbackProperties(properties),
+        ...(instanceId && { instance_id: instanceId }),
+        $ip: POSTHOG_IP_PLACEHOLDER,
+      },
     });
   } catch {
     // feedback capture must never throw

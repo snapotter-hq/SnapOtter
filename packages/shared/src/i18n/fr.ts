@@ -7980,6 +7980,8 @@ export const fr: TranslationKeys = {
     failure: {
       title: "SnapOtter n'a pas pu démarrer",
       downloadTitle: "Le téléchargement ne s'est pas terminé",
+      saveBody:
+        "Le fichier n'a pas pu être enregistré. Vérifiez que le dossier est accessible en écriture et dispose d'espace libre, puis réessayez. Sous macOS, si vous avez refusé l'accès au dossier Téléchargements, autorisez SnapOtter dans Réglages Système > Confidentialité et sécurité > Fichiers et dossiers.",
       verifyTitle: "Le téléchargement n'a pas pu être vérifié",
       portalTitle: "Votre réseau a bloqué le téléchargement",
       portalBody:
@@ -8010,6 +8012,7 @@ export const fr: TranslationKeys = {
       back: "Retour à SnapOtter",
     },
     menu: {
+      close: "Fermer",
       quit: "Quitter SnapOtter",
       diagnostics: "Diagnostics",
       about: "À propos de SnapOtter",

@@ -30,11 +30,12 @@ export function reportRenderError(error: unknown, errorInfo?: ErrorInfo): void {
 }
 
 function sendRenderError(error: unknown, errorInfo?: ErrorInfo): void {
-  // Mirror the crash class only (no PII). track() and Sentry are best-effort,
-  // and each needs only its own backend: an instance with a Sentry DSN and no
-  // PostHog key still reports the crash to Sentry (#1115), and a PostHog-only
-  // instance still gets the event even though there is no Sentry client.
-  if (isAnalyticsActive()) {
+  // Mirror the crash class only (no PII). track() and Sentry are best-effort:
+  // a Sentry-only instance reports to Sentry without an analytics event, and a
+  // PostHog-only instance reports to analytics without a Sentry client
+  // (#1115). While the config is still loading track() buffers the event.
+  const destination = getRenderErrorDestination();
+  if (isAnalyticsActive() || destination === "buffer") {
     // The route says which tool crashed; off a tool route the id is simply absent (#4216).
     const toolId = toolIdFromPathname(
       typeof window !== "undefined" ? window.location?.pathname : undefined,
@@ -50,7 +51,6 @@ function sendRenderError(error: unknown, errorInfo?: ErrorInfo): void {
   // outlived an upgrade and its one reload was spent) still counts as a crash
   // the user saw, but it isn't a bug in our code for Sentry (#4668).
   if (isChunkLoadFailure(error)) return;
-  const destination = getRenderErrorDestination();
   if (destination === "drop") return; // runtime opt-out or no web Sentry DSN
   if (destination === "buffer") {
     // First paint beats the analytics config fetch, and React 19 doesn't

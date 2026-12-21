@@ -131,7 +131,10 @@ function toolUsedBaseProps(data: ToolJobData, durationMs: number): Record<string
     toolId: data.toolId,
     canonicalId: resolveCanonicalToolId(data.toolId),
     durationMs,
-    isBatch: data.kind === "batch-child",
+    // Pipeline-batch steps are per-file children too, but their kind is
+    // "pipeline-step" rather than "batch-child"; parentId identifies them.
+    isBatch:
+      data.kind === "batch-child" || (data.kind === "pipeline-step" && data.parentId !== undefined),
     filename: data.filename,
   });
 }

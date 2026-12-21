@@ -7961,6 +7961,8 @@ export const uk: TranslationKeys = {
     failure: {
       title: "SnapOtter не вдалося запустити",
       downloadTitle: "Завантаження не завершилося",
+      saveBody:
+        "Не вдалося зберегти файл. Перевірте, що тека доступна для запису і має вільне місце, потім спробуйте ще раз. У macOS, якщо ви заборонили доступ до теки «Завантаження», дозвольте SnapOtter у «Системні налаштування» > «Конфіденційність і безпека» > «Файли та теки».",
       verifyTitle: "Не вдалося перевірити завантажене",
       portalTitle: "Ваша мережа заблокувала завантаження",
       portalBody:
@@ -7990,6 +7992,7 @@ export const uk: TranslationKeys = {
       back: "Назад до SnapOtter",
     },
     menu: {
+      close: "Закрити",
       quit: "Вийти зі SnapOtter",
       diagnostics: "Діагностика",
       about: "Про SnapOtter",
