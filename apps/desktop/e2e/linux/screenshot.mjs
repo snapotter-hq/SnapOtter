@@ -19,6 +19,22 @@ export function assertPng(file) {
   }
 }
 
+/** Builds a window candidate from `xdotool getwindowgeometry --shell` and `xprop WM_CLASS`. */
+export function parseWindow(id, geometryText, wmClass) {
+  const geometry = Object.fromEntries(
+    geometryText
+      .split("\n")
+      .map((line) => line.split("="))
+      .filter((parts) => parts.length === 2),
+  );
+  return {
+    id,
+    width: Number(geometry.WIDTH) || 0,
+    height: Number(geometry.HEIGHT) || 0,
+    appClass: wmClass.includes('"snapotter"'),
+  };
+}
+
 /** Picks the app's top-level window over child matches, then the largest one. */
 export function chooseWindow(windows) {
   if (windows.length === 0) return null;

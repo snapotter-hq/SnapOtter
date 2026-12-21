@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chooseWindow, saveScreenshot } from "./screenshot.mjs";
+import { chooseWindow, parseWindow, saveScreenshot } from "./screenshot.mjs";
 import { Fatal, Session, waitFor } from "./wd.mjs";
 
 const {
@@ -97,19 +97,9 @@ function windowId() {
     .split("\n")
     .filter(Boolean);
   const windows = ids.map((id) => {
-    const geometry = Object.fromEntries(
-      shOk("xdotool", ["getwindowgeometry", "--shell", id])
-        .split("\n")
-        .map((line) => line.split("="))
-        .filter((parts) => parts.length === 2),
-    );
+    const geometry = shOk("xdotool", ["getwindowgeometry", "--shell", id]);
     const cls = shOk("xprop", ["-id", id, "WM_CLASS"]);
-    return {
-      id,
-      width: Number(geometry.WIDTH) || 0,
-      height: Number(geometry.HEIGHT) || 0,
-      appClass: cls.includes('"snapotter"'),
-    };
+    return parseWindow(id, geometry, cls);
   });
   const picked = chooseWindow(windows);
   if (!picked) throw new Error("no SnapOtter window found");
