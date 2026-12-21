@@ -61,6 +61,7 @@
     "test:e2e:docs": "playwright test --config playwright.docs.config.ts",
     "test:e2e:analytics": "playwright test --config playwright.analytics-local.config.ts",
     "test:e2e:noauth": "playwright test --config playwright.noauth.config.ts",
+    "test:e2e:pdf-editor": "playwright test --config playwright.pdf-editor.config.ts",
     "test:e2e:external": "playwright test --config playwright.analytics.config.ts",
     "test:e2e:production": "playwright test --config tests/qa/playwright.qa.config.ts",
     "test:docker": "bash scripts/test-docker.sh",

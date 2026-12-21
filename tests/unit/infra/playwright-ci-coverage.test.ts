@@ -26,6 +26,8 @@ const root = path.resolve(import.meta.dirname, "../../..");
 const MANUAL_ONLY: Record<string, string> = {
   "tests/qa/playwright.qa.config.ts":
     "Against-production sweep driven by QA_BASE_URL. CI has no deployed target to point it at, so it stays a manual release-verification lane.",
+  "playwright.pdf-editor.config.ts":
+    "The PDF editor suite is still being built on feat/pdf-editor; its CI lanes are added in the editor's final verification step, which must delete this entry.",
   "chromium-legacy-visual":
     "visual-regression.spec.ts has no maintained baselines on any platform, as playwright.config.ts states. It is kept explicitly runnable rather than silently skipped.",
 };
