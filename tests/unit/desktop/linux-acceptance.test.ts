@@ -350,7 +350,7 @@ describe("Linux acceptance screenshots", () => {
   it("bounds each acceptance phase with an outer timeout", () => {
     const accept = read("run-acceptance.sh");
     expect(accept).toContain(
-      'timeout -k 10 "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"',
+      `timeout -k 10 "\${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"`,
     );
     expect(accept).toContain('curl -sf --max-time 1 -o /dev/null "$WD_URL/status"');
     expect(accept).toContain('if [ "$ready" = 0 ]; then');
