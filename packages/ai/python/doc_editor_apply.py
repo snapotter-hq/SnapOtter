@@ -24,7 +24,9 @@ export.digitalSignature are ignored here.
 Ops reference existing annotations, links and widgets by the xref inspect read
 from the source PDF. build_document renumbers objects, so each such xref is
 translated through its page's xref_map before use; an xref with no copy on
-that page gives ANNOT_NOT_FOUND and the object is skipped.
+that page gives ANNOT_NOT_FOUND and the object is skipped. A textEdit's
+originalFont.xref is translated the same way through the font map; an
+unmapped font becomes null and the edit uses a fallback font.
 """
 
 from datetime import datetime, timezone
@@ -249,6 +251,20 @@ def _translate(obj, xref_map, warnings):
     return {**obj, key: mapped}
 
 
+def _translate_font(obj, font_xref_map):
+    """A textEdit's originalFont.xref mapped to the output document. An xref
+    with no copy on that page becomes None, so the edit falls back to a
+    catalog font (FONT_FALLBACK) instead of reading whatever object now has
+    that number."""
+    if obj["type"] != "textEdit":
+        return obj
+    source_xref = obj["originalFont"].get("xref")
+    if source_xref is None:
+        return obj
+    mapped = font_xref_map.get(obj["pageId"], {}).get(int(source_xref))
+    return {**obj, "originalFont": {**obj["originalFont"], "xref": mapped}}
+
+
 def _same_span(a, b):
     ra, rb = rect(a["bbox"]), rect(b["bbox"])
     if not ra.intersects(rb):
@@ -441,9 +457,10 @@ def _main(args):
         for asset_id in sorted(used):
             sources[asset_id], _ = open_document(fitz, source_paths[asset_id], None)
             opened.append(sources[asset_id])
-        out, ctx.page_map, _, xref_map = build_document(base, sources, images, ops["pages"])
+        built = build_document(base, sources, images, ops["pages"])
+        out, ctx.page_map, _, xref_map = built
         opened.append(out)
-        result = _apply(ctx, base, out, ops, xref_map, attachment_paths)
+        result = _apply(ctx, base, out, ops, xref_map, built.font_xref_map, attachment_paths)
         out.save(output_path, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
         return result
     finally:
@@ -451,7 +468,7 @@ def _main(args):
             doc.close()
 
 
-def _apply(ctx, base, out, ops, xref_map, attachment_paths):
+def _apply(ctx, base, out, ops, xref_map, font_xref_map, attachment_paths):
     """Everything between the build and the save; returns the result fields."""
     doc_ops = ops["document"]
     page_map = ctx.page_map
@@ -461,7 +478,7 @@ def _apply(ctx, base, out, ops, xref_map, attachment_paths):
     for obj in ops["objects"]:
         translated = _translate(obj, xref_map, ctx.warnings)
         if translated is not None:
-            objects.append(translated)
+            objects.append(_translate_font(translated, font_xref_map))
     replace_edits, replace_skipped = expand_replace_all(out, page_map, doc_ops["replaceAll"])
     explicit = [o for o in objects if o["type"] == "textEdit"]
     others = [o for o in objects if o["type"] != "textEdit"]

@@ -883,3 +883,64 @@ def test_digital_signature_cert_is_not_an_apply_asset(tmp_path):
     ops = ops_doc([base_ref("p0", 0)], export={"digitalSignature": signature})
     result = apply({"input": base, "output": out, "ops": ops, "date": "2026-12-22"})
     assert result["pages"] == 1 and os.path.exists(out)
+
+
+def embedded_fonts_pdf(tmp_path):
+    """Page 0 plain; page 1 draws a rect before its text (so copying shifts
+    object numbers) and sets two lines in two different embedded fonts."""
+    from pdfedit_fixtures import font_file_from_builtin
+
+    serif = font_file_from_builtin(tmp_path, "tiro", "serif.otf")
+    mono = font_file_from_builtin(tmp_path, "cour", "mono.otf")
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 100), "Plain page", fontsize=12, fontname="helv")
+    page = doc.new_page()
+    page.draw_rect(fitz.Rect(50, 50, 100, 100), color=(1, 0, 0))
+    page.insert_font(fontname="F1", fontfile=serif)
+    page.insert_font(fontname="F2", fontfile=mono)
+    page.insert_text((72, 200), "Serif words here", fontsize=12, fontname="F1")
+    page.insert_text((72, 240), "Mono words here", fontsize=12, fontname="F2")
+    path = os.path.join(str(tmp_path), "fonts.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def test_original_font_xrefs_are_mapped_into_the_built_document(tmp_path):
+    base = embedded_fonts_pdf(tmp_path)
+    pages = inspect_pages(base)
+    serif = span_with(pages, 1, "Serif words")
+    mono = span_with(pages, 1, "Mono words")
+    # PyMuPDF writes a BaseFont with spaces ("Nimbus Roman Regular") while the
+    # span reports the PostScript name, so inspect cannot tie them; use the
+    # source xrefs directly, as inspect does for ordinary PDFs.
+    source_fonts = {f[4]: f[0] for f in fitz.open(base)[1].get_fonts()}
+    serif["font"]["xref"], mono["font"]["xref"] = source_fonts["F1"], source_fonts["F2"]
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc(
+        [base_ref("one", 1), base_ref("zero", 0), base_ref("dup", 1)],
+        [
+            text_edit("s1", "one", serif, "Serif edited"),
+            text_edit("m1", "one", mono, "Mono edited"),
+            text_edit("s2", "dup", serif, "Serif copy"),
+        ],
+    )
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert [w for w in result["warnings"] if w["code"] == "FONT_FALLBACK"] == []
+    edited = {s["text"].strip(): s["font"]["name"] for p in inspect_pages(out) for s in p["spans"]}
+    assert edited["Serif edited"] == serif["font"]["name"]
+    assert edited["Mono edited"] == mono["font"]["name"]
+    assert edited["Serif copy"] == serif["font"]["name"]
+    assert edited["Plain page"] == "Helvetica"
+
+
+def test_an_unmapped_original_font_falls_back(tmp_path):
+    base = embedded_fonts_pdf(tmp_path)
+    serif = span_with(inspect_pages(base), 1, "Serif words")
+    # Page 0's font exists in the source but not on page 1's copy.
+    serif["font"]["xref"] = fitz.open(base)[0].get_fonts()[0][0]
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc([base_ref("one", 1)], [text_edit("s1", "one", serif, "Serif edited")])
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [("FONT_FALLBACK", "s1")]
+    assert "Serif edited" in fitz.open(out)[0].get_text()

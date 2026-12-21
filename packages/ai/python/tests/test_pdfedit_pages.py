@@ -411,3 +411,78 @@ def test_failed_build_closes_the_output(tmp_path, monkeypatch):
     with pytest.raises(InputError):
         build_document(base, {}, {}, refs)
     assert created and all(doc.is_closed for doc in created)
+
+
+def two_font_source(tmp_path):
+    """Page 0 is plain helv; page 1 draws a rect first (so object numbers
+    shift on copy) and uses two embedded fonts, F1 (a serif face) and F2 (a
+    mono face)."""
+    from pdfedit_fixtures import font_file_from_builtin
+
+    serif = font_file_from_builtin(tmp_path, "tiro", "serif.otf")
+    mono = font_file_from_builtin(tmp_path, "cour", "mono.otf")
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 100), "Plain page", fontsize=12, fontname="helv")
+    page = doc.new_page()
+    page.draw_rect(fitz.Rect(50, 50, 100, 100), color=(1, 0, 0))
+    page.insert_font(fontname="F1", fontfile=serif)
+    page.insert_font(fontname="F2", fontfile=mono)
+    page.insert_text((72, 200), "Serif words", fontsize=12, fontname="F1")
+    page.insert_text((72, 240), "Mono words", fontsize=12, fontname="F2")
+    path = os.path.join(str(tmp_path), "fonts.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def fonts_by_name(doc, index):
+    return {f[4]: (f[0], f[3]) for f in doc[index].get_fonts()}
+
+
+def test_font_xref_map_follows_embedded_fonts(tmp_path):
+    path = two_font_source(tmp_path)
+    original = fitz.open(path)
+    source = fonts_by_name(original, 1)
+    built = build_document(
+        fitz.open(path), {}, {}, [ref("one", 1), ref("zero", 0), ref("dup", 1)]
+    )
+    out, page_map, _, _ = built
+    font_map = built.font_xref_map
+    assert set(font_map) == {"one", "zero", "dup"}
+    assert set(font_map["zero"]) == {f[0] for f in original[0].get_fonts()}
+    for pid in ("one", "dup"):
+        mapping = font_map[pid]
+        output = fonts_by_name(out, page_map[pid])
+        for name in ("F1", "F2"):
+            src_xref, basefont = source[name]
+            assert mapping[src_xref] == output[name][0]
+            assert output[name][1] == basefont
+            assert out.extract_font(mapping[src_xref])[3] == original.extract_font(src_xref)[3]
+    # The two fonts map to different objects, and xrefs really were renumbered.
+    assert font_map["one"][source["F1"][0]] != font_map["one"][source["F2"][0]]
+    assert any(k != v for k, v in font_map["one"].items())
+
+
+def test_font_xref_map_skips_fonts_it_cannot_match(tmp_path):
+    from pdfedit_pages import map_font_xrefs
+
+    path = two_font_source(tmp_path)
+    original = fitz.open(path)
+    out = fitz.open(path)
+    # Point the output's F2 at the F1 font object: no output font has F2's
+    # (name, BaseFont) any more, so F2 stays unmapped while F1 still maps.
+    f1 = fonts_by_name(out, 1)["F1"][0]
+    resources = out.xref_get_key(out[1].xref, "Resources/Font")
+    assert resources[0] == "dict"
+    out.xref_set_key(out[1].xref, "Resources/Font/F2", f"{f1} 0 R")
+    mapping = map_font_xrefs(original, 1, out, 1)
+    assert mapping == {fonts_by_name(original, 1)["F1"][0]: f1}
+
+
+def test_font_xref_map_skips_ambiguous_keys():
+    from pdfedit_pages import _unique_fonts
+
+    entries = [(5, "n/a", "Type1", "Helvetica", "F1", "", 0), (9, "n/a", "Type1", "Helvetica", "F1", "", 12)]
+    assert _unique_fonts(entries) == {}
+    entries = [(5, "n/a", "Type1", "Helvetica", "F1", "", 0), (5, "n/a", "Type1", "Helvetica", "F1", "", 12)]
+    assert _unique_fonts(entries) == {("F1", "Helvetica"): 5}

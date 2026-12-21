@@ -159,6 +159,45 @@ def map_annot_xrefs(src, src_index, out, out_index):
     return mapping
 
 
+def _unique_fonts(entries):
+    """(resource name, BaseFont) -> font xref from page.get_fonts(full=True)
+    entries, leaving out keys that name more than one font object (the same
+    resource name in a Form XObject, say)."""
+    seen = {}
+    for entry in entries:
+        xref, basefont, name = entry[0], entry[3], entry[4]
+        seen.setdefault((name, basefont), set()).add(xref)
+    return {key: next(iter(xrefs)) for key, xrefs in seen.items() if len(xrefs) == 1}
+
+
+def map_font_xrefs(src, src_index, out, out_index):
+    """Source font xref -> xref of its copy on the output page, matched by
+    resource name and BaseFont. Fonts without a unique partner are left out,
+    so a caller falls back instead of drawing with the wrong font."""
+    source = _unique_fonts(src[src_index].get_fonts(full=True))
+    output = _unique_fonts(out[out_index].get_fonts(full=True))
+    mapping = {}
+    for key, xref in source.items():
+        if key in output:
+            mapping[xref] = output[key]
+    if len(set(mapping.values())) != len(mapping):
+        counts = {}
+        for value in mapping.values():
+            counts[value] = counts.get(value, 0) + 1
+        mapping = {k: v for k, v in mapping.items() if counts[v] == 1}
+    return mapping
+
+
+class BuiltDocument(tuple):
+    """(out, page_map, origin, xref_map), plus font_xref_map as an attribute
+    so callers that unpack four values keep working."""
+
+    def __new__(cls, out, page_map, origin, xref_map, font_xref_map):
+        built = super().__new__(cls, (out, page_map, origin, xref_map))
+        built.font_xref_map = font_xref_map
+        return built
+
+
 def _media_frame(page):
     """The MediaBox in the frame set_cropbox uses: x as in PDF user space, y
     measured down from the MediaBox top, so y always starts at 0."""
@@ -254,7 +293,9 @@ def build_document(base_doc, sources, image_assets, page_refs):
     pages, ("blank", None) for blank pages and ("image", assetId) for image
     pages; xref_map is pageId -> {source annotation, link or widget xref ->
     its xref on that output page} (see map_annot_xrefs), empty for blank and
-    image pages. A duplicated page has its own map.
+    image pages. A duplicated page has its own map. The result is a
+    BuiltDocument whose font_xref_map attribute is the same per-page map for
+    font xrefs (see map_font_xrefs), for textEdit originalFont.xref.
 
     Internal links that insert_pdf drops (to a page copied by another
     insert_pdf call, or to a named destination) are recreated with explicit
@@ -278,6 +319,7 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
     placeholders = {}
     copies = {}
     xref_map = {}
+    font_xref_map = {}
     copied = []
     first_copy = {}
 
@@ -298,6 +340,7 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
                 # The original source, not the per-use copy: ops carry the
                 # xrefs inspect read from the original.
                 xref_map[r["id"]] = map_annot_xrefs(src, r["index"], out, start + offset)
+                font_xref_map[r["id"]] = map_font_xrefs(src, r["index"], out, start + offset)
                 copied.append((src, r["index"], start + offset, xref_map[r["id"]]))
                 first_copy.setdefault((id(src), r["index"]), start + offset)
         else:
@@ -312,6 +355,7 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
             else:
                 origin[r["id"]] = ("blank", None)
             xref_map[r["id"]] = {}
+            font_xref_map[r["id"]] = {}
 
     _finalize_field_names(out, placeholders)
     restore_internal_links(out, copied, first_copy)
@@ -322,4 +366,4 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
         if r.get("cropBox"):
             apply_crop_box(page, r["cropBox"])
         page.set_rotation(int(r.get("rotate", 0)))
-    return out, page_map, origin, xref_map
+    return BuiltDocument(out, page_map, origin, xref_map, font_xref_map)
