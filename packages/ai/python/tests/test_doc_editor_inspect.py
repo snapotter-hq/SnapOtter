@@ -81,6 +81,22 @@ def test_cropbox_offset_transform(tmp_path):
     assert result["spans"][0]["origin"] == {"x": 100.0, "y": 400.0}
 
 
+def test_mediabox_and_cropbox_share_the_y_down_frame(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    doc.xref_set_key(page.xref, "MediaBox", "[10 20 610 820]")
+    doc.xref_set_key(page.xref, "CropBox", "[110 120 510 720]")
+    path = os.path.join(str(tmp_path), "boxes.pdf")
+    doc.save(path)
+    doc.close()
+    result = ok({"input": path})["pages"][0]
+    # y is measured down from the MediaBox top (PDF y 820), so it starts at 0.
+    assert result["mediabox"] == {"x0": 10.0, "y0": 0.0, "x1": 610.0, "y1": 800.0}
+    assert result["cropbox"] == {"x0": 110.0, "y0": 100.0, "x1": 510.0, "y1": 700.0}
+    mb, cb = fitz.Rect(*result["mediabox"].values()), fitz.Rect(*result["cropbox"].values())
+    assert mb.contains(cb)
+
+
 def test_form_widgets(tmp_path):
     widgets = ok({"input": make_form_pdf(tmp_path)})["pages"][0]["widgets"]
     assert [w["fieldType"] for w in widgets] == [

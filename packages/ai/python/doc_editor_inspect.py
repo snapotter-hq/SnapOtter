@@ -316,6 +316,14 @@ def inspect_links(fitz, page):
     return links
 
 
+def media_frame(fitz, page):
+    """The MediaBox in the frame page.cropbox uses (x as PDF x, y down from
+    the MediaBox top). page.mediabox keeps PDF y values instead, which differ
+    from that frame whenever the MediaBox does not start at y 0."""
+    mb = page.mediabox
+    return fitz.Rect(mb.x0, 0, mb.x1, mb.height)
+
+
 def inspect_page(fitz, doc, index, scale):
     page = doc[index]
     rotation = page.rotation
@@ -324,7 +332,7 @@ def inspect_page(fitz, doc, index, scale):
         "index": index,
         "rotation": rotation,
         "rect": rect_dict(page.rect),
-        "mediabox": rect_dict(page.mediabox),
+        "mediabox": rect_dict(media_frame(fitz, page)),
         "cropbox": rect_dict(page.cropbox),
         "transform": [float(v) for v in page.transformation_matrix],
         "label": page.get_label() or "",
