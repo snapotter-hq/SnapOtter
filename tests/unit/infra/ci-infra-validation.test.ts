@@ -233,4 +233,16 @@ describe("Dockerfile build check (#4192)", () => {
       "true",
     );
   });
+
+  it.each([
+    "tests/e2e/__screenshots__/gui-visual-desktop.spec.ts/desktop-home-empty-light-darwin.png",
+    "packages/shared/src/tools/image.ts",
+    "apps/web/src/pages/home-page.tsx",
+  ])("runs the visual lanes when %s changes (#6421)", (file) => {
+    expect(outputsFor([file]).visual).toBe("true");
+  });
+
+  it("skips the visual lanes for a server-only change", () => {
+    expect(outputsFor(["apps/api/src/server.ts"]).visual).toBe("false");
+  });
 });

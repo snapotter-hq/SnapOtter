@@ -763,9 +763,10 @@ jobs:
   # It runs on ubuntu-24.04 because that is where the committed linux baselines
   # were rendered; another Ubuntu release draws fonts differently and fails
   # every shot. ubuntu-latest is now 26.04, where playwright install-deps also
-  # fails (#5958). Desktop only, unlike nightly.yml's e2e-visual: the desktop
-  # lane is what went stale on PRs (#6011) and it keeps this check short enough
-  # to sit in a PR's wait. The device lanes stay nightly-only.
+  # fails (#5958). This linux lane is desktop only, unlike nightly.yml's
+  # e2e-visual: the desktop lane is what went stale on PRs (#6011) and it keeps
+  # this check short enough to sit in a PR's wait. The macOS lane below also
+  # compares device shots because no nightly lane covers darwin.
   e2e-visual-pr:
     name: E2E Visual Comparison (PR)
     runs-on: ubuntu-24.04
@@ -855,6 +856,112 @@ jobs:
             # An annotation rides along with the failed check run, so the fix
             # shows up on the PR itself and not only on the run's summary tab.
             echo "::error title=Visual baselines are stale::A screenshot differs from its linux baseline. If the change is intended, run: gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all, then commit the regenerated PNGs to this branch. Otherwise the diff is the regression."
+          fi
+
+  # Non-required visual comparison against the committed darwin baselines on a
+  # PR that can move a screenshot (#6421). The linux lane above and nightly
+  # e2e-visual covered only the linux baselines, so a PR that refreshed only
+  # the linux artifact from update-visual-baselines.yml merged with stale
+  # darwin baselines, and every later darwin refresh picked up those unrelated
+  # files. Runs on macos-latest because that is where the darwin baselines are
+  # rendered, and covers the device shots too because no other lane compares
+  # them on macOS.
+  e2e-visual-pr-darwin:
+    name: E2E Visual Comparison (PR, macOS)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'
+    env:
+      ARTIFACT_NAME: e2e-visual-pr-darwin-report-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Service containers only run on Linux runners, so macOS starts Postgres
+      # and Redis via Homebrew, matching update-visual-baselines.yml.
+      - name: Start Postgres and Redis on macOS
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          brew install postgresql@17 redis
+          PG_BIN="$(brew --prefix postgresql@17)/bin"
+          echo "$PG_BIN" >> "$GITHUB_PATH"
+          export PATH="$PG_BIN:$PATH"
+          brew services start postgresql@17
+          brew services start redis
+          for _ in $(seq 1 30); do pg_isready -h localhost && break; sleep 1; done
+          pg_isready -h localhost
+          for _ in $(seq 1 30); do redis-cli -h localhost ping && break; sleep 1; done
+          redis-cli -h localhost ping
+          psql -h localhost postgres -c "CREATE ROLE snapotter WITH LOGIN SUPERUSER PASSWORD 'snapotter';"
+          createdb -h localhost -O snapotter snapotter
+      - name: Get Playwright version
+        id: pw-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw-version.outputs.version }}
+      - name: Install Playwright Chromium
+        uses: ./.github/actions/playwright-install
+      - name: Compare desktop screenshots
+        id: desktop
+        run: pnpm playwright test --project=chromium-visual --update-snapshots=none --fail-on-flaky-tests
+        env:
+          PW_WORKERS: "2"
+          PLAYWRIGHT_RUN_ID: visual-darwin-desktop
+      # Run device shots after a desktop comparison failure, but not when an
+      # earlier provisioning or install step skipped the desktop lane.
+      - name: Compare device screenshots
+        id: device
+        if: ${{ !cancelled() && steps.desktop.outcome != 'skipped' }}
+        run: pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests
+        env:
+          PW_WORKERS: "2"
+          PLAYWRIGHT_RUN_ID: visual-darwin-device
+      - name: Upload diff report on failure
+        if: ${{ !cancelled() && (steps.desktop.outcome == 'failure' || steps.device.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: |
+            test-results/e2e-runs/visual-darwin-desktop/playwright-report/
+            test-results/e2e-runs/visual-darwin-desktop/playwright-output/
+            test-results/e2e-runs/visual-darwin-device/playwright-report/
+            test-results/e2e-runs/visual-darwin-device/playwright-output/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Summarize
+        if: ${{ !cancelled() }}
+        env:
+          DESKTOP: ${{ steps.desktop.outcome }}
+          DEVICE: ${{ steps.device.outcome }}
+          REF: ${{ github.head_ref }}
+        run: |
+          {
+            echo "## Visual comparison against the darwin baselines"
+            echo
+            echo "| Lane | Result |"
+            echo "| --- | --- |"
+            echo "| Desktop (chromium-visual) | $DESKTOP |"
+            echo "| Devices (mobile-chromium, tablet-chromium @visual) | $DEVICE |"
+            echo
+            if [ "$DESKTOP" = failure ] || [ "$DEVICE" = failure ]; then
+              echo "A screenshot no longer matches its committed darwin baseline, or has none. The \`$ARTIFACT_NAME\` artifact holds the Playwright report with the expected, actual and diff image for each failing shot (open it with \`pnpm exec playwright show-report <dir>\`)."
+              echo
+            fi
+            echo "If the new rendering is intended, refresh the baselines for this branch: \`gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all\`, then take the PNGs from the \`visual-baselines-linux-...\` and \`visual-baselines-darwin-...\` artifacts and commit both OS sets here. If the new rendering isn't intended, the diff is the regression."
+            echo
+            echo "A new tool moves these shots on purpose (home-page counts and cards, plus a baseline for its own page). See the [Developer Guide](https://docs.snapotter.com/guide/developer#_5-visual-baselines) (\`apps/docs/guide/developer.md\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$DESKTOP" = failure ] || [ "$DEVICE" = failure ]; then
+            # An annotation rides along with the failed check run, so the fix
+            # shows up on the PR itself and not only on the run's summary tab.
+            echo "::error title=Darwin visual baselines are stale::A screenshot differs from its darwin baseline. If the change is intended, run: gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all, then commit the regenerated linux and darwin PNGs to this branch. Otherwise the diff is the regression."
           fi
 
   pip-audit:
