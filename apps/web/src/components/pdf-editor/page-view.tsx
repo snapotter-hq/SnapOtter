@@ -23,11 +23,16 @@ import {
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
 import { ToolCaptureLayer } from "./tool-capture-layer";
-import { selectPageContextMenu, selectPagePointerDown } from "./tools/select-tool";
+import {
+  selectPageContextMenu,
+  selectPageDoubleClick,
+  selectPagePointerDown,
+} from "./tools/select-tool";
 
 /** A zoom gesture fires many scale changes; the canvas re-renders once it settles. */
 export const RERENDER_DELAY_MS = 120;
@@ -251,6 +256,8 @@ export const PageView = memo(function PageView({
         data-inspected={inspectPage ? "true" : "false"}
         onPointerDown={(event) => selectPagePointerDown(event, geometry)}
         onContextMenu={selectPageContextMenu}
+        onDoubleClick={selectPageDoubleClick}
+        {...imageDropHandlers(geometry)}
       >
         <div ref={canvasHostRef} className="absolute inset-0 z-0" />
         <div ref={textHostRef} data-testid="pe-page-text" />

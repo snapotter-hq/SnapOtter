@@ -1,4 +1,8 @@
 // Importing a tool module registers its handler.
 import "./pan-tool";
+import "./text-box-tool";
+import "./image-tool";
+import "./whiteout-tool";
+import "./link-tool";
 
 export * from "./tool-handlers";

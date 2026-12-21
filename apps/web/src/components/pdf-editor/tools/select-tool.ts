@@ -30,6 +30,7 @@ import {
   snapTargets,
 } from "@/lib/pdf-editor/snapping";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { OBJECT_ACTIVATORS } from "../objects/registry";
 import type { PageGeometry } from "../page-geometry-context";
 import { useSelectionOverlay } from "../selection-overlay-store";
 
@@ -380,6 +381,8 @@ export function selectPagePointerDown(
   const store = usePdfEditorStore.getState();
   if (store.tool !== "select" || gesture) return;
   const target = event.target as Element;
+  // A text box being typed into or an image being cropped takes its own input.
+  if (target.closest("[data-pe-editing]")) return;
   // On macOS Ctrl+click is the secondary click: it opens the menu and never toggles.
   if (event.button === 2 || (event.button === 0 && event.ctrlKey && isMacPlatform())) {
     // A right click on an object picks it first, so the menu acts on it.
@@ -441,6 +444,19 @@ export function selectPagePointerDown(
   const g = baseGesture("marquee", event, geometry);
   g.additive = event.shiftKey;
   begin(g, event);
+}
+
+/** Double click on an object: what Enter does to it (a text box starts editing). */
+export function selectPageDoubleClick(event: ReactMouseEvent<HTMLElement>): void {
+  const store = usePdfEditorStore.getState();
+  if (store.tool !== "select") return;
+  const id = hitId(event.target as Element);
+  const object = id ? store.doc.objects.find((o) => o.id === id) : undefined;
+  const activate = object && OBJECT_ACTIVATORS[object.type];
+  if (!object || !activate) return;
+  event.preventDefault();
+  clearTextSelection();
+  activate(object);
 }
 
 /** Right click or long press: the editor's menu over objects, the browser's elsewhere. */

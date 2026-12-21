@@ -1,0 +1,103 @@
+import type { Rect } from "@snapotter/shared";
+import { create } from "zustand";
+import { newId } from "@/lib/pdf-editor/ids";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+
+/*
+ * Modes an object can be in while the user works on it directly: a text box
+ * being typed into, an image being cropped, and the link dialog. View state
+ * only; the document changes go through the editor store.
+ *
+ * An object in a mode handles its own pointer input, so the object layer
+ * leaves out its hit proxy and handles, and the select tool ignores pointer
+ * downs inside an element marked `data-pe-editing`.
+ */
+
+export interface TextEditing {
+  id: string;
+  /** Coalesce key: every change of one editing session is one undo step. */
+  key: string;
+}
+
+export type LinkDialogRequest =
+  /** A new link over a drawn box. */
+  | { mode: "create"; pageId: string; rect: Rect }
+  /** A link object of this document. */
+  | { mode: "edit"; objectId: string }
+  /** A link of the original PDF, replaced (or deleted) by xref. */
+  | { mode: "existing"; pageId: string; xref: number };
+
+interface EditingState {
+  text: TextEditing | null;
+  croppingId: string | null;
+  linkDialog: LinkDialogRequest | null;
+  setText: (text: TextEditing | null) => void;
+  setCropping: (id: string | null) => void;
+  openLinkDialog: (request: LinkDialogRequest) => void;
+  closeLinkDialog: () => void;
+}
+
+export const useEditingStore = create<EditingState>()((set) => ({
+  text: null,
+  croppingId: null,
+  linkDialog: null,
+  setText: (text) => set({ text }),
+  setCropping: (croppingId) => set({ croppingId }),
+  openLinkDialog: (linkDialog) => set({ linkDialog }),
+  closeLinkDialog: () => set({ linkDialog: null }),
+}));
+
+/** The object in a direct-input mode, if any. */
+export function activeObjectId(state: Pick<EditingState, "text" | "croppingId">): string | null {
+  return state.text?.id ?? state.croppingId;
+}
+
+/**
+ * Start typing into a text box. `key` continues an undo step already begun
+ * (the box was just created); otherwise a fresh one starts.
+ */
+export function startTextEditing(id: string, key: string = `text:${newId()}`): void {
+  const editor = usePdfEditorStore.getState();
+  if (editor.tool !== "select") editor.setTool("select");
+  editor.select([id]);
+  useEditingStore.setState({ text: { id, key }, croppingId: null });
+}
+
+/** End typing. A box left without text is removed, inside the same undo step. */
+export function finishTextEditing(): void {
+  const editing = useEditingStore.getState().text;
+  if (!editing) return;
+  useEditingStore.setState({ text: null });
+  const editor = usePdfEditorStore.getState();
+  const object = editor.doc.objects.find((o) => o.id === editing.id);
+  if (object?.type === "textBox" && object.text.trim() === "") {
+    editor.removeObjects([object.id], {
+      coalesceKey: editing.key,
+      coalesceWindowMs: Number.POSITIVE_INFINITY,
+    });
+  }
+}
+
+export function startCropping(id: string): void {
+  if (useEditingStore.getState().text) finishTextEditing();
+  usePdfEditorStore.getState().select([id]);
+  useEditingStore.setState({ croppingId: id });
+}
+
+export function stopCropping(): void {
+  useEditingStore.setState({ croppingId: null });
+}
+
+// A mode ends when its object stops being the single selection (Escape,
+// another click, undo of its creation) or the tool changes.
+usePdfEditorStore.subscribe((state, previous) => {
+  if (state.selection === previous.selection && state.tool === previous.tool) return;
+  const editing = useEditingStore.getState();
+  const id = activeObjectId(editing);
+  if (!id) return;
+  const stillActive =
+    state.tool === "select" && state.selection.length === 1 && state.selection[0] === id;
+  if (stillActive) return;
+  if (editing.text) finishTextEditing();
+  if (editing.croppingId) stopCropping();
+});

@@ -208,3 +208,22 @@ export function cropImageEdge(
 export function isFullCrop(crop: CropFractions | null): boolean {
   return !crop || (crop.x0 <= 0 && crop.y0 <= 0 && crop.x1 >= 1 && crop.y1 >= 1);
 }
+
+/** Show the whole source again at the same scale, the visible part staying where it is. */
+export function uncropImage(image: { rect: Rect; rotation: number; crop: CropFractions | null }): {
+  rect: Rect;
+  crop: null;
+} {
+  const crop = image.crop ?? FULL;
+  const w = image.rect.x1 - image.rect.x0;
+  const h = image.rect.y1 - image.rect.y0;
+  const fullW = w / Math.max(crop.x1 - crop.x0, 1e-6);
+  const fullH = h / Math.max(crop.y1 - crop.y0, 1e-6);
+  const local = {
+    x: (0.5 - (crop.x0 + crop.x1) / 2) * fullW,
+    y: (0.5 - (crop.y0 + crop.y1) / 2) * fullH,
+  };
+  const shift = rotatePoint(local, { x: 0, y: 0 }, image.rotation);
+  const c = rectCenter(image.rect);
+  return { rect: boxAround({ x: c.x + shift.x, y: c.y + shift.y }, fullW, fullH), crop: null };
+}

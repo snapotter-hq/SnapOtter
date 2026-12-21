@@ -10,6 +10,7 @@ import {
   keepOnPage,
   placePicture,
   turnedBounds,
+  uncropImage,
   uprightBoxAt,
   uprightBoxFromDrag,
 } from "../../../apps/web/src/lib/pdf-editor/placement.js";
@@ -144,6 +145,16 @@ describe("cropImageEdge", () => {
     const out = cropImageEdge(image, "w", { x: 1000, y: 0 });
     expect(out.crop.x1 - out.crop.x0).toBeGreaterThan(0);
     expect(out.rect.x1 - out.rect.x0).toBeGreaterThan(0);
+  });
+
+  it("undoes a crop around the part still shown, also when turned", () => {
+    for (const rotation of [0, 30, 90]) {
+      const start = { ...image, rotation };
+      const cropped = cropImageEdge(start, "nw", { x: 40, y: 20 });
+      const back = uncropImage({ ...start, ...cropped });
+      expect(back.crop).toBeNull();
+      expectRect(back.rect, start.rect);
+    }
   });
 
   it("knows a full crop", () => {

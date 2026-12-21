@@ -16,7 +16,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
  * handled, typed into a field, pressed inside a modal, or pressed while any
  * modal is open (focus may sit on the page behind it).
  */
-export function shouldIgnoreShortcut(event: KeyboardEvent): boolean {
+export function shouldIgnoreShortcut(event: Pick<Event, "defaultPrevented" | "target">): boolean {
   if (event.defaultPrevented || isEditableTarget(event.target)) return true;
   if (event.target instanceof Element && event.target.closest('[aria-modal="true"]')) return true;
   return document.querySelector('[aria-modal="true"]:not([hidden])') !== null;

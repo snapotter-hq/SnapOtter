@@ -3,7 +3,9 @@ import { useMobile } from "@/hooks/use-mobile";
 import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
+import { ImageInsertInput } from "./image-insert-input";
 import { LeftPanel } from "./left-panel";
+import { LinkDialog } from "./link-dialog";
 import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
 import { ObjectContextMenu } from "./object-context-menu";
@@ -84,6 +86,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
         <ObjectContextMenu />
         <SelectionAnnouncer />
+        <ImageInsertInput />
+        <LinkDialog />
       </div>
     );
   }
@@ -112,6 +116,8 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <StatusBar viewport={viewportRef} />
       <ObjectContextMenu />
       <SelectionAnnouncer />
+      <ImageInsertInput />
+      <LinkDialog />
     </div>
   );
 }

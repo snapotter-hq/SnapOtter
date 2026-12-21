@@ -13,6 +13,8 @@ import {
   selectObjectsByPage,
   usePdfEditorStore,
 } from "@/stores/pdf-editor-store";
+import { activeObjectId, useEditingStore } from "./editing-store";
+import { ExistingLinks } from "./objects/link-object";
 import { objectRenderer } from "./objects/registry";
 import { shapePath, shapeStrokeWidth } from "./objects/shape-path";
 import { type PageGeometry, usePageGeometry } from "./page-geometry-context";
@@ -181,6 +183,9 @@ export function ObjectLayer() {
   );
   const selection = usePdfEditorStore((s) => s.selection);
   const interactive = usePdfEditorStore((s) => s.tool === "select");
+  const linkTool = usePdfEditorStore((s) => s.tool === "link");
+  // An object being typed into or cropped takes its own pointer input.
+  const activeId = useEditingStore(activeObjectId);
   // Only the page a drag is on re-renders while it moves.
   const preview = useSelectionOverlay((s) =>
     s.previewPageId === geometry.pageId ? s.preview : null,
@@ -192,8 +197,12 @@ export function ObjectLayer() {
   );
   const selectedSet = useMemo(() => new Set(selection), [selection]);
   const selected = useMemo(
-    () => objects.filter((object) => selectedSet.has(object.id)),
-    [objects, selectedSet],
+    () => objects.filter((object) => selectedSet.has(object.id) && object.id !== activeId),
+    [objects, selectedSet, activeId],
+  );
+  const hittable = useMemo(
+    () => (activeId ? objects.filter((object) => object.id !== activeId) : objects),
+    [objects, activeId],
   );
 
   return (
@@ -221,8 +230,9 @@ export function ObjectLayer() {
             selected={selectedSet.has(object.id)}
           />
         ))}
+        {linkTool && <ExistingLinks geometry={geometry} />}
       </div>
-      {interactive && objects.length > 0 && <HitProxies objects={objects} geometry={geometry} />}
+      {interactive && hittable.length > 0 && <HitProxies objects={hittable} geometry={geometry} />}
       {selected.length > 0 && (
         <TransformHandles objects={selected} geometry={geometry} interactive={interactive} />
       )}

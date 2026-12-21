@@ -1,7 +1,12 @@
 import type { EditObject, EditObjectType } from "@snapotter/shared";
 import type { ComponentType } from "react";
+import { startTextEditing, useEditingStore } from "../editing-store";
 import type { PageGeometry } from "../page-geometry-context";
 import { GenericObject } from "./generic-object";
+import { ImageObject } from "./image-object";
+import { LinkObject } from "./link-object";
+import { TextBoxObject } from "./text-box-object";
+import { WhiteoutObject } from "./whiteout-object";
 
 export interface ObjectRendererProps<T extends EditObject = EditObject> {
   object: T;
@@ -35,7 +40,12 @@ export interface ObjectRendererProps<T extends EditObject = EditObject> {
  *   registers a properties section in properties/registry.ts.
  */
 export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<ObjectRendererProps>>> =
-  {};
+  {
+    textBox: TextBoxObject,
+    image: ImageObject,
+    whiteout: WhiteoutObject,
+    link: LinkObject,
+  };
 
 export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
   return OBJECT_RENDERERS[type] ?? GenericObject;
@@ -45,4 +55,8 @@ export function objectRenderer(type: EditObjectType): ComponentType<ObjectRender
  * What Enter does to a single selected object of a type (a text box starts
  * editing). Registered by the task that builds the type, next to its renderer.
  */
-export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObject) => void>> = {};
+export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObject) => void>> = {
+  textBox: (object) => startTextEditing(object.id),
+  link: (object) =>
+    useEditingStore.getState().openLinkDialog({ mode: "edit", objectId: object.id }),
+};

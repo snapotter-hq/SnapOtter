@@ -34,8 +34,24 @@ export function getAssetBlob(assetId: string): Blob | undefined {
   return registry.get(assetId)?.blob;
 }
 
+const objectUrls = new Map<Blob, string>();
+
+/** A blob: URL for an asset's bytes, made once per blob and kept until clearAssets. */
+export function assetObjectUrl(assetId: string): string | null {
+  const blob = registry.get(assetId)?.blob;
+  if (!blob || typeof URL.createObjectURL !== "function") return null;
+  let url = objectUrls.get(blob);
+  if (!url) {
+    url = URL.createObjectURL(blob);
+    objectUrls.set(blob, url);
+  }
+  return url;
+}
+
 export function clearAssets(): void {
   registry.clear();
+  for (const url of objectUrls.values()) URL.revokeObjectURL(url);
+  objectUrls.clear();
 }
 
 export function assetEntries(): Array<[string, ClientAsset]> {

@@ -1,7 +1,11 @@
 import type { EditObject } from "@snapotter/shared";
 import type { ComponentType } from "react";
 import { DocumentProperties } from "./document-properties";
+import { ImageProperties } from "./image-properties";
+import { LinkProperties } from "./link-properties";
 import { MultiProperties } from "./multi-properties";
+import { TextBoxProperties } from "./text-box-properties";
+import { WhiteoutProperties } from "./whiteout-properties";
 
 export type EditObjectType = EditObject["type"];
 export type PropertySectionKey = EditObjectType | "document" | "multi";
@@ -31,6 +35,10 @@ export const PROPERTY_SECTIONS: Partial<
 > = {
   document: DocumentProperties,
   multi: MultiProperties,
+  textBox: TextBoxProperties,
+  image: ImageProperties,
+  whiteout: WhiteoutProperties,
+  link: LinkProperties,
 };
 
 export function propertySectionKey(objects: readonly EditObject[]): PropertySectionKey {

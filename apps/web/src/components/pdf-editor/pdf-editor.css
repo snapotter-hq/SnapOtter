@@ -150,3 +150,10 @@
 .pdf-editor-viewport:focus-visible .pe-focus-ring {
   display: inline;
 }
+
+/* An empty text box being typed into shows a hint where the text will go. */
+.pdf-editor-text-editor:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.45;
+  pointer-events: none;
+}
