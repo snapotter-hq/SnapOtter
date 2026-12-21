@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { probeMedia } from "@snapotter/media-engine";
 import AdmZip from "adm-zip";
 import sharp from "sharp";
+import { mp3SampleRate } from "../../apps/api/src/lib/stem-output.js";
 
 const KNOWN_TRANSCRIPT_TERMS = [
   "quick",
@@ -478,7 +479,7 @@ export async function expectRegionRewritten(
  * Text watermark removal: the configured band must lose the high-frequency
  * edges of the printed text, while the rest of the photo stays intact. A no-op
  * leaves the band's edge energy unchanged; replacing the whole image fails the
- * preservation check below the band.
+ * preservation check below the band; blurring the band fails the blur check.
  */
 export async function expectTextWatermarkRemoved(
   input: Buffer,
@@ -531,12 +532,9 @@ export async function expectTextWatermarkRemoved(
     `watermark band high-frequency energy ratio ${ratio.toFixed(3)} is not below 0.55`,
   );
 
-  // Leave room for the mask dilation and feather seam around the band, then
-  // require the rest of the image to remain materially unchanged.
-  const preservedTop = Math.min(
-    before.height,
-    bottom + Math.max(16, Math.round(before.height * 0.15)),
-  );
+  // The fixed-region mask stops at the band, so every row below it must stay
+  // materially unchanged.
+  const preservedTop = bottom;
   let changed = 0;
   let inspected = 0;
   let totalDifference = 0;
@@ -556,6 +554,41 @@ export async function expectTextWatermarkRemoved(
   assertOracle(
     totalDifference / inspected < 2,
     `mean pixel difference below the watermark band is ${(totalDifference / inspected).toFixed(2)}`,
+  );
+
+  // Reject a blurred copy of the band masquerading as erasure.
+  const bandWidth = right - left;
+  const bandHeight = bottom - top;
+  let closestBlur = Number.POSITIVE_INFINITY;
+  for (const sigma of [2, 4, 8, 12, 16, 20, 24, 32, 48, 64]) {
+    const { data: blurred, info } = await sharp(input)
+      .extract({ left, top, width: bandWidth, height: bandHeight })
+      .blur(sigma)
+      .removeAlpha()
+      .toColorspace("srgb")
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    assertOracle(
+      info.channels === 3 && info.width === bandWidth && info.height === bandHeight,
+      "failed to build the watermark blur reference",
+    );
+    let difference = 0;
+    let compared = 0;
+    for (let y = 0; y < bandHeight; y += 1) {
+      for (let x = 0; x < bandWidth; x += 1) {
+        const afterOffset = ((top + y) * after.width + (left + x)) * 3;
+        const blurOffset = (y * bandWidth + x) * 3;
+        for (let channel = 0; channel < 3; channel += 1) {
+          difference += Math.abs(after.data[afterOffset + channel] - blurred[blurOffset + channel]);
+          compared += 1;
+        }
+      }
+    }
+    closestBlur = Math.min(closestBlur, difference / compared);
+  }
+  assertOracle(
+    closestBlur > 1.5,
+    `watermark band looks like a blurred copy of the input (mean difference ${closestBlur.toFixed(2)})`,
   );
 }
 
@@ -670,11 +703,101 @@ export async function expectAnimatedFrames(output: Buffer, minimumFrames = 2): P
   );
 }
 
+function parseHexRgb(value: string): [number, number, number] {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/iu.exec(value);
+  assertOracle(match !== null, `invalid backdrop colour ${value}`);
+  return [
+    Number.parseInt(match[1], 16),
+    Number.parseInt(match[2], 16),
+    Number.parseInt(match[3], 16),
+  ];
+}
+
+function evenlySpaced<T>(values: readonly T[], limit: number): T[] {
+  if (values.length <= limit) return [...values];
+  const result: T[] = [];
+  for (let index = 0; index < limit; index += 1) {
+    result.push(values[Math.floor((index * (values.length - 1)) / (limit - 1))]);
+  }
+  return result;
+}
+
+/**
+ * Verify a sampled output region matches a crop of the input under a monotone
+ * per-pixel channel transform (the finish lift). The same transform applies to
+ * every channel, so equal input levels must produce equal output levels and
+ * input order must not invert by more than the compression slack.
+ */
+function outputMatchesInputCrop(
+  before: RawRgbImage,
+  after: RawRgbImage,
+  crop: { dx: number; dy: number },
+  pixels: readonly number[],
+): boolean {
+  const pairs: Array<[number, number]> = [];
+  let absoluteDifference = 0;
+  let inputSum = 0;
+  let inputSumSq = 0;
+  let outputSum = 0;
+  let outputSumSq = 0;
+  let crossSum = 0;
+  for (const pixel of pixels) {
+    const x = pixel % after.width;
+    const y = Math.floor(pixel / after.width);
+    const inputOffset = ((crop.dy + y) * before.width + (crop.dx + x)) * 3;
+    const outputOffset = pixel * 3;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const inputValue = before.data[inputOffset + channel];
+      const outputValue = after.data[outputOffset + channel];
+      pairs.push([inputValue, outputValue]);
+      absoluteDifference += Math.abs(inputValue - outputValue);
+      inputSum += inputValue;
+      inputSumSq += inputValue * inputValue;
+      outputSum += outputValue;
+      outputSumSq += outputValue * outputValue;
+      crossSum += inputValue * outputValue;
+    }
+  }
+  if (pairs.length === 0) return false;
+  const count = pairs.length;
+  const inputDenominator = count * inputSumSq - inputSum * inputSum;
+  const outputDenominator = count * outputSumSq - outputSum * outputSum;
+  const correlation =
+    inputDenominator > 1e-6 && outputDenominator > 1e-6
+      ? (count * crossSum - inputSum * outputSum) / Math.sqrt(inputDenominator * outputDenominator)
+      : 0;
+  const direct = absoluteDifference / count;
+  if (direct > 16 && correlation < 0.85) return false;
+
+  pairs.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
+  let violations = 0;
+  let index = 0;
+  while (index < pairs.length) {
+    let end = index + 1;
+    while (end < pairs.length && pairs[end][0] === pairs[index][0]) end += 1;
+    if (pairs[end - 1][1] - pairs[index][1] > 40) violations += end - index;
+    index = end;
+  }
+  for (let i = 1; i < pairs.length; i += 1) {
+    if (pairs[i][1] < pairs[i - 1][1] - 32) violations += 1;
+  }
+  return violations / pairs.length <= 0.15;
+}
+
 /**
  * Product photo finish: the subject must be cropped below the source raster,
- * and the requested colour backdrop must appear behind a still-visible subject.
+ * subject pixels must come from a matching crop of the input, and a colour
+ * backdrop must appear behind a still-visible subject. With `backdrop: keep`
+ * the whole cropped raster must come from the input.
  */
-export async function expectProductPhotoFinished(input: Buffer, output: Buffer): Promise<void> {
+export async function expectProductPhotoFinished(
+  input: Buffer,
+  output: Buffer,
+  options: Readonly<{ backdrop: "color" | "keep"; backgroundColor?: string }> = {
+    backdrop: "color",
+    backgroundColor: "#ff0000",
+  },
+): Promise<void> {
   const [before, after] = await Promise.all([rawRgb(input), rawRgb(output)]);
   assertOracle(
     after.width <= before.width && after.height <= before.height,
@@ -684,24 +807,103 @@ export async function expectProductPhotoFinished(input: Buffer, output: Buffer):
     after.width < before.width || after.height < before.height,
     "product photo output was not cropped around the subject",
   );
-  let red = 0;
+
   const pixels = after.width * after.height;
-  for (let pixel = 0; pixel < pixels; pixel += 1) {
+  const backdropColor =
+    options.backdrop === "color" ? parseHexRgb(options.backgroundColor ?? "#ff0000") : null;
+  const isBackdrop = (pixel: number): boolean => {
+    if (backdropColor === null) return false;
     const offset = pixel * 3;
-    const r = after.data[offset];
-    const g = after.data[offset + 1];
-    const b = after.data[offset + 2];
-    if (r >= 180 && r >= g * 2 && r >= b * 2) red += 1;
+    return (
+      Math.abs(after.data[offset] - backdropColor[0]) <= 48 &&
+      Math.abs(after.data[offset + 1] - backdropColor[1]) <= 48 &&
+      Math.abs(after.data[offset + 2] - backdropColor[2]) <= 48
+    );
+  };
+  if (backdropColor !== null) {
+    let backdrop = 0;
+    for (let pixel = 0; pixel < pixels; pixel += 1) {
+      if (isBackdrop(pixel)) backdrop += 1;
+    }
+    const backdropFraction = backdrop / pixels;
+    assertOracle(
+      backdropFraction > 0.1,
+      `${options.backgroundColor ?? "#ff0000"} backdrop covers only ${(backdropFraction * 100).toFixed(1)}% of the product photo`,
+    );
+    assertOracle(
+      backdropFraction < 0.85,
+      `${options.backgroundColor ?? "#ff0000"} backdrop covers ${(backdropFraction * 100).toFixed(1)}% of the product photo, leaving too little subject`,
+    );
   }
-  const redFraction = red / pixels;
+
+  const stride = Math.max(1, Math.floor(pixels / 4096));
+  const subjectPixels: number[] = [];
+  for (let pixel = 0; pixel < pixels; pixel += stride) {
+    if (!isBackdrop(pixel)) subjectPixels.push(pixel);
+  }
   assertOracle(
-    redFraction > 0.1,
-    `red backdrop covers only ${(redFraction * 100).toFixed(1)}% of the product photo`,
+    subjectPixels.length > 0,
+    "product photo has no subject pixels outside the backdrop",
   );
-  assertOracle(
-    redFraction < 0.85,
-    `red backdrop covers ${(redFraction * 100).toFixed(1)}% of the product photo, leaving too little subject`,
+
+  const samples = evenlySpaced(subjectPixels, 64).map((pixel) => ({
+    x: pixel % after.width,
+    y: Math.floor(pixel / after.width),
+    r: after.data[pixel * 3],
+    g: after.data[pixel * 3 + 1],
+    b: after.data[pixel * 3 + 2],
+  }));
+  const valueCount = samples.length * 3;
+  let outputSum = 0;
+  let outputSumSq = 0;
+  for (const sample of samples) {
+    outputSum += sample.r + sample.g + sample.b;
+    outputSumSq += sample.r * sample.r + sample.g * sample.g + sample.b * sample.b;
+  }
+  const outputDenominator = valueCount * outputSumSq - outputSum * outputSum;
+
+  let bestDirect = { dx: 0, dy: 0, score: Number.POSITIVE_INFINITY };
+  let bestCorrelation = { dx: 0, dy: 0, score: Number.NEGATIVE_INFINITY };
+  const maxDx = before.width - after.width;
+  const maxDy = before.height - after.height;
+  for (let dy = 0; dy <= maxDy; dy += 1) {
+    for (let dx = 0; dx <= maxDx; dx += 1) {
+      let absoluteDifference = 0;
+      let inputSum = 0;
+      let inputSumSq = 0;
+      let crossSum = 0;
+      for (const sample of samples) {
+        const offset = ((dy + sample.y) * before.width + (dx + sample.x)) * 3;
+        const x0 = before.data[offset];
+        const x1 = before.data[offset + 1];
+        const x2 = before.data[offset + 2];
+        absoluteDifference +=
+          Math.abs(x0 - sample.r) + Math.abs(x1 - sample.g) + Math.abs(x2 - sample.b);
+        inputSum += x0 + x1 + x2;
+        inputSumSq += x0 * x0 + x1 * x1 + x2 * x2;
+        crossSum += x0 * sample.r + x1 * sample.g + x2 * sample.b;
+      }
+      const direct = absoluteDifference / valueCount;
+      if (direct < bestDirect.score) bestDirect = { dx, dy, score: direct };
+      const inputDenominator = valueCount * inputSumSq - inputSum * inputSum;
+      if (outputDenominator > 1e-6 && inputDenominator > 1e-6) {
+        const correlation =
+          (valueCount * crossSum - inputSum * outputSum) /
+          Math.sqrt(inputDenominator * outputDenominator);
+        if (correlation > bestCorrelation.score) bestCorrelation = { dx, dy, score: correlation };
+      }
+    }
+  }
+
+  const verificationPixels = evenlySpaced(subjectPixels, 256);
+  const candidates = [
+    { dx: bestDirect.dx, dy: bestDirect.dy },
+    { dx: bestCorrelation.dx, dy: bestCorrelation.dy },
+  ];
+  const matched = candidates.some((candidate) =>
+    outputMatchesInputCrop(before, after, candidate, verificationPixels),
   );
+  assertOracle(matched, "product photo subject pixels do not match any crop of the input");
 }
 
 /** Upscale Video: dimensions scale exactly, and timing plus audio survive. */
@@ -733,25 +935,36 @@ export async function expectVideoUpscaled(
         afterVideo.height === beforeVideo.height * scale,
       `output video is ${afterVideo.width}x${afterVideo.height}, expected ${beforeVideo.width * scale}x${beforeVideo.height * scale}`,
     );
-    if (beforeVideo.fps !== undefined && afterVideo.fps !== undefined) {
-      assertOracle(
-        Math.abs(afterVideo.fps - beforeVideo.fps) <= 0.1,
-        `output frame rate ${afterVideo.fps} fps differs from input ${beforeVideo.fps} fps`,
-      );
-    }
-    if (before.durationS !== null && after.durationS !== null) {
-      const tolerance = Math.max(0.25, before.durationS * 0.1);
-      assertOracle(
-        Math.abs(after.durationS - before.durationS) <= tolerance,
-        `output duration ${after.durationS}s differs from input ${before.durationS}s`,
-      );
-    }
-    const beforeAudio = before.streams.filter((s) => s.type === "audio").length;
-    const afterAudio = after.streams.filter((s) => s.type === "audio").length;
+    assertOracle(beforeVideo.fps !== undefined, "input clip has no readable frame rate");
+    assertOracle(afterVideo.fps !== undefined, "output clip has no readable frame rate");
     assertOracle(
-      afterAudio >= beforeAudio,
-      `output has ${afterAudio} audio stream(s), input had ${beforeAudio}`,
+      Math.abs(afterVideo.fps - beforeVideo.fps) <= 0.1,
+      `output frame rate ${afterVideo.fps} fps differs from input ${beforeVideo.fps} fps`,
     );
+    assertOracle(before.durationS !== null, "input clip has no readable duration");
+    assertOracle(after.durationS !== null, "output clip has no readable duration");
+    const tolerance = Math.max(0.25, before.durationS * 0.1);
+    assertOracle(
+      Math.abs(after.durationS - before.durationS) <= tolerance,
+      `output duration ${after.durationS}s differs from input ${before.durationS}s`,
+    );
+    const beforeAudio = before.streams.filter((s) => s.type === "audio");
+    const afterAudio = after.streams.filter((s) => s.type === "audio");
+    assertOracle(
+      afterAudio.length === beforeAudio.length,
+      `output has ${afterAudio.length} audio stream(s), input had ${beforeAudio.length}`,
+    );
+    for (let index = 0; index < beforeAudio.length; index += 1) {
+      const source = beforeAudio[index];
+      const target = afterAudio[index];
+      if (source.durationS !== undefined && target.durationS !== undefined) {
+        const audioTolerance = Math.max(0.25, source.durationS * 0.1);
+        assertOracle(
+          Math.abs(target.durationS - source.durationS) <= audioTolerance,
+          `output audio stream ${index + 1} duration ${target.durationS}s differs from input ${source.durationS}s`,
+        );
+      }
+    }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
@@ -767,6 +980,8 @@ export function expectAltTextCaption(text: string, terms: readonly string[], min
   );
   assertOracle(!/[\r\n]/u.test(caption), "caption is not a single line");
   assertOracle(/[.!?]$/u.test(caption), "caption does not end with sentence punctuation");
+  const sentenceEnds = caption.match(/[.!?]+["'”’)\]]*(?=\s|$)/gu) ?? [];
+  assertOracle(sentenceEnds.length === 1, "caption is not a single sentence");
   expectRecognizedTerms(caption, terms, minimum);
 }
 
@@ -779,6 +994,7 @@ export async function expectStemSeparationArchive(
   output: Buffer,
   options: Readonly<{
     base: string;
+    inputFormat: "flac" | "mp3" | "wav";
     format: "flac" | "mp3" | "wav";
     mode: "four-stem" | "two-stem";
   }>,
@@ -790,10 +1006,12 @@ export async function expectStemSeparationArchive(
   const expected = stems.map((stem) => `${options.base}_${stem}.${options.format}`).sort();
   const dir = await mkdtemp(join(tmpdir(), "ai-stem-oracle-"));
   try {
-    const inputPath = join(dir, `input.${options.format}`);
+    const inputPath = join(dir, `input.${options.inputFormat}`);
     await writeFile(inputPath, input);
     const inputInfo = await probeMedia(inputPath);
     const inputAudio = inputInfo.streams.find((s) => s.type === "audio");
+    assertOracle(inputAudio !== undefined, "input fixture has no readable audio stream");
+    assertOracle(inputAudio.sampleRate !== undefined, "input fixture has no readable sample rate");
 
     const zip = new AdmZip(output);
     const entries = zip.getEntries().filter((entry) => !entry.isDirectory);
@@ -811,15 +1029,19 @@ export async function expectStemSeparationArchive(
       await writeFile(memberPath, data);
       const info = await probeMedia(memberPath);
       const audio = info.streams.find((s) => s.type === "audio");
-      assertOracle(Boolean(audio), `${entry.entryName} has no audio stream`);
-      if (inputAudio?.sampleRate && audio?.sampleRate) {
-        assertOracle(
-          audio.sampleRate === inputAudio.sampleRate,
-          `${entry.entryName} is ${audio.sampleRate} Hz, input was ${inputAudio.sampleRate} Hz`,
-        );
-      }
+      assertOracle(audio !== undefined, `${entry.entryName} has no audio stream`);
+      assertOracle(
+        audio.sampleRate !== undefined,
+        `${entry.entryName} has no readable sample rate`,
+      );
+      const expectedRate =
+        options.format === "mp3" ? mp3SampleRate(inputAudio.sampleRate) : inputAudio.sampleRate;
+      assertOracle(
+        audio.sampleRate === expectedRate,
+        `${entry.entryName} is ${audio.sampleRate} Hz, expected ${expectedRate} Hz (input was ${inputAudio.sampleRate} Hz)`,
+      );
       if (inputInfo.durationS !== null && inputInfo.durationS > 0) {
-        const duration = audio?.durationS ?? info.durationS;
+        const duration = audio.durationS ?? info.durationS;
         const tolerance = Math.max(0.25, inputInfo.durationS * 0.05);
         assertOracle(
           duration !== null &&
