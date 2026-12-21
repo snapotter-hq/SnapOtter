@@ -93,6 +93,15 @@ describe("setup page text helpers", () => {
     expect(failureCopy("vm_boot", "runtime_exited").title).toBe("title");
   });
 
+  it("shows a network or captive portal hint when the download server answers with a page", () => {
+    const copy = failureCopy("download", "network_portal");
+    expect(copy).toEqual({ title: "portalTitle", body: "portalBody" });
+    expect(en.desktop.failure.portalTitle).toBe("Your network blocked the download");
+    expect(en.desktop.failure.portalBody).toContain("proxy");
+    expect(en.desktop.failure.portalBody).toContain("Wi-Fi");
+    expect(en.desktop.failure.portalBody).toContain("try again");
+  });
+
   it("asks to quit and reopen when the shell failed before the supervisor started", () => {
     for (const stage of ["prereq", "download", "vm_boot"]) {
       const copy = failureCopy(stage, "unsupported_os", true);

@@ -7557,6 +7557,9 @@ export const hi: TranslationKeys = {
       saveBody:
         "फ़ाइल सेव नहीं हो सकी। जाँचें कि फ़ोल्डर में लिखा जा सकता है और खाली जगह है, फिर दोबारा कोशिश करें। macOS पर, अगर आपने Downloads फ़ोल्डर तक पहुँच अस्वीकार की है, तो System Settings > Privacy & Security > Files and Folders में SnapOtter को अनुमति दें।",
       verifyTitle: "डाउनलोड की पुष्टि नहीं हो सकी",
+      portalTitle: "आपके नेटवर्क ने डाउनलोड रोक दिया",
+      portalBody:
+        "SnapOtter के डाउनलोड सर्वर की जगह किसी प्रॉक्सी, VPN या Wi-Fi साइन-इन पेज ने जवाब दिया। नेटवर्क में साइन इन करें या प्रॉक्सी बंद करें, फिर दोबारा कोशिश करें।",
       extractTitle: "रनटाइम अनपैक नहीं हो सका",
       healthTitle: "SnapOtter को शुरू होने में बहुत समय लग रहा है",
       prereqTitle: "अनुमति नहीं जोड़ी जा सकी",

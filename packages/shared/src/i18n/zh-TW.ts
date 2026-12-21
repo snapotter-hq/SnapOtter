@@ -7389,6 +7389,9 @@ export const zhTW: TranslationKeys = {
       saveBody:
         "無法儲存檔案。請檢查資料夾是否可寫入且有足夠空間，然後重試。在 macOS 上，如果你拒絕存取「下載」檔案夾，請在「系統設定」>「隱私權與安全性」>「檔案和檔案夾」中允許 SnapOtter。",
       verifyTitle: "無法驗證下載內容",
+      portalTitle: "您的網路封鎖了下載",
+      portalBody:
+        "代理、VPN 或 Wi-Fi 登入頁面取代 SnapOtter 的下載伺服器回應。請登入網路或關閉代理，然後再試一次。",
       extractTitle: "無法解壓縮執行階段",
       healthTitle: "SnapOtter 啟動時間過長",
       prereqTitle: "無法新增權限",

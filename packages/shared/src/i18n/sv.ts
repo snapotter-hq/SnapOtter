@@ -7898,6 +7898,9 @@ export const sv: TranslationKeys = {
       saveBody:
         "Filen kunde inte sparas. Kontrollera att mappen är skrivbar och har ledigt utrymme och försök igen. Om du på macOS nekade åtkomst till mappen Hämtade filer, tillåt SnapOtter i Systeminställningar > Sekretess och säkerhet > Filer och mappar.",
       verifyTitle: "Nedladdningen kunde inte verifieras",
+      portalTitle: "Ditt nätverk blockerade nedladdningen",
+      portalBody:
+        "En proxy, VPN eller en inloggningssida för wifi svarade i stället för SnapOtters nedladdningsserver. Logga in på nätverket eller stäng av proxyn och försök igen.",
       extractTitle: "Körmiljön kunde inte packas upp",
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",

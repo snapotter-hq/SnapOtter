@@ -7979,6 +7979,9 @@ export const pl: TranslationKeys = {
       saveBody:
         "Nie udało się zapisać pliku. Sprawdź, czy folder można zapisywać i czy jest wolne miejsce, a potem spróbuj ponownie. W systemie macOS, jeśli odmówiono dostępu do folderu Pobrane, zezwól aplikacji SnapOtter w Ustawieniach systemowych > Prywatność i bezpieczeństwo > Pliki i foldery.",
       verifyTitle: "Nie udało się zweryfikować pobranego pliku",
+      portalTitle: "Twoja sieć zablokowała pobieranie",
+      portalBody:
+        "Serwer proxy, VPN lub strona logowania do Wi-Fi odpowiedziały zamiast serwera pobierania SnapOtter. Zaloguj się do sieci lub wyłącz proxy, a następnie spróbuj ponownie.",
       extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
       healthTitle: "SnapOtter uruchamia się zbyt długo",
       prereqTitle: "Nie udało się dodać uprawnienia",

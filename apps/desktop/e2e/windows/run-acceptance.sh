@@ -17,10 +17,17 @@
 set -uo pipefail
 : "${RV:?set RV to the fleet runtime version}"
 export RV LABEL=${LABEL:-w14}
+export RUNTIME_BASE=${RUNTIME_BASE:-http://192.168.0.248:18400}
 REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 cd "$REPO" || exit 1
 HERE=apps/desktop/e2e/windows
 LOCK=/Users/sidd/Desktop/Personal/Projects/SnapOtter/.claude/scripts/fix-issue/lock.sh
+LOCK_OWNER=${LOCK_OWNER:-plan5-w17}
+if [ -n "${LOCK_PID:-}" ]; then
+  "$LOCK" wait test-slot@windows "$LOCK_OWNER" "$LOCK_PID"
+else
+  "$LOCK" wait test-slot@windows "$LOCK_OWNER"
+fi
 BASE_PS='C:\Users\user\snapotter-desktop'
 export EVIDENCE=${EVIDENCE:-${TMPDIR:-/tmp}/plan5-evidence/$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$EVIDENCE"
@@ -53,11 +60,10 @@ untouched() {
   [ "$rc" = 0 ] || printf '%s\n' "$out"
 }
 
-"$LOCK" wait test-slot@windows plan5-w17
 cleanup() {
   [ -n "${TUNNEL:-}" ] && kill "$TUNNEL" 2>/dev/null
   rm -rf "$SECRETS"
-  [ "${KEEP_SLOT:-0}" = 1 ] || "$LOCK" release test-slot@windows plan5-w17
+  [ "${KEEP_SLOT:-0}" = 1 ] || "$LOCK" release test-slot@windows "$LOCK_OWNER"
 }
 trap cleanup EXIT
 
@@ -65,9 +71,39 @@ echo "--- preflight (evidence $EVIDENCE)"
 ssh windows "New-Item -ItemType Directory -Force $BASE_PS\\scripts | Out-Null" >/dev/null 2>&1
 scp -q "$HERE"/ps/*.ps1 windows:C:/Users/user/snapotter-desktop/scripts/
 check "the fleet server answers from the laptop" 200 \
-  "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head http://192.168.0.248:18400/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
+  "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head $RUNTIME_BASE/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
 untouched preflight
 neighbours preflight
+
+# File association registry checks: save HKCU\Software\Classes before the
+# installer runs, then compare after install and after each uninstall.
+python3 -I - "$REPO/apps/desktop/src-tauri/tauri.conf.json" "$EVIDENCE/assoc-exts.txt" <<'PYEOF'
+import json, sys
+conf = json.load(open(sys.argv[1], encoding="utf-8"))
+assoc = conf.get("bundle", {}).get("fileAssociations", [])
+exts = []
+for a in assoc:
+    for e in a.get("ext", []):
+        e = str(e).lstrip(".")
+        if e and e not in exts:
+            exts.append(e)
+open(sys.argv[2], "w", encoding="utf-8").write("\n".join(exts) + ("\n" if exts else ""))
+PYEOF
+scp -q "$EVIDENCE/assoc-exts.txt" "windows:C:/Users/user/snapotter-desktop/scripts/assoc-exts.txt" 2>&1 | quiet
+registry_snapshot() {
+  ssh windows "powershell -NoProfile -ExecutionPolicy Bypass -File $BASE_PS\\scripts\\registry-classes.ps1 -ExtensionsFile $BASE_PS\\scripts\\assoc-exts.txt" 2>&1 | quiet >"$1"
+}
+registry_snapshot "$EVIDENCE/registry-before.json"
+check "the pre-install registry snapshot was captured" 0 \
+  "$(python3 -I -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8-sig"))' "$EVIDENCE/registry-before.json" >/dev/null 2>&1; echo $?)"
+registry_compare() {
+  local phase=$1 mode=$2 out rc
+  registry_snapshot "$EVIDENCE/registry-$phase-$mode.json"
+  out=$(node "$HERE/registry-check.mjs" "$mode" "$EVIDENCE/registry-before.json" "$EVIDENCE/registry-$phase-$mode.json" 2>&1)
+  rc=$?
+  [ -z "$out" ] || printf '%s\n' "$out" >&2
+  return "$rc"
+}
 
 # The app port and token for the held app, from the session file the
 # fleet-test build writes. The token goes to a 0600 header file, never argv.
@@ -183,6 +219,18 @@ for phase in $PHASES; do
   fi
   untouched "$phase"
   neighbours "$phase"
+  case "$phase" in
+    install)
+      registry_compare "$phase" defaults
+      check "after $phase: file associations keep the per-user default handlers" 0 "$?"
+      registry_compare "$phase" openwith
+      check "after $phase: Windows Open With offers every configured file type" 0 "$?"
+      ;;
+    uninstall-keep | uninstall-delete)
+      registry_compare "$phase" baseline
+      check "after $phase: HKCU\\Software\\Classes matches the pre-install baseline" 0 "$?"
+      ;;
+  esac
 done
 
 echo "evidence: $EVIDENCE"

@@ -8008,6 +8008,9 @@ export const de: TranslationKeys = {
       saveBody:
         "Die Datei konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und genügend Speicher frei ist, und versuchen Sie es dann erneut. Wenn Sie unter macOS den Zugriff auf den Ordner „Downloads“ abgelehnt haben, erlauben Sie SnapOtter in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „Dateien und Ordner“.",
       verifyTitle: "Der Download konnte nicht verifiziert werden",
+      portalTitle: "Ihr Netzwerk hat den Download blockiert",
+      portalBody:
+        "Ein Proxy, VPN oder eine WLAN-Anmeldeseite hat statt des SnapOtter-Downloadservers geantwortet. Melden Sie sich im Netzwerk an oder deaktivieren Sie den Proxy, und versuchen Sie es dann erneut.",
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
