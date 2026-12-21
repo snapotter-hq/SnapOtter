@@ -352,10 +352,16 @@ fn number(s: &str) -> Option<u64> {
 }
 
 /// `<MAJOR.MINOR.PATCH>-r<N>`, N >= 1. Returns the image version part.
-fn runtime_version_image(rv: &str) -> Option<&str> {
+pub fn runtime_version_image(rv: &str) -> Option<&str> {
     let (image, revision) = rv.split_once("-r")?;
     semver(image)?;
     (number(revision)? >= 1).then_some(image)
+}
+
+/// Whether `rv` is a runtime version: `<MAJOR.MINOR.PATCH>-r<N>`, N >= 1,
+/// with no leading zeros and nothing else, which is also safe as a path part.
+pub fn is_runtime_version(rv: &str) -> bool {
+    runtime_version_image(rv).is_some()
 }
 
 fn is_hex(s: &str, len: usize) -> bool {

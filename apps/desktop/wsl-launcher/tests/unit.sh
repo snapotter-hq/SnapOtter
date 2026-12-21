@@ -151,12 +151,16 @@ check "a runtime that stays busy is never dropped on" 3 "$DROPS"
 # were asked. Run in subshells so the stubs stay there.
 D=$(mktemp -d)
 disk_case() {
-  # disk_case MOUNTED BLKID_DEV TYPE VERSION_IN_DISK: prints the status, then the calls.
+  # disk_case MOUNTED BLKID_DEV TYPE VERSION_IN_DISK [FSTYPE] [OPTIONS] [UMOUNT_RC]:
+  # prints the status, then the calls.
   (
     RUNTIMES=$D/rt
     rm -rf "$RUNTIMES" "$D/calls"
     mkdir -p "$RUNTIMES"
+    MOUNTED=$1 DEV=$2 TYPE=$3 INSIDE=$4
+    DISK_FS=${5:-ext4} DISK_OPTS=${6:-ro,noload} UMOUNT_RC=${7:-0}
     mountpoint() { [ "$1" = -q ] && shift; [ "$MOUNTED" = yes ]; }
+    findmnt() { printf '%s %s\n' "$DISK_FS" "$DISK_OPTS"; }
     blkid() {
       echo "blkid $*" >>"$D/calls"
       case "$*" in
@@ -165,22 +169,32 @@ disk_case() {
       esac
     }
     blockdev() { echo "blockdev $*" >>"$D/calls"; }
+    populate() {
+      mkdir -p "$1/etc/snapotter" "$1/data" "$1/usr/lib/wsl"
+      echo "$INSIDE" >"$1/etc/snapotter/runtime-version"
+      : >"$1/etc/snapotter/image-env"
+    }
     mount() {
       echo "mount $*" >>"$D/calls"
-      _at=$6
-      mkdir -p "$_at/etc/snapotter" "$_at/data" "$_at/usr/lib/wsl"
-      echo "$INSIDE" >"$_at/etc/snapotter/runtime-version"
-      : >"$_at/etc/snapotter/image-env"
+      populate "$6"
     }
-    umount() { echo "umount $*" >>"$D/calls"; }
-    MOUNTED=$1 DEV=$2 TYPE=$3 INSIDE=$4
+    umount() { echo "umount $*" >>"$D/calls"; return "$UMOUNT_RC"; }
+    [ "$MOUNTED" != yes ] || populate "$RUNTIMES/0.0.9-r2"
     rc=0
     mount_disk 0.0.9-r2 4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c || rc=$?
     printf '%s|%s\n' "$rc" "$(tr '\n' ';' <"$D/calls" 2>/dev/null)"
   )
 }
 U=4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c
-check "a mounted disk is left as it is" "0|" "$(disk_case yes /dev/sdc ext4 0.0.9-r2)"
+check "a valid mounted disk is left as it is" "0|" "$(disk_case yes /dev/sdc ext4 0.0.9-r2)"
+check "a mounted disk of another version is rejected and unmounted" \
+  "65|umount $D/rt/0.0.9-r2;" "$(disk_case yes '' ext4 0.0.9-r3)"
+check "a mounted disk that is writable is rejected and unmounted" \
+  "65|umount $D/rt/0.0.9-r2;" "$(disk_case yes '' ext4 0.0.9-r2 ext4 rw)"
+check "a mounted disk that is not ext4 is rejected and unmounted" \
+  "65|umount $D/rt/0.0.9-r2;" "$(disk_case yes '' ext4 0.0.9-r2 vfat ro)"
+check "a failed unmount of a bad mount is an error" \
+  "1|umount $D/rt/0.0.9-r2;" "$(disk_case yes '' ext4 0.0.9-r3 ext4 ro 1)"
 check "a disk nobody attached" "$DISK_NOT_ATTACHED|blkid -c /dev/null -U $U;" "$(disk_case no '' ext4 0.0.9-r2)"
 check "a disk that is not ext4 is never mounted" "65|blkid -c /dev/null -U $U;blkid -c /dev/null -o value -s TYPE /dev/sdc;" \
   "$(disk_case no /dev/sdc vfat 0.0.9-r2)"
@@ -189,14 +203,28 @@ check "the disk is read-only below the mount, and mounted ro without a replay" \
   "$(disk_case no /dev/sdc ext4 0.0.9-r2)"
 check "a disk of another version is unmounted again" 65 "$(disk_case no /dev/sdc ext4 0.0.9-r3 | cut -d '|' -f 1)"
 check "and the mount goes" yes "$(disk_case no /dev/sdc ext4 0.0.9-r3 | grep -q "umount $D/rt/0.0.9-r2;" && echo yes)"
+check "a failed cleanup unmount of a wrong disk is an error" 1 \
+  "$(disk_case no /dev/sdc ext4 0.0.9-r3 ext4 ro 1 | cut -d '|' -f 1)"
 rm -rf "$D"
 
 # Extract-time reclaim, against files standing in for the cgroup and for
 # drop_caches.
 D=$(mktemp -d)
+case "$EXTRACT_CGROUP" in
+  /sys/fs/cgroup/snapotter-extract.*) check "the extract cgroup is per process" "$$" "${EXTRACT_CGROUP##*.}" ;;
+  *) check "the extract cgroup is per process" "per-process" "$EXTRACT_CGROUP" ;;
+esac
 EXTRACT_CGROUP=$D/cg
 DROP_CACHES=$D/drop_caches
 : >"$DROP_CACHES"
+: >"$D/cgroup.procs"
+# A real cgroupfs lets rmdir remove the directory with its virtual files
+# still listed; a temp directory needs the files gone too.
+rmdir() {
+  [ -d "$1" ] || return 1
+  [ ! -f "$1/memory.reclaim" ] || cat "$1/memory.reclaim" >"$D/reclaim"
+  command rm -rf "$1"
+}
 check "no memory controller, no extract cgroup" reject "$(result extract_cgroup_enter)"
 check "and no empty cgroup left behind" absent "$([ -e "$EXTRACT_CGROUP" ] && echo present || echo absent)"
 extract_reclaim_end no
@@ -212,15 +240,24 @@ check "a memory controller takes the extract" accept "$(result extract_cgroup_en
 check "under its memory.high" "$EXTRACT_MEMORY_HIGH" "$(cat "$EXTRACT_CGROUP/memory.high")"
 check "with this shell in it" "$$" "$(cat "$EXTRACT_CGROUP/cgroup.procs")"
 : >"$DROP_CACHES"
+: >"$D/reclaim"
 printf '5000\n' >"$EXTRACT_CGROUP/memory.current"
 : >"$EXTRACT_CGROUP/memory.reclaim"
 extract_reclaim_end yes
-check "in the cgroup the end reclaims what it holds" 5000 "$(cat "$EXTRACT_CGROUP/memory.reclaim")"
+check "in the cgroup the end reclaims what it holds" 5000 "$(cat "$D/reclaim")"
+check "and moves this shell back to the parent" "$$" "$(cat "$D/cgroup.procs")"
+check "and removes the extract cgroup" absent "$([ -e "$EXTRACT_CGROUP" ] && echo present || echo absent)"
 check "and leaves the rest of the VM's cache alone" "" "$(cat "$DROP_CACHES")"
+mkdir -p "$EXTRACT_CGROUP"
+: >"$EXTRACT_CGROUP/memory.high"
+: >"$EXTRACT_CGROUP/cgroup.procs"
+check "a second extract takes its own cgroup" accept "$(result extract_cgroup_enter)"
+: >"$D/reclaim"
 printf '0\n' >"$EXTRACT_CGROUP/memory.current"
 : >"$EXTRACT_CGROUP/memory.reclaim"
 extract_reclaim_end yes
-check "an empty cgroup asks for no reclaim" "" "$(cat "$EXTRACT_CGROUP/memory.reclaim")"
+check "an empty cgroup asks for no reclaim" "" "$(cat "$D/reclaim")"
+check "and is removed too" absent "$([ -e "$EXTRACT_CGROUP" ] && echo present || echo absent)"
 rm -rf "$D"
 
 exit "$failed"

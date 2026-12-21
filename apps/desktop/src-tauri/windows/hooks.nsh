@@ -76,10 +76,11 @@ Var SnapOtterAssocBackupName
   ${Loop}
 !macroend
 
-; Sets $SnapOtterWslReady to 1 when WSL has a registered distro for this user,
-; which means wsl.exe can be called without the inbox stub offering to install
-; WSL. Any distro counts, not just SnapOtter: a user who unregistered SnapOtter
-; by hand may still have a runtime disk attached to the WSL VM.
+; Sets $SnapOtterWslReady to 1 when wsl.exe can be called safely without the
+; inbox stub offering to install WSL. Any registered distro counts, not just
+; SnapOtter, and so does a WSL installation with no distro left: after a manual
+; `wsl --unregister SnapOtter`, Lxss has no distro keys, yet the WSL VM may
+; still hold the last runtime disk attached and RMDir then fails on it.
 !macro SNAPOTTER_FIND_WSL_READY
   StrCpy $SnapOtterWslReady 0
   ${If} $SnapOtterRegistered = 1
@@ -88,18 +89,35 @@ Var SnapOtterAssocBackupName
     ClearErrors
     EnumRegKey $R5 HKCU "Software\Microsoft\Windows\CurrentVersion\Lxss" 0
     ${If} ${Errors}
-    ${OrIf} $R5 == ""
-      StrCpy $SnapOtterWslReady 0
-    ${Else}
+      StrCpy $R5 ""
+    ${EndIf}
+    ${If} $R5 != ""
       StrCpy $SnapOtterWslReady 1
+    ${Else}
+      ; Independent of registered distros: the Store WSL service, the inbox
+      ; WSL service, or WSL's own per-user registry values. None of these
+      ; exist on a machine that never installed WSL, so its inbox stub is
+      ; never invoked.
+      ReadRegStr $R6 HKLM "SYSTEM\CurrentControlSet\Services\WslService" "ImagePath"
+      ${If} $R6 == ""
+        ReadRegStr $R6 HKLM "SYSTEM\CurrentControlSet\Services\LxssManager" "ImagePath"
+      ${EndIf}
+      ${If} $R6 == ""
+        ReadRegStr $R6 HKCU "Software\Microsoft\Windows\CurrentVersion\Lxss" "DefaultVersion"
+      ${EndIf}
+      ${If} $R6 != ""
+        StrCpy $SnapOtterWslReady 1
+      ${EndIf}
     ${EndIf}
   ${EndIf}
 !macroend
 
 ; Detaches each runtime disk (runtimes\<ver>\runtime.vhdx) from the WSL VM,
-; which keeps an attached file open, so RMDir can delete it. One path at a
-; time and always the full path: a bare `wsl --unmount` would detach the
-; user's own disks too, and a relative path is not found.
+; which keeps an attached file open, so RMDir can delete it. Runs for any
+; leftover runtime disk whenever WSL is installed, even with no distro
+; registered. One path at a time and always the full path: a bare
+; `wsl --unmount` would detach the user's own disks too, and a relative path
+; is not found.
 !macro SNAPOTTER_DETACH_DISKS
   ${If} $SnapOtterWslReady = 1
   ${AndIf} ${FileExists} "$SnapOtterWsl"

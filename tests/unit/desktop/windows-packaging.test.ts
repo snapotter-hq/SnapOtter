@@ -36,6 +36,32 @@ describe("Windows NSIS packaging", () => {
     expect(pre).not.toContain("NSIS_HOOK_POSTUNINSTALL");
   });
 
+  it("detaches leftover runtime disks after the last distro was unregistered by hand", () => {
+    // A manual wsl --unregister leaves Lxss with no distro keys while the WSL
+    // VM can still hold runtimes\<ver>\runtime.vhdx open. The ready check has
+    // to notice the WSL installation itself, not only registered distros, and
+    // never call the inbox wsl.exe stub on a machine without WSL.
+    const readyStart = hooks.indexOf("!macro SNAPOTTER_FIND_WSL_READY");
+    const ready = hooks.slice(readyStart, hooks.indexOf("!macroend", readyStart));
+    expect(ready).toContain(
+      'EnumRegKey $R5 HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Lxss"',
+    );
+    expect(ready).toContain("Services\\WslService");
+    expect(ready).toContain("Services\\LxssManager");
+    expect(ready).toContain("DefaultVersion");
+    expect(ready).toContain("StrCpy $SnapOtterWslReady 1");
+
+    const detachStart = hooks.indexOf("!macro SNAPOTTER_DETACH_DISKS");
+    const detach = hooks.slice(detachStart, hooks.indexOf("!macroend", detachStart));
+    expect(detach).toContain("$SnapOtterWslReady = 1");
+    expect(detach).toMatch(/\$\{FileExists\} "\$SnapOtterWsl"/u);
+    expect(detach).toContain("runtime.vhdx");
+    expect(detach).toContain("--unmount");
+    expect(hooks.indexOf("!insertmacro SNAPOTTER_FIND_WSL_READY")).toBeLessThan(
+      hooks.indexOf("!insertmacro SNAPOTTER_DETACH_DISKS"),
+    );
+  });
+
   it("removes an empty data root after a custom install folder is uninstalled", () => {
     // With /D=... the install folder isn't %LOCALAPPDATA%\SnapOtter, so
     // Tauri's RMDir "$INSTDIR" can't remove the emptied data root.

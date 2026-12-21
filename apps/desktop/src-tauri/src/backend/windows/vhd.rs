@@ -33,10 +33,20 @@ pub fn runtimes_dir(root: &Path) -> PathBuf {
     root.join("runtimes")
 }
 
-/// `<root>\runtimes\<version>`. `version` is a runtime version the manifest
-/// rules already checked (digits, dots, `-r`), never a path.
+/// `<root>\runtimes\<version>`. Callers that delete or create must check
+/// the version with `validate_version` first; this only builds the path.
 pub fn disk_dir(root: &Path, version: &str) -> PathBuf {
     runtimes_dir(root).join(version)
+}
+
+/// Refuses anything but `<MAJOR.MINOR.PATCH>-r<N>`, N >= 1, so a version can
+/// never name a parent or another folder under `runtimes`.
+pub fn validate_version(version: &str) -> Result<(), String> {
+    if crate::manifest::is_runtime_version(version) {
+        Ok(())
+    } else {
+        Err(format!("invalid runtime version {version:?}"))
+    }
 }
 
 pub fn disk_path(root: &Path, version: &str) -> PathBuf {
@@ -129,8 +139,10 @@ pub fn detach(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
 }
 
 /// Detach the disk of `version` and delete its folder. A folder that was
-/// never there is fine.
+/// never there is fine. The version is checked before any path is built or
+/// removed: callers do not all come from manifest validation.
 pub fn discard(cli: &dyn WslCli, root: &Path, version: &str) -> Result<(), String> {
+    validate_version(version)?;
     let dir = disk_dir(root, version);
     if !dir.exists() {
         return Ok(());
@@ -170,6 +182,36 @@ mod tests {
             disk_path(Path::new("/r/SnapOtter"), "2.4.0-r1"),
             Path::new("/r/SnapOtter/runtimes/2.4.0-r1/runtime.vhdx")
         );
+    }
+
+    #[test]
+    fn an_invalid_version_is_refused_before_any_path_is_built_or_deleted() {
+        let root = tempfile::tempdir().unwrap();
+        let runtimes = runtimes_dir(root.path());
+        let sibling = root.path().join("2.4.0-r1");
+        std::fs::create_dir_all(&runtimes).unwrap();
+        std::fs::create_dir_all(&sibling).unwrap();
+        std::fs::write(runtimes.join("keep"), b"keep").unwrap();
+        std::fs::write(sibling.join("keep"), b"keep").unwrap();
+        for bad in [
+            "",
+            "2.4.0",
+            "2.4.0-r0",
+            "2.4.0-r01",
+            "02.4.0-r1",
+            "../2.4.0-r1",
+            "2.4.0-r1/..",
+            "2.4.0-r1/x",
+            r"..\2.4.0-r1",
+        ] {
+            let fake = FakeWsl::new(vec![]);
+            let err = discard(&fake, root.path(), bad).unwrap_err();
+            assert!(err.contains("invalid runtime version"), "{bad:?}: {err}");
+            fake.assert_done();
+        }
+        assert!(runtimes.exists());
+        assert!(sibling.exists());
+        assert!(sibling.join("keep").exists());
     }
 
     #[test]

@@ -155,7 +155,9 @@ impl PartHash {
     /// is when it already does (a retry in this call); otherwise rebuilt by
     /// reading them back (a part left by an earlier launch). `progress` is
     /// asked between chunks so a cancel isn't held up by a long re-read;
-    /// false means it cancelled.
+    /// false means it cancelled. The caller has already reported `have`
+    /// bytes on disk, so progress runs from there rather than dropping back
+    /// to zero while the hash catches up.
     fn cover(
         &mut self,
         part: &Path,
@@ -166,6 +168,7 @@ impl PartHash {
             return Ok(true);
         }
         *self = Self::new();
+        let start = have;
         let mut file = File::open(part).map_err(io_err)?.take(have);
         let mut buf = vec![0u8; CHUNK];
         let mut read = 0u64;
@@ -176,7 +179,7 @@ impl PartHash {
             }
             self.update(&buf[..n]);
             read += n as u64;
-            if !progress(read) {
+            if !progress(start + read) {
                 return Ok(false);
             }
         }
@@ -365,8 +368,12 @@ impl Fetcher {
             if have > 0 {
                 t.stats.resumed_count += 1;
                 // Before the request, so a long re-read can't stall the
-                // response into a timeout.
-                if !t.hash.cover(part, have, progress)? {
+                // response into a timeout. The caller already showed `have`
+                // bytes for this part, so keep that offset while the prefix is
+                // hashed rather than reporting a lower one (or running past
+                // what is on disk).
+                let mut cover_progress = |done: u64| progress(done.min(have));
+                if !t.hash.cover(part, have, &mut cover_progress)? {
                     return Err(derr("cancelled", url));
                 }
             }
@@ -977,13 +984,49 @@ mod tests {
         std::fs::write(&part, vec![5u8; len]).unwrap();
         let mut hash = PartHash::new();
         let mut seen = Vec::new();
+        let start = len as u64;
         assert!(hash
-            .cover(&part, len as u64, &mut |done| {
+            .cover(&part, start, &mut |done| {
                 seen.push(done);
                 true
             })
             .unwrap());
-        assert_eq!(seen, vec![CHUNK as u64, (CHUNK * 2) as u64, len as u64]);
+        assert_eq!(
+            seen,
+            vec![
+                start + CHUNK as u64,
+                start + (CHUNK * 2) as u64,
+                start + len as u64
+            ]
+        );
+    }
+
+    #[test]
+    fn a_resumed_download_reports_offsets_from_the_existing_part() {
+        let data: Vec<u8> = (0..CHUNK * 3 + 123).map(|i| (i % 251) as u8).collect();
+        let s = serve(data.clone(), Mode::Ranges);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let have = (CHUNK + 100_000) as u64;
+        std::fs::write(&part, &data[..have as usize]).unwrap();
+        let mut seen = Vec::new();
+        fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |done| {
+                    seen.push(done);
+                    true
+                },
+            )
+            .unwrap();
+        assert_eq!(seen.first(), Some(&have));
+        assert_eq!(seen.last(), Some(&(data.len() as u64)));
+        assert!(
+            seen.windows(2).all(|w| w[0] <= w[1]),
+            "resume progress went backward: {seen:?}"
+        );
     }
 
     #[test]
