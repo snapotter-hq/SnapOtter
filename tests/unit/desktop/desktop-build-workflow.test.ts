@@ -206,6 +206,23 @@ describe("desktop-build.yml", () => {
       expect(tests).toMatch(/cargo test --features fleet-test backend::windows(\n|$)/u);
     });
 
+    it("runs the updater override tests in debug, release and fleet-test profiles", () => {
+      const commands = job.steps
+        .flatMap((s) => (s.run ?? "").split("\n"))
+        .map((line) => line.trim());
+      for (const command of [
+        "cargo test --features fleet-test updater::tests",
+        "cargo test --release updater::tests",
+        "cargo test --release backend::windows",
+        "cargo test --release --features fleet-test updater::tests",
+        "cargo test --release --features fleet-test backend::windows",
+      ]) {
+        expect(commands, command).toContain(command);
+      }
+      const release = job.steps[find("cargo test --release updater::tests")];
+      expect(release["working-directory"]).toBe("apps/desktop/src-tauri");
+    });
+
     it("stands in a launcher tar before any cargo step", () => {
       const stage = find("apps/desktop/wsl-launcher/dist/launcher-rootfs.tar");
       expect(stage).toBeLessThan(find("cargo fmt"));

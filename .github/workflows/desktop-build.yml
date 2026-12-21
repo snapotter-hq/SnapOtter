@@ -233,6 +233,14 @@ jobs:
         run: |
           cargo test backend::windows
           cargo test --features fleet-test backend::windows
+          cargo test --features fleet-test updater::tests
+      - name: Updater override tests (release and fleet-test release)
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo test --release updater::tests
+          cargo test --release backend::windows
+          cargo test --release --features fleet-test updater::tests
+          cargo test --release --features fleet-test backend::windows
       - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
         working-directory: apps/desktop
         run: pnpm tauri build
