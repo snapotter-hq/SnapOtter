@@ -5,6 +5,16 @@
  * --total-scale-factor; pdf.js sets each run's --font-height, --scale-x and
  * --rotate.
  */
+/*
+ * pdf.js sizes the layer with round(down, ..., var(--scale-round-x)); the
+ * viewer defines these on .pdfViewer .page, so without them the size is
+ * invalid.
+ */
+.pdf-editor-viewport {
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+
 .pdf-editor-viewport .textLayer {
   color-scheme: only light;
   position: absolute;
@@ -92,4 +102,22 @@
 
 .pdf-editor-viewport .textLayer.selecting .endOfContent {
   top: 0;
+}
+
+/*
+ * pdf.js lays the runs out on the unrotated page and marks the layer with
+ * data-main-rotation (the page /Rotate plus the view rotation); the viewer's
+ * CSS turns it into place about the top-left corner. Same rules as
+ * pdf_viewer.css.
+ */
+.pdf-editor-viewport .textLayer[data-main-rotation="90"] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.pdf-editor-viewport .textLayer[data-main-rotation="180"] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.pdf-editor-viewport .textLayer[data-main-rotation="270"] {
+  transform: rotate(270deg) translateX(-100%);
 }
