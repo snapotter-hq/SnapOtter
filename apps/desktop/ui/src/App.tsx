@@ -102,6 +102,7 @@ export function App() {
         paste: t.menu.paste,
         selectAll: t.menu.selectAll,
         windowMenu: t.menu.window,
+        close: t.menu.close,
         minimize: t.menu.minimize,
         zoom: t.menu.zoom,
         diskWarnTitle: t.disk.warnTitle,
@@ -109,6 +110,8 @@ export function App() {
         ...diskUnitFields(t.units, locale),
         checkUpdates: t.menu.checkUpdates,
         autoUpdates: t.menu.autoUpdates,
+        downloadFailedTitle: t.failure.downloadTitle,
+        downloadFailedBody: t.failure.saveBody,
         update: t.update,
       })
       .catch(() => undefined);

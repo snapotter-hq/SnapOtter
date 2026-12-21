@@ -27,10 +27,31 @@
   --muted: #6b6560;
   --fill: #e07832;
   --fill-light: #f09550;
+  --on-fill: #1a1814;
   --ink: #a85518;
   --done: #1e7b5c;
   --border: #ddd6cc;
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+/* Dark appearance keeps the same orange fill and dark-on-orange text; the ink
+   and done text tokens lighten so both stay above AA contrast on the dark
+   surface. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141310;
+    --bg-alt: #201d18;
+    --surface: #1b1916;
+    --text: #f4f1ea;
+    --muted: #b3aca2;
+    --fill: #e07832;
+    --fill-light: #f09550;
+    --on-fill: #1a1814;
+    --ink: #f4ae76;
+    --done: #63d3ae;
+    --border: #3d372f;
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -81,7 +102,7 @@ button {
 }
 .primary {
   background: var(--fill);
-  color: var(--text);
+  color: var(--on-fill);
   border: 0;
   border-radius: 10px;
   padding: 10px 18px;

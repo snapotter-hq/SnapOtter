@@ -24,6 +24,11 @@ use tauri::{AppHandle, Wry};
 
 use crate::commands::NativeStrings;
 
+/// The Close menu item's id and shortcut. app.rs routes this id to the same
+/// clean quit as the red close button, so both sides share these constants.
+pub const CLOSE_WINDOW_ID: &str = "close_window";
+pub const CLOSE_WINDOW_ACCELERATOR: &str = "CmdOrCtrl+W";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Entry {
     About,
@@ -42,6 +47,7 @@ pub enum Entry {
     SelectAll,
     Minimize,
     Zoom,
+    Close,
     Separator,
 }
 
@@ -78,7 +84,7 @@ const MACOS_APP_MENU: &[Entry] = &[
     Quit,
 ];
 const MACOS_EDIT_MENU: &[Entry] = &[Undo, Redo, Separator, Cut, Copy, Paste, SelectAll];
-const MACOS_WINDOW_MENU: &[Entry] = &[Minimize, Zoom];
+const MACOS_WINDOW_MENU: &[Entry] = &[Close, Minimize, Zoom];
 
 /// The menus, in order, for macOS or for the other two.
 pub fn layout(macos: bool) -> Vec<(Group, &'static [Entry])> {
@@ -112,6 +118,7 @@ pub fn entry_label(entry: Entry, n: &NativeStrings) -> Option<&str> {
         SelectAll => &n.select_all,
         Minimize => &n.minimize,
         Zoom => &n.zoom,
+        Close => &n.close,
         Separator => return None,
     })
 }
@@ -122,6 +129,20 @@ pub fn group_label(group: Group, n: &NativeStrings) -> &str {
         Group::App => "SnapOtter",
         Group::Edit => &n.edit_menu,
         Group::Window => &n.window_menu,
+    }
+}
+
+/// The items the shell builds itself, as (id, accelerator). Predefined OS
+/// items return None. build_entry and app.rs's menu event handler use these,
+/// so an id or shortcut can't drift between the menu and its action.
+pub fn custom_item(entry: Entry) -> Option<(&'static str, Option<&'static str>)> {
+    match entry {
+        CheckUpdates => Some(("check_updates", None)),
+        AutoUpdates => Some(("auto_updates", None)),
+        Diagnostics => Some(("diagnostics", None)),
+        Quit => Some(("quit", Some("CmdOrCtrl+Q"))),
+        Close => Some((CLOSE_WINDOW_ID, Some(CLOSE_WINDOW_ACCELERATOR))),
+        _ => None,
     }
 }
 
@@ -195,35 +216,27 @@ fn build_entry(
 ) -> tauri::Result<MenuItemKind<Wry>> {
     let text = entry_label(entry, n);
     Ok(match entry {
-        CheckUpdates => MenuItemKind::MenuItem(MenuItem::with_id(
-            app,
-            "check_updates",
-            &n.check_updates,
-            true,
-            None::<&str>,
-        )?),
-        AutoUpdates => MenuItemKind::Check(CheckMenuItem::with_id(
-            app,
-            "auto_updates",
-            &n.auto_updates,
-            true,
-            auto_updates,
-            None::<&str>,
-        )?),
-        Diagnostics => MenuItemKind::MenuItem(MenuItem::with_id(
-            app,
-            "diagnostics",
-            &n.diagnostics,
-            true,
-            None::<&str>,
-        )?),
-        Quit => MenuItemKind::MenuItem(MenuItem::with_id(
-            app,
-            "quit",
-            &n.quit,
-            true,
-            Some("CmdOrCtrl+Q"),
-        )?),
+        CheckUpdates | AutoUpdates | Diagnostics | Quit | Close => {
+            let (id, accelerator) = custom_item(entry).expect("custom menu item has a spec");
+            if entry == AutoUpdates {
+                MenuItemKind::Check(CheckMenuItem::with_id(
+                    app,
+                    id,
+                    &n.auto_updates,
+                    true,
+                    auto_updates,
+                    accelerator,
+                )?)
+            } else {
+                MenuItemKind::MenuItem(MenuItem::with_id(
+                    app,
+                    id,
+                    text.unwrap_or_default(),
+                    true,
+                    accelerator,
+                )?)
+            }
+        }
         About => MenuItemKind::Predefined(PredefinedMenuItem::about(app, text, None)?),
         Hide => MenuItemKind::Predefined(PredefinedMenuItem::hide(app, text)?),
         HideOthers => MenuItemKind::Predefined(PredefinedMenuItem::hide_others(app, text)?),
@@ -414,7 +427,22 @@ mod tests {
         for e in [Undo, Redo, Cut, Copy, Paste, SelectAll] {
             assert!(edit.contains(&e), "{e:?}");
         }
-        assert_eq!(entries(true, Group::Window), vec![Minimize, Zoom]);
+        assert_eq!(entries(true, Group::Window), vec![Close, Minimize, Zoom]);
+        assert_eq!(entry_label(Close, &NativeStrings::english()), Some("Close"));
+    }
+
+    #[test]
+    fn the_close_menu_item_uses_the_shared_id_and_shortcut() {
+        assert_eq!(CLOSE_WINDOW_ID, "close_window");
+        assert_eq!(CLOSE_WINDOW_ACCELERATOR, "CmdOrCtrl+W");
+        assert_eq!(
+            custom_item(Close),
+            Some((CLOSE_WINDOW_ID, Some(CLOSE_WINDOW_ACCELERATOR)))
+        );
+        assert_eq!(custom_item(Quit), Some(("quit", Some("CmdOrCtrl+Q"))));
+        assert_eq!(custom_item(Close).unwrap().0, "close_window");
+        assert_eq!(custom_item(Close).unwrap().1, Some("CmdOrCtrl+W"));
+        assert!(include_str!("app.rs").contains("menu::CLOSE_WINDOW_ID => begin_quit(app),"));
     }
 
     #[test]
