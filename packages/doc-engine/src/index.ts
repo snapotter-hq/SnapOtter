@@ -38,6 +38,7 @@ export {
   type QpdfPermissions,
   qpdfAssemblePages,
   qpdfDecrypt,
+  qpdfDecryptPrivate,
   qpdfEncrypt,
   qpdfEncryptWithPermissions,
   qpdfLinearize,
@@ -118,6 +119,7 @@ export {
   QpdfTimeoutError,
   qpdfCheck,
   qpdfInputFault,
+  qpdfIsEncrypted,
   qpdfPageCount,
   qpdfRequiresPassword,
 } from "./qpdf.js";
