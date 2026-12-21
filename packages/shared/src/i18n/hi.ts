@@ -1381,8 +1381,9 @@ export const hi: TranslationKeys = {
       description: "एनिमेटेड GIF, WebP और APNG के लिए AI बैकग्राउंड रिमूवल",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDF एडिटर",
+      description:
+        "PDF का टेक्स्ट संपादित करें, एनोटेट करें, फ़ॉर्म भरें, हस्ताक्षर करें, जानकारी छिपाएँ और पेज का क्रम बदलें",
     },
     "sign-pdf": {
       name: "PDF हस्ताक्षर",
@@ -4586,8 +4587,9 @@ export const hi: TranslationKeys = {
       progressLabel: "फ़ॉर्म भरा जा रहा है",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "टेक्स्ट संपादित करने, एनोटेट करने, फ़ॉर्म भरने, हस्ताक्षर करने और जानकारी छिपाने के लिए PDF एडिटर खोलें।",
+      open: "PDF एडिटर खोलें",
     },
     "sign-pdf": {
       savedSignature: "सहेजा गया हस्ताक्षर",

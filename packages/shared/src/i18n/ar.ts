@@ -1602,8 +1602,8 @@ export const ar: TranslationKeys = {
       description: "إزالة الخلفية بتقنية AI لملفات GIF المتحركة وWebP وAPNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "محرر PDF",
+      description: "حرّر نص PDF وأضف التعليقات واملأ النماذج ووقّع واحجب وأعد ترتيب الصفحات",
     },
     "sign-pdf": {
       name: "توقيع PDF",
@@ -4873,8 +4873,8 @@ export const ar: TranslationKeys = {
       progressLabel: "جارٍ تعبئة النموذج",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description: "افتح محرر PDF لتحرير النص وإضافة التعليقات وتعبئة النماذج والتوقيع والحجب.",
+      open: "فتح محرر PDF",
     },
     "sign-pdf": {
       savedSignature: "توقيع محفوظ",

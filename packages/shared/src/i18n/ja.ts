@@ -1577,8 +1577,8 @@ export const ja: TranslationKeys = {
       description: "アニメーション GIF、WebP、APNG の AI 背景除去",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDFエディター",
+      description: "PDFのテキスト編集、注釈、フォーム入力、署名、墨消し、ページの並べ替え",
     },
     "sign-pdf": {
       name: "PDF 署名",
@@ -4808,8 +4808,9 @@ export const ja: TranslationKeys = {
       progressLabel: "フォームに入力中",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "PDFエディターを開いて、テキストの編集、注釈、フォームの入力、署名、墨消しができます。",
+      open: "PDFエディターを開く",
     },
     "sign-pdf": {
       savedSignature: "保存済みの署名",

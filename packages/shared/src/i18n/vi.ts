@@ -1617,8 +1617,9 @@ export const vi: TranslationKeys = {
       description: "Xóa nền bằng AI cho GIF động, WebP và APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Trình chỉnh sửa PDF",
+      description:
+        "Sửa văn bản PDF, chú thích, điền biểu mẫu, ký, che thông tin và sắp xếp lại trang",
     },
     "sign-pdf": {
       name: "Ký PDF",
@@ -4844,8 +4845,9 @@ export const vi: TranslationKeys = {
       progressLabel: "Đang điền biểu mẫu",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Mở trình chỉnh sửa PDF để sửa văn bản, chú thích, điền biểu mẫu, ký và che thông tin.",
+      open: "Mở trình chỉnh sửa PDF",
     },
     "sign-pdf": {
       savedSignature: "chữ ký đã lưu",

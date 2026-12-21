@@ -1618,8 +1618,9 @@ export const pl: TranslationKeys = {
       description: "Usuwanie tła za pomocą AI dla animowanych plików GIF, WebP i APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Edytor PDF",
+      description:
+        "Edytuj tekst PDF, dodawaj adnotacje, wypełniaj formularze, podpisuj, zaczerniaj i zmieniaj kolejność stron",
     },
     "sign-pdf": {
       name: "Podpisz PDF",
@@ -4896,8 +4897,9 @@ export const pl: TranslationKeys = {
       progressLabel: "Wypełnianie formularza",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Otwórz edytor PDF, aby edytować tekst, dodawać adnotacje, wypełniać formularze, podpisywać i zaczerniać.",
+      open: "Otwórz edytor PDF",
     },
     "sign-pdf": {
       savedSignature: "zapisany podpis",

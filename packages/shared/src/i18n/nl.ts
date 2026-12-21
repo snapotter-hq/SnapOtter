@@ -1626,8 +1626,9 @@ export const nl: TranslationKeys = {
       description: "AI-achtergrondverwijdering voor geanimeerde GIF's, WebP en APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDF-editor",
+      description:
+        "Bewerk pdf-tekst, voeg aantekeningen toe, vul formulieren in, onderteken, zwart tekst weg en herschik pagina's",
     },
     "sign-pdf": {
       name: "PDF ondertekenen",
@@ -4884,8 +4885,9 @@ export const nl: TranslationKeys = {
       progressLabel: "Formulier invullen",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Open de pdf-editor om tekst te bewerken, aantekeningen toe te voegen, formulieren in te vullen, te ondertekenen en weg te zwarten.",
+      open: "Pdf-editor openen",
     },
     "sign-pdf": {
       savedSignature: "opgeslagen handtekening",

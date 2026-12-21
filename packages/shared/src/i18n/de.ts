@@ -1631,8 +1631,9 @@ export const de: TranslationKeys = {
       description: "AI-gestützte Hintergrundentfernung für animierte GIFs, WebP und APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDF-Editor",
+      description:
+        "PDF-Text bearbeiten, annotieren, Formulare ausfüllen, signieren, schwärzen und Seiten neu anordnen",
     },
     "sign-pdf": {
       name: "PDF signieren",
@@ -4898,8 +4899,9 @@ export const de: TranslationKeys = {
       progressLabel: "Formular wird ausgefüllt",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Öffnen Sie den PDF-Editor, um Text zu bearbeiten, zu annotieren, Formulare auszufüllen, zu signieren und zu schwärzen.",
+      open: "PDF-Editor öffnen",
     },
     "sign-pdf": {
       savedSignature: "gespeicherte Unterschrift",

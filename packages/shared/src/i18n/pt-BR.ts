@@ -1622,8 +1622,9 @@ export const ptBR: TranslationKeys = {
       description: "Remoção de fundo com IA para GIFs animados, WebP e APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Editor de PDF",
+      description:
+        "Edite o texto do PDF, anote, preencha formulários, assine, oculte informações e reorganize páginas",
     },
     "sign-pdf": {
       name: "Assinar PDF",
@@ -4874,8 +4875,9 @@ export const ptBR: TranslationKeys = {
       progressLabel: "Preenchendo formulário",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Abra o editor de PDF para editar texto, anotar, preencher formulários, assinar e ocultar informações.",
+      open: "Abrir o editor de PDF",
     },
     "sign-pdf": {
       savedSignature: "assinatura salva",

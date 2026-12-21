@@ -1625,8 +1625,9 @@ export const ru: TranslationKeys = {
       description: "Удаление фона с помощью AI для анимированных GIF, WebP и APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Редактор PDF",
+      description:
+        "Редактируйте текст PDF, добавляйте аннотации, заполняйте формы, подписывайте, скрывайте данные и меняйте порядок страниц",
     },
     "sign-pdf": {
       name: "Подписание PDF",
@@ -4905,8 +4906,9 @@ export const ru: TranslationKeys = {
       progressLabel: "Заполнение формы",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Откройте редактор PDF, чтобы редактировать текст, добавлять аннотации, заполнять формы, подписывать и скрывать данные.",
+      open: "Открыть редактор PDF",
     },
     "sign-pdf": {
       savedSignature: "сохранённая подпись",

@@ -1327,8 +1327,8 @@ export const zhTW: TranslationKeys = {
       description: "動態 GIF、WebP 和 APNG 的 AI 去背",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDF 編輯器",
+      description: "編輯 PDF 文字、新增註解、填寫表單、簽名、塗黑及重新排列頁面",
     },
     "sign-pdf": {
       name: "簽署 PDF",
@@ -4496,8 +4496,8 @@ export const zhTW: TranslationKeys = {
       progressLabel: "正在填寫表單",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description: "開啟 PDF 編輯器，即可編輯文字、新增註解、填寫表單、簽名及塗黑。",
+      open: "開啟 PDF 編輯器",
     },
     "sign-pdf": {
       savedSignature: "已儲存的簽名",

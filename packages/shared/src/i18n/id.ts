@@ -1620,8 +1620,9 @@ export const id: TranslationKeys = {
       description: "Penghapusan latar belakang dengan AI untuk GIF animasi, WebP, dan APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Editor PDF",
+      description:
+        "Edit teks PDF, beri anotasi, isi formulir, tanda tangani, sensor, dan susun ulang halaman",
     },
     "sign-pdf": {
       name: "Tanda Tangani PDF",
@@ -4863,8 +4864,9 @@ export const id: TranslationKeys = {
       progressLabel: "Mengisi formulir",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Buka editor PDF untuk mengedit teks, memberi anotasi, mengisi formulir, menandatangani, dan menyensor.",
+      open: "Buka editor PDF",
     },
     "sign-pdf": {
       savedSignature: "tanda tangan tersimpan",

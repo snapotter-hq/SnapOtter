@@ -1607,8 +1607,9 @@ export const es: TranslationKeys = {
       description: "Eliminación de fondo con IA para GIF animados, WebP y APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "Editor de PDF",
+      description:
+        "Edita el texto del PDF, anota, rellena formularios, firma, censura y reordena páginas",
     },
     "sign-pdf": {
       name: "Firmar PDF",
@@ -4863,8 +4864,9 @@ export const es: TranslationKeys = {
       progressLabel: "Rellenando formulario",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description:
+        "Abre el editor de PDF para editar texto, anotar, rellenar formularios, firmar y censurar.",
+      open: "Abrir el editor de PDF",
     },
     "sign-pdf": {
       savedSignature: "firma guardada",

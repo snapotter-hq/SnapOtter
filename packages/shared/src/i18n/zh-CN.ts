@@ -1326,8 +1326,8 @@ export const zhCN: TranslationKeys = {
       description: "AI 背景移除，支持动态 GIF、WebP 和 APNG",
     },
     "edit-pdf": {
-      name: "PDF Editor",
-      description: "Edit PDF text, annotate, fill forms, sign, redact and reorder pages",
+      name: "PDF 编辑器",
+      description: "编辑 PDF 文字、添加批注、填写表单、签名、涂黑和重新排列页面",
     },
     "sign-pdf": {
       name: "PDF 签名",
@@ -4496,8 +4496,8 @@ export const zhCN: TranslationKeys = {
       progressLabel: "正在填写表单",
     },
     "edit-pdf": {
-      description: "Open the PDF editor to edit text, annotate, fill forms, sign and redact.",
-      open: "Open PDF editor",
+      description: "打开 PDF 编辑器，即可编辑文字、添加批注、填写表单、签名和涂黑。",
+      open: "打开 PDF 编辑器",
     },
     "sign-pdf": {
       savedSignature: "已保存的签名",
