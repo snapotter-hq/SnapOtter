@@ -4,6 +4,17 @@ import { objectBounds, unionRects } from "./hit-test";
 import { type IdFactory, newId } from "./ids";
 import { translateObject } from "./object-transform";
 
+/**
+ * Objects copy, paste and duplicate may clone. A span edit is left out: it is
+ * tied to the original span under it, so a copy elsewhere would find no span
+ * and a copy in place would fight the original edit. Duplicating a page is
+ * different (its copy has the same text), so duplicatePages keeps using
+ * isCopyableObject.
+ */
+export function isClipboardObject(object: EditObject): boolean {
+  return object.type !== "textEdit" && isCopyableObject(object);
+}
+
 /** Points each paste or duplicate shifts the copies by, right and down as displayed. */
 export const PASTE_OFFSET = 10;
 
@@ -17,7 +28,7 @@ export function cloneObjects(
   offset: Point,
   ids: IdFactory = newId,
 ): EditObject[] {
-  return objects.filter(isCopyableObject).map((object) => {
+  return objects.filter(isClipboardObject).map((object) => {
     const copy = structuredClone(object);
     return translateObject({ ...copy, id: ids(), pageId }, offset.x, offset.y);
   });
@@ -34,7 +45,7 @@ interface ClipboardState {
 let clipboard: ClipboardState = { objects: [], pastes: 0 };
 
 export function copyToClipboard(objects: readonly EditObject[]): number {
-  const copyable = objects.filter(isCopyableObject).map((object) => structuredClone(object));
+  const copyable = objects.filter(isClipboardObject).map((object) => structuredClone(object));
   if (copyable.length === 0) return 0;
   clipboard = { objects: copyable, pastes: 0 };
   return copyable.length;

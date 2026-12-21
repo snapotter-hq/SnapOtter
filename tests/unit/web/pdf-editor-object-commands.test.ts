@@ -1,6 +1,7 @@
 import { type EditObject, emptyEditDocument } from "@snapotter/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  duplicatePages,
   reorderObjects,
   updateObjects,
 } from "../../../apps/web/src/lib/pdf-editor/doc-commands.js";
@@ -30,6 +31,23 @@ function doc(objects: EditObject[]) {
     objects,
   };
 }
+
+const spanEdit = (id: string, pageId: string) =>
+  ({
+    id,
+    pageId,
+    type: "textEdit",
+    bbox: { x0: 72, y0: 90, x1: 140, y1: 104 },
+    origin: { x: 72, y: 101 },
+    dir: [1, 0],
+    originalText: "Total: 100",
+    text: "Total: 250",
+    font: { family: "original", bold: false, italic: false },
+    originalFont: { name: "Helvetica", xref: 5, flags: 0 },
+    size: 12,
+    color: "#000000",
+    ocr: false,
+  }) as EditObject;
 
 const order = (d: { objects: EditObject[] }) => d.objects.map((o) => o.id).join(",");
 
@@ -120,5 +138,25 @@ describe("object clipboard", () => {
     if (source.type === "whiteout") source.rect.x0 = 500;
     const [pasted] = takeClipboardForPaste("p1", () => ({ x: 0, y: 0 }), ids);
     expect(pasted.type === "whiteout" && pasted.rect.x0).toBe(0);
+  });
+
+  it("never copies a span edit: it belongs to the span under it", () => {
+    const edit = spanEdit("t", "p1");
+    expect(copyToClipboard([edit])).toBe(0);
+    expect(hasClipboardObjects()).toBe(false);
+    expect(cloneObjects([edit, whiteout("a", "p1")], "p1", { x: 0, y: 0 }, ids)).toHaveLength(1);
+  });
+});
+
+describe("duplicatePages", () => {
+  it("carries span edits onto the copy, where the same text sits", () => {
+    let k = 0;
+    const d = doc([spanEdit("t", "p1"), whiteout("w", "p1")]);
+    const cmd = duplicatePages(d, ["p1"], () => `c${++k}`);
+    if (!cmd) throw new Error("expected a command");
+    const next = cmd.apply(d);
+    const copyPage = next.pages[1].id;
+    const copies = next.objects.filter((o) => o.pageId === copyPage);
+    expect(copies.map((o) => o.type).sort()).toEqual(["textEdit", "whiteout"]);
   });
 });
