@@ -1,4 +1,5 @@
 import json
+import io
 import os
 import shutil
 import subprocess
@@ -162,13 +163,10 @@ def test_unknown_language_is_ocr_language(tmp_path):
     assert code == 1 and result["code"] == "OCR_LANGUAGE"
 
 
-def test_missing_tesseract_is_ocr_unavailable(tmp_path):
+def test_non_numeric_dpi_is_invalid_settings(tmp_path):
     src = make_pdf(tmp_path)
-    result, code = run_ocr(
-        {"input": src, "output": os.path.join(str(tmp_path), "o.pdf")},
-        env={"TESSERACT_PATH": os.path.join(str(tmp_path), "no-such-tesseract")},
-    )
-    assert code == 1 and result["code"] == "OCR_UNAVAILABLE"
+    result, code = run_ocr({"input": src, "output": os.path.join(str(tmp_path), "o.pdf"), "dpi": "high"})
+    assert code == 1 and result["code"] == "INVALID_SETTINGS"
 
 
 @needs_tesseract
@@ -189,3 +187,51 @@ def test_page_range_out_of_bounds(tmp_path):
         pytest.skip("tesseract is not installed")
     result, code = run_ocr({"input": src, "output": os.path.join(str(tmp_path), "o.pdf"), "pages": [0, 5]})
     assert code == 1 and result["code"] == "PAGE_OUT_OF_RANGE"
+
+
+def make_rotated_scan(tmp_path, rotate):
+    """A scan that looks upright to the viewer once /Rotate is applied: the
+    stored image is the upright render turned counter-clockwise by `rotate`."""
+    Image = pytest.importorskip("PIL.Image")
+    upright = fitz.open(make_scanned_pdf(tmp_path, text="Hello world"))[0].get_pixmap(dpi=150)
+    stored = Image.open(io.BytesIO(upright.tobytes("png"))).rotate(rotate, expand=True)
+    buffer = io.BytesIO()
+    stored.save(buffer, "png")
+    doc = fitz.open()
+    width, height = (400, 120) if rotate in (0, 180) else (120, 400)
+    page = doc.new_page(width=width, height=height)
+    page.insert_image(page.rect, stream=buffer.getvalue())
+    page.set_rotation(rotate)
+    path = os.path.join(str(tmp_path), f"rot{rotate}.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+@needs_tesseract
+@pytest.mark.parametrize("rotate", [90, 180, 270])
+def test_rotated_scan_is_read_upright(tmp_path, rotate):
+    src = make_rotated_scan(tmp_path, rotate)
+    out = os.path.join(str(tmp_path), "ocr.pdf")
+    result, code = run_ocr({"input": src, "output": out})
+    assert code == 0 and result["wordCount"] >= 2
+
+    doc = fitz.open(out)
+    page = doc[0]
+    assert page.rotation == rotate
+    hits = page.search_for("Hello")
+    assert hits
+    # The hit, in the displayed frame, sits on the word's dark pixels.
+    pix = page.get_pixmap(dpi=144)
+    shown = hits[0] * page.rotation_matrix * 2
+    assert dark_pixels(pix, shown) > 30
+    assert dark_pixels(pix, shown) / dark_pixels(pix, fitz.Rect(0, 0, pix.width, pix.height)) > 0.3
+
+    # The inspect frame is rotation 0: the line must run horizontally once /Rotate is applied.
+    ispect, _ = inspect_page(out)
+    span = ispect["spans"][0]
+    assert span["invisible"] is True
+    dx, dy = span["dir"]
+    shown_dir = fitz.Point(dx, dy) * fitz.Matrix(page.rotation_matrix.a, page.rotation_matrix.b, page.rotation_matrix.c, page.rotation_matrix.d, 0, 0)
+    assert abs(shown_dir.x) > 0.99 and abs(shown_dir.y) < 0.01 and shown_dir.x > 0
+    doc.close()

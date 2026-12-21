@@ -16,14 +16,18 @@ The page image is never touched.
 Once a page carries this layer, inspect no longer reports the document as
 scanned: there is text to edit, so the "make editable" prompt goes away.
 
-Tesseract is found the way the ocr-pdf tool finds it: TESSERACT_PATH or PATH
-for the binary, TESSDATA_PREFIX or PyMuPDF's own lookup for the traineddata.
-The language list mirrors SUPPORTED_TESSERACT_TRAINEDDATA in
+Rotated pages: OCR needs upright pixels, so the page is rendered as the viewer
+sees it onto a scratch page and read there. Word boxes come back in that
+displayed frame and are mapped to unrotated U-space with the page's
+derotation matrix; the text is inserted on the rotation-0 page, turned so it
+reads horizontally once /Rotate is applied again.
+
+Availability rests on the traineddata files: TESSDATA_PREFIX, else PyMuPDF's own
+lookup. PyMuPDF's bundled engine needs no tesseract binary on PATH. The language list mirrors SUPPORTED_TESSERACT_TRAINEDDATA in
 packages/ai/src/tesseract-languages.ts.
 """
 
 import os
-import shutil
 
 from doc_editor_inspect import open_document, page_range
 from pdfedit_common import InputError, load_fitz, run
@@ -36,15 +40,6 @@ MAX_DPI = 600
 # extractable. Everything else the supported languages need is in Latin-1.
 CJK_FONTS = {"chi_sim": "china-s", "jpn": "japan"}
 MIN_BOX_PT = 1.0
-
-
-def find_tesseract():
-    """The tesseract binary, honouring TESSERACT_PATH like the ocr-pdf tool."""
-    configured = os.environ.get("TESSERACT_PATH") or "tesseract"
-    found = shutil.which(configured)
-    if not found:
-        raise InputError("Tesseract is not installed.", "OCR_UNAVAILABLE")
-    return found
 
 
 def find_tessdata(fitz):
@@ -69,9 +64,8 @@ def parse_language(value):
 
 
 def prepare_engine(fitz, language):
-    """Validate the language and make sure the engine and its data exist."""
+    """Validate the language and make sure its traineddata exists."""
     codes = parse_language(language)
-    find_tesseract()
     tessdata = find_tessdata(fitz)
     for code in codes:
         if not os.path.isfile(os.path.join(tessdata, f"{code}.traineddata")):
@@ -92,8 +86,13 @@ def group_lines(words):
     return [sorted(line, key=lambda w: w[7]) for _key, line in sorted(lines.items())]
 
 
-def insert_line(fitz, page, font, fontname, line):
+def insert_line(fitz, page, font, fontname, line, derotation, rotation):
     """Insert one invisible line whose span bbox equals the union of its word boxes.
+
+    The word boxes are in the displayed frame. The line is laid out there, then
+    its baseline origin is mapped to U-space with `derotation` and the text is
+    turned by the page rotation, with the horizontal fit scale conjugated into
+    U-space. `page` is at rotation 0 here.
 
     One insert per line, not per word: MuPDF fills the gap between separate
     inserts with a synthetic space span that is not in render mode 3, which
@@ -114,22 +113,32 @@ def insert_line(fitz, page, font, fontname, line):
     natural = font.text_length(text, fontsize=size)
     if natural <= 0:
         return 0
-    origin = fitz.Point(x0, y0 + font.ascender * size)
+    origin = fitz.Point(x0, y0 + font.ascender * size) * derotation
+    linear = fitz.Matrix(derotation.a, derotation.b, derotation.c, derotation.d, 0, 0)
     page.insert_text(
         origin,
         text,
         fontsize=size,
         fontname=fontname,
         render_mode=3,
-        morph=(origin, fitz.Matrix(width / natural, 1)),
+        rotate=rotation,
+        morph=(origin, ~linear * fitz.Matrix(width / natural, 1) * linear),
     )
     return len(line)
 
 
-def ocr_page(fitz, page, language, dpi, tessdata, fontname, font):
-    textpage = page.get_textpage_ocr(language=language, dpi=dpi, full=True, tessdata=tessdata)
-    words = page.get_text("words", textpage=textpage)
-    return sum(insert_line(fitz, page, font, fontname, line) for line in group_lines(words))
+def displayed_words(fitz, page, language, dpi, tessdata):
+    """OCR words in the displayed frame (what the viewer sees, rotation applied)."""
+    scratch = fitz.open()
+    try:
+        upright = scratch.new_page(width=page.rect.width, height=page.rect.height)
+        upright.insert_image(upright.rect, pixmap=page.get_pixmap(dpi=dpi))
+        textpage = upright.get_textpage_ocr(
+            language=language, dpi=dpi, full=True, tessdata=tessdata
+        )
+        return upright.get_text("words", textpage=textpage)
+    finally:
+        scratch.close()
 
 
 def main(args):
@@ -138,7 +147,10 @@ def main(args):
     output = args.get("output")
     if not path or not output:
         raise InputError("missing input or output", "INVALID_SETTINGS")
-    dpi = int(args.get("dpi") or DEFAULT_DPI)
+    try:
+        dpi = int(args.get("dpi") or DEFAULT_DPI)
+    except (TypeError, ValueError):
+        raise InputError("dpi must be a number", "INVALID_SETTINGS") from None
     if not MIN_DPI <= dpi <= MAX_DPI:
         raise InputError(f"dpi must be {MIN_DPI}..{MAX_DPI}", "INVALID_SETTINGS")
     language, tessdata = prepare_engine(fitz, args.get("language"))
@@ -151,11 +163,15 @@ def main(args):
         page = doc[index]
         if has_text(page):
             continue
-        # Words come back in unrotated space only when /Rotate is 0.
         rotation = page.rotation
+        lines = group_lines(displayed_words(fitz, page, language, dpi, tessdata))
+        derotation = fitz.Matrix(page.derotation_matrix)
         page.set_rotation(0)
         try:
-            words += ocr_page(fitz, page, language, dpi, tessdata, fontname, font)
+            words += sum(
+                insert_line(fitz, page, font, fontname, line, derotation, rotation)
+                for line in lines
+            )
         finally:
             page.set_rotation(rotation)
         processed += 1
