@@ -186,8 +186,10 @@ fn feed(
         let wrote_ok = writer.join().unwrap_or(false);
         match (end, wrote_ok) {
             (DecodeEnd::Cancelled, _) => Fed::Cancelled,
+            // A read error is our side's failure, not the far side's hangup:
+            // verdict would otherwise treat (Some(0), WriteFailed) as Ok.
+            (DecodeEnd::ReadFailed(e), _) => Fed::ReadFailed(e),
             (_, false) | (DecodeEnd::WriterGone, _) => Fed::WriteFailed,
-            (DecodeEnd::ReadFailed(e), true) => Fed::ReadFailed(e),
             (DecodeEnd::Eof, true) => Fed::All,
         }
     })
@@ -369,6 +371,8 @@ pub fn update_launcher(distro: &str, launcher_tar: &mut dyn Read) -> Result<(), 
 mod tests {
     use super::*;
     use std::cell::Cell;
+    use std::sync::atomic::AtomicBool;
+    use std::sync::Arc;
 
     /// A child that reads all of stdin, then exits with `code`.
     fn drain_then_exit(code: i32) -> Command {
@@ -615,8 +619,55 @@ mod tests {
             got: Vec::new(),
             limit: 0,
         };
-        let fed = feed(&mut then_broken(3 * PIPE_BUFFER), &mut sink, &mut |_| true);
+        let fed = feed(&mut then_broken(4 * PIPE_BUFFER), &mut sink, &mut |_| true);
         assert!(matches!(fed, Fed::WriteFailed), "{fed:?}");
+    }
+
+    /// Fails every write and raises `failed` so the reader can report a decode
+    /// error once the writer is already gone.
+    struct FailAndSignal(Arc<AtomicBool>);
+    impl Write for FailAndSignal {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            self.0.store(true, Ordering::SeqCst);
+            Err(std::io::ErrorKind::BrokenPipe.into())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    /// Hands out one block, waits for `failed`, then reports a decode error.
+    struct OneBlockThenBroken {
+        sent: bool,
+        failed: Arc<AtomicBool>,
+    }
+    impl Read for OneBlockThenBroken {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.sent {
+                while !self.failed.load(Ordering::SeqCst) {
+                    std::thread::yield_now();
+                }
+                return Err(std::io::Error::other("bad zstd frame"));
+            }
+            self.sent = true;
+            let n = buf.len().min(64);
+            buf[..n].fill(7);
+            Ok(n)
+        }
+    }
+
+    #[test]
+    fn a_read_error_is_not_hidden_by_a_writer_failure() {
+        let failed = Arc::new(AtomicBool::new(false));
+        let mut input = OneBlockThenBroken {
+            sent: false,
+            failed: failed.clone(),
+        };
+        let mut sink = FailAndSignal(failed.clone());
+        let fed = feed(&mut input, &mut sink, &mut |_| true);
+        assert!(matches!(fed, Fed::ReadFailed(_)), "{fed:?}");
+        // verdict must not mistake this for a clean exit with unread padding.
+        assert!(!matches!(verdict(fed, Some(0), b""), Ok(())));
     }
 
     #[test]
