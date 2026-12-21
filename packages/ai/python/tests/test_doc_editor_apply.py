@@ -630,3 +630,73 @@ def test_signed_tagged_xfa_base_warns(tmp_path):
         "TAGS_STALE",
         "XFA_PRESENT",
     ]
+
+
+def _whiteout(page_id):
+    return {"id": "w", "pageId": page_id, "type": "whiteout", "rect": r(0, 0, 10, 10), "color": "#ffffff"}
+
+
+DANGLING = {
+    "object": lambda ops: ops["objects"].append(
+        {"id": "red", "pageId": "ghost", "type": "redaction", "rects": [r(0, 0, 9, 9)], "fill": "#000000", "overlayText": ""}
+    ),
+    "redactSearch": lambda ops: ops["document"]["redactSearch"].append(
+        {"query": "Hello", "caseSensitive": False, "wholeWord": False, "pageIds": ["p0", "ghost"], "fill": "#000000"}
+    ),
+    "link target": lambda ops: ops["objects"].append(
+        {"id": "lk", "pageId": "p0", "type": "link", "rect": r(0, 0, 9, 9), "target": {"kind": "page", "pageId": "ghost"}}
+    ),
+    "page label": lambda ops: ops["document"].update(
+        pageLabels=[{"startPageId": "ghost", "style": "D", "prefix": "", "firstNumber": 1}]
+    ),
+    "bookmark": lambda ops: ops["document"].update(
+        bookmarks=[{"title": "a", "pageId": "p0", "children": [{"title": "b", "pageId": "ghost", "children": []}]}]
+    ),
+    "signature field": lambda ops: ops["export"].update(
+        digitalSignature={
+            "certAssetId": "c",
+            "certPassword": "",
+            "field": {"kind": "new", "pageId": "ghost", "rect": r(0, 0, 9, 9)},
+            "reason": "",
+            "location": "",
+            "contactInfo": "",
+        }
+    ),
+}
+
+
+@pytest.mark.parametrize("where", list(DANGLING))
+def test_dangling_page_references_are_rejected(tmp_path, where):
+    base = make_pdf(tmp_path)
+    ops = ops_doc([base_ref("p0", 0)])
+    DANGLING[where](ops)
+    out = str(tmp_path / "o.pdf")
+    result, code = run_cli(SCRIPT, {"input": base, "output": out, "ops": ops})
+    assert code == 1 and result["code"] == "INVALID_SETTINGS", result
+    assert "ghost" in result["error"]
+    assert not os.path.exists(out)
+
+
+SHAPES = {
+    "no objects": lambda ops: ops.pop("objects"),
+    "no document": lambda ops: ops.pop("document"),
+    "pages not a list": lambda ops: ops.update(pages={"p0": 0}),
+    "page without index": lambda ops: ops["pages"][0].pop("index"),
+    "page without id": lambda ops: ops["pages"][0].pop("id"),
+    "object without type": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0"}),
+    "object without rect": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0", "type": "whiteout"}),
+    "markup without quads": lambda ops: ops["objects"].append(
+        {"id": "x", "pageId": "p0", "type": "markup", "subtype": "highlight", "color": "#ffff00"}
+    ),
+    "unknown object type": lambda ops: ops["objects"].append({"id": "x", "pageId": "p0", "type": "sticker"}),
+    "missing nested key": lambda ops: ops["document"].pop("attachments"),
+}
+
+
+@pytest.mark.parametrize("where", list(SHAPES))
+def test_malformed_documents_get_a_coded_error(tmp_path, where):
+    base = make_pdf(tmp_path)
+    ops = ops_doc([base_ref("p0", 0)], [_whiteout("p0")])
+    SHAPES[where](ops)
+    result, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    assert code == 1 and result.get("code") == "INVALID_SETTINGS", result

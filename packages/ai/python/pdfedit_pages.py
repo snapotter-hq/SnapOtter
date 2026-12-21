@@ -258,8 +258,15 @@ def build_document(base_doc, sources, image_assets, page_refs):
     Source documents are modified while the build runs (field names, and
     insert_pdf drops the widgets' /P) and should not be saved afterwards.
     """
-    fitz = load_fitz()
-    out = fitz.open()
+    out = load_fitz().open()
+    try:
+        return _build_into(out, base_doc, sources, image_assets, page_refs)
+    except BaseException:
+        out.close()
+        raise
+
+
+def _build_into(out, base_doc, sources, image_assets, page_refs):
     page_map = {}
     origin = {}
     placeholders = {}

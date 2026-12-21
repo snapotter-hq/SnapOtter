@@ -392,3 +392,22 @@ def test_blank_and_image_pages_have_empty_xref_maps(tmp_path):
     blank = {"id": "n", "kind": "blank", "width": 300, "height": 200, "rotate": 0, "cropBox": None}
     _, _, _, xref_map = build_document(base, {}, {}, [blank])
     assert xref_map == {"n": {}}
+
+
+def test_failed_build_closes_the_output(tmp_path, monkeypatch):
+    base = fitz.open(make_pdf(tmp_path))
+    import pymupdf
+
+    created = []
+    real_open = pymupdf.open
+
+    def tracking_open(*args, **kwargs):
+        doc = real_open(*args, **kwargs)
+        created.append(doc)
+        return doc
+
+    monkeypatch.setattr(pymupdf, "open", tracking_open)
+    refs = [{"id": "a", "kind": "source", "source": "base", "index": 5, "rotate": 0, "cropBox": None}]
+    with pytest.raises(InputError):
+        build_document(base, {}, {}, refs)
+    assert created and all(doc.is_closed for doc in created)

@@ -62,6 +62,103 @@ ANNOT_TYPES = ("markup", "note", "ink", "shape", "stamp", "measure", "annotPatch
 SAME_SPAN_OVERLAP = 0.5
 
 
+PAGE_KEYS = {
+    "source": ("source", "index"),
+    "blank": ("width", "height"),
+    "image": ("assetId", "width", "height"),
+}
+OBJECT_KEYS = {
+    "textEdit": ("bbox", "origin", "dir", "originalText", "text", "font", "originalFont", "size", "color"),
+    "textBox": ("rect", "text", "font", "size", "color"),
+    "image": ("rect", "assetId"),
+    "whiteout": ("rect",),
+    "link": ("rect", "target"),
+    "markup": ("subtype", "quads", "color"),
+    "note": ("point",),
+    "ink": ("strokes", "color", "width"),
+    "shape": ("shape", "color"),
+    "stamp": ("rect", "stamp"),
+    "measure": ("kind", "points", "scale"),
+    "redaction": ("rects",),
+    "formField": ("fieldType", "name", "rect"),
+    "annotPatch": ("xref",),
+    "annotDelete": ("xref",),
+}
+SHAPE_GEOMETRY = {"rect": "rect", "ellipse": "rect"}
+
+
+def _invalid(message):
+    return InputError(message, "INVALID_SETTINGS")
+
+
+def _check_keys(item, keys, what):
+    if not isinstance(item, dict):
+        raise _invalid(f"{what} must be an object")
+    for key in keys:
+        if key not in item:
+            raise _invalid(f"{what} is missing {key}")
+
+
+def _check_shape(ops):
+    """The structure the steps index into. The API sends the Zod-parsed
+    document, so this only turns a malformed caller's KeyError into a coded
+    error before any work."""
+    _check_keys(ops, ("pages", "objects", "document", "export"), "the edit document")
+    if not isinstance(ops["pages"], list) or not ops["pages"]:
+        raise _invalid("pages must be a non-empty list")
+    if not isinstance(ops["objects"], list):
+        raise _invalid("objects must be a list")
+    _check_keys(ops["document"], ("attachments", "redactSearch", "replaceAll"), "document")
+    _check_keys(ops["export"], ("flatten", "scrubMetadata"), "export")
+    for i, ref in enumerate(ops["pages"]):
+        _check_keys(ref, ("id", "kind", "rotate"), f"page {i}")
+        if ref["kind"] not in PAGE_KEYS:
+            raise _invalid(f"page {ref['id']} has unknown kind {ref['kind']!r}")
+        _check_keys(ref, PAGE_KEYS[ref["kind"]], f"page {ref['id']}")
+    for i, obj in enumerate(ops["objects"]):
+        _check_keys(obj, ("id", "pageId", "type"), f"object {i}")
+        keys = OBJECT_KEYS.get(obj["type"])
+        if keys is None:
+            raise _invalid(f"object {obj['id']} has unknown type {obj['type']!r}")
+        if obj["type"] == "shape":
+            keys = keys + (SHAPE_GEOMETRY.get(obj.get("shape"), "points"),)
+        _check_keys(obj, keys, f"object {obj['id']}")
+
+
+def _bookmark_pages(nodes):
+    for node in nodes:
+        yield node["pageId"]
+        yield from _bookmark_pages(node.get("children") or [])
+
+
+def _check_page_refs(ops):
+    """Every page id an op names must be an output page. A redaction or a field
+    on a page that is not there would otherwise be dropped while the run
+    reports success."""
+    page_ids = {ref["id"] for ref in ops["pages"]}
+
+    def need(page_id, what):
+        if page_id not in page_ids:
+            raise _invalid(f"{what} refers to unknown page {page_id!r}")
+
+    for obj in ops["objects"]:
+        need(obj["pageId"], f"object {obj['id']}")
+        if obj["type"] == "link" and obj["target"].get("kind") == "page":
+            need(obj["target"].get("pageId"), f"link {obj['id']}")
+    doc_ops = ops["document"]
+    for spec in doc_ops["redactSearch"]:
+        if spec.get("pageIds", "all") != "all":
+            for page_id in spec["pageIds"]:
+                need(page_id, f"redaction search {spec.get('query')!r}")
+    for label in doc_ops.get("pageLabels") or []:
+        need(label["startPageId"], "a page label")
+    for page_id in _bookmark_pages(doc_ops.get("bookmarks") or []):
+        need(page_id, "a bookmark")
+    signature = ops["export"].get("digitalSignature")
+    if signature and signature["field"].get("kind") == "new":
+        need(signature["field"].get("pageId"), "the signature field")
+
+
 def _require(args, key):
     value = args.get(key)
     if not value:
@@ -270,11 +367,20 @@ def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths):
 
 
 def main(args):
+    try:
+        return _main(args)
+    except KeyError as exc:
+        raise _invalid(f"the edit document is missing {exc}") from None
+
+
+def _main(args):
     fitz = load_fitz()
     ops = args.get("ops")
     version = ops.get("version") if isinstance(ops, dict) else None
     if version != SUPPORTED_VERSION:
         raise InputError(f"unsupported edit document version: {version!r}", "UNSUPPORTED_VERSION")
+    _check_shape(ops)
+    _check_page_refs(ops)
     input_path = _require(args, "input")
     output_path = _require(args, "output")
     source_paths = args.get("sources") or {}
@@ -297,7 +403,7 @@ def main(args):
         for asset_id in sorted(used):
             sources[asset_id], _ = open_document(fitz, source_paths[asset_id], None)
             opened.append(sources[asset_id])
-        out, ctx.page_map, _origin, xref_map = build_document(base, sources, images, ops["pages"])
+        out, ctx.page_map, _, xref_map = build_document(base, sources, images, ops["pages"])
         opened.append(out)
         result = _apply(ctx, out, ops, xref_map, attachment_paths)
         out.save(output_path, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
