@@ -1,0 +1,242 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import type { EditObject, PageRef } from "@snapotter/shared";
+import { emptyEditDocument } from "@snapotter/shared";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { ObjectContextMenu } from "../../../apps/web/src/components/pdf-editor/object-context-menu.js";
+import { ObjectLayer } from "../../../apps/web/src/components/pdf-editor/object-layer.js";
+import {
+  type PageGeometry,
+  PageGeometryProvider,
+} from "../../../apps/web/src/components/pdf-editor/page-geometry-context.js";
+import { MultiProperties } from "../../../apps/web/src/components/pdf-editor/properties/multi-properties.js";
+import { useSelectionOverlay } from "../../../apps/web/src/components/pdf-editor/selection-overlay-store.js";
+import { runSelectionShortcut } from "../../../apps/web/src/components/pdf-editor/use-selection-shortcuts.js";
+import { clearClipboard } from "../../../apps/web/src/lib/pdf-editor/object-clipboard.js";
+import { usePdfEditorStore } from "../../../apps/web/src/stores/pdf-editor-store.js";
+
+const store = usePdfEditorStore;
+
+const GEOMETRY: PageGeometry = {
+  pageId: "p1",
+  pageIndex: 0,
+  width: 1224,
+  height: 1584,
+  scale: 2,
+  rotation: 0,
+  uToViewport: [2, 0, 0, 2, 0, 0],
+  viewportToU: [0.5, 0, 0, 0.5, 0, 0],
+};
+
+const whiteout = (id: string, pageId = "p1", x = 100): EditObject =>
+  ({
+    id,
+    pageId,
+    type: "whiteout",
+    rect: { x0: x, y0: 100, x1: x + 50, y1: 150 },
+    color: "#ffffff",
+  }) as EditObject;
+
+const textBox = (id: string): EditObject =>
+  ({
+    id,
+    pageId: "p1",
+    type: "textBox",
+    rect: { x0: 300, y0: 300, x1: 400, y1: 340 },
+    rotation: 0,
+    text: "Hi",
+    font: { family: "noto-sans", bold: false, italic: false },
+    underline: false,
+    size: 12,
+    color: "#000000",
+    align: "left",
+    lineHeight: 1.2,
+    background: null,
+    border: null,
+    opacity: 1,
+    mode: "content",
+  }) as EditObject;
+
+const note = (id: string): EditObject =>
+  ({
+    id,
+    pageId: "p1",
+    type: "note",
+    point: { x: 20, y: 20 },
+    color: "#ffd400",
+    icon: "Comment",
+  }) as EditObject;
+
+function open(objects: EditObject[], rotate: PageRef["rotate"] = 0) {
+  const pages: PageRef[] = ["p1", "p2"].map((id) => ({
+    id,
+    kind: "blank",
+    width: 612,
+    height: 792,
+    rotate,
+    cropBox: null,
+  }));
+  store.getState().openSession({
+    session: { id: "s1", filename: "a.pdf", fileId: null },
+    inspectDocument: null,
+    pages,
+  });
+  store.getState().loadDocument({ ...emptyEditDocument(pages), objects });
+}
+
+function key(k: string, init: KeyboardEventInit = {}) {
+  return new KeyboardEvent("keydown", { key: k, ...init });
+}
+
+const rectOf = (id: string) => {
+  const object = store.getState().doc.objects.find((o) => o.id === id);
+  return object && "rect" in object ? object.rect : null;
+};
+
+beforeEach(() => {
+  store.getState().closeSession();
+  useSelectionOverlay.getState().reset();
+  useSelectionOverlay.getState().closeMenu();
+  clearClipboard();
+});
+afterEach(cleanup);
+
+describe("ObjectLayer", () => {
+  function renderLayer() {
+    return render(
+      <PageGeometryProvider value={GEOMETRY}>
+        <ObjectLayer />
+      </PageGeometryProvider>,
+    );
+  }
+
+  it("draws every object of its page, with hit proxies only for the select tool", () => {
+    open([whiteout("a"), whiteout("b", "p2"), textBox("t")]);
+    renderLayer();
+    expect(screen.getAllByTestId("pe-object").map((el) => el.dataset.objectId)).toEqual(["a", "t"]);
+    expect(screen.getAllByTestId("pe-object-hit")).toHaveLength(2);
+    act(() => store.getState().setTool("ink"));
+    expect(screen.queryAllByTestId("pe-object-hit")).toHaveLength(0);
+  });
+
+  it("frames a selected box with eight handles, and a turnable one with a rotate handle", () => {
+    open([whiteout("a"), textBox("t"), note("n")]);
+    renderLayer();
+    act(() => store.getState().select(["a"]));
+    expect(screen.getByTestId("pe-selection")).toHaveAttribute("data-count", "1");
+    expect(document.querySelectorAll("[data-pe-handle]")).toHaveLength(8);
+    expect(screen.queryByTestId("pe-handle-rotate")).toBeNull();
+    act(() => store.getState().select(["t"]));
+    expect(screen.getByTestId("pe-handle-rotate")).toBeInTheDocument();
+    // A note moves but has no size to change.
+    act(() => store.getState().select(["n"]));
+    expect(document.querySelectorAll("[data-pe-handle]")).toHaveLength(0);
+    // Handles sit in screen pixels: the se corner of (100,100)-(150,150) at 2 px/pt.
+    act(() => store.getState().select(["a"]));
+    const se = screen.getByTestId("pe-handle-se");
+    expect(se.style.left).toBe("300px");
+    expect(se.style.top).toBe("300px");
+  });
+
+  it("draws a drag preview in place of the stored object", () => {
+    open([whiteout("a")]);
+    renderLayer();
+    act(() => store.getState().select(["a"]));
+    act(() =>
+      useSelectionOverlay
+        .getState()
+        .setPreview([
+          { ...whiteout("a"), rect: { x0: 200, y0: 100, x1: 250, y1: 150 } } as EditObject,
+        ]),
+    );
+    expect(screen.getByTestId("pe-handle-se").style.left).toBe("500px");
+    expect(rectOf("a")?.x0).toBe(100);
+  });
+});
+
+describe("selection shortcuts", () => {
+  it("nudges in the displayed direction on a rotated page, as one undo step", () => {
+    open([whiteout("a")], 90);
+    store.getState().select(["a"]);
+    expect(runSelectionShortcut(key("ArrowRight"))).toBe(true);
+    expect(runSelectionShortcut(key("ArrowRight", { shiftKey: true }))).toBe(true);
+    // Shown turned 90 degrees clockwise, the screen's right is U-space's -y.
+    expect(rectOf("a")).toEqual({ x0: 100, y0: 89, x1: 150, y1: 139 });
+    store.getState().undo();
+    expect(rectOf("a")?.y0).toBe(100);
+  });
+
+  it("copies and pastes onto the current page, cascading, then deletes", () => {
+    open([whiteout("a")]);
+    store.getState().select(["a"]);
+    expect(runSelectionShortcut(key("c", { ctrlKey: true }))).toBe(true);
+    store.getState().setCurrentPage(1);
+    expect(runSelectionShortcut(key("v", { metaKey: true }))).toBe(true);
+    expect(runSelectionShortcut(key("v", { metaKey: true }))).toBe(true);
+    const pasted = store.getState().doc.objects.filter((o) => o.pageId === "p2");
+    expect(pasted.map((o) => ("rect" in o ? o.rect?.x0 : null))).toEqual([110, 120]);
+    expect(store.getState().selection).toEqual([pasted[1].id]);
+    expect(runSelectionShortcut(key("Delete"))).toBe(true);
+    expect(store.getState().doc.objects).toHaveLength(2);
+  });
+
+  it("duplicates in place with an offset and selects the copies", () => {
+    open([whiteout("a")]);
+    store.getState().select(["a"]);
+    expect(runSelectionShortcut(key("d", { ctrlKey: true }))).toBe(true);
+    const [, copy] = store.getState().doc.objects;
+    expect(copy.pageId).toBe("p1");
+    expect("rect" in copy && copy.rect?.x0).toBe(110);
+    expect(store.getState().selection).toEqual([copy.id]);
+  });
+
+  it("selects all on the current page and deselects with Escape", () => {
+    open([whiteout("a"), whiteout("b", "p2"), whiteout("c")]);
+    expect(runSelectionShortcut(key("a", { ctrlKey: true }))).toBe(true);
+    expect(store.getState().selection).toEqual(["a", "c"]);
+    expect(runSelectionShortcut(key("Escape"))).toBe(true);
+    expect(store.getState().selection).toEqual([]);
+    expect(runSelectionShortcut(key("Escape"))).toBe(false);
+  });
+
+  it("leaves keys alone with nothing selected", () => {
+    open([whiteout("a")]);
+    expect(runSelectionShortcut(key("ArrowLeft"))).toBe(false);
+    expect(runSelectionShortcut(key("Delete"))).toBe(false);
+    expect(runSelectionShortcut(key("v", { ctrlKey: true }))).toBe(false);
+  });
+});
+
+describe("context menu and multi properties", () => {
+  it("restacks the selection from the menu", () => {
+    open([whiteout("a"), whiteout("b"), whiteout("c")]);
+    store.getState().select(["a"]);
+    render(<ObjectContextMenu />);
+    act(() => useSelectionOverlay.getState().openMenu({ clientX: 10, clientY: 10 }));
+    fireEvent.click(screen.getByTestId("pe-object-menu-front"));
+    expect(store.getState().doc.objects.map((o) => o.id)).toEqual(["b", "c", "a"]);
+    expect(screen.queryByTestId("pe-object-menu")).toBeNull();
+  });
+
+  it("aligns and distributes the selection as one undo step each", () => {
+    const objects = [whiteout("a", "p1", 0), whiteout("b", "p1", 100), whiteout("c", "p1", 400)];
+    open(objects);
+    store.getState().select(["a", "b", "c"]);
+    render(<MultiProperties objects={objects} />);
+    fireEvent.click(screen.getByTestId("pe-distribute-horizontal"));
+    expect(rectOf("b")?.x0).toBe(200);
+    fireEvent.click(screen.getByTestId("pe-align-right"));
+    expect(["a", "b", "c"].map((id) => rectOf(id)?.x1)).toEqual([450, 450, 450]);
+    store.getState().undo();
+    expect(rectOf("a")?.x0).toBe(0);
+  });
+
+  it("disables distribute for two objects", () => {
+    const objects = [whiteout("a"), whiteout("b", "p1", 300)];
+    open(objects);
+    render(<MultiProperties objects={objects} />);
+    expect(screen.getByTestId("pe-align-left")).toBeEnabled();
+    expect(screen.getByTestId("pe-distribute-vertical")).toBeDisabled();
+  });
+});

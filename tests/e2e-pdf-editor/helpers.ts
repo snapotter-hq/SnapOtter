@@ -381,3 +381,18 @@ export function draftDoc(pages: unknown[]) {
     },
   };
 }
+
+/**
+ * Bounding box, in points of the page as displayed (72 dpi), of the pixels of
+ * one colour on page `index` (0-based) of a downloaded PDF.
+ */
+export function probeColorBox(
+  filePath: string,
+  index: number,
+  color: "dark" | "red" | "blue",
+): [number, number, number, number] | null {
+  const op = JSON.stringify({ op: "ink", pdf: filePath, page: index, color });
+  const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
+  if (res.status !== 0) throw new Error(`fitz probe failed: ${res.stderr}`);
+  return (JSON.parse(res.stdout) as { box: [number, number, number, number] | null }).box;
+}
