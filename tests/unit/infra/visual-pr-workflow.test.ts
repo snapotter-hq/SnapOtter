@@ -35,11 +35,16 @@ interface Step {
 }
 
 const job = ci.jobs["e2e-visual-pr"];
+const darwinJob = ci.jobs["e2e-visual-pr-darwin"];
 
-function step(name: string): Step {
-  const found = job?.steps?.find((entry) => entry.name === name);
+function stepOf(target: Record<string, unknown> | undefined, name: string): Step {
+  const found = (target?.steps as Step[] | undefined)?.find((entry) => entry.name === name);
   expect(found, `missing step: ${name}`).toBeDefined();
   return found ?? {};
+}
+
+function step(name: string): Step {
+  return stepOf(job, name);
 }
 
 // The `visual` case arm of the Changes filter, from its `visual=false` default
@@ -133,6 +138,85 @@ describe("visual comparison on pull requests (#6011)", () => {
     expect(script).toContain(
       "gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all",
     );
+    expect(script).toContain("GITHUB_STEP_SUMMARY");
+    expect(script).toContain("::error title=");
+  });
+});
+
+describe("darwin visual comparison on pull requests (#6421)", () => {
+  it("exists, is hosted on macos-latest, and is not required on main", () => {
+    expect(darwinJob).toBeDefined();
+    expect(darwinJob["continue-on-error"]).toBeUndefined();
+    expect(darwinJob.name).toBe("E2E Visual Comparison (PR, macOS)");
+    expect(darwinJob["timeout-minutes"]).toBe(40);
+    expect(darwinJob["runs-on"]).toBe("macos-latest");
+  });
+
+  it("only runs for a PR that can move a screenshot", () => {
+    expect(darwinJob.needs).toBe("changes");
+    const condition = String(darwinJob.if);
+    expect(condition).toContain("github.event_name == 'pull_request'");
+    expect(condition).toContain("needs.changes.outputs.visual == 'true'");
+    expect(condition).toBe(String(job.if));
+  });
+
+  it("starts Postgres and Redis via Homebrew before Playwright runs", () => {
+    const steps = (darwinJob.steps ?? []) as Step[];
+    const services = steps.findIndex((entry) => entry.name === "Start Postgres and Redis on macOS");
+    const compare = steps.findIndex((entry) => entry.name === "Compare desktop screenshots");
+    expect(services).toBeGreaterThanOrEqual(0);
+    expect(compare).toBeGreaterThan(services);
+    const run = String(steps[services].run ?? "");
+    expect(run).toContain("brew install postgresql@17 redis");
+    expect(run).toContain("brew services start postgresql@17");
+    expect(run).toContain("brew services start redis");
+    expect(run).toContain("CREATE ROLE snapotter WITH LOGIN SUPERUSER PASSWORD 'snapotter';");
+    expect(run).toContain("createdb -h localhost -O snapotter snapotter");
+
+    const cache = stepOf(darwinJob, "Cache Playwright browsers");
+    expect(cache.with?.path).toContain("~/Library/Caches/ms-playwright");
+    const install = stepOf(darwinJob, "Install Playwright Chromium");
+    expect(install.uses).toBe("./.github/actions/playwright-install");
+  });
+
+  it("compares desktop and device baselines with no snapshot writes and no flaky pass", () => {
+    const desktop = stepOf(darwinJob, "Compare desktop screenshots");
+    expect(desktop.run).toBe(
+      "pnpm playwright test --project=chromium-visual --update-snapshots=none --fail-on-flaky-tests",
+    );
+    expect(desktop["continue-on-error"]).toBeUndefined();
+    expect(desktop.env?.PLAYWRIGHT_RUN_ID).toBe("visual-darwin-desktop");
+
+    const device = stepOf(darwinJob, "Compare device screenshots");
+    expect(device.run).toBe(
+      "pnpm playwright test --project=mobile-chromium --project=tablet-chromium --grep @visual --update-snapshots=none --fail-on-flaky-tests",
+    );
+    expect(device.if).toContain("!cancelled()");
+    expect(device.env?.PLAYWRIGHT_RUN_ID).toBe("visual-darwin-device");
+  });
+
+  it("uploads both lanes' diff reports, tied to their run ids, on failure", () => {
+    const upload = stepOf(darwinJob, "Upload diff report on failure");
+    expect(String(upload.if)).toContain("steps.desktop.outcome == 'failure'");
+    expect(String(upload.if)).toContain("steps.device.outcome == 'failure'");
+    expect(upload.with?.["if-no-files-found"]).toBe("error");
+    const paths = String(upload.with?.path ?? "");
+    expect(paths).toContain("e2e-runs/visual-darwin-desktop/playwright-report/");
+    expect(paths).toContain("e2e-runs/visual-darwin-desktop/playwright-output/");
+    expect(paths).toContain("e2e-runs/visual-darwin-device/playwright-report/");
+    expect(paths).toContain("e2e-runs/visual-darwin-device/playwright-output/");
+  });
+
+  it("tells the author to commit both OS artifacts and annotates the failing check", () => {
+    const summary = stepOf(darwinJob, "Summarize");
+    expect(summary.if).toContain("!cancelled()");
+    expect(summary.env?.REF).toContain("github.head_ref");
+    const script = String(summary.run);
+    expect(script).toContain(
+      "gh workflow run update-visual-baselines.yml --ref $REF -f update_snapshots=all",
+    );
+    expect(script).toContain("visual-baselines-linux-...");
+    expect(script).toContain("visual-baselines-darwin-...");
     expect(script).toContain("GITHUB_STEP_SUMMARY");
     expect(script).toContain("::error title=");
   });
