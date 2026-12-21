@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: f73d7c5a9cdb
+i18n_source_hash: fbc718d47721
 i18n_provenance: machine
-i18n_output_hash: 72f50c52b196
+i18n_output_hash: 46645e61ff15
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -58,14 +58,14 @@ Màn hình thiết lập có hộp kiểm **Share anonymous usage and crash repo
 
 SnapOtter xử lý tệp của bạn bên trong một sandbox (`bwrap`, từ dự án bubblewrap). Ubuntu 24.04 trở lên hạn chế loại sandbox mà nó cần, nên phải có thứ gì đó cấp quyền này.
 
-- `.deb` đi kèm bản sao `bwrap` riêng tại `/usr/lib/snapotter/bwrap`, cùng một hồ sơ AppArmor tại `/etc/apparmor.d/snapotter-bwrap` chỉ cho phép bản sao đó tạo sandbox. Gói sẽ tự nạp hồ sơ này cho bạn.
+- `.deb` đi kèm bản sao `bwrap` riêng tại `/usr/lib/snapotter/bwrap` và hồ sơ AppArmor tại `/usr/share/snapotter/snapotter-bwrap.apparmor`. Trên các hệ thống hạn chế sandbox (Ubuntu 24.04 trở lên), gói sao chép hồ sơ vào `/etc/apparmor.d/snapotter-bwrap` và tự nạp cho bạn.
 - AppImage không thể tự cài tệp lên toàn hệ thống, nên nó hỏi một lần. Nhấp **Add the permission** và nhập mật khẩu. Từ terminal, bạn có thể làm tương tự bằng:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Nó dùng `pkexec` để đặt một bản sao `bwrap` tại `/usr/local/lib/snapotter/bwrap` và một hồ sơ tại `/etc/apparmor.d/snapotter-bwrap-local`. Hồ sơ chỉ nêu đúng tệp đó, nên `/usr/bin/bwrap` vẫn bị hạn chế như trước.
+  Nó dùng `pkexec` để đặt một bản sao `bwrap` tại `/usr/local/lib/snapotter/bwrap` và, khi AppArmor của hệ thống chấp nhận hồ sơ, cài hồ sơ vào `/etc/apparmor.d/snapotter-bwrap-local`. Hồ sơ chỉ nêu đúng tệp đó, nên `/usr/bin/bwrap` vẫn bị hạn chế như trước.
 
 Trên các bản phân phối không hạn chế sandbox, cả hai bước đều không cần thiết.
 
@@ -116,7 +116,7 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 ## Khắc phục sự cố {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): chạy `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, hoặc cài lại gói.
+- **"The sandbox permission is missing"** (`.deb`): chạy `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, hoặc cài lại gói.
 - **"The permission couldn't be added"** (AppImage): thử lại, và kiểm tra xem tác nhân xác thực polkit có đang chạy không. Không có nó, `pkexec` không thể hỏi mật khẩu của bạn.
 - **"Port 1349 is in use"**: đóng chương trình đang dùng cổng đó rồi nhấp **Try again**, hoặc nhấp **Use a different port**. Cổng mới sẽ đặt lại các tùy chọn mà cửa sổ lưu giữ, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.
 - **Mọi trường hợp khác**: thẻ lỗi có **Copy diagnostics**, lược bỏ tên người dùng và thư mục home của bạn, và **Repair runtime**, tải lại runtime và giữ nguyên tệp của bạn.

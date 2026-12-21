@@ -7759,7 +7759,7 @@ export const ja: TranslationKeys = {
       sandboxDeclined: "許可が追加されなかったため、SnapOtter はまだ起動できません。",
       policyMissingTitle: "サンドボックスの許可がありません",
       policyMissingBody:
-        "SnapOtter のパッケージはこれをインストールしますが、有効になっていません。パッケージを再インストールするか、ターミナルで次を実行してください:",
+        "SnapOtter のパッケージはプロファイルをインストールしますが、このシステムでは有効になっていません。パッケージを再インストールするか、インストール済みのプロファイルをターミナルで読み込んでください:",
       unsupportedArchTitle: "このコンピューターはまだサポートされていません",
       unsupportedArchBody:
         "Linux 版 SnapOtter には 64 ビットの Intel または AMD プロセッサーが必要です。",
@@ -7844,6 +7844,9 @@ export const ja: TranslationKeys = {
       saveBody:
         "ファイルを保存できませんでした。保存先フォルダーに書き込めることと空き容量があることを確認してから、もう一度お試しください。macOS でダウンロードフォルダーへのアクセスを拒否した場合は、システム設定 > プライバシーとセキュリティ > ファイルとフォルダで SnapOtter を許可してください。",
       verifyTitle: "ダウンロードを検証できませんでした",
+      portalTitle: "ネットワークがダウンロードをブロックしました",
+      portalBody:
+        "プロキシ、VPN、または Wi-Fi のログインページが SnapOtter のダウンロードサーバーの代わりに応答しました。ネットワークにログインするかプロキシを無効にしてから、もう一度お試しください。",
       extractTitle: "ランタイムを展開できませんでした",
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",

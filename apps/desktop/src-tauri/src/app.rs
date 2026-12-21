@@ -135,6 +135,13 @@ fn decide_new_window(url: &Url, port: Option<u16>, dev_url: Option<&Url>) -> New
     }
 }
 
+/// True when neither X11 nor Wayland is named in the environment. GTK can
+/// then only fail with an opaque warning, so the shell says what to set.
+pub fn display_missing(get: &dyn Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| get(name).is_some_and(|v| !v.trim().is_empty());
+    !set("DISPLAY") && !set("WAYLAND_DISPLAY")
+}
+
 /// Records a finished window download, releases its reserved destination, and
 /// tells the user how to fix a failed save. macOS reports success=false both
 /// for write errors and when the user denied SnapOtter access to the Downloads
@@ -169,6 +176,13 @@ fn record_download_finished(url: &str, success: bool, ctx: &mut FinishedDownload
 }
 
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if display_missing(&|name| std::env::var(name).ok()) {
+        eprintln!(
+            "SnapOtter: no display found. Open SnapOtter from your desktop session, or run it with DISPLAY (X11) or WAYLAND_DISPLAY (Wayland) set."
+        );
+        std::process::exit(1);
+    }
     linux_env_defaults();
     let app = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
@@ -318,10 +332,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .map(|b| b.kind().as_env())
             .unwrap_or("none"),
         install_format: install_format.map(|f| f.as_env()),
-        runtime_version: source
-            .as_ref()
-            .map(|s| s.version.clone())
-            .unwrap_or_default(),
+        runtime_version: keys::diagnostic_version(&source),
     };
     app.manage(AppState {
         tx: Mutex::new(tx),
@@ -1504,6 +1515,33 @@ mod tests {
         assert_eq!(return_target(&root, Some(1349), &slot), None);
         let slot = Mutex::new(Some("/editor".to_string()));
         assert_eq!(return_target(&root, None, &slot), None, "not Ready");
+    }
+
+    #[test]
+    fn a_linux_launch_without_x11_or_wayland_fails_before_gtk() {
+        let env = |pairs: &[(&str, &str)]| {
+            let map: HashMap<String, String> = pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect();
+            move |k: &str| map.get(k).cloned()
+        };
+        assert!(display_missing(&env(&[])));
+        assert!(display_missing(&env(&[("DISPLAY", "  ")])));
+        assert!(!display_missing(&env(&[("DISPLAY", ":0")])));
+        assert!(!display_missing(&env(&[("WAYLAND_DISPLAY", "wayland-0")])));
+        assert!(!display_missing(&env(&[
+            ("DISPLAY", ":0"),
+            ("WAYLAND_DISPLAY", "wayland-0")
+        ])));
+        // The check has to run before GTK is initialized: reverting the call
+        // in run() must fail this test, not just the helper's unit tests.
+        let source = include_str!("app.rs");
+        let call = concat!("if display_missing", "(&|name| std::env::var(name).ok())");
+        assert_eq!(source.matches(call).count(), 1);
+        let check = source.find(call).unwrap();
+        let gtk = source.find("let app = tauri::Builder::default()").unwrap();
+        assert!(check < gtk, "display check must run before GTK init");
     }
 
     #[test]

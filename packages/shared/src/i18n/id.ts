@@ -7813,7 +7813,7 @@ export const id: TranslationKeys = {
       sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
       policyMissingTitle: "Izin sandbox tidak ada",
       policyMissingBody:
-        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+        "Paket SnapOtter memasang profilnya, tetapi profil itu belum aktif di sistem ini. Pasang ulang paket, atau muat profil yang terpasang di terminal:",
       unsupportedArchTitle: "Komputer ini belum didukung",
       unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
       rebootTitle: "Mulai ulang untuk menyelesaikan",
@@ -7897,6 +7897,9 @@ export const id: TranslationKeys = {
       saveBody:
         "File tidak dapat disimpan. Periksa apakah folder dapat ditulis dan memiliki ruang kosong, lalu coba lagi. Di macOS, jika Anda menolak akses ke folder Downloads, izinkan SnapOtter di System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "Unduhan tidak dapat diverifikasi",
+      portalTitle: "Jaringan Anda memblokir unduhan",
+      portalBody:
+        "Proxy, VPN, atau halaman masuk Wi-Fi menjawab alih-alih server unduhan SnapOtter. Masuk ke jaringan atau matikan proxy, lalu coba lagi.",
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",

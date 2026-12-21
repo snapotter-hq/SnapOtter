@@ -7590,7 +7590,7 @@ export const th: TranslationKeys = {
       sandboxDeclined: "ยังไม่ได้เพิ่มสิทธิ์ SnapOtter จึงยังเริ่มทำงานไม่ได้",
       policyMissingTitle: "ไม่มีสิทธิ์ของแซนด์บอกซ์",
       policyMissingBody:
-        "แพ็กเกจ SnapOtter ติดตั้งสิทธิ์นี้ให้ แต่ยังไม่เปิดใช้งาน ติดตั้งแพ็กเกจใหม่ หรือรันคำสั่งนี้ในเทอร์มินัล:",
+        "แพ็กเกจ SnapOtter ติดตั้งโปรไฟล์ให้ แต่ยังไม่เปิดใช้งานในระบบนี้ ติดตั้งแพ็กเกจใหม่ หรือโหลดโปรไฟล์ที่ติดตั้งไว้ในเทอร์มินัล:",
       unsupportedArchTitle: "ยังไม่รองรับคอมพิวเตอร์เครื่องนี้",
       unsupportedArchBody: "SnapOtter สำหรับ Linux ต้องใช้โปรเซสเซอร์ Intel หรือ AMD แบบ 64 บิต",
       rebootTitle: "รีสตาร์ตเพื่อเสร็จสิ้น",
@@ -7668,6 +7668,9 @@ export const th: TranslationKeys = {
       saveBody:
         "บันทึกไฟล์ไม่สำเร็จ ตรวจสอบว่าโฟลเดอร์เขียนได้และมีพื้นที่ว่าง แล้วลองอีกครั้ง บน macOS หากคุณปฏิเสธการเข้าถึงโฟลเดอร์ Downloads ให้อนุญาต SnapOtter ใน System Settings > Privacy & Security > Files and Folders",
       verifyTitle: "ตรวจสอบไฟล์ที่ดาวน์โหลดไม่ได้",
+      portalTitle: "เครือข่ายของคุณบล็อกการดาวน์โหลด",
+      portalBody:
+        "พร็อกซี VPN หรือหน้าเข้าสู่ระบบ Wi-Fi ตอบกลับแทนเซิร์ฟเวอร์ดาวน์โหลดของ SnapOtter ลงชื่อเข้าใช้เครือข่ายหรือปิดพร็อกซี แล้วลองอีกครั้ง",
       extractTitle: "แตกไฟล์รันไทม์ไม่ได้",
       healthTitle: "SnapOtter ใช้เวลาเริ่มทำงานนานเกินไป",
       prereqTitle: "เพิ่มสิทธิ์ไม่ได้",

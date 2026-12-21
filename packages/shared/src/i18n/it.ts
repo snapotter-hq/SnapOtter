@@ -7861,7 +7861,7 @@ export const it: TranslationKeys = {
         "L'autorizzazione non è stata aggiunta, quindi SnapOtter non può ancora avviarsi.",
       policyMissingTitle: "Manca l'autorizzazione della sandbox",
       policyMissingBody:
-        "Il pacchetto di SnapOtter la installa, ma non è attiva. Reinstalla il pacchetto oppure esegui questo comando in un terminale:",
+        "Il pacchetto di SnapOtter installa il profilo, ma non è attivo su questo sistema. Reinstalla il pacchetto oppure carica il profilo installato in un terminale:",
       unsupportedArchTitle: "Questo computer non è ancora supportato",
       unsupportedArchBody: "SnapOtter per Linux richiede un processore Intel o AMD a 64 bit.",
       rebootTitle: "Riavvia per completare",
@@ -7944,6 +7944,9 @@ export const it: TranslationKeys = {
       saveBody:
         "Impossibile salvare il file. Verifica che la cartella sia scrivibile e abbia spazio libero, poi riprova. Su macOS, se hai negato l'accesso alla cartella Download, consenti SnapOtter in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.",
       verifyTitle: "Non è stato possibile verificare il download",
+      portalTitle: "La tua rete ha bloccato il download",
+      portalBody:
+        "Un proxy, una VPN o una pagina di accesso Wi-Fi ha risposto al posto del server di download di SnapOtter. Accedi alla rete o disattiva il proxy, poi riprova.",
       extractTitle: "Non è stato possibile estrarre l'ambiente di esecuzione",
       healthTitle: "SnapOtter impiega troppo tempo ad avviarsi",
       prereqTitle: "Non è stato possibile aggiungere l'autorizzazione",

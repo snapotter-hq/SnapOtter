@@ -84,10 +84,11 @@ pub fn session_url(port: u16, session: &str) -> String {
 /// verified"). A manifest that verified but can't be used (wrong version,
 /// newer schema, needs a newer shell) is `download`, like any other reason
 /// we couldn't get a usable runtime. `http_<status>` is matched by prefix in
-/// `source_stage`. `disk_full` while downloading becomes the DiskLow card
-/// instead (see `install_and_boot`).
+/// `source_stage`. `disk_full` while downloading or unpacking becomes the
+/// DiskLow card instead (see `install_and_boot`).
 pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
     ("network", FailedStage::Download),
+    ("network_portal", FailedStage::Download),
     ("insecure_url", FailedStage::Download),
     ("too_many_redirects", FailedStage::Download),
     ("response_too_large", FailedStage::Download),
@@ -199,11 +200,23 @@ impl Source for RemoteSource {
             .fetcher
             .get_small(&url, MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = self
+        if let Some(what) = manifest::intercepted_response(&data, None) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig_bytes = self
             .fetcher
             .get_small(&format!("{url}.sig"), MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = String::from_utf8(sig)
+        if let Some(what) = manifest::intercepted_response(&data, Some(&sig_bytes)) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig = String::from_utf8(sig_bytes)
             .map_err(|_| SourceError::new("sig_invalid", "the signature is not UTF-8"))?;
         manifest::verify_and_parse(
             &data,
@@ -437,13 +450,14 @@ impl Supervisor {
         self.fail(e.stage, &e.code, &e.detail);
     }
 
-    /// The disk filled up mid-download: the same card as the preflight, with
-    /// the `.part` kept so Retry resumes once space is freed.
-    fn download_disk_full(&mut self, refs: &[&Artifact], e: &SourceError) {
+    /// The disk filled up mid-download or mid-unpack: the same card as the
+    /// preflight. A download keeps its `.part`, and an unpack keeps the
+    /// verified archive in downloads, so Retry resumes once space is freed.
+    fn disk_full(&mut self, refs: &[&Artifact], doing: &str, detail: &str) {
         if self.quitting() {
             return;
         }
-        self.log(&format!("download stopped, disk full: {}", e.detail));
+        self.log(&format!("{doing} stopped, disk full: {detail}"));
         let need = preflight::needed_bytes(refs, partial_bytes(&self.layout.downloads(), refs));
         let free = self.backend.free_disk_bytes().unwrap_or(0);
         self.set(ShellState::DiskLow {
@@ -495,7 +509,9 @@ impl Supervisor {
                 self.save_cfg();
                 let _ = fs::remove_dir_all(self.layout.downloads());
                 let _ = fs::create_dir_all(self.layout.downloads());
-                self.check_manifest(true);
+                // A fresh install still needs the setup card's analytics
+                // choice; only a root that already made one skips it.
+                self.check_manifest(self.cfg.analytics_first_boot.is_some());
             }
             Command::RunPrereq => {
                 let ShellState::NeedsPrereq { prereq, .. } = self.state.clone() else {
@@ -694,7 +710,9 @@ impl Supervisor {
             };
             let file = match self.source.download(a, &dir, &mut progress) {
                 Ok(f) => f,
-                Err(e) if e.code == "disk_full" => return self.download_disk_full(&refs, &e),
+                Err(e) if e.code == "disk_full" => {
+                    return self.disk_full(&refs, "download", &e.detail)
+                }
                 Err(e) => return self.fail_source(e),
             };
             self.set(ShellState::Verifying);
@@ -733,6 +751,9 @@ impl Supervisor {
                 .install_runtime(&self.target, &verified, &mut progress)
         };
         if let Err(e) = result {
+            if e.code == "disk_full" {
+                return self.disk_full(&refs, "unpacking", &e.detail);
+            }
             return self.fail(FailedStage::Extract, e.code, &e.detail);
         }
         self.cfg.installed_runtime = Some(self.target.clone());
@@ -1088,6 +1109,7 @@ mod tests {
         verify_error: Arc<Mutex<Option<String>>>,
         download_hangs: Arc<AtomicBool>,
         download_count: Arc<Mutex<u32>>,
+        install_error: Arc<Mutex<Option<&'static str>>>,
         manifest_down: Arc<AtomicBool>,
         ready: Arc<AtomicBool>,
         /// What every activity check answers.
@@ -1155,6 +1177,7 @@ mod tests {
             left.clone(),
             busy_once_left.clone(),
         );
+        let install_error = backend.install_error.clone();
         let rig = Rig {
             tx,
             states,
@@ -1168,6 +1191,7 @@ mod tests {
             verify_error: verify_error.clone(),
             download_hangs: download_hangs.clone(),
             download_count: download_count.clone(),
+            install_error: install_error.clone(),
             manifest_down: manifest_down.clone(),
             ready: ready.clone(),
             activity_after,
@@ -1921,6 +1945,50 @@ mod tests {
     }
 
     #[test]
+    fn a_full_disk_while_unpacking_shows_disk_low_and_retry_unpacks_again() {
+        let r = rig(
+            |b| *b.install_error.lock().unwrap() = Some("disk_full"),
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        let low = wait_for(&r, "disk low", |s| matches!(s, ShellState::DiskLow { .. }));
+        // The verified archive is still in downloads, so only what is left
+        // of the download plus the unpacked runtime and headroom is needed.
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        assert!(final_path(&r.downloads, &a).exists(), "the archive is kept");
+        assert_eq!(
+            low,
+            ShellState::DiskLow {
+                free_bytes: 100_000_000_000,
+                needed_bytes: 14_118_284_560 - 1,
+                stopped: false
+            }
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        *r.install_error.lock().unwrap() = None;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let installs = r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .filter(|l| l.starts_with("install "))
+            .count();
+        assert_eq!(installs, 2, "Retry unpacks again");
+        quit(&r);
+    }
+
+    #[test]
     fn a_runtime_that_dies_later_is_noticed() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
@@ -1954,7 +2022,14 @@ mod tests {
 
     #[test]
     fn repair_removes_the_runtime_and_installs_it_again() {
-        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        let r = rig(
+            |_| {},
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.analytics_first_boot = Some(false);
+            },
+            true,
+        );
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
         r.states.lock().unwrap().clear();
         r.tx.send(Command::Repair).unwrap();
@@ -1972,6 +2047,25 @@ mod tests {
             .unwrap()
             .iter()
             .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn repair_before_the_first_analytics_choice_returns_to_the_setup_card() {
+        let r = rig(|_| {}, |_| {}, false);
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        r.manifest_down.store(false, Ordering::SeqCst);
+        r.tx.send(Command::Repair).unwrap();
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(*r.download_count.lock().unwrap(), 0);
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            config::load_or_create(&r.cfg_path)
+                .unwrap()
+                .analytics_first_boot,
+            Some(false)
+        );
         quit(&r);
     }
 
@@ -2200,6 +2294,7 @@ mod tests {
     fn every_source_code_has_a_stage() {
         let download = [
             "network",
+            "network_portal",
             "http_404",
             "http_503",
             "insecure_url",
@@ -2264,6 +2359,34 @@ mod tests {
             (e.stage, e.code.as_str()),
             (FailedStage::Download, "network")
         );
+    }
+
+    #[test]
+    fn the_remote_source_reports_an_html_captive_portal_as_network_portal() {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = l.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let body = "<!doctype html><html><body>Sign in to Wi-Fi</body></html>";
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        });
+        let e = remote(&format!("http://127.0.0.1:{port}"), true)
+            .manifest()
+            .unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::Download, "network_portal")
+        );
+        assert!(e.detail.contains("HTML page"), "{}", e.detail);
+        server.join().unwrap();
     }
 
     #[test]

@@ -1,5 +1,18 @@
-import { readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
 const D = resolve(import.meta.dirname, "../../../apps/desktop");
@@ -11,7 +24,7 @@ describe("Linux packaging", () => {
   it("installs bwrap and its profile at the paths the profile and the shell name", () => {
     expect(linuxConf.bundle.linux.deb.files).toEqual({
       "/usr/lib/snapotter/bwrap": "linux/bwrap",
-      "/etc/apparmor.d/snapotter-bwrap": "linux/snapotter-bwrap.apparmor",
+      "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor",
     });
     expect(read("src-tauri/linux/snapotter-bwrap.apparmor")).toContain(
       "profile snapotter-bwrap /usr/lib/snapotter/bwrap ",
@@ -20,12 +33,168 @@ describe("Linux packaging", () => {
   });
 
   it("loads the profile on install and unloads it on removal", () => {
-    expect(read("src-tauri/linux/deb-postinst.sh")).toContain(
-      "apparmor_parser -r -W /etc/apparmor.d/snapotter-bwrap",
+    const postinst = read("src-tauri/linux/deb-postinst.sh");
+    const prerm = read("src-tauri/linux/deb-prerm.sh");
+    // Older AppArmor (Ubuntu 22.04 3.0.4, Debian 12 3.0.8) rejects the abi
+    // 4.0 include and the userns rule, so the profile only moves into
+    // /etc/apparmor.d when this system's parser accepts it.
+    expect(postinst).toContain("SOURCE=/usr/share/snapotter/snapotter-bwrap.apparmor");
+    expect(postinst).toContain("PROFILE=/etc/apparmor.d/snapotter-bwrap");
+    expect(postinst).toContain('if apparmor_parser -Q "$SOURCE"');
+    expect(postinst).toContain('install -m 0644 "$SOURCE" "$PROFILE"');
+    expect(postinst.indexOf("apparmor_parser -Q")).toBeLessThan(
+      postinst.indexOf("apparmor_parser -r -W"),
     );
-    expect(read("src-tauri/linux/deb-prerm.sh")).toContain(
-      "apparmor_parser -R /etc/apparmor.d/snapotter-bwrap",
+    expect(postinst).toContain('apparmor_parser -r -W "$PROFILE"');
+    expect(prerm).toContain('apparmor_parser -R "$PROFILE"');
+    expect(prerm).toContain('rm -f "$PROFILE"');
+    for (const sh of ["deb-postinst.sh", "deb-prerm.sh", "install-sandbox.sh"]) {
+      expect(spawnSync("/bin/sh", ["-n", resolve(D, "src-tauri/linux", sh)]).status, sh).toBe(0);
+    }
+    expect(read("src-tauri/linux/install-sandbox.sh")).toContain(
+      'apparmor_parser -Q "$PROFILE.new"',
     );
+  });
+
+  it("documents the AppArmor profile path and conditional install in every locale", () => {
+    const docs = resolve(D, "../../apps/docs");
+    const pages = [
+      resolve(docs, "guide/desktop-linux.md"),
+      ...readdirSync(docs, { withFileTypes: true })
+        .filter(
+          (e) => e.isDirectory() && existsSync(resolve(docs, e.name, "guide/desktop-linux.md")),
+        )
+        .map((e) => resolve(docs, e.name, "guide/desktop-linux.md")),
+    ];
+    expect(pages.length).toBeGreaterThanOrEqual(21);
+    const copyAndLoad =
+      "sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap";
+    for (const page of pages) {
+      const text = readFileSync(page, "utf8");
+      expect(text, page).toContain(copyAndLoad);
+      expect(text, page).not.toContain(
+        "sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor",
+      );
+      expect(text, page).toContain("/usr/share/snapotter/snapotter-bwrap.apparmor");
+      if (page !== pages[0]) {
+        expect(text, page).toContain("i18n_provenance: machine");
+      }
+    }
+    const problems = read("ui/src/Problems.tsx");
+    expect(problems).toContain(copyAndLoad);
+    expect(problems).not.toContain(
+      "sudo apparmor_parser -r /usr/share/snapotter/snapotter-bwrap.apparmor",
+    );
+    const en = read("../../packages/shared/src/i18n/en.ts");
+    expect(en).toContain("installs the profile, but it isn't active on this system");
+  });
+
+  it("builds Linux bundles on Ubuntu 22.04 with a compatible bwrap and checks GLIBC 2.35", () => {
+    // Spelled out so Biome does not read GitHub's ${{ ... }} syntax as a template placeholder.
+    const runnerTempBwrap = "$" + "{{ runner.temp }}/bwrap";
+    const release = load(read("../../.github/workflows/desktop-release.yml")) as {
+      jobs: Record<
+        string,
+        {
+          "runs-on": string;
+          steps: Array<{
+            run?: string;
+            env?: Record<string, string>;
+            with?: { packages?: string };
+          }>;
+        }
+      >;
+    };
+    const linux = release.jobs.linux;
+    expect(linux["runs-on"]).toBe("ubuntu-22.04");
+    const rSteps = linux.steps;
+    const rBuildBwrap = rSteps.findIndex((s) =>
+      (s.run ?? "").includes("build-bwrap-compatible.sh"),
+    );
+    const rBuildLinux = rSteps.findIndex(
+      (s) => s.run === "bash apps/desktop/scripts/build-linux.sh",
+    );
+    expect(rBuildBwrap).toBeGreaterThanOrEqual(0);
+    expect(rBuildBwrap).toBeLessThan(rBuildLinux);
+    expect(rSteps[rBuildLinux].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
+    const rPackages = String(rSteps.find((s) => s.with?.packages)?.with?.packages ?? "").split(
+      /\s+/u,
+    );
+    expect(rPackages).toEqual(
+      expect.arrayContaining(["meson", "ninja-build", "libcap-dev", "libselinux1-dev"]),
+    );
+
+    const buildWf = load(read("../../.github/workflows/desktop-build.yml")) as {
+      jobs: Record<
+        string,
+        { "runs-on": string; steps: Array<{ run?: string; env?: Record<string, string> }> }
+      >;
+    };
+    const shell = buildWf.jobs["linux-shell"];
+    expect(shell["runs-on"]).toBe("ubuntu-22.04");
+    const sSteps = shell.steps;
+    const bwrap = sSteps.findIndex((s) => (s.run ?? "").includes("build-bwrap-compatible.sh"));
+    const stage = sSteps.findIndex((s) => s.run === "bash apps/desktop/scripts/stage-bwrap.sh");
+    const bundles = sSteps.findIndex((s) => s.run === "bash apps/desktop/scripts/build-linux.sh");
+    expect(bwrap).toBeGreaterThanOrEqual(0);
+    expect(bwrap).toBeLessThan(stage);
+    expect(stage).toBeLessThan(bundles);
+    expect(sSteps[stage].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
+    expect(sSteps[bundles].env?.BWRAP_SOURCE).toBe(runnerTempBwrap);
+
+    const bwrapScript = read("scripts/build-bwrap-compatible.sh");
+    expect(bwrapScript).toContain("version=0.9.0");
+    expect(bwrapScript).toContain(
+      "c6347eaced49ac0141996f46bba3b089e5e6ea4408bc1c43bab9f2d05dd094e1",
+    );
+    for (const s of ["scripts/build-bwrap-compatible.sh", "scripts/check-linux-glibc.sh"]) {
+      expect(statSync(resolve(D, s)).mode & 0o111, s).not.toBe(0);
+    }
+    const build = read("scripts/build-linux.sh");
+    expect(build).toContain("check-linux-glibc.sh");
+    expect(read("scripts/ci-install-bwrap.sh")).toContain("src-tauri/linux/bwrap");
+  });
+
+  it("check-linux-glibc.sh fails on missing bundles, objdump failures and newer GLIBC", () => {
+    const dir = mkdtempSync(join(tmpdir(), "so-glibc-"));
+    try {
+      const bin = join(dir, "bin");
+      const bundle = join(dir, "bundle");
+      mkdirSync(bin);
+      mkdirSync(bundle);
+      const stub = join(bin, "objdump");
+      writeFileSync(
+        stub,
+        `#!/bin/sh
+if [ "\${STUB_OBJDUMP_FAIL:-}" = 1 ]; then
+  echo "objdump: not an ELF" >&2
+  exit 2
+fi
+printf '%s\n' "\${STUB_OBJDUMP_OUTPUT:-}"
+`,
+      );
+      chmodSync(stub, 0o755);
+      writeFileSync(join(bundle, "fake.elf"), Buffer.from("\x7fELFfake"));
+      const script = resolve(D, "scripts/check-linux-glibc.sh");
+      const env = { ...process.env, PATH: `${bin}:${process.env.PATH ?? ""}` };
+      const run = (args: string[], extra: Record<string, string> = {}) =>
+        spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...env, ...extra } });
+      const ok = run([bundle], { STUB_OBJDUMP_OUTPUT: "0000 g DF .text 1 GLIBC_2.34" });
+      expect(ok.status, ok.stderr).toBe(0);
+      expect(ok.stdout).toContain("all bundles need at most GLIBC 2.35");
+      const newer = run([bundle], { STUB_OBJDUMP_OUTPUT: "0000 g DF .text 1 GLIBC_2.38" });
+      expect(newer.status).not.toBe(0);
+      expect(newer.stderr).toContain("needs GLIBC_2.38");
+      const objfail = run([bundle], { STUB_OBJDUMP_FAIL: "1" });
+      expect(objfail.status).not.toBe(0);
+      expect(objfail.stderr).toContain("objdump failed");
+      const missing = run([join(dir, "missing")]);
+      expect(missing.status).not.toBe(0);
+      const notDir = run([join(bundle, "fake.elf")]);
+      expect(notDir.status).not.toBe(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("ships the AppImage helper and its bwrap as resources", () => {

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: f73d7c5a9cdb
+i18n_source_hash: fbc718d47721
 i18n_provenance: machine
-i18n_output_hash: 885d0d0b4612
+i18n_output_hash: 10d60a591e5c
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -58,14 +58,14 @@ i18n_hash_version: 2
 
 يعالج SnapOtter ملفاتك داخل بيئة معزولة (sandbox) (`bwrap`، من مشروع bubblewrap). يقيّد Ubuntu 24.04 وما بعده نوع العزل الذي يحتاجه، لذا لا بد من جهة تمنحه.
 
-- تأتي حزمة `.deb` بنسختها الخاصة من `bwrap` في `/usr/lib/snapotter/bwrap`، إضافةً إلى ملف تعريف AppArmor في `/etc/apparmor.d/snapotter-bwrap` يسمح لتلك النسخة وحدها بإنشاء البيئة المعزولة. وتحمّل الحزمة هذا الملف نيابةً عنك.
+- تأتي حزمة `.deb` بنسختها الخاصة من `bwrap` في `/usr/lib/snapotter/bwrap`، مع ملف تعريف AppArmor في `/usr/share/snapotter/snapotter-bwrap.apparmor`. على الأنظمة التي تفرض قيودًا على البيئة المعزولة (Ubuntu 24.04 وما بعده)، تنسخ الحزمة ملف التعريف إلى `/etc/apparmor.d/snapotter-bwrap` وتحمّله نيابةً عنك.
 - لا يستطيع AppImage تثبيت ملفات على مستوى النظام بنفسه، لذلك يطلب الإذن مرة واحدة. انقر **Add the permission** وأدخل كلمة المرور. ويمكنك فعل الشيء نفسه من الطرفية بالأمر:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  يستخدم `pkexec` لوضع نسخة من `bwrap` في `/usr/local/lib/snapotter/bwrap` وملف تعريف في `/etc/apparmor.d/snapotter-bwrap-local`. يسمّي ملف التعريف ذلك الملف وحده، فيبقى `/usr/bin/bwrap` مقيَّدًا كما كان.
+  يستخدم `pkexec` لوضع نسخة من `bwrap` في `/usr/local/lib/snapotter/bwrap`، وعندما يدعم AppArmor في هذا النظام ملف التعريف يثبّته في `/etc/apparmor.d/snapotter-bwrap-local`. يسمّي ملف التعريف ذلك الملف وحده، فيبقى `/usr/bin/bwrap` مقيَّدًا كما كان.
 
 في التوزيعات التي لا تقيّد البيئة المعزولة، لا حاجة إلى أي من الخطوتين.
 
@@ -116,7 +116,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): شغّل `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`، أو أعد تثبيت الحزمة.
+- **"The sandbox permission is missing"** (`.deb`): شغّل `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`، أو أعد تثبيت الحزمة.
 - **"The permission couldn't be added"** (AppImage): حاول مرة أخرى، وتأكد من أن وكيل مصادقة polkit يعمل. فلا يستطيع `pkexec` طلب كلمة المرور بدونه.
 - **"Port 1349 is in use"**: أغلق البرنامج الذي يستخدمه وانقر **Try again**، أو انقر **Use a different port**. المنفذ الجديد يعيد ضبط التفضيلات التي تحفظها النافذة، مثل السمة واللغة والتوقيعات المحفوظة والحفظ التلقائي في المحرر.
 - **أي شيء آخر**: تتضمن بطاقة الخطأ **Copy diagnostics**، التي تستثني اسم المستخدم ومجلد المنزل، و**Repair runtime**، التي تنزّل بيئة التشغيل مجددًا وتبقي ملفاتك.

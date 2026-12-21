@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: f73d7c5a9cdb
+i18n_source_hash: fbc718d47721
 i18n_provenance: machine
-i18n_output_hash: 088d360e8de5
+i18n_output_hash: 9430e729d957
 i18n_hash_version: 2
 ---
 # SnapOtter для Linux {#snapotter-for-linux}
@@ -58,14 +58,14 @@ i18n_hash_version: 2
 
 SnapOtter обробляє ваші файли в пісочниці (`bwrap`, з проєкту bubblewrap). Ubuntu 24.04 і новіші обмежують тип пісочниці, який їй потрібен, тож хтось має його дозволити.
 
-- Пакет `.deb` містить власну копію `bwrap` у `/usr/lib/snapotter/bwrap`, а також профіль AppArmor у `/etc/apparmor.d/snapotter-bwrap`, який дозволяє створювати пісочницю лише цій копії. Пакет сам завантажує профіль.
+- Пакет `.deb` містить власну копію `bwrap` у `/usr/lib/snapotter/bwrap` і профіль AppArmor у `/usr/share/snapotter/snapotter-bwrap.apparmor`. У системах, що обмежують пісочницю (Ubuntu 24.04 і новіші), пакет копіює профіль до `/etc/apparmor.d/snapotter-bwrap` і завантажує його за вас.
 - AppImage не може самостійно встановити файли для всієї системи, тому питає один раз. Натисніть **Add the permission** і введіть пароль. У терміналі те саме можна зробити так:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Команда використовує `pkexec`, щоб помістити копію `bwrap` у `/usr/local/lib/snapotter/bwrap`, а профіль у `/etc/apparmor.d/snapotter-bwrap-local`. Профіль вказує саме на цей один файл, тож `/usr/bin/bwrap` лишається таким самим обмеженим, як і був.
+  Команда використовує `pkexec`, щоб помістити копію `bwrap` у `/usr/local/lib/snapotter/bwrap`, і, якщо AppArmor системи приймає профіль, встановлює його в `/etc/apparmor.d/snapotter-bwrap-local`. Профіль вказує саме на цей файл, тож `/usr/bin/bwrap` лишається таким самим обмеженим, як і був.
 
 У дистрибутивах, які не обмежують пісочницю, жоден із цих кроків не потрібен.
 
@@ -116,7 +116,7 @@ SnapOtter стежить за вільним місцем там, де лежа�
 
 ## Усунення несправностей {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): виконайте `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` або перевстановіть пакет.
+- **"The sandbox permission is missing"** (`.deb`): виконайте `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` або перевстановіть пакет.
 - **"The permission couldn't be added"** (AppImage): спробуйте ще раз і перевірте, чи працює агент автентифікації polkit. Без нього `pkexec` не може запитати пароль.
 - **"Port 1349 is in use"**: закрийте програму, що його займає, і натисніть **Try again**, або натисніть **Use a different port**. Новий порт скидає налаштування, які зберігає вікно, як-от тему, мову, збережені підписи й автозбереження редактора.
 - **Усе інше**: на картці помилки є **Copy diagnostics**, яка не містить вашого імені користувача й домашньої теки, та **Repair runtime**, яка завантажує середовище виконання заново й зберігає ваші файли.

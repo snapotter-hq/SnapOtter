@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: f73d7c5a9cdb
+i18n_source_hash: fbc718d47721
 i18n_provenance: machine
-i18n_output_hash: 09f305a4d74a
+i18n_output_hash: 34564cb58dcd
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -58,14 +58,14 @@ SnapOtter 桌面应用在你自己的电脑上运行与 Docker 镜像相同的�
 
 SnapOtter 在沙盒中处理你的文件（`bwrap`，来自 bubblewrap 项目）。Ubuntu 24.04 及更高版本限制了它所需的那类沙盒，因此需要有人授予权限。
 
-- `.deb` 在 `/usr/lib/snapotter/bwrap` 自带一份 `bwrap`，另有位于 `/etc/apparmor.d/snapotter-bwrap` 的 AppArmor 配置文件，只允许这一份副本创建沙盒。软件包会替你加载这个配置文件。
+- `.deb` 在 `/usr/lib/snapotter/bwrap` 自带一份 `bwrap`，并在 `/usr/share/snapotter/snapotter-bwrap.apparmor` 附带 AppArmor 配置文件。在限制沙盒的系统（Ubuntu 24.04 及更高版本）上，软件包会把配置文件复制到 `/etc/apparmor.d/snapotter-bwrap` 并替你加载。
 - AppImage 自己无法在系统范围内安装文件，所以会询问一次。点击 **Add the permission** 并输入你的密码。你也可以在终端中执行同样的操作：
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  它会使用 `pkexec` 把一份 `bwrap` 副本放到 `/usr/local/lib/snapotter/bwrap`，并把一个配置文件放到 `/etc/apparmor.d/snapotter-bwrap-local`。该配置文件只指向这一个文件，所以 `/usr/bin/bwrap` 仍保持原来的受限状态。
+  它会使用 `pkexec` 把一份 `bwrap` 副本放到 `/usr/local/lib/snapotter/bwrap`，并在系统的 AppArmor 接受该配置文件时，把它安装到 `/etc/apparmor.d/snapotter-bwrap-local`。该配置文件只指向这一个文件，所以 `/usr/bin/bwrap` 仍保持原来的受限状态。
 
 在不限制沙盒的发行版上，这两步都不需要。
 
@@ -116,7 +116,7 @@ GPU 默认启用。安装了 NVIDIA 驱动后，SnapOtter 会自动把 GPU 交�
 
 ## 故障排除 {#troubleshooting}
 
-- **"The sandbox permission is missing"**（`.deb`）：运行 `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`，或重新安装软件包。
+- **"The sandbox permission is missing"**（`.deb`）：运行 `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`，或重新安装软件包。
 - **"The permission couldn't be added"**（AppImage）：请重试，并确认 polkit 认证代理正在运行。没有它，`pkexec` 就无法向你询问密码。
 - **"Port 1349 is in use"**：关闭占用该端口的程序并点击 **Try again**，或点击 **Use a different port**。更换端口会重置窗口保存的偏好设置，例如主题、语言、已保存的签名和编辑器的自动保存。
 - **其他问题**：错误卡片上有 **Copy diagnostics**（会去掉你的用户名和主目录）和 **Repair runtime**（会重新下载运行时并保留你的文件）。

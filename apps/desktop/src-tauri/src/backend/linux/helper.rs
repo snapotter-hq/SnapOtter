@@ -376,7 +376,7 @@ install() {{
         // The hash runs, then the user-owned source is replaced before the
         // install step: what lands must still be the bytes that were hashed.
         let body = format!(
-            "{}\nsha256sum() {{ command sha256sum \"$@\"; printf evil > '{src}'; }}\ndo_install '{src}' '{sha}'",
+            "{}\napparmor_on() {{ true; }}\napparmor_parser() {{ return 0; }}\nsha256sum() {{ command sha256sum \"$@\"; printf evil > '{src}'; }}\ndo_install '{src}' '{sha}'",
             stubs(dir.path(), &dest),
             src = src.display(),
             sha = sha_hex(b"good bwrap")
@@ -386,5 +386,26 @@ install() {{
         assert_eq!(fs::read(&src).unwrap(), b"evil", "the swap happened");
         assert_eq!(fs::read(dest.join("bwrap")).unwrap(), b"good bwrap");
         assert!(dir.path().join("profile").exists());
+    }
+
+    #[test]
+    fn an_older_apparmor_installs_bwrap_without_writing_the_profile() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("bwrap");
+        fs::write(&src, b"good bwrap").unwrap();
+        let dest = dir.path().join("dest");
+        // Ubuntu 22.04 and Debian 12 have apparmor_parser 3.0, which rejects
+        // abi 4.0 and the userns rule; bwrap still works there without it.
+        let body = format!(
+            "{}\napparmor_on() {{ true; }}\napparmor_parser() {{ return 1; }}\ndo_install '{}' '{}'",
+            stubs(dir.path(), &dest),
+            src.display(),
+            sha_hex(b"good bwrap")
+        );
+        let (code, err) = run_functions(dir.path(), &body);
+        assert_eq!(code, Some(0), "{err}");
+        assert!(dest.join("bwrap").exists());
+        assert!(!dir.path().join("profile").exists());
+        assert!(!dir.path().join("profile.new").exists());
     }
 }

@@ -37,11 +37,10 @@ fn derr(code: impl Into<String>, detail: impl Into<String>) -> DownloadError {
 }
 
 fn io_err(e: io::Error) -> DownloadError {
-    // ENOSPC is 28 on Linux and macOS; Windows reports ERROR_DISK_FULL (112).
-    match e.raw_os_error() {
-        Some(28) | Some(112) => derr("disk_full", e.to_string()),
-        _ => derr("io", e.to_string()),
-    }
+    // Windows reports ERROR_DISK_FULL (112) on download writes; Unix uses
+    // ENOSPC or EDQUOT, both covered by the shared filesystem-full check.
+    let full = crate::extract::is_disk_full(&e) || (cfg!(windows) && e.raw_os_error() == Some(112));
+    derr(if full { "disk_full" } else { "io" }, e.to_string())
 }
 
 fn network(e: impl ToString) -> DownloadError {
@@ -1271,6 +1270,27 @@ mod tests {
             .unwrap_err();
         assert_eq!(e.code, "network");
         assert!(!part.exists());
+    }
+
+    #[test]
+    fn full_or_quota_disk_errors_are_tagged_disk_full() {
+        for error in [
+            io::Error::from(io::ErrorKind::StorageFull),
+            io::Error::from(io::ErrorKind::QuotaExceeded),
+            io::Error::from_raw_os_error(28),
+        ] {
+            assert_eq!(io_err(error).code, "disk_full");
+        }
+        #[cfg(unix)]
+        assert_eq!(
+            io_err(io::Error::from_raw_os_error(libc::EDQUOT)).code,
+            "disk_full"
+        );
+        assert_eq!(
+            io_err(io::Error::from_raw_os_error(112)).code,
+            if cfg!(windows) { "disk_full" } else { "io" }
+        );
+        assert_eq!(io_err(io::Error::other("x")).code, "io");
     }
 
     #[test]

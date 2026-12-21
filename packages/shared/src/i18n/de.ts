@@ -7923,7 +7923,7 @@ export const de: TranslationKeys = {
         "Die Berechtigung wurde nicht hinzugefügt, daher kann SnapOtter noch nicht starten.",
       policyMissingTitle: "Die Sandbox-Berechtigung fehlt",
       policyMissingBody:
-        "Das SnapOtter-Paket installiert sie, aber sie ist nicht aktiv. Installieren Sie das Paket neu oder führen Sie dies in einem Terminal aus:",
+        "Das SnapOtter-Paket installiert das Profil, aber es ist auf diesem System nicht aktiv. Installieren Sie das Paket neu oder laden Sie das installierte Profil in einem Terminal:",
       unsupportedArchTitle: "Dieser Computer wird noch nicht unterstützt",
       unsupportedArchBody:
         "SnapOtter für Linux benötigt einen 64-Bit-Prozessor von Intel oder AMD.",
@@ -8008,6 +8008,9 @@ export const de: TranslationKeys = {
       saveBody:
         "Die Datei konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und genügend Speicher frei ist, und versuchen Sie es dann erneut. Wenn Sie unter macOS den Zugriff auf den Ordner „Downloads“ abgelehnt haben, erlauben Sie SnapOtter in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „Dateien und Ordner“.",
       verifyTitle: "Der Download konnte nicht verifiziert werden",
+      portalTitle: "Ihr Netzwerk hat den Download blockiert",
+      portalBody:
+        "Ein Proxy, VPN oder eine WLAN-Anmeldeseite hat statt des SnapOtter-Downloadservers geantwortet. Melden Sie sich im Netzwerk an oder deaktivieren Sie den Proxy, und versuchen Sie es dann erneut.",
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",

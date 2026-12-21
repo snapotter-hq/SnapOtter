@@ -7857,7 +7857,7 @@ export const ptBR: TranslationKeys = {
         "A permissão não foi adicionada, então o SnapOtter ainda não consegue iniciar.",
       policyMissingTitle: "A permissão do sandbox está faltando",
       policyMissingBody:
-        "O pacote do SnapOtter a instala, mas ela não está ativa. Reinstale o pacote ou execute isto em um terminal:",
+        "O pacote do SnapOtter instala o perfil, mas ele não está ativo neste sistema. Reinstale o pacote ou carregue o perfil instalado em um terminal:",
       unsupportedArchTitle: "Este computador ainda não é compatível",
       unsupportedArchBody:
         "O SnapOtter para Linux precisa de um processador Intel ou AMD de 64 bits.",
@@ -7941,6 +7941,9 @@ export const ptBR: TranslationKeys = {
       saveBody:
         "Não foi possível salvar o arquivo. Verifique se a pasta permite gravação e tem espaço livre, depois tente de novo. No macOS, se você negou o acesso à pasta Downloads, permita o SnapOtter em Ajustes do Sistema > Privacidade e Segurança > Arquivos e Pastas.",
       verifyTitle: "Não foi possível verificar o download",
+      portalTitle: "Sua rede bloqueou o download",
+      portalBody:
+        "Um proxy, VPN ou página de login do Wi-Fi respondeu no lugar do servidor de download do SnapOtter. Conecte-se à rede ou desative o proxy e tente novamente.",
       extractTitle: "Não foi possível descompactar o ambiente de execução",
       healthTitle: "O SnapOtter está demorando demais para iniciar",
       prereqTitle: "Não foi possível adicionar a permissão",

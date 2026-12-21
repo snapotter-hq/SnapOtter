@@ -7798,7 +7798,7 @@ export const ar: TranslationKeys = {
       sandboxDeclined: "لم تتم إضافة الإذن، لذا لا يستطيع SnapOtter العمل بعد.",
       policyMissingTitle: "إذن بيئة الحماية مفقود",
       policyMissingBody:
-        "تثبّته حزمة SnapOtter، لكنه غير مفعّل. أعد تثبيت الحزمة، أو شغّل هذا الأمر في الطرفية:",
+        "تثبّت حزمة SnapOtter ملف التعريف، لكنه غير مفعّل على هذا النظام. أعد تثبيت الحزمة، أو حمّل ملف التعريف المثبّت في الطرفية:",
       unsupportedArchTitle: "هذا الكمبيوتر غير مدعوم بعد",
       unsupportedArchBody: "يحتاج SnapOtter لنظام Linux إلى معالج Intel أو AMD بنظام 64 بت.",
       rebootTitle: "أعد التشغيل للإنهاء",
@@ -7879,6 +7879,9 @@ export const ar: TranslationKeys = {
       saveBody:
         "تعذّر حفظ الملف. تحقّق من أن المجلد قابل للكتابة وأن المساحة الحرة كافية، ثم أعد المحاولة. على macOS، إذا منعت الوصول إلى مجلد التنزيلات، فاسمح لـ SnapOtter في إعدادات النظام > الخصوصية والأمان > الملفات والمجلدات.",
       verifyTitle: "تعذّر التحقق من التنزيل",
+      portalTitle: "حجبت شبكتك التنزيل",
+      portalBody:
+        "ردّ وكيل أو VPN أو صفحة تسجيل دخول إلى Wi-Fi بدلًا من خادم تنزيل SnapOtter. سجّل الدخول إلى الشبكة أو أوقف الوكيل، ثم حاول مرة أخرى.",
       extractTitle: "تعذّر فك ضغط بيئة التشغيل",
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
       prereqTitle: "تعذّرت إضافة الإذن",
