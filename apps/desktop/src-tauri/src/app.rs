@@ -29,6 +29,9 @@ use crate::idle::{self, ActivityProbe};
 use crate::keys;
 use crate::menu;
 use crate::paths::{self, Layout};
+#[cfg(target_os = "macos")]
+use crate::quit_flow::{QuitFinish, Termination, UpdateStop};
+use crate::quit_flow::{QuitFlow, Start, StopOwner, UpdateRestart};
 use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
@@ -429,6 +432,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         layout: layout.clone(),
         cancel: cancel.clone(),
         quitting: AtomicBool::new(false),
+        quit_flow: QuitFlow::new(),
         log: log.clone(),
         facts,
         _lock: lock,
@@ -456,6 +460,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(any(target_os = "linux", target_os = "windows"))]
     if opened_at_launch {
         show_open_failed(app);
+    }
+    #[cfg(target_os = "macos")]
+    if !macos_terminate::install(app) {
+        log.line("could not install the macOS terminate handler");
     }
     watch_signals(app.clone());
     start_updater(app, install_format, check_updates, log.clone())?;
@@ -951,21 +959,65 @@ fn runtime_busy(app: &AppHandle) -> Result<bool, String> {
 }
 
 /// Stops the runtime the way Quit does, but leaves the process to the
-/// updater (install, then restart). False when a quit already started.
+/// updater (install, then restart). False when a quit already started or an
+/// Apple event quit arrived while the runtime was stopping.
 fn stop_for_update(app: &AppHandle) -> bool {
     let Some(st) = app.try_state::<AppState>() else {
         return true;
     };
-    if st.quitting.swap(true, Ordering::SeqCst) {
+    if st.quit_flow.start(StopOwner::Update) != Start::Started {
         return false;
     }
+    st.quitting.store(true, Ordering::SeqCst);
     st.log.line("stopping the runtime to install an update");
-    let tx = st.tx.lock().unwrap().clone();
+    let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
     if !supervisor::request_quit(&tx, &st.cancel, supervisor::QUIT_WAIT) {
         st.log
             .line("no clean stop confirmed (the supervisor timed out or never started)");
     }
+    #[cfg(target_os = "macos")]
+    if st.quit_flow.finish_update_stop() == UpdateStop::ReplyAndAbort {
+        macos_terminate::reply_pending();
+        return false;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = st.quit_flow.finish_update_stop();
     true
+}
+
+/// Restarts after an update unless an Apple event quit is waiting. When it
+/// is, the cleanup was already done by stop_for_update; answer AppKit and let
+/// it terminate the process instead of starting a second instance.
+pub(crate) fn restart_after_update(app: &AppHandle) -> ! {
+    let outcome = app
+        .try_state::<AppState>()
+        .map(|st| st.quit_flow.finish_update_restart())
+        .unwrap_or(UpdateRestart::Relaunch);
+    #[cfg(target_os = "macos")]
+    if outcome == UpdateRestart::ReplyAndWait {
+        macos_terminate::reply_pending();
+        loop {
+            std::thread::park();
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = outcome;
+    relaunch(app)
+}
+
+/// Whether an Apple event quit is waiting for a reply, so the updater can
+/// skip a dialog that would block the termination.
+pub(crate) fn appkit_termination_pending(app: &AppHandle) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        app.try_state::<AppState>()
+            .is_some_and(|st| st.quit_flow.pending())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        false
+    }
 }
 
 /// Opens one of the shell's own links (the download page) in the browser.
@@ -1260,22 +1312,91 @@ pub fn begin_quit(app: &AppHandle) {
         app.exit(0);
         return;
     };
-    if st.quitting.swap(true, Ordering::SeqCst) {
+    if st.quit_flow.start(StopOwner::Quit) != Start::Started {
         return;
     }
+    st.quitting.store(true, Ordering::SeqCst);
+    start_quit_worker(app, &st);
+}
+
+/// Starts the worker that stops the runtime and finishes the quit. A spawn
+/// failure stops inline so the quit still completes.
+fn start_quit_worker(app: &AppHandle, st: &AppState) {
     st.log.line("quitting");
-    let tx = st.tx.lock().unwrap().clone();
+    let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let cancel = st.cancel.clone();
     let log = st.log.clone();
-    let app = app.clone();
-    std::thread::spawn(move || {
+    let worker_app = app.clone();
+    let worker_tx = tx.clone();
+    let worker_cancel = cancel.clone();
+    let worker_log = log.clone();
+    let spawned = std::thread::Builder::new()
+        .name("quit".into())
+        .spawn(move || run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log));
+    if let Err(e) = spawned {
+        log.line(&format!(
+            "could not start the quit worker ({e}); stopping inline"
+        ));
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+                log.line(
+                    "no clean stop confirmed (the supervisor timed out or never started); exiting",
+                );
+            }
+        }));
+        finish_quit(app);
+    }
+}
+
+fn run_quit_worker(
+    app: AppHandle,
+    tx: mpsc::Sender<Command>,
+    cancel: Arc<AtomicBool>,
+    log: Arc<ShellLog>,
+) {
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
             log.line(
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
             );
         }
-        app.exit(0);
-    });
+    }));
+    finish_quit(&app);
+}
+
+/// Finishes the quit once the runtime stopped: answers a waiting Apple event
+/// through AppKit, otherwise exits the process.
+fn finish_quit(app: &AppHandle) {
+    let outcome = app
+        .try_state::<AppState>()
+        .map(|st| st.quit_flow.finish_quit());
+    #[cfg(target_os = "macos")]
+    if outcome == Some(QuitFinish::Reply) {
+        macos_terminate::reply_pending();
+        return;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = outcome;
+    app.exit(0);
+}
+
+/// Apple event quit handler entry: claims the quit and starts a worker, or
+/// joins the clean stop already in progress. False means AppKit has no
+/// responder to wait for and should terminate now.
+#[cfg(target_os = "macos")]
+fn request_macos_quit(app: &AppHandle) -> bool {
+    let Some(st) = app.try_state::<AppState>() else {
+        return false;
+    };
+    match st.quit_flow.request_termination() {
+        Termination::Now => false,
+        Termination::Wait => true,
+        Termination::StartQuit => {
+            st.quitting.store(true, Ordering::SeqCst);
+            start_quit_worker(app, &st);
+            true
+        }
+    }
 }
 
 #[cfg(unix)]
@@ -1294,6 +1415,124 @@ fn watch_signals(app: AppHandle) {
 
 #[cfg(not(unix))]
 fn watch_signals(_app: AppHandle) {}
+
+/// AppKit's Apple event quit (Dock > Quit, AppleScript, logout) calls
+/// `applicationShouldTerminate:` on the app delegate instead of Tauri's
+/// `RunEvent::ExitRequested`. Without a handler AppKit terminates at once,
+/// leaving vfkit, gvproxy and the VM behind, so put the clean quit on the
+/// delegate Tao installs.
+#[cfg(target_os = "macos")]
+mod macos_terminate {
+    use std::ffi::{c_char, c_void, CStr};
+    use std::panic::AssertUnwindSafe;
+    use std::sync::OnceLock;
+    use tauri::AppHandle;
+
+    /// The delegate method selector and its Objective-C encoding.
+    /// NSApplicationTerminateReply is NS_ENUM(NSUInteger, ...), so the return
+    /// encoding is Q (unsigned long) and the function returns usize.
+    const SELECTOR: &CStr = c"applicationShouldTerminate:";
+    const SIGNATURE: &CStr = c"Q@:@";
+    const NST_TERMINATE_NOW: usize = 1;
+    /// Returning later keeps AppKit waiting while the clean stop runs; the
+    /// quit or update path answers through reply_pending().
+    const NST_TERMINATE_LATER: usize = 2;
+
+    static APP: OnceLock<AppHandle> = OnceLock::new();
+
+    #[link(name = "objc")]
+    extern "C" {
+        fn objc_getClass(name: *const c_char) -> *mut c_void;
+        fn sel_registerName(name: *const c_char) -> *mut c_void;
+        fn object_getClass(obj: *mut c_void) -> *mut c_void;
+        fn class_replaceMethod(
+            cls: *mut c_void,
+            name: *mut c_void,
+            imp: *const c_void,
+            types: *const c_char,
+        ) -> *mut c_void;
+        fn objc_msgSend();
+    }
+
+    extern "C-unwind" fn should_terminate(
+        _this: *mut c_void,
+        _cmd: *mut c_void,
+        _sender: *mut c_void,
+    ) -> usize {
+        let answer = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            let Some(app) = APP.get() else {
+                return NST_TERMINATE_NOW;
+            };
+            if crate::app::request_macos_quit(app) {
+                NST_TERMINATE_LATER
+            } else {
+                NST_TERMINATE_NOW
+            }
+        }));
+        answer.unwrap_or_else(|_| {
+            eprintln!(
+                "SnapOtter: the macOS terminate handler panicked; letting AppKit terminate now"
+            );
+            NST_TERMINATE_NOW
+        })
+    }
+
+    unsafe fn send_id(receiver: *mut c_void, selector: &CStr) -> *mut c_void {
+        type SendId = unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void;
+        let send: SendId = std::mem::transmute(objc_msgSend as *const ());
+        send(receiver, sel_registerName(selector.as_ptr()))
+    }
+
+    unsafe fn shared_application() -> *mut c_void {
+        send_id(
+            objc_getClass(c"NSApplication".as_ptr()),
+            c"sharedApplication",
+        )
+    }
+
+    fn reply_now() {
+        // SAFETY: called by libdispatch on the main queue, where AppKit wants
+        // replyToApplicationShouldTerminate: and where NSApplication exists.
+        // The closure keeps a panic from unwinding into the C callback.
+        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| unsafe {
+            let nsapp = shared_application();
+            let sel = sel_registerName(c"replyToApplicationShouldTerminate:".as_ptr());
+            type Reply = unsafe extern "C" fn(*mut c_void, *mut c_void, u8);
+            let reply: Reply = std::mem::transmute(objc_msgSend as *const ());
+            reply(nsapp, sel, 1);
+        }));
+    }
+
+    /// Answers a pending AppKit termination after the clean stop. The flow
+    /// state already consumed the pending flag, so this only queues the reply.
+    pub fn reply_pending() {
+        // The SDK's dispatch_get_main_queue() is a static inline returning
+        // _dispatch_main_q and exports no function symbol of that name;
+        // DispatchQueue::main() is the public wrapper around it.
+        dispatch2::DispatchQueue::main().exec_async(reply_now);
+    }
+
+    /// Installs the delegate method on whatever app delegate AppKit has now.
+    /// False when there isn't one, so setup can log it instead of silently
+    /// losing the clean quit. Called once from setup on the main thread.
+    pub fn install(app: &AppHandle) -> bool {
+        let _ = APP.set(app.clone());
+        // SAFETY: the selector and encoding are static NUL-terminated strings;
+        // `should_terminate` matches `Q@:@`. NSApplication and its delegate
+        // exist by the time Tauri calls setup.
+        unsafe {
+            let delegate = send_id(shared_application(), c"delegate");
+            if delegate.is_null() {
+                return false;
+            }
+            let cls = object_getClass(delegate);
+            let sel = sel_registerName(SELECTOR.as_ptr());
+            let imp = should_terminate as *const () as *const c_void;
+            class_replaceMethod(cls, sel, imp, SIGNATURE.as_ptr());
+            true
+        }
+    }
+}
 
 /// Fleet builds only (plan §1.5): where a harness reads the port and token.
 /// Owner-only, also when the file was already there with a wider mode.

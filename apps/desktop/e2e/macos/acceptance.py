@@ -8,7 +8,7 @@ same check names. WKWebView has no WebDriver, so real input goes through
 System Events (ax.js) and the page itself is never scripted; everything that
 needs a request goes through the session cookie, like the window.
 
-  PHASE=install | launch | smoke | first | relaunch | crash | ocr | uninstall
+  PHASE=install | launch | smoke | first | relaunch | crash | applequit | ocr | uninstall
 
 Standard library only and Python 3.9, so it runs on a Mac without Node.
 """
@@ -743,6 +743,52 @@ def crash():
     quit_with("SIGTERM", baseline_vz)
 
 
+def applequit():
+    """The Dock's Quit and `osascript ... to quit` send an Apple event straight
+    to AppKit; the shell has to stop the VM before AppKit terminates it."""
+    baseline_vz = vz_count()
+    launch()
+    wait_ready(180)
+    check("the app and its VM are up before the Apple event quit", vfkit_count() == 1)
+    t0 = time.time() - 1
+    started = time.time()
+    try:
+        r = subprocess.run(
+            ["osascript", "-e", f'tell application id "{APP_ID}" to quit'],
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        check(
+            "the Apple event quit returned without error",
+            r.returncode == 0,
+            (r.stderr or r.stdout).strip()[-200:],
+        )
+    except subprocess.TimeoutExpired:
+        check("the Apple event quit returned without error", False, "osascript timed out")
+    wait_for("the app to exit after the Apple event quit", lambda: not shell_pids(), 60, 0.25)
+    took = time.time() - started
+    note(f"the app exited {took:.1f} s after the Apple event quit")
+    with open(os.path.join(EV, "timings.txt"), "a") as f:
+        f.write(f"applequit: Apple event quit to gone {took:.1f} s\n")
+    left_vm = survivors(vm_procs())
+    check("Apple event quit: no vfkit or gvproxy is left", not left_vm, ", ".join(left_vm))
+    end = time.time() + 15
+    while vz_count() > baseline_vz and time.time() < end:
+        time.sleep(0.25)
+    check("Apple event quit: our VZ process is gone", vz_count() <= baseline_vz, str(vz_count()))
+    log = runtime_log()
+    check("Apple event quit: the guest powered off cleanly", "reboot: Power down" in log)
+    check("Apple event quit: Postgres shut down", "database system is shut down" in log)
+    port = shell_cfg().get("port")
+    check(
+        "Apple event quit: the app port is free",
+        bool(port) and not port_listening(port),
+        str(port),
+    )
+    check("Apple event quit: the shell logged it", "quitting" in shell_lines_since(t0))
+
+
 def ocr():
     """Best OCR at MEMORY_MIB (the 8 GB Mac case), through the API."""
     baseline_vz = vz_count()
@@ -784,6 +830,7 @@ PHASES = {
     "first": first,
     "relaunch": relaunch,
     "crash": crash,
+    "applequit": applequit,
     "ocr": ocr,
     "uninstall": uninstall,
 }
