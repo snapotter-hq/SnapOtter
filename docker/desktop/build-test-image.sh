@@ -202,8 +202,13 @@ for f in \
   /app/packages/ai/dist/index.js /app/packages/enterprise/dist/index.js \
   /app/apps/api/static/fonts/LiberationSans-Regular.ttf \
   /app/packages/ai/python/install_feature.py /app/docker/feature-manifest.json \
-  /app/docker/wait-for-postgres.mjs /usr/local/bin/snapotter-features \
-  /usr/local/bin/reseed-ai-venv.sh; do
+  /app/docker/wait-for-postgres.mjs \
+  /usr/local/bin/entrypoint.sh /usr/local/bin/entrypoint-lib.sh \
+  /usr/local/bin/embedded-lib.sh /usr/local/bin/embedded-postgres-bootstrap.sh \
+  /usr/local/bin/snapotter-admin /usr/local/bin/snapotter-features \
+  /usr/local/bin/reseed-ai-venv.sh /app/LICENSE \
+  /etc/fonts/conf.d/35-snapotter-aptos.conf \
+  /etc/s6-overlay/s6-rc.d/snapotter/run; do
   docker cp "$cid:$f" "$tmp/one" > /dev/null 2>&1 && [ -s "$tmp/one" ] || {
     echo "FAIL $tag is missing $f" >&2
     exit 1
@@ -213,9 +218,17 @@ done
 for pair in \
   "apps/api/static/fonts/LiberationSans-Regular.ttf:/app/apps/api/static/fonts/LiberationSans-Regular.ttf" \
   "docker/feature-manifest.json:/app/docker/feature-manifest.json" \
+  "docker/wait-for-postgres.mjs:/app/docker/wait-for-postgres.mjs" \
   "packages/ai/python/install_feature.py:/app/packages/ai/python/install_feature.py" \
+  "docker/entrypoint.sh:/usr/local/bin/entrypoint.sh" \
+  "docker/entrypoint-lib.sh:/usr/local/bin/entrypoint-lib.sh" \
+  "docker/embedded-lib.sh:/usr/local/bin/embedded-lib.sh" \
+  "docker/embedded/postgres-bootstrap.sh:/usr/local/bin/embedded-postgres-bootstrap.sh" \
+  "docker/snapotter-admin:/usr/local/bin/snapotter-admin" \
   "docker/snapotter-features:/usr/local/bin/snapotter-features" \
-  "docker/reseed-ai-venv.sh:/usr/local/bin/reseed-ai-venv.sh"; do
+  "docker/reseed-ai-venv.sh:/usr/local/bin/reseed-ai-venv.sh" \
+  "LICENSE:/app/LICENSE" \
+  "docker/fontconfig/35-snapotter-aptos.conf:/etc/fonts/conf.d/35-snapotter-aptos.conf"; do
   src=${pair%%:*}
   dst=${pair#*:}
   docker cp "$cid:$dst" "$tmp/tree-file" > /dev/null 2>&1
@@ -224,6 +237,19 @@ for pair in \
     exit 1
   }
 done
+s6_root=docker/s6/s6-rc.d
+while IFS= read -r service_file; do
+  rel=${service_file#"$s6_root"/}
+  dst="/etc/s6-overlay/s6-rc.d/$rel"
+  docker cp "$cid:$dst" "$tmp/tree-file" > /dev/null 2>&1 || {
+    echo "FAIL $tag is missing $dst" >&2
+    exit 1
+  }
+  cmp -s "$service_file" "$tmp/tree-file" || {
+    echo "FAIL $tag has a different $dst than this tree" >&2
+    exit 1
+  }
+done < <(find "$s6_root" -type f | sort)
 docker cp "$cid:/app/packages/shared/package.json" "$tmp/shared-package.json" > /dev/null
 grep -q '"snapotter-prod"' "$tmp/shared-package.json" || {
   echo "FAIL $tag has no snapotter-prod export condition in packages/shared/package.json" >&2
