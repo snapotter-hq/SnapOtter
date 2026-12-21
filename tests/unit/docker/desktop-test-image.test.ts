@@ -176,7 +176,16 @@ describe("desktop test image recipe", () => {
     if (options.packageVersion) pkg.version = options.packageVersion;
     writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg));
     copyFileSync(path.join(root, "pnpm-lock.yaml"), path.join(dir, "pnpm-lock.yaml"));
-    const env = { ...process.env };
+    mkdirSync(path.join(dir, "scripts/desktop"), { recursive: true });
+    copyFileSync(
+      path.join(root, "scripts/desktop/fleet-test-analytics.mjs"),
+      path.join(dir, "scripts/desktop/fleet-test-analytics.mjs"),
+    );
+    const env = {
+      ...process.env,
+      SNAPOTTER_TEST_ANALYTICS_KEY: "phc_fleet_test",
+      SNAPOTTER_TEST_ANALYTICS_HOST: "http://127.0.0.1:8123",
+    };
     if (options.stubDocker) {
       const bin = path.join(dir, "bin");
       mkdirSync(bin, { recursive: true });

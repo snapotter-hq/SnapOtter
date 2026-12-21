@@ -15,6 +15,12 @@
 # only: a release runtime always exports a published image by digest. The
 # base pin must not be older than package.json's version, and the tree must
 # not add a runtime dependency the published base lacks install metadata for.
+# Analytics stays at the committed baked.ts from HEAD (off) unless the builder
+# sets both SNAPOTTER_TEST_ANALYTICS_KEY and SNAPOTTER_TEST_ANALYTICS_HOST:
+# then scripts/desktop/fleet-test-analytics.mjs generates a baked-on config for
+# a test sink (usually a local HTTP PostHog stub) into a temp build context, and
+# the web build, API dist and runtime source all take it from there. Release
+# images and the desktop shell never read these variables.
 #   build-test-image.sh <amd64|arm64> <tag>   (run from the tree root)
 set -euo pipefail
 arch=${1:?arch}
@@ -25,6 +31,10 @@ case $arch in
   arm64) base_version=2.4.0; base=docker.io/snapotter/snapotter@sha256:16e1e9240c182830d6d4104dad31e52d025be5f7e52e07aa0a7cbdece69cf050 ;;
   *) echo "arch must be amd64 or arm64" >&2; exit 2 ;;
 esac
+if [ "${SNAPOTTER_RELEASE_BUILD:-}" = 1 ]; then
+  echo "build-test-image.sh is for fleet tests only; release runtimes export a published image by digest" >&2
+  exit 2
+fi
 tree_version=$(node -p 'require("./package.json").version')
 set +e
 node -e '
@@ -56,6 +66,11 @@ esac
 # this lockfile version, so look it up before building.
 sqlite_version=$(sed -n 's/^  better-sqlite3@\([^:]*\):$/\1/p' pnpm-lock.yaml | head -n 1)
 [ -n "$sqlite_version" ] || { echo "cannot find better-sqlite3 in pnpm-lock.yaml" >&2; exit 1; }
+tmp=$(mktemp -d)
+cid=
+trap 'rm -rf "$tmp"; [ -z "${cid:-}" ] || docker rm "$cid" > /dev/null' EXIT
+analytics_dir="$tmp/test-analytics"
+node scripts/desktop/fleet-test-analytics.mjs "$analytics_dir/baked.ts"
 # COPY --chmod needs BuildKit.
 export DOCKER_BUILDKIT=1
 dockerfile=$(cat << EOF
@@ -75,6 +90,7 @@ COPY packages/enterprise/package.json packages/enterprise/tsconfig.json ./packag
 COPY patches/ ./patches/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store/v3 pnpm install --frozen-lockfile
 COPY packages/shared/src ./packages/shared/src
+COPY --from=test-analytics baked.ts ./packages/shared/src/analytics/baked.ts
 COPY apps/web/src ./apps/web/src
 COPY apps/web/public ./apps/web/public
 RUN pnpm --filter @snapotter/web build
@@ -145,6 +161,7 @@ COPY apps/api/src /app/apps/api/src
 COPY apps/api/drizzle /app/apps/api/drizzle
 COPY apps/api/static /app/apps/api/static
 COPY packages/shared/src /app/packages/shared/src
+COPY --from=test-analytics baked.ts /app/packages/shared/src/analytics/baked.ts
 COPY packages/ai/src /app/packages/ai/src
 COPY packages/ai/python /app/packages/ai/python
 COPY packages/enterprise/src /app/packages/enterprise/src
@@ -154,13 +171,11 @@ COPY packages/doc-engine/src /app/packages/doc-engine/src
 COPY --from=web-dist / /app/apps/web/dist
 EOF
 )
-docker build -q --platform "linux/$arch" -t "$tag" -f - . > /dev/null <<< "$dockerfile"
+docker build -q --platform "linux/$arch" --build-context "test-analytics=$analytics_dir" -t "$tag" -f - . > /dev/null <<< "$dockerfile"
 [ "$(docker image inspect "$tag" --format '{{.Architecture}}')" = "$arch" ]
 # The served SPA must be this build, file for file. COPY can't delete, so the
 # base's old hashed chunks stay behind, but index.html no longer names them.
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"; [ -z "${cid:-}" ] || docker rm "$cid" > /dev/null' EXIT
-docker build -q --target web-dist --output "type=local,dest=$tmp/built" -f - . > /dev/null <<< "$dockerfile"
+docker build -q --platform "linux/$arch" --build-context "test-analytics=$analytics_dir" --target web-dist --output "type=local,dest=$tmp/built" -f - . > /dev/null <<< "$dockerfile"
 cid=$(docker create --platform "linux/$arch" "$tag")
 docker cp "$cid:/app/apps/web/dist" "$tmp/served" > /dev/null
 (cd "$tmp/built" && find . -type f) > "$tmp/files"
@@ -168,6 +183,14 @@ docker cp "$cid:/app/apps/web/dist" "$tmp/served" > /dev/null
 while IFS= read -r f; do
   cmp -s "$tmp/built/$f" "$tmp/served/$f" || { echo "FAIL $tag serves a different apps/web/dist/$f than this tree builds" >&2; exit 1; }
 done < "$tmp/files"
+docker cp "$cid:/app/packages/shared/src/analytics/baked.ts" "$tmp/served-baked.ts" > /dev/null
+cmp -s "$analytics_dir/baked.ts" "$tmp/served-baked.ts" || { echo "FAIL $tag bakes a different analytics config than this build requested" >&2; exit 1; }
+docker cp "$cid:/app/packages/shared/dist/analytics/baked.js" "$tmp/served-baked.js" > /dev/null
+if [ -n "${SNAPOTTER_TEST_ANALYTICS_HOST:-}" ]; then
+  grep -Fq "$SNAPOTTER_TEST_ANALYTICS_HOST" "$tmp/served-baked.js" || { echo "FAIL $tag compiled dist/analytics/baked.js without the test analytics host" >&2; exit 1; }
+else
+  grep -Fq "enabled: false" "$tmp/served-baked.js" || { echo "FAIL $tag compiled dist/analytics/baked.js with analytics on" >&2; exit 1; }
+fi
 echo "web dist ok: $(wc -l < "$tmp/files" | tr -d ' ') files match this tree's build"
 # The s6 run script imports these before dist/index.js, and the API reads the
 # static fonts, AI Python files and feature manifest at runtime. Fail the
