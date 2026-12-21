@@ -7899,7 +7899,7 @@ export const fr: TranslationKeys = {
         "L'autorisation n'a pas été ajoutée, SnapOtter ne peut donc pas encore démarrer.",
       policyMissingTitle: "L'autorisation du bac à sable est manquante",
       policyMissingBody:
-        "Le paquet SnapOtter l'installe, mais elle n'est pas active. Réinstallez le paquet ou exécutez ceci dans un terminal :",
+        "Le paquet SnapOtter installe le profil, mais il n'est pas actif sur ce système. Réinstallez le paquet ou chargez le profil installé dans un terminal :",
       unsupportedArchTitle: "Cet ordinateur n'est pas encore pris en charge",
       unsupportedArchBody: "SnapOtter pour Linux nécessite un processeur Intel ou AMD 64 bits.",
       rebootTitle: "Redémarrez pour terminer",

@@ -7895,7 +7895,7 @@ export const pl: TranslationKeys = {
         "Uprawnienie nie zostało dodane, więc SnapOtter nie może jeszcze się uruchomić.",
       policyMissingTitle: "Brak uprawnienia piaskownicy",
       policyMissingBody:
-        "Pakiet SnapOtter je instaluje, ale nie jest aktywne. Zainstaluj pakiet ponownie lub uruchom to w terminalu:",
+        "Pakiet SnapOtter instaluje profil, ale nie jest on aktywny w tym systemie. Zainstaluj pakiet ponownie lub wczytaj zainstalowany profil w terminalu:",
       unsupportedArchTitle: "Ten komputer nie jest jeszcze obsługiwany",
       unsupportedArchBody: "SnapOtter dla Linuksa wymaga 64-bitowego procesora Intel lub AMD.",
       rebootTitle: "Uruchom ponownie, aby dokończyć",

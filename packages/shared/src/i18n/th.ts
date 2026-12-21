@@ -7590,7 +7590,7 @@ export const th: TranslationKeys = {
       sandboxDeclined: "ยังไม่ได้เพิ่มสิทธิ์ SnapOtter จึงยังเริ่มทำงานไม่ได้",
       policyMissingTitle: "ไม่มีสิทธิ์ของแซนด์บอกซ์",
       policyMissingBody:
-        "แพ็กเกจ SnapOtter ติดตั้งสิทธิ์นี้ให้ แต่ยังไม่เปิดใช้งาน ติดตั้งแพ็กเกจใหม่ หรือรันคำสั่งนี้ในเทอร์มินัล:",
+        "แพ็กเกจ SnapOtter ติดตั้งโปรไฟล์ให้ แต่ยังไม่เปิดใช้งานในระบบนี้ ติดตั้งแพ็กเกจใหม่ หรือโหลดโปรไฟล์ที่ติดตั้งไว้ในเทอร์มินัล:",
       unsupportedArchTitle: "ยังไม่รองรับคอมพิวเตอร์เครื่องนี้",
       unsupportedArchBody: "SnapOtter สำหรับ Linux ต้องใช้โปรเซสเซอร์ Intel หรือ AMD แบบ 64 บิต",
       rebootTitle: "รีสตาร์ตเพื่อเสร็จสิ้น",
