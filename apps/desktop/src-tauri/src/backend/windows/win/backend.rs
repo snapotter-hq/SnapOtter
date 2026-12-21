@@ -11,7 +11,9 @@ use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
 use crate::backend::windows::probe::{probe_host, to_prereq, HostFacts, HostStatus};
 use crate::backend::windows::runtime_life::{self, Recovery, Timing};
-use crate::backend::windows::setup_state::{after_install, SparseState, WslSetupState};
+use crate::backend::windows::setup_state::{
+    after_install, record_sparse_result, SparseState, WslSetupState,
+};
 use crate::backend::windows::{DISTRO, LAUNCHER_VERSION};
 use crate::backend::{
     Backend, BackendContext, BackendError, BackendKind, BootRequest, ExitStatus, HostArch,
@@ -284,7 +286,7 @@ impl WindowsBackend {
             return;
         }
         self.stop_sparse.store(false, Ordering::SeqCst);
-        let (cli, lock, stop, state, path) = (
+        let (cli, distro_lock, stop, state, path) = (
             self.cli.clone(),
             self.distro_lock.clone(),
             self.stop_sparse.clone(),
@@ -298,12 +300,14 @@ impl WindowsBackend {
                 18,
                 Duration::from_secs(10),
                 &std::thread::sleep,
-                &lock,
+                &distro_lock,
                 &|| stop.load(Ordering::SeqCst),
             );
-            let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
-            s.sparse = result;
-            let _ = s.save(&path);
+            // A reset sets stop before taking distro_lock and deleting the
+            // state file, so checking under that lock means a late save can't
+            // recreate wsl-setup.json after the deletion.
+            let _guard = lock(&distro_lock);
+            record_sparse_result(&state, &path, &stop, result);
         });
     }
 
@@ -482,6 +486,19 @@ impl WindowsBackend {
             .map_err(distro_err("remove_failed"))
     }
 
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.stop_sparse.store(true, Ordering::SeqCst);
+        let _guard = lock(&self.distro_lock);
+        let result = distro::remove_data(self.cli.as_ref(), &self.root);
+        *self.state.lock().unwrap_or_else(|e| e.into_inner()) = WslSetupState::default();
+        *self
+            .status_mem_kib
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = None;
+        *self.listening.lock().unwrap_or_else(|e| e.into_inner()) = None;
+        result.map_err(|e| BackendError::new("remove_data_failed", e.to_string()))
+    }
+
     /// A runtime a crashed shell left behind (spec 4.2 Lifetime): stop it,
     /// then stop the distro. Nothing to do when WSL or the distro is missing.
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -656,6 +673,10 @@ impl Backend for Shared {
 
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
         self.0.remove_runtime(version)
+    }
+
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.0.remove_data()
     }
 
     fn cleanup_stale(&self) -> Result<(), BackendError> {

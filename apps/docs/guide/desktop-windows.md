@@ -111,6 +111,8 @@ SnapOtter checks free space on the drive that holds its data. Below 5 GB it show
 
 ## Uninstall {#uninstall}
 
+To remove SnapOtter's runtime, files and settings while the app is installed, choose **Remove SnapOtter Data…** from the SnapOtter menu. It asks for confirmation, stops SnapOtter, removes the SnapOtter distribution and its disk, and opens the setup screen again. Your other distributions aren't touched.
+
 Open **Settings > Apps**, select **SnapOtter** and choose **Uninstall**. The uninstaller asks whether to delete the application data:
 
 - Leave the box unticked to keep your library. The SnapOtter distribution and its disk stay, and reinstalling SnapOtter picks them up again.

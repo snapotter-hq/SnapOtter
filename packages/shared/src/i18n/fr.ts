@@ -7990,6 +7990,9 @@ export const fr: TranslationKeys = {
       healthTitle: "SnapOtter met trop de temps à démarrer",
       prereqTitle: "L'autorisation n'a pas pu être ajoutée",
       crashedTitle: "SnapOtter s'est arrêté de façon inattendue",
+      stopTitle: "Impossible d'arrêter SnapOtter",
+      stopBody:
+        "L'environnement d'exécution tourne encore, donc rien n'a été modifié ni supprimé. Réessayez, ou quittez SnapOtter et rouvrez-le.",
       shellTooOldTitle: "Mettez à jour SnapOtter pour continuer",
       shellTooOldBody:
         "Cette version de SnapOtter est trop ancienne pour son environnement d'exécution. Installez la dernière version de SnapOtter, puis rouvrez-le. Vos fichiers et vos paramètres sont conservés.",
@@ -8031,6 +8034,16 @@ export const fr: TranslationKeys = {
       zoom: "Réduire/agrandir",
       checkUpdates: "Rechercher les mises à jour…",
       autoUpdates: "Rechercher les mises à jour automatiquement",
+      removeData: "Supprimer les données de SnapOtter…",
+    },
+    reset: {
+      title: "Supprimer les données de SnapOtter ?",
+      body: "Cette action arrête SnapOtter et supprime son environnement d'exécution, vos fichiers SnapOtter, bases de données, paramètres et données de fenêtre sur cet ordinateur. Les fichiers situés ailleurs sur l'ordinateur ne sont pas touchés. Cette action est irréversible.",
+      confirm: "Supprimer les données",
+      cancel: "Annuler",
+      failedTitle: "Impossible de supprimer toutes les données de SnapOtter",
+      failedBody:
+        "Certaines données de SnapOtter n'ont pas pu être supprimées. Réessayez, ou quittez SnapOtter et supprimez vous-même son dossier de données.",
     },
     update: {
       downloading: "Téléchargement de la mise à jour…",

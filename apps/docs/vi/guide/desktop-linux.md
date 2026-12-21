@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9e038bc6cba0
+i18n_source_hash: 1acda0de5db9
 i18n_provenance: machine
-i18n_output_hash: 34fe83ad16a6
+i18n_output_hash: 80dac9b8c6ad
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -123,7 +123,9 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 ## Gỡ cài đặt {#uninstall}
 
-Tệp của bạn vẫn nằm trong `~/.local/share/snapotter/` sau cả hai cách gỡ. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
+Để xóa môi trường chạy, tệp và cài đặt của bạn ngay trong ứng dụng, hãy chọn **Xóa dữ liệu SnapOtter…** trong menu SnapOtter. Ứng dụng sẽ hỏi xác nhận, dừng SnapOtter, xóa dữ liệu và bộ nhớ cửa sổ, rồi mở lại màn hình thiết lập.
+
+Gỡ ứng dụng theo một trong hai cách bên dưới vẫn để lại tệp của bạn trong `~/.local/share/snapotter/`. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
 
 - **`.deb`:** gói có tên `snap-otter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
 

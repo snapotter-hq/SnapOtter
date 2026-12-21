@@ -7396,6 +7396,9 @@ export const zhTW: TranslationKeys = {
       healthTitle: "SnapOtter 啟動時間過長",
       prereqTitle: "無法新增權限",
       crashedTitle: "SnapOtter 意外停止運作",
+      stopTitle: "無法停止 SnapOtter",
+      stopBody:
+        "執行階段仍在執行，因此沒有變更或刪除任何內容。請再試一次，或結束 SnapOtter 後重新開啟。",
       shellTooOldTitle: "請更新 SnapOtter 以繼續",
       shellTooOldBody:
         "此版本的 SnapOtter 太舊，無法使用它的執行階段。請安裝最新版本的 SnapOtter，然後重新開啟。您的檔案和設定會保留。",
@@ -7436,6 +7439,15 @@ export const zhTW: TranslationKeys = {
       zoom: "縮放",
       checkUpdates: "檢查更新…",
       autoUpdates: "自動檢查更新",
+      removeData: "移除 SnapOtter 資料…",
+    },
+    reset: {
+      title: "要移除 SnapOtter 資料嗎？",
+      body: "這會停止 SnapOtter，並刪除它在此電腦上的執行階段、您的 SnapOtter 檔案、資料庫、設定和視窗資料。電腦上其他位置的檔案不會受到影響。此操作無法復原。",
+      confirm: "移除資料",
+      cancel: "取消",
+      failedTitle: "無法移除所有 SnapOtter 資料",
+      failedBody: "部分 SnapOtter 資料無法移除。請再試一次，或結束 SnapOtter 後自行刪除其資料夾。",
     },
     update: {
       downloading: "正在下載更新…",

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9e038bc6cba0
+i18n_source_hash: 1acda0de5db9
 i18n_provenance: machine
-i18n_output_hash: c8f1421e22cb
+i18n_output_hash: f364589be08d
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -123,7 +123,9 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## إلغاء التثبيت {#uninstall}
 
-تبقى ملفاتك في `~/.local/share/snapotter/` بعد أي من الطريقتين. احذف ذلك المجلد إن لم تكن تريدها.
+لحذف بيئة التشغيل وملفاتك وإعداداتك من داخل التطبيق، اختر **إزالة بيانات SnapOtter…** من قائمة SnapOtter. يطلب تأكيدًا، ويوقف SnapOtter، ويحذف بياناته وبيانات تخزين النافذة، ويعيد فتح شاشة الإعداد.
+
+تؤدي إزالة التطبيق بأي من الطريقتين أدناه إلى ترك ملفاتك في `~/.local/share/snapotter/`. احذف ذلك المجلد إن لم تكن تريدها.
 
 - **حزمة `.deb`:** اسم الحزمة `snap-otter` (والملف المنزَّل هو `snapotter_<version>_amd64.deb`). شغّل:
 

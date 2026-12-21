@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: c073a6814107
+i18n_source_hash: cfc63ec8ccf2
+i18n_provenance: human
+i18n_output_hash: ff9bc18f1692
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Windows {#snapotter-for-windows}
@@ -116,6 +116,8 @@ memory=6GB
 - **أي شيء آخر**: تتضمن بطاقة الخطأ **Copy diagnostics**، التي تستثني اسم المستخدم ومجلد المنزل، و**Repair runtime**، التي تنزّل بيئة التشغيل مجددًا وتبقي ملفاتك.
 
 ## إلغاء التثبيت {#uninstall}
+
+لإزالة بيئة التشغيل وملفاتك وإعداداتك أثناء تثبيت التطبيق، اختر **إزالة بيانات SnapOtter…** من قائمة SnapOtter. يطلب تأكيدًا، ويوقف SnapOtter، ويحذف توزيعة SnapOtter وقرصها، ويعيد فتح شاشة الإعداد. لا تُمس توزيعاتك الأخرى.
 
 افتح **Settings > Apps**، وحدد **SnapOtter** واختر **Uninstall**. يسأل برنامج إلغاء التثبيت إن كان سيحذف بيانات التطبيق:
 
