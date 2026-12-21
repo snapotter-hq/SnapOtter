@@ -7895,6 +7895,8 @@ export const sv: TranslationKeys = {
     failure: {
       title: "SnapOtter kunde inte starta",
       downloadTitle: "Nedladdningen slutfördes inte",
+      saveBody:
+        "Filen kunde inte sparas. Kontrollera att mappen är skrivbar och har ledigt utrymme och försök igen. Om du på macOS nekade åtkomst till mappen Hämtade filer, tillåt SnapOtter i Systeminställningar > Sekretess och säkerhet > Filer och mappar.",
       verifyTitle: "Nedladdningen kunde inte verifieras",
       extractTitle: "Körmiljön kunde inte packas upp",
       healthTitle: "SnapOtter tar för lång tid att starta",
@@ -7921,6 +7923,7 @@ export const sv: TranslationKeys = {
       back: "Tillbaka till SnapOtter",
     },
     menu: {
+      close: "Stäng",
       quit: "Avsluta SnapOtter",
       diagnostics: "Diagnostik",
       about: "Om SnapOtter",

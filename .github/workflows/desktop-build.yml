@@ -219,6 +219,7 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo clippy --all-targets --features fleet-test -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: Rust tests (with and without the fleet hooks)
         working-directory: apps/desktop/src-tauri
         run: |
@@ -261,7 +262,9 @@ jobs:
         run: sh apps/desktop/scripts/fetch-macos-sidecars.sh
       - name: Lint the macOS-only code
         working-directory: apps/desktop/src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: macOS backend unit tests
         working-directory: apps/desktop/src-tauri
         run: cargo test --lib backend::macos
