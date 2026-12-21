@@ -12,6 +12,7 @@ import {
   uploadTestImage,
 } from "./helpers";
 
+// Smoke change to exercise the macOS PR visual lane; removed with this temporary branch.
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
 // ---------------------------------------------------------------------------
