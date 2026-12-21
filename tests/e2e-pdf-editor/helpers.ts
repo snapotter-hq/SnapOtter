@@ -114,7 +114,8 @@ function probePython(): string {
 }
 
 export interface FixturePage {
-  words?: Array<{ text: string; x: number; y: number; size?: number }>;
+  /** `font` is a PyMuPDF font name: helv by default, "china-s" for built-in CJK. */
+  words?: Array<{ text: string; x: number; y: number; size?: number; font?: string }>;
   rotation?: 0 | 90 | 180 | 270;
   cropbox?: [number, number, number, number];
   width?: number;

@@ -1,8 +1,9 @@
 """PyMuPDF probe for PDF tests. argv[1] is a JSON op, stdout one JSON line.
-  build   {"out", "pages": [{"words": [{"text","x","y"}], "rotation", "cropbox",
+  build   {"out", "pages": [{"words": [{"text","x","y","size"?,"font"?}], "rotation", "cropbox",
           "image": {"rect": [x0,y0,x1,y1], "rgb": [r,g,b]}, "links": [{"rect", "uri"}]}]}
           Content is placed in unrotated mediabox space BEFORE the cropbox and
-          rotation are applied, like a scanner or a producer would.
+          rotation are applied, like a scanner or a producer would. "font" is a
+          PyMuPDF font name (default helv; "china-s" for the built-in CJK font).
   ink     {"pdf","page","color": "dark"|"red"|"blue"} -> bbox of that colour in
           the page as displayed at 72 dpi, plus the displayed size.
   text    {"pdf"} -> text per page.
@@ -24,7 +25,9 @@ def build(op):
     for spec in op["pages"]:
         page = doc.new_page(width=spec.get("width", 595), height=spec.get("height", 842))
         for w in spec.get("words", []):
-            page.insert_text((w["x"], w["y"]), w["text"], fontsize=w.get("size", 24))
+            page.insert_text(
+                (w["x"], w["y"]), w["text"], fontsize=w.get("size", 24), fontname=w.get("font", "helv")
+            )
         img = spec.get("image")
         if img:
             pm = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 100, 100), False)
