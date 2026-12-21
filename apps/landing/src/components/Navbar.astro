@@ -13,6 +13,11 @@ const { locale = "en" } = Astro.props;
 type NavItem = { label: string; href: string; external?: boolean; desc?: string };
 const productLinks: NavItem[] = [
   {
+    label: t(locale, "nav.product.apps.label"),
+    href: localizeHref(locale, "/#download"),
+    desc: t(locale, "nav.product.apps.desc"),
+  },
+  {
     label: t(locale, "nav.product.developers.label"),
     href: enOnlyHref("/self-hosted/file-conversion-api"),
     desc: t(locale, "nav.product.developers.desc"),

@@ -1,6 +1,8 @@
 {
   "nav.features": "Features",
   "nav.product": "Product",
+  "nav.product.apps.label": "SnapOtter apps",
+  "nav.product.apps.desc": "Mac, Windows and Linux, free",
   "nav.product.developers.label": "Developers",
   "nav.product.developers.desc": "REST API, pipelines, headless",
   "nav.product.selfHosted.label": "Self-hosted tools",

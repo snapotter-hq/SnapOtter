@@ -29,6 +29,7 @@ test.describe("Landing Homepage", () => {
   test("Product dropdown reveals its items on hover", async ({ page }) => {
     const nav = page.locator("nav");
     await nav.getByRole("button", { name: "Product" }).hover();
+    await expect(nav.getByRole("link", { name: /SnapOtter apps/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /Developers/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /Self-hosted tools/ })).toBeVisible();
     await expect(nav.getByRole("link", { name: /Alternatives/ })).toBeVisible();
