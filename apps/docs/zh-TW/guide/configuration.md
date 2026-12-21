@@ -109,6 +109,11 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | 圖片 OCR 接受的最大圖片尺寸（像素）。更大的上傳會在任務排隊前收到 `400`，錯誤訊息會說明上限和圖片尺寸。設為 0 可移除 OCR 專用上限；圖片解碼器仍會拒絕超過約 268 MP 的圖片。 |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser 進行修復時接受的最大圖片或遮罩尺寸（像素）。更大的上傳會在任務排隊前收到帶有 `IMAGE_TOO_LARGE` 的 `400`，排隊中超過上限的任務會被 worker 拒絕。設為 0 可移除修復專用上限；圖片解碼器仍會拒絕超過約 268 MP 的圖片。 |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 請求最多可選取的頁數。超過此限制的選擇會收到標明限制的 `400`。設為 0 可取消頁數限制；輸出位元組上限與作業期限仍然適用。 |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在沒有 GPU 的主機上，AI 放大接受的最大輸入，單位為百萬像素。放大後的輸出也被限制在該值的 16 倍以內（預設 64 MP），因此較高的放大倍率會進一步降低輸入上限。較大的圖片會先縮小到合適尺寸再放大；如果縮小後結果不會比原圖更大，則該請求會被拒絕。Lanczos 會略過輸入上限，但不會略過輸出上限。設為 0 表示不設上限，這需要大量記憶體：RealESRGAN 內部一律會建立一個 4x 緩衝區。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0`（無限制） | 工作區中上傳檔案與已儲存結果的總大小上限，單位為 GB。超過後，上傳與工具請求會收到 503，直到檔案在 `FILE_MAX_AGE_HOURS` 之後過期。設為 0 表示無限制；當磁碟可用空間不足 0.5 GB 時，本機儲存仍會以 503 拒絕寫入。已發佈的映像檔預設為 `0`；從原始碼建置則從 10 開始。 |
 | `MAX_WORKER_THREADS` | `0`（自動） | 圖片處理的工作執行緒數量上限。設為 0 會依可用的 CPU 核心數自動偵測。 |

@@ -109,6 +109,11 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | 画像 OCR が受け付ける最大画像サイズ（ピクセル単位）。これを超えるアップロードはジョブがキューに入る前に `400` を受け取り、エラーには上限と画像の寸法が示されます。OCR 固有の上限を外すには 0 に設定します。それでも画像デコーダーは約 268 MP を超えるものを拒否します。 |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser がインペインティングで受け付ける最大の画像またはマスクサイズ（ピクセル単位）。これを超えるアップロードはジョブがキューに入る前に `IMAGE_TOO_LARGE` 付きの `400` を受け取り、上限を超えるキュー内のジョブはワーカーが拒否します。インペインティング固有の上限を外すには 0 に設定します。それでも画像デコーダーは約 268 MP を超えるものを拒否します。 |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR リクエストが選択できる最大ページ数です。それを超える選択は制限を明示した `400` を受け取ります。ページ制限をなくすには 0 に設定します。出力バイト上限とジョブの期限は引き続き適用されます。 |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU のないホストで AI アップスケーリングが受け付ける最大の入力サイズ（メガピクセル単位）。アップスケール後の出力もこの値の 16 倍（デフォルトでは 64 MP）に制限されるため、拡大率が高いと入力の上限はさらに下がります。それより大きな画像は、アップスケーリングの前に収まるよう縮小されます。その結果が元の画像より大きくならない場合は、代わりにリクエストが拒否されます。Lanczos は入力の上限は適用されませんが、出力の上限は適用されます。制限なしにするには 0 に設定しますが、多くの RAM が必要です。RealESRGAN は内部で常に 4 倍のバッファを作成します。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (無制限) | ワークスペース内のアップロードと保存済み結果の合計サイズの上限（GB 単位）。上限を超えると、`FILE_MAX_AGE_HOURS` の後にファイルが期限切れになるまで、アップロードとツールのリクエストには 503 が返されます。無制限にするには 0 に設定します。ローカルストレージでは、ディスクの空き容量が 0.5 GB を下回ると 503 で書き込みが拒否されます。公開イメージは `0` で出荷されます。ソースからのビルドは 10 で始まります。 |
 | `MAX_WORKER_THREADS` | `0` (自動) | 画像処理の最大ワーカースレッド数。利用可能な CPU コア数に基づいて自動検出するには 0 に設定します。 |
