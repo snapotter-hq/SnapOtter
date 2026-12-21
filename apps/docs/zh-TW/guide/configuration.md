@@ -112,6 +112,9 @@ i18n_hash_version: 2
 | `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
 | `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
 | `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
 | `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
 | `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在沒有 GPU 的主機上，AI 放大接受的最大輸入，單位為百萬像素。放大後的輸出也被限制在該值的 16 倍以內（預設 64 MP），因此較高的放大倍率會進一步降低輸入上限。較大的圖片會先縮小到合適尺寸再放大；如果縮小後結果不會比原圖更大，則該請求會被拒絕。Lanczos 會略過輸入上限，但不會略過輸出上限。設為 0 表示不設上限，這需要大量記憶體：RealESRGAN 內部一律會建立一個 4x 緩衝區。 |

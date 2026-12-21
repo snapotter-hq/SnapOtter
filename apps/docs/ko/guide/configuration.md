@@ -112,6 +112,9 @@ i18n_hash_version: 2
 | `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
 | `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
 | `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
 | `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
 | `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
 | `MAX_CPU_UPSCALE_MP` | `4` | GPU가 없는 호스트에서 AI 업스케일링이 받아들이는 최대 입력 크기(메가픽셀)입니다. 업스케일된 출력도 이 값의 16배(기본값 64 MP)로 제한되므로, 배율이 높으면 입력 한도가 더 낮아집니다. 더 큰 이미지는 업스케일링 전에 맞게 축소됩니다. 그렇게 해도 결과가 원본보다 커지지 않는다면 요청이 거부됩니다. Lanczos는 입력 한도는 건너뛰지만 출력 상한은 적용됩니다. 0으로 설정하면 제한이 없지만 RAM이 많이 필요합니다. RealESRGAN은 내부적으로 항상 4배 버퍼를 만듭니다. |

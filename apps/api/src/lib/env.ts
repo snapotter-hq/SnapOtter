@@ -320,6 +320,9 @@ const validatedEnvSchema = z
     PDF_EDITOR_MAX_PAGES: z.coerce.number().int().min(0).default(2000),
     PDF_EDITOR_MAX_OBJECTS: z.coerce.number().int().min(0).default(20000),
     PDF_EDITOR_MAX_ASSET_MB: z.coerce.number().int().min(0).default(50),
+    PDF_EDITOR_MAX_OPS_MB: z.coerce.number().int().min(1).default(16),
+    PDF_EDITOR_MAX_SESSIONS_PER_USER: z.coerce.number().int().min(0).default(10),
+    PDF_EDITOR_MAX_ASSETS_PER_SESSION: z.coerce.number().int().min(0).default(200),
     PDF_EDITOR_SESSION_TTL_HOURS: z.coerce.number().int().min(1).default(24),
     // Colon-separated directories searched for the editor's Noto fonts.
     PDF_EDITOR_FONT_DIRS: z
