@@ -1,4 +1,12 @@
-import { expect, test, uploadTestImage } from "./helpers";
+import { expect, hideServerRecentTools, test, uploadTestImage } from "./helpers";
+
+// Recent tools are a server preference of the one admin every spec shares
+// (#5663), so the tool page tests below add tools to the home page's RECENT
+// row and the later `/` shots fail against clean baselines (#6660). Hide it so
+// every screenshot is order-independent.
+test.beforeEach(async ({ page }) => {
+  await hideServerRecentTools(page);
+});
 
 test.describe("Visual regression: Home page", () => {
   test("home page layout - desktop", async ({ loggedInPage: page }) => {
