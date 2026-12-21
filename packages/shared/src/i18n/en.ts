@@ -7788,6 +7788,9 @@ export const en = {
       saveBody:
         "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "The download couldn't be verified",
+      portalTitle: "Your network blocked the download",
+      portalBody:
+        "A proxy, VPN or Wi-Fi sign-in page answered instead of SnapOtter's download server. Sign in to the network or turn off the proxy, then try again.",
       extractTitle: "The runtime couldn't be unpacked",
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",

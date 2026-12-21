@@ -44,6 +44,7 @@ $state = [ordered]@{
   root_exists = Test-Path $root
   exe = Test-Path $exe
   uninstaller = Test-Path (Join-Path $root "uninstall.exe")
+  uninstall_key = [bool](Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SnapOtter")
   shortcut = [bool](Get-ChildItem -Path (Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs") -Recurse -Filter "SnapOtter*.lnk" -ErrorAction SilentlyContinue | Select-Object -First 1)
   vhdx = Test-Path (Join-Path $root "wsl\ext4.vhdx")
   shell_json = Test-Path (Join-Path $root "shell.json")

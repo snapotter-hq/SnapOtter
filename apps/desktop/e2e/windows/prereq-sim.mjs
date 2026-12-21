@@ -4,12 +4,14 @@
 // this once per step; each call attaches, does one thing, and detaches.
 //   node prereq-sim.mjs start                  first-run setup card: press Start
 //   node prereq-sim.mjs card <testId>          wait for a card, check its text, screenshot it
+//   node prereq-sim.mjs expect-text <testId> <substring>
+//                                              wait for a card and check its text
 //   node prereq-sim.mjs click <testId>         click a control on the card
 //   node prereq-sim.mjs consent-and-apply      memory card: apply is disabled until consent
 //   node prereq-sim.mjs past-prereqs           no WSL card left, setup moved on
 import { connect, mainPage, noteJson, openTunnel, REMOTE_CDP_PORT, shot, waitFor } from "./cdp.mjs";
 
-const [cmd, arg] = process.argv.slice(2);
+const [cmd, arg, extra] = process.argv.slice(2);
 const SECONDS = Number(process.env.SIM_WAIT_S ?? 120);
 
 const tunnel = await openTunnel(REMOTE_CDP_PORT);
@@ -64,6 +66,25 @@ try {
       console.log(`text ${arg}: ${text.replace(/\s+/g, " ").trim()}`);
       break;
     }
+    case "expect-text": {
+      await waitTestId(arg);
+      let text = "";
+      try {
+        await waitFor(
+          `${arg} to show ${JSON.stringify(extra ?? "")}`,
+          SECONDS,
+          async () => {
+            text = (await page.getByTestId(arg).first().innerText()).replace(/\s+/g, " ").trim();
+            return !extra || text.includes(extra);
+          },
+          250,
+        );
+      } catch (error) {
+        throw new Error(`${error.message}: ${text.slice(0, 300)}`);
+      }
+      console.log(`text ${arg}: ${text}`);
+      break;
+    }
     case "click":
       await waitTestId(arg);
       await page.getByTestId(arg).first().click();
@@ -99,7 +120,7 @@ try {
       break;
     default:
       console.error(
-        "usage: prereq-sim.mjs start|card|click|consent-and-apply|past-prereqs [testId]",
+        "usage: prereq-sim.mjs start|card|expect-text|click|consent-and-apply|past-prereqs [testId] [text]",
       );
       process.exitCode = 2;
   }

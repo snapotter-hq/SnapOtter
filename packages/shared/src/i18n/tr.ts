@@ -7907,6 +7907,9 @@ export const tr: TranslationKeys = {
       saveBody:
         "Dosya kaydedilemedi. Klasörün yazılabilir ve boş alanının yeterli olduğundan emin olun, ardından tekrar deneyin. macOS'ta İndirilenler klasörüne erişimi reddettiyseniz, Sistem Ayarları > Gizlilik ve Güvenlik > Dosyalar ve Klasörler bölümünde SnapOtter'a izin verin.",
       verifyTitle: "İndirme doğrulanamadı",
+      portalTitle: "Ağınız indirmeyi engelledi",
+      portalBody:
+        "SnapOtter'ın indirme sunucusu yerine bir proxy, VPN veya Wi-Fi oturum açma sayfası yanıt verdi. Ağa oturum açın veya proxy'yi kapatın, ardından tekrar deneyin.",
       extractTitle: "Çalışma ortamı açılamadı",
       healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
       prereqTitle: "İzin eklenemedi",

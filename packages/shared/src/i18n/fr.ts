@@ -7983,6 +7983,9 @@ export const fr: TranslationKeys = {
       saveBody:
         "Le fichier n'a pas pu être enregistré. Vérifiez que le dossier est accessible en écriture et dispose d'espace libre, puis réessayez. Sous macOS, si vous avez refusé l'accès au dossier Téléchargements, autorisez SnapOtter dans Réglages Système > Confidentialité et sécurité > Fichiers et dossiers.",
       verifyTitle: "Le téléchargement n'a pas pu être vérifié",
+      portalTitle: "Votre réseau a bloqué le téléchargement",
+      portalBody:
+        "Un proxy, un VPN ou une page de connexion Wi-Fi a répondu à la place du serveur de téléchargement de SnapOtter. Connectez-vous au réseau ou désactivez le proxy, puis réessayez.",
       extractTitle: "L'environnement d'exécution n'a pas pu être décompressé",
       healthTitle: "SnapOtter met trop de temps à démarrer",
       prereqTitle: "L'autorisation n'a pas pu être ajoutée",

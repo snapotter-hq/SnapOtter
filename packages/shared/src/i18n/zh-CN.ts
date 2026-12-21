@@ -7382,6 +7382,9 @@ export const zhCN: TranslationKeys = {
       saveBody:
         "无法保存文件。请检查文件夹是否可写并且有足够空间，然后重试。在 macOS 上，如果你拒绝了访问“下载”文件夹，请在“系统设置”>“隐私与安全性”>“文件和文件夹”中允许 SnapOtter。",
       verifyTitle: "无法校验下载内容",
+      portalTitle: "您的网络阻止了下载",
+      portalBody:
+        "代理、VPN 或 Wi-Fi 登录页代替 SnapOtter 的下载服务器作出了响应。请登录网络或关闭代理，然后重试。",
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",
       prereqTitle: "无法添加权限",
