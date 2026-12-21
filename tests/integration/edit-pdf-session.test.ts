@@ -129,6 +129,13 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
       const res = await getJson(app, url, otherToken);
       expect(res.statusCode, url).toBe(404);
     }
+    const ocr = await app.inject({
+      method: "POST",
+      url: `${EDIT_PDF}/session/${sessionId}/ocr`,
+      headers: { authorization: `Bearer ${otherToken}` },
+      payload: { language: "eng" },
+    });
+    expect(ocr.statusCode).toBe(404);
     const save = await postParts(app, EDIT_PDF, otherToken, [
       { name: "sessionId", content: sessionId },
       opsPart(editDoc()),
@@ -169,4 +176,44 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     const res = await getJson(app, `${EDIT_PDF}/session/${sessionId}/source`, token);
     expect(res.statusCode).toBe(404);
   }, 120_000);
+
+  it("never serves one user's queued inspect result to another", async () => {
+    const res = await withSyncWait(1, () =>
+      postParts(app, `${EDIT_PDF}/session`, token, [pdfPart(PDF)]),
+    );
+    expect(res.statusCode, res.body).toBe(202);
+    const { sessionId, jobId } = res.json() as { sessionId: string; jobId: string };
+    await waitForTerminalFrame(jobId, 120_000);
+    const url = `${EDIT_PDF}/session/${sessionId}/inspect-result/${jobId}`;
+    expect((await getJson(app, url, otherToken)).statusCode).toBe(404);
+    // A session of the other user cannot reach this job either.
+    const theirs = await openSession(app, otherToken, PDF);
+    const cross = await getJson(
+      app,
+      `${EDIT_PDF}/session/${theirs.sessionId}/inspect-result/${jobId}`,
+      otherToken,
+    );
+    expect(cross.statusCode).toBe(404);
+    expect((await getJson(app, url, token)).statusCode).toBe(200);
+  }, 180_000);
+
+  it("answers a queued PDF asset upload with its id and serves {assetId, inspect} afterwards", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const res = await withSyncWait(1, () =>
+      postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+        { name: "kind", content: "pdf" },
+        pdfPart(readFixture(fixtures.document.pdf2), "extra.pdf"),
+      ]),
+    );
+    expect(res.statusCode, res.body).toBe(202);
+    const { assetId, jobId } = res.json() as { assetId: string; jobId: string };
+    await waitForTerminalFrame(jobId, 120_000);
+    const result = await getJson(
+      app,
+      `${EDIT_PDF}/session/${sessionId}/inspect-result/${jobId}`,
+      token,
+    );
+    expect(result.statusCode, result.body).toBe(200);
+    expect(result.json()).toMatchObject({ assetId, inspect: { document: { pageCount: 2 } } });
+  }, 180_000);
 });

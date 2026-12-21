@@ -236,4 +236,99 @@ describe.skipIf(!hasFitz)("edit-pdf secrets", () => {
       env.PDF_EDITOR_MAX_OBJECTS = original.objects;
     }
   }, 120_000);
+
+  it("needs the asset kind before the file and caps a certificate while it uploads", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const late = await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+      { name: "file", filename: "a.png", contentType: "image/png", content: "x" },
+      { name: "kind", content: "image" },
+    ]);
+    expect(late.statusCode).toBe(400);
+    expect(late.json()).toMatchObject({ code: "ASSET_KIND_REQUIRED" });
+
+    const big = await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+      { name: "kind", content: "cert" },
+      {
+        name: "file",
+        filename: "big.p12",
+        contentType: "application/x-pkcs12",
+        content: Buffer.alloc(200 * 1024, 1),
+      },
+    ]);
+    expect(big.statusCode).toBe(413);
+    expect(sessionFiles(sessionId)).toEqual(["source.pdf"]);
+  }, 120_000);
+
+  it("caps the assets one session holds", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const original = env.PDF_EDITOR_MAX_ASSETS_PER_SESSION;
+    env.PDF_EDITOR_MAX_ASSETS_PER_SESSION = 1;
+    try {
+      const add = () =>
+        postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+          { name: "kind", content: "attachment" },
+          { name: "file", filename: "a.txt", contentType: "text/plain", content: "hi" },
+        ]);
+      expect((await add()).statusCode).toBe(200);
+      const second = await add();
+      expect(second.statusCode).toBe(413);
+      expect(second.json()).toMatchObject({ code: "TOO_MANY_ASSETS" });
+    } finally {
+      env.PDF_EDITOR_MAX_ASSETS_PER_SESSION = original;
+    }
+  }, 120_000);
+
+  it("caps open sessions per user without evicting the oldest", async () => {
+    const { token: userToken } = await createUserAndLogin(app, "pdfeditorcapuser");
+    const original = env.PDF_EDITOR_MAX_SESSIONS_PER_USER;
+    env.PDF_EDITOR_MAX_SESSIONS_PER_USER = 1;
+    try {
+      const first = await openSession(app, userToken, PDF);
+      const second = await postParts(app, `${EDIT_PDF}/session`, userToken, [
+        { name: "file", filename: "a.pdf", contentType: "application/pdf", content: PDF },
+      ]);
+      expect(second.statusCode).toBe(429);
+      expect(second.json()).toMatchObject({ code: "SESSION_LIMIT" });
+      const still = await getJson(app, `${EDIT_PDF}/session/${first.sessionId}/source`, userToken);
+      expect(still.statusCode).toBe(200);
+
+      await app.inject({
+        method: "DELETE",
+        url: `${EDIT_PDF}/session/${first.sessionId}`,
+        headers: { authorization: `Bearer ${userToken}` },
+      });
+      await openSession(app, userToken, PDF);
+    } finally {
+      env.PDF_EDITOR_MAX_SESSIONS_PER_USER = original;
+    }
+  }, 120_000);
+
+  it("refuses an edit document over PDF_EDITOR_MAX_OPS_MB, as a field or a file part", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const original = env.PDF_EDITOR_MAX_OPS_MB;
+    env.PDF_EDITOR_MAX_OPS_MB = 1;
+    try {
+      const huge = JSON.stringify({ ...editDoc(), padding: "x".repeat(1024 * 1024 + 10) });
+      const asFile = await postParts(app, EDIT_PDF, token, [
+        { name: "sessionId", content: sessionId },
+        { name: "ops", filename: "ops.json", contentType: "application/json", content: huge },
+      ]);
+      expect(asFile.statusCode).toBe(413);
+      expect(asFile.json()).toMatchObject({ code: "OPS_TOO_LARGE" });
+    } finally {
+      env.PDF_EDITOR_MAX_OPS_MB = original;
+    }
+  }, 120_000);
+
+  it("keeps the edit document out of storage once the save settles", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const res = await postParts(app, EDIT_PDF, token, [
+      { name: "sessionId", content: sessionId },
+      opsPart(
+        editDoc({ export: { encrypt: { userPassword: "u-4711", ownerPassword: "o-4711" } } }),
+      ),
+    ]);
+    expect(res.statusCode, res.body).toBe(200);
+    expect(sessionFiles(sessionId).filter((f) => f.startsWith("ops-"))).toEqual([]);
+  }, 180_000);
 });

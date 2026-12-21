@@ -97,6 +97,7 @@ describe.skipIf(!hasFitz)("edit-pdf", () => {
     const source = await getJson(app, `${EDIT_PDF}/session/${sessionId}/source`, token);
     expect(source.statusCode).toBe(200);
     expect(source.headers["content-type"]).toContain("application/pdf");
+    expect(source.headers["content-disposition"]).toBe('attachment; filename="source.pdf"');
     expect(probePdf(source.rawPayload).needsPass).toBe(false);
     expect(source.rawPayload.includes("/Encrypt")).toBe(false);
   }, 120_000);
@@ -357,4 +358,26 @@ describe.skipIf(!hasFitz)("edit-pdf", () => {
     const again = await getJson(app, `${EDIT_PDF}/session/${sessionId}/source`, token);
     expect(again.statusCode).toBe(404);
   }, 120_000);
+
+  it("makes a scanned PDF editable with OCR", async (ctx) => {
+    const { sessionId } = await openSession(app, token, readFixture(fixtures.document.pdfScanned));
+    const res = await app.inject({
+      method: "POST",
+      url: `${EDIT_PDF}/session/${sessionId}/ocr`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { language: "eng" },
+    });
+    if (res.statusCode === 400 && res.json().code === "OCR_UNAVAILABLE") {
+      ctx.skip();
+      return;
+    }
+    const body = await settleJson(app, token, sessionId, res);
+    const ocr = body.ocr as { pagesProcessed: number; wordCount: number };
+    expect(ocr.pagesProcessed).toBeGreaterThan(0);
+    expect(ocr.wordCount).toBeGreaterThan(0);
+    const inspect = body.inspect as { pages: Array<{ spans: unknown[] }> };
+    expect(inspect.pages[0].spans.length).toBeGreaterThan(0);
+    const source = await getJson(app, `${EDIT_PDF}/session/${sessionId}/source`, token);
+    expect(probePdf(source.rawPayload).pages[0].text.trim().length).toBeGreaterThan(0);
+  }, 300_000);
 });
