@@ -26,6 +26,7 @@ import {
   putObjectStream,
 } from "../../../lib/object-storage.js";
 import {
+  countUserSessions,
   createSession,
   deleteSession,
   getSession,
@@ -43,8 +44,8 @@ import {
   jsonJob,
   liveSession,
   notFound,
-  OPS_MAX_BYTES,
   ocrBodySchema,
+  opsLimitBytes,
   type Params,
   rangeQuerySchema,
   readJobRow,
@@ -142,26 +143,25 @@ export async function prepareSource(
 export interface SourceUpload {
   filename: string | null;
   fields: Map<string, string>;
+  /** The ops part or field was over PDF_EDITOR_MAX_OPS_MB; its text was dropped. */
+  opsTooLarge: boolean;
 }
 
-/** Read a part's bytes as text, failing with a 413 past `maxBytes`. */
+/**
+ * A part's bytes as text, or null once they pass `maxBytes`. The rest of the
+ * part is still drained so the parts after it arrive.
+ */
 export async function readTextPart(
   stream: AsyncIterable<Buffer>,
   maxBytes: number,
-): Promise<string> {
+): Promise<string | null> {
   const chunks: Buffer[] = [];
   let total = 0;
   for await (const chunk of stream) {
     total += chunk.length;
-    if (total > maxBytes) {
-      throw Object.assign(new Error("ops part too large"), {
-        statusCode: 413,
-        limitBytes: maxBytes,
-      });
-    }
-    chunks.push(chunk);
+    if (total <= maxBytes) chunks.push(chunk);
   }
-  return Buffer.concat(chunks).toString("utf8");
+  return total > maxBytes ? null : Buffer.concat(chunks).toString("utf8");
 }
 
 /**
@@ -176,10 +176,13 @@ export async function readSourceMultipart(
 ): Promise<SourceUpload> {
   const fields = new Map<string, string>();
   let filename: string | null = null;
+  let opsTooLarge = false;
   for await (const part of request.parts()) {
     if (part.type === "file") {
-      if (part.fieldname === "ops" && !fields.has("ops")) {
-        fields.set("ops", await readTextPart(part.file, OPS_MAX_BYTES));
+      if (part.fieldname === "ops" && !fields.has("ops") && !opsTooLarge) {
+        const text = await readTextPart(part.file, opsLimitBytes());
+        if (text === null) opsTooLarge = true;
+        else fields.set("ops", text);
         continue;
       }
       if (filename !== null || part.fieldname !== "file") {
@@ -191,11 +194,16 @@ export async function readSourceMultipart(
         uniqueName: () => "source.pdf",
       });
       filename = part.filename || "document.pdf";
+    } else if (
+      part.fieldname === "ops" &&
+      Buffer.byteLength(String(part.value)) > opsLimitBytes()
+    ) {
+      opsTooLarge = true;
     } else if (!fields.has(part.fieldname)) {
       fields.set(part.fieldname, String(part.value));
     }
   }
-  return { filename, fields };
+  return { filename, fields, opsTooLarge };
 }
 
 /** Best effort: a dir left behind is reclaimed by the session sweep. */
@@ -210,7 +218,6 @@ export function displayName(raw: string | null): string {
 }
 
 export function registerSessionRoutes(app: FastifyInstance) {
-  // 1. Open a session.
   app.post(`${BASE}/session`, async (request, reply) => {
     const sessionId = randomUUID();
     let upload: SourceUpload;
@@ -222,6 +229,16 @@ export function registerSessionRoutes(app: FastifyInstance) {
       return reply.status(failure.status).send(failure.body);
     }
     let keep = false;
+    const cap = env.PDF_EDITOR_MAX_SESSIONS_PER_USER;
+    // Checked after the body is read: answering before it is drained would
+    // leave the client's upload hanging. Oldest sessions are never evicted.
+    if (cap > 0 && (await countUserSessions(userIdOf(request))) >= cap) {
+      await discardSession(request, sessionId);
+      return reply.status(429).send({
+        error: `You already have ${cap} PDF editor sessions open. Close one and try again.`,
+        code: "SESSION_LIMIT",
+      });
+    }
     const scratch = await mkdtemp(join(tmpdir(), "edit-pdf-"));
     try {
       if (upload.filename === null) {
@@ -275,7 +292,10 @@ export function registerSessionRoutes(app: FastifyInstance) {
       if (!meta || !UUID.test(request.params.jobId)) return notFound(reply);
       const { jobId } = request.params;
       const row = await readJobRow(request, jobId);
-      const settings = row?.settings as { sessionId?: unknown; mode?: unknown } | null | undefined;
+      const settings = row?.settings as
+        | { sessionId?: unknown; mode?: unknown; assetId?: unknown }
+        | null
+        | undefined;
       if (
         !row ||
         row.toolId !== TOOL_ID ||
@@ -298,8 +318,11 @@ export function registerSessionRoutes(app: FastifyInstance) {
       }
       try {
         const json = await takeJsonOutput(request, jobId, row.outputRefs ?? []);
+        if (settings?.mode !== "inspect") return reply.send(json);
         return reply.send(
-          settings?.mode === "inspect" ? { sessionId: meta.sessionId, inspect: json } : json,
+          typeof settings.assetId === "string"
+            ? { assetId: settings.assetId, inspect: json }
+            : { sessionId: meta.sessionId, inspect: json },
         );
       } catch (err) {
         if (isMissingObjectError(err)) {
@@ -310,7 +333,6 @@ export function registerSessionRoutes(app: FastifyInstance) {
     },
   );
 
-  // 2. Inspect a page range.
   app.get<{ Params: Params; Querystring: Record<string, string> }>(
     `${BASE}/session/:id/inspect`,
     async (request, reply) => {
@@ -358,6 +380,7 @@ export function registerSessionRoutes(app: FastifyInstance) {
       .header("Content-Type", "application/pdf")
       .header("Content-Length", String(size))
       .header("Cache-Control", "private, no-store")
+      .header("Content-Disposition", 'attachment; filename="source.pdf"')
       .send(stream);
   });
 
@@ -368,7 +391,6 @@ export function registerSessionRoutes(app: FastifyInstance) {
     return reply.status(204).send();
   });
 
-  // 6. Signatures and OCR.
   app.get<{ Params: Params }>(`${BASE}/session/:id/signatures`, async (request, reply) => {
     const meta = await liveSession(request);
     if (!meta) return notFound(reply);

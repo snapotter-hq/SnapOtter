@@ -19,7 +19,11 @@ import {
   isMissingObjectError,
   putObject,
 } from "../../../lib/object-storage.js";
-import { encryptPermissions, signFieldFor } from "../../../lib/pdf-editor/apply-plan.js";
+import {
+  encryptPermissions,
+  restoreEditSecrets,
+  signFieldFor,
+} from "../../../lib/pdf-editor/apply-plan.js";
 import { resolveFontPaths } from "../../../lib/pdf-editor/font-paths.js";
 import {
   deleteSession,
@@ -31,6 +35,7 @@ import {
   type applySettingsSchema,
   firstInspectRange,
   jobSettingsSchema,
+  readObject,
   TOOL_ID,
 } from "./shared.js";
 
@@ -56,6 +61,21 @@ async function fetchAsset(asset: SessionAsset, path: string, signal: AbortSignal
     }
     throw err;
   }
+}
+
+async function readOps(key: string): Promise<EditDocument> {
+  let raw: Buffer;
+  try {
+    raw = await readObject(key);
+  } catch (err) {
+    if (isMissingObjectError(err)) {
+      throw new ToolInputError("The edit document for this save is no longer available.", {
+        code: "OPS_MISSING",
+      });
+    }
+    throw err;
+  }
+  return editDocumentSchema.parse(JSON.parse(raw.toString("utf8")));
 }
 
 /** Certificates never outlive the save that used them, whatever its outcome. */
@@ -113,12 +133,24 @@ registerAiJobHandler(TOOL_ID, async (input, data, ctx) => {
       return jsonOutput("ocr.json", { ocr, inspect });
     }
 
-    const ops = editDocumentSchema.parse(settings.ops);
     const assets = Object.values(settings.assets);
+    // Apply jobs run once (maxAttempts 1), so everything the save consumed
+    // goes whether it worked or not: the certificate, the stored ops and a
+    // throwaway session.
     try {
+      const ops = restoreEditSecrets(await readOps(settings.opsKey), settings.secrets);
       return await runApply(inPath, dir, data, settings, ops, assets, ctx);
     } finally {
       await dropCertificates(settings.sessionId, assets);
+      await deleteObject(settings.opsKey).catch(() => {});
+      if (settings.ephemeral) {
+        await deleteSession(settings.sessionId).catch((err) => {
+          ctx.log?.warn(
+            { err, sessionId: settings.sessionId },
+            "throwaway PDF editor session cleanup failed",
+          );
+        });
+      }
     }
   } finally {
     await rm(dir, { recursive: true, force: true }).catch(() => {});
@@ -189,7 +221,11 @@ async function runApply(
   }
 
   if (digitalSignature) {
-    if (!certPath) throw new Error("signing certificate was not downloaded");
+    if (!certPath) {
+      throw new ToolInputError("The signing certificate is not uploaded to this session.", {
+        code: "ASSET_MISSING",
+      });
+    }
     ctx.report(85, "signing");
     const next = join(dir, "signed.pdf");
     await pdfEditorSignPy(
@@ -213,14 +249,6 @@ async function runApply(
 
   ctx.report(95, "saving");
   const buffer = await readFile(current);
-  if (settings.ephemeral) {
-    await deleteSession(settings.sessionId).catch((err) => {
-      ctx.log?.warn(
-        { err, sessionId: settings.sessionId },
-        "throwaway PDF editor session cleanup failed",
-      );
-    });
-  }
   return {
     buffer,
     filename: `${data.filename.replace(/\.[^.]+$/, "")}_edited.pdf`,

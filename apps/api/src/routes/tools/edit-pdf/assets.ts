@@ -15,6 +15,7 @@ import { copyObjectToFile, deleteObject } from "../../../lib/object-storage.js";
 import { fontFilePath } from "../../../lib/pdf-editor/font-paths.js";
 import {
   addAsset,
+  assetCount,
   assetKey,
   removeAsset,
   type SessionAsset,
@@ -44,67 +45,96 @@ import {
 } from "./shared.js";
 
 export function registerAssetRoutes(app: FastifyInstance) {
-  // 3. Upload an asset.
   app.post<{ Params: Params }>(`${BASE}/session/:id/assets`, async (request, reply) => {
     const meta = await liveSession(request);
     if (!meta) return notFound(reply);
+    const cap = env.PDF_EDITOR_MAX_ASSETS_PER_SESSION;
+    if (cap > 0 && (await assetCount(meta.sessionId)) >= cap) {
+      return reply.status(413).send({
+        error: `A PDF editor session holds at most ${cap} files`,
+        code: "TOO_MANY_ASSETS",
+      });
+    }
     const assetId = randomUUID();
     let key: string | null = null;
     let filename = "asset";
     let size = 0;
     let kindRaw: string | null = null;
+    let kind: SessionAssetKind | null = null;
+    let kindProblem: "missing" | "invalid" | null = null;
     let registered = false;
     try {
       try {
         for await (const part of request.parts()) {
-          if (part.type === "file") {
-            if (key !== null || part.fieldname !== "file") {
-              part.file.resume();
-              continue;
-            }
-            filename = displayName(part.filename || "asset");
-            const name = `a-${assetId}.${safeExtension(filename)}`;
-            const upload = await receiveUpload(part, `pe-${meta.sessionId}`, {
-              maxBytes: assetLimitBytes(),
-              uniqueName: () => name,
-            });
-            key = upload.key;
-            size = upload.size;
-          } else if (part.fieldname === "kind" && kindRaw === null) {
-            kindRaw = String(part.value);
+          if (part.type !== "file") {
+            if (part.fieldname === "kind" && kindRaw === null) kindRaw = String(part.value);
+            continue;
           }
+          if (key !== null || part.fieldname !== "file") {
+            part.file.resume();
+            continue;
+          }
+          // The kind picks the size cap, so it has to arrive before the bytes.
+          const parsed = z.enum(ASSET_KINDS).safeParse(kindRaw);
+          if (!parsed.success) {
+            kindProblem = kindRaw === null ? "missing" : "invalid";
+            part.file.resume();
+            continue;
+          }
+          kind = parsed.data;
+          filename = displayName(part.filename || "asset");
+          const name = `a-${assetId}.${safeExtension(filename)}`;
+          const upload = await receiveUpload(part, `pe-${meta.sessionId}`, {
+            maxBytes: kind === "cert" ? CERT_MAX_BYTES : assetLimitBytes(),
+            uniqueName: () => name,
+          });
+          key = upload.key;
+          size = upload.size;
         }
       } catch (err) {
         const failure = multipartFailure(err);
         return reply.status(failure.status).send(failure.body);
       }
-      if (!key) return reply.status(400).send({ error: "No file provided" });
-      const kind = z.enum(ASSET_KINDS).safeParse(kindRaw);
-      if (!kind.success) {
+      if (kindProblem === "missing") {
+        return reply.status(400).send({
+          error: "Send the kind field before the file",
+          code: "ASSET_KIND_REQUIRED",
+        });
+      }
+      if (kindProblem === "invalid") {
         return reply.status(400).send({
           error: `kind must be one of ${ASSET_KINDS.join(", ")}`,
           code: "INVALID_ASSET_KIND",
         });
       }
+      if (!key || !kind) return reply.status(400).send({ error: "No file provided" });
       const expectedKey = assetKey(meta.sessionId, assetId, safeExtension(filename));
       if (key !== expectedKey) throw new Error("asset key does not match the session layout");
-      const rejection = await validateAsset(request, kind.data, key, filename, size);
+      const rejection = await validateAsset(request, kind, key, filename, size);
       if (rejection) return reply.status(rejection.status).send(rejection.body);
 
-      const asset: SessionAsset = { assetId, kind: kind.data, filename, key };
+      const asset: SessionAsset = { assetId, kind, filename, key };
       await addAsset(meta.sessionId, asset);
       registered = true;
-      if (kind.data !== "pdf") return reply.send({ assetId });
+      if (kind !== "pdf") return reply.send({ assetId });
 
       const data = jsonJob(request, meta, key, {
         mode: "inspect",
         sessionId: meta.sessionId,
         pages: [],
         includeDocument: true,
-      });
-      const res = await runJsonJob(request, reply, data, (inspect) => ({ assetId, inspect }), {
         assetId,
       });
+      let res: Awaited<ReturnType<typeof runJsonJob>>;
+      try {
+        res = await runJsonJob(request, reply, data, (inspect) => ({ assetId, inspect }), {
+          assetId,
+        });
+      } catch (err) {
+        await removeAsset(meta.sessionId, assetId);
+        registered = false;
+        throw err;
+      }
       if (reply.statusCode >= 400) {
         await removeAsset(meta.sessionId, assetId);
         registered = false;
@@ -119,7 +149,7 @@ export function registerAssetRoutes(app: FastifyInstance) {
     }
   });
 
-  // 4. Fonts for the browser preview. Only catalog data builds the path.
+  // Fonts for the browser preview. Only catalog data builds the path.
   app.get<{ Params: { fontId: string; style: string } }>(
     `${BASE}/fonts/:fontId/:style`,
     async (request, reply) => {

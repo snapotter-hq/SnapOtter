@@ -36,7 +36,6 @@ export const FIRST_INSPECT_PAGES = 10;
 export const MAX_INSPECT_RANGE = 20;
 export const CERT_MAX_BYTES = 100 * 1024;
 export const MIB = 1024 * 1024;
-export const OPS_MAX_BYTES = 64 * MIB;
 export const IMAGE_FORMATS = new Set(["png", "jpeg"]);
 export const CERT_EXTENSIONS = new Set(["p12", "pfx"]);
 export const ASSET_KINDS = ["image", "pdf", "cert", "attachment"] as const;
@@ -53,6 +52,8 @@ export const inspectSettingsSchema = z.object({
   sessionId: idSchema,
   pages: pageRangeSchema,
   includeDocument: z.boolean(),
+  /** Set when the inspected file is an uploaded PDF asset rather than the source. */
+  assetId: idSchema.optional(),
 });
 export const sigsSettingsSchema = z.object({ mode: z.literal("sigs"), sessionId: idSchema });
 export const ocrSettingsSchema = z.object({
@@ -67,10 +68,21 @@ export const sessionAssetSchema = z.object({
   filename: z.string(),
   key: z.string(),
 });
+export const editSecretsSchema = z.object({
+  userPassword: z.string().optional(),
+  ownerPassword: z.string().optional(),
+  certPassword: z.string().optional(),
+});
+/**
+ * The edit document itself waits in object storage at `opsKey`, redacted;
+ * only its passwords ride in the queue payload, so neither Redis nor the
+ * jobs row carries a multi-megabyte document or a secret it does not need.
+ */
 export const applySettingsSchema = z.object({
   mode: z.literal("apply"),
   sessionId: idSchema,
-  ops: z.unknown(),
+  opsKey: z.string(),
+  secrets: editSecretsSchema,
   assets: z.record(z.string(), sessionAssetSchema),
   author: z.string(),
   date: z.string(),
@@ -95,6 +107,10 @@ export const rangeQuerySchema = z
   .refine((q) => q.to - q.from < MAX_INSPECT_RANGE, `at most ${MAX_INSPECT_RANGE} pages per call`);
 
 export type Params = { id: string };
+
+export function opsLimitBytes(): number {
+  return env.PDF_EDITOR_MAX_OPS_MB * MIB;
+}
 
 export function uploadLimitBytes(): number | undefined {
   return env.MAX_UPLOAD_SIZE_MB > 0 ? env.MAX_UPLOAD_SIZE_MB * MIB : undefined;

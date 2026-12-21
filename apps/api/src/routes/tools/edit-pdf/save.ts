@@ -20,11 +20,13 @@ import {
 } from "../../../jobs/types.js";
 import { stripInternalPaths } from "../../../lib/errors.js";
 import { multipartFailure } from "../../../lib/multipart-parts.js";
-import { limitViolation, resolveAssets } from "../../../lib/pdf-editor/apply-plan.js";
+import { deleteObject, putObject } from "../../../lib/object-storage.js";
+import { editSecrets, limitViolation, resolveAssets } from "../../../lib/pdf-editor/apply-plan.js";
 import {
   createSession,
   getSession,
   listAssets,
+  opsKey,
   type PdfEditorSessionMeta,
   sourceKey,
   touchSession,
@@ -52,7 +54,6 @@ import {
 } from "./shared.js";
 
 export function registerSaveRoute(app: FastifyInstance) {
-  // 5. Save: the tool endpoint and the public API.
   app.post(BASE, async (request, reply) => {
     const userId = userIdOf(request);
     const jobId = randomUUID();
@@ -72,6 +73,7 @@ export function registerSaveRoute(app: FastifyInstance) {
     // A throwaway session lives exactly as long as the request unless the
     // save outlives the sync window; the worker then deletes it on success.
     let keepThrowaway = false;
+    let opsStoredAt: string | null = null;
     const scratch = await mkdtemp(join(tmpdir(), "edit-pdf-"));
     try {
       const fields = upload.fields;
@@ -92,6 +94,12 @@ export function registerSaveRoute(app: FastifyInstance) {
         return reply.status(400).send({ error: "No PDF file provided", code: "NO_SOURCE" });
       }
 
+      if (upload.opsTooLarge) {
+        return reply.status(413).send({
+          error: `The edit document is over the ${env.PDF_EDITOR_MAX_OPS_MB} MB limit`,
+          code: "OPS_TOO_LARGE",
+        });
+      }
       const rawOps = fields.get("ops");
       if (!rawOps) return reply.status(400).send({ error: "No ops provided", code: "INVALID_OPS" });
       let ops: EditDocument;
@@ -158,10 +166,15 @@ export function registerSaveRoute(app: FastifyInstance) {
       }
 
       const fileId = fields.get("fileId") ?? null;
+      const redacted = redactEditDocumentSecrets(ops);
+      const storedOps = opsKey(meta.sessionId, jobId);
+      await putObject(storedOps, Buffer.from(JSON.stringify(redacted), "utf8"));
+      opsStoredAt = storedOps;
       const settings: z.infer<typeof applySettingsSchema> = {
         mode: "apply",
         sessionId: meta.sessionId,
-        ops,
+        opsKey: storedOps,
+        secrets: editSecrets(ops),
         assets: assets.assets,
         author: getAuthUser(request)?.username ?? "",
         date: todayUtc(),
@@ -181,8 +194,13 @@ export function registerSaveRoute(app: FastifyInstance) {
           mode: "apply",
           sessionId: meta.sessionId,
           ephemeral,
-          ops: redactEditDocumentSecrets(ops),
+          pages: ops.pages.length,
+          objects: ops.objects.length,
+          export: redacted.export,
         },
+        // The save deletes its certificate and throwaway session whatever
+        // happens, so a retry would only fail on inputs that are gone.
+        maxAttempts: 1,
         clientJobId: clientJobId ?? undefined,
         fileId: fileId ?? undefined,
         saveMode,
@@ -218,6 +236,11 @@ export function registerSaveRoute(app: FastifyInstance) {
     } finally {
       await rm(scratch, { recursive: true, force: true }).catch(() => {});
       if (ephemeral && !keepThrowaway) await discardSession(request, throwawayId);
+      if (!enqueued && opsStoredAt) {
+        await deleteObject(opsStoredAt).catch((err) => {
+          request.log.warn({ err, jobId }, "unqueued PDF editor ops cleanup failed");
+        });
+      }
       if (!enqueued && aliasStamped) {
         await settleUnenqueuedAlias(jobId, clientJobId, request.log);
       }
