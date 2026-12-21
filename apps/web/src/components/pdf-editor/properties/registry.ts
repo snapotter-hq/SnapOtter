@@ -5,6 +5,7 @@ import { ImageProperties } from "./image-properties";
 import { LinkProperties } from "./link-properties";
 import { MultiProperties } from "./multi-properties";
 import { TextBoxProperties } from "./text-box-properties";
+import { TextEditProperties } from "./text-edit-properties";
 import { WhiteoutProperties } from "./whiteout-properties";
 
 export type EditObjectType = EditObject["type"];
@@ -36,6 +37,7 @@ export const PROPERTY_SECTIONS: Partial<
   document: DocumentProperties,
   multi: MultiProperties,
   textBox: TextBoxProperties,
+  textEdit: TextEditProperties,
   image: ImageProperties,
   whiteout: WhiteoutProperties,
   link: LinkProperties,

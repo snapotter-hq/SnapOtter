@@ -19,6 +19,14 @@ export interface TextEditing {
   key: string;
 }
 
+/** A span of the PDF's own text open in the edit-text tool's inline editor. */
+export interface SpanEditing {
+  pageId: string;
+  spanId: string;
+  /** The span's box, so the span's edit (keyed by box) can step aside for the editor. */
+  bbox: Rect;
+}
+
 export type LinkDialogRequest =
   /** A new link over a drawn box. */
   | { mode: "create"; pageId: string; rect: Rect }
@@ -29,6 +37,7 @@ export type LinkDialogRequest =
 
 interface EditingState {
   text: TextEditing | null;
+  span: SpanEditing | null;
   croppingId: string | null;
   linkDialog: LinkDialogRequest | null;
   /**
@@ -38,6 +47,7 @@ interface EditingState {
   fitScales: Readonly<Record<string, number>>;
   setFitScale: (id: string, scale: number | null) => void;
   setText: (text: TextEditing | null) => void;
+  setSpan: (span: SpanEditing | null) => void;
   setCropping: (id: string | null) => void;
   openLinkDialog: (request: LinkDialogRequest) => void;
   closeLinkDialog: () => void;
@@ -45,6 +55,7 @@ interface EditingState {
 
 export const useEditingStore = create<EditingState>()((set) => ({
   text: null,
+  span: null,
   croppingId: null,
   linkDialog: null,
   fitScales: {},
@@ -59,6 +70,7 @@ export const useEditingStore = create<EditingState>()((set) => ({
       return { fitScales: { ...state.fitScales, [id]: scale } };
     }),
   setText: (text) => set({ text }),
+  setSpan: (span) => set({ span }),
   setCropping: (croppingId) => set({ croppingId }),
   openLinkDialog: (linkDialog) => set({ linkDialog }),
   closeLinkDialog: () => set({ linkDialog: null }),
@@ -108,6 +120,13 @@ export function stopCropping(): void {
 // A mode ends when its object stops being the single selection (Escape,
 // another click, undo of its creation) or the tool changes.
 usePdfEditorStore.subscribe((state, previous) => {
+  if (
+    state.tool !== previous.tool &&
+    state.tool !== "editText" &&
+    useEditingStore.getState().span
+  ) {
+    useEditingStore.setState({ span: null });
+  }
   if (state.selection === previous.selection && state.tool === previous.tool) return;
   const editing = useEditingStore.getState();
   const id = activeObjectId(editing);

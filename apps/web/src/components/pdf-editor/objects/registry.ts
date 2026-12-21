@@ -2,10 +2,12 @@ import type { EditObject, EditObjectType } from "@snapotter/shared";
 import type { ComponentType } from "react";
 import { startTextEditing, useEditingStore } from "../editing-store";
 import type { PageGeometry } from "../page-geometry-context";
+import { startEditingTextEdit } from "../text-edit-actions";
 import { GenericObject } from "./generic-object";
 import { ImageObject } from "./image-object";
 import { LinkObject } from "./link-object";
 import { TextBoxObject } from "./text-box-object";
+import { TextEditObject } from "./text-edit-object";
 import { WhiteoutObject } from "./whiteout-object";
 
 export interface ObjectRendererProps<T extends EditObject = EditObject> {
@@ -42,6 +44,7 @@ export interface ObjectRendererProps<T extends EditObject = EditObject> {
 export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<ObjectRendererProps>>> =
   {
     textBox: TextBoxObject,
+    textEdit: TextEditObject,
     image: ImageObject,
     whiteout: WhiteoutObject,
     link: LinkObject,
@@ -57,6 +60,9 @@ export function objectRenderer(type: EditObjectType): ComponentType<ObjectRender
  */
 export const OBJECT_ACTIVATORS: Partial<Record<EditObjectType, (object: EditObject) => void>> = {
   textBox: (object) => startTextEditing(object.id),
+  textEdit: (object) => {
+    if (object.type === "textEdit") startEditingTextEdit(object);
+  },
   link: (object) =>
     useEditingStore.getState().openLinkDialog({ mode: "edit", objectId: object.id }),
 };

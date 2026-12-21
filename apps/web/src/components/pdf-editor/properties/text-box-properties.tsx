@@ -36,7 +36,7 @@ import type { PropertySectionProps } from "./registry";
 type TextBox = Extract<EditObject, { type: "textBox" }>;
 type ScriptGroup = "latin" | "arabic" | "hebrew" | "devanagari" | "bengali" | "thai" | "cjk";
 
-const GROUP_ORDER: ScriptGroup[] = [
+export const SCRIPT_GROUP_ORDER: readonly ScriptGroup[] = [
   "latin",
   "arabic",
   "hebrew",
@@ -50,7 +50,8 @@ const GROUP_ORDER: ScriptGroup[] = [
 export function fontScriptGroup(font: PdfEditorFont): ScriptGroup {
   if (font.id.includes("-cjk-")) return "cjk";
   const script = font.scripts[0]?.toLowerCase();
-  if (script && (GROUP_ORDER as string[]).includes(script)) return script as ScriptGroup;
+  if (script && (SCRIPT_GROUP_ORDER as readonly string[]).includes(script))
+    return script as ScriptGroup;
   return "latin";
 }
 
@@ -108,7 +109,7 @@ export function TextBoxProperties({ objects }: PropertySectionProps) {
           onChange={(event) => set({ font: { ...box.font, family: event.target.value } }, "font")}
           className="h-9 rounded-md border border-border bg-background px-2 text-sm text-foreground"
         >
-          {GROUP_ORDER.map((group) => {
+          {SCRIPT_GROUP_ORDER.map((group) => {
             const fonts = PDF_EDITOR_FONTS.filter((f) => fontScriptGroup(f) === group);
             if (fonts.length === 0) return null;
             return (

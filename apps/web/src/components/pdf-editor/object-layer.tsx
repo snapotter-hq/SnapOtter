@@ -13,6 +13,7 @@ import {
   selectObjectsByPage,
   usePdfEditorStore,
 } from "@/stores/pdf-editor-store";
+import { EditTextLayer } from "./edit-text-layer";
 import { activeObjectId, useEditingStore } from "./editing-store";
 import { ExistingLinks } from "./objects/link-object";
 import { objectRenderer } from "./objects/registry";
@@ -184,6 +185,7 @@ export function ObjectLayer() {
   const selection = usePdfEditorStore((s) => s.selection);
   const interactive = usePdfEditorStore((s) => s.tool === "select");
   const linkTool = usePdfEditorStore((s) => s.tool === "link");
+  const editTextTool = usePdfEditorStore((s) => s.tool === "editText");
   // An object being typed into or cropped takes its own pointer input.
   const activeId = useEditingStore(activeObjectId);
   // Only the page a drag is on re-renders while it moves.
@@ -231,6 +233,7 @@ export function ObjectLayer() {
           />
         ))}
         {linkTool && <ExistingLinks geometry={geometry} />}
+        {editTextTool && <EditTextLayer />}
       </div>
       {interactive && hittable.length > 0 && <HitProxies objects={hittable} geometry={geometry} />}
       {selected.length > 0 && (
