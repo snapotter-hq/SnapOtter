@@ -26,15 +26,27 @@ $stray = Get-ChildItem -Recurse -Force -Filter "._*" .. | Select-Object -First 1
 if ($stray) { Write-Output "AppleDouble file $($stray.FullName) in the tree: ship with COPYFILE_DISABLE=1"; exit 1 }
 
 # The UI is prebuilt on the Mac (the laptop has no Node), so skip Tauri's
-# beforeBuildCommand. Fleet builds may point the updater at a local http
-# fixture; release-shaped builds keep Tauri's https-only default.
+# beforeBuildCommand. Bundles never serve the Vite dev server. Fleet builds may
+# point the updater at a local http fixture; release-shaped builds keep Tauri's
+# https-only default.
 $override = Join-Path $base "$Label\no-before-build.json"
 if ($Fleet) {
-  $overrideJson = '{"build":{"beforeBuildCommand":""},"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
+  $overrideJson = '{"build":{"beforeBuildCommand":"","devUrl":null},"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
 } else {
-  $overrideJson = '{"build":{"beforeBuildCommand":""}}'
+  $overrideJson = '{"build":{"beforeBuildCommand":"","devUrl":null}}'
 }
 Set-Content -Path $override -Value $overrideJson -Encoding ascii
+
+# Panic locations in the shell and its registry dependencies otherwise embed
+# C:\Users\user. CARGO_ENCODED_RUSTFLAGS keeps paths with spaces unambiguous.
+# rustc checks remap prefixes last-to-first, so broad roots go first and the
+# specific checkout prefix last, where it wins.
+$remaps = @()
+foreach ($prefix in @($env:CARGO_HOME, $env:USERPROFILE)) {
+  if ($prefix) { $remaps += "--remap-path-prefix=$($prefix -replace '\\', '/')=/build/home" }
+}
+$remaps += "--remap-path-prefix=$($src -replace '\\', '/')=/build/src"
+$env:CARGO_ENCODED_RUSTFLAGS = $remaps -join [char]31
 
 $tauriArgs = @("tauri", "build", "--config", $override)
 if ($Fleet) {

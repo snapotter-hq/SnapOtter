@@ -214,7 +214,11 @@ jobs:
         env:
           SIGN: ${{ steps.gate.outputs.sign }}
         run: |
-          args=(tauri build --bundles nsis)
+          home=${USERPROFILE//\\//}
+          workspace=${GITHUB_WORKSPACE//\\//}
+          CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$home=/build/home"$'\x1f'"--remap-path-prefix=$workspace=/build/src"
+          export CARGO_ENCODED_RUSTFLAGS
+          args=(tauri build --bundles nsis --config src-tauri/tauri.release.conf.json)
           if [ "$SIGN" = true ]; then args+=(--config "$TAURI_SIGN_CONFIG"); fi
           pnpm "${args[@]}"
       - name: No test hooks, and the public file name

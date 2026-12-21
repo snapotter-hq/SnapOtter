@@ -30,16 +30,16 @@ STAMP=$(mktemp)
 if [ "${RELEASE:-0}" = 1 ]; then
   [ "$FLEET" = 0 ] || { echo "a release build can't carry fleet-test" >&2; exit 1; }
   [ -n "${APPLE_SIGNING_IDENTITY:-}" ] || { echo "RELEASE=1 needs APPLE_SIGNING_IDENTITY" >&2; exit 1; }
-  SNAPOTTER_RELEASE_BUILD=1 pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg
+  SNAPOTTER_RELEASE_BUILD=1 pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.release.conf.json
 else
   unset APPLE_SIGNING_IDENTITY APPLE_CERTIFICATE APPLE_API_KEY APPLE_API_ISSUER
   if [ "$FLEET" = 1 ]; then
     # A fleet build may point the updater at a local http fixture; tied to the
     # fleet-test feature, never to a release build.
     printf '%s\n' '{"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}' > "$STAMP"
-    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --features fleet-test --config "$STAMP"
+    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --features fleet-test --config src-tauri/tauri.release.conf.json --config "$STAMP"
   else
-    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg
+    pnpm tauri build --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.release.conf.json
   fi
 fi
 BUNDLE=$TARGET_DIR/aarch64-apple-darwin/release/bundle
