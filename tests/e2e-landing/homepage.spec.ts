@@ -73,15 +73,15 @@ test.describe("Landing Homepage", () => {
   });
 
   test("hero tool search renders", async ({ page }) => {
-    await expect(page.getByPlaceholder("Search tools")).toBeVisible();
+    await expect(page.getByPlaceholder("Find tools")).toBeVisible();
   });
 
   test("the hero search is focused on load so the caret blinks", async ({ page }) => {
-    await expect(page.getByPlaceholder("Search tools")).toBeFocused();
+    await expect(page.getByPlaceholder("Find tools")).toBeFocused();
   });
 
   test("typing with nothing focused fills the hero search", async ({ page }) => {
-    const search = page.getByPlaceholder("Search tools");
+    const search = page.getByPlaceholder("Find tools");
     await expect(search).toBeVisible();
     await search.blur();
 
@@ -93,7 +93,7 @@ test.describe("Landing Homepage", () => {
   });
 
   test("pressing space scrolls the page instead of starting a search", async ({ page }) => {
-    const search = page.getByPlaceholder("Search tools");
+    const search = page.getByPlaceholder("Find tools");
     await expect(search).toBeVisible();
     // The box takes focus on load, where Space would type into it.
     await search.blur();
@@ -108,7 +108,7 @@ test.describe("Landing Homepage", () => {
   test("typing after blurring appends to the existing hero query", async ({ page }) => {
     // The append and caret logic is per-surface, not shared, so the web test for
     // this does not cover the landing script.
-    const search = page.getByPlaceholder("Search tools");
+    const search = page.getByPlaceholder("Find tools");
     await search.fill("pdf");
     await search.blur();
 
@@ -119,7 +119,7 @@ test.describe("Landing Homepage", () => {
   });
 
   test("typing does nothing once the hero search is scrolled out of view", async ({ page }) => {
-    const search = page.getByPlaceholder("Search tools");
+    const search = page.getByPlaceholder("Find tools");
     await search.blur();
     await page.evaluate(() => {
       window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
@@ -134,7 +134,7 @@ test.describe("Landing Homepage", () => {
   });
 
   test("editing inside the hero search keeps the native caret position", async ({ page }) => {
-    const search = page.getByPlaceholder("Search tools");
+    const search = page.getByPlaceholder("Find tools");
     await search.click();
     await page.keyboard.type("ab");
 

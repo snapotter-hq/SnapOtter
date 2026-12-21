@@ -353,7 +353,7 @@
   "home.hero.downloadsSoFar": "{count} downloads so far",
   "home.hero.downloadsNote": "Docker Hub and GitHub downloads. The figure is refreshed daily and estimated between updates.",
   "home.hero.tryBrowser": "View live demo",
-  "home.hero.searchPlaceholder": "Search tools",
+  "home.hero.searchPlaceholder": "Find tools",
   "home.hero.searchEmpty": "No tools match. Try \"resize\", \"convert\", or \"compress\".",
   "home.why.title": "Why use SnapOtter?",
   "home.why.subtitle": "Most online file tools want your files, an account or a subscription. SnapOtter gives you the same tools on your own system, free and without limits.",
