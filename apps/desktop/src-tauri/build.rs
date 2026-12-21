@@ -62,6 +62,18 @@ fn main() {
     }
     let baked = baked_source(release, keys, base, version);
 
+    // rustc passes /DEBUG to link.exe on MSVC even with debug = 0 and
+    // strip = "symbols", leaving CodeView, VC_FEATURE and POGO entries in the
+    // PE debug directory. /DEBUG:NONE drops CodeView and /NOCOFFGRPINFO drops
+    // the remaining COFF group entry.
+    if env::var("PROFILE").as_deref() == Ok("release")
+        && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        println!("cargo:rustc-link-arg=/DEBUG:NONE");
+        println!("cargo:rustc-link-arg=/NOCOFFGRPINFO");
+    }
+
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("runtime_source.rs");
     fs::write(
         out,

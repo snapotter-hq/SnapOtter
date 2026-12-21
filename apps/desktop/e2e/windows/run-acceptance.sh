@@ -13,6 +13,8 @@
 #
 # PHASES      space-separated subset, in order (default: the full sequence)
 # OCR=0       skip the OCR bundle install and run
+# UPDATE_LABEL label for the next-version installer the updater phase builds
+#              or reuses (default: $LABEL-next)
 # KEEP_SLOT=1 keep test-slot@windows afterwards (rerunning while diagnosing)
 set -uo pipefail
 : "${RV:?set RV to the fleet runtime version}"
@@ -31,7 +33,7 @@ fi
 BASE_PS='C:\Users\user\snapotter-desktop'
 export EVIDENCE=${EVIDENCE:-${TMPDIR:-/tmp}/plan5-evidence/$(date +%Y%m%d-%H%M%S)}
 mkdir -p "$EVIDENCE"
-DEFAULT_PHASES="install smoke first hold quit relaunch crash relaunch uninstall-keep install relaunch uninstall-delete"
+DEFAULT_PHASES="install smoke first hold quit relaunch crash relaunch uninstall-keep install relaunch updater uninstall-delete"
 PHASES=${PHASES:-$DEFAULT_PHASES}
 FAILED=0
 SECRETS=$(mktemp -d)
@@ -70,8 +72,16 @@ trap cleanup EXIT
 echo "--- preflight (evidence $EVIDENCE)"
 ssh windows "New-Item -ItemType Directory -Force $BASE_PS\\scripts | Out-Null" >/dev/null 2>&1
 scp -q "$HERE"/ps/*.ps1 windows:C:/Users/user/snapotter-desktop/scripts/
-check "the fleet server answers from the laptop" 200 \
-  "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head $RUNTIME_BASE/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
+# A runtime-server-less run can still cover install, the updater phase and
+# uninstall without Plan 2's server on ubuntu_gpu:18400.
+needs_server=0
+for phase in $PHASES; do
+  case "$phase" in updater | install | uninstall-keep | uninstall-delete) ;; *) needs_server=1 ;; esac
+done
+if [ "$needs_server" = 1 ]; then
+  check "the fleet server answers from the laptop" 200 \
+    "$(ssh windows "(Invoke-WebRequest -UseBasicParsing -Method Head $RUNTIME_BASE/$RV/runtime-manifest.json).StatusCode" 2>&1 | quiet | tail -n 1)"
+fi
 untouched preflight
 neighbours preflight
 

@@ -29,7 +29,7 @@ trap 'rm -rf "$gst_plugins" ${fleet_config:+"$fleet_config"}' EXIT
 "$here/scripts/stage-gstreamer-plugins.sh" "$gst_plugins"
 export GSTREAMER_PLUGINS_DIR=$gst_plugins
 (cd "$repo" && pnpm --filter @snapotter/desktop build)
-(cd "$here" && pnpm tauri build --bundles deb,appimage "${features[@]}" ${config[@]+"${config[@]}"})
+(cd "$here" && pnpm tauri build --bundles deb,appimage --config src-tauri/tauri.release.conf.json "${features[@]}" ${config[@]+"${config[@]}"})
 target=${CARGO_TARGET_DIR:-$here/src-tauri/target}
 version=$(node -p "require('$here/src-tauri/tauri.conf.json').version")
 deb=$(ls -t "$target"/release/bundle/deb/*_"$version"_amd64.deb | head -n 1)

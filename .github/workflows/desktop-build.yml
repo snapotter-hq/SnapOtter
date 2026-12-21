@@ -243,7 +243,12 @@ jobs:
           cargo test --release --features fleet-test backend::windows
       - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
         working-directory: apps/desktop
-        run: pnpm tauri build
+        run: |
+          home=${USERPROFILE//\\//}
+          workspace=${GITHUB_WORKSPACE//\\//}
+          CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$home=/build/home"$'\x1f'"--remap-path-prefix=$workspace=/build/src"
+          export CARGO_ENCODED_RUSTFLAGS
+          pnpm tauri build --config src-tauri/tauri.release.conf.json
       - name: No test hooks in the shell binary, and the installer exists
         run: |
           bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
