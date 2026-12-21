@@ -68,7 +68,29 @@ export async function settleJson(
   return result.json() as Record<string, unknown>;
 }
 
-/** Open a session on `pdf` and return its id and first inspect. */
+const opened: Array<{ sessionId: string; token: string }> = [];
+
+/**
+ * Remember a session a test opened so `closeTrackedSessions` ends it. Sessions
+ * count against PDF_EDITOR_MAX_SESSIONS_PER_USER, so a suite that leaves them
+ * open runs into the cap.
+ */
+export function trackSession(sessionId: string, token: string): void {
+  opened.push({ sessionId, token });
+}
+
+/** DELETE every tracked session; call it from afterEach. */
+export async function closeTrackedSessions(app: FastifyInstance): Promise<void> {
+  for (const { sessionId, token } of opened.splice(0)) {
+    await app.inject({
+      method: "DELETE",
+      url: `${EDIT_PDF}/session/${sessionId}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+  }
+}
+
+/** Open a session on `pdf` and return its id and first inspect; the session is tracked. */
 export async function openSession(
   app: FastifyInstance,
   token: string,
@@ -78,6 +100,7 @@ export async function openSession(
   const res = await postParts(app, `${EDIT_PDF}/session`, token, [pdfPart(pdf), ...extra]);
   expect([200, 202], res.body).toContain(res.statusCode);
   const sessionId = String((res.json() as { sessionId: string }).sessionId);
+  trackSession(sessionId, token);
   const body = await settleJson(app, token, sessionId, res);
   return { sessionId, inspect: body.inspect as InspectBody };
 }

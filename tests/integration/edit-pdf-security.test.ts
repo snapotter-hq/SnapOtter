@@ -2,11 +2,12 @@ import { mkdtempSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path, { join } from "node:path";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../apps/api/src/config.js";
 import { db, schema } from "../../apps/api/src/db/index.js";
 import { fixtures, readFixture } from "../fixtures/index.js";
 import {
+  closeTrackedSessions,
   EDIT_PDF,
   editDoc,
   getJson,
@@ -40,6 +41,10 @@ beforeAll(async () => {
     },
   });
   noToolsToken = (await createUserAndLogin(app, "pdfeditornotoolsuser", "pdfeditornotools")).token;
+});
+
+afterEach(async () => {
+  await closeTrackedSessions(app);
 });
 
 afterAll(async () => {

@@ -1,12 +1,14 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { env } from "../../apps/api/src/config.js";
 import { sharedRedis } from "../../apps/api/src/jobs/connection.js";
 import { pdfEditorSessionSweepJob } from "../../apps/api/src/jobs/pdf-editor-session-sweep.js";
-import { EXPIRY_INDEX_KEY } from "../../apps/api/src/lib/pdf-editor/session-store.js";
+import { putObject } from "../../apps/api/src/lib/object-storage.js";
+import { EXPIRY_INDEX_KEY, sourceKey } from "../../apps/api/src/lib/pdf-editor/session-store.js";
 import { fixtures, readFixture } from "../fixtures/index.js";
 import {
+  closeTrackedSessions,
   download,
   EDIT_PDF,
   editDoc,
@@ -15,6 +17,7 @@ import {
   opsPart,
   pdfPart,
   postParts,
+  trackSession,
 } from "../helpers/edit-pdf.js";
 import { probePdf } from "../helpers/fitz-probe.js";
 import { hasFitz } from "../helpers/python-gate.js";
@@ -55,6 +58,10 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     otherToken = (await createUserAndLogin(app, "pdfeditorother")).token;
   });
 
+  afterEach(async () => {
+    await closeTrackedSessions(app);
+  });
+
   afterAll(async () => {
     await testApp.cleanup();
   });
@@ -65,6 +72,7 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     );
     expect(res.statusCode, res.body).toBe(202);
     const accepted = res.json() as { sessionId: string; jobId: string };
+    trackSession(accepted.sessionId, token);
     expect(accepted.sessionId).toEqual(expect.any(String));
     const frame = await waitForTerminalFrame(accepted.jobId, 120_000);
     expect(frame.phase).toBe("complete");
@@ -183,6 +191,7 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     );
     expect(res.statusCode, res.body).toBe(202);
     const { sessionId, jobId } = res.json() as { sessionId: string; jobId: string };
+    trackSession(sessionId, token);
     await waitForTerminalFrame(jobId, 120_000);
     const url = `${EDIT_PDF}/session/${sessionId}/inspect-result/${jobId}`;
     expect((await getJson(app, url, otherToken)).statusCode).toBe(404);
@@ -215,5 +224,64 @@ describe.skipIf(!hasFitz)("edit-pdf sessions", () => {
     );
     expect(result.statusCode, result.body).toBe(200);
     expect(result.json()).toMatchObject({ assetId, inspect: { document: { pageCount: 2 } } });
+  }, 180_000);
+
+  it("keeps a worker's coded inspect failure on the 202 path: frame, row and result route", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    // A source that needs a password the session never stores makes the
+    // inspect script itself refuse with a code.
+    await putObject(sourceKey(sessionId), readFixture(fixtures.document.encrypted));
+    const res = await withSyncWait(1, () =>
+      getJson(app, `${EDIT_PDF}/session/${sessionId}/inspect?from=0&to=0`, token),
+    );
+    expect(res.statusCode, res.body).toBe(202);
+    const { jobId } = res.json() as { jobId: string };
+    const frame = await waitForTerminalFrame(jobId, 120_000);
+    expect(frame).toMatchObject({ phase: "failed", code: "PASSWORD_REQUIRED", httpStatus: 400 });
+    const result = await getJson(
+      app,
+      `${EDIT_PDF}/session/${sessionId}/inspect-result/${jobId}`,
+      token,
+    );
+    expect(result.statusCode).toBe(400);
+    expect(result.json()).toMatchObject({ code: "PASSWORD_REQUIRED" });
+
+    const sync = await getJson(app, `${EDIT_PDF}/session/${sessionId}/inspect?from=0&to=0`, token);
+    expect(sync.statusCode).toBe(400);
+    expect(sync.json()).toMatchObject({ code: "PASSWORD_REQUIRED" });
+  }, 180_000);
+
+  it("keeps a coded signing failure on the 202 path", async () => {
+    const { sessionId } = await openSession(app, token, PDF);
+    const cert = await postParts(app, `${EDIT_PDF}/session/${sessionId}/assets`, token, [
+      { name: "kind", content: "cert" },
+      {
+        name: "file",
+        filename: "me.p12",
+        contentType: "application/x-pkcs12",
+        content: Buffer.from("not a pkcs12 archive"),
+      },
+    ]);
+    const { assetId } = cert.json() as { assetId: string };
+    const res = await withSyncWait(1, () =>
+      postParts(app, EDIT_PDF, token, [
+        { name: "sessionId", content: sessionId },
+        opsPart(
+          editDoc({
+            export: {
+              digitalSignature: {
+                certAssetId: assetId,
+                certPassword: "x",
+                field: { kind: "invisible" },
+              },
+            },
+          }),
+        ),
+      ]),
+    );
+    expect(res.statusCode, res.body).toBe(202);
+    const frame = await waitForTerminalFrame((res.json() as { jobId: string }).jobId, 120_000);
+    expect(frame).toMatchObject({ phase: "failed", httpStatus: 400 });
+    expect(String(frame.code)).toMatch(/^CERT_/);
   }, 180_000);
 });

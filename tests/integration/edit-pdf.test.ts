@@ -3,9 +3,10 @@ import { tmpdir } from "node:os";
 import path, { join } from "node:path";
 import { qpdfEncryptWithPermissions } from "@snapotter/doc-engine";
 import sharp from "sharp";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../fixtures/index.js";
 import {
+  closeTrackedSessions,
   download,
   EDIT_PDF,
   editDoc,
@@ -43,6 +44,10 @@ describe.skipIf(!hasFitz)("edit-pdf", () => {
     testApp = await buildTestApp();
     app = testApp.app;
     token = await loginAsAdmin(app);
+  });
+
+  afterEach(async () => {
+    await closeTrackedSessions(app);
   });
 
   afterAll(async () => {
