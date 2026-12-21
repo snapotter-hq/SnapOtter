@@ -179,11 +179,83 @@ describe("desktop test image recipe", () => {
       expect(comparePairs, `byte-compare for ${dst}`).toContainEqual({ src, dst });
     }
     expect(existencePaths).toContain("/etc/s6-overlay/s6-rc.d/snapotter/run");
-    expect(recipe).toContain("s6_root=docker/s6/s6-rc.d");
-    expect(recipe).toContain('find "$s6_root" -type f');
-    expect(recipe).toMatch(/rel=\$\{service_file#"\$s6_root"\/\}/u);
-    expect(recipe).toContain('dst="/etc/s6-overlay/s6-rc.d/$rel"');
-    expect(recipe).toContain('cmp -s "$service_file" "$tmp/tree-file"');
+    const s6Loop = recipe.match(
+      /s6_root=docker\/s6\/s6-rc\.d\n[\s\S]*?done <<< "\$s6_files"/u,
+    )?.[0];
+    expect(s6Loop, "s6 compare loop").toBeTruthy();
+    if (!s6Loop) throw new Error("s6 compare loop missing from recipe");
+    expect(s6Loop).toContain('s6_files=$(find "$s6_root" -type f | sort)');
+    expect(s6Loop).toContain("found no s6 service files under $s6_root");
+    const s6Fixture = (
+      imageFiles: Record<string, string | null>,
+      localFiles?: Record<string, string>,
+    ) => {
+      const dir = scratch();
+      const local = localFiles ?? { "a/run": "#!/bin/sh\necho a\n", "b/type": "oneshot\n" };
+      mkdirSync(path.join(dir, "docker/s6/s6-rc.d"), { recursive: true });
+      for (const [rel, content] of Object.entries(local)) {
+        const file = path.join(dir, "docker/s6/s6-rc.d", rel);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, content);
+      }
+      const imageRoot = path.join(dir, "image");
+      for (const [rel, content] of Object.entries(imageFiles)) {
+        if (content === null) continue;
+        const file = path.join(imageRoot, "etc/s6-overlay/s6-rc.d", rel);
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, content);
+      }
+      const bin = path.join(dir, "bin");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(
+        path.join(bin, "docker"),
+        `#!/bin/sh
+[ "$1" = cp ] || exit 2
+src=$2
+dst=$3
+case $src in "fake:"*) rel=$(printf '%s' "$src" | cut -d: -f2-) ;; *) exit 3 ;; esac
+cp "$S6_IMAGE_ROOT$rel" "$dst"
+`,
+      );
+      chmodSync(path.join(bin, "docker"), 0o755);
+      return { dir, imageRoot, bin };
+    };
+    const runS6Loop = (fixture: ReturnType<typeof s6Fixture>) => {
+      const tmp = path.join(fixture.dir, "tmp");
+      mkdirSync(tmp, { recursive: true });
+      return bashSnippet(
+        s6Loop,
+        {
+          PATH: `${fixture.bin}:${process.env.PATH ?? ""}`,
+          S6_IMAGE_ROOT: fixture.imageRoot,
+          cid: "fake",
+          tmp,
+          tag: "test:s6",
+        },
+        fixture.dir,
+      );
+    };
+    const matching = s6Fixture({
+      "a/run": "#!/bin/sh\necho a\n",
+      "b/type": "oneshot\n",
+    });
+    const ok = runS6Loop(matching);
+    expect(ok.status, ok.stderr).toBe(0);
+    const different = s6Fixture({
+      "a/run": "#!/bin/sh\necho other\n",
+      "b/type": "oneshot\n",
+    });
+    const changed = runS6Loop(different);
+    expect(changed.status).toBe(1);
+    expect(changed.stderr).toContain("has a different /etc/s6-overlay/s6-rc.d/a/run");
+    const missing = s6Fixture({ "a/run": null, "b/type": "oneshot\n" });
+    const gone = runS6Loop(missing);
+    expect(gone.status).toBe(1);
+    expect(gone.stderr).toContain("is missing /etc/s6-overlay/s6-rc.d/a/run");
+    const empty = s6Fixture({}, {});
+    const none = runS6Loop(empty);
+    expect(none.status).toBe(1);
+    expect(none.stderr).toContain("found no s6 service files under docker/s6/s6-rc.d");
   });
 
   it("installs this tree's production dependencies from the lockfile", () => {
@@ -367,25 +439,32 @@ describe("desktop test image recipe", () => {
   }
 
   it("refuses to build over a base older than the tree's package.json", () => {
-    const { res } = runRecipeCase({ baseVersion: "0.0.1" });
+    const { res, dockerfile } = runRecipeCase({ baseVersion: "0.0.1", stubDocker: true });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain("older than this tree's package.json version");
+    expect(dockerfile).toBeUndefined();
   });
 
   it("reports a malformed base version as a parse failure, not an old base", () => {
-    const { res } = runRecipeCase({ baseVersion: "2.5" });
+    const { res, dockerfile } = runRecipeCase({ baseVersion: "2.5", stubDocker: true });
     expect(res.status).toBe(2);
     expect(res.stderr).toContain("cannot compare base image version");
     expect(res.stderr).not.toContain("older than this tree's package.json version");
+    expect(dockerfile).toBeUndefined();
   });
 
   it("reports a malformed tree version as a parse failure, not an old base", () => {
     for (const packageVersion of ["2.4", "not-a-version"]) {
-      const { res } = runRecipeCase({ baseVersion: "2.4.0", packageVersion });
+      const { res, dockerfile } = runRecipeCase({
+        baseVersion: "2.4.0",
+        packageVersion,
+        stubDocker: true,
+      });
       expect(res.status).toBe(2);
       expect(res.stderr).toContain("cannot compare base image version");
       expect(res.stderr).toContain(packageVersion);
       expect(res.stderr).not.toContain("older than this tree's package.json version");
+      expect(dockerfile).toBeUndefined();
     }
   });
 
@@ -401,10 +480,15 @@ describe("desktop test image recipe", () => {
   });
 
   it("treats a newer prerelease tree version as newer than the base", () => {
-    const { res } = runRecipeCase({ baseVersion: "2.4.0", packageVersion: "2.5.0-rc.1" });
+    const { res, dockerfile } = runRecipeCase({
+      baseVersion: "2.4.0",
+      packageVersion: "2.5.0-rc.1",
+      stubDocker: true,
+    });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain("older than this tree's package.json version");
     expect(res.stderr).not.toContain("cannot compare base image version");
+    expect(dockerfile).toBeUndefined();
   });
 
   it("accepts a base strictly newer than the tree and reaches docker build", () => {
@@ -419,11 +503,13 @@ describe("desktop test image recipe", () => {
   });
 
   it("fails before docker when the lockfile has no better-sqlite3 entry", () => {
-    const { res } = runRecipeCase({
+    const { res, dockerfile } = runRecipeCase({
       baseVersion: "2.4.0",
       lockfile: "lockfileVersion: '9.0'\n",
+      stubDocker: true,
     });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain("cannot find better-sqlite3 in pnpm-lock.yaml");
+    expect(dockerfile).toBeUndefined();
   });
 });

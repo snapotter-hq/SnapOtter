@@ -231,13 +231,18 @@ for pair in \
   "docker/fontconfig/35-snapotter-aptos.conf:/etc/fonts/conf.d/35-snapotter-aptos.conf"; do
   src=${pair%%:*}
   dst=${pair#*:}
-  docker cp "$cid:$dst" "$tmp/tree-file" > /dev/null 2>&1
+  docker cp "$cid:$dst" "$tmp/tree-file" > /dev/null 2>&1 || {
+    echo "FAIL $tag is missing $dst" >&2
+    exit 1
+  }
   cmp -s "$src" "$tmp/tree-file" || {
     echo "FAIL $tag has a different $dst than this tree" >&2
     exit 1
   }
 done
 s6_root=docker/s6/s6-rc.d
+s6_files=$(find "$s6_root" -type f | sort)
+[ -n "$s6_files" ] || { echo "FAIL $tag found no s6 service files under $s6_root" >&2; exit 1; }
 while IFS= read -r service_file; do
   rel=${service_file#"$s6_root"/}
   dst="/etc/s6-overlay/s6-rc.d/$rel"
@@ -249,7 +254,7 @@ while IFS= read -r service_file; do
     echo "FAIL $tag has a different $dst than this tree" >&2
     exit 1
   }
-done < <(find "$s6_root" -type f | sort)
+done <<< "$s6_files"
 docker cp "$cid:/app/packages/shared/package.json" "$tmp/shared-package.json" > /dev/null
 grep -q '"snapotter-prod"' "$tmp/shared-package.json" || {
   echo "FAIL $tag has no snapotter-prod export condition in packages/shared/package.json" >&2
