@@ -1,0 +1,199 @@
+import type { PageRef } from "@snapotter/shared";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/contexts/i18n-context";
+import { createSession, deleteSession, getSource, isAbortError } from "@/lib/pdf-editor/api";
+import { isPasswordError, pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
+import { newId } from "@/lib/pdf-editor/ids";
+import { loadPdf } from "@/lib/pdf-editor/pdfjs-doc";
+import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { type PdfDocuments, readPageInfo } from "./pdf-documents-context";
+
+export type OpenState =
+  | { phase: "idle" }
+  | { phase: "uploading"; filename: string; progress: number }
+  | { phase: "preparing"; filename: string }
+  | { phase: "password"; filename: string; wrong: boolean }
+  | { phase: "error"; filename: string; message: string }
+  | { phase: "ready" };
+
+export interface OpenRequest {
+  file: File;
+  /** Library file the PDF came from. */
+  fileId?: string;
+}
+
+const NO_DOCUMENTS: PdfDocuments = new Map();
+
+function destroyQuietly(proxy: Promise<PDFDocumentProxy> | PDFDocumentProxy): void {
+  void Promise.resolve(proxy)
+    .then((p) => p.loadingTask.destroy())
+    .catch(() => {});
+}
+
+/**
+ * The open flow: upload to a session (with progress), ask for a password when
+ * the server needs one, load pdf.js, then hand the pages to the store.
+ * Replacing or closing a document ends its server session.
+ */
+export function usePdfOpen() {
+  const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const [state, setState] = useState<OpenState>({ phase: "idle" });
+  const [documents, setDocuments] = useState<PdfDocuments>(NO_DOCUMENTS);
+  const documentsRef = useRef<PdfDocuments>(NO_DOCUMENTS);
+  const runRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastRequestRef = useRef<OpenRequest | null>(null);
+
+  /** End whatever is open or opening: abort, delete the session, free pdf.js. */
+  const teardown = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    const sessionId = usePdfEditorStore.getState().session?.id;
+    if (sessionId) void deleteSession(sessionId).catch(() => {});
+    for (const loaded of documentsRef.current.values()) destroyQuietly(loaded.proxy);
+    documentsRef.current = NO_DOCUMENTS;
+    setDocuments(NO_DOCUMENTS);
+    if (usePdfEditorStore.getState().session) usePdfEditorStore.getState().closeSession();
+  }, []);
+
+  const open = useCallback(
+    async (request: OpenRequest, password?: string) => {
+      const run = ++runRef.current;
+      const live = () => run === runRef.current;
+      teardown();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const { file, fileId } = request;
+      const filename = file.name;
+      lastRequestRef.current = request;
+      setState({ phase: "uploading", filename, progress: 0 });
+
+      // pdf.js parses the local copy while the upload runs. An encrypted file
+      // is read back decrypted from the session instead, so the user types
+      // the password once.
+      const local = file.arrayBuffer().then((buffer) => loadPdf(new Uint8Array(buffer)));
+      local.catch(() => {});
+
+      let sessionId: string;
+      let inspect: Awaited<ReturnType<typeof createSession>>["inspect"];
+      try {
+        const created = await createSession(file, {
+          ...(password ? { password } : {}),
+          ...(fileId ? { fileId } : {}),
+          signal: controller.signal,
+          onUploadProgress: (fraction) => {
+            if (!live()) return;
+            setState((s) => (s.phase === "uploading" ? { ...s, progress: fraction } : s));
+          },
+        });
+        sessionId = created.sessionId;
+        inspect = created.inspect;
+      } catch (err) {
+        destroyQuietly(local);
+        if (!live() || isAbortError(err)) return;
+        if (isPasswordError(err)) {
+          setState({
+            phase: "password",
+            filename,
+            wrong: err.code === "WRONG_PASSWORD" || Boolean(password),
+          });
+          return;
+        }
+        setState({ phase: "error", filename, message: pdfEditorErrorMessage(tRef.current, err) });
+        return;
+      }
+      if (!live()) {
+        destroyQuietly(local);
+        void deleteSession(sessionId).catch(() => {});
+        return;
+      }
+
+      setState({ phase: "preparing", filename });
+      let proxy: PDFDocumentProxy | null = null;
+      try {
+        const fromSession = async () => loadPdf(await getSource(sessionId, controller.signal));
+        if (inspect.document?.flags.encrypted) {
+          destroyQuietly(local);
+          proxy = await fromSession();
+        } else {
+          try {
+            proxy = await local;
+          } catch (err) {
+            if (!isPasswordError(err)) throw err;
+            proxy = await fromSession();
+          }
+        }
+        const pageInfo = await readPageInfo(proxy);
+        if (!live()) {
+          destroyQuietly(proxy);
+          void deleteSession(sessionId).catch(() => {});
+          return;
+        }
+        const inspected = new Map(inspect.pages.map((page) => [page.index, page]));
+        const pageCount = Math.min(inspect.document?.pageCount ?? pageInfo.length, pageInfo.length);
+        const pages: PageRef[] = [];
+        for (let index = 0; index < pageCount; index++) {
+          pages.push({
+            id: newId(),
+            kind: "source",
+            source: "base",
+            index,
+            rotate: normalizeRotation(inspected.get(index)?.rotation ?? pageInfo[index].rotate),
+            cropBox: null,
+          });
+        }
+        const loaded: PdfDocuments = new Map([["base", { proxy, pages: pageInfo }]]);
+        documentsRef.current = loaded;
+        setDocuments(loaded);
+        usePdfEditorStore.getState().openSession({
+          session: { id: sessionId, filename, fileId: fileId ?? null },
+          inspectDocument: inspect.document,
+          pages,
+          inspectPages: inspect.pages,
+        });
+        setState({ phase: "ready" });
+      } catch (err) {
+        if (proxy) destroyQuietly(proxy);
+        void deleteSession(sessionId).catch(() => {});
+        if (!live() || isAbortError(err)) return;
+        setState({ phase: "error", filename, message: pdfEditorErrorMessage(tRef.current, err) });
+      }
+    },
+    [teardown],
+  );
+
+  const submitPassword = useCallback(
+    (password: string) => {
+      const request = lastRequestRef.current;
+      if (request) void open(request, password);
+    },
+    [open],
+  );
+
+  const retry = useCallback(() => {
+    const request = lastRequestRef.current;
+    if (request) void open(request);
+  }, [open]);
+
+  /** Stop an open in progress or close the open document, back to the welcome screen. */
+  const close = useCallback(() => {
+    runRef.current++;
+    teardown();
+    lastRequestRef.current = null;
+    setState({ phase: "idle" });
+  }, [teardown]);
+
+  useEffect(
+    () => () => {
+      runRef.current++;
+      teardown();
+    },
+    [teardown],
+  );
+
+  return { state, documents, open, submitPassword, retry, close };
+}

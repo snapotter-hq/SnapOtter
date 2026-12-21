@@ -1,0 +1,95 @@
+/*
+ * pdf.js text layer, adapted from pdfjs-dist 6.4 web/pdf_viewer.css (Apache-2.0)
+ * and scoped to the editor viewport. The runs are transparent: the canvas
+ * shows the text, this layer makes it selectable. createTextLayer sets
+ * --total-scale-factor; pdf.js sets each run's --font-height, --scale-x and
+ * --rotate.
+ */
+.pdf-editor-viewport .textLayer {
+  color-scheme: only light;
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+  -moz-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  z-index: 1;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.pdf-editor-viewport .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+.pdf-editor-viewport .textLayer > :not(.markedContent),
+.pdf-editor-viewport .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdf-editor-viewport .textLayer .markedContent {
+  display: contents;
+}
+
+.pdf-editor-viewport .textLayer span[role="img"] {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+.pdf-editor-viewport .textLayer ::-moz-selection {
+  background: rgba(0 0 255 / 0.25);
+  background: color-mix(in srgb, AccentColor, transparent 50%);
+  color: transparent;
+}
+
+.pdf-editor-viewport .textLayer ::selection {
+  background: rgba(0 0 255 / 0.25);
+  background: color-mix(in srgb, AccentColor, transparent 50%);
+  color: transparent;
+}
+
+.pdf-editor-viewport .textLayer br::-moz-selection {
+  background: transparent;
+}
+
+.pdf-editor-viewport .textLayer br::selection {
+  background: transparent;
+}
+
+.pdf-editor-viewport .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+.pdf-editor-viewport .textLayer.selecting .endOfContent {
+  top: 0;
+}

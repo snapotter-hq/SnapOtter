@@ -56,6 +56,7 @@ export type PdfEditorLeftPanel =
   | "pages"
   | "outline"
   | "comments"
+  | "search"
   | "signatures"
   | "redactions"
   | "attachments"
@@ -91,6 +92,8 @@ interface PdfEditorState {
   toolOptions: Record<string, unknown>;
   zoom: number;
   viewRotation: 0 | 90 | 180 | 270;
+  /** Index into doc.pages of the page the viewport shows most of. */
+  currentPage: number;
   layout: PdfEditorLayout;
   panels: PdfEditorPanels;
   dirty: boolean;
@@ -130,6 +133,7 @@ interface PdfEditorState {
   setToolOptions: (patch: Record<string, unknown>) => void;
   setZoom: (zoom: number) => void;
   setViewRotation: (rotation: 0 | 90 | 180 | 270) => void;
+  setCurrentPage: (index: number) => void;
   setLayout: (layout: PdfEditorLayout) => void;
   setPanels: (patch: Partial<PdfEditorPanels>) => void;
   setSaving: (saving: boolean) => void;
@@ -158,6 +162,7 @@ function freshState() {
     toolOptions: {} as Record<string, unknown>,
     zoom: 1,
     viewRotation: 0 as const,
+    currentPage: 0,
     layout: "continuous" as PdfEditorLayout,
     panels: { left: "pages", properties: true } as PdfEditorPanels,
     dirty: false,
@@ -288,6 +293,8 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
       set((state) => ({ toolOptions: { ...state.toolOptions, ...patch } })),
     setZoom: (zoom) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) }),
     setViewRotation: (viewRotation) => set({ viewRotation }),
+    setCurrentPage: (currentPage) =>
+      set((state) => (state.currentPage === currentPage ? state : { currentPage })),
     setLayout: (layout) => set({ layout }),
     setPanels: (patch) => set((state) => ({ panels: { ...state.panels, ...patch } })),
     setSaving: (saving) => set({ saving }),

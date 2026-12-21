@@ -1,0 +1,102 @@
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useMobile } from "@/hooks/use-mobile";
+import { isEditableTarget } from "@/lib/pdf-editor/keyboard";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { DocumentViewport, type ViewportHandle } from "./document-viewport";
+import { LeftPanel } from "./left-panel";
+import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
+import { MobileTopBar } from "./mobile-top-bar";
+import { PdfEditorTopBar } from "./pdf-editor-top-bar";
+import { PropertiesPanel } from "./properties-panel";
+import { StatusBar } from "./status-bar";
+import { ToolRail } from "./tool-rail";
+import "./pdf-editor.css";
+
+/** Undo and redo from the keyboard, outside text fields (which keep their own undo). */
+function useHistoryShortcuts() {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || isEditableTarget(event.target)) {
+        return;
+      }
+      const key = event.key.toLowerCase();
+      const { undo, redo } = usePdfEditorStore.getState();
+      if (key === "z" && !event.shiftKey) undo();
+      else if ((key === "z" && event.shiftKey) || key === "y") redo();
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}
+
+function MobilePageIndicator() {
+  const current = usePdfEditorStore((s) => s.currentPage);
+  const total = usePdfEditorStore((s) => s.doc.pages.length);
+  return (
+    <div
+      data-testid="pe-mobile-page-indicator"
+      aria-hidden="true"
+      className="pointer-events-none absolute start-1/2 top-2 z-10 -translate-x-1/2 rounded-full bg-foreground/80 px-2.5 py-0.5 text-xs tabular-nums text-background shadow rtl:translate-x-1/2"
+    >
+      {current + 1} / {total}
+    </div>
+  );
+}
+
+interface PdfEditorShellProps {
+  onClose: () => void;
+  /** Save and export controls for the top bar. */
+  actions?: ReactNode;
+}
+
+/**
+ * The open-document layout. Desktop: top bar, tool rail, side panel, viewport,
+ * properties, status bar. Phone: compact top bar, full-width viewport, a
+ * bottom bar opening sheets with the same tools and panels.
+ */
+export function PdfEditorShell({ onClose, actions }: PdfEditorShellProps) {
+  const isMobile = useMobile();
+  const viewportRef = useRef<ViewportHandle | null>(null);
+  const panels = usePdfEditorStore((s) => s.panels);
+  const setPanels = usePdfEditorStore((s) => s.setPanels);
+  const [sheet, setSheet] = useState<MobileSheet>(null);
+  useHistoryShortcuts();
+
+  if (isMobile) {
+    return (
+      <div data-testid="pe-shell" data-layout="mobile" className="flex min-h-0 flex-1 flex-col">
+        <MobileTopBar onClose={onClose} actions={actions} />
+        <div className="relative min-h-0 flex-1 bg-muted/40">
+          <DocumentViewport handleRef={viewportRef} compact />
+          <MobilePageIndicator />
+        </div>
+        <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
+      </div>
+    );
+  }
+
+  return (
+    <div data-testid="pe-shell" data-layout="desktop" className="flex min-h-0 flex-1 flex-col">
+      <PdfEditorTopBar viewport={viewportRef} onClose={onClose} actions={actions} />
+      <div className="flex min-h-0 flex-1">
+        <ToolRail />
+        {panels.left && (
+          <LeftPanel
+            active={panels.left}
+            onTabChange={(id) => setPanels({ left: id })}
+            onClose={() => setPanels({ left: null })}
+            onSelectPage={(index) => viewportRef.current?.goToPage(index)}
+            className="w-60 shrink-0 border-e border-border"
+          />
+        )}
+        <div className="relative min-w-0 flex-1 bg-muted/40">
+          <DocumentViewport handleRef={viewportRef} />
+        </div>
+        {panels.properties && <PropertiesPanel className="w-64 shrink-0 border-s border-border" />}
+      </div>
+      <StatusBar viewport={viewportRef} />
+    </div>
+  );
+}
