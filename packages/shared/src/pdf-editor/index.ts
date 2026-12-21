@@ -1,2 +1,3 @@
+export * from "./geometry.js";
 export * from "./inspect-types.js";
 export * from "./ops.js";
