@@ -1,0 +1,103 @@
+"""Shared helpers for the pdf editor scripts: errors, colors, geometry, CLI runner.
+
+Every CLI prints exactly one JSON line on stdout. Caller-fixable problems raise
+InputError and come out as {"error", "code"}; anything else is a plain
+{"error"}. Both exit 1.
+"""
+
+import json
+import sys
+
+
+class InputError(ValueError):
+    """A caller-fixable problem, reported with a machine-readable code."""
+
+    def __init__(self, message, code="INVALID_SETTINGS"):
+        super().__init__(message)
+        self.code = code
+
+
+def load_fitz():
+    """Import PyMuPDF with its messages on stderr.
+
+    stdout is a one-JSON-line protocol and MuPDF writes damage diagnostics to
+    stdout by default (#843, #898), so the redirect happens before first use.
+    """
+    import pymupdf
+
+    pymupdf.set_messages(stream=sys.stderr)
+    return pymupdf
+
+
+def hex_to_rgb(value):
+    """'#rrggbb' to a 0..1 RGB tuple."""
+    if not isinstance(value, str) or len(value) != 7 or value[0] != "#":
+        raise InputError(f"invalid color: {value!r}", "INVALID_SETTINGS")
+    try:
+        return tuple(int(value[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    except ValueError:
+        raise InputError(f"invalid color: {value!r}", "INVALID_SETTINGS") from None
+
+
+def rgb_to_hex(rgb):
+    """A 0..1 RGB tuple (or None / empty) to lowercase '#rrggbb', or None."""
+    if not rgb:
+        return None
+    if len(rgb) == 1:
+        rgb = (rgb[0],) * 3
+    elif len(rgb) == 4:
+        c, m, y, k = rgb
+        rgb = tuple((1 - v) * (1 - k) for v in (c, m, y))
+    elif len(rgb) != 3:
+        return None
+    return "#" + "".join(f"{round(max(0.0, min(1.0, v)) * 255):02x}" for v in rgb)
+
+
+def int_to_hex(value):
+    """A packed 0xRRGGBB integer (as PyMuPDF span colors) to '#rrggbb'."""
+    return f"#{int(value) & 0xFFFFFF:06x}"
+
+
+def rect(d):
+    """{"x0","y0","x1","y1"} to fitz.Rect."""
+    fitz = load_fitz()
+    return fitz.Rect(float(d["x0"]), float(d["y0"]), float(d["x1"]), float(d["y1"]))
+
+
+def point(d):
+    """{"x","y"} to fitz.Point."""
+    fitz = load_fitz()
+    return fitz.Point(float(d["x"]), float(d["y"]))
+
+
+def quad(q):
+    """Four {"x","y"} points (ul, ur, ll, lr order as PyMuPDF Quad) to fitz.Quad."""
+    fitz = load_fitz()
+    if not isinstance(q, (list, tuple)) or len(q) != 4:
+        raise InputError("a quad needs four points", "INVALID_SETTINGS")
+    return fitz.Quad(*(point(p) for p in q))
+
+
+def rect_dict(r):
+    """fitz.Rect to the URect shape of the shared contract."""
+    return {"x0": float(r.x0), "y0": float(r.y0), "x1": float(r.x1), "y1": float(r.y1)}
+
+
+def point_dict(p):
+    return {"x": float(p.x), "y": float(p.y)}
+
+
+def run(main, argv=None):
+    """Run `main(args) -> dict` as a CLI: JSON in argv[1], one JSON line out."""
+    argv = sys.argv if argv is None else argv
+    try:
+        load_fitz()
+        args = json.loads(argv[1]) if len(argv) > 1 else {}
+        result = main(args)
+        print(json.dumps({"ok": True, **(result or {})}))
+    except InputError as exc:
+        print(json.dumps({"error": str(exc), "code": exc.code}))
+        sys.exit(1)
+    except Exception as exc:  # noqa: BLE001
+        print(json.dumps({"error": str(exc).strip() or type(exc).__name__}))
+        sys.exit(1)
