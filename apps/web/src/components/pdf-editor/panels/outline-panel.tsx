@@ -1,12 +1,8 @@
 import type { OutlineItem } from "@snapotter/shared";
 import { useTranslation } from "@/contexts/i18n-context";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import type { LeftPanelTabProps } from "../left-panel-tabs";
 import { PanelEmpty } from "./panel-empty";
-
-interface OutlinePanelProps {
-  /** Jump to a base page index (inspect outline pages are 1-based). */
-  onSelectBasePage: (baseIndex: number) => void;
-}
 
 function OutlineTree({
   items,
@@ -43,15 +39,25 @@ function OutlineTree({
 }
 
 /** Read-only bookmarks from inspect; editing comes with the outline task. */
-export function OutlinePanel({ onSelectBasePage }: OutlinePanelProps) {
+export function OutlinePanel({ onSelectPage }: LeftPanelTabProps) {
   const { t } = useTranslation();
   const outline = usePdfEditorStore((s) => s.inspect.document?.outline ?? []);
+  // Inspect outline pages are 1-based source page numbers; the viewport wants
+  // a position in doc.pages, which moves once pages are reordered.
+  const selectBasePage = (baseIndex: number) => {
+    const index = usePdfEditorStore
+      .getState()
+      .doc.pages.findIndex(
+        (ref) => ref.kind === "source" && ref.source === "base" && ref.index === baseIndex,
+      );
+    if (index >= 0) onSelectPage(index);
+  };
   if (outline.length === 0) {
     return <PanelEmpty testId="pe-panel-outline">{t.pdfEditor.panels.outlineEmpty}</PanelEmpty>;
   }
   return (
     <div data-testid="pe-panel-outline" className="h-full overflow-y-auto p-2">
-      <OutlineTree items={outline} depth={0} onSelect={onSelectBasePage} />
+      <OutlineTree items={outline} depth={0} onSelect={selectBasePage} />
     </div>
   );
 }

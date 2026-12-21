@@ -11,7 +11,6 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
-import { isEditableTarget } from "@/lib/pdf-editor/keyboard";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import {
   anchorAt,
@@ -25,14 +24,17 @@ import {
   rotatedSize,
   scrollForAnchor,
   type ViewportLayout,
-  wheelZoomFactor,
   type ZoomAnchor,
   zoomStep,
 } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { PageView } from "./page-view";
 import { type PdfDocuments, usePdfDocuments } from "./pdf-documents-context";
+import "./tools";
 import { useLazyInspect } from "./use-lazy-inspect";
+import { usePinchZoom } from "./use-pinch-zoom";
+import { useViewportKeys } from "./use-viewport-keys";
+import { type ViewportActions, ViewportActionsProvider } from "./viewport-actions-context";
 
 /** Commands the toolbar, status bar and panels send to the viewport. */
 export interface ViewportHandle {
@@ -275,154 +277,63 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
     };
   }, [setCurrentPage]);
 
-  // ctrl/cmd + wheel (and trackpad pinch, which Chromium reports the same way).
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return;
-      event.preventDefault();
+  // The anchor a pinch holds under the fingers, taken when it starts.
+  const pinchAnchorRef = useRef<ZoomAnchor | null>(null);
+  usePinchZoom(containerRef, {
+    getZoom: () => zoomRef.current,
+    onStart: (x, y) => {
+      const el = containerRef.current;
+      if (!el) return;
       fitModeRef.current = null;
-      const rect = el.getBoundingClientRect();
-      applyZoom(
-        zoomRef.current * wheelZoomFactor(event.deltaY, event.deltaMode),
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-      );
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, [applyZoom]);
-
-  // Two-finger pinch. Touch events rather than pointer events: a browser that
-  // starts panning cancels the pointers, while a non-passive touchmove can
-  // claim the gesture (the same approach as the pdf.js viewer).
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    let pinch: { distance: number; zoom: number; anchor: ZoomAnchor } | null = null;
-    let frame = 0;
-    let latest: { zoom: number; px: number; py: number } | null = null;
-    const midpoint = (touches: TouchList) => {
-      const rect = el.getBoundingClientRect();
-      return {
-        x: (touches[0].clientX + touches[1].clientX) / 2 - rect.left,
-        y: (touches[0].clientY + touches[1].clientY) / 2 - rect.top,
-      };
-    };
-    const spread = (touches: TouchList) =>
-      Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-    const flush = () => {
-      frame = 0;
-      if (!pinch || !latest) return;
-      pendingScrollRef.current = {
-        kind: "point",
-        anchor: pinch.anchor,
-        px: latest.px,
-        py: latest.py,
-      };
-      setZoom(clampViewZoom(latest.zoom));
-    };
-    const onStart = (event: TouchEvent) => {
-      if (event.touches.length !== 2) return;
-      const mid = midpoint(event.touches);
+      pinchAnchorRef.current = anchorAt(layoutRef.current, el.scrollLeft, el.scrollTop, x, y);
+    },
+    onZoom: (next, x, y) => {
+      const anchor = pinchAnchorRef.current;
+      if (!anchor) return;
+      pendingScrollRef.current = { kind: "point", anchor, px: x, py: y };
+      setZoom(clampViewZoom(next));
+    },
+    onWheelZoom: (factor, x, y) => {
       fitModeRef.current = null;
-      pinch = {
-        distance: Math.max(1, spread(event.touches)),
-        zoom: zoomRef.current,
-        anchor: anchorAt(layoutRef.current, el.scrollLeft, el.scrollTop, mid.x, mid.y),
-      };
-    };
-    const onMove = (event: TouchEvent) => {
-      if (!pinch || event.touches.length !== 2) return;
-      event.preventDefault();
-      const mid = midpoint(event.touches);
-      latest = {
-        zoom: (pinch.zoom * spread(event.touches)) / pinch.distance,
-        px: mid.x,
-        py: mid.y,
-      };
-      if (!frame) frame = requestAnimationFrame(flush);
-    };
-    const onEnd = (event: TouchEvent) => {
-      if (event.touches.length < 2) {
-        pinch = null;
-        latest = null;
-      }
-    };
-    el.addEventListener("touchstart", onStart, { passive: true });
-    el.addEventListener("touchmove", onMove, { passive: false });
-    el.addEventListener("touchend", onEnd);
-    el.addEventListener("touchcancel", onEnd);
-    return () => {
-      el.removeEventListener("touchstart", onStart);
-      el.removeEventListener("touchmove", onMove);
-      el.removeEventListener("touchend", onEnd);
-      el.removeEventListener("touchcancel", onEnd);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [setZoom]);
+      applyZoom(zoomRef.current * factor, x, y);
+    },
+  });
 
-  // Keyboard: page navigation and zoom. Ignored while typing in a field.
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || isEditableTarget(event.target)) return;
-      if (document.querySelector('[aria-modal="true"]:not([hidden])')) return;
-      const mod = event.ctrlKey || event.metaKey;
-      const current = usePdfEditorStore.getState().currentPage;
-      const last = layoutRef.current.pages.length - 1;
-      let handled = true;
-      switch (event.key) {
-        case "PageDown":
-          goToPage(Math.min(last, current + 1));
-          break;
-        case "PageUp":
-          goToPage(Math.max(0, current - 1));
-          break;
-        case "Home":
-          goToPage(0);
-          break;
-        case "End":
-          goToPage(last);
-          break;
-        case "+":
-        case "=":
-          fitModeRef.current = null;
-          applyZoom(zoomStep(zoomRef.current, 1));
-          break;
-        case "-":
-        case "_":
-          fitModeRef.current = null;
-          applyZoom(zoomStep(zoomRef.current, -1));
-          break;
-        case "0":
-          fitModeRef.current = "page";
-          fitTo("page");
-          break;
-        case "1":
-          if (!mod) {
-            handled = false;
-            break;
-          }
-          fitModeRef.current = null;
-          applyZoom(1);
-          break;
-        case "2":
-          if (!mod) {
-            handled = false;
-            break;
-          }
-          fitModeRef.current = "width";
-          fitTo("width");
-          break;
-        default:
-          handled = false;
+  useViewportKeys((command) => {
+    const current = usePdfEditorStore.getState().currentPage;
+    const last = layoutRef.current.pages.length - 1;
+    switch (command.kind) {
+      case "page": {
+        const to = {
+          next: Math.min(last, current + 1),
+          previous: Math.max(0, current - 1),
+          first: 0,
+          last,
+        };
+        goToPage(to[command.to]);
+        break;
       }
-      if (handled) event.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [applyZoom, fitTo, goToPage]);
+      case "zoom":
+        fitModeRef.current = null;
+        applyZoom(zoomStep(zoomRef.current, command.direction));
+        break;
+      case "fit":
+        fitModeRef.current = command.mode;
+        fitTo(command.mode);
+        break;
+      case "actual":
+        fitModeRef.current = null;
+        applyZoom(1);
+        break;
+    }
+  });
+
+  const viewportActions = useMemo<ViewportActions>(
+    () => ({
+      scrollBy: (dx, dy) => containerRef.current?.scrollBy(dx, dy),
+    }),
+    [],
+  );
 
   // Which pages intersect the scroll area (with a margin), for the render window.
   const pageElsRef = useRef(new Map<string, HTMLDivElement>());
@@ -501,43 +412,45 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
       tabIndex={0}
       className="pdf-editor-viewport absolute inset-0 overflow-auto overscroll-contain outline-none [touch-action:pan-x_pan-y]"
     >
-      <div className="relative" style={{ width: layout.width, height: layout.height }}>
-        {pages.map((ref, index) => {
-          const box = layout.pages[index];
-          if (!box) return null;
-          const inWindow = range !== null && index >= range.from && index <= range.to;
-          return (
-            <div
-              key={ref.id}
-              ref={pageRefCallback(ref.id)}
-              data-testid={`pe-page-${index + 1}`}
-              data-page-index={index}
-              className="absolute bg-white shadow-md ring-1 ring-black/10"
-              style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
-            >
-              <span className="sr-only">
-                {format(t.pdfEditor.viewport.page, { page: index + 1 })}
-              </span>
-              {inWindow && (
-                <PageView
-                  pageRef={ref}
-                  pageIndex={index}
-                  width={box.width}
-                  height={box.height}
-                  scale={layout.scale}
-                  rotation={rotations[index]}
-                  pdf={ref.kind === "source" ? documents.get(ref.source) : undefined}
-                  inspectPage={
-                    ref.kind === "source" && ref.source === "base"
-                      ? inspectPages.get(ref.index)
-                      : undefined
-                  }
-                />
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <ViewportActionsProvider value={viewportActions}>
+        <div className="relative" style={{ width: layout.width, height: layout.height }}>
+          {pages.map((ref, index) => {
+            const box = layout.pages[index];
+            if (!box) return null;
+            const inWindow = range !== null && index >= range.from && index <= range.to;
+            return (
+              <div
+                key={ref.id}
+                ref={pageRefCallback(ref.id)}
+                data-testid={`pe-page-${index + 1}`}
+                data-page-index={index}
+                className="absolute bg-white shadow-md ring-1 ring-black/10"
+                style={{ top: box.top, left: box.left, width: box.width, height: box.height }}
+              >
+                <span className="sr-only">
+                  {format(t.pdfEditor.viewport.page, { page: index + 1 })}
+                </span>
+                {inWindow && (
+                  <PageView
+                    pageRef={ref}
+                    pageIndex={index}
+                    width={box.width}
+                    height={box.height}
+                    scale={layout.scale}
+                    rotation={rotations[index]}
+                    pdf={ref.kind === "source" ? documents.get(ref.source) : undefined}
+                    inspectPage={
+                      ref.kind === "source" && ref.source === "base"
+                        ? inspectPages.get(ref.index)
+                        : undefined
+                    }
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </ViewportActionsProvider>
     </section>
   );
 }

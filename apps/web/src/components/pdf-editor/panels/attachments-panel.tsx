@@ -2,10 +2,11 @@ import { Paperclip } from "lucide-react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { formatFileSize } from "@/lib/format";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import type { LeftPanelTabProps } from "../left-panel-tabs";
 import { PanelEmpty } from "./panel-empty";
 
 /** Read-only list from inspect; adding and removing comes with the attachments task. */
-export function AttachmentsPanel() {
+export function AttachmentsPanel(_props: LeftPanelTabProps) {
   const { t } = useTranslation();
   const attachments = usePdfEditorStore((s) => s.inspect.document?.attachments ?? []);
   if (attachments.length === 0) {

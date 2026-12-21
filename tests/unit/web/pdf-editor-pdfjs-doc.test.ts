@@ -241,6 +241,21 @@ describe("createTextLayer", () => {
   });
 });
 
+describe("createTextLayer setScale", () => {
+  it("resizes the runs at once through the CSS scale factor, without a relayout", async () => {
+    const update = vi.fn();
+    pdf.TextLayer.mockImplementation(function (this: object) {
+      Object.assign(this, { render: vi.fn(() => Promise.resolve()), update, cancel: vi.fn() });
+    });
+    const { page } = fakePage();
+    const container = document.createElement("div");
+    const layer = createTextLayer(page, container, { scale: 1 } as never);
+    layer.setScale(2.5);
+    expect(container.style.getPropertyValue("--total-scale-factor")).toBe("2.5");
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
 describe("createTextLayer cancel", () => {
   it("swallows the render rejection after cancel but not before", async () => {
     let reject!: (e: unknown) => void;

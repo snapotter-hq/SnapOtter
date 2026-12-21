@@ -1,10 +1,11 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import type { LeftPanelTabProps } from "../left-panel-tabs";
 import { PanelEmpty } from "./panel-empty";
 
 /** Read-only layer list from inspect; toggling visibility comes with the layers task. */
-export function LayersPanel() {
+export function LayersPanel(_props: LeftPanelTabProps) {
   const { t } = useTranslation();
   const layers = usePdfEditorStore((s) => s.inspect.document?.layers ?? []);
   if (layers.length === 0) {

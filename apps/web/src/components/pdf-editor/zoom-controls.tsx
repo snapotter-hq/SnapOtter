@@ -94,7 +94,7 @@ export function ZoomControls({ viewport }: ZoomControlsProps) {
             onClick={() => choose(() => viewport.current?.fit("width"))}
           >
             {t.pdfEditor.toolbar.fitWidth}
-            <kbd className="text-[10px] text-muted-foreground">{formatShortcut("mod+2")}</kbd>
+            <kbd className="text-[10px] text-muted-foreground">{formatShortcut("mod+alt+2")}</kbd>
           </button>
           <button
             type="button"
@@ -114,7 +114,7 @@ export function ZoomControls({ viewport }: ZoomControlsProps) {
             onClick={() => choose(() => viewport.current?.zoomTo(1))}
           >
             {t.pdfEditor.toolbar.actualSize}
-            <kbd className="text-[10px] text-muted-foreground">{formatShortcut("mod+1")}</kbd>
+            <kbd className="text-[10px] text-muted-foreground">{formatShortcut("mod+alt+1")}</kbd>
           </button>
           <div className="my-1 border-t border-border" />
           {MENU_PRESETS.map((preset) => (

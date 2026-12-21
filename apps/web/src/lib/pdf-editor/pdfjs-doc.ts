@@ -149,14 +149,25 @@ export async function renderPage(
 export interface PageTextLayer {
   /** Resolves when the text runs are in the container. */
   done: Promise<void>;
-  /** Re-lay the runs for a new viewport without re-reading the text. */
+  /**
+   * Re-lay the runs for a new viewport without re-reading the text: applies a
+   * rotation change and re-measures each run's horizontal fit at the new scale.
+   */
   update(viewport: pdfjs.PageViewport): void;
+  /**
+   * Resize at once for a zoom. Run positions are percentages and font sizes
+   * derive from --total-scale-factor, so this alone keeps the layer on the
+   * canvas while zooming; call update() once the zoom settles for exact fit.
+   */
+  setScale(scale: number): void;
   cancel(): void;
 }
 
 /**
  * Build pdf.js's transparent text layer (selectable runs) in `container`. The
- * container needs the `.textLayer` styles from pdfjs-dist/web/pdf_viewer.css.
+ * container needs the `.textLayer` styles from pdfjs-dist/web/pdf_viewer.css,
+ * including the [data-main-rotation] transforms: pdf.js lays the runs out on
+ * the unrotated page and leaves the rotation to CSS.
  */
 export function createTextLayer(
   page: pdfjs.PDFPageProxy,
@@ -183,6 +194,9 @@ export function createTextLayer(
     update(next) {
       container.style.setProperty("--total-scale-factor", String(next.scale));
       layer.update({ viewport: next });
+    },
+    setScale(scale) {
+      container.style.setProperty("--total-scale-factor", String(scale));
     },
     cancel() {
       cancelled = true;

@@ -5,10 +5,14 @@ import {
   pdfjsViewportTransform,
 } from "@snapotter/shared";
 import type { PDFPageProxy } from "pdfjs-dist";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { isAbortError } from "@/lib/pdf-editor/api";
-import { fallbackPageTransform, syntheticPageTransform } from "@/lib/pdf-editor/page-geometry";
+import {
+  fallbackPageTransform,
+  overlayMatrices,
+  syntheticPageTransform,
+} from "@/lib/pdf-editor/page-geometry";
 import {
   createTextLayer,
   type PageTextLayer,
@@ -16,10 +20,12 @@ import {
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
 import { ObjectLayer } from "./object-layer";
+import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
+import { ToolCaptureLayer } from "./tool-capture-layer";
 
-/** A zoom gesture fires many scale changes; re-render once it settles. */
-const RERENDER_DELAY_MS = 120;
+/** A zoom gesture fires many scale changes; the canvas re-renders once it settles. */
+export const RERENDER_DELAY_MS = 120;
 
 interface PageViewProps {
   pageRef: PageRef;
@@ -37,8 +43,12 @@ interface PageViewProps {
 
 /**
  * One page: the pdf.js canvas (page content only, annotations off), the
- * selectable text layer, and the object overlay. Mounted only while the page
- * is inside the viewport's render window.
+ * selectable text layer, the object overlay and the tool capture layer.
+ * Mounted only while the page is inside the viewport's render window.
+ *
+ * Zoom and rotation move the text layer and overlay in the same frame; only
+ * the canvas re-render waits for the gesture to settle, showing the old
+ * bitmap stretched meanwhile.
  */
 export const PageView = memo(function PageView({
   pageRef,
@@ -58,6 +68,9 @@ export const PageView = memo(function PageView({
   const [page, setPage] = useState<PDFPageProxy | null>(null);
   const [rendered, setRendered] = useState(pageRef.kind !== "source");
   const [failed, setFailed] = useState(false);
+  const lastRotationRef = useRef(rotation);
+  const viewRef = useRef({ scale, rotation });
+  viewRef.current = { scale, rotation };
 
   const sourceIndex = pageRef.kind === "source" ? pageRef.index : -1;
   const sourceInfo = pdf && sourceIndex >= 0 ? pdf.pages[sourceIndex] : undefined;
@@ -77,11 +90,35 @@ export const PageView = memo(function PageView({
     );
     return () => {
       cancelled = true;
-      textLayerRef.current?.cancel();
-      textLayerRef.current = null;
       if (loaded) releasePage(loaded);
     };
   }, [pdf, sourceIndex]);
+
+  // The text layer is built once per page, at whatever view is current.
+  useEffect(() => {
+    const host = textHostRef.current;
+    if (!page || !host) return;
+    const layer = createTextLayer(page, host, page.getViewport(viewRef.current));
+    layer.done.catch(() => {});
+    textLayerRef.current = layer;
+    lastRotationRef.current = viewRef.current.rotation;
+    return () => {
+      layer.cancel();
+      host.replaceChildren();
+      if (textLayerRef.current === layer) textLayerRef.current = null;
+    };
+  }, [page]);
+
+  // Follow zoom and rotation before paint, so text never drifts off the canvas.
+  useLayoutEffect(() => {
+    const textLayer = textLayerRef.current;
+    if (!page || !textLayer) return;
+    textLayer.setScale(scale);
+    if (lastRotationRef.current !== rotation) {
+      lastRotationRef.current = rotation;
+      textLayer.update(page.getViewport({ scale, rotation }));
+    }
+  }, [page, scale, rotation]);
 
   useEffect(() => {
     if (!page) return;
@@ -105,10 +142,8 @@ export const PageView = memo(function PageView({
         renderedOnceRef.current = true;
         setRendered(true);
         setFailed(false);
-        const host = textHostRef.current;
-        if (!host) return;
-        if (textLayerRef.current) textLayerRef.current.update(result.viewport);
-        else textLayerRef.current = createTextLayer(page, host, result.viewport);
+        // Re-measure each run's horizontal fit at the settled scale.
+        textLayerRef.current?.update(result.viewport);
       } catch (err) {
         if (isAbortError(err) || controller.signal.aborted) return;
         setFailed(true);
@@ -133,38 +168,44 @@ export const PageView = memo(function PageView({
     return syntheticPageTransform(pageRef.height);
   }, [inspectPage, pageRef, view]);
 
-  const viewportTransform = useMemo(
-    () => pdfjsViewportTransform(view, scale, rotation),
-    [view, scale, rotation],
-  );
+  const geometry = useMemo<PageGeometry>(() => {
+    const { uToViewport, viewportToU } = overlayMatrices(
+      pageTransform,
+      pdfjsViewportTransform(view, scale, rotation),
+    );
+    return {
+      pageId: pageRef.id,
+      pageIndex,
+      width,
+      height,
+      scale,
+      rotation,
+      uToViewport,
+      viewportToU,
+    };
+  }, [pageRef.id, pageIndex, width, height, scale, rotation, pageTransform, view]);
 
   return (
-    <div
-      className="pdf-editor-page absolute inset-0 overflow-hidden"
-      data-rendered={rendered ? "true" : "false"}
-      data-inspected={inspectPage ? "true" : "false"}
-    >
-      <div ref={canvasHostRef} className="absolute inset-0 z-0" />
-      <div ref={textHostRef} className="z-[1]" />
-      <ObjectLayer
-        pageId={pageRef.id}
-        pageIndex={pageIndex}
-        width={width}
-        height={height}
-        scale={scale}
-        rotation={rotation}
-        pageTransform={pageTransform}
-        viewportTransform={viewportTransform}
-      />
-      {failed && (
-        <div
-          role="alert"
-          data-testid="pe-page-error"
-          className="absolute inset-0 z-[3] flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
-        >
-          {t.pdfEditor.errors.renderFailed}
-        </div>
-      )}
-    </div>
+    <PageGeometryProvider value={geometry}>
+      <div
+        className="pdf-editor-page absolute inset-0 overflow-hidden"
+        data-rendered={rendered ? "true" : "false"}
+        data-inspected={inspectPage ? "true" : "false"}
+      >
+        <div ref={canvasHostRef} className="absolute inset-0 z-0" />
+        <div ref={textHostRef} data-testid="pe-page-text" />
+        <ObjectLayer />
+        <ToolCaptureLayer />
+        {failed && (
+          <div
+            role="alert"
+            data-testid="pe-page-error"
+            className="absolute inset-0 z-[4] flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
+          >
+            {t.pdfEditor.errors.renderFailed}
+          </div>
+        )}
+      </div>
+    </PageGeometryProvider>
   );
 });

@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useMobile } from "@/hooks/use-mobile";
-import { isEditableTarget } from "@/lib/pdf-editor/keyboard";
+import { shouldIgnoreShortcut } from "@/lib/pdf-editor/keyboard";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { LeftPanel } from "./left-panel";
@@ -16,7 +16,7 @@ import "./pdf-editor.css";
 function useHistoryShortcuts() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || isEditableTarget(event.target)) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || shouldIgnoreShortcut(event)) {
         return;
       }
       const key = event.key.toLowerCase();

@@ -1,35 +1,10 @@
-import {
-  Bookmark,
-  Layers,
-  LayoutGrid,
-  type LucideIcon,
-  MessageSquare,
-  Paperclip,
-  Search,
-  Signature,
-  SquareX,
-  X,
-} from "lucide-react";
+import { X } from "lucide-react";
 import { type KeyboardEvent, useRef } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { cn } from "@/lib/utils";
-import { type PdfEditorLeftPanel, usePdfEditorStore } from "@/stores/pdf-editor-store";
-import { AttachmentsPanel } from "./panels/attachments-panel";
-import { LayersPanel } from "./panels/layers-panel";
-import { OutlinePanel } from "./panels/outline-panel";
-import { PagesPanel } from "./panels/pages-panel";
+import type { PdfEditorLeftPanel } from "@/stores/pdf-editor-store";
+import { LEFT_PANEL_TABS } from "./left-panel-tabs";
 import { PanelEmpty } from "./panels/panel-empty";
-
-export const LEFT_PANEL_TABS: readonly { id: PdfEditorLeftPanel; icon: LucideIcon }[] = [
-  { id: "pages", icon: LayoutGrid },
-  { id: "outline", icon: Bookmark },
-  { id: "search", icon: Search },
-  { id: "comments", icon: MessageSquare },
-  { id: "attachments", icon: Paperclip },
-  { id: "layers", icon: Layers },
-  { id: "signatures", icon: Signature },
-  { id: "redactions", icon: SquareX },
-];
 
 interface LeftPanelProps {
   active: PdfEditorLeftPanel;
@@ -51,14 +26,8 @@ export function LeftPanel({
   const { t } = useTranslation();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const labels = t.pdfEditor.panels;
-
-  const selectBasePage = (baseIndex: number) => {
-    const pages = usePdfEditorStore.getState().doc.pages;
-    const index = pages.findIndex(
-      (ref) => ref.kind === "source" && ref.source === "base" && ref.index === baseIndex,
-    );
-    if (index >= 0) onSelectPage(index);
-  };
+  const activeTab = LEFT_PANEL_TABS.find((tab) => tab.id === active) ?? LEFT_PANEL_TABS[0];
+  const ActivePanel = activeTab.component;
 
   const onTabKey = (event: KeyboardEvent, index: number) => {
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -79,7 +48,7 @@ export function LeftPanel({
     >
       <div className="flex shrink-0 items-center border-b border-border px-1">
         <div role="tablist" aria-label={labels.label} className="flex flex-1 items-center">
-          {LEFT_PANEL_TABS.map(({ id, icon: Icon }, index) => {
+          {LEFT_PANEL_TABS.map(({ id, icon: Icon, labelKey }, index) => {
             const selected = id === active;
             return (
               <button
@@ -92,8 +61,8 @@ export function LeftPanel({
                 id={`pe-panel-tab-${id}`}
                 aria-controls="pe-panel-body"
                 aria-selected={selected}
-                aria-label={labels[id]}
-                title={labels[id]}
+                aria-label={labels[labelKey]}
+                title={labels[labelKey]}
                 tabIndex={selected ? 0 : -1}
                 data-testid={`pe-panel-tab-${id}`}
                 onClick={() => onTabChange(id)}
@@ -126,7 +95,7 @@ export function LeftPanel({
         </button>
       </div>
       <h2 className="shrink-0 px-3 pt-2.5 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {labels[active]}
+        {labels[activeTab.labelKey]}
       </h2>
       <div
         id="pe-panel-body"
@@ -134,14 +103,9 @@ export function LeftPanel({
         aria-labelledby={`pe-panel-tab-${active}`}
         className="min-h-0 flex-1"
       >
-        {active === "pages" && <PagesPanel onSelectPage={onSelectPage} />}
-        {active === "outline" && <OutlinePanel onSelectBasePage={selectBasePage} />}
-        {active === "attachments" && <AttachmentsPanel />}
-        {active === "layers" && <LayersPanel />}
-        {(active === "search" ||
-          active === "comments" ||
-          active === "signatures" ||
-          active === "redactions") && (
+        {ActivePanel ? (
+          <ActivePanel onSelectPage={onSelectPage} />
+        ) : (
           <PanelEmpty testId={`pe-panel-${active}`}>{labels.notReady}</PanelEmpty>
         )}
       </div>

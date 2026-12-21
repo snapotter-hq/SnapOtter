@@ -1,0 +1,38 @@
+import type { EditObject } from "@snapotter/shared";
+import type { ComponentType } from "react";
+import { DocumentProperties } from "./document-properties";
+
+export type EditObjectType = EditObject["type"];
+export type PropertySectionKey = EditObjectType | "document" | "multi";
+
+export interface PropertySectionProps {
+  /** The selected objects, in selection order. Empty for "document". */
+  objects: EditObject[];
+}
+
+/*
+ * Properties contract.
+ *
+ * The properties column (desktop) and the properties sheet (phone) render one
+ * section, picked by propertySectionKey(selection):
+ *   - nothing selected -> "document"
+ *   - one object       -> its `type` ("textBox", "image", "shape", ...)
+ *   - several objects  -> "multi" (shared controls such as colour, opacity,
+ *                         align, delete)
+ * A key with no registered section falls back to SelectionSummary. A task
+ * adding an object type registers its section here; the section reads its
+ * objects from props and writes through usePdfEditorStore's updateObject,
+ * passing a coalesceKey for slider and typing changes so one drag is one undo
+ * step.
+ */
+export const PROPERTY_SECTIONS: Partial<
+  Record<PropertySectionKey, ComponentType<PropertySectionProps>>
+> = {
+  document: DocumentProperties,
+};
+
+export function propertySectionKey(objects: readonly EditObject[]): PropertySectionKey {
+  if (objects.length === 0) return "document";
+  if (objects.length === 1) return objects[0].type;
+  return "multi";
+}

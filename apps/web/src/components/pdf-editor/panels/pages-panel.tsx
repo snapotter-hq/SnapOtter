@@ -8,6 +8,7 @@ import { renderThumbnail } from "@/lib/pdf-editor/pdfjs-doc";
 import { rotatedSize } from "@/lib/pdf-editor/viewport-math";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import type { LeftPanelTabProps } from "../left-panel-tabs";
 import { type LoadedPdf, usePdfDocuments } from "../pdf-documents-context";
 
 const THUMB_WIDTH = 120;
@@ -128,12 +129,8 @@ const Thumbnail = memo(function Thumbnail({
   );
 });
 
-interface PagesPanelProps {
-  onSelectPage: (index: number) => void;
-}
-
 /** Read-only thumbnail list; reordering and page actions belong to the pages task. */
-export function PagesPanel({ onSelectPage }: PagesPanelProps) {
+export function PagesPanel({ onSelectPage }: LeftPanelTabProps) {
   const documents = usePdfDocuments();
   const pages = usePdfEditorStore((s) => s.doc.pages);
   const viewRotation = usePdfEditorStore((s) => s.viewRotation);
