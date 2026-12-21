@@ -5,7 +5,7 @@
 # sudo: root-steps.sh holds the steps that do.
 #
 #   run-acceptance.sh <deb|appimage> <app-binary> <phase>...
-#   run-acceptance.sh --preflight
+#   run-acceptance.sh --preflight [deb|appimage]
 # phases, in the order a run uses them:
 #   smoke        setup card, window class, IPC control, Ctrl+Q (no download)
 #   prereq-card  AppImage without the helper: the permission card, no download
@@ -50,7 +50,9 @@ SERVE_RUNTIME=${SERVE_RUNTIME:-$REPO/docker/desktop/serve-runtime.py}
 
 preflight() {
   local missing=0 t
-  for t in Xvfb xdpyinfo xdotool xprop dbus-run-session node python3 curl ss pgrep ps timeout; do
+  local tools=(Xvfb xdpyinfo xdotool xprop dbus-run-session node python3 curl ss pgrep ps timeout)
+  [ "${FORMAT:-}" = appimage ] && tools+=(import)
+  for t in "${tools[@]}"; do
     command -v "$t" >/dev/null 2>&1 || {
       echo "missing: $t"
       missing=1
@@ -79,6 +81,13 @@ preflight() {
 }
 
 if [ "${1:-}" = --preflight ]; then
+  case "${2:-}" in
+    "" | deb | appimage) FORMAT=${2:-} ;;
+    *)
+      echo "preflight format must be deb or appimage" >&2
+      exit 2
+      ;;
+  esac
   preflight
   exit $?
 fi

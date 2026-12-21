@@ -50,10 +50,13 @@ create() {
     openssl pkcs12 -legacy -in "$work/in.p12" -passin env:APPLE_CERTIFICATE_PASSWORD -nodes -out "$work/id.pem"
   rm -f "$work/in.p12"
   # `security import` only reads a legacy-encrypted .p12, and only takes its
-  # password as an argument, so re-wrap with legacy algorithms and no password.
-  openssl pkcs12 -export -in "$work/id.pem" -passout pass: -out "$work/id.p12" \
+  # password as an argument, so re-wrap with legacy algorithms. The password
+  # is a throwaway: an empty one makes the import fail with "MAC verification
+  # failed" when OpenSSL 3 or later wrote the file.
+  p12_pass=$(openssl rand -hex 16)
+  openssl pkcs12 -export -in "$work/id.pem" -passout "pass:$p12_pass" -out "$work/id.p12" \
     -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1 2> /dev/null ||
-    openssl pkcs12 -export -legacy -in "$work/id.pem" -passout pass: -out "$work/id.p12"
+    openssl pkcs12 -export -legacy -in "$work/id.pem" -passout "pass:$p12_pass" -out "$work/id.p12"
   rm -f "$work/id.pem"
 
   curl -fsSL --retry 3 -o "$work/g2.cer" "$G2_URL"
@@ -64,7 +67,7 @@ create() {
   security create-keychain -p "$kc_pass" "$keychain"
   security set-keychain-settings -lut 21600 "$keychain"
   security unlock-keychain -p "$kc_pass" "$keychain"
-  security import "$work/id.p12" -k "$keychain" -P "" -T /usr/bin/codesign -T /usr/bin/security > /dev/null
+  security import "$work/id.p12" -k "$keychain" -P "$p12_pass" -T /usr/bin/codesign -T /usr/bin/security > /dev/null
   security import "$work/g2.cer" -k "$keychain" > /dev/null
   rm -f "$work/id.p12"
   security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kc_pass" "$keychain" > /dev/null

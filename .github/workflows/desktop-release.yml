@@ -178,7 +178,8 @@ jobs:
           fetch() {
             curl -fsSL --retry 3 -o "$tools/$1.zip" "https://api.nuget.org/v3-flatcontainer/$1/$2/$1.$2.nupkg"
             echo "$3  $tools/$1.zip" | sha256sum -c -
-            unzip -q -o "$tools/$1.zip" -d "$tools/$1"
+            # Git Bash on the Windows runner has no unzip; 7-Zip is on its PATH.
+            7z x -y -bso0 -o"$tools/$1" "$tools/$1.zip"
           }
           fetch microsoft.windows.sdk.buildtools 10.0.28000.2957 b7163fc6f636172726d0985963e4f7f11c41afe1c7fdfe78f8051877360ed696
           fetch microsoft.artifactsigning.client 1.0.151 35375a4bc4e1102da729fc3d8d9925f774c3baae6b8b7ff6398d948ca9ab0d8a
@@ -229,7 +230,15 @@ jobs:
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          foreach ($f in "apps\desktop\src-tauri\target\release\snapotter-desktop.exe", "$env:RUNNER_TEMP\out\SnapOtter-Setup-$env:VERSION.exe") {
+          # The exe left in target\release is not the one users get: Tauri signs
+          # it, packs it into the installer, and what stays on disk has no
+          # signature. So check the installer, then the exe packed inside it.
+          $installer = "$env:RUNNER_TEMP\out\SnapOtter-Setup-$env:VERSION.exe"
+          $unpacked = Join-Path $env:RUNNER_TEMP "installer-contents"
+          Remove-Item -Recurse -Force $unpacked -ErrorAction SilentlyContinue
+          7z x -y -bso0 "-o$unpacked" $installer snapotter-desktop.exe
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::could not unpack the installer"; exit 1 }
+          foreach ($f in $installer, (Join-Path $unpacked "snapotter-desktop.exe")) {
             & $env:SIGNTOOL_EXE verify /pa /v $f
             if ($LASTEXITCODE -ne 0) { Write-Output "::error::$f is not validly signed"; exit 1 }
           }

@@ -7,6 +7,7 @@ Files are processed on your own server with no data sent to external APIs. Deplo
 ## Getting Started
 
 - [Documentation](https://docs.snapotter.com/guide/getting-started): Installation, configuration, and deployment guide
+- [Documentation for AI agents](https://docs.snapotter.com/llms.txt): Guide index with per-page Markdown copies and links to all tool docs
 - [Docker Hub](https://hub.docker.com/r/snapotter/snapotter): Official Docker image with multi-arch support (ARM + x86)
 - [GitHub](https://github.com/snapotter-hq/SnapOtter): Source code, issues, and contributions
 - [API Reference](https://docs.snapotter.com/api/rest): Full REST API with OpenAPI documentation
@@ -14,39 +15,372 @@ Files are processed on your own server with no data sent to external APIs. Deplo
 
 ## Image Tools
 
-Core: Resize Image, Crop Image, Rotate & Flip Image, Convert Image (JPEG/PNG/WebP/AVIF/TIFF/GIF/HEIC/RAW), Compress Image, Optimize for Web, Remove Image Metadata, Edit Image Metadata, Bulk Rename, Image to PDF, Favicon Generator.
-
-Adjustments: Adjust Colors (brightness/contrast/saturation/temperature), Sharpen Image, Replace & Invert Color, Color Blindness Simulation, Duotone, Vignette, Pixelate.
-
-AI-Powered: Remove Background (rembg), Remove GIF Background, Image Upscaling (2x/4x, RealESRGAN), Object Eraser (LaMa), Remove Text Watermark (LaMa + OCR), Extract Text from Image (OCR) (built-in Tesseract plus optional RapidOCR/PP-OCR ONNX accuracy tiers), Blur Faces & PII, Smart Crop, Product Photo Finish, Image Enhancement, Face Enhancement, AI Colorization, Noise Removal, Red Eye Removal, Photo Restoration, Passport Photo (30+ countries), Content-Aware Resize, AI Canvas Expand, Background Replace, Blur Background, PNG Transparency Fixer.
-
-Watermark & Overlay: Text Watermark, Image Watermark, Text Overlay, Image Composition, Meme Generator.
-
-Analysis: Image Info, Image Compare, Find Duplicates, Color Palette, Histogram, LQIP Placeholder.
-
-Layout: Collage & Grid, Stitch Images, Split Image, Border & Frame, Beautify Screenshot, Circle Crop, Rounded Crop, Image Pad, Sprite Sheet.
-
-Format: SVG to Raster, Image to SVG (vectorize), GIF Tools, GIF/WebP Converter, Image to Base64.
-
-Generators: QR Code Generator, Barcode Generator, Barcode Reader, HTML to Image.
+- [Resize Image](https://snapotter.com/tools/image/resize/): Resize by pixels, percentage, or social media and exam photo presets
+- [Crop Image](https://snapotter.com/tools/image/crop/): Freeform crop, aspect ratio presets, shape crop
+- [Scan Document](https://snapotter.com/tools/image/document-scanner/): Detect the page edge, fix perspective, and turn a phone photo into a flat scan
+- [Rotate & Flip Image](https://snapotter.com/tools/image/rotate/): Rotate, flip, and straighten images
+- [Convert Image](https://snapotter.com/tools/image/convert/): Convert between image formats
+- [Compress Image](https://snapotter.com/tools/image/compress/): Reduce file size by quality or target size, or raise it to a minimum
+- [Signature for Forms](https://snapotter.com/tools/image/signature-for-forms/): Crop a signature to its ink, set the exact pixel box, and keep it under a KB cap
+- [Optimize for Web](https://snapotter.com/tools/image/optimize-for-web/): Optimize images for web with format conversion, quality control, and live preview
+- [Optimize SVG](https://snapotter.com/tools/image/optimize-svg/): Minify SVG code with svgo and keep the result as a vector SVG
+- [Remove Image Metadata](https://snapotter.com/tools/image/strip-metadata/): Remove EXIF, GPS, and camera info
+- [Edit Image Metadata](https://snapotter.com/tools/image/edit-metadata/): Edit EXIF, IPTC, XMP, GPS, keywords, and dates
+- [Set Image DPI](https://snapotter.com/tools/image/image-dpi/): Set or change the print resolution (DPI) and report the DPI a file carries
+- [Bulk Rename](https://snapotter.com/tools/image/bulk-rename/): Rename multiple files with patterns
+- [Image to PDF](https://snapotter.com/tools/image/image-to-pdf/): Combine images into a PDF document
+- [Favicon Generator](https://snapotter.com/tools/image/favicon/): Generate all favicon and app icon sizes
+- [Adjust Colors](https://snapotter.com/tools/image/adjust-colors/): Brightness, contrast, exposure, saturation, temperature, sharpness, and effects
+- [Sharpen Image](https://snapotter.com/tools/image/sharpening/): Adaptive, unsharp mask, and high-pass sharpening with presets
+- [Replace & Invert Color](https://snapotter.com/tools/image/replace-color/): Replace specific colors or invert
+- [Color Blindness Simulation](https://snapotter.com/tools/image/color-blindness/): Simulate how images appear with color vision deficiency
+- [Remove Background](https://snapotter.com/tools/image/remove-background/): AI-powered background removal
+- [Remove GIF Background](https://snapotter.com/tools/image/remove-gif-background/): AI background removal for animated GIFs, WebP, and APNG
+- [Image Upscaling](https://snapotter.com/tools/image/upscale/): AI super-resolution enhancement
+- [Object Eraser](https://snapotter.com/tools/image/erase-object/): Remove unwanted objects with AI
+- [Remove Text Watermark](https://snapotter.com/tools/image/remove-text-watermark/): Erase text watermarks automatically, from fixed regions or by detecting the text
+- [Extract Text from Image (OCR)](https://snapotter.com/tools/image/ocr/): Extract text from images
+- [Blur Faces & PII](https://snapotter.com/tools/image/blur-faces/): Auto-detect and blur faces and sensitive info
+- [Smart Crop](https://snapotter.com/tools/image/smart-crop/): Smart subject, face, or trim-based cropping
+- [Product Photo Finish](https://snapotter.com/tools/image/product-photo-finish/): Crop studio product photos around the object and lift the exposure
+- [Image Enhancement](https://snapotter.com/tools/image/image-enhancement/): One-click auto-improve with smart analysis
+- [Face Enhancement](https://snapotter.com/tools/image/enhance-faces/): Restore and enhance faces with AI
+- [AI Colorization](https://snapotter.com/tools/image/colorize/): Convert B&W photos to full color with AI
+- [Noise Removal](https://snapotter.com/tools/image/noise-removal/): AI-powered noise and grain removal
+- [Red Eye Removal](https://snapotter.com/tools/image/red-eye-removal/): AI-detect and fix red eye in flash photos
+- [Photo Restoration](https://snapotter.com/tools/image/restore-photo/): Fix scratches, tears, and damage on old photos with AI
+- [Passport Photo](https://snapotter.com/tools/image/passport-photo/): AI-powered passport and ID photo generator
+- [Content-Aware Resize](https://snapotter.com/tools/image/content-aware-resize/): Intelligently resize images while preserving important content
+- [AI Canvas Expand](https://snapotter.com/tools/image/ai-canvas-expand/): Expand canvas with AI-powered fill
+- [PNG Transparency Fixer](https://snapotter.com/tools/image/transparency-fixer/): Fix fake transparent PNGs in one click
+- [Background Replace](https://snapotter.com/tools/image/background-replace/): Replace image background with a solid color
+- [Blur Background](https://snapotter.com/tools/image/blur-background/): Blur the background while keeping the subject sharp
+- [Text Watermark](https://snapotter.com/tools/image/watermark-text/): Add text watermark overlay
+- [Image Watermark](https://snapotter.com/tools/image/watermark-image/): Overlay a logo as watermark
+- [Text Overlay](https://snapotter.com/tools/image/text-overlay/): Add styled text to images
+- [Image Composition](https://snapotter.com/tools/image/compose/): Layer images with position and opacity
+- [Meme Generator](https://snapotter.com/tools/image/meme-generator/): Create memes with templates and custom text
+- [Annotate Image](https://snapotter.com/tools/image/annotate/): Draw arrows, shapes, text callouts, highlights, and blur sensitive areas
+- [Image Info](https://snapotter.com/tools/image/info/): View all metadata and image properties
+- [AI Alt Text](https://snapotter.com/tools/image/alt-text/): Describe an image in one sentence for alt text
+- [Image Compare](https://snapotter.com/tools/image/compare/): Side-by-side comparison of two images
+- [Find Duplicates](https://snapotter.com/tools/image/find-duplicates/): Detect duplicate and near-duplicate images
+- [Color Palette](https://snapotter.com/tools/image/color-palette/): Extract dominant colors from image
+- [QR Code Generator](https://snapotter.com/tools/image/qr-generate/): Generate styled QR codes with custom colors, patterns, and logos
+- [HTML to Image](https://snapotter.com/tools/image/html-to-image/): Capture webpages as high-quality images
+- [Barcode Reader](https://snapotter.com/tools/image/barcode-read/): Scan images for QR codes, barcodes, and 2D codes
+- [Image to Base64](https://snapotter.com/tools/image/image-to-base64/): Convert images to base64 strings for embedding in HTML, CSS, and more
+- [Barcode Generator](https://snapotter.com/tools/image/barcode-generate/): Generate barcodes in Code 128, EAN-13, UPC-A, Code 39, ITF-14, and Data Matrix
+- [Aspect Ratio Calculator](https://snapotter.com/tools/image/aspect-ratio-calculator/): Work out the missing width or height that keeps an aspect ratio, and simplify it
+- [Collage & Grid](https://snapotter.com/tools/image/collage/): Combine images into beautiful grid collages with many templates
+- [Stitch Images](https://snapotter.com/tools/image/stitch/): Join images side by side, stacked, or in a grid
+- [Split Image](https://snapotter.com/tools/image/split/): Split images into grid tiles or by pixel size with live preview
+- [Extract Photos](https://snapotter.com/tools/image/multi-photo-extract/): Detect separate photos on a scanned album page and crop each one into its own file
+- [Border & Frame](https://snapotter.com/tools/image/border/): Add borders, rounded corners, and shadows
+- [Beautify Screenshot](https://snapotter.com/tools/image/beautify/): Add gradient backgrounds, device frames, shadows, and social media sizing
+- [Mockup Generator](https://snapotter.com/tools/image/mockup-generator/): Place a design onto a phone, laptop, poster, mug, or t-shirt template with realistic perspective
+- [Circle Crop](https://snapotter.com/tools/image/circle-crop/): Crop image to a centered circle with transparent corners
+- [Rounded Crop](https://snapotter.com/tools/image/rounded-crop/): Crop image to a rounded square or squircle with transparent corners
+- [Duotone](https://snapotter.com/tools/image/duotone/): Apply a two-color duotone effect with custom shadow and highlight colors
+- [Image Pad](https://snapotter.com/tools/image/image-pad/): Pad image to a target aspect ratio with a solid color background
+- [Pixelate](https://snapotter.com/tools/image/pixelate/): Apply a pixelation effect to the full image or a specific region
+- [Vignette](https://snapotter.com/tools/image/vignette/): Add a vignette effect with adjustable strength and color
+- [GIF/WebP Converter](https://snapotter.com/tools/image/gif-webp/): Convert animated GIF to WebP and vice versa, preserving all frames
+- [Histogram](https://snapotter.com/tools/image/histogram/): Generate an RGB histogram chart from an image
+- [LQIP Placeholder](https://snapotter.com/tools/image/lqip-placeholder/): Generate a tiny low-quality image placeholder with base64 data URI
+- [Sprite Sheet](https://snapotter.com/tools/image/sprite-sheet/): Combine multiple images into a single sprite sheet grid
+- [SVG to Raster](https://snapotter.com/tools/image/svg-to-raster/): Convert SVG to PNG, JPEG, WebP, AVIF, TIFF, GIF, or HEIF at custom scale and DPI
+- [Image to SVG](https://snapotter.com/tools/image/vectorize/): Convert images to scalable vector graphics
+- [GIF Tools](https://snapotter.com/tools/image/gif-tools/): Resize, optimize, change speed, reverse, extract frames, and rotate animated GIFs
+- [JPG to PNG](https://snapotter.com/tools/image/jpg-to-png/): Convert JPG to PNG
+- [PNG to JPG](https://snapotter.com/tools/image/png-to-jpg/): Convert PNG to JPG
+- [JPG to WebP](https://snapotter.com/tools/image/jpg-to-webp/): Convert JPG to WebP
+- [PNG to WebP](https://snapotter.com/tools/image/png-to-webp/): Convert PNG to WebP
+- [WebP to JPG](https://snapotter.com/tools/image/webp-to-jpg/): Convert WebP to JPG
+- [WebP to PNG](https://snapotter.com/tools/image/webp-to-png/): Convert WebP to PNG
+- [JPG to AVIF](https://snapotter.com/tools/image/jpg-to-avif/): Convert JPG to AVIF
+- [PNG to AVIF](https://snapotter.com/tools/image/png-to-avif/): Convert PNG to AVIF
+- [WebP to AVIF](https://snapotter.com/tools/image/webp-to-avif/): Convert WebP to AVIF
+- [HEIC to JPG](https://snapotter.com/tools/image/heic-to-jpg/): Convert HEIC to JPG
+- [HEIC to PNG](https://snapotter.com/tools/image/heic-to-png/): Convert HEIC to PNG
+- [HEIC to AVIF](https://snapotter.com/tools/image/heic-to-avif/): Convert HEIC to AVIF
+- [JPG to GIF](https://snapotter.com/tools/image/jpg-to-gif/): Convert JPG to GIF
+- [PNG to GIF](https://snapotter.com/tools/image/png-to-gif/): Convert PNG to GIF
+- [GIF to JPG](https://snapotter.com/tools/image/gif-to-jpg/): Convert GIF to JPG
+- [GIF to PNG](https://snapotter.com/tools/image/gif-to-png/): Convert GIF to PNG
+- [WebP to GIF](https://snapotter.com/tools/image/webp-to-gif/): Convert WebP to GIF
+- [JPG to TIFF](https://snapotter.com/tools/image/jpg-to-tiff/): Convert JPG to TIFF
+- [PNG to TIFF](https://snapotter.com/tools/image/png-to-tiff/): Convert PNG to TIFF
+- [TIFF to JPG](https://snapotter.com/tools/image/tiff-to-jpg/): Convert TIFF to JPG
+- [TIFF to PNG](https://snapotter.com/tools/image/tiff-to-png/): Convert TIFF to PNG
+- [PSD to JPG](https://snapotter.com/tools/image/psd-to-jpg/): Convert PSD to JPG
+- [PSD to PNG](https://snapotter.com/tools/image/psd-to-png/): Convert PSD to PNG
+- [PNG to EPS](https://snapotter.com/tools/image/png-to-eps/): Convert PNG to EPS
+- [JPG to EPS](https://snapotter.com/tools/image/jpg-to-eps/): Convert JPG to EPS
+- [EPS to PNG](https://snapotter.com/tools/image/eps-to-png/): Convert EPS to PNG
+- [EPS to JPG](https://snapotter.com/tools/image/eps-to-jpg/): Convert EPS to JPG
+- [PNG to SVG](https://snapotter.com/tools/image/png-to-svg/): Convert PNG to SVG
+- [JPG to SVG](https://snapotter.com/tools/image/jpg-to-svg/): Convert JPG to SVG
+- [TIFF to SVG](https://snapotter.com/tools/image/tiff-to-svg/): Convert TIFF to SVG
+- [PSD to SVG](https://snapotter.com/tools/image/psd-to-svg/): Convert PSD to SVG
+- [EPS to SVG](https://snapotter.com/tools/image/eps-to-svg/): Convert EPS to SVG
+- [SVG to PNG](https://snapotter.com/tools/image/svg-to-png/): Convert SVG to PNG
+- [SVG to JPG](https://snapotter.com/tools/image/svg-to-jpg/): Convert SVG to JPG
+- [JPG to PDF](https://snapotter.com/tools/image/jpg-to-pdf/): Convert JPG to PDF
+- [PNG to PDF](https://snapotter.com/tools/image/png-to-pdf/): Convert PNG to PDF
+- [HEIC to PDF](https://snapotter.com/tools/image/heic-to-pdf/): Convert HEIC to PDF
+- [TIFF to PDF](https://snapotter.com/tools/image/tiff-to-pdf/): Convert TIFF to PDF
+- [WebP to PDF](https://snapotter.com/tools/image/webp-to-pdf/): Convert WebP to PDF
+- [GIF to PDF](https://snapotter.com/tools/image/gif-to-pdf/): Convert GIF to PDF
+- [EPS to PDF](https://snapotter.com/tools/image/eps-to-pdf/): Convert EPS to PDF
+- [Compress Image to 20 KB](https://snapotter.com/tools/image/compress-image-to-20kb/): Compress image file size to under 20 KB
+- [Compress Image to 50 KB](https://snapotter.com/tools/image/compress-image-to-50kb/): Compress image file size to under 50 KB
+- [Compress Image to 100 KB](https://snapotter.com/tools/image/compress-image-to-100kb/): Compress image file size to under 100 KB
+- [Compress Image to 200 KB](https://snapotter.com/tools/image/compress-image-to-200kb/): Compress image file size to under 200 KB
+- [Compress Image to 500 KB](https://snapotter.com/tools/image/compress-image-to-500kb/): Compress image file size to under 500 KB
 
 ## Video Tools
 
-Convert Video (MP4/MOV/WebM), Compress Video, Trim Video, Mute Video, Resize Video, Crop Video, Rotate Video, Change FPS, Interpolate Video, Upscale Video, Video Color, Video Speed, Reverse Video, Normalize Video Audio, Stabilize Video, Aspect Pad, Blur Pad, Watermark Video, Merge Videos, Replace Audio, Extract Audio, Video to GIF, GIF to Video, Video to WebP, Video to Frames, Images to Video, Auto Subtitles (AI transcription), Burn Subtitles, Embed Subtitles, Extract Subtitles, Clean Video Metadata.
+- [Auto Subtitles](https://snapotter.com/tools/video/auto-subtitles/): Generate subtitle files from video audio tracks
+- [Convert Video](https://snapotter.com/tools/video/convert-video/): Convert videos between MP4, MOV, WebM, AVI, and MKV
+- [Compress Video](https://snapotter.com/tools/video/compress-video/): Shrink video file size with quality control
+- [Trim Video](https://snapotter.com/tools/video/trim-video/): Cut a clip out of a video
+- [Mute Video](https://snapotter.com/tools/video/mute-video/): Remove the audio track from a video
+- [Video to GIF](https://snapotter.com/tools/video/video-to-gif/): Turn a video clip into an animated GIF
+- [Resize Video](https://snapotter.com/tools/video/resize-video/): Scale a video to a new resolution or preset size
+- [Crop Video](https://snapotter.com/tools/video/crop-video/): Crop a region out of a video
+- [Rotate Video](https://snapotter.com/tools/video/rotate-video/): Rotate or flip a video
+- [Change FPS](https://snapotter.com/tools/video/change-fps/): Change the frame rate of a video
+- [Interpolate Video](https://snapotter.com/tools/video/interpolate-video/): Raise the frame rate by generating new in-between frames
+- [Upscale Video](https://snapotter.com/tools/video/upscale-video/): Enlarge a video 2x or 4x with AI, frame by frame
+- [Video Color](https://snapotter.com/tools/video/video-color/): Adjust brightness, contrast, saturation, and gamma
+- [Video Speed](https://snapotter.com/tools/video/video-speed/): Speed up or slow down a video
+- [Reverse Video](https://snapotter.com/tools/video/reverse-video/): Play a video clip backwards
+- [Normalize Video Audio](https://snapotter.com/tools/video/video-loudnorm/): Normalize video audio to -16 LUFS for streaming and podcasts
+- [Aspect Pad](https://snapotter.com/tools/video/aspect-pad/): Fit a video to a social aspect ratio with bars, blur, or crop
+- [Blur Pad](https://snapotter.com/tools/video/blur-pad/): Fill bars with a blurred copy of the video
+- [Watermark Video](https://snapotter.com/tools/video/watermark-video/): Burn a text watermark onto video frames
+- [Stabilize Video](https://snapotter.com/tools/video/stabilize-video/): Reduce camera shake with two-pass stabilization
+- [GIF to Video](https://snapotter.com/tools/video/gif-to-video/): Convert an animated GIF into an MP4 or WebM video
+- [Video to WebP](https://snapotter.com/tools/video/video-to-webp/): Convert a video clip into an animated WebP image
+- [Video to AVIF](https://snapotter.com/tools/video/video-to-avif/): Convert a video clip into an animated AVIF image
+- [Video to Frames](https://snapotter.com/tools/video/video-to-frames/): Extract frames from a video as a ZIP of images
+- [Merge Videos](https://snapotter.com/tools/video/merge-videos/): Join multiple video clips into one file
+- [Replace Audio](https://snapotter.com/tools/video/replace-audio/): Swap the audio track of a video with another file
+- [Burn Subtitles](https://snapotter.com/tools/video/burn-subtitles/): Permanently render subtitles onto video frames
+- [Embed Subtitles](https://snapotter.com/tools/video/embed-subtitles/): Mux a subtitle track into the video container
+- [Extract Subtitles](https://snapotter.com/tools/video/extract-subtitles/): Pull the subtitle track out of a video as an SRT, WebVTT or ASS file
+- [Convert Subtitles](https://snapotter.com/tools/video/convert-subtitles/): Convert subtitle files between SRT, WebVTT and ASS. ASS positioning and effects are dropped
+- [Images to Video](https://snapotter.com/tools/video/images-to-video/): Turn a set of images into a slideshow video
+- [Clean Video Metadata](https://snapotter.com/tools/video/video-metadata/): Strip metadata from a video and report what was found
+- [Extract Audio](https://snapotter.com/tools/video/extract-audio/): Pull the audio track out of a video
+- [MOV to MP4](https://snapotter.com/tools/video/mov-to-mp4/): Convert MOV to MP4
+- [WEBM to MP4](https://snapotter.com/tools/video/webm-to-mp4/): Convert WEBM to MP4
+- [MKV to MP4](https://snapotter.com/tools/video/mkv-to-mp4/): Convert MKV to MP4
+- [AVI to MP4](https://snapotter.com/tools/video/avi-to-mp4/): Convert AVI to MP4
+- [MP4 to MOV](https://snapotter.com/tools/video/mp4-to-mov/): Convert MP4 to MOV
+- [MP4 to WEBM](https://snapotter.com/tools/video/mp4-to-webm/): Convert MP4 to WEBM
+- [WEBM to MOV](https://snapotter.com/tools/video/webm-to-mov/): Convert WEBM to MOV
+- [MKV to MOV](https://snapotter.com/tools/video/mkv-to-mov/): Convert MKV to MOV
+- [AVI to MOV](https://snapotter.com/tools/video/avi-to-mov/): Convert AVI to MOV
+- [MP4 to AVI](https://snapotter.com/tools/video/mp4-to-avi/): Convert MP4 to AVI
+- [MOV to AVI](https://snapotter.com/tools/video/mov-to-avi/): Convert MOV to AVI
+- [MKV to AVI](https://snapotter.com/tools/video/mkv-to-avi/): Convert MKV to AVI
+- [AVI to MKV](https://snapotter.com/tools/video/avi-to-mkv/): Convert AVI to MKV
+- [MP4 to GIF](https://snapotter.com/tools/video/mp4-to-gif/): Convert MP4 to GIF
+- [MOV to GIF](https://snapotter.com/tools/video/mov-to-gif/): Convert MOV to GIF
+- [MKV to GIF](https://snapotter.com/tools/video/mkv-to-gif/): Convert MKV to GIF
+- [AVI to GIF](https://snapotter.com/tools/video/avi-to-gif/): Convert AVI to GIF
+- [GIF to MP4](https://snapotter.com/tools/video/gif-to-mp4/): Convert GIF to MP4
+- [GIF to WEBM](https://snapotter.com/tools/video/gif-to-webm/): Convert GIF to WEBM
+- [GIF to MOV](https://snapotter.com/tools/video/gif-to-mov/): Convert GIF to MOV
+- [MP4 to MP3](https://snapotter.com/tools/video/mp4-to-mp3/): Convert MP4 to MP3
+- [MOV to MP3](https://snapotter.com/tools/video/mov-to-mp3/): Convert MOV to MP3
+- [MKV to MP3](https://snapotter.com/tools/video/mkv-to-mp3/): Convert MKV to MP3
+- [WEBM to MP3](https://snapotter.com/tools/video/webm-to-mp3/): Convert WEBM to MP3
+- [AVI to MP3](https://snapotter.com/tools/video/avi-to-mp3/): Convert AVI to MP3
+- [MP4 to WAV](https://snapotter.com/tools/video/mp4-to-wav/): Convert MP4 to WAV
+- [MOV to WAV](https://snapotter.com/tools/video/mov-to-wav/): Convert MOV to WAV
+- [MP4 to OGG](https://snapotter.com/tools/video/mp4-to-ogg/): Convert MP4 to OGG
+- [SRT to VTT](https://snapotter.com/tools/video/srt-to-vtt/): Convert SRT to VTT
+- [VTT to SRT](https://snapotter.com/tools/video/vtt-to-srt/): Convert VTT to SRT
+- [ASS to SRT](https://snapotter.com/tools/video/ass-to-srt/): Convert ASS to SRT
+- [SRT to ASS](https://snapotter.com/tools/video/srt-to-ass/): Convert SRT to ASS
 
 ## Audio Tools
 
-Transcribe Audio (AI speech-to-text), Convert Audio (MP3/WAV/OGG/FLAC/AAC), Trim Audio, Adjust Volume, Normalize Audio, Fade Audio, Reverse Audio, Audio Speed, Pitch Shift, Audio Channels (mono/stereo), Silence Removal, Noise Reduction (FFT), Merge Audio, Split Audio, Ringtone Maker, Waveform Image, Waveform to Audio, Audio Metadata.
+- [Transcribe Audio](https://snapotter.com/tools/audio/transcribe-audio/): Convert speech to text with AI-powered transcription
+- [Convert Audio](https://snapotter.com/tools/audio/convert-audio/): Convert audio between MP3, WAV, OGG, and more
+- [Trim Audio](https://snapotter.com/tools/audio/trim-audio/): Cut a section out of an audio file
+- [Adjust Volume](https://snapotter.com/tools/audio/volume-adjust/): Increase or decrease audio volume by a fixed gain
+- [Normalize Audio](https://snapotter.com/tools/audio/normalize-audio/): Normalize audio to -16 LUFS for streaming and podcasts
+- [Fade Audio](https://snapotter.com/tools/audio/fade-audio/): Add fade-in and fade-out effects to audio
+- [Reverse Audio](https://snapotter.com/tools/audio/reverse-audio/): Play audio backwards
+- [Audio Speed](https://snapotter.com/tools/audio/audio-speed/): Speed up or slow down audio playback
+- [Pitch Shift](https://snapotter.com/tools/audio/pitch-shift/): Raise or lower pitch by semitones without changing speed
+- [Audio Channels](https://snapotter.com/tools/audio/audio-channels/): Convert between mono, stereo, or swap left and right channels
+- [Silence Removal](https://snapotter.com/tools/audio/silence-removal/): Strip silent sections from audio
+- [Noise Reduction](https://snapotter.com/tools/audio/noise-reduction/): Reduce background noise with FFT-based denoising
+- [Merge Audio](https://snapotter.com/tools/audio/merge-audio/): Combine multiple audio files into one
+- [Split Audio](https://snapotter.com/tools/audio/split-audio/): Split audio by time, equal parts, or silence detection
+- [Ringtone Maker](https://snapotter.com/tools/audio/ringtone-maker/): Create a ringtone clip from any audio file
+- [Waveform Image](https://snapotter.com/tools/audio/waveform-image/): Generate a waveform visualization as a PNG image
+- [Waveform to Audio](https://snapotter.com/tools/audio/waveform-to-audio/): Turn a waveform image back into an audio envelope
+- [Audio Metadata](https://snapotter.com/tools/audio/audio-metadata/): View, edit, or strip audio tags (ID3)
+- [Stem Separation](https://snapotter.com/tools/audio/stem-separation/): Split a song into vocals, drums, bass and other stems with AI
+- [M4A to MP3](https://snapotter.com/tools/audio/m4a-to-mp3/): Convert M4A to MP3
+- [M4A to WAV](https://snapotter.com/tools/audio/m4a-to-wav/): Convert M4A to WAV
+- [AAC to MP3](https://snapotter.com/tools/audio/aac-to-mp3/): Convert AAC to MP3
+- [AAC to WAV](https://snapotter.com/tools/audio/aac-to-wav/): Convert AAC to WAV
+- [AAC to FLAC](https://snapotter.com/tools/audio/aac-to-flac/): Convert AAC to FLAC
+- [OGG to MP3](https://snapotter.com/tools/audio/ogg-to-mp3/): Convert OGG to MP3
+- [OGG to WAV](https://snapotter.com/tools/audio/ogg-to-wav/): Convert OGG to WAV
+- [WAV to MP3](https://snapotter.com/tools/audio/wav-to-mp3/): Convert WAV to MP3
+- [MP3 to WAV](https://snapotter.com/tools/audio/mp3-to-wav/): Convert MP3 to WAV
+- [FLAC to MP3](https://snapotter.com/tools/audio/flac-to-mp3/): Convert FLAC to MP3
+- [MP3 to FLAC](https://snapotter.com/tools/audio/mp3-to-flac/): Convert MP3 to FLAC
+- [MP3 to OGG](https://snapotter.com/tools/audio/mp3-to-ogg/): Convert MP3 to OGG
+- [MP3 to M4A](https://snapotter.com/tools/audio/mp3-to-m4a/): Convert MP3 to M4A
+- [WAV to FLAC](https://snapotter.com/tools/audio/wav-to-flac/): Convert WAV to FLAC
+- [WAV to OGG](https://snapotter.com/tools/audio/wav-to-ogg/): Convert WAV to OGG
+- [WAV to M4A](https://snapotter.com/tools/audio/wav-to-m4a/): Convert WAV to M4A
+- [FLAC to WAV](https://snapotter.com/tools/audio/flac-to-wav/): Convert FLAC to WAV
+- [FLAC to OGG](https://snapotter.com/tools/audio/flac-to-ogg/): Convert FLAC to OGG
+- [FLAC to M4A](https://snapotter.com/tools/audio/flac-to-m4a/): Convert FLAC to M4A
+- [OGG to FLAC](https://snapotter.com/tools/audio/ogg-to-flac/): Convert OGG to FLAC
+- [OGG to M4A](https://snapotter.com/tools/audio/ogg-to-m4a/): Convert OGG to M4A
+- [M4A to FLAC](https://snapotter.com/tools/audio/m4a-to-flac/): Convert M4A to FLAC
+- [M4A to OGG](https://snapotter.com/tools/audio/m4a-to-ogg/): Convert M4A to OGG
+- [AAC to OGG](https://snapotter.com/tools/audio/aac-to-ogg/): Convert AAC to OGG
+- [AAC to M4A](https://snapotter.com/tools/audio/aac-to-m4a/): Convert AAC to M4A
+- [Opus to MP3](https://snapotter.com/tools/audio/opus-to-mp3/): Convert Opus to MP3
+- [Opus to WAV](https://snapotter.com/tools/audio/opus-to-wav/): Convert Opus to WAV
+- [Opus to FLAC](https://snapotter.com/tools/audio/opus-to-flac/): Convert Opus to FLAC
+- [Opus to OGG](https://snapotter.com/tools/audio/opus-to-ogg/): Convert Opus to OGG
+- [Opus to M4A](https://snapotter.com/tools/audio/opus-to-m4a/): Convert Opus to M4A
+- [WMA to MP3](https://snapotter.com/tools/audio/wma-to-mp3/): Convert WMA to MP3
+- [WMA to WAV](https://snapotter.com/tools/audio/wma-to-wav/): Convert WMA to WAV
+- [WMA to FLAC](https://snapotter.com/tools/audio/wma-to-flac/): Convert WMA to FLAC
+- [WMA to OGG](https://snapotter.com/tools/audio/wma-to-ogg/): Convert WMA to OGG
+- [WMA to M4A](https://snapotter.com/tools/audio/wma-to-m4a/): Convert WMA to M4A
+- [AIFF to MP3](https://snapotter.com/tools/audio/aiff-to-mp3/): Convert AIFF to MP3
+- [AIFF to WAV](https://snapotter.com/tools/audio/aiff-to-wav/): Convert AIFF to WAV
+- [AIFF to FLAC](https://snapotter.com/tools/audio/aiff-to-flac/): Convert AIFF to FLAC
+- [AIFF to OGG](https://snapotter.com/tools/audio/aiff-to-ogg/): Convert AIFF to OGG
+- [AIFF to M4A](https://snapotter.com/tools/audio/aiff-to-m4a/): Convert AIFF to M4A
 
 ## PDF Tools
 
-PDF: Merge PDFs, Split PDF, Compress PDF, Rotate PDF, Extract Pages, Remove Pages, Organize PDF, Protect PDF (AES-256), Unlock PDF, Repair PDF, Web-Optimize PDF (linearize), Grayscale PDF, PDF/A Converter, Crop PDF, Pages Per Sheet (N-up), Booklet PDF, Watermark PDF, PDF Page Numbers, Flatten PDF, Redact PDF, Sign PDF, PDF to Text, PDF to Excel, PDF to Word, PDF to Image, PDF Metadata, PDF OCR (AI).
+- [PDF OCR](https://snapotter.com/tools/pdf/ocr-pdf/): Extract text from PDF documents using AI-powered OCR
+- [PDF to Image](https://snapotter.com/tools/pdf/pdf-to-image/): Convert PDF pages to images
+- [Merge PDFs](https://snapotter.com/tools/pdf/merge-pdf/): Combine multiple PDFs into one
+- [Split PDF](https://snapotter.com/tools/pdf/split-pdf/): Extract pages or split into parts
+- [Compress PDF](https://snapotter.com/tools/pdf/compress-pdf/): Shrink PDF file size
+- [Rotate PDF](https://snapotter.com/tools/pdf/rotate-pdf/): Rotate pages in a PDF
+- [Extract Pages](https://snapotter.com/tools/pdf/extract-pages/): Pull selected pages into a new PDF
+- [Remove Pages](https://snapotter.com/tools/pdf/remove-pages/): Delete specific pages from a PDF
+- [Organize PDF](https://snapotter.com/tools/pdf/organize-pdf/): Reorder pages with an explicit page order
+- [PDF Multi-Tool](https://snapotter.com/tools/pdf/multi-tool-pdf/): Reorder, rotate, delete, and pull in pages from other PDFs in one editor
+- [Protect PDF](https://snapotter.com/tools/pdf/protect-pdf/): Add password protection (AES-256 encryption)
+- [Unlock PDF](https://snapotter.com/tools/pdf/unlock-pdf/): Remove password protection from a PDF
+- [Repair PDF](https://snapotter.com/tools/pdf/repair-pdf/): Attempt to repair a damaged or corrupted PDF
+- [Web-Optimize PDF](https://snapotter.com/tools/pdf/linearize-pdf/): Linearize a PDF for fast web viewing
+- [Grayscale PDF](https://snapotter.com/tools/pdf/grayscale-pdf/): Convert all colors to grayscale
+- [PDF/A Converter](https://snapotter.com/tools/pdf/pdfa-convert/): Convert to archival PDF/A-2
+- [Crop PDF](https://snapotter.com/tools/pdf/crop-pdf/): Crop pages by margins or to a region
+- [Resize PDF Pages](https://snapotter.com/tools/pdf/resize-pdf-pages/): Resize pages to A4, Letter or a 4x6 in label
+- [Pages Per Sheet (N-up)](https://snapotter.com/tools/pdf/nup-pdf/): Arrange multiple pages per sheet
+- [Booklet PDF](https://snapotter.com/tools/pdf/booklet-pdf/): Arrange pages for folding into a booklet
+- [Watermark PDF](https://snapotter.com/tools/pdf/watermark-pdf/): Add a text watermark to every page
+- [PDF Page Numbers](https://snapotter.com/tools/pdf/pdf-page-numbers/): Add page numbers to every page
+- [Flatten PDF](https://snapotter.com/tools/pdf/flatten-pdf/): Bake forms and annotations into page content
+- [Redact PDF](https://snapotter.com/tools/pdf/redact-pdf/): Permanently remove text, or any area you draw, from a PDF (verified true redaction)
+- [Sign PDF](https://snapotter.com/tools/pdf/sign-pdf/): Draw, type, or upload a signature and place it anywhere on a PDF
+- [Annotate PDF](https://snapotter.com/tools/pdf/annotate-pdf/): Add text boxes, rectangles and lines anywhere on a PDF
+- [Fill PDF Form](https://snapotter.com/tools/pdf/fill-pdf-form/): Type into a PDF's form fields and flatten the result
+- [PDF to Text](https://snapotter.com/tools/pdf/pdf-to-text/): Extract plain text from a PDF
+- [PDF to Excel](https://snapotter.com/tools/pdf/pdf-to-excel/): Extract a PDF's tables into a spreadsheet, one sheet per table
+- [PDF to Markdown](https://snapotter.com/tools/pdf/pdf-to-markdown/): Keeps headings, lists and tables where the PDF has them
+- [PDF to Word](https://snapotter.com/tools/pdf/pdf-to-word/): Best for text-based PDFs; scanned pages need OCR
+- [Extract Images from PDF](https://snapotter.com/tools/pdf/extract-pdf-images/): Pull the embedded pictures out of a PDF at their native resolution
+- [PDF Metadata](https://snapotter.com/tools/pdf/pdf-metadata/): Read and write PDF document metadata
+- [PDF to JPG](https://snapotter.com/tools/pdf/pdf-to-jpg/): Convert PDF to JPG
+- [PDF to PNG](https://snapotter.com/tools/pdf/pdf-to-png/): Convert PDF to PNG
+- [PDF to TIFF](https://snapotter.com/tools/pdf/pdf-to-tiff/): Convert PDF to TIFF
+- [Compress PDF to 100 KB](https://snapotter.com/tools/pdf/compress-pdf-to-100kb/): Compress PDF file size to under 100 KB
+- [Compress PDF to 200 KB](https://snapotter.com/tools/pdf/compress-pdf-to-200kb/): Compress PDF file size to under 200 KB
+- [Compress PDF to 500 KB](https://snapotter.com/tools/pdf/compress-pdf-to-500kb/): Compress PDF file size to under 500 KB
+- [Compress PDF to 1 MB](https://snapotter.com/tools/pdf/compress-pdf-to-1mb/): Compress PDF file size to under 1 MB
+- [Compress PDF to 2 MB](https://snapotter.com/tools/pdf/compress-pdf-to-2mb/): Compress PDF file size to under 2 MB
 
-Conversion: Word to PDF, Excel to PDF, PowerPoint to PDF, HTML to PDF, Convert Document (Word/ODT/RTF), Convert Presentation (PPTX/ODP), Convert Spreadsheet (Excel/ODS/CSV), Markdown to Word, Markdown to HTML, Markdown to PDF, Convert from EPUB, Convert to EPUB.
+## Files Tools
 
-## File Tools
+- [Convert Document](https://snapotter.com/tools/files/convert-document/): Convert between Word, OpenDocument, RTF, and plain text formats
+- [Convert Presentation](https://snapotter.com/tools/files/convert-presentation/): Convert between PowerPoint and OpenDocument presentation formats
+- [Convert Spreadsheet](https://snapotter.com/tools/files/convert-spreadsheet/): Convert between Excel, OpenDocument, and CSV formats. Multi-sheet workbooks export the first sheet to CSV.
+- [Excel to PDF](https://snapotter.com/tools/files/excel-to-pdf/): Convert spreadsheets to PDF. Wide sheets may paginate across multiple pages.
+- [Word to PDF](https://snapotter.com/tools/files/word-to-pdf/): Convert Word documents to PDF
+- [Unlock Office File](https://snapotter.com/tools/files/unlock-office/): Remove sheet and workbook protection, or decrypt with a known password
+- [PowerPoint to PDF](https://snapotter.com/tools/files/powerpoint-to-pdf/): Convert presentations to PDF
+- [HTML to PDF](https://snapotter.com/tools/files/html-to-pdf/): Convert an HTML file to PDF. Remote resources are disabled for privacy.
+- [Word to Markdown](https://snapotter.com/tools/files/docx-to-markdown/): Turn a Word document into Markdown. Documents with images come back as a ZIP with a media folder
+- [Markdown to Word](https://snapotter.com/tools/files/markdown-to-docx/): Convert a Markdown file to a Word document (DOCX)
+- [Markdown to HTML](https://snapotter.com/tools/files/markdown-to-html/): Convert a Markdown file to a standalone HTML page. Remote images in the source are left as-is in the output.
+- [Markdown to PDF](https://snapotter.com/tools/files/markdown-to-pdf/): Convert a Markdown file to a styled PDF. Remote resources are disabled for privacy.
+- [Convert from EPUB](https://snapotter.com/tools/files/epub-convert/): Convert an EPUB to PDF, DOCX, HTML, or Markdown. Remote resources inside the book are not fetched.
+- [Convert to EPUB](https://snapotter.com/tools/files/to-epub/): Convert Word, Markdown, HTML, or plain text files to EPUB
+- [Chart Maker](https://snapotter.com/tools/files/chart-maker/): Create bar, line, or pie charts from CSV or JSON data
+- [CSV to Excel](https://snapotter.com/tools/files/csv-excel/): Convert between CSV and Excel (XLSX), both directions
+- [CSV to JSON](https://snapotter.com/tools/files/csv-json/): Convert between CSV and JSON, both directions
+- [CSV / Excel to SQL](https://snapotter.com/tools/files/csv-to-sql/): Convert CSV, TSV, or Excel data into SQL CREATE TABLE and INSERT statements
+- [JSON to XML](https://snapotter.com/tools/files/json-xml/): Convert between JSON and XML, both directions
+- [Split CSV](https://snapotter.com/tools/files/split-csv/): Split a CSV into smaller files by row count
+- [Merge CSVs](https://snapotter.com/tools/files/merge-csvs/): Combine multiple CSV or TSV files with matching columns into one
+- [Merge Text Files](https://snapotter.com/tools/files/merge-text/): Combine multiple text or Markdown files into one, in the order you choose
+- [Convert YAML / JSON](https://snapotter.com/tools/files/yaml-json/): Convert between YAML and JSON, both directions
+- [XML to CSV](https://snapotter.com/tools/files/xml-to-csv/): Extract repeating elements from XML into a CSV table
+- [Convert Font](https://snapotter.com/tools/files/convert-font/): Convert fonts between TTF, OTF, WOFF, and WOFF2
+- [Convert Case](https://snapotter.com/tools/files/convert-case/): Change text to UPPER, lower, Title, Sentence case and more
+- [Proportion Calculator](https://snapotter.com/tools/files/proportion-calculator/): Solve the rule of three: find X from three known values
+- [Base64 Encode / Decode](https://snapotter.com/tools/files/base64/): Encode text to Base64 or decode Base64 back to text
+- [Create ZIP](https://snapotter.com/tools/files/create-zip/): Bundle multiple files into a single ZIP archive
+- [Extract ZIP](https://snapotter.com/tools/files/extract-zip/): Safely extract files from a ZIP archive with bomb protection. Single-file archives return the file directly.
+- [Excel to CSV](https://snapotter.com/tools/files/excel-to-csv/): Convert Excel to CSV
+- [OTF to TTF](https://snapotter.com/tools/files/otf-to-ttf/): Convert OTF to TTF
+- [WOFF to TTF](https://snapotter.com/tools/files/woff-to-ttf/): Convert WOFF to TTF
+- [WOFF2 to TTF](https://snapotter.com/tools/files/woff2-to-ttf/): Convert WOFF2 to TTF
+- [TTF to WOFF2](https://snapotter.com/tools/files/ttf-to-woff2/): Convert TTF to WOFF2
 
-Chart Maker (bar/line/pie from CSV/JSON), CSV to Excel, CSV to JSON, JSON to XML, Convert YAML / JSON, XML to CSV, Split CSV, Merge CSVs, Merge Text Files, Excel to CSV, Create ZIP, Extract ZIP.
+## Self-Hosted Guides
+
+- [A self-hosted image compressor that never uploads your images](https://snapotter.com/self-hosted/image-compressor/): Compress JPG, PNG, and WebP on your own server. A private, self-hosted image compressor with a REST API. No upload to a third-party service, no per-image limits.
+- [Self-hosted PDF OCR that never uploads your documents](https://snapotter.com/self-hosted/pdf-ocr/): Make scanned PDFs searchable on your own server. Private, self-hosted OCR with local models and a REST API. Air-gap capable, no per-page fees, no cloud upload.
+- [A self-hosted video converter that keeps your footage on your server](https://snapotter.com/self-hosted/video-converter/): Convert video formats on your own server. A private, self-hosted video converter with a REST API. No upload to a third-party service, no file-size caps beyond your hardware.
+- [Self-hosted background removal that runs on your own hardware](https://snapotter.com/self-hosted/background-removal/): Remove image backgrounds on your own server with local AI. A private, self-hosted remove.bg alternative. No per-image credits, no upload to a cloud API.
+- [Self-hosted transcription that keeps recordings on your infrastructure](https://snapotter.com/self-hosted/transcription/): Transcribe audio on your own server with local Whisper models. A private, self-hosted Otter.ai alternative. No upload to a transcription cloud, no per-minute fees.
+- [A self-hosted file conversion API you run yourself](https://snapotter.com/self-hosted/file-conversion-api/): A self-hosted REST API for converting and compressing files. OpenAPI 3.1, bearer-key auth, sync and async jobs. The private alternative to a hosted file conversion API.
+- [Self-hosted metadata removal for images and PDFs](https://snapotter.com/self-hosted/metadata-removal/): Strip EXIF and GPS from images and scrub PDF metadata on your own server. A private, self-hosted metadata remover with a REST API. Batch-ready, no upload.
+
+## Self-Hosted Alternatives
+
+- [The open-source, self-hosted alternative to Smallpdf](https://snapotter.com/alternatives/smallpdf/): Smallpdf is a hosted PDF toolkit. SnapOtter runs PDF merge, split, compress, convert, OCR, and more on your own server, with 200+ extra tools across five file types.
+- [The open-source, self-hosted alternative to iLovePDF](https://snapotter.com/alternatives/ilovepdf/): iLovePDF is an online PDF service. SnapOtter gives teams self-hosted PDF tools plus image, video, audio, and file workflows in one open-source stack.
+- [The open-source, self-hosted alternative to TinyPNG](https://snapotter.com/alternatives/tinypng/): TinyPNG compresses images online and through Tinify's API. SnapOtter compresses and converts images on your own server, with broader file workflows in one stack.
+- [The open-source, self-hosted alternative to CloudConvert](https://snapotter.com/alternatives/cloudconvert/): CloudConvert is a hosted conversion platform with an API. SnapOtter converts image, video, audio, PDF, and files on your own server with open-source pipelines.
+- [The open-source, self-hosted alternative to TinyWow](https://snapotter.com/alternatives/tinywow/): TinyWow is a broad hosted toolbox for PDF, image, video, AI writing, and file tasks. SnapOtter is the self-hosted alternative for private file workflows.
+- [The open-source, self-hosted alternative to Adobe Acrobat online](https://snapotter.com/alternatives/adobe-acrobat-online/): Adobe Acrobat online is a hosted PDF toolset from Adobe. SnapOtter gives teams self-hosted PDF tools and broader file workflows with open-source deployment.
+- [The open-source, self-hosted alternative to FreeConvert](https://snapotter.com/alternatives/freeconvert/): FreeConvert converts and compresses files online. SnapOtter is the self-hosted alternative for image, video, audio, PDF, and file conversion on your own server.
+- [The open-source, self-hosted alternative to Convertio](https://snapotter.com/alternatives/convertio/): Convertio is a cloud file converter with browser tools and an API. SnapOtter is the self-hosted alternative for private conversion workflows and local pipelines.
+- [The open-source, self-hosted alternative to Online-Convert](https://snapotter.com/alternatives/online-convert/): Online-Convert converts video, image, audio, document, ebook, and archive files online. SnapOtter is the self-hosted alternative for private file workflows.
+- [The open-source, self-hosted alternative to Otter.ai](https://snapotter.com/alternatives/otter-ai/): Otter.ai transcribes meetings in the cloud. SnapOtter runs speech-to-text on your own CPU or NVIDIA CUDA GPU with local Whisper models and no audio upload.
+- [SnapOtter vs Stirling-PDF](https://snapotter.com/alternatives/stirling-pdf/): Stirling-PDF is a strong self-hosted PDF platform with a built-in MCP server. SnapOtter covers PDFs too, plus image, video, audio, and file tools in one stack.
+- [SnapOtter vs ConvertX](https://snapotter.com/alternatives/convertx/): ConvertX is a self-hosted file converter for 1000+ formats. SnapOtter converts too, and adds editing, compression, OCR, and transcription across five modalities.
+- [SnapOtter vs BentoPDF](https://snapotter.com/alternatives/bentopdf/): BentoPDF runs 50+ PDF tools inside your browser. SnapOtter runs 200+ tools for PDFs, images, video, audio, and files on a server you host. Which one fits, honestly.
+- [SnapOtter vs VERT](https://snapotter.com/alternatives/vert/): VERT converts 250+ file formats, mostly in your browser. SnapOtter converts on a server you host, then adds compression, editing, OCR, and transcription across 200+ tools.
+- [SnapOtter vs IT-Tools](https://snapotter.com/alternatives/it-tools/): IT-Tools is a self-hosted collection of developer utilities. SnapOtter is a self-hosted file toolkit for images, video, audio, and PDFs. They overlap less than you'd think.
+- [SnapOtter vs Squoosh](https://snapotter.com/alternatives/squoosh/): Squoosh compresses one image at a time in your browser. SnapOtter compresses batches on a server you host, as one of 200+ tools. When each one makes sense.
+- [SnapOtter vs Gotenberg](https://snapotter.com/alternatives/gotenberg/): Gotenberg is a Docker API that turns HTML, URLs, and Office files into PDFs. SnapOtter is a self-hosted web app and API with 200+ file tools. Which fits your stack.
+- [The open-source, self-hosted alternative to remove.bg](https://snapotter.com/alternatives/removebg/): remove.bg removes image backgrounds in the cloud. SnapOtter runs background removal locally on your own server, with 200+ more tools in the same stack.
 
 ## AI Models (all running locally)
 

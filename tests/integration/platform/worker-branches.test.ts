@@ -1215,7 +1215,7 @@ describe("pipeline finalize", () => {
     const props = events[0];
     expect(props.status).toBe("completed");
     expect(props.tool_ids).toEqual(["resize", "compress"]);
-    expect(props.is_batch).toBe(false);
+    expect(props.is_batch).toBe(true);
     expect(props.file_count).toBe(1);
   });
 

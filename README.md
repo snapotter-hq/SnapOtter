@@ -9,9 +9,9 @@
   <a href="https://discord.gg/hr3s7HPUsr"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
-A free, self-hosted toolbox for images, videos, audio, and PDFs. Run it on your own computer or server, and your files stay there.
+SnapOtter is an open-source, self-hosted file toolkit with 200+ tools for images, video, audio, PDFs, and data files. It includes local AI, batch processing, pipelines, and a REST API, and installs with one Docker command on your own computer or server so your files stay there.
 
-[Try the live demo](https://demo.snapotter.com) · [Documentation](https://docs.snapotter.com/guide/getting-started)
+[Try the live demo](https://demo.snapotter.com) · [Documentation](https://docs.snapotter.com/guide/getting-started) · [Docs for AI agents](https://docs.snapotter.com/llms.txt) · [Repository index for AI agents](https://github.com/snapotter-hq/SnapOtter/blob/main/llms.txt)
 
 ![SnapOtter - Dashboard](branding/dashboard.gif)
 

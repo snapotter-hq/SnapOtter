@@ -29,7 +29,7 @@ function capturedEvents(): Array<{ event: string; properties: Record<string, unk
   return events;
 }
 
-it("stamps app_version on every event, the first $pageview included", async () => {
+it("stamps app_version and instance_id on every event, the first $pageview included", async () => {
   const mod = await import("../../../apps/web/src/lib/analytics");
   await mod.applyInstanceAnalytics(ON);
   window.history.pushState({}, "", "/image/resize");
@@ -41,5 +41,6 @@ it("stamps app_version on every event, the first $pageview included", async () =
   expect(pageviews.length).toBeGreaterThan(0);
   for (const e of events) {
     expect(e.properties.app_version, e.event).toBe(APP_VERSION);
+    expect(e.properties.instance_id, e.event).toBe("inst");
   }
 }, 20_000);
