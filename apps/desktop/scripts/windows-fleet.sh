@@ -11,16 +11,17 @@
 #   windows-fleet.sh test <label> <filter> [--ignored] [--features F] [--env K=V]...
 #   windows-fleet.sh interactive <script.ps1> [--level Limited|Highest] [--timeout S] [--no-wait] [--env K=V]... [-- args...]
 #   windows-fleet.sh build <label> [--fleet] [--version X.Y.Z]
-#                                                 UI here, launcher on ubuntu_gpu, NSIS on windows
+#                                                 UI here, launcher reused or built on ubuntu_gpu, NSIS on windows
 #   windows-fleet.sh fetch <remote-path> <local-path>
 #
 # --version pins the shipped tauri.conf.json to another app version, so the
 # updater e2e can build a signed next-version installer from the same tree.
 #
 # The launcher tar comes from LAUNCHER_TAR (a local path) when it is set.
-# Otherwise `build` builds it on ubuntu_gpu with wsl-launcher/build.sh and
-# keeps it in apps/desktop/wsl-launcher/dist/ (git ignores it), and `ship`
-# sends whatever copy is there.
+# Otherwise `build` and `ship` reuse apps/desktop/wsl-launcher/dist/
+# launcher-rootfs.tar (git ignores it) when it exists, and only `build` builds
+# it on ubuntu_gpu with wsl-launcher/build.sh and keeps it there when it is
+# missing.
 #
 # A fleet-test build reads its runtime source and test hooks from
 # SNAPOTTER_TEST_* at launch. Its updater test overrides are
@@ -226,8 +227,9 @@ case "$cmd" in
         *) echo "unknown option $1" >&2; exit 2 ;;
       esac
     done
+    lt=$(launcher_tar)
     (cd "$REPO" && pnpm --filter @snapotter/desktop build)
-    if [ -z "${LAUNCHER_TAR:-}" ]; then build_launcher; fi
+    if [ -z "$lt" ]; then build_launcher; fi
     ship "$label" "$version"
     remote_cmd "$label" "" "powershell -NoProfile -ExecutionPolicy Bypass -File apps\\desktop\\scripts\\build-windows.ps1 -Label $label $fleet"
     ;;
