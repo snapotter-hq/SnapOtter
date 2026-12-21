@@ -302,6 +302,47 @@ describe("Linux acceptance screenshots", () => {
     }
   });
 
+  it("rejects a stale PNG when the capture writes nothing", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "snapotter-shot-"));
+    try {
+      const file = join(dir, "smoke-setup.png");
+      const session = {
+        screenshot: async () => {
+          throw new Error("the AppImage must not request a WebDriver screenshot");
+        },
+      };
+
+      writeFileSync(file, PNG);
+      expect(() => captureWindowPng("42", file, () => Buffer.alloc(0))).toThrow(/no PNG written/);
+
+      writeFileSync(file, PNG);
+      await expect(
+        saveScreenshot({
+          format: "appimage",
+          session,
+          file,
+          windowId: () => "42",
+          run: () => Buffer.alloc(0),
+        }),
+      ).rejects.toThrow(/no PNG written/);
+
+      writeFileSync(file, PNG);
+      await expect(
+        saveScreenshot({
+          format: "deb",
+          session: { screenshot: async () => Buffer.alloc(0) },
+          file,
+          windowId: () => "42",
+          run: () => {
+            throw new Error("the .deb must not use X11 capture");
+          },
+        }),
+      ).rejects.toThrow(/not a PNG/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("picks the app window over child matches and the largest match", () => {
     expect(
       chooseWindow([

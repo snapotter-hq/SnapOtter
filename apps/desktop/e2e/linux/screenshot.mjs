@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { SCREENSHOT_TIMEOUT_MS } from "./wd.mjs";
 
 export { SCREENSHOT_TIMEOUT_MS };
@@ -30,8 +30,14 @@ export function chooseWindow(windows) {
   return sorted[0].id;
 }
 
+/** Clears an earlier run's PNG so a capture that writes nothing cannot pass. */
+function clearStale(file) {
+  rmSync(file, { force: true });
+}
+
 /** Captures the app window straight from X11 as PNG with ImageMagick's import. */
 export function captureWindowPng(windowId, file, run = execFileSync) {
+  clearStale(file);
   run("import", ["-window", windowId, `png:${file}`], { timeout: 10_000, stdio: "pipe" });
   assertPng(file);
 }
@@ -42,6 +48,7 @@ export function captureWindowPng(windowId, file, run = execFileSync) {
  * runs the host WebKitGTK and answers the WebDriver request.
  */
 export async function saveScreenshot({ format, session, file, windowId, run = execFileSync }) {
+  clearStale(file);
   if (format === "appimage") {
     captureWindowPng(windowId(), file, run);
     return "x11";
