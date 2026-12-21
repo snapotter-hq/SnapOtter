@@ -12,7 +12,7 @@ import {
   qpdfRequiresPassword,
 } from "@snapotter/doc-engine";
 import { isEngineCrash } from "@snapotter/shared/server";
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../../../config.js";
 import { sanitizeFilename } from "../../../lib/filename.js";
 import { multipartFailure } from "../../../lib/multipart-parts.js";
@@ -168,40 +168,49 @@ export async function readTextPart(
  * Read a multipart request whose `file` part is a session source. The file
  * streams straight to that session's source.pdf; other files are drained.
  * `ops` may come as a file part as well as a field: a text field stops at
- * 1 MB, which a large edit (ink, many objects) outgrows.
+ * 1 MB, which a large edit (ink, many objects) outgrows. A failed read
+ * discards the session, sends multipartFailure()'s reply, and returns null (a 5xx throws).
  */
 export async function readSourceMultipart(
   request: FastifyRequest,
+  reply: FastifyReply,
   sessionId: string,
-): Promise<SourceUpload> {
+): Promise<SourceUpload | null> {
   const fields = new Map<string, string>();
   let filename: string | null = null;
   let opsTooLarge = false;
-  for await (const part of request.parts()) {
-    if (part.type === "file") {
-      if (part.fieldname === "ops" && !fields.has("ops") && !opsTooLarge) {
-        const text = await readTextPart(part.file, opsLimitBytes());
-        if (text === null) opsTooLarge = true;
-        else fields.set("ops", text);
-        continue;
+  try {
+    for await (const part of request.parts()) {
+      if (part.type === "file") {
+        if (part.fieldname === "ops" && !fields.has("ops") && !opsTooLarge) {
+          const text = await readTextPart(part.file, opsLimitBytes());
+          if (text === null) opsTooLarge = true;
+          else fields.set("ops", text);
+          continue;
+        }
+        if (filename !== null || part.fieldname !== "file") {
+          part.file.resume();
+          continue;
+        }
+        await receiveUpload(part, `pe-${sessionId}`, {
+          maxBytes: uploadLimitBytes(),
+          uniqueName: () => "source.pdf",
+        });
+        filename = part.filename || "document.pdf";
+      } else if (
+        part.fieldname === "ops" &&
+        Buffer.byteLength(String(part.value)) > opsLimitBytes()
+      ) {
+        opsTooLarge = true;
+      } else if (!fields.has(part.fieldname)) {
+        fields.set(part.fieldname, String(part.value));
       }
-      if (filename !== null || part.fieldname !== "file") {
-        part.file.resume();
-        continue;
-      }
-      await receiveUpload(part, `pe-${sessionId}`, {
-        maxBytes: uploadLimitBytes(),
-        uniqueName: () => "source.pdf",
-      });
-      filename = part.filename || "document.pdf";
-    } else if (
-      part.fieldname === "ops" &&
-      Buffer.byteLength(String(part.value)) > opsLimitBytes()
-    ) {
-      opsTooLarge = true;
-    } else if (!fields.has(part.fieldname)) {
-      fields.set(part.fieldname, String(part.value));
     }
+  } catch (err) {
+    await discardSession(request, sessionId);
+    const failure = multipartFailure(err);
+    reply.status(failure.status).send(failure.body);
+    return null;
   }
   return { filename, fields, opsTooLarge };
 }
@@ -220,14 +229,8 @@ export function displayName(raw: string | null): string {
 export function registerSessionRoutes(app: FastifyInstance) {
   app.post(`${BASE}/session`, async (request, reply) => {
     const sessionId = randomUUID();
-    let upload: SourceUpload;
-    try {
-      upload = await readSourceMultipart(request, sessionId);
-    } catch (err) {
-      await discardSession(request, sessionId);
-      const failure = multipartFailure(err);
-      return reply.status(failure.status).send(failure.body);
-    }
+    const upload = await readSourceMultipart(request, reply, sessionId);
+    if (!upload) return reply;
     let keep = false;
     const cap = env.PDF_EDITOR_MAX_SESSIONS_PER_USER;
     // Checked after the body is read: answering before it is drained would

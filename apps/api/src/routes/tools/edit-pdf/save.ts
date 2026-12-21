@@ -19,7 +19,6 @@ import {
   type ToolJobData,
 } from "../../../jobs/types.js";
 import { stripInternalPaths } from "../../../lib/errors.js";
-import { multipartFailure } from "../../../lib/multipart-parts.js";
 import { deleteObject, putObject } from "../../../lib/object-storage.js";
 import { editSecrets, limitViolation, resolveAssets } from "../../../lib/pdf-editor/apply-plan.js";
 import {
@@ -35,13 +34,7 @@ import { hasPersistedJobRow, settleUnenqueuedAlias } from "../../../lib/upload-c
 import { InputValidationError } from "../../../modality/contract.js";
 import { getAuthUser } from "../../../plugins/auth.js";
 import { buildAsyncAcceptedPayload } from "../../async-response.js";
-import {
-  discardSession,
-  displayName,
-  prepareSource,
-  readSourceMultipart,
-  type SourceUpload,
-} from "./session.js";
+import { discardSession, displayName, prepareSource, readSourceMultipart } from "./session.js";
 import {
   type applySettingsSchema,
   awaitJob,
@@ -58,14 +51,8 @@ export function registerSaveRoute(app: FastifyInstance) {
     const userId = userIdOf(request);
     const jobId = randomUUID();
     const throwawayId = randomUUID();
-    let upload: SourceUpload;
-    try {
-      upload = await readSourceMultipart(request, throwawayId);
-    } catch (err) {
-      await discardSession(request, throwawayId);
-      const failure = multipartFailure(err);
-      return reply.status(failure.status).send(failure.body);
-    }
+    const upload = await readSourceMultipart(request, reply, throwawayId);
+    if (!upload) return reply;
     const ephemeral = upload.filename !== null;
     let enqueued = false;
     let aliasStamped = false;
