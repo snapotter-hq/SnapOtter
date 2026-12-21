@@ -15,6 +15,7 @@ import sys
 
 from pdfedit_common import (
     InputError,
+    decode_name,
     int_to_hex,
     load_fitz,
     point_dict,
@@ -199,6 +200,8 @@ def inspect_widgets(page):
     for widget in page.widgets() or []:
         kind = WIDGET_TYPES.get(widget.field_type_string, "unknown")
         on_state = widget.on_state() if kind in ("checkbox", "radio") else None
+        if isinstance(on_state, str):
+            on_state = decode_name(on_state)
         flags = widget.field_flags or 0
         choices = widget.choice_values or []
         result.append(

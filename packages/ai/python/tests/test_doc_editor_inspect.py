@@ -365,3 +365,54 @@ def test_unsigned_signature_field_is_not_has_signatures(tmp_path):
     doc.save(signed)
     doc.close()
     assert ok({"input": signed, "includeDocument": True})["document"]["flags"]["hasSignatures"] is True
+
+
+ODD_EXPORTS = ["C/d", "A B#1", "é ok"]
+
+
+def _odd_radio_pdf(tmp_path, selected):
+    from pdfedit_forms import create_fields
+
+    doc = fitz.open(make_pdf(tmp_path))
+    objs = [
+        {
+            "id": f"r{i}",
+            "type": "formField",
+            "fieldType": "radio",
+            "name": "pick",
+            "rect": {"x0": 72, "y0": 100 + 30 * i, "x1": 86, "y1": 114 + 30 * i},
+            "exportValue": export,
+            "defaultValue": export if export == selected else "",
+        }
+        for i, export in enumerate(ODD_EXPORTS)
+    ]
+    create_fields(doc[0], objs, [])
+    path = os.path.join(str(tmp_path), "odd.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+@pytest.mark.parametrize("selected", [*ODD_EXPORTS, None])
+def test_button_state_names_are_decoded(tmp_path, selected):
+    path = _odd_radio_pdf(tmp_path, selected)
+    widgets = ok({"input": path})["pages"][0]["widgets"]
+    assert [w["onState"] for w in widgets] == ODD_EXPORTS
+    assert [w["value"] for w in widgets] == [e == selected for e in ODD_EXPORTS]
+
+
+@pytest.mark.parametrize("target", ODD_EXPORTS)
+def test_inspect_on_state_round_trips_through_fill_values(tmp_path, target):
+    from pdfedit_forms import fill_values
+
+    path = _odd_radio_pdf(tmp_path, None)
+    sent = next(w["onState"] for w in ok({"input": path})["pages"][0]["widgets"] if w["onState"] == target)
+    doc = fitz.open(path)
+    warnings = []
+    fill_values(doc, {"pick": sent}, warnings)
+    assert warnings == []
+    out = os.path.join(str(tmp_path), "filled.pdf")
+    doc.save(out)
+    doc.close()
+    widgets = ok({"input": out})["pages"][0]["widgets"]
+    assert [w["onState"] for w in widgets if w["value"]] == [target]

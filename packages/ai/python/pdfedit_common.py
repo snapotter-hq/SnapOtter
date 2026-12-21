@@ -6,6 +6,7 @@ InputError and come out as {"error", "code"}; anything else is a plain
 """
 
 import json
+import re
 import sys
 
 
@@ -27,6 +28,13 @@ def load_fitz():
 
     pymupdf.set_messages(stream=sys.stderr)
     return pymupdf
+
+
+def decode_name(raw):
+    """A PDF name with its #XX escapes decoded (UTF-8). PyMuPDF returns button
+    state names undecoded."""
+    data = re.sub(rb"#([0-9A-Fa-f]{2})", lambda m: bytes([int(m.group(1), 16)]), raw.encode("utf-8"))
+    return data.decode("utf-8", errors="replace")
 
 
 def hex_to_rgb(value):

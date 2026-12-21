@@ -20,7 +20,7 @@ temporarily on its own.
 
 import re
 
-from pdfedit_common import InputError, load_fitz, rect, require_unrotated, warning
+from pdfedit_common import InputError, decode_name, load_fitz, rect, require_unrotated, warning
 
 FLAG_READONLY = 1
 FLAG_REQUIRED = 2
@@ -133,12 +133,7 @@ def _on_state(widget):
     if not isinstance(state, str):
         names = [n for n in (widget.button_states().get("normal") or []) if n != _OFF]
         state = names[0] if names else None
-    return _decode_name(state) if state else None
-
-
-def _decode_name(raw):
-    """PyMuPDF returns state names with their #XX escapes intact."""
-    return re.sub(r"#([0-9A-Fa-f]{2})", lambda m: chr(int(m.group(1), 16)), raw)
+    return decode_name(state) if state else None
 
 
 def _rename_on_state(doc, xref, export_value):
@@ -340,7 +335,7 @@ def _state_name(doc, xref):
     names = re.findall(r"/([^\s/<>\[\]()]+)\s+\d+ 0 R", value) if kind == "dict" else []
     for raw in names:
         if raw != _OFF:
-            return _decode_name(raw)
+            return decode_name(raw)
     return None
 
 
