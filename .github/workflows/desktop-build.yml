@@ -219,11 +219,20 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo clippy --all-targets --features fleet-test -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: Rust tests (with and without the fleet hooks)
         working-directory: apps/desktop/src-tauri
         run: |
           cargo test backend::windows
           cargo test --features fleet-test backend::windows
+          cargo test --features fleet-test updater::tests
+      - name: Updater override tests (release and fleet-test release)
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo test --release updater::tests
+          cargo test --release backend::windows
+          cargo test --release --features fleet-test updater::tests
+          cargo test --release --features fleet-test backend::windows
       - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
         working-directory: apps/desktop
         run: pnpm tauri build
@@ -261,7 +270,9 @@ jobs:
         run: sh apps/desktop/scripts/fetch-macos-sidecars.sh
       - name: Lint the macOS-only code
         working-directory: apps/desktop/src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: macOS backend unit tests
         working-directory: apps/desktop/src-tauri
         run: cargo test --lib backend::macos

@@ -62,6 +62,7 @@ export interface NativeStrings {
   paste: string;
   selectAll: string;
   windowMenu: string;
+  close: string;
   minimize: string;
   zoom: string;
   diskWarnTitle: string;
@@ -73,6 +74,8 @@ export interface NativeStrings {
   decimalSeparator: string;
   checkUpdates: string;
   autoUpdates: string;
+  downloadFailedTitle: string;
+  downloadFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
 }
