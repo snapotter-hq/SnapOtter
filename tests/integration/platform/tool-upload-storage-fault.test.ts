@@ -49,6 +49,14 @@ const ROUTES = {
     url: "/api/v1/tools/pdf/sign-pdf",
     fields: [{ name: "file", filename: "a.pdf", contentType: "application/pdf", content: PDF }],
   },
+  "the PDF editor save (edit-pdf)": {
+    url: "/api/v1/tools/pdf/edit-pdf",
+    fields: [{ name: "file", filename: "a.pdf", contentType: "application/pdf", content: PDF }],
+  },
+  "the PDF editor session open (edit-pdf)": {
+    url: "/api/v1/tools/pdf/edit-pdf/session",
+    fields: [{ name: "file", filename: "a.pdf", contentType: "application/pdf", content: PDF }],
+  },
   "the OCR route (ocr)": {
     url: "/api/v1/tools/image/ocr",
     fields: [
