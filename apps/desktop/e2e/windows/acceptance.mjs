@@ -16,6 +16,9 @@
 //   hold              warm launch, then leave the app running (run-acceptance.sh
 //                     inspects the distro and runs OCR while it's up)
 //   quit              close the held app with its close button and check the quit
+//   updater           signed updater e2e: downgrade/tamper refused, valid update
+//                     installs and relaunches the next version (skipped if the
+//                     installed build lacks the fleet-test marker)
 //   uninstall-keep    silent uninstall: program gone, distro and data kept
 //   uninstall-delete  the uninstaller's UI with "Delete the application data"
 //
@@ -25,13 +28,16 @@
 //   PUBKEY_FILE   the runtime's test public key; fetched from
 //                 RUNTIME_HOST:RUNTIME_OUT/<RV>/test-public-key.txt otherwise
 //   LABEL         windows-fleet.sh build label holding SnapOtter-setup.exe (w14)
+//   UPDATE_LABEL  label for the next-version installer the updater phase builds
+//                 or reuses (default: $LABEL-next)
+//   UPDATE_PORT   loopback port for the fixture server (default: 18499)
 //   EVIDENCE      evidence and cross-phase state ($TMPDIR/plan5-evidence)
 //   WINDOWS_HOST  ssh alias (windows); LAPTOP_HOME (C:/Users/user)
 //   LAN_PROBE_HOST, LAPTOP_LAN  a LAN host that tries the app port on the
 //                 laptop's address (ubuntu_gpu, 192.168.0.22); LAN_PROBE_HOST=
 //                 skips that check
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   APPDATA_SCP,
@@ -42,6 +48,7 @@ import {
   EVIDENCE,
   Fatal,
   fetchFile,
+  HOST,
   interactive,
   laptopState,
   mainPage,
@@ -59,6 +66,7 @@ import {
   upload,
   waitFor,
 } from "./cdp.mjs";
+import { buildUpdateFixture, downgradeVersion, nextVersion } from "./update-fixture.mjs";
 
 const PHASE = process.argv[2] ?? process.env.PHASE;
 const E = process.env;
@@ -73,6 +81,12 @@ const STATE = path.join(EVIDENCE, "state.json");
 const DOWNLOADS = path.join(EVIDENCE, "downloads");
 const NEEDLE_SCP = `${BASE_SCP}/needle.txt`;
 const NEEDLE_PS = `${BASE_PS}\\needle.txt`;
+const FLEET = path.join(REPO, "apps/desktop/scripts/windows-fleet.sh");
+const UPDATE_LABEL = E.UPDATE_LABEL ?? `${LABEL}-next`;
+const UPDATE_PORT = Number(E.UPDATE_PORT ?? 18499);
+const UPDATE_SETUP = `${BASE_PS}\\${UPDATE_LABEL}\\SnapOtter-setup.exe`;
+const FIXTURE_SCP = `${BASE_SCP}/update-fixture`;
+const FIXTURE_PS = `${BASE_PS}\\update-fixture`;
 let failed = 0;
 
 function check(name, ok, detail = "") {
@@ -97,6 +111,31 @@ function since(log, re) {
   return lines.slice(at + 1).join("\n");
 }
 
+function remoteExeVersion(remotePath) {
+  const r = ssh(
+    `powershell -NoProfile -ExecutionPolicy Bypass -File ${BASE_PS}\\scripts\\exe-version.ps1 -Path ${remotePath}`,
+    60_000,
+  );
+  return r.code === 0 ? r.out.trim() : "";
+}
+
+/** The lines appended to a log since `before`, or the whole log if it rotated. */
+const appended = (before, after) => (after.startsWith(before) ? after.slice(before.length) : after);
+
+/** Waits for the new launch's shell.log (rotated at startup) to match `test`. */
+function waitForNewLog(what, seconds, test, before) {
+  return waitFor(
+    what,
+    seconds,
+    () => {
+      const log = shellLog();
+      if (!log || log === before) return null;
+      return test(log) ? log : null;
+    },
+    1000,
+  );
+}
+
 function pubkey() {
   let file = E.PUBKEY_FILE;
   if (!file) {
@@ -112,7 +151,7 @@ function pubkey() {
 }
 
 /** Starts the installed app in session 1 with the fleet-test environment. */
-function launch() {
+function launch(extraEnv = {}) {
   ssh(`Remove-Item -Force ${SESSION_PS} -ErrorAction SilentlyContinue`);
   const r = interactive("launch-app.ps1", {
     noWait: true,
@@ -123,6 +162,7 @@ function launch() {
       SNAPOTTER_TEST_PUBKEY: pubkey(),
       SNAPOTTER_TEST_SESSION_FILE: SESSION_PS,
       SNAPOTTER_TEST_WEBVIEW_DEBUG_PORT: String(REMOTE_CDP_PORT),
+      ...extraEnv,
     },
   });
   if (r.code !== 0) throw new Fatal(`launch-app.ps1 failed: ${r.out}`);
@@ -771,6 +811,343 @@ async function quit() {
   await quitWithClose(null);
 }
 
+/** Closes an app left running by one updater sub-case and waits for cleanup. */
+async function closeUpdaterApp(name) {
+  const r = interactive("close-app.ps1", { timeout: 150 });
+  note(`${name}: close-app.ps1: ${r.out.split("\n").at(-1)}`);
+  check(`${name}: the app closed cleanly`, r.code === 0, r.out.split("\n").at(-1));
+  const gone = await waitFor(
+    `${name}: the app's processes to exit`,
+    30,
+    () => {
+      const s = laptopState({ noWsl: true });
+      return s.app_pids.length + s.webview_processes + s.boot_wsl_processes === 0 ? s : null;
+    },
+    1000,
+  ).catch(() => laptopState({ noWsl: true }));
+  check(
+    `${name}: no app process remains`,
+    gone.app_pids.length + gone.webview_processes + gone.boot_wsl_processes === 0,
+    `app ${gone.app_pids.length}, WebView2 ${gone.webview_processes}, boot.sh ${gone.boot_wsl_processes}`,
+  );
+  const stopped = await waitFor(
+    `${name}: the runtime to stop`,
+    60,
+    () => {
+      const s = laptopState();
+      // A fresh install with no distro has no `running` field at all.
+      return s.running !== true ? s : null;
+    },
+    2000,
+  ).catch(() => laptopState());
+  check(
+    `${name}: the runtime is not running`,
+    stopped.running !== true,
+    stopped.launcher_status ?? "no runtime distro",
+  );
+  cleanupTasks();
+}
+
+/**
+ * Signed updater flow on the installed fleet-test build: a lower latest.json
+ * is ignored, a byte-changed installer fails signature verification, and a
+ * valid next-version installer installs and relaunches the app. The fixture
+ * server lives on the laptop's loopback because the app reads the endpoint
+ * there; a fresh throwaway key goes in SNAPOTTER_TEST_UPDATE_PUBKEY.
+ */
+async function updater() {
+  const initial = laptopState({ marker: true, noWsl: true });
+  if (!initial.exe || !initial.fleet_marker) {
+    console.log("SKIP updater: the installed build has no fleet-test marker");
+    return;
+  }
+  if (initial.app_running) throw new Fatal("the app is still running before the updater phase");
+  if (!initial.exe_version) throw new Fatal("the installed exe reports no version");
+  const current = initial.exe_version;
+  const next = nextVersion(current);
+  const lower = downgradeVersion(current);
+  note(`updater: installed ${current}, next ${next}, lower ${lower}`);
+
+  let nextOnLaptop = remoteExeVersion(UPDATE_SETUP);
+  if (nextOnLaptop !== next) {
+    note(`updater: building the ${next} fleet-test installer as ${UPDATE_LABEL}`);
+    const built = run("bash", [FLEET, "build", UPDATE_LABEL, "--fleet", "--version", next], {
+      timeoutMs: 30 * 60 * 1000,
+    });
+    writeFileSync(path.join(EVIDENCE, "updater-build.log"), `${built.out}\n`);
+    check(
+      `updater: the ${next} fleet-test installer built`,
+      built.code === 0,
+      built.out.split("\n").filter(Boolean).at(-1) ?? "",
+    );
+    if (built.code !== 0) {
+      throw new Fatal(`windows-fleet.sh build failed: ${built.out.slice(-400)}`);
+    }
+    nextOnLaptop = remoteExeVersion(UPDATE_SETUP);
+    check(
+      `updater: the built installer reports ${next}`,
+      nextOnLaptop === next,
+      String(nextOnLaptop),
+    );
+  } else {
+    note(`updater: reusing the ${next} installer at ${UPDATE_LABEL}`);
+  }
+
+  const localRoot = path.join(EVIDENCE, "updater-fixture");
+  rmSync(localRoot, { recursive: true, force: true });
+  mkdirSync(localRoot, { recursive: true });
+  const installerLocal = path.join(localRoot, "next-installer.exe");
+  if (!fetchFile(`${BASE_SCP}/${UPDATE_LABEL}/SnapOtter-setup.exe`, installerLocal)) {
+    throw new Fatal(`could not fetch the ${next} installer from ${UPDATE_LABEL}`);
+  }
+  const fixture = buildUpdateFixture({
+    repo: REPO,
+    dir: path.join(localRoot, "fixture"),
+    installer: installerLocal,
+    currentVersion: current,
+    port: UPDATE_PORT,
+  });
+  check("updater: fixture next version matches the installer", fixture.nextVersion === next);
+  check("updater: fixture has a throwaway public key", fixture.publicKey.length > 0);
+
+  ssh(`Remove-Item -Recurse -Force ${FIXTURE_PS} -ErrorAction SilentlyContinue`);
+  const copied = run("scp", [
+    "-q",
+    "-r",
+    path.join(localRoot, "fixture"),
+    `${HOST}:${FIXTURE_SCP}`,
+  ]);
+  check("updater: the fixture copied to the laptop", copied.code === 0, copied.out);
+  if (copied.code !== 0) throw new Fatal(`scp fixture failed: ${copied.out}`);
+
+  const served = interactive("serve-update.ps1", {
+    noWait: true,
+    timeout: 60,
+    args: [String(UPDATE_PORT), FIXTURE_PS],
+  });
+  check(
+    "updater: the fixture server started",
+    served.code === 0,
+    served.out.split("\n").at(-1) ?? "",
+  );
+  if (served.code !== 0) throw new Fatal(`fixture server failed: ${served.out}`);
+
+  const requests = () => remoteText(`${FIXTURE_SCP}/requests.log`);
+  const updateEnv = (endpoint) => ({
+    SNAPOTTER_TEST_UPDATE_ENDPOINT: endpoint,
+    SNAPOTTER_TEST_UPDATE_PUBKEY: fixture.publicKey,
+  });
+  try {
+    const servedPid = await waitFor(
+      "the fixture server to listen",
+      20,
+      () => remoteText(`${FIXTURE_SCP}/server.pid`).trim() || null,
+      500,
+    );
+    note(`updater: fixture server pid ${servedPid}`);
+    let beforeReq = requests();
+    let beforeLog = shellLog();
+    launch(updateEnv(fixture.endpoints.downgrade));
+    const downLog = await waitForNewLog(
+      "the downgrade check",
+      110,
+      (log) => log.includes("updates: up to date"),
+      beforeLog,
+    );
+    check("downgrade: the app reports up to date", downLog.includes("updates: up to date"));
+    check("downgrade: no update was offered", !/updates: .* is available/u.test(downLog));
+    const downReq = appended(beforeReq, requests());
+    check(
+      "downgrade: the app fetched the lower latest.json",
+      downReq.includes("GET /downgrade/latest.json 200"),
+      downReq.trim(),
+    );
+    check(
+      "downgrade: the app never fetched the lower installer",
+      !downReq.includes(`/downgrade/${fixture.files.downgrade}`),
+      downReq.trim(),
+    );
+    const downState = laptopState({ marker: true, noWsl: true });
+    check(
+      "downgrade: installed version stayed the same",
+      downState.exe_version === current,
+      `${downState.exe_version} vs ${current}`,
+    );
+    await closeUpdaterApp("downgrade");
+
+    beforeReq = requests();
+    beforeLog = shellLog();
+    launch(updateEnv(fixture.endpoints.tamper));
+    const tamperLog = await waitForNewLog(
+      "the tampered update offer",
+      110,
+      (log) => log.includes(`updates: ${next} is available`),
+      beforeLog,
+    );
+    check(
+      "tampered: the next version was offered",
+      tamperLog.includes(`updates: ${next} is available`),
+    );
+    const clickTamper = interactive("click-update-dialog.ps1", {
+      args: ["Update available", "Install and Restart"],
+      timeout: 60,
+    });
+    check(
+      "tampered: the install dialog was accepted",
+      clickTamper.code === 0,
+      clickTamper.out.split("\n").at(-1) ?? "",
+    );
+    const failedLog = await waitForNewLog(
+      "the tampered installer to fail verification",
+      90,
+      (log) => /updates: download failed: .*signature/iu.test(log),
+      beforeLog,
+    );
+    check(
+      "tampered: download failed signature verification",
+      /signature verification failed/iu.test(failedLog),
+      failedLog
+        .split("\n")
+        .filter((l) => l.includes("updates:"))
+        .at(-1) ?? "",
+    );
+    const dismiss = interactive("click-update-dialog.ps1", {
+      args: ["The update didn't install", "OK"],
+      timeout: 60,
+    });
+    check(
+      "tampered: the failure dialog was dismissed",
+      dismiss.code === 0,
+      dismiss.out.split("\n").at(-1) ?? "",
+    );
+    const tamperReq = appended(beforeReq, requests());
+    check(
+      "tampered: the app fetched the tampered latest.json",
+      tamperReq.includes("GET /tamper/latest.json 200"),
+      tamperReq.trim(),
+    );
+    check(
+      "tampered: the app fetched the tampered installer",
+      tamperReq.includes(`GET /tamper/${fixture.files.next} 200`),
+      tamperReq.trim(),
+    );
+    const tamperState = laptopState({ marker: true, noWsl: true });
+    check(
+      "tampered: installed version stayed the same",
+      tamperState.exe_version === current,
+      `${tamperState.exe_version} vs ${current}`,
+    );
+    check("tampered: the app is still running", tamperState.app_running === true);
+    await closeUpdaterApp("tampered");
+
+    beforeReq = requests();
+    beforeLog = shellLog();
+    launch(updateEnv(fixture.endpoints.good));
+    const goodLog = await waitForNewLog(
+      "the valid update offer",
+      110,
+      (log) => log.includes(`updates: ${next} is available`),
+      beforeLog,
+    );
+    check(
+      "accept: the next version was offered",
+      goodLog.includes(`updates: ${next} is available`),
+    );
+    const oldPids = laptopState({ noWsl: true }).app_pids;
+    const accept = interactive("click-update-dialog.ps1", {
+      args: ["Update available", "Install and Restart"],
+      timeout: 60,
+    });
+    check(
+      "accept: the install dialog was accepted",
+      accept.code === 0,
+      accept.out.split("\n").at(-1) ?? "",
+    );
+    const updated = await waitFor(
+      `the app to relaunch at ${next}`,
+      240,
+      () => {
+        const s = laptopState({ marker: true, noWsl: true });
+        if (!s.app_running || s.exe_version !== next) return null;
+        if (s.app_pids.some((pid) => oldPids.includes(pid))) return null;
+        return s;
+      },
+      2000,
+    );
+    check(
+      "accept: the installed exe changed version",
+      updated.exe_version === next,
+      updated.exe_version,
+    );
+    check(
+      "accept: the app relaunched",
+      updated.app_running === true && updated.app_pids.some((pid) => !oldPids.includes(pid)),
+    );
+    const goodReq = appended(beforeReq, requests());
+    check(
+      "accept: the app fetched the good latest.json",
+      goodReq.includes("GET /good/latest.json 200"),
+      goodReq.trim(),
+    );
+    check(
+      "accept: the app downloaded the good installer",
+      goodReq.includes(`GET /good/${fixture.files.next} 200`),
+      goodReq.trim(),
+    );
+    const previousLog = await waitFor(
+      "the installer log",
+      60,
+      () => {
+        const old = remoteText(`${APPDATA_SCP}/logs/shell.log.1`);
+        return old.includes(`updates: downloaded and verified ${next}`) ? old : null;
+      },
+      1000,
+    );
+    check(
+      "accept: the installer verified before running",
+      previousLog.includes(`updates: downloaded and verified ${next}`),
+    );
+    check(
+      "accept: the shell started installing",
+      previousLog.includes("stopping the runtime to install an update"),
+      previousLog
+        .split("\n")
+        .filter((l) => l.includes("updates:"))
+        .at(-1) ?? "",
+    );
+    const relaunchedLog = await waitFor(
+      "the relaunched shell log",
+      60,
+      () => {
+        const log = shellLog();
+        return /updates: \d+ keys, Install, automatic checks on/u.test(log) ? log : null;
+      },
+      1000,
+    );
+    check(
+      "accept: the relaunched shell started its updater",
+      /updates: \d+ keys, Install, automatic checks on/u.test(relaunchedLog),
+    );
+    writeFileSync(path.join(EVIDENCE, "updater-good.log"), previousLog);
+    writeFileSync(path.join(EVIDENCE, "updater-relaunched.log"), relaunchedLog);
+    await closeUpdaterApp("accept");
+    const finalState = laptopState({ marker: true, noWsl: true });
+    check(
+      "accept: the updated version survived the restart",
+      finalState.exe_version === next,
+      String(finalState.exe_version),
+    );
+  } finally {
+    const stopped = ssh(
+      `powershell -NoProfile -ExecutionPolicy Bypass -File ${BASE_PS}\\scripts\\stop-update-server.ps1 -Root ${FIXTURE_PS}`,
+      60_000,
+    );
+    note(`updater: fixture server ${stopped.out.split("\n").at(-1)}`);
+    cleanupTasks();
+  }
+  noteJson("updater", { current, next, lower, label: UPDATE_LABEL, endpointBase: fixture.base });
+}
+
 async function uninstallKeep() {
   const r = interactive("uninstall-silent.ps1", { timeout: 300 });
   note(r.out.split("\n").at(-1));
@@ -825,6 +1202,7 @@ const phases = {
   crash,
   hold,
   quit,
+  updater,
   "uninstall-keep": uninstallKeep,
   "uninstall-delete": uninstallDelete,
 };
