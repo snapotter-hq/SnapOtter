@@ -1,5 +1,7 @@
-import { readdirSync } from "node:fs";
-import path from "node:path";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path, { join } from "node:path";
+import { qpdfEncryptWithPermissions } from "@snapotter/doc-engine";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtures, readFixture } from "../fixtures/index.js";
@@ -96,6 +98,26 @@ describe.skipIf(!hasFitz)("edit-pdf", () => {
     expect(source.statusCode).toBe(200);
     expect(source.headers["content-type"]).toContain("application/pdf");
     expect(probePdf(source.rawPayload).needsPass).toBe(false);
+    expect(source.rawPayload.includes("/Encrypt")).toBe(false);
+  }, 120_000);
+
+  it("opens an owner-password-only PDF without a password and keeps no encryption", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "edit-pdf-owner-"));
+    writeFileSync(join(dir, "in.pdf"), PDF);
+    await qpdfEncryptWithPermissions(join(dir, "in.pdf"), join(dir, "owner.pdf"), {
+      userPassword: "",
+      ownerPassword: "owner-only-secret",
+      permissions: { print: false, copy: false, modify: false, annotate: false, fillForms: false },
+    });
+    const ownerOnly = readFileSync(join(dir, "owner.pdf"));
+    expect(ownerOnly.includes("/Encrypt")).toBe(true);
+
+    const { sessionId, inspect } = await openSession(app, token, ownerOnly);
+    expect(inspect.document?.pageCount).toBe(3);
+    const source = await getJson(app, `${EDIT_PDF}/session/${sessionId}/source`, token);
+    expect(source.statusCode).toBe(200);
+    expect(source.rawPayload.includes("/Encrypt")).toBe(false);
+    expect(probePdf(source.rawPayload).pages[0].text).toContain("Page 1");
   }, 120_000);
 
   it("answers a damaged PDF with 422 and the repair hint", async () => {

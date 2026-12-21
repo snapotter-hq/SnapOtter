@@ -10,9 +10,10 @@ import {
   pdfEditorSignPy,
   pdfEditorSigsPy,
   qpdfAvailable,
-  qpdfDecrypt,
+  qpdfDecryptPrivate,
   qpdfEncryptWithPermissions,
   qpdfInputFault,
+  qpdfIsEncrypted,
   qpdfLinearize,
   qpdfPageCount,
   qpdfRequiresPassword,
@@ -265,9 +266,12 @@ async function prepareSource(
   await validatePdfPath(uploaded, { log: request.log });
 
   let path = uploaded;
-  const encrypted = await qpdfRequiresPassword(uploaded);
+  const needsPassword = await qpdfRequiresPassword(uploaded);
+  // An owner-password-only file opens without a password but still carries
+  // /Encrypt; the session works on the user's own unlocked copy either way.
+  const encrypted = needsPassword || (await qpdfIsEncrypted(uploaded));
   if (encrypted) {
-    if (!password) {
+    if (needsPassword && !password) {
       throw new InputValidationError(
         "This PDF is password-protected. Enter its password to open it.",
         400,
@@ -277,7 +281,7 @@ async function prepareSource(
     }
     path = join(scratch, "plain.pdf");
     try {
-      await qpdfDecrypt(uploaded, password, path);
+      await qpdfDecryptPrivate(uploaded, path, needsPassword ? password : null);
     } catch (err) {
       if (qpdfInputFault(err) === "invalid-password") {
         throw new InputValidationError(
