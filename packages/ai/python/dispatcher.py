@@ -120,6 +120,7 @@ DOCS_SCRIPTS = {
     "doc_extract_images",
     "doc_unlock_office",
     "font_convert",
+    "doc_editor_inspect",
 }
 
 if DISPATCHER_PROFILE == "docs":

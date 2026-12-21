@@ -60,7 +60,7 @@ def make_pdf(tmp_path, pages=None, name="doc.pdf", password=None):
 
 def make_form_pdf(tmp_path, name="form.pdf"):
     """One page with six widgets: text ("name"), checkbox ("agree", checked),
-    two radios of group "choice" ("a" selected), combo ("country"), list ("tags").
+    two radios named "choice" (the first on), combo ("country"), list ("tags").
     The checkbox, radio group, combo and list are all on page 0."""
     doc = fitz.open()
     page = doc.new_page()
@@ -79,8 +79,13 @@ def make_form_pdf(tmp_path, name="form.pdf"):
 
     add(fitz.PDF_WIDGET_TYPE_TEXT, "name", (72, 72, 272, 92), "Ada")
     add(fitz.PDF_WIDGET_TYPE_CHECKBOX, "agree", (72, 110, 86, 124), True)
-    add(fitz.PDF_WIDGET_TYPE_RADIOBUTTON, "choice", (72, 140, 86, 154), True)
+    # PyMuPDF's radio checker fails when a new radio is added already on, so
+    # both start off and the first is switched on afterwards.
+    add(fitz.PDF_WIDGET_TYPE_RADIOBUTTON, "choice", (72, 140, 86, 154), False)
     add(fitz.PDF_WIDGET_TYPE_RADIOBUTTON, "choice", (110, 140, 124, 154), False)
+    first_on = next(w for w in page.widgets() if w.field_type == fitz.PDF_WIDGET_TYPE_RADIOBUTTON)
+    first_on.field_value = True
+    first_on.update()
     add(
         fitz.PDF_WIDGET_TYPE_COMBOBOX,
         "country",
