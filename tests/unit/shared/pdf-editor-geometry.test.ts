@@ -203,7 +203,7 @@ describe("uprightRotation", () => {
 });
 
 describe("measurement", () => {
-  const inch = { pdfPoints: 72, value: 1, unit: "in" };
+  const inch = { pdfPoints: 72, value: 1, unit: "in" as const };
   const square = [
     { x: 0, y: 0 },
     { x: 72, y: 0 },
@@ -234,7 +234,7 @@ describe("measurement", () => {
   });
 
   it("honors a non-trivial scale", () => {
-    const scale = { pdfPoints: 36, value: 5, unit: "m" };
+    const scale = { pdfPoints: 36, value: 5, unit: "m" as const };
     expect(
       measureLength(
         [

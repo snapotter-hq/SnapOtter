@@ -25,7 +25,14 @@ function issues(doc: unknown) {
 }
 
 function docWith(patch: (d: ReturnType<typeof emptyEditDocument>) => void) {
-  const d = emptyEditDocument([page, { ...page, id: "p2", index: 1 }]);
+  const second = pageRefSchema.parse({
+    id: "p2",
+    kind: "source",
+    source: "base",
+    index: 1,
+    rotate: 0,
+  });
+  const d = emptyEditDocument([page, second]);
   patch(d);
   return d;
 }
