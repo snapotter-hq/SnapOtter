@@ -8283,5 +8283,29 @@ export const es: TranslationKeys = {
       missingAssets:
         "Faltaban algunas imágenes o archivos de los cambios restaurados, así que esas partes podrían no mostrarse ni guardarse.",
     },
+    selection: {
+      menu: "Acciones del objeto",
+      copy: "Copiar",
+      duplicate: "Duplicar",
+      delete: "Eliminar",
+      bringToFront: "Traer al frente",
+      bringForward: "Traer adelante",
+      sendBackward: "Enviar atrás",
+      sendToBack: "Enviar al fondo",
+      align: "Alinear",
+      distribute: "Distribuir",
+      alignModes: {
+        left: "Alinear a la izquierda",
+        center: "Centrar horizontalmente",
+        right: "Alinear a la derecha",
+        top: "Alinear arriba",
+        middle: "Centrar verticalmente",
+        bottom: "Alinear abajo",
+      },
+      distributeAxes: {
+        horizontal: "Distribuir horizontalmente",
+        vertical: "Distribuir verticalmente",
+      },
+    },
   },
 } as const;

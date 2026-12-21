@@ -8184,6 +8184,30 @@ export const ja: TranslationKeys = {
       missingAssets:
         "復元した変更の画像やファイルの一部が見つからないため、その部分は表示や保存がされない場合があります。",
     },
+    selection: {
+      menu: "オブジェクトの操作",
+      copy: "コピー",
+      duplicate: "複製",
+      delete: "削除",
+      bringToFront: "最前面へ移動",
+      bringForward: "前面へ移動",
+      sendBackward: "背面へ移動",
+      sendToBack: "最背面へ移動",
+      align: "整列",
+      distribute: "均等配置",
+      alignModes: {
+        left: "左揃え",
+        center: "左右中央揃え",
+        right: "右揃え",
+        top: "上揃え",
+        middle: "上下中央揃え",
+        bottom: "下揃え",
+      },
+      distributeAxes: {
+        horizontal: "左右に均等配置",
+        vertical: "上下に均等配置",
+      },
+    },
   },
 } as const;
 

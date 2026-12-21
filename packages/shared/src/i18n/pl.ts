@@ -8316,5 +8316,29 @@ export const pl: TranslationKeys = {
       missingAssets:
         "Brakowało niektórych obrazów lub plików z przywróconych zmian, więc te części mogą się nie wyświetlić ani nie zapisać.",
     },
+    selection: {
+      menu: "Działania na obiekcie",
+      copy: "Kopiuj",
+      duplicate: "Duplikuj",
+      delete: "Usuń",
+      bringToFront: "Przenieś na wierzch",
+      bringForward: "Przesuń do przodu",
+      sendBackward: "Przesuń do tyłu",
+      sendToBack: "Przenieś na spód",
+      align: "Wyrównaj",
+      distribute: "Rozłóż",
+      alignModes: {
+        left: "Wyrównaj do lewej",
+        center: "Wyśrodkuj w poziomie",
+        right: "Wyrównaj do prawej",
+        top: "Wyrównaj do góry",
+        middle: "Wyśrodkuj w pionie",
+        bottom: "Wyrównaj do dołu",
+      },
+      distributeAxes: {
+        horizontal: "Rozłóż w poziomie",
+        vertical: "Rozłóż w pionie",
+      },
+    },
   },
 } as const;

@@ -8234,5 +8234,29 @@ export const sv: TranslationKeys = {
       missingAssets:
         "Vissa bilder eller filer i de återställda ändringarna saknades, så de delarna kanske inte visas eller sparas.",
     },
+    selection: {
+      menu: "Objektåtgärder",
+      copy: "Kopiera",
+      duplicate: "Duplicera",
+      delete: "Ta bort",
+      bringToFront: "Flytta längst fram",
+      bringForward: "Flytta framåt",
+      sendBackward: "Flytta bakåt",
+      sendToBack: "Flytta längst bak",
+      align: "Justera",
+      distribute: "Fördela",
+      alignModes: {
+        left: "Vänsterjustera",
+        center: "Centrera vågrätt",
+        right: "Högerjustera",
+        top: "Justera överkant",
+        middle: "Centrera lodrätt",
+        bottom: "Justera nederkant",
+      },
+      distributeAxes: {
+        horizontal: "Fördela vågrätt",
+        vertical: "Fördela lodrätt",
+      },
+    },
   },
 } as const;

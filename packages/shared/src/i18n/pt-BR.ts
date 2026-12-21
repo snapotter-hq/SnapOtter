@@ -8281,6 +8281,30 @@ export const ptBR: TranslationKeys = {
       missingAssets:
         "Algumas imagens ou arquivos das alterações restauradas estavam faltando, então essas partes podem não aparecer nem ser salvas.",
     },
+    selection: {
+      menu: "Ações do objeto",
+      copy: "Copiar",
+      duplicate: "Duplicar",
+      delete: "Excluir",
+      bringToFront: "Trazer para a frente",
+      bringForward: "Avançar",
+      sendBackward: "Recuar",
+      sendToBack: "Enviar para trás",
+      align: "Alinhar",
+      distribute: "Distribuir",
+      alignModes: {
+        left: "Alinhar à esquerda",
+        center: "Centralizar horizontalmente",
+        right: "Alinhar à direita",
+        top: "Alinhar ao topo",
+        middle: "Centralizar verticalmente",
+        bottom: "Alinhar à base",
+      },
+      distributeAxes: {
+        horizontal: "Distribuir horizontalmente",
+        vertical: "Distribuir verticalmente",
+      },
+    },
   },
 } as const;
 

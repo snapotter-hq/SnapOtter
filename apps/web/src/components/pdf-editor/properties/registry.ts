@@ -1,6 +1,7 @@
 import type { EditObject } from "@snapotter/shared";
 import type { ComponentType } from "react";
 import { DocumentProperties } from "./document-properties";
+import { MultiProperties } from "./multi-properties";
 
 export type EditObjectType = EditObject["type"];
 export type PropertySectionKey = EditObjectType | "document" | "multi";
@@ -29,6 +30,7 @@ export const PROPERTY_SECTIONS: Partial<
   Record<PropertySectionKey, ComponentType<PropertySectionProps>>
 > = {
   document: DocumentProperties,
+  multi: MultiProperties,
 };
 
 export function propertySectionKey(objects: readonly EditObject[]): PropertySectionKey {

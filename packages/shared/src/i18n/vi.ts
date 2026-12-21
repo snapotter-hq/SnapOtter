@@ -8186,5 +8186,29 @@ export const vi: TranslationKeys = {
       missingAssets:
         "Một số hình ảnh hoặc tệp trong các thay đổi được khôi phục bị thiếu, nên những phần đó có thể không hiển thị hoặc không được lưu.",
     },
+    selection: {
+      menu: "Thao tác đối tượng",
+      copy: "Sao chép",
+      duplicate: "Nhân bản",
+      delete: "Xóa",
+      bringToFront: "Đưa lên trên cùng",
+      bringForward: "Đưa lên một lớp",
+      sendBackward: "Đưa xuống một lớp",
+      sendToBack: "Đưa xuống dưới cùng",
+      align: "Căn chỉnh",
+      distribute: "Phân bố",
+      alignModes: {
+        left: "Căn trái",
+        center: "Căn giữa theo chiều ngang",
+        right: "Căn phải",
+        top: "Căn trên",
+        middle: "Căn giữa theo chiều dọc",
+        bottom: "Căn dưới",
+      },
+      distributeAxes: {
+        horizontal: "Phân bố theo chiều ngang",
+        vertical: "Phân bố theo chiều dọc",
+      },
+    },
   },
 } as const;

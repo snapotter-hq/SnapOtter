@@ -8243,5 +8243,29 @@ export const tr: TranslationKeys = {
       missingAssets:
         "Geri yüklenen değişikliklerdeki bazı görseller veya dosyalar eksikti, bu yüzden o kısımlar görünmeyebilir ya da kaydedilmeyebilir.",
     },
+    selection: {
+      menu: "Nesne işlemleri",
+      copy: "Kopyala",
+      duplicate: "Çoğalt",
+      delete: "Sil",
+      bringToFront: "En öne getir",
+      bringForward: "Öne getir",
+      sendBackward: "Geriye gönder",
+      sendToBack: "En arkaya gönder",
+      align: "Hizala",
+      distribute: "Dağıt",
+      alignModes: {
+        left: "Sola hizala",
+        center: "Yatay ortala",
+        right: "Sağa hizala",
+        top: "Üste hizala",
+        middle: "Dikey ortala",
+        bottom: "Alta hizala",
+      },
+      distributeAxes: {
+        horizontal: "Yatay dağıt",
+        vertical: "Dikey dağıt",
+      },
+    },
   },
 } as const;

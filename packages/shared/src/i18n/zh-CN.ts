@@ -7696,6 +7696,30 @@ export const zhCN: TranslationKeys = {
       tooLarge: "此文档太大，无法保留恢复副本。",
       missingAssets: "恢复的更改中缺少部分图片或文件，这些部分可能无法显示或保存。",
     },
+    selection: {
+      menu: "对象操作",
+      copy: "复制",
+      duplicate: "创建副本",
+      delete: "删除",
+      bringToFront: "置于顶层",
+      bringForward: "上移一层",
+      sendBackward: "下移一层",
+      sendToBack: "置于底层",
+      align: "对齐",
+      distribute: "分布",
+      alignModes: {
+        left: "左对齐",
+        center: "水平居中",
+        right: "右对齐",
+        top: "顶端对齐",
+        middle: "垂直居中",
+        bottom: "底端对齐",
+      },
+      distributeAxes: {
+        horizontal: "水平分布",
+        vertical: "垂直分布",
+      },
+    },
   },
 } as const;
 

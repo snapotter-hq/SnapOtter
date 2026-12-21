@@ -8326,5 +8326,29 @@ export const fr: TranslationKeys = {
       missingAssets:
         "Certaines images ou certains fichiers des modifications restaurées manquaient, ces parties risquent donc de ne pas s'afficher ni s'enregistrer.",
     },
+    selection: {
+      menu: "Actions sur l'objet",
+      copy: "Copier",
+      duplicate: "Dupliquer",
+      delete: "Supprimer",
+      bringToFront: "Mettre au premier plan",
+      bringForward: "Avancer d'un plan",
+      sendBackward: "Reculer d'un plan",
+      sendToBack: "Mettre à l'arrière-plan",
+      align: "Aligner",
+      distribute: "Répartir",
+      alignModes: {
+        left: "Aligner à gauche",
+        center: "Centrer horizontalement",
+        right: "Aligner à droite",
+        top: "Aligner en haut",
+        middle: "Centrer verticalement",
+        bottom: "Aligner en bas",
+      },
+      distributeAxes: {
+        horizontal: "Répartir horizontalement",
+        vertical: "Répartir verticalement",
+      },
+    },
   },
 } as const;

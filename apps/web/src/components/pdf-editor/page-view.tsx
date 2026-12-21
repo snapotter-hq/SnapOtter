@@ -25,6 +25,7 @@ import { ObjectLayer } from "./object-layer";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
 import { ToolCaptureLayer } from "./tool-capture-layer";
+import { selectPageContextMenu, selectPagePointerDown } from "./tools/select-tool";
 
 /** A zoom gesture fires many scale changes; the canvas re-renders once it settles. */
 export const RERENDER_DELAY_MS = 120;
@@ -233,10 +234,13 @@ export const PageView = memo(function PageView({
 
   return (
     <PageGeometryProvider value={geometry}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the page delegates select-tool pointer input to objects and handles; keyboard editing goes through the selection shortcuts */}
       <div
         className="pdf-editor-page absolute inset-0 overflow-hidden"
         data-rendered={rendered ? "true" : "false"}
         data-inspected={inspectPage ? "true" : "false"}
+        onPointerDown={(event) => selectPagePointerDown(event, geometry)}
+        onContextMenu={selectPageContextMenu}
       >
         <div ref={canvasHostRef} className="absolute inset-0 z-0" />
         <div ref={textHostRef} data-testid="pe-page-text" />

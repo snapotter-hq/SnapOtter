@@ -6,11 +6,13 @@ import { DocumentViewport, type ViewportHandle } from "./document-viewport";
 import { LeftPanel } from "./left-panel";
 import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
+import { ObjectContextMenu } from "./object-context-menu";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
 import { SaveWarnings } from "./save-warnings";
 import { StatusBar } from "./status-bar";
 import { ToolRail } from "./tool-rail";
+import { useSelectionShortcuts } from "./use-selection-shortcuts";
 import "./pdf-editor.css";
 
 /** Undo and redo from the keyboard, outside text fields (which keep their own undo). */
@@ -66,6 +68,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   const setPanels = usePdfEditorStore((s) => s.setPanels);
   const [sheet, setSheet] = useState<MobileSheet>(null);
   useHistoryShortcuts();
+  useSelectionShortcuts();
 
   if (isMobile) {
     return (
@@ -78,6 +81,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
           <SaveWarnings viewport={viewportRef} />
         </div>
         <MobileToolBar viewport={viewportRef} sheet={sheet} onSheetChange={setSheet} />
+        <ObjectContextMenu />
       </div>
     );
   }
@@ -104,6 +108,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         {panels.properties && <PropertiesPanel className="w-64 shrink-0 border-s border-border" />}
       </div>
       <StatusBar viewport={viewportRef} />
+      <ObjectContextMenu />
     </div>
   );
 }

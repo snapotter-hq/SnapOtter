@@ -8205,5 +8205,29 @@ export const ar: TranslationKeys = {
       missingAssets:
         "كانت بعض الصور أو الملفات في التغييرات المستعادة مفقودة، لذا قد لا تظهر تلك الأجزاء أو لا تُحفظ.",
     },
+    selection: {
+      menu: "إجراءات الكائن",
+      copy: "نسخ",
+      duplicate: "تكرار",
+      delete: "حذف",
+      bringToFront: "إحضار إلى المقدمة",
+      bringForward: "تقديم للأمام",
+      sendBackward: "إرجاع للخلف",
+      sendToBack: "إرسال إلى الخلفية",
+      align: "محاذاة",
+      distribute: "توزيع",
+      alignModes: {
+        left: "محاذاة لليسار",
+        center: "توسيط أفقي",
+        right: "محاذاة لليمين",
+        top: "محاذاة للأعلى",
+        middle: "توسيط عمودي",
+        bottom: "محاذاة للأسفل",
+      },
+      distributeAxes: {
+        horizontal: "توزيع أفقي",
+        vertical: "توزيع عمودي",
+      },
+    },
   },
 } as const;

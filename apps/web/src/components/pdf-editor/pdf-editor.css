@@ -121,3 +121,22 @@
 .pdf-editor-viewport .textLayer[data-main-rotation="270"] {
   transform: rotate(270deg) translateX(-100%);
 }
+
+/*
+ * Transform handles: a small visible square inside a larger hit area. Touch
+ * screens get 44 px targets, slid outward so they overlap the object by only
+ * a few pixels and a drag on a small object still moves it.
+ */
+.pdf-editor-viewport .pe-handle {
+  --pe-handle-out: 0px;
+  width: 16px;
+  height: 16px;
+}
+
+@media (pointer: coarse) {
+  .pdf-editor-viewport .pe-handle {
+    --pe-handle-out: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,42 @@
+import type { EditObject, EditObjectType } from "@snapotter/shared";
+import type { ComponentType } from "react";
+import type { PageGeometry } from "../page-geometry-context";
+import { GenericObject } from "./generic-object";
+
+export interface ObjectRendererProps<T extends EditObject = EditObject> {
+  object: T;
+  geometry: PageGeometry;
+  selected: boolean;
+}
+
+/*
+ * Object rendering contract.
+ *
+ * The ObjectLayer draws each object of a page, in z-order (array order, later
+ * on top), with OBJECT_RENDERERS[object.type], or GenericObject (the shape's
+ * outline) when a type has no renderer yet.
+ *
+ * - A renderer draws in U-space: it sits inside a frame whose CSS transform is
+ *   the page's uToViewport, so 1 unit is 1 PDF point, y runs down, and page and
+ *   view rotation are already applied. Draw with absolutely positioned DOM
+ *   (left/top/width/height in points; text sizes in points) or with an
+ *   <svg style="position:absolute; overflow:visible"> using U-space
+ *   coordinates. Use 1 / geometry.scale for hairlines that should stay one
+ *   screen pixel wide.
+ * - A renderer draws only. It stays pointer-events: none. Selecting, moving,
+ *   resizing and rotating come from the layer's hit proxies (built from
+ *   objectShape in lib/pdf-editor/hit-test.ts) and the transform handles, so
+ *   every type behaves the same. A renderer that needs input of its own (a
+ *   text box being typed into) turns pointer-events back on for that element
+ *   only while it is in that mode.
+ * - `object` is the live object, including an in-progress drag preview, so a
+ *   renderer must not cache geometry across renders.
+ * - A task adding an object type registers its renderer here, the same way it
+ *   registers a properties section in properties/registry.ts.
+ */
+export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<ObjectRendererProps>>> =
+  {};
+
+export function objectRenderer(type: EditObjectType): ComponentType<ObjectRendererProps> {
+  return OBJECT_RENDERERS[type] ?? GenericObject;
+}

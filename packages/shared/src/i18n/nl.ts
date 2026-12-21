@@ -8294,5 +8294,29 @@ export const nl: TranslationKeys = {
       missingAssets:
         "Sommige afbeeldingen of bestanden uit de herstelde wijzigingen ontbraken, dus die delen worden mogelijk niet getoond of opgeslagen.",
     },
+    selection: {
+      menu: "Objectacties",
+      copy: "Kopiëren",
+      duplicate: "Dupliceren",
+      delete: "Verwijderen",
+      bringToFront: "Naar voorgrond",
+      bringForward: "Naar voren",
+      sendBackward: "Naar achteren",
+      sendToBack: "Naar achtergrond",
+      align: "Uitlijnen",
+      distribute: "Verdelen",
+      alignModes: {
+        left: "Links uitlijnen",
+        center: "Horizontaal centreren",
+        right: "Rechts uitlijnen",
+        top: "Boven uitlijnen",
+        middle: "Verticaal centreren",
+        bottom: "Onder uitlijnen",
+      },
+      distributeAxes: {
+        horizontal: "Horizontaal verdelen",
+        vertical: "Verticaal verdelen",
+      },
+    },
   },
 } as const;

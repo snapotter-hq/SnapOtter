@@ -8102,6 +8102,30 @@ export const ko: TranslationKeys = {
       missingAssets:
         "복원한 변경 사항의 일부 이미지나 파일이 없어 해당 부분이 표시되거나 저장되지 않을 수 있습니다.",
     },
+    selection: {
+      menu: "개체 작업",
+      copy: "복사",
+      duplicate: "복제",
+      delete: "삭제",
+      bringToFront: "맨 앞으로 가져오기",
+      bringForward: "앞으로 가져오기",
+      sendBackward: "뒤로 보내기",
+      sendToBack: "맨 뒤로 보내기",
+      align: "정렬",
+      distribute: "분배",
+      alignModes: {
+        left: "왼쪽 맞춤",
+        center: "가로 가운데 맞춤",
+        right: "오른쪽 맞춤",
+        top: "위쪽 맞춤",
+        middle: "세로 가운데 맞춤",
+        bottom: "아래쪽 맞춤",
+      },
+      distributeAxes: {
+        horizontal: "가로 간격 균등",
+        vertical: "세로 간격 균등",
+      },
+    },
   },
 } as const;
 

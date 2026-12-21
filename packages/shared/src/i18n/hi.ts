@@ -7885,5 +7885,29 @@ export const hi: TranslationKeys = {
       missingAssets:
         "बहाल किए गए बदलावों की कुछ इमेज या फ़ाइलें नहीं मिलीं, इसलिए वे हिस्से शायद न दिखें या सहेजे न जाएँ।",
     },
+    selection: {
+      menu: "ऑब्जेक्ट क्रियाएँ",
+      copy: "कॉपी करें",
+      duplicate: "डुप्लिकेट करें",
+      delete: "हटाएँ",
+      bringToFront: "सबसे आगे लाएँ",
+      bringForward: "आगे लाएँ",
+      sendBackward: "पीछे भेजें",
+      sendToBack: "सबसे पीछे भेजें",
+      align: "संरेखित करें",
+      distribute: "वितरित करें",
+      alignModes: {
+        left: "बाएँ संरेखित करें",
+        center: "क्षैतिज रूप से केंद्रित करें",
+        right: "दाएँ संरेखित करें",
+        top: "ऊपर संरेखित करें",
+        middle: "लंबवत रूप से केंद्रित करें",
+        bottom: "नीचे संरेखित करें",
+      },
+      distributeAxes: {
+        horizontal: "क्षैतिज रूप से वितरित करें",
+        vertical: "लंबवत रूप से वितरित करें",
+      },
+    },
   },
 } as const;

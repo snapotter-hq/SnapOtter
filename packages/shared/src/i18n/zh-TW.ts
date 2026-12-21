@@ -7705,6 +7705,30 @@ export const zhTW: TranslationKeys = {
       tooLarge: "此文件太大，無法保留復原副本。",
       missingAssets: "還原的變更中缺少部分圖片或檔案，這些部分可能無法顯示或儲存。",
     },
+    selection: {
+      menu: "物件動作",
+      copy: "複製",
+      duplicate: "建立副本",
+      delete: "刪除",
+      bringToFront: "移到最上層",
+      bringForward: "上移一層",
+      sendBackward: "下移一層",
+      sendToBack: "移到最下層",
+      align: "對齊",
+      distribute: "均分",
+      alignModes: {
+        left: "靠左對齊",
+        center: "水平置中",
+        right: "靠右對齊",
+        top: "靠上對齊",
+        middle: "垂直置中",
+        bottom: "靠下對齊",
+      },
+      distributeAxes: {
+        horizontal: "水平均分",
+        vertical: "垂直均分",
+      },
+    },
   },
 } as const;
 

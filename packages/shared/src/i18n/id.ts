@@ -8234,5 +8234,29 @@ export const id: TranslationKeys = {
       missingAssets:
         "Beberapa gambar atau file dalam perubahan yang dipulihkan hilang, jadi bagian itu mungkin tidak tampil atau tersimpan.",
     },
+    selection: {
+      menu: "Tindakan objek",
+      copy: "Salin",
+      duplicate: "Duplikat",
+      delete: "Hapus",
+      bringToFront: "Bawa ke depan",
+      bringForward: "Majukan",
+      sendBackward: "Mundurkan",
+      sendToBack: "Kirim ke belakang",
+      align: "Ratakan",
+      distribute: "Sebarkan",
+      alignModes: {
+        left: "Rata kiri",
+        center: "Tengahkan horizontal",
+        right: "Rata kanan",
+        top: "Rata atas",
+        middle: "Tengahkan vertikal",
+        bottom: "Rata bawah",
+      },
+      distributeAxes: {
+        horizontal: "Sebarkan horizontal",
+        vertical: "Sebarkan vertikal",
+      },
+    },
   },
 } as const;
