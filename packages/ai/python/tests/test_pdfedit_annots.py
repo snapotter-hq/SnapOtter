@@ -699,3 +699,97 @@ def test_image_stamp_has_no_default_contents(tmp_path):
         image_paths={"a": path},
     )
     assert annot_of(page, out["xref"]).info["content"] == ""
+
+
+def _reopened(doc):
+    # The page keeps its document alive; annots die with the page.
+    return fitz.open(stream=doc.tobytes())[0]
+
+
+def _flat(vertices):
+    """Ink vertices are nested per stroke; the other types are one flat list."""
+    if vertices and isinstance(vertices[0], list):
+        return [p for stroke in vertices for p in stroke]
+    return list(vertices)
+
+
+@pytest.mark.parametrize(
+    "obj,kind",
+    [
+        (
+            {
+                "type": "markup",
+                "subtype": "highlight",
+                "quads": [[pt(10, 10), pt(60, 10), pt(10, 20), pt(60, 20)]],
+                "color": "#ffff00",
+            },
+            "Highlight",
+        ),
+        (
+            {
+                "type": "ink",
+                "strokes": [[pt(10, 10), pt(30, 40), pt(50, 10)]],
+                "color": "#000000",
+                "width": 2,
+            },
+            "Ink",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "polygon",
+                "points": [pt(10, 10), pt(50, 10), pt(30, 40)],
+                "color": "#0000ff",
+            },
+            "Polygon",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "line",
+                "points": [pt(10, 10), pt(50, 40)],
+                "color": "#0000ff",
+            },
+            "Line",
+        ),
+    ],
+)
+def test_patch_rect_moves_vertex_geometry(tmp_path, obj, kind):
+    doc, page = open_page(tmp_path)
+    xref = add(page, obj)["xref"]
+    old = annot_of(page, xref)
+    old_rect = old.rect
+    flat_old = _flat(old.vertices)
+    new = fitz.Rect(old_rect.x0 + 100, old_rect.y0 + 200, old_rect.x1 + 100, old_rect.y1 + 200)
+    assert patch_annotation(
+        page, {"xref": xref, "rect": r(new.x0, new.y0, new.x1, new.y1)}, AUTHOR, DATE
+    )
+    saved = _reopened(doc)
+    moved = annot_of(saved, xref)
+    assert abs(moved.rect.x0 - new.x0) < 0.01 and abs(moved.rect.y1 - new.y1) < 0.01
+    flat = _flat(moved.vertices)
+    assert len(flat) == len(flat_old)
+    for (x0, y0), (x1, y1) in zip(flat_old, flat, strict=True):
+        assert abs(x1 - x0 - 100) < 0.01 and abs(y1 - y0 - 200) < 0.01
+
+
+def test_patch_rect_resizes_highlight_quads(tmp_path):
+    doc, page = open_page(tmp_path)
+    obj = {
+        "type": "markup",
+        "subtype": "highlight",
+        "quads": [[pt(10, 10), pt(60, 10), pt(10, 20), pt(60, 20)]],
+        "color": "#ffff00",
+    }
+    xref = add(page, obj)["xref"]
+    rect_before = annot_of(page, xref).rect
+    new = fitz.Rect(
+        rect_before.x0, rect_before.y0, rect_before.x0 + 2 * rect_before.width, rect_before.y1
+    )
+    patch_annotation(page, {"xref": xref, "rect": r(new.x0, new.y0, new.x1, new.y1)}, AUTHOR, DATE)
+    saved = _reopened(doc)
+    moved = annot_of(saved, xref)
+    assert abs(moved.rect.width - new.width) < 0.01
+    xs = [p[0] for p in moved.vertices]
+    # The quads were 50 wide; the padding around them stays fixed.
+    assert abs((max(xs) - min(xs)) - (50 + new.width - rect_before.width)) < 0.01

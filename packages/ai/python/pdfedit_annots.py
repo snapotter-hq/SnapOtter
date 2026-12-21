@@ -518,6 +518,64 @@ def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
     return {"xref": annot.xref, "replies": replies}
 
 
+# Types whose /Rect PyMuPDF rebuilds from their geometry, so set_rect is ignored:
+# the geometry key holding the points is rewritten instead.
+_GEOMETRY_KEY = {
+    "Highlight": "QuadPoints",
+    "Underline": "QuadPoints",
+    "StrikeOut": "QuadPoints",
+    "Squiggly": "QuadPoints",
+    "Ink": "InkList",
+    "Line": "L",
+    "PolyLine": "Vertices",
+    "Polygon": "Vertices",
+}
+
+
+def _move_geometry(page, annot, new_rect):
+    """Move (and scale) a vertex-defined annotation so its /Rect becomes
+    `new_rect`. The points are mapped from their own bounding box to the new
+    rect shrunk by the padding the old rect had around them (stroke width,
+    highlight rounding), then update() rebuilds the appearance and /Rect."""
+    fitz = load_fitz()
+    doc = page.parent
+    key = _GEOMETRY_KEY[annot.type[1]]
+    strokes = annot.vertices
+    if annot.type[1] != "Ink":
+        strokes = [strokes]
+    points = [p for stroke in strokes for p in stroke]
+    if not points:
+        return
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    box = fitz.Rect(min(xs), min(ys), max(xs), max(ys))
+    old = annot.rect
+    pad = (box.x0 - old.x0, box.y0 - old.y0, old.x1 - box.x1, old.y1 - box.y1)
+    target = fitz.Rect(
+        new_rect.x0 + pad[0], new_rect.y0 + pad[1], new_rect.x1 - pad[2], new_rect.y1 - pad[3]
+    )
+    if target.x1 < target.x0 or target.y1 < target.y0:
+        target = new_rect
+
+    def mapped(value, lo, hi, new_lo, new_hi):
+        if hi - lo < 1e-6:
+            return new_lo + (new_hi - new_lo) / 2
+        return new_lo + (value - lo) * (new_hi - new_lo) / (hi - lo)
+
+    to_pdf = page.transformation_matrix
+
+    def pdf_pair(point):
+        x = mapped(point[0], box.x0, box.x1, target.x0, target.x1)
+        y = mapped(point[1], box.y0, box.y1, target.y0, target.y1)
+        q = fitz.Point(x, y) * to_pdf
+        return f"{q.x:.4f} {q.y:.4f}"
+
+    groups = ["[" + " ".join(pdf_pair(p) for p in stroke) + "]" for stroke in strokes]
+    doc.xref_set_key(
+        annot.xref, key, groups[0] if key != "InkList" else "[" + " ".join(groups) + "]"
+    )
+    annot.update()
+
+
 def patch_annotation(page, obj, author, date):
     """annotPatch: move or resize (rect) and replace the comment thread (meta).
     Returns False when the xref is not an annotation of this page."""
@@ -526,7 +584,10 @@ def patch_annotation(page, obj, author, date):
     if annot is None:
         return False
     if obj.get("rect"):
-        annot.set_rect(rect(obj["rect"]))
+        if annot.type[1] in _GEOMETRY_KEY:
+            _move_geometry(page, annot, rect(obj["rect"]))
+        else:
+            annot.set_rect(rect(obj["rect"]))
     meta = obj.get("meta")
     if meta is not None:
         apply_meta(page, annot, meta, author, date, replace_thread=True)
