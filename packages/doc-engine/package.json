@@ -16,7 +16,7 @@
   "dependencies": {
     "@snapotter/ai": "workspace:*",
     "@snapotter/shared": "workspace:*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
