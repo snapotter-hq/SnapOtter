@@ -3,12 +3,14 @@ import { FakeRedis } from "../../helpers/fake-pdf-editor-redis.js";
 
 const redis = vi.hoisted(() => ({ current: null as unknown }));
 const deletePrefixMock = vi.hoisted(() => vi.fn());
+const listJobDirsMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../apps/api/src/jobs/connection.js", () => ({
   sharedRedis: () => redis.current,
 }));
 vi.mock("../../../apps/api/src/lib/object-storage.js", () => ({
   deletePrefix: deletePrefixMock,
+  listJobDirs: listJobDirsMock,
 }));
 vi.mock("../../../apps/api/src/config.js", () => ({
   env: { PDF_EDITOR_SESSION_TTL_HOURS: 24 },
@@ -36,6 +38,8 @@ beforeEach(() => {
   redis.current = new FakeRedis();
   deletePrefixMock.mockReset();
   deletePrefixMock.mockResolvedValue(undefined);
+  listJobDirsMock.mockReset();
+  listJobDirsMock.mockResolvedValue([]);
   vi.useRealTimers();
 });
 
@@ -43,7 +47,12 @@ describe("pdfEditorSessionSweepJob", () => {
   it("removes only expired sessions and their storage prefix", async () => {
     const { sessionId: old } = await createSession(base);
     const { sessionId: live } = await createSession(base);
-    await addAsset(old, { assetId: "a", kind: "image", filename: "i.png", key: "k" });
+    await addAsset(old, {
+      assetId: "a",
+      kind: "image",
+      filename: "i.png",
+      key: `uploads/pe-${old}/a-a.png`,
+    });
 
     // Both sessions were created now; sweeping a day and a minute ahead would
     // expire both, so touch the live one at that future time instead.
@@ -89,6 +98,46 @@ describe("pdfEditorSessionSweepJob", () => {
     expect(await pdfEditorSessionSweepJob(Date.now() + DAY + 1000)).toEqual({
       removed: 1,
       failed: 0,
+    });
+  });
+
+  describe("orphan dirs", () => {
+    const now = Date.now();
+    const orphanId = "11111111-2222-3333-4444-555555555555";
+
+    it("deletes an old pe- dir that has no session", async () => {
+      listJobDirsMock.mockResolvedValue([
+        { key: `uploads/pe-${orphanId}`, size: 0, mtimeMs: now - 3 * DAY },
+      ]);
+      const result = await pdfEditorSessionSweepJob(now);
+      expect(result).toEqual({ removed: 1, failed: 0 });
+      expect(deletePrefixMock).toHaveBeenCalledWith(`uploads/pe-${orphanId}/`);
+    });
+
+    it("keeps a young orphan", async () => {
+      listJobDirsMock.mockResolvedValue([
+        { key: `uploads/pe-${orphanId}`, size: 0, mtimeMs: now - DAY },
+      ]);
+      await pdfEditorSessionSweepJob(now);
+      expect(deletePrefixMock).not.toHaveBeenCalled();
+    });
+
+    it("keeps an old dir whose session meta is live", async () => {
+      const { sessionId } = await createSession(base);
+      listJobDirsMock.mockResolvedValue([
+        { key: `uploads/pe-${sessionId}`, size: 0, mtimeMs: now - 5 * DAY },
+      ]);
+      await pdfEditorSessionSweepJob(now);
+      expect(deletePrefixMock).not.toHaveBeenCalled();
+    });
+
+    it("ignores S3 dirs with unknown mtime and non pe- dirs", async () => {
+      listJobDirsMock.mockResolvedValue([
+        { key: `uploads/pe-${orphanId}`, size: 0, mtimeMs: 0 },
+        { key: "uploads/some-job", size: 0, mtimeMs: now - 9 * DAY },
+      ]);
+      await pdfEditorSessionSweepJob(now);
+      expect(deletePrefixMock).not.toHaveBeenCalled();
     });
   });
 });

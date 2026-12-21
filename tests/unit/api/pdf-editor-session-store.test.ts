@@ -23,6 +23,7 @@ import {
   getSession,
   listAssets,
   removeAsset,
+  sessionDir,
   sourceKey,
   touchSession,
 } from "../../../apps/api/src/lib/pdf-editor/session-store.js";
@@ -68,7 +69,12 @@ describe("pdf editor session store", () => {
     vi.useFakeTimers();
     vi.setSystemTime(1_000_000);
     const { sessionId } = await createSession({ userId: "u1", ...base });
-    await addAsset(sessionId, { assetId: "x1", kind: "image", filename: "i.png", key: "k" });
+    await addAsset(sessionId, {
+      assetId: "x1",
+      kind: "image",
+      filename: "i.png",
+      key: `uploads/pe-${sessionId}/a-x1.png`,
+    });
     vi.setSystemTime(1_000_000 + 5 * 3_600_000);
     const expiresAt = await touchSession(sessionId);
     expect(expiresAt).toBe(1_000_000 + 5 * 3_600_000 + DAY);
@@ -85,8 +91,18 @@ describe("pdf editor session store", () => {
 
   it("adds, lists and removes assets", async () => {
     const { sessionId } = await createSession({ userId: "u1", ...base });
-    const a = { assetId: "img-1", kind: "image" as const, filename: "i.png", key: "k1" };
-    const b = { assetId: "cert_2", kind: "cert" as const, filename: "c.p12", key: "k2" };
+    const a = {
+      assetId: "img-1",
+      kind: "image" as const,
+      filename: "i.png",
+      key: `uploads/pe-${sessionId}/a-img-1.png`,
+    };
+    const b = {
+      assetId: "cert_2",
+      kind: "cert" as const,
+      filename: "c.p12",
+      key: `uploads/pe-${sessionId}/a-cert_2.p12`,
+    };
     await addAsset(sessionId, a);
     await addAsset(sessionId, b);
     expect(await listAssets(sessionId)).toEqual(expect.arrayContaining([a, b]));
@@ -114,7 +130,12 @@ describe("pdf editor session store", () => {
 
   it("deleteSession removes the storage prefix, keys and index entry", async () => {
     const { sessionId } = await createSession({ userId: "u1", ...base });
-    await addAsset(sessionId, { assetId: "a", kind: "pdf", filename: "p.pdf", key: "k" });
+    await addAsset(sessionId, {
+      assetId: "a",
+      kind: "pdf",
+      filename: "p.pdf",
+      key: `uploads/pe-${sessionId}/a-a.pdf`,
+    });
     await deleteSession(sessionId);
     expect(deletePrefixMock).toHaveBeenCalledWith(`uploads/pe-${sessionId}/`);
     expect(await getSession(sessionId, "u1")).toBeNull();
@@ -128,5 +149,36 @@ describe("pdf editor session store", () => {
     await expect(deleteSession(sessionId)).rejects.toThrow("disk");
     expect(fake.zscoreOf(EXPIRY_INDEX_KEY, sessionId)).toBeDefined();
     expect(await getSession(sessionId, "u1")).not.toBeNull();
+  });
+
+  it("rejects malformed session ids in every entry point", async () => {
+    for (const bad of ["../x", "a/b", "", "x".repeat(65)]) {
+      expect(await getSession(bad, "u1")).toBeNull();
+      expect(await touchSession(bad)).toBeNull();
+      expect(() => sessionDir(bad)).toThrow();
+      await expect(deleteSession(bad)).rejects.toThrow();
+      await expect(listAssets(bad)).rejects.toThrow();
+      await expect(removeAsset(bad, "a")).rejects.toThrow();
+      await expect(
+        addAsset(bad, { assetId: "a", kind: "pdf", filename: "p", key: "k" }),
+      ).rejects.toThrow();
+    }
+    expect(deletePrefixMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects bad asset ids and keys outside the session dir", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    const good = `uploads/pe-${sessionId}/a-x.png`;
+    await expect(
+      addAsset(sessionId, { assetId: "../x", kind: "image", filename: "i", key: good }),
+    ).rejects.toThrow();
+    await expect(removeAsset(sessionId, "a/b")).rejects.toThrow();
+    for (const key of ["uploads/pe-other/a-x.png", `uploads/pe-${sessionId}/../x`, "outputs/x/y"]) {
+      await expect(
+        addAsset(sessionId, { assetId: "x", kind: "image", filename: "i", key }),
+      ).rejects.toThrow();
+    }
+    await addAsset(sessionId, { assetId: "x", kind: "image", filename: "i", key: good });
+    expect(await listAssets(sessionId)).toHaveLength(1);
   });
 });

@@ -58,11 +58,20 @@ function assetsKey(sessionId: string): string {
   return `${ASSETS_PREFIX}${sessionId}`;
 }
 
-function ttlMs(): number {
+export function ttlMs(): number {
   return env.PDF_EDITOR_SESSION_TTL_HOURS * 3_600_000;
 }
 
+function assertSessionId(sessionId: string): void {
+  if (!idSchema.safeParse(sessionId).success) throw new Error("Invalid session id");
+}
+
+function assertAssetId(assetId: string): void {
+  if (!idSchema.safeParse(assetId).success) throw new Error("Invalid asset id");
+}
+
 export function sessionDir(sessionId: string): string {
+  assertSessionId(sessionId);
   return `uploads/pe-${sessionId}`;
 }
 
@@ -71,7 +80,7 @@ export function sourceKey(sessionId: string): string {
 }
 
 export function assetKey(sessionId: string, assetId: string, ext: string): string {
-  if (!idSchema.safeParse(assetId).success) throw new Error("Invalid asset id");
+  assertAssetId(assetId);
   if (!EXT.test(ext)) throw new Error("Invalid asset extension");
   return `${sessionDir(sessionId)}/a-${assetId}.${ext}`;
 }
@@ -98,6 +107,7 @@ export async function createSession(input: CreateSessionInput): Promise<{ sessio
 }
 
 async function readMeta(sessionId: string): Promise<PdfEditorSessionMeta | null> {
+  assertSessionId(sessionId);
   const raw = await sharedRedis().get(metaKey(sessionId));
   if (!raw) return null;
   try {
@@ -107,11 +117,16 @@ async function readMeta(sessionId: string): Promise<PdfEditorSessionMeta | null>
   }
 }
 
-/** Null for a missing session and for one owned by someone else, so routes answer 404 for both. */
+/**
+ * Null for a missing or malformed id and for a session owned by someone else,
+ * so routes answer 404 for all of them. A live meta does not prove the files
+ * exist: callers must treat a missing source.pdf as the session being gone.
+ */
 export async function getSession(
   sessionId: string,
   userId: string | null,
 ): Promise<PdfEditorSessionMeta | null> {
+  if (!idSchema.safeParse(sessionId).success) return null;
   const meta = await readMeta(sessionId);
   if (!meta || meta.userId !== (userId ?? null)) return null;
   return meta;
@@ -119,6 +134,8 @@ export async function getSession(
 
 /** Push the expiry out by a full TTL. Returns the new expiresAt, or null when the session is gone. */
 export async function touchSession(sessionId: string): Promise<number | null> {
+  if (!idSchema.safeParse(sessionId).success) return null;
+  // Hazard: read-modify-write, so a touch racing deleteSession can recreate the meta of a deleted session.
   const meta = await readMeta(sessionId);
   if (!meta) return null;
   meta.expiresAt = Date.now() + ttlMs();
@@ -132,6 +149,11 @@ export async function touchSession(sessionId: string): Promise<number | null> {
 }
 
 export async function addAsset(sessionId: string, asset: SessionAsset): Promise<void> {
+  assertSessionId(sessionId);
+  assertAssetId(asset.assetId);
+  if (!asset.key.startsWith(`${sessionDir(sessionId)}/`) || asset.key.includes("..")) {
+    throw new Error("Asset key is outside the session dir");
+  }
   await sharedRedis()
     .multi()
     .hset(assetsKey(sessionId), asset.assetId, JSON.stringify(asset))
@@ -140,12 +162,15 @@ export async function addAsset(sessionId: string, asset: SessionAsset): Promise<
 }
 
 export async function listAssets(sessionId: string): Promise<SessionAsset[]> {
+  assertSessionId(sessionId);
   const all = await sharedRedis().hgetall(assetsKey(sessionId));
   return Object.values(all).map((raw) => JSON.parse(raw) as SessionAsset);
 }
 
 /** Drops the asset record; the caller deletes the stored object. */
 export async function removeAsset(sessionId: string, assetId: string): Promise<void> {
+  assertSessionId(sessionId);
+  assertAssetId(assetId);
   await sharedRedis().hdel(assetsKey(sessionId), assetId);
 }
 
@@ -157,6 +182,11 @@ export async function deleteSession(sessionId: string): Promise<void> {
     .del(metaKey(sessionId), assetsKey(sessionId))
     .zrem(EXPIRY_INDEX_KEY, sessionId)
     .exec();
+}
+
+/** True while Redis still holds the session's meta. */
+export async function sessionMetaExists(sessionId: string): Promise<boolean> {
+  return (await readMeta(sessionId)) !== null;
 }
 
 /** Ids of sessions whose expiry has passed, oldest first. */
