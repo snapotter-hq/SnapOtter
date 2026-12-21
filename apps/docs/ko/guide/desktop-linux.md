@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fbc718d47721
+i18n_source_hash: 37b270b1eb42
 i18n_provenance: machine
-i18n_output_hash: 2ad0dd9cb6b0
+i18n_output_hash: f0180e71f985
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -123,7 +123,9 @@ GPU 사용은 기본적으로 켜져 있습니다. NVIDIA 드라이버가 설치
 
 ## 제거 {#uninstall}
 
-어느 방법으로 제거하든 내 파일은 `~/.local/share/snapotter/`에 남습니다. 필요 없다면 그 폴더를 삭제하세요.
+앱 안에서 런타임, 파일, 설정을 삭제하려면 SnapOtter 메뉴에서 **SnapOtter 데이터 삭제…**를 선택합니다. 확인을 요청한 뒤 SnapOtter를 중지하고 데이터와 창 저장소를 삭제하며 설정 화면을 다시 엽니다.
+
+아래의 두 방법 중 어느 것으로 앱을 제거하든 내 파일은 `~/.local/share/snapotter/`에 남습니다. 필요 없다면 그 폴더를 삭제하세요.
 
 - **`.deb`:** 패키지 이름은 `snapotter`입니다. 다음을 실행하세요:
 

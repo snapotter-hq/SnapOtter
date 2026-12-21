@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: 8816b1bc9df8
+i18n_source_hash: cfc63ec8ccf2
+i18n_provenance: human
+i18n_output_hash: 5fde0f50ffaa
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Windows {#snapotter-for-windows}
@@ -116,6 +116,8 @@ SnapOtter ตรวจพื้นที่ว่างของไดรฟ์�
 - **กรณีอื่น**: การ์ดข้อผิดพลาดมี **Copy diagnostics** ซึ่งไม่รวมชื่อผู้ใช้และโฮมโฟลเดอร์ของคุณ และ **Repair runtime** ซึ่งดาวน์โหลดรันไทม์ใหม่โดยเก็บไฟล์ของคุณไว้
 
 ## ถอนการติดตั้ง {#uninstall}
+
+หากต้องการลบรันไทม์ ไฟล์ และการตั้งค่าของ SnapOtter ขณะที่ยังติดตั้งแอปอยู่ ให้เลือก **ลบข้อมูล SnapOtter…** จากเมนู SnapOtter ระบบจะขอการยืนยัน หยุด SnapOtter ลบดิสทริบิวชัน SnapOtter และดิสก์ของมัน แล้วเปิดหน้าจอตั้งค่าอีกครั้ง ดิสทริบิวชันอื่นของคุณจะไม่ถูกแตะต้อง
 
 เปิด **Settings > Apps** เลือก **SnapOtter** แล้วเลือก **Uninstall** ตัวถอนการติดตั้งจะถามว่าจะลบข้อมูลแอปด้วยหรือไม่:
 

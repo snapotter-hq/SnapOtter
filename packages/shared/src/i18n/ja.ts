@@ -7851,6 +7851,9 @@ export const ja: TranslationKeys = {
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",
       crashedTitle: "SnapOtter が予期せず停止しました",
+      stopTitle: "SnapOtter を停止できませんでした",
+      stopBody:
+        "ランタイムがまだ実行中なので、何も変更または削除されていません。もう一度試すか、SnapOtter を終了して開き直してください。",
       shellTooOldTitle: "続けるには SnapOtter を更新してください",
       shellTooOldBody:
         "この SnapOtter はランタイムに対してバージョンが古すぎます。最新の SnapOtter をインストールしてから、もう一度開いてください。ファイルと設定はそのまま残ります。",
@@ -7891,6 +7894,16 @@ export const ja: TranslationKeys = {
       zoom: "拡大/縮小",
       checkUpdates: "アップデートを確認…",
       autoUpdates: "アップデートを自動的に確認",
+      removeData: "SnapOtter のデータを削除…",
+    },
+    reset: {
+      title: "SnapOtter のデータを削除しますか？",
+      body: "SnapOtter を停止し、このコンピュータ上のランタイム、SnapOtter のファイル、データベース、設定、ウインドウのデータを削除します。コンピュータ上の他の場所にあるファイルには触れません。この操作は元に戻せません。",
+      confirm: "データを削除",
+      cancel: "キャンセル",
+      failedTitle: "SnapOtter のデータをすべて削除できませんでした",
+      failedBody:
+        "一部の SnapOtter データを削除できませんでした。もう一度試すか、SnapOtter を終了してデータフォルダーを手動で削除してください。",
     },
     update: {
       downloading: "アップデートをダウンロード中…",

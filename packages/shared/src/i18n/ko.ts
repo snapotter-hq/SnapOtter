@@ -7779,6 +7779,9 @@ export const ko: TranslationKeys = {
       healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",
       prereqTitle: "권한을 추가하지 못했습니다",
       crashedTitle: "SnapOtter가 예기치 않게 중지되었습니다",
+      stopTitle: "SnapOtter를 중지하지 못했습니다",
+      stopBody:
+        "런타임이 아직 실행 중이라 아무것도 변경되거나 삭제되지 않았습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 다시 여세요.",
       shellTooOldTitle: "계속하려면 SnapOtter를 업데이트하세요",
       shellTooOldBody:
         "이 SnapOtter 버전은 런타임에 비해 너무 오래되었습니다. 최신 SnapOtter를 설치한 다음 다시 여세요. 파일과 설정은 그대로 유지됩니다.",
@@ -7819,6 +7822,16 @@ export const ko: TranslationKeys = {
       zoom: "확대/축소",
       checkUpdates: "업데이트 확인…",
       autoUpdates: "자동으로 업데이트 확인",
+      removeData: "SnapOtter 데이터 삭제…",
+    },
+    reset: {
+      title: "SnapOtter 데이터를 삭제할까요?",
+      body: "SnapOtter를 중지하고 이 컴퓨터의 런타임, SnapOtter 파일, 데이터베이스, 설정 및 창 데이터를 삭제합니다. 컴퓨터의 다른 위치에 있는 파일은 건드리지 않습니다. 이 작업은 되돌릴 수 없습니다.",
+      confirm: "데이터 삭제",
+      cancel: "취소",
+      failedTitle: "SnapOtter 데이터를 모두 삭제하지 못했습니다",
+      failedBody:
+        "일부 SnapOtter 데이터를 삭제하지 못했습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 데이터 폴더를 직접 삭제하세요.",
     },
     update: {
       downloading: "업데이트 다운로드 중…",

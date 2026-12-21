@@ -236,7 +236,9 @@ describe("desktop-build.yml", () => {
 
     it("builds the installer release-shaped and checks the binary and installer after", () => {
       const build = job.steps[find("tauri build")];
-      expect(run(build)).toBe("pnpm tauri build");
+      const text = run(build);
+      expect(text).toContain("--config src-tauri/tauri.release.conf.json");
+      expect(text).toContain("--remap-path-prefix=");
       expect(build["working-directory"]).toBe("apps/desktop");
       expect(build.env).toBeUndefined();
       const check = find("check-release-binary.sh");

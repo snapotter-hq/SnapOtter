@@ -8,7 +8,15 @@
 // Everything outside the page goes over ssh: the session-1 scripts through
 // windows-fleet.sh interactive, state through ps/state.ps1, files with scp.
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -85,12 +93,12 @@ export function ssh(command, timeoutMs = 120_000) {
   return run("ssh", [HOST, command], { timeoutMs });
 }
 
-/** Copies the session-1 and state scripts to the laptop. */
+/** Copies every ps/*.ps1 script to the laptop's scripts directory. */
 export function shipScripts() {
   ssh(`New-Item -ItemType Directory -Force ${BASE_PS}\\scripts | Out-Null`);
-  const files = ["state.ps1", "check-wsl-untouched.ps1", "run-interactive.ps1"].map((f) =>
-    path.join(PS, f),
-  );
+  const files = readdirSync(PS)
+    .filter((f) => f.endsWith(".ps1"))
+    .map((f) => path.join(PS, f));
   const r = run("scp", ["-q", ...files, `${HOST}:${BASE_SCP}/scripts/`]);
   if (r.code !== 0) throw new Error(`could not copy the scripts to ${HOST}: ${r.out}`);
 }

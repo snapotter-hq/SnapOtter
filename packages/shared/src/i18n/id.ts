@@ -7904,6 +7904,9 @@ export const id: TranslationKeys = {
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",
       crashedTitle: "SnapOtter berhenti secara tak terduga",
+      stopTitle: "SnapOtter tidak dapat dihentikan",
+      stopBody:
+        "Runtime masih berjalan, jadi tidak ada yang diubah atau dihapus. Coba lagi, atau keluar dari SnapOtter lalu buka kembali.",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
@@ -7944,6 +7947,16 @@ export const id: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Periksa pembaruan…",
       autoUpdates: "Periksa pembaruan secara otomatis",
+      removeData: "Hapus Data SnapOtter…",
+    },
+    reset: {
+      title: "Hapus Data SnapOtter?",
+      body: "Ini akan menghentikan SnapOtter dan menghapus runtime, file SnapOtter Anda, basis data, pengaturan, dan data jendela di komputer ini. File di tempat lain di komputer Anda tidak disentuh. Tindakan ini tidak dapat dibatalkan.",
+      confirm: "Hapus Data",
+      cancel: "Batal",
+      failedTitle: "Tidak dapat menghapus semua data SnapOtter",
+      failedBody:
+        "Sebagian data SnapOtter tidak dapat dihapus. Coba lagi, atau keluar dari SnapOtter dan hapus folder datanya sendiri.",
     },
     update: {
       downloading: "Mengunduh pembaruan…",

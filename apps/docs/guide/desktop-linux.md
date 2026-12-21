@@ -117,7 +117,9 @@ GPU use is on by default. With an NVIDIA driver installed, SnapOtter hands the G
 
 ## Uninstall {#uninstall}
 
-Your files stay in `~/.local/share/snapotter/` after either route. Delete that folder if you don't want them.
+To delete SnapOtter's runtime, your files and settings from inside the app, choose **Remove SnapOtter Data…** from the SnapOtter menu. It asks for confirmation, stops SnapOtter, removes its data and window storage, and opens the setup screen again.
+
+Removing the app with either route below leaves your files in `~/.local/share/snapotter/`. Delete that folder if you don't want them.
 
 - **`.deb`:** the package is named `snapotter`. Run:
 

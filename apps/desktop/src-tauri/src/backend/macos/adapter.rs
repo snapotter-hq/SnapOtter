@@ -174,6 +174,12 @@ impl Backend for MacBackend {
             .map_err(|e| BackendError::new("remove_failed", e.to_string()))
     }
 
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.vm
+            .remove_data()
+            .map_err(|e| BackendError::new("remove_failed", e.to_string()))
+    }
+
     fn cleanup_stale(&self) -> Result<(), BackendError> {
         self.vm
             .cleanup_stale()
@@ -348,6 +354,21 @@ mod tests {
         assert_eq!(b.boot_timeout(), Duration::from_secs(90));
         assert_eq!(b.check_prereqs().unwrap(), PrereqStatus::Ready);
         assert_eq!(b.installed_runtimes().unwrap(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn remove_data_removes_the_vm_folder_and_leaves_other_files() {
+        let (base, b) = rig("ad-reset");
+        mark_installed(&b, "0.0.0-r1");
+        let l = b.vm.layout().clone();
+        fs::create_dir_all(l.data_img().parent().unwrap()).unwrap();
+        fs::write(l.data_img(), b"library").unwrap();
+        fs::write(base.join("keep"), b"keep").unwrap();
+        b.remove_data().unwrap();
+        assert!(!l.root.exists());
+        assert!(!l.run.exists(), "the run dir goes too");
+        assert!(b.installed_runtimes().unwrap().is_empty());
+        assert_eq!(fs::read(base.join("keep")).unwrap(), b"keep");
     }
 
     #[test]

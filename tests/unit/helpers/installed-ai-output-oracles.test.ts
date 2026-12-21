@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ffmpegAvailable, runFfmpeg } from "@snapotter/media-engine";
+import { ffmpegAvailable, type MediaInfo, probeMedia, runFfmpeg } from "@snapotter/media-engine";
 import AdmZip from "adm-zip";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createGradientBackground } from "../../../apps/api/src/lib/bg-effects.js";
 import {
   expectAltTextCaption,
@@ -21,6 +21,11 @@ import {
   expectVideoUpscaled,
   expectVttArtifact,
 } from "../../helpers/installed-ai-output-oracles.js";
+
+vi.mock("@snapotter/media-engine", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@snapotter/media-engine")>();
+  return { ...actual, probeMedia: vi.fn(actual.probeMedia) };
+});
 
 describe("installed AI output oracles", () => {
   it("recognizes the committed speech fixture transcript without exact wording", () => {
@@ -188,13 +193,38 @@ describe("installed AI output oracles", () => {
     const top = Math.round(region.y * height);
     const bandWidth = Math.round((region.x + region.width) * width) - left;
     const bandHeight = Math.round((region.y + region.height) * height) - top;
-    const smoothedBand = await sharp(watermark)
-      .extract({ left, top, width: bandWidth, height: bandHeight })
-      .blur(20)
+    const { data, info } = await sharp(watermark)
+      .removeAlpha()
+      .toColorspace("srgb")
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect(info.channels).toBe(3);
+    const interpolated = Buffer.alloc(bandWidth * bandHeight * 3);
+    for (let y = 0; y < bandHeight; y += 1) {
+      const fraction = (y + 0.5) / bandHeight;
+      for (let x = 0; x < bandWidth; x += 1) {
+        for (let channel = 0; channel < 3; channel += 1) {
+          let above = 0;
+          let below = 0;
+          for (let offset = 1; offset <= 4; offset += 1) {
+            above += data[((top - offset) * width + (left + x)) * 3 + channel];
+            below += data[((top + bandHeight + offset - 1) * width + (left + x)) * 3 + channel];
+          }
+          above /= 4;
+          below /= 4;
+          interpolated[(y * bandWidth + x) * 3 + channel] = Math.round(
+            above + (below - above) * fraction,
+          );
+        }
+      }
+    }
+    const erasedBand = await sharp(interpolated, {
+      raw: { width: bandWidth, height: bandHeight, channels: 3 },
+    })
       .png()
       .toBuffer();
     const erased = await sharp(watermark)
-      .composite([{ input: smoothedBand, left, top }])
+      .composite([{ input: erasedBand, left, top }])
       .png()
       .toBuffer();
 
@@ -214,17 +244,42 @@ describe("installed AI output oracles", () => {
     await expect(expectTextWatermarkRemoved(watermark, wholeImageBlur, region)).rejects.toThrow(
       "below the watermark band changed",
     );
-  });
-
-  it("requires product photo finish to crop below the input and show backdrop plus subject", async () => {
-    const input = await sharp({
-      create: { width: 100, height: 100, channels: 3, background: "#808080" },
+    const blurredBand = await sharp(watermark)
+      .extract({ left, top, width: bandWidth, height: bandHeight })
+      .blur(20)
+      .png()
+      .toBuffer();
+    const blurred = await sharp(watermark)
+      .composite([{ input: blurredBand, left, top }])
+      .png()
+      .toBuffer();
+    await expect(expectTextWatermarkRemoved(watermark, blurred, region)).rejects.toThrow(
+      "blurred copy",
+    );
+    const seamBlock = await sharp({
+      create: { width: bandWidth, height: 8, channels: 3, background: "#ffffff" },
     })
       .png()
       .toBuffer();
+    const seamChanged = await sharp(erased)
+      .composite([{ input: seamBlock, left, top: top + bandHeight + 2 }])
+      .png()
+      .toBuffer();
+    await expect(expectTextWatermarkRemoved(watermark, seamChanged, region)).rejects.toThrow(
+      "below the watermark band changed",
+    );
+  });
+
+  it("requires product photo finish to crop, keep input subject pixels, and support both backdrops", async () => {
     const subject = await sharp({
       create: { width: 30, height: 30, channels: 3, background: "#2040c0" },
     })
+      .png()
+      .toBuffer();
+    const input = await sharp({
+      create: { width: 100, height: 100, channels: 3, background: "#808080" },
+    })
+      .composite([{ input: subject, left: 35, top: 35 }])
       .png()
       .toBuffer();
     const finished = await sharp({
@@ -233,24 +288,114 @@ describe("installed AI output oracles", () => {
       .composite([{ input: subject, left: 15, top: 15 }])
       .png()
       .toBuffer();
+    const kept = await sharp(input)
+      .extract({ left: 20, top: 20, width: 60, height: 60 })
+      .png()
+      .toBuffer();
 
-    await expect(expectProductPhotoFinished(input, finished)).resolves.toBeUndefined();
+    await expect(
+      expectProductPhotoFinished(input, finished, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      expectProductPhotoFinished(input, kept, { backdrop: "keep" }),
+    ).resolves.toBeUndefined();
+    const { data: keptRaw, info: keptInfo } = await sharp(kept)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const liftedRaw = Buffer.from(keptRaw);
+    for (let offset = 0; offset < liftedRaw.length; offset += keptInfo.channels) {
+      for (let channel = 0; channel < 3; channel += 1) {
+        liftedRaw[offset + channel] = Math.round(255 * (liftedRaw[offset + channel] / 255) ** 0.75);
+      }
+    }
+    const lifted = await sharp(liftedRaw, {
+      raw: { width: keptInfo.width, height: keptInfo.height, channels: keptInfo.channels },
+    })
+      .png()
+      .toBuffer();
+    await expect(
+      expectProductPhotoFinished(input, lifted, { backdrop: "keep" }),
+    ).resolves.toBeUndefined();
     await expect(expectProductPhotoFinished(input, input)).rejects.toThrow("was not cropped");
     const noBackdrop = await sharp({
       create: { width: 60, height: 60, channels: 3, background: "#2040c0" },
     })
       .png()
       .toBuffer();
-    await expect(expectProductPhotoFinished(input, noBackdrop)).rejects.toThrow(
-      "red backdrop covers only",
-    );
+    await expect(
+      expectProductPhotoFinished(input, noBackdrop, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).rejects.toThrow("backdrop covers only");
     const allRed = await sharp({
       create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
     })
       .png()
       .toBuffer();
-    await expect(expectProductPhotoFinished(input, allRed)).rejects.toThrow(
-      "leaving too little subject",
+    await expect(
+      expectProductPhotoFinished(input, allRed, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).rejects.toThrow("leaving too little subject");
+    const wrongSubject = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: { width: 30, height: 30, channels: 3, background: "#20c040" },
+          })
+            .png()
+            .toBuffer(),
+          left: 15,
+          top: 15,
+        },
+      ])
+      .png()
+      .toBuffer();
+    await expect(
+      expectProductPhotoFinished(input, wrongSubject, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).rejects.toThrow("subject pixels do not match");
+    await expect(
+      expectProductPhotoFinished(input, wrongSubject, { backdrop: "keep" }),
+    ).rejects.toThrow("subject pixels do not match");
+    const flatSubject = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: { width: 30, height: 30, channels: 3, background: "#606060" },
+          })
+            .png()
+            .toBuffer(),
+          left: 15,
+          top: 15,
+        },
+      ])
+      .png()
+      .toBuffer();
+    await expect(
+      expectProductPhotoFinished(input, flatSubject, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).rejects.toThrow("subject pixels do not match");
+    const flatKeep = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#606060" },
+    })
+      .png()
+      .toBuffer();
+    await expect(expectProductPhotoFinished(input, flatKeep, { backdrop: "keep" })).rejects.toThrow(
+      "subject pixels do not match",
     );
   });
 
@@ -266,6 +411,60 @@ describe("installed AI output oracles", () => {
     expect(() => expectAltTextCaption("A man in a suit.\n\nSecond line.", terms)).toThrow(
       "single line",
     );
+    expect(() => expectAltTextCaption("A man in a suit. He is smiling.", terms)).toThrow(
+      "single sentence",
+    );
+    expect(() => expectAltTextCaption("A man in a suit! He is smiling.", terms)).toThrow(
+      "single sentence",
+    );
+    expect(() => expectAltTextCaption("A man in a suit (smiling.) He waves.", terms)).toThrow(
+      "single sentence",
+    );
+    expect(() => expectAltTextCaption('He said "Stop." Then he left.', terms)).toThrow(
+      "single sentence",
+    );
+  });
+
+  it("requires readable output frame rate and duration even when probe omits them", async () => {
+    const media = (overrides: {
+      durationS?: number | null;
+      fps?: number;
+      height?: number;
+      width?: number;
+    }): MediaInfo => ({
+      container: "mp4",
+      durationS: overrides.durationS === undefined ? 1 : overrides.durationS,
+      bitrateKbps: null,
+      streams: [
+        {
+          type: "video",
+          codec: "h264",
+          width: overrides.width ?? 64,
+          height: overrides.height ?? 64,
+          ...(overrides.fps === undefined ? {} : { fps: overrides.fps }),
+          durationS: 1,
+        },
+        {
+          type: "audio",
+          codec: "aac",
+          sampleRate: 44100,
+          channels: 1,
+          durationS: 1,
+        },
+      ],
+    });
+    const before = media({ fps: 8 });
+    const mocked = vi.mocked(probeMedia);
+    mocked.mockResolvedValueOnce(before).mockResolvedValueOnce(media({ width: 128, height: 128 }));
+    await expect(expectVideoUpscaled(Buffer.from("in"), Buffer.from("out"), 2)).rejects.toThrow(
+      "frame rate",
+    );
+    mocked
+      .mockResolvedValueOnce(before)
+      .mockResolvedValueOnce(media({ fps: 8, width: 128, height: 128, durationS: null }));
+    await expect(expectVideoUpscaled(Buffer.from("in"), Buffer.from("out"), 2)).rejects.toThrow(
+      "duration",
+    );
   });
 
   describe.skipIf(!ffmpegAvailable())("media output oracles", () => {
@@ -274,26 +473,34 @@ describe("installed AI output oracles", () => {
       try {
         const input = readFileSync("tests/fixtures/video/formats/tiny.mp4");
         const inputPath = join(dir, "input.mp4");
-        const outputPath = join(dir, "output.mp4");
         await writeFile(inputPath, input);
-        await runFfmpeg([
-          "-y",
-          "-i",
-          inputPath,
-          "-vf",
-          "scale=128:128",
-          "-c:v",
-          "libx264",
-          "-preset",
-          "ultrafast",
-          "-c:a",
-          "copy",
-          outputPath,
-        ]);
-        const upscaled = readFileSync(outputPath);
+        const encode = async (name: string, extraArgs: string[]) => {
+          const outputPath = join(dir, name);
+          await runFfmpeg([
+            "-y",
+            "-i",
+            inputPath,
+            "-vf",
+            "scale=128:128",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            ...extraArgs,
+            outputPath,
+          ]);
+          return readFileSync(outputPath);
+        };
+        const upscaled = await encode("upscaled.mp4", ["-c:a", "copy"]);
 
         await expect(expectVideoUpscaled(input, upscaled, 2)).resolves.toBeUndefined();
         await expect(expectVideoUpscaled(input, input, 2)).rejects.toThrow("expected 128x128");
+        const droppedAudio = await encode("dropped.mp4", ["-an"]);
+        await expect(expectVideoUpscaled(input, droppedAudio, 2)).rejects.toThrow("audio stream");
+        const changedFps = await encode("fps.mp4", ["-r", "16", "-c:a", "copy"]);
+        await expect(expectVideoUpscaled(input, changedFps, 2)).rejects.toThrow("frame rate");
+        const trimmed = await encode("trimmed.mp4", ["-t", "0.5", "-c:a", "copy"]);
+        await expect(expectVideoUpscaled(input, trimmed, 2)).rejects.toThrow("duration");
       } finally {
         await rm(dir, { recursive: true, force: true });
       }
@@ -308,6 +515,7 @@ describe("installed AI output oracles", () => {
       await expect(
         expectStemSeparationArchive(wav, archive.toBuffer(), {
           base: "tiny",
+          inputFormat: "wav",
           format: "wav",
           mode: "two-stem",
         }),
@@ -318,6 +526,7 @@ describe("installed AI output oracles", () => {
       await expect(
         expectStemSeparationArchive(wav, missing.toBuffer(), {
           base: "tiny",
+          inputFormat: "wav",
           format: "wav",
           mode: "two-stem",
         }),
@@ -329,10 +538,50 @@ describe("installed AI output oracles", () => {
       await expect(
         expectStemSeparationArchive(wav, emptyStem.toBuffer(), {
           base: "tiny",
+          inputFormat: "wav",
           format: "wav",
           mode: "two-stem",
         }),
       ).rejects.toThrow("is only 1 bytes");
     });
+
+    it("accepts mp3 stems resampled to the 48 kHz ceiling from a higher-rate input", async () => {
+      const dir = await mkdtemp(join(tmpdir(), "stem-oracle-test-"));
+      try {
+        const sourcePath = join(dir, "source.wav");
+        const highPath = join(dir, "high.wav");
+        const stemPath = join(dir, "stem.mp3");
+        await writeFile(sourcePath, readFileSync("tests/fixtures/audio/formats/tiny.wav"));
+        await runFfmpeg(["-y", "-i", sourcePath, "-ar", "96000", "-c:a", "pcm_s16le", highPath]);
+        await runFfmpeg([
+          "-y",
+          "-i",
+          highPath,
+          "-ar",
+          "48000",
+          "-c:a",
+          "libmp3lame",
+          "-b:a",
+          "320k",
+          stemPath,
+        ]);
+        const high = readFileSync(highPath);
+        const mp3 = readFileSync(stemPath);
+        const archive = new AdmZip();
+        archive.addFile("tiny_vocals.mp3", mp3);
+        archive.addFile("tiny_accompaniment.mp3", mp3);
+
+        await expect(
+          expectStemSeparationArchive(high, archive.toBuffer(), {
+            base: "tiny",
+            inputFormat: "wav",
+            format: "mp3",
+            mode: "two-stem",
+          }),
+        ).resolves.toBeUndefined();
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    }, 30_000);
   });
 });

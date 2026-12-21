@@ -7914,6 +7914,9 @@ export const tr: TranslationKeys = {
       healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
       prereqTitle: "İzin eklenemedi",
       crashedTitle: "SnapOtter beklenmedik şekilde durdu",
+      stopTitle: "SnapOtter durdurulamadı",
+      stopBody:
+        "Çalışma ortamı hâlâ çalışıyor, bu yüzden hiçbir şey değiştirilmedi veya kaldırılmadı. Yeniden deneyin veya SnapOtter'dan çıkıp yeniden açın.",
       shellTooOldTitle: "Devam etmek için SnapOtter'ı güncelleyin",
       shellTooOldBody:
         "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",
@@ -7954,6 +7957,16 @@ export const tr: TranslationKeys = {
       zoom: "Yakınlaştır",
       checkUpdates: "Güncellemeleri denetle…",
       autoUpdates: "Güncellemeleri otomatik denetle",
+      removeData: "SnapOtter Verilerini Kaldır…",
+    },
+    reset: {
+      title: "SnapOtter Verileri Kaldırılsın mı?",
+      body: "Bu işlem SnapOtter'ı durdurur ve bu bilgisayardaki çalışma ortamını, SnapOtter dosyalarınızı, veritabanlarını, ayarları ve pencere verilerini siler. Bilgisayarınızın başka yerlerindeki dosyalara dokunulmaz. Bu işlem geri alınamaz.",
+      confirm: "Verileri Kaldır",
+      cancel: "İptal",
+      failedTitle: "SnapOtter verilerinin tümü kaldırılamadı",
+      failedBody:
+        "Bazı SnapOtter verileri kaldırılamadı. Yeniden deneyin veya SnapOtter'dan çıkıp veri klasörünü kendiniz silin.",
     },
     update: {
       downloading: "Güncelleme indiriliyor…",

@@ -188,10 +188,13 @@ const CASES: ToolCase[] = [
       quality: 95,
     },
     expectedMime: "image/png",
-    oracle: "cropped below input size, red backdrop and subject both present",
+    oracle: "cropped below input size, red backdrop and input subject both present",
     verify: async (out, input) => {
       await expectNonDegenerateImage(out);
-      await expectProductPhotoFinished(input, out);
+      await expectProductPhotoFinished(input, out, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      });
     },
   },
   {
@@ -379,7 +382,7 @@ const CASES: ToolCase[] = [
       quality: 95,
     },
     expectedMime: "image/png",
-    oracle: "watermark band edge energy ratio < 0.55, area below band unchanged",
+    oracle: "watermark band edge energy ratio < 0.55, area below band unchanged, not blurred",
     verify: async (out, input) => {
       await expectNonDegenerateImage(out);
       await expectTextWatermarkRemoved(input, out, WATERMARK_REGION);
@@ -539,6 +542,7 @@ const CASES: ToolCase[] = [
     verify: async (out, input) => {
       await expectStemSeparationArchive(input, out, {
         base: "speech-10s",
+        inputFormat: "wav",
         format: "wav",
         mode: "two-stem",
       });

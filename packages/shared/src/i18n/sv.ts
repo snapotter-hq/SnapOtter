@@ -7905,6 +7905,9 @@ export const sv: TranslationKeys = {
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",
       crashedTitle: "SnapOtter stoppades oväntat",
+      stopTitle: "Det gick inte att stoppa SnapOtter",
+      stopBody:
+        "Körmiljön körs fortfarande, så inget ändrades eller togs bort. Försök igen, eller avsluta SnapOtter och öppna det igen.",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
@@ -7945,6 +7948,16 @@ export const sv: TranslationKeys = {
       zoom: "Zooma",
       checkUpdates: "Sök efter uppdateringar…",
       autoUpdates: "Sök efter uppdateringar automatiskt",
+      removeData: "Ta bort SnapOtter-data…",
+    },
+    reset: {
+      title: "Ta bort SnapOtter-data?",
+      body: "Det här stoppar SnapOtter och tar bort körmiljön, dina SnapOtter-filer, databaser, inställningar och fönsterdata på den här datorn. Filer på andra platser på datorn påverkas inte. Det går inte att ångra.",
+      confirm: "Ta bort data",
+      cancel: "Avbryt",
+      failedTitle: "Det gick inte att ta bort all SnapOtter-data",
+      failedBody:
+        "Viss SnapOtter-data kunde inte tas bort. Försök igen, eller avsluta SnapOtter och ta bort dess datamapp själv.",
     },
     update: {
       downloading: "Hämtar uppdatering…",
