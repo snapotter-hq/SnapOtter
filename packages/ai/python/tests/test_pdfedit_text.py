@@ -496,3 +496,12 @@ def test_shaped_text_running_into_the_next_span_warns():
     edit = edit_for(page, "Total:", "नमस्ते दुनिया नमस्ते", font={"family": "noto-sans"})
     warnings = apply(page, [edit])
     assert "TEXT_OVERFLOW" in [w["code"] for w in warnings]
+
+
+def test_shaped_mixed_text_extracts_latin_without_ligatures():
+    doc, page = one_page()
+    apply(page, [edit_for(page, "Hello world", "office مرحبا", font={"family": "noto-sans"})])
+    text = page.get_text()
+    assert "office" in text
+    assert not any("ﬀ" <= c <= "ﬆ" for c in text)
+    assert "مرحبا" in nfkc(text)

@@ -573,3 +573,18 @@ def test_image_is_downscaled_to_300_dpi(tmp_path):
     insert_image(page, image_obj(crop={"x0": 0, "y0": 0, "x1": 1, "y1": 1}), {"a1": str(path)})
     info = doc.extract_image(page.get_images()[0][0])
     assert info["width"] <= 420 and info["height"] <= 210
+
+
+def test_text_box_text_extracts_without_ligatures(tmp_path):
+    doc, page = open_page(tmp_path)
+    text = "office ffi fl ffl One-off edit"
+    box = text_box(text=text, rect={"x0": 72, "y0": 100, "x1": 500, "y1": 160})
+    insert_text_box(page, box, FontResolver({}), [])
+    # Default flags keep ligature characters, so a ligature glyph would show as U+FB0x.
+    assert page.get_text().strip() == text
+
+
+def test_text_box_arabic_still_shapes(tmp_path):
+    doc, page = open_page(tmp_path)
+    insert_text_box(page, text_box(text="مرحبا"), FontResolver({}), [])
+    assert unicodedata.normalize("NFKC", page.get_text().strip()) == "مرحبا"

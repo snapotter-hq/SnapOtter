@@ -13,6 +13,7 @@ else and keeps the baseline exact.
 
 import html
 import math
+import re
 import sys
 import unicodedata
 from typing import NamedTuple
@@ -243,6 +244,14 @@ def _is_rtl(text):
     return False
 
 
+# Story layout applies the fonts' standard Latin ligatures (fi, ffl, ...) and
+# ignores font-variant-ligatures and font-feature-settings, so "office" would
+# extract as U+FB03. A span boundary ends the shaping run: the text is split
+# after every "f" that a letter follows, which covers the default ligatures
+# and leaves the required ligatures of Arabic and Indic scripts alone.
+_LIGATURE_BREAK = re.compile(r"(?<=[fF])(?=[^\W\d_])")
+
+
 def styled_spans(runs, archive, extra_style=""):
     """([<span> html], [@font-face css]) for the runs; font data goes into
     archive. extra_style (css declarations) is added to every span."""
@@ -261,7 +270,8 @@ def styled_spans(runs, archive, extra_style=""):
                 faces.append(f"@font-face {{font-family: {name}; src: url({member});}}")
                 seen.add(name)
             style = f"font-family: {name}; font-weight: normal; font-style: normal;"
-        parts.append(f'<span style="{style} {extra_style}">{html.escape(run.text)}</span>')
+        for piece in _LIGATURE_BREAK.split(run.text):
+            parts.append(f'<span style="{style} {extra_style}">{html.escape(piece)}</span>')
     return parts, faces
 
 
