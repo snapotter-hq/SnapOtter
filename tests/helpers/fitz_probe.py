@@ -91,6 +91,7 @@ def pdf(op):
                 "annots": [a.type[1] for a in page.annots()],
                 "widgets": [{"name": w.field_name, "value": w.field_value} for w in page.widgets()],
                 "images": len(page.get_images()),
+                "rotation": page.rotation,
             }
         )
     return {"needsPass": needs_pass, "pages": pages}

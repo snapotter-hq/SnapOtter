@@ -94,6 +94,7 @@ export interface ProbedPdf {
     annots: string[];
     widgets: Array<{ name: string; value: unknown }>;
     images: number;
+    rotation: number;
   }>;
 }
 
@@ -194,4 +195,177 @@ export async function scrollViewportTo(page: Page, top: number): Promise<void> {
   await page.getByTestId("pe-viewport").evaluate((el, y) => {
     el.scrollTop = y;
   }, top);
+}
+
+export const IMAGE_FIXTURE = path.join(
+  process.cwd(),
+  "tests",
+  "fixtures",
+  "image",
+  "valid",
+  "test-200x150.png",
+);
+
+/**
+ * Click Save (desktop button, or the phone's save menu) and keep the file the
+ * browser downloads.
+ */
+export async function saveAndDownload(page: Page): Promise<string> {
+  const download = page.waitForEvent("download");
+  const desktopSave = page.getByTestId("pe-save");
+  if (await desktopSave.isVisible()) {
+    await desktopSave.click();
+  } else {
+    await page.getByTestId("pe-save-menu-toggle").click();
+    await page.getByTestId("pe-save-save").click();
+  }
+  const file = await download;
+  const out = test.info().outputPath(file.suggestedFilename());
+  await file.saveAs(out);
+  return out;
+}
+
+export interface SeedDraft {
+  /** The PDF the draft belongs to; its bytes are the draft key. */
+  pdfPath: string;
+  /** The edit document to restore. */
+  doc: unknown;
+  /** Asset id -> file on disk with its kind. */
+  assets?: Record<string, { path: string; kind: "image" | "pdf"; type: string }>;
+  savedAt?: number;
+}
+
+/**
+ * Write a draft into the editor's IndexedDB the way the editor stores one, so
+ * a spec can restore a document with edits before any editing tool exists.
+ * The record layout mirrors apps/web/src/lib/pdf-editor/draft.ts.
+ */
+export async function seedDraft(page: Page, seed: SeedDraft): Promise<string> {
+  const { readFileSync } = await import("node:fs");
+  const pdf = readFileSync(seed.pdfPath).toString("base64");
+  const assets = Object.fromEntries(
+    Object.entries(seed.assets ?? {}).map(([id, a]) => [
+      id,
+      {
+        data: readFileSync(a.path).toString("base64"),
+        kind: a.kind,
+        type: a.type,
+        name: path.basename(a.path),
+      },
+    ]),
+  );
+  return page.evaluate(
+    async ({ pdf, filename, doc, assets, savedAt }) => {
+      const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const file = new Blob([bytes(pdf)], { type: "application/pdf" });
+      const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+      const key = `sha256:${[...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+      const storedAssets: Record<string, { blob: Blob; kind: string; filename: string }> = {};
+      for (const [id, a] of Object.entries(assets)) {
+        storedAssets[id] = {
+          blob: new Blob([bytes(a.data)], { type: a.type }),
+          kind: a.kind,
+          filename: a.name,
+        };
+      }
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const req = indexedDB.open("snapotter-pdf-editor", 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("drafts")) {
+            req.result.createObjectStore("drafts", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction("drafts", "readwrite");
+        tx.objectStore("drafts").put({
+          key,
+          version: 1,
+          file,
+          filename,
+          fileId: null,
+          doc,
+          assets: storedAssets,
+          savedAt,
+        });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      return key;
+    },
+    {
+      pdf,
+      filename: path.basename(seed.pdfPath),
+      doc: seed.doc,
+      assets,
+      savedAt: seed.savedAt ?? Date.now() - 60_000,
+    },
+  );
+}
+
+/** The stored drafts' keys and documents, read straight from IndexedDB. */
+export async function readDrafts(
+  page: Page,
+): Promise<Array<{ key: string; filename: string; doc: { pages: Array<{ rotate: number }> } }>> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open("snapotter-pdf-editor", 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("drafts")) {
+            req.result.createObjectStore("drafts", { keyPath: "key" });
+          }
+        };
+        req.onsuccess = () => {
+          const db = req.result;
+          const all = db.transaction("drafts", "readonly").objectStore("drafts").getAll();
+          all.onsuccess = () => {
+            db.close();
+            resolve(all.result);
+          };
+          all.onerror = () => {
+            db.close();
+            resolve([]);
+          };
+        };
+        req.onerror = () => resolve([]);
+      }),
+  );
+}
+
+/** A source page ref of the base PDF, for seeded draft documents. */
+export function basePage(index: number, rotate: 0 | 90 | 180 | 270 = 0) {
+  return { id: `seed-${index}`, kind: "source", source: "base", index, rotate, cropBox: null };
+}
+
+/** An edit document with every default filled, as emptyEditDocument() builds it. */
+export function draftDoc(pages: unknown[]) {
+  return {
+    version: 1,
+    pages,
+    objects: [],
+    document: {
+      formValues: {},
+      deleteFields: [],
+      redactSearch: [],
+      replaceAll: [],
+      bookmarks: null,
+      metadata: null,
+      pageLabels: null,
+      headerFooter: null,
+      bates: null,
+      watermark: null,
+      attachments: { add: [], remove: [] },
+    },
+    export: {
+      flatten: false,
+      scrubMetadata: false,
+      linearize: false,
+      encrypt: null,
+      digitalSignature: null,
+    },
+  };
 }

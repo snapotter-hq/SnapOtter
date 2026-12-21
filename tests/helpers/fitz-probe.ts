@@ -57,6 +57,7 @@ export interface ProbedPdf {
     annots: string[];
     widgets: Array<{ name: string; value: unknown }>;
     images: number;
+    rotation: number;
   }>;
 }
 
