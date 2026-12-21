@@ -10,6 +10,7 @@
 //   QA_BASE_URL=http://localhost:13601 QA_USERNAME=admin QA_PASSWORD=... \
 //   QA_PROFILE=ubuntu-gpu-amd64 QA_OUT=/path/results.jsonl \
 //   [QA_BUNDLES=face-detection,transcription] [QA_EXPECT=gated|installed] \
+//   [QA_TOOLS=upscale-video] \
 //     apps/api/node_modules/.bin/tsx tests/qa/verify-ai-tool-matrix.mts
 //
 // QA_EXPECT=gated inverts the assertion: every tool must be REFUSED because its
@@ -52,6 +53,13 @@ const PASSWORD = process.env.QA_PASSWORD ?? "";
 const PROFILE = process.env.QA_PROFILE ?? "unknown-profile";
 const OUT = process.env.QA_OUT ?? "";
 const EXPECT = process.env.QA_EXPECT === "gated" ? "gated" : "installed";
+const TOOL_FILTER = new Set(
+  // biome-ignore lint/suspicious/noUndeclaredEnvVars: QA scripts run directly, outside Turbo.
+  (process.env.QA_TOOLS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
 const JOB_TIMEOUT_MS = Number(process.env.QA_JOB_TIMEOUT_MS ?? 20 * 60_000);
 const REQUEST_TIMEOUT_MS = Number(process.env.QA_REQUEST_TIMEOUT_MS ?? 180_000);
 if (!BASE || !PASSWORD) throw new Error("QA_BASE_URL and QA_PASSWORD are required");
@@ -853,6 +861,7 @@ async function main(): Promise<void> {
   const skipped: { reason: string; toolId: string }[] = [];
   for (const spec of [...CASES, ...(EXPECT === "installed" ? OCR_EXTRA_CASES : [])]) {
     if (!wanted.has(spec.toolId)) continue;
+    if (TOOL_FILTER.size > 0 && !TOOL_FILTER.has(spec.toolId)) continue;
     const required = getRequiredBundlesForTool(spec.toolId);
     if (EXPECT === "gated" && required.length === 0) {
       // OCR's Fast tier ships inside the image and the `ocr` bundle is only an
