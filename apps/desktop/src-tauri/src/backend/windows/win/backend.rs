@@ -574,9 +574,10 @@ impl Backend for Shared {
     }
 
     fn install_format(&self) -> Option<InstallFormat> {
-        // Like Plan 3's dev builds elsewhere: no format unless installed;
-        // NSIS is the only Windows format.
-        if cfg!(debug_assertions) {
+        // Like Plan 3's dev builds elsewhere: no format in a plain debug
+        // build. NSIS is the only Windows format, and a fleet-test build
+        // (debug or release profile) must be able to install updates.
+        if cfg!(debug_assertions) && !cfg!(feature = "fleet-test") {
             None
         } else {
             Some(InstallFormat::ExeNsis)
@@ -667,5 +668,43 @@ impl Backend for Shared {
 
     fn setup_notes(&self) -> Vec<&'static str> {
         vec!["wslDistro"]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn install_format() -> Option<InstallFormat> {
+        let dir = tempfile::tempdir().unwrap();
+        let (backend, _) = create(BackendContext {
+            root: dir.path().to_path_buf(),
+            resource_dir: None,
+        });
+        backend.install_format()
+    }
+
+    #[cfg(all(feature = "fleet-test", debug_assertions))]
+    #[test]
+    fn a_fleet_test_debug_build_can_install_updates() {
+        assert_eq!(install_format(), Some(InstallFormat::ExeNsis));
+    }
+
+    #[cfg(all(feature = "fleet-test", not(debug_assertions)))]
+    #[test]
+    fn a_fleet_test_release_build_can_install_updates() {
+        assert_eq!(install_format(), Some(InstallFormat::ExeNsis));
+    }
+
+    #[cfg(all(not(feature = "fleet-test"), debug_assertions))]
+    #[test]
+    fn a_plain_debug_build_has_no_install_format() {
+        assert_eq!(install_format(), None);
+    }
+
+    #[cfg(all(not(feature = "fleet-test"), not(debug_assertions)))]
+    #[test]
+    fn a_release_build_can_install_nsis_updates() {
+        assert_eq!(install_format(), Some(InstallFormat::ExeNsis));
     }
 }
