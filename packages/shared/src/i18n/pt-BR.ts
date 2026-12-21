@@ -7948,6 +7948,9 @@ export const ptBR: TranslationKeys = {
       healthTitle: "O SnapOtter está demorando demais para iniciar",
       prereqTitle: "Não foi possível adicionar a permissão",
       crashedTitle: "O SnapOtter parou inesperadamente",
+      stopTitle: "Não foi possível interromper o SnapOtter",
+      stopBody:
+        "O ambiente de execução ainda está em execução, então nada foi alterado ou removido. Tente novamente ou saia do SnapOtter e abra-o de novo.",
       shellTooOldTitle: "Atualize o SnapOtter para continuar",
       shellTooOldBody:
         "Esta versão do SnapOtter é antiga demais para o seu ambiente de execução. Instale a versão mais recente do SnapOtter e abra-o novamente. Seus arquivos e configurações são mantidos.",
@@ -7992,6 +7995,16 @@ export const ptBR: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Procurar atualizações…",
       autoUpdates: "Procurar atualizações automaticamente",
+      removeData: "Remover dados do SnapOtter…",
+    },
+    reset: {
+      title: "Remover os dados do SnapOtter?",
+      body: "Isso interrompe o SnapOtter e exclui o ambiente de execução, seus arquivos do SnapOtter, bancos de dados, configurações e dados da janela neste computador. Os arquivos em outros locais do computador não são alterados. Esta ação não pode ser desfeita.",
+      confirm: "Remover dados",
+      cancel: "Cancelar",
+      failedTitle: "Não foi possível remover todos os dados do SnapOtter",
+      failedBody:
+        "Alguns dados do SnapOtter não puderam ser removidos. Tente novamente ou saia do SnapOtter e exclua a pasta de dados manualmente.",
     },
     update: {
       downloading: "Baixando atualização…",

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 156f553d5494
-i18n_provenance: machine
-i18n_output_hash: f078a3d9d9c6
+i18n_source_hash: cc8f8eae40bc
+i18n_provenance: human
+i18n_output_hash: 0fd7e846fe12
 i18n_hash_version: 2
 ---
 # SnapOtter dla Linuksa {#snapotter-for-linux}
@@ -127,7 +127,9 @@ Korzystanie z GPU jest domyślnie włączone. Gdy zainstalowany jest sterownik N
 
 ## Odinstalowanie {#uninstall}
 
-Twoje pliki zostają w `~/.local/share/snapotter/` po obu sposobach. Usuń ten folder, jeśli ich nie chcesz.
+Aby usunąć środowisko uruchomieniowe, pliki i ustawienia z poziomu aplikacji, wybierz **Usuń dane SnapOtter…** w menu SnapOtter. Poprosi o potwierdzenie, zatrzyma SnapOtter, usunie jego dane i dane okna oraz ponownie otworzy ekran konfiguracji.
+
+Usunięcie aplikacji dowolnym z dwóch sposobów poniżej pozostawia Twoje pliki w `~/.local/share/snapotter/`. Usuń ten folder, jeśli ich nie chcesz.
 
 - **`.deb`:** pakiet nazywa się `snap-otter` (pobrany plik to `snapotter_<version>_amd64.deb`). Uruchom:
 

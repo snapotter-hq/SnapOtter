@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8180aa09a097
-i18n_provenance: machine
-i18n_output_hash: d65f978f4ada
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: 11ac74fbd9f9
 i18n_hash_version: 2
 ---
 # SnapOtter för Mac {#snapotter-for-mac}
@@ -90,4 +90,4 @@ SnapOtter söker efter en ny version på `dl.snapotter.com` en minut efter start
 
 1. Avsluta SnapOtter.
 2. Dra SnapOtter från Program till Papperskorgen.
-3. För att ta bort dina data också raderar du `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` och `~/Library/Preferences/com.snapotter.desktop.plist`. Om du bara drar appen till Papperskorgen blir allt kvar.
+3. För att ta bort dina data också väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn innan du drar appen till Papperskorgen, eller raderar `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` och `~/Library/Preferences/com.snapotter.desktop.plist` efter att du avslutat. Om du bara drar appen till Papperskorgen blir den kvar.

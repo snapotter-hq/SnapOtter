@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: a9bb8323226b
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 651fd1348056
 i18n_hash_version: 2
 ---
 # Windows 版 SnapOtter {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter は、データを保存しているドライブの空き容量を確�
 - **それ以外の場合**: エラーカードには、ユーザー名とホームフォルダーを含めない **Copy diagnostics** と、ランタイムをもう一度ダウンロードしてファイルは残す **Repair runtime** があります。
 
 ## アンインストール {#uninstall}
+
+アプリをインストールしたままランタイム、ファイル、設定を削除するには、SnapOtter メニューの **SnapOtter のデータを削除…** を選択します。確認を求め、SnapOtter を停止し、SnapOtter のディストリビューションとそのディスクを削除して、セットアップ画面を再び開きます。他のディストリビューションには影響しません。
 
 **Settings > Apps** を開き、**SnapOtter** を選んで **Uninstall** を選択します。アンインストーラーは、アプリケーションデータを削除するかどうかを尋ねます:
 

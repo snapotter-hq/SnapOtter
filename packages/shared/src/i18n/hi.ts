@@ -7564,6 +7564,9 @@ export const hi: TranslationKeys = {
       healthTitle: "SnapOtter को शुरू होने में बहुत समय लग रहा है",
       prereqTitle: "अनुमति नहीं जोड़ी जा सकी",
       crashedTitle: "SnapOtter अचानक बंद हो गया",
+      stopTitle: "SnapOtter को रोका नहीं जा सका",
+      stopBody:
+        "रनटाइम अभी भी चल रहा है, इसलिए कुछ भी बदला या हटाया नहीं गया। फिर से कोशिश करें, या SnapOtter बंद करके दोबारा खोलें।",
       shellTooOldTitle: "जारी रखने के लिए SnapOtter अपडेट करें",
       shellTooOldBody:
         "SnapOtter का यह वर्ज़न अपने रनटाइम के लिए बहुत पुराना है। SnapOtter का नया वर्ज़न इंस्टॉल करें, फिर इसे दोबारा खोलें। आपकी फ़ाइलें और सेटिंग्स सुरक्षित रहती हैं।",
@@ -7607,6 +7610,16 @@ export const hi: TranslationKeys = {
       zoom: "ज़ूम करें",
       checkUpdates: "अपडेट के लिए जाँचें…",
       autoUpdates: "अपडेट अपने आप जाँचें",
+      removeData: "SnapOtter डेटा हटाएँ…",
+    },
+    reset: {
+      title: "SnapOtter डेटा हटाएँ?",
+      body: "इससे SnapOtter रुक जाएगा और इस कंप्यूटर पर इसका रनटाइम, आपकी SnapOtter फ़ाइलें, डेटाबेस, सेटिंग्स और विंडो डेटा हटा दिए जाएंगे। कंप्यूटर पर अन्य जगहों की फ़ाइलों को नहीं छुआ जाएगा। इसे पूर्ववत नहीं किया जा सकता है।",
+      confirm: "डेटा हटाएँ",
+      cancel: "रद्द करें",
+      failedTitle: "SnapOtter का सारा डेटा नहीं हटाया जा सका",
+      failedBody:
+        "SnapOtter का कुछ डेटा नहीं हटाया जा सका। फिर से कोशिश करें, या SnapOtter बंद करके उसका डेटा फ़ोल्डर स्वयं हटाएँ।",
     },
     update: {
       downloading: "अपडेट डाउनलोड हो रहा है…",

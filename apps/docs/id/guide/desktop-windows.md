@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: 6dbffe374c63
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: c42beb0e9156
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Windows {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter memeriksa ruang kosong di drive tempat datanya disimpan. Di bawah 5 GB
 - **Hal lain**: kartu galat memiliki **Copy diagnostics**, yang tidak menyertakan nama pengguna dan folder home Anda, serta **Repair runtime**, yang mengunduh ulang runtime dan tetap menyimpan file Anda.
 
 ## Hapus instalasi {#uninstall}
+
+Untuk menghapus runtime, file, dan pengaturan SnapOtter saat aplikasi masih terpasang, pilih **Hapus Data SnapOtter…** di menu SnapOtter. Menu itu meminta konfirmasi, menghentikan SnapOtter, menghapus distribusi SnapOtter dan disknya, lalu membuka kembali layar pengaturan. Distribusi Anda yang lain tidak disentuh.
 
 Buka **Settings > Apps**, pilih **SnapOtter** lalu pilih **Uninstall**. Uninstaller menanyakan apakah data aplikasi ikut dihapus:
 

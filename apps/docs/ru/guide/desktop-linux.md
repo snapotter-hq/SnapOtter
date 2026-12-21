@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 156f553d5494
-i18n_provenance: machine
-i18n_output_hash: 655e298abe98
+i18n_source_hash: cc8f8eae40bc
+i18n_provenance: human
+i18n_output_hash: 767b88a30345
 i18n_hash_version: 2
 ---
 # SnapOtter для Linux {#snapotter-for-linux}
@@ -127,7 +127,9 @@ SnapOtter следит за свободным местом там, где ле�
 
 ## Удаление {#uninstall}
 
-При любом способе ваши файлы остаются в `~/.local/share/snapotter/`. Удалите эту папку, если они вам не нужны.
+Чтобы удалить среду выполнения, ваши файлы и настройки из приложения, выберите **Удалить данные SnapOtter…** в меню SnapOtter. Он запросит подтверждение, остановит SnapOtter, удалит его данные и хранилище окна и снова откроет экран настройки.
+
+При удалении приложения любым из двух способов ниже ваши файлы остаются в `~/.local/share/snapotter/`. Удалите эту папку, если они вам не нужны.
 
 - **`.deb`:** пакет называется `snap-otter` (загруженный файл называется `snapotter_<version>_amd64.deb`). Выполните:
 

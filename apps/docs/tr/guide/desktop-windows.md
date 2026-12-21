@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: e13c79e2e298
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 51de86e4f0fe
 i18n_hash_version: 2
 ---
 # Windows için SnapOtter {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter, verilerini tutan sürücüdeki boş alanı denetler. 5 GB'ın altınd
 - **Başka herhangi bir sorun**: hata kartında kullanıcı adınızı ve ana klasörünüzü hariç tutan **Copy diagnostics** ile çalışma zamanını yeniden indirip dosyalarınızı koruyan **Repair runtime** bulunur.
 
 ## Kaldırma {#uninstall}
+
+Uygulama yüklüyken çalışma ortamını, dosyaları ve ayarları kaldırmak için SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin. Onay ister, SnapOtter'ı durdurur, SnapOtter dağıtımını ve diskini kaldırır ve kurulum ekranını yeniden açar. Diğer dağıtımlarınıza dokunulmaz.
 
 **Settings > Apps** öğesini açın, **SnapOtter** öğesini seçin ve **Uninstall** seçeneğini seçin. Kaldırıcı, uygulama verilerinin silinip silinmeyeceğini sorar:
 

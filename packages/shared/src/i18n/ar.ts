@@ -7886,6 +7886,9 @@ export const ar: TranslationKeys = {
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
       prereqTitle: "تعذّرت إضافة الإذن",
       crashedTitle: "توقّف SnapOtter بشكل غير متوقّع",
+      stopTitle: "تعذر إيقاف SnapOtter",
+      stopBody:
+        "بيئة التشغيل لا تزال تعمل، لذا لم يتم تغيير أو حذف أي شيء. حاول مرة أخرى، أو أنهِ SnapOtter وأعد فتحه.",
       shellTooOldTitle: "حدّث SnapOtter للمتابعة",
       shellTooOldBody:
         "هذا الإصدار من SnapOtter أقدم من بيئة التشغيل التي يحتاجها. ثبّت أحدث إصدار من SnapOtter، ثم افتحه مرة أخرى. تبقى ملفاتك وإعداداتك كما هي.",
@@ -7929,6 +7932,16 @@ export const ar: TranslationKeys = {
       zoom: "تكبير/تصغير",
       checkUpdates: "التحقق من وجود تحديثات…",
       autoUpdates: "التحقق من وجود تحديثات تلقائيًا",
+      removeData: "إزالة بيانات SnapOtter…",
+    },
+    reset: {
+      title: "هل تريد إزالة بيانات SnapOtter؟",
+      body: "سيؤدي هذا إلى إيقاف SnapOtter وحذف بيئة التشغيل وملفات SnapOtter وقواعد البيانات والإعدادات وبيانات النافذة على هذا الكمبيوتر. لن تُمس الملفات الموجودة في أماكن أخرى على الكمبيوتر. لا يمكن التراجع عن هذا الإجراء.",
+      confirm: "إزالة البيانات",
+      cancel: "إلغاء",
+      failedTitle: "تعذرت إزالة جميع بيانات SnapOtter",
+      failedBody:
+        "تعذرت إزالة بعض بيانات SnapOtter. حاول مرة أخرى، أو أنهِ SnapOtter واحذف مجلد بياناته بنفسك.",
     },
     update: {
       downloading: "جارٍ تنزيل التحديث…",

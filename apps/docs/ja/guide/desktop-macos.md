@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8180aa09a097
-i18n_provenance: machine
-i18n_output_hash: 04145bdb0d7d
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: 4a3c1ad4cd1a
 i18n_hash_version: 2
 ---
 # Mac 版 SnapOtter {#snapotter-for-mac}
@@ -90,4 +90,4 @@ SnapOtter は、起動の 1 分後に `dl.snapotter.com` で新しいバージ�
 
 1. SnapOtter を終了します。
 2. Applications から SnapOtter をゴミ箱にドラッグします。
-3. データも削除するには、`~/Library/Application Support/SnapOtter`、`~/Library/WebKit/com.snapotter.desktop`、`~/Library/Caches/com.snapotter.desktop`、`~/Library/Preferences/com.snapotter.desktop.plist` を削除してください。アプリをゴミ箱に入れるだけでは、データは残ります。
+3. データも削除するには、アプリをゴミ箱にドラッグする前に SnapOtter メニューの **SnapOtter のデータを削除…** を選択するか、終了後に `~/Library/Application Support/SnapOtter`、`~/Library/WebKit/com.snapotter.desktop`、`~/Library/Caches/com.snapotter.desktop`、`~/Library/Preferences/com.snapotter.desktop.plist` を削除してください。アプリをゴミ箱に入れるだけでは、データは残ります。

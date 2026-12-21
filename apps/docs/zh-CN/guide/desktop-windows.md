@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: b64edeb72d87
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: e561aed1bb9d
 i18n_hash_version: 2
 ---
 # SnapOtter Windows 版 {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter 会检查存放其数据的驱动器上的可用空间。低于 5 GB �
 - **其他问题**：错误卡片上有 **Copy diagnostics**（会去掉你的用户名和主目录）和 **Repair runtime**（会重新下载运行时并保留你的文件）。
 
 ## 卸载 {#uninstall}
+
+若要在应用已安装时移除 SnapOtter 的运行时、文件和设置，请从 SnapOtter 菜单中选择 **移除 SnapOtter 数据…**。它会请求确认，停止 SnapOtter，移除 SnapOtter 发行版及其磁盘，然后重新打开设置界面。你的其他发行版不受影响。
 
 打开 **Settings > Apps**，选择 **SnapOtter**，然后选择 **Uninstall**。卸载程序会询问是否删除应用程序数据：
 

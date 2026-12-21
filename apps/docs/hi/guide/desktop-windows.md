@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: fc7799a6065e
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 71bd790bfcad
 i18n_hash_version: 2
 ---
 # Windows के लिए SnapOtter {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter उस ड्राइव की खाली जगह जाँच�
 - **बाकी सब कुछ**: एरर कार्ड में **Copy diagnostics** है, जो आपका यूज़रनेम और होम फ़ोल्डर छोड़ देता है, और **Repair runtime** है, जो रनटाइम फिर से डाउनलोड करता है और आपकी फ़ाइलें रखता है।
 
 ## अनइंस्टॉल करें {#uninstall}
+
+ऐप इंस्टॉल रहते हुए SnapOtter का रनटाइम, फ़ाइलें और सेटिंग्स हटाने के लिए SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें। यह निश्चित करने के लिए पूछता है, SnapOtter रोकता है, SnapOtter डिस्ट्रो और उसकी डिस्क हटाता है, और सेटअप स्क्रीन फिर से खोलता है। आपके दूसरे डिस्ट्रो को नहीं छुआ जाता।
 
 **Settings > Apps** खोलें, **SnapOtter** चुनें और **Uninstall** चुनें। अनइंस्टॉलर पूछता है कि एप्लिकेशन डेटा हटाना है या नहीं:
 

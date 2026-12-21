@@ -7949,6 +7949,9 @@ export const es: TranslationKeys = {
       healthTitle: "SnapOtter tarda demasiado en iniciarse",
       prereqTitle: "No se pudo añadir el permiso",
       crashedTitle: "SnapOtter se detuvo inesperadamente",
+      stopTitle: "No se pudo detener SnapOtter",
+      stopBody:
+        "El entorno de ejecución sigue en funcionamiento, así que no se cambió ni eliminó nada. Inténtalo de nuevo o cierra SnapOtter y vuelve a abrirlo.",
       shellTooOldTitle: "Actualiza SnapOtter para continuar",
       shellTooOldBody:
         "Esta versión de SnapOtter es demasiado antigua para su entorno de ejecución. Instala la última versión de SnapOtter y vuelve a abrirlo. Tus archivos y ajustes se conservan.",
@@ -7993,6 +7996,16 @@ export const es: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Buscar actualizaciones…",
       autoUpdates: "Buscar actualizaciones automáticamente",
+      removeData: "Eliminar datos de SnapOtter…",
+    },
+    reset: {
+      title: "¿Eliminar los datos de SnapOtter?",
+      body: "Esto detiene SnapOtter y elimina su entorno de ejecución, tus archivos de SnapOtter, bases de datos, ajustes y datos de la ventana en este equipo. Los archivos en otros lugares no se tocan. Esta acción no se puede deshacer.",
+      confirm: "Eliminar datos",
+      cancel: "Cancelar",
+      failedTitle: "No se pudieron eliminar todos los datos de SnapOtter",
+      failedBody:
+        "No se pudieron eliminar algunos datos de SnapOtter. Inténtalo de nuevo o cierra SnapOtter y elimina su carpeta de datos manualmente.",
     },
     update: {
       downloading: "Descargando actualización…",

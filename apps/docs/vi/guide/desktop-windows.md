@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: b6e5269721af
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 39f349e3da18
 i18n_hash_version: 2
 ---
 # SnapOtter cho Windows {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter kiểm tra dung lượng trống trên ổ chứa dữ liệu của n�
 - **Mọi trường hợp khác**: thẻ lỗi có **Copy diagnostics**, lược bỏ tên người dùng và thư mục home của bạn, và **Repair runtime**, tải lại runtime và giữ nguyên tệp của bạn.
 
 ## Gỡ cài đặt {#uninstall}
+
+Để xóa môi trường chạy, tệp và cài đặt khi ứng dụng còn được cài đặt, hãy chọn **Xóa dữ liệu SnapOtter…** trong menu SnapOtter. Ứng dụng sẽ hỏi xác nhận, dừng SnapOtter, xóa bản phân phối SnapOtter và đĩa của nó, rồi mở lại màn hình thiết lập. Các bản phân phối khác của bạn không bị động đến.
 
 Mở **Settings > Apps**, chọn **SnapOtter** rồi chọn **Uninstall**. Trình gỡ cài đặt hỏi có xóa dữ liệu ứng dụng hay không:
 

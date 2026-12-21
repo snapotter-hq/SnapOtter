@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 156f553d5494
-i18n_provenance: machine
-i18n_output_hash: fa3d1c6524e3
+i18n_source_hash: cc8f8eae40bc
+i18n_provenance: human
+i18n_output_hash: be5ed2632ab6
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -127,7 +127,9 @@ GPU का इस्तेमाल डिफ़ॉल्ट रूप से �
 
 ## अनइंस्टॉल करें {#uninstall}
 
-दोनों तरीकों के बाद आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
+ऐप के अंदर से SnapOtter का रनटाइम, अपनी फ़ाइलें और सेटिंग्स हटाने के लिए SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें। यह निश्चित करने के लिए पूछता है, SnapOtter रोकता है, उसका डेटा और विंडो स्टोरेज हटाता है, और सेटअप स्क्रीन फिर से खोलता है।
+
+नीचे दिए गए किसी भी तरीके से ऐप हटाने पर आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
 
 - **`.deb`:** पैकेज का नाम `snap-otter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
 

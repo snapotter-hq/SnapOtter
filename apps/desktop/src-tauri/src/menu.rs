@@ -4,11 +4,12 @@
 //! the one SnapOtter menu: WebKitGTK and WebView2 handle the clipboard keys
 //! themselves, and an Edit menu bar there would only take up room.
 //!
-//! Quit, Diagnostics and the two update items are the shell's own ("quit",
-//! "diagnostics", "check_updates", "auto_updates"); the rest are the OS's
-//! predefined ones. Quit stays a custom item so it always goes through the
-//! shell's clean stop. The shell has no settings page of its own (the
-//! runtime's pages get no IPC), so the update setting is a check item here.
+//! Quit, Diagnostics, Remove SnapOtter Data and the two update items are the
+//! shell's own ("quit", "diagnostics", "remove_data", "check_updates",
+//! "auto_updates"); the rest are the OS's predefined ones. Quit stays a
+//! custom item so it always goes through the shell's clean stop. The shell
+//! has no settings page of its own (the runtime's pages get no IPC), so the
+//! update setting is a check item here.
 //!
 //! On Windows the window's accelerator table never sees Ctrl+Q while the page
 //! has focus: WebView2 runs the page in its own process and keeps its keys.
@@ -35,6 +36,7 @@ pub enum Entry {
     CheckUpdates,
     AutoUpdates,
     Diagnostics,
+    RemoveData,
     Hide,
     HideOthers,
     ShowAll,
@@ -65,6 +67,7 @@ const APP_MENU: &[Entry] = &[
     AutoUpdates,
     Separator,
     Diagnostics,
+    RemoveData,
     Separator,
     Quit,
 ];
@@ -76,6 +79,7 @@ const MACOS_APP_MENU: &[Entry] = &[
     AutoUpdates,
     Separator,
     Diagnostics,
+    RemoveData,
     Separator,
     Hide,
     HideOthers,
@@ -106,6 +110,7 @@ pub fn entry_label(entry: Entry, n: &NativeStrings) -> Option<&str> {
         CheckUpdates => &n.check_updates,
         AutoUpdates => &n.auto_updates,
         Diagnostics => &n.diagnostics,
+        RemoveData => &n.remove_data,
         Hide => &n.hide,
         HideOthers => &n.hide_others,
         ShowAll => &n.show_all,
@@ -140,6 +145,7 @@ pub fn custom_item(entry: Entry) -> Option<(&'static str, Option<&'static str>)>
         CheckUpdates => Some(("check_updates", None)),
         AutoUpdates => Some(("auto_updates", None)),
         Diagnostics => Some(("diagnostics", None)),
+        RemoveData => Some(("remove_data", None)),
         Quit => Some(("quit", Some("CmdOrCtrl+Q"))),
         Close => Some((CLOSE_WINDOW_ID, Some(CLOSE_WINDOW_ACCELERATOR))),
         _ => None,
@@ -206,6 +212,13 @@ impl Menus {
             _ => None,
         }
     }
+
+    /// Puts the check mark back after a reset restored the default setting.
+    pub fn set_auto_updates_checked(&self, on: bool) {
+        if let Some(MenuItemKind::Check(i)) = self.item(AutoUpdates) {
+            let _ = i.set_checked(on);
+        }
+    }
 }
 
 fn build_entry(
@@ -216,7 +229,7 @@ fn build_entry(
 ) -> tauri::Result<MenuItemKind<Wry>> {
     let text = entry_label(entry, n);
     Ok(match entry {
-        CheckUpdates | AutoUpdates | Diagnostics | Quit | Close => {
+        CheckUpdates | AutoUpdates | Diagnostics | RemoveData | Quit | Close => {
             let (id, accelerator) = custom_item(entry).expect("custom menu item has a spec");
             if entry == AutoUpdates {
                 MenuItemKind::Check(CheckMenuItem::with_id(
@@ -382,6 +395,7 @@ mod tests {
                 AutoUpdates,
                 Separator,
                 Diagnostics,
+                RemoveData,
                 Separator,
                 Quit
             ]
@@ -414,6 +428,7 @@ mod tests {
             CheckUpdates,
             AutoUpdates,
             Diagnostics,
+            RemoveData,
             Hide,
             HideOthers,
             ShowAll,
@@ -472,7 +487,19 @@ mod tests {
             }
         }
         assert_eq!(entry_label(Copy, &en), Some("Copy"));
+        assert_eq!(entry_label(RemoveData, &en), Some("Remove SnapOtter Data…"));
         assert_eq!(group_label(Group::Edit, &en), "Edit");
+    }
+
+    #[test]
+    fn remove_data_sits_beside_diagnostics_on_every_platform() {
+        let en = NativeStrings::english();
+        assert_eq!(entry_label(RemoveData, &en), Some("Remove SnapOtter Data…"));
+        for macos in [true, false] {
+            let app = entries(macos, Group::App);
+            let at = app.iter().position(|e| *e == Diagnostics).unwrap();
+            assert_eq!(app.get(at + 1), Some(&RemoveData), "macos={macos}");
+        }
     }
 
     #[test]

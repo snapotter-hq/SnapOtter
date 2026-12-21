@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8180aa09a097
-i18n_provenance: machine
-i18n_output_hash: d8398da939b6
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: 62657974f60d
 i18n_hash_version: 2
 ---
 # Mac के लिए SnapOtter {#snapotter-for-mac}
@@ -90,4 +90,4 @@ SnapOtter शुरू होने के एक मिनट बाद और 
 
 1. SnapOtter बंद करें।
 2. SnapOtter को Applications से Trash में खींचें।
-3. अपना डेटा भी हटाने के लिए `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` और `~/Library/Preferences/com.snapotter.desktop.plist` हटाएँ। सिर्फ़ ऐप को Trash में डालने से ये जगह पर ही रह जाते हैं।
+3. अपना डेटा भी हटाने के लिए ऐप को Trash में खींचने से पहले SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें, या बाहर निकलने के बाद `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` और `~/Library/Preferences/com.snapotter.desktop.plist` हटाएँ। सिर्फ़ ऐप को Trash में डालने से वह जगह पर ही रह जाता है।

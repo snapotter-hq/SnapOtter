@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: 1a943492e881
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 3a63a8943dd4
 i18n_hash_version: 2
 ---
 # SnapOtter dla Windows {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter sprawdza wolne miejsce na dysku, na którym leżą jego dane. Poniżej
 - **Cokolwiek innego**: na karcie błędu są **Copy diagnostics**, które pomija Twoją nazwę użytkownika i folder domowy, oraz **Repair runtime**, które pobiera środowisko uruchomieniowe od nowa i zachowuje Twoje pliki.
 
 ## Odinstalowanie {#uninstall}
+
+Aby usunąć środowisko uruchomieniowe, pliki i ustawienia, gdy aplikacja jest zainstalowana, wybierz **Usuń dane SnapOtter…** w menu SnapOtter. Poprosi o potwierdzenie, zatrzyma SnapOtter, usunie dystrybucję SnapOtter i jej dysk oraz ponownie otworzy ekran konfiguracji. Twoje pozostałe dystrybucje nie są ruszane.
 
 Otwórz **Settings > Apps**, wybierz **SnapOtter** i kliknij **Uninstall**. Dezinstalator pyta, czy usunąć dane aplikacji:
 

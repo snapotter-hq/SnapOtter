@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: dc6e9640e868
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 5400ad48c82b
 i18n_hash_version: 2
 ---
 # SnapOtter para Windows {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter comprueba el espacio libre de la unidad que contiene sus datos. Por de
 - **Cualquier otro problema**: la tarjeta de error tiene **Copy diagnostics**, que omite tu nombre de usuario y tu carpeta personal, y **Repair runtime**, que vuelve a descargar el entorno de ejecución y conserva tus archivos.
 
 ## Desinstalación {#uninstall}
+
+Para eliminar el entorno de ejecución, los archivos y los ajustes mientras la aplicación está instalada, elige **Eliminar datos de SnapOtter…** en el menú de SnapOtter. Pide confirmación, detiene SnapOtter, elimina la distribución de SnapOtter y su disco, y vuelve a abrir la pantalla de configuración. Tus otras distribuciones no se tocan.
 
 Abre **Settings > Apps**, selecciona **SnapOtter** y elige **Uninstall**. El desinstalador pregunta si quieres eliminar los datos de la aplicación:
 

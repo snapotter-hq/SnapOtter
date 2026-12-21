@@ -7795,6 +7795,9 @@ export const en = {
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",
       crashedTitle: "SnapOtter stopped unexpectedly",
+      stopTitle: "SnapOtter couldn't stop",
+      stopBody:
+        "The runtime is still running, so nothing was changed or removed. Try again, or quit SnapOtter and reopen it.",
       shellTooOldTitle: "Update SnapOtter to continue",
       shellTooOldBody:
         "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",
@@ -7838,6 +7841,16 @@ export const en = {
       zoom: "Zoom",
       checkUpdates: "Check for Updates…",
       autoUpdates: "Check for Updates Automatically",
+      removeData: "Remove SnapOtter Data…",
+    },
+    reset: {
+      title: "Remove SnapOtter Data?",
+      body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.",
+      confirm: "Remove Data",
+      cancel: "Cancel",
+      failedTitle: "Couldn't remove all SnapOtter data",
+      failedBody:
+        "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.",
     },
     update: {
       downloading: "Downloading Update…",

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 156f553d5494
-i18n_provenance: machine
-i18n_output_hash: b91c0dd1c066
+i18n_source_hash: cc8f8eae40bc
+i18n_provenance: human
+i18n_output_hash: 037416be7c6a
 i18n_hash_version: 2
 ---
 # SnapOtter för Linux {#snapotter-for-linux}
@@ -127,7 +127,9 @@ GPU-användning är på som standard. Med en NVIDIA-drivrutin installerad lämna
 
 ## Avinstallera {#uninstall}
 
-Dina filer ligger kvar i `~/.local/share/snapotter/` oavsett vilken väg du tar. Ta bort den mappen om du inte vill behålla dem.
+För att ta bort körmiljön, dina filer och inställningar inifrån appen väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn. Den ber om bekräftelse, stoppar SnapOtter, tar bort dess data och fönsterlagring och öppnar konfigurationsskärmen igen.
+
+Om du tar bort appen på något av de två sätten nedan ligger dina filer kvar i `~/.local/share/snapotter/`. Ta bort den mappen om du inte vill behålla dem.
 
 - **`.deb`:** paketet heter `snap-otter` (den nedladdade filen är `snapotter_<version>_amd64.deb`). Kör:
 

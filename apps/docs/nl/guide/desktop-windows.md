@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 4af1f85d826d
-i18n_provenance: machine
-i18n_output_hash: 2d9bb00dad26
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 93a8be475d54
 i18n_hash_version: 2
 ---
 # SnapOtter voor Windows {#snapotter-for-windows}
@@ -120,6 +120,8 @@ SnapOtter controleert de vrije ruimte op de schijf waarop zijn gegevens staan. O
 - **Al het andere**: de foutkaart heeft **Copy diagnostics**, dat uw gebruikersnaam en thuismap weglaat, en **Repair runtime**, dat de runtime opnieuw downloadt en uw bestanden behoudt.
 
 ## Verwijderen {#uninstall}
+
+Om de runtime, bestanden en instellingen te verwijderen terwijl de app is geïnstalleerd, kiest u **SnapOtter-gegevens verwijderen…** in het SnapOtter-menu. Het vraagt om bevestiging, stopt SnapOtter, verwijdert de SnapOtter-distributie en haar schijf en opent het configuratiescherm opnieuw. Uw andere distributies worden niet aangeraakt.
 
 Open **Settings > Apps**, selecteer **SnapOtter** en kies **Uninstall**. Het verwijderprogramma vraagt of de toepassingsgegevens moeten worden verwijderd:
 
