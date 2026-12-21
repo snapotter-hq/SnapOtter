@@ -59,6 +59,16 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     "test-e2e-mobile-smoke": ["test-results/e2e-runs/e2e-mobile-smoke/playwright-report/"],
     "test-e2e-landing": ["test-results/e2e-runs/e2e-landing/landing/playwright-report/"],
     "test-e2e-docs": ["test-results/e2e-runs/e2e-docs/docs/playwright-report/"],
+    "e2e-visual-pr": [
+      "test-results/e2e-runs/visual-desktop/playwright-report/",
+      "test-results/e2e-runs/visual-desktop/playwright-output/",
+    ],
+    "e2e-visual-pr-darwin": [
+      "test-results/e2e-runs/visual-darwin-desktop/playwright-report/",
+      "test-results/e2e-runs/visual-darwin-desktop/playwright-output/",
+      "test-results/e2e-runs/visual-darwin-device/playwright-report/",
+      "test-results/e2e-runs/visual-darwin-device/playwright-output/",
+    ],
   },
   "nightly.yml": {
     "e2e-full": [`test-results/e2e-runs/e2e-full-\${{ matrix.shard }}/playwright-report/`],
@@ -71,6 +81,12 @@ const EXPECTED: Record<string, Record<string, string[]>> = {
     "e2e-cross-browser": ["test-results/e2e-runs/e2e-cross-browser/playwright-report/"],
     "e2e-device-matrix": ["test-results/e2e-runs/e2e-device-matrix/playwright-report/"],
     "e2e-external": ["test-results/e2e-docker-runs/e2e-external/playwright-report/"],
+    "e2e-visual": [
+      "test-results/e2e-runs/visual-desktop/playwright-report/",
+      "test-results/e2e-runs/visual-device/playwright-report/",
+      "test-results/e2e-runs/visual-desktop/playwright-output/",
+      "test-results/e2e-runs/visual-device/playwright-output/",
+    ],
   },
 };
 

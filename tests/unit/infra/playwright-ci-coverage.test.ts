@@ -179,6 +179,33 @@ describe("Playwright CI coverage", () => {
     expect(uncompared).toEqual([]);
   });
 
+  it("keeps maintained linux and darwin baseline files paired (#6421)", () => {
+    // Applying only the linux artifact from update-visual-baselines.yml leaves
+    // a new tool page with a linux baseline and no darwin one (or the reverse),
+    // and the next darwin refresh then adds it as an unrelated file. The legacy
+    // visual-regression matrix is deliberately darwin-only (see
+    // scripts/run-main-e2e.mjs), so it is exempt.
+    const screenshots = path.join(root, "tests/e2e/__screenshots__");
+    const unpaired: string[] = [];
+    for (const dir of readdirSync(screenshots, { withFileTypes: true })) {
+      if (!dir.isDirectory() || dir.name === "visual-regression.spec.ts") continue;
+      const files = readdirSync(path.join(screenshots, dir.name));
+      const names = new Set(
+        files
+          .filter((file) => file.endsWith("-linux.png") || file.endsWith("-darwin.png"))
+          .map((file) => file.replace(/-(?:linux|darwin)\.png$/, "")),
+      );
+      for (const name of names) {
+        for (const os of ["linux", "darwin"]) {
+          if (!files.includes(`${name}-${os}.png`)) {
+            unpaired.push(`${dir.name}/${name}-${os}.png`);
+          }
+        }
+      }
+    }
+    expect(unpaired).toEqual([]);
+  });
+
   it("gives every manual-only surface a written reason", () => {
     for (const [surface, reason] of Object.entries(MANUAL_ONLY)) {
       expect(reason.length, `${surface} needs a reason`).toBeGreaterThan(60);
