@@ -367,6 +367,36 @@ describe("installed AI output oracles", () => {
     await expect(
       expectProductPhotoFinished(input, wrongSubject, { backdrop: "keep" }),
     ).rejects.toThrow("subject pixels do not match");
+    const flatSubject = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#ff0000" },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: { width: 30, height: 30, channels: 3, background: "#606060" },
+          })
+            .png()
+            .toBuffer(),
+          left: 15,
+          top: 15,
+        },
+      ])
+      .png()
+      .toBuffer();
+    await expect(
+      expectProductPhotoFinished(input, flatSubject, {
+        backdrop: "color",
+        backgroundColor: "#ff0000",
+      }),
+    ).rejects.toThrow("subject pixels do not match");
+    const flatKeep = await sharp({
+      create: { width: 60, height: 60, channels: 3, background: "#606060" },
+    })
+      .png()
+      .toBuffer();
+    await expect(expectProductPhotoFinished(input, flatKeep, { backdrop: "keep" })).rejects.toThrow(
+      "subject pixels do not match",
+    );
   });
 
   it("requires one short caption sentence that names the fixture's subject", () => {
@@ -385,6 +415,12 @@ describe("installed AI output oracles", () => {
       "single sentence",
     );
     expect(() => expectAltTextCaption("A man in a suit! He is smiling.", terms)).toThrow(
+      "single sentence",
+    );
+    expect(() => expectAltTextCaption("A man in a suit (smiling.) He waves.", terms)).toThrow(
+      "single sentence",
+    );
+    expect(() => expectAltTextCaption('He said "Stop." Then he left.', terms)).toThrow(
       "single sentence",
     );
   });

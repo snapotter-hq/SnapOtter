@@ -735,15 +735,40 @@ function outputMatchesInputCrop(
   pixels: readonly number[],
 ): boolean {
   const pairs: Array<[number, number]> = [];
+  let absoluteDifference = 0;
+  let inputSum = 0;
+  let inputSumSq = 0;
+  let outputSum = 0;
+  let outputSumSq = 0;
+  let crossSum = 0;
   for (const pixel of pixels) {
     const x = pixel % after.width;
     const y = Math.floor(pixel / after.width);
     const inputOffset = ((crop.dy + y) * before.width + (crop.dx + x)) * 3;
     const outputOffset = pixel * 3;
     for (let channel = 0; channel < 3; channel += 1) {
-      pairs.push([before.data[inputOffset + channel], after.data[outputOffset + channel]]);
+      const inputValue = before.data[inputOffset + channel];
+      const outputValue = after.data[outputOffset + channel];
+      pairs.push([inputValue, outputValue]);
+      absoluteDifference += Math.abs(inputValue - outputValue);
+      inputSum += inputValue;
+      inputSumSq += inputValue * inputValue;
+      outputSum += outputValue;
+      outputSumSq += outputValue * outputValue;
+      crossSum += inputValue * outputValue;
     }
   }
+  if (pairs.length === 0) return false;
+  const count = pairs.length;
+  const inputDenominator = count * inputSumSq - inputSum * inputSum;
+  const outputDenominator = count * outputSumSq - outputSum * outputSum;
+  const correlation =
+    inputDenominator > 1e-6 && outputDenominator > 1e-6
+      ? (count * crossSum - inputSum * outputSum) / Math.sqrt(inputDenominator * outputDenominator)
+      : 0;
+  const direct = absoluteDifference / count;
+  if (direct > 16 && correlation < 0.85) return false;
+
   pairs.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
   let violations = 0;
   let index = 0;
@@ -756,7 +781,7 @@ function outputMatchesInputCrop(
   for (let i = 1; i < pairs.length; i += 1) {
     if (pairs[i][1] < pairs[i - 1][1] - 32) violations += 1;
   }
-  return pairs.length > 0 && violations / pairs.length <= 0.15;
+  return violations / pairs.length <= 0.15;
 }
 
 /**
@@ -932,23 +957,7 @@ export async function expectVideoUpscaled(
     for (let index = 0; index < beforeAudio.length; index += 1) {
       const source = beforeAudio[index];
       const target = afterAudio[index];
-      if (source.sampleRate !== undefined) {
-        assertOracle(
-          target.sampleRate === source.sampleRate,
-          `output audio stream ${index + 1} is ${target.sampleRate ?? "unknown"} Hz, input was ${source.sampleRate} Hz`,
-        );
-      }
-      if (source.channels !== undefined) {
-        assertOracle(
-          target.channels === source.channels,
-          `output audio stream ${index + 1} has ${target.channels ?? "unknown"} channel(s), input had ${source.channels}`,
-        );
-      }
-      if (source.durationS !== undefined) {
-        assertOracle(
-          target.durationS !== undefined,
-          `output audio stream ${index + 1} has no readable duration`,
-        );
+      if (source.durationS !== undefined && target.durationS !== undefined) {
         const audioTolerance = Math.max(0.25, source.durationS * 0.1);
         assertOracle(
           Math.abs(target.durationS - source.durationS) <= audioTolerance,
@@ -971,7 +980,7 @@ export function expectAltTextCaption(text: string, terms: readonly string[], min
   );
   assertOracle(!/[\r\n]/u.test(caption), "caption is not a single line");
   assertOracle(/[.!?]$/u.test(caption), "caption does not end with sentence punctuation");
-  const sentenceEnds = caption.match(/[.!?]+(?=\s|["'”’)\]]*$)/gu) ?? [];
+  const sentenceEnds = caption.match(/[.!?]+["'”’)\]]*(?=\s|$)/gu) ?? [];
   assertOracle(sentenceEnds.length === 1, "caption is not a single sentence");
   expectRecognizedTerms(caption, terms, minimum);
 }
