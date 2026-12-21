@@ -60,15 +60,28 @@ impl Layout {
         self.root.join("webview-cleanup")
     }
 
-    /// Removes the shell-owned data under the root: logs and artifact
-    /// downloads. The backend deletes runtimes and user data; `shell.lock`
-    /// stays because this process holds it, and `shell.json` is replaced
-    /// with a fresh one by the caller.
+    /// Removes the shell-owned data under the root: logs, artifact
+    /// downloads, queued telemetry and an unconfirmed update marker. The
+    /// backend deletes runtimes and user data; `shell.lock` stays because
+    /// this process holds it, and `shell.json` is replaced with a fresh one
+    /// by the caller.
     pub fn clear_data(&self) -> io::Result<()> {
         let mut first = None;
-        for path in [self.logs(), self.downloads()] {
-            if let Err(e) = crate::extract::remove_tree(&path) {
-                first.get_or_insert(e);
+        for path in [
+            self.logs(),
+            self.downloads(),
+            self.telemetry_queue(),
+            self.pending_update(),
+        ] {
+            let result = if path.is_file() {
+                fs::remove_file(&path)
+            } else {
+                crate::extract::remove_tree(&path)
+            };
+            if let Err(e) = result {
+                if e.kind() != io::ErrorKind::NotFound {
+                    first.get_or_insert(e);
+                }
             }
         }
         match first {
@@ -602,9 +615,13 @@ mod tests {
         fs::write(l.runtime_log(), b"old runtime log").unwrap();
         fs::write(l.shell_lock(), b"").unwrap();
         fs::write(l.shell_config(), b"{}").unwrap();
+        fs::write(l.telemetry_queue(), b"[]").unwrap();
+        fs::write(l.pending_update(), b"2.4.1").unwrap();
         l.clear_data().unwrap();
         assert!(!l.logs().exists());
         assert!(!l.downloads().exists());
+        assert!(!l.telemetry_queue().exists());
+        assert!(!l.pending_update().exists());
         assert!(l.shell_lock().exists());
         assert!(l.shell_config().exists());
     }
