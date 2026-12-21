@@ -8276,6 +8276,8 @@ export const es: TranslationKeys = {
         ROTATION_SNAPPED:
           "La rotación de un cuadro de texto se redondeó al cuarto de vuelta más cercano.",
       },
+      replaceSkipped:
+        "{count} coincidencias abarcaban texto con estilos distintos y no se reemplazaron.",
     },
     draft: {
       found: "Tienes cambios sin guardar en este PDF del {time}.",
@@ -8407,6 +8409,45 @@ export const es: TranslationKeys = {
       toNothing: "Este enlace no tiene destino.",
       hiddenNote:
         "Los enlaces son invisibles en el PDF guardado. El recuadro discontinuo solo se muestra mientras editas.",
+    },
+    editText: {
+      editorLabel: "Editar texto",
+      hint: "Haz clic en cualquier texto de la página para cambiarlo.",
+      noText: "Esta página no tiene texto editable.",
+      originalFont: "Fuente original",
+      originalFontHint:
+        "El PDF guardado conserva la fuente original si tiene todos los caracteres que escribes. Si no, usa una fuente parecida.",
+      originalText: "Texto original",
+      removed: "Este texto se eliminará.",
+      overflow: "El texto nuevo es más largo que el original y se mete en el texto siguiente.",
+      ocrNote:
+        "Este texto viene del OCR. Al guardar también se pinta encima de las palabras escaneadas.",
+      revert: "Restaurar el original",
+    },
+    search: {
+      title: "Buscar y reemplazar",
+      find: "Buscar",
+      findPlaceholder: "Buscar en el documento",
+      replaceWith: "Reemplazar por",
+      replacePlaceholder: "Texto de reemplazo",
+      matchCase: "Distinguir mayúsculas",
+      wholeWord: "Palabras completas",
+      searching: "Buscando",
+      noResults: "Sin coincidencias",
+      results: "Coincidencias: {count}",
+      counter: "{current} de {total}",
+      previous: "Coincidencia anterior",
+      next: "Coincidencia siguiente",
+      replace: "Reemplazar",
+      replaceAll: "Reemplazar todo",
+      openReplace: "Buscar y reemplazar",
+      close: "Cerrar",
+      page: "Página {page}",
+      replaceFailed:
+        "Esta coincidencia no se puede reemplazar por separado. Prueba con Reemplazar todo.",
+      pendingTitle: "Se reemplaza al guardar",
+      pendingItem: "«{find}» por «{replace}»",
+      removePending: "Cancelar este reemplazo",
     },
   },
 } as const;

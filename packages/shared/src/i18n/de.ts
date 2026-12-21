@@ -8346,6 +8346,8 @@ export const de: TranslationKeys = {
         ROTATION_SNAPPED:
           "Die Drehung eines Textfelds wurde auf die nächste Vierteldrehung gerundet.",
       },
+      replaceSkipped:
+        "{count} Treffer liefen über unterschiedlich formatierten Text und wurden nicht ersetzt.",
     },
     draft: {
       found: "Sie haben ungespeicherte Änderungen an diesem PDF vom {time}.",
@@ -8478,6 +8480,45 @@ export const de: TranslationKeys = {
       toNothing: "Dieser Link hat kein Ziel.",
       hiddenNote:
         "Links sind im gespeicherten PDF unsichtbar. Das gestrichelte Feld wird nur während der Bearbeitung angezeigt.",
+    },
+    editText: {
+      editorLabel: "Text bearbeiten",
+      hint: "Klicken Sie auf einen Text auf der Seite, um ihn zu ändern.",
+      noText: "Diese Seite hat keinen bearbeitbaren Text.",
+      originalFont: "Originalschrift",
+      originalFontHint:
+        "Das gespeicherte PDF behält die Originalschrift, wenn sie alle eingegebenen Zeichen enthält. Andernfalls wird eine ähnliche Schrift verwendet.",
+      originalText: "Originaltext",
+      removed: "Dieser Text wird entfernt.",
+      overflow: "Der neue Text ist länger als das Original und reicht in den nachfolgenden Text.",
+      ocrNote:
+        "Dieser Text stammt aus der Texterkennung. Beim Speichern werden auch die gescannten Wörter übermalt.",
+      revert: "Original wiederherstellen",
+    },
+    search: {
+      title: "Suchen und ersetzen",
+      find: "Suchen",
+      findPlaceholder: "Im Dokument suchen",
+      replaceWith: "Ersetzen durch",
+      replacePlaceholder: "Ersatztext",
+      matchCase: "Groß-/Kleinschreibung beachten",
+      wholeWord: "Ganze Wörter",
+      searching: "Suche läuft",
+      noResults: "Keine Treffer",
+      results: "Treffer: {count}",
+      counter: "{current} von {total}",
+      previous: "Vorheriger Treffer",
+      next: "Nächster Treffer",
+      replace: "Ersetzen",
+      replaceAll: "Alle ersetzen",
+      openReplace: "Suchen und ersetzen",
+      close: "Schließen",
+      page: "Seite {page}",
+      replaceFailed:
+        "Dieser Treffer kann nicht einzeln ersetzt werden. Versuchen Sie „Alle ersetzen“.",
+      pendingTitle: "Wird beim Speichern ersetzt",
+      pendingItem: "„{find}“ durch „{replace}“",
+      removePending: "Diese Ersetzung verwerfen",
     },
   },
 } as const;

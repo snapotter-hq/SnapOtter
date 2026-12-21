@@ -8319,6 +8319,8 @@ export const fr: TranslationKeys = {
         ROTATION_SNAPPED:
           "La rotation d'une zone de texte a été arrondie au quart de tour le plus proche.",
       },
+      replaceSkipped:
+        "{count} résultats chevauchaient du texte de styles différents et n'ont pas été remplacés.",
     },
     draft: {
       found: "Vous avez des modifications non enregistrées de ce PDF datant du {time}.",
@@ -8451,6 +8453,43 @@ export const fr: TranslationKeys = {
       toNothing: "Ce lien n'a pas de cible.",
       hiddenNote:
         "Les liens sont invisibles dans le PDF enregistré. Le cadre en pointillés n'apparaît que pendant la modification.",
+    },
+    editText: {
+      editorLabel: "Modifier le texte",
+      hint: "Cliquez sur un texte de la page pour le modifier.",
+      noText: "Cette page ne contient aucun texte modifiable.",
+      originalFont: "Police d'origine",
+      originalFontHint:
+        "Le PDF enregistré garde la police d'origine si elle contient tous les caractères saisis. Sinon, une police proche est utilisée.",
+      originalText: "Texte d'origine",
+      removed: "Ce texte sera supprimé.",
+      overflow: "Le nouveau texte est plus long que l'original et empiète sur le texte qui suit.",
+      ocrNote: "Ce texte provient de l'OCR. L'enregistrement repeint aussi les mots numérisés.",
+      revert: "Rétablir l'original",
+    },
+    search: {
+      title: "Rechercher et remplacer",
+      find: "Rechercher",
+      findPlaceholder: "Rechercher dans le document",
+      replaceWith: "Remplacer par",
+      replacePlaceholder: "Texte de remplacement",
+      matchCase: "Respecter la casse",
+      wholeWord: "Mots entiers",
+      searching: "Recherche en cours",
+      noResults: "Aucun résultat",
+      results: "Résultats : {count}",
+      counter: "{current} sur {total}",
+      previous: "Résultat précédent",
+      next: "Résultat suivant",
+      replace: "Remplacer",
+      replaceAll: "Tout remplacer",
+      openReplace: "Rechercher et remplacer",
+      close: "Fermer",
+      page: "Page {page}",
+      replaceFailed: "Ce résultat ne peut pas être remplacé seul. Essayez Tout remplacer.",
+      pendingTitle: "Remplacé à l'enregistrement",
+      pendingItem: "« {find} » par « {replace} »",
+      removePending: "Annuler ce remplacement",
     },
   },
 } as const;

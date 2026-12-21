@@ -8287,6 +8287,8 @@ export const nl: TranslationKeys = {
         ROTATION_SNAPPED:
           "De draaiing van een tekstvak is afgerond op de dichtstbijzijnde kwartslag.",
       },
+      replaceSkipped:
+        "{count} resultaten liepen over tekst met verschillende opmaak en zijn niet vervangen.",
     },
     draft: {
       found: "Je hebt niet-opgeslagen wijzigingen in deze PDF van {time}.",
@@ -8419,6 +8421,44 @@ export const nl: TranslationKeys = {
       toNothing: "Deze koppeling heeft geen doel.",
       hiddenNote:
         "Koppelingen zijn onzichtbaar in de opgeslagen pdf. Het gestippelde kader is alleen zichtbaar tijdens het bewerken.",
+    },
+    editText: {
+      editorLabel: "Tekst bewerken",
+      hint: "Klik op tekst op de pagina om die te wijzigen.",
+      noText: "Deze pagina heeft geen bewerkbare tekst.",
+      originalFont: "Oorspronkelijk lettertype",
+      originalFontHint:
+        "De opgeslagen PDF houdt het oorspronkelijke lettertype als dat alle getypte tekens bevat. Anders wordt een vergelijkbaar lettertype gebruikt.",
+      originalText: "Oorspronkelijke tekst",
+      removed: "Deze tekst wordt verwijderd.",
+      overflow: "De nieuwe tekst is langer dan het origineel en loopt door in de tekst erna.",
+      ocrNote:
+        "Deze tekst komt uit OCR. Bij opslaan worden de gescande woorden ook overgeschilderd.",
+      revert: "Origineel herstellen",
+    },
+    search: {
+      title: "Zoeken en vervangen",
+      find: "Zoeken",
+      findPlaceholder: "Zoeken in document",
+      replaceWith: "Vervangen door",
+      replacePlaceholder: "Vervangende tekst",
+      matchCase: "Hoofdlettergevoelig",
+      wholeWord: "Hele woorden",
+      searching: "Bezig met zoeken",
+      noResults: "Geen resultaten",
+      results: "Resultaten: {count}",
+      counter: "{current} van {total}",
+      previous: "Vorig resultaat",
+      next: "Volgend resultaat",
+      replace: "Vervangen",
+      replaceAll: "Alles vervangen",
+      openReplace: "Zoeken en vervangen",
+      close: "Sluiten",
+      page: "Pagina {page}",
+      replaceFailed: "Dit resultaat kan niet los worden vervangen. Probeer Alles vervangen.",
+      pendingTitle: "Wordt vervangen bij opslaan",
+      pendingItem: "'{find}' door '{replace}'",
+      removePending: "Deze vervanging annuleren",
     },
   },
 } as const;

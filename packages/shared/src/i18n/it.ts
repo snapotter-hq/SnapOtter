@@ -8277,6 +8277,8 @@ export const it: TranslationKeys = {
         ROTATION_SNAPPED:
           "La rotazione di una casella di testo è stata arrotondata al quarto di giro più vicino.",
       },
+      replaceSkipped:
+        "{count} corrispondenze attraversavano testo con stili diversi e non sono state sostituite.",
     },
     draft: {
       found: "Hai modifiche non salvate a questo PDF del {time}.",
@@ -8408,6 +8410,44 @@ export const it: TranslationKeys = {
       toNothing: "Questo collegamento non ha una destinazione.",
       hiddenNote:
         "I collegamenti sono invisibili nel PDF salvato. Il riquadro tratteggiato compare solo durante la modifica.",
+    },
+    editText: {
+      editorLabel: "Modifica testo",
+      hint: "Fai clic su un testo della pagina per modificarlo.",
+      noText: "Questa pagina non ha testo modificabile.",
+      originalFont: "Carattere originale",
+      originalFontHint:
+        "Il PDF salvato mantiene il carattere originale se contiene tutti i caratteri digitati. Altrimenti usa un carattere simile.",
+      originalText: "Testo originale",
+      removed: "Questo testo verrà rimosso.",
+      overflow: "Il nuovo testo è più lungo dell'originale e invade il testo successivo.",
+      ocrNote: "Questo testo viene dall'OCR. Salvando si ridipingono anche le parole scansionate.",
+      revert: "Ripristina l'originale",
+    },
+    search: {
+      title: "Trova e sostituisci",
+      find: "Trova",
+      findPlaceholder: "Cerca nel documento",
+      replaceWith: "Sostituisci con",
+      replacePlaceholder: "Testo sostitutivo",
+      matchCase: "Maiuscole/minuscole",
+      wholeWord: "Parole intere",
+      searching: "Ricerca in corso",
+      noResults: "Nessuna corrispondenza",
+      results: "Corrispondenze: {count}",
+      counter: "{current} di {total}",
+      previous: "Corrispondenza precedente",
+      next: "Corrispondenza successiva",
+      replace: "Sostituisci",
+      replaceAll: "Sostituisci tutto",
+      openReplace: "Trova e sostituisci",
+      close: "Chiudi",
+      page: "Pagina {page}",
+      replaceFailed:
+        "Questa corrispondenza non si può sostituire da sola. Prova Sostituisci tutto.",
+      pendingTitle: "Sostituito al salvataggio",
+      pendingItem: "«{find}» con «{replace}»",
+      removePending: "Annulla questa sostituzione",
     },
   },
 } as const;

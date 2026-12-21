@@ -8274,6 +8274,8 @@ export const ptBR: TranslationKeys = {
         ROTATION_SNAPPED:
           "A rotação de uma caixa de texto foi arredondada para o quarto de volta mais próximo.",
       },
+      replaceSkipped:
+        "{count} ocorrências passavam por textos com estilos diferentes e não foram substituídas.",
     },
     draft: {
       found: "Você tem alterações não salvas neste PDF de {time}.",
@@ -8405,6 +8407,43 @@ export const ptBR: TranslationKeys = {
       toNothing: "Este link não tem destino.",
       hiddenNote:
         "Os links ficam invisíveis no PDF salvo. A caixa tracejada só aparece durante a edição.",
+    },
+    editText: {
+      editorLabel: "Editar texto",
+      hint: "Clique em qualquer texto da página para alterá-lo.",
+      noText: "Esta página não tem texto editável.",
+      originalFont: "Fonte original",
+      originalFontHint:
+        "O PDF salvo mantém a fonte original quando ela tem todos os caracteres digitados. Caso contrário, usa uma fonte parecida.",
+      originalText: "Texto original",
+      removed: "Este texto será removido.",
+      overflow: "O novo texto é maior que o original e invade o texto seguinte.",
+      ocrNote: "Este texto vem do OCR. Ao salvar, as palavras digitalizadas também são cobertas.",
+      revert: "Restaurar o original",
+    },
+    search: {
+      title: "Localizar e substituir",
+      find: "Localizar",
+      findPlaceholder: "Localizar no documento",
+      replaceWith: "Substituir por",
+      replacePlaceholder: "Texto de substituição",
+      matchCase: "Diferenciar maiúsculas",
+      wholeWord: "Palavras inteiras",
+      searching: "Pesquisando",
+      noResults: "Nenhuma ocorrência",
+      results: "Ocorrências: {count}",
+      counter: "{current} de {total}",
+      previous: "Ocorrência anterior",
+      next: "Próxima ocorrência",
+      replace: "Substituir",
+      replaceAll: "Substituir tudo",
+      openReplace: "Localizar e substituir",
+      close: "Fechar",
+      page: "Página {page}",
+      replaceFailed: "Esta ocorrência não pode ser substituída sozinha. Tente Substituir tudo.",
+      pendingTitle: "Substituído ao salvar",
+      pendingItem: '"{find}" por "{replace}"',
+      removePending: "Cancelar esta substituição",
     },
   },
 } as const;
