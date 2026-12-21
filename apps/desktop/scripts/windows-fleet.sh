@@ -10,8 +10,12 @@
 #   windows-fleet.sh ps <label> -- <cmd...>       run one command there (cwd src, shared CARGO_TARGET_DIR)
 #   windows-fleet.sh test <label> <filter> [--ignored] [--features F] [--env K=V]...
 #   windows-fleet.sh interactive <script.ps1> [--level Limited|Highest] [--timeout S] [--no-wait] [--env K=V]... [-- args...]
-#   windows-fleet.sh build <label> [--fleet]      UI here, launcher on ubuntu_gpu, NSIS on windows
+#   windows-fleet.sh build <label> [--fleet] [--version X.Y.Z]
+#                                                 UI here, launcher on ubuntu_gpu, NSIS on windows
 #   windows-fleet.sh fetch <remote-path> <local-path>
+#
+# --version pins the shipped tauri.conf.json to another app version, so the
+# updater e2e can build a signed next-version installer from the same tree.
 #
 # The launcher tar comes from LAUNCHER_TAR (a local path) when it is set.
 # Otherwise `build` builds it on ubuntu_gpu with wsl-launcher/build.sh and
@@ -66,7 +70,11 @@ launcher_tar() {
 }
 
 ship() {
-  local label=$1 lt
+  local label=$1 version=${2:-} lt
+  if [ -n "$version" ] && ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+    echo "ship: bad --version $version" >&2
+    exit 2
+  fi
   ensure_dirs
   lt=$(launcher_tar)
   (
@@ -103,6 +111,10 @@ EOF
   ssh "$HOST" "New-Item -ItemType Directory -Force $REMOTE_BASE\\$label | Out-Null" 2>&1 | quiet
   scp -q "$SCRATCH/src.tar" "$HOST:$REMOTE_BASE_SCP/$label/src.tar" 2>&1 | quiet
   run_ps_file "$SCRATCH/unpack.ps1"
+  if [ -n "$version" ]; then
+    run_ps_file "$REPO/apps/desktop/e2e/windows/ps/pin-app-version.ps1" \
+      "-Conf $REMOTE_BASE\\$label\\src\\apps\\desktop\\src-tauri\\tauri.conf.json -Version $version"
+  fi
 }
 
 remote_cmd() {
@@ -204,11 +216,19 @@ case "$cmd" in
     ;;
   build)
     label=${1:?label}
+    shift
     fleet=""
-    [ "${2:-}" = "--fleet" ] && fleet="-Fleet"
+    version=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --fleet) fleet="-Fleet"; shift ;;
+        --version) version=${2:?--version needs a value}; shift 2 ;;
+        *) echo "unknown option $1" >&2; exit 2 ;;
+      esac
+    done
     (cd "$REPO" && pnpm --filter @snapotter/desktop build)
     if [ -z "${LAUNCHER_TAR:-}" ]; then build_launcher; fi
-    ship "$label"
+    ship "$label" "$version"
     remote_cmd "$label" "" "powershell -NoProfile -ExecutionPolicy Bypass -File apps\\desktop\\scripts\\build-windows.ps1 -Label $label $fleet"
     ;;
   fetch) scp -q "$HOST:${1:?remote}" "${2:?local}" 2>&1 | quiet ;;
