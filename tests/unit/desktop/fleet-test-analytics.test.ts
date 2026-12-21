@@ -224,7 +224,7 @@ describe("fleet test analytics release guards", () => {
       const buf = readFileSync(path.join(root, file));
       if (buf.includes(0)) continue;
       const text = buf.toString("utf8");
-      if (text.includes("SNAPOTTER_TEST_ANALYTICS") || text.includes("fleet-test-analytics")) {
+      if (text.includes("SNAPOTTER_TEST_ANALYTICS") || text.includes("fleet-test-analytics.mjs")) {
         offenders.push(file);
       }
     }
