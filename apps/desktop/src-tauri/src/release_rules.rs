@@ -1,6 +1,71 @@
-// What a release build must have, shared by build.rs (include!) and the
-// unit tests (lib.rs), so the refusal is tested without running a build.
+// What a release build has and bakes, shared by build.rs (include!) and the
+// unit tests (lib.rs), so the rules are tested without running a build.
 // Only std, serde_json and base64: build.rs has no other dependencies.
+
+/// Where the shell checks for a newer version. build.rs bakes this only into
+/// release builds; test builds get an empty endpoint.
+pub const RELEASE_UPDATE_ENDPOINT: &str = "https://dl.snapotter.com/latest.json";
+
+/// What build.rs writes into runtime_source.rs.
+#[derive(Debug, PartialEq, Eq)]
+pub struct BakedSource {
+    pub base: String,
+    pub version: String,
+    pub keys: Vec<String>,
+    pub update_endpoint: String,
+}
+
+/// Only a release build (SNAPOTTER_RELEASE_BUILD=1) bakes release values.
+/// Test builds keep the runtime version for diagnostics but embed no release
+/// keys, runtime base URL or updater endpoint: a fleet build reads its own
+/// overrides at launch instead.
+pub fn baked_source(
+    release: bool,
+    keys: Vec<String>,
+    base: String,
+    version: String,
+) -> BakedSource {
+    if release {
+        BakedSource {
+            base,
+            version,
+            keys,
+            update_endpoint: RELEASE_UPDATE_ENDPOINT.to_string(),
+        }
+    } else {
+        BakedSource {
+            base: String::new(),
+            version,
+            keys: Vec::new(),
+            update_endpoint: String::new(),
+        }
+    }
+}
+
+/// `{"baseUrl": "https://dl.snapotter.com/runtime"}`: runtime archives live at
+/// `<baseUrl>/<runtime version>/<file>`. The signature checks, not the host,
+/// decide what is trusted, but the base must still be plain https so a typo
+/// can't bake in a downgrade or a URL that mangles the joined path.
+pub fn hosting_base(v: &serde_json::Value) -> String {
+    let url = v
+        .get("baseUrl")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_else(|| panic!("runtime-hosting.json needs a baseUrl string"));
+    let rest = url
+        .strip_prefix("https://")
+        .unwrap_or_else(|| panic!("runtime-hosting.json: baseUrl must start with https://"));
+    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+    let plain = |b: u8| b.is_ascii_alphanumeric() || b"._-/".contains(&b);
+    assert!(
+        !host.is_empty()
+            && host
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b))
+            && path.bytes().all(plain),
+        "runtime-hosting.json: baseUrl is not a plain https URL"
+    );
+    url.trim_end_matches('/').to_string()
+}
 
 /// `{"current": "<tauri pubkey>", "next": "<tauri pubkey>"}`, in that order.
 /// Both must be well-formed Ed25519 minisign keys with different key ids,
@@ -154,6 +219,45 @@ mod tests {
         assert!(release_keys(&json!({"current": "bm90IGEga2V5", "next": b}))
             .unwrap_err()
             .contains("current"));
+    }
+
+    #[test]
+    fn only_a_release_build_bakes_release_values() {
+        let keys = vec![pubkey(), pubkey()];
+        let base = "https://dl.snapotter.com/runtime".to_string();
+
+        // A test build validates present files, but keeps none of their values.
+        let test = baked_source(false, keys.clone(), base.clone(), "0.0.0-r0".into());
+        assert!(test.keys.is_empty());
+        assert!(test.base.is_empty());
+        assert!(test.update_endpoint.is_empty());
+        assert_eq!(test.version, "0.0.0-r0");
+
+        let release = baked_source(true, keys.clone(), base.clone(), "2.3.0-r1".into());
+        assert_eq!(release.keys, keys);
+        assert_eq!(release.base, base);
+        assert_eq!(release.version, "2.3.0-r1");
+        assert_eq!(release.update_endpoint, RELEASE_UPDATE_ENDPOINT);
+    }
+
+    #[test]
+    fn hosting_base_must_be_a_plain_https_url() {
+        assert_eq!(
+            hosting_base(&json!({"baseUrl": "https://dl.snapotter.com/runtime/"})),
+            "https://dl.snapotter.com/runtime"
+        );
+        for bad in [
+            json!({}),
+            json!({"baseUrl": 1}),
+            json!({"baseUrl": "http://dl.snapotter.com/runtime"}),
+            json!({"baseUrl": "https://dl.snapotter.com/run?x=1"}),
+            json!({"baseUrl": "https:///runtime"}),
+        ] {
+            assert!(
+                std::panic::catch_unwind(|| hosting_base(&bad)).is_err(),
+                "{bad}"
+            );
+        }
     }
 
     #[test]
