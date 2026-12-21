@@ -1,0 +1,476 @@
+"""Native annotations for the pdf editor: markup, notes, ink, shapes, stamps,
+measurements, plus comment metadata (contents, replies, review status) and
+patching or deleting existing annotations.
+
+Every function needs the page at rotation 0 (the orchestrator turns it off and
+restores it). Xrefs received here are OUTPUT xrefs: the orchestrator has
+already translated them through build_document's xref_map.
+
+Stamps are native Stamp annotations. PyMuPDF 1.27 builds the appearance stream
+itself when add_stamp_annot gets image bytes, so text stamps are rendered to a
+transparent PNG on a scratch page and image stamps are fitted onto a
+transparent canvas of the stamp's aspect; both carry a real /AP and show in
+every viewer. Quarter-turn rotation is written into the appearance form's
+/Matrix (PyMuPDF's own /Rotate key is ignored by MuPDF and most viewers).
+"""
+
+import io
+import math
+import os
+from datetime import datetime
+
+from pdfedit_common import (
+    InputError,
+    hex_to_rgb,
+    load_fitz,
+    point,
+    quad,
+    rect,
+    require_unrotated,
+    warning,
+)
+from pdfedit_content import _decoded_for_box, _open_image, delete_link_by_xref
+
+# STAMP_PRESETS names map one to one onto PyMuPDF's fitz.STAMP_<name> constants.
+_STATUS_STATE = {
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+}
+_MARKUP_ADD = {
+    "highlight": "add_highlight_annot",
+    "underline": "add_underline_annot",
+    "strikeout": "add_strikeout_annot",
+    "squiggly": "add_squiggly_annot",
+}
+# Pixels per point for rasterized text stamps.
+_STAMP_SCALE = 3
+CLOUD_INTENSITY = 2
+
+
+def _assert_unrotated(page):
+    require_unrotated(page, "pdfedit_annots")
+
+
+def pdf_date(iso):
+    """'YYYY-MM-DD' or an ISO datetime to a PDF date string. A fixed input
+    gives a fixed output, so repeated applies are byte-stable."""
+    text = str(iso or "").strip().replace("Z", "+00:00")
+    try:
+        stamp = datetime.fromisoformat(text)
+    except ValueError:
+        raise InputError(f"invalid date: {iso!r}", "INVALID_SETTINGS") from None
+    return "D:" + stamp.strftime("%Y%m%d%H%M%S")
+
+
+def _reply_date(created_at, fallback):
+    try:
+        return pdf_date(created_at)
+    except InputError:
+        return fallback
+
+
+def measure_label(value, unit, area=False):
+    """The text written into a measurement: two decimals, then the unit
+    (squared for areas). Matches toFixed(2) of the web label."""
+    return f"{value:.2f} {unit}" + ("²" if area else "")
+
+
+def measure_length(points, scale, closed=False):
+    """Same math as measureLength in packages/shared/src/pdf-editor/geometry.ts."""
+    total = 0.0
+    for i in range(1, len(points)):
+        total += math.dist(points[i - 1], points[i])
+    if closed and len(points) > 2:
+        total += math.dist(points[-1], points[0])
+    return total / scale["pdfPoints"] * scale["value"]
+
+
+def measure_area(points, scale):
+    """Same math as measureArea in geometry.ts (shoelace formula, scaled)."""
+    twice = 0.0
+    for i, p in enumerate(points):
+        q = points[(i + 1) % len(points)]
+        twice += p[0] * q[1] - q[0] * p[1]
+    ratio = scale["value"] / scale["pdfPoints"]
+    return abs(twice) / 2 * ratio * ratio
+
+
+def _xy(p):
+    return (float(p["x"]), float(p["y"]))
+
+
+def _find_annot(page, xref):
+    for annot in page.annots():
+        if annot.xref == xref:
+            return annot
+    return None
+
+
+def _children(page, xref):
+    """Reply and state annotations attached to `xref` through /IRT."""
+    return [a for a in page.annots() if a.irt_xref == xref]
+
+
+def _style(annot, color, fill=None, width=None, dash=None, opacity=1.0, clouds=-1):
+    """Colors, border, opacity, then update() so the appearance is rebuilt."""
+    annot.set_colors(stroke=hex_to_rgb(color), fill=hex_to_rgb(fill) if fill else None)
+    dashes = [round(d) for d in dash or [] if round(d) > 0]
+    border = {"clouds": clouds}
+    if width is not None:
+        border["width"] = float(width)
+    if dashes:
+        border["dashes"] = dashes
+    annot.set_border(**border)
+    if opacity < 1:
+        annot.set_opacity(float(opacity))
+    annot.update()
+
+
+def _finish(annot, author, date, contents=None):
+    """Author and dates, set last because update() can touch the mod date."""
+    info = {"title": author, "creationDate": pdf_date(date), "modDate": pdf_date(date)}
+    if contents is not None:
+        info["content"] = contents
+    annot.set_info(**info)
+
+
+def _hide_reply(doc, reply):
+    """A reply is data for the comment thread, not a mark on the page."""
+    fitz = load_fitz()
+    reply.set_flags(fitz.PDF_ANNOT_IS_HIDDEN)
+    doc.xref_set_key(reply.xref, "RT", "/R")
+
+
+def _add_reply(page, parent, text, author, date_text, state=None, name=None):
+    fitz = load_fitz()
+    doc = page.parent
+    r = parent.rect
+    reply = page.add_text_annot(fitz.Point(r.x0, r.y0), text, icon="Comment")
+    reply.set_irt_xref(parent.xref)
+    _hide_reply(doc, reply)
+    if state:
+        doc.xref_set_key(reply.xref, "StateModel", "/Review")
+        doc.xref_set_key(reply.xref, "State", f"/{state}")
+    if name:
+        doc.xref_set_key(reply.xref, "NM", f"({name})")
+    reply.set_info(title=author, creationDate=date_text, modDate=date_text)
+    return reply.xref
+
+
+def _delete_children(page, xref):
+    for child in _children(page, xref):
+        page.delete_annot(child)
+
+
+def apply_meta(page, annot, meta, author, date, replace_thread=False):
+    """Author, dates and comment metadata of one annotation.
+
+    contents go to /Contents (a FreeText keeps its own text there), replies and
+    a status become hidden Text annotations linked with /IRT; a status reply
+    carries /StateModel /Review and /State. `replace_thread` first drops the
+    replies already attached (patching an existing comment). Returns the xrefs
+    of the reply annotations that were created."""
+    contents = None
+    if meta and meta.get("contents") and annot.type[0] != load_fitz().PDF_ANNOT_FREE_TEXT:
+        contents = meta["contents"]
+    _finish(annot, author, date, contents)
+    if replace_thread:
+        _delete_children(page, annot.xref)
+    created = []
+    if not meta:
+        return created
+    for reply in meta.get("replies", []):
+        created.append(
+            _add_reply(
+                page,
+                annot,
+                reply["contents"],
+                author,
+                _reply_date(reply.get("createdAt"), pdf_date(date)),
+                name=reply["id"],
+            )
+        )
+    status = meta.get("status", "none")
+    if status in _STATUS_STATE:
+        created.append(
+            _add_reply(page, annot, "", author, pdf_date(date), state=_STATUS_STATE[status])
+        )
+    return created
+
+
+def _add_markup(page, obj):
+    quads = [quad(q) for q in obj["quads"]]
+    annot = getattr(page, _MARKUP_ADD[obj["subtype"]])(quads=quads)
+    annot.set_colors(stroke=hex_to_rgb(obj["color"]))
+    if float(obj.get("opacity", 1)) < 1:
+        annot.set_opacity(float(obj["opacity"]))
+    annot.update()
+    return annot
+
+
+def _add_note(page, obj):
+    annot = page.add_text_annot(point(obj["point"]), "", icon=obj.get("icon", "Comment"))
+    annot.set_colors(stroke=hex_to_rgb(obj.get("color", "#ffd400")))
+    annot.update()
+    return annot
+
+
+def _add_ink(page, obj):
+    strokes = [[_xy(p) for p in stroke] for stroke in obj["strokes"]]
+    annot = page.add_ink_annot(strokes)
+    _style(annot, obj["color"], width=obj["width"], opacity=float(obj.get("opacity", 1)))
+    return annot
+
+
+def _add_shape(page, obj):
+    fitz = load_fitz()
+    shape = obj["shape"]
+    clouds = -1
+    if shape == "rect":
+        annot = page.add_rect_annot(rect(obj["rect"]))
+    elif shape == "ellipse":
+        annot = page.add_circle_annot(rect(obj["rect"]))
+    elif shape in ("line", "arrow"):
+        a, b = (_xy(p) for p in obj["points"])
+        annot = page.add_line_annot(a, b)
+        if shape == "arrow":
+            annot.set_line_ends(fitz.PDF_ANNOT_LE_NONE, fitz.PDF_ANNOT_LE_OPEN_ARROW)
+    elif shape == "polyline":
+        annot = page.add_polyline_annot([_xy(p) for p in obj["points"]])
+    else:
+        annot = page.add_polygon_annot([_xy(p) for p in obj["points"]])
+        if shape == "cloud":
+            clouds = CLOUD_INTENSITY
+    _style(
+        annot,
+        obj["color"],
+        fill=obj.get("fill"),
+        width=obj.get("width", 1),
+        dash=obj.get("dash"),
+        opacity=float(obj.get("opacity", 1)),
+        clouds=clouds,
+    )
+    return annot
+
+
+def _stamp_text_png(text, color, box):
+    """A transparent PNG of `text`, bordered and centered, sized to `box`."""
+    fitz = load_fitz()
+    rgb = hex_to_rgb(color)
+    css_color = "rgb({}, {}, {})".format(*(round(v * 255) for v in rgb))
+    width, height = max(box.width, 4.0), max(box.height, 4.0)
+    inset = min(width, height) * 0.06
+    body = (
+        text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
+    )
+    size = height * 0.5
+    css = (
+        f"body {{font-family: sans-serif; font-weight: bold; font-size: {size}px;"
+        f" line-height: 1.1; color: {css_color}; text-align: center;}}"
+    )
+
+    def render(pad):
+        scratch = fitz.open()
+        try:
+            sp = scratch.new_page(width=width, height=height)
+            sp.draw_rect(
+                fitz.Rect(inset, inset, width - inset, height - inset),
+                color=rgb,
+                width=max(inset * 0.6, 0.75),
+            )
+            inner = fitz.Rect(inset * 2, inset * 2 + pad, width - inset * 2, height - inset * 2)
+            spare, _ = sp.insert_htmlbox(inner, f"<body>{body}</body>", css=css, scale_low=0)
+            png = sp.get_pixmap(matrix=fitz.Matrix(_STAMP_SCALE, _STAMP_SCALE), alpha=True).tobytes(
+                "png"
+            )
+            return spare, png
+        finally:
+            scratch.close()
+
+    spare, png = render(0)
+    if spare > 1:
+        return render(spare / 2)[1]
+    return png
+
+
+def _stamp_image_png(path, box):
+    """The asset contained in a transparent canvas with the aspect of `box`."""
+    from PIL import Image
+
+    _, image = _open_image(path)
+    work = _decoded_for_box(image, box, None, True).convert("RGBA")
+    ratio = box.width / box.height
+    canvas_w, canvas_h = (work.width, round(work.width / ratio))
+    if canvas_h < work.height:
+        canvas_w, canvas_h = (round(work.height * ratio), work.height)
+    canvas = Image.new("RGBA", (max(canvas_w, 1), max(canvas_h, 1)), (0, 0, 0, 0))
+    canvas.paste(work, ((canvas.width - work.width) // 2, (canvas.height - work.height) // 2))
+    out = io.BytesIO()
+    canvas.save(out, format="PNG")
+    return out.getvalue()
+
+
+def _turn_stamp(page, annot, rotation):
+    """Turn a stamp clockwise by a quarter-turn multiple about its center: the
+    appearance form gets the rotation matrix and /Rect the turned footprint."""
+    angle = int(round(float(rotation or 0) / 90)) % 4 * 90
+    if angle == 0:
+        return
+    fitz = load_fitz()
+    doc = page.parent
+    r = annot.rect
+    cx, cy = (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2
+    if angle in (90, 270):
+        r = fitz.Rect(cx - r.height / 2, cy - r.width / 2, cx + r.height / 2, cy + r.width / 2)
+        q = r * page.transformation_matrix
+        doc.xref_set_key(annot.xref, "Rect", f"[{q.x0} {q.y0} {q.x1} {q.y1}]")
+    kind, value = doc.xref_get_key(annot.xref, "AP/N")
+    if kind != "xref":
+        return
+    ap = int(value.split()[0])
+    c, s = round(math.cos(math.radians(angle))), round(math.sin(math.radians(angle)))
+    doc.xref_set_key(ap, "Matrix", f"[{c} {-s} {s} {c} 0 0]")
+
+
+def _add_stamp(page, obj, image_paths):
+    fitz = load_fitz()
+    box = rect(obj["rect"])
+    spec = obj["stamp"]
+    if spec["kind"] == "preset":
+        annot = page.add_stamp_annot(box, stamp=getattr(fitz, f"STAMP_{spec['name']}"))
+    elif spec["kind"] == "text":
+        annot = page.add_stamp_annot(box, stamp=_stamp_text_png(spec["text"], spec["color"], box))
+        annot.set_name("Text")
+    else:
+        path = (image_paths or {}).get(spec["assetId"])
+        if not path or not os.path.isfile(path):
+            raise InputError(f"image {spec['assetId']} is missing", "ASSET_MISSING")
+        annot = page.add_stamp_annot(box, stamp=_stamp_image_png(path, box))
+        annot.set_name("Image")
+    _turn_stamp(page, annot, obj.get("rotation", 0))
+    return annot
+
+
+def _add_measure(page, obj):
+    """Line, PolyLine or Polygon whose /Contents is the measured value and
+    whose /IT marks it as a dimension. distance with two points is a Line,
+    more points a PolyLine summed along its segments; perimeter is a closed
+    Polygon (a Line when only two points); area is a Polygon."""
+    fitz = load_fitz()
+    doc = page.parent
+    kind = obj["kind"]
+    pts = [_xy(p) for p in obj["points"]]
+    scale = obj["scale"]
+    unit = scale["unit"]
+    if kind == "area":
+        if len(pts) < 3:
+            raise InputError("an area needs at least three points", "INVALID_SETTINGS")
+        label = measure_label(measure_area(pts, scale), unit, area=True)
+        annot, dimension = page.add_polygon_annot(pts), "PolygonDimension"
+    elif kind == "perimeter" and len(pts) >= 3:
+        label = measure_label(measure_length(pts, scale, closed=True), unit)
+        annot, dimension = page.add_polygon_annot(pts), "PolygonDimension"
+    else:
+        label = measure_label(measure_length(pts, scale), unit)
+        if len(pts) == 2:
+            annot, dimension = page.add_line_annot(pts[0], pts[1]), "LineDimension"
+        else:
+            annot, dimension = page.add_polyline_annot(pts), "PolyLineDimension"
+    _style(annot, obj.get("color", "#e11d48"), width=obj.get("width", 1))
+    doc.xref_set_key(annot.xref, "IT", f"/{dimension}")
+    annot.set_info(content=label, subject=kind.capitalize())
+    return annot, label
+
+
+def delete_annotation(page, xref):
+    """Delete an annotation, its replies and its popup; a Link xref deletes the
+    link. Returns whether anything was removed."""
+    fitz = load_fitz()
+    for x, kind, _ in page.annot_xrefs():
+        if x != xref:
+            continue
+        if kind == fitz.PDF_ANNOT_LINK:
+            return delete_link_by_xref(page, xref)
+        if kind == fitz.PDF_ANNOT_WIDGET:
+            return False
+        annot = _find_annot(page, xref)
+        if annot is None:
+            return False
+        _delete_children(page, xref)
+        page.delete_annot(annot)
+        return True
+    return False
+
+
+def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
+    """Create one markup, note, ink, shape, stamp or measure object.
+
+    Returns {"xref": int, "replies": [xref, ...]}. A replacesXref annotation is
+    deleted first; when it is gone already ANNOT_NOT_FOUND is added to
+    `warnings` and the new one is still created."""
+    _assert_unrotated(page)
+    kind = obj["type"]
+    if obj.get("replacesXref") and not delete_annotation(page, int(obj["replacesXref"])):
+        if warnings is not None:
+            warnings.append(
+                warning("ANNOT_NOT_FOUND", obj.get("id"), "the annotation to replace was not found")
+            )
+    meta = obj.get("meta")
+    if kind == "markup":
+        annot = _add_markup(page, obj)
+    elif kind == "note":
+        annot = _add_note(page, obj)
+    elif kind == "ink":
+        annot = _add_ink(page, obj)
+    elif kind == "shape":
+        annot = _add_shape(page, obj)
+    elif kind == "stamp":
+        annot = _add_stamp(page, obj, image_paths)
+    elif kind == "measure":
+        annot, label = _add_measure(page, obj)
+        extra = (meta or {}).get("contents")
+        meta = {**(meta or {}), "contents": f"{label}\n{extra}" if extra else label}
+    else:
+        raise InputError(f"unsupported annotation type: {kind}", "INVALID_SETTINGS")
+    replies = apply_meta(page, annot, meta, author, date)
+    return {"xref": annot.xref, "replies": replies}
+
+
+def patch_annotation(page, obj, author, date):
+    """annotPatch: move or resize (rect) and replace the comment thread (meta).
+    Returns False when the xref is not an annotation of this page."""
+    _assert_unrotated(page)
+    annot = _find_annot(page, int(obj["xref"]))
+    if annot is None:
+        return False
+    if obj.get("rect"):
+        annot.set_rect(rect(obj["rect"]))
+    meta = obj.get("meta")
+    if meta is not None:
+        apply_meta(page, annot, meta, author, date, replace_thread=True)
+    else:
+        annot.set_info(modDate=pdf_date(date))
+    return True
+
+
+def apply_annotations(page, objects, author, date, image_paths=None, warnings=None):
+    """Deletes, patches, then new annotations, for one page's objects.
+
+    Returns {objectId: xref} for every created annotation. Missing xrefs add
+    ANNOT_NOT_FOUND to `warnings`."""
+    warnings = warnings if warnings is not None else []
+    created = {}
+    for obj in objects:
+        if obj["type"] == "annotDelete" and not delete_annotation(page, int(obj["xref"])):
+            warnings.append(warning("ANNOT_NOT_FOUND", obj["id"], "the annotation was not found"))
+    for obj in objects:
+        if obj["type"] == "annotPatch" and not patch_annotation(page, obj, author, date):
+            warnings.append(warning("ANNOT_NOT_FOUND", obj["id"], "the annotation was not found"))
+    for obj in objects:
+        if obj["type"] in ("markup", "note", "ink", "shape", "stamp", "measure"):
+            created[obj["id"]] = add_annotation(page, obj, author, date, image_paths, warnings)[
+                "xref"
+            ]
+    return created
