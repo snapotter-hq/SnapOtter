@@ -105,7 +105,7 @@ const SERIAL_SPECS =
 
 // Screenshot-comparison specs. Separate project because baselines are
 // platform-specific: the update-visual-baselines workflow renders both the
-// linux (ubuntu-24.04) and darwin (macos-latest) sets, the darwin set also
+// linux (ubuntu-24.04) and darwin (macos-26) sets, the darwin set also
 // serves local runs on a matching macOS build, and nightly.yml's e2e-visual
 // job compares the linux set nightly.
 const VISUAL_SPECS = /gui-visual-/;
@@ -143,9 +143,9 @@ export default defineConfig({
     },
   },
   // Platform-suffixed baselines: update-visual-baselines.yml generates both
-  // linux (ubuntu-24.04) and darwin (macos-latest) baselines; linux baselines
-  // serve CI comparisons. The darwin set is authored on the macos-latest
-  // runner, and a local macOS build on a different point release can differ by
+  // linux (ubuntu-24.04) and darwin (macos-26) baselines; linux baselines
+  // serve CI comparisons. The darwin set is authored on the macos-26 runner,
+  // and a local macOS build on a different point release can differ by
   // a few pixels in a handful of shots from font and antialiasing drift
   // (#6232). That is not a stale baseline: compare on CI, and do not refresh
   // the committed darwin PNGs from a local machine to silence it.

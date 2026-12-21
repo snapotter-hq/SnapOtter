@@ -11,9 +11,10 @@ import { describe, expect, it } from "vitest";
  * protection (#1873); device lanes stay nightly-only there to keep the check
  * inside the PR's wait. It stays on ubuntu-24.04 because that is where the
  * committed linux baselines were rendered (and ubuntu-latest is 26.04, where
- * playwright install-deps fails, #5958). The darwin lane runs on macos-latest
- * for the same reason and includes device shots, since no nightly lane covers
- * darwin (#6421).
+ * playwright install-deps fails, #5958). The darwin lane runs on macos-26, the
+ * image the desktop workflows use, instead of the floating macos-latest label
+ * so a runner image rollover cannot drift every committed baseline (#6671). It
+ * includes device shots, since no nightly lane covers darwin (#6421).
  */
 
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -148,12 +149,12 @@ describe("visual comparison on pull requests (#6011)", () => {
 });
 
 describe("darwin visual comparison on pull requests (#6421)", () => {
-  it("exists, is hosted on macos-latest, and is not required on main", () => {
+  it("exists, is hosted on macos-26, and is not required on main", () => {
     expect(darwinJob).toBeDefined();
     expect(darwinJob["continue-on-error"]).toBeUndefined();
     expect(darwinJob.name).toBe("E2E Visual Comparison (PR, macOS)");
     expect(darwinJob["timeout-minutes"]).toBe(60);
-    expect(darwinJob["runs-on"]).toBe("macos-latest");
+    expect(darwinJob["runs-on"]).toBe("macos-26");
     // Service containers are Linux-only; macOS provisioning is a step below.
     expect(darwinJob.services).toBeUndefined();
   });

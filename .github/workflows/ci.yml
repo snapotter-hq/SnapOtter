@@ -863,12 +863,13 @@ jobs:
   # e2e-visual covered only the linux baselines, so a PR that refreshed only
   # the linux artifact from update-visual-baselines.yml merged with stale
   # darwin baselines, and every later darwin refresh picked up those unrelated
-  # files. Runs on macos-latest because that is where the darwin baselines are
-  # rendered, and covers the device shots too because no other lane compares
-  # them on macOS.
+  # files. Pinned to macos-26, the image the desktop workflows use and the
+  # darwin baselines are rendered on, so a macos-latest rollover cannot drift
+  # every baseline overnight (#6671). It covers the device shots too because no
+  # other lane compares them on macOS.
   e2e-visual-pr-darwin:
     name: E2E Visual Comparison (PR, macOS)
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     needs: changes
     if: github.event_name == 'pull_request' && needs.changes.outputs.visual == 'true'
