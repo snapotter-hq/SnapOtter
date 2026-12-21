@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 0c3a296dfd1f
+i18n_output_hash: 885d0d0b4612
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 تبقى ملفاتك في `~/.local/share/snapotter/` بعد أي من الطريقتين. احذف ذلك المجلد إن لم تكن تريدها.
 
-- **حزمة `.deb`:** اسم الحزمة `snapotter` (والملف المنزَّل هو `snapotter_<version>_amd64.deb`). شغّل:
+- **حزمة `.deb`:** اسم الحزمة `snapotter`. شغّل:
 
   ```bash
   sudo apt remove snapotter

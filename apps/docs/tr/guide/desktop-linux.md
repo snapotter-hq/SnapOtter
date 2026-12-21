@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: c4e4c3bc8d06
+i18n_output_hash: edf4b2f3d5e2
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 Her iki yoldan sonra da dosyalarınız `~/.local/share/snapotter/` içinde kalır. İstemiyorsanız o klasörü silin.
 
-- **`.deb`:** paketin adı `snapotter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
+- **`.deb`:** paketin adı `snapotter`. Şunu çalıştırın:
 
   ```bash
   sudo apt remove snapotter

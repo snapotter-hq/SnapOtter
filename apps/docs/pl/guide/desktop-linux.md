@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: ca282cdf6308
+i18n_output_hash: af3485451f41
 i18n_hash_version: 2
 ---
 # SnapOtter dla Linuksa {#snapotter-for-linux}
@@ -125,7 +125,7 @@ Korzystanie z GPU jest domyślnie włączone. Gdy zainstalowany jest sterownik N
 
 Twoje pliki zostają w `~/.local/share/snapotter/` po obu sposobach. Usuń ten folder, jeśli ich nie chcesz.
 
-- **`.deb`:** pakiet nazywa się `snapotter` (pobrany plik to `snapotter_<version>_amd64.deb`). Uruchom:
+- **`.deb`:** pakiet nazywa się `snapotter`. Uruchom:
 
   ```bash
   sudo apt remove snapotter

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 9a34812d4ed6
+i18n_output_hash: fd435dd68d1a
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU 預設啟用。安裝了 NVIDIA 驅動後，SnapOtter 會自動把 GPU 交�
 
 無論採用哪種方式，你的檔案都會留在 `~/.local/share/snapotter/` 中。如果不想保留，請刪除該資料夾。
 
-- **`.deb`**：套件名為 `snapotter`（下載的檔案是 `snapotter_<version>_amd64.deb`）。執行：
+- **`.deb`**：套件名為 `snapotter`。執行：
 
   ```bash
   sudo apt remove snapotter

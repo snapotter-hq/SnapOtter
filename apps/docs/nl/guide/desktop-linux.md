@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 98cfb888156f
+i18n_output_hash: 687d45a22ab1
 i18n_hash_version: 2
 ---
 # SnapOtter voor Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU-gebruik staat standaard aan. Met een geïnstalleerd NVIDIA-stuurprogramma ge
 
 Uw bestanden blijven na beide routes in `~/.local/share/snapotter/` staan. Verwijder die map als u ze niet wilt bewaren.
 
-- **`.deb`:** het pakket heet `snapotter` (het gedownloade bestand is `snapotter_<version>_amd64.deb`). Voer uit:
+- **`.deb`:** het pakket heet `snapotter`. Voer uit:
 
   ```bash
   sudo apt remove snapotter

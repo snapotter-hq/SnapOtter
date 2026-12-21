@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 8bf462f387d3
+i18n_output_hash: 23df3fb010e2
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 File Anda tetap ada di `~/.local/share/snapotter/` setelah cara mana pun. Hapus folder itu jika Anda tidak menginginkannya.
 
-- **`.deb`:** paketnya bernama `snapotter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
+- **`.deb`:** paketnya bernama `snapotter`. Jalankan:
 
   ```bash
   sudo apt remove snapotter

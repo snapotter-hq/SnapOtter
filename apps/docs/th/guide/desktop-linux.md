@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 967cb9358a0b
+i18n_output_hash: 10184d379d7a
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ SnapOtter คอยดูพื้นที่ว่างในที่ที�
 
 ไฟล์ของคุณยังอยู่ใน `~/.local/share/snapotter/` ไม่ว่าจะถอนด้วยวิธีใด หากไม่ต้องการก็ลบโฟลเดอร์นั้น
 
-- **`.deb`:** แพ็กเกจชื่อ `snapotter` (ไฟล์ที่ดาวน์โหลดคือ `snapotter_<version>_amd64.deb`) รัน:
+- **`.deb`:** แพ็กเกจชื่อ `snapotter` รัน:
 
   ```bash
   sudo apt remove snapotter

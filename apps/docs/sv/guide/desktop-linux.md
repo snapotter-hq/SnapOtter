@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: fa7c32b8319e
+i18n_output_hash: 8d72f16a68c0
 i18n_hash_version: 2
 ---
 # SnapOtter för Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU-användning är på som standard. Med en NVIDIA-drivrutin installerad lämna
 
 Dina filer ligger kvar i `~/.local/share/snapotter/` oavsett vilken väg du tar. Ta bort den mappen om du inte vill behålla dem.
 
-- **`.deb`:** paketet heter `snapotter` (den nedladdade filen är `snapotter_<version>_amd64.deb`). Kör:
+- **`.deb`:** paketet heter `snapotter`. Kör:
 
   ```bash
   sudo apt remove snapotter

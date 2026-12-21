@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 7237acb5451c
+i18n_output_hash: 72f50c52b196
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 Tệp của bạn vẫn nằm trong `~/.local/share/snapotter/` sau cả hai cách gỡ. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
 
-- **`.deb`:** gói có tên `snapotter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
+- **`.deb`:** gói có tên `snapotter`. Chạy:
 
   ```bash
   sudo apt remove snapotter

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: 178658d64e72
+i18n_output_hash: 74b3821c7ee1
 i18n_hash_version: 2
 ---
 # SnapOtter für Linux {#snapotter-for-linux}
@@ -125,7 +125,7 @@ Die GPU-Nutzung ist standardmäßig aktiviert. Ist ein NVIDIA-Treiber installier
 
 Ihre Dateien bleiben nach beiden Wegen in `~/.local/share/snapotter/` erhalten. Löschen Sie diesen Ordner, wenn Sie sie nicht behalten möchten.
 
-- **`.deb`:** Das Paket heißt `snapotter` (die heruntergeladene Datei ist `snapotter_<version>_amd64.deb`). Führen Sie aus:
+- **`.deb`:** Das Paket heißt `snapotter`. Führen Sie aus:
 
   ```bash
   sudo apt remove snapotter

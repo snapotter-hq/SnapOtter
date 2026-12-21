@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: d9483b061b45
+i18n_output_hash: 729aad6b5818
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU का इस्तेमाल डिफ़ॉल्ट रूप से �
 
 दोनों तरीकों के बाद आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
 
-- **`.deb`:** पैकेज का नाम `snapotter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
+- **`.deb`:** पैकेज का नाम `snapotter` है। चलाएँ:
 
   ```bash
   sudo apt remove snapotter

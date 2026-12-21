@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: f73d7c5a9cdb
 i18n_provenance: machine
-i18n_output_hash: e3094687c9db
+i18n_output_hash: efd6fc90aed8
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -125,7 +125,7 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 どちらの方法でも、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
 
-- **`.deb`:** パッケージ名は `snapotter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
+- **`.deb`:** パッケージ名は `snapotter` です。次を実行します:
 
   ```bash
   sudo apt remove snapotter
