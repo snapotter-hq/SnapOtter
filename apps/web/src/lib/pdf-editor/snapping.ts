@@ -1,4 +1,5 @@
 import type { Rect } from "@snapotter/shared";
+import { clampScaledRect, HANDLE_DIRECTION, type Handle, resizeAnchor } from "./object-transform";
 
 /** Screen pixels within which a dragged edge or centre clicks onto a target. */
 export const SNAP_DISTANCE_PX = 4;
@@ -115,4 +116,47 @@ export function cascadeOffset(
     x: axis(box.x0, box.x1, offset.x, page.x0, page.x1),
     y: axis(box.y0, box.y1, offset.y, page.y0, page.y1),
   };
+}
+
+/**
+ * Finish a resize of an unturned box: with `keepAspect` the box shrinks
+ * uniformly about its fixed side until it fits the page, so the proportions
+ * hold; otherwise each dragged edge snaps to the targets and stops at the
+ * page edge on its own.
+ */
+export function settleResizedBox(
+  rect: Rect,
+  original: Rect,
+  handle: Handle,
+  options: { page: Rect; targets: SnapTargets | null; threshold: number; keepAspect: boolean },
+): { rect: Rect; guides: SnapGuides } {
+  const { page, targets, threshold } = options;
+  if (options.keepAspect) {
+    return {
+      rect: clampScaledRect(rect, resizeAnchor(original, handle), page),
+      guides: { x: null, y: null },
+    };
+  }
+  const { hx, hy } = HANDLE_DIRECTION[handle];
+  const next = { ...rect };
+  const guides: SnapGuides = { x: null, y: null };
+  if (hx !== 0) {
+    const key = hx > 0 ? "x1" : "x0";
+    const snapped = targets ? snapValue(next[key], targets.xs, threshold) : null;
+    if (snapped?.guide != null) {
+      next[key] = snapped.value;
+      guides.x = snapped.guide;
+    }
+    next[key] = Math.min(Math.max(next[key], page.x0), page.x1);
+  }
+  if (hy !== 0) {
+    const key = hy > 0 ? "y1" : "y0";
+    const snapped = targets ? snapValue(next[key], targets.ys, threshold) : null;
+    if (snapped?.guide != null) {
+      next[key] = snapped.value;
+      guides.y = snapped.guide;
+    }
+    next[key] = Math.min(Math.max(next[key], page.y0), page.y1);
+  }
+  return { rect: next, guides };
 }

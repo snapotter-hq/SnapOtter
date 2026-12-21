@@ -7,7 +7,11 @@ import {
   clampScaledRect,
   resizeRect,
 } from "../../../apps/web/src/lib/pdf-editor/object-transform.js";
-import { cascadeOffset, clampDelta } from "../../../apps/web/src/lib/pdf-editor/snapping.js";
+import {
+  cascadeOffset,
+  clampDelta,
+  settleResizedBox,
+} from "../../../apps/web/src/lib/pdf-editor/snapping.js";
 
 const page: Rect = { x0: 0, y0: 0, x1: 600, y1: 800 };
 
@@ -108,5 +112,35 @@ describe("ownsNavigationKeys", () => {
     expect(ownsNavigationKeys(section)).toBe(false);
     expect(ownsNavigationKeys(document.createElement("button"))).toBe(false);
     expect(ownsNavigationKeys(null)).toBe(false);
+  });
+});
+
+describe("settleResizedBox", () => {
+  const original = { x0: 500, y0: 100, x1: 580, y1: 140 };
+
+  it("keeps the aspect ratio when Shift pushes the box past the page edge", () => {
+    const grown = resizeRect(original, 0, "se", { x: 700, y: 400 }, { keepAspect: true });
+    const { rect } = settleResizedBox(grown, original, "se", {
+      page,
+      targets: null,
+      threshold: 4,
+      keepAspect: true,
+    });
+    expect(rect.x1).toBeCloseTo(600);
+    expect((rect.x1 - rect.x0) / (rect.y1 - rect.y0)).toBeCloseTo(2);
+    expect(rect.x0).toBe(500);
+    expect(rect.y0).toBe(100);
+  });
+
+  it("clamps and snaps the dragged edges on their own without Shift", () => {
+    const grown = resizeRect(original, 0, "se", { x: 700, y: 297 });
+    const { rect, guides } = settleResizedBox(grown, original, "se", {
+      page,
+      targets: { xs: [], ys: [300] },
+      threshold: 4,
+      keepAspect: false,
+    });
+    expect(rect).toEqual({ x0: 500, y0: 100, x1: 600, y1: 300 });
+    expect(guides).toEqual({ x: null, y: 300 });
   });
 });

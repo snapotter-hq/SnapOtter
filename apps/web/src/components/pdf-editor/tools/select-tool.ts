@@ -9,7 +9,6 @@ import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent }
 import { marqueeSelect, objectBounds, rectCenter, unionRects } from "@/lib/pdf-editor/hit-test";
 import {
   displayDeltaToU,
-  HANDLE_DIRECTION,
   type Handle,
   isRectObject,
   objectCaps,
@@ -24,9 +23,10 @@ import { pageBoundsU } from "@/lib/pdf-editor/page-geometry";
 import {
   clampDelta,
   SNAP_DISTANCE_PX,
+  type SnapTargets,
+  settleResizedBox,
   snapMove,
   snapTargets,
-  snapValue,
 } from "@/lib/pdf-editor/snapping";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { PageGeometry } from "../page-geometry-context";
@@ -61,6 +61,10 @@ interface Gesture {
   pointerType: string;
   page: HTMLElement;
   geometry: PageGeometry;
+  /** The page box in U-space, fixed for the gesture. */
+  bounds: Rect;
+  /** Snap lines of the page and the objects not moving, built on first use. */
+  targets?: SnapTargets;
   startClient: Point;
   startU: Point;
   started: boolean;
@@ -153,6 +157,11 @@ function otherBounds(g: Gesture): Rect[] {
   });
 }
 
+function targetsFor(g: Gesture): SnapTargets {
+  g.targets ??= snapTargets(g.bounds, otherBounds(g));
+  return g.targets;
+}
+
 function groupBounds(objects: readonly EditObject[]): Rect | null {
   return unionRects(objects.flatMap((object) => objectBounds(object) ?? []));
 }
@@ -181,74 +190,53 @@ function previewMove(g: Gesture, p: Point, event: PointerEvent) {
       x1: bounds.x1 + dx,
       y1: bounds.y1 + dy,
     };
-    const snap = snapMove(
-      moved,
-      snapTargets(pageRect(g.geometry), otherBounds(g)),
-      snapThreshold(g),
-    );
+    const snap = snapMove(moved, targetsFor(g), snapThreshold(g));
     dx += snap.dx;
     dy += snap.dy;
     guides = snap.guides;
   }
-  const clamped = clampDelta(bounds, dx, dy, pageRect(g.geometry));
+  const clamped = clampDelta(bounds, dx, dy, g.bounds);
   if (clamped.dx !== dx) guides.x = null;
   if (clamped.dy !== dy) guides.y = null;
   g.preview = g.originals.map((object) => translateObject(object, clamped.dx, clamped.dy));
   useSelectionOverlay.getState().setPreview(g.preview, { pageId: g.geometry.pageId, ...guides });
 }
 
-/** Snap the dragged edges of an unturned box, then keep them on the page. */
-function settleEdges(
-  g: Gesture,
-  r: Rect,
-  handle: Handle,
-  snap: boolean,
-): { rect: Rect; guides: { x: number | null; y: number | null } } {
-  const { hx, hy } = HANDLE_DIRECTION[handle];
-  const page = pageRect(g.geometry);
-  const next = { ...r };
-  const guides = { x: null as number | null, y: null as number | null };
-  const targets = snap ? snapTargets(page, otherBounds(g)) : null;
-  const threshold = snapThreshold(g);
-  if (hx !== 0) {
-    const key = hx > 0 ? "x1" : "x0";
-    const snapped = targets ? snapValue(next[key], targets.xs, threshold) : null;
-    if (snapped?.guide != null) {
-      next[key] = snapped.value;
-      guides.x = snapped.guide;
-    }
-    next[key] = Math.min(Math.max(next[key], page.x0), page.x1);
-  }
-  if (hy !== 0) {
-    const key = hy > 0 ? "y1" : "y0";
-    const snapped = targets ? snapValue(next[key], targets.ys, threshold) : null;
-    if (snapped?.guide != null) {
-      next[key] = snapped.value;
-      guides.y = snapped.guide;
-    }
-    next[key] = Math.min(Math.max(next[key], page.y0), page.y1);
-  }
-  return { rect: next, guides };
+/** Settle a resized unturned box against the page and the cached snap targets. */
+function settle(g: Gesture, rect: Rect, original: Rect, handle: Handle, event: PointerEvent) {
+  const keepAspect = event.shiftKey;
+  const snap = !keepAspect && !(event.metaKey || event.ctrlKey);
+  return settleResizedBox(rect, original, handle, {
+    page: g.bounds,
+    targets: snap ? targetsFor(g) : null,
+    threshold: snapThreshold(g),
+    keepAspect,
+  });
 }
 
 function previewResize(g: Gesture, p: Point, event: PointerEvent) {
   const handle = g.handle;
   if (!handle) return;
   const keepAspect = event.shiftKey;
-  const snap = !keepAspect && !(event.metaKey || event.ctrlKey);
   const single = g.originals.length === 1 ? g.originals[0] : null;
   if (single && isRectObject(single)) {
     const rotation = objectRotation(single);
     let rect = resizeRect(single.rect, rotation, handle, p, { keepAspect });
     let guides = { x: null as number | null, y: null as number | null };
-    if (rotation % 360 === 0) ({ rect, guides } = settleEdges(g, rect, handle, snap));
+    if (rotation % 360 === 0) ({ rect, guides } = settle(g, rect, single.rect, handle, event));
     g.preview = [{ ...single, rect } as EditObject];
     useSelectionOverlay.getState().setPreview(g.preview, { pageId: g.geometry.pageId, ...guides });
     return;
   }
   const bounds = groupBounds(g.originals);
   if (!bounds) return;
-  const resized = settleEdges(g, resizeRect(bounds, 0, handle, p, { keepAspect }), handle, snap);
+  const resized = settle(
+    g,
+    resizeRect(bounds, 0, handle, p, { keepAspect }),
+    bounds,
+    handle,
+    event,
+  );
   const w = bounds.x1 - bounds.x0;
   const h = bounds.y1 - bounds.y0;
   // A flat group (one straight line) keeps its flat axis.
@@ -363,6 +351,7 @@ function baseGesture(
     pointerType: event.pointerType,
     page,
     geometry,
+    bounds: pageRect(geometry),
     startClient: { x: event.clientX, y: event.clientY },
     startU: toU({ page, geometry }, event.clientX, event.clientY),
     started: false,
