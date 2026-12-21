@@ -181,11 +181,9 @@ describe("desktop test image recipe", () => {
       path.join(root, "scripts/desktop/fleet-test-analytics.mjs"),
       path.join(dir, "scripts/desktop/fleet-test-analytics.mjs"),
     );
-    const env = {
-      ...process.env,
-      SNAPOTTER_TEST_ANALYTICS_KEY: "phc_fleet_test",
-      SNAPOTTER_TEST_ANALYTICS_HOST: "http://127.0.0.1:8123",
-    };
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    env.SNAPOTTER_TEST_ANALYTICS_KEY = "phc_fleet_test";
+    env.SNAPOTTER_TEST_ANALYTICS_HOST = "http://127.0.0.1:8123";
     if (options.stubDocker) {
       const bin = path.join(dir, "bin");
       mkdirSync(bin, { recursive: true });

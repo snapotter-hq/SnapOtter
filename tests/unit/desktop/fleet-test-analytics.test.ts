@@ -242,7 +242,8 @@ describe("fleet test analytics release guards", () => {
     const builder = read("docker/desktop/build-test-image.sh");
     expect(builder).toContain("node scripts/desktop/fleet-test-analytics.mjs");
     expect(builder).toContain('--build-context "test-analytics=$analytics_dir"');
-    const sourceCopy = "COPY --from=test-analytics baked.ts ./packages/shared/src/analytics/baked.ts";
+    const sourceCopy =
+      "COPY --from=test-analytics baked.ts ./packages/shared/src/analytics/baked.ts";
     expect(builder).toContain(sourceCopy);
     expect(builder).toContain(
       "COPY --from=test-analytics baked.ts /app/packages/shared/src/analytics/baked.ts",
