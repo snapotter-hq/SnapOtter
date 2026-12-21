@@ -70,8 +70,8 @@ jobs:
         run: |
           node scripts/desktop/desktop-release.mjs check-version --version "$VERSION"
           case $KEEP in ''|*[!0-9]*|0) echo "::error::keep must be a whole number of at least 1"; exit 1 ;; esac
-      # build.rs embeds the release keys and the pinned runtime only when
-      # SNAPOTTER_RELEASE_BUILD=1, and refuses that without real ones.
+      # build.rs embeds the release keys, runtime base URL and updater endpoint
+      # only when SNAPOTTER_RELEASE_BUILD=1, and refuses that without real ones.
       - name: Release build or test build
         id: kind
         env:
@@ -81,7 +81,7 @@ jobs:
           if [ -f docker/desktop/release-keys.json ] && [ "${rv#0.0.0-}" = "$rv" ]; then
             echo "release_build=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Test build: docker/desktop/release-keys.json is missing or runtime-target.json pins the test runtime $rv, so the shells embed no release keys."
+            echo "::notice::Test build: docker/desktop/release-keys.json is missing or runtime-target.json pins the test runtime $rv, so the shells embed no release keys, runtime base URL or updater endpoint."
             echo "release_build=false" >> "$GITHUB_OUTPUT"
             if [ "$UPLOAD" = production ]; then
               echo "::error::production needs a release build"
