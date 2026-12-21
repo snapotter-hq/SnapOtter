@@ -320,10 +320,11 @@ describe("self-hosted fleet runner routing (#4965)", () => {
   it("routes every CI job, so a trusted run never waits in the hosted queue", () => {
     // Hosted capacity for this account can drop to a single job; any job left
     // hosted, an aggregator included, would hold every merge behind it.
-    // The one exception is the PR visual comparison: the committed linux
-    // baselines were rendered on the hosted Ubuntu 24.04 image, and the fleet's
-    // Ubuntu release draws fonts differently, so it has to stay hosted (#1873).
-    const HOSTED_ONLY = new Set(["e2e-visual-pr"]);
+    // The exceptions are the PR visual comparisons: the committed baselines
+    // were rendered on the hosted OS images (Ubuntu 24.04 for linux,
+    // macos-latest for darwin), and the fleet's OS releases draw fonts
+    // differently, so they have to stay hosted (#1873, #6421).
+    const HOSTED_ONLY = new Set(["e2e-visual-pr", "e2e-visual-pr-darwin"]);
     expect(
       routedJobs(ci)
         .map(([id]) => id)
