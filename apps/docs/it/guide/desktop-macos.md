@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8716bd9f0e9f
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 67dc3061b9c2
+i18n_output_hash: bdf16ff02867
 i18n_hash_version: 2
 ---
 # SnapOtter per Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter controlla `dl.snapotter.com` per una nuova versione un minuto dopo l'a
 
 1. Chiudi SnapOtter.
 2. Trascina SnapOtter da Applicazioni al Cestino.
-3. Per eliminare anche i tuoi dati, rimuovi `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` e `~/Library/Preferences/com.snapotter.desktop.plist`. Trascinare solo l'app nel Cestino li lascia al loro posto.
+3. Per eliminare anche i tuoi dati, scegli **Rimuovi i dati di SnapOtter…** dal menu SnapOtter prima di trascinare l'app nel Cestino, oppure rimuovi `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` e `~/Library/Preferences/com.snapotter.desktop.plist` dopo aver chiuso l'app. Trascinare solo l'app nel Cestino lo lascia al suo posto.

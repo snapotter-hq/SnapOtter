@@ -78,12 +78,28 @@ describe("setup page text helpers", () => {
     expect(en.desktop.failure[copy.body]).toBe(en.desktop.failure.shellTooOldBody);
   });
 
+  it("uses generic stop copy for non-reset runtime stop failures", () => {
+    const stop = failureCopy("vm_boot", "runtime_stop_failed");
+    expect(stop).toEqual({ title: "stopTitle", body: "stopBody" });
+    expect(en.desktop.failure[stop.title]).toBe("SnapOtter couldn't stop");
+    expect(en.desktop.failure[stop.body]).toContain("still running");
+  });
+
   it("says a runtime that died after it was ready stopped, not that it couldn't start", () => {
     const crashed = failureCopy("vm_boot", "runtime_crashed");
     expect(crashed).toEqual({ title: "crashedTitle", body: "body" });
     expect(en.desktop.failure[crashed.title]).toBe("SnapOtter stopped unexpectedly");
     // An exit during boot still couldn't start.
     expect(failureCopy("vm_boot", "runtime_exited").title).toBe("title");
+  });
+
+  it("shows a network or captive portal hint when the download server answers with a page", () => {
+    const copy = failureCopy("download", "network_portal");
+    expect(copy).toEqual({ title: "portalTitle", body: "portalBody" });
+    expect(en.desktop.failure.portalTitle).toBe("Your network blocked the download");
+    expect(en.desktop.failure.portalBody).toContain("proxy");
+    expect(en.desktop.failure.portalBody).toContain("Wi-Fi");
+    expect(en.desktop.failure.portalBody).toContain("try again");
   });
 
   it("asks to quit and reopen when the shell failed before the supervisor started", () => {

@@ -7865,7 +7865,7 @@ export const nl: TranslationKeys = {
       sandboxDeclined: "De toestemming is niet toegevoegd, dus SnapOtter kan nog niet starten.",
       policyMissingTitle: "De sandbox-toestemming ontbreekt",
       policyMissingBody:
-        "Het SnapOtter-pakket installeert deze, maar ze is niet actief. Installeer het pakket opnieuw, of voer dit uit in een terminal:",
+        "Het SnapOtter-pakket installeert het profiel, maar het is op dit systeem niet actief. Installeer het pakket opnieuw, of laad het geïnstalleerde profiel in een terminal:",
       unsupportedArchTitle: "Deze computer wordt nog niet ondersteund",
       unsupportedArchBody: "SnapOtter voor Linux heeft een 64-bits Intel- of AMD-processor nodig.",
       rebootTitle: "Herstart om af te ronden",
@@ -7949,10 +7949,16 @@ export const nl: TranslationKeys = {
       saveBody:
         "Het bestand kon niet worden opgeslagen. Controleer of de map schrijfbaar is en voldoende vrije ruimte heeft, en probeer het opnieuw. Als u op macOS de toegang tot de map Downloads hebt geweigerd, sta SnapOtter dan toe in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.",
       verifyTitle: "De download kon niet worden geverifieerd",
+      portalTitle: "Je netwerk heeft de download geblokkeerd",
+      portalBody:
+        "Een proxy, VPN of wifi-inlogpagina antwoordde in plaats van de downloadserver van SnapOtter. Meld je aan op het netwerk of schakel de proxy uit en probeer het opnieuw.",
       extractTitle: "De runtime kon niet worden uitgepakt",
       healthTitle: "SnapOtter doet er te lang over om te starten",
       prereqTitle: "De toestemming kon niet worden toegevoegd",
       crashedTitle: "SnapOtter is onverwacht gestopt",
+      stopTitle: "SnapOtter kon niet worden gestopt",
+      stopBody:
+        "De runtime draait nog, dus er is niets gewijzigd of verwijderd. Probeer het opnieuw, of sluit SnapOtter af en open het opnieuw.",
       shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
       shellTooOldBody:
         "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",
@@ -7993,6 +7999,16 @@ export const nl: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Zoek naar updates…",
       autoUpdates: "Automatisch zoeken naar updates",
+      removeData: "SnapOtter-gegevens verwijderen…",
+    },
+    reset: {
+      title: "SnapOtter-gegevens verwijderen?",
+      body: "Dit stopt SnapOtter en verwijdert de runtime, je SnapOtter-bestanden, databases, instellingen en venstergegevens op deze computer. Bestanden elders op je computer blijven onaangeroerd. Dit kan niet ongedaan worden gemaakt.",
+      confirm: "Gegevens verwijderen",
+      cancel: "Annuleren",
+      failedTitle: "Niet alle SnapOtter-gegevens konden worden verwijderd",
+      failedBody:
+        "Sommige SnapOtter-gegevens konden niet worden verwijderd. Probeer het opnieuw, of sluit SnapOtter af en verwijder de gegevensmap zelf.",
     },
     update: {
       downloading: "Update downloaden…",

@@ -162,6 +162,21 @@ impl MacVm {
         remove_tree(&self.layout.runtime_dir(version))
     }
 
+    /// Removes every runtime, the VM disks and logs under `vm/`, and the
+    /// per-root run directory when it lives outside `vm/` (in the user's
+    /// temp dir or /tmp). The caller has stopped the VM first.
+    pub fn remove_data(&self) -> io::Result<()> {
+        let l = &self.layout;
+        remove_tree(&l.root)?;
+        if !l.run.starts_with(&l.root) {
+            stale::remove_run_files(l);
+            // remove_dir fails when a file we didn't put there remains, which
+            // is the safe outcome: the directory stays.
+            let _ = fs::remove_dir(&l.run);
+        }
+        Ok(())
+    }
+
     /// What a crashed shell left running. Plan 3's core calls this first while
     /// holding shell.lock; the data-disk lock is taken too, so a VM another
     /// process still owns is never touched.

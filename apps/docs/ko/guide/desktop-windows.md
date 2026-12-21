@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: e626cdc83a9b
+i18n_source_hash: cfc63ec8ccf2
+i18n_provenance: human
+i18n_output_hash: 2709e86b6a09
 i18n_hash_version: 2
 ---
 # Windows용 SnapOtter {#snapotter-for-windows}
@@ -116,6 +116,8 @@ SnapOtter는 데이터가 있는 드라이브의 여유 공간을 확인합니�
 - **그 밖의 경우**: 오류 카드에는 사용자 이름과 홈 폴더를 제외하는 **Copy diagnostics**와, 런타임을 다시 내려받고 내 파일은 유지하는 **Repair runtime**이 있습니다.
 
 ## 제거 {#uninstall}
+
+앱이 설치된 상태에서 런타임, 파일, 설정을 제거하려면 SnapOtter 메뉴에서 **SnapOtter 데이터 삭제…**를 선택합니다. 확인을 요청한 뒤 SnapOtter를 중지하고 SnapOtter 배포판과 그 디스크를 삭제하며 설정 화면을 다시 엽니다. 다른 배포판은 건드리지 않습니다.
 
 **Settings > Apps**를 열고 **SnapOtter**를 선택한 다음 **Uninstall**을 선택합니다. 제거 프로그램이 애플리케이션 데이터를 삭제할지 묻습니다:
 

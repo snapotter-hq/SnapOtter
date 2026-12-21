@@ -132,7 +132,9 @@ export function Problem({
           <Card title={t.prereq.policyMissingTitle}>
             <p>{t.prereq.policyMissingBody}</p>
             <p>
-              <code dir="ltr">sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap</code>
+              <code dir="ltr">
+                {`sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`}
+              </code>
             </p>
             <Retry t={t} />
           </Card>
@@ -216,6 +218,16 @@ export function Problem({
         return (
           <Card title={t.windows.failedTitle} error>
             <p>{t.windows.failedBody}</p>
+            <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
+            <Retry t={t} />
+            <Diagnostics t={t} />
+          </Card>
+        );
+      }
+      if (state.code === "reset_stop_failed") {
+        return (
+          <Card title={t.reset.failedTitle} error>
+            <p>{t.reset.failedBody}</p>
             <p className="mono muted">{fill(t.failure.code, { code: state.code })}</p>
             <Retry t={t} />
             <Diagnostics t={t} />

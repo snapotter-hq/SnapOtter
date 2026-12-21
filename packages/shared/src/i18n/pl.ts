@@ -7895,7 +7895,7 @@ export const pl: TranslationKeys = {
         "Uprawnienie nie zostało dodane, więc SnapOtter nie może jeszcze się uruchomić.",
       policyMissingTitle: "Brak uprawnienia piaskownicy",
       policyMissingBody:
-        "Pakiet SnapOtter je instaluje, ale nie jest aktywne. Zainstaluj pakiet ponownie lub uruchom to w terminalu:",
+        "Pakiet SnapOtter instaluje profil, ale nie jest on aktywny w tym systemie. Zainstaluj pakiet ponownie lub wczytaj zainstalowany profil w terminalu:",
       unsupportedArchTitle: "Ten komputer nie jest jeszcze obsługiwany",
       unsupportedArchBody: "SnapOtter dla Linuksa wymaga 64-bitowego procesora Intel lub AMD.",
       rebootTitle: "Uruchom ponownie, aby dokończyć",
@@ -7979,10 +7979,16 @@ export const pl: TranslationKeys = {
       saveBody:
         "Nie udało się zapisać pliku. Sprawdź, czy folder można zapisywać i czy jest wolne miejsce, a potem spróbuj ponownie. W systemie macOS, jeśli odmówiono dostępu do folderu Pobrane, zezwól aplikacji SnapOtter w Ustawieniach systemowych > Prywatność i bezpieczeństwo > Pliki i foldery.",
       verifyTitle: "Nie udało się zweryfikować pobranego pliku",
+      portalTitle: "Twoja sieć zablokowała pobieranie",
+      portalBody:
+        "Serwer proxy, VPN lub strona logowania do Wi-Fi odpowiedziały zamiast serwera pobierania SnapOtter. Zaloguj się do sieci lub wyłącz proxy, a następnie spróbuj ponownie.",
       extractTitle: "Nie udało się rozpakować środowiska uruchomieniowego",
       healthTitle: "SnapOtter uruchamia się zbyt długo",
       prereqTitle: "Nie udało się dodać uprawnienia",
       crashedTitle: "SnapOtter nieoczekiwanie przestał działać",
+      stopTitle: "Nie udało się zatrzymać SnapOtter",
+      stopBody:
+        "Środowisko uruchomieniowe nadal działa, więc nic nie zostało zmienione ani usunięte. Spróbuj ponownie lub zakończ SnapOtter i uruchom go ponownie.",
       shellTooOldTitle: "Zaktualizuj SnapOtter, aby kontynuować",
       shellTooOldBody:
         "Ta wersja SnapOtter jest zbyt stara dla swojego środowiska uruchomieniowego. Zainstaluj najnowszą wersję SnapOtter, a potem otwórz go ponownie. Twoje pliki i ustawienia zostają.",
@@ -8023,6 +8029,16 @@ export const pl: TranslationKeys = {
       zoom: "Zmień rozmiar",
       checkUpdates: "Sprawdź aktualizacje…",
       autoUpdates: "Automatycznie sprawdzaj aktualizacje",
+      removeData: "Usuń dane SnapOtter…",
+    },
+    reset: {
+      title: "Usunąć dane SnapOtter?",
+      body: "Spowoduje to zatrzymanie SnapOtter i usunięcie środowiska uruchomieniowego, Twoich plików SnapOtter, baz danych, ustawień i danych okna na tym komputerze. Pliki w innych miejscach na komputerze pozostaną nietknięte. Tej operacji nie można cofnąć.",
+      confirm: "Usuń dane",
+      cancel: "Anuluj",
+      failedTitle: "Nie udało się usunąć wszystkich danych SnapOtter",
+      failedBody:
+        "Niektórych danych SnapOtter nie udało się usunąć. Spróbuj ponownie lub zakończ SnapOtter i usuń jego folder danych ręcznie.",
     },
     update: {
       downloading: "Pobieranie aktualizacji…",

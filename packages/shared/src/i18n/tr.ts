@@ -7824,7 +7824,7 @@ export const tr: TranslationKeys = {
       sandboxDeclined: "İzin eklenmedi, bu yüzden SnapOtter henüz başlayamıyor.",
       policyMissingTitle: "Korumalı alan izni eksik",
       policyMissingBody:
-        "SnapOtter paketi bunu kurar ancak etkin değil. Paketi yeniden kurun veya bir terminalde şunu çalıştırın:",
+        "SnapOtter paketi profili kurar ancak bu sistemde etkin değil. Paketi yeniden kurun veya kurulu profili bir terminalde yükleyin:",
       unsupportedArchTitle: "Bu bilgisayar henüz desteklenmiyor",
       unsupportedArchBody: "Linux için SnapOtter, 64 bit Intel veya AMD işlemci gerektirir.",
       rebootTitle: "Tamamlamak için yeniden başlatın",
@@ -7907,10 +7907,16 @@ export const tr: TranslationKeys = {
       saveBody:
         "Dosya kaydedilemedi. Klasörün yazılabilir ve boş alanının yeterli olduğundan emin olun, ardından tekrar deneyin. macOS'ta İndirilenler klasörüne erişimi reddettiyseniz, Sistem Ayarları > Gizlilik ve Güvenlik > Dosyalar ve Klasörler bölümünde SnapOtter'a izin verin.",
       verifyTitle: "İndirme doğrulanamadı",
+      portalTitle: "Ağınız indirmeyi engelledi",
+      portalBody:
+        "SnapOtter'ın indirme sunucusu yerine bir proxy, VPN veya Wi-Fi oturum açma sayfası yanıt verdi. Ağa oturum açın veya proxy'yi kapatın, ardından tekrar deneyin.",
       extractTitle: "Çalışma ortamı açılamadı",
       healthTitle: "SnapOtter'ın başlaması çok uzun sürüyor",
       prereqTitle: "İzin eklenemedi",
       crashedTitle: "SnapOtter beklenmedik şekilde durdu",
+      stopTitle: "SnapOtter durdurulamadı",
+      stopBody:
+        "Çalışma ortamı hâlâ çalışıyor, bu yüzden hiçbir şey değiştirilmedi veya kaldırılmadı. Yeniden deneyin veya SnapOtter'dan çıkıp yeniden açın.",
       shellTooOldTitle: "Devam etmek için SnapOtter'ı güncelleyin",
       shellTooOldBody:
         "SnapOtter'ın bu sürümü çalışma ortamı için çok eski. SnapOtter'ın en son sürümünü yükleyin, ardından yeniden açın. Dosyalarınız ve ayarlarınız korunur.",
@@ -7951,6 +7957,16 @@ export const tr: TranslationKeys = {
       zoom: "Yakınlaştır",
       checkUpdates: "Güncellemeleri denetle…",
       autoUpdates: "Güncellemeleri otomatik denetle",
+      removeData: "SnapOtter Verilerini Kaldır…",
+    },
+    reset: {
+      title: "SnapOtter Verileri Kaldırılsın mı?",
+      body: "Bu işlem SnapOtter'ı durdurur ve bu bilgisayardaki çalışma ortamını, SnapOtter dosyalarınızı, veritabanlarını, ayarları ve pencere verilerini siler. Bilgisayarınızın başka yerlerindeki dosyalara dokunulmaz. Bu işlem geri alınamaz.",
+      confirm: "Verileri Kaldır",
+      cancel: "İptal",
+      failedTitle: "SnapOtter verilerinin tümü kaldırılamadı",
+      failedBody:
+        "Bazı SnapOtter verileri kaldırılamadı. Yeniden deneyin veya SnapOtter'dan çıkıp veri klasörünü kendiniz silin.",
     },
     update: {
       downloading: "Güncelleme indiriliyor…",

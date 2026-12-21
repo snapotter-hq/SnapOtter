@@ -7475,7 +7475,7 @@ export const hi: TranslationKeys = {
       sandboxDeclined: "अनुमति नहीं जोड़ी गई, इसलिए SnapOtter अभी शुरू नहीं हो सकता।",
       policyMissingTitle: "सैंडबॉक्स की अनुमति नहीं मिली",
       policyMissingBody:
-        "SnapOtter पैकेज इसे इंस्टॉल करता है, लेकिन यह सक्रिय नहीं है। पैकेज दोबारा इंस्टॉल करें, या टर्मिनल में यह चलाएँ:",
+        "SnapOtter पैकेज प्रोफ़ाइल इंस्टॉल करता है, लेकिन यह इस सिस्टम पर सक्रिय नहीं है। पैकेज दोबारा इंस्टॉल करें, या इंस्टॉल की गई प्रोफ़ाइल को टर्मिनल में लोड करें:",
       unsupportedArchTitle: "यह कंप्यूटर अभी समर्थित नहीं है",
       unsupportedArchBody: "Linux के लिए SnapOtter को 64-बिट Intel या AMD प्रोसेसर चाहिए।",
       rebootTitle: "पूरा करने के लिए रीस्टार्ट करें",
@@ -7557,10 +7557,16 @@ export const hi: TranslationKeys = {
       saveBody:
         "फ़ाइल सेव नहीं हो सकी। जाँचें कि फ़ोल्डर में लिखा जा सकता है और खाली जगह है, फिर दोबारा कोशिश करें। macOS पर, अगर आपने Downloads फ़ोल्डर तक पहुँच अस्वीकार की है, तो System Settings > Privacy & Security > Files and Folders में SnapOtter को अनुमति दें।",
       verifyTitle: "डाउनलोड की पुष्टि नहीं हो सकी",
+      portalTitle: "आपके नेटवर्क ने डाउनलोड रोक दिया",
+      portalBody:
+        "SnapOtter के डाउनलोड सर्वर की जगह किसी प्रॉक्सी, VPN या Wi-Fi साइन-इन पेज ने जवाब दिया। नेटवर्क में साइन इन करें या प्रॉक्सी बंद करें, फिर दोबारा कोशिश करें।",
       extractTitle: "रनटाइम अनपैक नहीं हो सका",
       healthTitle: "SnapOtter को शुरू होने में बहुत समय लग रहा है",
       prereqTitle: "अनुमति नहीं जोड़ी जा सकी",
       crashedTitle: "SnapOtter अचानक बंद हो गया",
+      stopTitle: "SnapOtter को रोका नहीं जा सका",
+      stopBody:
+        "रनटाइम अभी भी चल रहा है, इसलिए कुछ भी बदला या हटाया नहीं गया। फिर से कोशिश करें, या SnapOtter बंद करके दोबारा खोलें।",
       shellTooOldTitle: "जारी रखने के लिए SnapOtter अपडेट करें",
       shellTooOldBody:
         "SnapOtter का यह वर्ज़न अपने रनटाइम के लिए बहुत पुराना है। SnapOtter का नया वर्ज़न इंस्टॉल करें, फिर इसे दोबारा खोलें। आपकी फ़ाइलें और सेटिंग्स सुरक्षित रहती हैं।",
@@ -7601,6 +7607,16 @@ export const hi: TranslationKeys = {
       zoom: "ज़ूम करें",
       checkUpdates: "अपडेट के लिए जाँचें…",
       autoUpdates: "अपडेट अपने आप जाँचें",
+      removeData: "SnapOtter डेटा हटाएँ…",
+    },
+    reset: {
+      title: "SnapOtter डेटा हटाएँ?",
+      body: "इससे SnapOtter रुक जाएगा और इस कंप्यूटर पर इसका रनटाइम, आपकी SnapOtter फ़ाइलें, डेटाबेस, सेटिंग्स और विंडो डेटा हटा दिए जाएंगे। कंप्यूटर पर अन्य जगहों की फ़ाइलों को नहीं छुआ जाएगा। इसे पूर्ववत नहीं किया जा सकता है।",
+      confirm: "डेटा हटाएँ",
+      cancel: "रद्द करें",
+      failedTitle: "SnapOtter का सारा डेटा नहीं हटाया जा सका",
+      failedBody:
+        "SnapOtter का कुछ डेटा नहीं हटाया जा सका। फिर से कोशिश करें, या SnapOtter बंद करके उसका डेटा फ़ोल्डर स्वयं हटाएँ।",
     },
     update: {
       downloading: "अपडेट डाउनलोड हो रहा है…",

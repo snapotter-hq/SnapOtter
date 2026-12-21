@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8716bd9f0e9f
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 3f7a97a5760d
+i18n_output_hash: 9cff7f95976e
 i18n_hash_version: 2
 ---
 # SnapOtter cho Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ SnapOtter kiểm tra `dl.snapotter.com` để tìm phiên bản mới sau khi kh
 
 1. Thoát SnapOtter.
 2. Kéo SnapOtter từ Applications vào Trash.
-3. Để xóa luôn dữ liệu của bạn, hãy xóa `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` và `~/Library/Preferences/com.snapotter.desktop.plist`. Chỉ kéo ứng dụng vào Trash sẽ để chúng nguyên tại chỗ.
+3. Để xóa luôn dữ liệu của bạn, hãy chọn **Xóa dữ liệu SnapOtter…** trong menu SnapOtter trước khi kéo ứng dụng vào Trash, hoặc xóa `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` và `~/Library/Preferences/com.snapotter.desktop.plist` sau khi thoát. Chỉ kéo ứng dụng vào Trash sẽ để nó nguyên tại chỗ.

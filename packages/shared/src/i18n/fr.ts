@@ -7899,7 +7899,7 @@ export const fr: TranslationKeys = {
         "L'autorisation n'a pas été ajoutée, SnapOtter ne peut donc pas encore démarrer.",
       policyMissingTitle: "L'autorisation du bac à sable est manquante",
       policyMissingBody:
-        "Le paquet SnapOtter l'installe, mais elle n'est pas active. Réinstallez le paquet ou exécutez ceci dans un terminal :",
+        "Le paquet SnapOtter installe le profil, mais il n'est pas actif sur ce système. Réinstallez le paquet ou chargez le profil installé dans un terminal :",
       unsupportedArchTitle: "Cet ordinateur n'est pas encore pris en charge",
       unsupportedArchBody: "SnapOtter pour Linux nécessite un processeur Intel ou AMD 64 bits.",
       rebootTitle: "Redémarrez pour terminer",
@@ -7983,10 +7983,16 @@ export const fr: TranslationKeys = {
       saveBody:
         "Le fichier n'a pas pu être enregistré. Vérifiez que le dossier est accessible en écriture et dispose d'espace libre, puis réessayez. Sous macOS, si vous avez refusé l'accès au dossier Téléchargements, autorisez SnapOtter dans Réglages Système > Confidentialité et sécurité > Fichiers et dossiers.",
       verifyTitle: "Le téléchargement n'a pas pu être vérifié",
+      portalTitle: "Votre réseau a bloqué le téléchargement",
+      portalBody:
+        "Un proxy, un VPN ou une page de connexion Wi-Fi a répondu à la place du serveur de téléchargement de SnapOtter. Connectez-vous au réseau ou désactivez le proxy, puis réessayez.",
       extractTitle: "L'environnement d'exécution n'a pas pu être décompressé",
       healthTitle: "SnapOtter met trop de temps à démarrer",
       prereqTitle: "L'autorisation n'a pas pu être ajoutée",
       crashedTitle: "SnapOtter s'est arrêté de façon inattendue",
+      stopTitle: "Impossible d'arrêter SnapOtter",
+      stopBody:
+        "L'environnement d'exécution tourne encore, donc rien n'a été modifié ni supprimé. Réessayez, ou quittez SnapOtter et rouvrez-le.",
       shellTooOldTitle: "Mettez à jour SnapOtter pour continuer",
       shellTooOldBody:
         "Cette version de SnapOtter est trop ancienne pour son environnement d'exécution. Installez la dernière version de SnapOtter, puis rouvrez-le. Vos fichiers et vos paramètres sont conservés.",
@@ -8028,6 +8034,16 @@ export const fr: TranslationKeys = {
       zoom: "Réduire/agrandir",
       checkUpdates: "Rechercher les mises à jour…",
       autoUpdates: "Rechercher les mises à jour automatiquement",
+      removeData: "Supprimer les données de SnapOtter…",
+    },
+    reset: {
+      title: "Supprimer les données de SnapOtter ?",
+      body: "Cette action arrête SnapOtter et supprime son environnement d'exécution, vos fichiers SnapOtter, bases de données, paramètres et données de fenêtre sur cet ordinateur. Les fichiers situés ailleurs sur l'ordinateur ne sont pas touchés. Cette action est irréversible.",
+      confirm: "Supprimer les données",
+      cancel: "Annuler",
+      failedTitle: "Impossible de supprimer toutes les données de SnapOtter",
+      failedBody:
+        "Certaines données de SnapOtter n'ont pas pu être supprimées. Réessayez, ou quittez SnapOtter et supprimez vous-même son dossier de données.",
     },
     update: {
       downloading: "Téléchargement de la mise à jour…",

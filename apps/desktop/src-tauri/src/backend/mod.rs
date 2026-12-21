@@ -260,6 +260,11 @@ pub trait Backend: Send {
         progress: &mut dyn FnMut(u64, u64) -> bool,
     ) -> Result<(), BackendError>;
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError>;
+    /// Removes every runtime and all user data this backend owns under the
+    /// root, for the app's Remove SnapOtter Data action. The caller has
+    /// already stopped the runtime. Shell-owned files (shell.json, shell.lock,
+    /// logs/downloads) are not this method's job.
+    fn remove_data(&self) -> Result<(), BackendError>;
     /// Kill whatever a previous shell left running (a crash, a SIGKILL).
     fn cleanup_stale(&self) -> Result<(), BackendError>;
     /// Spawns the runtime from the calling thread (see the module docs). The

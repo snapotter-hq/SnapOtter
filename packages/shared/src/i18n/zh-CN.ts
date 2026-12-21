@@ -7306,7 +7306,7 @@ export const zhCN: TranslationKeys = {
       sandboxDeclined: "未添加权限，因此 SnapOtter 暂时无法启动。",
       policyMissingTitle: "缺少沙盒权限",
       policyMissingBody:
-        "SnapOtter 安装包会安装该权限，但它尚未生效。请重新安装安装包，或在终端中运行：",
+        "SnapOtter 安装包会安装配置文件，但它在此系统上尚未生效。请重新安装安装包，或在终端中加载已安装的配置文件：",
       unsupportedArchTitle: "暂不支持这台电脑",
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位 Intel 或 AMD 处理器。",
       rebootTitle: "重启以完成",
@@ -7382,10 +7382,15 @@ export const zhCN: TranslationKeys = {
       saveBody:
         "无法保存文件。请检查文件夹是否可写并且有足够空间，然后重试。在 macOS 上，如果你拒绝了访问“下载”文件夹，请在“系统设置”>“隐私与安全性”>“文件和文件夹”中允许 SnapOtter。",
       verifyTitle: "无法校验下载内容",
+      portalTitle: "您的网络阻止了下载",
+      portalBody:
+        "代理、VPN 或 Wi-Fi 登录页代替 SnapOtter 的下载服务器作出了响应。请登录网络或关闭代理，然后重试。",
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",
       prereqTitle: "无法添加权限",
       crashedTitle: "SnapOtter 意外停止运行",
+      stopTitle: "无法停止 SnapOtter",
+      stopBody: "运行时仍在运行，因此没有更改或删除任何内容。请重试，或退出 SnapOtter 后重新打开。",
       shellTooOldTitle: "请更新 SnapOtter 以继续",
       shellTooOldBody:
         "此版本的 SnapOtter 太旧，无法使用它的运行时。请安装最新版本的 SnapOtter，然后重新打开。你的文件和设置会保留。",
@@ -7426,6 +7431,15 @@ export const zhCN: TranslationKeys = {
       zoom: "缩放",
       checkUpdates: "检查更新…",
       autoUpdates: "自动检查更新",
+      removeData: "移除 SnapOtter 数据…",
+    },
+    reset: {
+      title: "移除 SnapOtter 数据？",
+      body: "这会停止 SnapOtter，并删除它在此电脑上的运行时、你的 SnapOtter 文件、数据库、设置和窗口数据。电脑上其他位置的文件不会受到影响。此操作无法撤销。",
+      confirm: "移除数据",
+      cancel: "取消",
+      failedTitle: "无法移除全部 SnapOtter 数据",
+      failedBody: "部分 SnapOtter 数据无法移除。请重试，或退出 SnapOtter 后自行删除其数据文件夹。",
     },
     update: {
       downloading: "正在下载更新…",

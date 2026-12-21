@@ -7769,7 +7769,7 @@ export const vi: TranslationKeys = {
       sandboxDeclined: "Quyền chưa được thêm nên SnapOtter chưa thể khởi động.",
       policyMissingTitle: "Thiếu quyền cho sandbox",
       policyMissingBody:
-        "Gói SnapOtter có cài quyền này nhưng nó chưa hoạt động. Hãy cài lại gói hoặc chạy lệnh sau trong terminal:",
+        "Gói SnapOtter cài hồ sơ nhưng hồ sơ chưa hoạt động trên hệ thống này. Hãy cài lại gói hoặc nạp hồ sơ đã cài trong terminal:",
       unsupportedArchTitle: "Máy tính này chưa được hỗ trợ",
       unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
       rebootTitle: "Khởi động lại để hoàn tất",
@@ -7851,10 +7851,16 @@ export const vi: TranslationKeys = {
       saveBody:
         "Không thể lưu tệp. Hãy kiểm tra thư mục có thể ghi được và còn dung lượng trống, rồi thử lại. Trên macOS, nếu bạn đã từ chối quyền truy cập thư mục Downloads, hãy cho phép SnapOtter trong Cài đặt Hệ thống > Quyền riêng tư & Bảo mật > Tệp và thư mục.",
       verifyTitle: "Không thể xác minh bản tải xuống",
+      portalTitle: "Mạng của bạn đã chặn tải xuống",
+      portalBody:
+        "Một proxy, VPN hoặc trang đăng nhập Wi-Fi đã phản hồi thay cho máy chủ tải xuống của SnapOtter. Hãy đăng nhập vào mạng hoặc tắt proxy, rồi thử lại.",
       extractTitle: "Không thể giải nén môi trường chạy",
       healthTitle: "SnapOtter khởi động quá lâu",
       prereqTitle: "Không thể thêm quyền",
       crashedTitle: "SnapOtter đã dừng đột ngột",
+      stopTitle: "Không thể dừng SnapOtter",
+      stopBody:
+        "Môi trường chạy vẫn đang hoạt động nên không có gì bị thay đổi hay xóa. Hãy thử lại, hoặc thoát SnapOtter và mở lại.",
       shellTooOldTitle: "Cập nhật SnapOtter để tiếp tục",
       shellTooOldBody:
         "Phiên bản SnapOtter này quá cũ so với môi trường chạy của nó. Hãy cài đặt phiên bản SnapOtter mới nhất, rồi mở lại. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
@@ -7895,6 +7901,16 @@ export const vi: TranslationKeys = {
       zoom: "Phóng to/thu nhỏ",
       checkUpdates: "Kiểm tra bản cập nhật…",
       autoUpdates: "Tự động kiểm tra bản cập nhật",
+      removeData: "Xóa dữ liệu SnapOtter…",
+    },
+    reset: {
+      title: "Xóa dữ liệu SnapOtter?",
+      body: "Thao tác này sẽ dừng SnapOtter và xóa môi trường chạy, tệp SnapOtter, cơ sở dữ liệu, cài đặt và dữ liệu cửa sổ của bạn trên máy tính này. Các tệp ở nơi khác trên máy tính không bị ảnh hưởng. Không thể hoàn tác thao tác này.",
+      confirm: "Xóa dữ liệu",
+      cancel: "Hủy",
+      failedTitle: "Không thể xóa toàn bộ dữ liệu SnapOtter",
+      failedBody:
+        "Một số dữ liệu SnapOtter không thể xóa được. Hãy thử lại, hoặc thoát SnapOtter và tự xóa thư mục dữ liệu của nó.",
     },
     update: {
       downloading: "Đang tải bản cập nhật…",

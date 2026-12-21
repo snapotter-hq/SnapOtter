@@ -7813,7 +7813,7 @@ export const id: TranslationKeys = {
       sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
       policyMissingTitle: "Izin sandbox tidak ada",
       policyMissingBody:
-        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+        "Paket SnapOtter memasang profilnya, tetapi profil itu belum aktif di sistem ini. Pasang ulang paket, atau muat profil yang terpasang di terminal:",
       unsupportedArchTitle: "Komputer ini belum didukung",
       unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
       rebootTitle: "Mulai ulang untuk menyelesaikan",
@@ -7897,10 +7897,16 @@ export const id: TranslationKeys = {
       saveBody:
         "File tidak dapat disimpan. Periksa apakah folder dapat ditulis dan memiliki ruang kosong, lalu coba lagi. Di macOS, jika Anda menolak akses ke folder Downloads, izinkan SnapOtter di System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "Unduhan tidak dapat diverifikasi",
+      portalTitle: "Jaringan Anda memblokir unduhan",
+      portalBody:
+        "Proxy, VPN, atau halaman masuk Wi-Fi menjawab alih-alih server unduhan SnapOtter. Masuk ke jaringan atau matikan proxy, lalu coba lagi.",
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",
       crashedTitle: "SnapOtter berhenti secara tak terduga",
+      stopTitle: "SnapOtter tidak dapat dihentikan",
+      stopBody:
+        "Runtime masih berjalan, jadi tidak ada yang diubah atau dihapus. Coba lagi, atau keluar dari SnapOtter lalu buka kembali.",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
@@ -7941,6 +7947,16 @@ export const id: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Periksa pembaruan…",
       autoUpdates: "Periksa pembaruan secara otomatis",
+      removeData: "Hapus Data SnapOtter…",
+    },
+    reset: {
+      title: "Hapus Data SnapOtter?",
+      body: "Ini akan menghentikan SnapOtter dan menghapus runtime, file SnapOtter Anda, basis data, pengaturan, dan data jendela di komputer ini. File di tempat lain di komputer Anda tidak disentuh. Tindakan ini tidak dapat dibatalkan.",
+      confirm: "Hapus Data",
+      cancel: "Batal",
+      failedTitle: "Tidak dapat menghapus semua data SnapOtter",
+      failedBody:
+        "Sebagian data SnapOtter tidak dapat dihapus. Coba lagi, atau keluar dari SnapOtter dan hapus folder datanya sendiri.",
     },
     update: {
       downloading: "Mengunduh pembaruan…",

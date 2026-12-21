@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
-i18n_provenance: machine
-i18n_output_hash: ca282cdf6308
+i18n_source_hash: 1acda0de5db9
+i18n_provenance: human
+i18n_output_hash: 7f3c94783689
 i18n_hash_version: 2
 ---
 # SnapOtter dla Linuksa {#snapotter-for-linux}
@@ -58,14 +58,14 @@ Na ekranie konfiguracji jest pole wyboru **Share anonymous usage and crash repor
 
 SnapOtter przetwarza Twoje pliki w piaskownicy (`bwrap`, z projektu bubblewrap). Ubuntu 24.04 i nowsze ograniczają rodzaj piaskownicy, którego potrzebuje, więc ktoś musi go zezwolić.
 
-- Pakiet `.deb` zawiera własną kopię `bwrap` w `/usr/lib/snapotter/bwrap` oraz profil AppArmor w `/etc/apparmor.d/snapotter-bwrap`, który pozwala tworzyć piaskownicę tylko tej kopii. Pakiet sam ładuje ten profil.
+- Pakiet `.deb` zawiera własną kopię `bwrap` w `/usr/lib/snapotter/bwrap` oraz profil AppArmor w `/usr/share/snapotter/snapotter-bwrap.apparmor`. W systemach, które ograniczają piaskownicę (Ubuntu 24.04 i nowsze), pakiet kopiuje profil do `/etc/apparmor.d/snapotter-bwrap` i ładuje go za Ciebie.
 - AppImage nie potrafi samodzielnie zainstalować plików w całym systemie, więc pyta o zgodę raz. Kliknij **Add the permission** i podaj hasło. W terminalu możesz zrobić to samo poleceniem:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Używa ono `pkexec`, żeby umieścić kopię `bwrap` w `/usr/local/lib/snapotter/bwrap`, a profil w `/etc/apparmor.d/snapotter-bwrap-local`. Profil wskazuje wyłącznie ten jeden plik, więc `/usr/bin/bwrap` pozostaje tak ograniczony jak wcześniej.
+  Używa ono `pkexec`, żeby umieścić kopię `bwrap` w `/usr/local/lib/snapotter/bwrap`, a gdy AppArmor w systemie akceptuje profil, instaluje go w `/etc/apparmor.d/snapotter-bwrap-local`. Profil wskazuje wyłącznie ten jeden plik, więc `/usr/bin/bwrap` pozostaje tak ograniczony jak wcześniej.
 
 W dystrybucjach, które nie ograniczają piaskownicy, żaden z tych kroków nie jest potrzebny.
 
@@ -116,14 +116,16 @@ Korzystanie z GPU jest domyślnie włączone. Gdy zainstalowany jest sterownik N
 
 ## Rozwiązywanie problemów {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): uruchom `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` albo zainstaluj pakiet ponownie.
+- **"The sandbox permission is missing"** (`.deb`): uruchom `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` albo zainstaluj pakiet ponownie.
 - **"The permission couldn't be added"** (AppImage): spróbuj jeszcze raz i sprawdź, czy działa agent uwierzytelniania polkit. Bez niego `pkexec` nie może poprosić o hasło.
 - **"Port 1349 is in use"**: zamknij program, który go zajmuje, i kliknij **Try again**, albo kliknij **Use a different port**. Nowy port resetuje preferencje przechowywane przez okno, takie jak motyw, język, zapisane podpisy i autozapis edytora.
 - **Cokolwiek innego**: na karcie błędu są **Copy diagnostics**, które pomija Twoją nazwę użytkownika i folder domowy, oraz **Repair runtime**, które pobiera środowisko uruchomieniowe od nowa i zachowuje Twoje pliki.
 
 ## Odinstalowanie {#uninstall}
 
-Twoje pliki zostają w `~/.local/share/snapotter/` po obu sposobach. Usuń ten folder, jeśli ich nie chcesz.
+Aby usunąć środowisko uruchomieniowe, pliki i ustawienia z poziomu aplikacji, wybierz **Usuń dane SnapOtter…** w menu SnapOtter. Poprosi o potwierdzenie, zatrzyma SnapOtter, usunie jego dane i dane okna oraz ponownie otworzy ekran konfiguracji.
+
+Usunięcie aplikacji dowolnym z dwóch sposobów poniżej pozostawia Twoje pliki w `~/.local/share/snapotter/`. Usuń ten folder, jeśli ich nie chcesz.
 
 - **`.deb`:** pakiet nazywa się `snap-otter` (pobrany plik to `snapotter_<version>_amd64.deb`). Uruchom:
 

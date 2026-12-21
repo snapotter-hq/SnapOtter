@@ -7923,7 +7923,7 @@ export const de: TranslationKeys = {
         "Die Berechtigung wurde nicht hinzugefügt, daher kann SnapOtter noch nicht starten.",
       policyMissingTitle: "Die Sandbox-Berechtigung fehlt",
       policyMissingBody:
-        "Das SnapOtter-Paket installiert sie, aber sie ist nicht aktiv. Installieren Sie das Paket neu oder führen Sie dies in einem Terminal aus:",
+        "Das SnapOtter-Paket installiert das Profil, aber es ist auf diesem System nicht aktiv. Installieren Sie das Paket neu oder laden Sie das installierte Profil in einem Terminal:",
       unsupportedArchTitle: "Dieser Computer wird noch nicht unterstützt",
       unsupportedArchBody:
         "SnapOtter für Linux benötigt einen 64-Bit-Prozessor von Intel oder AMD.",
@@ -8008,10 +8008,16 @@ export const de: TranslationKeys = {
       saveBody:
         "Die Datei konnte nicht gespeichert werden. Prüfen Sie, ob der Ordner beschreibbar ist und genügend Speicher frei ist, und versuchen Sie es dann erneut. Wenn Sie unter macOS den Zugriff auf den Ordner „Downloads“ abgelehnt haben, erlauben Sie SnapOtter in den Systemeinstellungen unter „Datenschutz & Sicherheit“ > „Dateien und Ordner“.",
       verifyTitle: "Der Download konnte nicht verifiziert werden",
+      portalTitle: "Ihr Netzwerk hat den Download blockiert",
+      portalBody:
+        "Ein Proxy, VPN oder eine WLAN-Anmeldeseite hat statt des SnapOtter-Downloadservers geantwortet. Melden Sie sich im Netzwerk an oder deaktivieren Sie den Proxy, und versuchen Sie es dann erneut.",
       extractTitle: "Die Laufzeitumgebung konnte nicht entpackt werden",
       healthTitle: "SnapOtter braucht zu lange zum Starten",
       prereqTitle: "Die Berechtigung konnte nicht hinzugefügt werden",
       crashedTitle: "SnapOtter wurde unerwartet beendet",
+      stopTitle: "SnapOtter konnte nicht beendet werden",
+      stopBody:
+        "Die Laufzeitumgebung läuft noch, daher wurde nichts geändert oder entfernt. Versuchen Sie es erneut, oder beenden Sie SnapOtter und öffnen Sie es erneut.",
       shellTooOldTitle: "Aktualisieren Sie SnapOtter, um fortzufahren",
       shellTooOldBody:
         "Diese Version von SnapOtter ist zu alt für ihre Laufzeitumgebung. Installieren Sie die neueste Version von SnapOtter und öffnen Sie es dann erneut. Ihre Dateien und Einstellungen bleiben erhalten.",
@@ -8053,6 +8059,16 @@ export const de: TranslationKeys = {
       zoom: "Zoomen",
       checkUpdates: "Nach Updates suchen…",
       autoUpdates: "Automatisch nach Updates suchen",
+      removeData: "SnapOtter-Daten entfernen…",
+    },
+    reset: {
+      title: "SnapOtter-Daten entfernen?",
+      body: "Dadurch wird SnapOtter beendet und seine Laufzeitumgebung, Ihre SnapOtter-Dateien, Datenbanken, Einstellungen und Fensterdaten auf diesem Computer werden gelöscht. Dateien an anderen Orten auf dem Computer bleiben unberührt. Dies kann nicht rückgängig gemacht werden.",
+      confirm: "Daten entfernen",
+      cancel: "Abbrechen",
+      failedTitle: "Nicht alle SnapOtter-Daten konnten entfernt werden",
+      failedBody:
+        "Einige SnapOtter-Daten konnten nicht entfernt werden. Versuchen Sie es erneut, oder beenden Sie SnapOtter und löschen Sie seinen Datenordner selbst.",
     },
     update: {
       downloading: "Update wird geladen…",

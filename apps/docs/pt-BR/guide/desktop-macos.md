@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 8716bd9f0e9f
+i18n_source_hash: 60f2fd9ac764
 i18n_provenance: human
-i18n_output_hash: 332d6dfc34f3
+i18n_output_hash: 35b25328e92b
 i18n_hash_version: 2
 ---
 # SnapOtter para Mac {#snapotter-for-mac}
@@ -86,4 +86,4 @@ O SnapOtter consulta `dl.snapotter.com` em busca de uma nova versão um minuto d
 
 1. Saia do SnapOtter.
 2. Arraste o SnapOtter de Aplicativos para o Lixo.
-3. Para excluir também seus dados, remova `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` e `~/Library/Preferences/com.snapotter.desktop.plist`. Arrastar só o aplicativo para o Lixo deixa esses dados no lugar.
+3. Para excluir também seus dados, escolha **Remover dados do SnapOtter…** no menu do SnapOtter antes de arrastar o aplicativo para o Lixo, ou remova `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` e `~/Library/Preferences/com.snapotter.desktop.plist` depois de sair. Arrastar só o aplicativo para o Lixo deixa isso no lugar.

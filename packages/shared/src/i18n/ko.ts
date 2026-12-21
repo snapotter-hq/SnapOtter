@@ -7690,7 +7690,7 @@ export const ko: TranslationKeys = {
       sandboxDeclined: "권한이 추가되지 않아 SnapOtter를 아직 시작할 수 없습니다.",
       policyMissingTitle: "샌드박스 권한이 없습니다",
       policyMissingBody:
-        "SnapOtter 패키지가 이 권한을 설치하지만 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 다음을 실행하세요:",
+        "SnapOtter 패키지가 프로파일을 설치하지만 이 시스템에서는 활성화되지 않았습니다. 패키지를 다시 설치하거나 터미널에서 설치된 프로파일을 불러오세요:",
       unsupportedArchTitle: "이 컴퓨터는 아직 지원되지 않습니다",
       unsupportedArchBody: "Linux용 SnapOtter에는 64비트 Intel 또는 AMD 프로세서가 필요합니다.",
       rebootTitle: "다시 시작하여 완료",
@@ -7772,10 +7772,16 @@ export const ko: TranslationKeys = {
       saveBody:
         "파일을 저장하지 못했습니다. 폴더에 쓸 수 있고 여유 공간이 있는지 확인한 뒤 다시 시도하세요. macOS에서 다운로드 폴더 접근을 거부했다면 시스템 설정 > 개인정보 보호 및 보안 > 파일 및 폴더에서 SnapOtter를 허용하세요.",
       verifyTitle: "다운로드를 확인하지 못했습니다",
+      portalTitle: "네트워크가 다운로드를 차단했습니다",
+      portalBody:
+        "프록시, VPN 또는 Wi-Fi 로그인 페이지가 SnapOtter 다운로드 서버 대신 응답했습니다. 네트워크에 로그인하거나 프록시를 끈 다음 다시 시도하세요.",
       extractTitle: "런타임의 압축을 풀지 못했습니다",
       healthTitle: "SnapOtter 시작이 너무 오래 걸립니다",
       prereqTitle: "권한을 추가하지 못했습니다",
       crashedTitle: "SnapOtter가 예기치 않게 중지되었습니다",
+      stopTitle: "SnapOtter를 중지하지 못했습니다",
+      stopBody:
+        "런타임이 아직 실행 중이라 아무것도 변경되거나 삭제되지 않았습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 다시 여세요.",
       shellTooOldTitle: "계속하려면 SnapOtter를 업데이트하세요",
       shellTooOldBody:
         "이 SnapOtter 버전은 런타임에 비해 너무 오래되었습니다. 최신 SnapOtter를 설치한 다음 다시 여세요. 파일과 설정은 그대로 유지됩니다.",
@@ -7816,6 +7822,16 @@ export const ko: TranslationKeys = {
       zoom: "확대/축소",
       checkUpdates: "업데이트 확인…",
       autoUpdates: "자동으로 업데이트 확인",
+      removeData: "SnapOtter 데이터 삭제…",
+    },
+    reset: {
+      title: "SnapOtter 데이터를 삭제할까요?",
+      body: "SnapOtter를 중지하고 이 컴퓨터의 런타임, SnapOtter 파일, 데이터베이스, 설정 및 창 데이터를 삭제합니다. 컴퓨터의 다른 위치에 있는 파일은 건드리지 않습니다. 이 작업은 되돌릴 수 없습니다.",
+      confirm: "데이터 삭제",
+      cancel: "취소",
+      failedTitle: "SnapOtter 데이터를 모두 삭제하지 못했습니다",
+      failedBody:
+        "일부 SnapOtter 데이터를 삭제하지 못했습니다. 다시 시도하거나 SnapOtter를 종료한 뒤 데이터 폴더를 직접 삭제하세요.",
     },
     update: {
       downloading: "업데이트 다운로드 중…",

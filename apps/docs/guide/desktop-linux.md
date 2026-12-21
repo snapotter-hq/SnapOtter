@@ -52,14 +52,14 @@ The setup screen has a **Share anonymous usage and crash reports** checkbox. It 
 
 SnapOtter processes your files inside a sandbox (`bwrap`, from the bubblewrap project). Ubuntu 24.04 and later restrict the kind of sandbox it needs, so something has to grant it.
 
-- The `.deb` ships its own copy of `bwrap` at `/usr/lib/snapotter/bwrap`, plus an AppArmor profile at `/etc/apparmor.d/snapotter-bwrap` that lets only that copy create the sandbox. The package loads the profile for you.
+- The `.deb` ships its own copy of `bwrap` at `/usr/lib/snapotter/bwrap` and an AppArmor profile at `/usr/share/snapotter/snapotter-bwrap.apparmor`. On systems that restrict the sandbox (Ubuntu 24.04 and later), the package copies the profile to `/etc/apparmor.d/snapotter-bwrap` and loads it for you.
 - The AppImage can't install files system-wide by itself, so it asks once. Click **Add the permission** and enter your password. From a terminal you can do the same with:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  It uses `pkexec` to put a copy of `bwrap` at `/usr/local/lib/snapotter/bwrap` and a profile at `/etc/apparmor.d/snapotter-bwrap-local`. The profile names that one file, so `/usr/bin/bwrap` stays as restricted as it was.
+  It uses `pkexec` to put a copy of `bwrap` at `/usr/local/lib/snapotter/bwrap`, and, when this system's AppArmor supports the profile, installs it at `/etc/apparmor.d/snapotter-bwrap-local`. The profile names that one file, so `/usr/bin/bwrap` stays as restricted as it was.
 
 On distributions that don't restrict the sandbox, neither step is needed.
 
@@ -110,14 +110,16 @@ GPU use is on by default. With an NVIDIA driver installed, SnapOtter hands the G
 
 ## Troubleshooting {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): run `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, or reinstall the package.
+- **"The sandbox permission is missing"** (`.deb`): run `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, or reinstall the package.
 - **"The permission couldn't be added"** (AppImage): try again, and check that a polkit authentication agent is running. `pkexec` can't ask for your password without one.
 - **"Port 1349 is in use"**: close the program using it and click **Try again**, or click **Use a different port**. A new port resets preferences the window keeps, such as theme, language, saved signatures and the editor's autosave.
 - **Anything else**: the error card has **Copy diagnostics**, which leaves out your username and home folder, and **Repair runtime**, which downloads the runtime again and keeps your files.
 
 ## Uninstall {#uninstall}
 
-Your files stay in `~/.local/share/snapotter/` after either route. Delete that folder if you don't want them.
+To delete SnapOtter's runtime, your files and settings from inside the app, choose **Remove SnapOtter Data…** from the SnapOtter menu. It asks for confirmation, stops SnapOtter, removes its data and window storage, and opens the setup screen again.
+
+Removing the app with either route below leaves your files in `~/.local/share/snapotter/`. Delete that folder if you don't want them.
 
 - **`.deb`:** the package is named `snap-otter` (the downloaded file is `snapotter_<version>_amd64.deb`). Run:
 

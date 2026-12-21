@@ -7857,7 +7857,7 @@ export const ptBR: TranslationKeys = {
         "A permissão não foi adicionada, então o SnapOtter ainda não consegue iniciar.",
       policyMissingTitle: "A permissão do sandbox está faltando",
       policyMissingBody:
-        "O pacote do SnapOtter a instala, mas ela não está ativa. Reinstale o pacote ou execute isto em um terminal:",
+        "O pacote do SnapOtter instala o perfil, mas ele não está ativo neste sistema. Reinstale o pacote ou carregue o perfil instalado em um terminal:",
       unsupportedArchTitle: "Este computador ainda não é compatível",
       unsupportedArchBody:
         "O SnapOtter para Linux precisa de um processador Intel ou AMD de 64 bits.",
@@ -7941,10 +7941,16 @@ export const ptBR: TranslationKeys = {
       saveBody:
         "Não foi possível salvar o arquivo. Verifique se a pasta permite gravação e tem espaço livre, depois tente de novo. No macOS, se você negou o acesso à pasta Downloads, permita o SnapOtter em Ajustes do Sistema > Privacidade e Segurança > Arquivos e Pastas.",
       verifyTitle: "Não foi possível verificar o download",
+      portalTitle: "Sua rede bloqueou o download",
+      portalBody:
+        "Um proxy, VPN ou página de login do Wi-Fi respondeu no lugar do servidor de download do SnapOtter. Conecte-se à rede ou desative o proxy e tente novamente.",
       extractTitle: "Não foi possível descompactar o ambiente de execução",
       healthTitle: "O SnapOtter está demorando demais para iniciar",
       prereqTitle: "Não foi possível adicionar a permissão",
       crashedTitle: "O SnapOtter parou inesperadamente",
+      stopTitle: "Não foi possível interromper o SnapOtter",
+      stopBody:
+        "O ambiente de execução ainda está em execução, então nada foi alterado ou removido. Tente novamente ou saia do SnapOtter e abra-o de novo.",
       shellTooOldTitle: "Atualize o SnapOtter para continuar",
       shellTooOldBody:
         "Esta versão do SnapOtter é antiga demais para o seu ambiente de execução. Instale a versão mais recente do SnapOtter e abra-o novamente. Seus arquivos e configurações são mantidos.",
@@ -7986,6 +7992,16 @@ export const ptBR: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Procurar atualizações…",
       autoUpdates: "Procurar atualizações automaticamente",
+      removeData: "Remover dados do SnapOtter…",
+    },
+    reset: {
+      title: "Remover os dados do SnapOtter?",
+      body: "Isso interrompe o SnapOtter e exclui o ambiente de execução, seus arquivos do SnapOtter, bancos de dados, configurações e dados da janela neste computador. Os arquivos em outros locais do computador não são alterados. Esta ação não pode ser desfeita.",
+      confirm: "Remover dados",
+      cancel: "Cancelar",
+      failedTitle: "Não foi possível remover todos os dados do SnapOtter",
+      failedBody:
+        "Alguns dados do SnapOtter não puderam ser removidos. Tente novamente ou saia do SnapOtter e exclua a pasta de dados manualmente.",
     },
     update: {
       downloading: "Baixando atualização…",

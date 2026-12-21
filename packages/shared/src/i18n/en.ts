@@ -7706,7 +7706,7 @@ export const en = {
       sandboxDeclined: "The permission wasn't added, so SnapOtter can't start yet.",
       policyMissingTitle: "The sandbox permission is missing",
       policyMissingBody:
-        "The SnapOtter package installs it, but it isn't active. Reinstall the package, or run this in a terminal:",
+        "The SnapOtter package installs the profile, but it isn't active on this system. Reinstall the package, or load the installed profile in a terminal:",
       unsupportedArchTitle: "This computer isn't supported yet",
       unsupportedArchBody: "SnapOtter for Linux needs a 64-bit Intel or AMD processor.",
       rebootTitle: "Restart to finish",
@@ -7788,10 +7788,16 @@ export const en = {
       saveBody:
         "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "The download couldn't be verified",
+      portalTitle: "Your network blocked the download",
+      portalBody:
+        "A proxy, VPN or Wi-Fi sign-in page answered instead of SnapOtter's download server. Sign in to the network or turn off the proxy, then try again.",
       extractTitle: "The runtime couldn't be unpacked",
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",
       crashedTitle: "SnapOtter stopped unexpectedly",
+      stopTitle: "SnapOtter couldn't stop",
+      stopBody:
+        "The runtime is still running, so nothing was changed or removed. Try again, or quit SnapOtter and reopen it.",
       shellTooOldTitle: "Update SnapOtter to continue",
       shellTooOldBody:
         "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",
@@ -7832,6 +7838,16 @@ export const en = {
       zoom: "Zoom",
       checkUpdates: "Check for Updates…",
       autoUpdates: "Check for Updates Automatically",
+      removeData: "Remove SnapOtter Data…",
+    },
+    reset: {
+      title: "Remove SnapOtter Data?",
+      body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.",
+      confirm: "Remove Data",
+      cancel: "Cancel",
+      failedTitle: "Couldn't remove all SnapOtter data",
+      failedBody:
+        "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.",
     },
     update: {
       downloading: "Downloading Update…",

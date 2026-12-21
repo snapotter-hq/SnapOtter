@@ -7759,7 +7759,7 @@ export const ja: TranslationKeys = {
       sandboxDeclined: "許可が追加されなかったため、SnapOtter はまだ起動できません。",
       policyMissingTitle: "サンドボックスの許可がありません",
       policyMissingBody:
-        "SnapOtter のパッケージはこれをインストールしますが、有効になっていません。パッケージを再インストールするか、ターミナルで次を実行してください:",
+        "SnapOtter のパッケージはプロファイルをインストールしますが、このシステムでは有効になっていません。パッケージを再インストールするか、インストール済みのプロファイルをターミナルで読み込んでください:",
       unsupportedArchTitle: "このコンピューターはまだサポートされていません",
       unsupportedArchBody:
         "Linux 版 SnapOtter には 64 ビットの Intel または AMD プロセッサーが必要です。",
@@ -7844,10 +7844,16 @@ export const ja: TranslationKeys = {
       saveBody:
         "ファイルを保存できませんでした。保存先フォルダーに書き込めることと空き容量があることを確認してから、もう一度お試しください。macOS でダウンロードフォルダーへのアクセスを拒否した場合は、システム設定 > プライバシーとセキュリティ > ファイルとフォルダで SnapOtter を許可してください。",
       verifyTitle: "ダウンロードを検証できませんでした",
+      portalTitle: "ネットワークがダウンロードをブロックしました",
+      portalBody:
+        "プロキシ、VPN、または Wi-Fi のログインページが SnapOtter のダウンロードサーバーの代わりに応答しました。ネットワークにログインするかプロキシを無効にしてから、もう一度お試しください。",
       extractTitle: "ランタイムを展開できませんでした",
       healthTitle: "SnapOtter の起動に時間がかかりすぎています",
       prereqTitle: "許可を追加できませんでした",
       crashedTitle: "SnapOtter が予期せず停止しました",
+      stopTitle: "SnapOtter を停止できませんでした",
+      stopBody:
+        "ランタイムがまだ実行中なので、何も変更または削除されていません。もう一度試すか、SnapOtter を終了して開き直してください。",
       shellTooOldTitle: "続けるには SnapOtter を更新してください",
       shellTooOldBody:
         "この SnapOtter はランタイムに対してバージョンが古すぎます。最新の SnapOtter をインストールしてから、もう一度開いてください。ファイルと設定はそのまま残ります。",
@@ -7888,6 +7894,16 @@ export const ja: TranslationKeys = {
       zoom: "拡大/縮小",
       checkUpdates: "アップデートを確認…",
       autoUpdates: "アップデートを自動的に確認",
+      removeData: "SnapOtter のデータを削除…",
+    },
+    reset: {
+      title: "SnapOtter のデータを削除しますか？",
+      body: "SnapOtter を停止し、このコンピュータ上のランタイム、SnapOtter のファイル、データベース、設定、ウインドウのデータを削除します。コンピュータ上の他の場所にあるファイルには触れません。この操作は元に戻せません。",
+      confirm: "データを削除",
+      cancel: "キャンセル",
+      failedTitle: "SnapOtter のデータをすべて削除できませんでした",
+      failedBody:
+        "一部の SnapOtter データを削除できませんでした。もう一度試すか、SnapOtter を終了してデータフォルダーを手動で削除してください。",
     },
     update: {
       downloading: "アップデートをダウンロード中…",

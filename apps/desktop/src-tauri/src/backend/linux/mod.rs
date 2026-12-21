@@ -115,7 +115,16 @@ pub fn prepare_tmp(tmp: &Path, version: &str) -> io::Result<()> {
 }
 
 fn io_backend(code: &'static str) -> impl Fn(io::Error) -> BackendError {
-    move |e| BackendError::new(code, e.to_string())
+    move |e| {
+        BackendError::new(
+            if extract::is_disk_full(&e) {
+                "disk_full"
+            } else {
+                code
+            },
+            e.to_string(),
+        )
+    }
 }
 
 impl LinuxBackend {
@@ -313,6 +322,20 @@ impl Backend for LinuxBackend {
             .map_err(io_backend("remove_failed"))
     }
 
+    fn remove_data(&self) -> Result<(), BackendError> {
+        // Keep going past one failure so as much data as possible goes.
+        let mut first = None;
+        for name in ["runtimes", "data", "tmp", "runtime.pid"] {
+            if let Err(e) = extract::remove_tree(&self.root.join(name)) {
+                first.get_or_insert(BackendError::new("remove_failed", e.to_string()));
+            }
+        }
+        match first {
+            Some(e) => Err(e),
+            None => Ok(()),
+        }
+    }
+
     fn cleanup_stale(&self) -> Result<(), BackendError> {
         spawn::kill_stale(&self.root.join("runtime.pid"));
         Ok(())
@@ -498,6 +521,28 @@ mod tests {
                 .count(),
             0
         );
+    }
+
+    #[test]
+    fn remove_data_clears_runtimes_data_and_tmp_but_leaves_siblings() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("root");
+        let b = backend(&root);
+        fs::create_dir_all(root.join("runtimes/0.0.0-r1/data")).unwrap();
+        fs::write(root.join("runtimes/0.0.0-r1.ok"), b"x").unwrap();
+        fs::create_dir_all(root.join("data")).unwrap();
+        fs::write(root.join("data/library.db"), b"x").unwrap();
+        fs::create_dir_all(root.join("tmp")).unwrap();
+        fs::write(root.join("tmp/cache"), b"x").unwrap();
+        fs::write(root.join("runtime.pid"), b"123").unwrap();
+        let keep = dir.path().join("keep.txt");
+        fs::write(&keep, b"keep").unwrap();
+        b.remove_data().unwrap();
+        for name in ["runtimes", "data", "tmp", "runtime.pid"] {
+            assert!(!root.join(name).exists(), "{name}");
+        }
+        assert_eq!(fs::read(&keep).unwrap(), b"keep");
+        assert!(b.installed_runtimes().unwrap().is_empty());
     }
 
     #[test]
@@ -712,5 +757,20 @@ mod tests {
         assert!(fs::read_to_string(&log)
             .unwrap()
             .contains("desktop-linux-init: stopped, exit 0"));
+    }
+
+    #[test]
+    fn a_full_disk_io_error_is_tagged_disk_full() {
+        let enospc = io::Error::from_raw_os_error(libc::ENOSPC);
+        let edquot = io::Error::from_raw_os_error(libc::EDQUOT);
+        let ehostdown = io::Error::from_raw_os_error(112);
+        let other = io::Error::from_raw_os_error(5);
+        assert_eq!(io_backend("extract_failed")(enospc).code, "disk_full");
+        assert_eq!(io_backend("extract_failed")(edquot).code, "disk_full");
+        assert_eq!(
+            io_backend("extract_failed")(ehostdown).code,
+            "extract_failed"
+        );
+        assert_eq!(io_backend("extract_failed")(other).code, "extract_failed");
     }
 }

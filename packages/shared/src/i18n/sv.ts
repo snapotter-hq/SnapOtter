@@ -7815,7 +7815,7 @@ export const sv: TranslationKeys = {
       sandboxDeclined: "Behörigheten lades inte till, så SnapOtter kan inte starta än.",
       policyMissingTitle: "Sandlådebehörigheten saknas",
       policyMissingBody:
-        "SnapOtter-paketet installerar den, men den är inte aktiv. Installera om paketet eller kör detta i en terminal:",
+        "SnapOtter-paketet installerar profilen, men den är inte aktiv på det här systemet. Installera om paketet eller läs in den installerade profilen i en terminal:",
       unsupportedArchTitle: "Den här datorn stöds inte än",
       unsupportedArchBody: "SnapOtter för Linux kräver en 64-bitars Intel- eller AMD-processor.",
       rebootTitle: "Starta om för att slutföra",
@@ -7898,10 +7898,16 @@ export const sv: TranslationKeys = {
       saveBody:
         "Filen kunde inte sparas. Kontrollera att mappen är skrivbar och har ledigt utrymme och försök igen. Om du på macOS nekade åtkomst till mappen Hämtade filer, tillåt SnapOtter i Systeminställningar > Sekretess och säkerhet > Filer och mappar.",
       verifyTitle: "Nedladdningen kunde inte verifieras",
+      portalTitle: "Ditt nätverk blockerade nedladdningen",
+      portalBody:
+        "En proxy, VPN eller en inloggningssida för wifi svarade i stället för SnapOtters nedladdningsserver. Logga in på nätverket eller stäng av proxyn och försök igen.",
       extractTitle: "Körmiljön kunde inte packas upp",
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",
       crashedTitle: "SnapOtter stoppades oväntat",
+      stopTitle: "Det gick inte att stoppa SnapOtter",
+      stopBody:
+        "Körmiljön körs fortfarande, så inget ändrades eller togs bort. Försök igen, eller avsluta SnapOtter och öppna det igen.",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
@@ -7942,6 +7948,16 @@ export const sv: TranslationKeys = {
       zoom: "Zooma",
       checkUpdates: "Sök efter uppdateringar…",
       autoUpdates: "Sök efter uppdateringar automatiskt",
+      removeData: "Ta bort SnapOtter-data…",
+    },
+    reset: {
+      title: "Ta bort SnapOtter-data?",
+      body: "Det här stoppar SnapOtter och tar bort körmiljön, dina SnapOtter-filer, databaser, inställningar och fönsterdata på den här datorn. Filer på andra platser på datorn påverkas inte. Det går inte att ångra.",
+      confirm: "Ta bort data",
+      cancel: "Avbryt",
+      failedTitle: "Det gick inte att ta bort all SnapOtter-data",
+      failedBody:
+        "Viss SnapOtter-data kunde inte tas bort. Försök igen, eller avsluta SnapOtter och ta bort dess datamapp själv.",
     },
     update: {
       downloading: "Hämtar uppdatering…",

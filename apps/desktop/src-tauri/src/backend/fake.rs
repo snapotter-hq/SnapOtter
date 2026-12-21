@@ -40,6 +40,8 @@ pub struct FakeBackend {
     /// `install_runtime` writes a partial tree and keeps reporting progress
     /// until told to stop, then removes the tree.
     pub install_hangs: bool,
+    /// When set, `install_runtime` fails with this error code after progress.
+    pub install_error: Arc<Mutex<Option<&'static str>>>,
     /// `run_prereq` waits until cancelled, like an unanswered password prompt.
     pub prereq_hangs: bool,
     /// Handles say their own writer caps runtime.log, like Windows'.
@@ -56,6 +58,10 @@ pub struct FakeBackend {
     pub start_always_unusable: bool,
     /// The versions installed from the preferred artifact.
     pub from_preferred: Arc<Mutex<Vec<String>>>,
+    /// `remove_data` fails, leaving the fake's runtimes and data behind.
+    pub remove_data_fails: bool,
+    /// Stop attempts fail while true, like a runtime that won't exit.
+    pub stop_fails: Arc<Mutex<bool>>,
 }
 
 impl FakeBackend {
@@ -71,6 +77,7 @@ impl FakeBackend {
             busy_ports: Arc::default(),
             die: Arc::default(),
             install_hangs: false,
+            install_error: Arc::new(Mutex::new(None)),
             prereq_hangs: false,
             caps_its_own_log: false,
             prefer: Arc::default(),
@@ -78,6 +85,8 @@ impl FakeBackend {
             preferred_wont_start: false,
             start_always_unusable: false,
             from_preferred: Arc::default(),
+            remove_data_fails: false,
+            stop_fails: Arc::new(Mutex::new(false)),
         }
     }
 
@@ -91,6 +100,7 @@ pub struct FakeHandle {
     die: Arc<Mutex<Option<ExitStatus>>>,
     calls: Arc<Mutex<Calls>>,
     caps_its_own_log: bool,
+    stop_fails: Arc<Mutex<bool>>,
 }
 
 impl RuntimeHandle for FakeHandle {
@@ -100,6 +110,9 @@ impl RuntimeHandle for FakeHandle {
 
     fn stop(&mut self, _grace: Duration) -> Result<StopOutcome, BackendError> {
         self.calls.lock().unwrap().stops += 1;
+        if *self.stop_fails.lock().unwrap() {
+            return Err(BackendError::new("stop_failed", "fake"));
+        }
         self.exit = Some(ExitStatus::Code(0));
         Ok(StopOutcome {
             clean: true,
@@ -211,6 +224,9 @@ impl Backend for FakeBackend {
         if !progress(1, 1) {
             return Err(BackendError::new("cancelled", "the shell is quitting"));
         }
+        if let Some(code) = *self.install_error.lock().unwrap() {
+            return Err(BackendError::new(code, "fake"));
+        }
         self.installed.lock().unwrap().push(version.to_string());
         if from_preferred {
             self.from_preferred
@@ -224,6 +240,17 @@ impl Backend for FakeBackend {
         self.note(format!("remove {version}"));
         self.installed.lock().unwrap().retain(|v| v != version);
         self.from_preferred.lock().unwrap().retain(|v| v != version);
+        Ok(())
+    }
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.note("remove_data".into());
+        if self.remove_data_fails {
+            return Err(BackendError::new("remove_failed", "fake"));
+        }
+        for name in ["runtimes", "data"] {
+            let _ = crate::extract::remove_tree(&self.root.join(name));
+        }
+        self.installed.lock().unwrap().clear();
         Ok(())
     }
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -272,6 +299,7 @@ impl Backend for FakeBackend {
             die: self.die.clone(),
             calls: self.calls.clone(),
             caps_its_own_log: self.caps_its_own_log,
+            stop_fails: self.stop_fails.clone(),
         }))
     }
 }
