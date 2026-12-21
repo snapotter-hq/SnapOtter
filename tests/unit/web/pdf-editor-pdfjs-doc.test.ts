@@ -30,11 +30,14 @@ vi.mock("pdfjs-dist", () => ({
 }));
 
 import {
+  containRect,
   createTextLayer,
+  imagePageLayout,
   LOW_MEMORY_CANVAS_PIXELS,
   loadPdf,
   MAX_CANVAS_PIXELS,
   maxCanvasPixels,
+  renderImagePage,
   renderPage,
   renderRatio,
   renderThumbnail,
@@ -235,5 +238,117 @@ describe("createTextLayer", () => {
     layer.update({ scale: 2 } as never);
     expect(container.style.getPropertyValue("--total-scale-factor")).toBe("2");
     expect(update).toHaveBeenCalled();
+  });
+});
+
+describe("createTextLayer cancel", () => {
+  it("swallows the render rejection after cancel but not before", async () => {
+    let reject!: (e: unknown) => void;
+    const render = vi.fn(
+      () =>
+        new Promise<void>((_, rej) => {
+          reject = rej;
+        }),
+    );
+    pdf.TextLayer.mockImplementation(function (this: object) {
+      Object.assign(this, { render, update: vi.fn(), cancel: vi.fn() });
+    });
+    const { page } = fakePage();
+    const layer = createTextLayer(page, document.createElement("div"), { scale: 1 } as never);
+    layer.cancel();
+    reject(new Error("cancelled"));
+    await expect(layer.done).resolves.toBeUndefined();
+
+    const other = createTextLayer(page, document.createElement("div"), { scale: 1 } as never);
+    reject(new Error("real failure"));
+    await expect(other.done).rejects.toThrow("real failure");
+  });
+});
+
+describe("renderThumbnail scratch canvas", () => {
+  it("releases the canvas backing store", async () => {
+    const { page, render } = fakePage();
+    render.mockReturnValue({ promise: Promise.resolve(), cancel: vi.fn() });
+    let seen: HTMLCanvasElement | null = null;
+    const spy = vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      seen = this;
+      return "data:image/jpeg;base64,AAA";
+    });
+    await renderThumbnail(page);
+    expect(seen).not.toBeNull();
+    expect((seen as unknown as HTMLCanvasElement).width).toBe(0);
+    expect((seen as unknown as HTMLCanvasElement).height).toBe(0);
+    spy.mockRestore();
+  });
+});
+
+describe("image pages", () => {
+  it("fits the image inside the page box, centered, keeping its proportions", () => {
+    expect(containRect(600, 800, 1200, 600)).toEqual({ x: 0, y: 250, w: 600, h: 300 });
+    expect(containRect(600, 800, 300, 1200)).toEqual({ x: 200, y: 0, w: 200, h: 800 });
+    expect(containRect(600, 800, 600, 800)).toEqual({ x: 0, y: 0, w: 600, h: 800 });
+  });
+
+  it("swaps the canvas box for quarter turns and scales the draw rect", () => {
+    const l = imagePageLayout({
+      pageWidth: 600,
+      pageHeight: 800,
+      rotate: 90,
+      scale: 0.5,
+      imageWidth: 1200,
+      imageHeight: 600,
+      devicePixelRatio: 1,
+      maxPixels: MAX_CANVAS_PIXELS,
+    });
+    expect([l.cssWidth, l.cssHeight]).toEqual([400, 300]);
+    expect(l.draw).toEqual({ x: 0, y: 125, w: 300, h: 150 });
+    expect(l.ratio).toBe(1);
+  });
+
+  it("applies the pixel cap", () => {
+    const l = imagePageLayout({
+      pageWidth: 8000,
+      pageHeight: 8000,
+      rotate: 0,
+      scale: 1,
+      imageWidth: 10,
+      imageHeight: 10,
+      devicePixelRatio: 2,
+      maxPixels: 1_000_000,
+    });
+    expect(l.ratio).toBeCloseTo(0.125);
+  });
+
+  it("draws a white page then the image through a rotation transform", async () => {
+    const calls: unknown[][] = [];
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_t, name) =>
+          name === "fillStyle" ? "" : (...a: unknown[]) => calls.push([name, ...a]),
+        set: () => true,
+      },
+    );
+    const canvas = document.createElement("canvas");
+    vi.spyOn(canvas, "getContext").mockReturnValue(ctx as never);
+    const bitmap = { width: 1200, height: 600, close: vi.fn() };
+    const out = await renderImagePage(bitmap as never, {
+      pageWidth: 600,
+      pageHeight: 800,
+      rotate: 90,
+      scale: 1,
+      canvas,
+      devicePixelRatio: 1,
+    });
+    expect([out.cssWidth, out.cssHeight]).toEqual([800, 600]);
+    expect(canvas.width).toBe(800);
+    const names = calls.map((c) => c[0]);
+    expect(names).toContain("fillRect");
+    const draw = calls.find((c) => c[0] === "drawImage");
+    expect(draw?.slice(1)).toEqual([bitmap, 0, 250, 600, 300]);
+    expect(calls.find((c) => c[0] === "rotate")?.[1]).toBeCloseTo(Math.PI / 2);
+    expect(bitmap.close).not.toHaveBeenCalled();
   });
 });

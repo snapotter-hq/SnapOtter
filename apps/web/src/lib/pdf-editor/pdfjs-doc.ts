@@ -170,7 +170,14 @@ export function createTextLayer(
     container,
     viewport,
   });
-  const done = layer.render().then(() => {});
+  let cancelled = false;
+  // pdf.js rejects render() when cancelled; that is the caller's own doing.
+  const done = layer.render().then(
+    () => {},
+    (err) => {
+      if (!cancelled) throw err;
+    },
+  );
   return {
     done,
     update(next) {
@@ -178,6 +185,7 @@ export function createTextLayer(
       layer.update({ viewport: next });
     },
     cancel() {
+      cancelled = true;
       layer.cancel();
     },
   };
@@ -198,18 +206,149 @@ export async function renderThumbnail(
   const rotation = options.rotation;
   const base = page.getViewport({ scale: 1, ...(rotation !== undefined ? { rotation } : {}) });
   const canvas = document.createElement("canvas");
-  const rendered = await renderPage(page, {
-    scale: width / base.width,
-    rotation,
-    canvas,
-    signal: options.signal,
-    devicePixelRatio: 1,
-  });
+  try {
+    const rendered = await renderPage(page, {
+      scale: width / base.width,
+      rotation,
+      canvas,
+      signal: options.signal,
+      devicePixelRatio: 1,
+    });
+    return {
+      dataUrl: canvas.toDataURL("image/jpeg", 0.8),
+      width: Math.round(rendered.cssWidth),
+      height: Math.round(rendered.cssHeight),
+    };
+  } finally {
+    // A zero-size canvas frees its backing store now instead of at GC.
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** The image fitted inside a box, centered, proportions kept (what the server's insert_image does). */
+export function containRect(boxW: number, boxH: number, imageW: number, imageH: number): Box {
+  const fit = Math.min(boxW / imageW, boxH / imageH);
+  const w = imageW * fit;
+  const h = imageH * fit;
+  return { x: (boxW - w) / 2, y: (boxH - h) / 2, w, h };
+}
+
+export interface ImagePageLayoutInput {
+  /** The page ref's width and height in points, before rotation. */
+  pageWidth: number;
+  pageHeight: number;
+  /** Absolute display rotation in degrees. */
+  rotate: number;
+  scale: number;
+  imageWidth: number;
+  imageHeight: number;
+  devicePixelRatio: number;
+  maxPixels: number;
+}
+
+export interface ImagePageLayout {
+  cssWidth: number;
+  cssHeight: number;
+  ratio: number;
+  /** Where the image lands in the unrotated page, in CSS pixels at `scale`. */
+  draw: Box;
+}
+
+export function imagePageLayout(input: ImagePageLayoutInput): ImagePageLayout {
+  const { pageWidth, pageHeight, scale, rotate } = input;
+  const quarter = ((rotate % 180) + 180) % 180 === 90;
+  const cssWidth = (quarter ? pageHeight : pageWidth) * scale;
+  const cssHeight = (quarter ? pageWidth : pageHeight) * scale;
   return {
-    dataUrl: canvas.toDataURL("image/jpeg", 0.8),
-    width: Math.round(rendered.cssWidth),
-    height: Math.round(rendered.cssHeight),
+    cssWidth,
+    cssHeight,
+    ratio: renderRatio(cssWidth, cssHeight, input.devicePixelRatio, input.maxPixels),
+    draw: containRect(pageWidth * scale, pageHeight * scale, input.imageWidth, input.imageHeight),
   };
+}
+
+export type ImageSource = Blob | ImageBitmap | HTMLImageElement;
+
+async function decodeImage(source: ImageSource): Promise<{
+  image: ImageBitmap | HTMLImageElement;
+  width: number;
+  height: number;
+  owned: boolean;
+}> {
+  if (source instanceof Blob) {
+    const bitmap = await createImageBitmap(source);
+    return { image: bitmap, width: bitmap.width, height: bitmap.height, owned: true };
+  }
+  const width = "naturalWidth" in source ? source.naturalWidth : source.width;
+  const height = "naturalHeight" in source ? source.naturalHeight : source.height;
+  return { image: source, width, height, owned: false };
+}
+
+export interface RenderImagePageOptions {
+  pageWidth: number;
+  pageHeight: number;
+  rotate?: number;
+  scale: number;
+  canvas: HTMLCanvasElement;
+  signal?: AbortSignal;
+  devicePixelRatio?: number;
+  maxPixels?: number;
+}
+
+/**
+ * Draw an image page (a `kind: "image"` page ref) the way the server builds
+ * it: a white page with the image fitted inside and centered. The caller
+ * passes the image it uploaded as the asset.
+ */
+export async function renderImagePage(
+  source: ImageSource,
+  options: RenderImagePageOptions,
+): Promise<{ cssWidth: number; cssHeight: number; ratio: number }> {
+  if (options.signal?.aborted) throw abortError();
+  const decoded = await decodeImage(source);
+  try {
+    if (options.signal?.aborted) throw abortError();
+    const rotate = options.rotate ?? 0;
+    const layout = imagePageLayout({
+      pageWidth: options.pageWidth,
+      pageHeight: options.pageHeight,
+      rotate,
+      scale: options.scale,
+      imageWidth: decoded.width,
+      imageHeight: decoded.height,
+      devicePixelRatio: options.devicePixelRatio ?? window.devicePixelRatio ?? 1,
+      maxPixels: options.maxPixels ?? maxCanvasPixels(),
+    });
+    const { canvas } = options;
+    canvas.width = Math.max(1, Math.floor(layout.cssWidth * layout.ratio));
+    canvas.height = Math.max(1, Math.floor(layout.cssHeight * layout.ratio));
+    canvas.style.width = `${layout.cssWidth}px`;
+    canvas.style.height = `${layout.cssHeight}px`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D is unavailable");
+    ctx.setTransform(layout.ratio, 0, 0, layout.ratio, 0, 0);
+    // Rotate about the canvas corner the turned page starts from.
+    const turn = (((rotate % 360) + 360) % 360) / 90;
+    if (turn === 1) ctx.translate(layout.cssWidth, 0);
+    else if (turn === 2) ctx.translate(layout.cssWidth, layout.cssHeight);
+    else if (turn === 3) ctx.translate(0, layout.cssHeight);
+    if (turn !== 0) ctx.rotate((turn * Math.PI) / 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, options.pageWidth * options.scale, options.pageHeight * options.scale);
+    const { x, y, w, h } = layout.draw;
+    ctx.drawImage(decoded.image, x, y, w, h);
+    return { cssWidth: layout.cssWidth, cssHeight: layout.cssHeight, ratio: layout.ratio };
+  } finally {
+    if (decoded.owned) (decoded.image as ImageBitmap).close();
+  }
 }
 
 /** Free a page's decoded resources once it scrolls out of view. */
