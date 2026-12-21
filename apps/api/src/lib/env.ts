@@ -315,6 +315,16 @@ const validatedEnvSchema = z
     // Tesseract path and the accurate runtime. 0 = unlimited; the aggregate
     // output byte cap and the job deadline still bound a run.
     MAX_OCR_PDF_PAGES: z.coerce.number().int().min(0).default(50),
+    // PDF editor limits. 0 = unlimited for the page and object caps; the job
+    // deadline and upload size still bound a run.
+    PDF_EDITOR_MAX_PAGES: z.coerce.number().int().min(0).default(2000),
+    PDF_EDITOR_MAX_OBJECTS: z.coerce.number().int().min(0).default(20000),
+    PDF_EDITOR_MAX_ASSET_MB: z.coerce.number().int().min(0).default(50),
+    PDF_EDITOR_SESSION_TTL_HOURS: z.coerce.number().int().min(1).default(24),
+    // Colon-separated directories searched for the editor's Noto fonts.
+    PDF_EDITOR_FONT_DIRS: z
+      .string()
+      .default("/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto"),
     GIF_BG_MAX_FRAMES: z.coerce.number().default(150),
     RATE_LIMIT_PER_MIN: z.coerce.number().default(1000),
     API_KEYS_RATE_LIMIT_PER_MIN: z.coerce.number().default(30),
