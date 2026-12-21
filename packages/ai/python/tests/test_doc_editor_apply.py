@@ -1,0 +1,632 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+import pytest
+
+fitz = pytest.importorskip("fitz")
+Image = pytest.importorskip("PIL.Image")
+
+HERE = os.path.dirname(__file__)
+sys.path.insert(0, HERE)
+SCRIPT = os.path.join(HERE, "..", "doc_editor_apply.py")
+INSPECT = os.path.join(HERE, "..", "doc_editor_inspect.py")
+
+from pdfedit_fixtures import make_annot_pdf, make_pdf  # noqa: E402
+
+FONT = {"family": "noto-sans", "bold": False, "italic": False}
+TRIPLE = {"left": "", "center": "", "right": ""}
+DOC_DEFAULTS = {
+    "formValues": {},
+    "deleteFields": [],
+    "redactSearch": [],
+    "replaceAll": [],
+    "bookmarks": None,
+    "metadata": None,
+    "pageLabels": None,
+    "headerFooter": None,
+    "bates": None,
+    "watermark": None,
+    "attachments": {"add": [], "remove": []},
+}
+EXPORT_DEFAULTS = {
+    "flatten": False,
+    "scrubMetadata": False,
+    "linearize": False,
+    "encrypt": None,
+    "digitalSignature": None,
+}
+
+
+def run_cli(script, args):
+    proc = subprocess.run([sys.executable, script, json.dumps(args)], capture_output=True, text=True)
+    lines = proc.stdout.strip().splitlines()
+    assert len(lines) == 1, (proc.stdout, proc.stderr)
+    return json.loads(lines[0]), proc.returncode
+
+
+def apply(args):
+    out, code = run_cli(SCRIPT, args)
+    assert code == 0, out
+    assert out["ok"] is True
+    return out
+
+
+def inspect_pages(path):
+    out, code = run_cli(INSPECT, {"input": path})
+    assert code == 0, out
+    return out["pages"]
+
+
+def ops_doc(pages, objects=(), document=None, export=None):
+    return {
+        "version": 1,
+        "pages": pages,
+        "objects": list(objects),
+        "document": {**DOC_DEFAULTS, **(document or {})},
+        "export": {**EXPORT_DEFAULTS, **(export or {})},
+    }
+
+
+def base_ref(page_id, index, rotate=0):
+    return {
+        "id": page_id,
+        "kind": "source",
+        "source": "base",
+        "index": index,
+        "rotate": rotate,
+        "cropBox": None,
+    }
+
+
+def r(x0, y0, x1, y1):
+    return {"x0": x0, "y0": y0, "x1": x1, "y1": y1}
+
+
+def pt(x, y):
+    return {"x": x, "y": y}
+
+
+def quad_of(b):
+    return [pt(b["x0"], b["y0"]), pt(b["x1"], b["y0"]), pt(b["x0"], b["y1"]), pt(b["x1"], b["y1"])]
+
+
+def span_with(pages, index, text):
+    return next(s for s in pages[index]["spans"] if text in s["text"])
+
+
+def text_edit(oid, page_id, span, new_text):
+    font = span["font"]
+    return {
+        "id": oid,
+        "pageId": page_id,
+        "type": "textEdit",
+        "bbox": span["bbox"],
+        "origin": span["origin"],
+        "dir": span["dir"],
+        "originalText": span["text"],
+        "text": new_text,
+        "font": {"family": "original", "bold": False, "italic": False},
+        "originalFont": {"name": font["name"], "xref": font["xref"], "flags": font["flags"]},
+        "size": font["size"],
+        "color": font["color"],
+        "ocr": False,
+    }
+
+
+def text_box(oid, page_id, box, text, mode="content"):
+    return {
+        "id": oid,
+        "pageId": page_id,
+        "type": "textBox",
+        "rect": box,
+        "rotation": 0,
+        "text": text,
+        "font": FONT,
+        "underline": False,
+        "size": 12,
+        "color": "#000000",
+        "align": "left",
+        "lineHeight": 1.2,
+        "background": None,
+        "border": None,
+        "opacity": 1,
+        "mode": mode,
+    }
+
+
+def image_obj(oid, page_id, box, asset_id, role="image"):
+    return {
+        "id": oid,
+        "pageId": page_id,
+        "type": "image",
+        "rect": box,
+        "rotation": 0,
+        "assetId": asset_id,
+        "opacity": 1,
+        "crop": None,
+        "role": role,
+    }
+
+
+def qpdf_check(path):
+    if shutil.which("qpdf") is None:
+        pytest.skip("qpdf not installed")
+    proc = subprocess.run(["qpdf", "--check", path], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def write_png(tmp_path, name="img.png", color=(200, 30, 30)):
+    path = os.path.join(str(tmp_path), name)
+    Image.new("RGB", (40, 30), color).save(path)
+    return path
+
+
+def make_base(tmp_path):
+    """Three pages: page 0 with text, a highlight, a note, three fields and a
+    link; page 1 rotated 90; page 2 with a CropBox offset from the MediaBox."""
+    doc = fitz.open()
+    p0 = doc.new_page()
+    p0.insert_text((72, 100), "Invoice 2024 total", fontsize=12, fontname="helv")
+    p0.insert_text((72, 200), "Secret account 12345", fontsize=12, fontname="helv")
+    p0.insert_text((72, 300), "Edit me please", fontsize=12, fontname="helv")
+    p0.add_highlight_annot(p0.search_for("Invoice")[0])
+    p0.add_text_annot((400, 100), "Old note")
+    for ftype, name, box, value, flags in (
+        (fitz.PDF_WIDGET_TYPE_TEXT, "name", (72, 400, 272, 420), "Ada", 1),
+        (fitz.PDF_WIDGET_TYPE_CHECKBOX, "agree", (72, 440, 86, 454), False, 0),
+        (fitz.PDF_WIDGET_TYPE_TEXT, "old", (72, 480, 272, 500), "x", 0),
+    ):
+        w = fitz.Widget()
+        w.field_type = ftype
+        w.field_name = name
+        w.rect = fitz.Rect(*box)
+        w.field_value = value
+        w.field_flags = flags
+        p0.add_widget(w)
+    p0.insert_link(
+        {"kind": fitz.LINK_URI, "from": fitz.Rect(72, 700, 200, 720), "uri": "https://example.com"}
+    )
+    p1 = doc.new_page()
+    p1.insert_text((72, 100), "Rotated Invoice page", fontsize=12, fontname="helv")
+    p1.insert_text((72, 200), "Remove this copy", fontsize=12, fontname="helv")
+    p1.set_rotation(90)
+    p2 = doc.new_page()
+    p2.insert_text((100, 150), "Cropped Invoice page", fontsize=12, fontname="helv")
+    p2.set_cropbox(fitz.Rect(50, 50, 562, 742))
+    path = os.path.join(str(tmp_path), "base.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def full_ops(tmp_path, base):
+    pages = inspect_pages(base)
+    annots0 = {a["type"]: a["xref"] for a in pages[0]["annots"]}
+    span_secret = span_with(pages, 0, "Secret")
+    span_edit = span_with(pages, 0, "Edit me")
+    span_rot = span_with(pages, 1, "Rotated")
+    page_refs = [
+        base_ref("p0", 0),
+        base_ref("p1", 1, rotate=90),
+        base_ref("p2", 2),
+        {"id": "p3", "kind": "source", "source": "src", "index": 0, "rotate": 0, "cropBox": None},
+        {"id": "p4", "kind": "blank", "width": 300, "height": 400, "rotate": 0, "cropBox": None},
+        {
+            "id": "p5",
+            "kind": "image",
+            "assetId": "img",
+            "width": 200,
+            "height": 150,
+            "rotate": 0,
+            "cropBox": None,
+        },
+    ]
+    style = {"fill": None, "width": 1, "dash": None, "opacity": 1}
+    objects = [
+        text_edit("te", "p0", span_edit, "Edited line"),
+        {
+            "id": "red",
+            "pageId": "p0",
+            "type": "redaction",
+            "rects": [span_secret["bbox"]],
+            "fill": "#000000",
+            "overlayText": "",
+        },
+        {"id": "wo", "pageId": "p0", "type": "whiteout", "rect": r(400, 300, 500, 350), "color": "#ffffff"},
+        image_obj("im", "p0", r(400, 600, 500, 680), "img"),
+        image_obj("sig", "p2", r(300, 600, 400, 650), "img", role="signature"),
+        text_box("tb", "p1", r(72, 300, 300, 340), "Box on rotated"),
+        text_box("fta", "p2", r(100, 300, 300, 340), "Free note", mode="annotation"),
+        {
+            "id": "lu",
+            "pageId": "p2",
+            "type": "link",
+            "rect": r(100, 400, 200, 420),
+            "target": {"kind": "url", "url": "https://snapotter.example/x"},
+        },
+        {
+            "id": "lp",
+            "pageId": "p0",
+            "type": "link",
+            "rect": r(72, 600, 200, 620),
+            "target": {"kind": "page", "pageId": "p2", "y": 0},
+        },
+        {
+            "id": "hl",
+            "pageId": "p1",
+            "type": "markup",
+            "subtype": "highlight",
+            "quads": [quad_of(span_rot["bbox"])],
+            "color": "#ffff00",
+            "opacity": 1,
+        },
+        {"id": "nt", "pageId": "p0", "type": "note", "point": pt(500, 150), "color": "#ffd400", "icon": "Comment"},
+        {
+            "id": "ik",
+            "pageId": "p0",
+            "type": "ink",
+            "strokes": [[pt(300, 500), pt(320, 520), pt(340, 500)]],
+            "color": "#0000ff",
+            "width": 2,
+            "opacity": 1,
+        },
+        {"id": "sh", "pageId": "p2", "type": "shape", "shape": "rect", "rect": r(300, 200, 400, 260), "color": "#ff0000", **style},
+        {
+            "id": "st",
+            "pageId": "p0",
+            "type": "stamp",
+            "rect": r(300, 700, 420, 760),
+            "rotation": 0,
+            "stamp": {"kind": "preset", "name": "Approved"},
+        },
+        {
+            "id": "ms",
+            "pageId": "p0",
+            "type": "measure",
+            "kind": "distance",
+            "points": [pt(72, 550), pt(144, 550)],
+            "scale": {"pdfPoints": 72, "value": 1, "unit": "in"},
+            "color": "#e11d48",
+            "width": 1,
+        },
+        {
+            "id": "ap",
+            "pageId": "p0",
+            "type": "annotPatch",
+            "xref": annots0["Highlight"],
+            "meta": {"contents": "patched", "replies": [], "status": "none"},
+        },
+        {"id": "ad", "pageId": "p0", "type": "annotDelete", "xref": annots0["Text"]},
+        {
+            "id": "ff",
+            "pageId": "p2",
+            "type": "formField",
+            "fieldType": "text",
+            "name": "newfield",
+            "rect": r(100, 500, 300, 520),
+            "tooltip": "",
+            "required": False,
+            "readOnly": False,
+            "defaultValue": "",
+            "options": [],
+            "exportValue": "Yes",
+            "multiline": False,
+            "maxLength": 0,
+            "comb": False,
+            "fontSize": 0,
+            "buttonLabel": "",
+            "buttonAction": {"kind": "none"},
+        },
+    ]
+    text_style = {"font": FONT, "size": 10, "color": "#000000"}
+    document = {
+        "formValues": {"name": "Grace", "agree": True},
+        "deleteFields": ["old"],
+        "redactSearch": [
+            {"query": "copy", "caseSensitive": False, "wholeWord": True, "pageIds": ["p1"], "fill": "#000000"},
+            {"query": "zzznomatch", "caseSensitive": False, "wholeWord": False, "pageIds": "all", "fill": "#000000"},
+        ],
+        "replaceAll": [{"find": "Invoice", "replace": "Receipt", "caseSensitive": True, "wholeWord": True}],
+        "bookmarks": [
+            {"title": "Start", "pageId": "p0", "children": [{"title": "Crop", "pageId": "p2", "y": 100, "children": []}]}
+        ],
+        "metadata": {"title": "Edited", "author": "Grace", "subject": "", "keywords": ""},
+        "pageLabels": [
+            {"startPageId": "p0", "style": "r", "prefix": "", "firstNumber": 1},
+            {"startPageId": "p3", "style": "D", "prefix": "", "firstNumber": 1},
+        ],
+        "headerFooter": {
+            "header": TRIPLE,
+            "footer": {"left": "Page {page} of {pages}", "center": "", "right": ""},
+            **text_style,
+            "margin": 24,
+            "pages": "all",
+            "skipFirst": False,
+        },
+        "bates": {
+            "prefix": "ABC",
+            "suffix": "",
+            "start": 1,
+            "digits": 6,
+            "position": "top-right",
+            **text_style,
+            "margin": 24,
+            "pages": "all",
+        },
+        "watermark": {
+            "kind": "text",
+            "text": "DRAFT",
+            **{**text_style, "size": 48},
+            "opacity": 0.25,
+            "rotation": 45,
+            "position": "center",
+            "layer": "under",
+            "pages": "all",
+        },
+        "attachments": {"add": [{"assetId": "att", "name": "notes.txt", "description": "d"}], "remove": []},
+    }
+    src = make_pdf(tmp_path, [{"text": [(72, 100, "Inserted page", 12, "helv")]}], name="src.pdf")
+    att = os.path.join(str(tmp_path), "notes.txt")
+    with open(att, "w") as f:
+        f.write("attached")
+    args = {
+        "input": base,
+        "password": None,
+        "sources": {"src": src},
+        "images": {"img": write_png(tmp_path)},
+        "attachments": {"att": att},
+        "fonts": {},
+        "ops": ops_doc(page_refs, objects, document),
+        "inspect": None,
+        "author": "grace",
+        "date": "2026-12-22",
+    }
+    return args
+
+
+def annots_by_type(page):
+    return {a.type[1]: a for a in page.annots()}
+
+
+def test_full_document_touches_every_feature_group(tmp_path):
+    base = make_base(tmp_path)
+    args = full_ops(tmp_path, base)
+    args["output"] = os.path.join(str(tmp_path), "out.pdf")
+    result = apply(args)
+
+    assert result["pages"] == 6
+    assert result["replaceSkipped"] == 0
+    assert result["readOnlyFilled"] == ["name"]
+    codes = [w["code"] for w in result["warnings"]]
+    assert codes.count("REDACT_NO_MATCH") == 1
+    assert "SPAN_NOT_FOUND" not in codes and "ANNOT_NOT_FOUND" not in codes
+
+    doc = fitz.open(args["output"])
+    texts = [p.get_text() for p in doc]
+
+    # Pages: order, rotation, CropBox, inserted, blank and image pages.
+    assert doc[1].rotation == 90
+    assert tuple(doc[2].cropbox) == pytest.approx((50, 50, 562, 742), abs=0.01)
+    assert "Inserted page" in texts[3]
+    assert (doc[4].rect.width, doc[4].rect.height) == (300, 400)
+    assert len(doc[5].get_images()) == 1
+
+    # Text: span edit, replace-all on every base page, redaction (drawn and search).
+    assert "Edited line" in texts[0] and "Edit me please" not in texts[0]
+    assert "Receipt 2024 total" in texts[0] and "Invoice" not in texts[0]
+    assert "Rotated Receipt page" in texts[1]
+    assert "Cropped Receipt page" in texts[2]
+    assert "Secret" not in texts[0] and "12345" not in texts[0]
+    assert "Remove this" in texts[1] and "copy" not in texts[1]
+
+    # Content: text boxes, images (signature role too), whiteout, links.
+    assert "Box on rotated" in texts[1]
+    assert len(doc[0].get_images()) == 1 and len(doc[2].get_images()) == 1
+    assert any(
+        d.get("fill") == (1.0, 1.0, 1.0) and tuple(d["rect"]) == pytest.approx((400, 300, 500, 350), abs=0.5)
+        for d in doc[0].get_drawings()
+    )
+    assert any(link.get("uri") == "https://snapotter.example/x" for link in doc[2].get_links())
+    assert any(link["kind"] == fitz.LINK_GOTO and link["page"] == 2 for link in doc[0].get_links())
+    assert any(link.get("uri") == "https://example.com" for link in doc[0].get_links())
+
+    # Annotations: created, patched, deleted; FreeText from a text box gets the author.
+    a0 = [(a.type[1], a.info["content"]) for a in doc[0].annots()]
+    assert ("Highlight", "patched") in a0
+    assert ("Text", "Old note") not in a0
+    types0 = {t for t, _c in a0}
+    assert {"Ink", "Stamp", "Line", "Text"} <= types0
+    assert ("Line", "1.00 in") in a0
+    page1 = doc[1]
+    assert "Highlight" in annots_by_type(page1)
+    page2 = doc[2]
+    a2 = annots_by_type(page2)
+    assert a2["FreeText"].info["title"] == "grace"
+    assert "Square" in a2
+
+    # Forms: values, deleted field, created field.
+    values = {w.field_name: w.field_value for p in doc for w in p.widgets()}
+    assert values["name"] == "Grace"
+    assert values["agree"] not in ("Off", False, "")
+    assert "old" not in values
+    assert "newfield" in values and doc[2].first_widget is not None
+
+    # Document ops.
+    assert [row[:3] for row in doc.get_toc()] == [[1, "Start", 1], [2, "Crop", 3]]
+    assert doc[0].get_label() == "i" and doc[3].get_label() == "1"
+    assert "Page 1 of 6" in texts[0] and "Page 6 of 6" in texts[5]
+    assert "ABC000001" in texts[0] and "ABC000006" in texts[5]
+    assert all("DRAFT" in t for t in texts)
+    assert doc.embfile_names() == ["notes.txt"]
+    assert doc.embfile_get("notes.txt") == b"attached"
+    assert doc.metadata["title"] == "Edited"
+    doc.close()
+    qpdf_check(args["output"])
+
+
+def test_export_scrub_then_flatten(tmp_path):
+    base = make_annot_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc(
+        [base_ref("p0", 0)],
+        document={"metadata": {"title": "T", "author": "A", "subject": "", "keywords": ""}},
+        export={"flatten": True, "scrubMetadata": True},
+    )
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    assert len(list(doc[0].annots())) == 0
+    assert not (doc.metadata or {}).get("title")
+    doc.close()
+    qpdf_check(out)
+
+
+def test_empty_ops_keep_page_texts(tmp_path):
+    base = make_base(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc([base_ref("p0", 0), base_ref("p1", 1, rotate=90), base_ref("p2", 2)])
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert result["warnings"] == [] and result["readOnlyFilled"] == []
+    before, after = fitz.open(base), fitz.open(out)
+    assert [p.get_text() for p in after] == [p.get_text() for p in before]
+    assert [p.rotation for p in after] == [0, 90, 0]
+    before.close()
+    after.close()
+    qpdf_check(out)
+
+
+def test_same_ops_twice_give_the_same_texts(tmp_path):
+    base = make_base(tmp_path)
+    args = full_ops(tmp_path, base)
+    texts = []
+    for name in ("a.pdf", "b.pdf"):
+        args["output"] = os.path.join(str(tmp_path), name)
+        apply(args)
+        with fitz.open(args["output"]) as doc:
+            texts.append([p.get_text() for p in doc])
+    assert texts[0] == texts[1]
+
+
+def test_unsupported_version(tmp_path):
+    base = make_pdf(tmp_path)
+    ops = {**ops_doc([base_ref("p0", 0)]), "version": 2}
+    out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    assert code == 1 and out["code"] == "UNSUPPORTED_VERSION"
+
+
+def test_unknown_asset(tmp_path):
+    base = make_pdf(tmp_path)
+    ops = ops_doc([base_ref("p0", 0)], [image_obj("im", "p0", r(10, 10, 50, 50), "nope")])
+    out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
+    assert code == 1 and out["code"] == "ASSET_MISSING"
+    assert not os.path.exists(tmp_path / "o.pdf")
+
+
+def test_module_input_errors_pass_through(tmp_path):
+    base = make_pdf(tmp_path, password="pw")
+    out, code = run_cli(
+        SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops_doc([base_ref("p0", 0)])}
+    )
+    assert code == 1 and out["code"] == "PASSWORD_REQUIRED"
+
+
+def test_patch_on_a_duplicated_page_changes_only_that_copy(tmp_path):
+    annots = fitz.open(make_annot_pdf(tmp_path))
+    annots.new_page(0).insert_text((72, 100), "Front", fontsize=12, fontname="helv")
+    base = os.path.join(str(tmp_path), "two.pdf")
+    annots.save(base)
+    annots.close()
+    square = next(a["xref"] for a in inspect_pages(base)[1]["annots"] if a["type"] == "Square")
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc(
+        [base_ref("b1", 1), base_ref("a0", 0), base_ref("b1dup", 1)],
+        [
+            {
+                "id": "ap",
+                "pageId": "b1dup",
+                "type": "annotPatch",
+                "xref": square,
+                "rect": r(72, 500, 150, 520),
+                "meta": {"contents": "only this copy", "replies": [], "status": "none"},
+            },
+            {"id": "gone", "pageId": "a0", "type": "annotDelete", "xref": square},
+        ],
+    )
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    assert [(w["code"], w["objectId"]) for w in result["warnings"]] == [("ANNOT_NOT_FOUND", "gone")]
+    doc = fitz.open(out)
+    # Hold the pages: an Annot outlives a temporary page object only as a dangling pointer.
+    page0, page2 = doc[0], doc[2]
+    first, copy = annots_by_type(page0)["Square"], annots_by_type(page2)["Square"]
+    assert copy.info["content"] == "only this copy"
+    assert tuple(copy.rect) == pytest.approx((72, 500, 150, 520), abs=1.5)
+    assert first.info["content"] == ""
+    assert tuple(first.rect) == pytest.approx((72, 150, 172, 200), abs=2)
+    assert "Front" in doc[1].get_text()
+    doc.close()
+    qpdf_check(out)
+
+
+def test_200_pages_of_simple_ops_run_quickly(tmp_path):
+    n = 200
+    base = make_pdf(
+        tmp_path, [{"text": [(72, 100, f"Line on page {i + 1}", 12, "helv")]} for i in range(n)]
+    )
+    pages = [base_ref(f"p{i}", i) for i in range(n)]
+    objects = []
+    for i in range(n):
+        pid = f"p{i}"
+        objects += [
+            {"id": f"w{i}", "pageId": pid, "type": "whiteout", "rect": r(400, 400, 450, 450), "color": "#ffffff"},
+            text_box(f"t{i}", pid, r(72, 200, 300, 230), f"Box {i + 1}"),
+            {
+                "id": f"h{i}",
+                "pageId": pid,
+                "type": "markup",
+                "subtype": "highlight",
+                "quads": [quad_of(r(72, 88, 160, 103))],
+                "color": "#ffff00",
+                "opacity": 1,
+            },
+        ]
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc(pages, objects)
+    started = time.perf_counter()
+    result = apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    elapsed = time.perf_counter() - started
+    print(f"\n200-page apply: {elapsed:.2f} s, {os.path.getsize(out) / 1e6:.2f} MB")
+    assert result["pages"] == n
+    assert elapsed < 60
+    doc = fitz.open(out)
+    assert "Box 200" in doc[n - 1].get_text()
+    doc.close()
+    qpdf_check(out)
+
+
+def test_signed_tagged_xfa_base_warns(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    page = doc[0]
+    sig = fitz.Widget()
+    sig.field_type = fitz.PDF_WIDGET_TYPE_SIGNATURE
+    sig.field_name = "sig"
+    sig.rect = fitz.Rect(72, 400, 272, 450)
+    xref = page.add_widget(sig).xref
+    value = doc.get_new_xref()
+    doc.update_object(value, "<</Type/Sig/Filter/Adobe.PPKLite/Contents<00>>>")
+    doc.xref_set_key(xref, "V", f"{value} 0 R")
+    catalog = doc.pdf_catalog()
+    doc.xref_set_key(catalog, "StructTreeRoot", "<</Type/StructTreeRoot>>")
+    doc.xref_set_key(catalog, "AcroForm/XFA", "[(template) ()]")
+    base = os.path.join(str(tmp_path), "signed.pdf")
+    doc.save(base)
+    doc.close()
+    out = os.path.join(str(tmp_path), "out.pdf")
+    result = apply({"input": base, "output": out, "ops": ops_doc([base_ref("p0", 0)]), "date": "2026-12-22"})
+    assert sorted(w["code"] for w in result["warnings"]) == [
+        "SIGNATURE_INVALIDATED",
+        "TAGS_STALE",
+        "XFA_PRESENT",
+    ]

@@ -121,6 +121,7 @@ DOCS_SCRIPTS = {
     "doc_unlock_office",
     "font_convert",
     "doc_editor_inspect",
+    "doc_editor_apply",
 }
 
 if DISPATCHER_PROFILE == "docs":

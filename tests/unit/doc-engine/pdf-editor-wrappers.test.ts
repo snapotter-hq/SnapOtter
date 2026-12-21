@@ -14,7 +14,7 @@ function docsScripts(): string[] {
 describe("pdf editor sidecar scripts", () => {
   const scripts = docsScripts();
 
-  it.each(["doc_editor_inspect"])("registers %s in DOCS_SCRIPTS", (name) => {
+  it.each(["doc_editor_inspect", "doc_editor_apply"])("registers %s in DOCS_SCRIPTS", (name) => {
     expect(scripts).toContain(name);
   });
 });

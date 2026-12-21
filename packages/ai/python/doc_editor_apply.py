@@ -1,0 +1,368 @@
+"""Apply a pdf editor EditDocument to a PDF: the orchestrator over the pdfedit_* modules.
+
+Args (one JSON object in argv[1]):
+  input, output, password: the base PDF, where to write, its password or null.
+  sources: assetId -> path of each inserted PDF.
+  images: assetId -> path of each image asset (image pages, image objects,
+    image stamps, image watermark).
+  attachments: assetId -> path of each file attachment asset (optional; an
+    attachment may also name an asset from sources or images).
+  fonts: "<fontId>:<styleKey>" -> font path or null (pdfedit_fonts.FontResolver).
+  ops: the EditDocument after Zod parsing, so every default is present.
+  inspect: ignored; replace-all reads the built document's own text.
+  author: the user name written into new annotations.
+  date: "YYYY-MM-DD", used for annotation dates and the {date} token.
+
+Order: build the page list; expand replace-all into span edits; per page, with
+/Rotate set to 0 and restored afterwards: text removals, redactions, text
+insertion, content (whiteout, images, text boxes, links), annotations, new form
+fields; then form values and field deletion; document ops; export scrub and
+flatten; save. Encryption, linearization and certificate signing are done by
+the API afterwards (qpdf, pyHanko), so export.encrypt, export.linearize and
+export.digitalSignature are ignored here.
+
+Ops reference existing annotations, links and widgets by the xref inspect read
+from the source PDF. build_document renumbers objects, so each such xref is
+translated through its page's xref_map before use; an xref with no copy on
+that page gives ANNOT_NOT_FOUND and the object is skipped.
+"""
+
+from datetime import datetime, timezone
+
+from doc_editor_inspect import has_signatures, open_document
+from pdfedit_annots import apply_annotations, apply_meta
+from pdfedit_common import InputError, load_fitz, rect, run, warning
+from pdfedit_content import draw_whiteout, insert_image, insert_link, insert_text_box
+from pdfedit_docops import (
+    apply_attachments,
+    draw_bates,
+    draw_header_footer,
+    draw_watermark,
+    flatten,
+    scrub,
+    set_bookmarks,
+    set_metadata,
+    set_page_labels,
+)
+from pdfedit_fonts import FontResolver
+from pdfedit_forms import create_fields, delete_fields, fill_values
+from pdfedit_pages import build_document
+from pdfedit_redact import (
+    apply_redactions,
+    apply_text_edit_removals,
+    filter_redacted_edits,
+    no_match_warnings,
+)
+from pdfedit_text import expand_replace_all, insert_text_edits
+
+SUPPORTED_VERSION = 1
+ANNOT_TYPES = ("markup", "note", "ink", "shape", "stamp", "measure", "annotPatch", "annotDelete")
+# An explicit text edit and a replace-all edit target the same span when their
+# boxes overlap by at least this fraction of the smaller box.
+SAME_SPAN_OVERLAP = 0.5
+
+
+def _require(args, key):
+    value = args.get(key)
+    if not value:
+        raise InputError(f"missing {key}", "INVALID_SETTINGS")
+    return value
+
+
+def _check_assets(ops, sources, images, attachment_paths):
+    """ASSET_MISSING before any work when an op names an asset id that was not
+    handed over. Paths are checked by the modules when they open them."""
+
+    def need(asset_id, table, what):
+        if asset_id not in table:
+            raise InputError(f"{what} {asset_id} is missing", "ASSET_MISSING")
+
+    for ref in ops["pages"]:
+        if ref["kind"] == "source" and ref["source"] != "base":
+            need(ref["source"], sources, "inserted PDF")
+        elif ref["kind"] == "image":
+            need(ref["assetId"], images, "image")
+    for obj in ops["objects"]:
+        if obj["type"] == "image":
+            need(obj["assetId"], images, "image")
+        elif obj["type"] == "stamp" and obj["stamp"]["kind"] == "image":
+            need(obj["stamp"]["assetId"], images, "image")
+    watermark = ops["document"].get("watermark")
+    if watermark and watermark["kind"] == "image":
+        need(watermark.get("assetId"), images, "image")
+    for item in ops["document"]["attachments"]["add"]:
+        need(item["assetId"], attachment_paths, "attachment")
+
+
+def _base_warnings(doc):
+    """Warnings that depend only on the input: signatures, tags, XFA."""
+    warnings = []
+    catalog = doc.pdf_catalog()
+    if doc.is_form_pdf and doc.xref_get_key(catalog, "AcroForm/XFA")[0] != "null":
+        warnings.append(
+            warning(
+                "XFA_PRESENT",
+                None,
+                "the document has an XFA form; only its AcroForm fields were edited",
+            )
+        )
+    if has_signatures(doc):
+        warnings.append(
+            warning(
+                "SIGNATURE_INVALIDATED",
+                None,
+                "the document was signed; editing it invalidates the existing signatures",
+            )
+        )
+    if doc.xref_get_key(catalog, "StructTreeRoot")[0] != "null":
+        warnings.append(
+            warning(
+                "TAGS_STALE",
+                None,
+                "the accessibility tags of the original no longer describe the edited pages",
+            )
+        )
+    return warnings
+
+
+def _translate(obj, xref_map, warnings):
+    """A copy of obj with its existing-object xref mapped to the output
+    document, or None (with ANNOT_NOT_FOUND) when the page has no copy of it."""
+    key = "xref" if obj["type"] in ("annotPatch", "annotDelete") else "replacesXref"
+    source_xref = obj.get(key)
+    if not source_xref:
+        return obj
+    mapped = xref_map.get(obj["pageId"], {}).get(int(source_xref))
+    if mapped is None:
+        warnings.append(
+            warning("ANNOT_NOT_FOUND", obj["id"], "the object it refers to is not on this page")
+        )
+        return None
+    return {**obj, key: mapped}
+
+
+def _same_span(a, b):
+    ra, rb = rect(a["bbox"]), rect(b["bbox"])
+    if not ra.intersects(rb):
+        return False
+    smaller = min(ra.get_area(), rb.get_area())
+    return smaller <= 0 or (ra & rb).get_area() >= SAME_SPAN_OVERLAP * smaller
+
+
+def _merge_replace_edits(explicit, generated):
+    """Explicit edits win over replace-all edits of the same span: both would
+    try to remove the same glyphs and the second would find nothing."""
+    kept = [
+        g
+        for g in generated
+        if not any(
+            e["pageId"] == g["pageId"]
+            and e["originalText"].strip() == g["originalText"].strip()
+            and _same_span(e, g)
+            for e in explicit
+        )
+    ]
+    return explicit + kept
+
+
+def _group_by_page(objects):
+    by_page = {}
+    for obj in objects:
+        by_page.setdefault(obj["pageId"], []).append(obj)
+    return by_page
+
+
+def _specs_for_page(specs, page_id):
+    """(index into specs, spec) for every redactSearch entry covering the page."""
+    return [
+        (i, s) for i, s in enumerate(specs) if s["pageIds"] == "all" or page_id in s["pageIds"]
+    ]
+
+
+class _Context:
+    """State shared by every page: one FontResolver and one font cache for the
+    whole document, so a reused font is embedded once."""
+
+    def __init__(self, fonts, images, author, date):
+        self.fonts = fonts
+        self.page_map = {}
+        self.images = images
+        self.author = author
+        self.date = date
+        self.font_cache = {}
+        self.warnings = []
+
+
+def _apply_page(ctx, page, objects, search, hit_totals):
+    """Every per-page step, in order, on a page at rotation 0."""
+
+    def of(*types):
+        return [o for o in objects if o["type"] in types]
+
+    edits = of("textEdit")
+    found = []
+    if edits:
+        found, warns = apply_text_edit_removals(page, edits)
+        ctx.warnings.extend(warns)
+
+    redactions = of("redaction")
+    rects = []
+    if redactions or search:
+        rects, hits = apply_redactions(page, redactions, [s for _i, s in search])
+        for (i, _s), count in zip(search, hits, strict=True):
+            hit_totals[i] += count
+
+    if found:
+        kept, warns = filter_redacted_edits(found, rects)
+        ctx.warnings.extend(warns)
+        insert_text_edits(page, kept, ctx.fonts, ctx.warnings, ctx.font_cache)
+
+    for obj in of("whiteout"):
+        draw_whiteout(page, obj)
+    for obj in of("image"):
+        insert_image(page, obj, ctx.images, ctx.warnings)
+    for obj in of("textBox"):
+        annot = insert_text_box(page, obj, ctx.fonts, ctx.warnings)
+        if annot is not None:
+            apply_meta(page, annot, obj.get("meta"), ctx.author, ctx.date)
+    for obj in of("link"):
+        if not insert_link(page, obj, ctx.page_map):
+            ctx.warnings.append(
+                warning("ANNOT_NOT_FOUND", obj["id"], "the link to replace was not found")
+            )
+
+    annots = of(*ANNOT_TYPES)
+    if annots:
+        apply_annotations(page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings)
+
+    fields = of("formField")
+    if fields:
+        create_fields(page, fields, ctx.warnings)
+
+
+def _set_rotations(doc, rotations):
+    for page, rotation in zip(doc, rotations, strict=True):
+        if page.rotation != rotation:
+            page.set_rotation(rotation)
+
+
+def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths):
+    """Bookmarks, labels, header/footer, Bates, watermark, attachments,
+    metadata. Runs with every page at rotation 0; the caller restores them."""
+    if ops["bookmarks"] is not None:
+        set_bookmarks(doc, ops["bookmarks"], ctx.page_map)
+    if ops["pageLabels"] is not None:
+        set_page_labels(doc, ops["pageLabels"], ctx.page_map)
+    title = ops["metadata"]["title"] if ops["metadata"] else None
+    if ops["headerFooter"]:
+        draw_header_footer(
+            doc, ops["headerFooter"], ctx.fonts, rotations, ctx.date, title, ctx.warnings
+        )
+    if ops["bates"]:
+        draw_bates(doc, ops["bates"], ctx.fonts, rotations, ctx.warnings)
+    if ops["watermark"]:
+        draw_watermark(doc, ops["watermark"], ctx.fonts, rotations, ctx.images, ctx.warnings)
+    attachments = ops["attachments"]
+    if attachments["add"] or attachments["remove"]:
+        apply_attachments(doc, attachments, attachment_paths)
+    if ops["metadata"]:
+        set_metadata(doc, ops["metadata"])
+
+
+def main(args):
+    fitz = load_fitz()
+    ops = args.get("ops")
+    version = ops.get("version") if isinstance(ops, dict) else None
+    if version != SUPPORTED_VERSION:
+        raise InputError(f"unsupported edit document version: {version!r}", "UNSUPPORTED_VERSION")
+    input_path = _require(args, "input")
+    output_path = _require(args, "output")
+    source_paths = args.get("sources") or {}
+    images = args.get("images") or {}
+    attachment_paths = {**source_paths, **images, **(args.get("attachments") or {})}
+    _check_assets(ops, source_paths, images, attachment_paths)
+    ctx = _Context(
+        FontResolver(args.get("fonts") or {}),
+        images,
+        args.get("author") or "",
+        args.get("date") or datetime.now(timezone.utc).date().isoformat(),
+    )
+
+    base, _encrypted = open_document(fitz, input_path, args.get("password"))
+    opened = [base]
+    try:
+        ctx.warnings.extend(_base_warnings(base))
+        sources = {}
+        used = {r["source"] for r in ops["pages"] if r["kind"] == "source" and r["source"] != "base"}
+        for asset_id in sorted(used):
+            sources[asset_id], _ = open_document(fitz, source_paths[asset_id], None)
+            opened.append(sources[asset_id])
+        out, ctx.page_map, _origin, xref_map = build_document(base, sources, images, ops["pages"])
+        opened.append(out)
+        result = _apply(ctx, out, ops, xref_map, attachment_paths)
+        out.save(output_path, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
+        return result
+    finally:
+        for doc in reversed(opened):
+            doc.close()
+
+
+def _apply(ctx, out, ops, xref_map, attachment_paths):
+    """Everything between the build and the save; returns the result fields."""
+    doc_ops = ops["document"]
+    page_map = ctx.page_map
+    rotations = [int(r["rotate"]) for r in ops["pages"]]
+
+    objects = []
+    for obj in ops["objects"]:
+        translated = _translate(obj, xref_map, ctx.warnings)
+        if translated is not None:
+            objects.append(translated)
+    replace_edits, replace_skipped = expand_replace_all(out, page_map, doc_ops["replaceAll"])
+    explicit = [o for o in objects if o["type"] == "textEdit"]
+    others = [o for o in objects if o["type"] != "textEdit"]
+    by_page = _group_by_page(_merge_replace_edits(explicit, replace_edits) + others)
+
+    search_specs = doc_ops["redactSearch"]
+    hit_totals = [0] * len(search_specs)
+    for ref in ops["pages"]:
+        page_id = ref["id"]
+        page_objects = by_page.get(page_id, [])
+        search = _specs_for_page(search_specs, page_id)
+        if not page_objects and not search:
+            continue
+        index = page_map[page_id]
+        page = out[index]
+        page.set_rotation(0)
+        try:
+            _apply_page(ctx, page, page_objects, search, hit_totals)
+        finally:
+            page.set_rotation(rotations[index])
+    ctx.warnings.extend(no_match_warnings(search_specs, hit_totals))
+
+    read_only_filled = []
+    if doc_ops["formValues"]:
+        read_only_filled = fill_values(out, doc_ops["formValues"], ctx.warnings)
+    if doc_ops["deleteFields"]:
+        delete_fields(out, doc_ops["deleteFields"], ctx.warnings)
+
+    _set_rotations(out, [0] * out.page_count)
+    try:
+        _apply_document_ops(ctx, out, doc_ops, rotations, attachment_paths)
+    finally:
+        _set_rotations(out, rotations)
+
+    if ops["export"]["scrubMetadata"]:
+        scrub(out)
+    if ops["export"]["flatten"]:
+        flatten(out)
+    return {
+        "pages": out.page_count,
+        "warnings": ctx.warnings,
+        "replaceSkipped": replace_skipped,
+        "readOnlyFilled": read_only_filled,
+    }
+
+
+if __name__ == "__main__":
+    run(main)
