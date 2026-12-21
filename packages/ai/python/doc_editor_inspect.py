@@ -135,9 +135,17 @@ def _contains(box, x, y):
     return box[0] - 1 <= x <= box[2] + 1 and box[1] - 1 <= y <= box[3] + 1
 
 
-def is_invisible(bbox, invisible, visible):
-    """A span is hidden text when its center sits in an invisible run and no visible one."""
+def is_invisible(bbox, invisible, visible, text="x"):
+    """A span is hidden text when its center sits in an invisible run and no visible one.
+
+    MuPDF synthesizes a space span in the gap between two runs on one line, and
+    that gap belongs to no trace. A whitespace-only span therefore takes its
+    side from the runs on its row: invisible when only invisible runs cross it.
+    """
     cx, cy = (bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2
+    if not text.strip():
+        row = [b for b in invisible + visible if b[1] - 1 <= cy <= b[3] + 1]
+        return bool(row) and not any(b in visible for b in row)
     if not any(_contains(b, cx, cy) for b in invisible):
         return False
     return not any(_contains(b, cx, cy) for b in visible)
@@ -175,7 +183,7 @@ def inspect_spans(fitz, page, index):
                             "ascender": float(span["ascender"]),
                             "descender": float(span["descender"]),
                         },
-                        "invisible": is_invisible(bbox, invisible, visible),
+                        "invisible": is_invisible(bbox, invisible, visible, span["text"]),
                         "lineId": line_id,
                     }
                 )
@@ -397,14 +405,18 @@ def has_signatures(doc):
 
 
 def is_scanned(doc):
-    """First pages carry no visible text and a page-sized image."""
+    """First pages carry no text at all and a page-sized image.
+
+    Invisible text counts as text: an OCR layer (ours or ocrmypdf's) makes the
+    page editable, so the "make editable" prompt must not come back.
+    """
     count = min(doc.page_count, SCAN_PAGES)
     if count == 0:
         return False
     for index in range(count):
         page = doc[index]
-        _invisible, visible = trace_boxes(page)
-        if visible:
+        invisible, visible = trace_boxes(page)
+        if visible or invisible:
             return False
         area = page.rect.width * page.rect.height
         covered = any(

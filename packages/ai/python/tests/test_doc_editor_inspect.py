@@ -238,7 +238,7 @@ def test_scanned_flag_and_invisible_text(tmp_path):
     doc.close()
     result = ok({"input": ocr, "includeDocument": True})
     assert result["pages"][0]["spans"][0]["invisible"] is True
-    assert result["document"]["flags"]["scanned"] is True
+    assert result["document"]["flags"]["scanned"] is False
 
 
 def test_text_page_is_not_scanned(tmp_path):
