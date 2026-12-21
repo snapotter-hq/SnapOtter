@@ -83,7 +83,9 @@ def make_form_pdf(tmp_path, name="form.pdf"):
     # both start off and the first is switched on afterwards.
     add(fitz.PDF_WIDGET_TYPE_RADIOBUTTON, "choice", (72, 140, 86, 154), False)
     add(fitz.PDF_WIDGET_TYPE_RADIOBUTTON, "choice", (110, 140, 124, 154), False)
-    first_on = next(w for w in page.widgets() if w.field_type == fitz.PDF_WIDGET_TYPE_RADIOBUTTON)
+    first_on = next(
+        w for w in page.widgets() if w.field_type == fitz.PDF_WIDGET_TYPE_RADIOBUTTON
+    )
     first_on.field_value = True
     first_on.update()
     add(
@@ -155,7 +157,10 @@ def make_tight_leading_pdf(tmp_path, name="tight.pdf", lines=3):
     page = doc.new_page()
     for i in range(lines):
         page.insert_text(
-            (72, 100 + i * 11.5), f"Tight line number {i + 1}", fontsize=11, fontname="helv"
+            (72, 100 + i * 11.5),
+            f"Tight line number {i + 1}",
+            fontsize=11,
+            fontname="helv",
         )
     path = os.path.join(str(tmp_path), name)
     doc.save(path)
@@ -172,3 +177,46 @@ def font_file_from_builtin(tmp_path, builtin="helv", name="fake-font.ttf"):
         f.write(buffer)
     return path
 
+
+def make_radio_group_pdf(tmp_path, name="radios.pdf"):
+    """One page with a real radio group "color" (one parent field, three kids
+    exporting Red, Green and Blue, Green selected) and a checkbox "ok" whose
+    on-state is "On". Built from PyMuPDF widgets rewired by hand."""
+    doc = fitz.open()
+    page = doc.new_page()
+    kids = []
+    for i, label in enumerate(("Red", "Green", "Blue")):
+        w = fitz.Widget()
+        w.field_type = fitz.PDF_WIDGET_TYPE_RADIOBUTTON
+        w.field_name = f"tmp{i}"
+        w.rect = fitz.Rect(72 + 40 * i, 100, 86 + 40 * i, 114)
+        w.field_value = False
+        xref = page.add_widget(w).xref
+        off = doc.xref_get_key(xref, "AP/N/Off")[1]
+        on = doc.xref_get_key(xref, "AP/N/Yes")[1]
+        doc.xref_set_key(xref, "AP/N", f"<</Off {off} /{label} {on}>>")
+        kids.append((xref, label))
+    cat = doc.pdf_catalog()
+    parent = doc.get_new_xref()
+    refs = " ".join(f"{x} 0 R" for x, _l in kids)
+    doc.update_object(parent, f"<</FT/Btn/Ff 49152/T(color)/V/Green/Kids[{refs}]>>")
+    for xref, label in kids:
+        obj = fitz.mupdf.pdf_load_object(fitz._as_pdf_document(doc), xref)
+        for key in ("T", "FT", "Ff", "V"):
+            fitz.mupdf.pdf_dict_dels(obj, key)
+        doc.xref_set_key(xref, "Parent", f"{parent} 0 R")
+        doc.xref_set_key(xref, "AS", "/Green" if label == "Green" else "/Off")
+    doc.xref_set_key(cat, "AcroForm/Fields", f"[{parent} 0 R]")
+    box = fitz.Widget()
+    box.field_type = fitz.PDF_WIDGET_TYPE_CHECKBOX
+    box.field_name = "ok"
+    box.rect = fitz.Rect(72, 140, 86, 154)
+    box.field_value = False
+    bx = page.add_widget(box).xref
+    off = doc.xref_get_key(bx, "AP/N/Off")[1]
+    on = doc.xref_get_key(bx, "AP/N/Yes")[1]
+    doc.xref_set_key(bx, "AP/N", f"<</Off {off} /On {on}>>")
+    path = os.path.join(str(tmp_path), name)
+    doc.save(path)
+    doc.close()
+    return path
