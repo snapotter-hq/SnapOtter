@@ -12,6 +12,7 @@ import {
   applyEdits,
   createSession,
   deleteSessionOnUnload,
+  fetchFontData,
   fontUrl,
   inspectPages,
   OPS_FIELD_MAX_BYTES,
@@ -358,6 +359,21 @@ describe("PdfEditorError 404s", () => {
 describe("fontUrl", () => {
   it("builds the font route", () => {
     expect(fontUrl("noto-sans", "regular")).toBe(`${BASE}/fonts/noto-sans/regular`);
+  });
+});
+
+describe("fetchFontData", () => {
+  it("returns the font bytes, null for a font the server lacks, and throws on other errors", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
+    const data = await fetchFontData("noto-sans", "bold");
+    expect(fetchMock.mock.calls[0][0]).toBe(`${BASE}/fonts/noto-sans/bold`);
+    expect(new Uint8Array(data as ArrayBuffer)).toEqual(new Uint8Array([1, 2, 3]));
+    fetchMock.mockResolvedValueOnce(json(404, { error: "Font not installed" }));
+    expect(await fetchFontData("noto-serif", "regular")).toBeNull();
+    fetchMock.mockResolvedValueOnce(json(500, {}));
+    await expect(fetchFontData("noto-serif", "regular")).rejects.toMatchObject({
+      code: "HTTP_500",
+    });
   });
 });
 
