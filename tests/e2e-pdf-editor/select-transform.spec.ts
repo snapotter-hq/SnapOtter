@@ -166,7 +166,7 @@ test.describe("select and transform", () => {
     await expect(objectCount(page)).toHaveCount(3);
 
     // A click on empty page area clears the selection.
-    const empty = map.at(500, 700);
+    const empty = map.at(500, 200);
     await page.mouse.click(empty.x, empty.y);
     await expect(page.getByTestId("pe-selection")).toHaveCount(0);
   });
@@ -204,6 +204,26 @@ test.describe("select and transform", () => {
 
     const probed = probeDownloaded(await saveAndDownload(page));
     expect(probed.pages[0].annots).not.toContain("Ink");
+  });
+
+  test("Tab walks the page's objects and announces each one", async ({ pdfEditorPage: page }) => {
+    await openSeeded(page);
+    const map = await pageMapper(page);
+    // A click on empty page area focuses the page without selecting anything.
+    const empty = map.at(500, 200);
+    await page.mouse.click(empty.x, empty.y);
+    await expect(page.getByTestId("pe-viewport")).toBeFocused();
+
+    const status = page.getByTestId("pe-selection-status");
+    await page.keyboard.press("Tab");
+    await expect(status).toHaveText("Whiteout selected");
+    await page.keyboard.press("Tab");
+    await expect(status).toHaveText("Text box selected");
+    await expect(page.getByTestId("pe-selection")).toHaveAttribute("data-count", "1");
+    await page.keyboard.press("Tab");
+    await expect(status).toHaveText("Freehand drawing selected");
+    await page.keyboard.press("Delete");
+    await expect(objectCount(page)).toHaveCount(2);
   });
 
   test("tap selects, a finger drag moves and a long press opens the menu @mobile", async ({
