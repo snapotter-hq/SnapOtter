@@ -82,8 +82,12 @@ interface Gesture {
 
 let gesture: Gesture | null = null;
 
+/** The part of the page that shows: the crop when the page is cropped. */
 function pageRect(geometry: PageGeometry): Rect {
-  return pageBoundsU(geometry.viewportToU, geometry.width, geometry.height);
+  return (
+    usePdfEditorStore.getState().pageBounds.get(geometry.pageId) ??
+    pageBoundsU(geometry.viewportToU, geometry.width, geometry.height)
+  );
 }
 
 function toU(g: { page: HTMLElement; geometry: PageGeometry }, clientX: number, clientY: number) {

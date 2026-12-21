@@ -4,5 +4,6 @@ import "./text-box-tool";
 import "./image-tool";
 import "./whiteout-tool";
 import "./link-tool";
+import "./crop-tool";
 
 export * from "./tool-handlers";

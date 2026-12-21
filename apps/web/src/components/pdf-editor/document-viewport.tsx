@@ -1,4 +1,3 @@
-import type { PageRef } from "@snapotter/shared";
 import {
   type Ref,
   useCallback,
@@ -11,6 +10,7 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
+import { unrotatedPageSize, visibleRect } from "@/lib/pdf-editor/crop";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import {
   anchorAt,
@@ -19,7 +19,6 @@ import {
   currentPageIndex,
   type FitMode,
   fitZoom,
-  type PageSize,
   renderWindow,
   rotatedSize,
   scrollForAnchor,
@@ -29,7 +28,7 @@ import {
 } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { PageView } from "./page-view";
-import { type PdfDocuments, usePdfDocuments } from "./pdf-documents-context";
+import { usePdfDocuments } from "./pdf-documents-context";
 import "./tools";
 import { useLazyInspect } from "./use-lazy-inspect";
 import { usePinchZoom } from "./use-pinch-zoom";
@@ -52,13 +51,6 @@ const AUTO_FIT_MAX = 1.25;
 type PendingScroll =
   | { kind: "point"; anchor: ZoomAnchor; px: number; py: number }
   | { kind: "page"; index: number };
-
-function unrotatedSize(ref: PageRef, documents: PdfDocuments): PageSize {
-  if (ref.kind !== "source") return { width: ref.width, height: ref.height };
-  const view = documents.get(ref.source)?.pages[ref.index]?.view;
-  if (!view) return { width: 612, height: 792 };
-  return { width: view[2] - view[0], height: view[3] - view[1] };
-}
 
 interface DocumentViewportProps {
   handleRef?: Ref<ViewportHandle>;
@@ -86,13 +78,27 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
     () => pages.map((ref) => displayRotation(ref.rotate, viewRotation)),
     [pages, viewRotation],
   );
+  // The crop tool shows whole pages, so a crop can be widened as well as narrowed.
+  const tool = usePdfEditorStore((s) => s.tool);
+  const crops = useMemo(
+    () =>
+      pages.map((ref) =>
+        ref.cropBox && tool !== "crop"
+          ? visibleRect(ref.cropBox, unrotatedPageSize(ref, documents))
+          : null,
+      ),
+    [pages, documents, tool],
+  );
   const sizes = useMemo(
     () =>
       pages.map((ref, i) => {
-        const base = unrotatedSize(ref, documents);
-        return rotatedSize(base.width, base.height, rotations[i]);
+        const base = unrotatedPageSize(ref, documents);
+        const crop = crops[i];
+        const width = crop ? crop.x1 - crop.x0 : base.width;
+        const height = crop ? crop.y1 - crop.y0 : base.height;
+        return rotatedSize(width, height, rotations[i]);
       }),
-    [pages, documents, rotations],
+    [pages, documents, rotations, crops],
   );
   const layout = useMemo(
     () => computeLayout(sizes, zoom, container.width, { gap, padding }),
@@ -436,6 +442,7 @@ export function DocumentViewport({ handleRef, compact = false }: DocumentViewpor
                     pageIndex={index}
                     width={box.width}
                     height={box.height}
+                    crop={crops[index]}
                     scale={layout.scale}
                     rotation={rotations[index]}
                     pdf={ref.kind === "source" ? documents.get(ref.source) : undefined}

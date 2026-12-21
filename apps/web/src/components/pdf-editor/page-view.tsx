@@ -3,6 +3,8 @@ import {
   type Matrix,
   type PageRef,
   pdfjsViewportTransform,
+  type Rect,
+  rectToViewport,
 } from "@snapotter/shared";
 import type { PDFPageProxy } from "pdfjs-dist";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -22,7 +24,9 @@ import {
   renderImagePage,
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
+import { rotatedSize } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { CropOverlay } from "./crop-overlay";
 import { imageDropHandlers } from "./image-insert";
 import { ObjectLayer } from "./object-layer";
 import { CANVAS_RENDERED_EVENT } from "./objects/text-edit-object";
@@ -42,9 +46,15 @@ export const RERENDER_DELAY_MS = 120;
 interface PageViewProps {
   pageRef: PageRef;
   pageIndex: number;
-  /** CSS pixel box of the displayed page. */
+  /** CSS pixel box of the displayed page (the crop, when the page is cropped). */
   width: number;
   height: number;
+  /**
+   * The part of the page that shows, in U-space, when it is cropped. The page
+   * is still laid out and rendered whole; this only clips it, so objects
+   * outside the crop stay in the document.
+   */
+  crop?: Rect | null;
   /** CSS pixels per PDF point. */
   scale: number;
   rotation: 0 | 90 | 180 | 270;
@@ -67,6 +77,7 @@ export const PageView = memo(function PageView({
   pageIndex,
   width,
   height,
+  crop = null,
   scale,
   rotation,
   pdf,
@@ -225,6 +236,13 @@ export const PageView = memo(function PageView({
     return syntheticPageTransform(pageRef.height);
   }, [inspectPage, pageRef, view]);
 
+  // The whole page is laid out and drawn at its own size; a crop only clips it.
+  const frame = useMemo(() => {
+    if (!crop) return { width, height };
+    const full = rotatedSize(view[2] - view[0], view[3] - view[1], rotation);
+    return { width: full.width * scale, height: full.height * scale };
+  }, [crop, width, height, view, rotation, scale]);
+
   const geometry = useMemo<PageGeometry>(() => {
     const { uToViewport, viewportToU } = overlayMatrices(
       pageTransform,
@@ -233,49 +251,64 @@ export const PageView = memo(function PageView({
     return {
       pageId: pageRef.id,
       pageIndex,
-      width,
-      height,
+      width: frame.width,
+      height: frame.height,
       scale,
       rotation,
       uToViewport,
       viewportToU,
     };
-  }, [pageRef.id, pageIndex, width, height, scale, rotation, pageTransform, view]);
+  }, [pageRef.id, pageIndex, frame, scale, rotation, pageTransform, view]);
+
+  const clip = useMemo(
+    () => (crop ? rectToViewport(geometry.uToViewport, crop) : null),
+    [crop, geometry.uToViewport],
+  );
 
   const setPageBounds = usePdfEditorStore((s) => s.setPageBounds);
   useEffect(() => {
     setPageBounds(
       geometry.pageId,
-      pageBoundsU(geometry.viewportToU, geometry.width, geometry.height),
+      crop ?? pageBoundsU(geometry.viewportToU, geometry.width, geometry.height),
     );
-  }, [geometry, setPageBounds]);
+  }, [geometry, crop, setPageBounds]);
+  const tool = usePdfEditorStore((s) => s.tool);
 
   return (
     <PageGeometryProvider value={geometry}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the page delegates select-tool pointer input to objects and handles; keyboard editing goes through the selection shortcuts */}
-      <div
-        className="pdf-editor-page absolute inset-0 overflow-hidden"
-        data-rendered={rendered ? "true" : "false"}
-        data-inspected={inspectPage ? "true" : "false"}
-        onPointerDown={(event) => selectPagePointerDown(event, geometry)}
-        onContextMenu={selectPageContextMenu}
-        onDoubleClick={selectPageDoubleClick}
-        {...imageDropHandlers(geometry)}
-      >
-        <div ref={canvasHostRef} className="absolute inset-0 z-0" />
-        <div ref={textHostRef} data-testid="pe-page-text" />
-        <SearchLayer />
-        <ObjectLayer />
-        <ToolCaptureLayer />
-        {failed && (
-          <div
-            role="alert"
-            data-testid="pe-page-error"
-            className="absolute inset-0 z-[4] flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
-          >
-            {t.pdfEditor.errors.renderFailed}
-          </div>
-        )}
+      <div className="pe-crop-clip absolute inset-0 overflow-hidden">
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: the page delegates select-tool pointer input to objects and handles; keyboard editing goes through the selection shortcuts */}
+        <div
+          className="pdf-editor-page absolute overflow-hidden"
+          style={{
+            left: clip ? -clip.x0 : 0,
+            top: clip ? -clip.y0 : 0,
+            width: frame.width,
+            height: frame.height,
+          }}
+          data-rendered={rendered ? "true" : "false"}
+          data-inspected={inspectPage ? "true" : "false"}
+          onPointerDown={(event) => selectPagePointerDown(event, geometry)}
+          onContextMenu={selectPageContextMenu}
+          onDoubleClick={selectPageDoubleClick}
+          {...imageDropHandlers(geometry)}
+        >
+          <div ref={canvasHostRef} className="absolute inset-0 z-0" />
+          <div ref={textHostRef} data-testid="pe-page-text" />
+          <SearchLayer />
+          <ObjectLayer />
+          <ToolCaptureLayer />
+          {tool === "crop" && <CropOverlay />}
+          {failed && (
+            <div
+              role="alert"
+              data-testid="pe-page-error"
+              className="absolute inset-0 z-[4] flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
+            >
+              {t.pdfEditor.errors.renderFailed}
+            </div>
+          )}
+        </div>
       </div>
     </PageGeometryProvider>
   );

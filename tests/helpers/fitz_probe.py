@@ -10,8 +10,10 @@
   pixel   {"pdf","page","x","y"} -> rgb of one pixel of the page as displayed at 72 dpi.
   image   {"pdf","page","index","x","y"} -> rgb of one pixel of one page image.
   pdf     {"pdf","password"} -> {"needsPass", "pages": [{"text", "annots", "widgets",
-          "images", "rotation", "links"}]}: annot type names, widget {name, value}, image
-          count per page, links as {rect, uri, page} (page is the 0-based target).
+          "images", "rotation", "links", "cropbox", "mediabox", "rect"}]}: annot type names,
+          widget {name, value}, image count per page, links as {rect, uri, page} (page is the
+          0-based target). cropbox and mediabox are [x0,y0,x1,y1] in the unrotated y-down
+          frame, rect is the displayed (rotated) page rectangle.
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
 """
 import json
@@ -99,6 +101,9 @@ def pdf(op):
                 "widgets": [{"name": w.field_name, "value": w.field_value} for w in page.widgets()],
                 "images": len(page.get_images()),
                 "rotation": page.rotation,
+                "cropbox": list(page.cropbox),
+                "mediabox": list(page.mediabox),
+                "rect": list(page.rect),
                 "links": [
                     {
                         "rect": list(link["from"]),

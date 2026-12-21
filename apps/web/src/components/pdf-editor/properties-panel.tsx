@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { CropProperties } from "./properties/crop-properties";
 import { PROPERTY_SECTIONS, propertySectionKey } from "./properties/registry";
 import { SelectionSummary } from "./properties/selection-summary";
 
@@ -15,14 +16,17 @@ export function PropertiesPanel({ className }: { className?: string }) {
     const byId = new Map(objects.map((object) => [object.id, object]));
     return selection.map((id) => byId.get(id)).filter((o): o is EditObject => o !== undefined);
   }, [objects, selection]);
+  const tool = usePdfEditorStore((s) => s.tool);
+  // The crop tool's options replace the selection's sections: nothing is selectable while cropping.
+  const cropping = tool === "crop";
   const key = propertySectionKey(selected);
-  const Section = PROPERTY_SECTIONS[key] ?? SelectionSummary;
+  const Section = cropping ? CropProperties : (PROPERTY_SECTIONS[key] ?? SelectionSummary);
 
   return (
     <aside
       aria-label={t.pdfEditor.properties.title}
       data-testid="pe-properties"
-      data-section={key}
+      data-section={cropping ? "crop" : key}
       className={cn("flex min-h-0 flex-col overflow-y-auto bg-card", className)}
     >
       <h2 className="px-3 pt-3 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

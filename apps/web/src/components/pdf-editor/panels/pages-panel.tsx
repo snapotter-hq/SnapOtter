@@ -3,6 +3,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
 import { isAbortError } from "@/lib/pdf-editor/api";
+import { type Rotation, rectToDisplayFrame, visibleRect } from "@/lib/pdf-editor/crop";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
 import { renderThumbnail } from "@/lib/pdf-editor/pdfjs-doc";
 import { rotatedSize } from "@/lib/pdf-editor/viewport-math";
@@ -16,7 +17,7 @@ const THUMB_WIDTH = 120;
 interface ThumbnailProps {
   pageRef: PageRef;
   index: number;
-  rotation: number;
+  rotation: Rotation;
   pdf: LoadedPdf | undefined;
   current: boolean;
   root: HTMLElement | null;
@@ -44,8 +45,14 @@ const Thumbnail = memo(function Thumbnail({
         ? { width: info.view[2] - info.view[0], height: info.view[3] - info.view[1] }
         : { width: 612, height: 792 }
       : { width: pageRef.width, height: pageRef.height };
-  const size = rotatedSize(base.width, base.height, rotation);
+  // A cropped page shows only its crop: the full-page thumbnail is shifted and
+  // scaled inside a clipping box the size of the crop.
+  const crop = pageRef.cropBox ? visibleRect(pageRef.cropBox, base) : null;
+  const shown = crop ? rectToDisplayFrame(crop, base, rotation) : null;
+  const full = rotatedSize(base.width, base.height, rotation);
+  const size = shown ? { width: shown.x1 - shown.x0, height: shown.y1 - shown.y0 } : full;
   const thumbHeight = Math.round((THUMB_WIDTH * size.height) / size.width);
+  const zoomK = THUMB_WIDTH / size.width;
 
   useEffect(() => {
     const el = ref.current;
@@ -101,7 +108,7 @@ const Thumbnail = memo(function Thumbnail({
       >
         <span
           className={cn(
-            "block overflow-hidden rounded-sm bg-white shadow-sm ring-1 transition-shadow",
+            "relative block overflow-hidden rounded-sm bg-white shadow-sm ring-1 transition-shadow",
             current ? "ring-2 ring-primary" : "ring-black/10 group-hover:ring-black/20",
           )}
           style={{ width: THUMB_WIDTH, height: thumbHeight }}
@@ -111,7 +118,17 @@ const Thumbnail = memo(function Thumbnail({
               data-testid="pe-pages-thumb-image"
               src={src}
               alt=""
-              className="h-full w-full object-contain"
+              className={shown ? "absolute max-w-none" : "h-full w-full object-contain"}
+              style={
+                shown
+                  ? {
+                      width: full.width * zoomK,
+                      height: full.height * zoomK,
+                      left: -shown.x0 * zoomK,
+                      top: -shown.y0 * zoomK,
+                    }
+                  : undefined
+              }
               draggable={false}
             />
           )}

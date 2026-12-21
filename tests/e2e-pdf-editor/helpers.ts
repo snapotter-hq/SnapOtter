@@ -95,6 +95,10 @@ export interface ProbedPdf {
     widgets: Array<{ name: string; value: unknown }>;
     images: number;
     rotation: number;
+    /** The unrotated crop box and media box, y down; `rect` is the displayed page. */
+    cropbox: [number, number, number, number];
+    mediabox: [number, number, number, number];
+    rect: [number, number, number, number];
     links: Array<{
       rect: [number, number, number, number];
       uri: string | null;
