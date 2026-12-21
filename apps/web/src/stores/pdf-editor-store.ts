@@ -114,6 +114,8 @@ interface PdfEditorState {
   closeSession: () => void;
   /** The server replaced the session (it expired); same document, new id. */
   setSessionId: (id: string) => void;
+  /** The library file a save to library versions next. */
+  setSessionFileId: (fileId: string) => void;
   /** Replace the whole document without history. */
   loadDocument: (doc: EditDocument) => void;
   /**
@@ -244,6 +246,8 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     },
     setSessionId: (id) =>
       set((state) => (state.session ? { session: { ...state.session, id } } : state)),
+    setSessionFileId: (fileId) =>
+      set((state) => (state.session ? { session: { ...state.session, fileId } } : state)),
     restoreDocument: (next) => commit((doc) => replaceDocument(doc, next), { select: [] }),
     loadDocument: (doc) => {
       history = createHistory();

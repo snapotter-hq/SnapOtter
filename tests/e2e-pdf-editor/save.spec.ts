@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
   expect,
@@ -83,5 +84,91 @@ test.describe("save", () => {
 
     expect(path.basename(out)).toBe("multipage-6_edited.pdf");
     expect(probeDownloaded(out).pages[0].text).toContain("Page 1");
+  });
+});
+
+interface LibraryFile {
+  id: string;
+  originalName: string;
+  version: number;
+  parentId: string | null;
+}
+
+async function authHeader(page: import("@playwright/test").Page) {
+  const token = await page.evaluate(() => localStorage.getItem("snapotter-token") ?? "");
+  return { authorization: `Bearer ${token}` };
+}
+
+async function libraryFiles(page: import("@playwright/test").Page): Promise<LibraryFile[]> {
+  const res = await page.request.get("/api/v1/files?limit=200", {
+    headers: await authHeader(page),
+  });
+  expect(res.ok()).toBe(true);
+  return ((await res.json()) as { files: LibraryFile[] }).files;
+}
+
+test.describe("save to library", () => {
+  test("a PDF opened from the library is saved as a new version of it", async ({
+    pdfEditorPage: page,
+  }) => {
+    const upload = await page.request.post("/api/v1/files/upload", {
+      headers: await authHeader(page),
+      multipart: {
+        file: {
+          name: "library-source.pdf",
+          mimeType: "application/pdf",
+          buffer: readFileSync(MULTIPAGE_PDF),
+        },
+      },
+    });
+    expect(upload.status()).toBe(201);
+    const [source] = ((await upload.json()) as { files: LibraryFile[] }).files;
+
+    await page.getByTestId("pe-welcome-library").click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /library-source\.pdf/ }).click();
+    await dialog.getByRole("button", { name: /^Import/ }).click();
+    await expect(page.getByTestId("pe-shell")).toBeVisible();
+    await waitForPageRendered(page, 1);
+
+    const noDownload = page.waitForEvent("download", { timeout: 3_000 }).then(
+      () => true,
+      () => false,
+    );
+    await page.getByTestId("pe-save-menu-toggle").click();
+    await page.getByTestId("pe-save-library").click();
+    await expect(page.getByText("Saved to your library")).toBeVisible();
+    expect(await noDownload).toBe(false);
+
+    const files = await libraryFiles(page);
+    const version = files.find((f) => f.parentId === source.id);
+    expect(version).toMatchObject({ version: source.version + 1 });
+    // The original stays in the version chain, not in the latest list.
+    expect(files.some((f) => f.id === source.id)).toBe(false);
+  });
+
+  test("Save downloads without writing to the library", async ({ pdfEditorPage: page }) => {
+    const before = (await libraryFiles(page)).length;
+    await openPdf(page, MULTIPAGE_PDF);
+    await waitForPageRendered(page, 1);
+
+    await saveAndDownload(page);
+
+    expect((await libraryFiles(page)).length).toBe(before);
+  });
+
+  test("a local PDF is added to the library as a new file", async ({ pdfEditorPage: page }) => {
+    await openPdf(page, MULTIPAGE_PDF);
+    await waitForPageRendered(page, 1);
+
+    await page.getByTestId("pe-save-menu-toggle").click();
+    await page.getByTestId("pe-save-library").click();
+    await expect(page.getByText("Saved to your library")).toBeVisible();
+
+    const added = (await libraryFiles(page)).filter(
+      (f) => f.originalName === "multipage-6_edited.pdf",
+    );
+    expect(added.length).toBeGreaterThan(0);
+    expect(added[0].parentId).toBeNull();
   });
 });

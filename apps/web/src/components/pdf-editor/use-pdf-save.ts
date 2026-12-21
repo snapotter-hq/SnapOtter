@@ -94,17 +94,20 @@ export function usePdfSave() {
     abortRef.current = controller;
     const doc = store.doc;
     const filename = editedFilename(session.filename);
-    // Only a PDF opened from the library has a file to save next to.
-    const toLibraryFile = action === "save" || action === "library" ? session.fileId : null;
+    // Saving to the library versions the file the PDF was opened from: the
+    // server's "overwrite" mode adds a linked new version (the old one stays
+    // in its history). Save and Download never touch the library.
+    const libraryFileId = action === "library" ? session.fileId : null;
     store.setSaving(true);
     setProgress({ action, percent: null });
+    const retry = { label: labels.retry, onClick: () => void run(action) };
 
     let result: ApplyResult;
     try {
       result = await withSessionRecovery(async (sessionId) => {
         const assetMap = await ensureAssetsUploaded(sessionId, doc, controller.signal);
         return applyEdits(sessionId, remapAssetIds(doc, assetMap), {
-          ...(toLibraryFile ? { fileId: toLibraryFile, saveMode: "new" as const } : {}),
+          ...(libraryFileId ? { fileId: libraryFileId, saveMode: "overwrite" as const } : {}),
           signal: controller.signal,
           onProgress: (percent) => setProgress({ action, percent }),
         });
@@ -116,10 +119,7 @@ export function usePdfSave() {
       const message = isSessionGone(err)
         ? labels.sessionLost
         : `${labels.failed} ${pdfEditorErrorMessage(tRef.current, err)}`;
-      toast.error(message, {
-        id: "pdf-editor-save",
-        action: { label: labels.retry, onClick: () => void run(action) },
-      });
+      toast.error(message, { id: "pdf-editor-save", action: retry });
       return;
     }
     forgetConsumedCertificates();
@@ -128,50 +128,62 @@ export function usePdfSave() {
       savedFileId: result.savedFileId,
       warnings: result.warnings,
     };
-    const latest = usePdfEditorStore.getState();
-    // The document may have changed while the save ran; only what was sent is saved.
-    if (action === "print" || latest.doc !== doc) latest.setLastSave(lastSave);
-    else latest.markSaved(lastSave);
-    latest.setSaving(false);
-    if (result.warnings.length > 0) latest.setWarningsOpen(true);
+    {
+      const latest = usePdfEditorStore.getState();
+      latest.setLastSave(lastSave);
+      latest.setSaving(false);
+      if (result.warnings.length > 0) latest.setWarningsOpen(true);
+    }
 
+    // Only a save that reached its destination counts: a failed library
+    // write leaves the work unsaved, with a retry.
+    let delivered = false;
     try {
       if (action === "print") {
         const res = await fetch(result.downloadUrl, { signal: controller.signal });
         if (!res.ok) throw new Error(`print fetch ${res.status}`);
         printPdfBlob(await res.blob());
-      } else if (action === "library" && !toLibraryFile) {
-        const saved = await saveResultToFiles({
-          url: result.downloadUrl,
-          filename,
-          fileType: "application/pdf",
-          toolId: "edit-pdf",
-        });
-        if (saved.ok) toast.success(labels.savedToLibrary, { id: "pdf-editor-save" });
-        else
-          toast.error(saved.failure === "quota" ? labels.libraryQuota : labels.libraryFailed, {
-            id: "pdf-editor-save",
-          });
-      } else {
-        if (action !== "library") {
-          triggerDownload(result.downloadUrl, filename);
-          withAnalytics((analytics) =>
-            analytics.track(ANALYTICS_EVENTS.RESULT_DOWNLOADED, { tool_id: "edit-pdf" }),
-          );
-        }
-        if (toLibraryFile && result.autoSaveError) {
-          toast.error(labels.libraryFailed, { id: "pdf-editor-save" });
-        } else if (toLibraryFile && action === "library") {
-          toast.success(labels.savedToLibrary, { id: "pdf-editor-save" });
+      } else if (action === "library") {
+        let failure: string | null = null;
+        if (libraryFileId) {
+          if (result.savedFileId && !result.autoSaveError) {
+            // The next version chains on this one, the library's latest.
+            usePdfEditorStore.getState().setSessionFileId(result.savedFileId);
+          } else {
+            failure = labels.libraryFailed;
+          }
         } else {
-          toast.success(format(labels.saved, { filename }), { id: "pdf-editor-save" });
+          const saved = await saveResultToFiles({
+            url: result.downloadUrl,
+            filename,
+            fileType: "application/pdf",
+            toolId: "edit-pdf",
+          });
+          if (!saved.ok)
+            failure = saved.failure === "quota" ? labels.libraryQuota : labels.libraryFailed;
         }
+        if (failure) {
+          toast.error(failure, { id: "pdf-editor-save", action: retry });
+        } else {
+          delivered = true;
+          toast.success(labels.savedToLibrary, { id: "pdf-editor-save" });
+        }
+      } else {
+        triggerDownload(result.downloadUrl, filename);
+        withAnalytics((analytics) =>
+          analytics.track(ANALYTICS_EVENTS.RESULT_DOWNLOADED, { tool_id: "edit-pdf" }),
+        );
+        delivered = true;
+        toast.success(format(labels.saved, { filename }), { id: "pdf-editor-save" });
       }
     } catch (err) {
       if (!isAbortError(err)) toast.error(labels.printFailed, { id: "pdf-editor-save" });
     } finally {
       setProgress(null);
     }
+    const now = usePdfEditorStore.getState();
+    // The document may have changed while the save ran; only what was sent is saved.
+    if (delivered && now.doc === doc) now.markSaved(lastSave);
   }, []);
 
   return { run, progress };
