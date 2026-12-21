@@ -31,6 +31,15 @@ from datetime import datetime, timezone
 
 from doc_editor_inspect import has_signatures, open_document
 from pdfedit_annots import apply_annotations, apply_meta
+from pdfedit_carry import (
+    carry_attachments,
+    carry_catalog_keys,
+    carry_info,
+    carry_layers,
+    carry_outline,
+    carry_page_labels,
+    carry_xmp,
+)
 from pdfedit_common import InputError, load_fitz, rect, run, warning
 from pdfedit_content import draw_whiteout, insert_image, insert_link, insert_text_box
 from pdfedit_docops import (
@@ -343,13 +352,38 @@ def _set_rotations(doc, rotations):
             page.set_rotation(rotation)
 
 
-def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths):
-    """Bookmarks, labels, header/footer, Bates, watermark, attachments,
-    metadata. Runs with every page at rotation 0; the caller restores them."""
+def _base_origins(page_refs):
+    """Per output page, the base page index it was copied from, or None."""
+    return [
+        r["index"] if r["kind"] == "source" and r["source"] == "base" else None for r in page_refs
+    ]
+
+
+def _first_copies(origins):
+    targets = {}
+    for out_index, base_index in enumerate(origins):
+        if base_index is not None:
+            targets.setdefault(base_index, out_index)
+    return targets
+
+
+def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths, base, page_refs):
+    """Base structures, then bookmarks, labels, header/footer, Bates,
+    watermark, attachments, metadata. A null op keeps what the base had.
+    Runs with every page at rotation 0; the caller restores them."""
+    origins = _base_origins(page_refs)
+    carry_info(base, doc)
+    carry_layers(base, doc)
+    if ops["metadata"] is None:
+        carry_xmp(base, doc)
     if ops["bookmarks"] is not None:
         set_bookmarks(doc, ops["bookmarks"], ctx.page_map)
+    else:
+        carry_outline(base, doc, _first_copies(origins))
     if ops["pageLabels"] is not None:
         set_page_labels(doc, ops["pageLabels"], ctx.page_map)
+    else:
+        carry_page_labels(base, doc, origins)
     title = ops["metadata"]["title"] if ops["metadata"] else None
     if ops["headerFooter"]:
         draw_header_footer(
@@ -359,9 +393,11 @@ def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths):
         draw_bates(doc, ops["bates"], ctx.fonts, rotations, ctx.warnings)
     if ops["watermark"]:
         draw_watermark(doc, ops["watermark"], ctx.fonts, rotations, ctx.images, ctx.warnings)
+    carry_attachments(base, doc)
     attachments = ops["attachments"]
     if attachments["add"] or attachments["remove"]:
         apply_attachments(doc, attachments, attachment_paths)
+    carry_catalog_keys(base, doc)
     if ops["metadata"]:
         set_metadata(doc, ops["metadata"])
 
@@ -405,7 +441,7 @@ def _main(args):
             opened.append(sources[asset_id])
         out, ctx.page_map, _, xref_map = build_document(base, sources, images, ops["pages"])
         opened.append(out)
-        result = _apply(ctx, out, ops, xref_map, attachment_paths)
+        result = _apply(ctx, base, out, ops, xref_map, attachment_paths)
         out.save(output_path, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True)
         return result
     finally:
@@ -413,7 +449,7 @@ def _main(args):
             doc.close()
 
 
-def _apply(ctx, out, ops, xref_map, attachment_paths):
+def _apply(ctx, base, out, ops, xref_map, attachment_paths):
     """Everything between the build and the save; returns the result fields."""
     doc_ops = ops["document"]
     page_map = ctx.page_map
@@ -454,7 +490,7 @@ def _apply(ctx, out, ops, xref_map, attachment_paths):
 
     _set_rotations(out, [0] * out.page_count)
     try:
-        _apply_document_ops(ctx, out, doc_ops, rotations, attachment_paths)
+        _apply_document_ops(ctx, out, doc_ops, rotations, attachment_paths, base, ops["pages"])
     finally:
         _set_rotations(out, rotations)
 

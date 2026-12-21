@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import shutil
@@ -66,8 +67,8 @@ def ops_doc(pages, objects=(), document=None, export=None):
         "version": 1,
         "pages": pages,
         "objects": list(objects),
-        "document": {**DOC_DEFAULTS, **(document or {})},
-        "export": {**EXPORT_DEFAULTS, **(export or {})},
+        "document": copy.deepcopy({**DOC_DEFAULTS, **(document or {})}),
+        "export": copy.deepcopy({**EXPORT_DEFAULTS, **(export or {})}),
     }
 
 
@@ -700,3 +701,169 @@ def test_malformed_documents_get_a_coded_error(tmp_path, where):
     SHAPES[where](ops)
     result, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
     assert code == 1 and result.get("code") == "INVALID_SETTINGS", result
+
+
+XMP = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/></x:xmpmeta>'
+
+
+def make_rich_pdf(tmp_path):
+    """Four pages with a nested styled outline (and a URI entry), Info with a
+    custom key, XMP, page labels, an attachment, /Lang, viewer preferences,
+    page mode and layout, a hidden layer, a named-destination link on page 0
+    to page 3 and a GoTo link on page 3 to page 0."""
+    doc = fitz.open()
+    for i in range(4):
+        doc.new_page().insert_text((72, 100), f"Page {i}", fontsize=12, fontname="helv")
+    layer = doc.add_ocg("Layer A", on=False)
+    doc[0].insert_text((72, 200), "layered", oc=layer)
+    doc.set_toc(
+        [
+            [1, "A", 2, {"kind": fitz.LINK_GOTO, "color": (1, 0, 0), "bold": True, "italic": True, "collapse": True}],
+            [2, "A1", 3],
+            [3, "A1a", 4],
+            [1, "B", 1],
+            [1, "Site", -1, {"kind": fitz.LINK_URI, "uri": "https://example.com/"}],
+        ]
+    )
+    cat = doc.pdf_catalog()
+    names = doc.get_new_xref()
+    doc.update_object(names, f"<</Names[(far)[{doc[3].xref} 0 R /XYZ 0 500 0]]>>")
+    doc.xref_set_key(cat, "Names", f"<</Dests {names} 0 R>>")
+    link = doc.get_new_xref()
+    doc.update_object(link, "<</Type/Annot/Subtype/Link/Rect[72 600 200 620]/Border[0 0 0]/Dest(far)>>")
+    doc.xref_set_key(doc[0].xref, "Annots", f"[{link} 0 R]")
+    doc[3].insert_link({"kind": fitz.LINK_GOTO, "from": fitz.Rect(72, 300, 200, 320), "page": 0, "to": fitz.Point(0, 50)})
+    doc.set_page_labels(
+        [
+            {"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1},
+            {"startpage": 2, "prefix": "x-", "style": "D", "firstpagenum": 5},
+        ]
+    )
+    doc.embfile_add("notes.txt", b"kept", filename="notes.txt", desc="base file")
+    doc.set_metadata({"title": "Base title", "author": "Base author", "creationDate": "D:20200101000000"})
+    info = int(doc.xref_get_key(-1, "Info")[1].split()[0])
+    doc.xref_set_key(info, "Custom", "(custom value)")
+    doc.set_xml_metadata(XMP)
+    doc.xref_set_key(cat, "Lang", "(de-DE)")
+    doc.xref_set_key(cat, "PageMode", "/UseOutlines")
+    doc.xref_set_key(cat, "PageLayout", "/TwoColumnLeft")
+    doc.xref_set_key(cat, "ViewerPreferences", "<</DisplayDocTitle true>>")
+    path = os.path.join(str(tmp_path), "rich.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def _apply_rich(tmp_path, pages, **document):
+    base = make_rich_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    refs = [base_ref(f"p{i}", i) for i in pages]
+    result = apply({"input": base, "output": out, "ops": ops_doc(refs, document=document), "date": "2026-12-22"})
+    return base, out, result
+
+
+def _dest(doc, xref):
+    kind, value = doc.xref_get_key(xref, "Dest")
+    return value
+
+
+def test_empty_ops_keep_document_structures(tmp_path):
+    base_path, out_path, _ = _apply_rich(tmp_path, range(4))
+    base, out = fitz.open(base_path), fitz.open(out_path)
+
+    def shape(doc):
+        rows = []
+        for level, title, page, dest in doc.get_toc(simple=False):
+            style = {k: dest.get(k) for k in ("color", "bold", "italic", "collapse")}
+            rows.append((level, title, page, style, dest.get("uri")))
+        return rows
+
+    assert shape(out) == shape(base)
+    for b, o in zip(base.get_toc(simple=False)[:4], out.get_toc(simple=False)[:4], strict=True):
+        assert _dest(out, o[3]["xref"]).split("R", 1)[1] == base.xref_get_key(b[3]["xref"], "A/D")[1].split("R", 1)[1]
+    assert out.metadata["title"] == "Base title" and out.metadata["author"] == "Base author"
+    assert out.metadata["creationDate"] == "D:20200101000000"
+    info = int(out.xref_get_key(-1, "Info")[1].split()[0])
+    assert out.xref_get_key(info, "Custom") == ("string", "custom value")
+    assert out.get_xml_metadata() == XMP
+    assert [p.get_label() for p in out] == [p.get_label() for p in base] == ["i", "ii", "x-5", "x-6"]
+    assert out.embfile_names() == ["notes.txt"] and out.embfile_get("notes.txt") == b"kept"
+    assert out.embfile_info("notes.txt")["description"] == "base file"
+    cat = out.pdf_catalog()
+    assert out.xref_get_key(cat, "Lang") == ("string", "de-DE")
+    # PyMuPDF's save sets /PageMode /UseAttachments whenever there are embedded files.
+    assert out.xref_get_key(cat, "PageMode") == ("name", "/UseAttachments")
+    assert out.xref_get_key(cat, "PageLayout") == ("name", "/TwoColumnLeft")
+    assert out.xref_get_key(cat, "ViewerPreferences/DisplayDocTitle") == ("bool", "true")
+    assert [(o["name"], o["on"]) for o in out.get_ocgs().values()] == [("Layer A", False)]
+    page0, page3 = out[0], out[3]
+    assert [link["page"] for link in page0.get_links()] == [3]
+    assert out.xref_get_key(page0.get_links()[0]["xref"], "Dest")[1].endswith("/XYZ 0 500 0]")
+    assert [link["page"] for link in page3.get_links()] == [0]
+    base.close()
+    out.close()
+    qpdf_check(out_path)
+
+
+def test_reorder_and_delete_remap_the_outline_labels_and_links(tmp_path):
+    _base, out_path, _ = _apply_rich(tmp_path, [3, 0, 2])
+    out = fitz.open(out_path)
+    # "A" pointed at the deleted page 1: dropped, its children move up a level.
+    assert [row[:3] for row in out.get_toc()] == [[1, "A1", 3], [2, "A1a", 1], [1, "B", 2], [1, "Site", -1]]
+    assert [p.get_label() for p in out] == ["x-6", "i", "x-5"]
+    page0, page1 = out[0], out[1]
+    assert [link["page"] for link in page0.get_links()] == [1]
+    assert [link["page"] for link in page1.get_links()] == [0]
+    out.close()
+    qpdf_check(out_path)
+
+
+def test_explicit_empty_bookmarks_remove_the_outline(tmp_path):
+    _base, out_path, _ = _apply_rich(tmp_path, range(4), bookmarks=[])
+    with fitz.open(out_path) as out:
+        assert out.get_toc() == []
+
+
+def test_explicit_metadata_replaces(tmp_path):
+    meta = {"title": "New", "author": "Me", "subject": "S", "keywords": "k"}
+    _base, out_path, _ = _apply_rich(tmp_path, range(4), metadata=meta)
+    with fitz.open(out_path) as out:
+        assert (out.metadata["title"], out.metadata["author"], out.metadata["subject"]) == ("New", "Me", "S")
+        assert not out.get_xml_metadata()
+
+
+def test_listed_base_attachments_are_removed(tmp_path):
+    _base, out_path, _ = _apply_rich(tmp_path, range(4), attachments={"add": [], "remove": ["notes.txt"]})
+    with fitz.open(out_path) as out:
+        assert out.embfile_names() == []
+
+
+def test_explicit_labels_replace_the_base_labels(tmp_path):
+    labels = [{"startPageId": "p0", "style": "A", "prefix": "", "firstNumber": 1}]
+    _base, out_path, _ = _apply_rich(tmp_path, range(4), pageLabels=labels)
+    with fitz.open(out_path) as out:
+        assert [p.get_label() for p in out] == ["A", "B", "C", "D"]
+
+
+def test_scrub_removes_carried_info_keys(tmp_path):
+    base = make_rich_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc([base_ref("p0", 0)], export={"scrubMetadata": True})
+    apply({"input": base, "output": out, "ops": ops, "date": "2026-12-22"})
+    with fitz.open(out) as doc:
+        assert not doc.metadata.get("title")
+        info = doc.xref_get_key(-1, "Info")
+        assert info[0] == "null" or doc.xref_get_key(int(info[1].split()[0]), "Custom")[0] == "null"
+        assert not doc.get_xml_metadata()
+
+
+def test_page_mode_is_kept_without_attachments(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    doc.xref_set_key(doc.pdf_catalog(), "PageMode", "/UseOutlines")
+    base = os.path.join(str(tmp_path), "mode.pdf")
+    doc.save(base)
+    doc.close()
+    out = os.path.join(str(tmp_path), "out.pdf")
+    apply({"input": base, "output": out, "ops": ops_doc([base_ref("p0", 0)]), "date": "2026-12-22"})
+    with fitz.open(out) as result:
+        assert result.xref_get_key(result.pdf_catalog(), "PageMode") == ("name", "/UseOutlines")

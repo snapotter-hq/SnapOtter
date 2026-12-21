@@ -15,6 +15,7 @@ another source) becomes "<name>#n".
 
 import re
 
+from pdfedit_carry import restore_internal_links
 from pdfedit_common import InputError, load_fitz
 
 _PLACEHOLDER = "pdfedit-field-{}"
@@ -255,6 +256,11 @@ def build_document(base_doc, sources, image_assets, page_refs):
     its xref on that output page} (see map_annot_xrefs), empty for blank and
     image pages. A duplicated page has its own map.
 
+    Internal links that insert_pdf drops (to a page copied by another
+    insert_pdf call, or to a named destination) are recreated with explicit
+    destinations to the first copy of their target page, and appear in
+    xref_map under their source xref.
+
     Source documents are modified while the build runs (field names, and
     insert_pdf drops the widgets' /P) and should not be saved afterwards.
     """
@@ -272,6 +278,8 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
     placeholders = {}
     copies = {}
     xref_map = {}
+    copied = []
+    first_copy = {}
 
     for run_ in _runs(page_refs):
         if run_["kind"] == "source":
@@ -290,6 +298,8 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
                 # The original source, not the per-use copy: ops carry the
                 # xrefs inspect read from the original.
                 xref_map[r["id"]] = map_annot_xrefs(src, r["index"], out, start + offset)
+                copied.append((src, r["index"], start + offset, xref_map[r["id"]]))
+                first_copy.setdefault((id(src), r["index"]), start + offset)
         else:
             r = run_["refs"][0]
             page = out.new_page(width=float(r["width"]), height=float(r["height"]))
@@ -304,6 +314,7 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
             xref_map[r["id"]] = {}
 
     _finalize_field_names(out, placeholders)
+    restore_internal_links(out, copied, first_copy)
 
     for index, r in enumerate(page_refs):
         page_map[r["id"]] = index
