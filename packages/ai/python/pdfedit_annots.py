@@ -17,6 +17,7 @@ every viewer. Quarter-turn rotation is written into the appearance form's
 import io
 import math
 import os
+import re
 from datetime import datetime
 
 from pdfedit_common import (
@@ -29,7 +30,7 @@ from pdfedit_common import (
     require_unrotated,
     warning,
 )
-from pdfedit_content import _decoded_for_box, _open_image, delete_link_by_xref
+from pdfedit_content import _decoded_for_box, _open_image, _turned_box, delete_link_by_xref
 
 # STAMP_PRESETS names map one to one onto PyMuPDF's fitz.STAMP_<name> constants.
 _STATUS_STATE = {
@@ -136,10 +137,36 @@ def _finish(annot, author, date, contents=None):
     annot.set_info(**info)
 
 
-def _hide_reply(doc, reply):
-    """A reply is data for the comment thread, not a mark on the page."""
-    fitz = load_fitz()
-    reply.set_flags(fitz.PDF_ANNOT_IS_HIDDEN)
+def _unlist_annot(page, xref):
+    """Remove one annotation from the page's /Annots array (inline or indirect)."""
+    doc = page.parent
+    kind, value = doc.xref_get_key(page.xref, "Annots")
+    holder = None
+    if kind == "xref":
+        holder = int(value.split()[0])
+        kind, value = "array", doc.xref_object(holder, compressed=True)
+    if kind != "array":
+        return
+    refs = [int(n) for n in re.findall(r"(\d+) 0 R", value) if int(n) != xref]
+    text = "[" + " ".join(f"{n} 0 R" for n in refs) + "]"
+    if holder is None:
+        doc.xref_set_key(page.xref, "Annots", text)
+    else:
+        doc.update_object(holder, text)
+
+
+def _quiet_reply(page, reply):
+    """Make a reply a comment-list entry only: no popup, a zero-size /Rect so it
+    draws nothing, and /RT /R. PyMuPDF's default /F 28 (Print, NoZoom,
+    NoRotate) is what Acrobat writes for replies and is kept."""
+    doc = page.parent
+    popup = reply.popup_xref
+    if popup:
+        _unlist_annot(page, popup)
+        doc.xref_set_key(reply.xref, "Popup", "null")
+    kind, value = doc.xref_get_key(reply.xref, "Rect")
+    x0, y0 = value.strip("[]").split()[:2]
+    doc.xref_set_key(reply.xref, "Rect", f"[{x0} {y0} {x0} {y0}]")
     doc.xref_set_key(reply.xref, "RT", "/R")
 
 
@@ -149,7 +176,7 @@ def _add_reply(page, parent, text, author, date_text, state=None, name=None):
     r = parent.rect
     reply = page.add_text_annot(fitz.Point(r.x0, r.y0), text, icon="Comment")
     reply.set_irt_xref(parent.xref)
-    _hide_reply(doc, reply)
+    _quiet_reply(page, reply)
     if state:
         doc.xref_set_key(reply.xref, "StateModel", "/Review")
         doc.xref_set_key(reply.xref, "State", f"/{state}")
@@ -202,7 +229,12 @@ def apply_meta(page, annot, meta, author, date, replace_thread=False):
 
 def _add_markup(page, obj):
     quads = [quad(q) for q in obj["quads"]]
-    annot = getattr(page, _MARKUP_ADD[obj["subtype"]])(quads=quads)
+    try:
+        annot = getattr(page, _MARKUP_ADD[obj["subtype"]])(quads=quads)
+    except ValueError as exc:
+        raise InputError(
+            f"markup {obj.get('id')} has invalid quads: {exc}", "INVALID_GEOMETRY"
+        ) from None
     annot.set_colors(stroke=hex_to_rgb(obj["color"]))
     if float(obj.get("opacity", 1)) < 1:
         annot.set_opacity(float(obj["opacity"]))
@@ -307,50 +339,95 @@ def _stamp_image_png(path, box):
         canvas_w, canvas_h = (round(work.height * ratio), work.height)
     canvas = Image.new("RGBA", (max(canvas_w, 1), max(canvas_h, 1)), (0, 0, 0, 0))
     canvas.paste(work, ((canvas.width - work.width) // 2, (canvas.height - work.height) // 2))
+    return _png(canvas)
+
+
+def _png(image):
+    """PNG bytes with an alpha channel PyMuPDF turns into an 8-bit soft mask.
+
+    PyMuPDF writes a 1-bit /SMask for an opaque or two-level alpha, which
+    pdf.js fails to decode (the stamp draws nothing). An opaque image drops its
+    alpha; a two-level one gets one pixel nudged to an in-between value."""
     out = io.BytesIO()
-    canvas.save(out, format="PNG")
+    alpha = image.getchannel("A") if image.mode == "RGBA" else None
+    if alpha is not None:
+        low, high = alpha.getextrema()
+        if low == 255:
+            image = image.convert("RGB")
+        elif {low, high} <= {0, 255}:
+            image = image.copy()
+            px = image.load()
+            x, y = next(
+                (
+                    (x, y)
+                    for y in range(image.height)
+                    for x in range(image.width)
+                    if px[x, y][3] == high
+                ),
+                (0, 0),
+            )
+            r, g, b, a = px[x, y]
+            px[x, y] = (r, g, b, 254 if a == 255 else 1)
+    image.save(out, format="PNG")
     return out.getvalue()
 
 
-def _turn_stamp(page, annot, rotation):
-    """Turn a stamp clockwise by a quarter-turn multiple about its center: the
-    appearance form gets the rotation matrix and /Rect the turned footprint."""
-    angle = int(round(float(rotation or 0) / 90)) % 4 * 90
-    if angle == 0:
-        return
+def _quarter(rotation):
+    return int(round(float(rotation or 0) / 90)) % 4 * 90
+
+
+def _turned_png(png, angle):
+    """`png` turned clockwise by a quarter-turn multiple, as fresh PNG bytes."""
+    from PIL import Image
+
+    image = Image.open(io.BytesIO(png)).convert("RGBA")
+    return _png(image.rotate(-angle, expand=True))
+
+
+def _preset_png(page_size, box, name):
+    """A preset stamp rasterized (4x) from a scratch page, with the rect it
+    occupies once fitted to the preset's aspect."""
     fitz = load_fitz()
-    doc = page.parent
-    r = annot.rect
-    cx, cy = (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2
-    if angle in (90, 270):
-        r = fitz.Rect(cx - r.height / 2, cy - r.width / 2, cx + r.height / 2, cy + r.width / 2)
-        q = r * page.transformation_matrix
-        doc.xref_set_key(annot.xref, "Rect", f"[{q.x0} {q.y0} {q.x1} {q.y1}]")
-    kind, value = doc.xref_get_key(annot.xref, "AP/N")
-    if kind != "xref":
-        return
-    ap = int(value.split()[0])
-    c, s = round(math.cos(math.radians(angle))), round(math.sin(math.radians(angle)))
-    doc.xref_set_key(ap, "Matrix", f"[{c} {-s} {s} {c} 0 0]")
+    scratch = fitz.open()
+    try:
+        sp = scratch.new_page(width=page_size[0], height=page_size[1])
+        annot = sp.add_stamp_annot(box, stamp=getattr(fitz, f"STAMP_{name}"))
+        fitted = fitz.Rect(annot.rect)
+        pix = sp.get_pixmap(matrix=fitz.Matrix(4, 4), clip=fitted, alpha=True)
+        return pix.tobytes("png"), fitted
+    finally:
+        scratch.close()
 
 
 def _add_stamp(page, obj, image_paths):
+    """A native Stamp annotation. Rotation is baked into the bitmap (presets
+    are rasterized only when turned), so the appearance stream is plain and
+    survives any later edit of the page."""
     fitz = load_fitz()
     box = rect(obj["rect"])
     spec = obj["stamp"]
+    angle = _quarter(obj.get("rotation", 0))
     if spec["kind"] == "preset":
-        annot = page.add_stamp_annot(box, stamp=getattr(fitz, f"STAMP_{spec['name']}"))
-    elif spec["kind"] == "text":
-        annot = page.add_stamp_annot(box, stamp=_stamp_text_png(spec["text"], spec["color"], box))
-        annot.set_name("Text")
+        if angle == 0:
+            annot = page.add_stamp_annot(box, stamp=getattr(fitz, f"STAMP_{spec['name']}"))
+            subject = spec["name"]
+            return annot, subject, annot.info.get("content", "")
+        png, fitted = _preset_png((page.rect.width, page.rect.height), box, spec["name"])
+        annot = page.add_stamp_annot(_turned_box(fitted, angle), stamp=_turned_png(png, angle))
+        annot.set_name(spec["name"])
+        return annot, spec["name"], spec["name"]
+    if spec["kind"] == "text":
+        png, name, subject = _stamp_text_png(spec["text"], spec["color"], box), "Text", spec["text"]
+        contents = spec["text"]
     else:
         path = (image_paths or {}).get(spec["assetId"])
         if not path or not os.path.isfile(path):
             raise InputError(f"image {spec['assetId']} is missing", "ASSET_MISSING")
-        annot = page.add_stamp_annot(box, stamp=_stamp_image_png(path, box))
-        annot.set_name("Image")
-    _turn_stamp(page, annot, obj.get("rotation", 0))
-    return annot
+        png, name, subject, contents = _stamp_image_png(path, box), "Image", spec["assetId"], ""
+    png = _turned_png(png, angle)
+    annot = page.add_stamp_annot(_turned_box(box, angle) if angle else box, stamp=png)
+    annot.set_name(name)
+    return annot, subject, contents
 
 
 def _add_measure(page, obj):
@@ -358,7 +435,6 @@ def _add_measure(page, obj):
     whose /IT marks it as a dimension. distance with two points is a Line,
     more points a PolyLine summed along its segments; perimeter is a closed
     Polygon (a Line when only two points); area is a Polygon."""
-    fitz = load_fitz()
     doc = page.parent
     kind = obj["kind"]
     pts = [_xy(p) for p in obj["points"]]
@@ -427,7 +503,11 @@ def add_annotation(page, obj, author, date, image_paths=None, warnings=None):
     elif kind == "shape":
         annot = _add_shape(page, obj)
     elif kind == "stamp":
-        annot = _add_stamp(page, obj, image_paths)
+        annot, subject, contents = _add_stamp(page, obj, image_paths)
+        # /Subj always names the stamp; /Contents shows it until a comment replaces it.
+        annot.set_info(content=contents, subject=subject)
+        if not contents:
+            page.parent.xref_set_key(annot.xref, "Contents", "null")
     elif kind == "measure":
         annot, label = _add_measure(page, obj)
         extra = (meta or {}).get("contents")

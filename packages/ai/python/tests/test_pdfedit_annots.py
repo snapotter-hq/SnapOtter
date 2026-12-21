@@ -60,10 +60,7 @@ def png_bytes(size, color):
 def ink_ratio(page, clip):
     pix = page.get_pixmap(dpi=72, clip=clip)
     non_white = sum(
-        1
-        for y in range(pix.height)
-        for x in range(pix.width)
-        if pix.pixel(x, y) != (255, 255, 255)
+        1 for y in range(pix.height) for x in range(pix.width) if pix.pixel(x, y) != (255, 255, 255)
     )
     return non_white / (pix.width * pix.height)
 
@@ -72,29 +69,85 @@ def test_native_types_for_each_kind(tmp_path):
     doc, page = open_page(tmp_path)
     quads = [[pt(72, 90), pt(150, 90), pt(72, 104), pt(150, 104)]]
     objs = [
-        ({"type": "markup", "subtype": "highlight", "quads": quads, "color": "#ffff00"}, "Highlight"),
-        ({"type": "markup", "subtype": "underline", "quads": quads, "color": "#00ff00"}, "Underline"),
-        ({"type": "markup", "subtype": "strikeout", "quads": quads, "color": "#ff0000"}, "StrikeOut"),
+        (
+            {"type": "markup", "subtype": "highlight", "quads": quads, "color": "#ffff00"},
+            "Highlight",
+        ),
+        (
+            {"type": "markup", "subtype": "underline", "quads": quads, "color": "#00ff00"},
+            "Underline",
+        ),
+        (
+            {"type": "markup", "subtype": "strikeout", "quads": quads, "color": "#ff0000"},
+            "StrikeOut",
+        ),
         ({"type": "markup", "subtype": "squiggly", "quads": quads, "color": "#0000ff"}, "Squiggly"),
         ({"type": "note", "point": pt(300, 100), "icon": "Help"}, "Text"),
         (
-            {"type": "ink", "strokes": [[pt(10, 300), pt(40, 330), pt(70, 300)]], "color": "#000000", "width": 2},
+            {
+                "type": "ink",
+                "strokes": [[pt(10, 300), pt(40, 330), pt(70, 300)]],
+                "color": "#000000",
+                "width": 2,
+            },
             "Ink",
         ),
-        ({"type": "shape", "shape": "rect", "rect": r(72, 150, 172, 200), "color": "#ff0000"}, "Square"),
-        ({"type": "shape", "shape": "ellipse", "rect": r(200, 150, 260, 210), "color": "#ff0000"}, "Circle"),
-        ({"type": "shape", "shape": "line", "points": [pt(72, 250), pt(200, 280)], "color": "#00ff00"}, "Line"),
-        ({"type": "shape", "shape": "arrow", "points": [pt(72, 300), pt(200, 330)], "color": "#00ff00"}, "Line"),
         (
-            {"type": "shape", "shape": "polyline", "points": [pt(300, 300), pt(350, 340), pt(400, 300)], "color": "#0000ff"},
+            {"type": "shape", "shape": "rect", "rect": r(72, 150, 172, 200), "color": "#ff0000"},
+            "Square",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "ellipse",
+                "rect": r(200, 150, 260, 210),
+                "color": "#ff0000",
+            },
+            "Circle",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "line",
+                "points": [pt(72, 250), pt(200, 280)],
+                "color": "#00ff00",
+            },
+            "Line",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "arrow",
+                "points": [pt(72, 300), pt(200, 330)],
+                "color": "#00ff00",
+            },
+            "Line",
+        ),
+        (
+            {
+                "type": "shape",
+                "shape": "polyline",
+                "points": [pt(300, 300), pt(350, 340), pt(400, 300)],
+                "color": "#0000ff",
+            },
             "PolyLine",
         ),
         (
-            {"type": "shape", "shape": "polygon", "points": [pt(300, 400), pt(350, 440), pt(400, 400)], "color": "#0000ff"},
+            {
+                "type": "shape",
+                "shape": "polygon",
+                "points": [pt(300, 400), pt(350, 440), pt(400, 400)],
+                "color": "#0000ff",
+            },
             "Polygon",
         ),
         (
-            {"type": "shape", "shape": "cloud", "points": [pt(300, 500), pt(380, 540), pt(400, 500)], "color": "#0000ff"},
+            {
+                "type": "shape",
+                "shape": "cloud",
+                "points": [pt(300, 500), pt(380, 540), pt(400, 500)],
+                "color": "#0000ff",
+            },
             "Polygon",
         ),
     ]
@@ -141,31 +194,74 @@ def test_style_applied(tmp_path):
 
 def test_arrow_line_ends(tmp_path):
     doc, page = open_page(tmp_path)
-    out = add(page, {"type": "shape", "shape": "arrow", "points": [pt(72, 300), pt(200, 330)], "color": "#000000"})
-    assert annot_of(page, out["xref"]).line_ends == (fitz.PDF_ANNOT_LE_NONE, fitz.PDF_ANNOT_LE_OPEN_ARROW)
+    out = add(
+        page,
+        {
+            "type": "shape",
+            "shape": "arrow",
+            "points": [pt(72, 300), pt(200, 330)],
+            "color": "#000000",
+        },
+    )
+    assert annot_of(page, out["xref"]).line_ends == (
+        fitz.PDF_ANNOT_LE_NONE,
+        fitz.PDF_ANNOT_LE_OPEN_ARROW,
+    )
 
 
 def test_cloud_has_border_effect(tmp_path):
     doc, page = open_page(tmp_path)
-    cloud = add(page, {"type": "shape", "shape": "cloud", "points": [pt(300, 500), pt(380, 540), pt(400, 500)], "color": "#0000ff"})
-    plain = add(page, {"id": "p", "type": "shape", "shape": "polygon", "points": [pt(100, 500), pt(180, 540), pt(200, 500)], "color": "#0000ff"})
+    cloud = add(
+        page,
+        {
+            "type": "shape",
+            "shape": "cloud",
+            "points": [pt(300, 500), pt(380, 540), pt(400, 500)],
+            "color": "#0000ff",
+        },
+    )
+    plain = add(
+        page,
+        {
+            "id": "p",
+            "type": "shape",
+            "shape": "polygon",
+            "points": [pt(100, 500), pt(180, 540), pt(200, 500)],
+            "color": "#0000ff",
+        },
+    )
     assert "/BE" in doc.xref_object(cloud["xref"])
     assert "/BE" not in doc.xref_object(plain["xref"])
 
 
 def test_preset_stamps_cover_every_name(tmp_path):
     doc, page = open_page(tmp_path)
-    names = [n[len("STAMP_"):] for n in dir(fitz) if n.startswith("STAMP_")]
+    names = [n[len("STAMP_") :] for n in dir(fitz) if n.startswith("STAMP_")]
     assert len(names) == 14
     for i, name in enumerate(names):
-        out = add(page, {"id": f"s{i}", "type": "stamp", "rect": r(50, 20 + i * 50, 250, 60 + i * 50), "stamp": {"kind": "preset", "name": name}})
+        out = add(
+            page,
+            {
+                "id": f"s{i}",
+                "type": "stamp",
+                "rect": r(50, 20 + i * 50, 250, 60 + i * 50),
+                "stamp": {"kind": "preset", "name": name},
+            },
+        )
         assert annot_of(page, out["xref"]).type[1] == "Stamp"
 
 
 def test_text_stamp_is_native_with_appearance(tmp_path):
     doc, page = open_page(tmp_path)
     box = r(100, 100, 300, 160)
-    out = add(page, {"type": "stamp", "rect": box, "stamp": {"kind": "text", "text": "RECEIVED", "color": "#cc0000"}})
+    out = add(
+        page,
+        {
+            "type": "stamp",
+            "rect": box,
+            "stamp": {"kind": "text", "text": "RECEIVED", "color": "#cc0000"},
+        },
+    )
     a = annot_of(page, out["xref"])
     assert a.type[1] == "Stamp"
     assert doc.xref_get_key(a.xref, "AP/N")[0] == "xref"
@@ -181,13 +277,21 @@ def test_image_stamp_keeps_alpha_and_rotates(tmp_path):
     path = os.path.join(tmp_path, "stamp.png")
     img.save(path)
     box = r(100, 100, 300, 200)
-    add(page, {"type": "stamp", "rect": box, "stamp": {"kind": "image", "assetId": "a1"}}, image_paths={"a1": path})
+    add(
+        page,
+        {"type": "stamp", "rect": box, "stamp": {"kind": "image", "assetId": "a1"}},
+        image_paths={"a1": path},
+    )
     pix = page.get_pixmap(dpi=72)
     assert pix.pixel(120, 150) == (255, 0, 0)
     assert pix.pixel(280, 150) == (255, 255, 255)
 
     doc2, page2 = open_page(tmp_path, name="two.pdf")
-    out = add(page2, {"type": "stamp", "rect": box, "rotation": 90, "stamp": {"kind": "image", "assetId": "a1"}}, image_paths={"a1": path})
+    out = add(
+        page2,
+        {"type": "stamp", "rect": box, "rotation": 90, "stamp": {"kind": "image", "assetId": "a1"}},
+        image_paths={"a1": path},
+    )
     # MuPDF caches the appearance it already loaded, so render the saved bytes.
     page2 = fitz.open(stream=doc2.tobytes())[0]
     pix2 = page2.get_pixmap(dpi=72)
@@ -202,14 +306,30 @@ def test_image_stamp_keeps_alpha_and_rotates(tmp_path):
 def test_missing_image_asset(tmp_path):
     doc, page = open_page(tmp_path)
     with pytest.raises(InputError) as e:
-        add(page, {"type": "stamp", "rect": r(1, 1, 50, 50), "stamp": {"kind": "image", "assetId": "nope"}}, image_paths={})
+        add(
+            page,
+            {
+                "type": "stamp",
+                "rect": r(1, 1, 50, 50),
+                "stamp": {"kind": "image", "assetId": "nope"},
+            },
+            image_paths={},
+        )
     assert e.value.code == "ASSET_MISSING"
 
 
 def test_measure_one_inch(tmp_path):
     doc, page = open_page(tmp_path)
     scale = {"pdfPoints": 72, "value": 1, "unit": "in"}
-    out = add(page, {"type": "measure", "kind": "distance", "points": [pt(0, 100), pt(72, 100)], "scale": scale})
+    out = add(
+        page,
+        {
+            "type": "measure",
+            "kind": "distance",
+            "points": [pt(0, 100), pt(72, 100)],
+            "scale": scale,
+        },
+    )
     a = annot_of(page, out["xref"])
     assert a.type[1] == "Line"
     assert a.info["content"] == "1.00 in"
@@ -220,7 +340,9 @@ def test_measure_polygon_kinds(tmp_path):
     doc, page = open_page(tmp_path)
     scale = {"pdfPoints": 50, "value": 2, "unit": "cm"}
     tri = [pt(0, 0), pt(100, 0), pt(100, 50)]
-    per = add(page, {"id": "p", "type": "measure", "kind": "perimeter", "points": tri, "scale": scale})
+    per = add(
+        page, {"id": "p", "type": "measure", "kind": "perimeter", "points": tri, "scale": scale}
+    )
     area = add(page, {"id": "a", "type": "measure", "kind": "area", "points": tri, "scale": scale})
     assert annot_of(page, per["xref"]).info["content"] == "10.47 cm"
     assert annot_of(page, area["xref"]).info["content"] == "4.00 cm²"
@@ -235,10 +357,34 @@ def test_measure_polygon_kinds(tmp_path):
         # Expected values are the geometry.ts formulas worked by hand:
         # measureLength = pathLength / pdfPoints * value, measureArea = |shoelace|/2 * (value/pdfPoints)^2.
         ([(0, 0), (72, 0)], {"pdfPoints": 72, "value": 1, "unit": "in"}, False, "1.00 in", None),
-        ([(0, 0), (100, 0), (100, 50)], {"pdfPoints": 50, "value": 2, "unit": "cm"}, False, "6.00 cm", "4.00 cm²"),
-        ([(0, 0), (100, 0), (100, 50)], {"pdfPoints": 50, "value": 2, "unit": "cm"}, True, "10.47 cm", None),
-        ([(0, 0), (200, 0), (200, 100), (0, 100)], {"pdfPoints": 72, "value": 1, "unit": "ft"}, True, "8.33 ft", "3.86 ft²"),
-        ([(0, 0), (10, 0)], {"pdfPoints": 1, "value": 25.4, "unit": "mm"}, False, "254.00 mm", None),
+        (
+            [(0, 0), (100, 0), (100, 50)],
+            {"pdfPoints": 50, "value": 2, "unit": "cm"},
+            False,
+            "6.00 cm",
+            "4.00 cm²",
+        ),
+        (
+            [(0, 0), (100, 0), (100, 50)],
+            {"pdfPoints": 50, "value": 2, "unit": "cm"},
+            True,
+            "10.47 cm",
+            None,
+        ),
+        (
+            [(0, 0), (200, 0), (200, 100), (0, 100)],
+            {"pdfPoints": 72, "value": 1, "unit": "ft"},
+            True,
+            "8.33 ft",
+            "3.86 ft²",
+        ),
+        (
+            [(0, 0), (10, 0)],
+            {"pdfPoints": 1, "value": 25.4, "unit": "mm"},
+            False,
+            "254.00 mm",
+            None,
+        ),
     ],
 )
 def test_labels_match_typescript(points, scale, closed, length, area):
@@ -262,18 +408,36 @@ def test_replies_and_status(tmp_path):
     assert reply.info["creationDate"] == "D:20261222090000"
     assert doc.xref_get_key(status.xref, "StateModel") == ("name", "/Review")
     assert doc.xref_get_key(status.xref, "State") == ("name", "/Accepted")
-    assert reply.flags & fitz.PDF_ANNOT_IS_HIDDEN
+    assert reply.flags == 28
+    assert not reply.popup_xref
+    assert all(a.type[1] != "Popup" for a in page.annots())
+    assert annot_of(page, out["xref"]).irt_xref == 0
 
 
 def test_replaces_xref_removes_original(tmp_path):
     doc, page = open_page(tmp_path)
-    first = add(page, {"type": "note", "point": pt(50, 50), "meta": {"replies": [{"id": "r", "contents": "x", "createdAt": DATE}]}})
+    first = add(
+        page,
+        {
+            "type": "note",
+            "point": pt(50, 50),
+            "meta": {"replies": [{"id": "r", "contents": "x", "createdAt": DATE}]},
+        },
+    )
     warnings = []
-    second = add(page, {"id": "o2", "type": "note", "point": pt(60, 60), "replacesXref": first["xref"]}, warnings=warnings)
+    second = add(
+        page,
+        {"id": "o2", "type": "note", "point": pt(60, 60), "replacesXref": first["xref"]},
+        warnings=warnings,
+    )
     xrefs = [a.xref for a in page.annots()]
     assert first["xref"] not in xrefs and first["replies"][0] not in xrefs
     assert second["xref"] in xrefs and warnings == []
-    add(page, {"id": "o3", "type": "note", "point": pt(70, 70), "replacesXref": 99999}, warnings=warnings)
+    add(
+        page,
+        {"id": "o3", "type": "note", "point": pt(70, 70), "replacesXref": 99999},
+        warnings=warnings,
+    )
     assert [w["code"] for w in warnings] == ["ANNOT_NOT_FOUND"]
 
 
@@ -285,8 +449,32 @@ def test_patch_moves_rect_and_replaces_thread(tmp_path):
     assert patch_annotation(page, {"xref": square.xref, "rect": r(10, 10, 60, 60)}, AUTHOR, DATE)
     moved = annot_of(page, square.xref).rect
     assert abs(moved.x0 - 10) <= 1.5 and abs(moved.y1 - 60) <= 1.5
-    patch_annotation(page, {"xref": square.xref, "meta": {"contents": "c", "replies": [{"id": "a", "contents": "one", "createdAt": DATE}], "status": "none"}}, AUTHOR, DATE)
-    patch_annotation(page, {"xref": square.xref, "meta": {"contents": "c2", "replies": [{"id": "b", "contents": "two", "createdAt": DATE}], "status": "none"}}, AUTHOR, DATE)
+    patch_annotation(
+        page,
+        {
+            "xref": square.xref,
+            "meta": {
+                "contents": "c",
+                "replies": [{"id": "a", "contents": "one", "createdAt": DATE}],
+                "status": "none",
+            },
+        },
+        AUTHOR,
+        DATE,
+    )
+    patch_annotation(
+        page,
+        {
+            "xref": square.xref,
+            "meta": {
+                "contents": "c2",
+                "replies": [{"id": "b", "contents": "two", "createdAt": DATE}],
+                "status": "none",
+            },
+        },
+        AUTHOR,
+        DATE,
+    )
     kids = [a for a in page.annots() if a.irt_xref == square.xref]
     assert [k.info["content"] for k in kids] == ["two"]
     assert annot_of(page, square.xref).info["content"] == "c2"
@@ -329,7 +517,17 @@ def test_apply_annotations_orders_and_reports(tmp_path):
 def test_freetext_meta_keeps_its_text(tmp_path):
     doc, page = open_page(tmp_path)
     annot = page.add_freetext_annot(fitz.Rect(72, 350, 250, 400), "Free text", fontsize=12)
-    apply_meta(page, annot, {"contents": "", "replies": [{"id": "r", "contents": "re", "createdAt": DATE}], "status": "none"}, AUTHOR, DATE)
+    apply_meta(
+        page,
+        annot,
+        {
+            "contents": "",
+            "replies": [{"id": "r", "contents": "re", "createdAt": DATE}],
+            "status": "none",
+        },
+        AUTHOR,
+        DATE,
+    )
     assert annot_of(page, annot.xref).info["content"] == "Free text"
     assert annot_of(page, annot.xref).info["title"] == AUTHOR
 
@@ -338,3 +536,166 @@ def test_rotated_page_is_refused(tmp_path):
     doc, page = open_page(tmp_path, pages=[{"rotate": 90}])
     with pytest.raises(RuntimeError):
         add(page, {"type": "note", "point": pt(1, 1)})
+
+
+def _footprint(pix):
+    xs, ys = [], []
+    for y in range(pix.height):
+        for x in range(pix.width):
+            if pix.pixel(x, y) != (255, 255, 255):
+                xs.append(x)
+                ys.append(y)
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def test_rotated_stamps_survive_later_annotations(tmp_path):
+    doc, page = open_page(tmp_path, pages=[{"w": 600, "h": 800}])
+    marker = os.path.join(tmp_path, "marker.png")
+    img = Image.new("RGBA", (200, 100), (0, 0, 0, 0))
+    img.paste((255, 0, 0, 255), (0, 0, 100, 100))
+    img.save(marker)
+    for i, angle in enumerate((0, 90, 180, 270)):
+        add(
+            page,
+            {
+                "id": f"s{i}",
+                "type": "stamp",
+                "rect": r(50 + i * 140, 100, 150 + i * 140, 150),
+                "rotation": angle,
+                "stamp": {"kind": "text", "text": "OK", "color": "#cc0000"},
+            },
+        )
+        add(
+            page,
+            {
+                "id": f"m{i}",
+                "type": "stamp",
+                "rect": r(50 + i * 140, 300, 190 + i * 140, 370),
+                "rotation": angle,
+                "stamp": {"kind": "image", "assetId": "m"},
+            },
+            image_paths={"m": marker},
+        )
+        add(
+            page,
+            {
+                "id": f"p{i}",
+                "type": "stamp",
+                "rect": r(50 + i * 140, 500, 190 + i * 140, 560),
+                "rotation": angle,
+                "stamp": {"kind": "preset", "name": "Draft"},
+            },
+        )
+    add(
+        page,
+        {
+            "id": "sq",
+            "type": "shape",
+            "shape": "rect",
+            "rect": r(10, 700, 60, 750),
+            "color": "#000000",
+        },
+    )
+    add(
+        page,
+        {
+            "id": "hl",
+            "type": "markup",
+            "subtype": "highlight",
+            "quads": [[pt(10, 600), pt(60, 600), pt(10, 620), pt(60, 620)]],
+            "color": "#ffff00",
+        },
+    )
+    out = fitz.open(stream=doc.tobytes())[0]
+    for i, angle in enumerate((0, 90, 180, 270)):
+        x = 50 + i * 140
+        text_box = fitz.Rect(x, 90, x + 100, 160)
+        x0, y0, x1, y1 = _footprint(out.get_pixmap(dpi=72, clip=text_box))
+        wide = (x1 - x0) > (y1 - y0)
+        assert wide == (angle in (0, 180)), (angle, x0, y0, x1, y1)
+        # The red half of the image stamp sits left, top, right, bottom per quarter turn.
+        box = fitz.Rect(x, 290, x + 140, 380)
+        pix = out.get_pixmap(dpi=72, clip=box)
+        cx, cy = pix.width // 2, pix.height // 2
+        probe = {0: (cx - 30, cy), 90: (cx, cy - 30), 180: (cx + 30, cy), 270: (cx, cy + 30)}[angle]
+        assert pix.pixel(*probe) == (255, 0, 0), angle
+        # Rotated presets keep their aspect: wide upright, tall when turned.
+        pl, pt_, pr, pb = _footprint(
+            out.get_pixmap(dpi=72, clip=fitz.Rect(x + 1, 480, x + 139, 580))
+        )
+        assert ((pr - pl) > (pb - pt_)) == (angle in (0, 180)), angle
+
+
+def test_stamp_soft_masks_are_not_one_bit(tmp_path):
+    doc, page = open_page(tmp_path)
+    solid = os.path.join(tmp_path, "solid.png")
+    Image.new("RGBA", (40, 20), (255, 0, 0, 255)).save(solid)
+    halves = os.path.join(tmp_path, "halves.png")
+    two_level = Image.new("RGBA", (40, 20), (0, 0, 0, 0))
+    two_level.paste((0, 0, 255, 255), (0, 0, 20, 20))
+    two_level.save(halves)
+    for i, p in enumerate((solid, halves)):
+        add(
+            page,
+            {
+                "id": f"i{i}",
+                "type": "stamp",
+                "rect": r(10, 10 + i * 60, 110, 60 + i * 60),
+                "stamp": {"kind": "image", "assetId": "a"},
+            },
+            image_paths={"a": p},
+        )
+    for xref in range(1, doc.xref_length()):
+        obj = doc.xref_object(xref)
+        if "/Subtype /Image" not in obj or "/SMask" not in obj:
+            continue
+        mask = int(obj.split("/SMask")[1].split()[0])
+        text = doc.xref_object(mask)
+        assert "/BitsPerComponent 8" in text
+        assert "JBIG2" not in text and "CCITT" not in text
+
+
+def test_stamp_subject_and_contents(tmp_path):
+    doc, page = open_page(tmp_path)
+    plain = add(
+        page,
+        {
+            "type": "stamp",
+            "rect": r(10, 10, 200, 60),
+            "stamp": {"kind": "text", "text": "SEEN", "color": "#000000"},
+        },
+    )
+    a = annot_of(page, plain["xref"])
+    assert a.info["subject"] == "SEEN" and a.info["content"] == "SEEN"
+    commented = add(
+        page,
+        {
+            "id": "o2",
+            "type": "stamp",
+            "rect": r(10, 80, 200, 130),
+            "meta": {"contents": "why"},
+            "stamp": {"kind": "text", "text": "SEEN", "color": "#000000"},
+        },
+    )
+    b = annot_of(page, commented["xref"])
+    assert b.info["subject"] == "SEEN" and b.info["content"] == "why"
+
+
+def test_degenerate_quads_are_invalid_geometry(tmp_path):
+    doc, page = open_page(tmp_path)
+    bad = [[pt(0, 0), pt(10, 10), pt(10, 0), pt(0, 10)]]
+    with pytest.raises(InputError) as e:
+        add(page, {"type": "markup", "subtype": "highlight", "quads": bad, "color": "#ffff00"})
+    assert e.value.code == "INVALID_GEOMETRY"
+
+
+def test_image_stamp_has_no_default_contents(tmp_path):
+    doc, page = open_page(tmp_path)
+    path = os.path.join(tmp_path, "a.png")
+    Image.new("RGBA", (40, 20), (255, 0, 0, 255)).save(path)
+    out = add(
+        page,
+        {"type": "stamp", "rect": r(10, 10, 110, 60), "stamp": {"kind": "image", "assetId": "a"}},
+        image_paths={"a": path},
+    )
+    assert annot_of(page, out["xref"]).info["content"] == ""
