@@ -1,7 +1,8 @@
 export type FontStyleKey = "regular" | "bold" | "italic" | "boldItalic";
 export type FontClass = "sans" | "serif" | "mono";
 export interface FontFile {
-  file: string /** Face index inside a .ttc collection. */;
+  file: string;
+  /** Face index inside a .ttc collection. */
   index?: number;
 }
 

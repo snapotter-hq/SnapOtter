@@ -1,5 +1,6 @@
+import type { z } from "zod";
 import type { Matrix } from "./inspect-types.js";
-import type { Point, Quad, Rect } from "./ops.js";
+import type { measureScaleSchema, Point, Quad, Rect } from "./ops.js";
 
 export const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
@@ -86,11 +87,7 @@ export function distance(a: Point, b: Point): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
 }
 
-export interface MeasureScale {
-  pdfPoints: number;
-  value: number;
-  unit: string;
-}
+export type MeasureScale = z.infer<typeof measureScaleSchema>;
 
 export function measureLength(points: Point[], scale: MeasureScale, closed = false): number {
   let total = 0;
@@ -111,10 +108,9 @@ export function measureArea(points: Point[], scale: MeasureScale): number {
 }
 
 /**
- * Viewport transform of a pdf.js PageViewport (userUnit 1, no extra offset, flipped y).
- * Same math as the PageViewport constructor in apps/web/node_modules/pdfjs-dist/build/pdf.mjs
- * (pdfjs-dist 6.4.299, src/display/page_viewport.js). `viewBox` is the page's cropbox in PDF user
- * space and `rotation` is the total displayed rotation (the page /Rotate plus any view rotation).
+ * Viewport transform that mirrors pdf.js PageViewport (userUnit 1, no extra offset, flipped y).
+ * `viewBox` is the page's cropbox in PDF user space and `rotation` is the total displayed
+ * rotation (the page /Rotate plus any view rotation).
  */
 export function pdfjsViewportTransform(
   viewBox: [number, number, number, number],

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { findPdfEditorFont } from "./fonts.js";
 
 export const PDF_EDITOR_OPS_VERSION = 1;
 
@@ -19,7 +20,10 @@ const text = (max: number) => z.string().max(max);
 
 export const fontSpecSchema = z.object({
   /** Catalog id from fonts.ts, or "original" to reuse the span's embedded font. */
-  family: z.string().max(64),
+  family: z
+    .string()
+    .max(64)
+    .refine((f) => f === "original" || findPdfEditorFont(f) !== undefined, "unknown font family"),
   bold: z.boolean().default(false),
   italic: z.boolean().default(false),
 });
@@ -112,10 +116,26 @@ const whiteoutSchema = z.object({
   color: colorSchema.default("#ffffff"),
 });
 
+function isSafeUrl(raw: string): boolean {
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charCodeAt(i);
+    if (c <= 0x20 || (c >= 0x7f && c <= 0x9f)) return false;
+  }
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol === "http:" || url.protocol === "https:") return url.hostname !== "";
+  if (url.protocol === "mailto:") return url.pathname !== "";
+  return false;
+}
+
 const urlSchema = z
   .string()
   .max(2048)
-  .refine((u) => /^(https?:|mailto:)/i.test(u), "only http(s) and mailto links");
+  .refine(isSafeUrl, "only http(s) links with a host and mailto links with an address");
 const linkSchema = z.object({
   ...base,
   type: z.literal("link"),
@@ -384,12 +404,15 @@ export const bookmarkSchema: z.ZodType<Bookmark> = z.lazy(() =>
   }),
 );
 
+const MAX_FORM_VALUES = 5000;
+
 export const documentOpsSchema = z.object({
   formValues: z
     .record(
       z.string().max(256),
       z.union([z.string().max(100_000), z.boolean(), z.array(z.string().max(500)).max(500)]),
     )
+    .refine((r) => Object.keys(r).length <= MAX_FORM_VALUES, "too many form values")
     .default({}),
   deleteFields: z.array(z.string().max(256)).max(5000).default([]),
   redactSearch: z
@@ -398,7 +421,6 @@ export const documentOpsSchema = z.object({
         query: z.string().min(1).max(500),
         caseSensitive: z.boolean().default(false),
         wholeWord: z.boolean().default(false),
-        regex: z.boolean().default(false),
         pageIds: z.union([z.literal("all"), z.array(idSchema)]).default("all"),
         fill: colorSchema.default("#000000"),
       }),
@@ -530,6 +552,12 @@ export const exportOptionsSchema = z.object({
     .default(null),
 });
 
+const MAX_INK_POINTS = 500_000;
+const MAX_TEXT_CHARS = 2_000_000;
+const MAX_MARKUP_QUADS = 100_000;
+const MAX_BOOKMARK_DEPTH = 16;
+const MAX_BOOKMARKS = 10_000;
+
 export const editDocumentSchema = z
   .object({
     version: z.literal(PDF_EDITOR_OPS_VERSION),
@@ -539,22 +567,85 @@ export const editDocumentSchema = z
     export: exportOptionsSchema,
   })
   .superRefine((doc, ctx) => {
+    const issue = (message: string, path: (string | number)[] = []) =>
+      ctx.addIssue({ code: "custom", message, path });
     const pageIds = new Set<string>();
-    for (const p of doc.pages) {
-      if (pageIds.has(p.id)) ctx.addIssue({ code: "custom", message: `duplicate page id ${p.id}` });
+    doc.pages.forEach((p, i) => {
+      if (pageIds.has(p.id)) issue(`duplicate page id ${p.id}`, ["pages", i]);
       pageIds.add(p.id);
-    }
+    });
     const objectIds = new Set<string>();
-    for (const o of doc.objects) {
-      if (objectIds.has(o.id))
-        ctx.addIssue({ code: "custom", message: `duplicate object id ${o.id}` });
+    let inkPoints = 0;
+    let textChars = 0;
+    let quads = 0;
+    doc.objects.forEach((o, i) => {
+      if (objectIds.has(o.id)) issue(`duplicate object id ${o.id}`, ["objects", i]);
       objectIds.add(o.id);
       if (!pageIds.has(o.pageId))
-        ctx.addIssue({ code: "custom", message: `object ${o.id} is on unknown page ${o.pageId}` });
-      if (o.type === "link" && o.target.kind === "page" && !pageIds.has(o.target.pageId)) {
-        ctx.addIssue({ code: "custom", message: `link ${o.id} targets unknown page` });
+        issue(`object ${o.id} is on unknown page ${o.pageId}`, ["objects", i]);
+      if (o.type === "link" && o.target.kind === "page" && !pageIds.has(o.target.pageId))
+        issue(`link ${o.id} targets unknown page`, ["objects", i]);
+      if (o.type === "ink") for (const s of o.strokes) inkPoints += s.length;
+      if (o.type === "textEdit" || o.type === "textBox") textChars += o.text.length;
+      if (o.type === "markup") quads += o.quads.length;
+    });
+    // Per-object caps are in the schemas and the route body limit is the outer backstop;
+    // these bound the sum so many small-but-legal objects cannot stall the Python apply step.
+    if (inkPoints > MAX_INK_POINTS) issue(`more than ${MAX_INK_POINTS} ink points`, ["objects"]);
+    if (textChars > MAX_TEXT_CHARS)
+      issue(`more than ${MAX_TEXT_CHARS} text characters`, ["objects"]);
+    if (quads > MAX_MARKUP_QUADS) issue(`more than ${MAX_MARKUP_QUADS} markup quads`, ["objects"]);
+
+    const ops = doc.document;
+    if (ops.bookmarks) {
+      let count = 0;
+      const stack: { node: Bookmark; depth: number }[] = ops.bookmarks.map((node) => ({
+        node,
+        depth: 1,
+      }));
+      let tooDeep = false;
+      let tooMany = false;
+      while (stack.length > 0) {
+        const item = stack.pop() as { node: Bookmark; depth: number };
+        count++;
+        if (!pageIds.has(item.node.pageId))
+          issue(`bookmark targets unknown page ${item.node.pageId}`, ["document", "bookmarks"]);
+        if (item.depth > MAX_BOOKMARK_DEPTH) {
+          tooDeep = true;
+          continue;
+        }
+        if (count > MAX_BOOKMARKS) {
+          tooMany = true;
+          break;
+        }
+        for (const child of item.node.children) stack.push({ node: child, depth: item.depth + 1 });
       }
+      if (tooDeep)
+        issue(`bookmarks nest deeper than ${MAX_BOOKMARK_DEPTH} levels`, ["document", "bookmarks"]);
+      if (tooMany) issue(`more than ${MAX_BOOKMARKS} bookmarks`, ["document", "bookmarks"]);
     }
+    ops.pageLabels?.forEach((l, i) => {
+      if (!pageIds.has(l.startPageId))
+        issue(`page label starts on unknown page ${l.startPageId}`, ["document", "pageLabels", i]);
+    });
+    ops.redactSearch.forEach((r, i) => {
+      if (r.pageIds === "all") return;
+      for (const id of r.pageIds)
+        if (!pageIds.has(id))
+          issue(`redaction search targets unknown page ${id}`, ["document", "redactSearch", i]);
+    });
+    const wm = ops.watermark;
+    if (wm?.kind === "image" && !wm.assetId)
+      issue("image watermark needs an assetId", ["document", "watermark"]);
+    if (wm?.kind === "text" && wm.text.length === 0)
+      issue("text watermark needs text", ["document", "watermark"]);
+    const field = doc.export.digitalSignature?.field;
+    if (field?.kind === "new" && !pageIds.has(field.pageId))
+      issue(`signature field is on unknown page ${field.pageId}`, [
+        "export",
+        "digitalSignature",
+        "field",
+      ]);
   });
 
 export type EditDocument = z.infer<typeof editDocumentSchema>;

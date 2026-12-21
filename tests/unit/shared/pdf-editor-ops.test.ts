@@ -1,4 +1,5 @@
 import {
+  type Bookmark,
   type EditObject,
   editDocumentSchema,
   editObjectSchema,
@@ -15,6 +16,25 @@ const rect = { x0: 0, y0: 0, x1: 10, y1: 10 };
 const pt = (x: number, y: number) => ({ x, y });
 const base = { pageId: "p1" };
 const font = { family: "noto-sans" };
+const TRI_QUAD = [pt(0, 0), pt(10, 0), pt(0, 10), pt(10, 10)];
+
+function issues(doc: unknown) {
+  const r = editDocumentSchema.safeParse(doc);
+  if (r.success) throw new Error("expected the document to be rejected");
+  return r.error.issues.map((i) => ({ path: i.path, message: i.message }));
+}
+
+function docWith(patch: (d: ReturnType<typeof emptyEditDocument>) => void) {
+  const d = emptyEditDocument([page, { ...page, id: "p2", index: 1 }]);
+  patch(d);
+  return d;
+}
+
+function nest(depth: number): Bookmark {
+  let node: Bookmark = { title: "leaf", pageId: "p1", children: [] };
+  for (let i = 1; i < depth; i++) node = { title: `n${i}`, pageId: "p1", children: [node] };
+  return node;
+}
 const tri = [pt(0, 0), pt(10, 0), pt(5, 10)];
 const strokeStyle = { color: "#ff0000" };
 
@@ -143,7 +163,10 @@ describe("editDocumentSchema", () => {
       rect,
       color: "#ffffff",
     });
-    expect(() => editDocumentSchema.parse(doc)).toThrow(/unknown page/);
+    expect(issues(doc)).toContainEqual({
+      path: ["objects", 0],
+      message: "object o1 is on unknown page nope",
+    });
   });
 
   it("rejects duplicate object ids", () => {
@@ -156,12 +179,12 @@ describe("editDocumentSchema", () => {
       color: "#ffffff",
     };
     doc.objects.push(w, { ...w });
-    expect(() => editDocumentSchema.parse(doc)).toThrow(/duplicate/);
+    expect(issues(doc)).toContainEqual({ path: ["objects", 1], message: "duplicate object id o1" });
   });
 
   it("rejects duplicate page ids", () => {
     const doc = emptyEditDocument([page, { ...page }]);
-    expect(() => editDocumentSchema.parse(doc)).toThrow(/duplicate page/);
+    expect(issues(doc)).toContainEqual({ path: ["pages", 1], message: "duplicate page id p1" });
   });
 
   it("rejects an inverted rect", () => {
@@ -173,7 +196,10 @@ describe("editDocumentSchema", () => {
       rect: { x0: 10, y0: 0, x1: 1, y1: 1 },
       color: "#ffffff",
     });
-    expect(() => editDocumentSchema.parse(doc)).toThrow();
+    const found = editDocumentSchema.safeParse(doc);
+    expect(found.success).toBe(false);
+    const hit = found.error?.issues.find((i) => i.path.join(".") === "objects.0.rect");
+    expect(hit?.message).toBe("rect must have x1>=x0 and y1>=y0");
   });
 
   it("rejects javascript: links", () => {
@@ -185,7 +211,9 @@ describe("editDocumentSchema", () => {
       rect: { x0: 0, y0: 0, x1: 1, y1: 1 },
       target: { kind: "url", url: "javascript:alert(1)" },
     });
-    expect(() => editDocumentSchema.parse(doc)).toThrow();
+    const found = editDocumentSchema.safeParse(doc);
+    expect(found.success).toBe(false);
+    expect(found.error?.issues.some((i) => i.path.join(".") === "objects.0.target.url")).toBe(true);
   });
 
   it("rejects a page link to an unknown page", () => {
@@ -197,7 +225,10 @@ describe("editDocumentSchema", () => {
       rect,
       target: { kind: "page", pageId: "ghost" },
     });
-    expect(() => editDocumentSchema.parse(doc)).toThrow(/unknown page/);
+    expect(issues(doc)).toContainEqual({
+      path: ["objects", 0],
+      message: "link o1 targets unknown page",
+    });
   });
 
   it("requires at least one page", () => {
@@ -305,5 +336,289 @@ describe("redactEditDocumentSecrets", () => {
   it("passes a document without secrets through unchanged", () => {
     const doc = emptyEditDocument([page]);
     expect(redactEditDocumentSecrets(doc)).toEqual(doc);
+  });
+});
+
+describe("url validation", () => {
+  const linkWith = (url: string) =>
+    editObjectSchema.safeParse({
+      ...base,
+      id: "l",
+      type: "link",
+      rect,
+      target: { kind: "url", url },
+    });
+
+  it.each(["https://example.com/a?b=1", "HTTP://EXAMPLE.COM", "mailto:a@b.c"])(
+    "accepts %s",
+    (url) => {
+      expect(linkWith(url).success).toBe(true);
+    },
+  );
+
+  it.each([
+    "http:",
+    "https://",
+    "mailto:",
+    "javascript:alert(1)",
+    "data:text/html,hi",
+    "ftp://example.com",
+    "https://exa mple.com",
+    "https://example.com/\nx",
+    "https://example.com/\u0000",
+    " https://example.com",
+  ])("rejects %j", (url) => {
+    expect(linkWith(url).success).toBe(false);
+  });
+
+  it("rejects a javascript: button action url", () => {
+    const r = editObjectSchema.safeParse({
+      ...base,
+      id: "b",
+      type: "formField",
+      fieldType: "button",
+      name: "go",
+      rect,
+      buttonAction: { kind: "url", url: "javascript:alert(1)" },
+    });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toContain("url");
+  });
+});
+
+describe("form field names and fonts", () => {
+  const field = (name: string) =>
+    editObjectSchema.safeParse({
+      ...base,
+      id: "f",
+      type: "formField",
+      fieldType: "text",
+      name,
+      rect,
+    });
+
+  it("accepts dotted hierarchical names", () => {
+    expect(field("form.section.name").success).toBe(true);
+  });
+
+  it.each([
+    ["a NUL character", "a\u0000b"],
+    ["a leading dot", ".a"],
+    ["an empty segment", "a..b"],
+    ["a trailing dot", "a."],
+  ])("rejects a name with %s", (_label, name) => {
+    const r = field(name);
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["name"]);
+  });
+
+  it("accepts original and catalog families and rejects others", () => {
+    const tb = (family: string) =>
+      editObjectSchema.safeParse({
+        ...base,
+        id: "t",
+        type: "textBox",
+        rect,
+        text: "x",
+        font: { family },
+        size: 10,
+        color: "#000000",
+      });
+    expect(tb("original").success).toBe(true);
+    expect(tb("noto-serif").success).toBe(true);
+    const bad = tb("comic-sans");
+    expect(bad.success).toBe(false);
+    expect(bad.error?.issues[0]?.path).toEqual(["font", "family"]);
+  });
+});
+
+describe("bookmarks", () => {
+  it("accepts nested bookmarks", () => {
+    const doc = docWith((d) => {
+      d.document.bookmarks = [nest(3)];
+    });
+    expect(editDocumentSchema.safeParse(doc).success).toBe(true);
+  });
+
+  it("accepts depth 16 and rejects depth 17", () => {
+    const ok = docWith((d) => {
+      d.document.bookmarks = [nest(16)];
+    });
+    expect(editDocumentSchema.safeParse(ok).success).toBe(true);
+    const bad = docWith((d) => {
+      d.document.bookmarks = [nest(17)];
+    });
+    expect(issues(bad).map((i) => i.message)).toContain("bookmarks nest deeper than 16 levels");
+  });
+
+  it("rejects more than 10000 bookmark nodes in total", () => {
+    const doc = docWith((d) => {
+      const group = {
+        title: "g",
+        pageId: "p1",
+        children: Array.from({ length: 1000 }, () => nest(1)),
+      };
+      d.document.bookmarks = Array.from({ length: 10 }, () => group);
+    });
+    expect(issues(doc).map((i) => i.message)).toContain("more than 10000 bookmarks");
+  });
+
+  it("rejects a bookmark on an unknown page, at any depth", () => {
+    const doc = docWith((d) => {
+      const n = nest(3);
+      n.children[0].children[0].pageId = "ghost";
+      d.document.bookmarks = [n];
+    });
+    expect(issues(doc).map((i) => i.message)).toContain("bookmark targets unknown page ghost");
+  });
+});
+
+describe("aggregate budgets", () => {
+  const sizes = (doc: unknown) => issues(doc).map((i) => i.message);
+
+  it("rejects more than 500000 ink points", () => {
+    const stroke = Array.from({ length: 5000 }, () => pt(1, 1));
+    const doc = docWith((d) => {
+      d.objects.push(
+        editObjectSchema.parse({
+          ...base,
+          id: "ink",
+          type: "ink",
+          strokes: Array.from({ length: 101 }, () => stroke),
+          color: "#000000",
+          width: 1,
+        }),
+      );
+    });
+    expect(sizes(doc)).toContain("more than 500000 ink points");
+  });
+
+  it("rejects more than 2000000 text characters", () => {
+    const text = "a".repeat(20_000);
+    const doc = docWith((d) => {
+      for (let i = 0; i < 101; i++) {
+        d.objects.push(
+          editObjectSchema.parse({
+            ...base,
+            id: `t${i}`,
+            type: "textBox",
+            rect,
+            text,
+            font,
+            size: 10,
+            color: "#000000",
+          }),
+        );
+      }
+    });
+    expect(sizes(doc)).toContain("more than 2000000 text characters");
+  });
+
+  it("rejects more than 100000 markup quads", () => {
+    const quads = Array.from({ length: 2000 }, () => TRI_QUAD);
+    const doc = docWith((d) => {
+      for (let i = 0; i < 51; i++) {
+        d.objects.push(
+          editObjectSchema.parse({
+            ...base,
+            id: `m${i}`,
+            type: "markup",
+            subtype: "highlight",
+            quads,
+            color: "#ffff00",
+          }),
+        );
+      }
+    });
+    expect(sizes(doc)).toContain("more than 100000 markup quads");
+  });
+
+  it("rejects more than 5000 form values", () => {
+    const formValues: Record<string, string> = {};
+    for (let i = 0; i <= 5000; i++) formValues[`f${i}`] = "x";
+    const r = editDocumentSchema.safeParse(
+      docWith((d) => {
+        d.document.formValues = formValues;
+      }),
+    );
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["document", "formValues"]);
+  });
+});
+
+describe("cross references", () => {
+  const messages = (patch: (d: ReturnType<typeof emptyEditDocument>) => void) =>
+    issues(docWith(patch)).map((i) => i.message);
+
+  it("drops the regex field from redactSearch", () => {
+    const raw = JSON.parse(JSON.stringify(emptyEditDocument([page])));
+    raw.document.redactSearch = [{ query: "x", regex: true }];
+    const parsed = editDocumentSchema.parse(raw);
+    expect(parsed.document.redactSearch[0]).not.toHaveProperty("regex");
+    expect(parsed.document.redactSearch[0]?.query).toBe("x");
+  });
+
+  it("rejects page labels that start on an unknown page", () => {
+    expect(
+      messages((d) => {
+        d.document.pageLabels = [{ startPageId: "ghost", style: "D", prefix: "", firstNumber: 1 }];
+      }),
+    ).toContain("page label starts on unknown page ghost");
+  });
+
+  it("rejects redactSearch page ids that do not exist", () => {
+    expect(
+      messages((d) => {
+        d.document.redactSearch = [
+          {
+            query: "x",
+            caseSensitive: false,
+            wholeWord: false,
+            pageIds: ["p1", "ghost"],
+            fill: "#000000",
+          },
+        ];
+      }),
+    ).toContain("redaction search targets unknown page ghost");
+  });
+
+  it("rejects a new signature field on an unknown page", () => {
+    expect(
+      messages((d) => {
+        d.export.digitalSignature = {
+          certAssetId: "c",
+          certPassword: "x",
+          field: { kind: "new", pageId: "ghost", rect },
+          reason: "",
+          location: "",
+          contactInfo: "",
+        };
+      }),
+    ).toContain("signature field is on unknown page ghost");
+  });
+
+  it("requires an asset for image watermarks and text for text watermarks", () => {
+    const wm =
+      (kind: "text" | "image", extra: object) => (d: ReturnType<typeof emptyEditDocument>) => {
+        d.document.watermark = {
+          kind,
+          text: "",
+          font: { family: "noto-sans", bold: false, italic: false },
+          size: 10,
+          color: "#000000",
+          opacity: 0.25,
+          rotation: 45,
+          position: "center",
+          layer: "over",
+          pages: "all",
+          ...extra,
+        };
+      };
+    expect(messages(wm("image", {}))).toContain("image watermark needs an assetId");
+    expect(messages(wm("text", {}))).toContain("text watermark needs text");
+    expect(editDocumentSchema.safeParse(docWith(wm("image", { assetId: "a1" }))).success).toBe(
+      true,
+    );
+    expect(editDocumentSchema.safeParse(docWith(wm("text", { text: "DRAFT" }))).success).toBe(true);
   });
 });
