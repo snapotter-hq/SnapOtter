@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: human
-i18n_output_hash: b801022d4bce
+i18n_output_hash: 8eca9838ac8c
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter memproses file Anda di dalam sandbox (`bwrap`, dari proyek bubblewrap)
   Perintah ini memakai `pkexec` untuk menempatkan salinan `bwrap` di `/usr/local/lib/snapotter/bwrap` dan, jika AppArmor sistem menerima profil itu, memasangnya di `/etc/apparmor.d/snapotter-bwrap-local`. Profil itu hanya menyebut satu file tersebut, sehingga `/usr/bin/bwrap` tetap dibatasi seperti sebelumnya.
 
 Pada distribusi yang tidak membatasi sandbox, kedua langkah ini tidak diperlukan.
+
+## Membuka file {#open-files}
+
+SnapOtter muncul di menu **Open With** pengelola file Anda untuk jenis file yang diterima alatnya. Membuka file yang didukung dengan cara itu, atau memberikannya di baris perintah dengan `snapotter <file>` atau `./SnapOtter-<version>.AppImage <file>`, membawa jendela yang sedang berjalan ke depan dan memuat file ke alat yang sesuai. Menyeret file ke jendela SnapOtter menaruhnya di area unggah alat yang terbuka.
 
 ## Verifikasi unduhan Anda {#verify}
 

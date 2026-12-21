@@ -15,6 +15,7 @@ pub mod keys;
 pub mod launch_env;
 pub mod manifest;
 pub mod menu;
+pub mod opened_files;
 pub mod paths;
 pub mod ports;
 pub mod preflight;

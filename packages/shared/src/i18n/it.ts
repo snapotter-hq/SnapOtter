@@ -7963,6 +7963,9 @@ export const it: TranslationKeys = {
         "SnapOtter non è riuscito ad avviarsi e riprovare da qui non servirebbe. Chiudi SnapOtter e riaprilo. Se succede ancora, mandaci il codice di errore qui sotto.",
       code: "Codice errore: {code}",
       retry: "Riprova",
+      openFileTitle: "Impossibile aprire il file",
+      openFileBody:
+        "SnapOtter non è riuscito a passare il file aperto all'app. Riprova oppure aprilo dall'interno di SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostica",

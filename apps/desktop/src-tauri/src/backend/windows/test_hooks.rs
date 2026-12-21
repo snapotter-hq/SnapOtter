@@ -101,16 +101,17 @@ pub fn run_stub_install(path: &Path, boot_epoch: u64) -> i32 {
 
 /// First thing in main(): `snapotter-desktop.exe --fleet-test-fake-wsl-install <path>`
 /// runs the stub and exits, before Tauri starts.
-pub fn maybe_run_stub(mut args: impl Iterator<Item = String>) -> Option<i32> {
+pub fn maybe_run_stub(mut args: impl Iterator<Item = impl AsRef<std::ffi::OsStr>>) -> Option<i32> {
     let _exe = args.next();
-    if args.next().as_deref() != Some(STUB_INSTALL_ARG) {
+    let arg = args.next()?;
+    if arg.as_ref() != std::ffi::OsStr::new(STUB_INSTALL_ARG) {
         return None;
     }
     let Some(path) = args.next() else {
         return Some(2);
     };
     Some(run_stub_install(
-        Path::new(&path),
+        Path::new(path.as_ref()),
         boot_epoch_override().unwrap_or(0),
     ))
 }

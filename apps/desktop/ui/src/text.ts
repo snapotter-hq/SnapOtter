@@ -82,7 +82,12 @@ export type FailureTitleKey =
   | "shellTooOldTitle"
   | "relaunchTitle"
   | "portalTitle";
-export type FailureBodyKey = "body" | "stopBody" | "shellTooOldBody" | "relaunchBody" | "portalBody";
+export type FailureBodyKey =
+  | "body"
+  | "stopBody"
+  | "shellTooOldBody"
+  | "relaunchBody"
+  | "portalBody";
 
 const STAGE_TITLES: Record<string, FailureTitleKey> = {
   download: "downloadTitle",

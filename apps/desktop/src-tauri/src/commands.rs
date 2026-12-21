@@ -56,6 +56,9 @@ pub struct NativeStrings {
     pub decimal_separator: String,
     pub check_updates: String,
     pub auto_updates: String,
+    /// Shown when files opened from the OS could not be handed to the app.
+    pub open_failed_title: String,
+    pub open_failed_body: String,
     pub reset: ResetStrings,
     /// A saved download failed (for example macOS denied Downloads access).
     pub download_failed_title: String,
@@ -175,6 +178,8 @@ impl NativeStrings {
             decimal_separator: ".".into(),
             check_updates: "Check for Updates…".into(),
             auto_updates: "Check for Updates Automatically".into(),
+            open_failed_title: "Couldn't open the file".into(),
+            open_failed_body: "SnapOtter couldn't hand the opened file to the app. Try again, or open it from inside SnapOtter.".into(),
             reset: ResetStrings::english(),
             download_failed_title: "The download didn't finish".into(),
             download_failed_body: "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.".into(),
@@ -455,7 +460,8 @@ mod tests {
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
             "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
-            "checkUpdates":"cu","autoUpdates":"au","reset":{"title":"rt","body":"rb",
+            "checkUpdates":"cu","autoUpdates":"au","openFailedTitle":"oft","openFailedBody":"ofb",
+            "reset":{"title":"rt","body":"rb",
             "confirm":"rc","cancel":"rx","failedTitle":"rft","failedBody":"rfb"},
             "downloadFailedTitle":"Der Download wurde nicht abgeschlossen","downloadFailedBody":"Die Datei konnte nicht gespeichert werden. Erlauben Sie SnapOtter unter Datenschutz & Sicherheit > Dateien und Ordner.","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
@@ -492,10 +498,12 @@ mod tests {
         assert_eq!(
             (
                 n.auto_updates.as_str(),
+                n.open_failed_title.as_str(),
+                n.open_failed_body.as_str(),
                 n.update.available_body.as_str(),
                 n.update.restart_anyway.as_str()
             ),
-            ("au", "ab", "ra")
+            ("au", "oft", "ofb", "ab", "ra")
         );
     }
 }

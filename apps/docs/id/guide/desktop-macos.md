@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 60f2fd9ac764
+i18n_source_hash: 3f2c868d375a
 i18n_provenance: human
-i18n_output_hash: 3c9f7209f689
+i18n_output_hash: bb7f8b34afcd
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Mac {#snapotter-for-mac}
@@ -36,6 +36,10 @@ Bandingkan hasilnya dengan baris untuk file itu di `SHA256SUMS`. File checksum j
 Setelah pengaturan selesai, SnapOtter siap dalam sekitar 6 sampai 7 detik dari kondisi dingin di M2 Max (11 detik di M4 Air), dan sekitar 5 sampai 6 detik (8 detik di Air) jika baru saja dijalankan. Keluar dengan Cmd+Q menghentikan semuanya dengan bersih dalam sekitar 3 detik. Mematikan atau memulai ulang Mac Anda melakukan hal yang sama.
 
 Jika listrik padam atau Anda memulai ulang paksa, Anda bisa kehilangan perubahan beberapa detik terakhir. File yang selesai beberapa saat lalu aman.
+
+## Membuka file {#open-files}
+
+SnapOtter muncul di menu **Open With** Finder untuk jenis file yang diterima alatnya. Membuka file yang didukung dengan cara itu, dengan `open -a SnapOtter.app <file>`, atau menyeretnya ke ikon SnapOtter di Dock membawa jendela ke depan dan memuat file ke alat yang sesuai. Menyeret file ke jendela SnapOtter menggunakan area jatuhkan milik alat.
 
 ## Memori dan alat AI {#memory-and-ai}
 

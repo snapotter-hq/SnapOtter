@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 1acda0de5db9
+i18n_source_hash: cc8f8eae40bc
 i18n_provenance: human
-i18n_output_hash: abe8d4b34bed
+i18n_output_hash: 41a190865d08
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ i18n_hash_version: 2
   يستخدم `pkexec` لوضع نسخة من `bwrap` في `/usr/local/lib/snapotter/bwrap`، وعندما يدعم AppArmor في هذا النظام ملف التعريف يثبّته في `/etc/apparmor.d/snapotter-bwrap-local`. يسمّي ملف التعريف ذلك الملف وحده، فيبقى `/usr/bin/bwrap` مقيَّدًا كما كان.
 
 في التوزيعات التي لا تقيّد البيئة المعزولة، لا حاجة إلى أي من الخطوتين.
+
+## فتح الملفات {#open-files}
+
+يظهر SnapOtter في قائمة **Open With** في مدير الملفات لأنواع الملفات التي تقبلها أدواته. فتح ملف مدعوم بهذه الطريقة، أو تمريره على سطر الأوامر باستخدام `snapotter <file>` أو `./SnapOtter-<version>.AppImage <file>`، ينقل النافذة قيد التشغيل إلى المقدمة ويحمّل الملف في أداة مناسبة. أما سحب ملف إلى نافذة SnapOtter فيضعه في منطقة رفع الأداة المفتوحة.
 
 ## التحقق من التنزيل {#verify}
 

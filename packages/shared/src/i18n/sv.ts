@@ -7917,6 +7917,9 @@ export const sv: TranslationKeys = {
         "SnapOtter kunde inte starta, och att försöka igen härifrån hjälper inte. Avsluta SnapOtter och öppna det på nytt. Om det fortsätter, skicka felkoden nedan till oss.",
       code: "Felkod: {code}",
       retry: "Försök igen",
+      openFileTitle: "Kunde inte öppna filen",
+      openFileBody:
+        "SnapOtter kunde inte lämna över den öppnade filen till appen. Försök igen eller öppna den inifrån SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostik",
