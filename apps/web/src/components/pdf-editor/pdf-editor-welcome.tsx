@@ -170,7 +170,7 @@ export function PdfEditorWelcome({ state, onOpen, onRetry, onCancel }: PdfEditor
               return false;
             }
             setLibraryOpen(false);
-            return accept(files[index], fileIds[index]);
+            return accept(files[index], fileIds?.[index]);
           }}
         />
       )}

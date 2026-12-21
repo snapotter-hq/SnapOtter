@@ -84,7 +84,7 @@ interface FileLibraryModalProps {
   open: boolean;
   onClose: () => void;
   /** `fileIds[i]` is the library id of `files[i]`, for callers that save back as a new version. */
-  onImport: (files: File[], fileIds: string[]) => boolean | undefined;
+  onImport: (files: File[], fileIds?: string[]) => boolean | undefined;
 }
 
 function RouterUploadFilesButton({ onClose, label }: { onClose: () => void; label: string }) {
