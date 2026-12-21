@@ -27,6 +27,7 @@ export * from "./library-save.js";
 export * from "./mockup-templates.js";
 export * from "./modality.js";
 export * from "./password-policy.js";
+export * from "./pdf-editor/index.js";
 export * from "./permissions.js";
 export * from "./physical-units.js";
 export * from "./pipeline-templates.js";
