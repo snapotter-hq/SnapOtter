@@ -365,7 +365,12 @@ export async function enqueueToolJob(data: ToolJobData): Promise<Job<ToolJobData
 
   const queue = getQueue(data.pool);
   try {
-    const job = await queue.add(data.toolId, { ...data, jobId: data.jobId }, { jobId: data.jobId });
+    const { maxAttempts, ...payload } = data;
+    const job = await queue.add(
+      data.toolId,
+      { ...payload, jobId: data.jobId },
+      { jobId: data.jobId, ...(maxAttempts !== undefined && { attempts: maxAttempts }) },
+    );
     return job;
   } catch (err: unknown) {
     throw markUpstreamError(err);

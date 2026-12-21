@@ -54,6 +54,12 @@ export interface ToolJobData {
    * settings from BullMQ job data, never the DB row).
    */
   dbSettings?: Record<string, unknown>;
+  /**
+   * BullMQ attempts for this job, below the pool default. A job that consumes
+   * one-shot inputs (the PDF editor save deletes its signing certificate)
+   * must not be retried into a missing input. Not stored in the job payload.
+   */
+  maxAttempts?: number;
   fileId?: string;
   /** How to save the result to the library when fileId is set; defaults to "new". */
   saveMode?: LibrarySaveMode;
