@@ -13,6 +13,8 @@ from pdfedit_common import rect_dict  # noqa: E402
 from pdfedit_fixtures import make_tight_leading_pdf  # noqa: E402
 from pdfedit_redact import (  # noqa: E402
     apply_redactions,
+    find_text,
+    no_match_warnings,
     apply_text_edit_removals,
     filter_redacted_edits,
 )
@@ -244,7 +246,7 @@ def test_area_redaction_removes_text_and_image_pixels(tmp_path):
         "fill": "#000000",
         "overlayText": "",
     }
-    rects = apply_redactions(page, [obj], [])
+    rects, _ = apply_redactions(page, [obj], [])
 
     assert rects == [hit]
     assert "SECRET" not in page.get_text()
@@ -304,14 +306,14 @@ def test_search_whole_word_and_case(tmp_path):
     page = doc.new_page()
     page.insert_text((72, 100), "art cart Art artist art.", fontsize=12, fontname="helv")
 
-    rects = apply_redactions(page, [], [{"query": "art", "wholeWord": True, "fill": "#000000"}])
+    rects, _ = apply_redactions(page, [], [{"query": "art", "wholeWord": True, "fill": "#000000"}])
     assert len(rects) == 3
     # "art." is the whole word "art" followed by punctuation, which stays.
     assert page.get_text().split() == ["cart", "artist", "."]
 
     page = doc.new_page()
     page.insert_text((72, 100), "art cart Art artist art.", fontsize=12, fontname="helv")
-    rects = apply_redactions(
+    rects, _ = apply_redactions(
         page, [], [{"query": "Art", "wholeWord": True, "caseSensitive": True, "fill": "#000000"}]
     )
     assert len(rects) == 1
@@ -323,7 +325,7 @@ def test_search_spans_line_breaks_and_extra_whitespace():
     page = doc.new_page()
     page.insert_text((72, 100), "Name: John", fontsize=12, fontname="helv")
     page.insert_text((72, 114), "Smith  lives here", fontsize=12, fontname="helv")
-    rects = apply_redactions(page, [], [{"query": "john   smith", "fill": "#000000"}])
+    rects, _ = apply_redactions(page, [], [{"query": "john   smith", "fill": "#000000"}])
     assert len(rects) == 2
     assert page.get_text().split() == ["Name:", "lives", "here"]
 
@@ -348,7 +350,7 @@ def test_pending_redaction_annots_elsewhere_stay_pending(tmp_path):
 
 def test_no_redactions_is_a_no_op(tmp_path):
     doc, page = secret_page(tmp_path)
-    assert apply_redactions(page, [], [{"query": "absent", "fill": "#000000"}]) == []
+    assert apply_redactions(page, [], [{"query": "absent", "fill": "#000000"}]) == ([], [0])
     assert "SECRETWORD" in page.get_text()
 
 
@@ -382,7 +384,7 @@ def test_two_hundred_search_hits_apply_quickly():
             fontname="helv",
         )
     started = time.perf_counter()
-    rects = apply_redactions(page, [], [{"query": "secret", "fill": "#000000"}])
+    rects, _ = apply_redactions(page, [], [{"query": "secret", "fill": "#000000"}])
     elapsed = time.perf_counter() - started
     assert len(rects) == 200
     assert "secret" not in page.get_text()
@@ -416,3 +418,83 @@ def test_one_redaction_rect_per_matched_line(monkeypatch):
     pdfedit_redact.apply_text_edit_removals(page, [edit_for(span)])
     assert len(added) == 1
     assert page.get_text() == ""
+
+
+def one_line_page(text, font="helv"):
+    """One line of text; font "cjk" embeds PyMuPDF's Droid Sans Fallback,
+    which covers CJK and the Latin letters the folding tests need."""
+    doc = fitz.open()
+    page = doc.new_page()
+    if font == "cjk":
+        page.insert_font(fontname="cjk", fontbuffer=fitz.Font("cjk").buffer)
+    page.insert_text((72, 100), text, fontsize=12, fontname=font)
+    return doc, page
+
+
+@pytest.mark.parametrize(
+    "text,query",
+    [
+        ("Ort: Straße 5", "STRASSE"),
+        ("Ort: STRASSE 5", "straße"),
+        ("Gehe nach İstanbul heute", "istanbul"),
+        ("Gehe nach istanbul heute", "İSTANBUL"),
+    ],
+)
+def test_case_insensitive_search_uses_full_case_folding(text, query):
+    # Base-14 helv is WinAnsi-encoded and cannot write the dotted capital I.
+    _, page = one_line_page(text, font="cjk")
+    assert page.get_text().strip() == text
+    matches = find_text(page, query, whole_word=True)
+    assert len(matches) == 1
+    rects, hits = apply_redactions(page, [], [{"query": query, "wholeWord": True, "fill": "#000000"}])
+    assert hits == [1]
+    remaining = page.get_text().split()
+    assert remaining[0] in ("Ort:", "Gehe")
+    assert not any(w.casefold().startswith(("stra", "ista", "i\u0307sta")) for w in remaining)
+
+
+def test_case_sensitive_search_does_not_fold():
+    _, page = one_line_page("Ort: Straße 5", font="cjk")
+    assert find_text(page, "STRASSE", case_sensitive=True) == []
+    assert len(find_text(page, "Straße", case_sensitive=True)) == 1
+
+
+def test_line_end_hyphenation_is_joined_and_the_hyphen_removed():
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "This is confiden-", fontsize=12, fontname="helv")
+    page.insert_text((72, 114), "tial material", fontsize=12, fontname="helv")
+    rects, hits = apply_redactions(
+        page, [], [{"query": "confidential", "wholeWord": True, "fill": "#000000"}]
+    )
+    assert hits == [1]
+    assert len(rects) == 2
+    assert page.get_text().split() == ["This", "is", "material"]
+
+
+def test_hyphen_kept_when_the_query_has_it():
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "a well-", fontsize=12, fontname="helv")
+    page.insert_text((72, 114), "known name", fontsize=12, fontname="helv")
+    assert len(find_text(page, "well- known")) == 1
+    assert len(find_text(page, "wellknown")) == 1
+
+
+def test_no_match_warnings_name_the_query():
+    specs = [{"query": "found"}, {"query": "Nowhere Inc"}]
+    warnings = no_match_warnings(specs, [3, 0])
+    assert len(warnings) == 1
+    assert warnings[0]["code"] == "REDACT_NO_MATCH"
+    assert warnings[0]["objectId"] is None
+    assert "Nowhere Inc" in warnings[0]["message"]
+
+
+def test_whole_word_treats_cjk_as_word_boundaries():
+    _, page = one_line_page("我喜欢苹果手机", font="cjk")
+    assert len(find_text(page, "苹果", whole_word=True)) == 1
+    _, page = one_line_page("りんごとバナナ", font="cjk")
+    assert len(find_text(page, "バナナ", whole_word=True)) == 1
+    # Latin words still need boundaries.
+    _, page = one_line_page("artist")
+    assert find_text(page, "art", whole_word=True) == []

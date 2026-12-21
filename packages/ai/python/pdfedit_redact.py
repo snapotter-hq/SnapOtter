@@ -25,9 +25,11 @@ and an existing document's unapplied redaction marks, so those are held out
 of the apply by temporarily renaming their /Subtype.
 """
 
+import unicodedata
 from contextlib import contextmanager
 
 from pdfedit_common import hex_to_rgb, load_fitz, rect
+from pdfedit_fonts import CJK_SCRIPTS, script_of
 
 BAND_INSET = 0.3
 WIDTH_INSET = 0.1
@@ -205,25 +207,50 @@ def apply_text_edit_removals(page, edits):
     return found, warnings
 
 
+_HYPHENS = {"-", "\u00ad", "\u2010"}
+
+
 def _is_word_char(c):
-    return c.isalnum() or c == "_"
+    """Word characters for whole-word matching. CJK, Kana and Hangul are
+    written without spaces, so each of their characters is its own boundary;
+    combining marks belong to the word they sit on."""
+    if unicodedata.category(c).startswith("M"):
+        return True
+    return (c.isalnum() or c == "_") and script_of(c) not in CJK_SCRIPTS
 
 
-def _fold(c, case_sensitive):
+def _fold(text, case_sensitive):
+    """Comparison form: NFD, plus full case folding when case does not matter.
+
+    Folding can expand (ß to ss), so callers keep their own index map. The
+    dotted capital I folds to i plus a combining dot and the dotless i stays
+    apart from i; both are mapped to plain i so Turkish names match."""
     if case_sensitive:
-        return c
-    lowered = c.lower()
-    # Keep a 1:1 mapping between page chars and the searched string.
-    return lowered if len(lowered) == 1 else c
+        return unicodedata.normalize("NFD", text)
+    folded = unicodedata.normalize("NFD", text.casefold())
+    return folded.replace("i\u0307", "i").replace("\u0131", "i")
 
 
 def _page_chars(page):
-    """The page's characters in reading order as (char, bbox, line id, dir),
-    whitespace runs collapsed to one space and lines joined by a synthetic
-    space that has no bbox."""
+    """The page's characters in reading order, plus the line-break entries a
+    hyphenated break can drop.
+
+    Entries are (char, bbox, line id, dir). Whitespace runs collapse to one
+    space and lines are joined by a synthetic space with no bbox. When a line
+    ends in a hyphen after a letter, that hyphen and the following synthetic
+    space are listed in `breaks`, so "confiden-" + "tial" can also be read as
+    "confidential"."""
     seq = []
+    breaks = set()
     for line_id, line in enumerate(_raw_lines(page)):
         if seq and not seq[-1][0].isspace():
+            if (
+                seq[-1][0] in _HYPHENS
+                and seq[-1][1] is not None
+                and len(seq) > 1
+                and seq[-2][0].isalpha()
+            ):
+                breaks.update((len(seq) - 1, len(seq)))
             seq.append((" ", None, None, None))
         for span in line["spans"]:
             for char in span["chars"]:
@@ -233,39 +260,71 @@ def _page_chars(page):
                         continue
                     c = " "
                 seq.append((c, char["bbox"], line_id, line["dir"]))
-    return seq
+    return seq, breaks
+
+
+def _haystack(seq, case_sensitive, dropped):
+    """The searchable string and, per position, the seq index it came from."""
+    parts, owner = [], []
+    for index, entry in enumerate(seq):
+        if index in dropped:
+            continue
+        folded = _fold(entry[0], case_sensitive)
+        parts.append(folded)
+        owner.extend([index] * len(folded))
+    return "".join(parts), owner
+
+
+def _spans_of(hay, needle, whole_word):
+    start = hay.find(needle)
+    while start != -1:
+        end = start + len(needle)
+        ok = not whole_word or (
+            not (_is_word_char(needle[0]) and start > 0 and _is_word_char(hay[start - 1]))
+            and not (_is_word_char(needle[-1]) and end < len(hay) and _is_word_char(hay[end]))
+        )
+        if ok:
+            yield start, end
+            start = hay.find(needle, end)
+        else:
+            start = hay.find(needle, start + 1)
 
 
 def find_text(page, query, case_sensitive=False, whole_word=False):
     """Every match of query on the page, each a list of per-line groups of
-    (char bbox, line dir). Matching ignores whitespace differences and runs
-    across line breaks; it is literal text, never a pattern."""
-    needle = " ".join(query.split())
+    (char bbox, line dir).
+
+    Matching is literal text, never a pattern. It ignores whitespace
+    differences, runs across line breaks, uses full Unicode case folding
+    unless case_sensitive, and also reads a hyphenated line break as joined
+    (the hyphen is then part of the match, so it is removed too)."""
+    needle = _fold(" ".join(query.split()), case_sensitive)
     if not needle:
         return []
-    needle = "".join(_fold(c, case_sensitive) for c in needle)
-    seq = _page_chars(page)
-    hay = "".join(_fold(c, case_sensitive) for c, *_ in seq)
+    seq, breaks = _page_chars(page)
+    found = {}
+    for dropped in (set(), breaks) if breaks else (set(),):
+        hay, owner = _haystack(seq, case_sensitive, dropped)
+        for start, end in _spans_of(hay, needle, whole_word):
+            found.setdefault((owner[start], owner[end - 1]), None)
     matches = []
-    start = hay.find(needle)
-    while start != -1:
-        end = start + len(needle)
-        ok = True
-        if whole_word:
-            if _is_word_char(needle[0]) and start > 0 and _is_word_char(hay[start - 1]):
-                ok = False
-            if _is_word_char(needle[-1]) and end < len(hay) and _is_word_char(hay[end]):
-                ok = False
-        if ok:
-            groups = {}
-            for _, bbox, line_id, direction in seq[start:end]:
-                if bbox is not None:
-                    groups.setdefault(line_id, []).append((bbox, direction))
-            matches.append(list(groups.values()))
-            start = hay.find(needle, end)
-        else:
-            start = hay.find(needle, start + 1)
+    for first, last in sorted(found):
+        groups = {}
+        for _, bbox, line_id, direction in seq[first : last + 1]:
+            if bbox is not None:
+                groups.setdefault(line_id, []).append((bbox, direction))
+        matches.append(list(groups.values()))
     return matches
+
+
+def no_match_warnings(search_specs, hit_totals):
+    """REDACT_NO_MATCH for every redactSearch entry with no hit on any of its
+    pages; hit_totals is parallel to search_specs, summed over pages."""
+    return [
+        _warning("REDACT_NO_MATCH", None, f'no text matched the redaction search "{spec["query"]}"')
+        for spec, total in zip(search_specs, hit_totals)
+        if total == 0
+    ]
 
 
 def _contrast(rgb):
@@ -304,8 +363,10 @@ def apply_redactions(page, redaction_objects, search_specs):
     match box without removing more text, so lines around it survive.
     Unrelated pending Redact annotations on the page stay unapplied.
 
-    Returns the redaction rects on this page (drawn areas, then search match
-    boxes, one per matched line) for filter_redacted_edits.
+    Returns (rects, hits): the redaction rects on this page (drawn areas, then
+    search match boxes, one per matched line) for filter_redacted_edits, and
+    the match count per search spec, for no_match_warnings once every page is
+    done.
 
     Precondition: page.rotation == 0.
     """
@@ -318,7 +379,7 @@ def apply_redactions(page, redaction_objects, search_specs):
         for r in obj["rects"]:
             areas.append((rect(r), fill, overlay))
 
-    bands, boxes = [], []
+    bands, boxes, hits = [], [], []
     for spec in search_specs:
         fill = hex_to_rgb(spec.get("fill") or "#000000")
         matches = find_text(
@@ -327,6 +388,7 @@ def apply_redactions(page, redaction_objects, search_specs):
             case_sensitive=bool(spec.get("caseSensitive")),
             whole_word=bool(spec.get("wholeWord")),
         )
+        hits.append(len(matches))
         for match in matches:
             for group in match:
                 box = fitz.Rect()
@@ -339,7 +401,7 @@ def apply_redactions(page, redaction_objects, search_specs):
 
     rects = [r for r, _, _ in areas] + [b for b, _ in boxes]
     if not rects:
-        return []
+        return [], hits
     _delete_overlapping(page, rects)
 
     with _held_out(page, {fitz.PDF_ANNOT_REDACT}):
@@ -367,7 +429,7 @@ def apply_redactions(page, redaction_objects, search_specs):
                 graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
                 text=fitz.PDF_REDACT_TEXT_NONE,
             )
-    return rects
+    return rects, hits
 
 
 def filter_redacted_edits(edits, rects):

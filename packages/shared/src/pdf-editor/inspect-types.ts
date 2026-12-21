@@ -160,6 +160,7 @@ export interface ApplyWarning {
     | "FONT_FALLBACK"
     | "SPAN_NOT_FOUND"
     | "TEXT_EDIT_REDACTED"
+    | "REDACT_NO_MATCH"
     | "SIGNATURE_INVALIDATED"
     | "FIELD_NOT_FOUND"
     | "ANNOT_NOT_FOUND"
