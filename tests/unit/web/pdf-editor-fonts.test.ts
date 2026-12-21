@@ -1,6 +1,7 @@
 import { findPdfEditorFont, type PdfEditorFont } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
+  base14FontCss,
   base14Stack,
   createPreviewFonts,
   fallbackStack,
@@ -79,6 +80,15 @@ describe("preview fonts", () => {
     const mono = fonts.css(spec("noto-sans-mono")).fontFamily;
     expect(mono.startsWith('Courier, "Courier New"')).toBe(true);
     expect(mono).toContain('"Nimbus Mono PS"');
+  });
+
+  it("gives annotation boxes the base-14 face in the asked-for style", () => {
+    expect(base14FontCss(spec("noto-serif", true, true))).toEqual({
+      fontFamily: base14Stack(font("noto-serif")),
+      fontWeight: "bold",
+      fontStyle: "italic",
+    });
+    expect(base14FontCss(spec("noto-sans-cjk-sc")).fontFamily.startsWith("Helvetica,")).toBe(true);
   });
 
   it("uses the base-14 stack for the standard font names and on request", () => {

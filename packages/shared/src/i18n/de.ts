@@ -8400,6 +8400,7 @@ export const de: TranslationKeys = {
         annotPatch: "Anmerkungsänderung",
         annotDelete: "Gelöschte Anmerkung",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Textfeld",
@@ -8439,6 +8440,9 @@ export const de: TranslationKeys = {
       modeAnnotation: "Anmerkung",
       modeHint:
         "Seiteninhalt wird Teil der Seite. Eine Anmerkung bleibt getrennt, sodass andere PDF-Programme sie verschieben oder ausblenden können, verwendet aber nur Standardschriften.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Bild auswählen",

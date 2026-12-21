@@ -8281,6 +8281,7 @@ export const sv: TranslationKeys = {
         annotPatch: "Ändrad kommentar",
         annotDelete: "Borttagen kommentar",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Textruta",
@@ -8320,6 +8321,9 @@ export const sv: TranslationKeys = {
       modeAnnotation: "Anteckning",
       modeHint:
         "Sidinnehåll blir en del av sidan. En anteckning är separat, så andra PDF-appar kan flytta eller dölja den, men den använder bara standardteckensnitt.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Välj en bild",

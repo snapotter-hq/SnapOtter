@@ -7752,6 +7752,7 @@ export const zhTW: TranslationKeys = {
         annotPatch: "註解變更",
         annotDelete: "已刪除的註解",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "文字方塊",
@@ -7790,6 +7791,9 @@ export const zhTW: TranslationKeys = {
       modeAnnotation: "註解",
       modeHint:
         "頁面內容會成為頁面的一部分。註解保持獨立，其他 PDF 應用程式可以移動或隱藏它，但只能使用標準字型。",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "選擇圖片",

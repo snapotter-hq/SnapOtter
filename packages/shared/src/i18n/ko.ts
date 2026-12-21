@@ -8149,6 +8149,7 @@ export const ko: TranslationKeys = {
         annotPatch: "주석 변경",
         annotDelete: "삭제된 주석",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "텍스트 상자",
@@ -8188,6 +8189,9 @@ export const ko: TranslationKeys = {
       modeAnnotation: "주석",
       modeHint:
         "페이지 콘텐츠는 페이지의 일부가 됩니다. 주석은 따로 유지되므로 다른 PDF 앱에서 이동하거나 숨길 수 있지만 표준 글꼴만 사용할 수 있습니다.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "이미지 선택",

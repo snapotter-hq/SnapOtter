@@ -8331,6 +8331,7 @@ export const it: TranslationKeys = {
         annotPatch: "Modifica dell'annotazione",
         annotDelete: "Annotazione eliminata",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Casella di testo",
@@ -8370,6 +8371,9 @@ export const it: TranslationKeys = {
       modeAnnotation: "Annotazione",
       modeHint:
         "Il contenuto della pagina diventa parte della pagina. Un'annotazione resta separata, quindi altre app PDF possono spostarla o nasconderla, ma usa solo i caratteri standard.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Scegli un'immagine",

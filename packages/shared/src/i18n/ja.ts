@@ -8231,6 +8231,7 @@ export const ja: TranslationKeys = {
         annotPatch: "注釈の変更",
         annotDelete: "削除された注釈",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "テキストボックス",
@@ -8270,6 +8271,9 @@ export const ja: TranslationKeys = {
       modeAnnotation: "注釈",
       modeHint:
         "ページコンテンツはページの一部になります。注釈は別のオブジェクトとして残るため、他のPDFアプリで移動や非表示ができますが、標準フォントしか使えません。",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "画像を選択",

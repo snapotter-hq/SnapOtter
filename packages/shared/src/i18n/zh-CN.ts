@@ -7743,6 +7743,7 @@ export const zhCN: TranslationKeys = {
         annotPatch: "注释更改",
         annotDelete: "已删除的注释",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "文本框",
@@ -7781,6 +7782,9 @@ export const zhCN: TranslationKeys = {
       modeAnnotation: "批注",
       modeHint:
         "页面内容会成为页面的一部分。批注保持独立，其他 PDF 应用可以移动或隐藏它，但只能使用标准字体。",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "选择图片",

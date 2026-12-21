@@ -1,15 +1,19 @@
 import type { EditObject, FontSpec } from "@snapotter/shared";
+import { Minimize2 } from "lucide-react";
 import {
   type CSSProperties,
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { type PreviewFontCss, previewFonts } from "@/lib/pdf-editor/fonts";
+import { base14FontCss, type PreviewFontCss, previewFonts } from "@/lib/pdf-editor/fonts";
+import { fitTextScale } from "@/lib/pdf-editor/text-fit";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { finishTextEditing, type TextEditing, useEditingStore } from "../editing-store";
+import type { PageGeometry } from "../page-geometry-context";
 import type { ObjectRendererProps } from "./registry";
 
 type TextBox = Extract<EditObject, { type: "textBox" }>;
@@ -23,14 +27,14 @@ export function usePreviewFont(spec: FontSpec): PreviewFontCss {
   return previewFonts.css(spec);
 }
 
-/**
- * The box's look in U-space, matching how the server lays it out with
- * insert_htmlbox: font size in points, the border drawn inside the box, and
- * the text inset by the border width.
- */
-function boxStyle(object: TextBox, font: PreviewFontCss): CSSProperties {
+function borderWidth(object: TextBox): number {
+  return object.border && object.border.width > 0 ? object.border.width : 0;
+}
+
+/** The box itself in U-space: position, turn, border drawn inside it, and fill. */
+function frameStyle(object: TextBox): CSSProperties {
   const { rect } = object;
-  const border = object.border && object.border.width > 0 ? object.border : null;
+  const width = borderWidth(object);
   return {
     position: "absolute",
     left: rect.x0,
@@ -42,21 +46,143 @@ function boxStyle(object: TextBox, font: PreviewFontCss): CSSProperties {
     boxSizing: "border-box",
     margin: 0,
     padding: 0,
-    border: border ? `${border.width}px solid ${border.color}` : "none",
+    border: width > 0 && object.border ? `${width}px solid ${object.border.color}` : "none",
     background: object.background ?? "transparent",
     opacity: object.opacity,
+  };
+}
+
+/**
+ * The text as the server sets it: font size in points with insert_htmlbox
+ * for page content; an annotation (FreeText) uses a standard font and has no
+ * line spacing or underline of its own.
+ */
+function textStyle(object: TextBox, font: PreviewFontCss): CSSProperties {
+  const annotation = object.mode === "annotation";
+  return {
     color: object.color,
     fontFamily: font.fontFamily,
     fontWeight: font.fontWeight,
     fontStyle: font.fontStyle,
     fontSize: object.size,
-    lineHeight: object.lineHeight,
+    lineHeight: annotation ? "normal" : object.lineHeight,
     textAlign: object.align,
-    textDecoration: object.underline ? "underline" : "none",
+    textDecoration: !annotation && object.underline ? "underline" : "none",
     whiteSpace: "pre-wrap",
     overflowWrap: "break-word",
-    overflow: "hidden",
   };
+}
+
+const OVERFLOW_BADGE_PX = 16;
+
+/**
+ * Text as saved: inset by the border width and, in page content mode, shrunk
+ * uniformly (rewrapped wider) until it fits, the way the server does it.
+ */
+function TextBoxView({
+  box,
+  font,
+  geometry,
+}: {
+  box: TextBox;
+  font: PreviewFontCss;
+  geometry: PageGeometry;
+}) {
+  const { t } = useTranslation();
+  const textRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const setFitScale = useEditingStore((s) => s.setFitScale);
+  const w = box.rect.x1 - box.rect.x0;
+  const h = box.rect.y1 - box.rect.y0;
+  const inset = borderWidth(box);
+  const style = textStyle(box, font);
+  const shrinks = box.mode !== "annotation";
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever what the text looks like changes
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    let next = 1;
+    if (shrinks) {
+      const transform = el.style.transform;
+      el.style.transform = "none";
+      next = fitTextScale(
+        (width) => {
+          el.style.width = `${width}px`;
+          return el.offsetHeight;
+        },
+        w,
+        h,
+      );
+      el.style.transform = transform;
+      el.style.width = `${w / next}px`;
+    }
+    setScale((current) => (Math.abs(current - next) > 1e-3 ? next : current));
+  }, [
+    box.text,
+    w,
+    h,
+    inset,
+    shrinks,
+    style.fontFamily,
+    style.fontWeight,
+    style.fontStyle,
+    box.size,
+    box.lineHeight,
+  ]);
+
+  useEffect(() => {
+    setFitScale(box.id, scale);
+  }, [box.id, scale, setFitScale]);
+  useEffect(() => () => setFitScale(box.id, null), [box.id, setFitScale]);
+
+  const overflow = shrinks && scale < 0.999;
+  const badge = OVERFLOW_BADGE_PX / geometry.scale;
+  return (
+    <div
+      aria-hidden="true"
+      dir="auto"
+      data-testid="pe-text-box"
+      data-fit-scale={scale.toFixed(3)}
+      className="pointer-events-none"
+      style={{ ...frameStyle(box), overflow: "hidden" }}
+    >
+      <div
+        ref={textRef}
+        dir="auto"
+        style={{
+          ...style,
+          position: "absolute",
+          left: -inset,
+          top: -inset,
+          width: w / scale,
+          padding: inset,
+          boxSizing: "border-box",
+          transform: scale < 1 ? `scale(${scale})` : undefined,
+          transformOrigin: "0 0",
+        }}
+      >
+        {box.text}
+      </div>
+      {overflow && (
+        <span
+          data-testid="pe-text-overflow"
+          title={t.pdfEditor.textBox.overflowBadge}
+          className="absolute flex items-center justify-center rounded-full bg-amber-500 text-white"
+          style={{
+            right: 0,
+            bottom: 0,
+            width: badge,
+            height: badge,
+            fontSize: badge * 0.7,
+            lineHeight: 1,
+          }}
+        >
+          <Minimize2 width={badge * 0.7} height={badge * 0.7} strokeWidth={2.5} />
+        </span>
+      )}
+    </div>
+  );
 }
 
 let plaintextOnly: boolean | null = null;
@@ -166,21 +292,16 @@ function TextBoxEditor({
   );
 }
 
-export function TextBoxObject({ object }: ObjectRendererProps) {
+export function TextBoxObject({ object, geometry }: ObjectRendererProps) {
   const box = object as TextBox;
-  const font = usePreviewFont(box.font);
+  const previewFont = usePreviewFont(box.font);
+  const font = box.mode === "annotation" ? base14FontCss(box.font) : previewFont;
   const editing = useEditingStore((s) => (s.text?.id === box.id ? s.text : null));
-  const style = boxStyle(box, font);
-  if (editing) return <TextBoxEditor object={box} editing={editing} style={style} />;
-  return (
-    <div
-      aria-hidden="true"
-      dir="auto"
-      data-testid="pe-text-box"
-      className="pointer-events-none"
-      style={style}
-    >
-      {box.text}
-    </div>
-  );
+  if (editing) {
+    // Typing shows the text at full size in a box that grows to hold it; the
+    // border-box frame starts the text at the border width, as the server does.
+    const style = { ...frameStyle(box), ...textStyle(box, font) };
+    return <TextBoxEditor object={box} editing={editing} style={style} />;
+  }
+  return <TextBoxView box={box} font={font} geometry={geometry} />;
 }

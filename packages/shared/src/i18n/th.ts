@@ -8031,6 +8031,7 @@ export const th: TranslationKeys = {
         annotPatch: "การเปลี่ยนแปลงคำอธิบายประกอบ",
         annotDelete: "คำอธิบายประกอบที่ลบแล้ว",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "กล่องข้อความ",
@@ -8069,6 +8070,9 @@ export const th: TranslationKeys = {
       modeAnnotation: "คำอธิบายประกอบ",
       modeHint:
         "เนื้อหาหน้าจะกลายเป็นส่วนหนึ่งของหน้า ส่วนคำอธิบายประกอบจะแยกอยู่ต่างหาก แอป PDF อื่นจึงย้ายหรือซ่อนได้ แต่ใช้ได้เฉพาะแบบอักษรมาตรฐาน",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "เลือกรูปภาพ",

@@ -8360,6 +8360,7 @@ export const ru: TranslationKeys = {
         annotPatch: "Изменение аннотации",
         annotDelete: "Удалённая аннотация",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Текстовое поле",
@@ -8399,6 +8400,9 @@ export const ru: TranslationKeys = {
       modeAnnotation: "Аннотация",
       modeHint:
         "Содержимое страницы становится частью страницы. Аннотация остаётся отдельной, поэтому другие PDF-приложения могут переместить или скрыть её, но она использует только стандартные шрифты.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Выбрать изображение",

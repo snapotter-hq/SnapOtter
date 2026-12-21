@@ -8290,6 +8290,7 @@ export const tr: TranslationKeys = {
         annotPatch: "Açıklama değişikliği",
         annotDelete: "Silinen açıklama",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Metin kutusu",
@@ -8329,6 +8330,9 @@ export const tr: TranslationKeys = {
       modeAnnotation: "Ek açıklama",
       modeHint:
         "Sayfa içeriği sayfanın bir parçası olur. Ek açıklama ayrı kalır; diğer PDF uygulamaları onu taşıyabilir veya gizleyebilir, ancak yalnızca standart yazı tiplerini kullanır.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Resim seç",

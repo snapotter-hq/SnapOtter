@@ -8373,6 +8373,7 @@ export const fr: TranslationKeys = {
         annotPatch: "Modification d'annotation",
         annotDelete: "Annotation supprimée",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Zone de texte",
@@ -8412,6 +8413,9 @@ export const fr: TranslationKeys = {
       modeAnnotation: "Annotation",
       modeHint:
         "Le contenu de la page fait partie de la page. Une annotation reste séparée : d'autres applications PDF peuvent la déplacer ou la masquer, mais elle n'utilise que les polices standard.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Choisir une image",

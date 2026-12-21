@@ -7932,6 +7932,7 @@ export const hi: TranslationKeys = {
         annotPatch: "एनोटेशन में बदलाव",
         annotDelete: "हटाया गया एनोटेशन",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "टेक्स्ट बॉक्स",
@@ -7971,6 +7972,9 @@ export const hi: TranslationKeys = {
       modeAnnotation: "एनोटेशन",
       modeHint:
         "पेज सामग्री पेज का हिस्सा बन जाती है। एनोटेशन अलग रहता है, इसलिए दूसरे PDF ऐप उसे हिला या छिपा सकते हैं, लेकिन वह केवल मानक फ़ॉन्ट इस्तेमाल करता है।",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "छवि चुनें",

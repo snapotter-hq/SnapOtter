@@ -99,6 +99,17 @@ function styleCss(key: FontStyleKey): Pick<PreviewFontCss, "fontWeight" | "fontS
   };
 }
 
+/**
+ * CSS for text the server draws with a base-14 face in the asked-for style:
+ * annotation text boxes (FreeText can only name standard fonts).
+ */
+export function base14FontCss(spec: FontSpec): PreviewFontCss {
+  return {
+    fontFamily: base14Stack(catalogFont(spec.family)),
+    ...styleCss(styleKey(spec.bold, spec.italic)),
+  };
+}
+
 export function createPreviewFonts(deps: PreviewFontDeps) {
   const faces = new Map<string, FaceState>();
   const listeners = new Set<() => void>();

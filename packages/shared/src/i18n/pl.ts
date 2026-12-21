@@ -8363,6 +8363,7 @@ export const pl: TranslationKeys = {
         annotPatch: "Zmiana adnotacji",
         annotDelete: "Usunięta adnotacja",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Pole tekstowe",
@@ -8402,6 +8403,9 @@ export const pl: TranslationKeys = {
       modeAnnotation: "Adnotacja",
       modeHint:
         "Zawartość strony staje się częścią strony. Adnotacja pozostaje oddzielna, więc inne aplikacje PDF mogą ją przesunąć lub ukryć, ale używa tylko czcionek standardowych.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Wybierz obraz",

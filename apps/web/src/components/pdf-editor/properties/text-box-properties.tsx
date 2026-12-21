@@ -12,8 +12,9 @@ import {
 import type { ReactNode } from "react";
 import { NumberSlider } from "@/components/common/number-slider";
 import { useTranslation } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
-import { startTextEditing } from "../editing-store";
+import { startTextEditing, useEditingStore } from "../editing-store";
 import { usePreviewFont } from "../objects/text-box-object";
 import {
   DEFAULT_TEXT_BOX_STYLE,
@@ -66,6 +67,7 @@ export function TextBoxProperties({ objects }: PropertySectionProps) {
   const { t } = useTranslation();
   const labels = t.pdfEditor.textBox;
   const box = objects[0] as TextBox | undefined;
+  const fitScale = useEditingStore((s) => (box ? (s.fitScales[box.id] ?? 1) : 1));
   const font = usePreviewFont(box?.font ?? { family: "noto-sans", bold: false, italic: false });
   if (!box) return null;
   const exact = font.fontFamily.startsWith('"PdfEditor ');
@@ -89,6 +91,15 @@ export function TextBoxProperties({ objects }: PropertySectionProps) {
         <PencilLine />
         {labels.editText}
       </ActionButton>
+      {box.mode !== "annotation" && fitScale < 0.999 && (
+        <p
+          data-testid="pe-text-overflow-note"
+          role="status"
+          className="rounded-md bg-amber-500/10 p-2 text-xs text-foreground"
+        >
+          {format(labels.overflowNote, { percent: Math.round(fitScale * 100) })}
+        </p>
+      )}
       <Section title={labels.font}>
         <select
           data-testid="pe-text-font"

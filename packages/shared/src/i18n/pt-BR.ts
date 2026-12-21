@@ -8328,6 +8328,7 @@ export const ptBR: TranslationKeys = {
         annotPatch: "Alteração de anotação",
         annotDelete: "Anotação excluída",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Caixa de texto",
@@ -8367,6 +8368,9 @@ export const ptBR: TranslationKeys = {
       modeAnnotation: "Anotação",
       modeHint:
         "O conteúdo da página passa a fazer parte da página. Uma anotação fica separada, então outros apps de PDF podem movê-la ou ocultá-la, mas ela só usa fontes padrão.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Escolher uma imagem",

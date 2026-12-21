@@ -8281,6 +8281,7 @@ export const id: TranslationKeys = {
         annotPatch: "Perubahan anotasi",
         annotDelete: "Anotasi terhapus",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Kotak teks",
@@ -8320,6 +8321,9 @@ export const id: TranslationKeys = {
       modeAnnotation: "Anotasi",
       modeHint:
         "Konten halaman menjadi bagian dari halaman. Anotasi tetap terpisah sehingga aplikasi PDF lain dapat memindahkan atau menyembunyikannya, tetapi hanya memakai font standar.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Pilih gambar",

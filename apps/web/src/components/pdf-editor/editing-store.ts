@@ -31,6 +31,12 @@ interface EditingState {
   text: TextEditing | null;
   croppingId: string | null;
   linkDialog: LinkDialogRequest | null;
+  /**
+   * Scale the server will shrink each content text box's text to (1 = fits),
+   * as its preview measured it. Absent for boxes not on screen.
+   */
+  fitScales: Readonly<Record<string, number>>;
+  setFitScale: (id: string, scale: number | null) => void;
   setText: (text: TextEditing | null) => void;
   setCropping: (id: string | null) => void;
   openLinkDialog: (request: LinkDialogRequest) => void;
@@ -41,6 +47,17 @@ export const useEditingStore = create<EditingState>()((set) => ({
   text: null,
   croppingId: null,
   linkDialog: null,
+  fitScales: {},
+  setFitScale: (id, scale) =>
+    set((state) => {
+      if (scale === null) {
+        if (!(id in state.fitScales)) return state;
+        const { [id]: _gone, ...rest } = state.fitScales;
+        return { fitScales: rest };
+      }
+      if (state.fitScales[id] === scale) return state;
+      return { fitScales: { ...state.fitScales, [id]: scale } };
+    }),
   setText: (text) => set({ text }),
   setCropping: (croppingId) => set({ croppingId }),
   openLinkDialog: (linkDialog) => set({ linkDialog }),

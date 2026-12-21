@@ -8252,6 +8252,7 @@ export const ar: TranslationKeys = {
         annotPatch: "تغيير تعليق توضيحي",
         annotDelete: "تعليق توضيحي محذوف",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "مربع نص",
@@ -8291,6 +8292,9 @@ export const ar: TranslationKeys = {
       modeAnnotation: "تعليق توضيحي",
       modeHint:
         "يصبح محتوى الصفحة جزءًا من الصفحة. يبقى التعليق التوضيحي منفصلًا، فيمكن لتطبيقات PDF الأخرى نقله أو إخفاؤه، لكنه يستخدم الخطوط القياسية فقط.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "اختيار صورة",

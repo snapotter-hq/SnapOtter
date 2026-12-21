@@ -8115,6 +8115,7 @@ export const en = {
     selection: {
       menu: "Object actions",
       copy: "Copy",
+      paste: "Paste",
       duplicate: "Duplicate",
       delete: "Delete",
       bringToFront: "Bring to front",
@@ -8193,7 +8194,10 @@ export const en = {
       modeContent: "Page content",
       modeAnnotation: "Annotation",
       modeHint:
-        "Page content becomes part of the page. An annotation stays separate, so other PDF apps can move or hide it, but it only uses standard fonts.",
+        "Page content becomes part of the page. An annotation stays separate, so other PDF apps can move or hide it, but it uses a standard font and ignores line spacing and underline.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Choose an image",

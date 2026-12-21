@@ -8348,6 +8348,7 @@ export const uk: TranslationKeys = {
         annotPatch: "Зміна анотації",
         annotDelete: "Видалена анотація",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Текстове поле",
@@ -8387,6 +8388,9 @@ export const uk: TranslationKeys = {
       modeAnnotation: "Анотація",
       modeHint:
         "Вміст сторінки стає частиною сторінки. Анотація залишається окремою, тож інші PDF-застосунки можуть перемістити або приховати її, але вона використовує лише стандартні шрифти.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Вибрати зображення",

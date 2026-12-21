@@ -8341,6 +8341,7 @@ export const nl: TranslationKeys = {
         annotPatch: "Wijziging van aantekening",
         annotDelete: "Verwijderde aantekening",
       },
+      paste: "Paste",
     },
     textBox: {
       editLabel: "Tekstvak",
@@ -8380,6 +8381,9 @@ export const nl: TranslationKeys = {
       modeAnnotation: "Annotatie",
       modeHint:
         "Pagina-inhoud wordt onderdeel van de pagina. Een annotatie blijft los, zodat andere pdf-apps die kunnen verplaatsen of verbergen, maar ze gebruikt alleen standaardlettertypen.",
+      overflowBadge: "Text shrunk to fit",
+      overflowNote:
+        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
     },
     image: {
       choose: "Kies een afbeelding",
