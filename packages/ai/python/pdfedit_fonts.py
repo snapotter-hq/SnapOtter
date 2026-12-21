@@ -10,6 +10,7 @@ import atexit
 import os
 import shutil
 import struct
+import sys
 import tempfile
 import unicodedata
 
@@ -159,17 +160,18 @@ class FontResolver:
         return self._tmp
 
     def _installed_file(self, font_id, style):
-        """A loadable standalone font file for the catalog key, or None."""
+        """A loadable standalone font file for the catalog key, or None.
+
+        Walks the same style chain as resolveFontStyle in fonts.ts, skipping
+        styles that are missing or not installed.
+        """
         for candidate in _style_chain(style):
-            key = f"{font_id}:{candidate}"
-            if key not in self.font_paths:
-                continue
-            spec = self.font_paths[key]
+            spec = self.font_paths.get(f"{font_id}:{candidate}")
             if not spec:
-                return None
+                continue
             path, _, face = spec.partition("#")
             if not os.path.isfile(path):
-                return None
+                continue
             if face and path.lower().endswith(".ttc"):
                 out = os.path.join(self._tmp_dir(), f"{font_id}-{candidate}-{face}.ttf")
                 if not os.path.exists(out):
@@ -200,7 +202,8 @@ class FontResolver:
             if file:
                 try:
                     font = fitz.Font(fontfile=file)
-                except Exception:  # noqa: BLE001
+                except Exception as exc:  # noqa: BLE001
+                    print(f"pdfedit_fonts: cannot load {file}: {exc}", file=sys.stderr)
                     file = None
             if font is None:
                 result = (fitz.Font(builtin), builtin, None, builtin)

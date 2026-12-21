@@ -125,3 +125,33 @@ def test_run_prints_ok_and_error_lines(capsys):
     with pytest.raises(SystemExit):
         run(lambda _: 1 / 0, ["x", "{}"])
     assert '"error"' in capsys.readouterr().out
+
+
+def test_missing_bold_falls_back_to_installed_regular_file(tmp_path):
+    path = font_file_from_builtin(tmp_path, "helv")
+    resolver = FontResolver(
+        {
+            "noto-sans:regular": path,
+            "noto-sans:bold": None,
+            "noto-sans:italic": None,
+            "noto-sans:boldItalic": None,
+        }
+    )
+    for bold, italic in ((True, False), (False, True), (True, True)):
+        _font, _name, file, _builtin = resolver.font_for("noto-sans", bold, italic)
+        assert file == path
+
+
+def test_bold_italic_prefers_installed_bold_over_regular(tmp_path):
+    regular = font_file_from_builtin(tmp_path, "helv", "regular.ttf")
+    bold = font_file_from_builtin(tmp_path, "hebo", "bold.ttf")
+    resolver = FontResolver(
+        {"noto-sans:regular": regular, "noto-sans:bold": bold, "noto-sans:boldItalic": None}
+    )
+    assert resolver.font_for("noto-sans", True, True)[2] == bold
+    assert resolver.font_for("noto-sans", False, True)[2] == regular
+
+
+def test_nothing_installed_uses_builtin():
+    resolver = FontResolver({"noto-sans:regular": None, "noto-sans:bold": "/no/such/file.ttf"})
+    assert resolver.font_for("noto-sans", True, False)[2:] == (None, "hebo")

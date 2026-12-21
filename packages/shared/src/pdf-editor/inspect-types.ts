@@ -103,6 +103,11 @@ export interface InspectPage {
   rotation: 0 | 90 | 180 | 270;
   /** page.rect at rotation 0 (U-space bounds). */
   rect: URect;
+  /**
+   * mediabox and cropbox are PyMuPDF's page.mediabox and page.cropbox: the
+   * mediabox top-left frame (y down), not the crop-relative U-space that `rect`
+   * and every other coordinate here use.
+   */
   mediabox: URect;
   cropbox: URect;
   /** page.transformation_matrix at rotation 0: PDF user space -> U-space. */

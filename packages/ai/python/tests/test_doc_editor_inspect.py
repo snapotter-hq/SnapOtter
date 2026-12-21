@@ -12,6 +12,7 @@ SCRIPT = os.path.join(HERE, "..", "doc_editor_inspect.py")
 sys.path.insert(0, HERE)
 
 from pdfedit_fixtures import (  # noqa: E402
+    font_file_from_builtin,
     make_annot_pdf,
     make_form_pdf,
     make_pdf,
@@ -241,3 +242,110 @@ def test_rotated_page_annots_and_widgets_match_unrotated(tmp_path):
         b = ok({"input": turned})["pages"][0]
         assert [x["rect"] for x in b["annots"]] == [x["rect"] for x in a["annots"]]
         assert [x["rect"] for x in b["widgets"]] == [x["rect"] for x in a["widgets"]]
+
+
+def test_invalid_input_reports_invalid_pdf(tmp_path):
+    garbage = os.path.join(HERE, "..", "..", "..", "..", "tests", "fixtures", "document", "hostile", "garbage.pdf")
+    for path in (os.path.abspath(garbage), os.path.join(str(tmp_path), "missing.pdf")):
+        out, code = inspect({"input": path})
+        assert code == 1
+        assert out["code"] == "INVALID_PDF"
+
+
+def _fonts_by_xref(path):
+    doc = fitz.open(path)
+    try:
+        return {f[0]: f[3] for f in doc[0].get_fonts(full=True)}
+    finally:
+        doc.close()
+
+
+def test_span_font_xref_is_the_matching_font(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "Sans", fontname="helv")
+    page.insert_text((72, 140), "Serif", fontname="tiro")
+    path = os.path.join(str(tmp_path), "two-fonts.pdf")
+    doc.save(path)
+    doc.close()
+    spans = {s["text"]: s for s in ok({"input": path})["pages"][0]["spans"]}
+    names = _fonts_by_xref(path)
+    assert names[spans["Sans"]["font"]["xref"]] == "Helvetica"
+    assert names[spans["Serif"]["font"]["xref"]] == "Times-Roman"
+
+
+def test_two_subsets_of_one_family_never_get_a_wrong_xref(tmp_path):
+    ttf = font_file_from_builtin(tmp_path, "cjk", "family.ttf")
+
+    def subset_doc(text):
+        d = fitz.open()
+        p = d.new_page()
+        p.insert_font("F0", fontfile=ttf)
+        p.insert_text((72, 100 if text == "Hello" else 140), text, fontname="F0", fontsize=12)
+        d.subset_fonts()
+        return d
+
+    first, second = subset_doc("Hello"), subset_doc("World")
+    first[0].show_pdf_page(first[0].rect, second, 0)
+    path = os.path.join(str(tmp_path), "subsets.pdf")
+    first.save(path)
+    first.close()
+    second.close()
+    spans = ok({"input": path})["pages"][0]["spans"]
+    assert {s["text"] for s in spans} == {"Hello", "World"}
+    # MuPDF drops the subset prefix, so both spans share one font name and
+    # the two fonts cannot be told apart: no xref beats a wrong one.
+    assert all(s["font"]["xref"] is None for s in spans)
+
+
+def _widget_pdf(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+
+    def add(ftype, name, rect, flags=None, maxlen=None):
+        w = fitz.Widget()
+        w.field_type = ftype
+        w.field_name = name
+        w.rect = fitz.Rect(*rect)
+        if flags is not None:
+            w.field_flags = flags
+        if maxlen is not None:
+            w.text_maxlen = maxlen
+        page.add_widget(w)
+
+    add(fitz.PDF_WIDGET_TYPE_TEXT, "all", (10, 10, 200, 40), 1 | 2 | 4096 | 8192, 10)
+    add(fitz.PDF_WIDGET_TYPE_TEXT, "comb", (10, 60, 200, 90), 16777216, 8)
+    add(fitz.PDF_WIDGET_TYPE_TEXT, "plain", (10, 110, 200, 140))
+    add(fitz.PDF_WIDGET_TYPE_SIGNATURE, "sig", (10, 160, 200, 200))
+    path = os.path.join(str(tmp_path), "flags.pdf")
+    doc.save(path)
+    doc.close()
+    return path
+
+
+def test_widget_flag_bits_and_max_length(tmp_path):
+    widgets = {w["name"]: w for w in ok({"input": _widget_pdf(tmp_path)})["pages"][0]["widgets"]}
+    flags = ("required", "readOnly", "multiline", "comb", "password")
+    assert [widgets["all"][k] for k in flags] == [True, True, True, False, True]
+    assert widgets["all"]["maxLength"] == 10
+    assert [widgets["comb"][k] for k in flags] == [False, False, False, True, False]
+    assert widgets["comb"]["maxLength"] == 8
+    assert [widgets["plain"][k] for k in flags] == [False] * 5
+    assert widgets["sig"]["fieldType"] == "signature"
+    assert widgets["sig"]["value"] == ""
+
+
+def test_unsigned_signature_field_is_not_has_signatures(tmp_path):
+    # PyMuPDF sets /SigFlags when it adds an empty signature field, so only a
+    # signature field with a /V value counts as signed.
+    path = _widget_pdf(tmp_path)
+    assert ok({"input": path, "includeDocument": True})["document"]["flags"]["hasSignatures"] is False
+    doc = fitz.open(path)
+    sig = next(w for w in doc[0].widgets() if w.field_type_string == "Signature")
+    value = doc.get_new_xref()
+    doc.update_object(value, "<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached >>")
+    doc.xref_set_key(sig.xref, "V", f"{value} 0 R")
+    signed = os.path.join(str(tmp_path), "signed.pdf")
+    doc.save(signed)
+    doc.close()
+    assert ok({"input": signed, "includeDocument": True})["document"]["flags"]["hasSignatures"] is True

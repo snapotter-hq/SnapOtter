@@ -11,6 +11,7 @@ this call and the document is never saved.
 
 import base64
 import math
+import sys
 
 from pdfedit_common import (
     InputError,
@@ -79,7 +80,13 @@ def strip_subset(name):
 
 
 def open_document(fitz, path, password):
-    doc = fitz.open(path)
+    try:
+        doc = fitz.open(path)
+    except Exception as exc:  # noqa: BLE001
+        raise InputError(f"cannot open PDF: {exc}", "INVALID_PDF") from None
+    if not doc.is_pdf:
+        doc.close()
+        raise InputError("not a PDF document", "INVALID_PDF")
     encrypted = bool(doc.needs_pass)
     if encrypted:
         if not password:
@@ -91,13 +98,23 @@ def open_document(fitz, path, password):
     return doc, encrypted
 
 
-def font_xrefs(page):
-    """{stripped basefont: (xref, embedded)} for the fonts a page references."""
-    found = {}
-    for entry in page.get_fonts(full=True):
-        xref, ext, _type, basefont = entry[0], entry[1], entry[2], entry[3]
-        found.setdefault(strip_subset(basefont), (xref, ext != "n/a"))
-    return found
+def font_entries(page):
+    """(xref, embedded, basefont, resource name) for each font a page references."""
+    return [(e[0], e[1] != "n/a", e[3], e[4]) for e in page.get_fonts(full=True)]
+
+
+def match_font(entries, span_font):
+    """(xref, embedded) for a span's font name, or (None, False) when unknown.
+
+    MuPDF reports span fonts without their subset prefix, so two subsets of one
+    family collide. An exact name match wins, then a unique prefix-stripped
+    match; any remaining ambiguity yields no xref rather than a wrong one.
+    """
+    exact = [e for e in entries if span_font in (e[2], e[3])]
+    candidates = exact or [e for e in entries if strip_subset(e[2]) == span_font]
+    if len({e[0] for e in candidates}) != 1:
+        return None, False
+    return candidates[0][0], candidates[0][1]
 
 
 def trace_boxes(page):
@@ -126,7 +143,7 @@ def is_invisible(bbox, invisible, visible):
 
 
 def inspect_spans(fitz, page, index):
-    fonts = font_xrefs(page)
+    fonts = font_entries(page)
     invisible, visible = trace_boxes(page)
     flags = fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP
     spans = []
@@ -138,7 +155,7 @@ def inspect_spans(fitz, page, index):
             for sp, span in enumerate(line["spans"]):
                 if not span["text"]:
                     continue
-                xref, embedded = fonts.get(strip_subset(span["font"]), (None, False))
+                xref, embedded = match_font(fonts, span["font"])
                 bbox = span["bbox"]
                 spans.append(
                     {
@@ -217,7 +234,8 @@ def appearance_png(fitz, annot, scale):
     try:
         pix = annot.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=True)
         return "data:image/png;base64," + base64.b64encode(pix.tobytes("png")).decode("ascii")
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        print(f"doc_editor_inspect: no appearance for annot {annot.xref}: {exc}", file=sys.stderr)
         return None
 
 
@@ -355,8 +373,11 @@ def has_signature_value(doc, widget):
 
 
 def has_signatures(doc):
-    if doc.get_sigflags() > 0:
-        return True
+    """True when some signature field carries a value.
+
+    /SigFlags is not used: PyMuPDF sets it as soon as an empty signature field
+    is added, so it would report unsigned forms as signed.
+    """
     for page in doc:
         for widget in page.widgets() or []:
             if widget.field_type_string == "Signature" and has_signature_value(doc, widget):
