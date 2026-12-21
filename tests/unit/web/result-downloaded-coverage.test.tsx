@@ -94,6 +94,9 @@ const NO_DOWNLOAD_TOOLS = new Set([
   "color-palette",
   "convert-case",
   "aspect-ratio-calculator",
+  // Only a link to /pdf-editor. Downloads fire RESULT_DOWNLOADED from the
+  // editor page itself (Task 4.4), so drop this entry when that lands.
+  "edit-pdf",
 ]);
 
 /** Tools where ToolPage suppresses ReviewPanel (panelOwnsResult), so useToolProcessor alone is not enough. */

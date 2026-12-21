@@ -16,6 +16,7 @@ export function EditPdfSettings() {
       <p className="text-xs text-muted-foreground">{s.description}</p>
       <Link
         to="/pdf-editor"
+        data-testid="edit-pdf-open-editor"
         onClick={() =>
           track(ANALYTICS_EVENTS.TOOL_STARTED, {
             tool_id: "edit-pdf",
