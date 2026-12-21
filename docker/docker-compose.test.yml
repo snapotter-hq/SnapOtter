@@ -94,6 +94,9 @@ services:
         # COPY source exists in the checkout. The lean test image prunes .git.
         "--exclude",
         "**/tests/unit/infra/production-build-context.test.ts",
+        # Builds temp git repos and scans tracked files; the lean image prunes .git.
+        "--exclude",
+        "**/tests/unit/desktop/fleet-test-analytics.test.ts",
         # Starts its own Redis testcontainer, and there is no Docker socket in
         # this container. Host CI runs it.
         "--exclude",
