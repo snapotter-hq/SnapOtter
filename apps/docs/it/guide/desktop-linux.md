@@ -1,7 +1,7 @@
 ---
 i18n_source_hash: 1acda0de5db9
-i18n_provenance: human
-i18n_output_hash: 829f0c442b0c
+i18n_provenance: machine
+i18n_output_hash: 8b6bf03d314c
 i18n_hash_version: 2
 ---
 # SnapOtter per Linux {#snapotter-for-linux}
