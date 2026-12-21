@@ -698,7 +698,11 @@ try {
   check("the phase ran to the end", false, e.message);
   await shot(s, "failure");
 } finally {
-  await s.delete();
+  try {
+    await s.delete();
+  } catch (e) {
+    check("the WebDriver session closed", false, e.message);
+  }
 }
 console.log(`${PHASE}: ${failed === 0 ? "ALL PASSED" : `${failed} FAILED`}`);
 process.exit(failed === 0 ? 0 : 1);

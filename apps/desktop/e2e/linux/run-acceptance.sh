@@ -24,6 +24,7 @@
 #   TOOLS         where a user-level WebKitWebDriver was unpacked
 #                 (/home/siddharth/desktop-qa/tools/webkit-driver/root/usr/bin)
 #   WD_PORT       tauri-driver's port (4444); the native driver gets WD_PORT+1
+#   PHASE_TIMEOUT outer timeout in seconds for one acceptance phase (5400)
 set -uo pipefail
 
 REPO=$(cd "$(dirname "$0")/../../../.." && pwd)
@@ -186,7 +187,7 @@ for phase in "$@"; do
       >"$EVIDENCE/tauri-driver-$PHASE.log" 2>&1 &
     DRIVER=$!
     for _ in $(seq 1 50); do curl -sf -o /dev/null "$WD_URL/status" && break; sleep 0.2; done
-    node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
+    timeout "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
     code=$?
     kill "$DRIVER" 2>/dev/null
     wait "$DRIVER" 2>/dev/null

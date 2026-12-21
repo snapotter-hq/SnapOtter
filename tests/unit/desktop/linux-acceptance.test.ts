@@ -18,6 +18,21 @@ const PNG = Buffer.concat([
 ]);
 const read = (name: string) => readFileSync(join(LINUX, name), "utf8");
 
+/** Rejects if `promise` has not settled in time, so a regression fails instead of hanging the suite. */
+async function within<T>(promise: Promise<T>, ms = 500): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("did not settle in bounded time")), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 describe("Linux acceptance screenshots", () => {
   it("times out a stalled WebDriver screenshot instead of waiting on fetch", async () => {
     const server = createServer((_req, _res) => {
@@ -50,6 +65,71 @@ describe("Linux acceptance screenshots", () => {
       await expect(session.screenshot(80)).rejects.toThrow(
         "GET /screenshot: timed out after 80 ms",
       );
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((done) => server.close(() => done()));
+    }
+  });
+
+  it("times out a stalled non-screenshot WebDriver command", async () => {
+    const server = createServer((_req, _res) => {
+      // Hold the request open: every command must be bounded, not only screenshots.
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("no test server address");
+    const session = new Session(`http://127.0.0.1:${address.port}`, "test-session", 80);
+    try {
+      await expect(within(session.url())).rejects.toThrow("GET /url: timed out after 80 ms");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((done) => server.close(() => done()));
+    }
+  });
+
+  it("times out a stalled session delete, but still tolerates an already-gone app", async () => {
+    const stalled = createServer((_req, _res) => {
+      // Hold the DELETE open: cleanup must not hang the phase forever.
+    });
+    await new Promise<void>((done) => stalled.listen(0, "127.0.0.1", done));
+    const stalledAddress = stalled.address();
+    if (!stalledAddress || typeof stalledAddress === "string")
+      throw new Error("no test server address");
+    const session = new Session(`http://127.0.0.1:${stalledAddress.port}`, "test-session", 80);
+    try {
+      await expect(within(session.delete())).rejects.toThrow("DELETE : timed out after 80 ms");
+    } finally {
+      stalled.closeAllConnections();
+      await new Promise<void>((done) => stalled.close(() => done()));
+    }
+
+    const gone = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ value: { error: "invalid session id", message: "already gone" } }));
+    });
+    await new Promise<void>((done) => gone.listen(0, "127.0.0.1", done));
+    const goneAddress = gone.address();
+    if (!goneAddress || typeof goneAddress === "string") throw new Error("no test server address");
+    try {
+      const closed = new Session(`http://127.0.0.1:${goneAddress.port}`, "test-session");
+      await expect(closed.delete()).resolves.toBeUndefined();
+    } finally {
+      gone.closeAllConnections();
+      await new Promise<void>((done) => gone.close(() => done()));
+    }
+  });
+
+  it("times out a stalled session create", async () => {
+    const server = createServer((_req, _res) => {
+      // Hold the POST /session open: session startup must be bounded too.
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("no test server address");
+    try {
+      await expect(
+        within(Session.create(`http://127.0.0.1:${address.port}`, "/app", 80)),
+      ).rejects.toThrow("POST /session: timed out after 80 ms");
     } finally {
       server.closeAllConnections();
       await new Promise<void>((done) => server.close(() => done()));
@@ -179,6 +259,13 @@ describe("Linux acceptance screenshots", () => {
       .split(/\s+/u);
     expect(apt).toContain("imagemagick");
     expect(apt).toContain("webkit2gtk-driver=$webkit");
+  });
+
+  it("bounds each acceptance phase with an outer timeout", () => {
+    const accept = read("run-acceptance.sh");
+    expect(accept).toMatch(
+      /timeout[^\n]*node "\$REPO\/apps\/desktop\/e2e\/linux\/acceptance\.mjs"/u,
+    );
   });
 
   it("captures through ImageMagick import", () => {
