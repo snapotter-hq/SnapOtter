@@ -8,7 +8,7 @@
 # Never put the password in argv.
 #
 # steps:
-#   apt-deps          webkit2gtk-driver (matching libwebkit2gtk-4.1-0), Xvfb, xdotool, x11-utils
+#   apt-deps          webkit2gtk-driver (matching libwebkit2gtk-4.1-0), Xvfb, xdotool, x11-utils, ImageMagick
 #   install-deb FILE  installs the .deb, then reports its bwrap and AppArmor profile
 #   remove-deb        removes the package (user data stays), then reports what's left
 #   status            package, helper and loaded profiles
@@ -27,7 +27,7 @@ yes_no() { if [ -e "$1" ]; then echo yes; else echo no; fi; }
 case "${1:?step: apt-deps | install-deb FILE | remove-deb | status}" in
   apt-deps)
     webkit=$(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0)
-    apt-get install -y --no-install-recommends "webkit2gtk-driver=$webkit" xvfb xdotool x11-utils dbus-daemon
+    apt-get install -y --no-install-recommends "webkit2gtk-driver=$webkit" xvfb xdotool x11-utils imagemagick dbus-daemon
     echo "webkit2gtk-driver: $(dpkg-query -W -f '${Version}' webkit2gtk-driver) (libwebkit2gtk-4.1-0 $webkit)"
     ;;
   install-deb)
