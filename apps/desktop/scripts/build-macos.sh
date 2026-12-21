@@ -21,6 +21,10 @@ OUT=${1:-$HERE/dist-macos}
 TARGET_DIR=${CARGO_TARGET_DIR:-$HERE/src-tauri/target}
 cd "$HERE"
 [ "$(uname -m)" = arm64 ] || { echo "build on Apple Silicon" >&2; exit 1; }
+# A stale vmctl from a direct cargo build must not be picked up by the bundler.
+# The vmctl-cli feature is never enabled below, so only the three expected
+# binaries exist for a fresh build (checked after bundling too).
+rm -f "$TARGET_DIR/aarch64-apple-darwin/release/vmctl" "$TARGET_DIR/aarch64-apple-darwin/release/vmctl.d"
 sh scripts/fetch-macos-sidecars.sh
 STAMP=$(mktemp)
 if [ "${RELEASE:-0}" = 1 ]; then
@@ -42,6 +46,20 @@ rm -f "$STAMP"
 [ -n "$DMG" ] && [ -n "$APP" ] || { echo "no fresh .dmg or .app under $BUNDLE" >&2; exit 1; }
 
 echo "== checks"
+for f in "$APP"/Contents/MacOS/*; do
+  [ -e "$f" ] || continue
+  case $(basename "$f") in
+    snapotter-desktop | vfkit | gvproxy) ;;
+    *)
+      echo "unexpected binary in the app bundle: $(basename "$f")" >&2
+      exit 1
+      ;;
+  esac
+done
+for bin in snapotter-desktop vfkit gvproxy; do
+  [ -f "$APP/Contents/MacOS/$bin" ] || { echo "$bin is missing from the app bundle" >&2; exit 1; }
+done
+[ ! -e "$APP/Contents/MacOS/vmctl" ] || { echo "the fleet-test vmctl CLI must not be bundled" >&2; exit 1; }
 codesign --verify --deep --strict "$APP"
 for bin in vfkit gvproxy; do
   f=$APP/Contents/MacOS/$bin

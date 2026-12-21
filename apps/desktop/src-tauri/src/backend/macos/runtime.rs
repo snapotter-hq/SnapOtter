@@ -45,6 +45,11 @@ pub struct TestOptions {
     pub test_control: bool,
     pub ignore_stop: bool,
     pub memory_mib: Option<u64>,
+    /// Let vfkit write `console_log` directly instead of through the console
+    /// pump. vmctl exits once the VM is up, so a pump in its process would die
+    /// with it and drop everything the guest prints afterwards (shutdown
+    /// included). The app keeps the pump for its log cap.
+    pub console_direct: bool,
 }
 
 impl TestOptions {
@@ -57,6 +62,7 @@ impl TestOptions {
             memory_mib: std::env::var("SNAPOTTER_TEST_VM_MEMORY_MIB")
                 .ok()
                 .and_then(|v| v.parse().ok()),
+            console_direct: false,
         }
     }
 
@@ -210,7 +216,7 @@ impl MacVm {
                     gvproxy,
                     lock: Some(lock),
                     clock: Some((clock_quit, clock)),
-                    console: Some(console),
+                    console,
                     stopped: false,
                     size,
                 })
@@ -233,7 +239,7 @@ impl MacVm {
         env: &BTreeMap<String, String>,
         console_log: &Path,
         test: TestOptions,
-    ) -> Result<(Child, Child, VmSize, ConsolePump)> {
+    ) -> Result<(Child, Child, VmSize, Option<ConsolePump>)> {
         let l = &self.layout;
         self.exclude_from_time_machine();
         for log in [l.vfkit_log(), l.gvproxy_log(), l.logs().join("gvproxy.out")] {
@@ -283,16 +289,23 @@ impl MacVm {
         }
         // vfkit would open a serial log file without O_APPEND and write holes
         // after the cap truncates it, so it gets a FIFO the pump appends from.
-        let pump = match ConsolePump::start(&l.console_fifo(), console_log) {
-            Ok(p) => p,
-            Err(e) => {
-                end_child(&mut gv);
-                return Err(e).context("creating the console pipe");
+        // A short-lived test CLI turns the pump off: its process exits while
+        // the VM keeps running, which would take the pump with it.
+        let pump = if test.console_direct {
+            None
+        } else {
+            match ConsolePump::start(&l.console_fifo(), console_log) {
+                Ok(p) => Some(p),
+                Err(e) => {
+                    end_child(&mut gv);
+                    return Err(e).context("creating the console pipe");
+                }
             }
         };
+        let console_path: &Path = pump.as_ref().map_or(console_log, |p| p.path());
         match spawn(
             &self.sidecars.join("vfkit"),
-            vfkit::args(l, version, size, flags, pump.path()),
+            vfkit::args(l, version, size, flags, console_path),
             &l.vfkit_log(),
         ) {
             Ok(vf) => Ok((vf, gv, size, pump)),
@@ -999,6 +1012,44 @@ while True:
         assert!(!alive(vf["pid"].as_i64().unwrap()));
         assert!(!alive(gv["pid"].as_i64().unwrap()));
         assert!(!rig.vm.layout().env_img().exists());
+    }
+
+    #[test]
+    fn a_direct_console_turns_off_the_pump_and_points_vfkit_at_the_log() {
+        let rig = Rig::new("rt-direct").installed("0.0.0-r2");
+        let l = rig.vm.layout().clone();
+        let log = rig.base.join("runtime.log");
+        let mut vm = rig
+            .vm
+            .launch(
+                "0.0.0-r2",
+                41349,
+                &shell_env(),
+                &log,
+                TestOptions {
+                    console_direct: true,
+                    ..quick()
+                },
+            )
+            .unwrap();
+        let vf = rig.record("vfkit.json");
+        wait_for(&l.socket("control.sock"));
+        let serial = vf["argv"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|a| a.as_str())
+            .find(|a| a.starts_with("virtio-serial,logFilePath="))
+            .expect("vfkit gets a serial log path");
+        assert_eq!(
+            serial,
+            format!("virtio-serial,logFilePath={}", log.display())
+        );
+        assert!(
+            !l.console_fifo().exists(),
+            "a direct console starts no FIFO pump"
+        );
+        vm.stop(Duration::from_secs(5));
     }
 
     #[test]

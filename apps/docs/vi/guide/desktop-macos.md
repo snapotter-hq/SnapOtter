@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 75f8af818ea5
+i18n_source_hash: 8716bd9f0e9f
+i18n_provenance: human
+i18n_output_hash: 3f7a97a5760d
 i18n_hash_version: 2
 ---
 # SnapOtter cho Mac {#snapotter-for-mac}
@@ -52,7 +52,7 @@ Các công cụ AI chạy trên bộ xử lý của Mac. Apple không cho máy �
 
 ## Dung lượng đĩa {#disk-space}
 
-Tệp, cài đặt và mô hình AI của bạn nằm trong một ảnh đĩa duy nhất, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder hiển thị nó là 256 GB, nhưng nó chỉ chiếm dung lượng mà SnapOtter đã ghi. Hãy dùng Get Info và xem "on disk". Sau lần khởi động đầu, nó khoảng 66 MiB, và cài các mô hình OCR sẽ đưa nó lên khoảng 855 MiB. Xóa tệp trong SnapOtter sẽ trả dung lượng lại cho Mac của bạn.
+Tệp và mô hình AI của bạn nằm trong một ảnh đĩa duy nhất, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder hiển thị nó là 256 GB, nhưng nó chỉ chiếm dung lượng mà SnapOtter đã ghi. Hãy dùng Get Info và xem "on disk". Sau lần khởi động đầu, nó khoảng 430 MiB, và cài các mô hình OCR sẽ đưa nó lên khoảng 860 MiB. Xóa tệp trong SnapOtter sẽ trả dung lượng lại cho Mac của bạn. Cài đặt lớp vỏ của SnapOtter, như cổng đã lưu và kiểm tra cập nhật, nằm trong `~/Library/Application Support/SnapOtter/shell.json`, và dữ liệu trình duyệt đã lưu (chữ ký, mẫu, tự động lưu của trình chỉnh sửa) nằm trong `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter kiểm tra dung lượng trống của Mac, không phải của ảnh đĩa, vì đó là con số sẽ cạn. Dưới 5 GB trống, nó hiện cảnh báo. Dưới 2 GB, nó dừng VM trước khi việc ghi bắt đầu lỗi, và khởi động lại khi bạn đã giải phóng dung lượng và chọn **Try again**.
 
@@ -86,4 +86,4 @@ SnapOtter kiểm tra `dl.snapotter.com` để tìm phiên bản mới sau khi kh
 
 1. Thoát SnapOtter.
 2. Kéo SnapOtter từ Applications vào Trash.
-3. Để xóa luôn dữ liệu của bạn, hãy xóa `~/Library/Application Support/SnapOtter`. Chỉ kéo ứng dụng vào Trash sẽ để nó nguyên tại chỗ.
+3. Để xóa luôn dữ liệu của bạn, hãy xóa `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` và `~/Library/Preferences/com.snapotter.desktop.plist`. Chỉ kéo ứng dụng vào Trash sẽ để chúng nguyên tại chỗ.

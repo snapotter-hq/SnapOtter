@@ -41,6 +41,7 @@ pub struct NativeStrings {
     pub paste: String,
     pub select_all: String,
     pub window_menu: String,
+    pub close: String,
     pub minimize: String,
     pub zoom: String,
     pub disk_warn_title: String,
@@ -52,6 +53,9 @@ pub struct NativeStrings {
     pub decimal_separator: String,
     pub check_updates: String,
     pub auto_updates: String,
+    /// A saved download failed (for example macOS denied Downloads access).
+    pub download_failed_title: String,
+    pub download_failed_body: String,
     pub update: UpdateStrings,
 }
 
@@ -132,6 +136,7 @@ impl NativeStrings {
             paste: "Paste".into(),
             select_all: "Select All".into(),
             window_menu: "Window".into(),
+            close: "Close".into(),
             minimize: "Minimize".into(),
             zoom: "Zoom".into(),
             disk_warn_title: "Disk almost full".into(),
@@ -140,6 +145,8 @@ impl NativeStrings {
             decimal_separator: ".".into(),
             check_updates: "Check for Updates…".into(),
             auto_updates: "Check for Updates Automatically".into(),
+            download_failed_title: "The download didn't finish".into(),
+            download_failed_body: "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.".into(),
             update: UpdateStrings::english(),
         }
     }
@@ -406,9 +413,9 @@ mod tests {
         let json = r#"{"quit":"q","diagnostics":"d","about":"a","hide":"h",
             "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
-            "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
+            "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
-            "checkUpdates":"cu","autoUpdates":"au","update":{
+            "checkUpdates":"cu","autoUpdates":"au","downloadFailedTitle":"Der Download wurde nicht abgeschlossen","downloadFailedBody":"Die Datei konnte nicht gespeichert werden. Erlauben Sie SnapOtter unter Datenschutz & Sicherheit > Dateien und Ordner.","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
             "later":"l","debBody":"db","openDownloads":"od","currentTitle":"ct",
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
@@ -416,6 +423,12 @@ mod tests {
             "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
             "busyBody":"bb","restartAnyway":"ra"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
+        assert_eq!(n.close, "cl");
+        assert_eq!(
+            n.download_failed_title,
+            "Der Download wurde nicht abgeschlossen"
+        );
+        assert!(n.download_failed_body.contains("Dateien und Ordner"));
         assert_eq!(
             (
                 n.hide_others.as_str(),
