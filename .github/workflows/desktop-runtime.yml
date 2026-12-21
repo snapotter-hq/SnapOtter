@@ -34,6 +34,11 @@ on:
         description: Oldest desktop shell version that may install this runtime
         required: true
         type: string
+      artifact_run_id:
+        description: Existing Desktop Runtime run id to reuse built artifacts from (skips building)
+        required: false
+        default: ""
+        type: string
       publish:
         description: Sign with the release key and upload (waits for the publish-images approval)
         required: true
@@ -64,11 +69,17 @@ jobs:
       - name: Resolve
         id: resolve
         env:
+          ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id }}
           IMAGE_SOURCE: ${{ inputs.image_source }}
           IMAGE_VERSION: ${{ inputs.image_version }}
           REVISION: ${{ inputs.revision }}
         run: |
-          if [ "$IMAGE_SOURCE" = "source" ]; then
+          if [ -n "$ARTIFACT_RUN_ID" ]; then
+            echo "runtime_version=${IMAGE_VERSION}-r${REVISION}" >> "$GITHUB_OUTPUT"
+            echo "index_digest=" >> "$GITHUB_OUTPUT"
+            echo "amd64_digest=" >> "$GITHUB_OUTPUT"
+            echo "arm64_digest=" >> "$GITHUB_OUTPUT"
+          elif [ "$IMAGE_SOURCE" = "source" ]; then
             echo "runtime_version=${IMAGE_VERSION}-r${REVISION}" >> "$GITHUB_OUTPUT"
             echo "index_digest=" >> "$GITHUB_OUTPUT"
             echo "amd64_digest=" >> "$GITHUB_OUTPUT"
@@ -109,10 +120,10 @@ jobs:
             /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Set up Docker Buildx
-        if: inputs.image_source == 'source'
+        if: inputs.artifact_run_id == '' && inputs.image_source == 'source'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the container image from this commit
-        if: inputs.image_source == 'source'
+        if: inputs.artifact_run_id == '' && inputs.image_source == 'source'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -133,9 +144,10 @@ jobs:
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           provenance: false
       - name: Build the kernel and initrd
-        if: matrix.platform == 'macos-arm64'
+        if: inputs.artifact_run_id == '' && matrix.platform == 'macos-arm64'
         run: bash docker/desktop/build-kernel.sh "dist/${RUNTIME_VERSION}/kernel"
       - name: Build the runtime
+        if: inputs.artifact_run_id == ''
         env:
           IMAGE_SOURCE: ${{ inputs.image_source }}
         run: |
@@ -147,11 +159,13 @@ jobs:
               "docker.io/snapotter/snapotter@${DIGEST}" "$RUNTIME_VERSION" dist
           fi
       - name: Check the artifacts
+        if: inputs.artifact_run_id == ''
         run: bash docker/desktop/check-runtime.sh "$PLATFORM" "dist/${RUNTIME_VERSION}"
       - name: Boot the Linux runtime read-only
-        if: matrix.platform == 'linux-amd64'
+        if: inputs.artifact_run_id == '' && matrix.platform == 'linux-amd64'
         run: bash docker/desktop/smoke-import-boot.sh "dist/${RUNTIME_VERSION}" "$GITHUB_WORKSPACE"
       - name: Keep the artifacts
+        if: inputs.artifact_run_id == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-${{ matrix.platform }}
@@ -177,12 +191,14 @@ jobs:
         with:
           node-version: 22
       - name: Fetch the artifacts
+        if: inputs.artifact_run_id == ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: runtime-*
           merge-multiple: true
           path: dist/${{ needs.resolve.outputs.runtime_version }}
       - name: Build the manifest
+        if: inputs.artifact_run_id == ''
         env:
           IMAGE_SOURCE: ${{ inputs.image_source }}
           IMAGE_VERSION: ${{ inputs.image_version }}
@@ -205,8 +221,10 @@ jobs:
             --index-digest "$index_digest" --min-shell-version "$MIN_SHELL_VERSION" --source-revision "$GITHUB_SHA"
           node scripts/desktop/runtime-manifest.mjs check --dir "dist/${RUNTIME_VERSION}" --require-all-platforms
       - name: Sign with a throwaway key and verify
+        if: inputs.artifact_run_id == ''
         run: sh docker/desktop/test-sign.sh "dist/${RUNTIME_VERSION}"
       - name: Keep the manifest
+        if: inputs.artifact_run_id == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: runtime-manifest
@@ -221,7 +239,10 @@ jobs:
     needs: [resolve, manifest]
     if: inputs.publish
     environment: publish-images
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     timeout-minutes: 180
     concurrency:
       group: snapotter-desktop-runtime-publish
@@ -238,7 +259,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11.14"
+      - name: Fetch the artifacts from the previous run
+        if: inputs.artifact_run_id != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: runtime-*
+          merge-multiple: true
+          path: dist/${{ needs.resolve.outputs.runtime_version }}
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Fetch the artifacts and the manifest
+        if: inputs.artifact_run_id == ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: runtime-*
