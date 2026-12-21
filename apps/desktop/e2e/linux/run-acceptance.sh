@@ -186,8 +186,18 @@ for phase in "$@"; do
     "$TAURI_DRIVER" --port "$WD_PORT" --native-port "$((WD_PORT + 1))" --native-driver "$WEBKIT_DRIVER" \
       >"$EVIDENCE/tauri-driver-$PHASE.log" 2>&1 &
     DRIVER=$!
-    for _ in $(seq 1 50); do curl -sf -o /dev/null "$WD_URL/status" && break; sleep 0.2; done
-    timeout "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
+    ready=0
+    for _ in $(seq 1 50); do
+      curl -sf --max-time 1 -o /dev/null "$WD_URL/status" && { ready=1; break; }
+      sleep 0.2
+    done
+    if [ "$ready" = 0 ]; then
+      echo "tauri-driver did not start on $WD_URL; see $EVIDENCE/tauri-driver-$PHASE.log" >&2
+      kill "$DRIVER" 2>/dev/null
+      wait "$DRIVER" 2>/dev/null
+      exit 1
+    fi
+    timeout -k 10 "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
     code=$?
     kill "$DRIVER" 2>/dev/null
     wait "$DRIVER" 2>/dev/null

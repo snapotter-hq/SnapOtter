@@ -9,7 +9,7 @@ import {
   SCREENSHOT_TIMEOUT_MS,
   saveScreenshot,
 } from "../../../apps/desktop/e2e/linux/screenshot.mjs";
-import { Session } from "../../../apps/desktop/e2e/linux/wd.mjs";
+import { Session, WebDriverTimeoutError, waitFor } from "../../../apps/desktop/e2e/linux/wd.mjs";
 
 const LINUX = resolve(import.meta.dirname, "../../../apps/desktop/e2e/linux");
 const PNG = Buffer.concat([
@@ -85,6 +85,85 @@ describe("Linux acceptance screenshots", () => {
       server.closeAllConnections();
       await new Promise<void>((done) => server.close(() => done()));
     }
+  });
+
+  it("surfaces a WebDriver timeout through findOrNull and waitFor instead of retrying", async () => {
+    const server = createServer((_req, _res) => {
+      // Hold every command open: a timeout must escape, not look like a missing element.
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("no test server address");
+    const session = new Session(`http://127.0.0.1:${address.port}`, "test-session", 80);
+    try {
+      await expect(within(session.findOrNull("#missing"))).rejects.toThrow(
+        "POST /element: timed out after 80 ms",
+      );
+      await expect(
+        within(
+          waitFor(
+            "an element that never appears",
+            async () => {
+              await session.findOrNull("#missing");
+              return true;
+            },
+            60_000,
+            10,
+          ),
+        ),
+      ).rejects.toThrow("POST /element: timed out after 80 ms");
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((done) => server.close(() => done()));
+    }
+  });
+
+  it("deletes a session created when the follow-up timeouts call fails", async () => {
+    let deleted = false;
+    const server = createServer((req, res) => {
+      if (req.method === "POST" && req.url === "/session") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ value: { sessionId: "test-session" } }));
+        return;
+      }
+      if (req.method === "DELETE") {
+        deleted = true;
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ value: null }));
+        return;
+      }
+      // Hold POST /timeouts open: Session.create must time out and clean up.
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("no test server address");
+    try {
+      await expect(
+        within(Session.create(`http://127.0.0.1:${address.port}`, "/app", 80)),
+      ).rejects.toThrow("POST /timeouts: timed out after 80 ms");
+      expect(deleted).toBe(true);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((done) => server.close(() => done()));
+    }
+  });
+
+  it("stops waitFor at once on a driver timeout", async () => {
+    let calls = 0;
+    await expect(
+      within(
+        waitFor(
+          "a command that times out",
+          () => {
+            calls += 1;
+            throw new WebDriverTimeoutError("GET /url: timed out after 1 ms");
+          },
+          60_000,
+          10,
+        ),
+      ),
+    ).rejects.toThrow("GET /url: timed out after 1 ms");
+    expect(calls).toBe(1);
   });
 
   it("times out a stalled session delete, but still tolerates an already-gone app", async () => {
@@ -261,11 +340,20 @@ describe("Linux acceptance screenshots", () => {
     expect(apt).toContain("webkit2gtk-driver=$webkit");
   });
 
+  it("runs session creation inside the phase failure and cleanup path", () => {
+    const accept = read("acceptance.mjs");
+    expect(accept).toMatch(/let s;\ntry \{\n {2}s = await Session\.create\(WD_URL, APP\);/u);
+    expect(accept).toMatch(/if \(s\) await shot\(s, "failure"\);/u);
+    expect(accept).toContain('check("the WebDriver session closed", false, e.message)');
+  });
+
   it("bounds each acceptance phase with an outer timeout", () => {
     const accept = read("run-acceptance.sh");
-    expect(accept).toMatch(
-      /timeout[^\n]*node "\$REPO\/apps\/desktop\/e2e\/linux\/acceptance\.mjs"/u,
+    expect(accept).toContain(
+      'timeout -k 10 "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"',
     );
+    expect(accept).toContain('curl -sf --max-time 1 -o /dev/null "$WD_URL/status"');
+    expect(accept).toContain('if [ "$ready" = 0 ]; then');
   });
 
   it("captures through ImageMagick import", () => {

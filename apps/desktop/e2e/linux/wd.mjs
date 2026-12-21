@@ -71,8 +71,22 @@ export class Session {
       }
     }
     if (!json.value?.sessionId) throw new Error(`no session: ${JSON.stringify(json)}`);
-    const s = new Session(base, json.value.sessionId, timeoutMs);
-    await s.cmd("POST", "/timeouts", { script: 180_000, pageLoad: 120_000, implicit: 0 });
+    const s = new Session(base, json.value.sessionId);
+    try {
+      await s.cmd(
+        "POST",
+        "/timeouts",
+        { script: 180_000, pageLoad: 120_000, implicit: 0 },
+        timeoutMs,
+      );
+    } catch (e) {
+      try {
+        await s.delete();
+      } catch {
+        // The create timeout must survive a driver that also stalls cleanup.
+      }
+      throw e;
+    }
     return s;
   }
 
@@ -104,7 +118,8 @@ export class Session {
   async findOrNull(css) {
     try {
       return await this.find(css);
-    } catch {
+    } catch (e) {
+      if (e instanceof WebDriverTimeoutError) throw e;
       return null;
     }
   }
@@ -147,7 +162,7 @@ export async function waitFor(what, fn, timeoutMs, everyMs = 250) {
       const v = await fn();
       if (v) return v;
     } catch (e) {
-      if (e instanceof Fatal) throw e;
+      if (e instanceof Fatal || e instanceof WebDriverTimeoutError) throw e;
       last = e;
     }
     await new Promise((r) => setTimeout(r, everyMs));
