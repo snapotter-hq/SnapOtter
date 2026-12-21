@@ -89,6 +89,13 @@ export interface PdfEditorPanels {
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 8;
 
+/** Changes with the same key merge into one undo step; see PushOptions in pdf-editor-history. */
+export interface CoalesceOptions {
+  coalesceKey?: string;
+  /** Merge window in ms (default 750); Infinity for a gesture that ends explicitly. */
+  coalesceWindowMs?: number;
+}
+
 interface PdfEditorState {
   session: PdfEditorSession | null;
   inspect: { document: InspectDocument | null; pages: Map<number, InspectPage> };
@@ -135,14 +142,14 @@ interface PdfEditorState {
   restoreDocument: (doc: EditDocument) => void;
   mergeInspect: (result: { document?: InspectDocument | null; pages: InspectPage[] }) => void;
 
-  addObject: (object: EditObject, options?: { select?: boolean }) => void;
+  addObject: (object: EditObject, options?: { select?: boolean } & CoalesceOptions) => void;
   addObjects: (objects: EditObject[], options?: { select?: boolean }) => void;
-  updateObject: (id: string, patch: ObjectPatch, options?: { coalesceKey?: string }) => void;
+  updateObject: (id: string, patch: ObjectPatch, options?: CoalesceOptions) => void;
   /** Several object edits as one undo step. */
-  updateObjects: (updates: readonly ObjectUpdate[], options?: { coalesceKey?: string }) => void;
+  updateObjects: (updates: readonly ObjectUpdate[], options?: CoalesceOptions) => void;
   /** Restack objects within their page (z-order is array order). */
   reorderObjects: (ids: readonly string[], move: ZOrderMove) => void;
-  removeObjects: (ids: readonly string[]) => void;
+  removeObjects: (ids: readonly string[], options?: CoalesceOptions) => void;
   setPages: (pages: PageRef[]) => void;
   movePages: (pageIds: readonly string[], toIndex: number) => void;
   rotatePages: (pageIds: readonly string[], delta: 90 | 180 | 270 | -90) => void;
@@ -217,14 +224,22 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
   /** Run a command builder against the current document, record it, update state. */
   const commit = (
     build: (doc: EditDocument) => Command | null,
-    options: { coalesceKey?: string; select?: string[]; pruneSelection?: boolean } = {},
+    options: CoalesceOptions & { select?: string[]; pruneSelection?: boolean } = {},
   ) => {
     const command = build(get().doc);
     if (!command) return;
     const doc = command.apply(get().doc);
     history.push(
       command,
-      options.coalesceKey ? { coalesceKey: options.coalesceKey, now: Date.now() } : undefined,
+      options.coalesceKey
+        ? {
+            coalesceKey: options.coalesceKey,
+            now: Date.now(),
+            ...(options.coalesceWindowMs !== undefined
+              ? { windowMs: options.coalesceWindowMs }
+              : {}),
+          }
+        : undefined,
     );
     const selection = options.select
       ? options.select
@@ -281,8 +296,11 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
         };
       }),
 
-    addObject: (object, options) =>
-      commit((doc) => addObjects(doc, [object]), options?.select ? { select: [object.id] } : {}),
+    addObject: (object, { select, ...coalesce } = {}) =>
+      commit((doc) => addObjects(doc, [object]), {
+        ...coalesce,
+        ...(select ? { select: [object.id] } : {}),
+      }),
     addObjects: (objects, options) =>
       commit(
         (doc) => addObjects(doc, objects),
@@ -291,7 +309,8 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     updateObject: (id, patch, options) => commit((doc) => updateObject(doc, id, patch), options),
     updateObjects: (updates, options) => commit((doc) => updateObjects(doc, updates), options),
     reorderObjects: (ids, move) => commit((doc) => reorderObjects(doc, ids, move)),
-    removeObjects: (ids) => commit((doc) => removeObjects(doc, ids), { pruneSelection: true }),
+    removeObjects: (ids, options) =>
+      commit((doc) => removeObjects(doc, ids), { ...options, pruneSelection: true }),
     setPages: (pages) =>
       commit((doc) => {
         const current = new Set(doc.pages.map((page) => page.id));

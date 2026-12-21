@@ -497,3 +497,15 @@ export async function applyEdits(
 export function fontUrl(fontId: string, style: string): string {
   return `${base()}/fonts/${encodeURIComponent(fontId)}/${encodeURIComponent(style)}`;
 }
+
+/** A catalog font file's bytes, or null when the server does not have it installed (404). */
+export async function fetchFontData(
+  fontId: string,
+  style: string,
+  signal?: AbortSignal,
+): Promise<ArrayBuffer | null> {
+  const res = await send(fontUrl(fontId, style), { method: "GET" }, signal);
+  if (res.status === 404) return null;
+  if (!res.ok) throw errorFromAnswer(res.status, await readJson(res));
+  return res.arrayBuffer();
+}

@@ -101,6 +101,12 @@ export interface PushOptions {
   coalesceKey?: string;
   /** Caller-supplied clock reading in ms; required with coalesceKey (the module never reads Date). */
   now?: number;
+  /**
+   * How long after the previous push with the same key this one still merges.
+   * Defaults to COALESCE_WINDOW_MS; Infinity keeps one step for a whole
+   * gesture that pauses (typing into a text box until editing ends).
+   */
+  windowMs?: number;
 }
 
 export const COALESCE_WINDOW_MS = 750;
@@ -137,7 +143,7 @@ export function createHistory(limit = DEFAULT_HISTORY_LIMIT): History {
   return {
     push(command, options = {}) {
       redoStack = [];
-      const { coalesceKey, now } = options;
+      const { coalesceKey, now, windowMs = COALESCE_WINDOW_MS } = options;
       const top = undoStack.at(-1);
       if (
         coalesceKey !== undefined &&
@@ -145,7 +151,7 @@ export function createHistory(limit = DEFAULT_HISTORY_LIMIT): History {
         top &&
         top.key === coalesceKey &&
         top.seq !== savedSeq &&
-        now - top.at <= COALESCE_WINDOW_MS
+        now - top.at <= windowMs
       ) {
         undoStack[undoStack.length - 1] = {
           ...top,

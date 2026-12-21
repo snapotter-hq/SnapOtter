@@ -142,6 +142,28 @@ describe("history", () => {
     expect(undone).toBe(5);
   });
 
+  it("keeps merging past the default window when the push widens it", () => {
+    const history = createHistory();
+    let d = doc("p1");
+    const add = addObjects(d, [whiteout("a", "p1")]);
+    if (!add) throw new Error("expected a command");
+    d = add.apply(d);
+    history.push(add, { coalesceKey: "typing", now: 0, windowMs: Number.POSITIVE_INFINITY });
+    for (const [i, x] of [5, 10].entries()) {
+      const cmd = updateObject(d, "a", { rect: { x0: x, y0: 0, x1: x + 10, y1: 10 } } as never);
+      if (!cmd) throw new Error("expected a command");
+      d = cmd.apply(d);
+      history.push(cmd, {
+        coalesceKey: "typing",
+        now: (i + 1) * 60_000,
+        windowMs: Number.POSITIVE_INFINITY,
+      });
+    }
+    d = history.undo(d);
+    expect(d.objects).toHaveLength(0);
+    expect(history.canUndo).toBe(false);
+  });
+
   it("keeps history across markSaved, and undo after a save makes it dirty", () => {
     const history = createHistory();
     let d = doc("p1");
