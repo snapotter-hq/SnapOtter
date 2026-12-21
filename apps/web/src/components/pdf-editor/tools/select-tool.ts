@@ -20,6 +20,7 @@ import {
   translateObject,
   uToDisplay,
 } from "@/lib/pdf-editor/object-transform";
+import { pageBoundsU } from "@/lib/pdf-editor/page-geometry";
 import {
   clampDelta,
   SNAP_DISTANCE_PX,
@@ -76,18 +77,7 @@ interface Gesture {
 let gesture: Gesture | null = null;
 
 function pageRect(geometry: PageGeometry): Rect {
-  const corners = [
-    { x: 0, y: 0 },
-    { x: geometry.width, y: 0 },
-    { x: 0, y: geometry.height },
-    { x: geometry.width, y: geometry.height },
-  ].map((p) => applyMatrix(geometry.viewportToU, p));
-  return {
-    x0: Math.min(...corners.map((p) => p.x)),
-    y0: Math.min(...corners.map((p) => p.y)),
-    x1: Math.max(...corners.map((p) => p.x)),
-    y1: Math.max(...corners.map((p) => p.y)),
-  };
+  return pageBoundsU(geometry.viewportToU, geometry.width, geometry.height);
 }
 
 function toU(g: { page: HTMLElement; geometry: PageGeometry }, clientX: number, clientY: number) {

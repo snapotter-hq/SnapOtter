@@ -21,3 +21,38 @@ export function shouldIgnoreShortcut(event: KeyboardEvent): boolean {
   if (event.target instanceof Element && event.target.closest('[aria-modal="true"]')) return true;
   return document.querySelector('[aria-modal="true"]:not([hidden])') !== null;
 }
+
+// Widgets that use arrows, Home/End or Delete themselves (WAI-ARIA patterns).
+const OWN_KEYS_ROLES = [
+  "tab",
+  "tablist",
+  "listbox",
+  "option",
+  "slider",
+  "spinbutton",
+  "menu",
+  "menubar",
+  "menuitem",
+  "menuitemcheckbox",
+  "menuitemradio",
+  "radio",
+  "radiogroup",
+  "grid",
+  "gridcell",
+  "tree",
+  "treeitem",
+  "combobox",
+  "toolbar",
+]
+  .map((role) => `[role="${role}"]`)
+  .join(",");
+
+/**
+ * Whether focus sits in a widget that owns the arrow, Home/End, Delete and
+ * Backspace keys, so object editing shortcuts must leave them alone. Mark any
+ * other such control with `data-owns-keys`.
+ */
+export function ownsNavigationKeys(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return target.closest(`${OWN_KEYS_ROLES},[data-owns-keys]`) !== null;
+}

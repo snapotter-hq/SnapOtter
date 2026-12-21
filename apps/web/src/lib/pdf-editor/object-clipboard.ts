@@ -1,5 +1,6 @@
-import type { EditObject, Point } from "@snapotter/shared";
+import type { EditObject, Point, Rect } from "@snapotter/shared";
 import { isCopyableObject } from "./doc-commands";
+import { objectBounds, unionRects } from "./hit-test";
 import { type IdFactory, newId } from "./ids";
 import { translateObject } from "./object-transform";
 
@@ -44,17 +45,19 @@ export function hasClipboardObjects(): boolean {
 }
 
 /**
- * The clipboard's objects for pasting onto `pageId`. `offsetFor(n)` turns the
- * nth paste's displayed offset into U-space for that page.
+ * The clipboard's objects for pasting onto `pageId`. `offsetFor(n, bounds)`
+ * turns the nth paste's displayed offset into U-space for that page, given
+ * the copied objects' bounds before the offset.
  */
 export function takeClipboardForPaste(
   pageId: string,
-  offsetFor: (steps: number) => Point,
+  offsetFor: (steps: number, bounds: Rect | null) => Point,
   ids: IdFactory = newId,
 ): EditObject[] {
   if (clipboard.objects.length === 0) return [];
   clipboard = { ...clipboard, pastes: clipboard.pastes + 1 };
-  return cloneObjects(clipboard.objects, pageId, offsetFor(clipboard.pastes), ids);
+  const bounds = unionRects(clipboard.objects.flatMap((object) => objectBounds(object) ?? []));
+  return cloneObjects(clipboard.objects, pageId, offsetFor(clipboard.pastes, bounds), ids);
 }
 
 export function clearClipboard(): void {

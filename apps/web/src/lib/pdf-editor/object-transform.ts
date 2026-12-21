@@ -287,3 +287,38 @@ export function rectToDisplay(r: Rect, rotation: 0 | 90 | 180 | 270): Rect {
     y1: Math.max(a.y, b.y),
   };
 }
+
+/**
+ * Shrink `r` uniformly about `anchor` (the side or corner a resize keeps
+ * fixed) until it fits `page`, so an aspect-locked resize stops at the page
+ * edge with its proportions intact.
+ */
+export function clampScaledRect(r: Rect, anchor: Point, page: Rect): Rect {
+  let k = 1;
+  const limit = (edge: number, a: number, bound: number, outward: boolean) => {
+    const beyond = outward ? edge > bound : edge < bound;
+    if (beyond && edge !== a) k = Math.min(k, (bound - a) / (edge - a));
+  };
+  limit(r.x1, anchor.x, page.x1, true);
+  limit(r.x0, anchor.x, page.x0, false);
+  limit(r.y1, anchor.y, page.y1, true);
+  limit(r.y0, anchor.y, page.y0, false);
+  if (k >= 1) return r;
+  k = Math.max(0, k);
+  return {
+    x0: anchor.x + (r.x0 - anchor.x) * k,
+    y0: anchor.y + (r.y0 - anchor.y) * k,
+    x1: anchor.x + (r.x1 - anchor.x) * k,
+    y1: anchor.y + (r.y1 - anchor.y) * k,
+  };
+}
+
+/** The point a resize from `handle` keeps fixed on the unturned box `r`. */
+export function resizeAnchor(r: Rect, handle: Handle): Point {
+  const { hx, hy } = HANDLE_DIRECTION[handle];
+  const c = rectCenter(r);
+  return {
+    x: hx > 0 ? r.x0 : hx < 0 ? r.x1 : c.x,
+    y: hy > 0 ? r.y0 : hy < 0 ? r.y1 : c.y,
+  };
+}

@@ -1,4 +1,4 @@
-import type { EditObject } from "@snapotter/shared";
+import type { EditObject, Point, Rect } from "@snapotter/shared";
 import {
   type AlignMode,
   alignOffsets,
@@ -6,6 +6,7 @@ import {
   distributeOffsets,
 } from "@/lib/pdf-editor/align";
 import type { ZOrderMove } from "@/lib/pdf-editor/doc-commands";
+import { objectBounds, unionRects } from "@/lib/pdf-editor/hit-test";
 import {
   cloneObjects,
   copyToClipboard,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/pdf-editor/object-clipboard";
 import { displayDeltaToU, objectCaps, translateObject } from "@/lib/pdf-editor/object-transform";
 import { displayRotation } from "@/lib/pdf-editor/page-geometry";
+import { cascadeOffset, clampDelta } from "@/lib/pdf-editor/snapping";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 /*
@@ -61,31 +63,57 @@ export function canPaste(): boolean {
   return hasClipboardObjects();
 }
 
+function boundsOf(objects: readonly EditObject[]): Rect | null {
+  return unionRects(objects.flatMap((object) => objectBounds(object) ?? []));
+}
+
+/** Shift a copy by `offset`, turned back on an axis where it would leave the page. */
+function copyOffset(bounds: Rect | null, offset: Point, page: Rect | undefined): Point {
+  return bounds && page ? cascadeOffset(bounds, offset, page) : offset;
+}
+
 /** Paste onto the page the viewport shows, cascading each paste down and right. */
 export function pasteClipboard(): boolean {
   const state = usePdfEditorStore.getState();
   const page = state.doc.pages[state.currentPage];
   if (!page || !hasClipboardObjects()) return false;
   const rotation = pageDisplayRotation(page.id, state);
-  const copies = takeClipboardForPaste(page.id, (steps) =>
-    displayDeltaToU(PASTE_OFFSET * steps, PASTE_OFFSET * steps, rotation),
+  const copies = takeClipboardForPaste(page.id, (steps, bounds) =>
+    copyOffset(
+      bounds,
+      displayDeltaToU(PASTE_OFFSET * steps, PASTE_OFFSET * steps, rotation),
+      state.pageBounds.get(page.id),
+    ),
   );
   if (copies.length === 0) return false;
   state.addObjects(copies, { select: true });
   return true;
 }
 
+/** The selection grouped by page, so offsets and clamps apply per page. */
+function byPage(objects: readonly EditObject[]): EditObject[][] {
+  const groups = new Map<string, EditObject[]>();
+  for (const object of objects) {
+    const group = groups.get(object.pageId);
+    if (group) group.push(object);
+    else groups.set(object.pageId, [object]);
+  }
+  return [...groups.values()];
+}
+
 export function duplicateSelection(): boolean {
   const state = usePdfEditorStore.getState();
   const objects = selectedObjects(state);
   if (objects.length === 0) return false;
-  const copies = objects.flatMap((object) =>
-    cloneObjects(
-      [object],
-      object.pageId,
-      displayDeltaToU(PASTE_OFFSET, PASTE_OFFSET, pageDisplayRotation(object.pageId, state)),
-    ),
-  );
+  const copies = byPage(objects).flatMap((group) => {
+    const pageId = group[0].pageId;
+    const offset = copyOffset(
+      boundsOf(group),
+      displayDeltaToU(PASTE_OFFSET, PASTE_OFFSET, pageDisplayRotation(pageId, state)),
+      state.pageBounds.get(pageId),
+    );
+    return cloneObjects(group, pageId, offset);
+  });
   if (copies.length === 0) return false;
   state.addObjects(copies, { select: true });
   return true;
@@ -103,19 +131,24 @@ export function selectAllOnPage(): boolean {
   return true;
 }
 
-/** Move the selection by points in the directions the user sees. */
+/** Move the selection by points in the directions the user sees, stopping at the page edge. */
 export function nudgeSelection(dx: number, dy: number): boolean {
   const state = usePdfEditorStore.getState();
   const movable = selectedObjects(state).filter((object) => objectCaps(object).movable);
   if (movable.length === 0) return false;
-  state.updateObjects(
-    movable.map((object) => {
-      const d = displayDeltaToU(dx, dy, pageDisplayRotation(object.pageId, state));
-      return { id: object.id, patch: translateObject(object, d.x, d.y) };
-    }),
-    // Held or repeated arrow presses are one undo step.
-    { coalesceKey: "selection.nudge" },
-  );
+  const updates = byPage(movable).flatMap((group) => {
+    const pageId = group[0].pageId;
+    let d = displayDeltaToU(dx, dy, pageDisplayRotation(pageId, state));
+    const page = state.pageBounds.get(pageId);
+    const bounds = boundsOf(group);
+    if (page && bounds) {
+      const clamped = clampDelta(bounds, d.x, d.y, page);
+      d = { x: clamped.dx, y: clamped.dy };
+    }
+    return group.map((object) => ({ id: object.id, patch: translateObject(object, d.x, d.y) }));
+  });
+  // Held or repeated arrow presses are one undo step.
+  state.updateObjects(updates, { coalesceKey: "selection.nudge" });
   return true;
 }
 

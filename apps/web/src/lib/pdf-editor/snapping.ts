@@ -73,7 +73,11 @@ export function snapValue(
   return hit ? { value: value + hit.shift, guide: hit.guide } : { value, guide: null };
 }
 
-/** The offset that keeps `box` moved by (dx, dy) inside `page`, as far as it fits. */
+/**
+ * Limit a move of `box` by (dx, dy) so it does not leave `page`. Per axis: a
+ * box larger than the page moves freely, and a box already partly off the
+ * page may move back towards it but not further out, so nothing jumps.
+ */
 export function clampDelta(
   box: Rect,
   dx: number,
@@ -81,11 +85,34 @@ export function clampDelta(
   page: Rect,
 ): { dx: number; dy: number } {
   const clampAxis = (lo: number, hi: number, d: number, min: number, max: number) => {
-    if (hi - lo > max - min) return min - lo;
-    return Math.min(Math.max(d, min - lo), max - hi);
+    if (hi - lo > max - min) return d;
+    return Math.min(Math.max(d, Math.min(0, min - lo)), Math.max(0, max - hi));
   };
   return {
     dx: clampAxis(box.x0, box.x1, dx, page.x0, page.x1),
     dy: clampAxis(box.y0, box.y1, dy, page.y0, page.y1),
+  };
+}
+
+/**
+ * The offset for a pasted or duplicated copy of `box`: `offset` where it
+ * fits, the opposite way on an axis where it would leave the page, clamped
+ * when neither fits.
+ */
+export function cascadeOffset(
+  box: Rect,
+  offset: { x: number; y: number },
+  page: Rect,
+): { x: number; y: number } {
+  const axis = (lo: number, hi: number, d: number, min: number, max: number) => {
+    const fits = (v: number) => lo + v >= min && hi + v <= max;
+    if (fits(d)) return d;
+    if (fits(-d)) return -d;
+    if (hi - lo > max - min) return d;
+    return Math.min(Math.max(d, min - lo), max - hi);
+  };
+  return {
+    x: axis(box.x0, box.x1, offset.x, page.x0, page.x1),
+    y: axis(box.y0, box.y1, offset.y, page.y0, page.y1),
   };
 }

@@ -95,3 +95,34 @@ export function distributeOffsets(
   });
   return toU(offsets, rotation);
 }
+
+/** Tops closer than this (points) count as one line of reading order. */
+const SAME_LINE = 4;
+
+/**
+ * Objects in reading order as displayed: line by line from the top, left to
+ * right within a line (z-order breaks ties). Keyboard focus walks a page in
+ * this order.
+ */
+export function readingOrder(
+  objects: readonly EditObject[],
+  rotation: 0 | 90 | 180 | 270,
+): EditObject[] {
+  const keyed = objects.map((object, z) => {
+    const b = objectBounds(object);
+    const shown = b ? rectToDisplay(b, rotation) : { x0: 0, y0: 0, x1: 0, y1: 0 };
+    return { object, z, top: shown.y0, left: shown.x0, line: 0 };
+  });
+  keyed.sort((a, b) => a.top - b.top || a.z - b.z);
+  let lineTop = Number.NEGATIVE_INFINITY;
+  let line = -1;
+  for (const k of keyed) {
+    if (k.top - lineTop > SAME_LINE) {
+      line++;
+      lineTop = k.top;
+    }
+    k.line = line;
+  }
+  keyed.sort((a, b) => a.line - b.line || a.left - b.left || a.z - b.z);
+  return keyed.map((k) => k.object);
+}

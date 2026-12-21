@@ -208,6 +208,40 @@ describe("selection shortcuts", () => {
   });
 });
 
+describe("page clamping", () => {
+  const PAGE = { x0: 0, y0: 0, x1: 612, y1: 792 };
+
+  it("stops a nudge at the page edge", () => {
+    open([whiteout("a", "p1", 560)]);
+    store.getState().setPageBounds("p1", PAGE);
+    store.getState().select(["a"]);
+    expect(runSelectionShortcut(key("ArrowRight", { shiftKey: true }))).toBe(true);
+    expect(rectOf("a")?.x1).toBe(612);
+  });
+
+  it("cascades a paste or duplicate backward at the page edge", () => {
+    open([whiteout("a", "p1", 560)]);
+    store.getState().setPageBounds("p1", PAGE);
+    store.getState().select(["a"]);
+    expect(runSelectionShortcut(key("d", { ctrlKey: true }))).toBe(true);
+    const copy = store.getState().doc.objects[1];
+    expect("rect" in copy && copy.rect?.x0).toBe(550);
+    expect("rect" in copy && copy.rect?.y0).toBe(110);
+    store.getState().select(["a"]);
+    runSelectionShortcut(key("c", { ctrlKey: true }));
+    runSelectionShortcut(key("v", { ctrlKey: true }));
+    const pasted = store.getState().doc.objects[2];
+    expect("rect" in pasted && pasted.rect?.x0).toBe(550);
+  });
+
+  it("ignores page bounds it has not been told", () => {
+    open([whiteout("a", "p1", 560)]);
+    store.getState().select(["a"]);
+    runSelectionShortcut(key("ArrowRight", { shiftKey: true }));
+    expect(rectOf("a")?.x0).toBe(570);
+  });
+});
+
 describe("context menu and multi properties", () => {
   it("restacks the selection from the menu", () => {
     open([whiteout("a"), whiteout("b"), whiteout("c")]);

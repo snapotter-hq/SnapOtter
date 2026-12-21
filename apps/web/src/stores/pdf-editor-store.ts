@@ -8,6 +8,7 @@ import {
   type InspectDocument,
   type InspectPage,
   type PageRef,
+  type Rect,
 } from "@snapotter/shared";
 import { create } from "zustand";
 import {
@@ -108,6 +109,11 @@ interface PdfEditorState {
   lastSave: PdfEditorLastSave | null;
   /** The last save's warning list is on screen. */
   warningsOpen: boolean;
+  /**
+   * Each displayed page's box in its own U-space, reported by the page view.
+   * View state, not document state: never undone or saved.
+   */
+  pageBounds: ReadonlyMap<string, Rect>;
 
   openSession: (input: {
     session: PdfEditorSession;
@@ -161,6 +167,7 @@ interface PdfEditorState {
   /** Record an output that does not save the document (print, or edits made during the save). */
   setLastSave: (save: PdfEditorLastSave) => void;
   setWarningsOpen: (open: boolean) => void;
+  setPageBounds: (pageId: string, bounds: Rect) => void;
 }
 
 // Held outside zustand state: it is mutable and nothing renders from it directly.
@@ -194,6 +201,7 @@ function freshState() {
     saving: false,
     lastSave: null as PdfEditorLastSave | null,
     warningsOpen: false,
+    pageBounds: new Map<string, Rect>() as ReadonlyMap<string, Rect>,
   };
 }
 
@@ -339,6 +347,22 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
     },
     setLastSave: (lastSave) => set({ lastSave }),
     setWarningsOpen: (warningsOpen) => set({ warningsOpen }),
+    setPageBounds: (pageId, bounds) =>
+      set((state) => {
+        const current = state.pageBounds.get(pageId);
+        if (
+          current &&
+          current.x0 === bounds.x0 &&
+          current.y0 === bounds.y0 &&
+          current.x1 === bounds.x1 &&
+          current.y1 === bounds.y1
+        ) {
+          return state;
+        }
+        const pageBounds = new Map(state.pageBounds);
+        pageBounds.set(pageId, bounds);
+        return { pageBounds };
+      }),
   };
 });
 

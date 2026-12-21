@@ -12,6 +12,7 @@ import { getAssetBlob } from "@/lib/pdf-editor/assets";
 import {
   fallbackPageTransform,
   overlayMatrices,
+  pageBoundsU,
   syntheticPageTransform,
 } from "@/lib/pdf-editor/page-geometry";
 import {
@@ -21,6 +22,7 @@ import {
   renderImagePage,
   renderPage,
 } from "@/lib/pdf-editor/pdfjs-doc";
+import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { ObjectLayer } from "./object-layer";
 import { type PageGeometry, PageGeometryProvider } from "./page-geometry-context";
 import type { LoadedPdf } from "./pdf-documents-context";
@@ -231,6 +233,14 @@ export const PageView = memo(function PageView({
       viewportToU,
     };
   }, [pageRef.id, pageIndex, width, height, scale, rotation, pageTransform, view]);
+
+  const setPageBounds = usePdfEditorStore((s) => s.setPageBounds);
+  useEffect(() => {
+    setPageBounds(
+      geometry.pageId,
+      pageBoundsU(geometry.viewportToU, geometry.width, geometry.height),
+    );
+  }, [geometry, setPageBounds]);
 
   return (
     <PageGeometryProvider value={geometry}>
