@@ -875,6 +875,11 @@ export function registerEditPdf(app: FastifyInstance) {
       const saveMode = parseSaveModeField(fields.get("saveMode") ?? null);
       if (saveMode === null) return reply.status(400).send({ error: INVALID_SAVE_MODE_ERROR });
 
+      const sessionIdField = fields.get("sessionId") ?? null;
+      if (!ephemeral && !sessionIdField) {
+        return reply.status(400).send({ error: "No PDF file provided", code: "NO_SOURCE" });
+      }
+
       const rawOps = fields.get("ops");
       if (!rawOps) return reply.status(400).send({ error: "No ops provided", code: "INVALID_OPS" });
       let ops: EditDocument;
@@ -927,13 +932,7 @@ export function registerEditPdf(app: FastifyInstance) {
         }
         meta = await getSession(throwawayId, userId);
       } else {
-        const sessionId = fields.get("sessionId");
-        if (!sessionId) {
-          return reply
-            .status(400)
-            .send({ error: "Provide a sessionId or a file", code: "NO_SOURCE" });
-        }
-        meta = await getSession(sessionId, userId);
+        meta = await getSession(sessionIdField ?? "", userId);
         if (meta) await touchSession(meta.sessionId);
       }
       if (!meta) return notFound(reply);
