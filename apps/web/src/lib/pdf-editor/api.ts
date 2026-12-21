@@ -8,6 +8,7 @@ import {
 } from "@snapotter/shared";
 import { ApiError, formatHeaders, translatedCodeMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
+import { cancelAbandonedJob } from "@/lib/cancel-abandoned-job";
 import { currentTranslations } from "@/lib/current-translations";
 import { acceptedJobId, followQueuedJob, QueuedJobFailed } from "@/lib/follow-queued-job";
 import { progressUrlFromPayload } from "@/lib/job-progress-url";
@@ -18,6 +19,13 @@ const TOOL_ID = "edit-pdf";
 
 /** Past this many bytes the ops JSON travels as a file part: a multipart text field stops at 1 MB. */
 export const OPS_FIELD_MAX_BYTES = 900_000;
+
+/** UTF-16 length bounds the UTF-8 size to 3x, so the Blob is only built for the in-between sizes. */
+function opsExceedField(json: string): boolean {
+  if (json.length > OPS_FIELD_MAX_BYTES) return true;
+  if (json.length * 3 <= OPS_FIELD_MAX_BYTES) return false;
+  return new Blob([json]).size > OPS_FIELD_MAX_BYTES;
+}
 
 export type AssetKind = "image" | "pdf" | "cert" | "attachment";
 
@@ -73,11 +81,15 @@ function asRecord(value: unknown): Record<string, unknown> {
     : {};
 }
 
-function errorFromAnswer(status: number, body: unknown): PdfEditorError {
+/**
+ * `notFound` names what a bare 404 means on the route that answered: the
+ * session routes pass SESSION_NOT_FOUND, the one-shot result route RESULT_GONE.
+ * Any other 404 stays HTTP_404.
+ */
+function errorFromAnswer(status: number, body: unknown, notFound?: string): PdfEditorError {
   const record = asRecord(body);
   let code = typeof record.code === "string" ? record.code : undefined;
-  // A session route's bare 404 means the session expired or never existed.
-  if (!code && status === 404) code = "SESSION_NOT_FOUND";
+  if (!code && status === 404) code = notFound;
   return new PdfEditorError(code ?? `HTTP_${status}`, status, record);
 }
 
@@ -117,10 +129,11 @@ async function sendJson(
   url: string,
   init: RequestInit,
   signal?: AbortSignal,
+  notFound = "SESSION_NOT_FOUND",
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const res = await send(url, init, signal);
   const body = await readJson(res);
-  if (!res.ok) throw errorFromAnswer(res.status, body);
+  if (!res.ok) throw errorFromAnswer(res.status, body, notFound);
   return { status: res.status, body: asRecord(body) };
 }
 
@@ -131,6 +144,7 @@ async function followJob(
   accepted: Record<string, unknown>,
   signal: AbortSignal | undefined,
   onProgress: (percent: number) => void = () => {},
+  cancelOnAbort = false,
 ): Promise<unknown> {
   const jobId = acceptedJobId(accepted);
   if (!jobId) throw new PdfEditorError("JOB_FAILED", 202, accepted);
@@ -143,6 +157,8 @@ async function followJob(
     );
   } catch (err) {
     if (err instanceof QueuedJobFailed) throw errorFromFrame(err);
+    // A read job nobody waits for still holds one of the user's job slots.
+    if (cancelOnAbort && isAbortError(err)) void cancelAbandonedJob(jobId, TOOL_ID);
     if (err instanceof Error && err.name === "QueuedJobStalled") {
       throw new PdfEditorError("JOB_STALLED", 504);
     }
@@ -157,12 +173,13 @@ async function settleReadJob(
   signal: AbortSignal | undefined,
   onProgress?: (percent: number) => void,
 ): Promise<Record<string, unknown>> {
-  await followJob(accepted, signal, onProgress);
+  await followJob(accepted, signal, onProgress, true);
   const jobId = acceptedJobId(accepted);
   const { body } = await sendJson(
     sessionUrl(sessionId, `/inspect-result/${encodeURIComponent(String(jobId))}`),
     { method: "GET" },
     signal,
+    "RESULT_GONE",
   );
   return body;
 }
@@ -174,14 +191,21 @@ async function settleReadJob(
 const readQueues = new Map<string, Promise<unknown>>();
 
 function serial<T>(sessionId: string, signal: AbortSignal | undefined, task: () => Promise<T>) {
-  const previous = readQueues.get(sessionId) ?? Promise.resolve();
-  const run = previous
-    .catch(() => {})
-    .then(() => {
-      if (signal?.aborted) throw abortError();
-      return task();
-    });
-  const tail = run.catch(() => {});
+  const previous = (readQueues.get(sessionId) ?? Promise.resolve()).catch(() => {});
+  const run = (async () => {
+    // An aborted waiter leaves at once; it still holds its place in the
+    // chain (below), so a later task never overtakes the one running.
+    await Promise.race([
+      previous,
+      new Promise<never>((_, reject) => {
+        if (signal?.aborted) reject(abortError());
+        signal?.addEventListener("abort", () => reject(abortError()), { once: true });
+      }),
+    ]);
+    if (signal?.aborted) throw abortError();
+    return task();
+  })();
+  const tail = Promise.all([previous, run.catch(() => {})]).then(() => {});
   readQueues.set(sessionId, tail);
   void tail.then(() => {
     if (readQueues.get(sessionId) === tail) readQueues.delete(sessionId);
@@ -333,14 +357,16 @@ export async function uploadAsset(
 /** The session's current source PDF (decrypted, and OCR'd after runOcr). */
 export async function getSource(sessionId: string, signal?: AbortSignal): Promise<Uint8Array> {
   const res = await send(sessionUrl(sessionId, "/source"), { method: "GET" }, signal);
-  if (!res.ok) throw errorFromAnswer(res.status, await readJson(res));
+  if (!res.ok) throw errorFromAnswer(res.status, await readJson(res), "SESSION_NOT_FOUND");
   return new Uint8Array(await res.arrayBuffer());
 }
 
 export async function deleteSession(sessionId: string): Promise<void> {
   const res = await send(sessionUrl(sessionId), { method: "DELETE" });
   // Already gone is the goal.
-  if (!res.ok && res.status !== 404) throw errorFromAnswer(res.status, await readJson(res));
+  if (!res.ok && res.status !== 404) {
+    throw errorFromAnswer(res.status, await readJson(res), "SESSION_NOT_FOUND");
+  }
 }
 
 export interface SignatureInfo {
@@ -439,7 +465,7 @@ export async function applyEdits(
     form.append("fileId", fileId);
     form.append("saveMode", saveMode ?? "new");
   }
-  if (new Blob([json]).size > OPS_FIELD_MAX_BYTES) {
+  if (opsExceedField(json)) {
     form.append("ops", new Blob([json], { type: "application/json" }), "ops.json");
   } else {
     form.append("ops", json);

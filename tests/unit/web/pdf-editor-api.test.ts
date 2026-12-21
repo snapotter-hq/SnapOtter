@@ -188,6 +188,52 @@ describe("inspectPages", () => {
     expect(fetchMock.mock.calls[1][0]).toBe(`${BASE}/session/s4/inspect-result/j9`);
   });
 
+  it("lets a queued task whose signal aborts reject at once, without breaking the order", async () => {
+    const releases: Array<(r: Response) => void> = [];
+    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => releases.push(resolve)));
+    const first = inspectPages("sq", 0, 1);
+    const ctrl = new AbortController();
+    const second = inspectPages("sq", 2, 3, ctrl.signal);
+    const third = inspectPages("sq", 4, 5);
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    ctrl.abort();
+    await expect(second).rejects.toMatchObject({ name: "AbortError" });
+    // The third still waits for the first.
+    await new Promise((r) => setTimeout(r, 10));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    releases[0](json(200, { inspect }));
+    await first;
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[1][0]).toBe(`${BASE}/session/sq/inspect?from=4&to=5`);
+    releases[1](json(200, { inspect }));
+    await third;
+  });
+
+  it("maps a 404 on inspect-result to RESULT_GONE", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(202, { jobId: "j7" }))
+      .mockResolvedValueOnce(json(404, { error: "Result already read or expired" }));
+    follow.followQueuedJob.mockResolvedValue({});
+    await expect(inspectPages("sg", 0, 1)).rejects.toMatchObject({
+      code: "RESULT_GONE",
+      status: 404,
+    });
+  });
+
+  it("cancels a read job best-effort when its follow is aborted", async () => {
+    fetchMock
+      .mockResolvedValueOnce(json(202, { jobId: "j8" }))
+      .mockResolvedValue(new Response("{}", { status: 200 }));
+    follow.followQueuedJob.mockRejectedValue(new DOMException("Aborted", "AbortError"));
+    const ctrl = new AbortController();
+    await expect(inspectPages("sc", 0, 1, ctrl.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    await vi.waitFor(() =>
+      expect(fetchMock.mock.calls.map((c) => c[0])).toContain("/api/v1/jobs/j8/cancel"),
+    );
+  });
+
   it("maps a 404 to SESSION_NOT_FOUND", async () => {
     fetchMock.mockResolvedValue(json(404, { error: "Not found" }));
     await expect(inspectPages("s5", 0, 1)).rejects.toMatchObject({
@@ -295,6 +341,15 @@ describe("applyEdits", () => {
     await expect(applyEdits("s1", doc)).rejects.toMatchObject({
       code: "ASSET_MISSING",
       status: 400,
+    });
+  });
+});
+
+describe("PdfEditorError 404s", () => {
+  it("does not call a createSession 404 a missing session", async () => {
+    FakeXhr.answer = { status: 404, body: "{}" };
+    await expect(createSession(new File(["x"], "a.pdf"))).rejects.toMatchObject({
+      code: "HTTP_404",
     });
   });
 });
