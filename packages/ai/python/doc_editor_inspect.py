@@ -471,8 +471,12 @@ def inspect_document(doc, encrypted):
 
 
 def page_range(spec, page_count):
+    """null: every page; []: no page detail (document section only, used for
+    inserted-PDF assets); [from, to]: 0-based inclusive."""
     if spec is None:
         return range(page_count)
+    if isinstance(spec, (list, tuple)) and len(spec) == 0:
+        return range(0)
     if not isinstance(spec, (list, tuple)) or len(spec) != 2:
         raise InputError("pages must be [from, to]", "INVALID_SETTINGS")
     first, last = int(spec[0]), int(spec[1])

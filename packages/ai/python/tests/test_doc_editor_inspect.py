@@ -416,3 +416,15 @@ def test_inspect_on_state_round_trips_through_fill_values(tmp_path, target):
     doc.close()
     widgets = ok({"input": out})["pages"][0]["widgets"]
     assert [w["onState"] for w in widgets if w["value"]] == [target]
+
+
+def test_empty_page_list_returns_document_only(tmp_path):
+    path = make_pdf(tmp_path, [{}, {}, {}])
+    out = ok({"input": path, "pages": [], "includeDocument": True})
+    assert out["pages"] == []
+    assert out["document"]["pageCount"] == 3
+
+
+def test_null_pages_still_inspects_every_page(tmp_path):
+    path = make_pdf(tmp_path, [{}, {}])
+    assert len(ok({"input": path, "pages": None})["pages"]) == 2
