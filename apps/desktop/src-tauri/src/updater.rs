@@ -5,13 +5,18 @@
 //!   bundle with the release key, bound to its version (sign-release.sh).
 //!   The check is a plain GET of that file with no identifiers.
 //! - Trust comes from docker/desktop/release-keys.json, which build.rs bakes
-//!   into RELEASE_KEYS. The plugin verifies with one key, so the shell reads
-//!   the key id the update's signature names and hands the plugin that key,
-//!   current or next. Any other signer is refused. tauri.conf.json's
-//!   `plugins.updater.pubkey` is empty on purpose: nothing uses it, and an
-//!   empty key verifies nothing. `requireSignedVersion` is on there.
-//! - A build without the keys (any test build) never checks: there would be
-//!   nothing to verify against. A manual check says updates are off.
+//!   into RELEASE_KEYS only for a release build (SNAPOTTER_RELEASE_BUILD=1),
+//!   and the endpoint it bakes alongside it. The plugin verifies with one key,
+//!   so the shell reads the key id the update's signature names and hands the
+//!   plugin that key, current or next. Any other signer is refused.
+//!   tauri.conf.json's `plugins.updater.pubkey` is empty on purpose: nothing
+//!   uses it, and an empty key verifies nothing. `requireSignedVersion` is on
+//!   there.
+//! - A test build has no release keys or endpoint baked in, so it never
+//!   checks: there would be nothing to verify against. A manual check says
+//!   updates are off. Debug builds can point at a local endpoint and add a
+//!   test key through SNAPOTTER_DEV_UPDATE_ENDPOINT and
+//!   SNAPOTTER_DEV_UPDATE_PUBKEY.
 //! - Automatic checks are their own setting (shell.json `check_updates`), on
 //!   by default and independent of analytics: a minute after launch, then
 //!   once a day. Their failures are only logged.
@@ -19,6 +24,11 @@
 //!   when the download is ready, the user is asked again before the restart.
 //! - A `.deb` install can't replace itself without root, so it only links to
 //!   the download page; a dev build (no install format) installs nothing.
+//! - Test builds point the updater at a local `latest.json` signed with a
+//!   throwaway key: `SNAPOTTER_TEST_UPDATE_ENDPOINT` and
+//!   `SNAPOTTER_TEST_UPDATE_PUBKEY` in a `fleet-test` build (debug or release
+//!   profile), `SNAPOTTER_DEV_UPDATE_*` in another debug build. Release
+//!   builds read neither.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -126,7 +136,9 @@ fn record_install_result(
     }
 }
 
-pub const ENDPOINT: &str = "https://dl.snapotter.com/latest.json";
+/// The release endpoint build.rs bakes into a release build; empty in a test
+/// build. `release_rules::RELEASE_UPDATE_ENDPOINT` is the release value.
+pub const ENDPOINT: &str = crate::keys::RELEASE_UPDATE_ENDPOINT;
 /// Where a `.deb` user gets the new version.
 pub const DOWNLOAD_PAGE: &str = "https://snapotter.com/download";
 /// Long enough after launch not to compete with the runtime's start.
@@ -165,45 +177,81 @@ pub fn how_to_apply(format: Option<InstallFormat>) -> HowToApply {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UpdateSource {
     pub endpoint: String,
-    /// Current, then next, then (dev builds only) a local test key.
+    /// Baked release current and next keys, then any test key from the
+    /// build's allowed override; empty in a test build without one.
     pub keys: Vec<String>,
 }
 
-/// The release values, plus in a debug build the local overrides for an
-/// end-to-end test: SNAPOTTER_DEV_UPDATE_ENDPOINT replaces the endpoint and
-/// SNAPOTTER_DEV_UPDATE_PUBKEY adds a trusted key. Release builds never
-/// read either (`allow_overrides` is `cfg!(debug_assertions)`).
+/// Environment variable names for a local update endpoint and an extra
+/// trusted key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OverrideVars {
+    pub endpoint: &'static str,
+    pub pubkey: &'static str,
+}
+
+/// Fleet-test builds, debug or release profile, read these. The code that
+/// names them exists only with the `fleet-test` feature, which release builds
+/// refuse.
+#[cfg(feature = "fleet-test")]
+pub const TEST_UPDATE_OVERRIDES: OverrideVars = OverrideVars {
+    endpoint: "SNAPOTTER_TEST_UPDATE_ENDPOINT",
+    pubkey: "SNAPOTTER_TEST_UPDATE_PUBKEY",
+};
+
+/// Other debug builds read these for a manual end-to-end test. Release builds
+/// never compile this pair.
+#[cfg(all(debug_assertions, not(feature = "fleet-test")))]
+const DEV_UPDATE_OVERRIDES: OverrideVars = OverrideVars {
+    endpoint: "SNAPOTTER_DEV_UPDATE_ENDPOINT",
+    pubkey: "SNAPOTTER_DEV_UPDATE_PUBKEY",
+};
+
+/// The release values, plus optional local overrides for an end-to-end test:
+/// `overrides.endpoint` replaces the endpoint and `overrides.pubkey` adds a
+/// trusted key. None keeps only the baked values.
 pub fn source_from(
     get: &dyn Fn(&str) -> Option<String>,
+    release_endpoint: &str,
     release_keys: &[&str],
-    allow_overrides: bool,
+    overrides: Option<OverrideVars>,
 ) -> UpdateSource {
     let mut src = UpdateSource {
-        endpoint: ENDPOINT.to_string(),
+        endpoint: release_endpoint.to_string(),
         keys: release_keys.iter().map(|k| k.to_string()).collect(),
     };
-    if allow_overrides {
+    if let Some(vars) = overrides {
         let value = |name: &str| {
             get(name)
                 .map(|v| v.trim().to_string())
                 .filter(|v| !v.is_empty())
         };
-        if let Some(endpoint) = value("SNAPOTTER_DEV_UPDATE_ENDPOINT") {
+        if let Some(endpoint) = value(vars.endpoint) {
             src.endpoint = endpoint;
         }
-        if let Some(key) = value("SNAPOTTER_DEV_UPDATE_PUBKEY") {
+        if let Some(key) = value(vars.pubkey) {
             src.keys.push(key);
         }
     }
     src
 }
 
+/// This build's source: release values plus only the overrides it may read.
+/// A fleet-test build reads SNAPOTTER_TEST_UPDATE_* in both profiles, another
+/// debug build reads SNAPOTTER_DEV_UPDATE_*, and another release build reads
+/// nothing.
+fn update_source_from(get: &dyn Fn(&str) -> Option<String>) -> UpdateSource {
+    #[cfg(feature = "fleet-test")]
+    let overrides = Some(TEST_UPDATE_OVERRIDES);
+    #[cfg(all(not(feature = "fleet-test"), debug_assertions))]
+    let overrides = Some(DEV_UPDATE_OVERRIDES);
+    #[cfg(all(not(feature = "fleet-test"), not(debug_assertions)))]
+    let overrides = None;
+    source_from(get, ENDPOINT, crate::keys::RELEASE_KEYS, overrides)
+}
+
 pub fn update_source() -> UpdateSource {
-    source_from(
-        &|name| std::env::var(name).ok(),
-        crate::keys::RELEASE_KEYS,
-        cfg!(debug_assertions),
-    )
+    update_source_from(&|name| std::env::var(name).ok())
 }
 
 /// Which trusted key made `signature` (an index into `keys`), by the key id
@@ -314,6 +362,12 @@ impl Updates {
     }
 }
 
+/// Automatic checks run only when the setting is on and there is at least one
+/// key to verify with.
+pub fn automatic_checks_active(setting: bool, has_keys: bool) -> bool {
+    setting && has_keys
+}
+
 /// Starts the updater thread and returns its handle.
 pub fn start(
     app: AppHandle,
@@ -328,7 +382,7 @@ pub fn start(
         "updates: {} keys, {:?}, automatic checks {}",
         source.keys.len(),
         how,
-        if auto.load(Ordering::SeqCst) {
+        if automatic_checks_active(auto.load(Ordering::SeqCst), !source.keys.is_empty()) {
             "on"
         } else {
             "off"
@@ -379,7 +433,10 @@ impl Worker {
         loop {
             // With automatic checks off (or nothing to trust) only a manual
             // request wakes the thread.
-            let automatic = self.auto.load(Ordering::SeqCst) && !self.source.keys.is_empty();
+            let automatic = automatic_checks_active(
+                self.auto.load(Ordering::SeqCst),
+                !self.source.keys.is_empty(),
+            );
             let next = if automatic {
                 rx.recv_timeout(schedule.wait(SystemTime::now()))
             } else {
@@ -646,13 +703,16 @@ impl Worker {
             }
             Err(e) => {
                 // The runtime is already stopped, so the way back is a
-                // restart of the version that's still in place.
+                // restart of the version that's still in place. If an Apple
+                // event quit is waiting, skip the dialog so it can finish.
                 self.log(&format!("updates: install failed: {e}"));
-                self.tell(
-                    &t.failed_title,
-                    &t.install_failed_body,
-                    MessageDialogKind::Error,
-                );
+                if !crate::app::appkit_termination_pending(&self.app) {
+                    self.tell(
+                        &t.failed_title,
+                        &t.install_failed_body,
+                        MessageDialogKind::Error,
+                    );
+                }
                 false
             }
         };
@@ -662,7 +722,7 @@ impl Worker {
             &|v| (self.host.mark_update_pending)(v),
             &report,
         );
-        crate::app::relaunch(&self.app);
+        crate::app::restart_after_update(&self.app);
     }
 }
 
@@ -734,29 +794,191 @@ mod tests {
             "SNAPOTTER_DEV_UPDATE_PUBKEY" => Some(" a2V5\n".into()),
             _ => None,
         };
-        let release = source_from(&env, &["cur", "next"], false);
-        assert_eq!(release.endpoint, "https://dl.snapotter.com/latest.json");
+        let release_endpoint = crate::release_rules::RELEASE_UPDATE_ENDPOINT;
+        let release = source_from(&env, release_endpoint, &["cur", "next"], None);
+        assert_eq!(release.endpoint, release_endpoint);
         assert_eq!(release.keys, vec!["cur", "next"]);
 
-        let dev = source_from(&env, &["cur", "next"], true);
+        let dev_vars = OverrideVars {
+            endpoint: "SNAPOTTER_DEV_UPDATE_ENDPOINT",
+            pubkey: "SNAPOTTER_DEV_UPDATE_PUBKEY",
+        };
+        let dev = source_from(&env, release_endpoint, &["cur", "next"], Some(dev_vars));
         assert_eq!(dev.endpoint, "http://127.0.0.1:8123/latest.json");
         assert_eq!(dev.keys, vec!["cur", "next", "a2V5"]);
 
         // A test build with no release keys has nothing to trust.
-        assert!(source_from(&|_| None, &[], true).keys.is_empty());
+        assert!(source_from(&|_| None, ENDPOINT, &[], Some(dev_vars))
+            .keys
+            .is_empty());
         assert_eq!(
-            source_from(&|_| Some("  ".into()), &[], true).endpoint,
+            source_from(&|_| Some("  ".into()), ENDPOINT, &[], Some(dev_vars)).endpoint,
             ENDPOINT
         );
     }
 
     #[test]
+    fn test_builds_have_no_release_endpoint_or_keys() {
+        // cargo test builds without SNAPOTTER_RELEASE_BUILD=1.
+        assert!(ENDPOINT.is_empty());
+        assert!(crate::keys::RELEASE_KEYS.is_empty());
+        assert!(crate::keys::RELEASE_BASE.is_empty());
+
+        let dev_vars = OverrideVars {
+            endpoint: "SNAPOTTER_DEV_UPDATE_ENDPOINT",
+            pubkey: "SNAPOTTER_DEV_UPDATE_PUBKEY",
+        };
+
+        // No overrides: nothing to trust and nowhere to look.
+        let test = source_from(
+            &|_| None,
+            ENDPOINT,
+            crate::keys::RELEASE_KEYS,
+            Some(dev_vars),
+        );
+        assert!(test.endpoint.is_empty());
+        assert!(test.keys.is_empty());
+
+        // A debug override is the only way a test build reaches a local
+        // updater; blank values are ignored.
+        let overridden = source_from(
+            &|name| match name {
+                "SNAPOTTER_DEV_UPDATE_ENDPOINT" => {
+                    Some(" http://127.0.0.1:8123/latest.json\n".into())
+                }
+                "SNAPOTTER_DEV_UPDATE_PUBKEY" => Some(" a2V5\n".into()),
+                _ => None,
+            },
+            ENDPOINT,
+            crate::keys::RELEASE_KEYS,
+            Some(dev_vars),
+        );
+        assert_eq!(overridden.endpoint, "http://127.0.0.1:8123/latest.json");
+        assert_eq!(overridden.keys, vec!["a2V5"]);
+
+        let blank = source_from(&|_| Some("  ".into()), ENDPOINT, &[], Some(dev_vars));
+        assert!(blank.endpoint.is_empty());
+        assert!(blank.keys.is_empty());
+    }
+
+    #[cfg(all(not(feature = "fleet-test"), debug_assertions))]
+    #[test]
+    fn a_non_fleet_debug_build_reads_only_the_dev_overrides() {
+        let env = |name: &str| match name {
+            "SNAPOTTER_DEV_UPDATE_ENDPOINT" => Some("http://127.0.0.1:8123/latest.json".into()),
+            "SNAPOTTER_DEV_UPDATE_PUBKEY" => Some("a2V5".into()),
+            "SNAPOTTER_TEST_UPDATE_ENDPOINT" => Some("http://127.0.0.1:9999/latest.json".into()),
+            "SNAPOTTER_TEST_UPDATE_PUBKEY" => Some("dGVzdA==".into()),
+            _ => None,
+        };
+        let src = update_source_from(&env);
+        assert_eq!(src.endpoint, "http://127.0.0.1:8123/latest.json");
+        assert_eq!(src.keys.last().map(String::as_str), Some("a2V5"));
+        assert_eq!(src.keys.len(), crate::keys::RELEASE_KEYS.len() + 1);
+    }
+
+    #[cfg(all(not(feature = "fleet-test"), not(debug_assertions)))]
+    #[test]
+    fn a_non_fleet_release_build_reads_no_update_overrides() {
+        let env = |name: &str| match name {
+            "SNAPOTTER_DEV_UPDATE_ENDPOINT" | "SNAPOTTER_TEST_UPDATE_ENDPOINT" => {
+                Some("http://127.0.0.1:8123/latest.json".into())
+            }
+            "SNAPOTTER_DEV_UPDATE_PUBKEY" | "SNAPOTTER_TEST_UPDATE_PUBKEY" => Some("a2V5".into()),
+            _ => None,
+        };
+        let src = update_source_from(&env);
+        assert_eq!(src.endpoint, ENDPOINT);
+        assert_eq!(src.keys.len(), crate::keys::RELEASE_KEYS.len());
+    }
+
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_fleet_test_build_reads_the_test_overrides_in_this_profile() {
+        const TEST_ENDPOINT: &str = "SNAPOTTER_TEST_UPDATE_ENDPOINT";
+        const TEST_PUBKEY: &str = "SNAPOTTER_TEST_UPDATE_PUBKEY";
+        const DEV_ENDPOINT: &str = "SNAPOTTER_DEV_UPDATE_ENDPOINT";
+        const DEV_PUBKEY: &str = "SNAPOTTER_DEV_UPDATE_PUBKEY";
+        static ENV_LOCK: Mutex<()> = Mutex::new(());
+        let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let names = [TEST_ENDPOINT, TEST_PUBKEY, DEV_ENDPOINT, DEV_PUBKEY];
+        let saved: Vec<(&str, Option<String>)> = names
+            .iter()
+            .map(|name| (*name, std::env::var(name).ok()))
+            .collect();
+        std::env::set_var(TEST_ENDPOINT, " http://127.0.0.1:8123/latest.json\n");
+        std::env::set_var(TEST_PUBKEY, " a2V5\n");
+        std::env::set_var(DEV_ENDPOINT, "http://127.0.0.1:9999/latest.json");
+        std::env::set_var(DEV_PUBKEY, "ZGV2");
+        let src = update_source();
+        for (name, value) in saved {
+            match value {
+                Some(v) => std::env::set_var(name, v),
+                None => std::env::remove_var(name),
+            }
+        }
+        assert_eq!(src.endpoint, "http://127.0.0.1:8123/latest.json");
+        assert_eq!(src.keys.len(), crate::keys::RELEASE_KEYS.len() + 1);
+        assert_eq!(src.keys.last().map(String::as_str), Some("a2V5"));
+        assert!(src.keys.iter().all(|k| k != "ZGV2"));
+    }
+
+    #[cfg(feature = "fleet-test")]
+    #[test]
+    fn a_fleet_test_key_is_selected_and_a_tampered_or_foreign_update_is_refused() {
+        let (current, _) = keypair();
+        let (next, _) = keypair();
+        let (pk, sk) = keypair();
+        let src = source_from(
+            &|name| match name {
+                "SNAPOTTER_TEST_UPDATE_ENDPOINT" => {
+                    Some("http://127.0.0.1:8123/latest.json".into())
+                }
+                "SNAPOTTER_TEST_UPDATE_PUBKEY" => Some(pk.clone()),
+                _ => None,
+            },
+            ENDPOINT,
+            &[&current, &next],
+            Some(TEST_UPDATE_OVERRIDES),
+        );
+        assert_eq!(
+            src.endpoint, "http://127.0.0.1:8123/latest.json",
+            "the test endpoint replaces the release one"
+        );
+        assert_eq!(src.keys, vec![current, next, pk]);
+        let data = b"installer bytes";
+        let sig = sign(&sk, data);
+        assert_eq!(key_for(&sig, &src.keys), Ok(2));
+        crate::manifest::verify_signature(data, &sig, &src.keys).unwrap();
+        let e = crate::manifest::verify_signature(b"tampered bytes", &sig, &src.keys).unwrap_err();
+        assert!(e.detail.contains("does not match"), "{}", e.detail);
+        let (_, stranger) = keypair();
+        let foreign = sign(&stranger, data);
+        assert!(key_for(&foreign, &src.keys)
+            .unwrap_err()
+            .contains("unknown key"));
+        let e = crate::manifest::verify_signature(data, &foreign, &src.keys).unwrap_err();
+        assert!(e.detail.contains("signed by unknown key"), "{}", e.detail);
+    }
+
+    #[test]
     fn the_endpoint_is_the_release_pipelines_latest_json() {
         // scripts/desktop/desktop-release.mjs DL_BASE plus latest.json at the
-        // production root.
+        // production root. build.rs bakes this only in a release build.
         let js = include_str!("../../../../scripts/desktop/desktop-release.mjs");
         assert!(js.contains("export const DL_BASE = \"https://dl.snapotter.com\";"));
-        assert_eq!(ENDPOINT, "https://dl.snapotter.com/latest.json");
+        assert_eq!(
+            crate::release_rules::RELEASE_UPDATE_ENDPOINT,
+            "https://dl.snapotter.com/latest.json"
+        );
+    }
+
+    #[test]
+    fn automatic_checks_need_the_setting_and_a_key() {
+        assert!(automatic_checks_active(true, true));
+        assert!(!automatic_checks_active(true, false));
+        assert!(!automatic_checks_active(false, true));
+        assert!(!automatic_checks_active(false, false));
     }
 
     #[test]
@@ -815,7 +1037,7 @@ mod tests {
         let updater = &conf["plugins"]["updater"];
         assert_eq!(
             updater["pubkey"], "",
-            "keys come from release-keys.json via build.rs"
+            "keys come from release-keys.json via build.rs in release builds"
         );
         assert_eq!(updater["requireSignedVersion"], true);
         assert!(
@@ -827,6 +1049,132 @@ mod tests {
         // The update check runs in Rust, so the page's CSP stays local.
         let csp = conf["app"]["security"]["csp"].as_str().unwrap();
         assert!(!csp.contains("dl.snapotter.com"));
+    }
+
+    /// Lines inside the shell `if ...; then` branch at `marker`, up to the
+    /// matching `else`, `elif` or `fi` at the same indentation.
+    fn shell_fleet_branch(script: &str, marker: &str) -> String {
+        let lines: Vec<&str> = script.lines().collect();
+        let start = lines
+            .iter()
+            .position(|l| l.trim() == marker)
+            .unwrap_or_else(|| panic!("missing branch {marker}"));
+        let indent_len = lines[start].len() - lines[start].trim_start().len();
+        let indent = &lines[start][..indent_len];
+        let mut branch = String::new();
+        for line in &lines[start + 1..] {
+            let trimmed = line.trim_start();
+            let lead = &line[..line.len() - trimmed.len()];
+            if lead == indent
+                && (trimmed == "else" || trimmed == "fi" || trimmed.starts_with("elif "))
+            {
+                break;
+            }
+            branch.push_str(line);
+            branch.push('\n');
+        }
+        branch
+    }
+
+    /// Body of every `if ($Fleet) { ... }` block in a PowerShell script.
+    fn ps_fleet_blocks(script: &str) -> Vec<String> {
+        let lines: Vec<&str> = script.lines().collect();
+        let mut blocks = Vec::new();
+        let mut i = 0;
+        while i < lines.len() {
+            if lines[i].trim() == "if ($Fleet) {" {
+                let indent_len = lines[i].len() - lines[i].trim_start().len();
+                let indent = &lines[i][..indent_len];
+                let mut block = String::new();
+                i += 1;
+                while i < lines.len() {
+                    let trimmed = lines[i].trim_start();
+                    let lead = &lines[i][..lines[i].len() - trimmed.len()];
+                    if lead == indent && trimmed.starts_with('}') {
+                        break;
+                    }
+                    block.push_str(lines[i]);
+                    block.push('\n');
+                    i += 1;
+                }
+                blocks.push(block);
+            }
+            i += 1;
+        }
+        blocks
+    }
+
+    #[test]
+    fn plain_http_update_endpoints_are_allowed_only_in_fleet_builds() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert!(conf["plugins"]["updater"]
+            .get("dangerousInsecureTransportProtocol")
+            .is_none());
+
+        for (script, marker, fleet_config) in [
+            (
+                include_str!("../../scripts/build-linux.sh"),
+                r#"if [ "${1:-}" = "--fleet" ]; then"#,
+                r#"--config "$fleet_config""#,
+            ),
+            (
+                include_str!("../../scripts/build-macos.sh"),
+                r#"if [ "$FLEET" = 1 ]; then"#,
+                r#"--config "$STAMP""#,
+            ),
+        ] {
+            assert!(script.contains("--config src-tauri/tauri.release.conf.json"));
+            let branch = shell_fleet_branch(script, marker);
+            assert!(branch.contains("--features fleet-test"), "{marker}");
+            assert!(
+                branch.contains(fleet_config),
+                "{marker} lacks {fleet_config}"
+            );
+            assert_eq!(
+                script.matches(fleet_config).count(),
+                branch.matches(fleet_config).count(),
+                "{fleet_config} must stay inside {marker}"
+            );
+            let flag = "dangerousInsecureTransportProtocol";
+            assert!(branch.contains(flag), "{marker} lacks {flag}");
+            assert_eq!(
+                script.matches(flag).count(),
+                branch.matches(flag).count(),
+                "{flag} must stay inside {marker}"
+            );
+        }
+
+        let windows = include_str!("../../scripts/build-windows.ps1");
+        let blocks = ps_fleet_blocks(windows);
+        assert!(
+            !blocks.is_empty(),
+            "build-windows.ps1 has no $Fleet branches"
+        );
+        let gated =
+            |needle: &str| -> usize { blocks.iter().map(|b| b.matches(needle).count()).sum() };
+        assert_eq!(
+            windows
+                .matches("dangerousInsecureTransportProtocol")
+                .count(),
+            1
+        );
+        assert_eq!(gated("dangerousInsecureTransportProtocol"), 1);
+        assert!(blocks.iter().any(|b| {
+            b.contains("plugins")
+                && b.contains("updater")
+                && b.contains("dangerousInsecureTransportProtocol")
+        }));
+        assert!(blocks
+            .iter()
+            .any(|b| b.contains("--features") && b.contains("fleet-test")));
+        // The shared beforeBuildCommand override always passes --config; no
+        // other --config may appear outside a fleet branch.
+        assert_eq!(windows.matches("--config").count() - gated("--config"), 1);
+        let default_override =
+            r#"$overrideJson = '{"build":{"beforeBuildCommand":"","devUrl":null}}'"#;
+        assert_eq!(windows.matches(default_override).count(), 1);
+        assert!(blocks.iter().all(|b| !b.contains(default_override)));
     }
 
     #[test]

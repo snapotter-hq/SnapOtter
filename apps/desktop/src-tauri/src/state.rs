@@ -105,6 +105,27 @@ impl ShellState {
         }
     }
 
+    /// The serialized `phase` tag, without serializing.
+    pub fn phase(&self) -> &'static str {
+        match self {
+            ShellState::Checking => "checking",
+            ShellState::NeedsSetup { .. } => "needs_setup",
+            ShellState::NeedsPrereq { .. } => "needs_prereq",
+            ShellState::PrereqRunning { .. } => "prereq_running",
+            ShellState::RebootRequired => "reboot_required",
+            ShellState::Downloading { .. } => "downloading",
+            ShellState::Verifying => "verifying",
+            ShellState::Unpacking { .. } => "unpacking",
+            ShellState::Starting { .. } => "starting",
+            ShellState::PortBusy { .. } => "port_busy",
+            ShellState::DiskLow { .. } => "disk_low",
+            ShellState::Ready => "ready",
+            ShellState::Stopping => "stopping",
+            ShellState::Paused => "paused",
+            ShellState::Failed { .. } => "failed",
+        }
+    }
+
     /// One line for Copy Diagnostics and the tests.
     pub fn summary(&self) -> String {
         match self {
@@ -154,6 +175,48 @@ mod tests {
             serde_json::to_value(ShellState::Paused).unwrap(),
             serde_json::json!({"phase": "paused"})
         );
+    }
+
+    #[test]
+    fn phase_matches_the_serialized_tag() {
+        let p = Prereq::ApparmorPolicy;
+        for s in [
+            ShellState::Checking,
+            ShellState::NeedsSetup {
+                download_bytes: 0,
+                disk_bytes: 0,
+                ram_short: false,
+                is_upgrade: false,
+                notes: vec![],
+                analytics_saved: None,
+            },
+            ShellState::NeedsPrereq {
+                prereq: p.clone(),
+                declined: false,
+            },
+            ShellState::PrereqRunning { prereq: p },
+            ShellState::RebootRequired,
+            ShellState::Downloading {
+                done: 0,
+                total: 0,
+                bytes_per_sec: 0,
+            },
+            ShellState::Verifying,
+            ShellState::Unpacking { done: 0, total: 0 },
+            ShellState::Starting { cold: true },
+            ShellState::PortBusy { port: 1 },
+            ShellState::DiskLow {
+                free_bytes: 0,
+                needed_bytes: 0,
+                stopped: false,
+            },
+            ShellState::Ready,
+            ShellState::Stopping,
+            ShellState::Paused,
+            ShellState::failed_early(FailedStage::Prereq, "x"),
+        ] {
+            assert_eq!(serde_json::to_value(&s).unwrap()["phase"], s.phase());
+        }
     }
 
     #[test]

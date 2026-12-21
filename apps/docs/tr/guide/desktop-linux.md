@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: c4e4c3bc8d06
+i18n_output_hash: 594dd61d510c
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -58,16 +58,20 @@ Kurulum ekranında **Share anonymous usage and crash reports** onay kutusu bulun
 
 SnapOtter dosyalarınızı bir korumalı alan (sandbox) içinde işler (bubblewrap projesinden `bwrap`). Ubuntu 24.04 ve sonrası, gereken korumalı alan türünü kısıtlar; bu yüzden bir şeyin bu izni vermesi gerekir.
 
-- `.deb` paketi, `bwrap`'nin kendi kopyasını `/usr/lib/snapotter/bwrap` konumunda getirir, ayrıca `/etc/apparmor.d/snapotter-bwrap` konumunda yalnızca o kopyanın korumalı alan oluşturmasına izin veren bir AppArmor profili getirir. Paket profili sizin yerinize yükler.
+- `.deb` paketi, `bwrap`'nin kendi kopyasını `/usr/lib/snapotter/bwrap` konumunda ve bir AppArmor profilini `/usr/share/snapotter/snapotter-bwrap.apparmor` konumunda getirir. Korumalı alanı kısıtlayan sistemlerde (Ubuntu 24.04 ve sonrası) paket profili `/etc/apparmor.d/snapotter-bwrap` konumuna kopyalar ve sizin yerinize yükler.
 - AppImage sistem genelinde dosya kuramaz, bu yüzden bir kez sorar. **Add the permission** düğmesine tıklayın ve parolanızı girin. Aynısını bir terminalden şöyle yapabilirsiniz:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  `pkexec` kullanarak `bwrap`'nin bir kopyasını `/usr/local/lib/snapotter/bwrap` konumuna, bir profili de `/etc/apparmor.d/snapotter-bwrap-local` konumuna yerleştirir. Profil yalnızca o dosyayı adlandırır, bu yüzden `/usr/bin/bwrap` eskisi kadar kısıtlı kalır.
+  `pkexec` kullanarak `bwrap`'nin bir kopyasını `/usr/local/lib/snapotter/bwrap` konumuna yerleştirir ve sistemin AppArmor'u profili kabul ettiğinde profili `/etc/apparmor.d/snapotter-bwrap-local` konumuna kurar. Profil yalnızca o dosyayı adlandırır, bu yüzden `/usr/bin/bwrap` eskisi kadar kısıtlı kalır.
 
 Korumalı alanı kısıtlamayan dağıtımlarda bu adımların hiçbiri gerekmez.
+
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için dosya yöneticinizin **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak veya komut satırında `snapotter <file>` ya da `./SnapOtter-<version>.AppImage <file>` ile vermek çalışan pencereyi öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek onu açık aracın yükleme alanına bırakır.
 
 ## İndirmenizi doğrulayın {#verify}
 
@@ -116,19 +120,21 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 ## Sorun giderme {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` komutunu çalıştırın veya paketi yeniden kurun.
+- **"The sandbox permission is missing"** (`.deb`): `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` komutunu çalıştırın veya paketi yeniden kurun.
 - **"The permission couldn't be added"** (AppImage): yeniden deneyin ve bir polkit kimlik doğrulama aracısının çalıştığını kontrol edin. `pkexec` o olmadan parolanızı isteyemez.
 - **"Port 1349 is in use"**: portu kullanan programı kapatıp **Try again** düğmesine tıklayın veya **Use a different port** düğmesine tıklayın. Yeni bir port, pencerenin sakladığı tercihleri sıfırlar; örneğin tema, dil, kayıtlı imzalar ve düzenleyicinin otomatik kaydı.
 - **Başka herhangi bir sorun**: hata kartında kullanıcı adınızı ve ana klasörünüzü hariç tutan **Copy diagnostics** ile çalışma zamanını yeniden indirip dosyalarınızı koruyan **Repair runtime** bulunur.
 
 ## Kaldırma {#uninstall}
 
-Her iki yoldan sonra da dosyalarınız `~/.local/share/snapotter/` içinde kalır. İstemiyorsanız o klasörü silin.
+Çalışma ortamını, dosyalarınızı ve ayarlarınızı uygulamanın içinden kaldırmak için SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin. Onay ister, SnapOtter'ı durdurur, verilerini ve pencere depolamasını kaldırır ve kurulum ekranını yeniden açar.
 
-- **`.deb`:** paketin adı `snap-otter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
+Aşağıdaki iki yoldan biriyle uygulamayı kaldırmak dosyalarınızı `~/.local/share/snapotter/` içinde bırakır. İstemiyorsanız o klasörü silin.
+
+- **`.deb`:** paketin adı `snapotter`. Şunu çalıştırın:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Bu, uygulamayı, `bwrap` kopyasını ve AppArmor profilini kaldırır.

@@ -7219,7 +7219,7 @@ export const zhCN: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "最后更新：2026 年 6 月 24 日",
+    lastUpdated: "最后更新：2026 年 12 月 20 日",
     overview: {
       heading: "概述",
       body: "SnapOtter 是一款自托管的开源文件处理应用。您的实例完全由部署它的人运营和掌控。本政策说明的是软件本身如何处理您的数据。",
@@ -7230,7 +7230,7 @@ export const zhCN: TranslationKeys = {
     },
     analytics: {
       heading: "使用分析",
-      body: "SnapOtter 内置了基础的分析功能（工具使用情况、错误报告），用于改进软件。其中绝不包含您的文件、文件名和个人数据。分析默认开启，可在运行时关闭。管理员可在「设置 > 系统 > {privacy}」中关闭匿名产品分析，无需重启或重新构建。若想在编译期彻底关闭，可使用 {code} 构建，这会将它从打包产物中完全剔除。关闭之后一切功能照常运行。",
+      body: "SnapOtter 内置了基础的分析功能（工具使用情况、错误报告），用于改进软件。其中绝不包含您的文件、文件名和个人数据。分析默认开启，可在运行时关闭。在桌面应用中，首次设置会显示一个预先勾选的「分享匿名使用情况和崩溃报告」复选框；在开始设置前取消勾选，即可从关闭分析的状态开始。管理员可在「设置 > 系统 > {privacy}」中关闭匿名产品分析，无需重启或重新构建。若想在编译期彻底关闭，可使用 {code} 构建，这会将它从打包产物中完全剔除。关闭之后一切功能照常运行。",
       feedbackBody:
         "SnapOtter 还提供可选的反馈提示。只有在您提交时才会发送反馈，且仅在分析功能开启时发送。反馈事件以 {code} 的形式发送到 PostHog。只有当您勾选了联系授权选项，才会发送联系人姓名、邮箱和公司。SnapOtter 不会在反馈中附带文件、文件名、上传路径、OCR/转录结果、私密文档内容或原始错误日志。",
     },
@@ -7240,7 +7240,7 @@ export const zhCN: TranslationKeys = {
     },
     thirdParty: {
       heading: "第三方服务",
-      body: "所有处理都在本地完成，您的文件不会被发送到任何地方。如上所述，匿名使用分析由 PostHog 和 Sentry 提供支持。AI 功能使用随附的模型在本地运行。除此之外不会连接任何外部服务。",
+      body: "所有处理都在本地完成，您的文件不会被发送到任何地方。如上所述，匿名使用分析发送到 PostHog，崩溃报告发送到 Sentry。AI 功能在模型安装后于本地运行；可选的 AI 模型和功能包在您安装时从 Hugging Face（huggingface.co，或通过 HF_ENDPOINT 配置的镜像）下载。桌面应用会检查 dl.snapotter.com 获取更新，并从该处下载运行时和您批准的更新。SnapOtter 的公开网站在单独的隐私政策下使用自己的分析。除您自行配置的服务外，这些是 SnapOtter 唯一联系的外部服务。",
     },
     openSource: {
       heading: "开源",
@@ -7248,7 +7248,7 @@ export const zhCN: TranslationKeys = {
     },
     yourControl: {
       heading: "您的控制权",
-      body: "由于 SnapOtter 是自托管的，实例运营者对所有数据拥有完全控制权。您随时可以删除服务器上的文件或删除数据库，从而清除自己的数据。您的基础设施之外不存在任何数据。",
+      body: "由于 SnapOtter 是自托管的，实例运营者对实例上存储的文件和数据拥有完全控制权。您随时可以删除服务器上的文件或删除数据库，从而清除自己的数据。发送到 PostHog 和 Sentry 的匿名分析与崩溃报告，以及发往 dl.snapotter.com 和 Hugging Face 的下载请求，如上所述存在于您的基础设施之外。",
     },
   },
   desktop: {
@@ -7306,7 +7306,7 @@ export const zhCN: TranslationKeys = {
       sandboxDeclined: "未添加权限，因此 SnapOtter 暂时无法启动。",
       policyMissingTitle: "缺少沙盒权限",
       policyMissingBody:
-        "SnapOtter 安装包会安装该权限，但它尚未生效。请重新安装安装包，或在终端中运行：",
+        "SnapOtter 安装包会安装配置文件，但它在此系统上尚未生效。请重新安装安装包，或在终端中加载已安装的配置文件：",
       unsupportedArchTitle: "暂不支持这台电脑",
       unsupportedArchBody: "Linux 版 SnapOtter 需要 64 位 Intel 或 AMD 处理器。",
       rebootTitle: "重启以完成",
@@ -7379,11 +7379,18 @@ export const zhCN: TranslationKeys = {
     failure: {
       title: "SnapOtter 无法启动",
       downloadTitle: "下载未完成",
+      saveBody:
+        "无法保存文件。请检查文件夹是否可写并且有足够空间，然后重试。在 macOS 上，如果你拒绝了访问“下载”文件夹，请在“系统设置”>“隐私与安全性”>“文件和文件夹”中允许 SnapOtter。",
       verifyTitle: "无法校验下载内容",
+      portalTitle: "您的网络阻止了下载",
+      portalBody:
+        "代理、VPN 或 Wi-Fi 登录页代替 SnapOtter 的下载服务器作出了响应。请登录网络或关闭代理，然后重试。",
       extractTitle: "无法解压运行时",
       healthTitle: "SnapOtter 启动时间过长",
       prereqTitle: "无法添加权限",
       crashedTitle: "SnapOtter 意外停止运行",
+      stopTitle: "无法停止 SnapOtter",
+      stopBody: "运行时仍在运行，因此没有更改或删除任何内容。请重试，或退出 SnapOtter 后重新打开。",
       shellTooOldTitle: "请更新 SnapOtter 以继续",
       shellTooOldBody:
         "此版本的 SnapOtter 太旧，无法使用它的运行时。请安装最新版本的 SnapOtter，然后重新打开。你的文件和设置会保留。",
@@ -7393,6 +7400,8 @@ export const zhCN: TranslationKeys = {
         "SnapOtter 无法启动，从这里重试也无济于事。请退出 SnapOtter，然后重新打开。如果问题持续出现，请把下方的错误代码发给我们。",
       code: "错误代码：{code}",
       retry: "重试",
+      openFileTitle: "无法打开文件",
+      openFileBody: "SnapOtter 无法将打开的文件交给应用。请重试，或在 SnapOtter 中打开该文件。",
     },
     diagnostics: {
       title: "诊断",
@@ -7405,6 +7414,7 @@ export const zhCN: TranslationKeys = {
       back: "返回 SnapOtter",
     },
     menu: {
+      close: "关闭",
       quit: "退出 SnapOtter",
       diagnostics: "诊断",
       about: "关于 SnapOtter",
@@ -7423,6 +7433,15 @@ export const zhCN: TranslationKeys = {
       zoom: "缩放",
       checkUpdates: "检查更新…",
       autoUpdates: "自动检查更新",
+      removeData: "移除 SnapOtter 数据…",
+    },
+    reset: {
+      title: "移除 SnapOtter 数据？",
+      body: "这会停止 SnapOtter，并删除它在此电脑上的运行时、你的 SnapOtter 文件、数据库、设置和窗口数据。电脑上其他位置的文件不会受到影响。此操作无法撤销。",
+      confirm: "移除数据",
+      cancel: "取消",
+      failedTitle: "无法移除全部 SnapOtter 数据",
+      failedBody: "部分 SnapOtter 数据无法移除。请重试，或退出 SnapOtter 后自行删除其数据文件夹。",
     },
     update: {
       downloading: "正在下载更新…",

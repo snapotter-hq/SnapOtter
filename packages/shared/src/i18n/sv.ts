@@ -7724,7 +7724,7 @@ export const sv: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Senast uppdaterad: 24 juni 2026",
+    lastUpdated: "Senast uppdaterad: 20 december 2026",
     overview: {
       heading: "Översikt",
       body: "SnapOtter är en självhostad filbehandlingsapplikation med öppen källkod. Din instans drivs och kontrolleras helt av den som har installerat den. Den här policyn beskriver hur själva programvaran hanterar dina data.",
@@ -7735,7 +7735,7 @@ export const sv: TranslationKeys = {
     },
     analytics: {
       heading: "Analys",
-      body: "SnapOtter har enkel analys (verktygsanvändning, felrapporter) som hjälper oss att förbättra programvaran. Dina filer, filnamn och personuppgifter ingår aldrig i den. Analysen är på som standard och kan stängas av under drift. En administratör kan stänga av anonym produktanalys under Inställningar > System > {privacy}, utan omstart eller ombyggnad. Vill du stänga av den redan vid kompilering bygger du med {code}, vilket tar bort den helt ur paketet. Allt fungerar normalt utan den.",
+      body: 'SnapOtter har enkel analys (verktygsanvändning, felrapporter) som hjälper oss att förbättra programvaran. Dina filer, filnamn och personuppgifter ingår aldrig i den. Analysen är på som standard och kan stängas av under drift. I skrivbordsappen visar den första installationen en förkryssad ruta "Dela anonyma användnings- och kraschrapporter"; avmarkera den innan du startar installationen för att börja med analysen avstängd. En administratör kan stänga av anonym produktanalys under Inställningar > System > {privacy}, utan omstart eller ombyggnad. Vill du stänga av den redan vid kompilering bygger du med {code}, vilket tar bort den helt ur paketet. Allt fungerar normalt utan den.',
       feedbackBody:
         "SnapOtter har också valfria feedbackfrågor. Feedback skickas bara när du skickar in den, och bara när analysen är aktiverad. Feedbackhändelser går till PostHog som {code}. Namn, e-post och företag skickas bara om du kryssar i rutan för kontakt. SnapOtter bifogar aldrig filer, filnamn, uppladdningssökvägar, OCR- eller transkriptionsresultat, privat dokumenttext eller råa felloggar till feedback.",
     },
@@ -7745,7 +7745,7 @@ export const sv: TranslationKeys = {
     },
     thirdParty: {
       heading: "Tredjepartstjänster",
-      body: "All bearbetning sker lokalt; dina filer skickas aldrig någonstans. Anonym användningsanalys drivs av PostHog och Sentry enligt beskrivningen ovan. AI-funktioner körs lokalt med medföljande modeller. Inga andra externa tjänster kontaktas.",
+      body: "All bearbetning sker lokalt; dina filer skickas aldrig någonstans. Anonym användningsanalys och kraschrapporter går till PostHog och Sentry enligt beskrivningen ovan. AI-funktioner körs lokalt när deras modeller har installerats; valfria AI-modeller och funktionspaket laddas ner från Hugging Face (huggingface.co, eller en spegel som du konfigurerar med HF_ENDPOINT) när du installerar dem. Skrivbordsappen kontrollerar dl.snapotter.com efter uppdateringar och laddar ner körmiljön och varje uppdatering du godkänner därifrån. SnapOtters offentliga webbplatser använder sin egen analys enligt en separat integritetspolicy. Förutom tjänster som du konfigurerar själv är dessa de enda externa tjänster som SnapOtter kontaktar.",
     },
     openSource: {
       heading: "Öppen källkod",
@@ -7753,7 +7753,7 @@ export const sv: TranslationKeys = {
     },
     yourControl: {
       heading: "Din kontroll",
-      body: "Eftersom SnapOtter är självhostat har den som driver instansen full kontroll över all data. Du kan radera dina data när du vill genom att ta bort filer från servern eller radera databasen. Ingen data finns utanför din egen infrastruktur.",
+      body: "Eftersom SnapOtter är självhostat har den som driver instansen full kontroll över filer och data som lagras på instansen. Du kan radera dina data när du vill genom att ta bort filer från servern eller radera databasen. Anonym analys och kraschrapporter som skickas till PostHog och Sentry, samt nedladdningsförfrågningar till dl.snapotter.com och Hugging Face, finns utanför din infrastruktur enligt beskrivningen ovan.",
     },
   },
   desktop: {
@@ -7815,7 +7815,7 @@ export const sv: TranslationKeys = {
       sandboxDeclined: "Behörigheten lades inte till, så SnapOtter kan inte starta än.",
       policyMissingTitle: "Sandlådebehörigheten saknas",
       policyMissingBody:
-        "SnapOtter-paketet installerar den, men den är inte aktiv. Installera om paketet eller kör detta i en terminal:",
+        "SnapOtter-paketet installerar profilen, men den är inte aktiv på det här systemet. Installera om paketet eller läs in den installerade profilen i en terminal:",
       unsupportedArchTitle: "Den här datorn stöds inte än",
       unsupportedArchBody: "SnapOtter för Linux kräver en 64-bitars Intel- eller AMD-processor.",
       rebootTitle: "Starta om för att slutföra",
@@ -7895,11 +7895,19 @@ export const sv: TranslationKeys = {
     failure: {
       title: "SnapOtter kunde inte starta",
       downloadTitle: "Nedladdningen slutfördes inte",
+      saveBody:
+        "Filen kunde inte sparas. Kontrollera att mappen är skrivbar och har ledigt utrymme och försök igen. Om du på macOS nekade åtkomst till mappen Hämtade filer, tillåt SnapOtter i Systeminställningar > Sekretess och säkerhet > Filer och mappar.",
       verifyTitle: "Nedladdningen kunde inte verifieras",
+      portalTitle: "Ditt nätverk blockerade nedladdningen",
+      portalBody:
+        "En proxy, VPN eller en inloggningssida för wifi svarade i stället för SnapOtters nedladdningsserver. Logga in på nätverket eller stäng av proxyn och försök igen.",
       extractTitle: "Körmiljön kunde inte packas upp",
       healthTitle: "SnapOtter tar för lång tid att starta",
       prereqTitle: "Behörigheten kunde inte läggas till",
       crashedTitle: "SnapOtter stoppades oväntat",
+      stopTitle: "Det gick inte att stoppa SnapOtter",
+      stopBody:
+        "Körmiljön körs fortfarande, så inget ändrades eller togs bort. Försök igen, eller avsluta SnapOtter och öppna det igen.",
       shellTooOldTitle: "Uppdatera SnapOtter för att fortsätta",
       shellTooOldBody:
         "Den här versionen av SnapOtter är för gammal för sin körmiljö. Installera den senaste versionen av SnapOtter och öppna den sedan igen. Dina filer och inställningar finns kvar.",
@@ -7909,6 +7917,9 @@ export const sv: TranslationKeys = {
         "SnapOtter kunde inte starta, och att försöka igen härifrån hjälper inte. Avsluta SnapOtter och öppna det på nytt. Om det fortsätter, skicka felkoden nedan till oss.",
       code: "Felkod: {code}",
       retry: "Försök igen",
+      openFileTitle: "Kunde inte öppna filen",
+      openFileBody:
+        "SnapOtter kunde inte lämna över den öppnade filen till appen. Försök igen eller öppna den inifrån SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostik",
@@ -7921,6 +7932,7 @@ export const sv: TranslationKeys = {
       back: "Tillbaka till SnapOtter",
     },
     menu: {
+      close: "Stäng",
       quit: "Avsluta SnapOtter",
       diagnostics: "Diagnostik",
       about: "Om SnapOtter",
@@ -7939,6 +7951,16 @@ export const sv: TranslationKeys = {
       zoom: "Zooma",
       checkUpdates: "Sök efter uppdateringar…",
       autoUpdates: "Sök efter uppdateringar automatiskt",
+      removeData: "Ta bort SnapOtter-data…",
+    },
+    reset: {
+      title: "Ta bort SnapOtter-data?",
+      body: "Det här stoppar SnapOtter och tar bort körmiljön, dina SnapOtter-filer, databaser, inställningar och fönsterdata på den här datorn. Filer på andra platser på datorn påverkas inte. Det går inte att ångra.",
+      confirm: "Ta bort data",
+      cancel: "Avbryt",
+      failedTitle: "Det gick inte att ta bort all SnapOtter-data",
+      failedBody:
+        "Viss SnapOtter-data kunde inte tas bort. Försök igen, eller avsluta SnapOtter och ta bort dess datamapp själv.",
     },
     update: {
       downloading: "Hämtar uppdatering…",

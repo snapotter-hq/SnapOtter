@@ -179,6 +179,33 @@ describe("Playwright CI coverage", () => {
     expect(uncompared).toEqual([]);
   });
 
+  it("keeps maintained linux and darwin baseline files paired (#6421)", () => {
+    // Applying only the linux artifact from update-visual-baselines.yml leaves
+    // a new tool page with a linux baseline and no darwin one (or the reverse),
+    // and the next darwin refresh then adds it as an unrelated file. The legacy
+    // visual-regression matrix is deliberately darwin-only (see
+    // scripts/run-main-e2e.mjs), so it is exempt.
+    const screenshots = path.join(root, "tests/e2e/__screenshots__");
+    const unpaired: string[] = [];
+    for (const dir of readdirSync(screenshots, { withFileTypes: true })) {
+      if (!dir.isDirectory() || dir.name === "visual-regression.spec.ts") continue;
+      const files = readdirSync(path.join(screenshots, dir.name));
+      const names = new Set(
+        files
+          .filter((file) => file.endsWith("-linux.png") || file.endsWith("-darwin.png"))
+          .map((file) => file.replace(/-(?:linux|darwin)\.png$/, "")),
+      );
+      for (const name of names) {
+        for (const os of ["linux", "darwin"]) {
+          if (!files.includes(`${name}-${os}.png`)) {
+            unpaired.push(`${dir.name}/${name}-${os}.png`);
+          }
+        }
+      }
+    }
+    expect(unpaired).toEqual([]);
+  });
+
   it("gives every manual-only surface a written reason", () => {
     for (const [surface, reason] of Object.entries(MANUAL_ONLY)) {
       expect(reason.length, `${surface} needs a reason`).toBeGreaterThan(60);
@@ -291,7 +318,7 @@ describe("nightly visual comparison (#1507)", () => {
     expect(guide).toContain("update-visual-baselines.yml");
     const section = guide.split(`{#${anchor}}`)[1]?.split("\n## ")[0] ?? "";
     expect(section).toContain("ubuntu-24.04");
-    expect(section).toContain("macos-latest");
+    expect(section).toContain("macos-26");
     expect(section).toContain("visual-baselines-linux-");
     expect(section).toContain("visual-baselines-darwin-");
     expect(section).toContain("chore/visual-baselines-linux-");
@@ -312,7 +339,7 @@ describe("nightly visual comparison (#1507)", () => {
       const localizedSection = localized.split(`{#${anchor}}`)[1]?.split("\n## ")[0] ?? "";
       expect(localizedSection, locale).toContain("update-visual-baselines.yml");
       expect(localizedSection, locale).toContain("ubuntu-24.04");
-      expect(localizedSection, locale).toContain("macos-latest");
+      expect(localizedSection, locale).toContain("macos-26");
       expect(localizedSection, locale).toContain("visual-baselines-linux-");
       expect(localizedSection, locale).toContain("visual-baselines-darwin-");
       expect(localizedSection, locale).toContain("chore/visual-baselines-linux-");
@@ -324,7 +351,7 @@ describe("nightly visual comparison (#1507)", () => {
 
   it("keeps playwright.config.ts, gui-visual-tools.spec.ts, and device-visual.spec.ts comments aligned with the dual-OS workflow (#2484, #2487)", () => {
     const pwConfig = readFileSync(path.join(root, "playwright.config.ts"), "utf8");
-    expect(pwConfig.match(/linux \(ubuntu-24\.04\) and darwin \(macos-latest\)/g)).toHaveLength(2);
+    expect(pwConfig.match(/linux \(ubuntu-24\.04\) and darwin \(macos-26\)/g)).toHaveLength(2);
     expect(pwConfig).not.toContain(
       "darwin baselines serve local runs, and the linux set,\n// rendered by the update-visual-baselines workflow",
     );
@@ -337,7 +364,7 @@ describe("nightly visual comparison (#1507)", () => {
       "utf8",
     );
     expect(visualToolsSpec).toContain("linux (ubuntu-24.04)");
-    expect(visualToolsSpec).toContain("darwin (macos-latest)");
+    expect(visualToolsSpec).toContain("darwin (macos-26)");
     expect(visualToolsSpec).not.toContain("darwin baselines come from local runs, linux baselines");
 
     const deviceVisualSpec = readFileSync(
@@ -346,7 +373,7 @@ describe("nightly visual comparison (#1507)", () => {
     );
     expect(deviceVisualSpec).toContain("update-visual-baselines.yml");
     expect(deviceVisualSpec).toContain("linux (ubuntu-24.04)");
-    expect(deviceVisualSpec).toContain("darwin (macos-latest)");
+    expect(deviceVisualSpec).toContain("darwin (macos-26)");
     expect(deviceVisualSpec).not.toContain("darwin locally, linux via CI workflow");
   });
 
@@ -394,5 +421,53 @@ describe("nightly visual comparison (#1507)", () => {
 
     expect(checkedJobs).toBeGreaterThanOrEqual(12);
     expect(unpinned, "Playwright jobs must pin Linux runners to ubuntu-24.04 (#5958)").toEqual([]);
+  });
+
+  it("pins every macOS Playwright workflow job off macos-latest (#6671)", () => {
+    // macos-latest moved to macos-26-arm64 and GitHub rotates its image builds
+    // regularly. The darwin visual baselines are compared pixel for pixel, so a
+    // label rollover would fail every shot until a full refresh. Match the
+    // desktop workflows and name the explicit image instead.
+    const workflowsDir = path.join(root, ".github/workflows");
+    const files = readdirSync(workflowsDir)
+      .filter((f) => f.endsWith(".yml"))
+      .sort();
+    const unpinned: string[] = [];
+    let checkedJobs = 0;
+
+    for (const file of files) {
+      const parsed = load(readFileSync(path.join(workflowsDir, file), "utf8")) as {
+        jobs?: Record<
+          string,
+          {
+            "runs-on"?: string | string[];
+            strategy?: { matrix?: { include?: Array<{ os?: string; "os-label"?: string }> } };
+            steps?: Step[];
+          }
+        >;
+      };
+      for (const [jobId, jobDef] of Object.entries(parsed.jobs ?? {})) {
+        const usesPlaywrightInstall = (jobDef.steps ?? []).some(
+          (step) => step.uses === "./.github/actions/playwright-install",
+        );
+        if (!usesPlaywrightInstall) continue;
+        const runsOn = Array.isArray(jobDef["runs-on"])
+          ? jobDef["runs-on"].join(",")
+          : (jobDef["runs-on"] ?? "");
+        if (runsOn.includes("macos")) checkedJobs++;
+        if (runsOn.includes("macos-latest")) {
+          unpinned.push(`${file}:${jobId} (${runsOn})`);
+        }
+        for (const leg of jobDef.strategy?.matrix?.include ?? []) {
+          if (leg.os?.includes("macos")) checkedJobs++;
+          if (leg.os?.includes("macos-latest")) {
+            unpinned.push(`${file}:${jobId} matrix (${leg.os})`);
+          }
+        }
+      }
+    }
+
+    expect(checkedJobs).toBeGreaterThanOrEqual(2);
+    expect(unpinned, "macOS Playwright jobs must name an explicit image (#6671)").toEqual([]);
   });
 });

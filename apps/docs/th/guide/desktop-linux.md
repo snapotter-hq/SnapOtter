@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 967cb9358a0b
+i18n_output_hash: 6f017d5a3820
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -58,16 +58,20 @@ i18n_hash_version: 2
 
 SnapOtter ประมวลผลไฟล์ของคุณภายใน sandbox (`bwrap` จากโปรเจกต์ bubblewrap) Ubuntu 24.04 ขึ้นไปจำกัด sandbox ประเภทที่ต้องใช้ จึงต้องมีบางอย่างให้สิทธิ์นี้
 
-- `.deb` มาพร้อมสำเนา `bwrap` ของตัวเองที่ `/usr/lib/snapotter/bwrap` และโปรไฟล์ AppArmor ที่ `/etc/apparmor.d/snapotter-bwrap` ซึ่งอนุญาตให้เฉพาะสำเนานั้นสร้าง sandbox ได้ แพ็กเกจจะโหลดโปรไฟล์ให้โดยอัตโนมัติ
+- `.deb` มาพร้อมสำเนา `bwrap` ของตัวเองที่ `/usr/lib/snapotter/bwrap` และโปรไฟล์ AppArmor ที่ `/usr/share/snapotter/snapotter-bwrap.apparmor` ในระบบที่จำกัด sandbox (Ubuntu 24.04 เป็นต้นไป) แพ็กเกจจะคัดลอกโปรไฟล์ไปที่ `/etc/apparmor.d/snapotter-bwrap` และโหลดให้
 - AppImage ติดตั้งไฟล์ลงระบบทั้งเครื่องด้วยตัวเองไม่ได้ จึงขอสิทธิ์หนึ่งครั้ง คลิก **Add the permission** แล้วกรอกรหัสผ่านของคุณ จากเทอร์มินัลก็ทำแบบเดียวกันได้ด้วย:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  คำสั่งนี้ใช้ `pkexec` วางสำเนา `bwrap` ไว้ที่ `/usr/local/lib/snapotter/bwrap` และวางโปรไฟล์ไว้ที่ `/etc/apparmor.d/snapotter-bwrap-local` โปรไฟล์ระบุเฉพาะไฟล์นั้นไฟล์เดียว ดังนั้น `/usr/bin/bwrap` จึงยังถูกจำกัดเหมือนเดิม
+  คำสั่งนี้ใช้ `pkexec` วางสำเนา `bwrap` ไว้ที่ `/usr/local/lib/snapotter/bwrap` และเมื่อ AppArmor ของระบบยอมรับโปรไฟล์ จะติดตั้งไว้ที่ `/etc/apparmor.d/snapotter-bwrap-local` โปรไฟล์ระบุเฉพาะไฟล์นั้นไฟล์เดียว ดังนั้น `/usr/bin/bwrap` จึงยังถูกจำกัดเหมือนเดิม
 
 บนดิสทริบิวชันที่ไม่จำกัด sandbox ไม่จำเป็นต้องทำทั้งสองขั้นตอน
+
+## เปิดไฟล์ {#open-files}
+
+SnapOtter ปรากฏในเมนู **Open With** ของตัวจัดการไฟล์สำหรับประเภทไฟล์ที่เครื่องมือรองรับ การเปิดไฟล์ที่รองรับด้วยวิธีนี้ หรือส่งไฟล์ผ่านบรรทัดคำสั่งด้วย `snapotter <file>` หรือ `./SnapOtter-<version>.AppImage <file>` จะนำหน้าต่างที่ทำงานอยู่ขึ้นมาและโหลดไฟล์ลงในเครื่องมือที่เหมาะสม การลากไฟล์ไปยังหน้าต่าง SnapOtter จะวางไฟล์ไว้ในพื้นที่อัปโหลดของเครื่องมือที่เปิดอยู่
 
 ## ตรวจสอบไฟล์ที่ดาวน์โหลด {#verify}
 
@@ -116,19 +120,21 @@ SnapOtter คอยดูพื้นที่ว่างในที่ที�
 
 ## การแก้ปัญหา {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): รัน `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` หรือติดตั้งแพ็กเกจใหม่
+- **"The sandbox permission is missing"** (`.deb`): รัน `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` หรือติดตั้งแพ็กเกจใหม่
 - **"The permission couldn't be added"** (AppImage): ลองอีกครั้ง และตรวจสอบว่า polkit authentication agent กำลังทำงานอยู่ `pkexec` ขอรหัสผ่านจากคุณไม่ได้หากไม่มี
 - **"Port 1349 is in use"**: ปิดโปรแกรมที่ใช้พอร์ตนั้นแล้วคลิก **Try again** หรือคลิก **Use a different port** การเปลี่ยนพอร์ตจะรีเซ็ตค่ากำหนดที่หน้าต่างจดจำไว้ เช่น ธีม ภาษา ลายเซ็นที่บันทึกไว้ และการบันทึกอัตโนมัติของตัวแก้ไข
 - **กรณีอื่น**: การ์ดข้อผิดพลาดมี **Copy diagnostics** ซึ่งไม่รวมชื่อผู้ใช้และโฮมโฟลเดอร์ของคุณ และ **Repair runtime** ซึ่งดาวน์โหลดรันไทม์ใหม่โดยเก็บไฟล์ของคุณไว้
 
 ## ถอนการติดตั้ง {#uninstall}
 
-ไฟล์ของคุณยังอยู่ใน `~/.local/share/snapotter/` ไม่ว่าจะถอนด้วยวิธีใด หากไม่ต้องการก็ลบโฟลเดอร์นั้น
+หากต้องการลบรันไทม์ ไฟล์ และการตั้งค่าของคุณจากในแอป ให้เลือก **ลบข้อมูล SnapOtter…** จากเมนู SnapOtter ระบบจะขอการยืนยัน หยุด SnapOtter ลบข้อมูลและพื้นที่จัดเก็บของหน้าต่าง แล้วเปิดหน้าจอตั้งค่าอีกครั้ง
 
-- **`.deb`:** แพ็กเกจชื่อ `snap-otter` (ไฟล์ที่ดาวน์โหลดคือ `snapotter_<version>_amd64.deb`) รัน:
+การถอนแอปด้วยวิธีใดวิธีหนึ่งด้านล่างจะยังคงไฟล์ของคุณไว้ใน `~/.local/share/snapotter/` หากไม่ต้องการก็ลบโฟลเดอร์นั้น
+
+- **`.deb`:** แพ็กเกจชื่อ `snapotter` รัน:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   คำสั่งนี้ลบแอป สำเนา `bwrap` และโปรไฟล์ AppArmor ของแอป

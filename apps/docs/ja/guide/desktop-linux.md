@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: e3094687c9db
+i18n_output_hash: 6cf3727683e3
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -58,16 +58,20 @@ SnapOtter のデスクトップアプリは、Docker イメージと同じツー
 
 SnapOtter は、サンドボックス（bubblewrap プロジェクトの `bwrap`）の内部でファイルを処理します。Ubuntu 24.04 以降では、必要な種類のサンドボックスが制限されているため、その権限を付与する手順が必要です。
 
-- `.deb` には `bwrap` の専用コピーが `/usr/lib/snapotter/bwrap` に含まれており、さらに `/etc/apparmor.d/snapotter-bwrap` に AppArmor プロファイルが含まれています。このプロファイルは、そのコピーだけにサンドボックスの作成を許可します。プロファイルはパッケージが読み込みます。
+- `.deb` には `bwrap` の専用コピーが `/usr/lib/snapotter/bwrap` に、AppArmor プロファイルが `/usr/share/snapotter/snapotter-bwrap.apparmor` に含まれています。サンドボックスを制限するシステム（Ubuntu 24.04 以降）では、パッケージがプロファイルを `/etc/apparmor.d/snapotter-bwrap` にコピーして読み込みます。
 - AppImage は単独ではシステム全体にファイルをインストールできないため、一度だけ確認が出ます。**Add the permission** をクリックしてパスワードを入力してください。ターミナルからは次のコマンドで同じことができます:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  これは `pkexec` を使って、`bwrap` のコピーを `/usr/local/lib/snapotter/bwrap` に、プロファイルを `/etc/apparmor.d/snapotter-bwrap-local` に配置します。プロファイルが指定するのはそのファイル 1 つだけなので、`/usr/bin/bwrap` の制限は従来のままです。
+  これは `pkexec` を使って `bwrap` のコピーを `/usr/local/lib/snapotter/bwrap` に置き、このシステムの AppArmor がプロファイルを受け入れる場合は `/etc/apparmor.d/snapotter-bwrap-local` にインストールします。プロファイルが指定するのはそのファイル 1 つだけなので、`/usr/bin/bwrap` の制限は従来のままです。
 
 サンドボックスを制限していないディストリビューションでは、どちらの手順も不要です。
+
+## ファイルを開く {#open-files}
+
+SnapOtter は、ツールが対応するファイル形式についてファイルマネージャーの **Open With** メニューに表示されます。対応するファイルをこの方法で開くか、`snapotter <file>` または `./SnapOtter-<version>.AppImage <file>` でコマンドラインから渡すと、実行中のウィンドウが手前に表示され、ファイルが対応するツールに読み込まれます。SnapOtter のウィンドウにファイルをドラッグすると、開いているツールのアップロード領域に入ります。
 
 ## ダウンロードの検証 {#verify}
 
@@ -116,19 +120,21 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 ## トラブルシューティング {#troubleshooting}
 
-- **"The sandbox permission is missing"**（`.deb`）: `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` を実行するか、パッケージを再インストールしてください。
+- **"The sandbox permission is missing"**（`.deb`）: `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` を実行するか、パッケージを再インストールしてください。
 - **"The permission couldn't be added"**（AppImage）: もう一度試し、polkit の認証エージェントが動作していることを確認してください。`pkexec` は、認証エージェントがないとパスワードを求められません。
 - **"Port 1349 is in use"**: そのポートを使っているプログラムを閉じて **Try again** をクリックするか、**Use a different port** をクリックしてください。ポートを変えると、テーマ、言語、保存した署名、エディターの自動保存など、ウィンドウが保持している設定がリセットされます。
 - **それ以外の場合**: エラーカードには、ユーザー名とホームフォルダーを含めない **Copy diagnostics** と、ランタイムをもう一度ダウンロードしてファイルは残す **Repair runtime** があります。
 
 ## アンインストール {#uninstall}
 
-どちらの方法でも、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
+アプリ内からランタイム、ファイル、設定を削除するには、SnapOtter メニューの **SnapOtter のデータを削除…** を選択します。確認を求め、SnapOtter を停止し、データとウインドウのストレージを削除して、セットアップ画面を再び開きます。
 
-- **`.deb`:** パッケージ名は `snap-otter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
+下のどちらの方法でアプリを削除しても、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
+
+- **`.deb`:** パッケージ名は `snapotter` です。次を実行します:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   これでアプリ、同梱の `bwrap` のコピー、AppArmor プロファイルが削除されます。

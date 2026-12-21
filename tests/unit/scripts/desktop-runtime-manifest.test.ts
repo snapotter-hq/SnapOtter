@@ -12,6 +12,7 @@ const lib = await import(pathToFileURL(CLI).href);
 
 const RV = "2.4.0-r1";
 const DIGEST = `sha256:${"a".repeat(64)}`;
+const UUID = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c";
 const MANIFEST_ARGS = {
   imageVersion: "2.4.0",
   revision: 1,
@@ -198,6 +199,91 @@ describe("desktop runtime manifest", () => {
     );
     expect(missing.status).toBe(1);
     expect(missing.stderr).toContain("macos-arm64 needs entries for initrd, kernel, rootfs-ext4");
+  });
+
+  it("carries an optional rootfs-vhdx with its filesystem UUID and decompressed sha256", async () => {
+    const dir = versionDir();
+    const disk = { fsUuid: UUID, unpackedSha256: "c".repeat(64) };
+    const part = await partFor(dir, "linux-amd64");
+    writeFileSync(path.join(dir, lib.artifactFile(RV, "linux-amd64", "rootfs-vhdx")), "x");
+    part.artifacts.unshift(
+      await lib.artifactEntry(dir, RV, "linux-amd64", "rootfs-vhdx", 9000, 9000, DIGEST, disk),
+    );
+    const manifest = lib.buildManifest({
+      parts: [part, await partFor(dir, "macos-arm64")],
+      ...MANIFEST_ARGS,
+    });
+    expect(lib.validateManifest(manifest, { requireAllPlatforms: true })).toEqual([]);
+    expect(manifest.artifacts.map((a: { role: string }) => a.role)).toEqual([
+      "rootfs-tar",
+      "rootfs-vhdx",
+      "rootfs-ext4",
+      "kernel",
+      "initrd",
+    ]);
+    expect(manifest.artifacts[1]).toMatchObject({
+      file: "snapotter-runtime-2.4.0-r1-linux-amd64-rootfs.vhdx.zst",
+      fs_uuid: UUID,
+      unpacked_sha256: "c".repeat(64),
+    });
+    const vhdxOnly = structuredClone(manifest);
+    vhdxOnly.artifacts.splice(0, 1);
+    expect(lib.validateManifest(vhdxOnly)).toContain("linux-amd64 is incomplete: needs rootfs-tar");
+    const noUuid = structuredClone(manifest);
+    delete noUuid.artifacts[1].fs_uuid;
+    expect(lib.validateManifest(noUuid)).toContain("artifacts[1]: missing fs_uuid");
+    const upper = structuredClone(manifest);
+    upper.artifacts[1].fs_uuid = UUID.toUpperCase();
+    expect(lib.validateManifest(upper)).toContain("artifacts[1]: fs_uuid must be a lowercase UUID");
+    const shortHash = structuredClone(manifest);
+    shortHash.artifacts[1].unpacked_sha256 = "abc";
+    expect(lib.validateManifest(shortHash)).toContain(
+      "artifacts[1]: unpacked_sha256 must be 64 lowercase hex",
+    );
+    const onTheTar = structuredClone(manifest);
+    onTheTar.artifacts[0].fs_uuid = UUID;
+    expect(lib.validateManifest(onTheTar)).toContain("artifacts[0]: unknown key fs_uuid");
+    const onMac = structuredClone(manifest);
+    onMac.artifacts[1].platform = "macos-arm64";
+    expect(lib.validateManifest(onMac).join("\n")).toContain("macos-arm64 has no rootfs-vhdx");
+  });
+
+  it("takes the disk's UUID and hash on its part entry only", () => {
+    const dir = versionDir();
+    for (const role of ["rootfs-tar", "rootfs-vhdx"]) {
+      writeFileSync(path.join(dir, lib.artifactFile(RV, "linux-amd64", role)), randomBytes(64));
+    }
+    const part = (...entries: string[]) =>
+      spawnSync(
+        "node",
+        [
+          CLI,
+          "part",
+          "--dir",
+          dir,
+          "--runtime-version",
+          RV,
+          "--image-digest",
+          DIGEST,
+          "--pg-major",
+          "17",
+          "--platform",
+          "linux-amd64",
+          ...entries.flatMap((e) => ["--entry", e]),
+        ],
+        { encoding: "utf8" },
+      );
+    const sha = "d".repeat(64);
+    const ok = part("rootfs-tar=4096,8192", `rootfs-vhdx=9000,9000,${UUID},${sha}`);
+    expect(ok.stdout).toBe("parts-linux-amd64.json: 2 artifact(s)\n");
+    const bare = part("rootfs-tar=4096,8192", "rootfs-vhdx=9000,9000");
+    expect(bare.status).toBe(1);
+    expect(bare.stderr).toContain("only a rootfs-vhdx entry carries fs_uuid,unpacked_sha256");
+    const onTar = part(`rootfs-tar=4096,8192,${UUID},${sha}`);
+    expect(onTar.status).toBe(1);
+    const vhdxAlone = part(`rootfs-vhdx=9000,9000,${UUID},${sha}`);
+    expect(vhdxAlone.status).toBe(1);
+    expect(vhdxAlone.stderr).toContain("linux-amd64 needs entries for rootfs-tar");
   });
 
   it("treats prototype property names as unknown platforms", async () => {

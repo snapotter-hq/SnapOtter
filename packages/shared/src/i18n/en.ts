@@ -7615,7 +7615,7 @@ export const en = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Last updated: June 24, 2026",
+    lastUpdated: "Last updated: December 20, 2026",
     overview: {
       heading: "Overview",
       body: "SnapOtter is a self-hosted, open-source file processing application. Your instance is operated and controlled entirely by whoever deployed it. This policy describes how the software itself handles your data.",
@@ -7626,7 +7626,7 @@ export const en = {
     },
     analytics: {
       heading: "Analytics",
-      body: "SnapOtter includes basic analytics (tool usage, error reports) to help improve the software. Your files, file names, and personal data are never part of this. Analytics is on by default and can be disabled at runtime. An administrator can turn anonymous product analytics off under Settings > System > {privacy}, with no restart or rebuild needed. For a compile-time hard-off, build with {code}, which strips it from the bundle entirely. Everything works normally without it.",
+      body: 'SnapOtter includes basic analytics (tool usage, error reports) to help improve the software. Your files, file names, and personal data are never part of this. Analytics is on by default and can be disabled at runtime. On the desktop app, first-run setup shows a pre-checked "Share anonymous usage and crash reports" box; clear it before setup starts to begin with analytics off. An administrator can turn anonymous product analytics off under Settings > System > {privacy}, with no restart or rebuild needed. For a compile-time hard-off, build with {code}, which strips it from the bundle entirely. Everything works normally without it.',
       feedbackBody:
         "SnapOtter also includes optional feedback prompts. Feedback is sent only when you submit it, and only when analytics is enabled. Feedback events go to PostHog as {code}. Contact name, email, and company are sent only if you check the contact permission box. SnapOtter does not attach files, file names, upload paths, OCR/transcription output, private document text, or raw error logs to feedback.",
     },
@@ -7636,7 +7636,7 @@ export const en = {
     },
     thirdParty: {
       heading: "Third-Party Services",
-      body: "All processing happens locally; your files are never sent anywhere. Anonymous usage analytics are powered by PostHog and Sentry as described above. AI-powered features run locally using bundled models. No other external services are contacted.",
+      body: "All processing happens locally; your files are never sent anywhere. Anonymous usage analytics and crash reports go to PostHog and Sentry as described above. AI features run locally once their models are installed; optional AI models and feature bundles are downloaded from Hugging Face (huggingface.co, or a mirror you configure with HF_ENDPOINT) when you install them. The desktop app checks dl.snapotter.com for updates and downloads its runtime and any update you approve from there. The public SnapOtter websites run their own analytics under a separate privacy policy. Aside from services you configure yourself, those are the only external services SnapOtter contacts.",
     },
     openSource: {
       heading: "Open Source",
@@ -7644,7 +7644,7 @@ export const en = {
     },
     yourControl: {
       heading: "Your Control",
-      body: "Because SnapOtter is self-hosted, the instance operator has full control over all data. You can delete your data at any time by removing files from the server or deleting the database. No data exists outside of your infrastructure.",
+      body: "Because SnapOtter is self-hosted, the instance operator has full control over the files and data stored on the instance. You can delete your data at any time by removing files from the server or deleting the database. Anonymous analytics and crash reports sent to PostHog and Sentry, and download requests to dl.snapotter.com and Hugging Face, live outside your infrastructure as described above.",
     },
   },
   desktop: {
@@ -7706,7 +7706,7 @@ export const en = {
       sandboxDeclined: "The permission wasn't added, so SnapOtter can't start yet.",
       policyMissingTitle: "The sandbox permission is missing",
       policyMissingBody:
-        "The SnapOtter package installs it, but it isn't active. Reinstall the package, or run this in a terminal:",
+        "The SnapOtter package installs the profile, but it isn't active on this system. Reinstall the package, or load the installed profile in a terminal:",
       unsupportedArchTitle: "This computer isn't supported yet",
       unsupportedArchBody: "SnapOtter for Linux needs a 64-bit Intel or AMD processor.",
       rebootTitle: "Restart to finish",
@@ -7785,11 +7785,19 @@ export const en = {
     failure: {
       title: "SnapOtter couldn't start",
       downloadTitle: "The download didn't finish",
+      saveBody:
+        "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "The download couldn't be verified",
+      portalTitle: "Your network blocked the download",
+      portalBody:
+        "A proxy, VPN or Wi-Fi sign-in page answered instead of SnapOtter's download server. Sign in to the network or turn off the proxy, then try again.",
       extractTitle: "The runtime couldn't be unpacked",
       healthTitle: "SnapOtter is taking too long to start",
       prereqTitle: "The permission couldn't be added",
       crashedTitle: "SnapOtter stopped unexpectedly",
+      stopTitle: "SnapOtter couldn't stop",
+      stopBody:
+        "The runtime is still running, so nothing was changed or removed. Try again, or quit SnapOtter and reopen it.",
       shellTooOldTitle: "Update SnapOtter to continue",
       shellTooOldBody:
         "This version of SnapOtter is too old for its runtime. Install the latest version of SnapOtter, then open it again. Your files and settings stay.",
@@ -7799,6 +7807,9 @@ export const en = {
         "SnapOtter couldn't start, and trying again won't help from here. Quit SnapOtter and open it again. If it keeps happening, send us the error code below.",
       code: "Error code: {code}",
       retry: "Try again",
+      openFileTitle: "Couldn't open the file",
+      openFileBody:
+        "SnapOtter couldn't hand the opened file to the app. Try again, or open it from inside SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostics",
@@ -7811,6 +7822,7 @@ export const en = {
       back: "Back to SnapOtter",
     },
     menu: {
+      close: "Close",
       quit: "Quit SnapOtter",
       diagnostics: "Diagnostics",
       about: "About SnapOtter",
@@ -7829,6 +7841,16 @@ export const en = {
       zoom: "Zoom",
       checkUpdates: "Check for Updates…",
       autoUpdates: "Check for Updates Automatically",
+      removeData: "Remove SnapOtter Data…",
+    },
+    reset: {
+      title: "Remove SnapOtter Data?",
+      body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.",
+      confirm: "Remove Data",
+      cancel: "Cancel",
+      failedTitle: "Couldn't remove all SnapOtter data",
+      failedBody:
+        "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.",
     },
     update: {
       downloading: "Downloading Update…",

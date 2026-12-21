@@ -5,7 +5,7 @@
 # sudo: root-steps.sh holds the steps that do.
 #
 #   run-acceptance.sh <deb|appimage> <app-binary> <phase>...
-#   run-acceptance.sh --preflight
+#   run-acceptance.sh --preflight [deb|appimage]
 # phases, in the order a run uses them:
 #   smoke        setup card, window class, IPC control, Ctrl+Q (no download)
 #   prereq-card  AppImage without the helper: the permission card, no download
@@ -24,6 +24,7 @@
 #   TOOLS         where a user-level WebKitWebDriver was unpacked
 #                 (/home/siddharth/desktop-qa/tools/webkit-driver/root/usr/bin)
 #   WD_PORT       tauri-driver's port (4444); the native driver gets WD_PORT+1
+#   PHASE_TIMEOUT outer timeout in seconds for one acceptance phase (5400)
 set -uo pipefail
 
 REPO=$(cd "$(dirname "$0")/../../../.." && pwd)
@@ -50,7 +51,9 @@ SERVE_RUNTIME=${SERVE_RUNTIME:-$REPO/docker/desktop/serve-runtime.py}
 
 preflight() {
   local missing=0 t
-  for t in Xvfb xdpyinfo xdotool xprop dbus-run-session node python3 curl ss pgrep ps timeout; do
+  local tools=(Xvfb xdpyinfo xdotool xprop dbus-run-session node python3 curl ss pgrep ps timeout)
+  [ "${FORMAT:-}" = appimage ] && tools+=(import)
+  for t in "${tools[@]}"; do
     command -v "$t" >/dev/null 2>&1 || {
       echo "missing: $t"
       missing=1
@@ -79,6 +82,13 @@ preflight() {
 }
 
 if [ "${1:-}" = --preflight ]; then
+  case "${2:-}" in
+    "" | deb | appimage) FORMAT=${2:-} ;;
+    *)
+      echo "preflight format must be deb or appimage" >&2
+      exit 2
+      ;;
+  esac
   preflight
   exit $?
 fi
@@ -176,8 +186,18 @@ for phase in "$@"; do
     "$TAURI_DRIVER" --port "$WD_PORT" --native-port "$((WD_PORT + 1))" --native-driver "$WEBKIT_DRIVER" \
       >"$EVIDENCE/tauri-driver-$PHASE.log" 2>&1 &
     DRIVER=$!
-    for _ in $(seq 1 50); do curl -sf -o /dev/null "$WD_URL/status" && break; sleep 0.2; done
-    node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
+    ready=0
+    for _ in $(seq 1 50); do
+      curl -sf --max-time 1 -o /dev/null "$WD_URL/status" && { ready=1; break; }
+      sleep 0.2
+    done
+    if [ "$ready" = 0 ]; then
+      echo "tauri-driver did not start on $WD_URL; see $EVIDENCE/tauri-driver-$PHASE.log" >&2
+      kill "$DRIVER" 2>/dev/null
+      wait "$DRIVER" 2>/dev/null
+      exit 1
+    fi
+    timeout -k 10 "${PHASE_TIMEOUT:-5400}" node "$REPO/apps/desktop/e2e/linux/acceptance.mjs"
     code=$?
     kill "$DRIVER" 2>/dev/null
     wait "$DRIVER" 2>/dev/null

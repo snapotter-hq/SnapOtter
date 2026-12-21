@@ -7773,7 +7773,7 @@ export const nl: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Laatst bijgewerkt: 24 juni 2026",
+    lastUpdated: "Laatst bijgewerkt: 20 december 2026",
     overview: {
       heading: "Overzicht",
       body: "SnapOtter is een zelfgehoste, opensource-toepassing voor bestandsverwerking. Je instantie wordt volledig beheerd en bestuurd door degene die deze heeft uitgerold. Dit beleid beschrijft hoe de software zelf met je gegevens omgaat.",
@@ -7784,7 +7784,7 @@ export const nl: TranslationKeys = {
     },
     analytics: {
       heading: "Analyse",
-      body: "SnapOtter bevat basisanalyse (gebruik van tools, foutrapporten) om de software te verbeteren. Je bestanden, bestandsnamen en persoonsgegevens maken daar nooit deel van uit. Analyse staat standaard aan en kan tijdens gebruik worden uitgeschakeld. Een beheerder kan anonieme productanalyse uitzetten bij Instellingen > Systeem > {privacy}, zonder herstart of herbouw. Wil je het al bij het compileren hard uitzetten, bouw dan met {code}; dat haalt het volledig uit de bundel. Alles werkt gewoon zonder.",
+      body: 'SnapOtter bevat basisanalyse (toolgebruik, foutrapporten) om de software te verbeteren. Je bestanden, bestandsnamen en persoonlijke gegevens maken daar nooit deel van uit. Analyse staat standaard aan en kan tijdens runtime worden uitgeschakeld. In de desktop-app toont de eerste installatie een vooraf aangevinkt vakje "Anonieme gebruiks- en crashrapporten delen"; vink het uit voordat je de installatie start om met analyse uit te beginnen. Een beheerder kan anonieme productanalyse uitschakelen onder Instellingen > Systeem > {privacy}, zonder herstart of nieuwe build. Voor een harde uitschakeling bij het bouwen bouw je met {code}, dat verwijdert de analyse volledig uit de bundel. Alles werkt normaal zonder.',
       feedbackBody:
         "SnapOtter bevat ook optionele feedbackverzoeken. Feedback wordt alleen verzonden als je die indient, en alleen als analyse aanstaat. Feedbackgebeurtenissen gaan naar PostHog als {code}. Contactnaam, e-mailadres en bedrijf worden alleen meegestuurd als je het vakje voor contactopname aanvinkt. SnapOtter voegt geen bestanden, bestandsnamen, uploadpaden, OCR- of transcriptie-uitvoer, privé-documenttekst of ruwe foutlogs toe aan feedback.",
     },
@@ -7794,7 +7794,7 @@ export const nl: TranslationKeys = {
     },
     thirdParty: {
       heading: "Diensten van derden",
-      body: "Alle verwerking gebeurt lokaal; je bestanden gaan nergens heen. Anonieme gebruiksanalyse loopt via PostHog en Sentry, zoals hierboven beschreven. AI-functies draaien lokaal met meegeleverde modellen. Er wordt met geen enkele andere externe dienst contact gelegd.",
+      body: "Alle verwerking gebeurt lokaal; je bestanden gaan nergens heen. Anonieme gebruiksanalyse en crashrapporten gaan naar PostHog en Sentry, zoals hierboven beschreven. AI-functies draaien lokaal zodra hun modellen zijn geïnstalleerd; optionele AI-modellen en functiebundels worden bij installatie gedownload van Hugging Face (huggingface.co, of een mirror die je instelt met HF_ENDPOINT). De desktop-app controleert dl.snapotter.com op updates en downloadt daar de runtime en elke update die je goedkeurt. De openbare SnapOtter-websites gebruiken hun eigen analyse onder een apart privacybeleid. Afgezien van diensten die je zelf instelt, zijn dit de enige externe diensten die SnapOtter contacteert.",
     },
     openSource: {
       heading: "Opensource",
@@ -7802,7 +7802,7 @@ export const nl: TranslationKeys = {
     },
     yourControl: {
       heading: "Jouw controle",
-      body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over alle gegevens. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Er staan geen gegevens buiten je eigen infrastructuur.",
+      body: "Omdat SnapOtter zelfgehost is, heeft de beheerder van de instantie volledige controle over de bestanden en gegevens die op de instantie zijn opgeslagen. Je kunt je gegevens op elk moment verwijderen door bestanden van de server te halen of de database te wissen. Anonieme analyse en crashrapporten naar PostHog en Sentry, en downloadverzoeken naar dl.snapotter.com en Hugging Face, bestaan buiten je infrastructuur zoals hierboven beschreven.",
     },
   },
   desktop: {
@@ -7865,7 +7865,7 @@ export const nl: TranslationKeys = {
       sandboxDeclined: "De toestemming is niet toegevoegd, dus SnapOtter kan nog niet starten.",
       policyMissingTitle: "De sandbox-toestemming ontbreekt",
       policyMissingBody:
-        "Het SnapOtter-pakket installeert deze, maar ze is niet actief. Installeer het pakket opnieuw, of voer dit uit in een terminal:",
+        "Het SnapOtter-pakket installeert het profiel, maar het is op dit systeem niet actief. Installeer het pakket opnieuw, of laad het geïnstalleerde profiel in een terminal:",
       unsupportedArchTitle: "Deze computer wordt nog niet ondersteund",
       unsupportedArchBody: "SnapOtter voor Linux heeft een 64-bits Intel- of AMD-processor nodig.",
       rebootTitle: "Herstart om af te ronden",
@@ -7946,11 +7946,19 @@ export const nl: TranslationKeys = {
     failure: {
       title: "SnapOtter kon niet starten",
       downloadTitle: "De download is niet voltooid",
+      saveBody:
+        "Het bestand kon niet worden opgeslagen. Controleer of de map schrijfbaar is en voldoende vrije ruimte heeft, en probeer het opnieuw. Als u op macOS de toegang tot de map Downloads hebt geweigerd, sta SnapOtter dan toe in Systeeminstellingen > Privacy en beveiliging > Bestanden en mappen.",
       verifyTitle: "De download kon niet worden geverifieerd",
+      portalTitle: "Je netwerk heeft de download geblokkeerd",
+      portalBody:
+        "Een proxy, VPN of wifi-inlogpagina antwoordde in plaats van de downloadserver van SnapOtter. Meld je aan op het netwerk of schakel de proxy uit en probeer het opnieuw.",
       extractTitle: "De runtime kon niet worden uitgepakt",
       healthTitle: "SnapOtter doet er te lang over om te starten",
       prereqTitle: "De toestemming kon niet worden toegevoegd",
       crashedTitle: "SnapOtter is onverwacht gestopt",
+      stopTitle: "SnapOtter kon niet worden gestopt",
+      stopBody:
+        "De runtime draait nog, dus er is niets gewijzigd of verwijderd. Probeer het opnieuw, of sluit SnapOtter af en open het opnieuw.",
       shellTooOldTitle: "Werk SnapOtter bij om verder te gaan",
       shellTooOldBody:
         "Deze versie van SnapOtter is te oud voor de runtime. Installeer de nieuwste versie van SnapOtter en open het daarna opnieuw. Je bestanden en instellingen blijven behouden.",
@@ -7960,6 +7968,9 @@ export const nl: TranslationKeys = {
         "SnapOtter kon niet starten en opnieuw proberen helpt vanaf hier niet. Sluit SnapOtter af en open het opnieuw. Gebeurt het vaker, stuur ons dan de foutcode hieronder.",
       code: "Foutcode: {code}",
       retry: "Opnieuw proberen",
+      openFileTitle: "Kan het bestand niet openen",
+      openFileBody:
+        "SnapOtter kon het geopende bestand niet aan de app geven. Probeer het opnieuw of open het vanuit SnapOtter.",
     },
     diagnostics: {
       title: "Diagnose",
@@ -7972,6 +7983,7 @@ export const nl: TranslationKeys = {
       back: "Terug naar SnapOtter",
     },
     menu: {
+      close: "Sluiten",
       quit: "SnapOtter afsluiten",
       diagnostics: "Diagnose",
       about: "Over SnapOtter",
@@ -7990,6 +8002,16 @@ export const nl: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Zoek naar updates…",
       autoUpdates: "Automatisch zoeken naar updates",
+      removeData: "SnapOtter-gegevens verwijderen…",
+    },
+    reset: {
+      title: "SnapOtter-gegevens verwijderen?",
+      body: "Dit stopt SnapOtter en verwijdert de runtime, je SnapOtter-bestanden, databases, instellingen en venstergegevens op deze computer. Bestanden elders op je computer blijven onaangeroerd. Dit kan niet ongedaan worden gemaakt.",
+      confirm: "Gegevens verwijderen",
+      cancel: "Annuleren",
+      failedTitle: "Niet alle SnapOtter-gegevens konden worden verwijderd",
+      failedBody:
+        "Sommige SnapOtter-gegevens konden niet worden verwijderd. Probeer het opnieuw, of sluit SnapOtter af en verwijder de gegevensmap zelf.",
     },
     update: {
       downloading: "Update downloaden…",

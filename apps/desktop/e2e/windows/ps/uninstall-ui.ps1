@@ -1,9 +1,10 @@
 # The uninstaller's own UI, driven from session 1: answer the language
 # dialog, set "Delete the application data" (ticked for "delete", unticked for
 # "keep"), press Uninstall, then Close or Finish.
-#   uninstall-ui.ps1 keep|delete [screenshot.png]
+#   uninstall-ui.ps1 keep|delete [screenshot.png] [uninstaller.exe]
 # Arguments are positional: run-interactive.ps1 passes each one quoted, so a
-# -Switch would arrive as a plain string.
+# -Switch would arrive as a plain string. The third argument is for a custom
+# install folder (/D=...); the default is the per-user install root.
 #
 # NSIS's controls show up in UI Automation as bare panes with no Invoke or
 # Toggle pattern (measured in the W16 dry run), so the controls are found and
@@ -12,7 +13,8 @@
 # needs the window to be in the foreground.
 param(
   [ValidateSet("keep", "delete")][string]$Data = "keep",
-  [string]$Shot = ""
+  [string]$Shot = "",
+  [string]$Exe = ""
 )
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @"
@@ -86,20 +88,23 @@ function Snap($path, $hwnd) {
   $g.Dispose(); $bmp.Dispose()
 }
 
-$u = Join-Path $env:LOCALAPPDATA "SnapOtter\uninstall.exe"
-if (-not (Test-Path $u)) { "no uninstaller at $u"; exit 1 }
+$u = if ($Exe) { $Exe } else { Join-Path $env:LOCALAPPDATA "SnapOtter\uninstall.exe" }
+if (-not (Test-Path -LiteralPath $u)) { "no uninstaller at $u"; exit 1 }
 Start-Process -FilePath $u | Out-Null
 $TitlePattern = "SnapOtter*Uninstal*"
-# The uninstaller asks for a language first (Tauri's multi-language NSIS
-# template does, even with displayLanguageSelector off); OK keeps the
-# preselected one, which follows the system language.
+$LanguageDialogSeen = $false
+# Tauri's un.onInit runs MUI_UNGETLANGUAGE. With the install language saved
+# (hooks.nsh) it opens straight on the SnapOtter Uninstall page; a language
+# dialog is a test failure, but dismiss it so the uninstall still completes.
 $deadline = (Get-Date).AddSeconds(30)
 $win = $null
 while (-not $win -and (Get-Date) -lt $deadline) {
   $lang = Find-Top "Installer Language" 0
   if ($lang) {
+    $LanguageDialogSeen = $true
+    "FAIL: unexpected language dialog before the uninstaller"
     $ok = Find-Button $lang "OK"
-    if ($ok) { "language dialog: OK"; [NsisUi]::Notify($ok) }
+    if ($ok) { [NsisUi]::Notify($ok) }
   }
   $win = Find-Top $TitlePattern 1
 }
@@ -118,10 +123,15 @@ if (-not $go) { "no Uninstall button; the window holds:"; Show-Tree $win; exit 1
 $deadline = (Get-Date).AddSeconds(180)
 while ((Get-Date) -lt $deadline) {
   $w = Find-Top $TitlePattern 2
-  if (-not $w) { "uninstaller closed"; exit 0 }
+  if (-not $w) { "uninstaller closed"; if ($LanguageDialogSeen) { exit 1 }; exit 0 }
   $end = Find-Button $w "Close"
   if (-not $end) { $end = Find-Button $w "Finish" }
-  if ($end -and [NsisUi]::IsWindowEnabled($end)) { [NsisUi]::Notify($end); "finished"; exit 0 }
+  if ($end -and [NsisUi]::IsWindowEnabled($end)) {
+    [NsisUi]::Notify($end)
+    "finished"
+    if ($LanguageDialogSeen) { exit 1 }
+    exit 0
+  }
   Start-Sleep -Milliseconds 500
 }
 "uninstaller did not finish; the window holds:"

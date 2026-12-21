@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { chooseWindow, parseWindow, saveScreenshot } from "./screenshot.mjs";
 import { Fatal, Session, waitFor } from "./wd.mjs";
 
 const {
@@ -17,6 +18,7 @@ const {
   DATA_ROOT,
   DOWNLOADS,
   EVIDENCE,
+  FORMAT,
   SERVE_LOG,
   RV,
   WD_URL = "http://127.0.0.1:4444",
@@ -83,7 +85,7 @@ async function survivors(procs) {
 }
 
 function windowId() {
-  return sh("timeout", [
+  const ids = sh("timeout", [
     "30",
     "xdotool",
     "search",
@@ -91,17 +93,28 @@ function windowId() {
     "--onlyvisible",
     "--name",
     "SnapOtter",
-  ]).split("\n")[0];
+  ])
+    .split("\n")
+    .filter(Boolean);
+  const windows = ids.map((id) => {
+    const geometry = shOk("xdotool", ["getwindowgeometry", "--shell", id]);
+    const cls = shOk("xprop", ["-id", id, "WM_CLASS"]);
+    return parseWindow(id, geometry, cls);
+  });
+  const picked = chooseWindow(windows);
+  if (!picked) throw new Error("no SnapOtter window found");
+  return picked;
 }
 /** A real key press into the app window (Xvfb has no WM: windowfocus, not windowactivate). */
 function pressKey(key) {
   sh("xdotool", ["windowfocus", "--sync", windowId(), "key", "--clearmodifiers", key]);
 }
 async function shot(s, name) {
+  const file = join(EVIDENCE, `${PHASE}-${name}.png`);
   try {
-    writeFileSync(join(EVIDENCE, `${PHASE}-${name}.png`), await s.screenshot());
+    await saveScreenshot({ format: FORMAT, session: s, file, windowId });
   } catch (e) {
-    note(`no screenshot ${name}: ${e.message}`);
+    check(`screenshot ${name} is saved`, false, e.message);
   }
 }
 
@@ -506,6 +519,20 @@ async function first(s) {
     ]) === "200",
   );
 
+  const fixture = join(FX, "image/formats/sample.png");
+  try {
+    execFileSync(APP, [fixture], { timeout: 30_000, stdio: "ignore" });
+    await waitFor(
+      "the opened file in the upload list",
+      () => s.exec("return document.body.innerText.includes('sample.png')"),
+      30_000,
+    );
+    check("a file passed on the command line reaches the upload list", true);
+    await s.exec("document.querySelector('[data-testid=home-dropzone-clear]')?.click()");
+  } catch (e) {
+    check("a file passed on the command line reaches the upload list", false, e.message);
+  }
+
   // Image tool, downloaded with a real key press.
   await runTool(
     s,
@@ -668,14 +695,21 @@ if (!phases[PHASE]) {
   console.log(`unknown phase ${PHASE}; one of ${Object.keys(phases).join(", ")}`);
   process.exit(2);
 }
-const s = await Session.create(WD_URL, APP);
+let s;
 try {
+  s = await Session.create(WD_URL, APP);
   await phases[PHASE](s);
 } catch (e) {
   check("the phase ran to the end", false, e.message);
-  await shot(s, "failure");
+  if (s) await shot(s, "failure");
 } finally {
-  await s.delete();
+  if (s) {
+    try {
+      await s.delete();
+    } catch (e) {
+      check("the WebDriver session closed", false, e.message);
+    }
+  }
 }
 console.log(`${PHASE}: ${failed === 0 ? "ALL PASSED" : `${failed} FAILED`}`);
 process.exit(failed === 0 ? 0 : 1);

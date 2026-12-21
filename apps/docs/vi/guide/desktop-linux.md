@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 7237acb5451c
+i18n_output_hash: bd450485930c
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -58,16 +58,20 @@ Màn hình thiết lập có hộp kiểm **Share anonymous usage and crash repo
 
 SnapOtter xử lý tệp của bạn bên trong một sandbox (`bwrap`, từ dự án bubblewrap). Ubuntu 24.04 trở lên hạn chế loại sandbox mà nó cần, nên phải có thứ gì đó cấp quyền này.
 
-- `.deb` đi kèm bản sao `bwrap` riêng tại `/usr/lib/snapotter/bwrap`, cùng một hồ sơ AppArmor tại `/etc/apparmor.d/snapotter-bwrap` chỉ cho phép bản sao đó tạo sandbox. Gói sẽ tự nạp hồ sơ này cho bạn.
+- `.deb` đi kèm bản sao `bwrap` riêng tại `/usr/lib/snapotter/bwrap` và hồ sơ AppArmor tại `/usr/share/snapotter/snapotter-bwrap.apparmor`. Trên các hệ thống hạn chế sandbox (Ubuntu 24.04 trở lên), gói sao chép hồ sơ vào `/etc/apparmor.d/snapotter-bwrap` và tự nạp cho bạn.
 - AppImage không thể tự cài tệp lên toàn hệ thống, nên nó hỏi một lần. Nhấp **Add the permission** và nhập mật khẩu. Từ terminal, bạn có thể làm tương tự bằng:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Nó dùng `pkexec` để đặt một bản sao `bwrap` tại `/usr/local/lib/snapotter/bwrap` và một hồ sơ tại `/etc/apparmor.d/snapotter-bwrap-local`. Hồ sơ chỉ nêu đúng tệp đó, nên `/usr/bin/bwrap` vẫn bị hạn chế như trước.
+  Nó dùng `pkexec` để đặt một bản sao `bwrap` tại `/usr/local/lib/snapotter/bwrap` và, khi AppArmor của hệ thống chấp nhận hồ sơ, cài hồ sơ vào `/etc/apparmor.d/snapotter-bwrap-local`. Hồ sơ chỉ nêu đúng tệp đó, nên `/usr/bin/bwrap` vẫn bị hạn chế như trước.
 
 Trên các bản phân phối không hạn chế sandbox, cả hai bước đều không cần thiết.
+
+## Mở tệp {#open-files}
+
+SnapOtter xuất hiện trong menu **Open With** của trình quản lý tệp cho các loại tệp mà công cụ của nó chấp nhận. Mở tệp được hỗ trợ theo cách đó, hoặc truyền tệp trên dòng lệnh bằng `snapotter <file>` hoặc `./SnapOtter-<version>.AppImage <file>`, sẽ đưa cửa sổ đang chạy lên trước và tải tệp vào công cụ phù hợp. Kéo tệp vào cửa sổ SnapOtter sẽ đặt tệp vào vùng tải lên của công cụ đang mở.
 
 ## Xác minh bản tải xuống {#verify}
 
@@ -116,19 +120,21 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 ## Khắc phục sự cố {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): chạy `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, hoặc cài lại gói.
+- **"The sandbox permission is missing"** (`.deb`): chạy `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, hoặc cài lại gói.
 - **"The permission couldn't be added"** (AppImage): thử lại, và kiểm tra xem tác nhân xác thực polkit có đang chạy không. Không có nó, `pkexec` không thể hỏi mật khẩu của bạn.
 - **"Port 1349 is in use"**: đóng chương trình đang dùng cổng đó rồi nhấp **Try again**, hoặc nhấp **Use a different port**. Cổng mới sẽ đặt lại các tùy chọn mà cửa sổ lưu giữ, như giao diện, ngôn ngữ, chữ ký đã lưu và tự động lưu của trình chỉnh sửa.
 - **Mọi trường hợp khác**: thẻ lỗi có **Copy diagnostics**, lược bỏ tên người dùng và thư mục home của bạn, và **Repair runtime**, tải lại runtime và giữ nguyên tệp của bạn.
 
 ## Gỡ cài đặt {#uninstall}
 
-Tệp của bạn vẫn nằm trong `~/.local/share/snapotter/` sau cả hai cách gỡ. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
+Để xóa môi trường chạy, tệp và cài đặt của bạn ngay trong ứng dụng, hãy chọn **Xóa dữ liệu SnapOtter…** trong menu SnapOtter. Ứng dụng sẽ hỏi xác nhận, dừng SnapOtter, xóa dữ liệu và bộ nhớ cửa sổ, rồi mở lại màn hình thiết lập.
 
-- **`.deb`:** gói có tên `snap-otter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
+Gỡ ứng dụng theo một trong hai cách bên dưới vẫn để lại tệp của bạn trong `~/.local/share/snapotter/`. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
+
+- **`.deb`:** gói có tên `snapotter`. Chạy:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Lệnh này gỡ ứng dụng, bản sao `bwrap` của nó và hồ sơ AppArmor của nó.

@@ -1,13 +1,16 @@
-//! Bakes the runtime source into the binary: the release base URL (from
-//! docker/desktop/runtime-hosting.json), the pinned runtime version and
-//! the release public keys (docker/desktop/release-keys.json). A fleet-test
-//! build reads its overrides at launch instead (src/keys.rs), and can never
-//! be a release build.
+//! Bakes the runtime source into the binary for a release build
+//! (SNAPOTTER_RELEASE_BUILD=1): the release base URL (from
+//! docker/desktop/runtime-hosting.json), the pinned runtime version and the
+//! release public keys (docker/desktop/release-keys.json), plus the release
+//! updater endpoint. A test build bakes no release keys, runtime base URL or
+//! updater endpoint; a fleet-test build reads its overrides at launch instead
+//! (src/keys.rs), and can never be a release build.
 //!
-//! Only the release workflow sets SNAPOTTER_RELEASE_BUILD=1. Without it a
-//! missing key or hosting file is allowed (dev and fleet builds), but a file
-//! that is present must be valid: one malformed key makes every signature
-//! check fail closed, fleet ones included.
+//! Only the release workflow and build-macos.sh's RELEASE=1 path set
+//! SNAPOTTER_RELEASE_BUILD=1. Outside a release build a missing release file
+//! is allowed (dev, test and fleet builds), but a file that is present must
+//! be valid: one malformed key makes every signature check fail closed, fleet
+//! ones included.
 
 use serde_json::Value;
 use std::{env, fs, path::Path};
@@ -37,8 +40,8 @@ fn main() {
         panic!("the fleet-test feature can never be part of a release build");
     }
 
-    // A present file must be valid even in a test build: one malformed key
-    // would make every signature check fail closed.
+    // Present release files must be valid even in a test build: one malformed
+    // key would make every signature check fail closed.
     let keys = read_json(KEYS)
         .map(|v| release_keys(&v).unwrap_or_else(|e| panic!("{e}")))
         .unwrap_or_default();
@@ -57,12 +60,26 @@ fn main() {
             panic!("{why}");
         }
     }
+    let baked = baked_source(release, keys, base, version);
+
+    // rustc passes /DEBUG to link.exe on MSVC even with debug = 0 and
+    // strip = "symbols", leaving CodeView, VC_FEATURE and POGO entries in the
+    // PE debug directory. /DEBUG:NONE drops CodeView and /NOCOFFGRPINFO drops
+    // the remaining COFF group entry.
+    if env::var("PROFILE").as_deref() == Ok("release")
+        && env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        println!("cargo:rustc-link-arg=/DEBUG:NONE");
+        println!("cargo:rustc-link-arg=/NOCOFFGRPINFO");
+    }
 
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("runtime_source.rs");
     fs::write(
         out,
         format!(
-            "pub const RELEASE_BASE: &str = {base:?};\npub const RELEASE_VERSION: &str = {version:?};\npub const RELEASE_KEYS: &[&str] = &{keys:?};\n"
+            "pub const RELEASE_BASE: &str = {:?};\npub const RELEASE_VERSION: &str = {:?};\npub const RELEASE_KEYS: &[&str] = &{:?};\npub const RELEASE_UPDATE_ENDPOINT: &str = {:?};\n",
+            baked.base, baked.version, baked.keys, baked.update_endpoint
         ),
     )
     .unwrap();
@@ -84,29 +101,4 @@ fn read_json(path: &str) -> Option<Value> {
         Err(e) => panic!("{path}: {e}"),
     };
     Some(serde_json::from_str(&text).unwrap_or_else(|e| panic!("{path} is not JSON: {e}")))
-}
-
-/// `{"baseUrl": "https://dl.snapotter.com/runtime"}`: runtime archives live at
-/// `<baseUrl>/<runtime version>/<file>`. The signature checks, not the host,
-/// decide what is trusted, but the base must still be plain https so a typo
-/// can't bake in a downgrade or a URL that mangles the joined path.
-fn hosting_base(v: &Value) -> String {
-    let url = v
-        .get("baseUrl")
-        .and_then(Value::as_str)
-        .unwrap_or_else(|| panic!("{HOSTING} needs a baseUrl string"));
-    let rest = url
-        .strip_prefix("https://")
-        .unwrap_or_else(|| panic!("{HOSTING}: baseUrl must start with https://"));
-    let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
-    let plain = |b: u8| b.is_ascii_alphanumeric() || b"._-/".contains(&b);
-    assert!(
-        !host.is_empty()
-            && host
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b".-".contains(&b))
-            && path.bytes().all(plain),
-        "{HOSTING}: baseUrl is not a plain https URL"
-    );
-    url.trim_end_matches('/').to_string()
 }

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: da94f299405e
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 651fd1348056
 i18n_hash_version: 2
 ---
 # Windows 版 SnapOtter {#snapotter-for-windows}
@@ -48,6 +48,10 @@ WSL がまだインストールされていない場合、SnapOtter は **Instal
 ## 起動と終了 {#startup-and-shutdown}
 
 セットアップ後、テスト用ノート PC では約 30 秒で SnapOtter が使える状態になります。ウィンドウを閉じると、約 5 秒ですべてが安全に停止します。
+
+## ファイルを開く {#open-files}
+
+SnapOtter は、ツールが対応するファイル形式について Windows の **Open With** メニューに表示されます。対応するファイルをこの方法で開くと、SnapOtter のウィンドウが手前に表示され、ファイルが対応するツールに読み込まれます。SnapOtter がすでに実行中の場合も同様です。SnapOtter のウィンドウにファイルをドラッグすると、開いているツールのアップロード領域に入ります。
 
 ## メモリと AI ツール {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter は、データを保存しているドライブの空き容量を確�
 - **それ以外の場合**: エラーカードには、ユーザー名とホームフォルダーを含めない **Copy diagnostics** と、ランタイムをもう一度ダウンロードしてファイルは残す **Repair runtime** があります。
 
 ## アンインストール {#uninstall}
+
+アプリをインストールしたままランタイム、ファイル、設定を削除するには、SnapOtter メニューの **SnapOtter のデータを削除…** を選択します。確認を求め、SnapOtter を停止し、SnapOtter のディストリビューションとそのディスクを削除して、セットアップ画面を再び開きます。他のディストリビューションには影響しません。
 
 **Settings > Apps** を開き、**SnapOtter** を選んで **Uninstall** を選択します。アンインストーラーは、アプリケーションデータを削除するかどうかを尋ねます:
 

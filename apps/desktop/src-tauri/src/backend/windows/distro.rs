@@ -16,6 +16,147 @@ pub fn install_dir(root: &Path) -> PathBuf {
     root.join("wsl")
 }
 
+/// Runtime disks sit under `runtimes\<version>\runtime.vhdx` and are attached
+/// to the WSL VM with `wsl --mount --vhd --bare`, so `--terminate` and
+/// `--unregister` do not detach them. An attached file stays open and cannot
+/// be deleted, and `--unmount` needs the full absolute path.
+const RUNTIMES_DIR: &str = "runtimes";
+const DISK_FILE: &str = "runtime.vhdx";
+const DETACH_TIMEOUT: Duration = Duration::from_secs(120);
+
+fn runtime_disks(root: &Path) -> std::io::Result<Vec<PathBuf>> {
+    let entries = match std::fs::read_dir(root.join(RUNTIMES_DIR)) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e),
+    };
+    let mut disks = Vec::new();
+    for entry in entries {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let disk = entry.path().join(DISK_FILE);
+        if std::fs::symlink_metadata(&disk)
+            .map(|meta| meta.is_file())
+            .unwrap_or(false)
+        {
+            disks.push(disk);
+        }
+    }
+    disks.sort();
+    Ok(disks)
+}
+
+fn is_not_attached(code: &str) -> bool {
+    let code = code.to_ascii_uppercase();
+    code.contains("NOT_ATTACHED") || code.contains("NOT_MOUNTED") || code == "ERROR_FILE_NOT_FOUND"
+}
+
+/// Detaches one runtime disk from the WSL VM. A disk that is already
+/// detached, or a machine without WSL, counts as success. Only ever this
+/// full path: a bare `wsl --unmount` would detach the user's own disks too.
+fn detach_runtime_disk(cli: &dyn WslCli, disk: &Path) -> Result<(), String> {
+    let path = disk.to_string_lossy();
+    let out = match cli.run(&["--unmount", &path], None, DETACH_TIMEOUT) {
+        Ok(out) => out,
+        Err(WslCallError::NotInstalled) => return Ok(()),
+        Err(e) => return Err(e.to_string()),
+    };
+    if out.success() {
+        return Ok(());
+    }
+    match out.error_kind() {
+        WslErrorKind::Other(code) if is_not_attached(&code) => Ok(()),
+        WslErrorKind::WslNotInstalled => Ok(()),
+        kind => Err(kind.code()),
+    }
+}
+
+fn clear_readonly(path: &Path) {
+    if let Ok(meta) = std::fs::metadata(path) {
+        let mut perms = meta.permissions();
+        if perms.readonly() {
+            #[allow(clippy::permissions_set_readonly_false)]
+            perms.set_readonly(false);
+            let _ = std::fs::set_permissions(path, perms);
+        }
+    }
+}
+
+/// Unregisters the SnapOtter distro, if it exists, and removes its folder
+/// (the VHDX), its runtime disks plus the backend's setup state under `root`.
+/// Only distros named SnapOtter are ever touched. A missing WSL or distro is
+/// fine: orphaned VHDX folders and runtime disks still go.
+pub fn remove_data(cli: &dyn WslCli, root: &Path) -> Result<(), DistroError> {
+    let d = Distro::new(cli);
+    let mut first: Option<String> = None;
+    let mut note = |e: String| {
+        if first.is_none() {
+            first = Some(e);
+        }
+    };
+    let mut remove_install_dir = true;
+    let exists = match d.exists() {
+        Ok(v) => v,
+        Err(DistroError::Wsl(WslErrorKind::WslNotInstalled)) => false,
+        Err(e) => {
+            note(format!("listing distros: {e}"));
+            remove_install_dir = false;
+            false
+        }
+    };
+    if exists {
+        if let Err(e) = d.terminate() {
+            note(format!("terminating the distro: {e}"));
+        }
+        if let Err(e) = d.unregister() {
+            note(format!("unregistering the distro: {e}"));
+            // Keep the VHDX folder while the distro is still registered;
+            // deleting it would leave WSL pointing at a missing disk.
+            remove_install_dir = false;
+        }
+    }
+    // wsl-setup.json also holds the disk setup state, so deleting it resets
+    // that state along with the rest of the backend's setup.
+    let mut paths = vec![root.join("wsl-setup.json"), root.join("wsl-setup.json.tmp")];
+    if remove_install_dir {
+        paths.push(install_dir(root));
+        // Keep the runtime disks as well while the distro is still
+        // registered, so a failed unregister leaves the runtime intact.
+        match runtime_disks(root) {
+            Ok(disks) => {
+                let mut all_detached = true;
+                for disk in &disks {
+                    match detach_runtime_disk(cli, disk) {
+                        Ok(()) => clear_readonly(disk),
+                        Err(e) => {
+                            note(format!("detaching {}: {e}", disk.display()));
+                            all_detached = false;
+                        }
+                    }
+                }
+                // If any detach failed, keep the whole runtimes tree. A busy
+                // disk is still open, and deleting it would fail or lose a
+                // disk whose state is unresolved.
+                if all_detached {
+                    paths.push(root.join(RUNTIMES_DIR));
+                }
+            }
+            Err(e) => note(format!("listing runtime disks: {e}")),
+        }
+    }
+    for path in paths {
+        if let Err(e) = crate::extract::remove_tree(&path) {
+            note(format!("removing {}: {e}", path.display()));
+        }
+    }
+    match first {
+        Some(message) => Err(DistroError::Call(message)),
+        None => Ok(()),
+    }
+}
+
 /// The launcher tar the NSIS installer bundles. It sits under its own
 /// resource folder, not `wsl\`, so the uninstaller never touches the live
 /// distro's folder when it removes resources (W13).
@@ -30,6 +171,13 @@ pub const TEST_DISTRO_PREFIX: &str = "SoPlan5";
 
 /// Exit status of a launcher script that couldn't take its lock (lib.sh).
 pub const LOCK_BUSY: i32 = 75;
+
+/// Exit statuses of mount.sh and boot.sh (lib.sh's mount_disk): the disk
+/// holds no runtime of that version, no attached disk has the UUID, and
+/// the version is already installed from a tar.
+pub const NOT_A_RUNTIME: i32 = 65;
+pub const DISK_NOT_ATTACHED: i32 = 67;
+pub const ALREADY_INSTALLED: i32 = 73;
 
 #[derive(Debug)]
 pub enum DistroError {
@@ -75,6 +223,9 @@ pub struct LauncherStatus {
     pub mem_total_kib: Option<u64>,
     /// Whether some process holds boot.sh's lock, from layout 5 on.
     pub boot_lock_held: Option<bool>,
+    /// The installed runtimes that run from an attached disk (rootfs-vhdx),
+    /// from layout 7 on. Empty from an older launcher, which has none.
+    pub disks: Vec<String>,
 }
 
 /// status.sh's `key=value` lines. The first three keys must be there; the
@@ -85,6 +236,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
     let mut installed = None;
     let mut mem_total_kib = None;
     let mut boot_lock_held = None;
+    let mut disks = Vec::new();
     for line in text.lines() {
         match line.split_once('=') {
             Some(("launcher", v)) => launcher = Some(v.trim().to_string()),
@@ -94,6 +246,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
             }
             Some(("memtotal_kib", v)) => mem_total_kib = v.trim().parse().ok(),
             Some(("boot_lock", v)) => boot_lock_held = Some(v.trim() == "held"),
+            Some(("disks", v)) => disks = v.split_whitespace().map(String::from).collect(),
             _ => {}
         }
     }
@@ -103,6 +256,7 @@ pub fn parse_status(text: &str) -> Option<LauncherStatus> {
         installed: installed?,
         mem_total_kib,
         boot_lock_held,
+        disks,
     })
 }
 
@@ -254,6 +408,13 @@ impl<'a> Distro<'a> {
         }
     }
 
+    /// Install `version` from the disk the shell attached, found by its
+    /// filesystem UUID (mount.sh).
+    pub fn mount_runtime(&self, version: &str, fs_uuid: &str) -> Result<(), DistroError> {
+        self.in_distro(&["/opt/launcher/mount.sh", version, fs_uuid], SHORT)
+            .map(|_| ())
+    }
+
     pub fn remove_runtime(&self, version: &str) -> Result<(), DistroError> {
         self.in_distro(
             &["/opt/launcher/remove.sh", version],
@@ -323,6 +484,7 @@ mod tests {
     use super::*;
     use crate::backend::windows::cli::fake::{FakeResponse, FakeWsl};
     use crate::backend::windows::cli::WslOutput;
+    use std::fs;
     use std::time::Duration;
 
     fn exit(code: i32, stderr: &str) -> FakeResponse {
@@ -520,6 +682,7 @@ mod tests {
                 installed: vec!["2.3.0-r1".into(), "2.3.0-r2".into()],
                 mem_total_kib: None,
                 boot_lock_held: None,
+                disks: vec![],
             }
         );
         assert_eq!(d.ports_busy(&[1349, 5432]).unwrap(), vec![5432]);
@@ -539,6 +702,52 @@ mod tests {
         // An older launcher says nothing about either.
         let old = parse_status("launcher=4\nrunning=no\ninstalled=\n").unwrap();
         assert_eq!((old.mem_total_kib, old.boot_lock_held), (None, None));
+        assert!(old.disks.is_empty());
+    }
+
+    #[test]
+    fn status_names_the_runtimes_on_a_disk_from_layout_7() {
+        let s = parse_status(
+            "launcher=7\nrunning=no\ninstalled=2.3.0-r1 2.4.0-r1\ndisks=2.4.0-r1\nboot_lock=free\n",
+        )
+        .unwrap();
+        assert_eq!(s.installed, ["2.3.0-r1", "2.4.0-r1"]);
+        assert_eq!(s.disks, ["2.4.0-r1"]);
+    }
+
+    #[test]
+    fn mount_runtime_names_the_version_and_the_uuid() {
+        let uuid = "4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c";
+        let call = vec![
+            "-d",
+            "SnapOtter",
+            "-u",
+            "root",
+            "--",
+            "/opt/launcher/mount.sh",
+            "2.4.0-r1",
+            uuid,
+        ];
+        let fake = FakeWsl::new(vec![
+            (call.clone(), FakeWsl::ok("mount: installed 2.4.0-r1\n")),
+            (
+                call,
+                FakeResponse::Out(WslOutput {
+                    exit_code: Some(DISK_NOT_ATTACHED),
+                    stdout: String::new(),
+                    stderr: "mount.sh: no attached disk has filesystem x\n".into(),
+                }),
+            ),
+        ]);
+        let d = Distro::new(&fake);
+        d.mount_runtime("2.4.0-r1", uuid).unwrap();
+        assert!(matches!(
+            d.mount_runtime("2.4.0-r1", uuid),
+            Err(DistroError::Launcher {
+                status: Some(DISK_NOT_ATTACHED),
+                ..
+            })
+        ));
     }
 
     #[test]
@@ -643,6 +852,196 @@ mod tests {
         d.terminate().unwrap();
         d.unregister().unwrap();
         assert!(d.terminate().is_err());
+        fake.assert_done();
+    }
+
+    #[test]
+    fn remove_data_unregisters_only_snapotter_and_removes_its_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        let keep = dir.path().join("keep.txt");
+        fs::write(&keep, b"keep").unwrap();
+        let fake = FakeWsl::new(vec![
+            (
+                vec!["--list", "--quiet"],
+                FakeWsl::ok("Ubuntu\r\nSnapOtter\r\n"),
+            ),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unregister", "SnapOtter"], FakeWsl::ok("")),
+        ]);
+        remove_data(&fake, &root).unwrap();
+        fake.assert_done();
+        assert!(!root.join("wsl").exists());
+        assert!(!root.join("wsl-setup.json").exists());
+        assert_eq!(fs::read(&keep).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn remove_data_without_the_distro_or_wsl_removes_orphaned_files() {
+        let dir = tempfile::tempdir().unwrap();
+        for script in [
+            vec![(vec!["--list", "--quiet"], FakeWsl::ok("Ubuntu\r\n"))],
+            vec![(vec!["--list", "--quiet"], FakeResponse::NotInstalled)],
+        ] {
+            let root = dir.path().join("SnapOtter");
+            fs::create_dir_all(root.join("wsl")).unwrap();
+            fs::write(root.join("wsl/ext4.vhdx"), b"orphan").unwrap();
+            fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+            let fake = FakeWsl::new(script);
+            remove_data(&fake, &root).unwrap();
+            assert!(!root.join("wsl").exists());
+            assert!(!root.join("wsl-setup.json").exists());
+        }
+    }
+
+    #[test]
+    fn remove_data_reports_a_failed_unregister_and_keeps_the_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (
+                vec!["--unregister", "SnapOtter"],
+                FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
+            ),
+        ]);
+        let err = remove_data(&fake, &root).unwrap_err();
+        assert!(
+            format!("{err}").contains("unregistering the distro"),
+            "{err}"
+        );
+        assert!(
+            root.join("wsl/ext4.vhdx").exists(),
+            "folder stays registered"
+        );
+        assert!(!root.join("wsl-setup.json").exists());
+        fake.assert_done();
+    }
+
+    fn runtime_disk(root: &Path, version: &str) -> PathBuf {
+        root.join(RUNTIMES_DIR).join(version).join(DISK_FILE)
+    }
+
+    #[test]
+    fn remove_data_unmounts_each_runtime_disk_then_removes_runtimes() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        let newer = runtime_disk(&root, "2.4.0-r1");
+        let older = runtime_disk(&root, "2.3.0-r1");
+        fs::create_dir_all(newer.parent().unwrap()).unwrap();
+        fs::create_dir_all(older.parent().unwrap()).unwrap();
+        fs::write(&newer, b"disk one").unwrap();
+        fs::write(&older, b"disk two").unwrap();
+        // A version folder without a disk is not unmounted, it only goes
+        // with the runtimes tree.
+        let other = root.join(RUNTIMES_DIR).join("other");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join("notes.txt"), b"x").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        let keep = dir.path().join("keep.txt");
+        fs::write(&keep, b"keep").unwrap();
+        // Disks are sorted by path, so the older version goes first.
+        let older_arg = older.to_string_lossy().to_string();
+        let newer_arg = newer.to_string_lossy().to_string();
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unregister", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unmount", &older_arg], FakeWsl::ok("")),
+            (vec!["--unmount", &newer_arg], FakeWsl::ok("")),
+        ]);
+        remove_data(&fake, &root).unwrap();
+        fake.assert_done();
+        assert!(!root.join("runtimes").exists());
+        assert!(!root.join("wsl-setup.json").exists());
+        assert_eq!(fs::read(&keep).unwrap(), b"keep");
+    }
+
+    #[test]
+    fn remove_data_without_wsl_removes_orphaned_runtime_disks() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        let disk = runtime_disk(&root, "2.4.0-r1");
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"disk").unwrap();
+        let disk_arg = disk.to_string_lossy().to_string();
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeResponse::NotInstalled),
+            (vec!["--unmount", &disk_arg], FakeResponse::NotInstalled),
+        ]);
+        remove_data(&fake, &root).unwrap();
+        fake.assert_done();
+        assert!(!root.join("runtimes").exists());
+    }
+
+    #[test]
+    fn remove_data_keeps_runtime_disks_when_detach_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        let disk = runtime_disk(&root, "2.4.0-r1");
+        fs::create_dir_all(disk.parent().unwrap()).unwrap();
+        fs::write(&disk, b"disk").unwrap();
+        fs::write(root.join("wsl-setup.json"), b"{}").unwrap();
+        let disk_arg = disk.to_string_lossy().to_string();
+        let fake = FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (vec!["--terminate", "SnapOtter"], FakeWsl::ok("")),
+            (vec!["--unregister", "SnapOtter"], FakeWsl::ok("")),
+            (
+                vec!["--unmount", &disk_arg],
+                FakeWsl::fail("Error code: Wsl/Service/DetachDisk/ERROR_SHARING_VIOLATION"),
+            ),
+        ]);
+        let err = remove_data(&fake, &root).unwrap_err();
+        let message = format!("{err}");
+        assert!(message.contains("detaching"), "{message}");
+        assert!(message.contains("ERROR_SHARING_VIOLATION"), "{message}");
+        fake.assert_done();
+        assert!(disk.exists());
+        assert!(root.join("runtimes").exists());
+        assert!(!root.join("wsl-setup.json").exists());
+    }
+
+    #[test]
+    fn detach_accepts_a_disk_that_is_already_detached_or_has_no_wsl() {
+        let disk = Path::new("/r/SnapOtter/runtimes/2.4.0-r1/runtime.vhdx");
+        for out in [
+            "The system cannot find the file specified. Error code: Wsl/Service/DetachDisk/ERROR_FILE_NOT_FOUND",
+            "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_ATTACHED",
+            "Error code: Wsl/Service/DetachDisk/WSL_E_DISK_NOT_MOUNTED",
+            "Error code: Wsl/Service/WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED",
+        ] {
+            let path = disk.to_string_lossy();
+            let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeWsl::fail(out))]);
+            assert_eq!(detach_runtime_disk(&fake, disk), Ok(()), "{out}");
+            fake.assert_done();
+        }
+        let path = disk.to_string_lossy();
+        let fake = FakeWsl::new(vec![(vec!["--unmount", &path], FakeResponse::NotInstalled)]);
+        assert_eq!(detach_runtime_disk(&fake, disk), Ok(()));
+        fake.assert_done();
+    }
+
+    #[test]
+    fn remove_data_keeps_the_folder_when_the_distro_list_fails() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("SnapOtter");
+        fs::create_dir_all(root.join("wsl")).unwrap();
+        fs::write(root.join("wsl/ext4.vhdx"), b"disk").unwrap();
+        let fake = FakeWsl::new(vec![(
+            vec!["--list", "--quiet"],
+            FakeWsl::fail("Error code: Wsl/Service/WSL_E_SOMETHING"),
+        )]);
+        let err = remove_data(&fake, &root).unwrap_err();
+        assert!(format!("{err}").contains("listing distros"), "{err}");
+        assert!(root.join("wsl/ext4.vhdx").exists());
         fake.assert_done();
     }
 

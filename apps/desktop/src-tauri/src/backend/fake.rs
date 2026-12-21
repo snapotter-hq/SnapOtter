@@ -10,7 +10,7 @@ use super::{
     VerifiedArtifact,
 };
 use crate::launch_env::LaunchEnv;
-use crate::manifest::Platform;
+use crate::manifest::{Platform, Role};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StartBehavior {
@@ -40,12 +40,30 @@ pub struct FakeBackend {
     /// `install_runtime` writes a partial tree and keeps reporting progress
     /// until told to stop, then removes the tree.
     pub install_hangs: bool,
+    /// When set, `install_runtime` fails with this error code after progress.
+    pub install_error: Arc<Mutex<Option<&'static str>>>,
     /// `run_prereq` waits until cancelled, like an unanswered password prompt.
     pub prereq_hangs: bool,
     /// Handles say their own writer caps runtime.log, like Windows'.
     pub caps_its_own_log: bool,
     /// `wsl_status` the combined prerequisite probe reports; None off Windows.
     pub host_status: Option<&'static str>,
+    /// What `preferred_role` answers until an install or start turns it
+    /// down, like Windows asking for its disk until one fails to attach.
+    pub prefer: Arc<Mutex<Option<Role>>>,
+    /// `install_runtime` refuses the preferred artifact with ARTIFACT_UNUSABLE.
+    pub preferred_unusable: bool,
+    /// `start` of a runtime installed from the preferred artifact refuses
+    /// with ARTIFACT_UNUSABLE.
+    pub preferred_wont_start: bool,
+    /// `start` always refuses with ARTIFACT_UNUSABLE, even after fallback.
+    pub start_always_unusable: bool,
+    /// The versions installed from the preferred artifact.
+    pub from_preferred: Arc<Mutex<Vec<String>>>,
+    /// `remove_data` fails, leaving the fake's runtimes and data behind.
+    pub remove_data_fails: bool,
+    /// Stop attempts fail while true, like a runtime that won't exit.
+    pub stop_fails: Arc<Mutex<bool>>,
 }
 
 impl FakeBackend {
@@ -61,9 +79,17 @@ impl FakeBackend {
             busy_ports: Arc::default(),
             die: Arc::default(),
             install_hangs: false,
+            install_error: Arc::new(Mutex::new(None)),
             prereq_hangs: false,
             caps_its_own_log: false,
             host_status: None,
+            prefer: Arc::default(),
+            preferred_unusable: false,
+            preferred_wont_start: false,
+            start_always_unusable: false,
+            from_preferred: Arc::default(),
+            remove_data_fails: false,
+            stop_fails: Arc::new(Mutex::new(false)),
         }
     }
 
@@ -77,6 +103,7 @@ pub struct FakeHandle {
     die: Arc<Mutex<Option<ExitStatus>>>,
     calls: Arc<Mutex<Calls>>,
     caps_its_own_log: bool,
+    stop_fails: Arc<Mutex<bool>>,
 }
 
 impl RuntimeHandle for FakeHandle {
@@ -86,6 +113,9 @@ impl RuntimeHandle for FakeHandle {
 
     fn stop(&mut self, _grace: Duration) -> Result<StopOutcome, BackendError> {
         self.calls.lock().unwrap().stops += 1;
+        if *self.stop_fails.lock().unwrap() {
+            return Err(BackendError::new("stop_failed", "fake"));
+        }
         self.exit = Some(ExitStatus::Code(0));
         Ok(StopOutcome {
             clean: true,
@@ -107,6 +137,9 @@ impl Backend for FakeBackend {
     }
     fn platform(&self) -> Platform {
         Platform::LinuxAmd64
+    }
+    fn preferred_role(&self) -> Option<Role> {
+        *self.prefer.lock().unwrap()
     }
     fn bind_loopback(&self) -> bool {
         true
@@ -170,7 +203,22 @@ impl Backend for FakeBackend {
         for f in files {
             assert!(f.path.exists(), "the core hands over files that exist");
         }
-        self.note(format!("install {version} files={}", files.len()));
+        let roles: Vec<String> = files
+            .iter()
+            .map(|f| format!("{:?}", f.artifact.role))
+            .collect();
+        self.note(format!(
+            "install {version} files={} roles={}",
+            files.len(),
+            roles.join(",")
+        ));
+        let preferred = self.preferred_role();
+        let from_preferred =
+            preferred.is_some() && files.iter().any(|f| Some(f.artifact.role) == preferred);
+        if from_preferred && self.preferred_unusable {
+            *self.prefer.lock().unwrap() = None;
+            return Err(BackendError::new(super::ARTIFACT_UNUSABLE, "fake disk"));
+        }
         if self.install_hangs {
             let tree = self.root.join("runtimes").join(version);
             std::fs::create_dir_all(&tree).unwrap();
@@ -185,12 +233,33 @@ impl Backend for FakeBackend {
         if !progress(1, 1) {
             return Err(BackendError::new("cancelled", "the shell is quitting"));
         }
+        if let Some(code) = *self.install_error.lock().unwrap() {
+            return Err(BackendError::new(code, "fake"));
+        }
         self.installed.lock().unwrap().push(version.to_string());
+        if from_preferred {
+            self.from_preferred
+                .lock()
+                .unwrap()
+                .push(version.to_string());
+        }
         Ok(())
     }
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
         self.note(format!("remove {version}"));
         self.installed.lock().unwrap().retain(|v| v != version);
+        self.from_preferred.lock().unwrap().retain(|v| v != version);
+        Ok(())
+    }
+    fn remove_data(&self) -> Result<(), BackendError> {
+        self.note("remove_data".into());
+        if self.remove_data_fails {
+            return Err(BackendError::new("remove_failed", "fake"));
+        }
+        for name in ["runtimes", "data"] {
+            let _ = crate::extract::remove_tree(&self.root.join(name));
+        }
+        self.installed.lock().unwrap().clear();
         Ok(())
     }
     fn cleanup_stale(&self) -> Result<(), BackendError> {
@@ -210,6 +279,25 @@ impl Backend for FakeBackend {
                 .unwrap();
             writeln!(log, "boot with token {token}").unwrap();
         }
+        if self.start_always_unusable {
+            return Err(BackendError::new(super::ARTIFACT_UNUSABLE, "fake disk"));
+        }
+        if self.preferred_wont_start
+            && self
+                .from_preferred
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|v| v == req.runtime_version)
+        {
+            *self.prefer.lock().unwrap() = None;
+            self.installed
+                .lock()
+                .unwrap()
+                .retain(|v| v != req.runtime_version);
+            self.from_preferred.lock().unwrap().clear();
+            return Err(BackendError::new(super::ARTIFACT_UNUSABLE, "fake disk"));
+        }
         let exit = match self.start {
             StartBehavior::Refuses => return Err(BackendError::new("sandbox_unavailable", "fake")),
             StartBehavior::Healthy => None,
@@ -220,6 +308,7 @@ impl Backend for FakeBackend {
             die: self.die.clone(),
             calls: self.calls.clone(),
             caps_its_own_log: self.caps_its_own_log,
+            stop_fails: self.stop_fails.clone(),
         }))
     }
 }

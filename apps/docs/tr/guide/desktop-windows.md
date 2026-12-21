@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: b3ba56c132cb
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 51de86e4f0fe
 i18n_hash_version: 2
 ---
 # Windows için SnapOtter {#snapotter-for-windows}
@@ -48,6 +48,10 @@ WSL henüz kurulu değilse SnapOtter bir **Install WSL** kartı gösterir. Kurul
 ## Başlatma ve kapatma {#startup-and-shutdown}
 
 Kurulumdan sonra SnapOtter test dizüstünde yaklaşık 30 saniyede hazır olur. Pencereyi kapatmak her şeyi yaklaşık 5 saniyede düzgünce durdurur.
+
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için Windows'un **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak, SnapOtter zaten çalışıyor olsa bile SnapOtter penceresini öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek onu açık aracın yükleme alanına bırakır.
 
 ## Bellek ve yapay zekâ araçları {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter, verilerini tutan sürücüdeki boş alanı denetler. 5 GB'ın altınd
 - **Başka herhangi bir sorun**: hata kartında kullanıcı adınızı ve ana klasörünüzü hariç tutan **Copy diagnostics** ile çalışma zamanını yeniden indirip dosyalarınızı koruyan **Repair runtime** bulunur.
 
 ## Kaldırma {#uninstall}
+
+Uygulama yüklüyken çalışma ortamını, dosyaları ve ayarları kaldırmak için SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin. Onay ister, SnapOtter'ı durdurur, SnapOtter dağıtımını ve diskini kaldırır ve kurulum ekranını yeniden açar. Diğer dağıtımlarınıza dokunulmaz.
 
 **Settings > Apps** öğesini açın, **SnapOtter** öğesini seçin ve **Uninstall** seçeneğini seçin. Kaldırıcı, uygulama verilerinin silinip silinmeyeceğini sorar:
 

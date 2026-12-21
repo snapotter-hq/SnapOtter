@@ -7721,7 +7721,7 @@ export const id: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Terakhir diperbarui: 24 Juni 2026",
+    lastUpdated: "Terakhir diperbarui: 20 Desember 2026",
     overview: {
       heading: "Ikhtisar",
       body: "SnapOtter adalah aplikasi pemrosesan file sumber terbuka yang di-host sendiri. Instance Anda dioperasikan dan dikendalikan sepenuhnya oleh pihak yang memasangnya. Kebijakan ini menjelaskan cara perangkat lunaknya sendiri menangani data Anda.",
@@ -7732,7 +7732,7 @@ export const id: TranslationKeys = {
     },
     analytics: {
       heading: "Analitik",
-      body: "SnapOtter menyertakan analitik dasar (penggunaan alat, laporan kesalahan) untuk membantu meningkatkan perangkat lunak ini. File, nama file, dan data pribadi Anda tidak pernah termasuk di dalamnya. Analitik aktif secara default dan dapat dimatikan saat aplikasi berjalan. Administrator dapat mematikan analitik produk anonim di Pengaturan > Sistem > {privacy}, tanpa perlu restart atau build ulang. Untuk mematikannya secara permanen pada saat kompilasi, build dengan {code}, yang menghapusnya sepenuhnya dari bundel. Semuanya tetap berfungsi normal tanpa itu.",
+      body: 'SnapOtter menyertakan analitik dasar (penggunaan alat, laporan kesalahan) untuk membantu meningkatkan perangkat lunak ini. File, nama file, dan data pribadi Anda tidak pernah termasuk di dalamnya. Analitik aktif secara default dan dapat dimatikan saat aplikasi berjalan. Di aplikasi desktop, penyiapan pertama menampilkan kotak yang sudah tercentang "Bagikan laporan penggunaan dan crash secara anonim"; hapus centangnya sebelum memulai penyiapan agar analitik dimulai dalam keadaan mati. Administrator dapat mematikan analitik produk anonim di Pengaturan > Sistem > {privacy}, tanpa perlu restart atau build ulang. Untuk mematikannya secara permanen pada saat kompilasi, build dengan {code}, yang menghapusnya sepenuhnya dari bundel. Semuanya tetap berfungsi normal tanpa itu.',
       feedbackBody:
         "SnapOtter juga menyertakan ajakan masukan yang bersifat opsional. Masukan hanya dikirim saat Anda mengirimkannya, dan hanya jika analitik aktif. Peristiwa masukan dikirim ke PostHog sebagai {code}. Nama kontak, email, dan perusahaan hanya dikirim jika Anda mencentang kotak izin kontak. SnapOtter tidak melampirkan file, nama file, jalur unggahan, hasil OCR/transkripsi, teks dokumen pribadi, atau log kesalahan mentah pada masukan.",
     },
@@ -7742,7 +7742,7 @@ export const id: TranslationKeys = {
     },
     thirdParty: {
       heading: "Layanan Pihak Ketiga",
-      body: "Semua pemrosesan berlangsung secara lokal; file Anda tidak pernah dikirim ke mana pun. Analitik penggunaan anonim ditenagai oleh PostHog dan Sentry seperti dijelaskan di atas. Fitur berbasis AI berjalan secara lokal menggunakan model yang disertakan. Tidak ada layanan eksternal lain yang dihubungi.",
+      body: "Semua pemrosesan berlangsung secara lokal; file Anda tidak pernah dikirim ke mana pun. Analitik penggunaan anonim dan laporan crash dikirim ke PostHog dan Sentry seperti dijelaskan di atas. Fitur AI berjalan secara lokal setelah modelnya dipasang; model dan bundel fitur AI opsional diunduh dari Hugging Face (huggingface.co, atau cermin yang Anda konfigurasikan dengan HF_ENDPOINT) saat Anda memasangnya. Aplikasi desktop memeriksa dl.snapotter.com untuk pembaruan dan mengunduh runtime serta pembaruan yang Anda setujui dari sana. Situs web publik SnapOtter menjalankan analitiknya sendiri berdasarkan kebijakan privasi terpisah. Selain layanan yang Anda konfigurasikan sendiri, hanya itulah layanan eksternal yang dihubungi SnapOtter.",
     },
     openSource: {
       heading: "Sumber Terbuka",
@@ -7750,7 +7750,7 @@ export const id: TranslationKeys = {
     },
     yourControl: {
       heading: "Kendali Anda",
-      body: "Karena SnapOtter di-host sendiri, operator instance memegang kendali penuh atas semua data. Anda dapat menghapus data kapan saja dengan menghapus file dari server atau menghapus database. Tidak ada data yang berada di luar infrastruktur Anda.",
+      body: "Karena SnapOtter di-host sendiri, operator instance memegang kendali penuh atas file dan data yang disimpan di instance. Anda dapat menghapus data kapan saja dengan menghapus file dari server atau menghapus database. Analitik anonim dan laporan crash yang dikirim ke PostHog dan Sentry, serta permintaan unduhan ke dl.snapotter.com dan Hugging Face, berada di luar infrastruktur Anda seperti dijelaskan di atas.",
     },
   },
   desktop: {
@@ -7813,7 +7813,7 @@ export const id: TranslationKeys = {
       sandboxDeclined: "Izin tidak ditambahkan, jadi SnapOtter belum bisa dimulai.",
       policyMissingTitle: "Izin sandbox tidak ada",
       policyMissingBody:
-        "Paket SnapOtter memasangnya, tetapi izin itu belum aktif. Pasang ulang paket, atau jalankan perintah ini di terminal:",
+        "Paket SnapOtter memasang profilnya, tetapi profil itu belum aktif di sistem ini. Pasang ulang paket, atau muat profil yang terpasang di terminal:",
       unsupportedArchTitle: "Komputer ini belum didukung",
       unsupportedArchBody: "SnapOtter untuk Linux membutuhkan prosesor Intel atau AMD 64-bit.",
       rebootTitle: "Mulai ulang untuk menyelesaikan",
@@ -7894,11 +7894,19 @@ export const id: TranslationKeys = {
     failure: {
       title: "SnapOtter tidak bisa dimulai",
       downloadTitle: "Unduhan tidak selesai",
+      saveBody:
+        "File tidak dapat disimpan. Periksa apakah folder dapat ditulis dan memiliki ruang kosong, lalu coba lagi. Di macOS, jika Anda menolak akses ke folder Downloads, izinkan SnapOtter di System Settings > Privacy & Security > Files and Folders.",
       verifyTitle: "Unduhan tidak dapat diverifikasi",
+      portalTitle: "Jaringan Anda memblokir unduhan",
+      portalBody:
+        "Proxy, VPN, atau halaman masuk Wi-Fi menjawab alih-alih server unduhan SnapOtter. Masuk ke jaringan atau matikan proxy, lalu coba lagi.",
       extractTitle: "Runtime tidak dapat diekstrak",
       healthTitle: "SnapOtter terlalu lama untuk dimulai",
       prereqTitle: "Izin tidak dapat ditambahkan",
       crashedTitle: "SnapOtter berhenti secara tak terduga",
+      stopTitle: "SnapOtter tidak dapat dihentikan",
+      stopBody:
+        "Runtime masih berjalan, jadi tidak ada yang diubah atau dihapus. Coba lagi, atau keluar dari SnapOtter lalu buka kembali.",
       shellTooOldTitle: "Perbarui SnapOtter untuk melanjutkan",
       shellTooOldBody:
         "Versi SnapOtter ini terlalu lama untuk runtime-nya. Instal versi SnapOtter terbaru, lalu buka lagi. File dan pengaturan Anda tetap aman.",
@@ -7908,6 +7916,9 @@ export const id: TranslationKeys = {
         "SnapOtter tidak bisa dimulai, dan mencoba lagi dari sini tidak akan membantu. Tutup SnapOtter lalu buka lagi. Jika terus terjadi, kirimkan kode kesalahan di bawah ini kepada kami.",
       code: "Kode kesalahan: {code}",
       retry: "Coba lagi",
+      openFileTitle: "Tidak dapat membuka file",
+      openFileBody:
+        "SnapOtter tidak dapat menyerahkan file yang dibuka ke aplikasi. Coba lagi, atau buka dari dalam SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostik",
@@ -7920,6 +7931,7 @@ export const id: TranslationKeys = {
       back: "Kembali ke SnapOtter",
     },
     menu: {
+      close: "Tutup",
       quit: "Keluar dari SnapOtter",
       diagnostics: "Diagnostik",
       about: "Tentang SnapOtter",
@@ -7938,6 +7950,16 @@ export const id: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Periksa pembaruan…",
       autoUpdates: "Periksa pembaruan secara otomatis",
+      removeData: "Hapus Data SnapOtter…",
+    },
+    reset: {
+      title: "Hapus Data SnapOtter?",
+      body: "Ini akan menghentikan SnapOtter dan menghapus runtime, file SnapOtter Anda, basis data, pengaturan, dan data jendela di komputer ini. File di tempat lain di komputer Anda tidak disentuh. Tindakan ini tidak dapat dibatalkan.",
+      confirm: "Hapus Data",
+      cancel: "Batal",
+      failedTitle: "Tidak dapat menghapus semua data SnapOtter",
+      failedBody:
+        "Sebagian data SnapOtter tidak dapat dihapus. Coba lagi, atau keluar dari SnapOtter dan hapus folder datanya sendiri.",
     },
     update: {
       downloading: "Mengunduh pembaruan…",

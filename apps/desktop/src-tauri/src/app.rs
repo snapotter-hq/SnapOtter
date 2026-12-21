@@ -6,6 +6,7 @@
 //! the shell log, the window title or a command line.
 
 use std::collections::HashMap;
+use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -18,7 +19,9 @@ use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{
     AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
-use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+use tauri_plugin_dialog::{
+    DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult,
+};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::backend::{self, BackendContext};
@@ -28,6 +31,9 @@ use crate::idle::{self, ActivityProbe};
 use crate::keys;
 use crate::menu;
 use crate::paths::{self, Layout};
+#[cfg(target_os = "macos")]
+use crate::quit_flow::{QuitFinish, Termination, UpdateStop};
+use crate::quit_flow::{QuitFlow, Start, StopOwner, UpdateRestart};
 use crate::readiness::ReadyProbe;
 use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
@@ -48,6 +54,10 @@ static DEV_URL: OnceLock<Option<Url>> = OnceLock::new();
 /// clears it on any other state.
 static APP_PORT: AtomicU16 = AtomicU16::new(0);
 
+/// Whether the window has finished loading the runtime's page. Opened files
+/// wait for it so the page's listener exists before they are handed over.
+static APP_PAGE_LOADED: AtomicBool = AtomicBool::new(false);
+
 /// The app page the window was on when an idle stop took it away (path,
 /// query and fragment only). The first load of the app's root after the
 /// next open goes back there.
@@ -55,14 +65,18 @@ static RETURN_TO: Mutex<Option<String>> = Mutex::new(None);
 
 /// Appends timestamped lines to logs/shell.log. Never holds a token or a
 /// file name.
-pub struct ShellLog(Mutex<Option<File>>);
+pub struct ShellLog {
+    path: PathBuf,
+    file: Mutex<Option<File>>,
+}
 
 impl ShellLog {
     pub fn open(path: &Path) -> Self {
         let _ = paths::rotate_log(path);
-        Self(Mutex::new(
-            OpenOptions::new().create(true).append(true).open(path).ok(),
-        ))
+        Self {
+            path: path.to_path_buf(),
+            file: Mutex::new(OpenOptions::new().create(true).append(true).open(path).ok()),
+        }
     }
 
     pub fn line(&self, msg: &str) {
@@ -70,9 +84,25 @@ impl ShellLog {
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        if let Some(f) = self.0.lock().unwrap().as_mut() {
+        if let Some(f) = self.file.lock().unwrap().as_mut() {
             let _ = writeln!(f, "{secs} {msg}");
         }
+    }
+
+    /// Releases the log file so its folder can be deleted (Windows refuses
+    /// to remove an open file) while a reset clears the old data.
+    pub fn close(&self) {
+        *self.file.lock().unwrap() = None;
+    }
+
+    /// Starts a fresh log after a reset recreated the layout.
+    pub fn reopen(&self, layout: &Layout) {
+        let _ = layout.ensure();
+        *self.file.lock().unwrap() = OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&self.path)
+            .ok();
     }
 }
 
@@ -91,14 +121,85 @@ fn is_bundled_now(url: &Url) -> bool {
 fn forget_port_unless_ready(s: &ShellState, port: &AtomicU16) {
     if !matches!(s, ShellState::Ready) {
         port.store(0, Ordering::SeqCst);
+        APP_PAGE_LOADED.store(false, Ordering::SeqCst);
     }
 }
 
-fn app_port() -> Option<u16> {
+pub(crate) fn app_port() -> Option<u16> {
     match APP_PORT.load(Ordering::SeqCst) {
         0 => None,
         p => Some(p),
     }
+}
+
+pub(crate) fn app_page_loaded() -> bool {
+    APP_PAGE_LOADED.load(Ordering::SeqCst)
+}
+
+/// The app's own page, not the session exchange's bare HTML page that
+/// immediately replaces itself with `/`. Only the app page has the web app's
+/// listener for opened files.
+pub(crate) fn is_app_page(url: &Url, port: Option<u16>) -> bool {
+    webview::is_app_origin(url, port) && !url.path().starts_with("/__desktop/")
+}
+
+/// Brings the one window forward for a second launch or an OS open request.
+pub(crate) fn bring_window_forward(app: &AppHandle) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+/// Shows a native warning dialog when an opened file could not be delivered.
+pub(crate) fn show_open_failed(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    let n = st.native.lock().unwrap().clone();
+    app.dialog()
+        .message(n.open_failed_body)
+        .title(n.open_failed_title)
+        .kind(MessageDialogKind::Warning)
+        .show(|_| {});
+}
+
+/// The localized message handed to the page bridge for its own failures.
+pub(crate) fn open_failed_message(app: &AppHandle) -> String {
+    let n = app
+        .try_state::<AppState>()
+        .map(|st| st.native.lock().unwrap().clone())
+        .unwrap_or_else(NativeStrings::english);
+    format!("{}\n{}", n.open_failed_title, n.open_failed_body)
+}
+
+/// Files the OS asked us to open (Open With, file manager argv): bring the
+/// window forward, queue them, and hand them to the runtime page once it is
+/// ready. Only the count is logged, never a path or file name.
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+pub(crate) fn open_external_files(app: &AppHandle, paths: &[PathBuf]) {
+    if paths.is_empty() {
+        return;
+    }
+    bring_window_forward(app);
+    let result = crate::opened_files::queue(paths);
+    if result.added > 0 {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.log
+                .line(&format!("queued {} opened file(s)", result.added));
+        }
+    }
+    if result.rejected > 0 {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.log.line(&format!(
+                "left out {} opened file(s) over the batch limit or unreadable",
+                result.rejected
+            ));
+        }
+        show_open_failed(app);
+    }
+    crate::opened_files::deliver(app);
 }
 
 /// webview.rs's policy, plus the dev server in a dev build.
@@ -133,17 +234,70 @@ fn decide_new_window(url: &Url, port: Option<u16>, dev_url: Option<&Url>) -> New
     }
 }
 
+/// True when neither X11 nor Wayland is named in the environment. GTK can
+/// then only fail with an opaque warning, so the shell says what to set.
+pub fn display_missing(get: &dyn Fn(&str) -> Option<String>) -> bool {
+    let set = |name: &str| get(name).is_some_and(|v| !v.trim().is_empty());
+    !set("DISPLAY") && !set("WAYLAND_DISPLAY")
+}
+
+/// Records a finished window download, releases its reserved destination, and
+/// tells the user how to fix a failed save. macOS reports success=false both
+/// for write errors and when the user denied SnapOtter access to the Downloads
+/// folder; the dialog names the Files and Folders setting so the next attempt
+/// can succeed. A finished event for an unknown URL, or after quit started, is
+/// an aborted download and stays silent.
+struct FinishedDownload<'a> {
+    pending: &'a Mutex<HashMap<String, PathBuf>>,
+    namer: &'a DownloadNamer,
+    quitting: bool,
+    log: &'a ShellLog,
+    strings: &'a NativeStrings,
+    notify: &'a mut dyn FnMut(&str, &str),
+}
+
+fn record_download_finished(url: &str, success: bool, ctx: &mut FinishedDownload<'_>) {
+    let dest = ctx.pending.lock().unwrap().remove(url);
+    let was_pending = dest.is_some();
+    if let Some(dest) = dest {
+        ctx.namer.release(&dest);
+    }
+    ctx.log
+        .line(&format!("download finished, success={success}"));
+    if !success && was_pending && !ctx.quitting {
+        ctx.log
+            .line("download failed, showing the save help dialog");
+        (ctx.notify)(
+            &ctx.strings.download_failed_title,
+            &ctx.strings.download_failed_body,
+        );
+    }
+}
+
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    if display_missing(&|name| std::env::var(name).ok()) {
+        eprintln!(
+            "SnapOtter: no display found. Open SnapOtter from your desktop session, or run it with DISPLAY (X11) or WAYLAND_DISPLAY (Wayland) set."
+        );
+        std::process::exit(1);
+    }
     linux_env_defaults();
     let app = tauri::Builder::default()
         // Must be first, so a second launch hands over before anything else
         // starts. Its arguments are not logged: they could hold anything.
-        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            bring_window_forward(app);
+            // Linux file managers and Windows Open With launch a second
+            // process with the selected files as arguments; the plugin hands
+            // them to this window.
+            #[cfg(any(target_os = "linux", target_os = "windows"))]
+            {
+                let paths = crate::opened_files::paths_from_second_launch(&args, &cwd);
+                open_external_files(app, &paths);
             }
+            #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+            let _ = cwd;
             // Windows' RunOnce resume after a WSL install (Plan 5) found
             // this shell already open: check the prerequisites again, as
             // Retry does. A first launch from that entry is setup()'s
@@ -186,6 +340,13 @@ pub fn run() {
         } => {
             api.prevent_exit();
             begin_quit(handle);
+        }
+        // macOS delivers Open With and Dock drops as file URLs to the running
+        // or freshly launched app.
+        #[cfg(target_os = "macos")]
+        RunEvent::Opened { urls } => {
+            let paths = crate::opened_files::paths_from_urls(&urls);
+            open_external_files(handle, &paths);
         }
         RunEvent::WindowEvent {
             event: tauri::WindowEvent::CloseRequested { api, .. },
@@ -235,7 +396,8 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     // A relaunch the shell started itself (relaunch()) waits for the old
     // process to let go of the lock; any other launch gives way at once,
     // after the single-instance plugin has focused the running window.
-    let lock_wait = lock_wait_for(&std::env::args().collect::<Vec<_>>());
+    let startup_args: Vec<OsString> = std::env::args_os().collect();
+    let lock_wait = lock_wait_for(&startup_args);
     let Some((lock, log)) = lock_and_open_log(&layout, lock_wait, &mut std::thread::sleep)? else {
         eprintln!("another SnapOtter is already running on this root");
         app.exit(0);
@@ -246,6 +408,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         "SnapOtter desktop {} starting",
         env!("CARGO_PKG_VERSION")
     ));
+    let webview_paths = webview_storage_paths(app);
+    if let Err(e) = paths::finish_webview_cleanup(&layout, &webview_paths) {
+        log.line(&format!("clearing old window data failed: {e}"));
+    }
     // A fleet-test build says so in its log, and logging the marker keeps
     // it in the binary for check-release-binary.sh (plan §1.5).
     if let Some(marker) = keys::FLEET_MARKER {
@@ -295,16 +461,14 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let session: Arc<Mutex<Option<String>>> = Arc::default();
     let (tx, rx) = mpsc::channel();
     let cancel = Arc::new(AtomicBool::new(false));
+    let reset_cancel = Arc::new(AtomicBool::new(false));
     let facts = DiagFacts {
         backend: backend
             .as_ref()
             .map(|b| b.kind().as_env())
             .unwrap_or("none"),
         install_format: install_format.map(|f| f.as_env()),
-        runtime_version: source
-            .as_ref()
-            .map(|s| s.version.clone())
-            .unwrap_or_default(),
+        runtime_version: keys::diagnostic_version(&source),
     };
     app.manage(AppState {
         tx: Mutex::new(tx),
@@ -313,13 +477,43 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         session: session.clone(),
         layout: layout.clone(),
         cancel: cancel.clone(),
+        reset_cancel: reset_cancel.clone(),
         quitting: AtomicBool::new(false),
+        resetting: AtomicBool::new(false),
+        quit_flow: QuitFlow::new(),
         log: log.clone(),
+        webview_paths,
         facts,
         _lock: lock,
     });
 
+    // A Linux file manager or Windows Open With passes files on the first
+    // launch's command line. They wait until the runtime page loads.
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    let opened_at_launch = {
+        let paths = crate::opened_files::paths_from_current_args();
+        let result = crate::opened_files::queue(&paths);
+        if result.added > 0 {
+            log.line(&format!("queued {} opened file(s)", result.added));
+        }
+        if result.rejected > 0 {
+            log.line(&format!(
+                "left out {} opened file(s) over the batch limit or unreadable",
+                result.rejected
+            ));
+        }
+        result.rejected > 0
+    };
+
     build_window(app, log.clone(), check_updates)?;
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    if opened_at_launch {
+        show_open_failed(app);
+    }
+    #[cfg(target_os = "macos")]
+    if !macos_terminate::install(app) {
+        log.line("could not install the macOS terminate handler");
+    }
     watch_signals(app.clone());
     start_updater(
         app,
@@ -441,10 +635,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             Box::new(move |event| telemetry.report(event))
         },
     };
-    let resume_with = resume_setup(
-        &std::env::args().collect::<Vec<_>>(),
-        cfg.analytics_first_boot,
-    );
+    let resume_with = resume_setup(&startup_args, cfg.analytics_first_boot);
     let idle = idle::timing();
     log.line(&format!(
         "idle stop after {} s out of focus",
@@ -459,6 +650,7 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         hooks,
         rx,
         cancel,
+        reset_cancel,
         tick: supervisor::TICK,
         disk_check_every: supervisor::DISK_CHECK_EVERY,
         idle,
@@ -492,9 +684,15 @@ pub(crate) const RELAUNCH_ARG: &str = "--relaunched";
 pub(crate) const RELAUNCH_LOCK_WAIT: Duration = Duration::from_secs(15);
 const LOCK_POLL: Duration = Duration::from_millis(100);
 
+/// Whether any argument after the executable equals `flag`. Args stay OS
+/// strings so a non-UTF-8 file path can't make startup panic.
+fn has_flag<S: AsRef<OsStr>>(args: &[S], flag: &str) -> bool {
+    args.iter().skip(1).any(|a| a.as_ref() == OsStr::new(flag))
+}
+
 /// RELAUNCH_LOCK_WAIT for a relaunch, zero for every other launch.
-fn lock_wait_for(args: &[String]) -> Duration {
-    if args.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+fn lock_wait_for<S: AsRef<OsStr>>(args: &[S]) -> Duration {
+    if has_flag(args, RELAUNCH_ARG) {
         RELAUNCH_LOCK_WAIT
     } else {
         Duration::ZERO
@@ -504,7 +702,7 @@ fn lock_wait_for(args: &[String]) -> Duration {
 /// The relaunch's arguments: this process's, plus RELAUNCH_ARG once.
 fn relaunch_args(args: &[std::ffi::OsString]) -> Vec<std::ffi::OsString> {
     let mut out = args.to_vec();
-    if !out.iter().skip(1).any(|a| a == RELAUNCH_ARG) {
+    if !has_flag(&out, RELAUNCH_ARG) {
         out.push(RELAUNCH_ARG.into());
     }
     out
@@ -563,7 +761,9 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     app.manage(menus);
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
+        menu::CLOSE_WINDOW_ID => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
+        "remove_data" => request_remove_data(app),
         "check_updates" => {
             if let Some(u) = app.try_state::<Updates>() {
                 u.request(updater::Request::Check { manual: true });
@@ -575,6 +775,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
 
     let nav_app = app.clone();
     let new_window_app = app.clone();
+    let deliver_app = app.clone();
     let namer = Arc::new(DownloadNamer::default());
     let pending: Arc<Mutex<HashMap<String, PathBuf>>> = Arc::default();
     let log_for_drops = log.clone();
@@ -627,7 +828,15 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
             }
             NewWindowResponse::Deny
         })
-        .on_page_load(|w, payload| {
+        .on_page_load(move |w, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                if is_bundled_now(payload.url())
+                    || webview::is_app_origin(payload.url(), app_port())
+                {
+                    APP_PAGE_LOADED.store(false, Ordering::SeqCst);
+                }
+                return;
+            }
             if payload.event() != PageLoadEvent::Finished {
                 return;
             }
@@ -638,8 +847,44 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 let _ = BUNDLED_URL.set(url);
                 return;
             }
-            if let Some(target) = return_target(payload.url(), app_port(), &RETURN_TO) {
-                let _ = w.eval(webview::replace_location_script(&target));
+            match root_load_action(
+                payload.url(),
+                app_port(),
+                &RETURN_TO,
+                crate::opened_files::has_pending(),
+            ) {
+                Some(RootLoadAction::ReplaceTo(target)) => {
+                    if w.eval(webview::replace_location_script(&target)).is_ok() {
+                        // Wait for the replacement load; delivering to this
+                        // root page would race the navigation. If the script
+                        // never runs, navigate after a short fallback.
+                        let attempt = RETURN_ATTEMPT.fetch_add(1, Ordering::SeqCst) + 1;
+                        let w = w.clone();
+                        let port = app_port();
+                        std::thread::spawn(move || {
+                            std::thread::sleep(RETURN_FALLBACK);
+                            let current = w.url().ok();
+                            let still_ready = port.is_some() && app_port() == port;
+                            if should_return_fall_back(
+                                current.as_ref(),
+                                port,
+                                RETURN_ATTEMPT.load(Ordering::SeqCst) == attempt,
+                                still_ready,
+                            ) {
+                                let _ = w.navigate(target);
+                            }
+                        });
+                        return;
+                    }
+                }
+                Some(RootLoadAction::Deliver) => {}
+                None => {}
+            }
+            // Files opened from the OS wait for the runtime page; hand them
+            // over as soon as it has finished loading.
+            if is_app_page(payload.url(), app_port()) {
+                APP_PAGE_LOADED.store(true, Ordering::SeqCst);
+                crate::opened_files::deliver(&deliver_app);
             }
         })
         .on_download(move |w, event| {
@@ -663,10 +908,31 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 }
                 DownloadEvent::Finished { url, success, .. } => {
                     // macOS reports no path here (§4.6), so use the one set above.
-                    if let Some(dest) = pending.lock().unwrap().remove(url.as_str()) {
-                        namer.release(&dest);
-                    }
-                    log.line(&format!("download finished, success={success}"));
+                    let app = w.app_handle().clone();
+                    let state = app.try_state::<AppState>();
+                    let quitting = state
+                        .as_ref()
+                        .is_some_and(|st| st.quitting.load(Ordering::SeqCst));
+                    let strings = state
+                        .as_ref()
+                        .map(|st| st.native.lock().unwrap().clone())
+                        .unwrap_or_else(NativeStrings::english);
+                    let mut notify = |title: &str, body: &str| {
+                        app.dialog()
+                            .message(body)
+                            .title(title)
+                            .kind(MessageDialogKind::Warning)
+                            .show(|_| {});
+                    };
+                    let mut ctx = FinishedDownload {
+                        pending: &pending,
+                        namer: &namer,
+                        quitting,
+                        log: &log,
+                        strings: &strings,
+                        notify: &mut notify,
+                    };
+                    record_download_finished(url.as_str(), success, &mut ctx);
                 }
                 _ => {}
             }
@@ -784,21 +1050,236 @@ fn runtime_busy(app: &AppHandle) -> Result<bool, String> {
 }
 
 /// Stops the runtime the way Quit does, but leaves the process to the
-/// updater (install, then restart). False when a quit already started.
+/// updater (install, then restart). False when a quit already started or an
+/// Apple event quit arrived while the runtime was stopping.
 fn stop_for_update(app: &AppHandle) -> bool {
     let Some(st) = app.try_state::<AppState>() else {
         return true;
     };
-    if st.quitting.swap(true, Ordering::SeqCst) {
+    if st.resetting.load(Ordering::SeqCst) {
+        st.log
+            .line("stopping to install an update skipped: a data reset is in progress");
         return false;
     }
+    if st.quit_flow.start(StopOwner::Update) != Start::Started {
+        return false;
+    }
+    st.quitting.store(true, Ordering::SeqCst);
     st.log.line("stopping the runtime to install an update");
-    let tx = st.tx.lock().unwrap().clone();
-    if !supervisor::request_quit(&tx, &st.cancel, supervisor::QUIT_WAIT) {
+    let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
+    if !supervisor::request_quit(&tx, &st.cancel, wait) {
         st.log
             .line("no clean stop confirmed (the supervisor timed out or never started)");
     }
+    #[cfg(target_os = "macos")]
+    if st.quit_flow.finish_update_stop() == UpdateStop::ReplyAndAbort {
+        macos_terminate::reply_pending();
+        return false;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = st.quit_flow.finish_update_stop();
     true
+}
+
+/// The WebView storage paths this build owns, from Tauri's path resolver.
+fn webview_storage_paths(app: &AppHandle) -> Vec<PathBuf> {
+    let home = app
+        .path()
+        .home_dir()
+        .ok()
+        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+        .unwrap_or_default();
+    let data = app.path().data_dir().unwrap_or_default();
+    let local = app.path().local_data_dir().unwrap_or_default();
+    paths::webview_storage_paths(&home, &data, &local)
+}
+
+/// The menu's Remove SnapOtter Data item. Confirms first, then runs the
+/// stop and deletion on a worker thread (native dialogs block the calling
+/// thread, and the menu handler runs on the UI thread). One reset at a time.
+pub fn request_remove_data(app: &AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    if st.quitting.load(Ordering::SeqCst) {
+        return;
+    }
+    if st.resetting.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let worker_app = app.clone();
+    if std::thread::Builder::new()
+        .name("reset-data".into())
+        .spawn(move || reset_data_worker(worker_app))
+        .is_err()
+    {
+        if let Some(st) = app.try_state::<AppState>() {
+            st.resetting.store(false, Ordering::SeqCst);
+        }
+    }
+}
+
+/// Cancel goes in the first slot so it is the default Return action on macOS
+/// and Windows; the destructive button is the alternate.
+fn reset_confirmation_buttons(n: &NativeStrings) -> MessageDialogButtons {
+    MessageDialogButtons::OkCancelCustom(n.reset.cancel.clone(), n.reset.confirm.clone())
+}
+
+fn reset_confirmation_result(result: &MessageDialogResult, n: &NativeStrings) -> bool {
+    matches!(result, MessageDialogResult::Custom(label) if label == &n.reset.confirm)
+}
+
+/// Whether the supervisor got past stopping the runtime and ran the reset.
+/// A stop failure or a caller-side error deleted nothing, so app-side
+/// session, WebView and setting cleanup must not run on those paths.
+fn reset_deleted_data(result: &Result<supervisor::ResetOutcome, String>) -> bool {
+    matches!(
+        result,
+        Ok(supervisor::ResetOutcome::Done | supervisor::ResetOutcome::Partial(_))
+    )
+}
+
+fn reset_failure(result: &Result<supervisor::ResetOutcome, String>) -> Option<String> {
+    match result {
+        Ok(supervisor::ResetOutcome::Done) => None,
+        Ok(supervisor::ResetOutcome::Partial(e) | supervisor::ResetOutcome::StopFailed(e)) => {
+            Some(e.clone())
+        }
+        Err(e) => Some(e.clone()),
+    }
+}
+
+/// A quit waits for the normal stop grace, or long enough for an in-flight
+/// reset to finish its deletion and Windows unregister first.
+fn quit_wait(resetting: bool) -> Duration {
+    if resetting {
+        supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+    } else {
+        supervisor::QUIT_WAIT
+    }
+}
+
+fn reset_data_worker(app: AppHandle) {
+    let Some(st) = app.try_state::<AppState>() else {
+        return;
+    };
+    let native = st.native.lock().unwrap().clone();
+    let dialog = app
+        .dialog()
+        .message(&native.reset.body)
+        .title(&native.reset.title)
+        .kind(MessageDialogKind::Warning);
+    let dialog = match app.get_webview_window("main") {
+        Some(w) => dialog.parent(&w),
+        None => dialog,
+    };
+    let answer = dialog
+        .buttons(reset_confirmation_buttons(&native))
+        .blocking_show_with_result();
+    let confirmed = reset_confirmation_result(&answer, &native);
+    if !confirmed || st.quitting.load(Ordering::SeqCst) {
+        st.resetting.store(false, Ordering::SeqCst);
+        return;
+    }
+    // Close the log first so Windows lets the supervisor delete its folder.
+    st.log.close();
+    let tx = st.tx.lock().unwrap().clone();
+    let result = supervisor::request_reset(&tx, &st.reset_cancel, supervisor::RESET_WAIT);
+    st.log.reopen(&st.layout);
+    st.log.line("remove data: confirmed");
+    let deleted = reset_deleted_data(&result);
+    let failure = reset_failure(&result);
+    if deleted {
+        *st.session.lock().unwrap() = None;
+        APP_PORT.store(0, Ordering::SeqCst);
+        *RETURN_TO.lock().unwrap() = None;
+        if let Some(path) = keys::session_file() {
+            let _ = std::fs::remove_file(path);
+        }
+        if let Some(w) = app.get_webview_window("main") {
+            if let Err(e) = w.clear_all_browsing_data() {
+                st.log
+                    .line(&format!("remove data: clearing browsing data failed: {e}"));
+            }
+        }
+        let failed = paths::remove_paths(&st.webview_paths);
+        if !failed.is_empty() {
+            st.log.line(&format!(
+                "remove data: {} window storage path(s) still in use; retrying next launch",
+                failed.len()
+            ));
+        }
+        // The running WebView can write its files again after deletion, and
+        // Windows keeps them locked until the process exits. Retry before the
+        // next window is created.
+        if let Err(e) = st.layout.mark_webview_cleanup() {
+            st.log.line(&format!(
+                "remove data: scheduling window cleanup failed: {e}"
+            ));
+        }
+        // A fresh shell.json has update checks on again.
+        if let Some(updates) = app.try_state::<Updates>() {
+            updates.auto.store(true, Ordering::SeqCst);
+            updates.request(updater::Request::SettingChanged);
+        }
+        if let Some(menus) = app.try_state::<menu::Menus>() {
+            menus.set_auto_updates_checked(true);
+        }
+    }
+    match failure {
+        None => st.log.line("remove data: done"),
+        Some(e) => {
+            st.log.line(&format!("remove data: failed: {e}"));
+            if !st.quitting.load(Ordering::SeqCst) {
+                let n = st.native.lock().unwrap().clone();
+                app.dialog()
+                    .message(n.reset.failed_body)
+                    .title(n.reset.failed_title)
+                    .kind(MessageDialogKind::Warning)
+                    .blocking_show();
+            }
+        }
+    }
+    if deleted && !st.quitting.load(Ordering::SeqCst) {
+        show_bundled_page(&app, None);
+    }
+    st.resetting.store(false, Ordering::SeqCst);
+}
+
+/// Restarts after an update unless an Apple event quit is waiting. When it
+/// is, the cleanup was already done by stop_for_update; answer AppKit and let
+/// it terminate the process instead of starting a second instance.
+pub(crate) fn restart_after_update(app: &AppHandle) -> ! {
+    let outcome = app
+        .try_state::<AppState>()
+        .map(|st| st.quit_flow.finish_update_restart())
+        .unwrap_or(UpdateRestart::Relaunch);
+    #[cfg(target_os = "macos")]
+    if outcome == UpdateRestart::ReplyAndWait {
+        macos_terminate::reply_pending();
+        loop {
+            std::thread::park();
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = outcome;
+    relaunch(app)
+}
+
+/// Whether an Apple event quit is waiting for a reply, so the updater can
+/// skip a dialog that would block the termination.
+pub(crate) fn appkit_termination_pending(app: &AppHandle) -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        app.try_state::<AppState>()
+            .is_some_and(|st| st.quit_flow.pending())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        false
+    }
 }
 
 /// Opens one of the shell's own links (the download page) in the browser.
@@ -819,15 +1300,15 @@ pub(crate) fn open_link(app: &AppHandle, url: &str) {
 const WRY_DEFAULT_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection";
 
 /// Whether a second launch came from the RunOnce resume entry.
-fn wants_resume(args: &[String]) -> bool {
-    args.iter().skip(1).any(|a| a == "--resume-setup")
+fn wants_resume<S: AsRef<OsStr>>(args: &[S]) -> bool {
+    has_flag(args, "--resume-setup")
 }
 
 /// A first launch from the RunOnce entry (Windows' restart after a WSL
 /// install, Plan 5) carries on with the setup the user already started,
 /// with the analytics choice they made, instead of showing setup's first
 /// card again. None when there's nothing to carry on with.
-fn resume_setup(args: &[String], analytics_first_boot: Option<bool>) -> Option<bool> {
+fn resume_setup<S: AsRef<OsStr>>(args: &[S], analytics_first_boot: Option<bool>) -> Option<bool> {
     analytics_first_boot.filter(|_| wants_resume(args))
 }
 
@@ -992,6 +1473,52 @@ fn return_target(loaded: &Url, port: Option<u16>, slot: &Mutex<Option<String>>) 
     (target.origin() == loaded.origin()).then_some(target)
 }
 
+/// What a finished root load should do before opened files are considered.
+#[derive(Debug, PartialEq, Eq)]
+enum RootLoadAction {
+    /// Go back to the page the idle stop took the window away from.
+    ReplaceTo(Url),
+    /// Opened files are waiting: forget the remembered page and deliver here.
+    Deliver,
+}
+
+/// How long the idle-return script gets to take the window off the root page
+/// before the handler navigates to the remembered page itself.
+const RETURN_FALLBACK: Duration = Duration::from_secs(4);
+
+/// Counts idle-return replacements, so a fallback only acts for the latest one.
+static RETURN_ATTEMPT: AtomicU64 = AtomicU64::new(0);
+
+/// Whether the idle-return fallback should navigate: the script didn't move
+/// the window off the root, a newer replacement hasn't started, and the
+/// runtime is still Ready on the same port.
+fn should_return_fall_back(
+    current: Option<&Url>,
+    port: Option<u16>,
+    latest: bool,
+    still_ready: bool,
+) -> bool {
+    latest && still_ready && current.is_some_and(|u| is_app_page(u, port) && u.path() == "/")
+}
+
+/// A root load returns to its remembered page unless opened files are waiting,
+/// in which case their route wins and the remembered page is dropped.
+fn root_load_action(
+    loaded: &Url,
+    port: Option<u16>,
+    slot: &Mutex<Option<String>>,
+    opened_pending: bool,
+) -> Option<RootLoadAction> {
+    if !webview::is_app_origin(loaded, port) || loaded.path() != "/" {
+        return None;
+    }
+    if opened_pending {
+        *slot.lock().unwrap() = None;
+        return Some(RootLoadAction::Deliver);
+    }
+    return_target(loaded, port, slot).map(RootLoadAction::ReplaceTo)
+}
+
 /// Navigates from outside the webview callback that asked for it, so the
 /// load goes through the event loop instead of re-entering the webview.
 /// The navigation handler checks the URL again when it starts.
@@ -1047,22 +1574,93 @@ pub fn begin_quit(app: &AppHandle) {
         app.exit(0);
         return;
     };
-    if st.quitting.swap(true, Ordering::SeqCst) {
+    if st.quit_flow.start(StopOwner::Quit) != Start::Started {
         return;
     }
+    st.quitting.store(true, Ordering::SeqCst);
+    start_quit_worker(app, &st);
+}
+
+/// Starts the worker that stops the runtime and finishes the quit. A spawn
+/// failure stops inline so the quit still completes.
+fn start_quit_worker(app: &AppHandle, st: &AppState) {
     st.log.line("quitting");
-    let tx = st.tx.lock().unwrap().clone();
+    let tx = st.tx.lock().unwrap_or_else(|e| e.into_inner()).clone();
     let cancel = st.cancel.clone();
     let log = st.log.clone();
-    let app = app.clone();
-    std::thread::spawn(move || {
-        if !supervisor::request_quit(&tx, &cancel, supervisor::QUIT_WAIT) {
+    let wait = quit_wait(st.resetting.load(Ordering::SeqCst));
+    let worker_app = app.clone();
+    let worker_tx = tx.clone();
+    let worker_cancel = cancel.clone();
+    let worker_log = log.clone();
+    let spawned = std::thread::Builder::new()
+        .name("quit".into())
+        .spawn(move || run_quit_worker(worker_app, worker_tx, worker_cancel, worker_log, wait));
+    if let Err(e) = spawned {
+        log.line(&format!(
+            "could not start the quit worker ({e}); stopping inline"
+        ));
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if !supervisor::request_quit(&tx, &cancel, wait) {
+                log.line(
+                    "no clean stop confirmed (the supervisor timed out or never started); exiting",
+                );
+            }
+        }));
+        finish_quit(app);
+    }
+}
+
+fn run_quit_worker(
+    app: AppHandle,
+    tx: mpsc::Sender<Command>,
+    cancel: Arc<AtomicBool>,
+    log: Arc<ShellLog>,
+    wait: Duration,
+) {
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        if !supervisor::request_quit(&tx, &cancel, wait) {
             log.line(
                 "no clean stop confirmed (the supervisor timed out or never started); exiting",
             );
         }
-        app.exit(0);
-    });
+    }));
+    finish_quit(&app);
+}
+
+/// Finishes the quit once the runtime stopped: answers a waiting Apple event
+/// through AppKit, otherwise exits the process.
+fn finish_quit(app: &AppHandle) {
+    let outcome = app
+        .try_state::<AppState>()
+        .map(|st| st.quit_flow.finish_quit());
+    #[cfg(target_os = "macos")]
+    if outcome == Some(QuitFinish::Reply) {
+        macos_terminate::reply_pending();
+        return;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = outcome;
+    app.exit(0);
+}
+
+/// Apple event quit handler entry: claims the quit and starts a worker, or
+/// joins the clean stop already in progress. False means AppKit has no
+/// responder to wait for and should terminate now.
+#[cfg(target_os = "macos")]
+fn request_macos_quit(app: &AppHandle) -> bool {
+    let Some(st) = app.try_state::<AppState>() else {
+        return false;
+    };
+    match st.quit_flow.request_termination() {
+        Termination::Now => false,
+        Termination::Wait => true,
+        Termination::StartQuit => {
+            st.quitting.store(true, Ordering::SeqCst);
+            start_quit_worker(app, &st);
+            true
+        }
+    }
 }
 
 #[cfg(unix)]
@@ -1081,6 +1679,124 @@ fn watch_signals(app: AppHandle) {
 
 #[cfg(not(unix))]
 fn watch_signals(_app: AppHandle) {}
+
+/// AppKit's Apple event quit (Dock > Quit, AppleScript, logout) calls
+/// `applicationShouldTerminate:` on the app delegate instead of Tauri's
+/// `RunEvent::ExitRequested`. Without a handler AppKit terminates at once,
+/// leaving vfkit, gvproxy and the VM behind, so put the clean quit on the
+/// delegate Tao installs.
+#[cfg(target_os = "macos")]
+mod macos_terminate {
+    use std::ffi::{c_char, c_void, CStr};
+    use std::panic::AssertUnwindSafe;
+    use std::sync::OnceLock;
+    use tauri::AppHandle;
+
+    /// The delegate method selector and its Objective-C encoding.
+    /// NSApplicationTerminateReply is NS_ENUM(NSUInteger, ...), so the return
+    /// encoding is Q (unsigned long) and the function returns usize.
+    const SELECTOR: &CStr = c"applicationShouldTerminate:";
+    const SIGNATURE: &CStr = c"Q@:@";
+    const NST_TERMINATE_NOW: usize = 1;
+    /// Returning later keeps AppKit waiting while the clean stop runs; the
+    /// quit or update path answers through reply_pending().
+    const NST_TERMINATE_LATER: usize = 2;
+
+    static APP: OnceLock<AppHandle> = OnceLock::new();
+
+    #[link(name = "objc")]
+    extern "C" {
+        fn objc_getClass(name: *const c_char) -> *mut c_void;
+        fn sel_registerName(name: *const c_char) -> *mut c_void;
+        fn object_getClass(obj: *mut c_void) -> *mut c_void;
+        fn class_replaceMethod(
+            cls: *mut c_void,
+            name: *mut c_void,
+            imp: *const c_void,
+            types: *const c_char,
+        ) -> *mut c_void;
+        fn objc_msgSend();
+    }
+
+    extern "C-unwind" fn should_terminate(
+        _this: *mut c_void,
+        _cmd: *mut c_void,
+        _sender: *mut c_void,
+    ) -> usize {
+        let answer = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            let Some(app) = APP.get() else {
+                return NST_TERMINATE_NOW;
+            };
+            if crate::app::request_macos_quit(app) {
+                NST_TERMINATE_LATER
+            } else {
+                NST_TERMINATE_NOW
+            }
+        }));
+        answer.unwrap_or_else(|_| {
+            eprintln!(
+                "SnapOtter: the macOS terminate handler panicked; letting AppKit terminate now"
+            );
+            NST_TERMINATE_NOW
+        })
+    }
+
+    unsafe fn send_id(receiver: *mut c_void, selector: &CStr) -> *mut c_void {
+        type SendId = unsafe extern "C" fn(*mut c_void, *mut c_void) -> *mut c_void;
+        let send: SendId = std::mem::transmute(objc_msgSend as *const ());
+        send(receiver, sel_registerName(selector.as_ptr()))
+    }
+
+    unsafe fn shared_application() -> *mut c_void {
+        send_id(
+            objc_getClass(c"NSApplication".as_ptr()),
+            c"sharedApplication",
+        )
+    }
+
+    fn reply_now() {
+        // SAFETY: called by libdispatch on the main queue, where AppKit wants
+        // replyToApplicationShouldTerminate: and where NSApplication exists.
+        // The closure keeps a panic from unwinding into the C callback.
+        let _ = std::panic::catch_unwind(AssertUnwindSafe(|| unsafe {
+            let nsapp = shared_application();
+            let sel = sel_registerName(c"replyToApplicationShouldTerminate:".as_ptr());
+            type Reply = unsafe extern "C" fn(*mut c_void, *mut c_void, u8);
+            let reply: Reply = std::mem::transmute(objc_msgSend as *const ());
+            reply(nsapp, sel, 1);
+        }));
+    }
+
+    /// Answers a pending AppKit termination after the clean stop. The flow
+    /// state already consumed the pending flag, so this only queues the reply.
+    pub fn reply_pending() {
+        // The SDK's dispatch_get_main_queue() is a static inline returning
+        // _dispatch_main_q and exports no function symbol of that name;
+        // DispatchQueue::main() is the public wrapper around it.
+        dispatch2::DispatchQueue::main().exec_async(reply_now);
+    }
+
+    /// Installs the delegate method on whatever app delegate AppKit has now.
+    /// False when there isn't one, so setup can log it instead of silently
+    /// losing the clean quit. Called once from setup on the main thread.
+    pub fn install(app: &AppHandle) -> bool {
+        let _ = APP.set(app.clone());
+        // SAFETY: the selector and encoding are static NUL-terminated strings;
+        // `should_terminate` matches `Q@:@`. NSApplication and its delegate
+        // exist by the time Tauri calls setup.
+        unsafe {
+            let delegate = send_id(shared_application(), c"delegate");
+            if delegate.is_null() {
+                return false;
+            }
+            let cls = object_getClass(delegate);
+            let sel = sel_registerName(SELECTOR.as_ptr());
+            let imp = should_terminate as *const () as *const c_void;
+            class_replaceMethod(cls, sel, imp, SIGNATURE.as_ptr());
+            true
+        }
+    }
+}
 
 /// Fleet builds only (plan §1.5): where a harness reads the port and token.
 /// Owner-only, also when the file was already there with a wider mode.
@@ -1215,6 +1931,19 @@ mod tests {
     }
 
     #[test]
+    fn the_opened_files_handoff_waits_for_the_app_page_not_the_session_page() {
+        let p = Some(1349);
+        assert!(is_app_page(&u("http://127.0.0.1:1349/"), p));
+        assert!(is_app_page(&u("http://127.0.0.1:1349/image/compress"), p));
+        assert!(!is_app_page(
+            &u("http://127.0.0.1:1349/__desktop/session?t=secret"),
+            p
+        ));
+        assert!(!is_app_page(&u("tauri://localhost/index.html"), p));
+        assert!(!is_app_page(&u("http://127.0.0.1:1349/"), None));
+    }
+
+    #[test]
     fn only_the_resume_argument_asks_for_a_new_check() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert!(wants_resume(&args(&["snapotter.exe", "--resume-setup"])));
@@ -1272,6 +2001,82 @@ mod tests {
     }
 
     #[test]
+    fn a_stalled_idle_return_falls_back_only_while_still_on_the_root() {
+        let p = Some(1349);
+        let root = u("http://127.0.0.1:1349/");
+        let tool = u("http://127.0.0.1:1349/editor#layer");
+        assert!(should_return_fall_back(Some(&root), p, true, true));
+        assert!(!should_return_fall_back(Some(&tool), p, true, true));
+        assert!(!should_return_fall_back(Some(&root), p, false, true));
+        assert!(!should_return_fall_back(Some(&root), p, true, false));
+        assert!(!should_return_fall_back(None, p, true, true));
+        assert!(!should_return_fall_back(Some(&root), None, true, true));
+    }
+
+    #[test]
+    fn opened_files_win_over_the_idle_return_page() {
+        let p = Some(1349);
+        let root = u("http://127.0.0.1:1349/");
+        let slot = Mutex::new(Some("/editor#layer".to_string()));
+        let action = root_load_action(&root, p, &slot, false);
+        assert_eq!(
+            action,
+            Some(RootLoadAction::ReplaceTo(u(
+                "http://127.0.0.1:1349/editor#layer"
+            )))
+        );
+        assert_eq!(slot.lock().unwrap().as_deref(), None, "taken once");
+
+        let slot = Mutex::new(Some("/editor#layer".to_string()));
+        assert_eq!(
+            root_load_action(&root, p, &slot, true),
+            Some(RootLoadAction::Deliver)
+        );
+        assert_eq!(slot.lock().unwrap().as_deref(), None, "idle page dropped");
+        assert_eq!(
+            root_load_action(&root, p, &slot, true),
+            Some(RootLoadAction::Deliver)
+        );
+        assert_eq!(root_load_action(&root, p, &slot, false), None);
+        assert_eq!(
+            root_load_action(&u("http://127.0.0.1:1349/image/convert"), p, &slot, true),
+            None
+        );
+        assert_eq!(
+            root_load_action(&u("http://127.0.0.1:1349/"), None, &slot, true),
+            None,
+            "not Ready"
+        );
+    }
+
+    #[test]
+    fn a_linux_launch_without_x11_or_wayland_fails_before_gtk() {
+        let env = |pairs: &[(&str, &str)]| {
+            let map: HashMap<String, String> = pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect();
+            move |k: &str| map.get(k).cloned()
+        };
+        assert!(display_missing(&env(&[])));
+        assert!(display_missing(&env(&[("DISPLAY", "  ")])));
+        assert!(!display_missing(&env(&[("DISPLAY", ":0")])));
+        assert!(!display_missing(&env(&[("WAYLAND_DISPLAY", "wayland-0")])));
+        assert!(!display_missing(&env(&[
+            ("DISPLAY", ":0"),
+            ("WAYLAND_DISPLAY", "wayland-0")
+        ])));
+        // The check has to run before GTK is initialized: reverting the call
+        // in run() must fail this test, not just the helper's unit tests.
+        let source = include_str!("app.rs");
+        let call = concat!("if display_missing", "(&|name| std::env::var(name).ok())");
+        assert_eq!(source.matches(call).count(), 1);
+        let check = source.find(call).unwrap();
+        let gtk = source.find("let app = tauri::Builder::default()").unwrap();
+        assert!(check < gtk, "display check must run before GTK init");
+    }
+
+    #[test]
     fn a_restart_for_an_update_asks_first_while_the_shell_is_working() {
         for s in [
             ShellState::Downloading {
@@ -1307,6 +2112,28 @@ mod tests {
         forget_port_unless_ready(&ShellState::Starting { cold: false }, &port);
         assert_eq!(port.load(Ordering::SeqCst), 0);
     }
+    #[test]
+    fn startup_args_with_a_non_utf8_path_do_not_panic() {
+        let mut args = vec![OsString::from("snapotter")];
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStringExt;
+            args.push(OsString::from_vec(b"photo-\xff.png".to_vec()));
+        }
+        #[cfg(not(unix))]
+        args.push(OsString::from("photo.png"));
+        assert_eq!(lock_wait_for(&args), Duration::ZERO);
+        assert!(!wants_resume(&args));
+        assert_eq!(resume_setup(&args, Some(true)), None);
+        let mut relaunch = args.clone();
+        relaunch.push(OsString::from(RELAUNCH_ARG));
+        assert_eq!(lock_wait_for(&relaunch), RELAUNCH_LOCK_WAIT);
+        let mut resume = args;
+        resume.push(OsString::from("--resume-setup"));
+        assert!(wants_resume(&resume));
+        assert_eq!(resume_setup(&resume, Some(true)), Some(true));
+    }
+
     #[test]
     fn only_a_relaunch_waits_for_the_lock() {
         let args = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
@@ -1410,6 +2237,145 @@ mod tests {
     }
 
     #[test]
+    fn the_reset_dialog_defaults_to_cancel_and_needs_the_confirm_button() {
+        let n = NativeStrings::english();
+        match reset_confirmation_buttons(&n) {
+            MessageDialogButtons::OkCancelCustom(first, second) => {
+                assert_eq!(first, n.reset.cancel);
+                assert_eq!(second, n.reset.confirm);
+            }
+            other => panic!("unexpected buttons: {other:?}"),
+        }
+        for result in [
+            MessageDialogResult::Ok,
+            MessageDialogResult::Yes,
+            MessageDialogResult::No,
+            MessageDialogResult::Cancel,
+            MessageDialogResult::Custom(n.reset.cancel.clone()),
+        ] {
+            assert!(!reset_confirmation_result(&result, &n), "{result:?}");
+        }
+        assert!(reset_confirmation_result(
+            &MessageDialogResult::Custom(n.reset.confirm.clone()),
+            &n
+        ));
+    }
+
+    #[test]
+    fn a_stop_abort_skips_all_app_side_cleanup_but_a_partial_reset_runs_it() {
+        use supervisor::ResetOutcome;
+        let stop_failed: Result<ResetOutcome, String> = Ok(ResetOutcome::StopFailed(
+            "stopping the runtime: fake".into(),
+        ));
+        assert!(!reset_deleted_data(&stop_failed));
+        assert!(reset_failure(&stop_failed).is_some_and(|e| e.contains("stopping the runtime")));
+        let timed_out: Result<ResetOutcome, String> = Err("the reset timed out".into());
+        assert!(!reset_deleted_data(&timed_out));
+        let partial: Result<ResetOutcome, String> =
+            Ok(ResetOutcome::Partial("removing runtimes: fake".into()));
+        assert!(reset_deleted_data(&partial));
+        assert!(reset_failure(&partial).is_some());
+        let done: Result<ResetOutcome, String> = Ok(ResetOutcome::Done);
+        assert!(reset_deleted_data(&done));
+        assert_eq!(reset_failure(&done), None);
+    }
+
+    #[test]
+    fn quitting_during_a_reset_waits_for_the_reset_window() {
+        assert_eq!(quit_wait(false), supervisor::QUIT_WAIT);
+        assert_eq!(
+            quit_wait(true),
+            supervisor::RESET_WAIT + supervisor::QUIT_WAIT
+        );
+        assert!(quit_wait(true) > supervisor::QUIT_WAIT);
+    }
+
+    #[test]
+    fn an_update_stop_refuses_during_a_reset_and_waits_for_the_reset_window() {
+        let source = include_str!("app.rs");
+        let start = source
+            .find("fn stop_for_update(app: &AppHandle) -> bool {")
+            .expect("stop_for_update exists");
+        let rest = &source[start..];
+        let body = &rest[..rest.find("\n}\n").expect("stop_for_update ends")];
+        let reset_check = body
+            .find("if st.resetting.load(Ordering::SeqCst) {")
+            .expect("stop_for_update must check resetting first");
+        let claim = body
+            .find("st.quit_flow.start(StopOwner::Update)")
+            .expect("stop_for_update must claim the update stop");
+        assert!(
+            reset_check < claim,
+            "check resetting before claiming the update stop"
+        );
+        assert!(
+            body[reset_check..claim].contains("return false;"),
+            "an in-progress reset must make the updater refuse the install"
+        );
+        assert!(
+            body.contains("let wait = quit_wait(st.resetting.load(Ordering::SeqCst));"),
+            "stop_for_update must size the quit wait from resetting"
+        );
+        assert!(
+            body.contains("supervisor::request_quit(&tx, &st.cancel, wait)"),
+            "stop_for_update must pass the reset-aware wait to request_quit"
+        );
+        assert!(
+            !body.contains("supervisor::QUIT_WAIT"),
+            "stop_for_update must not use the hardcoded quit wait"
+        );
+        // The quit worker reads resetting before spawning, so a reset that
+        // begins while it runs cannot shorten the quit's grace.
+        let worker = source
+            .find("fn start_quit_worker(app: &AppHandle, st: &AppState) {")
+            .expect("start_quit_worker exists");
+        let worker_rest = &source[worker..];
+        let worker_body =
+            &worker_rest[..worker_rest.find("\n}\n").expect("start_quit_worker ends")];
+        let read = worker_body
+            .find("let wait = quit_wait(st.resetting.load(Ordering::SeqCst));")
+            .expect("start_quit_worker must read resetting before spawning");
+        let spawn = worker_body
+            .find("std::thread::Builder::new()")
+            .expect("start_quit_worker must spawn the quit worker");
+        assert!(read < spawn, "read resetting before spawning the worker");
+        assert!(
+            !worker_body.contains("supervisor::QUIT_WAIT"),
+            "start_quit_worker must not use the hardcoded quit wait"
+        );
+        let run = source
+            .find("fn run_quit_worker(")
+            .expect("run_quit_worker exists");
+        let run_rest = &source[run..];
+        let run_body = &run_rest[..run_rest.find("\n}\n").expect("run_quit_worker ends")];
+        assert!(
+            run_body.contains("supervisor::request_quit(&tx, &cancel, wait)"),
+            "run_quit_worker must use the wait passed by start_quit_worker"
+        );
+        assert!(
+            !run_body.contains("supervisor::QUIT_WAIT"),
+            "run_quit_worker must not use the hardcoded quit wait"
+        );
+    }
+
+    #[test]
+    fn the_shell_log_reopens_into_a_fresh_folder_after_a_reset() {
+        let dir = tempfile::tempdir().unwrap();
+        let layout = Layout::new(dir.path().to_path_buf());
+        layout.ensure().unwrap();
+        let log = ShellLog::open(&layout.shell_log());
+        log.line("before");
+        log.close();
+        layout.clear_data().unwrap();
+        assert!(!layout.logs().exists());
+        log.reopen(&layout);
+        log.line("after");
+        let text = std::fs::read_to_string(layout.shell_log()).unwrap();
+        assert!(text.contains("after"), "{text}");
+        assert!(!text.contains("before"), "{text}");
+    }
+
+    #[test]
     fn a_second_shell_leaves_the_running_one_s_log_alone() {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
@@ -1426,5 +2392,87 @@ mod tests {
         assert!(std::fs::read_to_string(layout.shell_log())
             .unwrap()
             .contains("first shell"));
+    }
+
+    #[test]
+    fn a_failed_pending_download_shows_the_save_help_with_the_next_step() {
+        let dir = tempfile::tempdir().unwrap();
+        let log = ShellLog::open(&dir.path().join("shell.log"));
+        let strings = NativeStrings::english();
+        let pending: Mutex<HashMap<String, PathBuf>> = Mutex::new(HashMap::new());
+        let namer = DownloadNamer::default();
+        let url = "https://example.test/file.png";
+        let reserved = namer.reserve(dir.path(), "file.png");
+        pending
+            .lock()
+            .unwrap()
+            .insert(url.to_string(), reserved.clone());
+        let mut shown: Vec<(String, String)> = Vec::new();
+        let mut notify = |title: &str, body: &str| {
+            shown.push((title.to_string(), body.to_string()));
+        };
+        let mut ctx = FinishedDownload {
+            pending: &pending,
+            namer: &namer,
+            quitting: false,
+            log: &log,
+            strings: &strings,
+            notify: &mut notify,
+        };
+        record_download_finished(url, false, &mut ctx);
+        assert_eq!(shown.len(), 1);
+        assert_eq!(shown[0].0, "The download didn't finish");
+        assert!(shown[0]
+            .1
+            .contains("Privacy & Security > Files and Folders"));
+        assert!(shown[0].1.contains("SnapOtter"));
+        assert!(!pending.lock().unwrap().contains_key(url));
+        assert_eq!(
+            namer.reserve(dir.path(), "file.png"),
+            reserved,
+            "the finished download releases its reserved name"
+        );
+        let text = std::fs::read_to_string(dir.path().join("shell.log")).unwrap();
+        assert!(text.contains("download finished, success=false"));
+        assert!(text.contains("showing the save help dialog"));
+
+        let check = |url: &str, success: bool, quitting: bool, pending_url: bool| {
+            pending.lock().unwrap().clear();
+            if pending_url {
+                pending
+                    .lock()
+                    .unwrap()
+                    .insert(url.to_string(), dir.path().join("file.png"));
+            }
+            let mut calls = 0;
+            let mut notify = |_: &str, _: &str| calls += 1;
+            let mut ctx = FinishedDownload {
+                pending: &pending,
+                namer: &namer,
+                quitting,
+                log: &log,
+                strings: &strings,
+                notify: &mut notify,
+            };
+            record_download_finished(url, success, &mut ctx);
+            calls
+        };
+        assert_eq!(check(url, true, false, true), 0, "success stays silent");
+        assert_eq!(
+            check(url, false, false, false),
+            0,
+            "unknown URL is not a pending download"
+        );
+        assert_eq!(
+            check(url, false, true, true),
+            0,
+            "an aborted download during quit stays silent"
+        );
+        assert_eq!(
+            check(url, false, false, true),
+            1,
+            "a real failure shows help"
+        );
+        assert!(include_str!("app.rs").contains("record_download_finished("));
     }
 }

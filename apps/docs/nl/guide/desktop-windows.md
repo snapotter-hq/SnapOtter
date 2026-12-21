@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: e32989efacf4
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 93a8be475d54
 i18n_hash_version: 2
 ---
 # SnapOtter voor Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Als WSL nog niet is geïnstalleerd, toont SnapOtter een kaart **Install WSL**. V
 ## Starten en afsluiten {#startup-and-shutdown}
 
 Na de installatie is SnapOtter op de testlaptop na ongeveer 30 seconden klaar. Het venster sluiten stopt alles netjes in ongeveer 5 seconden.
+
+## Bestanden openen {#open-files}
+
+SnapOtter verschijnt in het menu **Open With** van Windows voor de bestandstypen die zijn tools accepteren. Een ondersteund bestand op die manier openen brengt het SnapOtter-venster naar voren en laadt het bestand in een passende tool, ook wanneer SnapOtter al actief is. Een bestand naar het SnapOtter-venster slepen zet het in het uploadgebied van de geopende tool.
 
 ## Geheugen en AI-tools {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter controleert de vrije ruimte op de schijf waarop zijn gegevens staan. O
 - **Al het andere**: de foutkaart heeft **Copy diagnostics**, dat uw gebruikersnaam en thuismap weglaat, en **Repair runtime**, dat de runtime opnieuw downloadt en uw bestanden behoudt.
 
 ## Verwijderen {#uninstall}
+
+Om de runtime, bestanden en instellingen te verwijderen terwijl de app is geïnstalleerd, kiest u **SnapOtter-gegevens verwijderen…** in het SnapOtter-menu. Het vraagt om bevestiging, stopt SnapOtter, verwijdert de SnapOtter-distributie en haar schijf en opent het configuratiescherm opnieuw. Uw andere distributies worden niet aangeraakt.
 
 Open **Settings > Apps**, selecteer **SnapOtter** en kies **Uninstall**. Het verwijderprogramma vraagt of de toepassingsgegevens moeten worden verwijderd:
 

@@ -49,6 +49,7 @@ export type ShellState =
 export interface NativeStrings {
   quit: string;
   diagnostics: string;
+  removeData: string;
   /** The rest of the menu labels show on macOS only (menu.rs). */
   about: string;
   hide: string;
@@ -62,6 +63,7 @@ export interface NativeStrings {
   paste: string;
   selectAll: string;
   windowMenu: string;
+  close: string;
   minimize: string;
   zoom: string;
   diskWarnTitle: string;
@@ -73,8 +75,24 @@ export interface NativeStrings {
   decimalSeparator: string;
   checkUpdates: string;
   autoUpdates: string;
+  /** Shown when files opened from the OS could not be handed to the app. */
+  openFailedTitle: string;
+  openFailedBody: string;
+  /** The Remove SnapOtter Data confirmation and failure dialog. */
+  reset: DesktopResetStrings;
+  downloadFailedTitle: string;
+  downloadFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
+}
+
+export interface DesktopResetStrings {
+  title: string;
+  body: string;
+  confirm: string;
+  cancel: string;
+  failedTitle: string;
+  failedBody: string;
 }
 
 export interface DesktopUpdateStrings {

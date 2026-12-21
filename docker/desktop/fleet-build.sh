@@ -2,6 +2,8 @@
 # The fleet test build on ubuntu_gpu: test images from this tree, both runtime
 # platforms with their checks, a repeat export of the amd64 tar, the read-only
 # import boot, a manifest, and a throwaway-key signature. Uploads nothing.
+# SNAPOTTER_TEST_ANALYTICS_KEY and SNAPOTTER_TEST_ANALYTICS_HOST pass through
+# to build-test-image.sh when set; leave both unset for baked-off analytics.
 #   fleet-build.sh <absolute out-root> <revision> <source git sha>
 # Runs from a git checkout at <source git sha> with nothing changed:
 # build-runtime.sh asks git whether the overlay is clean, and the manifest

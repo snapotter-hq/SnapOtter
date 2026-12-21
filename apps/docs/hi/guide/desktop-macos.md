@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: d36b38a57511
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: 62657974f60d
 i18n_hash_version: 2
 ---
 # Mac के लिए SnapOtter {#snapotter-for-mac}
@@ -37,6 +37,10 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 अगर बिजली चली जाए या आप ज़बरदस्ती रीस्टार्ट करें, तो आखिरी कुछ सेकंड के बदलाव खो सकते हैं। जो फ़ाइलें आपने कुछ देर पहले पूरी की थीं, वे सुरक्षित हैं।
 
+## फ़ाइलें खोलना {#open-files}
+
+SnapOtter उन फ़ाइल प्रकारों के लिए Finder के **Open With** मेन्यू में दिखता है जिन्हें उसके टूल स्वीकार करते हैं। किसी समर्थित फ़ाइल को इस तरह खोलने पर, `open -a SnapOtter.app <file>` से, या उसे Dock में SnapOtter आइकन पर खींचने पर विंडो सामने आती है और फ़ाइल किसी मेल खाते टूल में लोड होती है। SnapOtter विंडो पर फ़ाइल खींचने पर टूल का ड्रॉप क्षेत्र इस्तेमाल होता है।
+
 ## मेमोरी और AI टूल {#memory-and-ai}
 
 SnapOtter अपनी वर्चुअल मशीन को आपके Mac की आधी मेमोरी देता है, कम से कम 4.5 GB और ज़्यादा से ज़्यादा 8 GB:
@@ -52,7 +56,7 @@ AI टूल आपके Mac के प्रोसेसर पर चलत�
 
 ## डिस्क स्पेस {#disk-space}
 
-आपकी फ़ाइलें, सेटिंग और AI मॉडल एक ही डिस्क इमेज, `~/Library/Application Support/SnapOtter/vm/data.img`, में रहते हैं। Finder इसे 256 GB दिखाता है, लेकिन यह सिर्फ़ उतनी जगह लेती है जितनी SnapOtter ने लिखी है। Get Info इस्तेमाल करें और "on disk" देखें। पहली बार शुरू करने के बाद यह लगभग 66 MiB होती है, और OCR मॉडल इंस्टॉल करने पर लगभग 855 MiB हो जाती है। SnapOtter में फ़ाइलें हटाने से जगह आपके Mac को वापस मिल जाती है।
+आपकी फ़ाइलें और AI मॉडल एक ही डिस्क इमेज, `~/Library/Application Support/SnapOtter/vm/data.img`, में रहते हैं। Finder इसे 256 GB दिखाता है, लेकिन यह सिर्फ़ उतनी जगह लेती है जितनी SnapOtter ने लिखी है। Get Info इस्तेमाल करें और "on disk" देखें। पहली बार शुरू करने के बाद यह लगभग 430 MiB होती है, और OCR मॉडल इंस्टॉल करने पर लगभग 860 MiB हो जाती है। SnapOtter में फ़ाइलें हटाने से जगह आपके Mac को वापस मिल जाती है। SnapOtter की शेल सेटिंग, जैसे सेव किए गए पोर्ट और अपडेट जाँच, `~/Library/Application Support/SnapOtter/shell.json` में रहती हैं, और सेव किया गया ब्राउज़र डेटा (सिग्नेचर, टेम्पलेट, एडिटर का ऑटोसेव) `~/Library/WebKit/com.snapotter.desktop` में रहता है।
 
 SnapOtter आपके Mac की खाली जगह जाँचता है, डिस्क इमेज की नहीं, क्योंकि वही संख्या खत्म होती है। 5 GB से कम खाली होने पर वह चेतावनी दिखाता है। 2 GB से कम होने पर वह लिखने में गड़बड़ी शुरू होने से पहले VM बंद कर देता है, और जगह खाली करके **Try again** चुनने पर उसे फिर शुरू करता है।
 
@@ -86,4 +90,4 @@ SnapOtter शुरू होने के एक मिनट बाद और 
 
 1. SnapOtter बंद करें।
 2. SnapOtter को Applications से Trash में खींचें।
-3. अपना डेटा भी हटाने के लिए `~/Library/Application Support/SnapOtter` हटाएँ। सिर्फ़ ऐप को Trash में डालने से वह जगह पर ही रह जाता है।
+3. अपना डेटा भी हटाने के लिए ऐप को Trash में खींचने से पहले SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें, या बाहर निकलने के बाद `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` और `~/Library/Preferences/com.snapotter.desktop.plist` हटाएँ। सिर्फ़ ऐप को Trash में डालने से वह जगह पर ही रह जाता है।

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 4be1a1f42e21
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: bf6e6902cfb5
 i18n_hash_version: 2
 ---
 # Mac için SnapOtter {#snapotter-for-mac}
@@ -37,6 +37,10 @@ Kurulumdan sonra SnapOtter, M2 Max'te soğuk başlangıçtan yaklaşık 6 ila 7 
 
 Elektrik kesilirse veya yeniden başlatmaya zorlarsanız son birkaç saniyelik değişiklikleri kaybedebilirsiniz. Bir süre önce bitirdiğiniz dosyalar güvendedir.
 
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için Finder'ın **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak, `open -a SnapOtter.app <file>` ile açmak veya Dock'taki SnapOtter simgesine sürüklemek pencereyi öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek bunun yerine aracın bırakma alanını kullanır.
+
 ## Bellek ve yapay zekâ araçları {#memory-and-ai}
 
 SnapOtter, sanal makinesine Mac'inizin belleğinin yarısını verir; en az 4,5 GB, en fazla 8 GB:
@@ -52,7 +56,7 @@ Yapay zekâ araçları Mac'inizin işlemcisinde çalışır. Apple sanal makinel
 
 ## Disk alanı {#disk-space}
 
-Dosyalarınız, ayarlarınız ve yapay zekâ modelleriniz tek bir disk imajında, `~/Library/Application Support/SnapOtter/vm/data.img` içinde durur. Finder bunu 256 GB gösterir, ama imaj yalnızca SnapOtter'ın yazdığı kadar yer kaplar. Get Info'yu kullanın ve "on disk" değerine bakın. İlk başlatmadan sonra yaklaşık 66 MiB'dir; OCR modellerini kurmak onu yaklaşık 855 MiB'ye çıkarır. SnapOtter'da dosya silmek alanı Mac'inize geri verir.
+Dosyalarınız ve yapay zekâ modelleriniz tek bir disk imajında, `~/Library/Application Support/SnapOtter/vm/data.img` içinde durur. Finder bunu 256 GB gösterir, ama imaj yalnızca SnapOtter'ın yazdığı kadar yer kaplar. Get Info'yu kullanın ve "on disk" değerine bakın. İlk başlatmadan sonra yaklaşık 430 MiB'dir; OCR modellerini kurmak onu yaklaşık 860 MiB'ye çıkarır. SnapOtter'da dosya silmek alanı Mac'inize geri verir. Kayıtlı bağlantı noktaları ve güncelleme denetimleri gibi SnapOtter kabuk ayarları `~/Library/Application Support/SnapOtter/shell.json` içinde, kayıtlı tarayıcı verileri (imzalar, şablonlar, düzenleyicinin otomatik kaydı) ise `~/Library/WebKit/com.snapotter.desktop` içinde durur.
 
 SnapOtter, disk imajının değil Mac'inizin boş alanını denetler, çünkü tükenen sayı odur. 5 GB'ın altında boş alanda uyarı gösterir. 2 GB'ın altında, yazmalar başarısız olmaya başlamadan önce sanal makineyi durdurur; yer açıp **Try again** seçtiğinizde yeniden başlatır.
 
@@ -86,4 +90,4 @@ SnapOtter başladıktan bir dakika sonra ve ardından günde bir kez yeni sürü
 
 1. SnapOtter'dan çıkın.
 2. SnapOtter'ı Applications'tan Çöp Sepeti'ne (Trash) sürükleyin.
-3. Verilerinizi de silmek için `~/Library/Application Support/SnapOtter` klasörünü kaldırın. Uygulamayı yalnızca Çöp Sepeti'ne sürüklemek onu yerinde bırakır.
+3. Verilerinizi de silmek için uygulamayı Çöp Sepeti'ne sürüklemeden önce SnapOtter menüsünden **SnapOtter Verilerini Kaldır…** seçeneğini seçin veya çıktıktan sonra `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` ve `~/Library/Preferences/com.snapotter.desktop.plist` klasörünü kaldırın. Uygulamayı yalnızca Çöp Sepeti'ne sürüklemek onu yerinde bırakır.

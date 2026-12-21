@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 8bf462f387d3
+i18n_output_hash: e70e2535e59f
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -58,16 +58,20 @@ Layar pengaturan memiliki kotak centang **Share anonymous usage and crash report
 
 SnapOtter memproses file Anda di dalam sandbox (`bwrap`, dari proyek bubblewrap). Ubuntu 24.04 dan yang lebih baru membatasi jenis sandbox yang dibutuhkan, sehingga ada yang harus memberikan izinnya.
 
-- `.deb` menyertakan salinan `bwrap` sendiri di `/usr/lib/snapotter/bwrap`, ditambah profil AppArmor di `/etc/apparmor.d/snapotter-bwrap` yang hanya mengizinkan salinan itu membuat sandbox. Paket ini memuat profil tersebut untuk Anda.
+- `.deb` menyertakan salinan `bwrap` sendiri di `/usr/lib/snapotter/bwrap` dan profil AppArmor di `/usr/share/snapotter/snapotter-bwrap.apparmor`. Pada sistem yang membatasi sandbox (Ubuntu 24.04 dan setelahnya), paket menyalin profil ke `/etc/apparmor.d/snapotter-bwrap` dan memuatnya untuk Anda.
 - AppImage tidak dapat memasang file ke seluruh sistem sendirian, jadi ia meminta izin satu kali. Klik **Add the permission** lalu masukkan kata sandi Anda. Dari terminal, Anda bisa melakukan hal yang sama dengan:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Perintah ini memakai `pkexec` untuk menempatkan salinan `bwrap` di `/usr/local/lib/snapotter/bwrap` dan profil di `/etc/apparmor.d/snapotter-bwrap-local`. Profil itu hanya menyebut satu file tersebut, sehingga `/usr/bin/bwrap` tetap dibatasi seperti sebelumnya.
+  Perintah ini memakai `pkexec` untuk menempatkan salinan `bwrap` di `/usr/local/lib/snapotter/bwrap` dan, jika AppArmor sistem menerima profil itu, memasangnya di `/etc/apparmor.d/snapotter-bwrap-local`. Profil itu hanya menyebut satu file tersebut, sehingga `/usr/bin/bwrap` tetap dibatasi seperti sebelumnya.
 
 Pada distribusi yang tidak membatasi sandbox, kedua langkah ini tidak diperlukan.
+
+## Membuka file {#open-files}
+
+SnapOtter muncul di menu **Open With** pengelola file Anda untuk jenis file yang diterima alatnya. Membuka file yang didukung dengan cara itu, atau memberikannya di baris perintah dengan `snapotter <file>` atau `./SnapOtter-<version>.AppImage <file>`, membawa jendela yang sedang berjalan ke depan dan memuat file ke alat yang sesuai. Menyeret file ke jendela SnapOtter menaruhnya di area unggah alat yang terbuka.
 
 ## Verifikasi unduhan Anda {#verify}
 
@@ -116,19 +120,21 @@ Penggunaan GPU aktif secara default. Dengan driver NVIDIA terpasang, SnapOtter m
 
 ## Pemecahan masalah {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, atau instal ulang paketnya.
+- **"The sandbox permission is missing"** (`.deb`): jalankan `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`, atau instal ulang paketnya.
 - **"The permission couldn't be added"** (AppImage): coba lagi, dan pastikan agen autentikasi polkit sedang berjalan. `pkexec` tidak dapat meminta kata sandi Anda tanpanya.
 - **"Port 1349 is in use"**: tutup program yang memakainya lalu klik **Try again**, atau klik **Use a different port**. Port baru mengatur ulang preferensi yang disimpan jendela, seperti tema, bahasa, tanda tangan tersimpan, dan simpan otomatis editor.
 - **Hal lain**: kartu galat memiliki **Copy diagnostics**, yang tidak menyertakan nama pengguna dan folder home Anda, serta **Repair runtime**, yang mengunduh ulang runtime dan tetap menyimpan file Anda.
 
 ## Hapus instalasi {#uninstall}
 
-File Anda tetap ada di `~/.local/share/snapotter/` setelah cara mana pun. Hapus folder itu jika Anda tidak menginginkannya.
+Untuk menghapus runtime, file, dan pengaturan Anda dari dalam aplikasi, pilih **Hapus Data SnapOtter…** di menu SnapOtter. Menu itu meminta konfirmasi, menghentikan SnapOtter, menghapus data dan penyimpanan jendelanya, lalu membuka kembali layar pengaturan.
 
-- **`.deb`:** paketnya bernama `snap-otter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
+Menghapus aplikasi dengan salah satu cara di bawah ini tetap meninggalkan file Anda di `~/.local/share/snapotter/`. Hapus folder itu jika Anda tidak menginginkannya.
+
+- **`.deb`:** paketnya bernama `snapotter`. Jalankan:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Ini menghapus aplikasi, salinan `bwrap`-nya, dan profil AppArmor-nya.

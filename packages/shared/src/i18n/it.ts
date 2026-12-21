@@ -7768,7 +7768,7 @@ export const it: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Ultimo aggiornamento: 24 giugno 2026",
+    lastUpdated: "Ultimo aggiornamento: 20 dicembre 2026",
     overview: {
       heading: "Panoramica",
       body: "SnapOtter è un'applicazione open source e self-hosted per l'elaborazione dei file. La tua istanza è gestita e controllata interamente da chi l'ha installata. Questa informativa descrive come il software tratta i tuoi dati.",
@@ -7779,7 +7779,7 @@ export const it: TranslationKeys = {
     },
     analytics: {
       heading: "Analisi",
-      body: "SnapOtter include analisi di base (utilizzo degli strumenti, segnalazioni di errore) per aiutare a migliorare il software. I tuoi file, i nomi dei file e i dati personali non ne fanno mai parte. Le analisi sono attive per impostazione predefinita e possono essere disattivate in qualsiasi momento. Un amministratore può disattivare le analisi di prodotto anonime da Impostazioni > Sistema > {privacy}, senza riavvii né ricompilazioni. Per disattivarle in modo definitivo già in fase di compilazione, compila con {code}: le rimuove del tutto dal bundle. Senza di esse tutto funziona normalmente.",
+      body: 'SnapOtter include analisi di base (utilizzo degli strumenti, segnalazioni di errore) per aiutare a migliorare il software. I tuoi file, i loro nomi e i dati personali non ne fanno mai parte. Le analisi sono attive per impostazione predefinita e possono essere disattivate in fase di esecuzione. Nell\'app desktop, la prima configurazione mostra una casella già selezionata "Condividi report anonimi di utilizzo e arresti anomali"; deselezionala prima di avviare la configurazione per iniziare con le analisi disattivate. Un amministratore può disattivare le analisi di prodotto anonime in Impostazioni > Sistema > {privacy}, senza riavvio né nuova compilazione. Per una disattivazione definitiva in fase di compilazione, compila con {code}, che le rimuove del tutto dal bundle. Tutto funziona normalmente senza.',
       feedbackBody:
         "SnapOtter include anche richieste di feedback facoltative. Il feedback viene inviato solo quando lo invii tu, e solo se le analisi sono attive. Gli eventi di feedback arrivano a PostHog come {code}. Nome, email e azienda del contatto vengono inviati solo se selezioni la casella di consenso al contatto. SnapOtter non allega al feedback file, nomi di file, percorsi di caricamento, output di OCR o trascrizione, testo di documenti privati o log di errore grezzi.",
     },
@@ -7789,7 +7789,7 @@ export const it: TranslationKeys = {
     },
     thirdParty: {
       heading: "Servizi di terze parti",
-      body: "Tutta l'elaborazione avviene localmente; i tuoi file non vengono mai inviati da nessuna parte. Le analisi d'uso anonime si appoggiano a PostHog e Sentry, come descritto sopra. Le funzionalità basate sull'IA vengono eseguite localmente con i modelli inclusi. Nessun altro servizio esterno viene contattato.",
+      body: "Tutta l'elaborazione avviene localmente; i tuoi file non vengono mai inviati da nessuna parte. Le analisi d'uso anonime e le segnalazioni di arresto anomalo vanno a PostHog e Sentry, come descritto sopra. Le funzionalità basate sull'IA vengono eseguite localmente dopo aver installato i modelli; i modelli e i bundle di funzionalità IA opzionali vengono scaricati da Hugging Face (huggingface.co, o un mirror configurato con HF_ENDPOINT) quando li installi. L'app desktop controlla dl.snapotter.com per gli aggiornamenti e scarica da lì il runtime e ogni aggiornamento approvato. I siti pubblici SnapOtter usano le proprie analisi secondo un'informativa separata. A parte i servizi configurati da te, questi sono gli unici servizi esterni contattati da SnapOtter.",
     },
     openSource: {
       heading: "Open source",
@@ -7797,7 +7797,7 @@ export const it: TranslationKeys = {
     },
     yourControl: {
       heading: "Il tuo controllo",
-      body: "Poiché SnapOtter è self-hosted, chi gestisce l'istanza ha il controllo completo su tutti i dati. Puoi eliminare i tuoi dati quando vuoi rimuovendo i file dal server o cancellando il database. Nessun dato esiste al di fuori della tua infrastruttura.",
+      body: "Poiché SnapOtter è self-hosted, chi gestisce l'istanza ha il controllo completo sui file e sui dati archiviati nell'istanza. Puoi eliminare i tuoi dati quando vuoi rimuovendo i file dal server o cancellando il database. Le analisi anonime e le segnalazioni di arresto anomalo inviate a PostHog e Sentry, e le richieste di download a dl.snapotter.com e Hugging Face, esistono al di fuori della tua infrastruttura come descritto sopra.",
     },
   },
   desktop: {
@@ -7861,7 +7861,7 @@ export const it: TranslationKeys = {
         "L'autorizzazione non è stata aggiunta, quindi SnapOtter non può ancora avviarsi.",
       policyMissingTitle: "Manca l'autorizzazione della sandbox",
       policyMissingBody:
-        "Il pacchetto di SnapOtter la installa, ma non è attiva. Reinstalla il pacchetto oppure esegui questo comando in un terminale:",
+        "Il pacchetto di SnapOtter installa il profilo, ma non è attivo su questo sistema. Reinstalla il pacchetto oppure carica il profilo installato in un terminale:",
       unsupportedArchTitle: "Questo computer non è ancora supportato",
       unsupportedArchBody: "SnapOtter per Linux richiede un processore Intel o AMD a 64 bit.",
       rebootTitle: "Riavvia per completare",
@@ -7941,11 +7941,19 @@ export const it: TranslationKeys = {
     failure: {
       title: "SnapOtter non è riuscito ad avviarsi",
       downloadTitle: "Il download non è stato completato",
+      saveBody:
+        "Impossibile salvare il file. Verifica che la cartella sia scrivibile e abbia spazio libero, poi riprova. Su macOS, se hai negato l'accesso alla cartella Download, consenti SnapOtter in Impostazioni di Sistema > Privacy e sicurezza > File e cartelle.",
       verifyTitle: "Non è stato possibile verificare il download",
+      portalTitle: "La tua rete ha bloccato il download",
+      portalBody:
+        "Un proxy, una VPN o una pagina di accesso Wi-Fi ha risposto al posto del server di download di SnapOtter. Accedi alla rete o disattiva il proxy, poi riprova.",
       extractTitle: "Non è stato possibile estrarre l'ambiente di esecuzione",
       healthTitle: "SnapOtter impiega troppo tempo ad avviarsi",
       prereqTitle: "Non è stato possibile aggiungere l'autorizzazione",
       crashedTitle: "SnapOtter si è arrestato in modo imprevisto",
+      stopTitle: "Impossibile arrestare SnapOtter",
+      stopBody:
+        "L'ambiente di esecuzione è ancora in funzione, quindi non è stato modificato o rimosso nulla. Riprova, oppure chiudi SnapOtter e riaprilo.",
       shellTooOldTitle: "Aggiorna SnapOtter per continuare",
       shellTooOldBody:
         "Questa versione di SnapOtter è troppo vecchia per il suo ambiente di esecuzione. Installa l'ultima versione di SnapOtter, poi aprilo di nuovo. I tuoi file e le impostazioni vengono conservati.",
@@ -7955,6 +7963,9 @@ export const it: TranslationKeys = {
         "SnapOtter non è riuscito ad avviarsi e riprovare da qui non servirebbe. Chiudi SnapOtter e riaprilo. Se succede ancora, mandaci il codice di errore qui sotto.",
       code: "Codice errore: {code}",
       retry: "Riprova",
+      openFileTitle: "Impossibile aprire il file",
+      openFileBody:
+        "SnapOtter non è riuscito a passare il file aperto all'app. Riprova oppure aprilo dall'interno di SnapOtter.",
     },
     diagnostics: {
       title: "Diagnostica",
@@ -7968,6 +7979,7 @@ export const it: TranslationKeys = {
       back: "Torna a SnapOtter",
     },
     menu: {
+      close: "Chiudi",
       quit: "Esci da SnapOtter",
       diagnostics: "Diagnostica",
       about: "Informazioni su SnapOtter",
@@ -7986,6 +7998,16 @@ export const it: TranslationKeys = {
       zoom: "Zoom",
       checkUpdates: "Cerca aggiornamenti…",
       autoUpdates: "Cerca aggiornamenti automaticamente",
+      removeData: "Rimuovi i dati di SnapOtter…",
+    },
+    reset: {
+      title: "Rimuovere i dati di SnapOtter?",
+      body: "Questa operazione arresta SnapOtter e cancella il suo ambiente di esecuzione, i tuoi file di SnapOtter, i database, le impostazioni e i dati della finestra su questo computer. I file altrove sul computer non vengono toccati. L'operazione non può essere annullata.",
+      confirm: "Rimuovi dati",
+      cancel: "Annulla",
+      failedTitle: "Impossibile rimuovere tutti i dati di SnapOtter",
+      failedBody:
+        "Alcuni dati di SnapOtter non sono stati rimossi. Riprova, oppure chiudi SnapOtter ed elimina manualmente la sua cartella dati.",
     },
     update: {
       downloading: "Download dell'aggiornamento…",

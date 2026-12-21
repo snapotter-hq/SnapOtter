@@ -13,6 +13,7 @@ check() {
 }
 cleanup() {
   exec 7>&-
+  if [ -n "${LOOP:-}" ]; then docker exec "$C" losetup -d "$LOOP" >/dev/null 2>&1; fi
   docker rm -f "$C" >/dev/null 2>&1
   docker volume rm "$C-rt" "$C-data" >/dev/null 2>&1
   rm -rf "$WORK"
@@ -48,6 +49,7 @@ else
 fi
 check "extract exits 0" 0 "$?"
 check "extract reports its size" 1 "$(grep -c '^extract: installed_kb=' "$WORK/extract.log")"
+check "extract says how it bounded the cache" 1 "$(grep -c '^extract: reclaim=\(cgroup\|drop_caches\)$' "$WORK/extract.log")"
 check "marker written" yes "$(docker exec "$C" sh -c "[ -f /runtimes/$RV.complete ] && echo yes")"
 check "GPU library mount point created" yes "$(docker exec "$C" sh -c "[ -d /runtimes/$RV/usr/lib/wsl ] && echo yes")"
 docker exec -i "$C" /opt/launcher/extract.sh "$RV" </dev/null >/dev/null 2>&1
@@ -286,6 +288,65 @@ check "a bad line after the token is refused" 66 "$(printf 'SNAPOTTER_DESKTOP_TO
 check "a refused boot leaves no env file with the token" gone "$(docker exec "$C" sh -c '[ -e /run/snapotter-launcher/desktop.env ] && echo there || echo gone')"
 check "unknown version is refused" 65 "$(printf '\n' | docker exec -i "$C" /opt/launcher/boot.sh 9.9.9-r1 >/dev/null 2>&1; echo $?)"
 check "bad version is refused" 64 "$(printf '\n' | docker exec -i "$C" /opt/launcher/boot.sh '../x' >/dev/null 2>&1; echo $?)"
+
+if [ "$MODE" = fake ]; then
+  echo "--- a runtime on a disk (rootfs-vhdx): a loop device stands in for wsl --mount --vhd --bare"
+  # The fake runtime as an ext4 image of its own version, as make-vhdx.sh
+  # builds it: no journal, a UUID to be found by.
+  DRV=0.0.9-r2
+  DUUID=$(python3 -I -c 'import uuid; print(uuid.uuid4())')
+  mkdir "$WORK/disk"
+  docker exec "$C" tar -C "/runtimes/$RV" -cf - . | tar -C "$WORK/disk" -xf - 2>/dev/null
+  printf '%s\n' "$DRV" >"$WORK/disk/etc/snapotter/runtime-version"
+  mke2fs -q -t ext4 -O ^has_journal -m 0 -U "$DUUID" -E root_owner=0:0 -d "$WORK/disk" "$WORK/disk.img" 64M
+  docker cp "$WORK/disk.img" "$C:/tmp/disk.img" >/dev/null
+  DSHA=$(docker exec "$C" sha256sum /tmp/disk.img | cut -d ' ' -f 1)
+  attach() { LOOP=$(docker exec "$C" losetup -f --show /tmp/disk.img); }
+  attach
+  check "the test disk is attached" yes "$([ -n "$LOOP" ] && echo yes)"
+  check "mount.sh refuses a UUID no disk has" 67 \
+    "$(docker exec "$C" /opt/launcher/mount.sh "$DRV" 00000000-0000-0000-0000-000000000000 >/dev/null 2>&1; echo $?)"
+  check "mount.sh refuses a bad UUID" 64 "$(docker exec "$C" /opt/launcher/mount.sh "$DRV" x >/dev/null 2>&1; echo $?)"
+  check "mount.sh refuses a disk of another version" 65 \
+    "$(docker exec "$C" /opt/launcher/mount.sh 0.0.9-r3 "$DUUID" >/dev/null 2>&1; echo $?)"
+  check "and leaves no marker for it" no "$(docker exec "$C" sh -c '[ -e /runtimes/0.0.9-r3.disk ] && echo yes || echo no')"
+  docker exec "$C" /opt/launcher/mount.sh "$DRV" "$DUUID" >"$WORK/mount.log" 2>&1
+  check "mount.sh installs the disk" 0 "$?"
+  check "the marker holds the UUID" "$DUUID" "$(docker exec "$C" cat "/runtimes/$DRV.disk")"
+  check "status lists it beside the unpacked one" "installed=$RV $DRV" "$(docker exec "$C" /opt/launcher/status.sh | grep '^installed=')"
+  check "status says it is a disk" "disks=$DRV" "$(docker exec "$C" /opt/launcher/status.sh | grep '^disks=')"
+  check "mounted read-only" ro "$(docker exec "$C" awk -v m="/runtimes/$DRV" '$2 == m { split($4, o, ","); print o[1] }' /proc/mounts)"
+  check "the block device is read-only" 1 "$(docker exec "$C" blockdev --getro "$LOOP")"
+  check "an extract of a disk-installed version is refused as a disk" 76 \
+    "$(docker exec -i "$C" /opt/launcher/extract.sh "$DRV" </dev/null >/dev/null 2>&1; echo $?)"
+  # What a stopped distro looks like at its next start: the disk still
+  # attached, its mount gone. boot.sh mounts it again.
+  docker exec "$C" umount "/runtimes/$DRV"
+  RV=$DRV
+  boot "$WORK/boot-disk.log"
+  wait_ready 20
+  check "the disk runtime answers readyz" 0 "$?"
+  check "boot.sh mounted the disk again" ro "$(docker exec "$C" awk -v m="/runtimes/$DRV" '$2 == m { split($4, o, ","); print o[1] }' /proc/mounts)"
+  check "the disk runtime's root is read-only" ro "$(docker exec "$C" cat /data/fake/root.txt)"
+  exec 7>&-
+  wait_gone 25
+  check "the disk runtime stops on EOF" 0 "$?"
+  # The disk gone too (the VM restarted): boot.sh says so before reading the env.
+  docker exec "$C" umount "/runtimes/$DRV"
+  docker exec "$C" losetup -d "$LOOP"
+  LOOP=
+  check "a boot without the disk attached is refused" 67 \
+    "$(printf '\n' | docker exec -i "$C" /opt/launcher/boot.sh "$DRV" >/dev/null 2>&1; echo $?)"
+  attach
+  docker exec "$C" /opt/launcher/mount.sh "$DRV" "$DUUID" >/dev/null 2>&1
+  docker exec "$C" /opt/launcher/remove.sh "$DRV"
+  check "remove of a disk runtime exits 0" 0 "$?"
+  check "its marker is gone" no "$(docker exec "$C" sh -c "[ -e /runtimes/$DRV.disk ] && echo yes || echo no")"
+  check "its disk is unmounted" no "$(docker exec "$C" sh -c "grep -q ' /runtimes/$DRV ' /proc/mounts && echo yes || echo no")"
+  check "its mount point is gone" no "$(docker exec "$C" sh -c "[ -e /runtimes/$DRV ] && echo yes || echo no")"
+  check "a boot wrote nothing to the disk" "$DSHA" "$(docker exec "$C" sha256sum /tmp/disk.img | cut -d ' ' -f 1)"
+  RV=0.0.9-r1
+fi
 
 echo "--- remove"
 docker exec "$C" /opt/launcher/remove.sh "$RV"

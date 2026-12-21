@@ -106,6 +106,27 @@ describe("desktop-build.yml", () => {
     expect(runs).toContain("bash apps/desktop/scripts/build-linux.sh");
   });
 
+  it("keys the cargo cache by runner image so Ubuntu 22.04 and 24.04 never share target artifacts", () => {
+    const linux = Object.entries(wf.jobs).filter(([, job]) => job["runs-on"].startsWith("ubuntu-"));
+    expect(linux.length).toBeGreaterThanOrEqual(2);
+    const prefixes = new Set<string>();
+    for (const [name, job] of linux) {
+      const cache = job.steps.find((step) => step.uses?.startsWith("actions/cache@"));
+      expect(cache, `${name} has a cargo cache`).toBeDefined();
+      const key = String(cache?.with?.key ?? "");
+      const restore = String(cache?.with?.["restore-keys"] ?? "");
+      const prefix = `desktop-cargo-${job["runs-on"]}-`;
+      expect(key, name).toContain(prefix);
+      expect(restore, name).toBe(prefix);
+      expect(key, name).not.toContain("runner.os");
+      prefixes.add(prefix);
+    }
+    expect(prefixes.size).toBeGreaterThanOrEqual(2);
+    expect(wf.jobs["linux-shell"]["runs-on"]).toBe("ubuntu-22.04");
+    expect(wf.jobs["manifest-cross-check"]["runs-on"]).toBe("ubuntu-24.04");
+    expect(wf.jobs["linux-boot-smoke"]["runs-on"]).toBe("ubuntu-24.04");
+  });
+
   // tauri-build refuses to compile while a bundle resource is missing, and
   // linux/bwrap is staged, not committed.
   it("stages bwrap before any cargo step on Linux", () => {
@@ -185,6 +206,23 @@ describe("desktop-build.yml", () => {
       expect(tests).toMatch(/cargo test --features fleet-test backend::windows(\n|$)/u);
     });
 
+    it("runs the updater override tests in debug, release and fleet-test profiles", () => {
+      const commands = job.steps
+        .flatMap((s) => (s.run ?? "").split("\n"))
+        .map((line) => line.trim());
+      for (const command of [
+        "cargo test --features fleet-test updater::tests",
+        "cargo test --release updater::tests",
+        "cargo test --release backend::windows",
+        "cargo test --release --features fleet-test updater::tests",
+        "cargo test --release --features fleet-test backend::windows",
+      ]) {
+        expect(commands, command).toContain(command);
+      }
+      const release = job.steps[find("cargo test --release updater::tests")];
+      expect(release["working-directory"]).toBe("apps/desktop/src-tauri");
+    });
+
     it("stands in a launcher tar before any cargo step", () => {
       const stage = find("apps/desktop/wsl-launcher/dist/launcher-rootfs.tar");
       expect(stage).toBeLessThan(find("cargo fmt"));
@@ -198,7 +236,9 @@ describe("desktop-build.yml", () => {
 
     it("builds the installer release-shaped and checks the binary and installer after", () => {
       const build = job.steps[find("tauri build")];
-      expect(run(build)).toBe("pnpm tauri build");
+      const text = run(build);
+      expect(text).toContain("--config src-tauri/tauri.release.conf.json");
+      expect(text).toContain("--remap-path-prefix=");
       expect(build["working-directory"]).toBe("apps/desktop");
       expect(build.env).toBeUndefined();
       const check = find("check-release-binary.sh");

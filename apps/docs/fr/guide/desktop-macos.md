@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 5d4c41421a1c
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: a5acc245c73f
 i18n_hash_version: 2
 ---
 # SnapOtter pour Mac {#snapotter-for-mac}
@@ -37,6 +37,10 @@ Après la configuration, SnapOtter est prêt en 6 à 7 secondes environ depuis u
 
 En cas de coupure de courant ou de redémarrage forcé, vous pouvez perdre les modifications des dernières secondes. Les fichiers que vous avez terminés il y a un moment sont en sécurité.
 
+## Ouvrir des fichiers {#open-files}
+
+SnapOtter apparaît dans le menu **Open With** du Finder pour les types de fichiers que ses outils acceptent. Ouvrir un fichier pris en charge de cette façon, avec `open -a SnapOtter.app <file>`, ou le faire glisser sur l'icône SnapOtter du Dock ramène la fenêtre au premier plan et charge le fichier dans un outil adapté. Faire glisser un fichier sur la fenêtre SnapOtter utilise plutôt la zone de dépôt de l'outil.
+
 ## Mémoire et outils d'IA {#memory-and-ai}
 
 SnapOtter donne à sa machine virtuelle la moitié de la mémoire de votre Mac, avec un minimum de 4,5 Go et un maximum de 8 Go :
@@ -52,7 +56,7 @@ Les outils d'IA s'exécutent sur le processeur de votre Mac. Apple ne donne pas 
 
 ## Espace disque {#disk-space}
 
-Vos fichiers, réglages et modèles d'IA se trouvent dans une seule image disque, `~/Library/Application Support/SnapOtter/vm/data.img`. Le Finder l'affiche à 256 Go, mais elle n'occupe que l'espace que SnapOtter a écrit. Utilisez Lire les informations et regardez "sur le disque". Après le premier démarrage, elle occupe environ 66 Mio, et l'installation des modèles d'OCR la porte à environ 855 Mio. Supprimer des fichiers dans SnapOtter rend l'espace à votre Mac.
+Vos fichiers et modèles d'IA se trouvent dans une seule image disque, `~/Library/Application Support/SnapOtter/vm/data.img`. Le Finder l'affiche à 256 Go, mais elle n'occupe que l'espace que SnapOtter a écrit. Utilisez Lire les informations et regardez "sur le disque". Après le premier démarrage, elle occupe environ 430 Mio, et l'installation des modèles d'OCR la porte à environ 860 Mio. Supprimer des fichiers dans SnapOtter rend l'espace à votre Mac. Les réglages de l'enveloppe SnapOtter, comme les ports enregistrés et la vérification des mises à jour, se trouvent dans `~/Library/Application Support/SnapOtter/shell.json`, et les données de navigateur enregistrées (signatures, gabarits, enregistrement automatique de l'éditeur) se trouvent dans `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter vérifie l'espace libre de votre Mac, pas celui de l'image disque, parce que c'est ce chiffre qui s'épuise. En dessous de 5 Go libres, il affiche un avertissement. En dessous de 2 Go, il arrête la VM avant que les écritures ne commencent à échouer, et la redémarre une fois que vous avez libéré de l'espace et choisi **Try again**.
 
@@ -86,4 +90,4 @@ SnapOtter interroge `dl.snapotter.com` pour savoir si une nouvelle version exist
 
 1. Quittez SnapOtter.
 2. Faites glisser SnapOtter d'Applications vers la Corbeille.
-3. Pour supprimer aussi vos données, supprimez `~/Library/Application Support/SnapOtter`. Faire glisser l'application vers la Corbeille seule laisse ces données en place.
+3. Pour supprimer aussi vos données, choisissez **Supprimer les données de SnapOtter…** dans le menu SnapOtter avant de faire glisser l'application vers la Corbeille, ou supprimez `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` et `~/Library/Preferences/com.snapotter.desktop.plist` après avoir quitté l'application. Faire glisser l'application vers la Corbeille seule laisse ces données en place.

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: fa7c32b8319e
+i18n_output_hash: a343a994f0bb
 i18n_hash_version: 2
 ---
 # SnapOtter för Linux {#snapotter-for-linux}
@@ -58,16 +58,20 @@ På konfigurationsskärmen finns kryssrutan **Share anonymous usage and crash re
 
 SnapOtter bearbetar dina filer i en sandlåda (`bwrap`, från projektet bubblewrap). Ubuntu 24.04 och senare begränsar den typ av sandlåda som behövs, så något måste ge behörigheten.
 
-- `.deb` levereras med en egen kopia av `bwrap` i `/usr/lib/snapotter/bwrap`, plus en AppArmor-profil i `/etc/apparmor.d/snapotter-bwrap` som bara låter den kopian skapa sandlådan. Paketet läser in profilen åt dig.
+- `.deb` levereras med en egen kopia av `bwrap` i `/usr/lib/snapotter/bwrap` och en AppArmor-profil i `/usr/share/snapotter/snapotter-bwrap.apparmor`. På system som begränsar sandlådan (Ubuntu 24.04 och senare) kopierar paketet profilen till `/etc/apparmor.d/snapotter-bwrap` och läser in den åt dig.
 - AppImage kan inte installera filer systemomfattande på egen hand, så den frågar en gång. Klicka på **Add the permission** och ange ditt lösenord. Från en terminal kan du göra samma sak med:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  Den använder `pkexec` för att lägga en kopia av `bwrap` i `/usr/local/lib/snapotter/bwrap` och en profil i `/etc/apparmor.d/snapotter-bwrap-local`. Profilen pekar ut just den filen, så `/usr/bin/bwrap` förblir lika begränsad som förut.
+  Den använder `pkexec` för att lägga en kopia av `bwrap` i `/usr/local/lib/snapotter/bwrap` och installerar, när systemets AppArmor accepterar profilen, den i `/etc/apparmor.d/snapotter-bwrap-local`. Profilen pekar ut just den filen, så `/usr/bin/bwrap` förblir lika begränsad som förut.
 
 På distributioner som inte begränsar sandlådan behövs inget av stegen.
+
+## Öppna filer {#open-files}
+
+SnapOtter visas i filhanterarens meny **Open With** för de filtyper som verktygen tar emot. Att öppna en fil som stöds på det sättet, eller skicka den på kommandoraden med `snapotter <file>` eller `./SnapOtter-<version>.AppImage <file>`, för fram det körande fönstret och läser in filen i ett passande verktyg. Att dra en fil till SnapOtter-fönstret lägger den i det öppna verktygets uppladdningsområde.
 
 ## Verifiera din nedladdning {#verify}
 
@@ -116,19 +120,21 @@ GPU-användning är på som standard. Med en NVIDIA-drivrutin installerad lämna
 
 ## Felsökning {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): kör `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` eller installera om paketet.
+- **"The sandbox permission is missing"** (`.deb`): kör `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` eller installera om paketet.
 - **"The permission couldn't be added"** (AppImage): försök igen och kontrollera att en polkit-autentiseringsagent körs. `pkexec` kan inte be om ditt lösenord utan en sådan.
 - **"Port 1349 is in use"**: stäng programmet som använder den och klicka på **Try again**, eller klicka på **Use a different port**. En ny port nollställer inställningar som fönstret sparar, till exempel tema, språk, sparade signaturer och redigerarens autospar.
 - **Allt annat**: felkortet har **Copy diagnostics**, som utelämnar ditt användarnamn och din hemmapp, och **Repair runtime**, som laddar ned körmiljön igen och behåller dina filer.
 
 ## Avinstallera {#uninstall}
 
-Dina filer ligger kvar i `~/.local/share/snapotter/` oavsett vilken väg du tar. Ta bort den mappen om du inte vill behålla dem.
+För att ta bort körmiljön, dina filer och inställningar inifrån appen väljer du **Ta bort SnapOtter-data…** i SnapOtter-menyn. Den ber om bekräftelse, stoppar SnapOtter, tar bort dess data och fönsterlagring och öppnar konfigurationsskärmen igen.
 
-- **`.deb`:** paketet heter `snap-otter` (den nedladdade filen är `snapotter_<version>_amd64.deb`). Kör:
+Om du tar bort appen på något av de två sätten nedan ligger dina filer kvar i `~/.local/share/snapotter/`. Ta bort den mappen om du inte vill behålla dem.
+
+- **`.deb`:** paketet heter `snapotter`. Kör:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Det tar bort appen, dess kopia av `bwrap` och dess AppArmor-profil.

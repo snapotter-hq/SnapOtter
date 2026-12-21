@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 的本機開發環境設定、指令、程式碼慣例，以及如何新增工具。"
-i18n_source_hash: ebe019ca9339
+i18n_source_hash: 51bc3897c52f
 i18n_provenance: machine
-i18n_output_hash: b3941921d6e2
+i18n_output_hash: 4cc5bd1bae13
 i18n_hash_version: 2
 ---
 
@@ -210,7 +210,7 @@ const MyToolSettings = lazy(() =>
 
 截圖測試不允許任何像素改變，而新工具會改變它們渲染的內容：首頁和目錄中的工具數量、網格中的新卡片，以及工具本身的頁面。在該頁面有基準圖之前，`tests/e2e/gui-visual-tools.spec.ts` 會以 "snapshot doesn't exist" 失敗。請在新增工具的同一個 PR 中更新基準圖，讓夜間視覺比對維持綠燈。
 
-CI 會同時產生 `linux`（`ubuntu-24.04`）與 `darwin`（`macos-latest`）基準圖。推送你的分支，然後在該分支上觸發更新：
+CI 會同時產生 `linux`（`ubuntu-24.04`）與 `darwin`（`macos-26`）基準圖。推送你的分支，然後在該分支上觸發更新：
 
 ```bash
 gh workflow run update-visual-baselines.yml --ref <your-branch> -f update_snapshots=changed

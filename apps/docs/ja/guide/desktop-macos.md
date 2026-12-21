@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 42dc3b838908
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: 4a3c1ad4cd1a
 i18n_hash_version: 2
 ---
 # Mac 版 SnapOtter {#snapotter-for-mac}
@@ -37,6 +37,10 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 停電や強制再起動が起きると、直前の数秒分の変更が失われることがあります。しばらく前に完了したファイルは安全です。
 
+## ファイルを開く {#open-files}
+
+SnapOtter は、ツールが対応するファイル形式について Finder の **Open With** メニューに表示されます。対応するファイルをこの方法で開くか、`open -a SnapOtter.app <file>` で開くか、Dock の SnapOtter アイコンにドラッグすると、ウィンドウが手前に表示され、ファイルが対応するツールに読み込まれます。SnapOtter のウィンドウにファイルをドラッグした場合は、代わりにツールのドロップ領域が使われます。
+
 ## メモリと AI ツール {#memory-and-ai}
 
 SnapOtter は仮想マシンに Mac のメモリの半分を割り当てます。下限は 4.5 GB、上限は 8 GB です:
@@ -52,7 +56,7 @@ AI ツールは Mac のプロセッサー上で動作します。Apple は仮想
 
 ## ディスク容量 {#disk-space}
 
-ファイル、設定、AI モデルは、1 つのディスクイメージ `~/Library/Application Support/SnapOtter/vm/data.img` にまとまっています。Finder では 256 GB と表示されますが、実際に使うのは SnapOtter が書き込んだ分だけです。「情報を見る」で「ディスク上」の値を確認してください。初回起動後は約 66 MiB で、OCR モデルをインストールすると約 855 MiB になります。SnapOtter でファイルを削除すると、その分の容量は Mac に戻ります。
+ファイルと AI モデルは、1 つのディスクイメージ `~/Library/Application Support/SnapOtter/vm/data.img` にまとまっています。Finder では 256 GB と表示されますが、実際に使うのは SnapOtter が書き込んだ分だけです。「情報を見る」で「ディスク上」の値を確認してください。初回起動後は約 430 MiB で、OCR モデルをインストールすると約 860 MiB になります。SnapOtter でファイルを削除すると、その分の容量は Mac に戻ります。SnapOtter のシェル設定（保存されたポートやアップデートの確認など）は `~/Library/Application Support/SnapOtter/shell.json` に、保存されたブラウザーデータ（署名、テンプレート、エディターの自動保存）は `~/Library/WebKit/com.snapotter.desktop` にあります。
 
 SnapOtter が確認するのは、ディスクイメージではなく Mac の空き容量です。実際に不足するのはそちらだからです。空きが 5 GB を下回ると警告を表示します。2 GB を下回ると、書き込みが失敗し始める前に VM を停止し、空き容量を確保して **Try again** を選ぶと再び起動します。
 
@@ -86,4 +90,4 @@ SnapOtter は、起動の 1 分後に `dl.snapotter.com` で新しいバージ�
 
 1. SnapOtter を終了します。
 2. Applications から SnapOtter をゴミ箱にドラッグします。
-3. データも削除するには、`~/Library/Application Support/SnapOtter` を削除してください。アプリをゴミ箱に入れるだけでは、データは残ります。
+3. データも削除するには、アプリをゴミ箱にドラッグする前に SnapOtter メニューの **SnapOtter のデータを削除…** を選択するか、終了後に `~/Library/Application Support/SnapOtter`、`~/Library/WebKit/com.snapotter.desktop`、`~/Library/Caches/com.snapotter.desktop`、`~/Library/Preferences/com.snapotter.desktop.plist` を削除してください。アプリをゴミ箱に入れるだけでは、データは残ります。

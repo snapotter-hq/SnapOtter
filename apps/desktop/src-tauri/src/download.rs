@@ -37,11 +37,10 @@ fn derr(code: impl Into<String>, detail: impl Into<String>) -> DownloadError {
 }
 
 fn io_err(e: io::Error) -> DownloadError {
-    // ENOSPC is 28 on Linux and macOS; Windows reports ERROR_DISK_FULL (112).
-    match e.raw_os_error() {
-        Some(28) | Some(112) => derr("disk_full", e.to_string()),
-        _ => derr("io", e.to_string()),
-    }
+    // Windows reports ERROR_DISK_FULL (112) on download writes; Unix uses
+    // ENOSPC or EDQUOT, both covered by the shared filesystem-full check.
+    let full = crate::extract::is_disk_full(&e) || (cfg!(windows) && e.raw_os_error() == Some(112));
+    derr(if full { "disk_full" } else { "io" }, e.to_string())
 }
 
 fn network(e: impl ToString) -> DownloadError {
@@ -121,10 +120,81 @@ fn retryable(code: &str) -> bool {
     matches!(code, "network" | "http_408" | "http_429") || code.starts_with("http_5")
 }
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct DownloadStats {
     pub bytes_downloaded: u64,
     pub resumed_count: u32,
+    /// Hex sha256 of the whole finished part, hashed as it was written, or
+    /// None when this call didn't see every byte go by (a part that was
+    /// already complete). `verify_downloaded` re-reads the file then.
+    pub sha256: Option<String>,
+}
+
+/// A running sha256 of a part's first `len` bytes, kept across one call's
+/// attempts so the finished file needs no second read (about 21 s for the
+/// 2.2 GB Windows runtime on a CPU without SHA extensions).
+struct PartHash {
+    hasher: Sha256,
+    len: u64,
+}
+
+impl PartHash {
+    fn new() -> Self {
+        Self {
+            hasher: Sha256::new(),
+            len: 0,
+        }
+    }
+
+    fn update(&mut self, bytes: &[u8]) {
+        self.hasher.update(bytes);
+        self.len += bytes.len() as u64;
+    }
+
+    /// Makes the hash cover exactly the part's first `have` bytes. Kept as
+    /// is when it already does (a retry in this call); otherwise rebuilt by
+    /// reading them back (a part left by an earlier launch). `progress` is
+    /// asked between chunks so a cancel isn't held up by a long re-read;
+    /// false means it cancelled.
+    fn cover(
+        &mut self,
+        part: &Path,
+        have: u64,
+        progress: &mut dyn FnMut(u64) -> bool,
+    ) -> Result<bool, DownloadError> {
+        if self.len == have {
+            return Ok(true);
+        }
+        *self = Self::new();
+        let mut file = File::open(part).map_err(io_err)?.take(have);
+        let mut buf = vec![0u8; CHUNK];
+        let mut read = 0u64;
+        loop {
+            let n = file.read(&mut buf).map_err(io_err)?;
+            if n == 0 {
+                break;
+            }
+            self.update(&buf[..n]);
+            read += n as u64;
+            if !progress(read) {
+                return Ok(false);
+            }
+        }
+        if self.len != have {
+            return Err(derr("io", "the part shrank while resuming"));
+        }
+        Ok(true)
+    }
+
+    fn hex(&self) -> String {
+        hex::encode(self.hasher.clone().finalize())
+    }
+}
+
+/// What one `get_resumable` call has written so far, across its attempts.
+struct Tally {
+    stats: DownloadStats,
+    hash: PartHash,
 }
 
 pub struct Fetcher {
@@ -274,7 +344,10 @@ impl Fetcher {
         expected: u64,
         progress: &mut dyn FnMut(u64) -> bool,
     ) -> Result<DownloadStats, DownloadError> {
-        let mut stats = DownloadStats::default();
+        let mut t = Tally {
+            stats: DownloadStats::default(),
+            hash: PartHash::new(),
+        };
         let mut failures = 0;
         let mut attempts = 0;
         loop {
@@ -284,14 +357,22 @@ impl Fetcher {
                 continue;
             }
             if have == expected {
-                return Ok(stats);
+                // Only a hash that saw every byte of this file may stand in
+                // for reading it back.
+                t.stats.sha256 = (t.hash.len == expected).then(|| t.hash.hex());
+                return Ok(t.stats);
             }
             if have > 0 {
-                stats.resumed_count += 1;
+                t.stats.resumed_count += 1;
+                // Before the request, so a long re-read can't stall the
+                // response into a timeout.
+                if !t.hash.cover(part, have, progress)? {
+                    return Err(derr("cancelled", url));
+                }
             }
-            let written_before = stats.bytes_downloaded;
+            let written_before = t.stats.bytes_downloaded;
             attempts += 1;
-            match self.fetch_from(url, part, have, expected, progress, &mut stats) {
+            match self.fetch_from(url, part, have, expected, progress, &mut t) {
                 Ok(()) => {}
                 Err(e) if e.code == "size_mismatch" => {
                     let _ = fs::remove_file(part);
@@ -299,13 +380,13 @@ impl Fetcher {
                 }
                 Err(e) if !retryable(&e.code) => return Err(e),
                 Err(e) => {
-                    if stats.bytes_downloaded > written_before {
+                    if t.stats.bytes_downloaded > written_before {
                         failures = 0;
                     }
                     failures += 1;
                     if failures >= MAX_ATTEMPTS
                         || attempts >= MAX_TOTAL_ATTEMPTS
-                        || stats.bytes_downloaded >= expected.saturating_mul(MAX_BYTES_FACTOR)
+                        || t.stats.bytes_downloaded >= expected.saturating_mul(MAX_BYTES_FACTOR)
                     {
                         return Err(e);
                     }
@@ -322,7 +403,7 @@ impl Fetcher {
         have: u64,
         expected: u64,
         progress: &mut dyn FnMut(u64) -> bool,
-        stats: &mut DownloadStats,
+        t: &mut Tally,
     ) -> Result<(), DownloadError> {
         let mut req = self.client.get(url).header(ACCEPT_ENCODING, "identity");
         if have > 0 {
@@ -347,7 +428,11 @@ impl Fetcher {
             },
             StatusCode::OK => match resp.content_length() {
                 Some(total) if total != expected => return Err(wrong_total(total, expected)),
-                _ => (File::create(part).map_err(io_err)?, 0),
+                _ => {
+                    let file = File::create(part).map_err(io_err)?;
+                    t.hash = PartHash::new();
+                    (file, 0)
+                }
             },
             // Only a resume sends a Range, and `have` is short of the size, so
             // the server's file ends before the manifest's does. Resuming
@@ -388,7 +473,8 @@ impl Fetcher {
                 ));
             }
             file.write_all(&buf[..n]).map_err(io_err)?;
-            stats.bytes_downloaded += n as u64;
+            t.hash.update(&buf[..n]);
+            t.stats.bytes_downloaded += n as u64;
             if !progress(done) {
                 file.sync_all().map_err(io_err)?;
                 return Err(derr("cancelled", url));
@@ -422,6 +508,18 @@ pub fn sha256_file(path: &Path) -> io::Result<String> {
 /// file, so the next attempt starts from zero instead of resuming bad bytes.
 /// The caller renames it into place only after this passes.
 pub fn verify_file(path: &Path, size: u64, sha256: &str) -> Result<(), DownloadError> {
+    verify_downloaded(path, size, sha256, None)
+}
+
+/// `verify_file` with the digest `get_resumable` computed while writing
+/// `path` (`DownloadStats::sha256`), which saves reading the file again.
+/// None reads it, as for a file found already on disk.
+pub fn verify_downloaded(
+    path: &Path,
+    size: u64,
+    sha256: &str,
+    hashed: Option<&str>,
+) -> Result<(), DownloadError> {
     let len = fs::metadata(path).map_err(io_err)?.len();
     if len != size {
         let _ = fs::remove_file(path);
@@ -433,7 +531,11 @@ pub fn verify_file(path: &Path, size: u64, sha256: &str) -> Result<(), DownloadE
             ),
         ));
     }
-    if sha256_file(path).map_err(io_err)? != sha256 {
+    let actual = match hashed {
+        Some(h) => h.to_string(),
+        None => sha256_file(path).map_err(io_err)?,
+    };
+    if actual != sha256 {
         let _ = fs::remove_file(path);
         return Err(derr(
             "sha256_mismatch",
@@ -698,6 +800,8 @@ mod tests {
         assert_eq!(s.count.load(Ordering::SeqCst), 1);
         let req = &s.requests.lock().unwrap()[0];
         assert!(req.contains("range: bytes=100000-\r\n"), "{req}");
+        // The prefix left by an earlier launch is read back into the hash.
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
         verify_file(&part, data.len() as u64, &sha(&data)).unwrap();
     }
 
@@ -735,8 +839,9 @@ mod tests {
         let s = serve(data.clone(), Mode::NoRanges);
         let dir = tempfile::tempdir().unwrap();
         let part = dir.path().join("a.part");
-        std::fs::write(&part, &data[..100_000]).unwrap();
-        fetcher()
+        // Not the server's bytes: a restart must drop them from the hash too.
+        std::fs::write(&part, vec![9u8; 100_000]).unwrap();
+        let stats = fetcher()
             .get_resumable(
                 &format!("{}/a", s.base),
                 &part,
@@ -745,6 +850,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(std::fs::read(&part).unwrap(), data);
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
     }
 
     #[test]
@@ -764,6 +870,7 @@ mod tests {
         assert_eq!(std::fs::read(&part).unwrap(), data);
         assert_eq!(s.count.load(Ordering::SeqCst), 2);
         assert_eq!(stats.resumed_count, 1);
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
         let req = &s.requests.lock().unwrap()[1];
         assert!(
             req.contains(&format!("range: bytes={}-\r\n", data.len() / 2)),
@@ -788,6 +895,119 @@ mod tests {
         assert_eq!(std::fs::read(&part).unwrap(), data);
         assert_eq!(s.count.load(Ordering::SeqCst), 2);
         assert_eq!(stats.resumed_count, 1);
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
+    }
+
+    #[test]
+    fn many_drops_still_hash_every_byte_once() {
+        let data = body();
+        let s = serve(data.clone(), Mode::DropEachAfterProgress(20));
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..5_000]).unwrap();
+        let stats = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap();
+        assert_eq!(stats.resumed_count, 21);
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
+    }
+
+    #[test]
+    fn a_bad_prefix_from_an_earlier_launch_is_in_the_hash() {
+        // The hash covers the file's bytes, not the server's: a part whose
+        // first bytes went bad on disk must fail verification.
+        let data = body();
+        let s = serve(data.clone(), Mode::Ranges);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let mut bad = data[..100_000].to_vec();
+        bad[10] ^= 1;
+        std::fs::write(&part, &bad).unwrap();
+        let stats = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap();
+        let on_disk = std::fs::read(&part).unwrap();
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&on_disk).as_str()));
+        let err = verify_downloaded(
+            &part,
+            data.len() as u64,
+            &sha(&data),
+            stats.sha256.as_deref(),
+        )
+        .unwrap_err();
+        assert_eq!(err.code, "sha256_mismatch");
+        assert!(!part.exists());
+    }
+
+    #[test]
+    fn a_cancel_while_rehashing_the_prefix_keeps_the_part() {
+        let data = body();
+        let s = serve(data.clone(), Mode::Ranges);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        std::fs::write(&part, &data[..100_000]).unwrap();
+        let err = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| false,
+            )
+            .unwrap_err();
+        assert_eq!(err.code, "cancelled");
+        assert_eq!(s.count.load(Ordering::SeqCst), 0, "nothing was requested");
+        assert_eq!(std::fs::metadata(&part).unwrap().len(), 100_000);
+    }
+
+    #[test]
+    fn a_rehash_reports_its_running_offset() {
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let len = CHUNK * 2 + 123;
+        std::fs::write(&part, vec![5u8; len]).unwrap();
+        let mut hash = PartHash::new();
+        let mut seen = Vec::new();
+        assert!(hash
+            .cover(&part, len as u64, &mut |done| {
+                seen.push(done);
+                true
+            })
+            .unwrap());
+        assert_eq!(seen, vec![CHUNK as u64, (CHUNK * 2) as u64, len as u64]);
+    }
+
+    #[test]
+    fn a_fresh_download_hashes_as_it_writes() {
+        let data = body();
+        let s = serve(data.clone(), Mode::Ranges);
+        let dir = tempfile::tempdir().unwrap();
+        let part = dir.path().join("a.part");
+        let stats = fetcher()
+            .get_resumable(
+                &format!("{}/a", s.base),
+                &part,
+                data.len() as u64,
+                &mut |_| true,
+            )
+            .unwrap();
+        assert_eq!(stats.sha256.as_deref(), Some(sha(&data).as_str()));
+        verify_downloaded(
+            &part,
+            data.len() as u64,
+            &sha(&data),
+            stats.sha256.as_deref(),
+        )
+        .unwrap();
     }
 
     #[test]
@@ -1045,6 +1265,26 @@ mod tests {
         std::fs::write(&f, b"hello").unwrap();
         verify_file(&f, 5, &sha(b"hello")).unwrap();
         assert_eq!(std::fs::read(&f).unwrap(), b"hello");
+        // A digest from the download stands in for the read, mismatch and
+        // all, and the size is still checked first.
+        let wrong = sha(b"hellp");
+        assert_eq!(
+            verify_downloaded(&f, 5, &sha(b"hello"), Some(&wrong))
+                .unwrap_err()
+                .code,
+            "sha256_mismatch"
+        );
+        assert!(!f.exists());
+        std::fs::write(&f, b"hello").unwrap();
+        let right = sha(b"hello");
+        assert_eq!(
+            verify_downloaded(&f, 6, &right, Some(&right))
+                .unwrap_err()
+                .code,
+            "size_mismatch"
+        );
+        std::fs::write(&f, b"hello").unwrap();
+        verify_downloaded(&f, 5, &right, Some(&right)).unwrap();
     }
 
     #[test]
@@ -1271,6 +1511,27 @@ mod tests {
             .unwrap_err();
         assert_eq!(e.code, "network");
         assert!(!part.exists());
+    }
+
+    #[test]
+    fn full_or_quota_disk_errors_are_tagged_disk_full() {
+        for error in [
+            io::Error::from(io::ErrorKind::StorageFull),
+            io::Error::from(io::ErrorKind::QuotaExceeded),
+            io::Error::from_raw_os_error(28),
+        ] {
+            assert_eq!(io_err(error).code, "disk_full");
+        }
+        #[cfg(unix)]
+        assert_eq!(
+            io_err(io::Error::from_raw_os_error(libc::EDQUOT)).code,
+            "disk_full"
+        );
+        assert_eq!(
+            io_err(io::Error::from_raw_os_error(112)).code,
+            if cfg!(windows) { "disk_full" } else { "io" }
+        );
+        assert_eq!(io_err(io::Error::other("x")).code, "io");
     }
 
     #[test]

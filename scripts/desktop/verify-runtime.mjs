@@ -5,7 +5,9 @@
 // with range resume. The shell does the same in Rust; fleet tests run this.
 //   verify-runtime.mjs --base <url or dir> --runtime-version <rv>
 //     (--pubkey <tauri pubkey> | --pubkey-file <file>)... [--platform <p>]
-//     [--shell-version <semver>] [--download <dir>]
+//     [--shell-version <semver>] [--download <dir>] [--role <role>]...
+// --role limits the artifact check to those roles, so a Linux fleet run can
+// skip linux-amd64's Windows-only rootfs-vhdx.
 // The signature is checked over the exact fetched bytes before the manifest is
 // parsed, and artifact names are derived from (runtime version, platform,
 // role), never read from the manifest, so it can't point at another path.
@@ -225,6 +227,7 @@ async function main(argv) {
       pubkey: { type: "string", multiple: true },
       "pubkey-file": { type: "string", multiple: true },
       download: { type: "string" },
+      role: { type: "string", multiple: true },
     },
   });
   if (!values.base || !values["runtime-version"]) {
@@ -262,8 +265,14 @@ async function main(argv) {
   if (isUrl(base) && !values.download) {
     throw new Error("--platform with an http(s) --base needs --download to check the artifacts");
   }
-  const artifacts = manifest.artifacts.filter((artifact) => artifact.platform === values.platform);
-  if (artifacts.length === 0) throw new Error(`no ${values.platform} artifacts`);
+  const artifacts = manifest.artifacts.filter(
+    (artifact) =>
+      artifact.platform === values.platform &&
+      (!values.role || values.role.includes(artifact.role)),
+  );
+  if (artifacts.length === 0) {
+    throw new Error(`no ${values.platform} artifacts${values.role ? ` for ${values.role}` : ""}`);
+  }
   for (const artifact of artifacts) {
     const file = artifactFile(rv, artifact.platform, artifact.role);
     if (values.download) {

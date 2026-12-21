@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 12ab09ab9854
+i18n_output_hash: 5fa4968b2809
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -58,16 +58,20 @@ SnapOtter 桌面应用在你自己的电脑上运行与 Docker 镜像相同的�
 
 SnapOtter 在沙盒中处理你的文件（`bwrap`，来自 bubblewrap 项目）。Ubuntu 24.04 及更高版本限制了它所需的那类沙盒，因此需要有人授予权限。
 
-- `.deb` 在 `/usr/lib/snapotter/bwrap` 自带一份 `bwrap`，另有位于 `/etc/apparmor.d/snapotter-bwrap` 的 AppArmor 配置文件，只允许这一份副本创建沙盒。软件包会替你加载这个配置文件。
+- `.deb` 在 `/usr/lib/snapotter/bwrap` 自带一份 `bwrap`，并在 `/usr/share/snapotter/snapotter-bwrap.apparmor` 附带 AppArmor 配置文件。在限制沙盒的系统（Ubuntu 24.04 及更高版本）上，软件包会把配置文件复制到 `/etc/apparmor.d/snapotter-bwrap` 并替你加载。
 - AppImage 自己无法在系统范围内安装文件，所以会询问一次。点击 **Add the permission** 并输入你的密码。你也可以在终端中执行同样的操作：
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  它会使用 `pkexec` 把一份 `bwrap` 副本放到 `/usr/local/lib/snapotter/bwrap`，并把一个配置文件放到 `/etc/apparmor.d/snapotter-bwrap-local`。该配置文件只指向这一个文件，所以 `/usr/bin/bwrap` 仍保持原来的受限状态。
+  它会使用 `pkexec` 把一份 `bwrap` 副本放到 `/usr/local/lib/snapotter/bwrap`，并在系统的 AppArmor 接受该配置文件时，把它安装到 `/etc/apparmor.d/snapotter-bwrap-local`。该配置文件只指向这一个文件，所以 `/usr/bin/bwrap` 仍保持原来的受限状态。
 
 在不限制沙盒的发行版上，这两步都不需要。
+
+## 打开文件 {#open-files}
+
+对于工具支持的文件类型，SnapOtter 会出现在文件管理器的 **Open With** 菜单中。以这种方式打开支持的文件，或在命令行中使用 `snapotter <file>` 或 `./SnapOtter-<version>.AppImage <file>` 传入文件，都会将正在运行的窗口带到前台，并把文件加载到匹配的工具中。将文件拖到 SnapOtter 窗口上会放入当前打开工具的上传区域。
 
 ## 验证下载文件 {#verify}
 
@@ -116,19 +120,21 @@ GPU 默认启用。安装了 NVIDIA 驱动后，SnapOtter 会自动把 GPU 交�
 
 ## 故障排除 {#troubleshooting}
 
-- **"The sandbox permission is missing"**（`.deb`）：运行 `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`，或重新安装软件包。
+- **"The sandbox permission is missing"**（`.deb`）：运行 `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap`，或重新安装软件包。
 - **"The permission couldn't be added"**（AppImage）：请重试，并确认 polkit 认证代理正在运行。没有它，`pkexec` 就无法向你询问密码。
 - **"Port 1349 is in use"**：关闭占用该端口的程序并点击 **Try again**，或点击 **Use a different port**。更换端口会重置窗口保存的偏好设置，例如主题、语言、已保存的签名和编辑器的自动保存。
 - **其他问题**：错误卡片上有 **Copy diagnostics**（会去掉你的用户名和主目录）和 **Repair runtime**（会重新下载运行时并保留你的文件）。
 
 ## 卸载 {#uninstall}
 
-无论采用哪种方式，你的文件都会留在 `~/.local/share/snapotter/` 中。如果不想保留，请删除该文件夹。
+若要直接在应用中删除运行时、你的文件和设置，请从 SnapOtter 菜单中选择 **移除 SnapOtter 数据…**。它会请求确认，停止 SnapOtter，删除其数据和窗口存储，然后重新打开设置界面。
 
-- **`.deb`**：软件包名为 `snap-otter`（下载的文件是 `snapotter_<version>_amd64.deb`）。运行：
+通过下面任一方式移除应用后，你的文件仍会留在 `~/.local/share/snapotter/` 中。如果不想保留，请删除该文件夹。
+
+- **`.deb`**：软件包名为 `snapotter`。运行：
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   这会移除应用、它自带的 `bwrap` 副本和它的 AppArmor 配置文件。

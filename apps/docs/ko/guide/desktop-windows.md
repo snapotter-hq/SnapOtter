@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: e626cdc83a9b
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: bb1057a5eaee
 i18n_hash_version: 2
 ---
 # Windows용 SnapOtter {#snapotter-for-windows}
@@ -48,6 +48,10 @@ WSL이 아직 설치되어 있지 않으면 SnapOtter가 **Install WSL** 카드�
 ## 시작과 종료 {#startup-and-shutdown}
 
 설정을 마치면 테스트용 노트북에서 약 30초 만에 SnapOtter를 사용할 수 있습니다. 창을 닫으면 약 5초 안에 모든 것이 깔끔하게 멈춥니다.
+
+## 파일 열기 {#open-files}
+
+SnapOtter는 도구가 지원하는 파일 형식에 대해 Windows의 **Open With** 메뉴에 나타납니다. 지원되는 파일을 이 방식으로 열면 SnapOtter 창이 앞으로 나오고 파일이 알맞은 도구에 로드됩니다. SnapOtter가 이미 실행 중인 경우에도 마찬가지입니다. SnapOtter 창에 파일을 끌어다 놓으면 열린 도구의 업로드 영역에 추가됩니다.
 
 ## 메모리와 AI 도구 {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter는 데이터가 있는 드라이브의 여유 공간을 확인합니�
 - **그 밖의 경우**: 오류 카드에는 사용자 이름과 홈 폴더를 제외하는 **Copy diagnostics**와, 런타임을 다시 내려받고 내 파일은 유지하는 **Repair runtime**이 있습니다.
 
 ## 제거 {#uninstall}
+
+앱이 설치된 상태에서 런타임, 파일, 설정을 제거하려면 SnapOtter 메뉴에서 **SnapOtter 데이터 삭제…**를 선택합니다. 확인을 요청한 뒤 SnapOtter를 중지하고 SnapOtter 배포판과 그 디스크를 삭제하며 설정 화면을 다시 엽니다. 다른 배포판은 건드리지 않습니다.
 
 **Settings > Apps**를 열고 **SnapOtter**를 선택한 다음 **Uninstall**을 선택합니다. 제거 프로그램이 애플리케이션 데이터를 삭제할지 묻습니다:
 

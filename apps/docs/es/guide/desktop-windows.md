@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: dc2c3517fa6f
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: 5400ad48c82b
 i18n_hash_version: 2
 ---
 # SnapOtter para Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Si WSL todavía no está instalado, SnapOtter muestra una tarjeta **Install WSL*
 ## Inicio y cierre {#startup-and-shutdown}
 
 Tras la configuración, SnapOtter está listo en unos 30 segundos en el portátil de pruebas. Cerrar la ventana lo detiene todo de forma limpia en unos 5 segundos.
+
+## Abrir archivos {#open-files}
+
+SnapOtter aparece en el menú **Open With** de Windows para los tipos de archivo que aceptan sus herramientas. Abrir un archivo compatible de esa forma trae la ventana de SnapOtter al frente y carga el archivo en una herramienta compatible, incluso cuando SnapOtter ya está en ejecución. Arrastrar un archivo a la ventana de SnapOtter lo suelta en el área de subida de la herramienta abierta.
 
 ## Memoria y herramientas de IA {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter comprueba el espacio libre de la unidad que contiene sus datos. Por de
 - **Cualquier otro problema**: la tarjeta de error tiene **Copy diagnostics**, que omite tu nombre de usuario y tu carpeta personal, y **Repair runtime**, que vuelve a descargar el entorno de ejecución y conserva tus archivos.
 
 ## Desinstalación {#uninstall}
+
+Para eliminar el entorno de ejecución, los archivos y los ajustes mientras la aplicación está instalada, elige **Eliminar datos de SnapOtter…** en el menú de SnapOtter. Pide confirmación, detiene SnapOtter, elimina la distribución de SnapOtter y su disco, y vuelve a abrir la pantalla de configuración. Tus otras distribuciones no se tocan.
 
 Abre **Settings > Apps**, selecciona **SnapOtter** y elige **Uninstall**. El desinstalador pregunta si quieres eliminar los datos de la aplicación:
 

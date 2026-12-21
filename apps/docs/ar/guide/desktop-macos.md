@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 9b98344ca663
-i18n_provenance: machine
-i18n_output_hash: 9fcde54a4ea1
+i18n_source_hash: 3f2c868d375a
+i18n_provenance: human
+i18n_output_hash: be2c3ce049f3
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Mac {#snapotter-for-mac}
@@ -37,6 +37,10 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 إذا انقطع التيار أو فرضتَ إعادة التشغيل، فقد تخسر تغييرات آخر بضع ثوانٍ. أما الملفات التي أنهيتها قبل مدة فهي بأمان.
 
+## فتح الملفات {#open-files}
+
+يظهر SnapOtter في قائمة **Open With** في Finder لأنواع الملفات التي تقبلها أدواته. فتح ملف مدعوم بهذه الطريقة، أو باستخدام `open -a SnapOtter.app <file>`، أو بسحبه إلى أيقونة SnapOtter في Dock، ينقل النافذة إلى المقدمة ويحمّل الملف في أداة مناسبة. أما سحب ملف إلى نافذة SnapOtter فيستخدم منطقة الإفلات الخاصة بالأداة.
+
 ## الذاكرة وأدوات الذكاء الاصطناعي {#memory-and-ai}
 
 يمنح SnapOtter آلته الافتراضية نصف ذاكرة جهاز Mac، بحد أدنى 4.5 غيغابايت وحد أقصى 8 غيغابايت:
@@ -52,7 +56,7 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 ## مساحة القرص {#disk-space}
 
-توجد ملفاتك وإعداداتك ونماذج الذكاء الاصطناعي في صورة قرص واحدة، `~/Library/Application Support/SnapOtter/vm/data.img`. يعرضها Finder بحجم 256 غيغابايت، لكنها لا تشغل إلا المساحة التي كتبها SnapOtter فعلًا. استخدم Get Info وانظر إلى "on disk". بعد أول تشغيل يبلغ حجمها نحو 66 ميبيبايت، وتثبيت نماذج OCR يرفعه إلى نحو 855 ميبيبايت. حذف الملفات في SnapOtter يعيد المساحة إلى جهاز Mac.
+توجد ملفاتك ونماذج الذكاء الاصطناعي في صورة قرص واحدة، `~/Library/Application Support/SnapOtter/vm/data.img`. يعرضها Finder بحجم 256 غيغابايت، لكنها لا تشغل إلا المساحة التي كتبها SnapOtter فعلًا. استخدم Get Info وانظر إلى "on disk". بعد أول تشغيل يبلغ حجمها نحو 430 ميبيبايت، وتثبيت نماذج OCR يرفعه إلى نحو 860 ميبيبايت. حذف الملفات في SnapOtter يعيد المساحة إلى جهاز Mac. توجد إعدادات واجهة SnapOtter، مثل المنافذ المحفوظة وفحوص التحديثات، في `~/Library/Application Support/SnapOtter/shell.json`، وتوجد بيانات المتصفح المحفوظة (التوقيعات والقوالب والحفظ التلقائي في المحرر) في `~/Library/WebKit/com.snapotter.desktop`.
 
 يفحص SnapOtter المساحة الحرة في جهاز Mac لا في صورة القرص، لأن هذا هو الرقم الذي ينفد. دون 5 غيغابايت حرة يعرض تحذيرًا. ودون 2 غيغابايت يوقف الآلة الافتراضية قبل أن تبدأ عمليات الكتابة بالفشل، ويعيد تشغيلها بعد أن تفرغ مساحة وتختار **Try again**.
 
@@ -86,4 +90,4 @@ shasum -a 256 SnapOtter-<version>.dmg
 
 1. أغلق SnapOtter.
 2. اسحب SnapOtter من Applications إلى سلة المهملات (Trash).
-3. لحذف بياناتك أيضًا، أزل `~/Library/Application Support/SnapOtter`. سحب التطبيق إلى سلة المهملات وحده يبقيها في مكانها.
+3. لحذف بياناتك أيضًا، اختر **إزالة بيانات SnapOtter…** من قائمة SnapOtter قبل سحب التطبيق إلى سلة المهملات، أو أزل `~/Library/Application Support/SnapOtter`، و`~/Library/WebKit/com.snapotter.desktop`، و`~/Library/Caches/com.snapotter.desktop`، و`~/Library/Preferences/com.snapotter.desktop.plist` بعد الإغلاق. سحب التطبيق إلى سلة المهملات وحده يبقيها في مكانها.

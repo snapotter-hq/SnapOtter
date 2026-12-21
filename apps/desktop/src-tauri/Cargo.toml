@@ -1,6 +1,7 @@
 [package]
 name = "snapotter-desktop"
 version = "2.4.0"
+authors = ["SnapOtter <snapotter.hq@gmail.com>"]
 edition = "2021"
 rust-version = "1.90"
 license = "AGPL-3.0-only"
@@ -15,11 +16,13 @@ path = "src/lib.rs"
 name = "snapotter-desktop"
 path = "src/main.rs"
 
-# Fleet-test CLI for the macOS VM (Plan 4). Tauri never bundles it.
+# Fleet-test CLI for the macOS VM (Plan 4). Tauri never bundles it: its own
+# feature keeps `tauri build --features fleet-test` from building it, and
+# build-macos.sh fails if the app bundle holds more than the three expected binaries.
 [[bin]]
 name = "vmctl"
 path = "src/bin/vmctl.rs"
-required-features = ["fleet-test"]
+required-features = ["fleet-test", "vmctl-cli"]
 
 [features]
 default = []
@@ -27,6 +30,9 @@ default = []
 # refuses it under SNAPOTTER_RELEASE_BUILD=1 and check-release-binary.sh looks
 # for its marker.
 fleet-test = []
+# The VM integration CLI. Enables fleet-test; build it with
+# `cargo build --features vmctl-cli --bin vmctl`.
+vmctl-cli = ["fleet-test"]
 
 [build-dependencies]
 tauri-build = { version = "2.7", features = [] }
@@ -57,6 +63,9 @@ socket2 = "0.6"
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 signal-hook = "0.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+dispatch2 = "0.3.1"
 
 [target.'cfg(windows)'.dependencies]
 # Plan 5 (backend/windows): every Windows API the WSL backend calls.
@@ -89,3 +98,5 @@ minisign = "0.7"
 [profile.release]
 codegen-units = 1
 lto = true
+debug = 0
+strip = "symbols"

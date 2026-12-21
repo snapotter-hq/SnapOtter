@@ -226,6 +226,18 @@ describe("verify-runtime.mjs", () => {
     expect(ok.stdout).toContain(`${file}: 300000 bytes, sha256 ok`);
   });
 
+  it("checks only the roles --role names", async () => {
+    const key = makeTestKey();
+    const { base, file } = await signedRuntime(key);
+    const args = ["--base", base, "--runtime-version", RV, "--platform", "linux-amd64"];
+    const tar = cli(...args, "--role", "rootfs-tar", "--pubkey", key.publicKey);
+    expect(tar.status).toBe(0);
+    expect(tar.stdout).toContain(`${file}: 300000 bytes, sha256 ok`);
+    const none = cli(...args, "--role", "rootfs-vhdx", "--pubkey", key.publicKey);
+    expect(none.status).toBe(1);
+    expect(none.stderr).toContain("no linux-amd64 artifacts for rootfs-vhdx");
+  });
+
   it("refuses a local artifact with one byte flipped", async () => {
     const key = makeTestKey();
     const { base, dir, data, file } = await signedRuntime(key);

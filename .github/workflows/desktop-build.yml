@@ -36,16 +36,18 @@ permissions:
 jobs:
   linux-shell:
     name: Linux shell (Rust tests, .deb, AppImage)
-    runs-on: ubuntu-24.04
+    # Ubuntu 22.04's glibc 2.35 is the oldest target; Ubuntu 24.04's bwrap and
+    # GStreamer libraries need glibc 2.38 and break Ubuntu 22.04 and Debian 12.
+    runs-on: ubuntu-22.04
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tauri's Linux build dependencies, bubblewrap and the GStreamer plugins the AppImage bundles
+      - name: Tauri's Linux build dependencies, bubblewrap build deps and the GStreamer plugins the AppImage bundles
         uses: ./.github/actions/apt-install
         with:
-          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev bubblewrap patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev
       - uses: ./.github/actions/setup
       - name: Rust toolchain (from rust-toolchain.toml)
         working-directory: apps/desktop/src-tauri
@@ -58,11 +60,15 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-22.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-22.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
+      - name: Bubblewrap 0.9.0 built against Ubuntu 22.04 glibc
+        run: bash apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
       - name: Stage bwrap (tauri-build wants every bundle resource to exist)
+        env:
+          BWRAP_SOURCE: ${{ runner.temp }}/bwrap
         run: bash apps/desktop/scripts/stage-bwrap.sh
       - name: Format and lint
         working-directory: apps/desktop/src-tauri
@@ -79,6 +85,8 @@ jobs:
           SNAPOTTER_TEST_BWRAP: /usr/lib/snapotter/bwrap
         run: cargo test
       - name: Bundles (static AppImage runtime and no test hooks are checked inside)
+        env:
+          BWRAP_SOURCE: ${{ runner.temp }}/bwrap
         run: bash apps/desktop/scripts/build-linux.sh
 
   manifest-cross-check:
@@ -104,8 +112,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-24.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-24.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
       - name: Stage bwrap (tauri-build wants every bundle resource to exist)
@@ -154,8 +162,8 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             apps/desktop/src-tauri/target
-          key: desktop-cargo-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
-          restore-keys: desktop-cargo-${{ runner.os }}-
+          key: desktop-cargo-ubuntu-24.04-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-cargo-ubuntu-24.04-
       - name: Build the setup page
         run: pnpm --filter @snapotter/desktop build
       - name: Stage bwrap (tauri-build wants every bundle resource to exist)
@@ -219,14 +227,28 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo clippy --all-targets --features fleet-test -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: Rust tests (with and without the fleet hooks)
         working-directory: apps/desktop/src-tauri
         run: |
           cargo test backend::windows
           cargo test --features fleet-test backend::windows
+          cargo test --features fleet-test updater::tests
+      - name: Updater override tests (release and fleet-test release)
+        working-directory: apps/desktop/src-tauri
+        run: |
+          cargo test --release updater::tests
+          cargo test --release backend::windows
+          cargo test --release --features fleet-test updater::tests
+          cargo test --release --features fleet-test backend::windows
       - name: Unsigned NSIS installer (release-shaped, no fleet hooks)
         working-directory: apps/desktop
-        run: pnpm tauri build
+        run: |
+          home=${USERPROFILE//\\//}
+          workspace=${GITHUB_WORKSPACE//\\//}
+          CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$home=/build/home"$'\x1f'"--remap-path-prefix=$workspace=/build/src"
+          export CARGO_ENCODED_RUSTFLAGS
+          pnpm tauri build --config src-tauri/tauri.release.conf.json
       - name: No test hooks in the shell binary, and the installer exists
         run: |
           bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
@@ -261,7 +283,9 @@ jobs:
         run: sh apps/desktop/scripts/fetch-macos-sidecars.sh
       - name: Lint the macOS-only code
         working-directory: apps/desktop/src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --features vmctl-cli --bin vmctl -- -D warnings
       - name: macOS backend unit tests
         working-directory: apps/desktop/src-tauri
         run: cargo test --lib backend::macos

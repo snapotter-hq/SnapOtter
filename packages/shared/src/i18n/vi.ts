@@ -7678,7 +7678,7 @@ export const vi: TranslationKeys = {
     },
   },
   privacyPolicy: {
-    lastUpdated: "Cập nhật lần cuối: ngày 24 tháng 6 năm 2026",
+    lastUpdated: "Cập nhật lần cuối: ngày 20 tháng 12 năm 2026",
     overview: {
       heading: "Tổng quan",
       body: "SnapOtter là ứng dụng xử lý tệp mã nguồn mở, tự lưu trữ. Phiên bản của bạn hoàn toàn do người triển khai nó vận hành và kiểm soát. Chính sách này mô tả cách bản thân phần mềm xử lý dữ liệu của bạn.",
@@ -7689,7 +7689,7 @@ export const vi: TranslationKeys = {
     },
     analytics: {
       heading: "Phân tích",
-      body: "SnapOtter có tính năng phân tích cơ bản (mức sử dụng công cụ, báo cáo lỗi) để giúp cải thiện phần mềm. Tệp, tên tệp và dữ liệu cá nhân của bạn không bao giờ nằm trong đó. Phân tích được bật theo mặc định và có thể tắt ngay khi ứng dụng đang chạy. Quản trị viên có thể tắt phân tích sản phẩm ẩn danh trong Cài đặt > Hệ thống > {privacy} mà không cần khởi động lại hay dựng lại. Nếu muốn tắt hẳn ngay từ lúc biên dịch, hãy dựng bản build với {code}, tùy chọn này loại bỏ hoàn toàn phần đó khỏi gói. Mọi thứ vẫn chạy bình thường khi không có nó.",
+      body: 'SnapOtter có tính năng phân tích cơ bản (mức sử dụng công cụ, báo cáo lỗi) để giúp cải thiện phần mềm. Tệp, tên tệp và dữ liệu cá nhân của bạn không bao giờ nằm trong đó. Phân tích được bật theo mặc định và có thể tắt ngay khi ứng dụng đang chạy. Trong ứng dụng máy tính, thiết lập lần đầu hiển thị ô đã được tích sẵn "Chia sẻ báo cáo sử dụng và sự cố ẩn danh"; hãy bỏ tích trước khi bắt đầu thiết lập để bắt đầu với phân tích tắt. Quản trị viên có thể tắt phân tích sản phẩm ẩn danh trong Cài đặt > Hệ thống > {privacy} mà không cần khởi động lại hay dựng lại. Nếu muốn tắt hẳn ngay từ lúc biên dịch, hãy dựng bản build với {code}, tùy chọn này loại bỏ hoàn toàn phần đó khỏi gói. Mọi thứ vẫn chạy bình thường khi không có nó.',
       feedbackBody:
         "SnapOtter cũng có các lời mời gửi phản hồi tùy chọn. Phản hồi chỉ được gửi khi bạn bấm gửi, và chỉ khi phân tích đang bật. Sự kiện phản hồi được gửi tới PostHog dưới dạng {code}. Tên liên hệ, email và công ty chỉ được gửi nếu bạn tích vào ô cho phép liên hệ. SnapOtter không đính kèm tệp, tên tệp, đường dẫn tải lên, kết quả OCR/phiên âm, nội dung tài liệu riêng tư hay nhật ký lỗi thô vào phản hồi.",
     },
@@ -7699,7 +7699,7 @@ export const vi: TranslationKeys = {
     },
     thirdParty: {
       heading: "Dịch vụ bên thứ ba",
-      body: "Mọi quá trình xử lý diễn ra cục bộ; tệp của bạn không bao giờ được gửi đi đâu cả. Phân tích sử dụng ẩn danh do PostHog và Sentry đảm nhiệm như mô tả ở trên. Các tính năng AI chạy cục bộ bằng mô hình đi kèm. Không có dịch vụ bên ngoài nào khác được liên hệ.",
+      body: "Mọi quá trình xử lý diễn ra cục bộ; tệp của bạn không bao giờ được gửi đi đâu cả. Phân tích sử dụng ẩn danh và báo cáo sự cố được gửi tới PostHog và Sentry như mô tả ở trên. Các tính năng AI chạy cục bộ sau khi mô hình của chúng được cài đặt; mô hình và gói tính năng AI tùy chọn được tải xuống từ Hugging Face (huggingface.co, hoặc một bản phản chiếu bạn cấu hình bằng HF_ENDPOINT) khi bạn cài đặt chúng. Ứng dụng máy tính kiểm tra dl.snapotter.com để tìm bản cập nhật và tải môi trường chạy cùng mọi bản cập nhật bạn chấp thuận từ đó. Các trang web công khai của SnapOtter dùng phân tích riêng theo chính sách bảo mật riêng. Ngoài các dịch vụ bạn tự cấu hình, đây là những dịch vụ bên ngoài duy nhất mà SnapOtter liên hệ.",
     },
     openSource: {
       heading: "Mã nguồn mở",
@@ -7707,7 +7707,7 @@ export const vi: TranslationKeys = {
     },
     yourControl: {
       heading: "Quyền kiểm soát của bạn",
-      body: "Vì SnapOtter là phần mềm tự lưu trữ nên người vận hành phiên bản có toàn quyền kiểm soát mọi dữ liệu. Bạn có thể xóa dữ liệu của mình bất cứ lúc nào bằng cách xóa tệp khỏi máy chủ hoặc xóa cơ sở dữ liệu. Không có dữ liệu nào tồn tại bên ngoài hạ tầng của bạn.",
+      body: "Vì SnapOtter là phần mềm tự lưu trữ nên người vận hành phiên bản có toàn quyền kiểm soát các tệp và dữ liệu được lưu trên phiên bản. Bạn có thể xóa dữ liệu của mình bất cứ lúc nào bằng cách xóa tệp khỏi máy chủ hoặc xóa cơ sở dữ liệu. Phân tích ẩn danh và báo cáo sự cố gửi tới PostHog và Sentry, cùng các yêu cầu tải xuống tới dl.snapotter.com và Hugging Face, tồn tại bên ngoài hạ tầng của bạn như mô tả ở trên.",
     },
   },
   desktop: {
@@ -7769,7 +7769,7 @@ export const vi: TranslationKeys = {
       sandboxDeclined: "Quyền chưa được thêm nên SnapOtter chưa thể khởi động.",
       policyMissingTitle: "Thiếu quyền cho sandbox",
       policyMissingBody:
-        "Gói SnapOtter có cài quyền này nhưng nó chưa hoạt động. Hãy cài lại gói hoặc chạy lệnh sau trong terminal:",
+        "Gói SnapOtter cài hồ sơ nhưng hồ sơ chưa hoạt động trên hệ thống này. Hãy cài lại gói hoặc nạp hồ sơ đã cài trong terminal:",
       unsupportedArchTitle: "Máy tính này chưa được hỗ trợ",
       unsupportedArchBody: "SnapOtter cho Linux cần bộ xử lý Intel hoặc AMD 64 bit.",
       rebootTitle: "Khởi động lại để hoàn tất",
@@ -7848,11 +7848,19 @@ export const vi: TranslationKeys = {
     failure: {
       title: "SnapOtter không thể khởi động",
       downloadTitle: "Quá trình tải xuống chưa hoàn tất",
+      saveBody:
+        "Không thể lưu tệp. Hãy kiểm tra thư mục có thể ghi được và còn dung lượng trống, rồi thử lại. Trên macOS, nếu bạn đã từ chối quyền truy cập thư mục Downloads, hãy cho phép SnapOtter trong Cài đặt Hệ thống > Quyền riêng tư & Bảo mật > Tệp và thư mục.",
       verifyTitle: "Không thể xác minh bản tải xuống",
+      portalTitle: "Mạng của bạn đã chặn tải xuống",
+      portalBody:
+        "Một proxy, VPN hoặc trang đăng nhập Wi-Fi đã phản hồi thay cho máy chủ tải xuống của SnapOtter. Hãy đăng nhập vào mạng hoặc tắt proxy, rồi thử lại.",
       extractTitle: "Không thể giải nén môi trường chạy",
       healthTitle: "SnapOtter khởi động quá lâu",
       prereqTitle: "Không thể thêm quyền",
       crashedTitle: "SnapOtter đã dừng đột ngột",
+      stopTitle: "Không thể dừng SnapOtter",
+      stopBody:
+        "Môi trường chạy vẫn đang hoạt động nên không có gì bị thay đổi hay xóa. Hãy thử lại, hoặc thoát SnapOtter và mở lại.",
       shellTooOldTitle: "Cập nhật SnapOtter để tiếp tục",
       shellTooOldBody:
         "Phiên bản SnapOtter này quá cũ so với môi trường chạy của nó. Hãy cài đặt phiên bản SnapOtter mới nhất, rồi mở lại. Tệp và cài đặt của bạn vẫn được giữ nguyên.",
@@ -7862,6 +7870,9 @@ export const vi: TranslationKeys = {
         "SnapOtter không khởi động được, và thử lại từ đây sẽ không giúp ích. Hãy thoát SnapOtter rồi mở lại. Nếu vẫn lặp lại, hãy gửi cho chúng tôi mã lỗi bên dưới.",
       code: "Mã lỗi: {code}",
       retry: "Thử lại",
+      openFileTitle: "Không thể mở tệp",
+      openFileBody:
+        "SnapOtter không thể chuyển tệp đã mở cho ứng dụng. Hãy thử lại hoặc mở tệp từ bên trong SnapOtter.",
     },
     diagnostics: {
       title: "Chẩn đoán",
@@ -7874,6 +7885,7 @@ export const vi: TranslationKeys = {
       back: "Quay lại SnapOtter",
     },
     menu: {
+      close: "Đóng",
       quit: "Thoát SnapOtter",
       diagnostics: "Chẩn đoán",
       about: "Giới thiệu về SnapOtter",
@@ -7892,6 +7904,16 @@ export const vi: TranslationKeys = {
       zoom: "Phóng to/thu nhỏ",
       checkUpdates: "Kiểm tra bản cập nhật…",
       autoUpdates: "Tự động kiểm tra bản cập nhật",
+      removeData: "Xóa dữ liệu SnapOtter…",
+    },
+    reset: {
+      title: "Xóa dữ liệu SnapOtter?",
+      body: "Thao tác này sẽ dừng SnapOtter và xóa môi trường chạy, tệp SnapOtter, cơ sở dữ liệu, cài đặt và dữ liệu cửa sổ của bạn trên máy tính này. Các tệp ở nơi khác trên máy tính không bị ảnh hưởng. Không thể hoàn tác thao tác này.",
+      confirm: "Xóa dữ liệu",
+      cancel: "Hủy",
+      failedTitle: "Không thể xóa toàn bộ dữ liệu SnapOtter",
+      failedBody:
+        "Một số dữ liệu SnapOtter không thể xóa được. Hãy thử lại, hoặc thoát SnapOtter và tự xóa thư mục dữ liệu của nó.",
     },
     update: {
       downloading: "Đang tải bản cập nhật…",

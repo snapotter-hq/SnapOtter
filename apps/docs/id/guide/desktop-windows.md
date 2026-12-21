@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: fcb786187874
-i18n_provenance: machine
-i18n_output_hash: de25b27186b3
+i18n_source_hash: e94da120b0ed
+i18n_provenance: human
+i18n_output_hash: c42beb0e9156
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ Jika WSL belum terpasang, SnapOtter menampilkan kartu **Install WSL**. Pemasanga
 ## Memulai dan menutup {#startup-and-shutdown}
 
 Setelah pengaturan selesai, SnapOtter siap dalam sekitar 30 detik di laptop uji. Menutup jendela menghentikan semuanya dengan bersih dalam sekitar 5 detik.
+
+## Membuka file {#open-files}
+
+SnapOtter muncul di menu **Open With** Windows untuk jenis file yang diterima alatnya. Membuka file yang didukung dengan cara itu membawa jendela SnapOtter ke depan dan memuat file ke alat yang sesuai, termasuk saat SnapOtter sudah berjalan. Menyeret file ke jendela SnapOtter menaruhnya di area unggah alat yang terbuka.
 
 ## Memori dan alat AI {#memory-and-ai}
 
@@ -116,6 +120,8 @@ SnapOtter memeriksa ruang kosong di drive tempat datanya disimpan. Di bawah 5 GB
 - **Hal lain**: kartu galat memiliki **Copy diagnostics**, yang tidak menyertakan nama pengguna dan folder home Anda, serta **Repair runtime**, yang mengunduh ulang runtime dan tetap menyimpan file Anda.
 
 ## Hapus instalasi {#uninstall}
+
+Untuk menghapus runtime, file, dan pengaturan SnapOtter saat aplikasi masih terpasang, pilih **Hapus Data SnapOtter…** di menu SnapOtter. Menu itu meminta konfirmasi, menghentikan SnapOtter, menghapus distribusi SnapOtter dan disknya, lalu membuka kembali layar pengaturan. Distribusi Anda yang lain tidak disentuh.
 
 Buka **Settings > Apps**, pilih **SnapOtter** lalu pilih **Uninstall**. Uninstaller menanyakan apakah data aplikasi ikut dihapus:
 

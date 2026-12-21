@@ -2,6 +2,7 @@
 # Headless checks of the macOS VM backend through vmctl: the app's own boot and
 # stop code, plus the guest's test-only control commands. No UI.
 #   macos-vm-integration.sh <vmctl> <sidecar dir> <artifact dir> <evidence dir>
+# Build vmctl with: cargo build --manifest-path apps/desktop/src-tauri/Cargo.toml --features vmctl-cli --bin vmctl
 # The sidecar dir holds plain-named vfkit and gvproxy. REPO points at a checkout
 # with tests/fixtures and apps/desktop/tests (default: this script's repo).
 # Refuses to touch an existing VM folder unless FRESH=1.
@@ -86,7 +87,11 @@ echo "== the guard, through the forward (spec 3.2)"
 check "health answers without a token" "$(code "http://127.0.0.1:$PORT/api/v1/health")" 200
 check "a foreign Host is refused" "$(code -H "Host: evil.example:$PORT" "http://127.0.0.1:$PORT/api/v1/health")" 403
 check "the API refuses a request without the token" "$(code "http://127.0.0.1:$PORT/api/v1/settings")" 401
-check "the session exchange redirects" "$(code "http://127.0.0.1:$PORT/__desktop/session?t=$TOK")" 302
+# The session exchange answers with an HTML page on the runtime's own origin
+# that sets the cookie and redirects with location.replace("/") to / (a 302 from the bundled
+# page's origin lost the SameSite=Strict cookie in WebKitGTK).
+check "the session exchange sets the cookie and redirects" "$(code "http://127.0.0.1:$PORT/__desktop/session?t=$TOK")" 200
+has "the session page replaces the location to /" "$(curl -s "http://127.0.0.1:$PORT/__desktop/session?t=$TOK")" 'location.replace("/")'
 check "a wrong session token is refused" "$(code "http://127.0.0.1:$PORT/__desktop/session?t=nope")" 403
 check "the cookie opens the API" "$(code -b "snapotter-desktop=$TOK" "http://127.0.0.1:$PORT/api/v1/settings")" 200
 LAN=$(ipconfig getifaddr en0 2> /dev/null || true)

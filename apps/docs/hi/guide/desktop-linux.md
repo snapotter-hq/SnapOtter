@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: c7f941a36003
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: d9483b061b45
+i18n_output_hash: c693b6c4d946
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -58,16 +58,20 @@ SnapOtter का डेस्कटॉप ऐप वही टूल आपक�
 
 SnapOtter आपकी फ़ाइलों को एक सैंडबॉक्स (bubblewrap प्रोजेक्ट का `bwrap`) के अंदर प्रोसेस करता है। Ubuntu 24.04 और उसके बाद के वर्शन इस तरह के सैंडबॉक्स पर पाबंदी लगाते हैं, इसलिए किसी को इसकी अनुमति देनी पड़ती है।
 
-- `.deb` अपने साथ `bwrap` की अपनी कॉपी `/usr/lib/snapotter/bwrap` पर लाता है, और `/etc/apparmor.d/snapotter-bwrap` पर एक AppArmor प्रोफ़ाइल भी, जो सिर्फ़ उसी कॉपी को सैंडबॉक्स बनाने देती है। पैकेज यह प्रोफ़ाइल आपके लिए लोड कर देता है।
+- `.deb` अपने साथ `bwrap` की अपनी कॉपी `/usr/lib/snapotter/bwrap` पर और एक AppArmor प्रोफ़ाइल `/usr/share/snapotter/snapotter-bwrap.apparmor` पर लाता है। जिन सिस्टम पर सैंडबॉक्स प्रतिबंधित होता है (Ubuntu 24.04 और बाद के संस्करण), वहाँ पैकेज प्रोफ़ाइल को `/etc/apparmor.d/snapotter-bwrap` पर कॉपी करके आपके लिए लोड कर देता है।
 - AppImage खुद सिस्टम-स्तर पर फ़ाइलें इंस्टॉल नहीं कर सकता, इसलिए वह एक बार पूछता है। **Add the permission** पर क्लिक करें और अपना पासवर्ड डालें। टर्मिनल से यही काम इस तरह किया जा सकता है:
 
   ```bash
   ./SnapOtter-<version>.AppImage --install-sandbox-helper
   ```
 
-  यह `pkexec` का इस्तेमाल करके `bwrap` की एक कॉपी `/usr/local/lib/snapotter/bwrap` पर और एक प्रोफ़ाइल `/etc/apparmor.d/snapotter-bwrap-local` पर रखता है। प्रोफ़ाइल सिर्फ़ उसी एक फ़ाइल का नाम लेती है, इसलिए `/usr/bin/bwrap` उतना ही प्रतिबंधित रहता है जितना पहले था।
+  यह `pkexec` का इस्तेमाल करके `bwrap` की एक कॉपी `/usr/local/lib/snapotter/bwrap` पर रखता है और जब इस सिस्टम का AppArmor प्रोफ़ाइल स्वीकार करता है, तो उसे `/etc/apparmor.d/snapotter-bwrap-local` पर इंस्टॉल करता है। प्रोफ़ाइल सिर्फ़ उसी एक फ़ाइल का नाम लेती है, इसलिए `/usr/bin/bwrap` उतना ही प्रतिबंधित रहता है जितना पहले था।
 
 जिन डिस्ट्रो में सैंडबॉक्स पर पाबंदी नहीं है, वहाँ इनमें से किसी कदम की ज़रूरत नहीं।
+
+## फ़ाइलें खोलना {#open-files}
+
+SnapOtter उन फ़ाइल प्रकारों के लिए आपके फ़ाइल प्रबंधक के **Open With** मेन्यू में दिखता है जिन्हें उसके टूल स्वीकार करते हैं। किसी समर्थित फ़ाइल को इस तरह खोलने पर, या उसे कमांड लाइन पर `snapotter <file>` या `./SnapOtter-<version>.AppImage <file>` के साथ देने पर चल रही विंडो सामने आती है और फ़ाइल किसी मेल खाते टूल में लोड होती है। SnapOtter विंडो पर फ़ाइल खींचने पर वह खुले टूल के अपलोड क्षेत्र में चली जाती है।
 
 ## अपना डाउनलोड सत्यापित करें {#verify}
 
@@ -116,19 +120,21 @@ GPU का इस्तेमाल डिफ़ॉल्ट रूप से �
 
 ## समस्या निवारण {#troubleshooting}
 
-- **"The sandbox permission is missing"** (`.deb`): `sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` चलाएँ, या पैकेज फिर से इंस्टॉल करें।
+- **"The sandbox permission is missing"** (`.deb`): `sudo install -m 0644 /usr/share/snapotter/snapotter-bwrap.apparmor /etc/apparmor.d/snapotter-bwrap && sudo apparmor_parser -r /etc/apparmor.d/snapotter-bwrap` चलाएँ, या पैकेज फिर से इंस्टॉल करें।
 - **"The permission couldn't be added"** (AppImage): फिर से कोशिश करें, और जाँचें कि polkit authentication agent चल रहा है। इसके बिना `pkexec` आपसे पासवर्ड नहीं माँग सकता।
 - **"Port 1349 is in use"**: इस पोर्ट का इस्तेमाल कर रहे प्रोग्राम को बंद करें और **Try again** पर क्लिक करें, या **Use a different port** पर क्लिक करें। नया पोर्ट उन पसंदों को रीसेट कर देता है जो विंडो सँभालकर रखती है, जैसे थीम, भाषा, सेव किए गए सिग्नेचर और एडिटर का ऑटोसेव।
 - **बाकी सब कुछ**: एरर कार्ड में **Copy diagnostics** है, जो आपका यूज़रनेम और होम फ़ोल्डर छोड़ देता है, और **Repair runtime** है, जो रनटाइम फिर से डाउनलोड करता है और आपकी फ़ाइलें रखता है।
 
 ## अनइंस्टॉल करें {#uninstall}
 
-दोनों तरीकों के बाद आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
+ऐप के अंदर से SnapOtter का रनटाइम, अपनी फ़ाइलें और सेटिंग्स हटाने के लिए SnapOtter मेनू में **SnapOtter डेटा हटाएँ…** चुनें। यह निश्चित करने के लिए पूछता है, SnapOtter रोकता है, उसका डेटा और विंडो स्टोरेज हटाता है, और सेटअप स्क्रीन फिर से खोलता है।
 
-- **`.deb`:** पैकेज का नाम `snap-otter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
+नीचे दिए गए किसी भी तरीके से ऐप हटाने पर आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
+
+- **`.deb`:** पैकेज का नाम `snapotter` है। चलाएँ:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   इससे ऐप, उसकी `bwrap` कॉपी और उसकी AppArmor प्रोफ़ाइल हट जाती है।

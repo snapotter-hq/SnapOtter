@@ -6,6 +6,7 @@
 //! bundled page.
 
 use std::fs::File;
+use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
@@ -17,6 +18,7 @@ use crate::app::ShellLog;
 use crate::diagnostics::{drawer_tail, render_report, ReportInput, Scrubber};
 use crate::menu::Menus;
 use crate::paths::Layout;
+use crate::quit_flow::QuitFlow;
 use crate::state::ShellState;
 use crate::supervisor::Command;
 use crate::webview;
@@ -28,6 +30,7 @@ use crate::webview;
 pub struct NativeStrings {
     pub quit: String,
     pub diagnostics: String,
+    pub remove_data: String,
     /// The rest of the menu labels are used on macOS only (menu.rs).
     pub about: String,
     pub hide: String,
@@ -41,6 +44,7 @@ pub struct NativeStrings {
     pub paste: String,
     pub select_all: String,
     pub window_menu: String,
+    pub close: String,
     pub minimize: String,
     pub zoom: String,
     pub disk_warn_title: String,
@@ -52,7 +56,39 @@ pub struct NativeStrings {
     pub decimal_separator: String,
     pub check_updates: String,
     pub auto_updates: String,
+    /// Shown when files opened from the OS could not be handed to the app.
+    pub open_failed_title: String,
+    pub open_failed_body: String,
+    pub reset: ResetStrings,
+    /// A saved download failed (for example macOS denied Downloads access).
+    pub download_failed_title: String,
+    pub download_failed_body: String,
     pub update: UpdateStrings,
+}
+
+/// The Remove SnapOtter Data confirmation and failure dialog.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResetStrings {
+    pub title: String,
+    pub body: String,
+    pub confirm: String,
+    pub cancel: String,
+    pub failed_title: String,
+    pub failed_body: String,
+}
+
+impl ResetStrings {
+    pub fn english() -> Self {
+        Self {
+            title: "Remove SnapOtter Data?".into(),
+            body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.".into(),
+            confirm: "Remove Data".into(),
+            cancel: "Cancel".into(),
+            failed_title: "Couldn't remove all SnapOtter data".into(),
+            failed_body: "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.".into(),
+        }
+    }
 }
 
 /// The updater's menu label and dialogs (updater.rs). `{version}` is the new
@@ -120,6 +156,7 @@ impl NativeStrings {
         Self {
             quit: "Quit SnapOtter".into(),
             diagnostics: "Diagnostics".into(),
+            remove_data: "Remove SnapOtter Data…".into(),
             about: "About SnapOtter".into(),
             hide: "Hide SnapOtter".into(),
             hide_others: "Hide Others".into(),
@@ -132,6 +169,7 @@ impl NativeStrings {
             paste: "Paste".into(),
             select_all: "Select All".into(),
             window_menu: "Window".into(),
+            close: "Close".into(),
             minimize: "Minimize".into(),
             zoom: "Zoom".into(),
             disk_warn_title: "Disk almost full".into(),
@@ -140,6 +178,11 @@ impl NativeStrings {
             decimal_separator: ".".into(),
             check_updates: "Check for Updates…".into(),
             auto_updates: "Check for Updates Automatically".into(),
+            open_failed_title: "Couldn't open the file".into(),
+            open_failed_body: "SnapOtter couldn't hand the opened file to the app. Try again, or open it from inside SnapOtter.".into(),
+            reset: ResetStrings::english(),
+            download_failed_title: "The download didn't finish".into(),
+            download_failed_body: "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.".into(),
             update: UpdateStrings::english(),
         }
     }
@@ -164,9 +207,18 @@ pub struct AppState {
     /// The current session token, only so Copy Diagnostics can scrub it.
     pub session: Arc<Mutex<Option<String>>>,
     pub layout: Layout,
+    /// Quit's cancel flag. Set once and never cleared while the app runs.
     pub cancel: Arc<AtomicBool>,
+    /// Reset's interrupt flag, separate from quit so neither can erase the
+    /// other when both happen together.
+    pub reset_cancel: Arc<AtomicBool>,
     pub quitting: AtomicBool,
+    /// True while the Remove SnapOtter Data worker runs (dialog included).
+    pub resetting: AtomicBool,
+    pub quit_flow: QuitFlow,
     pub log: Arc<ShellLog>,
+    /// The OS-specific WebView storage paths to clear on a reset.
+    pub webview_paths: Vec<PathBuf>,
     pub facts: DiagFacts,
     /// Held for the app's lifetime: one shell per root.
     pub _lock: File,
@@ -403,12 +455,15 @@ mod tests {
 
     #[test]
     fn native_strings_take_the_page_s_camel_case_names() {
-        let json = r#"{"quit":"q","diagnostics":"d","about":"a","hide":"h",
+        let json = r#"{"quit":"q","diagnostics":"d","removeData":"rd","about":"a","hide":"h",
             "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
-            "minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
+            "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
-            "checkUpdates":"cu","autoUpdates":"au","update":{
+            "checkUpdates":"cu","autoUpdates":"au","openFailedTitle":"oft","openFailedBody":"ofb",
+            "reset":{"title":"rt","body":"rb",
+            "confirm":"rc","cancel":"rx","failedTitle":"rft","failedBody":"rfb"},
+            "downloadFailedTitle":"Der Download wurde nicht abgeschlossen","downloadFailedBody":"Die Datei konnte nicht gespeichert werden. Erlauben Sie SnapOtter unter Datenschutz & Sicherheit > Dateien und Ordner.","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
             "later":"l","debBody":"db","openDownloads":"od","currentTitle":"ct",
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
@@ -416,21 +471,39 @@ mod tests {
             "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
             "busyBody":"bb","restartAnyway":"ra"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
+        assert_eq!(n.close, "cl");
+        assert_eq!(
+            n.download_failed_title,
+            "Der Download wurde nicht abgeschlossen"
+        );
+        assert!(n.download_failed_body.contains("Dateien und Ordner"));
         assert_eq!(
             (
                 n.hide_others.as_str(),
                 n.edit_menu.as_str(),
-                n.select_all.as_str()
+                n.select_all.as_str(),
+                n.remove_data.as_str()
             ),
-            ("ho", "e", "sel")
+            ("ho", "e", "sel", "rd")
+        );
+        assert_eq!(
+            (
+                n.reset.title.as_str(),
+                n.reset.confirm.as_str(),
+                n.reset.cancel.as_str(),
+                n.reset.failed_title.as_str()
+            ),
+            ("rt", "rc", "rx", "rft")
         );
         assert_eq!(
             (
                 n.auto_updates.as_str(),
+                n.open_failed_title.as_str(),
+                n.open_failed_body.as_str(),
                 n.update.available_body.as_str(),
                 n.update.restart_anyway.as_str()
             ),
-            ("au", "ab", "ra")
+            ("au", "oft", "ofb", "ab", "ra")
         );
     }
 }

@@ -8,12 +8,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use crate::backend::{
     Backend, BackendError, BootRequest, Prereq, PrereqOutcome, PrereqStatus, RuntimeHandle,
-    VerifiedArtifact,
+    VerifiedArtifact, ARTIFACT_UNUSABLE,
 };
 use crate::config::{self, ShellConfig};
 use crate::diagnostics::{tail_lines, Scrubber, DRAWER_LINES};
@@ -40,6 +40,21 @@ pub const RUNTIME_LOG_MAX: u64 = 10 * 1024 * 1024;
 /// How long the app waits for Quit to be answered: the runtime's stop grace,
 /// plus room for a download, an unpack or a prereq to notice the cancel flag.
 pub const QUIT_WAIT: Duration = Duration::from_secs(STOP_GRACE.as_secs() + 10);
+/// How long the app waits for ResetData to be answered. Covers the Windows
+/// worst case: STOP_GRACE (15), stop.sh's extra 30 s, boot.sh's 10 s exit
+/// wait and a 60 s terminate backstop, then the distro list, terminate and
+/// unregister timeouts (60 + 60 + 300), plus 65 s of slack (600 s total).
+pub const RESET_WAIT: Duration = Duration::from_secs(600);
+
+/// What a confirmed reset did. StopFailed deleted nothing, so the app leaves
+/// its session, WebView storage and settings alone; Partial stopped the
+/// runtime and ran the reset, but at least one step failed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ResetOutcome {
+    Done,
+    StopFailed(String),
+    Partial(String),
+}
 
 pub enum Command {
     StartSetup {
@@ -57,6 +72,11 @@ pub enum Command {
     /// The menu's "Check for Updates Automatically" changed; saved here
     /// because the supervisor owns shell.json.
     SetUpdateChecks(bool),
+    /// The menu's "Remove SnapOtter Data" was confirmed: stop the runtime,
+    /// delete runtimes/data, write a fresh shell.json and show setup again.
+    ResetData {
+        done: Sender<ResetOutcome>,
+    },
     Quit {
         done: Sender<()>,
     },
@@ -75,6 +95,29 @@ pub fn request_quit(tx: &Sender<Command>, cancel: &AtomicBool, wait: Duration) -
     done_rx.recv_timeout(wait).is_ok()
 }
 
+/// Asks the supervisor to remove all SnapOtter data. Sets the reset-only
+/// interrupt flag so a download, an unpack, a prereq or a readiness wait in
+/// progress ends before the reset runs. The quit flag is separate and never
+/// touched here. If the supervisor isn't running the flag is restored; after
+/// dispatch a timeout leaves it set because the reset may still run and
+/// clear it when it starts.
+pub fn request_reset(
+    tx: &Sender<Command>,
+    reset_cancel: &AtomicBool,
+    wait: Duration,
+) -> Result<ResetOutcome, String> {
+    let was_reset = reset_cancel.swap(true, Ordering::SeqCst);
+    let (done_tx, done_rx) = mpsc::channel();
+    if tx.send(Command::ResetData { done: done_tx }).is_err() {
+        reset_cancel.store(was_reset, Ordering::SeqCst);
+        return Err("the supervisor isn't running".into());
+    }
+    match done_rx.recv_timeout(wait) {
+        Ok(outcome) => Ok(outcome),
+        Err(_) => Err("the reset timed out".into()),
+    }
+}
+
 /// The exact URL the window opens (no trailing slash: Plan 1 Part C).
 pub fn session_url(port: u16, session: &str) -> String {
     format!("http://127.0.0.1:{port}/__desktop/session?t={session}")
@@ -86,10 +129,11 @@ pub fn session_url(port: u16, session: &str) -> String {
 /// verified"). A manifest that verified but can't be used (wrong version,
 /// newer schema, needs a newer shell) is `download`, like any other reason
 /// we couldn't get a usable runtime. `http_<status>` is matched by prefix in
-/// `source_stage`. `disk_full` while downloading becomes the DiskLow card
-/// instead (see `install_and_boot`).
+/// `source_stage`. `disk_full` while downloading or unpacking becomes the
+/// DiskLow card instead (see `install_and_boot`).
 pub const SOURCE_STAGES: &[(&str, FailedStage)] = &[
     ("network", FailedStage::Download),
+    ("network_portal", FailedStage::Download),
     ("insecure_url", FailedStage::Download),
     ("too_many_redirects", FailedStage::Download),
     ("response_too_large", FailedStage::Download),
@@ -177,12 +221,19 @@ pub fn partial_bytes(dir: &Path, artifacts: &[&Artifact]) -> u64 {
 pub struct RemoteSource {
     src: RuntimeSource,
     fetcher: Fetcher,
+    /// The part `download` just finished and the sha256 it hashed while
+    /// writing it, for `verify` to use instead of reading the file again.
+    hashed: Mutex<Option<(PathBuf, String)>>,
 }
 
 impl RemoteSource {
     pub fn new(src: RuntimeSource) -> Self {
         let fetcher = Fetcher::new(src.allow_http);
-        Self { src, fetcher }
+        Self {
+            src,
+            fetcher,
+            hashed: Mutex::new(None),
+        }
     }
 }
 
@@ -201,11 +252,23 @@ impl Source for RemoteSource {
             .fetcher
             .get_small(&url, MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = self
+        if let Some(what) = manifest::intercepted_response(&data, None) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig_bytes = self
             .fetcher
             .get_small(&format!("{url}.sig"), MAX_SMALL_FILE)
             .map_err(download_error)?;
-        let sig = String::from_utf8(sig)
+        if let Some(what) = manifest::intercepted_response(&data, Some(&sig_bytes)) {
+            return Err(SourceError::new(
+                "network_portal",
+                format!("the server returned {what} (captive portal or proxy?)"),
+            ));
+        }
+        let sig = String::from_utf8(sig_bytes)
             .map_err(|_| SourceError::new("sig_invalid", "the signature is not UTF-8"))?;
         manifest::verify_and_parse(
             &data,
@@ -223,6 +286,7 @@ impl Source for RemoteSource {
         dir: &Path,
         progress: &mut dyn FnMut(u64) -> bool,
     ) -> Result<PathBuf, SourceError> {
+        *self.hashed.lock().unwrap() = None;
         fs::create_dir_all(dir).map_err(io_error)?;
         // A file under its final name passed `verify` before (a crash between
         // the rename and the install); `verify` checks it again.
@@ -235,15 +299,27 @@ impl Source for RemoteSource {
         }
         let part = part_path(dir, a);
         let url = artifact_url(&self.src.base, &self.src.version, &a.file);
-        self.fetcher
+        let stats = self
+            .fetcher
             .get_resumable(&url, &part, a.size, progress)
             .map_err(download_error)?;
+        *self.hashed.lock().unwrap() = stats.sha256.map(|h| (part.clone(), h));
         Ok(part)
     }
 
     fn verify(&self, a: &Artifact, file: &Path, dir: &Path) -> Result<PathBuf, SourceError> {
-        // verify_file deletes the file on either mismatch.
-        download::verify_file(file, a.size, &a.sha256).map_err(download_error)?;
+        // Only the digest of this very file counts; any other file (one found
+        // complete on disk) is read in full.
+        let hashed = self
+            .hashed
+            .lock()
+            .unwrap()
+            .take()
+            .filter(|(p, _)| p == file)
+            .map(|(_, h)| h);
+        // verify_downloaded deletes the file on either mismatch.
+        download::verify_downloaded(file, a.size, &a.sha256, hashed.as_deref())
+            .map_err(download_error)?;
         let done = final_path(dir, a);
         if file != done {
             fs::rename(file, &done).map_err(io_error)?;
@@ -293,8 +369,12 @@ pub struct Parts {
     pub target_version: String,
     pub hooks: Hooks,
     pub rx: Receiver<Command>,
-    /// Set by the app before it sends Quit, so long waits end early.
+    /// Set by the app before it sends Quit, so long waits end early. Never
+    /// cleared after startup: a quit under way stays under way.
     pub cancel: Arc<AtomicBool>,
+    /// Set by the app before it sends ResetData, so long setup work ends
+    /// before the reset runs. Cleared only when the reset starts.
+    pub reset_cancel: Arc<AtomicBool>,
     pub tick: Duration,
     pub disk_check_every: Duration,
     pub idle: IdleTiming,
@@ -312,10 +392,13 @@ pub struct Supervisor {
     hooks: Hooks,
     rx: Receiver<Command>,
     cancel: Arc<AtomicBool>,
+    reset_cancel: Arc<AtomicBool>,
     tick: Duration,
     disk_check_every: Duration,
     random: Box<dyn FnMut() -> u16 + Send>,
     state: ShellState,
+    /// When `state` entered its current phase.
+    phase_since: Instant,
     manifest: Option<Manifest>,
     handle: Option<Box<dyn RuntimeHandle>>,
     ports: Option<Ports>,
@@ -333,6 +416,9 @@ pub struct Supervisor {
     /// failure event; None outside an attempt (and after Ready).
     attempt_started: Option<Instant>,
     attempt_trigger: Option<&'static str>,
+    /// Set while a start failure is reinstalling the usual artifacts, so a
+    /// second ARTIFACT_UNUSABLE shows the failure card instead of recursing.
+    disk_fallback_active: bool,
 }
 
 impl Supervisor {
@@ -346,10 +432,12 @@ impl Supervisor {
             hooks: p.hooks,
             rx: p.rx,
             cancel: p.cancel,
+            reset_cancel: p.reset_cancel,
             tick: p.tick,
             disk_check_every: p.disk_check_every,
             random: p.random,
             state: ShellState::Checking,
+            phase_since: Instant::now(),
             manifest: None,
             handle: None,
             ports: None,
@@ -362,6 +450,7 @@ impl Supervisor {
             idle_check_failing: false,
             attempt_started: None,
             attempt_trigger: None,
+            disk_fallback_active: false,
         }
     }
 
@@ -380,7 +469,7 @@ impl Supervisor {
         loop {
             match self.rx.recv_timeout(self.tick) {
                 Ok(Command::Quit { done }) => {
-                    self.stop_runtime();
+                    let _ = self.stop_runtime();
                     let _ = done.send(());
                     return;
                 }
@@ -390,14 +479,26 @@ impl Supervisor {
                     self.watch();
                 }
                 Err(RecvTimeoutError::Disconnected) => {
-                    self.stop_runtime();
+                    let _ = self.stop_runtime();
                     return;
                 }
             }
         }
     }
 
+    /// Logs each change of phase with how long the one just left lasted,
+    /// so a user's shell log shows where a first run spent its time.
+    /// Progress updates within a phase go straight to `emit` and log nothing.
     fn set(&mut self, s: ShellState) {
+        let (from, to) = (self.state.phase(), s.phase());
+        if from != to {
+            let took = self.phase_since.elapsed();
+            self.phase_since = Instant::now();
+            self.log(&format!(
+                "phase {from} took {} ms, now {to}",
+                took.as_millis()
+            ));
+        }
         (self.hooks.emit)(&s);
         self.state = s;
     }
@@ -412,8 +513,9 @@ impl Supervisor {
         }
     }
 
-    fn quitting(&self) -> bool {
-        self.cancel.load(Ordering::SeqCst)
+    /// True while a Quit or a ResetData has asked long work to stop.
+    fn stopping(&self) -> bool {
+        self.cancel.load(Ordering::SeqCst) || self.reset_cancel.load(Ordering::SeqCst)
     }
 
     /// What every log tail shown to the user goes through: home, user name,
@@ -428,7 +530,7 @@ impl Supervisor {
 
     /// A failure while quitting is the quit's doing, so it shows nothing.
     fn fail(&mut self, stage: FailedStage, code: &str, detail: &str) {
-        if self.quitting() {
+        if self.stopping() {
             return;
         }
         self.report_failure(stage, code);
@@ -479,14 +581,15 @@ impl Supervisor {
         (self.hooks.telemetry)(TelemetryEvent::prereq_action(prereq, outcome, error_code));
     }
 
-    /// The disk filled up mid-download: the same card as the preflight, with
-    /// the `.part` kept so Retry resumes once space is freed.
-    fn download_disk_full(&mut self, refs: &[&Artifact], e: &SourceError) {
-        if self.quitting() {
+    /// The disk filled up mid-download or mid-unpack: the same card as the
+    /// preflight. A download keeps its `.part`, and an unpack keeps the
+    /// verified archive in downloads, so Retry resumes once space is freed.
+    fn disk_full(&mut self, refs: &[&Artifact], doing: &str, detail: &str) {
+        if self.stopping() {
             return;
         }
         self.report_failure(FailedStage::DiskLow, "disk_low");
-        self.log(&format!("download stopped, disk full: {}", e.detail));
+        self.log(&format!("{doing} stopped, disk full: {detail}"));
         let need = preflight::needed_bytes(refs, partial_bytes(&self.layout.downloads(), refs));
         let free = self.backend.free_disk_bytes().unwrap_or(0);
         self.set(ShellState::DiskLow {
@@ -530,7 +633,10 @@ impl Supervisor {
                 }
             }
             Command::Repair => {
-                self.stop_runtime();
+                if let Err(e) = self.stop_runtime() {
+                    self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+                    return;
+                }
                 if let Err(e) = self.backend.remove_runtime(&self.target) {
                     self.log(&format!("remove_runtime: {e}"));
                 }
@@ -538,7 +644,9 @@ impl Supervisor {
                 self.save_cfg();
                 let _ = fs::remove_dir_all(self.layout.downloads());
                 let _ = fs::create_dir_all(self.layout.downloads());
-                self.check_manifest(true);
+                // A fresh install still needs the setup card's analytics
+                // choice; only a root that already made one skips it.
+                self.check_manifest(self.cfg.analytics_first_boot.is_some());
             }
             Command::RunPrereq => {
                 let ShellState::NeedsPrereq { prereq, .. } = self.state.clone() else {
@@ -548,11 +656,12 @@ impl Supervisor {
                     prereq: prereq.clone(),
                 });
                 let outcome = {
-                    let cancel = &self.cancel;
-                    self.backend
-                        .run_prereq(&prereq, &|| cancel.load(Ordering::SeqCst))
+                    let quit = &self.cancel;
+                    let reset = &self.reset_cancel;
+                    let cancelled = || quit.load(Ordering::SeqCst) || reset.load(Ordering::SeqCst);
+                    self.backend.run_prereq(&prereq, &cancelled)
                 };
-                if self.quitting() {
+                if self.stopping() {
                     return;
                 }
                 let prereq_kind = prereq_label(&prereq);
@@ -612,7 +721,96 @@ impl Supervisor {
                     self.save_cfg();
                 }
             }
+            Command::ResetData { done } => {
+                let outcome = self.reset_data();
+                let _ = done.send(outcome);
+            }
             Command::Quit { .. } => {}
+        }
+    }
+
+    /// Stops the runtime, removes every runtime and all of SnapOtter's data,
+    /// writes a fresh shell.json (new instance id) and shows the setup card.
+    /// If stopping fails nothing is deleted; those failures and any later
+    /// deletion failure come back to the caller while the shell stays usable.
+    fn reset_data(&mut self) -> ResetOutcome {
+        // The reset-only interrupt flag stopped setup work. Clearing it here
+        // leaves any concurrent Quit set and lets a later setup run.
+        self.reset_cancel.store(false, Ordering::SeqCst);
+        self.log("remove data: confirmed");
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "reset_stop_failed", &e.to_string());
+            return ResetOutcome::StopFailed(format!("stopping the runtime: {e}"));
+        }
+        self.handle = None;
+        self.ports = None;
+        self.session = None;
+        self.last_session = None;
+        // A reset can interrupt an open setup attempt; the next setup starts
+        // a fresh lifecycle event instead of resuming the interrupted one.
+        self.attempt_started = None;
+        self.attempt_trigger = None;
+        let known_sizes = self
+            .manifest
+            .as_ref()
+            .and_then(|m| self.setup_sizes(m))
+            .or_else(|| self.cached_setup_sizes());
+        let mut errors = Vec::new();
+        if let Err(e) = self.backend.remove_data() {
+            errors.push(format!("removing runtimes and data: {e}"));
+        }
+        if let Err(e) = self.layout.clear_data() {
+            errors.push(format!("removing logs and downloads: {e}"));
+        }
+        let mut cfg = ShellConfig::fresh();
+        if let Some((download_bytes, disk_bytes)) = known_sizes {
+            cfg.setup_download_bytes = Some(download_bytes);
+            cfg.setup_disk_bytes = Some(disk_bytes);
+        }
+        if let Err(e) = config::save(&self.layout.shell_config(), &cfg) {
+            errors.push(format!("writing shell.json: {e}"));
+        }
+        self.cfg = cfg;
+        self.disk_warned = false;
+        self.last_disk_check = Instant::now();
+        self.idle.restart(Instant::now());
+        self.idle_check_failing = false;
+        self.log_cap = LogCap::new(RUNTIME_LOG_MAX);
+        if let Some((download_bytes, disk_bytes)) = known_sizes {
+            self.show_setup_sizes(download_bytes, disk_bytes);
+        } else if let Some(m) = self.manifest.clone() {
+            if self.setup_sizes(&m).is_none() {
+                errors.push("runtime manifest has no artifacts for this platform".into());
+            }
+            self.show_setup(m);
+        } else {
+            // No manifest was fetched on this warm launch and no sizes were
+            // saved: setup needs the network, and a failure is part of the
+            // reset result rather than a silent ok.
+            match self.source.manifest() {
+                Ok(m) => {
+                    self.manifest = Some(m.clone());
+                    self.show_setup(m);
+                }
+                Err(e) => {
+                    errors.push(format!(
+                        "fetching runtime manifest: {}: {}",
+                        e.code, e.detail
+                    ));
+                    self.fail_source(e);
+                }
+            }
+        }
+        for line in &errors {
+            self.log(&format!("remove data: {line}"));
+        }
+        if errors.is_empty() {
+            self.log("remove data: done");
+            ResetOutcome::Done
+        } else {
+            let message = errors.join("; ");
+            self.log(&format!("remove data: failed: {message}"));
+            ResetOutcome::Partial(message)
         }
     }
 
@@ -663,46 +861,98 @@ impl Supervisor {
             Ok(m) => m,
             Err(e) => return self.fail_source(e),
         };
-        let needs = {
-            let arts = m.artifacts_for(self.backend.platform());
-            if arts.is_empty() {
-                return self.fail(
-                    FailedStage::Download,
-                    "manifest_invalid",
-                    "no artifacts for this platform",
-                );
-            }
-            ShellState::NeedsSetup {
-                download_bytes: preflight::download_bytes(&arts),
-                disk_bytes: preflight::needed_bytes(&arts, 0),
-                ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
-                is_upgrade: self.cfg.installed_runtime.is_some(),
-                notes: self
-                    .backend
-                    .setup_notes()
-                    .into_iter()
-                    .map(String::from)
-                    .collect(),
-                analytics_saved: self.cfg.analytics_first_boot,
-            }
+        let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) else {
+            return self.fail(
+                FailedStage::Download,
+                "manifest_invalid",
+                "no artifacts for this platform",
+            );
         };
+        self.remember_setup_sizes(download_bytes, disk_bytes);
         self.manifest = Some(m);
         if auto_install {
             self.install_and_boot();
         } else {
-            self.set(needs);
+            self.show_setup_sizes(download_bytes, disk_bytes);
         }
     }
 
+    /// The setup card's figures for a manifest, or None when it has no
+    /// artifacts for this platform.
+    fn setup_sizes(&self, m: &Manifest) -> Option<(u64, u64)> {
+        let arts = m.install_set(self.backend.platform(), self.backend.preferred_role());
+        if arts.is_empty() {
+            return None;
+        }
+        Some((
+            preflight::download_bytes(&arts),
+            preflight::needed_bytes(&arts, 0),
+        ))
+    }
+
+    fn cached_setup_sizes(&self) -> Option<(u64, u64)> {
+        self.cfg.setup_download_bytes.zip(self.cfg.setup_disk_bytes)
+    }
+
+    /// Saves the setup card figures so a warm launch can show setup after a
+    /// reset without the network. Only writes shell.json when they change.
+    fn remember_setup_sizes(&mut self, download_bytes: u64, disk_bytes: u64) {
+        if self.cfg.setup_download_bytes != Some(download_bytes)
+            || self.cfg.setup_disk_bytes != Some(disk_bytes)
+        {
+            self.cfg.setup_download_bytes = Some(download_bytes);
+            self.cfg.setup_disk_bytes = Some(disk_bytes);
+            self.save_cfg();
+        }
+    }
+
+    /// The setup card for a fetched manifest.
+    fn show_setup(&mut self, m: Manifest) {
+        let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) else {
+            return self.fail(
+                FailedStage::Download,
+                "manifest_invalid",
+                "no artifacts for this platform",
+            );
+        };
+        self.remember_setup_sizes(download_bytes, disk_bytes);
+        self.show_setup_sizes(download_bytes, disk_bytes);
+    }
+
+    /// The setup card with sizes already known (from a manifest or the
+    /// persisted figures), without fetching anything.
+    fn show_setup_sizes(&mut self, download_bytes: u64, disk_bytes: u64) {
+        let needs = ShellState::NeedsSetup {
+            download_bytes,
+            disk_bytes,
+            ram_short: preflight::ram_short(self.backend.host_facts().ram_bytes),
+            is_upgrade: self.cfg.installed_runtime.is_some(),
+            notes: self
+                .backend
+                .setup_notes()
+                .into_iter()
+                .map(String::from)
+                .collect(),
+            analytics_saved: self.cfg.analytics_first_boot,
+        };
+        self.set(needs);
+    }
+
     fn install_and_boot(&mut self) {
-        if self.quitting() {
+        if self.stopping() {
             return;
         }
         let Some(m) = self.manifest.clone() else {
-            return self.check_manifest(false);
+            return self.check_manifest(true);
         };
+        let prefer = self.backend.preferred_role();
+        // Persist the setup figures for a later warm launch, including one
+        // installing from a manifest a reset kept in memory.
+        if let Some((download_bytes, disk_bytes)) = self.setup_sizes(&m) {
+            self.remember_setup_sizes(download_bytes, disk_bytes);
+        }
         let arts: Vec<Artifact> = m
-            .artifacts_for(self.backend.platform())
+            .install_set(self.backend.platform(), prefer)
             .into_iter()
             .cloned()
             .collect();
@@ -739,10 +989,18 @@ impl Supervisor {
             let start_bytes = fs::metadata(part_path(&dir, a))
                 .map(|m| m.len())
                 .unwrap_or(0);
+            // Through `set`, unlike the progress updates, so the download is a
+            // phase of its own in the log rather than part of "checking".
+            self.set(ShellState::Downloading {
+                done: before + start_bytes,
+                total,
+                bytes_per_sec: 0,
+            });
             let started = Instant::now();
             let mut last: Option<Instant> = None;
             let emit = &self.hooks.emit;
-            let cancel = &self.cancel;
+            let quit = &self.cancel;
+            let reset = &self.reset_cancel;
             let mut progress = |done: u64| -> bool {
                 if last.is_none_or(|t| t.elapsed() >= PROGRESS_EVERY) {
                     last = Some(Instant::now());
@@ -754,11 +1012,13 @@ impl Supervisor {
                         bytes_per_sec: rate,
                     });
                 }
-                !cancel.load(Ordering::SeqCst)
+                !quit.load(Ordering::SeqCst) && !reset.load(Ordering::SeqCst)
             };
             let file = match self.source.download(a, &dir, &mut progress) {
                 Ok(f) => f,
-                Err(e) if e.code == "disk_full" => return self.download_disk_full(&refs, &e),
+                Err(e) if e.code == "disk_full" => {
+                    return self.disk_full(&refs, "download", &e.detail)
+                }
                 Err(e) => return self.fail_source(e),
             };
             self.set(ShellState::Verifying);
@@ -784,19 +1044,35 @@ impl Supervisor {
             .collect();
         let result = {
             let emit = &self.hooks.emit;
-            let cancel = &self.cancel;
+            let quit = &self.cancel;
+            let reset = &self.reset_cancel;
             let mut last: Option<Instant> = None;
             let mut progress = |done: u64, total: u64| -> bool {
                 if last.is_none_or(|t| t.elapsed() >= PROGRESS_EVERY) {
                     last = Some(Instant::now());
                     emit(&ShellState::Unpacking { done, total });
                 }
-                !cancel.load(Ordering::SeqCst)
+                !quit.load(Ordering::SeqCst) && !reset.load(Ordering::SeqCst)
             };
             self.backend
                 .install_runtime(&self.target, &verified, &mut progress)
         };
         if let Err(e) = result {
+            // The backend gave up on what it asked for (Windows: a disk it
+            // can't attach). Its download is no use; fetch the usual set.
+            if e.code == ARTIFACT_UNUSABLE && self.backend.preferred_role() != prefer {
+                self.log(&format!(
+                    "install: {}; installing the usual artifacts",
+                    e.detail
+                ));
+                for f in &files {
+                    let _ = fs::remove_file(f);
+                }
+                return self.install_and_boot();
+            }
+            if e.code == "disk_full" {
+                return self.disk_full(&refs, "unpacking", &e.detail);
+            }
             return self.fail(FailedStage::Extract, e.code, &e.detail);
         }
         self.cfg.installed_runtime = Some(self.target.clone());
@@ -804,7 +1080,7 @@ impl Supervisor {
         for f in &files {
             let _ = fs::remove_file(f);
         }
-        if self.quitting() {
+        if self.stopping() {
             return;
         }
         self.boot(true, "setup");
@@ -832,7 +1108,10 @@ impl Supervisor {
     }
 
     fn boot(&mut self, cold: bool, trigger: &'static str) {
-        self.stop_runtime();
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            return;
+        }
         // A cold boot comes straight from install_and_boot, which already
         // started this attempt and checked prerequisites. Asking twice costs
         // Windows two more starts of its distro.
@@ -903,16 +1182,37 @@ impl Supervisor {
         });
         let mut handle = match started {
             Ok(h) => h,
+            // The installed runtime can't run here any more (Windows: its
+            // disk won't attach); the backend has removed it, so install the
+            // usual set and boot that.
+            Err(e)
+                if e.code == ARTIFACT_UNUSABLE
+                    && self.backend.preferred_role().is_none()
+                    && !self.disk_fallback_active =>
+            {
+                self.log(&format!(
+                    "start: {}; installing the runtime again",
+                    e.detail
+                ));
+                self.cfg.installed_runtime = None;
+                self.save_cfg();
+                self.disk_fallback_active = true;
+                self.check_manifest(true);
+                self.disk_fallback_active = false;
+                return;
+            }
             Err(e) => return self.fail(FailedStage::VmBoot, e.code, &e.detail),
         };
         let deadline = self.backend.boot_timeout();
         let result = {
             let probe = &self.hooks.probe;
-            let cancel = &self.cancel;
+            let quit = &self.cancel;
+            let reset = &self.reset_cancel;
+            let cancelled = || quit.load(Ordering::SeqCst) || reset.load(Ordering::SeqCst);
             readiness::wait_ready(
                 &|| probe(ports.app),
                 &mut || handle.try_wait().ok().flatten(),
-                &|| cancel.load(Ordering::SeqCst),
+                &cancelled,
                 deadline,
             )
         };
@@ -991,7 +1291,10 @@ impl Supervisor {
                 }
             }
             DiskLevel::Stop => {
-                self.stop_runtime();
+                if let Err(e) = self.stop_runtime() {
+                    self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+                    return;
+                }
                 self.report_failure(FailedStage::DiskLow, "disk_low");
                 self.set(ShellState::DiskLow {
                     free_bytes: free,
@@ -1046,25 +1349,38 @@ impl Supervisor {
             }
             return false;
         }
-        self.stop_runtime();
+        if let Err(e) = self.stop_runtime() {
+            self.fail(FailedStage::VmBoot, "runtime_stop_failed", &e.to_string());
+            return false;
+        }
         self.log("idle: runtime stopped; paused until the window is back");
         self.set(ShellState::Paused);
         true
     }
 
-    fn stop_runtime(&mut self) {
+    /// Stops the runtime through its handle. Err when stop failed and the
+    /// handle is still held: the process may still be running, so deletion
+    /// must wait for a later stop that succeeds.
+    fn stop_runtime(&mut self) -> Result<(), BackendError> {
         let Some(mut handle) = self.handle.take() else {
-            return;
+            return Ok(());
         };
         self.session = None;
         self.set(ShellState::Stopping);
         match handle.stop(STOP_GRACE) {
-            Ok(o) => self.log(&format!(
-                "runtime stopped in {} ms, clean={}",
-                o.took.as_millis(),
-                o.clean
-            )),
-            Err(e) => self.log(&format!("stopping the runtime failed: {e}")),
+            Ok(o) => {
+                self.log(&format!(
+                    "runtime stopped in {} ms, clean={}",
+                    o.took.as_millis(),
+                    o.clean
+                ));
+                Ok(())
+            }
+            Err(e) => {
+                self.log(&format!("stopping the runtime failed: {e}"));
+                self.handle = Some(handle);
+                Err(e)
+            }
         }
     }
 }
@@ -1171,6 +1487,7 @@ mod tests {
         verify_error: Arc<Mutex<Option<String>>>,
         download_hangs: Arc<AtomicBool>,
         download_count: Arc<Mutex<u32>>,
+        install_error: Arc<Mutex<Option<&'static str>>>,
         manifest_down: Arc<AtomicBool>,
         ready: Arc<AtomicBool>,
         /// What every activity check answers.
@@ -1182,9 +1499,13 @@ mod tests {
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
         events: Arc<Mutex<Vec<TelemetryEvent>>>,
+        stop_fails: Arc<Mutex<bool>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
+        /// Every line the supervisor sent to the shell log.
+        shell_log: Arc<Mutex<Vec<String>>>,
+        reset_cancel: Arc<AtomicBool>,
         dir: tempfile::TempDir,
     }
 
@@ -1202,6 +1523,18 @@ mod tests {
         manifest_ok: bool,
         focused: bool,
     ) -> Rig {
+        rig_with_disk(edit_backend, edit_cfg, manifest_ok, focused, true)
+    }
+
+    /// `with_disk = false` builds the manifest as an older runtime has it,
+    /// with only the platform's required artifacts.
+    fn rig_with_disk(
+        edit_backend: impl FnOnce(&mut FakeBackend),
+        edit_cfg: impl FnOnce(&mut ShellConfig),
+        manifest_ok: bool,
+        focused: bool,
+        with_disk: bool,
+    ) -> Rig {
         let dir = tempfile::tempdir().unwrap();
         let layout = Layout::new(dir.path().to_path_buf());
         layout.ensure().unwrap();
@@ -1212,8 +1545,19 @@ mod tests {
         if cfg.installed_runtime.is_some() {
             backend.installed.lock().unwrap().push(V.to_string());
         }
-        let manifest =
+        let mut manifest =
             manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        if with_disk {
+            // A Windows disk beside the tar, which only a backend that prefers
+            // it installs.
+            let mut disk = manifest.artifacts_for(manifest::Platform::LinuxAmd64)[0].clone();
+            disk.role = manifest::Role::RootfsVhdx;
+            disk.file = manifest::artifact_file(V, disk.platform, disk.role);
+            disk.size = 2_000_000_000;
+            disk.fs_uuid = Some("4b0c7a52-1f3e-5d6a-9b8c-0d1e2f3a4b5c".into());
+            disk.unpacked_sha256 = Some("a".repeat(64));
+            manifest.artifacts.insert(1, disk);
+        }
         let manifest_down = Arc::new(AtomicBool::new(!manifest_ok));
         let (tx, rx) = channel();
         let states = Arc::new(Mutex::new(Vec::new()));
@@ -1224,6 +1568,7 @@ mod tests {
         let ev = events.clone();
         let download_error = Arc::new(Mutex::new(None));
         let cancel = Arc::new(AtomicBool::new(false));
+        let reset_cancel = Arc::new(AtomicBool::new(false));
         let verify_error = Arc::new(Mutex::new(None));
         let download_hangs = Arc::new(AtomicBool::new(false));
         let download_count = Arc::new(Mutex::new(0));
@@ -1234,6 +1579,8 @@ mod tests {
         let busy_once_left = Arc::new(AtomicBool::new(false));
         let window_focus = Arc::new(Mutex::new(None));
         let wf = window_focus.clone();
+        let shell_log = Arc::new(Mutex::new(Vec::new()));
+        let sl = shell_log.clone();
         let (act_after, ch, lf, lf2, bol) = (
             activity_after.clone(),
             checks.clone(),
@@ -1241,6 +1588,7 @@ mod tests {
             left.clone(),
             busy_once_left.clone(),
         );
+        let install_error = backend.install_error.clone();
         let rig = Rig {
             tx,
             states,
@@ -1254,6 +1602,7 @@ mod tests {
             verify_error: verify_error.clone(),
             download_hangs: download_hangs.clone(),
             download_count: download_count.clone(),
+            install_error: install_error.clone(),
             manifest_down: manifest_down.clone(),
             ready: ready.clone(),
             activity_after,
@@ -1262,9 +1611,12 @@ mod tests {
             busy_once_left,
             window_focus,
             events,
+            stop_fails: backend.stop_fails.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
+            shell_log,
+            reset_cancel: reset_cancel.clone(),
             dir,
         };
         let mut n = 0u16;
@@ -1286,7 +1638,7 @@ mod tests {
                 open_app: Box::new(move |port, t| o.lock().unwrap().push((port, t.to_string()))),
                 disk_warning: Box::new(move |free| w.lock().unwrap().push(free)),
                 probe: Box::new(move |_| ready.load(Ordering::SeqCst)),
-                log: Box::new(|_| {}),
+                log: Box::new(move |l| sl.lock().unwrap().push(l.to_string())),
                 activity: Box::new(move |_, _| {
                     *ch.lock().unwrap() += 1;
                     if bol.load(Ordering::SeqCst) && *lf2.lock().unwrap() > 0 {
@@ -1300,6 +1652,7 @@ mod tests {
             },
             rx,
             cancel,
+            reset_cancel,
             tick: Duration::from_millis(20),
             disk_check_every: Duration::from_millis(40),
             idle: IdleTiming {
@@ -1513,6 +1866,37 @@ mod tests {
         for p in ["downloading", "verifying", "unpacking", "starting"] {
             assert!(phases.iter().any(|x| x == p), "{p} missing from {phases:?}");
         }
+        // One timed line per phase change, in order, so a user's log shows
+        // where the first run spent its time.
+        let timed: Vec<(String, String)> = r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter_map(|l| {
+                let rest = l.strip_prefix("phase ")?;
+                let (from, rest) = rest.split_once(" took ")?;
+                let (ms, to) = rest.split_once(" ms, now ")?;
+                ms.parse::<u128>().ok()?;
+                Some((from.to_string(), to.to_string()))
+            })
+            .collect();
+        let tail: Vec<(&str, &str)> = timed
+            .iter()
+            .map(|(f, t)| (f.as_str(), t.as_str()))
+            .skip_while(|(_, t)| *t != "downloading")
+            .collect();
+        assert_eq!(
+            tail,
+            [
+                ("checking", "downloading"),
+                ("downloading", "verifying"),
+                ("verifying", "unpacking"),
+                ("unpacking", "starting"),
+                ("starting", "ready"),
+            ],
+            "{timed:?}"
+        );
         let (port, session) = r.opened.lock().unwrap()[0].clone();
         assert_eq!(port, 1349);
         assert_eq!(
@@ -1526,6 +1910,145 @@ mod tests {
         assert_eq!(saved.installed_runtime.as_deref(), Some(V));
         assert_eq!(saved.analytics_first_boot, Some(false));
         assert_eq!(saved.port, Some(1349));
+        quit(&r);
+    }
+
+    fn installs(r: &Rig) -> Vec<String> {
+        let calls = r.calls.lock().unwrap();
+        calls
+            .log
+            .iter()
+            .filter(|l| l.starts_with("install "))
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn a_backend_that_prefers_the_disk_downloads_only_the_disk() {
+        let r = rig(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+        );
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(
+            matches!(
+                setup,
+                ShellState::NeedsSetup {
+                    download_bytes: 2_000_000_000,
+                    ..
+                }
+            ),
+            "{setup:?}"
+        );
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsVhdx")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_manifest_without_the_disk_installs_the_tar_for_a_backend_that_prefers_it() {
+        // Older runtimes (r8) carry no rootfs-vhdx; the disk preference must
+        // fall back to the tar the manifest has.
+        let r = rig_with_disk(
+            |b| *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx),
+            |_| {},
+            true,
+            true,
+            false,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_disk_the_backend_cannot_use_is_replaced_by_the_tar_without_a_failure_card() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_unusable = true;
+            },
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [
+                format!("install {V} files=1 roles=RootfsVhdx"),
+                format!("install {V} files=1 roles=RootfsTar"),
+            ]
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 2);
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        // The disk's download goes once it's no use.
+        assert_eq!(fs::read_dir(&r.downloads).unwrap().count(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_installed_disk_that_wont_start_any_more_is_reinstalled_from_the_tar() {
+        let r = rig(
+            |b| {
+                *b.prefer.lock().unwrap() = Some(manifest::Role::RootfsVhdx);
+                b.preferred_wont_start = true;
+                b.from_preferred.lock().unwrap().push(V.into());
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            installs(&r),
+            [format!("install {V} files=1 roles=RootfsTar")]
+        );
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_second_unusable_start_shows_a_failure_card_without_recursing() {
+        let r = rig(
+            |b| b.start_always_unusable = true,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        let f = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(f, ShellState::Failed { stage: FailedStage::VmBoot, ref code, .. } if code == ARTIFACT_UNUSABLE),
+            "{f:?}"
+        );
+        let calls = r.calls.lock().unwrap().log.clone();
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("start ")).count(),
+            2,
+            "{calls:?}"
+        );
+        assert_eq!(
+            calls.iter().filter(|l| l.starts_with("install ")).count(),
+            1,
+            "{calls:?}"
+        );
         quit(&r);
     }
 
@@ -2028,6 +2551,50 @@ mod tests {
     }
 
     #[test]
+    fn a_full_disk_while_unpacking_shows_disk_low_and_retry_unpacks_again() {
+        let r = rig(
+            |b| *b.install_error.lock().unwrap() = Some("disk_full"),
+            |_| {},
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        let low = wait_for(&r, "disk low", |s| matches!(s, ShellState::DiskLow { .. }));
+        // The verified archive is still in downloads, so only what is left
+        // of the download plus the unpacked runtime and headroom is needed.
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        assert!(final_path(&r.downloads, &a).exists(), "the archive is kept");
+        assert_eq!(
+            low,
+            ShellState::DiskLow {
+                free_bytes: 100_000_000_000,
+                needed_bytes: 14_118_284_560 - 1,
+                stopped: false
+            }
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        *r.install_error.lock().unwrap() = None;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let installs = r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .filter(|l| l.starts_with("install "))
+            .count();
+        assert_eq!(installs, 2, "Retry unpacks again");
+        quit(&r);
+    }
+
+    #[test]
     fn a_runtime_that_dies_later_is_noticed() {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
@@ -2061,7 +2628,14 @@ mod tests {
 
     #[test]
     fn repair_removes_the_runtime_and_installs_it_again() {
-        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        let r = rig(
+            |_| {},
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.analytics_first_boot = Some(false);
+            },
+            true,
+        );
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
         r.states.lock().unwrap().clear();
         r.tx.send(Command::Repair).unwrap();
@@ -2079,6 +2653,425 @@ mod tests {
             .unwrap()
             .iter()
             .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_reset_without_a_supervisor_restores_the_reset_flag() {
+        let (tx, rx) = channel::<Command>();
+        drop(rx);
+        let reset = AtomicBool::new(false);
+        assert!(request_reset(&tx, &reset, Duration::ZERO).is_err());
+        assert!(!reset.load(Ordering::SeqCst));
+        let reset = AtomicBool::new(true);
+        assert!(request_reset(&tx, &reset, Duration::ZERO).is_err());
+        assert!(reset.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn reset_while_ready_stops_the_runtime_removes_data_and_shows_setup() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.tx.send(Command::SetUpdateChecks(false)).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let old = loop {
+            let saved = std::fs::read_to_string(&r.cfg_path)
+                .ok()
+                .and_then(|t| serde_json::from_str::<ShellConfig>(&t).ok());
+            if let Some(c) = saved.filter(|c| !c.check_updates) {
+                break c;
+            }
+            assert!(Instant::now() < deadline, "the old config was never saved");
+            std::thread::sleep(Duration::from_millis(5));
+        };
+        let layout = Layout::new(r.dir.path().to_path_buf());
+        std::fs::create_dir_all(layout.root().join("runtimes").join(V)).unwrap();
+        std::fs::write(layout.root().join("runtimes").join(V).join("file"), b"x").unwrap();
+        std::fs::create_dir_all(layout.root().join("data")).unwrap();
+        std::fs::write(layout.root().join("data").join("library.db"), b"x").unwrap();
+        std::fs::create_dir_all(layout.downloads()).unwrap();
+        std::fs::write(layout.downloads().join("partial"), b"x").unwrap();
+        std::fs::create_dir_all(layout.logs()).unwrap();
+        std::fs::write(layout.runtime_log(), b"old runtime log").unwrap();
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        assert_eq!(r.calls.lock().unwrap().stops, 1, "stopped the runtime once");
+        assert!(r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l == "remove_data"));
+        assert!(!layout.root().join("runtimes").exists());
+        assert!(!layout.root().join("data").exists());
+        assert!(!layout.downloads().exists());
+        assert!(!layout.logs().exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id, "a new instance id");
+        assert!(config::valid_instance_id(&saved.instance_id));
+        assert_eq!(saved.installed_runtime, None);
+        assert_eq!(saved.port, None);
+        assert_eq!(saved.analytics_first_boot, None);
+        assert!(saved.check_updates, "the fresh config defaults are back");
+        assert_eq!(saved.setup_download_bytes, Some(2_072_341_264));
+        assert_eq!(saved.setup_disk_bytes, Some(14_118_284_560));
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert!(matches!(
+            setup,
+            ShellState::NeedsSetup {
+                analytics_saved: None,
+                ..
+            }
+        ));
+        // The shell is still usable after the reset, and the next install
+        // saves the setup figures again for another warm-launch reset.
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.setup_download_bytes, Some(2_072_341_264));
+        assert_eq!(saved.setup_disk_bytes, Some(14_118_284_560));
+        quit(&r);
+    }
+
+    #[test]
+    fn the_reset_wait_covers_the_windows_worst_case() {
+        // stop grace 15 + stop.sh slack 30 + exit wait 10 + terminate
+        // backstop 60 + distro list 60 + terminate 60 + unregister 300.
+        assert!(RESET_WAIT >= Duration::from_secs(535), "{RESET_WAIT:?}");
+    }
+
+    #[test]
+    fn a_timed_out_reset_keeps_its_interrupt_flag_set() {
+        let (tx, _rx) = channel::<Command>();
+        let reset = AtomicBool::new(false);
+        let err = request_reset(&tx, &reset, Duration::from_millis(10)).unwrap_err();
+        assert!(err.contains("timed out"), "{err}");
+        // The ResetData command was dispatched and may still run; clearing
+        // the reset-only flag now could let interrupted setup work resume.
+        assert!(reset.load(Ordering::SeqCst));
+        let reset = AtomicBool::new(true);
+        let err = request_reset(&tx, &reset, Duration::from_millis(10)).unwrap_err();
+        assert!(err.contains("timed out"), "{err}");
+        assert!(reset.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn reset_never_clears_the_quit_flag() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        // A Quit set just before the reset command was dispatched.
+        r.cancel.store(true, Ordering::SeqCst);
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        assert!(
+            r.cancel.load(Ordering::SeqCst),
+            "reset cleared the quit flag"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_stop_failure_during_quit_keeps_the_quit_flag_and_hides_the_card() {
+        let r = rig(
+            |b| b.stop_fails = Arc::new(Mutex::new(true)),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.cancel.store(true, Ordering::SeqCst);
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert!(
+            matches!(result, Ok(ResetOutcome::StopFailed(ref e)) if e.contains("stopping the runtime")),
+            "{result:?}"
+        );
+        assert!(r.cancel.load(Ordering::SeqCst));
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        *r.stop_fails.lock().unwrap() = false;
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_from_warm_ready_offline_uses_the_saved_setup_sizes() {
+        let r = rig(
+            |_| {},
+            |c| {
+                c.installed_runtime = Some(V.into());
+                c.setup_download_bytes = Some(2_072_341_264);
+                c.setup_disk_bytes = Some(14_118_284_560);
+            },
+            false,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(old.setup_download_bytes, Some(2_072_341_264));
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        let setup = wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(
+            setup,
+            ShellState::NeedsSetup {
+                download_bytes: 2_072_341_264,
+                disk_bytes: 14_118_284_560,
+                ram_short: false,
+                is_upgrade: false,
+                notes: vec![],
+                analytics_saved: None,
+            }
+        );
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.setup_download_bytes, Some(2_072_341_264));
+        assert_eq!(saved.setup_disk_bytes, Some(14_118_284_560));
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_offline_without_saved_sizes_surfaces_the_manifest_error() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), false);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert!(
+            matches!(result, Ok(ResetOutcome::Partial(ref e)) if e.contains("fetching runtime manifest")),
+            "{result:?}"
+        );
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(failed, ShellState::Failed { stage: FailedStage::Download, ref code, .. } if code == "network"),
+            "{failed:?}"
+        );
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_stop_aborts_the_reset_without_deleting_data() {
+        let r = rig(
+            |b| b.stop_fails = Arc::new(Mutex::new(true)),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        let layout = Layout::new(r.dir.path().to_path_buf());
+        std::fs::create_dir_all(layout.root().join("runtimes").join(V)).unwrap();
+        std::fs::write(layout.root().join("runtimes").join(V).join("file"), b"x").unwrap();
+        std::fs::create_dir_all(layout.root().join("data")).unwrap();
+        std::fs::write(layout.root().join("data").join("library.db"), b"x").unwrap();
+        std::fs::create_dir_all(layout.downloads()).unwrap();
+        std::fs::write(layout.downloads().join("partial"), b"x").unwrap();
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert!(
+            matches!(result, Ok(ResetOutcome::StopFailed(ref e)) if e.contains("stopping the runtime")),
+            "{result:?}"
+        );
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        assert!(layout.root().join("runtimes").join(V).join("file").exists());
+        assert!(layout.root().join("data").join("library.db").exists());
+        assert!(layout.downloads().join("partial").exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.installed_runtime.as_deref(), Some(V));
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(failed, ShellState::Failed { ref code, .. } if code == "reset_stop_failed"),
+            "{failed:?}"
+        );
+        // A Retry that boots must not start another runtime while stop fails.
+        let starts = r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .filter(|l| l.starts_with("start "))
+            .count();
+        r.tx.send(Command::Retry).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while r.calls.lock().unwrap().stops < 2 {
+            assert!(Instant::now() < deadline, "Retry never retried the stop");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(
+            r.calls
+                .lock()
+                .unwrap()
+                .log
+                .iter()
+                .filter(|l| l.starts_with("start "))
+                .count(),
+            starts
+        );
+        assert!(matches!(
+            r.states.lock().unwrap().last(),
+            Some(ShellState::Failed { ref code, .. }) if code == "runtime_stop_failed"
+        ));
+        // The handle is kept, so a later stop that works completes the reset.
+        *r.stop_fails.lock().unwrap() = false;
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        assert_eq!(r.calls.lock().unwrap().stops, 3);
+        assert!(!layout.root().join("runtimes").exists());
+        assert!(!layout.root().join("data").exists());
+        assert!(!layout.downloads().exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_during_setup_cancels_the_download_and_returns_to_setup() {
+        let r = rig(|_| {}, |_| {}, true);
+        r.download_hangs.store(true, Ordering::SeqCst);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "downloading", |s| {
+            matches!(s, ShellState::Downloading { .. })
+        });
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::Failed { .. })));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(!log.iter().any(|l| l.starts_with("start ")), "{log:?}");
+        assert!(!r
+            .calls
+            .lock()
+            .unwrap()
+            .log
+            .iter()
+            .any(|l| l.starts_with("install ")));
+        assert!(!r.dir.path().join("downloads").exists());
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_eq!(saved.analytics_first_boot, None);
+        assert_eq!(saved.installed_runtime, None);
+        wait_for(&r, "setup again", |s| {
+            matches!(s, ShellState::NeedsSetup { .. })
+        });
+        quit(&r);
+    }
+
+    #[test]
+    fn reset_while_paused_returns_to_setup_without_starting_the_runtime() {
+        let r = paused_rig();
+        let (stops, before) = {
+            let calls = r.calls.lock().unwrap();
+            (calls.stops, calls.log.len())
+        };
+        assert_eq!(stops, 1, "the idle stop already stopped it");
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert_eq!(result, Ok(ResetOutcome::Done));
+        let calls = r.calls.lock().unwrap();
+        assert_eq!(calls.stops, stops);
+        assert!(
+            !calls.log[before..].iter().any(|l| l.starts_with("start ")),
+            "{:?}",
+            &calls.log[before..]
+        );
+        drop(calls);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_reset_still_resets_the_shell_and_reports_the_error() {
+        let r = rig(
+            |b| b.remove_data_fails = true,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let old = config::load_or_create(&r.cfg_path).unwrap();
+        let result = request_reset(&r.tx, &r.reset_cancel, Duration::from_secs(10));
+        assert!(
+            matches!(result, Ok(ResetOutcome::Partial(ref e)) if e.contains("remove_failed")),
+            "{result:?}"
+        );
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
+        let saved = config::load_or_create(&r.cfg_path).unwrap();
+        assert_ne!(saved.instance_id, old.instance_id);
+        assert_eq!(saved.installed_runtime, None);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        // A failed cleanup reports once and leaves the shell able to run setup.
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        quit(&r);
+    }
+
+    #[test]
+    fn repair_aborts_without_removing_the_runtime_when_stop_fails() {
+        let r = rig(
+            |b| b.stop_fails = Arc::new(Mutex::new(true)),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.tx.send(Command::Repair).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while r.calls.lock().unwrap().stops < 1 {
+            assert!(Instant::now() < deadline, "Repair never tried to stop");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(matches!(
+            wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. })),
+            ShellState::Failed { code, .. } if code == "runtime_stop_failed"
+        ));
+        let log = r.calls.lock().unwrap().log.clone();
+        assert!(!log.iter().any(|l| l.starts_with("remove ")), "{log:?}");
+        assert!(!log.iter().any(|l| l.starts_with("install ")), "{log:?}");
+        *r.stop_fails.lock().unwrap() = false;
+        quit(&r);
+    }
+
+    #[test]
+    fn disk_low_stop_failure_reports_failure_not_stopped_true() {
+        let r = rig(
+            |b| b.stop_fails = Arc::new(Mutex::new(true)),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.free_disk.lock().unwrap() = 1_000_000_000;
+        let failed = wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        assert!(
+            matches!(failed, ShellState::Failed { ref code, .. } if code == "runtime_stop_failed"),
+            "{failed:?}"
+        );
+        assert!(!r
+            .states
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|s| matches!(s, ShellState::DiskLow { stopped: true, .. })));
+        *r.stop_fails.lock().unwrap() = false;
+        quit(&r);
+    }
+
+    #[test]
+    fn repair_before_the_first_analytics_choice_returns_to_the_setup_card() {
+        let r = rig(|_| {}, |_| {}, false);
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        r.manifest_down.store(false, Ordering::SeqCst);
+        r.tx.send(Command::Repair).unwrap();
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        assert_eq!(*r.download_count.lock().unwrap(), 0);
+        r.tx.send(Command::StartSetup { analytics: false }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_eq!(
+            config::load_or_create(&r.cfg_path)
+                .unwrap()
+                .analytics_first_boot,
+            Some(false)
+        );
         quit(&r);
     }
 
@@ -2307,6 +3300,7 @@ mod tests {
     fn every_source_code_has_a_stage() {
         let download = [
             "network",
+            "network_portal",
             "http_404",
             "http_503",
             "insecure_url",
@@ -2520,6 +3514,34 @@ mod tests {
     }
 
     #[test]
+    fn the_remote_source_reports_an_html_captive_portal_as_network_portal() {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = l.accept().unwrap();
+            let mut buf = [0u8; 1024];
+            let _ = stream.read(&mut buf);
+            let body = "<!doctype html><html><body>Sign in to Wi-Fi</body></html>";
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        });
+        let e = remote(&format!("http://127.0.0.1:{port}"), true)
+            .manifest()
+            .unwrap_err();
+        assert_eq!(
+            (e.stage, e.code.as_str()),
+            (FailedStage::Download, "network_portal")
+        );
+        assert!(e.detail.contains("HTML page"), "{}", e.detail);
+        server.join().unwrap();
+    }
+
+    #[test]
     fn a_file_that_fails_its_check_is_deleted_and_never_renamed() {
         let dir = tempfile::tempdir().unwrap();
         let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
@@ -2553,6 +3575,33 @@ mod tests {
             .unwrap();
         assert_eq!(done, final_path(dir.path(), &a));
         assert!(!part.exists());
+        assert_eq!(fs::read(done).unwrap(), body);
+    }
+    #[test]
+    fn verify_uses_the_download_digest_only_for_that_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let body = b"runtime";
+        let sha = hex::encode(<sha2::Sha256 as sha2::Digest>::digest(body));
+        let m = manifest::parse(crate::manifest::tests::sample(V).as_bytes(), V, "0.1.0").unwrap();
+        let mut a = m.artifacts_for(crate::manifest::Platform::LinuxAmd64)[0].clone();
+        a.size = body.len() as u64;
+        a.sha256 = sha;
+        let part = part_path(dir.path(), &a);
+        let src = remote("https://example.invalid", false);
+
+        // A digest recorded for this part is trusted over the bytes, so a
+        // wrong one fails although the file itself is fine.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((part.clone(), "0".repeat(64)));
+        let e = src.verify(&a, &part, dir.path()).unwrap_err();
+        assert_eq!(e.code, "sha256_mismatch");
+        assert!(!part.exists());
+        assert!(src.hashed.lock().unwrap().is_none(), "used up");
+
+        // One recorded for another file is ignored, and the file is read.
+        fs::write(&part, body).unwrap();
+        *src.hashed.lock().unwrap() = Some((dir.path().join("other"), "0".repeat(64)));
+        let done = src.verify(&a, &part, dir.path()).unwrap();
         assert_eq!(fs::read(done).unwrap(), body);
     }
 }

@@ -11,7 +11,7 @@
 //! boot.sh would exit 75; every start clears such a runtime first.
 
 use super::cli::{WslCli, WslOutput};
-use super::distro::{Distro, DistroError, LauncherStatus, LOCK_BUSY};
+use super::distro::{Distro, DistroError, LauncherStatus, DISK_NOT_ATTACHED, LOCK_BUSY};
 use super::env_protocol;
 use super::errors::WslErrorKind;
 use std::time::{Duration, Instant};
@@ -162,6 +162,9 @@ fn refusal(status: Option<i32>, version: &str, write: &std::io::Error) -> String
         Some(NOT_INSTALLED) => format!("boot.sh: runtime {version} is not installed"),
         Some(BAD_VERSION) => format!("boot.sh: bad runtime version {version:?}"),
         Some(BAD_ENV) => "boot.sh: the environment was refused".into(),
+        Some(DISK_NOT_ATTACHED) => {
+            format!("boot.sh: the disk of runtime {version} is not attached")
+        }
         other => format!("boot.sh exited {other:?} before it read the environment: {write}"),
     }
 }
@@ -470,6 +473,7 @@ mod tests {
             installed: vec!["0.0.9-r1".into()],
             mem_total_kib: None,
             boot_lock_held: None,
+            disks: vec![],
         }
     }
 

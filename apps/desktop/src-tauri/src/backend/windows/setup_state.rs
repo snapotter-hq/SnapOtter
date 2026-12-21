@@ -5,6 +5,8 @@
 use super::probe::HostStatus;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -14,6 +16,21 @@ pub enum SparseState {
     Done,
     /// This WSL doesn't know --set-sparse, or refused it for good.
     Unsupported,
+}
+
+/// Whether runtimes install from the prebuilt disk (rootfs-vhdx) or the tar.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", tag = "state")]
+pub enum DiskState {
+    /// Not tried yet: the next install asks for the disk.
+    #[default]
+    Untried,
+    /// A disk attached here before.
+    Works,
+    /// Attaching failed with `code` (wsl.exe's symbol); every later install
+    /// takes the tar. Kept for good: the tar always works, and a second
+    /// 2 GB download to find out again costs more than the faster install.
+    Unusable { code: String },
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -26,6 +43,7 @@ pub struct WslSetupState {
     pub launcher_version: Option<String>,
     /// The user chose "Continue without OCR and AI" on the memory card.
     pub memory_declined: bool,
+    pub disk: DiskState,
 }
 
 /// A boot time computed as now minus uptime wobbles by a second or two.
@@ -84,9 +102,46 @@ impl WslSetupState {
     }
 }
 
+/// Records a background sparse retry's result. Returns false without touching
+/// the state or its file when a reset set `stop` first, so a deleted
+/// wsl-setup.json is not recreated. The caller holds the distro lock, which
+/// keeps the check and save from racing the reset's deletion.
+pub fn record_sparse_result(
+    state: &Mutex<WslSetupState>,
+    path: &Path,
+    stop: &AtomicBool,
+    result: SparseState,
+) -> bool {
+    if stop.load(Ordering::SeqCst) {
+        return false;
+    }
+    let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
+    s.sparse = result;
+    let _ = s.save(path);
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_disk_choice_survives_a_save_and_a_file_from_before_it_is_untried() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("wsl-setup.json");
+        let state = WslSetupState {
+            disk: DiskState::Unusable {
+                code: "WSL_E_ELEVATION_NEEDED_TO_MOUNT_DISK".into(),
+            },
+            ..Default::default()
+        };
+        state.save(&path).unwrap();
+        assert_eq!(WslSetupState::load(&path), state);
+        std::fs::write(&path, r#"{"sparse":"done","memory_declined":true}"#).unwrap();
+        let old = WslSetupState::load(&path);
+        assert_eq!(old.disk, DiskState::Untried);
+        assert!(old.memory_declined);
+    }
 
     fn installed_at(epoch: u64) -> WslSetupState {
         WslSetupState {
@@ -192,12 +247,37 @@ mod tests {
             sparse: SparseState::Done,
             launcher_version: Some("1".into()),
             memory_declined: true,
+            disk: DiskState::Works,
         };
         s.save(&path).unwrap();
         assert_eq!(WslSetupState::load(&path), s);
         assert!(!dir.path().join("wsl-setup.json.tmp").exists());
         std::fs::write(&path, "{ not json").unwrap();
         assert_eq!(WslSetupState::load(&path), WslSetupState::default());
+    }
+
+    #[test]
+    fn a_stopped_sparse_retry_does_not_recreate_the_setup_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("wsl-setup.json");
+        let state = Mutex::new(WslSetupState::default());
+        let stop = AtomicBool::new(true);
+        assert!(!record_sparse_result(
+            &state,
+            &path,
+            &stop,
+            SparseState::Unsupported
+        ));
+        assert!(!path.exists());
+        assert_eq!(state.lock().unwrap().sparse, SparseState::Pending);
+        stop.store(false, Ordering::SeqCst);
+        assert!(record_sparse_result(
+            &state,
+            &path,
+            &stop,
+            SparseState::Unsupported
+        ));
+        assert_eq!(WslSetupState::load(&path).sparse, SparseState::Unsupported);
     }
 
     #[test]

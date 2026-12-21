@@ -1,10 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name={{name}}
+Name=SnapOtter
 Comment={{comment}}
-Exec={{exec}}
+Exec={{exec}} %F
 Icon={{icon}}
 Terminal=false
 Categories={{categories}}
+{{#if mime_type}}
+MimeType={{mime_type}}
+{{/if}}
 StartupWMClass=snapotter
 StartupNotify=true
