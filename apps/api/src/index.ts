@@ -111,6 +111,7 @@ import { apiKeyRoutes } from "./routes/api-keys.js";
 import { auditLogRoutes } from "./routes/audit-log.js";
 import { registerBatchRoutes } from "./routes/batch.js";
 import { configRoutes } from "./routes/config.js";
+import { desktopTelemetryRoutes } from "./routes/desktop-telemetry.js";
 import { docsRoutes } from "./routes/docs.js";
 import { registerEnterpriseRoutes } from "./routes/enterprise/index.js";
 import { registerFeatureRoutes } from "./routes/features.js";
@@ -631,6 +632,7 @@ await settingsRoutes(app);
 
 // Analytics config and consent routes
 await analyticsRoutes(app);
+await desktopTelemetryRoutes(app);
 
 // First-party PostHog reverse proxy: routes the browser's posthog-js traffic
 // through this origin so ad blockers don't drop it. On by default; the

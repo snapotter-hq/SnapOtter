@@ -7,6 +7,7 @@ import {
 const DESKTOP = {
   SNAPOTTER_DESKTOP: "1",
   SNAPOTTER_HOST_OS: "win32",
+  SNAPOTTER_HOST_ARCH: "amd64",
   SNAPOTTER_INSTALL_FORMAT: "exe-nsis",
   SNAPOTTER_RUNTIME_BACKEND: "wsl2",
   SNAPOTTER_HOST_RAM_GB: "16",
@@ -22,6 +23,7 @@ describe("desktopHostProperties", () => {
   it("reports the machine the shell described", () => {
     expect(desktopHostProperties(DESKTOP)).toEqual({
       host_os: "win32",
+      host_arch: "amd64",
       install_format: "exe-nsis",
       runtime_backend: "wsl2",
       host_ram_gb: 16,
@@ -35,6 +37,7 @@ describe("desktopHostProperties", () => {
       desktopHostProperties({
         SNAPOTTER_DESKTOP: "1",
         SNAPOTTER_HOST_OS: "Windows 11 Pro (alice-laptop)",
+        SNAPOTTER_HOST_ARCH: "x86_64",
         SNAPOTTER_INSTALL_FORMAT: "msi",
         SNAPOTTER_RUNTIME_BACKEND: "docker",
         SNAPOTTER_HOST_RAM_GB: "lots",
@@ -64,6 +67,7 @@ describe("desktopHostProperties", () => {
       }),
     ).toEqual({
       host_os: "win32",
+      host_arch: "amd64",
       runtime_backend: "wsl2",
       host_cpus: 8,
       host_free_disk_gb: 100,

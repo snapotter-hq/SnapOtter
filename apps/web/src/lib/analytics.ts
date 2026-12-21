@@ -268,6 +268,12 @@ function scrubProperties(props: Record<string, unknown>, depth = 0): void {
   }
 }
 
+// SDK events the self-hosted app keeps. posthog-js and project remote config
+// can also emit autocapture, exceptions, conversations, surveys, opt-in, and
+// identify events; none of those belong in an instance's product telemetry,
+// so before_send drops every other `$`-prefixed event (#6640 follow-up).
+const ALLOWED_SDK_EVENTS = new Set(["$pageview", "$pageleave", "$web_vitals"]);
+
 export function initAnalytics(config: AnalyticsConfig): Promise<void> {
   decided = true;
   hasPostHogKey = config.enabled && !!config.posthogApiKey;
@@ -383,13 +389,25 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
             // makes on its own ($pageview, $pageleave, web vitals), even if
             // opt_out_capturing() itself failed (#2216).
             if (!enabled) return null;
+            const eventName = (event as { event?: unknown } | null)?.event;
+            if (
+              typeof eventName === "string" &&
+              eventName.startsWith("$") &&
+              !ALLOWED_SDK_EVENTS.has(eventName)
+            ) {
+              return null;
+            }
             const props = event?.properties;
             if (props) {
               // Stamped here, not only as a super property: register() runs
               // after an await, and a $pageview captured before it carried no
-              // version (#4215) or instance_id.
+              // version (#4215), instance_id, or deploy_mode. Clear any
+              // caller-supplied deploy_mode first so an unknown config cannot
+              // inherit a spoofed value.
               props.app_version = APP_VERSION;
               if (config.instanceId) props.instance_id = config.instanceId;
+              delete props.deploy_mode;
+              if (config.deployMode) props.deploy_mode = config.deployMode;
               // posthog-js also places $set / $set_once on the event itself,
               // so scrub the whole event, not only its properties bag.
               scrubProperties(event as unknown as Record<string, unknown>);
@@ -435,6 +453,7 @@ async function startAnalytics(config: AnalyticsConfig): Promise<void> {
         app_version: APP_VERSION,
       };
       if (config.instanceId) superProps.instance_id = config.instanceId;
+      if (config.deployMode) superProps.deploy_mode = config.deployMode;
       // Registered even if an opt-out landed meanwhile: it only stores them
       // locally, and a re-enable resumes this same instance, which needs them.
       posthog.register(superProps);

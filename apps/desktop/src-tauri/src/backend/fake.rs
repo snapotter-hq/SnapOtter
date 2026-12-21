@@ -47,6 +47,8 @@ pub struct FakeBackend {
     pub prereq_hangs: bool,
     /// Handles say their own writer caps runtime.log, like Windows'.
     pub caps_its_own_log: bool,
+    /// `wsl_status` the combined prerequisite probe reports; None off Windows.
+    pub host_status: Option<&'static str>,
     /// What `preferred_role` answers until an install or start turns it
     /// down, like Windows asking for its disk until one fails to attach.
     pub prefer: Arc<Mutex<Option<Role>>>,
@@ -83,6 +85,7 @@ impl FakeBackend {
             install_error: Arc::new(Mutex::new(None)),
             prereq_hangs: false,
             caps_its_own_log: false,
+            host_status: None,
             prefer: Arc::default(),
             preferred_unusable: false,
             preferred_wont_start: false,
@@ -165,6 +168,12 @@ impl Backend for FakeBackend {
     fn check_prereqs(&self) -> Result<PrereqStatus, BackendError> {
         self.note("check_prereqs".into());
         Ok(self.prereq.lock().unwrap().clone())
+    }
+    fn check_prereqs_with_host_status(
+        &self,
+    ) -> (Option<&'static str>, Result<PrereqStatus, BackendError>) {
+        self.note("check_prereqs_with_host_status".into());
+        (self.host_status, self.check_prereqs())
     }
     fn run_prereq(
         &self,

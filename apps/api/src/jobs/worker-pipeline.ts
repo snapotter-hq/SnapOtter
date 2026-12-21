@@ -9,6 +9,7 @@ import type { Job } from "bullmq";
 import { and, eq, notInArray } from "drizzle-orm";
 import { db, schema } from "../db/index.js";
 import { trackEvent } from "../lib/analytics.js";
+import { normalizeAnalyticsErrorCode } from "../lib/analytics-error-code.js";
 import { analyticsEnabled } from "../lib/analytics-gate.js";
 import { type BatchFileNotes, pickBatchFileNotes } from "../lib/batch-file-notes.js";
 import { reportError } from "../lib/error-report.js";
@@ -237,7 +238,7 @@ export function pipelineExecutedProps(
     file_count: data.kind === "batch-finalize" ? (data.totalFiles ?? 1) : 1,
     duration_ms: durationMs,
     status,
-    ...(errorCode && { error_code: errorCode }),
+    ...(errorCode && { error_code: normalizeAnalyticsErrorCode(errorCode) }),
   } satisfies PipelineExecutedProperties;
 }
 

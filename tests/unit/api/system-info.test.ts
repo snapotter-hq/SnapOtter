@@ -97,6 +97,7 @@ describe("gatherSystemProperties", () => {
   it("adds the desktop host facts when running in the desktop app", () => {
     vi.stubEnv("SNAPOTTER_DESKTOP", "1");
     vi.stubEnv("SNAPOTTER_HOST_OS", "darwin");
+    vi.stubEnv("SNAPOTTER_HOST_ARCH", "arm64");
     vi.stubEnv("SNAPOTTER_INSTALL_FORMAT", "dmg");
     vi.stubEnv("SNAPOTTER_RUNTIME_BACKEND", "vz-vfkit");
     mockDeployMode.mockReturnValue("desktop");
@@ -104,6 +105,7 @@ describe("gatherSystemProperties", () => {
     expect(gatherSystemProperties()).toMatchObject({
       deploy_mode: "desktop",
       host_os: "darwin",
+      host_arch: "arm64",
       install_format: "dmg",
       runtime_backend: "vz-vfkit",
     });

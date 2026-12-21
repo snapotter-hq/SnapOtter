@@ -312,6 +312,7 @@ const OUTSIDE_SCHEMA_DEFAULTS = new Map<string, string>([
   ["OTEL_TRACES_SAMPLER", "parentbased_always_on"],
   ["SENTRY_TRACES_SAMPLE_RATE", ""],
   ["SNAPOTTER_ALLOW_MODEL_DOWNLOAD", "0"],
+  ["SNAPOTTER_ANALYTICS", ""],
   ["SNAPOTTER_ENV", ""],
   ["SNAPOTTER_POSTHOG_PROXY", ""],
   ["SNAPOTTER_SENTRY_DIAGNOSTIC", ""],
