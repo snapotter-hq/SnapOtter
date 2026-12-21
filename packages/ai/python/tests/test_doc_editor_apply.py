@@ -515,14 +515,14 @@ def test_unsupported_version(tmp_path):
     base = make_pdf(tmp_path)
     ops = {**ops_doc([base_ref("p0", 0)]), "version": 2}
     out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
-    assert code == 1 and out["code"] == "UNSUPPORTED_VERSION"
+    assert code == 0 and out["code"] == "UNSUPPORTED_VERSION"
 
 
 def test_unknown_asset(tmp_path):
     base = make_pdf(tmp_path)
     ops = ops_doc([base_ref("p0", 0)], [image_obj("im", "p0", r(10, 10, 50, 50), "nope")])
     out, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
-    assert code == 1 and out["code"] == "ASSET_MISSING"
+    assert code == 0 and out["code"] == "ASSET_MISSING"
     assert not os.path.exists(tmp_path / "o.pdf")
 
 
@@ -531,7 +531,7 @@ def test_module_input_errors_pass_through(tmp_path):
     out, code = run_cli(
         SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops_doc([base_ref("p0", 0)])}
     )
-    assert code == 1 and out["code"] == "PASSWORD_REQUIRED"
+    assert code == 0 and out["code"] == "PASSWORD_REQUIRED"
 
 
 def test_patch_on_a_duplicated_page_changes_only_that_copy(tmp_path):
@@ -673,7 +673,7 @@ def test_dangling_page_references_are_rejected(tmp_path, where):
     DANGLING[where](ops)
     out = str(tmp_path / "o.pdf")
     result, code = run_cli(SCRIPT, {"input": base, "output": out, "ops": ops})
-    assert code == 1 and result["code"] == "INVALID_SETTINGS", result
+    assert code == 0 and result["code"] == "INVALID_SETTINGS", result
     assert "ghost" in result["error"]
     assert not os.path.exists(out)
 
@@ -700,7 +700,7 @@ def test_malformed_documents_get_a_coded_error(tmp_path, where):
     ops = ops_doc([base_ref("p0", 0)], [_whiteout("p0")])
     SHAPES[where](ops)
     result, code = run_cli(SCRIPT, {"input": base, "output": str(tmp_path / "o.pdf"), "ops": ops})
-    assert code == 1 and result.get("code") == "INVALID_SETTINGS", result
+    assert code == 0 and result.get("code") == "INVALID_SETTINGS", result
 
 
 XMP = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"/></x:xmpmeta>'

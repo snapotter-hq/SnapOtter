@@ -1,8 +1,9 @@
 """Shared helpers for the pdf editor scripts: errors, colors, geometry, CLI runner.
 
 Every CLI prints exactly one JSON line on stdout. Caller-fixable problems raise
-InputError and come out as {"error", "code"}; anything else is a plain
-{"error"}. Both exit 1.
+InputError and come out as {"error", "code"} with exit 0, because the docs
+bridge turns any nonzero exit into a generic failure and drops the code;
+anything else is a plain {"error"} with exit 1.
 """
 
 import json
@@ -117,7 +118,10 @@ def run(main, argv=None):
         print(json.dumps({"ok": True, **(result or {})}))
     except InputError as exc:
         print(json.dumps({"error": str(exc), "code": exc.code}))
-        sys.exit(1)
+        # A coded answer, not a crash: exit 0 so the docs bridge hands the
+        # caller this line instead of a generic nonzero-exit failure that
+        # drops the code (same as doc_annotate).
+        sys.exit(0)
     except Exception as exc:  # noqa: BLE001
         print(json.dumps({"error": str(exc).strip() or type(exc).__name__}))
         sys.exit(1)

@@ -117,13 +117,16 @@ def test_run_prints_ok_and_error_lines(capsys):
     def bad(_):
         raise InputError("nope", "PASSWORD_REQUIRED")
 
+    # A coded answer exits 0: the docs bridge turns any nonzero exit into a
+    # generic failure and drops the code.
     with pytest.raises(SystemExit) as exit_info:
         run(bad, ["x", "{}"])
-    assert exit_info.value.code == 1
+    assert exit_info.value.code == 0
     assert capsys.readouterr().out.strip() == '{"error": "nope", "code": "PASSWORD_REQUIRED"}'
 
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit) as crash:
         run(lambda _: 1 / 0, ["x", "{}"])
+    assert crash.value.code == 1
     assert '"error"' in capsys.readouterr().out
 
 

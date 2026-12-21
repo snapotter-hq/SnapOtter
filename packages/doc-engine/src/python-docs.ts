@@ -891,9 +891,10 @@ const PDF_EDITOR_INSPECT_TIMEOUT_MS = 120_000;
 const PDF_EDITOR_LONG_TIMEOUT_MS = 600_000;
 
 /**
- * Run one doc_editor_* script and return its parsed result. The scripts exit 1
+ * Run one doc_editor_* script and return its parsed result. The scripts exit 0
  * with `{error, code}` for caller-fixable problems (wrong password, bad cert,
- * missing field), which become a coded ToolInputError. A reply without `ok`
+ * missing field), which become a coded ToolInputError; a nonzero exit loses
+ * the code in the bridge, so it is kept for crashes. A reply without `ok`
  * is a script failure, never a success.
  */
 async function runPdfEditorScript<T extends object>(

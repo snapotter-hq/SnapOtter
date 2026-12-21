@@ -163,10 +163,10 @@ def test_links(tmp_path):
 def test_encrypted_requires_password(tmp_path):
     path = make_pdf(tmp_path, password="secret")
     out, code = inspect({"input": path})
-    assert code == 1
+    assert code == 0
     assert out["code"] == "PASSWORD_REQUIRED"
     out, code = inspect({"input": path, "password": "nope"})
-    assert code == 1
+    assert code == 0
     assert out["code"] == "WRONG_PASSWORD"
     out = ok({"input": path, "password": "secret", "includeDocument": True})
     assert out["pages"][0]["spans"][0]["text"] == "Hello"
@@ -181,7 +181,7 @@ def test_page_range_returns_only_requested_pages(tmp_path):
     assert result["pages"][0]["spans"][0]["text"] == "Page 1"
     assert result["document"] is None
     out, code = inspect({"input": path, "pages": [2, 5]})
-    assert code == 1 and out["code"] == "PAGE_OUT_OF_RANGE"
+    assert code == 0 and out["code"] == "PAGE_OUT_OF_RANGE"
 
 
 def test_document_facts(tmp_path):
@@ -264,7 +264,7 @@ def test_invalid_input_reports_invalid_pdf(tmp_path):
     garbage = os.path.join(HERE, "..", "..", "..", "..", "tests", "fixtures", "document", "hostile", "garbage.pdf")
     for path in (os.path.abspath(garbage), os.path.join(str(tmp_path), "missing.pdf")):
         out, code = inspect({"input": path})
-        assert code == 1
+        assert code == 0
         assert out["code"] == "INVALID_PDF"
 
 

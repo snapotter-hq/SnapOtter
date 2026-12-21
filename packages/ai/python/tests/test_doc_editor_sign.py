@@ -192,7 +192,7 @@ def test_existing_empty_field_is_signed(tmp_path, p12):
 def test_missing_existing_field(tmp_path, p12):
     args = sign_args(tmp_path, p12, make_pdf(tmp_path), {"kind": "existing", "name": "Nope"})
     code, out, _ = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "FIELD_NOT_FOUND"
+    assert code == 0 and out["code"] == "FIELD_NOT_FOUND"
     assert not os.path.exists(args["output"])
 
 
@@ -221,7 +221,7 @@ def test_tampered_bytes_are_not_intact(tmp_path, p12):
 def test_wrong_cert_password(tmp_path, p12):
     args = sign_args(tmp_path, p12, make_pdf(tmp_path), {"kind": "invisible"}, certPassword="nope")
     code, out, proc = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "CERT_PASSWORD"
+    assert code == 0 and out["code"] == "CERT_PASSWORD"
     assert "nope" not in proc.stdout + proc.stderr
     assert not os.path.exists(args["output"])
 
@@ -231,10 +231,10 @@ def test_unreadable_cert(tmp_path, p12):
     open(junk, "wb").write(b"not a certificate")
     args = sign_args(tmp_path, junk, make_pdf(tmp_path), {"kind": "invisible"})
     code, out, _ = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "CERT_INVALID"
+    assert code == 0 and out["code"] == "CERT_INVALID"
     args = sign_args(tmp_path, junk + ".missing", make_pdf(tmp_path), {"kind": "invisible"})
     code, out, _ = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "CERT_INVALID"
+    assert code == 0 and out["code"] == "CERT_INVALID"
 
 
 def test_encrypted_pdf_is_signed_and_stays_encrypted(tmp_path, p12):
@@ -269,10 +269,10 @@ def test_encrypted_pdf_needs_its_password(tmp_path, p12):
     src = make_pdf(tmp_path, password="s3cret")
     args = sign_args(tmp_path, p12, src, {"kind": "invisible"})
     code, out, _ = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "PASSWORD_REQUIRED"
+    assert code == 0 and out["code"] == "PASSWORD_REQUIRED"
     args = sign_args(tmp_path, p12, src, {"kind": "invisible"}, password="hunter22")
     code, out, proc = run_cli(SIGN, args)
-    assert code == 1 and out["code"] == "WRONG_PASSWORD"
+    assert code == 0 and out["code"] == "WRONG_PASSWORD"
     assert "hunter22" not in out["error"]
 
 
@@ -290,7 +290,7 @@ def test_second_signature_gets_a_new_field_name(tmp_path, p12):
 def test_page_out_of_range(tmp_path, p12):
     field = {"kind": "new", "pageIndex": 4, "rect": {"x0": 1, "y0": 1, "x1": 50, "y1": 50}}
     code, out, _ = run_cli(SIGN, sign_args(tmp_path, p12, make_pdf(tmp_path), field))
-    assert code == 1 and out["code"] == "PAGE_OUT_OF_RANGE"
+    assert code == 0 and out["code"] == "PAGE_OUT_OF_RANGE"
 
 
 def test_validation_makes_no_network_connection(tmp_path, p12, monkeypatch):

@@ -160,13 +160,13 @@ def test_ocr_edit_repaints_the_scan_and_shows_the_new_word(tmp_path):
 def test_unknown_language_is_ocr_language(tmp_path):
     src = make_pdf(tmp_path)
     result, code = run_ocr({"input": src, "output": os.path.join(str(tmp_path), "o.pdf"), "language": "xx"})
-    assert code == 1 and result["code"] == "OCR_LANGUAGE"
+    assert code == 0 and result["code"] == "OCR_LANGUAGE"
 
 
 def test_non_numeric_dpi_is_invalid_settings(tmp_path):
     src = make_pdf(tmp_path)
     result, code = run_ocr({"input": src, "output": os.path.join(str(tmp_path), "o.pdf"), "dpi": "high"})
-    assert code == 1 and result["code"] == "INVALID_SETTINGS"
+    assert code == 0 and result["code"] == "INVALID_SETTINGS"
 
 
 @needs_tesseract
@@ -178,7 +178,7 @@ def test_missing_language_data_is_ocr_unavailable(tmp_path):
         {"input": src, "output": os.path.join(str(tmp_path), "o.pdf")},
         env={"TESSDATA_PREFIX": empty},
     )
-    assert code == 1 and result["code"] == "OCR_UNAVAILABLE"
+    assert code == 0 and result["code"] == "OCR_UNAVAILABLE"
 
 
 def test_page_range_out_of_bounds(tmp_path):
@@ -186,7 +186,7 @@ def test_page_range_out_of_bounds(tmp_path):
     if shutil.which("tesseract") is None:
         pytest.skip("tesseract is not installed")
     result, code = run_ocr({"input": src, "output": os.path.join(str(tmp_path), "o.pdf"), "pages": [0, 5]})
-    assert code == 1 and result["code"] == "PAGE_OUT_OF_RANGE"
+    assert code == 0 and result["code"] == "PAGE_OUT_OF_RANGE"
 
 
 def make_rotated_scan(tmp_path, rotate):
