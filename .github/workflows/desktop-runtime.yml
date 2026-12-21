@@ -1,19 +1,28 @@
 name: Desktop Runtime
 
-# Builds the desktop runtime artifacts from a released image digest. Manual
-# only. With publish off (the default) it builds, checks, boots the Linux
-# artifact read-only, signs with a throwaway key, and keeps the results as
-# workflow artifacts. With publish on, the publish job waits for the
-# publish-images approval, signs the manifest with the release key, verifies
-# it against the keys the shells embed, and uploads that version to the
-# Cloudflare R2 bucket behind dl.snapotter.com (runtime/<version>/). AGENTS.md: dispatching with publish on needs the owner's yes for the
-# named version.
+# Builds the desktop runtime artifacts from a released image digest, or from a
+# container image built from this commit. Manual only. With publish off (the
+# default) it builds, checks, boots the Linux artifact read-only, signs with a
+# throwaway key, and keeps the results as workflow artifacts. With publish on,
+# the publish job waits for the publish-images approval, signs the manifest
+# with the release key, verifies it against the keys the shells embed, and
+# uploads that version to the Cloudflare R2 bucket behind dl.snapotter.com
+# (runtime/<version>/). AGENTS.md: dispatching with publish on needs the
+# owner's yes for the named version.
 
 on:
   workflow_dispatch:
     inputs:
+      image_source:
+        description: Where the container image comes from (released digest or this commit)
+        required: true
+        default: released
+        type: choice
+        options:
+          - released
+          - source
       image_version:
-        description: Released image version, without a v (2.4.0)
+        description: Image version tag, without a v (2.4.0)
         required: true
         type: string
       revision:
@@ -55,9 +64,18 @@ jobs:
       - name: Resolve
         id: resolve
         env:
+          IMAGE_SOURCE: ${{ inputs.image_source }}
           IMAGE_VERSION: ${{ inputs.image_version }}
           REVISION: ${{ inputs.revision }}
-        run: bash docker/desktop/resolve-image.sh "$IMAGE_VERSION" "$REVISION" >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "$IMAGE_SOURCE" = "source" ]; then
+            echo "runtime_version=${IMAGE_VERSION}-r${REVISION}" >> "$GITHUB_OUTPUT"
+            echo "index_digest=" >> "$GITHUB_OUTPUT"
+            echo "amd64_digest=" >> "$GITHUB_OUTPUT"
+            echo "arm64_digest=" >> "$GITHUB_OUTPUT"
+          else
+            bash docker/desktop/resolve-image.sh "$IMAGE_VERSION" "$REVISION" >> "$GITHUB_OUTPUT"
+          fi
 
   build:
     name: Build (${{ matrix.platform }})
@@ -68,8 +86,10 @@ jobs:
         include:
           - platform: linux-amd64
             runner: ubuntu-latest
+            image_platform: linux/amd64
           - platform: macos-arm64
             runner: ubuntu-24.04-arm
+            image_platform: linux/arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     env:
@@ -88,11 +108,44 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
             /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           df -h /
+      - name: Set up Docker Buildx
+        if: inputs.image_source == 'source'
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the container image from this commit
+        if: inputs.image_source == 'source'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: ${{ matrix.image_platform }}
+          load: true
+          tags: snapotter-runtime-source:${{ needs.resolve.outputs.runtime_version }}
+          build-args: |
+            SNAPOTTER_ANALYTICS=on
+            SNAPOTTER_POSTHOG_PROJECT_ID=${{ secrets.SNAPOTTER_POSTHOG_KEY }}
+            SNAPOTTER_SENTRY_DSN=${{ secrets.SNAPOTTER_SENTRY_DSN }}
+            SNAPOTTER_SENTRY_DSN_WEB=${{ secrets.SNAPOTTER_SENTRY_DSN_WEB }}
+            SENTRY_RELEASE=${{ inputs.image_version }}
+            OCR_RUNTIME_TRUST_ID=${{ vars.OCR_RUNTIME_INDEX_KEY_ID }}
+            OCR_RUNTIME_TRUST_PEM_B64=${{ vars.OCR_RUNTIME_INDEX_PUBLIC_KEY_PEM_B64 }}
+            SNAPOTTER_OFFICIAL_CONTAINER=1
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
+          provenance: false
       - name: Build the kernel and initrd
         if: matrix.platform == 'macos-arm64'
         run: bash docker/desktop/build-kernel.sh "dist/${RUNTIME_VERSION}/kernel"
       - name: Build the runtime
-        run: bash docker/desktop/build-runtime.sh "$PLATFORM" "docker.io/snapotter/snapotter@${DIGEST}" "$RUNTIME_VERSION" dist
+        env:
+          IMAGE_SOURCE: ${{ inputs.image_source }}
+        run: |
+          if [ "$IMAGE_SOURCE" = "source" ]; then
+            SNAPOTTER_NO_PULL=1 bash docker/desktop/build-runtime.sh "$PLATFORM" \
+              "snapotter-runtime-source:${RUNTIME_VERSION}" "$RUNTIME_VERSION" dist
+          else
+            bash docker/desktop/build-runtime.sh "$PLATFORM" \
+              "docker.io/snapotter/snapotter@${DIGEST}" "$RUNTIME_VERSION" dist
+          fi
       - name: Check the artifacts
         run: bash docker/desktop/check-runtime.sh "$PLATFORM" "dist/${RUNTIME_VERSION}"
       - name: Boot the Linux runtime read-only
@@ -131,14 +184,25 @@ jobs:
           path: dist/${{ needs.resolve.outputs.runtime_version }}
       - name: Build the manifest
         env:
+          IMAGE_SOURCE: ${{ inputs.image_source }}
           IMAGE_VERSION: ${{ inputs.image_version }}
           REVISION: ${{ inputs.revision }}
           INDEX_DIGEST: ${{ needs.resolve.outputs.index_digest }}
           MIN_SHELL_VERSION: ${{ inputs.min_shell_version }}
         run: |
+          image=docker.io/snapotter/snapotter
+          index_digest="$INDEX_DIGEST"
+          if [ "$IMAGE_SOURCE" = "source" ]; then
+            image=snapotter-runtime-source
+            # The source build produces two local platform images; a hash of
+            # their recorded image digests gives the manifest a single index
+            # identity without publishing a container image.
+            index_digest="sha256:$(jq -r '.platform + " " + .artifacts[0].image_digest' \
+              dist/${RUNTIME_VERSION}/parts-*.json | LC_ALL=C sort | sha256sum | cut -d' ' -f1)"
+          fi
           node scripts/desktop/runtime-manifest.mjs build --dir "dist/${RUNTIME_VERSION}" \
-            --image-version "$IMAGE_VERSION" --revision "$REVISION" --image docker.io/snapotter/snapotter \
-            --index-digest "$INDEX_DIGEST" --min-shell-version "$MIN_SHELL_VERSION" --source-revision "$GITHUB_SHA"
+            --image-version "$IMAGE_VERSION" --revision "$REVISION" --image "$image" \
+            --index-digest "$index_digest" --min-shell-version "$MIN_SHELL_VERSION" --source-revision "$GITHUB_SHA"
           node scripts/desktop/runtime-manifest.mjs check --dir "dist/${RUNTIME_VERSION}" --require-all-platforms
       - name: Sign with a throwaway key and verify
         run: sh docker/desktop/test-sign.sh "dist/${RUNTIME_VERSION}"
