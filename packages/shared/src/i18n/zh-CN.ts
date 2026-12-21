@@ -7693,6 +7693,8 @@ export const zhCN: TranslationKeys = {
       listItem: "保存于 {time}",
       restore: "恢复",
       discard: "丢弃",
+      tooLarge: "此文档太大，无法保留恢复副本。",
+      missingAssets: "恢复的更改中缺少部分图片或文件，这些部分可能无法显示或保存。",
     },
   },
 } as const;

@@ -8312,6 +8312,9 @@ export const pl: TranslationKeys = {
       listItem: "Zapisano {time}",
       restore: "Przywróć",
       discard: "Odrzuć",
+      tooLarge: "Ten dokument jest zbyt duży, aby zachować kopię do odzyskania.",
+      missingAssets:
+        "Brakowało niektórych obrazów lub plików z przywróconych zmian, więc te części mogą się nie wyświetlić ani nie zapisać.",
     },
   },
 } as const;

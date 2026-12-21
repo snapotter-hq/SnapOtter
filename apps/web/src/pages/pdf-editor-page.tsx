@@ -11,9 +11,10 @@ import { SaveMenu } from "@/components/pdf-editor/save-menu";
 import { useDraftAutosave } from "@/components/pdf-editor/use-draft-autosave";
 import { usePdfOpen } from "@/components/pdf-editor/use-pdf-open";
 import { useTranslation } from "@/contexts/i18n-context";
+import { useAuth } from "@/hooks/use-auth";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
-import { type DraftRecord, deleteDraft, listDrafts } from "@/lib/pdf-editor/draft";
+import { type DraftRecord, deleteDraft, draftOwner, listDrafts } from "@/lib/pdf-editor/draft";
 import { consumePdfEditorHandoff, type PdfEditorHandoff } from "@/lib/pdf-editor/handoff";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 
@@ -45,20 +46,22 @@ export function PdfEditorPage() {
   const isMobile = useMobile();
   const [confirmClose, setConfirmClose] = useState(false);
   const [restoredKey, setRestoredKey] = useState<string | null>(null);
-  const draft = useDraftAutosave({ file: openedFile, restoredKey });
+  const { userId } = useAuth();
+  const owner = draftOwner(userId);
+  const draft = useDraftAutosave({ file: openedFile, owner, restoredKey });
   const [drafts, setDrafts] = useState<DraftRecord[]>([]);
 
   const idle = state.phase === "idle";
   useEffect(() => {
     if (!idle) return;
     let cancelled = false;
-    void listDrafts().then((found) => {
+    void listDrafts(owner).then((found) => {
       if (!cancelled) setDrafts(found);
     });
     return () => {
       cancelled = true;
     };
-  }, [idle]);
+  }, [idle, owner]);
 
   const restoreDraft = useCallback(
     (record: DraftRecord) => {
@@ -115,7 +118,13 @@ export function PdfEditorPage() {
               draft.found && (
                 <DraftBanner
                   draft={draft.found}
-                  onRestore={() => draft.found && restoreDraft(draft.found)}
+                  onRestore={() => {
+                    if (!draft.found) return;
+                    // A draft made from a local copy still versions the library
+                    // file this document was opened from.
+                    const fileId = draft.found.fileId ?? session?.fileId ?? null;
+                    restoreDraft({ ...draft.found, fileId });
+                  }}
                   onDiscard={draft.discardFound}
                 />
               )

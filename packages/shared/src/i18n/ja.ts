@@ -8180,6 +8180,9 @@ export const ja: TranslationKeys = {
       listItem: "{time} に保存",
       restore: "復元",
       discard: "破棄",
+      tooLarge: "このドキュメントは大きすぎるため、復元用のコピーを保持できません。",
+      missingAssets:
+        "復元した変更の画像やファイルの一部が見つからないため、その部分は表示や保存がされない場合があります。",
     },
   },
 } as const;

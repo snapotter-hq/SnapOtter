@@ -7702,6 +7702,8 @@ export const zhTW: TranslationKeys = {
       listItem: "儲存於 {time}",
       restore: "還原",
       discard: "捨棄",
+      tooLarge: "此文件太大，無法保留復原副本。",
+      missingAssets: "還原的變更中缺少部分圖片或檔案，這些部分可能無法顯示或儲存。",
     },
   },
 } as const;

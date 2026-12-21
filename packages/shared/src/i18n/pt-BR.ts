@@ -8277,6 +8277,9 @@ export const ptBR: TranslationKeys = {
       listItem: "Salvo em {time}",
       restore: "Restaurar",
       discard: "Descartar",
+      tooLarge: "Este documento é grande demais para manter uma cópia de recuperação.",
+      missingAssets:
+        "Algumas imagens ou arquivos das alterações restauradas estavam faltando, então essas partes podem não aparecer nem ser salvas.",
     },
   },
 } as const;

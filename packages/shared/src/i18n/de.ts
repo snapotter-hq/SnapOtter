@@ -8349,6 +8349,9 @@ export const de: TranslationKeys = {
       listItem: "Gespeichert {time}",
       restore: "Wiederherstellen",
       discard: "Verwerfen",
+      tooLarge: "Dieses Dokument ist zu groß, um eine Wiederherstellungskopie zu behalten.",
+      missingAssets:
+        "Einige Bilder oder Dateien der wiederhergestellten Änderungen fehlten, daher werden diese Teile möglicherweise nicht angezeigt oder gespeichert.",
     },
   },
 } as const;

@@ -8280,6 +8280,9 @@ export const it: TranslationKeys = {
       listItem: "Salvato {time}",
       restore: "Ripristina",
       discard: "Scarta",
+      tooLarge: "Questo documento è troppo grande per conservarne una copia di recupero.",
+      missingAssets:
+        "Mancavano alcune immagini o alcuni file delle modifiche ripristinate, quindi quelle parti potrebbero non essere mostrate o salvate.",
     },
   },
 } as const;

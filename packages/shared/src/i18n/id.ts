@@ -8230,6 +8230,9 @@ export const id: TranslationKeys = {
       listItem: "Disimpan {time}",
       restore: "Pulihkan",
       discard: "Buang",
+      tooLarge: "Dokumen ini terlalu besar untuk menyimpan salinan pemulihan.",
+      missingAssets:
+        "Beberapa gambar atau file dalam perubahan yang dipulihkan hilang, jadi bagian itu mungkin tidak tampil atau tersimpan.",
     },
   },
 } as const;

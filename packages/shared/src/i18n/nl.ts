@@ -8290,6 +8290,9 @@ export const nl: TranslationKeys = {
       listItem: "Opgeslagen {time}",
       restore: "Herstellen",
       discard: "Weggooien",
+      tooLarge: "Dit document is te groot om een herstelkopie van te bewaren.",
+      missingAssets:
+        "Sommige afbeeldingen of bestanden uit de herstelde wijzigingen ontbraken, dus die delen worden mogelijk niet getoond of opgeslagen.",
     },
   },
 } as const;

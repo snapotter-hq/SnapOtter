@@ -8098,6 +8098,9 @@ export const ko: TranslationKeys = {
       listItem: "{time}에 저장됨",
       restore: "복원",
       discard: "삭제",
+      tooLarge: "이 문서는 너무 커서 복구용 사본을 보관할 수 없습니다.",
+      missingAssets:
+        "복원한 변경 사항의 일부 이미지나 파일이 없어 해당 부분이 표시되거나 저장되지 않을 수 있습니다.",
     },
   },
 } as const;

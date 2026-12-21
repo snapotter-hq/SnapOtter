@@ -8230,6 +8230,9 @@ export const sv: TranslationKeys = {
       listItem: "Sparat {time}",
       restore: "Återställ",
       discard: "Släng",
+      tooLarge: "Det här dokumentet är för stort för att spara en återställningskopia.",
+      missingAssets:
+        "Vissa bilder eller filer i de återställda ändringarna saknades, så de delarna kanske inte visas eller sparas.",
     },
   },
 } as const;

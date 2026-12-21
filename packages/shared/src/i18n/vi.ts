@@ -8182,6 +8182,9 @@ export const vi: TranslationKeys = {
       listItem: "Đã lưu {time}",
       restore: "Khôi phục",
       discard: "Bỏ",
+      tooLarge: "Tài liệu này quá lớn để giữ một bản sao khôi phục.",
+      missingAssets:
+        "Một số hình ảnh hoặc tệp trong các thay đổi được khôi phục bị thiếu, nên những phần đó có thể không hiển thị hoặc không được lưu.",
     },
   },
 } as const;

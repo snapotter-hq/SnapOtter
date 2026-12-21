@@ -8279,6 +8279,9 @@ export const es: TranslationKeys = {
       listItem: "Guardado {time}",
       restore: "Restaurar",
       discard: "Descartar",
+      tooLarge: "Este documento es demasiado grande para guardar una copia de recuperación.",
+      missingAssets:
+        "Faltaban algunas imágenes o archivos de los cambios restaurados, así que esas partes podrían no mostrarse ni guardarse.",
     },
   },
 } as const;

@@ -8322,6 +8322,9 @@ export const fr: TranslationKeys = {
       listItem: "Enregistré le {time}",
       restore: "Restaurer",
       discard: "Supprimer",
+      tooLarge: "Ce document est trop volumineux pour conserver une copie de récupération.",
+      missingAssets:
+        "Certaines images ou certains fichiers des modifications restaurées manquaient, ces parties risquent donc de ne pas s'afficher ni s'enregistrer.",
     },
   },
 } as const;

@@ -8114,6 +8114,9 @@ export const en = {
       listItem: "Saved {time}",
       restore: "Restore",
       discard: "Discard",
+      tooLarge: "This document is too large to keep a recovery copy.",
+      missingAssets:
+        "Some images or files in the restored changes were missing, so those parts may not show or save.",
     },
   },
 } as const;

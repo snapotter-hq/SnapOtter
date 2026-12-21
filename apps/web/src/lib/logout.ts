@@ -1,6 +1,7 @@
 import { clearToken, formatHeaders } from "./api";
 import { appUrl } from "./app-url";
 import { logoutDestination } from "./logout-destination";
+import { clearDraftStorage } from "./pdf-editor/draft-storage";
 import { resetPreferencesCache } from "./preferences";
 
 /**
@@ -34,5 +35,9 @@ export async function logout(): Promise<string | null> {
     localStorage.removeItem("snapotter-username");
   } catch {}
   resetPreferencesCache();
+  // PDF editor drafts hold this user's documents; the next person at this
+  // browser must not find them. Not awaited: a tab holding the database open
+  // delays the delete, and the logout must not wait on it.
+  void clearDraftStorage();
   return logoutDestination(data.logoutUrl, data.idpLogout);
 }

@@ -1,6 +1,7 @@
 import type { PageRef } from "@snapotter/shared";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
 import {
   createSession,
@@ -10,7 +11,7 @@ import {
   isAbortError,
 } from "@/lib/pdf-editor/api";
 import { clearAssets, registerAsset } from "@/lib/pdf-editor/assets";
-import type { DraftRecord } from "@/lib/pdf-editor/draft";
+import { type DraftRecord, missingDraftAssets } from "@/lib/pdf-editor/draft";
 import { isPasswordError, pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
 import { newId } from "@/lib/pdf-editor/ids";
 import { loadPdf } from "@/lib/pdf-editor/pdfjs-doc";
@@ -201,7 +202,14 @@ export function usePdfOpen() {
             ? async () => new Blob([(await decrypted.getData()).slice()])
             : async () => file,
         });
-        if (draft) usePdfEditorStore.getState().restoreDocument(draft.doc);
+        if (draft) {
+          usePdfEditorStore.getState().restoreDocument(draft.doc);
+          if (missingDraftAssets(draft).length > 0) {
+            toast.warning(tRef.current.pdfEditor.draft.missingAssets, {
+              id: "pdf-editor-draft-missing",
+            });
+          }
+        }
         setOpenedFile(file);
         setState({ phase: "ready" });
       } catch (err) {

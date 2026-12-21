@@ -8239,6 +8239,9 @@ export const tr: TranslationKeys = {
       listItem: "Kaydedildi: {time}",
       restore: "Geri yükle",
       discard: "At",
+      tooLarge: "Bu belge, bir kurtarma kopyası tutmak için çok büyük.",
+      missingAssets:
+        "Geri yüklenen değişikliklerdeki bazı görseller veya dosyalar eksikti, bu yüzden o kısımlar görünmeyebilir ya da kaydedilmeyebilir.",
     },
   },
 } as const;
