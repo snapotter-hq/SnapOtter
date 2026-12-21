@@ -369,6 +369,24 @@ export async function deleteSession(sessionId: string): Promise<void> {
   }
 }
 
+/**
+ * End a session as the page goes away (tab closed, reload, navigation off the
+ * app). React cleanup never runs then, and each user may hold only a few
+ * sessions, so an orphan would block the next open until the sweep. A
+ * keepalive request survives the unload; failure has nobody to tell.
+ */
+export function deleteSessionOnUnload(sessionId: string): void {
+  try {
+    void fetch(sessionUrl(sessionId), {
+      method: "DELETE",
+      keepalive: true,
+      headers: formatHeaders(),
+    }).catch(() => {});
+  } catch {
+    // A browser refusing the request mid-unload is the same as it failing.
+  }
+}
+
 export interface SignatureInfo {
   field: string;
   signer: string | null;

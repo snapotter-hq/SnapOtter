@@ -11,6 +11,7 @@ import { QueuedJobFailed } from "../../../apps/web/src/lib/follow-queued-job";
 import {
   applyEdits,
   createSession,
+  deleteSessionOnUnload,
   fontUrl,
   inspectPages,
   OPS_FIELD_MAX_BYTES,
@@ -357,5 +358,15 @@ describe("PdfEditorError 404s", () => {
 describe("fontUrl", () => {
   it("builds the font route", () => {
     expect(fontUrl("noto-sans", "regular")).toBe(`${BASE}/fonts/noto-sans/regular`);
+  });
+});
+
+describe("deleteSessionOnUnload", () => {
+  it("sends a keepalive DELETE that outlives the closing page and never throws", async () => {
+    fetchMock.mockRejectedValue(new TypeError("page gone"));
+    expect(() => deleteSessionOnUnload("s9")).not.toThrow();
+    expect(fetchMock.mock.calls[0][0]).toBe(`${BASE}/session/s9`);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "DELETE", keepalive: true });
+    await Promise.resolve();
   });
 });

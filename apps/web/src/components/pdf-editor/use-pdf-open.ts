@@ -2,7 +2,13 @@ import type { PageRef } from "@snapotter/shared";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
-import { createSession, deleteSession, getSource, isAbortError } from "@/lib/pdf-editor/api";
+import {
+  createSession,
+  deleteSession,
+  deleteSessionOnUnload,
+  getSource,
+  isAbortError,
+} from "@/lib/pdf-editor/api";
 import { isPasswordError, pdfEditorErrorMessage } from "@/lib/pdf-editor/error-messages";
 import { newId } from "@/lib/pdf-editor/ids";
 import { loadPdf } from "@/lib/pdf-editor/pdfjs-doc";
@@ -194,6 +200,18 @@ export function usePdfOpen() {
     },
     [teardown],
   );
+
+  // Closing the tab or reloading skips React cleanup; end the session anyway.
+  // A page kept in the back-forward cache may come back, so it keeps its session.
+  useEffect(() => {
+    const onPageHide = (event: PageTransitionEvent) => {
+      if (event.persisted) return;
+      const sessionId = usePdfEditorStore.getState().session?.id;
+      if (sessionId) deleteSessionOnUnload(sessionId);
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => window.removeEventListener("pagehide", onPageHide);
+  }, []);
 
   return { state, documents, open, submitPassword, retry, close };
 }
