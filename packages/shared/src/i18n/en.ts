@@ -8280,6 +8280,28 @@ export const en = {
       missingAssets:
         "Some images or files in the restored changes were missing, so those parts may not show or save.",
     },
+    crop: {
+      hint: "Drag on the page to draw the crop area, then adjust it with the handles. Hold Shift to keep the proportions. Nothing is deleted: content outside the crop stays in the file.",
+      margins: "Margins",
+      top: "Top",
+      right: "Right",
+      bottom: "Bottom",
+      left: "Left",
+      unit: "Unit",
+      applyTo: "Apply to",
+      scope: {
+        page: "This page",
+        all: "All pages",
+        range: "Page range",
+      },
+      range: "Page range",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "Enter pages between 1 and {count}, such as 1-3, 5.",
+      marginsNote: "Every page gets the same margins, measured from its own edges.",
+      apply: "Apply crop",
+      reset: "Reset crop",
+      handle: "Drag to crop",
+    },
   },
 } as const;
 

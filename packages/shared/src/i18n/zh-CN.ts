@@ -7857,6 +7857,28 @@ export const zhCN: TranslationKeys = {
       pendingItem: "将“{find}”替换为“{replace}”",
       removePending: "取消此替换",
     },
+    crop: {
+      hint: "在页面上拖动以绘制裁剪区域，然后用控制点调整。按住 Shift 可保持比例。不会删除任何内容：裁剪区域之外的内容仍保留在文件中。",
+      margins: "边距",
+      top: "上",
+      right: "右",
+      bottom: "下",
+      left: "左",
+      unit: "单位",
+      applyTo: "应用到",
+      scope: {
+        page: "此页",
+        all: "所有页面",
+        range: "页面范围",
+      },
+      range: "页面范围",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "请输入 1 到 {count} 之间的页码，例如 1-3, 5。",
+      marginsNote: "每一页应用相同的边距，从该页自身的边缘开始计算。",
+      apply: "应用裁剪",
+      reset: "重置裁剪",
+      handle: "拖动以裁剪",
+    },
   },
 } as const;
 

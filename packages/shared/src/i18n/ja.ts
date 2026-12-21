@@ -8348,6 +8348,28 @@ export const ja: TranslationKeys = {
       pendingItem: "「{find}」を「{replace}」に",
       removePending: "この置換を取り消す",
     },
+    crop: {
+      hint: "ページ上をドラッグしてトリミング範囲を描き、ハンドルで調整します。Shift キーを押すと縦横比を保ちます。何も削除されません。トリミングの外側の内容はファイルに残ります。",
+      margins: "余白",
+      top: "上",
+      right: "右",
+      bottom: "下",
+      left: "左",
+      unit: "単位",
+      applyTo: "適用先",
+      scope: {
+        page: "このページ",
+        all: "すべてのページ",
+        range: "ページ範囲",
+      },
+      range: "ページ範囲",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "1 から {count} までのページを入力してください(例: 1-3, 5)。",
+      marginsNote: "各ページに同じ余白を適用します。余白は各ページ自身の端から測ります。",
+      apply: "トリミングを適用",
+      reset: "トリミングをリセット",
+      handle: "ドラッグしてトリミング",
+    },
   },
 } as const;
 

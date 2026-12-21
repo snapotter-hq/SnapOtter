@@ -7866,6 +7866,28 @@ export const zhTW: TranslationKeys = {
       pendingItem: "將「{find}」取代為「{replace}」",
       removePending: "取消此取代",
     },
+    crop: {
+      hint: "在頁面上拖曳以繪製裁切區域，再用控點調整。按住 Shift 可維持比例。不會刪除任何內容：裁切區域之外的內容仍保留在檔案中。",
+      margins: "邊界",
+      top: "上",
+      right: "右",
+      bottom: "下",
+      left: "左",
+      unit: "單位",
+      applyTo: "套用到",
+      scope: {
+        page: "此頁",
+        all: "所有頁面",
+        range: "頁面範圍",
+      },
+      range: "頁面範圍",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "請輸入 1 到 {count} 之間的頁碼，例如 1-3, 5。",
+      marginsNote: "每一頁套用相同的邊界，從該頁自身的邊緣起算。",
+      apply: "套用裁切",
+      reset: "重設裁切",
+      handle: "拖曳以裁切",
+    },
   },
 } as const;
 

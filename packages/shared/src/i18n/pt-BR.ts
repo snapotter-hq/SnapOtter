@@ -8445,6 +8445,29 @@ export const ptBR: TranslationKeys = {
       pendingItem: '"{find}" por "{replace}"',
       removePending: "Cancelar esta substituição",
     },
+    crop: {
+      hint: "Arraste na página para desenhar a área de corte e ajuste-a com as alças. Segure Shift para manter as proporções. Nada é apagado: o conteúdo fora do corte continua no arquivo.",
+      margins: "Margens",
+      top: "Superior",
+      right: "Direita",
+      bottom: "Inferior",
+      left: "Esquerda",
+      unit: "Unidade",
+      applyTo: "Aplicar a",
+      scope: {
+        page: "Esta página",
+        all: "Todas as páginas",
+        range: "Intervalo de páginas",
+      },
+      range: "Intervalo de páginas",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "Informe páginas entre 1 e {count}, por exemplo 1-3, 5.",
+      marginsNote:
+        "Todas as páginas recebem as mesmas margens, medidas a partir das próprias bordas.",
+      apply: "Aplicar corte",
+      reset: "Redefinir corte",
+      handle: "Arraste para cortar",
+    },
   },
 } as const;
 

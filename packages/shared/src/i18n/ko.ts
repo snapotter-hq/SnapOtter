@@ -8265,6 +8265,28 @@ export const ko: TranslationKeys = {
       pendingItem: '"{find}"을(를) "{replace}"(으)로',
       removePending: "이 바꾸기 취소",
     },
+    crop: {
+      hint: "페이지에서 드래그해 자르기 영역을 그린 다음 핸들로 조정하세요. Shift 키를 누르면 비율이 유지됩니다. 아무것도 삭제되지 않으며, 자르기 바깥의 내용은 파일에 그대로 남습니다.",
+      margins: "여백",
+      top: "위",
+      right: "오른쪽",
+      bottom: "아래",
+      left: "왼쪽",
+      unit: "단위",
+      applyTo: "적용 대상",
+      scope: {
+        page: "이 페이지",
+        all: "모든 페이지",
+        range: "페이지 범위",
+      },
+      range: "페이지 범위",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "1부터 {count} 사이의 페이지를 입력하세요. 예: 1-3, 5.",
+      marginsNote: "모든 페이지에 같은 여백을 적용하며, 각 페이지 자체의 가장자리에서 측정합니다.",
+      apply: "자르기 적용",
+      reset: "자르기 초기화",
+      handle: "드래그하여 자르기",
+    },
   },
 } as const;
 

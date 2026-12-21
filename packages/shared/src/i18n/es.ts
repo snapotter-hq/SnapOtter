@@ -8449,5 +8449,28 @@ export const es: TranslationKeys = {
       pendingItem: "«{find}» por «{replace}»",
       removePending: "Cancelar este reemplazo",
     },
+    crop: {
+      hint: "Arrastre sobre la página para dibujar el área de recorte y ajústela con los controles. Mantenga Mayús para conservar las proporciones. No se borra nada: el contenido fuera del recorte sigue en el archivo.",
+      margins: "Márgenes",
+      top: "Superior",
+      right: "Derecha",
+      bottom: "Inferior",
+      left: "Izquierda",
+      unit: "Unidad",
+      applyTo: "Aplicar a",
+      scope: {
+        page: "Esta página",
+        all: "Todas las páginas",
+        range: "Intervalo de páginas",
+      },
+      range: "Intervalo de páginas",
+      rangePlaceholder: "1-3, 5",
+      rangeInvalid: "Introduzca páginas entre 1 y {count}, por ejemplo 1-3, 5.",
+      marginsNote:
+        "Todas las páginas reciben los mismos márgenes, medidos desde sus propios bordes.",
+      apply: "Aplicar recorte",
+      reset: "Restablecer recorte",
+      handle: "Arrastra para recortar",
+    },
   },
 } as const;
