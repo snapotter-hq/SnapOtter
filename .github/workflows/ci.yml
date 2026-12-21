@@ -398,7 +398,7 @@ jobs:
             tesseract-ocr-fra tesseract-ocr-spa
             tesseract-ocr-chi-sim tesseract-ocr-jpn
             libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0
-            fonts-dejavu-core
+            fonts-dejavu-core fonts-noto-core fonts-noto-cjk
 
       - if: runner.environment == 'github-hosted'
         uses: ./.github/actions/imagemagick-exr
@@ -1126,13 +1126,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # The PDF editor's OCR suite runs real Tesseract. The fleet host carries
-      # it already and its runner user has no sudo.
-      - name: Install Tesseract (PDF editor OCR suite)
+      # The PDF editor's OCR and font suites run real Tesseract and Noto. The
+      # fleet host carries them and its runner user has no sudo.
+      - name: Install Tesseract and Noto fonts (PDF editor suites)
         if: runner.environment == 'github-hosted'
         uses: ./.github/actions/apt-install
         with:
-          packages: tesseract-ocr tesseract-ocr-eng
+          packages: tesseract-ocr tesseract-ocr-eng fonts-noto-core fonts-noto-cjk
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

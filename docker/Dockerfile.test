@@ -93,6 +93,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     # docker/Dockerfile.
     libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
     fonts-dejavu-core \
+    fonts-noto-core fonts-noto-cjk \
     curl ca-certificates \
     && install-image-codecs.sh all \
     # epub-convert runs every non-PDF format through pandoc, and its PDF case
