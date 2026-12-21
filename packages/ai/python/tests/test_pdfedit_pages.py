@@ -252,3 +252,67 @@ def test_output_saves_and_reopens_with_fields(tmp_path):
     assert reopened.is_form_pdf
     assert len(list(reopened[1].widgets())) == 6
     assert field_names(reopened[1])[0] == "name#2"
+
+
+def shared_image_pdf(tmp_path, pages=60):
+    """Pages that all show one noisy image object (so it does not compress away)."""
+    import random
+
+    rng = random.Random(7)
+    pix = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 300, 300), False)
+    pix.set_rect(pix.irect, (255, 255, 255))
+    for _ in range(4000):
+        x, y = rng.randrange(300), rng.randrange(300)
+        pix.set_pixel(x, y, (rng.randrange(256), rng.randrange(256), rng.randrange(256)))
+    doc = fitz.open()
+    xref = 0
+    for i in range(pages):
+        page = doc.new_page()
+        if xref:
+            page.insert_image(page.rect, xref=xref)
+        else:
+            xref = page.insert_image(page.rect, pixmap=pix)
+        page.insert_text((72, 72), f"page {i}", fontsize=12, fontname="helv")
+    path = os.path.join(str(tmp_path), "shared.pdf")
+    doc.save(path, deflate=True)
+    doc.close()
+    return path
+
+
+def saved_size(doc):
+    # The way the apply orchestrator saves (Task 2.10).
+    return len(doc.tobytes(garbage=3, deflate=True, deflate_images=True, deflate_fonts=True))
+
+
+def test_reordered_pages_keep_sharing_resources(tmp_path):
+    path = shared_image_pdf(tmp_path)
+    in_order = [ref(f"p{i}", i) for i in range(60)]
+    reversed_ = [ref(f"p{i}", i) for i in reversed(range(60))]
+    shuffled = [ref(f"p{i}", i) for i in [*range(0, 60, 2), *range(1, 60, 2)]]
+    sizes = []
+    for refs in (in_order, reversed_, shuffled):
+        out, _, _ = build_document(fitz.open(path), {}, {}, refs)
+        sizes.append(saved_size(out))
+        assert len({img[0] for page in out for img in page.get_images()}) == 1
+    assert sizes[1] <= 2 * sizes[0]
+    assert sizes[2] <= 2 * sizes[0]
+
+
+def test_duplicated_pages_do_not_share_annotations(tmp_path):
+    base = fitz.open(make_form_pdf(tmp_path))
+    base[0].add_rect_annot(fitz.Rect(300, 300, 350, 350))
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0), ref("c", 0)])
+    xrefs = [{x for x, _, _ in page.annot_xrefs()} for page in out]
+    assert all(len(x) == 7 for x in xrefs)
+    assert not (xrefs[0] & xrefs[1]) and not (xrefs[1] & xrefs[2]) and not (xrefs[0] & xrefs[2])
+    first, second = out[0], out[1]
+    second.first_annot.set_rect(fitz.Rect(10, 10, 20, 20))
+    assert first.first_annot.rect != second.first_annot.rect
+
+
+def test_duplicating_pages_of_an_encrypted_base(tmp_path):
+    path = make_pdf(tmp_path, [{"text": [(72, 100, "Locked", 12, "helv")]}], password="pw")
+    base = fitz.open(path)
+    base.authenticate("pw")
+    out, _, _ = build_document(base, {}, {}, [ref("a", 0), ref("b", 0)])
+    assert texts(out) == ["Locked", "Locked"]

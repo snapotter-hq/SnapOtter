@@ -74,7 +74,13 @@ def _insert_run(out, src, first, last, group, placeholders):
                 renamed[xref] = name
                 src.xref_set_key(xref, "T", fitz.get_pdf_str(marker))
     try:
-        out.insert_pdf(src, from_page=first, to_page=last, annots=True, links=True, widgets=True)
+        # final=0 keeps this source's graft map on `out`, so later runs reuse
+        # the objects already copied (images, fonts) instead of copying them
+        # again. Reversing 60 pages that share one image grew the output from
+        # 0.3 MB to 16 MB with a fresh map per run.
+        out.insert_pdf(
+            src, from_page=first, to_page=last, annots=True, links=True, widgets=True, final=0
+        )
     finally:
         for xref, name in renamed.items():
             src.xref_set_key(xref, "T", fitz.get_pdf_str(name))
@@ -176,6 +182,25 @@ def _runs(page_refs):
     return runs
 
 
+def _copy_for_use(src, use, copies):
+    """The document to copy a page's n-th use from.
+
+    A graft map hands back the objects it already copied, so copying the same
+    page twice through one map makes both pages share the same annotation
+    objects. The first use of every page comes from the source itself and
+    each later use from its own in-memory copy of the source (its own map):
+    pages within one use level are all different, so they share resources
+    but never annotations."""
+    if use == 1:
+        return src
+    key = (id(src), use)
+    if key not in copies:
+        fitz = load_fitz()
+        data = src.tobytes(encryption=fitz.PDF_ENCRYPT_NONE)
+        copies[key] = fitz.open("pdf", data)
+    return copies[key]
+
+
 def build_document(base_doc, sources, image_assets, page_refs):
     """Assemble the output PDF.
 
@@ -195,6 +220,7 @@ def build_document(base_doc, sources, image_assets, page_refs):
     page_map = {}
     origin = {}
     placeholders = {}
+    copies = {}
 
     for run_ in _runs(page_refs):
         if run_["kind"] == "source":
@@ -205,7 +231,8 @@ def build_document(base_doc, sources, image_assets, page_refs):
                     f"page {indices[-1]} does not exist in {run_['source']}", "INVALID_SETTINGS"
                 )
             group = (run_["source"], run_["use"])
-            _insert_run(out, src, indices[0], indices[-1], group, placeholders)
+            copy = _copy_for_use(src, run_["use"], copies)
+            _insert_run(out, copy, indices[0], indices[-1], group, placeholders)
             for r in run_["refs"]:
                 origin[r["id"]] = (run_["source"], r["index"])
         else:
