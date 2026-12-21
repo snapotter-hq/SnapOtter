@@ -1,6 +1,7 @@
 import { findPdfEditorFont, type PdfEditorFont } from "@snapotter/shared";
 import { describe, expect, it, vi } from "vitest";
 import {
+  base14Stack,
   createPreviewFonts,
   fallbackStack,
   resolvedStyleKey,
@@ -59,9 +60,31 @@ describe("preview fonts", () => {
     expect(fetchFont).toHaveBeenCalledTimes(1);
     expect(addFace).not.toHaveBeenCalled();
     const css = fonts.css(spec("noto-serif", false, true));
-    expect(css.fontFamily).toContain("serif");
-    expect(css.fontFamily).not.toContain("PdfEditor");
+    // The server draws a missing font with its base-14 stand-in: Times for serif.
+    expect(css.fontFamily.startsWith("Times,")).toBe(true);
+    expect(css.fontFamily).not.toContain("Noto");
     expect(css.fontStyle).toBe("italic");
+  });
+
+  it("previews each missing font class with its base-14 metric stack", async () => {
+    const { fonts } = setup(() => false);
+    for (const family of ["noto-sans", "noto-sans-mono", "noto-sans-arabic"]) {
+      await fonts.ensure(spec(family));
+    }
+    const sans = fonts.css(spec("noto-sans")).fontFamily;
+    expect(sans.startsWith("Helvetica, Arial")).toBe(true);
+    expect(sans).toContain('"Liberation Sans"');
+    expect(sans).toContain('"Nimbus Sans"');
+    expect(fonts.css(spec("noto-sans-arabic")).fontFamily.startsWith("Helvetica,")).toBe(true);
+    const mono = fonts.css(spec("noto-sans-mono")).fontFamily;
+    expect(mono.startsWith('Courier, "Courier New"')).toBe(true);
+    expect(mono).toContain('"Nimbus Mono PS"');
+  });
+
+  it("uses the base-14 stack for the standard font names and on request", () => {
+    const { fonts } = setup();
+    expect(fonts.css(spec("times")).fontFamily).toContain('"Nimbus Roman"');
+    expect(base14Stack(font("noto-serif")).startsWith("Times,")).toBe(true);
   });
 
   it("treats a failed fetch like a missing font", async () => {
@@ -85,7 +108,7 @@ describe("preview fonts", () => {
     // CJK collections have no italic face; the server draws them upright.
     expect(cjk.fontStyle).toBe("normal");
     const helvetica = fonts.css(spec("helvetica", true, true));
-    expect(helvetica.fontFamily.startsWith("Helvetica")).toBe(true);
+    expect(helvetica.fontFamily.startsWith("Helvetica, Arial")).toBe(true);
     expect(helvetica).toMatchObject({ fontWeight: "bold", fontStyle: "italic" });
   });
 

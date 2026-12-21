@@ -40,10 +40,20 @@ const NAMED_STACKS: Record<string, string> = {
     '"Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif',
   "noto-serif-cjk-jp":
     '"Noto Serif CJK JP", "Noto Serif JP", "Source Han Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif',
-  helvetica: 'Helvetica, Arial, "Liberation Sans", sans-serif',
-  times: '"Times New Roman", Times, "Liberation Serif", serif',
-  courier: '"Courier New", Courier, "Liberation Mono", monospace',
 };
+
+// The server draws a font it does not have with the base-14 face named in the
+// catalog's `builtin`; these stacks are metric look-alikes of those faces.
+const BASE14_STACKS: Record<string, string> = {
+  helv: 'Helvetica, Arial, "Liberation Sans", "Nimbus Sans", sans-serif',
+  tiro: 'Times, "Times New Roman", "Liberation Serif", "Nimbus Roman", serif',
+  cour: 'Courier, "Courier New", "Liberation Mono", "Nimbus Mono PS", monospace',
+};
+
+/** The stack matching the base-14 face the server falls back to for this font. */
+export function base14Stack(font: PdfEditorFont): string {
+  return BASE14_STACKS[font.builtin.regular] ?? BASE14_STACKS.helv;
+}
 
 export interface PreviewFontCss {
   fontFamily: string;
@@ -126,7 +136,7 @@ export function createPreviewFonts(deps: PreviewFontDeps) {
     const font = catalogFont(spec.family);
     const requested = styleKey(spec.bold, spec.italic);
     const builtinOnly = font.files.regular.file === "";
-    if (builtinOnly) return { fontFamily: fallbackStack(font), ...styleCss(requested) };
+    if (builtinOnly) return { fontFamily: base14Stack(font), ...styleCss(requested) };
     const key = resolvedStyleKey(font, requested);
     if (!font.web) return { fontFamily: fallbackStack(font), ...styleCss(key) };
     const state = faces.get(`${font.id}:${key}`);
@@ -139,10 +149,8 @@ export function createPreviewFonts(deps: PreviewFontDeps) {
       };
     }
     // A face the server lacks is drawn with the base-14 font in the asked-for style.
-    return {
-      fontFamily: fallbackStack(font),
-      ...styleCss(state === "missing" ? requested : key),
-    };
+    if (state === "missing") return { fontFamily: base14Stack(font), ...styleCss(requested) };
+    return { fontFamily: fallbackStack(font), ...styleCss(key) };
   };
 
   return {
