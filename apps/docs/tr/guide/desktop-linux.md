@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 4f3dd4ba4e46
+i18n_output_hash: 594dd61d510c
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -131,10 +131,10 @@ GPU kullanımı varsayılan olarak açıktır. NVIDIA sürücüsü kuruluysa Sna
 
 Aşağıdaki iki yoldan biriyle uygulamayı kaldırmak dosyalarınızı `~/.local/share/snapotter/` içinde bırakır. İstemiyorsanız o klasörü silin.
 
-- **`.deb`:** paketin adı `snap-otter` (indirilen dosya `snapotter_<version>_amd64.deb`). Şunu çalıştırın:
+- **`.deb`:** paketin adı `snapotter`. Şunu çalıştırın:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Bu, uygulamayı, `bwrap` kopyasını ve AppArmor profilini kaldırır.

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: b56e001b31fd
+i18n_output_hash: 8c27076fe49e
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -131,10 +131,10 @@ GPU 預設啟用。安裝了 NVIDIA 驅動後，SnapOtter 會自動把 GPU 交�
 
 透過下列任一種方式移除應用程式後，你的檔案仍會留在 `~/.local/share/snapotter/` 中。如果不想保留，請刪除該資料夾。
 
-- **`.deb`**：套件名為 `snap-otter`（下載的檔案是 `snapotter_<version>_amd64.deb`）。執行：
+- **`.deb`**：套件名為 `snapotter`。執行：
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   這會移除應用程式、它內建的 `bwrap` 副本和它的 AppArmor 設定檔。

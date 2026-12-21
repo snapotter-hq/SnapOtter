@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 6414c1bb8861
+i18n_output_hash: dcc13e66038f
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -131,10 +131,10 @@ GPU 사용은 기본적으로 켜져 있습니다. NVIDIA 드라이버가 설치
 
 아래의 두 방법 중 어느 것으로 앱을 제거하든 내 파일은 `~/.local/share/snapotter/`에 남습니다. 필요 없다면 그 폴더를 삭제하세요.
 
-- **`.deb`:** 패키지 이름은 `snap-otter`입니다(내려받은 파일은 `snapotter_<version>_amd64.deb`). 다음을 실행하세요:
+- **`.deb`:** 패키지 이름은 `snapotter`입니다. 다음을 실행하세요:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   앱, 함께 들어 있는 `bwrap` 사본, AppArmor 프로파일이 제거됩니다.

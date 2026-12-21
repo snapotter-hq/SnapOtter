@@ -214,6 +214,18 @@ printf '%s\n' "\${STUB_OBJDUMP_OUTPUT:-}"
     expect(read("src-tauri/linux/snapotter.desktop")).toMatch(/^StartupWMClass=snapotter$/mu);
   });
 
+  // Tauri names the .deb package after productName in kebab case, so the shared
+  // "SnapOtter" would give snap-otter. apt-repo.sh and the docs use snapotter (#6617).
+  it("names the .deb package snapotter and gives it a maintainer with an address", () => {
+    expect(linuxConf.productName).toBe("snapotter");
+    expect(linuxConf.bundle.linux.deb.conflicts).toEqual(["snap-otter"]);
+    expect(linuxConf.bundle.linux.deb.replaces).toEqual(["snap-otter"]);
+    expect(read("src-tauri/linux/snapotter.desktop")).toMatch(/^Name=SnapOtter$/mu);
+    expect(read("src-tauri/Cargo.toml")).toMatch(/^authors = \["SnapOtter <[^>@]+@[^>]+>"\]$/mu);
+    expect(read("scripts/build-linux.sh")).toContain('[ "$pkg" = snapotter ]');
+    expect(read("e2e/linux/root-steps.sh")).toMatch(/^PACKAGE=snapotter$/mu);
+  });
+
   it("keeps OS-specific bundle settings out of the shared config", () => {
     expect(baseConf.bundle.linux).toBeUndefined();
     expect(baseConf.bundle.macOS).toBeUndefined();

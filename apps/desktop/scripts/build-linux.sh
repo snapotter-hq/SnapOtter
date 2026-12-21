@@ -46,6 +46,9 @@ mkdir -p "$out"
 deb_out="$out/snapotter_${version}${suffix}_amd64.deb"
 app_out="$out/SnapOtter-${version}${suffix}.AppImage"
 cp "$deb" "$deb_out"
+# apt-repo.sh and the docs name the package snapotter (#6617).
+pkg=$(dpkg-deb -f "$deb_out" Package)
+[ "$pkg" = snapotter ] || { echo "build-linux: the .deb is package '$pkg', not snapotter" >&2; exit 1; }
 cp "$appimage" "$app_out"
 chmod 0755 "$app_out"
 if [ -z "$suffix" ]; then

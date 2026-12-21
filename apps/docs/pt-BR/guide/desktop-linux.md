@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: dd12e87ef125
+i18n_output_hash: 616739dc2451
 i18n_hash_version: 2
 ---
 # SnapOtter para Linux {#snapotter-for-linux}
@@ -131,10 +131,10 @@ Para excluir o ambiente de execução, seus arquivos e configurações de dentro
 
 Remover o aplicativo por qualquer uma das duas formas abaixo deixa seus arquivos em `~/.local/share/snapotter/`. Exclua essa pasta se não quiser mantê-los.
 
-- **`.deb`:** o pacote se chama `snap-otter` (o arquivo baixado é `snapotter_<version>_amd64.deb`). Execute:
+- **`.deb`:** o pacote se chama `snapotter`. Execute:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Isso remove o aplicativo, a cópia dele de `bwrap` e o perfil do AppArmor.

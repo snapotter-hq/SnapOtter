@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 1a9a65420bb6
+i18n_output_hash: bd450485930c
 i18n_hash_version: 2
 ---
 # SnapOtter cho Linux {#snapotter-for-linux}
@@ -131,10 +131,10 @@ Việc dùng GPU được bật mặc định. Khi đã cài trình điều khi�
 
 Gỡ ứng dụng theo một trong hai cách bên dưới vẫn để lại tệp của bạn trong `~/.local/share/snapotter/`. Hãy xóa thư mục đó nếu bạn không muốn giữ chúng.
 
-- **`.deb`:** gói có tên `snap-otter` (tệp đã tải là `snapotter_<version>_amd64.deb`). Chạy:
+- **`.deb`:** gói có tên `snapotter`. Chạy:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Lệnh này gỡ ứng dụng, bản sao `bwrap` của nó và hồ sơ AppArmor của nó.

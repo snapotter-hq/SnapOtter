@@ -125,10 +125,10 @@ To delete SnapOtter's runtime, your files and settings from inside the app, choo
 
 Removing the app with either route below leaves your files in `~/.local/share/snapotter/`. Delete that folder if you don't want them.
 
-- **`.deb`:** the package is named `snap-otter` (the downloaded file is `snapotter_<version>_amd64.deb`). Run:
+- **`.deb`:** the package is named `snapotter`. Run:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   This removes the app, its `bwrap` copy and its AppArmor profile.

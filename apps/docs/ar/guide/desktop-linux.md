@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 41a190865d08
+i18n_output_hash: f04a531bb1e2
 i18n_hash_version: 2
 ---
 # SnapOtter لنظام Linux {#snapotter-for-linux}
@@ -131,10 +131,10 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 تؤدي إزالة التطبيق بأي من الطريقتين أدناه إلى ترك ملفاتك في `~/.local/share/snapotter/`. احذف ذلك المجلد إن لم تكن تريدها.
 
-- **حزمة `.deb`:** اسم الحزمة `snap-otter` (والملف المنزَّل هو `snapotter_<version>_amd64.deb`). شغّل:
+- **حزمة `.deb`:** اسم الحزمة `snapotter`. شغّل:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   يزيل هذا التطبيق ونسخته من `bwrap` وملف تعريف AppArmor الخاص به.

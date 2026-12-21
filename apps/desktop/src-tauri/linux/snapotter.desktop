@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name={{name}}
+Name=SnapOtter
 Comment={{comment}}
 Exec={{exec}} %F
 Icon={{icon}}

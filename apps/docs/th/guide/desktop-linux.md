@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: d03f7ce2ccb7
+i18n_output_hash: 6f017d5a3820
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -131,10 +131,10 @@ SnapOtter คอยดูพื้นที่ว่างในที่ที�
 
 การถอนแอปด้วยวิธีใดวิธีหนึ่งด้านล่างจะยังคงไฟล์ของคุณไว้ใน `~/.local/share/snapotter/` หากไม่ต้องการก็ลบโฟลเดอร์นั้น
 
-- **`.deb`:** แพ็กเกจชื่อ `snap-otter` (ไฟล์ที่ดาวน์โหลดคือ `snapotter_<version>_amd64.deb`) รัน:
+- **`.deb`:** แพ็กเกจชื่อ `snapotter` รัน:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   คำสั่งนี้ลบแอป สำเนา `bwrap` และโปรไฟล์ AppArmor ของแอป

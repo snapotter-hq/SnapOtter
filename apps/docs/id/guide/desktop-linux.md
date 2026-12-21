@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 8eca9838ac8c
+i18n_output_hash: e70e2535e59f
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -131,10 +131,10 @@ Untuk menghapus runtime, file, dan pengaturan Anda dari dalam aplikasi, pilih **
 
 Menghapus aplikasi dengan salah satu cara di bawah ini tetap meninggalkan file Anda di `~/.local/share/snapotter/`. Hapus folder itu jika Anda tidak menginginkannya.
 
-- **`.deb`:** paketnya bernama `snap-otter` (file yang diunduh adalah `snapotter_<version>_amd64.deb`). Jalankan:
+- **`.deb`:** paketnya bernama `snapotter`. Jalankan:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   Ini menghapus aplikasi, salinan `bwrap`-nya, dan profil AppArmor-nya.

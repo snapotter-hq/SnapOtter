@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: be5ed2632ab6
+i18n_output_hash: c693b6c4d946
 i18n_hash_version: 2
 ---
 # Linux के लिए SnapOtter {#snapotter-for-linux}
@@ -131,10 +131,10 @@ GPU का इस्तेमाल डिफ़ॉल्ट रूप से �
 
 नीचे दिए गए किसी भी तरीके से ऐप हटाने पर आपकी फ़ाइलें `~/.local/share/snapotter/` में रहती हैं। अगर आपको वे नहीं चाहिए तो वह फ़ोल्डर हटा दें।
 
-- **`.deb`:** पैकेज का नाम `snap-otter` है (डाउनलोड की गई फ़ाइल `snapotter_<version>_amd64.deb` है)। चलाएँ:
+- **`.deb`:** पैकेज का नाम `snapotter` है। चलाएँ:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   इससे ऐप, उसकी `bwrap` कॉपी और उसकी AppArmor प्रोफ़ाइल हट जाती है।

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cc8f8eae40bc
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: cb548ebda643
+i18n_output_hash: 6cf3727683e3
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -131,10 +131,10 @@ GPU の利用はデフォルトでオンです。NVIDIA ドライバーがイン
 
 下のどちらの方法でアプリを削除しても、ファイルは `~/.local/share/snapotter/` に残ります。不要な場合はそのフォルダーを削除してください。
 
-- **`.deb`:** パッケージ名は `snap-otter` です（ダウンロードしたファイルは `snapotter_<version>_amd64.deb`）。次を実行します:
+- **`.deb`:** パッケージ名は `snapotter` です。次を実行します:
 
   ```bash
-  sudo apt remove snap-otter
+  sudo apt remove snapotter
   ```
 
   これでアプリ、同梱の `bwrap` のコピー、AppArmor プロファイルが削除されます。
