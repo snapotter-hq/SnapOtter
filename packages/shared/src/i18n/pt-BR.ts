@@ -8156,7 +8156,7 @@ export const ptBR: TranslationKeys = {
       editText: "Editar texto",
       textBox: "Adicionar texto",
       image: "Adicionar imagem",
-      whiteout: "Corretivo branco",
+      whiteout: "Corretivo",
       link: "Link",
       crop: "Cortar páginas",
       highlight: "Realçar",
@@ -8328,7 +8328,7 @@ export const ptBR: TranslationKeys = {
         annotPatch: "Alteração de anotação",
         annotDelete: "Anotação excluída",
       },
-      paste: "Paste",
+      paste: "Colar",
     },
     textBox: {
       editLabel: "Caixa de texto",
@@ -8367,10 +8367,10 @@ export const ptBR: TranslationKeys = {
       modeContent: "Conteúdo da página",
       modeAnnotation: "Anotação",
       modeHint:
-        "O conteúdo da página passa a fazer parte da página. Uma anotação fica separada, então outros apps de PDF podem movê-la ou ocultá-la, mas ela só usa fontes padrão.",
-      overflowBadge: "Text shrunk to fit",
+        "O conteúdo da página passa a fazer parte da página. Uma anotação continua separada, então outros apps de PDF podem movê-la ou ocultá-la, mas ela usa uma fonte padrão e ignora o espaçamento entre linhas e o sublinhado.",
+      overflowBadge: "Texto reduzido para caber",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "O texto não cabe, então o PDF salvo o reduz para {percent}% do tamanho. Aumente a caixa ou diminua o texto para manter o tamanho.",
     },
     image: {
       choose: "Escolher uma imagem",
@@ -8384,7 +8384,7 @@ export const ptBR: TranslationKeys = {
     whiteout: {
       color: "Cor",
       explainer:
-        "O corretivo branco apenas cobre o conteúdo. O texto por baixo continua no arquivo e ainda pode ser copiado ou pesquisado. Use Redigir para removê-lo.",
+        "O corretivo apenas cobre o conteúdo. O texto por baixo continua no arquivo e ainda pode ser copiado ou pesquisado. Use Redigir para removê-lo.",
     },
     link: {
       addTitle: "Adicionar link",

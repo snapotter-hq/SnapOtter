@@ -8335,7 +8335,7 @@ export const uk: TranslationKeys = {
         textEdit: "Редагування тексту",
         textBox: "Текстове поле",
         image: "Зображення",
-        whiteout: "Замазка",
+        whiteout: "Забілювання",
         link: "Посилання",
         markup: "Позначка тексту",
         note: "Нотатка",
@@ -8348,7 +8348,7 @@ export const uk: TranslationKeys = {
         annotPatch: "Зміна анотації",
         annotDelete: "Видалена анотація",
       },
-      paste: "Paste",
+      paste: "Вставити",
     },
     textBox: {
       editLabel: "Текстове поле",
@@ -8387,10 +8387,10 @@ export const uk: TranslationKeys = {
       modeContent: "Вміст сторінки",
       modeAnnotation: "Анотація",
       modeHint:
-        "Вміст сторінки стає частиною сторінки. Анотація залишається окремою, тож інші PDF-застосунки можуть перемістити або приховати її, але вона використовує лише стандартні шрифти.",
-      overflowBadge: "Text shrunk to fit",
+        "Вміст сторінки стає частиною сторінки. Анотація залишається окремою, тож інші PDF-застосунки можуть переміщати або приховувати її, але вона використовує стандартний шрифт і ігнорує міжрядковий інтервал та підкреслення.",
+      overflowBadge: "Текст зменшено, щоб він поміщався",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Текст не поміщається, тому збережений PDF зменшує його до {percent}% від розміру. Збільште рамку або зменште текст, щоб зберегти розмір.",
     },
     image: {
       choose: "Вибрати зображення",

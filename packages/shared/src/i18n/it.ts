@@ -8158,7 +8158,7 @@ export const it: TranslationKeys = {
       editText: "Modifica testo",
       textBox: "Aggiungi testo",
       image: "Aggiungi immagine",
-      whiteout: "Correttore",
+      whiteout: "Bianchetto",
       link: "Collegamento",
       crop: "Ritaglia pagine",
       highlight: "Evidenzia",
@@ -8331,7 +8331,7 @@ export const it: TranslationKeys = {
         annotPatch: "Modifica dell'annotazione",
         annotDelete: "Annotazione eliminata",
       },
-      paste: "Paste",
+      paste: "Incolla",
     },
     textBox: {
       editLabel: "Casella di testo",
@@ -8370,10 +8370,10 @@ export const it: TranslationKeys = {
       modeContent: "Contenuto della pagina",
       modeAnnotation: "Annotazione",
       modeHint:
-        "Il contenuto della pagina diventa parte della pagina. Un'annotazione resta separata, quindi altre app PDF possono spostarla o nasconderla, ma usa solo i caratteri standard.",
-      overflowBadge: "Text shrunk to fit",
+        "Il contenuto della pagina diventa parte della pagina. Un'annotazione resta separata, quindi altre app PDF possono spostarla o nasconderla, ma usa un carattere standard e ignora l'interlinea e la sottolineatura.",
+      overflowBadge: "Testo ridotto per adattarlo",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Il testo non ci sta, quindi il PDF salvato lo riduce al {percent}% della sua dimensione. Ingrandisci il riquadro o riduci il testo per mantenere la dimensione.",
     },
     image: {
       choose: "Scegli un'immagine",
@@ -8387,7 +8387,7 @@ export const it: TranslationKeys = {
     whiteout: {
       color: "Colore",
       explainer:
-        "Il correttore copre solo il contenuto. Il testo sotto resta nel file e può ancora essere copiato o cercato. Usa Oscura per rimuoverlo.",
+        "Il bianchetto copre solo il contenuto. Il testo sotto resta nel file e può ancora essere copiato o cercato. Usa Oscura per rimuoverlo.",
     },
     link: {
       addTitle: "Aggiungi collegamento",

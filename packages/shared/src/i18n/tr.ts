@@ -8277,7 +8277,7 @@ export const tr: TranslationKeys = {
         textEdit: "Metin düzenlemesi",
         textBox: "Metin kutusu",
         image: "Görsel",
-        whiteout: "Beyaz örtü",
+        whiteout: "Beyaz kapatma",
         link: "Bağlantı",
         markup: "Metin işaretlemesi",
         note: "Yapışkan not",
@@ -8290,7 +8290,7 @@ export const tr: TranslationKeys = {
         annotPatch: "Açıklama değişikliği",
         annotDelete: "Silinen açıklama",
       },
-      paste: "Paste",
+      paste: "Yapıştır",
     },
     textBox: {
       editLabel: "Metin kutusu",
@@ -8327,12 +8327,12 @@ export const tr: TranslationKeys = {
       borderWidth: "Kenarlık kalınlığı",
       mode: "PDF'ye şu olarak ekle",
       modeContent: "Sayfa içeriği",
-      modeAnnotation: "Ek açıklama",
+      modeAnnotation: "Açıklama",
       modeHint:
-        "Sayfa içeriği sayfanın bir parçası olur. Ek açıklama ayrı kalır; diğer PDF uygulamaları onu taşıyabilir veya gizleyebilir, ancak yalnızca standart yazı tiplerini kullanır.",
-      overflowBadge: "Text shrunk to fit",
+        "Sayfa içeriği sayfanın bir parçası olur. Açıklama ayrı kalır, bu yüzden diğer PDF uygulamaları onu taşıyabilir veya gizleyebilir, ancak standart bir yazı tipi kullanır ve satır aralığı ile altı çizili ayarını yok sayar.",
+      overflowBadge: "Metin sığması için küçültüldü",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Metin sığmıyor, bu yüzden kaydedilen PDF onu boyutunun %{percent} değerine küçültür. Boyutu korumak için kutuyu büyütün veya metni küçültün.",
     },
     image: {
       choose: "Resim seç",

@@ -8218,7 +8218,7 @@ export const ja: TranslationKeys = {
         textEdit: "テキストの編集",
         textBox: "テキストボックス",
         image: "画像",
-        whiteout: "ホワイトアウト",
+        whiteout: "白塗り",
         link: "リンク",
         markup: "テキストのマークアップ",
         note: "付箋",
@@ -8231,7 +8231,7 @@ export const ja: TranslationKeys = {
         annotPatch: "注釈の変更",
         annotDelete: "削除された注釈",
       },
-      paste: "Paste",
+      paste: "貼り付け",
     },
     textBox: {
       editLabel: "テキストボックス",
@@ -8270,10 +8270,10 @@ export const ja: TranslationKeys = {
       modeContent: "ページコンテンツ",
       modeAnnotation: "注釈",
       modeHint:
-        "ページコンテンツはページの一部になります。注釈は別のオブジェクトとして残るため、他のPDFアプリで移動や非表示ができますが、標準フォントしか使えません。",
-      overflowBadge: "Text shrunk to fit",
+        "ページコンテンツはページの一部になります。注釈は独立したまま残るため、他のPDFアプリで移動や非表示ができますが、標準フォントを使用し、行間と下線は反映されません。",
+      overflowBadge: "収まるようにテキストを縮小しました",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "テキストが収まらないため、保存されるPDFでは元のサイズの{percent}%に縮小されます。サイズを保つには、ボックスを大きくするか、テキストを小さくしてください。",
     },
     image: {
       choose: "画像を選択",

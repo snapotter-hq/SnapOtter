@@ -8162,7 +8162,7 @@ export const de: TranslationKeys = {
     welcome: {
       heading: "PDF bearbeiten",
       description:
-        "Öffnen Sie ein PDF, um Text zu bearbeiten, Anmerkungen hinzuzufügen, Formulare auszufüllen, zu signieren und Seiten neu anzuordnen.",
+        "Öffnen Sie ein PDF, um Text zu bearbeiten, Kommentare hinzuzufügen, Formulare auszufüllen, zu signieren und Seiten neu anzuordnen.",
       openFile: "PDF öffnen",
       dropHint: "PDF hier ablegen oder eine Datei von Ihrem Gerät wählen",
       openFromLibrary: "Aus Bibliothek öffnen",
@@ -8227,7 +8227,7 @@ export const de: TranslationKeys = {
       editText: "Text bearbeiten",
       textBox: "Text hinzufügen",
       image: "Bild hinzufügen",
-      whiteout: "Weißen",
+      whiteout: "Abdecken",
       link: "Link",
       crop: "Seiten zuschneiden",
       highlight: "Hervorheben",
@@ -8338,7 +8338,7 @@ export const de: TranslationKeys = {
         REDACT_NO_MATCH: "Eine Schwärzungssuche hat keine Treffer gefunden.",
         SIGNATURE_INVALIDATED: "Ihre Änderungen machen eine vorhandene digitale Signatur ungültig.",
         FIELD_NOT_FOUND: "Ein Formularfeld wurde nicht gefunden und daher übersprungen.",
-        ANNOT_NOT_FOUND: "Eine vorhandene Anmerkung wurde nicht gefunden und daher übersprungen.",
+        ANNOT_NOT_FOUND: "Ein vorhandener Kommentar wurde nicht gefunden und daher übersprungen.",
         XFA_PRESENT:
           "Dieses PDF enthält ein XFA-Formular. Manche Programme zeigen dieses Formular statt Ihrer Änderungen.",
         TAGS_STALE:
@@ -8388,7 +8388,7 @@ export const de: TranslationKeys = {
         textBox: "Textfeld",
         image: "Bild",
         whiteout: "Abdeckung",
-        link: "Verknüpfung",
+        link: "Link",
         markup: "Textmarkierung",
         note: "Notiz",
         ink: "Freihandzeichnung",
@@ -8397,10 +8397,10 @@ export const de: TranslationKeys = {
         measure: "Messung",
         redaction: "Schwärzung",
         formField: "Formularfeld",
-        annotPatch: "Anmerkungsänderung",
-        annotDelete: "Gelöschte Anmerkung",
+        annotPatch: "Kommentaränderung",
+        annotDelete: "Gelöschter Kommentar",
       },
-      paste: "Paste",
+      paste: "Einfügen",
     },
     textBox: {
       editLabel: "Textfeld",
@@ -8437,12 +8437,12 @@ export const de: TranslationKeys = {
       borderWidth: "Rahmenstärke",
       mode: "Zum PDF hinzufügen als",
       modeContent: "Seiteninhalt",
-      modeAnnotation: "Anmerkung",
+      modeAnnotation: "Kommentar",
       modeHint:
-        "Seiteninhalt wird Teil der Seite. Eine Anmerkung bleibt getrennt, sodass andere PDF-Programme sie verschieben oder ausblenden können, verwendet aber nur Standardschriften.",
-      overflowBadge: "Text shrunk to fit",
+        "Seiteninhalt wird Teil der Seite. Ein Kommentar bleibt getrennt, sodass andere PDF-Programme ihn verschieben oder ausblenden können, verwendet aber eine Standardschrift und ignoriert Zeilenabstand und Unterstreichung.",
+      overflowBadge: "Text verkleinert, damit er passt",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Der Text passt nicht, deshalb verkleinert ihn das gespeicherte PDF auf {percent}% seiner Größe. Vergrößern Sie das Feld oder verkleinern Sie den Text, um die Größe beizubehalten.",
     },
     image: {
       choose: "Bild auswählen",
@@ -8457,7 +8457,7 @@ export const de: TranslationKeys = {
     whiteout: {
       color: "Farbe",
       explainer:
-        "Weißen deckt Inhalte nur ab. Der darunterliegende Text bleibt in der Datei und lässt sich weiterhin kopieren oder durchsuchen. Verwenden Sie Schwärzen, um ihn zu entfernen.",
+        "Eine Abdeckung verdeckt Inhalte nur. Der darunterliegende Text bleibt in der Datei und lässt sich weiterhin kopieren oder durchsuchen. Verwenden Sie Schwärzen, um ihn zu entfernen.",
     },
     link: {
       addTitle: "Link hinzufügen",

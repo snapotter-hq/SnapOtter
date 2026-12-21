@@ -7740,10 +7740,10 @@ export const zhCN: TranslationKeys = {
         measure: "测量",
         redaction: "涂黑",
         formField: "表单字段",
-        annotPatch: "注释更改",
-        annotDelete: "已删除的注释",
+        annotPatch: "批注更改",
+        annotDelete: "已删除的批注",
       },
-      paste: "Paste",
+      paste: "粘贴",
     },
     textBox: {
       editLabel: "文本框",
@@ -7781,10 +7781,10 @@ export const zhCN: TranslationKeys = {
       modeContent: "页面内容",
       modeAnnotation: "批注",
       modeHint:
-        "页面内容会成为页面的一部分。批注保持独立，其他 PDF 应用可以移动或隐藏它，但只能使用标准字体。",
-      overflowBadge: "Text shrunk to fit",
+        "页面内容会成为页面的一部分。批注保持独立，因此其他 PDF 应用可以移动或隐藏它，但它使用标准字体，并且忽略行距和下划线。",
+      overflowBadge: "文字已缩小以适应",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "文字放不下，因此保存的 PDF 会将其缩小到原大小的 {percent}%。放大文本框或缩小文字可保持原大小。",
     },
     image: {
       choose: "选择图片",

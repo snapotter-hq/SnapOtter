@@ -8111,7 +8111,7 @@ export const sv: TranslationKeys = {
       editText: "Redigera text",
       textBox: "Lägg till text",
       image: "Lägg till bild",
-      whiteout: "Vitt täckfält",
+      whiteout: "Övertäckning",
       link: "Länk",
       crop: "Beskär sidor",
       highlight: "Markera text",
@@ -8220,7 +8220,7 @@ export const sv: TranslationKeys = {
         REDACT_NO_MATCH: "En maskeringssökning hittade inga träffar.",
         SIGNATURE_INVALIDATED: "Dina ändringar gör en befintlig digital signatur ogiltig.",
         FIELD_NOT_FOUND: "Ett formulärfält hittades inte och hoppades över.",
-        ANNOT_NOT_FOUND: "En befintlig anteckning hittades inte och hoppades över.",
+        ANNOT_NOT_FOUND: "En befintlig kommentar hittades inte och hoppades över.",
         XFA_PRESENT:
           "Den här PDF-filen har ett XFA-formulär. Vissa appar visar det formuläret i stället för dina ändringar.",
         TAGS_STALE:
@@ -8281,7 +8281,7 @@ export const sv: TranslationKeys = {
         annotPatch: "Ändrad kommentar",
         annotDelete: "Borttagen kommentar",
       },
-      paste: "Paste",
+      paste: "Klistra in",
     },
     textBox: {
       editLabel: "Textruta",
@@ -8318,12 +8318,12 @@ export const sv: TranslationKeys = {
       borderWidth: "Kantlinjens tjocklek",
       mode: "Lägg till i PDF-filen som",
       modeContent: "Sidinnehåll",
-      modeAnnotation: "Anteckning",
+      modeAnnotation: "Kommentar",
       modeHint:
-        "Sidinnehåll blir en del av sidan. En anteckning är separat, så andra PDF-appar kan flytta eller dölja den, men den använder bara standardteckensnitt.",
-      overflowBadge: "Text shrunk to fit",
+        "Sidinnehåll blir en del av sidan. En kommentar förblir separat, så andra PDF-appar kan flytta eller dölja den, men den använder ett standardteckensnitt och ignorerar radavstånd och understruken text.",
+      overflowBadge: "Texten har krympts för att passa",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Texten får inte plats, så den sparade PDF-filen krymper den till {percent}% av storleken. Gör rutan större eller texten mindre för att behålla storleken.",
     },
     image: {
       choose: "Välj en bild",
@@ -8337,7 +8337,7 @@ export const sv: TranslationKeys = {
     whiteout: {
       color: "Färg",
       explainer:
-        "Vitt täckfält döljer bara innehållet. Texten under finns kvar i filen och kan fortfarande kopieras eller sökas. Använd Maskera för att ta bort den.",
+        "Övertäckning döljer bara innehållet. Texten under finns kvar i filen och kan fortfarande kopieras eller sökas. Använd Maskera för att ta bort den.",
     },
     link: {
       addTitle: "Lägg till länk",

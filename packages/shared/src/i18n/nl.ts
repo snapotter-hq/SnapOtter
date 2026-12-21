@@ -8167,7 +8167,7 @@ export const nl: TranslationKeys = {
       editText: "Tekst bewerken",
       textBox: "Tekst toevoegen",
       image: "Afbeelding toevoegen",
-      whiteout: "Witten",
+      whiteout: "Witmaker",
       link: "Koppeling",
       crop: "Pagina's bijsnijden",
       highlight: "Markeren",
@@ -8279,7 +8279,7 @@ export const nl: TranslationKeys = {
         REDACT_NO_MATCH: "Een zoekopdracht om weg te lakken heeft niets gevonden.",
         SIGNATURE_INVALIDATED: "Je wijzigingen maken een bestaande digitale handtekening ongeldig.",
         FIELD_NOT_FOUND: "Een formulierveld is niet gevonden en is overgeslagen.",
-        ANNOT_NOT_FOUND: "Een bestaande aantekening is niet gevonden en is overgeslagen.",
+        ANNOT_NOT_FOUND: "Een bestaande annotatie is niet gevonden en is overgeslagen.",
         XFA_PRESENT:
           "Deze PDF bevat een XFA-formulier. Sommige apps tonen dat formulier in plaats van je bewerkingen.",
         TAGS_STALE:
@@ -8338,10 +8338,10 @@ export const nl: TranslationKeys = {
         measure: "Meting",
         redaction: "Zwartlakking",
         formField: "Formulierveld",
-        annotPatch: "Wijziging van aantekening",
-        annotDelete: "Verwijderde aantekening",
+        annotPatch: "Wijziging van annotatie",
+        annotDelete: "Verwijderde annotatie",
       },
-      paste: "Paste",
+      paste: "Plakken",
     },
     textBox: {
       editLabel: "Tekstvak",
@@ -8380,10 +8380,10 @@ export const nl: TranslationKeys = {
       modeContent: "Pagina-inhoud",
       modeAnnotation: "Annotatie",
       modeHint:
-        "Pagina-inhoud wordt onderdeel van de pagina. Een annotatie blijft los, zodat andere pdf-apps die kunnen verplaatsen of verbergen, maar ze gebruikt alleen standaardlettertypen.",
-      overflowBadge: "Text shrunk to fit",
+        "Pagina-inhoud wordt onderdeel van de pagina. Een annotatie blijft los staan, dus andere pdf-apps kunnen hem verplaatsen of verbergen, maar hij gebruikt een standaardlettertype en negeert regelafstand en onderstrepen.",
+      overflowBadge: "Tekst verkleind om te passen",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "De tekst past niet, dus de opgeslagen pdf verkleint hem tot {percent}% van de oorspronkelijke grootte. Maak het vak groter of de tekst kleiner om de grootte te behouden.",
     },
     image: {
       choose: "Kies een afbeelding",
@@ -8398,7 +8398,7 @@ export const nl: TranslationKeys = {
     whiteout: {
       color: "Kleur",
       explainer:
-        "Witten bedekt alleen de inhoud. De tekst eronder blijft in het bestand en kan nog steeds worden gekopieerd of doorzocht. Gebruik Redigeren om die te verwijderen.",
+        "De witmaker bedekt alleen de inhoud. De tekst eronder blijft in het bestand en kan nog steeds worden gekopieerd of doorzocht. Gebruik Redigeren om die te verwijderen.",
     },
     link: {
       addTitle: "Koppeling toevoegen",

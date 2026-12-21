@@ -8199,7 +8199,7 @@ export const fr: TranslationKeys = {
       editText: "Modifier le texte",
       textBox: "Ajouter du texte",
       image: "Ajouter une image",
-      whiteout: "Blanc de correction",
+      whiteout: "Masquage blanc",
       link: "Lien",
       crop: "Rogner les pages",
       highlight: "Surligner",
@@ -8373,7 +8373,7 @@ export const fr: TranslationKeys = {
         annotPatch: "Modification d'annotation",
         annotDelete: "Annotation supprimée",
       },
-      paste: "Paste",
+      paste: "Coller",
     },
     textBox: {
       editLabel: "Zone de texte",
@@ -8412,10 +8412,10 @@ export const fr: TranslationKeys = {
       modeContent: "Contenu de la page",
       modeAnnotation: "Annotation",
       modeHint:
-        "Le contenu de la page fait partie de la page. Une annotation reste séparée : d'autres applications PDF peuvent la déplacer ou la masquer, mais elle n'utilise que les polices standard.",
-      overflowBadge: "Text shrunk to fit",
+        "Le contenu de la page fait partie de la page. Une annotation reste séparée : d'autres applications PDF peuvent donc la déplacer ou la masquer, mais elle utilise une police standard et ignore l'interligne et le soulignement.",
+      overflowBadge: "Texte réduit pour tenir",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Le texte ne tient pas, donc le PDF enregistré le réduit à {percent} % de sa taille. Agrandissez le cadre ou réduisez le texte pour conserver la taille.",
     },
     image: {
       choose: "Choisir une image",
@@ -8430,7 +8430,7 @@ export const fr: TranslationKeys = {
     whiteout: {
       color: "Couleur",
       explainer:
-        "Le blanc de correction ne fait que recouvrir le contenu. Le texte dessous reste dans le fichier et peut encore être copié ou recherché. Utilisez Biffer pour le supprimer.",
+        "Le masquage blanc ne fait que recouvrir le contenu. Le texte dessous reste dans le fichier et peut encore être copié ou recherché. Utilisez Biffer pour le supprimer.",
     },
     link: {
       addTitle: "Ajouter un lien",

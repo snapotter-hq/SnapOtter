@@ -8233,7 +8233,7 @@ export const vi: TranslationKeys = {
         annotPatch: "Thay đổi chú thích",
         annotDelete: "Chú thích đã xóa",
       },
-      paste: "Paste",
+      paste: "Dán",
     },
     textBox: {
       editLabel: "Hộp văn bản",
@@ -8272,10 +8272,10 @@ export const vi: TranslationKeys = {
       modeContent: "Nội dung trang",
       modeAnnotation: "Chú thích",
       modeHint:
-        "Nội dung trang trở thành một phần của trang. Chú thích vẫn tách riêng nên các ứng dụng PDF khác có thể di chuyển hoặc ẩn nó, nhưng chỉ dùng phông chữ chuẩn.",
-      overflowBadge: "Text shrunk to fit",
+        "Nội dung trang trở thành một phần của trang. Chú thích vẫn tách riêng, nên các ứng dụng PDF khác có thể di chuyển hoặc ẩn nó, nhưng nó dùng phông chữ chuẩn và bỏ qua giãn dòng và gạch chân.",
+      overflowBadge: "Văn bản đã được thu nhỏ cho vừa",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Văn bản không vừa, nên PDF đã lưu thu nhỏ nó còn {percent}% kích thước. Hãy phóng to khung hoặc thu nhỏ văn bản để giữ nguyên kích thước.",
     },
     image: {
       choose: "Chọn hình ảnh",

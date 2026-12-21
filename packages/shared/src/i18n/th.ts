@@ -7864,7 +7864,7 @@ export const th: TranslationKeys = {
       editText: "แก้ไขข้อความ",
       textBox: "เพิ่มข้อความ",
       image: "เพิ่มรูปภาพ",
-      whiteout: "ลบด้วยสีขาว",
+      whiteout: "ปิดทับสีขาว",
       link: "ลิงก์",
       crop: "ครอบตัดหน้า",
       highlight: "ไฮไลต์",
@@ -8018,7 +8018,7 @@ export const th: TranslationKeys = {
         textEdit: "การแก้ไขข้อความ",
         textBox: "กล่องข้อความ",
         image: "รูปภาพ",
-        whiteout: "แถบปิดทับสีขาว",
+        whiteout: "ปิดทับสีขาว",
         link: "ลิงก์",
         markup: "การทำเครื่องหมายข้อความ",
         note: "โน้ตติด",
@@ -8031,7 +8031,7 @@ export const th: TranslationKeys = {
         annotPatch: "การเปลี่ยนแปลงคำอธิบายประกอบ",
         annotDelete: "คำอธิบายประกอบที่ลบแล้ว",
       },
-      paste: "Paste",
+      paste: "วาง",
     },
     textBox: {
       editLabel: "กล่องข้อความ",
@@ -8069,10 +8069,10 @@ export const th: TranslationKeys = {
       modeContent: "เนื้อหาหน้า",
       modeAnnotation: "คำอธิบายประกอบ",
       modeHint:
-        "เนื้อหาหน้าจะกลายเป็นส่วนหนึ่งของหน้า ส่วนคำอธิบายประกอบจะแยกอยู่ต่างหาก แอป PDF อื่นจึงย้ายหรือซ่อนได้ แต่ใช้ได้เฉพาะแบบอักษรมาตรฐาน",
-      overflowBadge: "Text shrunk to fit",
+        "เนื้อหาหน้าจะกลายเป็นส่วนหนึ่งของหน้า ส่วนคำอธิบายประกอบจะแยกอยู่ต่างหาก แอป PDF อื่นจึงย้ายหรือซ่อนได้ แต่ใช้แบบอักษรมาตรฐานและไม่รองรับระยะห่างบรรทัดกับขีดเส้นใต้",
+      overflowBadge: "ย่อข้อความให้พอดี",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "ข้อความไม่พอดี PDF ที่บันทึกจึงย่อให้เหลือ {percent}% ของขนาดเดิม ขยายกล่องหรือลดขนาดข้อความเพื่อคงขนาดไว้",
     },
     image: {
       choose: "เลือกรูปภาพ",
@@ -8086,7 +8086,7 @@ export const th: TranslationKeys = {
     whiteout: {
       color: "สี",
       explainer:
-        "การลบด้วยสีขาวเป็นเพียงการปิดทับเนื้อหา ข้อความด้านล่างยังอยู่ในไฟล์และยังคัดลอกหรือค้นหาได้ ใช้ปกปิดข้อมูลเพื่อลบออก",
+        "การปิดทับสีขาวเป็นเพียงการซ่อนเนื้อหา ข้อความด้านล่างยังอยู่ในไฟล์และยังคัดลอกหรือค้นหาได้ ใช้ปกปิดข้อมูลเพื่อลบออก",
     },
     link: {
       addTitle: "เพิ่มลิงก์",

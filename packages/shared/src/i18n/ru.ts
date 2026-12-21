@@ -8188,7 +8188,7 @@ export const ru: TranslationKeys = {
       editText: "Править текст",
       textBox: "Добавить текст",
       image: "Добавить изображение",
-      whiteout: "Забелить",
+      whiteout: "Забеливание",
       link: "Ссылка",
       crop: "Обрезать страницы",
       highlight: "Выделить цветом",
@@ -8347,7 +8347,7 @@ export const ru: TranslationKeys = {
         textEdit: "Правка текста",
         textBox: "Текстовое поле",
         image: "Изображение",
-        whiteout: "Замазка",
+        whiteout: "Забеливание",
         link: "Ссылка",
         markup: "Пометка текста",
         note: "Заметка",
@@ -8360,7 +8360,7 @@ export const ru: TranslationKeys = {
         annotPatch: "Изменение аннотации",
         annotDelete: "Удалённая аннотация",
       },
-      paste: "Paste",
+      paste: "Вставить",
     },
     textBox: {
       editLabel: "Текстовое поле",
@@ -8399,10 +8399,10 @@ export const ru: TranslationKeys = {
       modeContent: "Содержимое страницы",
       modeAnnotation: "Аннотация",
       modeHint:
-        "Содержимое страницы становится частью страницы. Аннотация остаётся отдельной, поэтому другие PDF-приложения могут переместить или скрыть её, но она использует только стандартные шрифты.",
-      overflowBadge: "Text shrunk to fit",
+        "Содержимое страницы становится частью страницы. Аннотация остаётся отдельной, поэтому другие PDF-приложения могут перемещать или скрывать её, но она использует стандартный шрифт и игнорирует межстрочный интервал и подчёркивание.",
+      overflowBadge: "Текст уменьшен, чтобы поместиться",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Текст не помещается, поэтому сохранённый PDF уменьшает его до {percent}% от размера. Увеличьте рамку или уменьшите текст, чтобы сохранить размер.",
     },
     image: {
       choose: "Выбрать изображение",

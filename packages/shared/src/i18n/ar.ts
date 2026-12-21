@@ -8239,7 +8239,7 @@ export const ar: TranslationKeys = {
         textEdit: "تعديل نص",
         textBox: "مربع نص",
         image: "صورة",
-        whiteout: "تغطية بيضاء",
+        whiteout: "تبييض",
         link: "رابط",
         markup: "تمييز نص",
         note: "ملاحظة لاصقة",
@@ -8252,7 +8252,7 @@ export const ar: TranslationKeys = {
         annotPatch: "تغيير تعليق توضيحي",
         annotDelete: "تعليق توضيحي محذوف",
       },
-      paste: "Paste",
+      paste: "لصق",
     },
     textBox: {
       editLabel: "مربع نص",
@@ -8291,10 +8291,10 @@ export const ar: TranslationKeys = {
       modeContent: "محتوى الصفحة",
       modeAnnotation: "تعليق توضيحي",
       modeHint:
-        "يصبح محتوى الصفحة جزءًا من الصفحة. يبقى التعليق التوضيحي منفصلًا، فيمكن لتطبيقات PDF الأخرى نقله أو إخفاؤه، لكنه يستخدم الخطوط القياسية فقط.",
-      overflowBadge: "Text shrunk to fit",
+        "يصبح محتوى الصفحة جزءًا من الصفحة. يظل التعليق التوضيحي منفصلًا، فيمكن لتطبيقات PDF الأخرى نقله أو إخفاؤه، لكنه يستخدم خطًا قياسيًا ويتجاهل تباعد الأسطر والتسطير.",
+      overflowBadge: "تم تصغير النص ليناسب المساحة",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "لا يتسع النص، لذلك يصغّره ملف PDF المحفوظ إلى {percent}% من حجمه. كبّر المربع أو صغّر النص للحفاظ على الحجم.",
     },
     image: {
       choose: "اختيار صورة",

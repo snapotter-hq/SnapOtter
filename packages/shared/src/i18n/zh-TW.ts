@@ -7585,7 +7585,7 @@ export const zhTW: TranslationKeys = {
       editText: "編輯文字",
       textBox: "新增文字",
       image: "新增圖片",
-      whiteout: "白色遮蓋",
+      whiteout: "塗白",
       link: "連結",
       crop: "裁切頁面",
       highlight: "醒目提示",
@@ -7752,7 +7752,7 @@ export const zhTW: TranslationKeys = {
         annotPatch: "註解變更",
         annotDelete: "已刪除的註解",
       },
-      paste: "Paste",
+      paste: "貼上",
     },
     textBox: {
       editLabel: "文字方塊",
@@ -7790,10 +7790,10 @@ export const zhTW: TranslationKeys = {
       modeContent: "頁面內容",
       modeAnnotation: "註解",
       modeHint:
-        "頁面內容會成為頁面的一部分。註解保持獨立，其他 PDF 應用程式可以移動或隱藏它，但只能使用標準字型。",
-      overflowBadge: "Text shrunk to fit",
+        "頁面內容會成為頁面的一部分。註解保持獨立，因此其他 PDF 應用程式可以移動或隱藏它，但它使用標準字型，並且忽略行距和底線。",
+      overflowBadge: "文字已縮小以符合",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "文字放不下，因此儲存的 PDF 會將其縮小到原大小的 {percent}%。放大文字方塊或縮小文字可保持原大小。",
     },
     image: {
       choose: "選擇圖片",
@@ -7807,7 +7807,7 @@ export const zhTW: TranslationKeys = {
     whiteout: {
       color: "顏色",
       explainer:
-        "白色遮蓋只是覆蓋內容。下方的文字仍保留在檔案中，依然可以複製或搜尋。請使用塗黑來真正移除。",
+        "塗白只是覆蓋內容。下方的文字仍保留在檔案中，依然可以複製或搜尋。請使用塗黑來真正移除。",
     },
     link: {
       addTitle: "新增連結",

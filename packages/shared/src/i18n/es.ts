@@ -8157,7 +8157,7 @@ export const es: TranslationKeys = {
       editText: "Editar texto",
       textBox: "Añadir texto",
       image: "Añadir imagen",
-      whiteout: "Corrector blanco",
+      whiteout: "Corrector",
       link: "Enlace",
       crop: "Recortar páginas",
       highlight: "Resaltar",
@@ -8330,7 +8330,7 @@ export const es: TranslationKeys = {
         annotPatch: "Cambio de anotación",
         annotDelete: "Anotación eliminada",
       },
-      paste: "Paste",
+      paste: "Pegar",
     },
     textBox: {
       editLabel: "Cuadro de texto",
@@ -8369,10 +8369,10 @@ export const es: TranslationKeys = {
       modeContent: "Contenido de la página",
       modeAnnotation: "Anotación",
       modeHint:
-        "El contenido de la página pasa a formar parte de la página. Una anotación permanece separada, así que otras aplicaciones de PDF pueden moverla u ocultarla, pero solo usa fuentes estándar.",
-      overflowBadge: "Text shrunk to fit",
+        "El contenido de la página pasa a formar parte de la página. Una anotación sigue siendo independiente, así que otras aplicaciones de PDF pueden moverla u ocultarla, pero usa una fuente estándar e ignora el interlineado y el subrayado.",
+      overflowBadge: "Texto reducido para que quepa",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "El texto no cabe, así que el PDF guardado lo reduce al {percent}% de su tamaño. Agranda el cuadro o reduce el texto para conservar el tamaño.",
     },
     image: {
       choose: "Elegir una imagen",
@@ -8386,7 +8386,7 @@ export const es: TranslationKeys = {
     whiteout: {
       color: "Color",
       explainer:
-        "El corrector blanco solo tapa el contenido. El texto de debajo sigue en el archivo y aún se puede copiar o buscar. Usa Censurar para eliminarlo.",
+        "El corrector solo tapa el contenido. El texto de debajo sigue en el archivo y aún se puede copiar o buscar. Usa Censurar para eliminarlo.",
     },
     link: {
       addTitle: "Añadir enlace",

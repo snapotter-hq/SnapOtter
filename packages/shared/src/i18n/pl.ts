@@ -8193,7 +8193,7 @@ export const pl: TranslationKeys = {
       editText: "Edytuj tekst",
       textBox: "Dodaj tekst",
       image: "Dodaj obraz",
-      whiteout: "Zamalowanie na biało",
+      whiteout: "Zamalowanie",
       link: "Łącze",
       crop: "Przytnij strony",
       highlight: "Zakreślenie",
@@ -8350,7 +8350,7 @@ export const pl: TranslationKeys = {
         textEdit: "Edycja tekstu",
         textBox: "Pole tekstowe",
         image: "Obraz",
-        whiteout: "Zamazanie",
+        whiteout: "Zamalowanie",
         link: "Łącze",
         markup: "Oznaczenie tekstu",
         note: "Notatka",
@@ -8363,7 +8363,7 @@ export const pl: TranslationKeys = {
         annotPatch: "Zmiana adnotacji",
         annotDelete: "Usunięta adnotacja",
       },
-      paste: "Paste",
+      paste: "Wklej",
     },
     textBox: {
       editLabel: "Pole tekstowe",
@@ -8402,10 +8402,10 @@ export const pl: TranslationKeys = {
       modeContent: "Zawartość strony",
       modeAnnotation: "Adnotacja",
       modeHint:
-        "Zawartość strony staje się częścią strony. Adnotacja pozostaje oddzielna, więc inne aplikacje PDF mogą ją przesunąć lub ukryć, ale używa tylko czcionek standardowych.",
-      overflowBadge: "Text shrunk to fit",
+        "Zawartość strony staje się częścią strony. Adnotacja pozostaje oddzielna, więc inne aplikacje PDF mogą ją przesuwać lub ukrywać, ale używa standardowej czcionki i ignoruje odstęp między wierszami oraz podkreślenie.",
+      overflowBadge: "Tekst zmniejszono, aby się zmieścił",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "Tekst się nie mieści, więc zapisany plik PDF zmniejsza go do {percent}% pierwotnego rozmiaru. Powiększ pole lub zmniejsz tekst, aby zachować rozmiar.",
     },
     image: {
       choose: "Wybierz obraz",
@@ -8419,7 +8419,7 @@ export const pl: TranslationKeys = {
     whiteout: {
       color: "Kolor",
       explainer:
-        "Zamalowanie na biało tylko zakrywa zawartość. Tekst pod spodem pozostaje w pliku i nadal można go skopiować lub wyszukać. Użyj Redakcji, aby go usunąć.",
+        "Zamalowanie tylko zakrywa zawartość. Tekst pod spodem pozostaje w pliku i nadal można go skopiować lub wyszukać. Użyj Redakcji, aby go usunąć.",
     },
     link: {
       addTitle: "Dodaj łącze",

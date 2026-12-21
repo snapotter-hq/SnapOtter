@@ -8136,7 +8136,7 @@ export const ko: TranslationKeys = {
         textEdit: "텍스트 편집",
         textBox: "텍스트 상자",
         image: "이미지",
-        whiteout: "화이트아웃",
+        whiteout: "흰색 덧칠",
         link: "링크",
         markup: "텍스트 마크업",
         note: "스티커 메모",
@@ -8149,7 +8149,7 @@ export const ko: TranslationKeys = {
         annotPatch: "주석 변경",
         annotDelete: "삭제된 주석",
       },
-      paste: "Paste",
+      paste: "붙여넣기",
     },
     textBox: {
       editLabel: "텍스트 상자",
@@ -8188,10 +8188,10 @@ export const ko: TranslationKeys = {
       modeContent: "페이지 콘텐츠",
       modeAnnotation: "주석",
       modeHint:
-        "페이지 콘텐츠는 페이지의 일부가 됩니다. 주석은 따로 유지되므로 다른 PDF 앱에서 이동하거나 숨길 수 있지만 표준 글꼴만 사용할 수 있습니다.",
-      overflowBadge: "Text shrunk to fit",
+        "페이지 콘텐츠는 페이지의 일부가 됩니다. 주석은 별도로 유지되어 다른 PDF 앱에서 이동하거나 숨길 수 있지만, 표준 글꼴을 사용하며 줄 간격과 밑줄은 무시됩니다.",
+      overflowBadge: "맞추기 위해 텍스트가 축소됨",
       overflowNote:
-        "The text doesn't fit, so the saved PDF shrinks it to {percent}% of its size. Make the box bigger or the text smaller to keep the size.",
+        "텍스트가 들어가지 않아 저장된 PDF에서는 원래 크기의 {percent}%로 축소됩니다. 크기를 유지하려면 상자를 키우거나 텍스트를 줄이세요.",
     },
     image: {
       choose: "이미지 선택",
