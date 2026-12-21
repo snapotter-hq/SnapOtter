@@ -18,10 +18,7 @@ test.describe("Sticky mobile CTA", () => {
       "href",
       "https://demo.snapotter.com",
     );
-    await expect(bar.getByRole("link", { name: "Install" })).toHaveAttribute(
-      "href",
-      "https://docs.snapotter.com/guide/getting-started.html",
-    );
+    await expect(bar.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/#download");
   });
 
   test("stays cheap to composite: no backdrop blur, opaque background", async ({ page }) => {

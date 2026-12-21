@@ -60,17 +60,17 @@ test.describe("landing CTA events", () => {
     expect(sent[2][1]).toMatchObject({ detail: "linux", locale: "en" });
   });
 
-  test("navbar Download is told apart from the pricing Install", async ({ page }) => {
+  test("navbar Download is told apart from the pricing Download", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
 
     await page.locator('a[data-cta="download"][data-cta-location="nav"]').click();
-    await page.locator('a[data-cta="install"][data-cta-location="pricing"]').click();
+    await page.locator('a[data-cta="download"][data-cta-location="pricing"]').click();
 
     const sent = await captures(page);
     expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual([
       "download@nav",
-      "install@pricing",
+      "download@pricing",
     ]);
   });
 
@@ -78,13 +78,13 @@ test.describe("landing CTA events", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
 
-    await page.locator('a[data-cta="install"][data-cta-location="sticky-mobile"]').click();
+    await page.locator('a[data-cta="download"][data-cta-location="sticky-mobile"]').click();
     await page.getByLabel("Toggle menu").click();
     await page.locator('a[data-cta="download"][data-cta-location="nav-mobile"]').click();
 
     const sent = await captures(page);
     expect(sent.map(([, p]) => `${p.cta}@${p.location}`)).toEqual([
-      "install@sticky-mobile",
+      "download@sticky-mobile",
       "download@nav-mobile",
     ]);
   });

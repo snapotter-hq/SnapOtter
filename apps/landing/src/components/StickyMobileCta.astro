@@ -14,9 +14,10 @@
 //
 // Actions mirror what the hero and navbar already offer, reusing their i18n
 // keys so no new strings are needed: "Try the live demo" (lowest friction) and
-// "Install" (the primary docs quickstart). "Book a Demo" stays in the
+// "Download" (jumps to the download section). "Book a Demo" stays in the
 // nav; it is the enterprise path, not the self-serve one this bar is for.
 import { t } from "@/i18n";
+import { localizeHref } from "@/lib/i18n-page";
 
 interface Props {
   locale?: string;
@@ -49,14 +50,12 @@ const { locale = "en" } = Astro.props;
       {t(locale, "home.quickstart.tryDemo")}
     </a>
     <a
-      href="https://docs.snapotter.com/guide/getting-started.html"
-      data-cta="install"
+      href={localizeHref(locale, "/#download")}
+      data-cta="download"
       data-cta-location="sticky-mobile"
-      target="_blank"
-      rel="noopener noreferrer"
       class="btn-primary flex-1 rounded-lg px-4 py-2.5 text-center text-sm font-semibold"
     >
-      {t(locale, "nav.install")}
+      {t(locale, "nav.download")}
     </a>
   </div>
 </div>

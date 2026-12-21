@@ -97,9 +97,9 @@ describe("landing CTA markup", () => {
     ["apps/landing/src/components/Hero.astro", "live-demo", "hero"],
     ["apps/landing/src/components/Navbar.astro", "download", "nav"],
     ["apps/landing/src/components/Navbar.astro", "download", "nav-mobile"],
-    ["apps/landing/src/components/StickyMobileCta.astro", "install", "sticky-mobile"],
+    ["apps/landing/src/components/StickyMobileCta.astro", "download", "sticky-mobile"],
     ["apps/landing/src/components/StickyMobileCta.astro", "live-demo", "sticky-mobile"],
-    ["apps/landing/src/components/Pricing.astro", "install", "pricing"],
+    ["apps/landing/src/components/Pricing.astro", "download", "pricing"],
     ["apps/landing/src/components/CategoryCards.astro", "category-card", "hero"],
     ["apps/landing/src/pages/[...locale]/alternatives/[slug].astro", "live-demo", "alternatives"],
   ];
