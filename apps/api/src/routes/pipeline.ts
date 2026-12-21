@@ -46,6 +46,7 @@ import {
   type ToolJobData,
   type ToolJobResult,
 } from "../jobs/types.js";
+import { analyticsDistinctId } from "../lib/analytics-distinct-id.js";
 import { autoOrient } from "../lib/auto-orient.js";
 import { type BatchFileNotes, compactFileNotes } from "../lib/batch-file-notes.js";
 import { clientDisconnectSignal } from "../lib/client-disconnect-signal.js";
@@ -1088,7 +1089,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
             filename,
             pipelinePool,
             clientJobId: clientJobId ?? jobId,
-            analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+            analyticsDistinctId: analyticsDistinctId(request),
           });
 
           // Insert all durable rows before adding the flow. enqueueToolJob
@@ -1898,7 +1899,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                 pipelinePool: batchPipelinePool,
                 parentId,
                 totalFiles: files.length,
-                analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+                analyticsDistinctId: analyticsDistinctId(request),
               });
               perFileTree = built.tree;
 
@@ -2385,7 +2386,7 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
                   }),
                 ),
               },
-              analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+              analyticsDistinctId: analyticsDistinctId(request),
             } satisfies ToolJobData,
             opts: { jobId: parentId, attempts: 1 },
             children: perFileChildren,

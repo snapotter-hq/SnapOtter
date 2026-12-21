@@ -11,7 +11,7 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       args:
-        SNAPOTTER_ANALYTICS: "on"
+        SNAPOTTER_ANALYTICS: "${SNAPOTTER_ANALYTICS:-on}"
     image: snapotter/snapotter:latest
     container_name: SnapOtter
     ports:
@@ -179,6 +179,7 @@ services:
       # so nothing here switches anything on.
       - ANALYTICS_ENABLED=${ANALYTICS_ENABLED:-}
       - SNAPOTTER_TELEMETRY=${SNAPOTTER_TELEMETRY:-}
+      - SNAPOTTER_ANALYTICS=${SNAPOTTER_ANALYTICS:-}
       - SNAPOTTER_ANALYTICS_DEFAULT=${SNAPOTTER_ANALYTICS_DEFAULT:-on}
       - SNAPOTTER_POSTHOG_PROXY=${SNAPOTTER_POSTHOG_PROXY:-}
       - SNAPOTTER_ENV=${SNAPOTTER_ENV:-}

@@ -67,6 +67,10 @@ vi.mock("../../../apps/api/src/lib/logger.js", () => ({
   logger: { warn: mockLogWarn, info: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
+vi.mock("../../../apps/api/src/lib/deploy-mode.js", () => ({
+  deployMode: () => "embedded",
+}));
+
 vi.mock("posthog-node", () => ({
   PostHog: MockPostHog,
 }));
@@ -238,7 +242,12 @@ describe("trackEvent", () => {
     expect(mockCapture).toHaveBeenCalledWith({
       distinctId: "did-boot",
       event: "instance_started",
-      properties: { arch: "arm64", app_version: APP_VERSION, $ip: "0.0.0.0" },
+      properties: {
+        arch: "arm64",
+        app_version: APP_VERSION,
+        deploy_mode: "embedded",
+        $ip: "0.0.0.0",
+      },
     });
   });
 
@@ -261,6 +270,7 @@ describe("trackEvent", () => {
         tool_id: "resize",
         status: "completed",
         app_version: APP_VERSION,
+        deploy_mode: "embedded",
         $ip: "0.0.0.0",
       },
     });
@@ -297,6 +307,7 @@ describe("trackEvent", () => {
       properties: {
         tool_id: "resize",
         app_version: APP_VERSION,
+        deploy_mode: "embedded",
         instance_id: "inst-123",
         $ip: "0.0.0.0",
       },
@@ -312,6 +323,23 @@ describe("trackEvent", () => {
     expect(mockCapture.mock.calls[0][0].properties.app_version).toBe(APP_VERSION);
   });
 
+  it.each([
+    "tool_used",
+    "pipeline_executed",
+    "ai_bundle_action",
+    "auth_login",
+    "totally_new_event",
+  ])("stamps deploy_mode on %s and ignores a caller value", async (event) => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    await mod.initAnalytics();
+
+    await mod.trackEvent(event, { deploy_mode: "native", tool_id: "resize" }, "did-1", {
+      ignoreSampleRate: true,
+    });
+    expect(mockCapture.mock.calls[0][0].properties.deploy_mode).toBe("embedded");
+  });
+
   it("sends nothing, version included, once analytics is switched off", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";
@@ -322,13 +350,16 @@ describe("trackEvent", () => {
     expect(mockCapture).not.toHaveBeenCalled();
   });
 
-  it("adds only the IP placeholder to an event that is not allow-listed", async () => {
+  it("adds only deploy_mode and the IP placeholder to an event that is not allow-listed", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";
     await mod.initAnalytics();
 
     await mod.trackEvent("totally_new_event", { x: 1 });
-    expect(mockCapture.mock.calls[0][0].properties).toEqual({ $ip: "0.0.0.0" });
+    expect(mockCapture.mock.calls[0][0].properties).toEqual({
+      deploy_mode: "embedded",
+      $ip: "0.0.0.0",
+    });
   });
 
   it("pins $ip to the placeholder so PostHog never stores the instance's IP (#4583)", async () => {
@@ -465,6 +496,7 @@ describe("captureFeedback", () => {
     const properties = mockCapture.mock.calls.at(-1)?.[0].properties;
     expect(properties.$ip).toBe("0.0.0.0");
     expect(properties.instance_id).toBe("inst-feedback");
+    expect(properties.deploy_mode).toBe("embedded");
   });
 
   it("routes an onboarding survey to its own event, not feedback_submitted", async () => {

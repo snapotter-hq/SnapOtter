@@ -22,6 +22,7 @@ import { z } from "zod";
 import { db, schema } from "../../db/index.js";
 import { insertToolJobAlias } from "../../jobs/enqueue.js";
 import { INVALID_CLIENT_JOB_ID_ERROR, type Pool, parseClientJobIdField } from "../../jobs/types.js";
+import { analyticsDistinctId } from "../../lib/analytics-distinct-id.js";
 import { autoOrient } from "../../lib/auto-orient.js";
 import { clientDisconnectSignal, dropIfClientGone } from "../../lib/client-disconnect-signal.js";
 import { recordCompletedToolJob } from "../../lib/completed-job.js";
@@ -789,7 +790,7 @@ export function registerPassportPhoto(app: FastifyInstance) {
             settings,
             clientJobId: clientJobId ?? undefined,
             kind: "tool",
-            analyticsDistinctId: request.headers["x-posthog-distinct-id"] as string | undefined,
+            analyticsDistinctId: analyticsDistinctId(request),
           },
           inputFileCount: 1,
           totalInputSize: bgRemovedBuffer.length,

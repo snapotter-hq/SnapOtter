@@ -21,6 +21,7 @@ import type { PostHog } from "posthog-node";
 import { db, schema } from "../db/index.js";
 import { sanitizeEventProperties } from "./analytics-allowlist.js";
 import { analyticsEnabled, bakedEnabled, onAnalyticsDisabled } from "./analytics-gate.js";
+import { deployMode } from "./deploy-mode.js";
 import { logger } from "./logger.js";
 
 let posthogClient: PostHog | null = null;
@@ -50,6 +51,38 @@ export interface FeedbackEventProperties {
   discovery_source?: FeedbackDiscoverySource;
   error_category?: FeedbackErrorCategory;
 }
+
+// The feedback properties cleanFeedbackProperties copies as strings. Exported
+// so the telemetry dictionary drift test checks each event row against the real
+// property set instead of a hand-maintained list.
+export const FEEDBACK_STRING_PROPERTIES = [
+  "survey_id",
+  "prompt_variant",
+  "sentiment",
+  "feedback_type",
+  "message",
+  "contact_email",
+  "contact_name",
+  "company",
+  "tool_id",
+  "search_query",
+  "job_status",
+  "install_method",
+  "usage_type",
+  "friction_area",
+  "prior_tool",
+  "selfhost_motivation",
+  "discovery_source",
+  "error_category",
+] as const satisfies readonly (keyof FeedbackEventProperties)[];
+
+export const FEEDBACK_BASE_PROPERTIES = [
+  "feedback_version",
+  "app_version",
+  "source",
+  "contact_ok",
+  "important_areas",
+] as const;
 
 export async function initAnalytics(): Promise<void> {
   if (!bakedEnabled()) return;
@@ -147,14 +180,16 @@ export async function trackEvent(
       distinctId: distinctId ?? instanceId ?? "unknown",
       event,
       // After the gates above, so opted-out instances send nothing. Spread last
-      // so a call site can't claim another release (#4215). instance_id stays
-      // after the allowlist so fleet rollups work for server events too and a
-      // call site can never point an event at another instance. $ip goes after
-      // the allowlist, which would drop it: without it PostHog stores the
+      // so a call site can't claim another release (#4215). instance_id and
+      // deploy_mode stay after the allowlist so fleet rollups and per-install-
+      // type splits work for every server event, and a call site can never
+      // point an event at another instance or another install type. $ip goes
+      // after the allowlist, which would drop it: without it PostHog stores the
       // instance's public IP whenever the project keeps client IPs (#4583).
       properties: {
         ...sanitizeEventProperties(event, { ...properties, app_version: APP_VERSION }),
         ...(instanceId && { instance_id: instanceId }),
+        deploy_mode: deployMode(),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });
@@ -196,26 +231,7 @@ function cleanFeedbackProperties(properties: FeedbackEventProperties): Record<st
     if (typeof value === "string" && value.length > 0) out[to] = value;
   };
 
-  copyString("survey_id");
-  copyString("prompt_variant");
-  copyString("sentiment");
-  copyString("feedback_type");
-  copyString("message");
-  copyString("contact_email");
-  copyString("contact_name");
-  copyString("company");
-  copyString("tool_id");
-  // Intentional: this is the user-typed query from a missing-tool feature request,
-  // not the tool-telemetry "search query" that analytics-allowlist.ts never forwards.
-  copyString("search_query");
-  copyString("job_status");
-  copyString("install_method");
-  copyString("usage_type");
-  copyString("friction_area");
-  copyString("prior_tool");
-  copyString("selfhost_motivation");
-  copyString("discovery_source");
-  copyString("error_category");
+  for (const key of FEEDBACK_STRING_PROPERTIES) copyString(key);
 
   if (properties.important_areas?.length) {
     out.important_areas = properties.important_areas;
@@ -253,6 +269,7 @@ export async function captureFeedback(
       properties: {
         ...cleanFeedbackProperties(properties),
         ...(instanceId && { instance_id: instanceId }),
+        deploy_mode: deployMode(),
         $ip: POSTHOG_IP_PLACEHOLDER,
       },
     });
