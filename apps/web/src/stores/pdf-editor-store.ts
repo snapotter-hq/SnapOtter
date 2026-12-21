@@ -16,14 +16,18 @@ import {
   insertPages,
   movePages,
   type ObjectPatch,
+  type ObjectUpdate,
   removeObjects,
   removePages,
+  reorderObjects,
   replaceDocument,
   rotatePages,
   setPages,
   updateDocumentOps,
   updateExport,
   updateObject,
+  updateObjects,
+  type ZOrderMove,
 } from "@/lib/pdf-editor/doc-commands";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
@@ -126,8 +130,12 @@ interface PdfEditorState {
   mergeInspect: (result: { document?: InspectDocument | null; pages: InspectPage[] }) => void;
 
   addObject: (object: EditObject, options?: { select?: boolean }) => void;
-  addObjects: (objects: EditObject[]) => void;
+  addObjects: (objects: EditObject[], options?: { select?: boolean }) => void;
   updateObject: (id: string, patch: ObjectPatch, options?: { coalesceKey?: string }) => void;
+  /** Several object edits as one undo step. */
+  updateObjects: (updates: readonly ObjectUpdate[], options?: { coalesceKey?: string }) => void;
+  /** Restack objects within their page (z-order is array order). */
+  reorderObjects: (ids: readonly string[], move: ZOrderMove) => void;
   removeObjects: (ids: readonly string[]) => void;
   setPages: (pages: PageRef[]) => void;
   movePages: (pageIds: readonly string[], toIndex: number) => void;
@@ -267,8 +275,14 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
 
     addObject: (object, options) =>
       commit((doc) => addObjects(doc, [object]), options?.select ? { select: [object.id] } : {}),
-    addObjects: (objects) => commit((doc) => addObjects(doc, objects)),
+    addObjects: (objects, options) =>
+      commit(
+        (doc) => addObjects(doc, objects),
+        options?.select ? { select: objects.map((object) => object.id) } : {},
+      ),
     updateObject: (id, patch, options) => commit((doc) => updateObject(doc, id, patch), options),
+    updateObjects: (updates, options) => commit((doc) => updateObjects(doc, updates), options),
+    reorderObjects: (ids, move) => commit((doc) => reorderObjects(doc, ids, move)),
     removeObjects: (ids) => commit((doc) => removeObjects(doc, ids), { pruneSelection: true }),
     setPages: (pages) =>
       commit((doc) => {

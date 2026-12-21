@@ -69,6 +69,88 @@ export function updateObject(doc: EditDocument, id: string, patch: ObjectPatch):
   );
 }
 
+export interface ObjectUpdate {
+  id: string;
+  patch: ObjectPatch;
+}
+
+/** Several object edits as one step (a group move or resize, align, distribute). */
+export function updateObjects(doc: EditDocument, updates: readonly ObjectUpdate[]): Command | null {
+  const before: ObjectChange[] = [];
+  const after: ObjectChange[] = [];
+  const seen = new Set<string>();
+  for (const { id, patch } of updates) {
+    if (seen.has(id)) throw new Error(`updateObjects: ${id} listed twice`);
+    seen.add(id);
+    const single = updateObject(doc, id, patch);
+    if (!single?.before.objects || !single.after.objects) continue;
+    before.push(...single.before.objects);
+    after.push(...single.after.objects);
+  }
+  if (after.length === 0) return null;
+  return createCommand("objects.update", { objects: before }, { objects: after });
+}
+
+export type ZOrderMove = "forward" | "backward" | "front" | "back";
+
+/**
+ * Restack objects within their page. Z-order is array order, and each page's
+ * objects keep the array slots they held, so other pages never move. Forward
+ * and backward step past one unselected neighbour on the same page.
+ */
+export function reorderObjects(
+  doc: EditDocument,
+  ids: readonly string[],
+  move: ZOrderMove,
+): Command | null {
+  const wanted = new Set(ids);
+  const pages = new Set(doc.objects.filter((o) => wanted.has(o.id)).map((o) => o.pageId));
+  const before: ObjectChange[] = [];
+  const after: ObjectChange[] = [];
+  for (const pageId of pages) {
+    const slots: number[] = [];
+    const stack: EditObject[] = [];
+    doc.objects.forEach((object, index) => {
+      if (object.pageId !== pageId) return;
+      slots.push(index);
+      stack.push(object);
+    });
+    const next = restack(stack, wanted, move);
+    next.forEach((object, i) => {
+      if (object === stack[i]) return;
+      after.push({ id: object.id, object, index: slots[i] });
+    });
+    const moved = new Set(after.map((change) => change.id));
+    stack.forEach((object, i) => {
+      if (moved.has(object.id)) before.push({ id: object.id, object, index: slots[i] });
+    });
+  }
+  if (after.length === 0) return null;
+  return createCommand("objects.reorder", { objects: before }, { objects: after });
+}
+
+function restack(stack: EditObject[], wanted: ReadonlySet<string>, move: ZOrderMove): EditObject[] {
+  const picked = stack.filter((o) => wanted.has(o.id));
+  const rest = stack.filter((o) => !wanted.has(o.id));
+  if (move === "front") return [...rest, ...picked];
+  if (move === "back") return [...picked, ...rest];
+  const next = [...stack];
+  if (move === "forward") {
+    for (let i = next.length - 2; i >= 0; i--) {
+      if (wanted.has(next[i].id) && !wanted.has(next[i + 1].id)) {
+        [next[i], next[i + 1]] = [next[i + 1], next[i]];
+      }
+    }
+  } else {
+    for (let i = 1; i < next.length; i++) {
+      if (wanted.has(next[i].id) && !wanted.has(next[i - 1].id)) {
+        [next[i], next[i - 1]] = [next[i - 1], next[i]];
+      }
+    }
+  }
+  return next;
+}
+
 export function removeObjects(doc: EditDocument, ids: readonly string[]): Command | null {
   const wanted = new Set(ids);
   const before: ObjectChange[] = [];
@@ -171,8 +253,12 @@ export function rotatePages(
   return setPages(doc, pages, "pages.rotate");
 }
 
-/** Objects bound to a source xref or a form field name cannot be copied onto a second page. */
-function isCopyable(object: EditObject): boolean {
+/**
+ * Objects bound to something that exists once in the file (an existing
+ * annotation or link by xref, a form field by its unique name) cannot be
+ * copied: two copies would replace or claim the same thing.
+ */
+export function isCopyableObject(object: EditObject): boolean {
   if (object.type === "annotPatch" || object.type === "annotDelete") return false;
   if (object.type === "formField") return false;
   return !("replacesXref" in object && object.replacesXref !== undefined);
@@ -200,7 +286,7 @@ export function duplicatePages(
     pages.push({ ...page, id });
   }
   const copies: EditObject[] = doc.objects
-    .filter((object) => copyOf.has(object.pageId) && isCopyable(object))
+    .filter((object) => copyOf.has(object.pageId) && isCopyableObject(object))
     .map((object) => ({ ...object, id: ids(), pageId: copyOf.get(object.pageId) as string }));
   const objectAfter: ObjectChange[] = copies.map((object, i) => ({
     id: object.id,
