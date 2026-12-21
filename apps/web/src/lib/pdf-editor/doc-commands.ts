@@ -5,6 +5,7 @@ import type {
   EditObject,
   ExportOptions,
   PageRef,
+  Rect,
 } from "@snapotter/shared";
 import { type Command, createCommand, type ObjectChange } from "@/stores/pdf-editor-history";
 import { type IdFactory, newId } from "./ids";
@@ -251,6 +252,26 @@ export function rotatePages(
       : page,
   );
   return setPages(doc, pages, "pages.rotate");
+}
+
+/**
+ * Set (or clear, with null) the crop box of several pages as one step. Crop
+ * boxes are U-space rectangles of each page at rotation 0; objects outside a
+ * crop stay in the document, they are just not shown.
+ */
+export function setPageCropBoxes(
+  doc: EditDocument,
+  updates: ReadonlyMap<string, Rect | null>,
+): Command | null {
+  let changed = false;
+  const pages = doc.pages.map((page) => {
+    if (!updates.has(page.id)) return page;
+    const cropBox = updates.get(page.id) ?? null;
+    if (deepEqual(page.cropBox, cropBox)) return page;
+    changed = true;
+    return { ...page, cropBox } as PageRef;
+  });
+  return changed ? setPages(doc, pages, "pages.crop") : null;
 }
 
 /**

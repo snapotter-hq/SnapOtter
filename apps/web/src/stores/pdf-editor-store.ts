@@ -23,6 +23,7 @@ import {
   reorderObjects,
   replaceDocument,
   rotatePages,
+  setPageCropBoxes,
   setPages,
   updateDocumentOps,
   updateExport,
@@ -159,6 +160,8 @@ interface PdfEditorState {
   reorderObjects: (ids: readonly string[], move: ZOrderMove) => void;
   removeObjects: (ids: readonly string[], options?: CoalesceOptions) => void;
   setPages: (pages: PageRef[]) => void;
+  /** Crop (or, with null, uncrop) pages as one undoable step. */
+  cropPages: (updates: ReadonlyMap<string, Rect | null>) => void;
   movePages: (pageIds: readonly string[], toIndex: number) => void;
   rotatePages: (pageIds: readonly string[], delta: 90 | 180 | 270 | -90) => void;
   duplicatePages: (pageIds: readonly string[]) => void;
@@ -334,6 +337,7 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
         }
         return setPages(doc, pages);
       }),
+    cropPages: (updates) => commit((doc) => setPageCropBoxes(doc, updates)),
     movePages: (pageIds, toIndex) => commit((doc) => movePages(doc, pageIds, toIndex)),
     rotatePages: (pageIds, delta) => commit((doc) => rotatePages(doc, pageIds, delta)),
     duplicatePages: (pageIds) => commit((doc) => duplicatePages(doc, pageIds)),
