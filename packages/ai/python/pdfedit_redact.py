@@ -1,0 +1,376 @@
+"""Glyph removal for text edits, true redaction, and OCR background repaint.
+
+Every public function works on a page whose /Rotate the caller has already set
+to 0 (the apply orchestrator does this per page and restores it afterwards),
+so U-space, the edit geometry and PyMuPDF page coordinates are one frame.
+
+How MuPDF decides what text a redaction removes (PyMuPDF 1.27 docs): a
+character goes if its bbox has a non-empty overlap with a redaction rect. The
+bbox is font-level (ascender to descender, the same box rawdict reports), so
+under tight leading the boxes of adjacent lines overlap and a rect the size of
+a character box also removes characters on the lines above and below. Text
+removal therefore uses rects shrunk to the central band of each character box:
+it still overlaps every character of the span (punctuation and descenders
+included, since the box does not depend on the glyph) and nothing on the
+neighbouring lines. Measured with helv, tiro, cour, Georgia, Arial, Verdana
+and Arial Unicode: neighbouring lines survive with a band inset of 0.2 or more
+per side at 11pt/11.5pt, and 0.3 still survives at leading equal to the font
+size. 0.3 (the central 40%) leaves margin for fonts with taller boxes. The 10%
+horizontal inset keeps kerned neighbours on the same line out of the rect.
+
+apply_redactions also deletes every link overlapping a rect, and applies every
+pending Redact annotation on the page. Text edits must keep the page's links
+and an existing document's unapplied redaction marks, so those are held out
+of the apply by temporarily renaming their /Subtype.
+"""
+
+from contextlib import contextmanager
+
+from pdfedit_common import hex_to_rgb, load_fitz, rect
+
+BAND_INSET = 0.3
+WIDTH_INSET = 0.1
+SPAN_MATCH_OVERLAP = 0.6
+_HELD_SUBTYPE = "/PdfEditHeld"
+
+
+def _assert_unrotated(page):
+    assert page.rotation == 0, "pdfedit_redact needs the page at rotation 0"
+
+
+def _text_flags(fitz):
+    # Matches doc_editor_inspect, so span text and bboxes agree with the client.
+    return fitz.TEXT_PRESERVE_WHITESPACE | fitz.TEXT_MEDIABOX_CLIP
+
+
+def _warning(code, object_id, message):
+    return {"code": code, "objectId": object_id, "message": message}
+
+
+def _band(box, horizontal=True):
+    """The central band of a character (or span) box: BAND_INSET off each side
+    across the text direction, WIDTH_INSET off each side along it."""
+    fitz = load_fitz()
+    r = fitz.Rect(box)
+    w, h = r.width, r.height
+    if horizontal:
+        return fitz.Rect(
+            r.x0 + WIDTH_INSET * w, r.y0 + BAND_INSET * h, r.x1 - WIDTH_INSET * w, r.y1 - BAND_INSET * h
+        )
+    return fitz.Rect(
+        r.x0 + BAND_INSET * w, r.y0 + WIDTH_INSET * h, r.x1 - BAND_INSET * w, r.y1 - WIDTH_INSET * h
+    )
+
+
+def _is_horizontal(direction):
+    return abs(direction[0]) >= abs(direction[1])
+
+
+def _overlap(a, b):
+    inter = a & b
+    if inter.is_empty:
+        return 0.0
+    biggest = max(a.get_area(), b.get_area())
+    return inter.get_area() / biggest if biggest > 0 else 0.0
+
+
+@contextmanager
+def _held_out(page, annot_types):
+    """Keep annotations of these PDF_ANNOT_* types out of apply_redactions.
+
+    MuPDF reads /Subtype when it applies, so an unknown subtype is skipped
+    without reloading the page."""
+    doc = page.parent
+    held = []
+    for xref, annot_type, _ in page.annot_xrefs():
+        if annot_type in annot_types:
+            held.append((xref, doc.xref_get_key(xref, "Subtype")[1]))
+            doc.xref_set_key(xref, "Subtype", _HELD_SUBTYPE)
+    try:
+        yield
+    finally:
+        for xref, subtype in held:
+            doc.xref_set_key(xref, "Subtype", subtype)
+
+
+def _raw_lines(page):
+    fitz = load_fitz()
+    for block in page.get_text("rawdict", flags=_text_flags(fitz))["blocks"]:
+        yield from block.get("lines", [])
+
+
+def _find_span(lines, edit, used):
+    """The rawdict span an edit targets: same text (strip-compared) and a bbox
+    overlapping the edit's by at least SPAN_MATCH_OVERLAP of the larger box."""
+    fitz = load_fitz()
+    want = edit["originalText"].strip()
+    if not want:
+        return None
+    target = rect(edit["bbox"])
+    best = None
+    for li, line in enumerate(lines):
+        for si, span in enumerate(line["spans"]):
+            if (li, si) in used:
+                continue
+            if "".join(c["c"] for c in span["chars"]).strip() != want:
+                continue
+            score = _overlap(fitz.Rect(span["bbox"]), target)
+            if score >= SPAN_MATCH_OVERLAP and (best is None or score > best[0]):
+                best = (score, (li, si), span, line["dir"])
+    return best
+
+
+def _background(page, box):
+    """Median color of the border of the box grown by 2pt, rendered at 2x."""
+    fitz = load_fitz()
+    clip = (fitz.Rect(box) + (-2, -2, 2, 2)) & page.rect
+    pix = page.get_pixmap(clip=clip, matrix=fitz.Matrix(2, 2), alpha=False, colorspace=fitz.csRGB)
+    w, h = pix.width, pix.height
+    border = {(x, y) for x in range(w) for y in (0, h - 1)}
+    border |= {(x, y) for y in range(h) for x in (0, w - 1)}
+    pixels = [pix.pixel(x, y) for x, y in border]
+    median = []
+    for channel in range(3):
+        values = sorted(p[channel] for p in pixels)
+        median.append(values[len(values) // 2] / 255)
+    return tuple(median)
+
+
+def apply_text_edit_removals(page, edits):
+    """Remove the original glyphs of each text edit; return (found, warnings).
+
+    found lists the edits whose span was located and removed, for the caller
+    to re-insert. Images and vector graphics are left alone. For edits with
+    ocr set (the span is an invisible OCR layer over a scan), the image under
+    the span is then repainted with the surrounding background color so the
+    old word does not show through the new text.
+
+    Precondition: page.rotation == 0.
+    """
+    _assert_unrotated(page)
+    fitz = load_fitz()
+    lines = list(_raw_lines(page))
+    used = set()
+    found, warnings, bands, repaint = [], [], [], []
+    for edit in edits:
+        match = _find_span(lines, edit, used)
+        if match is None:
+            warnings.append(
+                _warning("SPAN_NOT_FOUND", edit.get("id"), "the original text was not found")
+            )
+            continue
+        _, key, span, direction = match
+        used.add(key)
+        found.append(edit)
+        horizontal = _is_horizontal(direction)
+        for char in span["chars"]:
+            band = _band(char["bbox"], horizontal)
+            if not band.is_empty:
+                bands.append(band)
+        if edit.get("ocr"):
+            box = fitz.Rect(span["bbox"])
+            repaint.append((box, _background(page, box)))
+
+    hold = {fitz.PDF_ANNOT_LINK, fitz.PDF_ANNOT_REDACT}
+    if bands:
+        with _held_out(page, hold):
+            for band in bands:
+                page.add_redact_annot(band, fill=False, cross_out=False)
+            page.apply_redactions(
+                images=fitz.PDF_REDACT_IMAGE_NONE,
+                graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                text=fitz.PDF_REDACT_TEXT_REMOVE,
+            )
+    if repaint:
+        with _held_out(page, hold):
+            for box, color in repaint:
+                page.add_redact_annot(box, fill=color, cross_out=False)
+            # Text is already gone; TEXT_NONE keeps the neighbouring OCR lines,
+            # whose boxes the full span box can touch.
+            page.apply_redactions(
+                images=fitz.PDF_REDACT_IMAGE_PIXELS,
+                graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                text=fitz.PDF_REDACT_TEXT_NONE,
+            )
+    return found, warnings
+
+
+def _is_word_char(c):
+    return c.isalnum() or c == "_"
+
+
+def _fold(c, case_sensitive):
+    if case_sensitive:
+        return c
+    lowered = c.lower()
+    # Keep a 1:1 mapping between page chars and the searched string.
+    return lowered if len(lowered) == 1 else c
+
+
+def _page_chars(page):
+    """The page's characters in reading order as (char, bbox, line id, dir),
+    whitespace runs collapsed to one space and lines joined by a synthetic
+    space that has no bbox."""
+    seq = []
+    for line_id, line in enumerate(_raw_lines(page)):
+        if seq and not seq[-1][0].isspace():
+            seq.append((" ", None, None, None))
+        for span in line["spans"]:
+            for char in span["chars"]:
+                c = char["c"]
+                if c.isspace():
+                    if seq and seq[-1][0].isspace():
+                        continue
+                    c = " "
+                seq.append((c, char["bbox"], line_id, line["dir"]))
+    return seq
+
+
+def find_text(page, query, case_sensitive=False, whole_word=False):
+    """Every match of query on the page, each a list of per-line groups of
+    (char bbox, line dir). Matching ignores whitespace differences and runs
+    across line breaks; it is literal text, never a pattern."""
+    needle = " ".join(query.split())
+    if not needle:
+        return []
+    needle = "".join(_fold(c, case_sensitive) for c in needle)
+    seq = _page_chars(page)
+    hay = "".join(_fold(c, case_sensitive) for c, *_ in seq)
+    matches = []
+    start = hay.find(needle)
+    while start != -1:
+        end = start + len(needle)
+        ok = True
+        if whole_word:
+            if _is_word_char(needle[0]) and start > 0 and _is_word_char(hay[start - 1]):
+                ok = False
+            if _is_word_char(needle[-1]) and end < len(hay) and _is_word_char(hay[end]):
+                ok = False
+        if ok:
+            groups = {}
+            for _, bbox, line_id, direction in seq[start:end]:
+                if bbox is not None:
+                    groups.setdefault(line_id, []).append((bbox, direction))
+            matches.append(list(groups.values()))
+            start = hay.find(needle, end)
+        else:
+            start = hay.find(needle, start + 1)
+    return matches
+
+
+def _contrast(rgb):
+    luminance = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+    return (1, 1, 1) if luminance < 0.5 else (0, 0, 0)
+
+
+def _delete_overlapping(page, rects):
+    """Delete annotations, form widgets and links touching any rect: their
+    contents, values and URLs can carry the redacted text."""
+
+    def touches(r):
+        return any(r.intersects(x) for x in rects)
+
+    annot_xrefs = [a.xref for a in page.annots() if touches(a.rect)]
+    for xref in annot_xrefs:
+        page.delete_annot(page.load_annot(xref))
+    for widget in [w for w in page.widgets() if touches(w.rect)]:
+        page.delete_widget(widget)
+    for link in [link for link in page.get_links() if touches(link["from"])]:
+        page.delete_link(link)
+
+
+def apply_redactions(page, redaction_objects, search_specs):
+    """True redaction of the page's redaction objects and search matches.
+
+    redaction_objects: redaction edit objects for this page (rects in U-space,
+    fill, overlayText). search_specs: documentOps.redactSearch entries that
+    target this page (query, caseSensitive, wholeWord, fill).
+
+    Under every redaction rect, text is removed, image pixels are blanked and
+    touched vector graphics are removed. Annotations, widgets and links that
+    overlap a rect are deleted. A drawn area removes every character it
+    touches; a search match removes exactly its own characters (through the
+    central band, see the module docstring) and then paints over the full
+    match box without removing more text, so lines around it survive.
+    Unrelated pending Redact annotations on the page stay unapplied.
+
+    Returns the redaction rects on this page (drawn areas, then search match
+    boxes, one per matched line) for filter_redacted_edits.
+
+    Precondition: page.rotation == 0.
+    """
+    _assert_unrotated(page)
+    fitz = load_fitz()
+    areas = []
+    for obj in redaction_objects:
+        fill = hex_to_rgb(obj.get("fill") or "#000000")
+        overlay = obj.get("overlayText") or ""
+        for r in obj["rects"]:
+            areas.append((rect(r), fill, overlay))
+
+    bands, boxes = [], []
+    for spec in search_specs:
+        fill = hex_to_rgb(spec.get("fill") or "#000000")
+        matches = find_text(
+            page,
+            spec["query"],
+            case_sensitive=bool(spec.get("caseSensitive")),
+            whole_word=bool(spec.get("wholeWord")),
+        )
+        for match in matches:
+            for group in match:
+                box = fitz.Rect()
+                for bbox, direction in group:
+                    box |= fitz.Rect(bbox)
+                    band = _band(bbox, _is_horizontal(direction))
+                    if not band.is_empty:
+                        bands.append(band)
+                boxes.append((box, fill))
+
+    rects = [r for r, _, _ in areas] + [b for b, _ in boxes]
+    if not rects:
+        return []
+    _delete_overlapping(page, rects)
+
+    with _held_out(page, {fitz.PDF_ANNOT_REDACT}):
+        for r, fill, overlay in areas:
+            page.add_redact_annot(
+                r,
+                text=overlay or None,
+                fontsize=max(4, min(11, r.height * 0.8)),
+                fill=fill,
+                text_color=_contrast(fill),
+                cross_out=False,
+            )
+        for band in bands:
+            page.add_redact_annot(band, fill=False, cross_out=False)
+        page.apply_redactions(
+            images=fitz.PDF_REDACT_IMAGE_PIXELS,
+            graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+            text=fitz.PDF_REDACT_TEXT_REMOVE,
+        )
+        if boxes:
+            for box, fill in boxes:
+                page.add_redact_annot(box, fill=fill, cross_out=False)
+            page.apply_redactions(
+                images=fitz.PDF_REDACT_IMAGE_PIXELS,
+                graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                text=fitz.PDF_REDACT_TEXT_NONE,
+            )
+    return rects
+
+
+def filter_redacted_edits(edits, rects):
+    """Split text edits into (kept, warnings): an edit whose glyph band
+    overlaps a redaction rect is dropped with TEXT_EDIT_REDACTED, so new text
+    is never written over a redaction."""
+    kept, warnings = [], []
+    for edit in edits:
+        band = _band(rect(edit["bbox"]), _is_horizontal(edit.get("dir") or (1, 0)))
+        if any(band.intersects(r) for r in rects):
+            warnings.append(
+                _warning("TEXT_EDIT_REDACTED", edit.get("id"), "the edited text is under a redaction")
+            )
+        else:
+            kept.append(edit)
+    return kept, warnings
