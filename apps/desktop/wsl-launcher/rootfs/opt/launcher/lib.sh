@@ -25,17 +25,40 @@ valid_uuid() {
   printf '%s\n' "$1" | grep -Eqx '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 }
 
+# disk_mount_valid VER MOUNTPOINT: the mount is read-only ext4 and holds
+# runtime VER. An existing mount is never trusted on its path alone: a wrong
+# disk, a failed umount or a writable mount must not pass as the runtime.
+disk_mount_valid() {
+  _info=$(findmnt -n -o FSTYPE,OPTIONS --mountpoint "$2" 2>/dev/null) || return 1
+  _type=${_info%% *}
+  _opts=${_info#* }
+  [ "$_type" = ext4 ] || return 1
+  case ",$_opts," in
+    *,ro,*) ;;
+    *) return 1 ;;
+  esac
+  grep -qx "$1" "$2/etc/snapotter/runtime-version" 2>/dev/null &&
+    [ -f "$2/etc/snapotter/image-env" ] &&
+    [ -d "$2/data" ] &&
+    [ -d "$2/usr/lib/wsl" ]
+}
+
 # mount_disk VER UUID: mount the attached disk whose filesystem has UUID
 # read-only at $RUNTIMES/VER, and check it holds runtime VER. Already mounted
-# passes. The shell attaches the disk (wsl --mount --vhd --bare) before
-# every start, and a started distro has none of its last run's mounts, so
-# boot.sh calls this each time. Fails 67 when no attached disk has the UUID,
-# 65 when the disk holds something else.
+# passes only if it still passes the same checks. The shell attaches the disk
+# (wsl --mount --vhd --bare) before every start, and a started distro has none
+# of its last run's mounts, so boot.sh calls this each time. Fails 67 when no
+# attached disk has the UUID, 65 when the disk holds something else, 1 when a
+# failed mount cannot be unmounted.
 DISK_NOT_ATTACHED=67
 mount_disk() {
   _mnt=$RUNTIMES/$1
   if mountpoint -q "$_mnt" 2>/dev/null; then
-    return 0
+    if disk_mount_valid "$1" "$_mnt"; then
+      return 0
+    fi
+    umount "$_mnt" 2>/dev/null || return 1
+    return 65
   fi
   # No blkid cache: a cached answer can name a disk that has since gone.
   _dev=$(blkid -c /dev/null -U "$2" 2>/dev/null) || return "$DISK_NOT_ATTACHED"
@@ -46,10 +69,8 @@ mount_disk() {
   mkdir -p "$_mnt" || return 1
   # noload: nothing to replay, and no write to the disk to replay it.
   mount -t ext4 -o ro,noload "$_dev" "$_mnt" || return 1
-  if ! grep -qx "$1" "$_mnt/etc/snapotter/runtime-version" 2>/dev/null ||
-    [ ! -f "$_mnt/etc/snapotter/image-env" ] || [ ! -d "$_mnt/data" ] ||
-    [ ! -d "$_mnt/usr/lib/wsl" ]; then
-    umount "$_mnt" 2>/dev/null
+  if ! disk_mount_valid "$1" "$_mnt"; then
+    umount "$_mnt" 2>/dev/null || return 1
     return 65
   fi
 }
@@ -160,8 +181,10 @@ drop_page_cache() {
 # sync): the kernel's dirty limits and flusher already bound the dirty ones,
 # and skipping the sync is what keeps each drop from stalling the VM.
 
-# Overridable so tests/unit.sh can point them at files.
-EXTRACT_CGROUP=${EXTRACT_CGROUP:-/sys/fs/cgroup/snapotter-extract}
+# Per-extract cgroup: two distros extracting at once must not share one
+# memory.high or cgroup.procs. Overridable so tests/unit.sh can point it at
+# a directory.
+EXTRACT_CGROUP=${EXTRACT_CGROUP:-/sys/fs/cgroup/snapotter-extract.$$}
 DROP_CACHES=${DROP_CACHES:-/proc/sys/vm/drop_caches}
 # memory.high for the extract (bytes). Enough for tar and a few hundred MB of
 # dirty data in flight, a small share of any WSL memory cap.
@@ -177,8 +200,22 @@ extract_cgroup_enter() {
     rmdir "$EXTRACT_CGROUP" 2>/dev/null
     return 1
   fi
-  printf '%s\n' "$EXTRACT_MEMORY_HIGH" >"$EXTRACT_CGROUP/memory.high" 2>/dev/null || return 1
-  printf '%s\n' "$$" >"$EXTRACT_CGROUP/cgroup.procs" 2>/dev/null
+  if ! printf '%s\n' "$EXTRACT_MEMORY_HIGH" >"$EXTRACT_CGROUP/memory.high" 2>/dev/null ||
+    ! printf '%s\n' "$$" >"$EXTRACT_CGROUP/cgroup.procs" 2>/dev/null; then
+    rmdir "$EXTRACT_CGROUP" 2>/dev/null
+    return 1
+  fi
+}
+
+# extract_cgroup_leave: move this shell back to the parent cgroup and remove
+# the extract's cgroup, so a later extract never inherits its limit or pages.
+extract_cgroup_leave() {
+  [ -e "$EXTRACT_CGROUP" ] || return 0
+  _parent=${EXTRACT_CGROUP%/*}
+  if [ -f "$EXTRACT_CGROUP/cgroup.procs" ] && [ -f "$_parent/cgroup.procs" ]; then
+    printf '%s\n' "$$" >"$_parent/cgroup.procs" 2>/dev/null || true
+  fi
+  rmdir "$EXTRACT_CGROUP" 2>/dev/null || true
 }
 
 # drop_clean_cache: drop clean page cache only, without a sync.
@@ -199,8 +236,10 @@ extract_reclaim_end() {
     # The kernel answers EAGAIN when it frees less than asked, which is
     # expected for whatever is still in use.
     [ "$_current" -eq 0 ] || printf '%s\n' "$_current" >"$EXTRACT_CGROUP/memory.reclaim" 2>/dev/null || true
+    extract_cgroup_leave
     return 0
   fi
+  extract_cgroup_leave
   drop_clean_cache
 }
 
