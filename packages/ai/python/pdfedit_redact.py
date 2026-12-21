@@ -17,6 +17,7 @@ and Arial Unicode: neighbouring lines survive with a band inset of 0.2 or more
 per side at 11pt/11.5pt, and 0.3 still survives at leading equal to the font
 size. 0.3 (the central 40%) leaves margin for fonts with taller boxes. The 10%
 horizontal inset keeps kerned neighbours on the same line out of the rect.
+The bands of a run of adjacent characters on one line are merged into one rect.
 
 apply_redactions also deletes every link overlapping a rect, and applies every
 pending Redact annotation on the page. Text edits must keep the page's links
@@ -60,6 +61,17 @@ def _band(box, horizontal=True):
     return fitz.Rect(
         r.x0 + BAND_INSET * w, r.y0 + WIDTH_INSET * h, r.x1 - BAND_INSET * w, r.y1 - WIDTH_INSET * h
     )
+
+
+def _run_band(boxes, horizontal):
+    """One removal rect for a run of adjacent characters on one line: the
+    union of their bands. One rect per run instead of per character keeps
+    apply_redactions fast (its cost grows with rects times characters)."""
+    fitz = load_fitz()
+    band = fitz.Rect()
+    for box in boxes:
+        band |= _band(box, horizontal)
+    return band
 
 
 def _is_horizontal(direction):
@@ -162,11 +174,9 @@ def apply_text_edit_removals(page, edits):
         _, key, span, direction = match
         used.add(key)
         found.append(edit)
-        horizontal = _is_horizontal(direction)
-        for char in span["chars"]:
-            band = _band(char["bbox"], horizontal)
-            if not band.is_empty:
-                bands.append(band)
+        band = _run_band([c["bbox"] for c in span["chars"]], _is_horizontal(direction))
+        if not band.is_empty:
+            bands.append(band)
         if edit.get("ocr"):
             box = fitz.Rect(span["bbox"])
             repaint.append((box, _background(page, box)))
@@ -320,11 +330,11 @@ def apply_redactions(page, redaction_objects, search_specs):
         for match in matches:
             for group in match:
                 box = fitz.Rect()
-                for bbox, direction in group:
+                for bbox, _ in group:
                     box |= fitz.Rect(bbox)
-                    band = _band(bbox, _is_horizontal(direction))
-                    if not band.is_empty:
-                        bands.append(band)
+                band = _run_band([b for b, _ in group], _is_horizontal(group[0][1]))
+                if not band.is_empty:
+                    bands.append(band)
                 boxes.append((box, fill))
 
     rects = [r for r, _, _ in areas] + [b for b, _ in boxes]

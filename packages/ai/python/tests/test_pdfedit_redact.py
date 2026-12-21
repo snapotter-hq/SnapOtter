@@ -367,3 +367,52 @@ def test_text_edits_overlapping_redactions_are_filtered(tmp_path):
     kept, warnings = filter_redacted_edits(edits, [fitz.Rect(all_spans[1]["bbox"])])
     assert [e["id"] for e in kept] == ["0", "2"]
     assert [w["objectId"] for w in warnings] == ["1"]
+
+
+def test_two_hundred_search_hits_apply_quickly():
+    import time
+
+    doc = fitz.open()
+    page = doc.new_page()
+    for row in range(50):
+        page.insert_text(
+            (36, 30 + row * 14.5),
+            "alpha secret beta secret gamma secret delta secret",
+            fontsize=10,
+            fontname="helv",
+        )
+    started = time.perf_counter()
+    rects = apply_redactions(page, [], [{"query": "secret", "fill": "#000000"}])
+    elapsed = time.perf_counter() - started
+    assert len(rects) == 200
+    assert "secret" not in page.get_text()
+    assert page.get_text().split().count("alpha") == 50
+    assert elapsed < 2.0
+
+
+def test_one_redaction_rect_per_matched_line(monkeypatch):
+    import pdfedit_redact
+
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "Name: John", fontsize=12, fontname="helv")
+    page.insert_text((72, 114), "Smith lives here", fontsize=12, fontname="helv")
+    added = []
+    original = fitz.Page.add_redact_annot
+
+    def spy(self, *args, **kwargs):
+        added.append(args[0])
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(fitz.Page, "add_redact_annot", spy)
+    pdfedit_redact.apply_redactions(page, [], [{"query": "John Smith", "fill": "#000000"}])
+    # Two text-removal bands plus two painted boxes, not one per character.
+    assert len(added) == 4
+
+    added.clear()
+    page = doc.new_page()
+    page.insert_text((72, 100), "Smith lives here", fontsize=12, fontname="helv")
+    span = next(s for s in spans(page) if s["text"] == "Smith lives here")
+    pdfedit_redact.apply_text_edit_removals(page, [edit_for(span)])
+    assert len(added) == 1
+    assert page.get_text() == ""
