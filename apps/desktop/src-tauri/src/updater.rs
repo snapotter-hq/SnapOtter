@@ -44,6 +44,7 @@ use crate::backend::InstallFormat;
 use crate::commands::{AppState, UpdateStrings};
 use crate::manifest;
 use crate::menu::Menus;
+use crate::quit_flow::UpdateRestart;
 use crate::telemetry::{Telemetry, TelemetryEvent};
 
 /// The pending-update marker the next launch reads to confirm whether the
@@ -324,6 +325,12 @@ pub fn should_offer(manual: bool, version: &str, put_off: Option<&str>) -> bool 
 /// something, or the shell couldn't tell.
 pub fn ask_before_restart(busy: &Result<bool, String>) -> bool {
     !matches!(busy, Ok(false))
+}
+
+/// Whether the install-failure error dialog runs. A waiting Apple event quit
+/// skips it so the queued AppKit reply is not held up by a modal dialog.
+fn show_install_failure_dialog(outcome: UpdateRestart) -> bool {
+    matches!(outcome, UpdateRestart::Relaunch)
 }
 
 pub enum Request {
@@ -703,16 +710,8 @@ impl Worker {
             }
             Err(e) => {
                 // The runtime is already stopped, so the way back is a
-                // restart of the version that's still in place. If an Apple
-                // event quit is waiting, skip the dialog so it can finish.
+                // restart of the version that's still in place.
                 self.log(&format!("updates: install failed: {e}"));
-                if !crate::app::appkit_termination_pending(&self.app) {
-                    self.tell(
-                        &t.failed_title,
-                        &t.install_failed_body,
-                        MessageDialogKind::Error,
-                    );
-                }
                 false
             }
         };
@@ -722,7 +721,21 @@ impl Worker {
             &|v| (self.host.mark_update_pending)(v),
             &report,
         );
-        crate::app::restart_after_update(&self.app);
+        if installed {
+            crate::app::restart_after_update(&self.app);
+        }
+        // Claim the terminal state before the dialog: a quit arriving after
+        // this gets NSTerminateNow, and one that got here first skips the
+        // dialog and gets the queued AppKit reply.
+        let outcome = crate::app::claim_update_restart(&self.app);
+        if show_install_failure_dialog(outcome) {
+            self.tell(
+                &t.failed_title,
+                &t.install_failed_body,
+                MessageDialogKind::Error,
+            );
+        }
+        crate::app::finish_update_restart(&self.app, outcome);
     }
 }
 
@@ -1028,6 +1041,12 @@ mod tests {
         assert!(ask_before_restart(
             &Err("the health check timed out".into())
         ));
+    }
+
+    #[test]
+    fn an_install_failure_skips_the_dialog_when_an_apple_quit_owns_the_restart() {
+        assert!(show_install_failure_dialog(UpdateRestart::Relaunch));
+        assert!(!show_install_failure_dialog(UpdateRestart::ReplyAndWait));
     }
 
     #[test]

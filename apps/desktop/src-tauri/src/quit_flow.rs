@@ -204,6 +204,30 @@ mod tests {
     }
 
     #[test]
+    fn an_apple_event_after_the_restart_is_claimed_terminates_now() {
+        let flow = QuitFlow::new();
+        assert_eq!(flow.start(StopOwner::Update), Start::Started);
+        assert_eq!(flow.finish_update_stop(), UpdateStop::ContinueUpdate);
+        // The updater claims the terminal state before an install-failure
+        // dialog. A quit arriving while the dialog is open must get
+        // NSTerminateNow rather than wait on a reply behind the modal.
+        assert_eq!(flow.finish_update_restart(), UpdateRestart::Relaunch);
+        assert!(!flow.pending());
+        assert_eq!(flow.request_termination(), Termination::Now);
+    }
+
+    #[test]
+    fn a_pending_apple_event_is_consumed_before_the_restart_reply_is_queued() {
+        let flow = QuitFlow::new();
+        assert_eq!(flow.start(StopOwner::Update), Start::Started);
+        assert_eq!(flow.finish_update_stop(), UpdateStop::ContinueUpdate);
+        assert_eq!(flow.request_termination(), Termination::Wait);
+        assert_eq!(flow.finish_update_restart(), UpdateRestart::ReplyAndWait);
+        assert!(!flow.pending());
+        assert_eq!(flow.request_termination(), Termination::Now);
+    }
+
+    #[test]
     fn a_second_quit_or_update_does_not_take_over_the_stop() {
         for owner in [StopOwner::Quit, StopOwner::Update] {
             let flow = QuitFlow::new();

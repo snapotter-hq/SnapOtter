@@ -1265,39 +1265,64 @@ fn reset_data_worker(app: AppHandle) {
     st.resetting.store(false, Ordering::SeqCst);
 }
 
+/// How long a ReplyAndWait lets AppKit terminate after the reply is queued
+/// before falling back to exiting the process.
+#[cfg(target_os = "macos")]
+const APPKIT_REPLY_WAIT: Duration = Duration::from_secs(10);
+
+/// Claims the updater's terminal state before any install-failure dialog or
+/// relaunch. Once claimed, an Apple event quit is answered with
+/// NSTerminateNow instead of waiting for a reply behind a modal dialog. Pass
+/// the result to finish_update_restart.
+pub(crate) fn claim_update_restart(app: &AppHandle) -> UpdateRestart {
+    app.try_state::<AppState>()
+        .map(|st| st.quit_flow.finish_update_restart())
+        .unwrap_or(UpdateRestart::Relaunch)
+}
+
 /// Restarts after an update unless an Apple event quit is waiting. When it
 /// is, the cleanup was already done by stop_for_update; answer AppKit and let
 /// it terminate the process instead of starting a second instance.
 pub(crate) fn restart_after_update(app: &AppHandle) -> ! {
-    let outcome = app
-        .try_state::<AppState>()
-        .map(|st| st.quit_flow.finish_update_restart())
-        .unwrap_or(UpdateRestart::Relaunch);
+    finish_update_restart(app, claim_update_restart(app))
+}
+
+/// Finishes the update path after claim_update_restart. ReplyAndWait queues
+/// the AppKit reply, waits a bounded time for AppKit to terminate, and exits
+/// if the main queue stalls or the reply is lost.
+pub(crate) fn finish_update_restart(app: &AppHandle, outcome: UpdateRestart) -> ! {
     #[cfg(target_os = "macos")]
     if outcome == UpdateRestart::ReplyAndWait {
         macos_terminate::reply_pending();
-        loop {
-            std::thread::park();
-        }
+        wait_for_appkit_termination(app);
     }
     #[cfg(not(target_os = "macos"))]
     let _ = outcome;
     relaunch(app)
 }
 
-/// Whether an Apple event quit is waiting for a reply, so the updater can
-/// skip a dialog that would block the termination.
-pub(crate) fn appkit_termination_pending(app: &AppHandle) -> bool {
-    #[cfg(target_os = "macos")]
-    {
-        app.try_state::<AppState>()
-            .is_some_and(|st| st.quit_flow.pending())
+/// Parks until the AppKit reply deadline passes, ignoring spurious wakeups.
+/// After the deadline the process exits instead of staying alive with a
+/// stopped runtime and no reply.
+#[cfg(target_os = "macos")]
+fn wait_for_appkit_termination(app: &AppHandle) -> ! {
+    let deadline = std::time::Instant::now() + APPKIT_REPLY_WAIT;
+    while let Some(left) = remaining_until(deadline, std::time::Instant::now()) {
+        std::thread::park_timeout(left);
     }
-    #[cfg(not(target_os = "macos"))]
-    {
-        let _ = app;
-        false
+    if let Some(st) = app.try_state::<AppState>() {
+        st.log
+            .line("AppKit did not terminate after the update quit reply; exiting");
     }
+    std::process::exit(0);
+}
+
+/// Time left before `deadline`, or None once it has passed.
+#[cfg(target_os = "macos")]
+fn remaining_until(deadline: std::time::Instant, now: std::time::Instant) -> Option<Duration> {
+    deadline
+        .checked_duration_since(now)
+        .filter(|left| !left.is_zero())
 }
 
 /// Opens one of the shell's own links (the download page) in the browser.
@@ -1715,10 +1740,10 @@ mod macos_terminate {
     /// encoding is Q (unsigned long) and the function returns usize.
     const SELECTOR: &CStr = c"applicationShouldTerminate:";
     const SIGNATURE: &CStr = c"Q@:@";
-    const NST_TERMINATE_NOW: usize = 1;
+    pub(super) const NST_TERMINATE_NOW: usize = 1;
     /// Returning later keeps AppKit waiting while the clean stop runs; the
     /// quit or update path answers through reply_pending().
-    const NST_TERMINATE_LATER: usize = 2;
+    pub(super) const NST_TERMINATE_LATER: usize = 2;
 
     static APP: OnceLock<AppHandle> = OnceLock::new();
 
@@ -1736,6 +1761,15 @@ mod macos_terminate {
         fn objc_msgSend();
     }
 
+    /// The AppKit reply for whether a quit or update path will answer later.
+    pub(super) fn termination_reply(wait: bool) -> usize {
+        if wait {
+            NST_TERMINATE_LATER
+        } else {
+            NST_TERMINATE_NOW
+        }
+    }
+
     extern "C-unwind" fn should_terminate(
         _this: *mut c_void,
         _cmd: *mut c_void,
@@ -1743,13 +1777,9 @@ mod macos_terminate {
     ) -> usize {
         let answer = std::panic::catch_unwind(AssertUnwindSafe(|| {
             let Some(app) = APP.get() else {
-                return NST_TERMINATE_NOW;
+                return termination_reply(false);
             };
-            if crate::app::request_macos_quit(app) {
-                NST_TERMINATE_LATER
-            } else {
-                NST_TERMINATE_NOW
-            }
+            termination_reply(crate::app::request_macos_quit(app))
         }));
         answer.unwrap_or_else(|_| {
             eprintln!(
@@ -2331,6 +2361,52 @@ mod tests {
             supervisor::RESET_WAIT + supervisor::QUIT_WAIT
         );
         assert!(quit_wait(true) > supervisor::QUIT_WAIT);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_terminate_handler_waits_only_when_the_flow_has_a_responder() {
+        assert_eq!(
+            macos_terminate::termination_reply(true),
+            macos_terminate::NST_TERMINATE_LATER
+        );
+        assert_eq!(
+            macos_terminate::termination_reply(false),
+            macos_terminate::NST_TERMINATE_NOW
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_update_restart_reply_wait_is_bounded_and_exits() {
+        let t0 = std::time::Instant::now();
+        assert_eq!(remaining_until(t0, t0), None);
+        assert_eq!(remaining_until(t0, t0 + Duration::from_millis(1)), None);
+        assert_eq!(
+            remaining_until(t0 + Duration::from_secs(3), t0),
+            Some(Duration::from_secs(3))
+        );
+        assert!(APPKIT_REPLY_WAIT > Duration::ZERO);
+        let source = include_str!("app.rs");
+        let start = source
+            .find("fn wait_for_appkit_termination(app: &AppHandle) -> ! {")
+            .expect("wait_for_appkit_termination exists");
+        let rest = &source[start..];
+        let body = &rest[..rest
+            .find("\n}\n")
+            .expect("wait_for_appkit_termination ends")];
+        assert!(
+            body.contains("std::thread::park_timeout(left)"),
+            "the wait must use a bounded park"
+        );
+        assert!(
+            body.contains("std::process::exit(0)"),
+            "the wait must exit when the reply is lost"
+        );
+        assert!(
+            !body.contains("std::thread::park()"),
+            "the wait must not park forever"
+        );
     }
 
     #[test]
