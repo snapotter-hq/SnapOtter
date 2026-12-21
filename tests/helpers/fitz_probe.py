@@ -1,6 +1,6 @@
 """PyMuPDF probe for PDF tests. argv[1] is a JSON op, stdout one JSON line.
   build   {"out", "pages": [{"words": [{"text","x","y"}], "rotation", "cropbox",
-          "image": {"rect": [x0,y0,x1,y1], "rgb": [r,g,b]}, "rect": ...}]}
+          "image": {"rect": [x0,y0,x1,y1], "rgb": [r,g,b]}, "links": [{"rect", "uri"}]}]}
           Content is placed in unrotated mediabox space BEFORE the cropbox and
           rotation are applied, like a scanner or a producer would.
   ink     {"pdf","page","color": "dark"|"red"|"blue"} -> bbox of that colour in
@@ -9,7 +9,9 @@
   pixel   {"pdf","page","x","y"} -> rgb of one pixel of the page as displayed at 72 dpi.
   image   {"pdf","page","index","x","y"} -> rgb of one pixel of one page image.
   pdf     {"pdf","password"} -> {"needsPass", "pages": [{"text", "annots", "widgets",
-          "images"}]}: annot type names, widget {name, value}, image count per page.
+          "images", "rotation", "links"}]}: annot type names, widget {name, value}, image
+          count per page, links as {rect, uri, page} (page is the 0-based target).
+  textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
 """
 import json
 import sys
@@ -28,6 +30,8 @@ def build(op):
             pm = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 100, 100), False)
             pm.set_rect(pm.irect, tuple(img["rgb"]))
             page.insert_image(fitz.Rect(*img["rect"]), pixmap=pm)
+        for link in spec.get("links", []):
+            page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(*link["rect"]), "uri": link["uri"]})
         if spec.get("cropbox"):
             page.set_cropbox(fitz.Rect(*spec["cropbox"]))
         if spec.get("rotation"):
@@ -92,12 +96,25 @@ def pdf(op):
                 "widgets": [{"name": w.field_name, "value": w.field_value} for w in page.widgets()],
                 "images": len(page.get_images()),
                 "rotation": page.rotation,
+                "links": [
+                    {
+                        "rect": list(link["from"]),
+                        "uri": link.get("uri"),
+                        "page": link.get("page") if link.get("kind") == fitz.LINK_GOTO else None,
+                    }
+                    for link in page.get_links()
+                ],
             }
         )
     return {"needsPass": needs_pass, "pages": pages}
 
 
+def textin(op):
+    page = fitz.open(op["pdf"])[op["page"]]
+    return {"text": page.get_textbox(fitz.Rect(*op["rect"]))}
+
+
 if __name__ == "__main__":
     op = json.loads(sys.argv[1])
-    ops = {"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel, "pdf": pdf}
+    ops = {"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel, "pdf": pdf, "textin": textin}
     print(json.dumps(ops[op["op"]](op)))

@@ -95,6 +95,11 @@ export interface ProbedPdf {
     widgets: Array<{ name: string; value: unknown }>;
     images: number;
     rotation: number;
+    links: Array<{
+      rect: [number, number, number, number];
+      uri: string | null;
+      page: number | null;
+    }>;
   }>;
 }
 
@@ -114,6 +119,7 @@ export interface FixturePage {
   cropbox?: [number, number, number, number];
   width?: number;
   height?: number;
+  links?: Array<{ rect: [number, number, number, number]; uri: string }>;
 }
 
 /**
@@ -395,4 +401,35 @@ export function probeColorBox(
   const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
   if (res.status !== 0) throw new Error(`fitz probe failed: ${res.stderr}`);
   return (JSON.parse(res.stdout) as { box: [number, number, number, number] | null }).box;
+}
+
+function runProbe<T>(op: Record<string, unknown>): T {
+  const res = spawnSync(probePython(), [PROBE_SCRIPT, JSON.stringify(op)], { encoding: "utf8" });
+  if (res.status !== 0) throw new Error(`fitz probe failed: ${res.stderr}`);
+  return JSON.parse(res.stdout) as T;
+}
+
+/** Text inside a box (points, unrotated page) of page `index` of a downloaded PDF. */
+export function probeTextIn(
+  filePath: string,
+  index: number,
+  rect: [number, number, number, number],
+): string {
+  return runProbe<{ text: string }>({ op: "textin", pdf: filePath, page: index, rect }).text;
+}
+
+/** RGB of the pixel at (x, y) points of page `index` as displayed at 72 dpi. */
+export function probePixel(
+  filePath: string,
+  index: number,
+  x: number,
+  y: number,
+): [number, number, number] {
+  return runProbe<{ rgb: [number, number, number] }>({
+    op: "pixel",
+    pdf: filePath,
+    page: index,
+    x: Math.round(x),
+    y: Math.round(y),
+  }).rgb;
 }
