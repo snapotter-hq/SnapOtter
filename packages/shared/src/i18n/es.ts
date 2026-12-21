@@ -7158,6 +7158,34 @@ export const es: TranslationKeys = {
     resetFailed:
       "No se pudo restablecer. Inténtalo de nuevo y pide a tu administrador del servidor que revise los registros si sigue fallando.",
     codes: {
+      SESSION_NOT_FOUND: "Tu sesión de edición ha terminado. Vuelve a abrir el PDF.",
+      SESSION_LIMIT:
+        "Tienes demasiados PDF abiertos en el editor. Cierra uno e inténtalo de nuevo.",
+      TOO_MANY_OBJECTS: "Esta edición tiene demasiados objetos. Quita algunos y guarda de nuevo.",
+      TOO_MANY_ASSETS:
+        "Has añadido demasiadas imágenes y archivos a este documento. Quita algunos e inténtalo de nuevo.",
+      INVALID_PDF:
+        "Este archivo no es un PDF válido o no se pueden leer sus páginas. Elige otro archivo.",
+      OPS_TOO_LARGE:
+        "Esta edición es demasiado grande para guardarla. Quita contenido e inténtalo de nuevo.",
+      ASSET_TOO_LARGE: "Ese archivo es demasiado grande para añadirlo a este documento.",
+      INVALID_ASSET:
+        "No se puede añadir ese archivo. Usa una imagen PNG o JPEG, un PDF sin contraseña o un certificado .p12 o .pfx.",
+      CERT_INVALID: "No se puede leer este archivo de certificado. Usa un archivo .p12 o .pfx.",
+      CERT_PASSWORD: "La contraseña del certificado no es correcta. Revísala e inténtalo de nuevo.",
+      FIELD_NOT_FOUND:
+        "El campo de firma ya no existe en este PDF. Recarga el PDF e inténtalo de nuevo.",
+      FIELD_ALREADY_SIGNED: "Ese campo de firma ya está firmado. Elige otro campo.",
+      OCR_UNAVAILABLE:
+        "El reconocimiento de texto no está disponible en este servidor. Pide al administrador del servidor que lo instale.",
+      OCR_LANGUAGE:
+        "El idioma para el reconocimiento de texto no está instalado en este servidor. Elige otro idioma o pide al administrador del servidor que lo instale.",
+      INVALID_OPS:
+        "Estos cambios no son válidos y no se pudieron guardar. Recarga el editor e inténtalo de nuevo.",
+      JOB_FAILED: "La tarea falló. Inténtalo de nuevo.",
+      JOB_STALLED: "La tarea dejó de responder. Inténtalo de nuevo.",
+      INVALID_RESPONSE: "No se pudo entender la respuesta del servidor. Inténtalo de nuevo.",
+      RESULT_GONE: "El resultado ya no está disponible. Inténtalo de nuevo.",
       GPU_REQUIRED:
         "Se requiere aceleración por GPU (AI_REQUIRE_GPU=1), pero CUDA no está disponible. Repara el controlador de GPU o las bibliotecas de CUDA, o quita AI_REQUIRE_GPU e inténtalo de nuevo.",
       AUDIO_DURATION_UNKNOWN:
@@ -8109,9 +8137,6 @@ export const es: TranslationKeys = {
       hide: "Ocultar contraseña",
     },
     errors: {
-      sessionNotFound: "Tu sesión de edición ha terminado. Vuelve a abrir el PDF.",
-      sessionLimit: "Tienes demasiados PDF abiertos en el editor. Cierra uno e inténtalo de nuevo.",
-      network: "No se puede conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
       loadFailed: "El navegador no pudo mostrar este PDF.",
       inspectFailed:
         "No se pudieron cargar algunos detalles de página, por lo que la edición de esas páginas puede estar limitada.",

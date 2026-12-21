@@ -7200,6 +7200,34 @@ export const pl: TranslationKeys = {
     resetFailed:
       "Nie udało się zresetować. Spróbuj ponownie, a jeśli nadal się nie udaje, poproś administratora serwera o sprawdzenie logów.",
     codes: {
+      SESSION_NOT_FOUND: "Twoja sesja edycji została zakończona. Otwórz plik PDF ponownie.",
+      SESSION_LIMIT:
+        "Masz zbyt wiele plików PDF otwartych w edytorze. Zamknij jeden i spróbuj ponownie.",
+      TOO_MANY_OBJECTS: "Ta edycja ma zbyt wiele obiektów. Usuń część i zapisz ponownie.",
+      TOO_MANY_ASSETS:
+        "Dodano zbyt wiele obrazów i plików do tego dokumentu. Usuń część i spróbuj ponownie.",
+      INVALID_PDF:
+        "Ten plik nie jest prawidłowym plikiem PDF albo nie można odczytać jego stron. Wybierz inny plik.",
+      OPS_TOO_LARGE:
+        "Ta edycja jest zbyt duża, aby ją zapisać. Usuń część zawartości i spróbuj ponownie.",
+      ASSET_TOO_LARGE: "Ten plik jest zbyt duży, aby dodać go do dokumentu.",
+      INVALID_ASSET:
+        "Nie można dodać tego pliku. Użyj obrazu PNG lub JPEG, pliku PDF bez hasła albo certyfikatu .p12 lub .pfx.",
+      CERT_INVALID: "Nie można odczytać tego pliku certyfikatu. Użyj pliku .p12 lub .pfx.",
+      CERT_PASSWORD: "Hasło certyfikatu jest nieprawidłowe. Sprawdź je i spróbuj ponownie.",
+      FIELD_NOT_FOUND:
+        "Pole podpisu nie istnieje już w tym pliku PDF. Załaduj plik PDF ponownie i spróbuj jeszcze raz.",
+      FIELD_ALREADY_SIGNED: "To pole podpisu jest już podpisane. Wybierz inne pole.",
+      OCR_UNAVAILABLE:
+        "Rozpoznawanie tekstu nie jest dostępne na tym serwerze. Poproś administratora serwera o jego instalację.",
+      OCR_LANGUAGE:
+        "Język rozpoznawania tekstu nie jest zainstalowany na tym serwerze. Wybierz inny język lub poproś administratora serwera o jego instalację.",
+      INVALID_OPS:
+        "Te zmiany są nieprawidłowe i nie udało się ich zapisać. Załaduj edytor ponownie i spróbuj jeszcze raz.",
+      JOB_FAILED: "Zadanie się nie powiodło. Spróbuj ponownie.",
+      JOB_STALLED: "Zadanie przestało odpowiadać. Spróbuj ponownie.",
+      INVALID_RESPONSE: "Nie udało się zrozumieć odpowiedzi serwera. Spróbuj ponownie.",
+      RESULT_GONE: "Wynik nie jest już dostępny. Spróbuj ponownie.",
       GPU_REQUIRED:
         "Wymagane jest przyspieszenie GPU (AI_REQUIRE_GPU=1), ale CUDA jest niedostępna. Napraw sterownik GPU lub biblioteki CUDA albo usuń AI_REQUIRE_GPU i spróbuj ponownie.",
       AUDIO_DURATION_UNKNOWN:
@@ -8145,10 +8173,6 @@ export const pl: TranslationKeys = {
       hide: "Ukryj hasło",
     },
     errors: {
-      sessionNotFound: "Twoja sesja edycji została zakończona. Otwórz plik PDF ponownie.",
-      sessionLimit:
-        "Masz zbyt wiele plików PDF otwartych w edytorze. Zamknij jeden i spróbuj ponownie.",
-      network: "Nie można połączyć się z serwerem. Sprawdź połączenie i spróbuj ponownie.",
       loadFailed: "Przeglądarka nie mogła wyświetlić tego pliku PDF.",
       inspectFailed:
         "Nie udało się wczytać niektórych informacji o stronach, więc edycja tych stron może być ograniczona.",

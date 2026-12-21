@@ -7036,6 +7036,31 @@ export const en = {
     resetFailed:
       "Couldn't reset. Try again, and ask your server admin to check the logs if it keeps failing.",
     codes: {
+      SESSION_NOT_FOUND: "Your editing session ended. Open the PDF again.",
+      SESSION_LIMIT: "You have too many PDFs open in the editor. Close one and try again.",
+      TOO_MANY_OBJECTS: "This edit has too many objects. Remove some and save again.",
+      TOO_MANY_ASSETS:
+        "You've added too many images and files to this document. Remove some and try again.",
+      INVALID_PDF: "This file isn't a valid PDF, or its pages can't be read. Choose another file.",
+      OPS_TOO_LARGE: "This edit is too large to save. Remove some content and try again.",
+      ASSET_TOO_LARGE: "That file is too large to add to this document.",
+      INVALID_ASSET:
+        "That file can't be added. Use a PNG or JPEG image, a PDF with no password, or a .p12 or .pfx certificate.",
+      CERT_INVALID: "This certificate file can't be read. Use a .p12 or .pfx file.",
+      CERT_PASSWORD: "The certificate password isn't correct. Check it and try again.",
+      FIELD_NOT_FOUND:
+        "The signature field no longer exists in this PDF. Reload the PDF and try again.",
+      FIELD_ALREADY_SIGNED: "That signature field is already signed. Choose another field.",
+      OCR_UNAVAILABLE:
+        "Text recognition isn't available on this server. Ask your server admin to install it.",
+      OCR_LANGUAGE:
+        "The language for text recognition isn't installed on this server. Choose another language, or ask your server admin to install it.",
+      INVALID_OPS:
+        "These edits aren't valid and couldn't be saved. Reload the editor and try again.",
+      JOB_FAILED: "The task failed. Try again.",
+      JOB_STALLED: "The task stopped responding. Try again.",
+      INVALID_RESPONSE: "The server's answer couldn't be understood. Try again.",
+      RESULT_GONE: "The result is no longer available. Try again.",
       GPU_REQUIRED:
         "GPU acceleration is required (AI_REQUIRE_GPU=1), but CUDA isn't available. Fix the GPU driver or CUDA libraries, or unset AI_REQUIRE_GPU, then try again.",
       ANALYSIS_EXPIRED: "This analysis has expired. Start again.",
@@ -7934,9 +7959,6 @@ export const en = {
       hide: "Hide password",
     },
     errors: {
-      sessionNotFound: "Your editing session ended. Open the PDF again.",
-      sessionLimit: "You have too many PDFs open in the editor. Close one and try again.",
-      network: "Can't reach the server. Check your connection and try again.",
       loadFailed: "The browser couldn't display this PDF.",
       inspectFailed: "Some page details couldn't be loaded, so editing those pages may be limited.",
       renderFailed: "This page couldn't be displayed.",

@@ -1,5 +1,5 @@
 import type { TranslationKeys } from "@snapotter/shared";
-import { PdfEditorError } from "./api";
+import { PdfEditorError, pdfEditorCodeMessage } from "./api";
 
 /** True for the two answers that mean "ask the user for the password". */
 export function isPasswordError(err: unknown): err is PdfEditorError {
@@ -9,25 +9,8 @@ export function isPasswordError(err: unknown): err is PdfEditorError {
   );
 }
 
-/**
- * Editor copy for a failed call. The shared error table covers server codes
- * (PDF_DAMAGED, TOO_MANY_PAGES, ...) through PdfEditorError's own message;
- * these are the codes whose generic copy reads wrong in the editor.
- */
+/** Editor copy for a failed call, translated for the active locale. */
 export function pdfEditorErrorMessage(t: TranslationKeys, err: unknown): string {
-  if (err instanceof PdfEditorError) {
-    switch (err.code) {
-      case "SESSION_NOT_FOUND":
-        return t.pdfEditor.errors.sessionNotFound;
-      case "SESSION_LIMIT":
-        return t.pdfEditor.errors.sessionLimit;
-      case "NETWORK":
-        return t.pdfEditor.errors.network;
-      case "WRONG_PASSWORD":
-        return t.pdfEditor.password.wrong;
-      default:
-        return err.message;
-    }
-  }
+  if (err instanceof PdfEditorError) return pdfEditorCodeMessage(t, err.code ?? "", err.status);
   return t.pdfEditor.errors.loadFailed;
 }

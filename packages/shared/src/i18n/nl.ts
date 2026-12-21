@@ -7170,6 +7170,37 @@ export const nl: TranslationKeys = {
     resetFailed:
       "Resetten is niet gelukt. Probeer het opnieuw en vraag je serverbeheerder de logs te controleren als het blijft mislukken.",
     codes: {
+      SESSION_NOT_FOUND: "Je bewerkingssessie is beëindigd. Open de PDF opnieuw.",
+      SESSION_LIMIT:
+        "Je hebt te veel PDF's open in de editor. Sluit er een en probeer het opnieuw.",
+      TOO_MANY_OBJECTS:
+        "Deze bewerking heeft te veel objecten. Verwijder er een paar en sla opnieuw op.",
+      TOO_MANY_ASSETS:
+        "Je hebt te veel afbeeldingen en bestanden aan dit document toegevoegd. Verwijder er een paar en probeer het opnieuw.",
+      INVALID_PDF:
+        "Dit bestand is geen geldige PDF, of de pagina's kunnen niet worden gelezen. Kies een ander bestand.",
+      OPS_TOO_LARGE:
+        "Deze bewerking is te groot om op te slaan. Verwijder inhoud en probeer het opnieuw.",
+      ASSET_TOO_LARGE: "Dat bestand is te groot om aan dit document toe te voegen.",
+      INVALID_ASSET:
+        "Dat bestand kan niet worden toegevoegd. Gebruik een PNG- of JPEG-afbeelding, een PDF zonder wachtwoord of een .p12- of .pfx-certificaat.",
+      CERT_INVALID:
+        "Dit certificaatbestand kan niet worden gelezen. Gebruik een .p12- of .pfx-bestand.",
+      CERT_PASSWORD:
+        "Het wachtwoord van het certificaat klopt niet. Controleer het en probeer het opnieuw.",
+      FIELD_NOT_FOUND:
+        "Het handtekeningveld bestaat niet meer in deze PDF. Laad de PDF opnieuw en probeer het opnieuw.",
+      FIELD_ALREADY_SIGNED: "Dat handtekeningveld is al ondertekend. Kies een ander veld.",
+      OCR_UNAVAILABLE:
+        "Tekstherkenning is niet beschikbaar op deze server. Vraag je serverbeheerder om het te installeren.",
+      OCR_LANGUAGE:
+        "De taal voor tekstherkenning is niet geïnstalleerd op deze server. Kies een andere taal of vraag je serverbeheerder om haar te installeren.",
+      INVALID_OPS:
+        "Deze bewerkingen zijn ongeldig en konden niet worden opgeslagen. Laad de editor opnieuw en probeer het opnieuw.",
+      JOB_FAILED: "De taak is mislukt. Probeer het opnieuw.",
+      JOB_STALLED: "De taak reageert niet meer. Probeer het opnieuw.",
+      INVALID_RESPONSE: "Het antwoord van de server kon niet worden begrepen. Probeer het opnieuw.",
+      RESULT_GONE: "Het resultaat is niet meer beschikbaar. Probeer het opnieuw.",
       GPU_REQUIRED:
         "GPU-versnelling is vereist (AI_REQUIRE_GPU=1), maar CUDA is niet beschikbaar. Repareer het GPU-stuurprogramma of de CUDA-bibliotheken, of verwijder AI_REQUIRE_GPU en probeer het opnieuw.",
       AUDIO_DURATION_UNKNOWN:
@@ -8116,9 +8147,6 @@ export const nl: TranslationKeys = {
       hide: "Wachtwoord verbergen",
     },
     errors: {
-      sessionNotFound: "Je bewerkingssessie is beëindigd. Open de PDF opnieuw.",
-      sessionLimit: "Je hebt te veel PDF's open in de editor. Sluit er een en probeer het opnieuw.",
-      network: "De server is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       loadFailed: "De browser kon deze PDF niet weergeven.",
       inspectFailed:
         "Sommige paginagegevens konden niet worden geladen, dus bewerken van die pagina's kan beperkt zijn.",

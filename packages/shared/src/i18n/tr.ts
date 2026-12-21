@@ -7141,6 +7141,31 @@ export const tr: TranslationKeys = {
     resetFailed:
       "Sıfırlanamadı. Tekrar deneyin; sorun sürerse sunucu yöneticinizden günlükleri kontrol etmesini isteyin.",
     codes: {
+      SESSION_NOT_FOUND: "Düzenleme oturumunuz sona erdi. PDF'yi yeniden açın.",
+      SESSION_LIMIT: "Düzenleyicide çok fazla PDF açık. Birini kapatıp tekrar deneyin.",
+      TOO_MANY_OBJECTS: "Bu düzenlemede çok fazla nesne var. Bazılarını kaldırıp yeniden kaydedin.",
+      TOO_MANY_ASSETS:
+        "Bu belgeye çok fazla görsel ve dosya eklediniz. Bazılarını kaldırıp yeniden deneyin.",
+      INVALID_PDF:
+        "Bu dosya geçerli bir PDF değil ya da sayfaları okunamıyor. Başka bir dosya seçin.",
+      OPS_TOO_LARGE: "Bu düzenleme kaydedilemeyecek kadar büyük. İçeriği azaltıp yeniden deneyin.",
+      ASSET_TOO_LARGE: "Bu dosya belgeye eklenemeyecek kadar büyük.",
+      INVALID_ASSET:
+        "Bu dosya eklenemez. PNG veya JPEG görseli, parolasız bir PDF ya da .p12 veya .pfx sertifikası kullanın.",
+      CERT_INVALID: "Bu sertifika dosyası okunamıyor. Bir .p12 veya .pfx dosyası kullanın.",
+      CERT_PASSWORD: "Sertifika parolası doğru değil. Kontrol edip yeniden deneyin.",
+      FIELD_NOT_FOUND: "İmza alanı bu PDF'de artık yok. PDF'yi yeniden yükleyip tekrar deneyin.",
+      FIELD_ALREADY_SIGNED: "Bu imza alanı zaten imzalanmış. Başka bir alan seçin.",
+      OCR_UNAVAILABLE:
+        "Metin tanıma bu sunucuda kullanılamıyor. Sunucu yöneticinizden yüklemesini isteyin.",
+      OCR_LANGUAGE:
+        "Metin tanıma dili bu sunucuda yüklü değil. Başka bir dil seçin veya sunucu yöneticinizden yüklemesini isteyin.",
+      INVALID_OPS:
+        "Bu düzenlemeler geçerli değil ve kaydedilemedi. Düzenleyiciyi yeniden yükleyip tekrar deneyin.",
+      JOB_FAILED: "Görev başarısız oldu. Yeniden deneyin.",
+      JOB_STALLED: "Görev yanıt vermeyi bıraktı. Yeniden deneyin.",
+      INVALID_RESPONSE: "Sunucunun yanıtı anlaşılamadı. Yeniden deneyin.",
+      RESULT_GONE: "Sonuç artık kullanılamıyor. Yeniden deneyin.",
       GPU_REQUIRED:
         "GPU hızlandırması gerekli (AI_REQUIRE_GPU=1), ancak CUDA kullanılamıyor. GPU sürücüsünü veya CUDA kitaplıklarını düzeltin ya da AI_REQUIRE_GPU ayarını kaldırıp yeniden deneyin.",
       AUDIO_DURATION_UNKNOWN:
@@ -8074,9 +8099,6 @@ export const tr: TranslationKeys = {
       hide: "Parolayı gizle",
     },
     errors: {
-      sessionNotFound: "Düzenleme oturumunuz sona erdi. PDF'yi yeniden açın.",
-      sessionLimit: "Düzenleyicide çok fazla PDF açık. Birini kapatıp tekrar deneyin.",
-      network: "Sunucuya ulaşılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",
       loadFailed: "Tarayıcı bu PDF'yi görüntüleyemedi.",
       inspectFailed:
         "Bazı sayfa ayrıntıları yüklenemedi, bu nedenle bu sayfalarda düzenleme sınırlı olabilir.",

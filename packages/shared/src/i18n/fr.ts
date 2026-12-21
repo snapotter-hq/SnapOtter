@@ -7197,6 +7197,34 @@ export const fr: TranslationKeys = {
     resetFailed:
       "Impossible de réinitialiser. Réessayez et demandez à votre administrateur du serveur de consulter les journaux si le problème persiste.",
     codes: {
+      SESSION_NOT_FOUND: "Votre session d'édition est terminée. Rouvrez le PDF.",
+      SESSION_LIMIT: "Vous avez trop de PDF ouverts dans l'éditeur. Fermez-en un et réessayez.",
+      TOO_MANY_OBJECTS:
+        "Cette modification contient trop d'objets. Supprimez-en quelques-uns et enregistrez à nouveau.",
+      TOO_MANY_ASSETS:
+        "Vous avez ajouté trop d'images et de fichiers à ce document. Supprimez-en quelques-uns et réessayez.",
+      INVALID_PDF:
+        "Ce fichier n'est pas un PDF valide, ou ses pages sont illisibles. Choisissez un autre fichier.",
+      OPS_TOO_LARGE:
+        "Cette modification est trop volumineuse pour être enregistrée. Supprimez du contenu et réessayez.",
+      ASSET_TOO_LARGE: "Ce fichier est trop volumineux pour être ajouté à ce document.",
+      INVALID_ASSET:
+        "Ce fichier ne peut pas être ajouté. Utilisez une image PNG ou JPEG, un PDF sans mot de passe ou un certificat .p12 ou .pfx.",
+      CERT_INVALID: "Ce fichier de certificat est illisible. Utilisez un fichier .p12 ou .pfx.",
+      CERT_PASSWORD: "Le mot de passe du certificat est incorrect. Vérifiez-le et réessayez.",
+      FIELD_NOT_FOUND:
+        "Le champ de signature n'existe plus dans ce PDF. Rechargez le PDF et réessayez.",
+      FIELD_ALREADY_SIGNED: "Ce champ de signature est déjà signé. Choisissez un autre champ.",
+      OCR_UNAVAILABLE:
+        "La reconnaissance de texte n'est pas disponible sur ce serveur. Demandez à l'administrateur du serveur de l'installer.",
+      OCR_LANGUAGE:
+        "La langue de reconnaissance de texte n'est pas installée sur ce serveur. Choisissez une autre langue ou demandez à l'administrateur du serveur de l'installer.",
+      INVALID_OPS:
+        "Ces modifications ne sont pas valides et n'ont pas pu être enregistrées. Rechargez l'éditeur et réessayez.",
+      JOB_FAILED: "La tâche a échoué. Réessayez.",
+      JOB_STALLED: "La tâche ne répond plus. Réessayez.",
+      INVALID_RESPONSE: "La réponse du serveur n'a pas pu être comprise. Réessayez.",
+      RESULT_GONE: "Le résultat n'est plus disponible. Réessayez.",
       GPU_REQUIRED:
         "L’accélération GPU est requise (AI_REQUIRE_GPU=1), mais CUDA n’est pas disponible. Réparez le pilote GPU ou les bibliothèques CUDA, ou retirez AI_REQUIRE_GPU, puis réessayez.",
       AUDIO_DURATION_UNKNOWN:
@@ -8151,9 +8179,6 @@ export const fr: TranslationKeys = {
       hide: "Masquer le mot de passe",
     },
     errors: {
-      sessionNotFound: "Votre session d'édition est terminée. Rouvrez le PDF.",
-      sessionLimit: "Vous avez trop de PDF ouverts dans l'éditeur. Fermez-en un et réessayez.",
-      network: "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
       loadFailed: "Le navigateur n'a pas pu afficher ce PDF.",
       inspectFailed:
         "Certains détails de page n'ont pas pu être chargés, la modification de ces pages peut donc être limitée.",

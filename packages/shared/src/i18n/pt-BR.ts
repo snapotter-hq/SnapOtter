@@ -7161,6 +7161,33 @@ export const ptBR: TranslationKeys = {
     resetFailed:
       "Não foi possível redefinir. Tente novamente e peça ao administrador do servidor para verificar os logs se continuar falhando.",
     codes: {
+      SESSION_NOT_FOUND: "Sua sessão de edição terminou. Abra o PDF novamente.",
+      SESSION_LIMIT: "Você tem PDFs demais abertos no editor. Feche um e tente novamente.",
+      TOO_MANY_OBJECTS: "Esta edição tem objetos demais. Remova alguns e salve de novo.",
+      TOO_MANY_ASSETS:
+        "Você adicionou imagens e arquivos demais a este documento. Remova alguns e tente de novo.",
+      INVALID_PDF:
+        "Este arquivo não é um PDF válido ou suas páginas não podem ser lidas. Escolha outro arquivo.",
+      OPS_TOO_LARGE: "Esta edição é grande demais para salvar. Remova conteúdo e tente de novo.",
+      ASSET_TOO_LARGE: "Esse arquivo é grande demais para ser adicionado a este documento.",
+      INVALID_ASSET:
+        "Não é possível adicionar esse arquivo. Use uma imagem PNG ou JPEG, um PDF sem senha ou um certificado .p12 ou .pfx.",
+      CERT_INVALID:
+        "Não foi possível ler este arquivo de certificado. Use um arquivo .p12 ou .pfx.",
+      CERT_PASSWORD: "A senha do certificado não está correta. Confira e tente de novo.",
+      FIELD_NOT_FOUND:
+        "O campo de assinatura não existe mais neste PDF. Recarregue o PDF e tente de novo.",
+      FIELD_ALREADY_SIGNED: "Esse campo de assinatura já está assinado. Escolha outro campo.",
+      OCR_UNAVAILABLE:
+        "O reconhecimento de texto não está disponível neste servidor. Peça ao administrador do servidor para instalá-lo.",
+      OCR_LANGUAGE:
+        "O idioma do reconhecimento de texto não está instalado neste servidor. Escolha outro idioma ou peça ao administrador do servidor para instalá-lo.",
+      INVALID_OPS:
+        "Essas edições não são válidas e não puderam ser salvas. Recarregue o editor e tente de novo.",
+      JOB_FAILED: "A tarefa falhou. Tente de novo.",
+      JOB_STALLED: "A tarefa parou de responder. Tente de novo.",
+      INVALID_RESPONSE: "Não foi possível entender a resposta do servidor. Tente de novo.",
+      RESULT_GONE: "O resultado não está mais disponível. Tente de novo.",
       GPU_REQUIRED:
         "A aceleração por GPU é obrigatória (AI_REQUIRE_GPU=1), mas o CUDA não está disponível. Corrija o driver da GPU ou as bibliotecas CUDA, ou remova AI_REQUIRE_GPU e tente novamente.",
       AUDIO_DURATION_UNKNOWN:
@@ -8109,9 +8136,6 @@ export const ptBR: TranslationKeys = {
       hide: "Ocultar senha",
     },
     errors: {
-      sessionNotFound: "Sua sessão de edição terminou. Abra o PDF novamente.",
-      sessionLimit: "Você tem PDFs demais abertos no editor. Feche um e tente novamente.",
-      network: "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.",
       loadFailed: "O navegador não conseguiu exibir este PDF.",
       inspectFailed:
         "Alguns detalhes das páginas não puderam ser carregados, então a edição dessas páginas pode ser limitada.",

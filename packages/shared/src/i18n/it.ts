@@ -7167,6 +7167,32 @@ export const it: TranslationKeys = {
     resetFailed:
       "Impossibile reimpostare. Riprova e chiedi al tuo amministratore del server di controllare i log se il problema persiste.",
     codes: {
+      SESSION_NOT_FOUND: "La sessione di modifica è terminata. Apri di nuovo il PDF.",
+      SESSION_LIMIT: "Hai troppi PDF aperti nell'editor. Chiudine uno e riprova.",
+      TOO_MANY_OBJECTS: "Questa modifica ha troppi oggetti. Rimuovine alcuni e salva di nuovo.",
+      TOO_MANY_ASSETS:
+        "Hai aggiunto troppe immagini e file a questo documento. Rimuovine alcuni e riprova.",
+      INVALID_PDF:
+        "Questo file non è un PDF valido o le sue pagine non possono essere lette. Scegli un altro file.",
+      OPS_TOO_LARGE:
+        "Questa modifica è troppo grande per essere salvata. Rimuovi del contenuto e riprova.",
+      ASSET_TOO_LARGE: "Quel file è troppo grande per essere aggiunto a questo documento.",
+      INVALID_ASSET:
+        "Impossibile aggiungere quel file. Usa un'immagine PNG o JPEG, un PDF senza password o un certificato .p12 o .pfx.",
+      CERT_INVALID: "Impossibile leggere questo file di certificato. Usa un file .p12 o .pfx.",
+      CERT_PASSWORD: "La password del certificato non è corretta. Controllala e riprova.",
+      FIELD_NOT_FOUND: "Il campo firma non esiste più in questo PDF. Ricarica il PDF e riprova.",
+      FIELD_ALREADY_SIGNED: "Quel campo firma è già firmato. Scegli un altro campo.",
+      OCR_UNAVAILABLE:
+        "Il riconoscimento del testo non è disponibile su questo server. Chiedi all'amministratore del server di installarlo.",
+      OCR_LANGUAGE:
+        "La lingua per il riconoscimento del testo non è installata su questo server. Scegli un'altra lingua o chiedi all'amministratore del server di installarla.",
+      INVALID_OPS:
+        "Queste modifiche non sono valide e non è stato possibile salvarle. Ricarica l'editor e riprova.",
+      JOB_FAILED: "L'attività non è riuscita. Riprova.",
+      JOB_STALLED: "L'attività ha smesso di rispondere. Riprova.",
+      INVALID_RESPONSE: "Non è stato possibile interpretare la risposta del server. Riprova.",
+      RESULT_GONE: "Il risultato non è più disponibile. Riprova.",
       GPU_REQUIRED:
         "L’accelerazione GPU è obbligatoria (AI_REQUIRE_GPU=1), ma CUDA non è disponibile. Ripara il driver GPU o le librerie CUDA, oppure rimuovi AI_REQUIRE_GPU e riprova.",
       AUDIO_DURATION_UNKNOWN:
@@ -8112,9 +8138,6 @@ export const it: TranslationKeys = {
       hide: "Nascondi password",
     },
     errors: {
-      sessionNotFound: "La sessione di modifica è terminata. Apri di nuovo il PDF.",
-      sessionLimit: "Hai troppi PDF aperti nell'editor. Chiudine uno e riprova.",
-      network: "Impossibile raggiungere il server. Controlla la connessione e riprova.",
       loadFailed: "Il browser non è riuscito a visualizzare questo PDF.",
       inspectFailed:
         "Alcuni dettagli delle pagine non sono stati caricati, quindi la modifica di quelle pagine potrebbe essere limitata.",

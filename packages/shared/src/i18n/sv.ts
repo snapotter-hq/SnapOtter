@@ -7129,6 +7129,32 @@ export const sv: TranslationKeys = {
     resetFailed:
       "Det gick inte att återställa. Försök igen och be serveradministratören kontrollera loggarna om det fortsätter att misslyckas.",
     codes: {
+      SESSION_NOT_FOUND: "Redigeringssessionen avslutades. Öppna PDF-filen igen.",
+      SESSION_LIMIT: "Du har för många PDF-filer öppna i redigeraren. Stäng en och försök igen.",
+      TOO_MANY_OBJECTS: "Den här redigeringen har för många objekt. Ta bort några och spara igen.",
+      TOO_MANY_ASSETS:
+        "Du har lagt till för många bilder och filer i dokumentet. Ta bort några och försök igen.",
+      INVALID_PDF:
+        "Filen är inte en giltig PDF, eller så går det inte att läsa dess sidor. Välj en annan fil.",
+      OPS_TOO_LARGE: "Redigeringen är för stor för att sparas. Ta bort innehåll och försök igen.",
+      ASSET_TOO_LARGE: "Filen är för stor för att läggas till i dokumentet.",
+      INVALID_ASSET:
+        "Filen kan inte läggas till. Använd en PNG- eller JPEG-bild, en PDF utan lösenord eller ett .p12- eller .pfx-certifikat.",
+      CERT_INVALID: "Certifikatfilen kan inte läsas. Använd en .p12- eller .pfx-fil.",
+      CERT_PASSWORD: "Certifikatets lösenord är fel. Kontrollera det och försök igen.",
+      FIELD_NOT_FOUND:
+        "Signaturfältet finns inte längre i den här PDF:en. Ladda om PDF:en och försök igen.",
+      FIELD_ALREADY_SIGNED: "Det signaturfältet är redan signerat. Välj ett annat fält.",
+      OCR_UNAVAILABLE:
+        "Textigenkänning är inte tillgänglig på den här servern. Be serveradministratören installera den.",
+      OCR_LANGUAGE:
+        "Språket för textigenkänning är inte installerat på den här servern. Välj ett annat språk eller be serveradministratören installera det.",
+      INVALID_OPS:
+        "Ändringarna är ogiltiga och kunde inte sparas. Ladda om redigeraren och försök igen.",
+      JOB_FAILED: "Uppgiften misslyckades. Försök igen.",
+      JOB_STALLED: "Uppgiften slutade svara. Försök igen.",
+      INVALID_RESPONSE: "Serverns svar gick inte att tolka. Försök igen.",
+      RESULT_GONE: "Resultatet är inte längre tillgängligt. Försök igen.",
       GPU_REQUIRED:
         "GPU-acceleration krävs (AI_REQUIRE_GPU=1), men CUDA är inte tillgängligt. Åtgärda GPU-drivrutinen eller CUDA-biblioteken, eller ta bort AI_REQUIRE_GPU och försök igen.",
       AUDIO_DURATION_UNKNOWN:
@@ -8065,9 +8091,6 @@ export const sv: TranslationKeys = {
       hide: "Dölj lösenord",
     },
     errors: {
-      sessionNotFound: "Redigeringssessionen avslutades. Öppna PDF-filen igen.",
-      sessionLimit: "Du har för många PDF-filer öppna i redigeraren. Stäng en och försök igen.",
-      network: "Det går inte att nå servern. Kontrollera anslutningen och försök igen.",
       loadFailed: "Webbläsaren kunde inte visa den här PDF-filen.",
       inspectFailed:
         "Vissa sidinformation kunde inte läsas in, så redigeringen av de sidorna kan vara begränsad.",

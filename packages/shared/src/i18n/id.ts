@@ -7135,6 +7135,34 @@ export const id: TranslationKeys = {
     resetFailed:
       "Tidak dapat mengatur ulang. Coba lagi, dan minta admin server memeriksa log jika terus gagal.",
     codes: {
+      SESSION_NOT_FOUND: "Sesi pengeditan Anda telah berakhir. Buka PDF itu lagi.",
+      SESSION_LIMIT: "Terlalu banyak PDF yang terbuka di editor. Tutup satu lalu coba lagi.",
+      TOO_MANY_OBJECTS:
+        "Pengeditan ini punya terlalu banyak objek. Hapus beberapa lalu simpan lagi.",
+      TOO_MANY_ASSETS:
+        "Anda menambahkan terlalu banyak gambar dan file ke dokumen ini. Hapus beberapa lalu coba lagi.",
+      INVALID_PDF:
+        "File ini bukan PDF yang valid, atau halamannya tidak bisa dibaca. Pilih file lain.",
+      OPS_TOO_LARGE:
+        "Pengeditan ini terlalu besar untuk disimpan. Hapus sebagian konten lalu coba lagi.",
+      ASSET_TOO_LARGE: "File itu terlalu besar untuk ditambahkan ke dokumen ini.",
+      INVALID_ASSET:
+        "File itu tidak bisa ditambahkan. Gunakan gambar PNG atau JPEG, PDF tanpa kata sandi, atau sertifikat .p12 atau .pfx.",
+      CERT_INVALID: "File sertifikat ini tidak bisa dibaca. Gunakan file .p12 atau .pfx.",
+      CERT_PASSWORD: "Kata sandi sertifikat tidak benar. Periksa lalu coba lagi.",
+      FIELD_NOT_FOUND:
+        "Kolom tanda tangan sudah tidak ada di PDF ini. Muat ulang PDF lalu coba lagi.",
+      FIELD_ALREADY_SIGNED: "Kolom tanda tangan itu sudah ditandatangani. Pilih kolom lain.",
+      OCR_UNAVAILABLE:
+        "Pengenalan teks tidak tersedia di server ini. Minta admin server untuk memasangnya.",
+      OCR_LANGUAGE:
+        "Bahasa untuk pengenalan teks belum terpasang di server ini. Pilih bahasa lain, atau minta admin server untuk memasangnya.",
+      INVALID_OPS:
+        "Pengeditan ini tidak valid dan tidak bisa disimpan. Muat ulang editor lalu coba lagi.",
+      JOB_FAILED: "Tugas gagal. Coba lagi.",
+      JOB_STALLED: "Tugas berhenti merespons. Coba lagi.",
+      INVALID_RESPONSE: "Jawaban server tidak bisa dipahami. Coba lagi.",
+      RESULT_GONE: "Hasilnya sudah tidak tersedia. Coba lagi.",
       GPU_REQUIRED:
         "Akselerasi GPU diperlukan (AI_REQUIRE_GPU=1), tetapi CUDA tidak tersedia. Perbaiki driver GPU atau pustaka CUDA, atau hapus AI_REQUIRE_GPU, lalu coba lagi.",
       AUDIO_DURATION_UNKNOWN:
@@ -8063,9 +8091,6 @@ export const id: TranslationKeys = {
       hide: "Sembunyikan kata sandi",
     },
     errors: {
-      sessionNotFound: "Sesi pengeditan Anda telah berakhir. Buka PDF itu lagi.",
-      sessionLimit: "Terlalu banyak PDF yang terbuka di editor. Tutup satu lalu coba lagi.",
-      network: "Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.",
       loadFailed: "Browser tidak dapat menampilkan PDF ini.",
       inspectFailed:
         "Beberapa detail halaman tidak dapat dimuat, sehingga pengeditan halaman tersebut mungkin terbatas.",

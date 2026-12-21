@@ -4,6 +4,7 @@ import {
   type EditDocument,
   type InspectResult,
   type LibrarySaveMode,
+  type TranslationKeys,
 } from "@snapotter/shared";
 import { ApiError, formatHeaders, translatedCodeMessage } from "@/lib/api";
 import { appUrl, resolveServerUrls } from "@/lib/app-url";
@@ -27,20 +28,31 @@ export type AssetKind = "image" | "pdf" | "cert" | "attachment";
  * JOB_FAILED (a queued job failed without a code), JOB_STALLED. `message` is
  * translated, never the server's English text.
  */
-export class PdfEditorError extends ApiError {
-  constructor(code: string, status: number, body: Record<string, unknown> = {}, message?: string) {
-    super(
-      message ?? translatedCodeMessage(currentTranslations(), code, status) ?? currentMessage(),
-      status,
-      code,
-      body,
-    );
-    this.name = "PdfEditorError";
-  }
+/**
+ * Translated copy for an editor error code. The password codes read from the
+ * editor's own strings (the shared PASSWORD_REQUIRED text is about Office
+ * files), NETWORK from the shared offline copy, the rest from errors.codes.
+ */
+export function pdfEditorCodeMessage(t: TranslationKeys, code: string, status: number): string {
+  if (code === "WRONG_PASSWORD") return t.pdfEditor.password.wrong;
+  if (code === "PASSWORD_REQUIRED") return t.pdfEditor.password.title;
+  if (code === "NETWORK") return t.errors.network;
+  return translatedCodeMessage(t, code, status) ?? t.errors.generic;
 }
 
-function currentMessage(): string {
-  return currentTranslations().errors.generic;
+/**
+ * A failed edit-pdf call. `code` is the server's machine code (PASSWORD_REQUIRED,
+ * WRONG_PASSWORD, SESSION_NOT_FOUND, SESSION_LIMIT, ...) or one the client
+ * mints: NETWORK (no answer), SESSION_NOT_FOUND (a 404 on a session route),
+ * RESULT_GONE (a 404 on a job result), JOB_FAILED (a queued job failed without
+ * a code), JOB_STALLED, INVALID_RESPONSE. `message` is translated, never the
+ * server's English text.
+ */
+export class PdfEditorError extends ApiError {
+  constructor(code: string, status: number, body: Record<string, unknown> = {}, message?: string) {
+    super(message ?? pdfEditorCodeMessage(currentTranslations(), code, status), status, code, body);
+    this.name = "PdfEditorError";
+  }
 }
 
 export function isAbortError(err: unknown): boolean {

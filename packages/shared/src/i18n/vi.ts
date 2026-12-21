@@ -7100,6 +7100,32 @@ export const vi: TranslationKeys = {
     resetFailed:
       "Không thể đặt lại. Hãy thử lại, và nếu vẫn thất bại, hãy nhờ quản trị viên máy chủ kiểm tra nhật ký.",
     codes: {
+      SESSION_NOT_FOUND: "Phiên chỉnh sửa của bạn đã kết thúc. Hãy mở lại tệp PDF.",
+      SESSION_LIMIT:
+        "Bạn đang mở quá nhiều tệp PDF trong trình chỉnh sửa. Hãy đóng bớt một tệp rồi thử lại.",
+      TOO_MANY_OBJECTS: "Chỉnh sửa này có quá nhiều đối tượng. Hãy xóa bớt rồi lưu lại.",
+      TOO_MANY_ASSETS:
+        "Bạn đã thêm quá nhiều hình ảnh và tệp vào tài liệu này. Hãy xóa bớt rồi thử lại.",
+      INVALID_PDF:
+        "Tệp này không phải là PDF hợp lệ, hoặc không đọc được các trang của nó. Hãy chọn tệp khác.",
+      OPS_TOO_LARGE: "Chỉnh sửa này quá lớn để lưu. Hãy xóa bớt nội dung rồi thử lại.",
+      ASSET_TOO_LARGE: "Tệp đó quá lớn để thêm vào tài liệu này.",
+      INVALID_ASSET:
+        "Không thể thêm tệp đó. Hãy dùng ảnh PNG hoặc JPEG, PDF không có mật khẩu, hoặc chứng chỉ .p12 hoặc .pfx.",
+      CERT_INVALID: "Không đọc được tệp chứng chỉ này. Hãy dùng tệp .p12 hoặc .pfx.",
+      CERT_PASSWORD: "Mật khẩu chứng chỉ không đúng. Hãy kiểm tra rồi thử lại.",
+      FIELD_NOT_FOUND: "Trường chữ ký không còn trong PDF này. Hãy tải lại PDF rồi thử lại.",
+      FIELD_ALREADY_SIGNED: "Trường chữ ký đó đã được ký. Hãy chọn trường khác.",
+      OCR_UNAVAILABLE:
+        "Máy chủ này không hỗ trợ nhận dạng văn bản. Hãy nhờ quản trị viên máy chủ cài đặt.",
+      OCR_LANGUAGE:
+        "Ngôn ngữ nhận dạng văn bản chưa được cài trên máy chủ này. Hãy chọn ngôn ngữ khác, hoặc nhờ quản trị viên máy chủ cài đặt.",
+      INVALID_OPS:
+        "Các chỉnh sửa này không hợp lệ nên không lưu được. Hãy tải lại trình chỉnh sửa rồi thử lại.",
+      JOB_FAILED: "Tác vụ không thành công. Hãy thử lại.",
+      JOB_STALLED: "Tác vụ đã ngừng phản hồi. Hãy thử lại.",
+      INVALID_RESPONSE: "Không hiểu được phản hồi của máy chủ. Hãy thử lại.",
+      RESULT_GONE: "Kết quả không còn khả dụng. Hãy thử lại.",
       GPU_REQUIRED:
         "Cần tăng tốc GPU (AI_REQUIRE_GPU=1) nhưng CUDA không khả dụng. Sửa trình điều khiển GPU hoặc thư viện CUDA, hoặc bỏ AI_REQUIRE_GPU rồi thử lại.",
       AUDIO_DURATION_UNKNOWN:
@@ -7999,10 +8025,6 @@ export const vi: TranslationKeys = {
       hide: "Ẩn mật khẩu",
     },
     errors: {
-      sessionNotFound: "Phiên chỉnh sửa của bạn đã kết thúc. Hãy mở lại tệp PDF.",
-      sessionLimit:
-        "Bạn đang mở quá nhiều tệp PDF trong trình chỉnh sửa. Hãy đóng bớt một tệp rồi thử lại.",
-      network: "Không thể kết nối với máy chủ. Hãy kiểm tra kết nối và thử lại.",
       loadFailed: "Trình duyệt không thể hiển thị tệp PDF này.",
       inspectFailed:
         "Không thể tải một số chi tiết của trang, nên việc chỉnh sửa các trang đó có thể bị hạn chế.",

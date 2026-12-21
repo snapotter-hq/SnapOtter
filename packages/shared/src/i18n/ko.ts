@@ -7020,6 +7020,31 @@ export const ko: TranslationKeys = {
     resetFailed:
       "초기화하지 못했습니다. 다시 시도하고, 계속 실패하면 서버 관리자에게 로그 확인을 요청하세요.",
     codes: {
+      SESSION_NOT_FOUND: "편집 세션이 종료되었습니다. PDF를 다시 여세요.",
+      SESSION_LIMIT: "편집기에 열려 있는 PDF가 너무 많습니다. 하나를 닫고 다시 시도하세요.",
+      TOO_MANY_OBJECTS: "이 편집에 개체가 너무 많습니다. 일부를 삭제한 뒤 다시 저장하세요.",
+      TOO_MANY_ASSETS:
+        "이 문서에 이미지와 파일을 너무 많이 추가했습니다. 일부를 삭제한 뒤 다시 시도하세요.",
+      INVALID_PDF:
+        "이 파일은 올바른 PDF가 아니거나 페이지를 읽을 수 없습니다. 다른 파일을 선택하세요.",
+      OPS_TOO_LARGE: "이 편집은 너무 커서 저장할 수 없습니다. 내용을 줄인 뒤 다시 시도하세요.",
+      ASSET_TOO_LARGE: "이 파일은 너무 커서 문서에 추가할 수 없습니다.",
+      INVALID_ASSET:
+        "이 파일은 추가할 수 없습니다. PNG 또는 JPEG 이미지, 암호가 없는 PDF, .p12 또는 .pfx 인증서를 사용하세요.",
+      CERT_INVALID: "이 인증서 파일을 읽을 수 없습니다. .p12 또는 .pfx 파일을 사용하세요.",
+      CERT_PASSWORD: "인증서 암호가 올바르지 않습니다. 확인한 뒤 다시 시도하세요.",
+      FIELD_NOT_FOUND: "서명 필드가 이 PDF에 더 이상 없습니다. PDF를 새로 고친 뒤 다시 시도하세요.",
+      FIELD_ALREADY_SIGNED: "해당 서명 필드는 이미 서명되었습니다. 다른 필드를 선택하세요.",
+      OCR_UNAVAILABLE:
+        "이 서버에서는 텍스트 인식을 사용할 수 없습니다. 서버 관리자에게 설치를 요청하세요.",
+      OCR_LANGUAGE:
+        "텍스트 인식 언어가 이 서버에 설치되어 있지 않습니다. 다른 언어를 선택하거나 서버 관리자에게 설치를 요청하세요.",
+      INVALID_OPS:
+        "이 편집은 유효하지 않아 저장하지 못했습니다. 편집기를 새로 고친 뒤 다시 시도하세요.",
+      JOB_FAILED: "작업에 실패했습니다. 다시 시도하세요.",
+      JOB_STALLED: "작업이 응답하지 않습니다. 다시 시도하세요.",
+      INVALID_RESPONSE: "서버의 응답을 이해할 수 없습니다. 다시 시도하세요.",
+      RESULT_GONE: "결과를 더 이상 사용할 수 없습니다. 다시 시도하세요.",
       GPU_REQUIRED:
         "GPU 가속이 필요합니다(AI_REQUIRE_GPU=1). 하지만 CUDA를 사용할 수 없습니다. GPU 드라이버나 CUDA 라이브러리를 고치거나 AI_REQUIRE_GPU를 해제한 뒤 다시 시도하세요.",
       AUDIO_DURATION_UNKNOWN:
@@ -7936,9 +7961,6 @@ export const ko: TranslationKeys = {
       hide: "암호 숨기기",
     },
     errors: {
-      sessionNotFound: "편집 세션이 종료되었습니다. PDF를 다시 여세요.",
-      sessionLimit: "편집기에 열려 있는 PDF가 너무 많습니다. 하나를 닫고 다시 시도하세요.",
-      network: "서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.",
       loadFailed: "브라우저에서 이 PDF를 표시할 수 없습니다.",
       inspectFailed: "일부 페이지 정보를 불러오지 못해 해당 페이지의 편집이 제한될 수 있습니다.",
       renderFailed: "이 페이지를 표시할 수 없습니다.",

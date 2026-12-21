@@ -7208,6 +7208,37 @@ export const de: TranslationKeys = {
     resetFailed:
       "Das Zurücksetzen ist fehlgeschlagen. Versuchen Sie es erneut und bitten Sie Ihren Server-Administrator, die Logs zu prüfen, falls es weiterhin fehlschlägt.",
     codes: {
+      SESSION_NOT_FOUND: "Ihre Bearbeitungssitzung wurde beendet. Öffnen Sie das PDF erneut.",
+      SESSION_LIMIT:
+        "Sie haben zu viele PDFs im Editor geöffnet. Schließen Sie eines und versuchen Sie es erneut.",
+      TOO_MANY_OBJECTS:
+        "Diese Bearbeitung hat zu viele Objekte. Entferne einige und speichere erneut.",
+      TOO_MANY_ASSETS:
+        "Du hast diesem Dokument zu viele Bilder und Dateien hinzugefügt. Entferne einige und versuche es erneut.",
+      INVALID_PDF:
+        "Diese Datei ist kein gültiges PDF, oder ihre Seiten können nicht gelesen werden. Wähle eine andere Datei.",
+      OPS_TOO_LARGE:
+        "Diese Bearbeitung ist zu groß zum Speichern. Entferne Inhalt und versuche es erneut.",
+      ASSET_TOO_LARGE: "Diese Datei ist zu groß, um sie dem Dokument hinzuzufügen.",
+      INVALID_ASSET:
+        "Diese Datei kann nicht hinzugefügt werden. Verwende ein PNG- oder JPEG-Bild, ein PDF ohne Passwort oder ein .p12- oder .pfx-Zertifikat.",
+      CERT_INVALID:
+        "Diese Zertifikatsdatei kann nicht gelesen werden. Verwende eine .p12- oder .pfx-Datei.",
+      CERT_PASSWORD: "Das Zertifikatspasswort ist nicht korrekt. Prüfe es und versuche es erneut.",
+      FIELD_NOT_FOUND:
+        "Das Signaturfeld existiert in diesem PDF nicht mehr. Lade das PDF neu und versuche es erneut.",
+      FIELD_ALREADY_SIGNED: "Dieses Signaturfeld ist bereits signiert. Wähle ein anderes Feld.",
+      OCR_UNAVAILABLE:
+        "Die Texterkennung ist auf diesem Server nicht verfügbar. Bitte deinen Serveradministrator, sie zu installieren.",
+      OCR_LANGUAGE:
+        "Die Sprache für die Texterkennung ist auf diesem Server nicht installiert. Wähle eine andere Sprache oder bitte deinen Serveradministrator, sie zu installieren.",
+      INVALID_OPS:
+        "Diese Änderungen sind ungültig und konnten nicht gespeichert werden. Lade den Editor neu und versuche es erneut.",
+      JOB_FAILED: "Die Aufgabe ist fehlgeschlagen. Versuche es erneut.",
+      JOB_STALLED: "Die Aufgabe reagiert nicht mehr. Versuche es erneut.",
+      INVALID_RESPONSE:
+        "Die Antwort des Servers konnte nicht verstanden werden. Versuche es erneut.",
+      RESULT_GONE: "Das Ergebnis ist nicht mehr verfügbar. Versuche es erneut.",
       GPU_REQUIRED:
         "GPU-Beschleunigung ist erforderlich (AI_REQUIRE_GPU=1), aber CUDA ist nicht verfügbar. Reparieren Sie den GPU-Treiber oder die CUDA-Bibliotheken oder entfernen Sie AI_REQUIRE_GPU und versuchen Sie es erneut.",
       AUDIO_DURATION_UNKNOWN:
@@ -8176,11 +8207,6 @@ export const de: TranslationKeys = {
       hide: "Passwort verbergen",
     },
     errors: {
-      sessionNotFound: "Ihre Bearbeitungssitzung wurde beendet. Öffnen Sie das PDF erneut.",
-      sessionLimit:
-        "Sie haben zu viele PDFs im Editor geöffnet. Schließen Sie eines und versuchen Sie es erneut.",
-      network:
-        "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       loadFailed: "Der Browser konnte dieses PDF nicht anzeigen.",
       inspectFailed:
         "Einige Seitendetails konnten nicht geladen werden, daher ist die Bearbeitung dieser Seiten möglicherweise eingeschränkt.",
