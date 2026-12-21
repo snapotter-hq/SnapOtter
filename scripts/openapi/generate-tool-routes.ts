@@ -111,6 +111,7 @@ function ensureToolRegistryLoaded(): void {
   const fakeApp = {
     post: () => undefined,
     get: () => undefined,
+    delete: () => undefined,
     log: { info: () => undefined, error: () => undefined },
   } as unknown as FastifyInstance;
   registerToolSet(fakeApp, new Set());

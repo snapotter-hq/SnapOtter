@@ -41,6 +41,11 @@ export interface PdfEditorSessionMeta {
 }
 
 export interface CreateSessionInput {
+  /**
+   * The id whose storage dir already holds source.pdf. The route streams the
+   * upload there before it knows the page count, so it picks the id first.
+   */
+  sessionId?: string;
   userId: string | null;
   filename: string;
   fileId?: string | null;
@@ -86,7 +91,8 @@ export function assetKey(sessionId: string, assetId: string, ext: string): strin
 }
 
 export async function createSession(input: CreateSessionInput): Promise<{ sessionId: string }> {
-  const sessionId = randomUUID();
+  const sessionId = input.sessionId ?? randomUUID();
+  assertSessionId(sessionId);
   const now = Date.now();
   const meta: PdfEditorSessionMeta = {
     sessionId,

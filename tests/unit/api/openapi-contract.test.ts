@@ -274,6 +274,7 @@ describe("openapi.yaml contract", () => {
     const fakeApp = {
       post: () => undefined,
       get: () => undefined,
+      delete: () => undefined,
       log: { info: () => undefined },
     } as unknown as FastifyInstance;
     registerToolSet(fakeApp, new Set());

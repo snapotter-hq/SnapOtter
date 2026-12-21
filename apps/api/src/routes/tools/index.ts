@@ -63,6 +63,7 @@ import { registerDocumentScanner } from "./document-scanner.js";
 import { registerDocxToMarkdown } from "./docx-to-markdown.js";
 import { registerDuotone } from "./duotone.js";
 import { registerEditMetadata } from "./edit-metadata.js";
+import { registerEditPdf } from "./edit-pdf.js";
 import { registerEmbedSubtitles } from "./embed-subtitles.js";
 import { registerEnhanceFaces } from "./enhance-faces.js";
 import { registerEpubConvert } from "./epub-convert.js";
@@ -429,6 +430,7 @@ const TOOL_REGISTRATIONS: ReadonlyArray<{
   { id: "blur-faces", register: registerBlurFaces },
   { id: "erase-object", register: registerEraseObject },
   { id: "remove-text-watermark", register: registerRemoveTextWatermark },
+  { id: "edit-pdf", register: registerEditPdf },
   { id: "sign-pdf", register: registerSignPdf },
   { id: "smart-crop", register: registerSmartCrop },
   { id: "product-photo-finish", register: registerProductPhotoFinish },

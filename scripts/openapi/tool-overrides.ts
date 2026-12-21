@@ -3432,6 +3432,65 @@ export const TOOL_OPENAPI_OVERRIDES: Record<string, ToolOpenApiOverride> = {
       "JSON string with options:\n- `items` (object[], required) - 1-200 items. Each has `kind` (text, rect or line) and a placement `{page, x, y, w, h}`: `page` is 0-based, the rest are fractions of the page as displayed (top-left origin). Text items take `text`, `fontSize`, `font` (helv, tiro, cour), `bold` and `color`; rect items take `color`, `fill` and `strokeWidth`; line items take `color`, `strokeWidth` and `flip`\n",
     include422: false,
   },
+  "edit-pdf": {
+    operationId: "editPdfTool",
+    description:
+      "Apply an edit document to a PDF: text edits, text boxes, images, annotations, form values and fields, redactions, page order, document options, encryption and a certificate signature. Send a `file` for a one-off edit, or the `sessionId` of an editor session.",
+    requestBody: {
+      required: true,
+      content: {
+        "multipart/form-data": {
+          schema: {
+            type: "object",
+            required: ["ops"],
+            properties: {
+              file: {
+                type: "string",
+                format: "binary",
+                description: "PDF to edit. Omit when sending sessionId.",
+              },
+              password: {
+                type: "string",
+                description: "Open password of an encrypted file",
+              },
+              sessionId: {
+                type: "string",
+                description: "Editor session to save, instead of a file",
+              },
+              ops: {
+                type: "string",
+                description:
+                  "Edit document as JSON (version 1): pages, objects, document options and export options. May also be sent as a file part when it is over 1 MB.",
+              },
+              clientJobId: {
+                type: "string",
+                pattern: "^(?!\\d+$)(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                maxLength: 128,
+                description: "Client-provided job ID for SSE progress tracking",
+              },
+              fileId: {
+                type: "string",
+                description: "Optional file library ID to save the edited result to",
+              },
+              saveMode: {
+                type: "string",
+                enum: ["new", "overwrite"],
+                description: "How to save to the library when fileId is set",
+              },
+            },
+          },
+          example: {
+            file: "document.pdf",
+            ops: '{"version":1,"pages":[{"id":"p1","kind":"source","source":"base","index":0,"rotate":0}],"objects":[],"document":{},"export":{}}',
+          },
+        },
+      },
+    },
+    response200Description:
+      "Edited PDF. The body also carries `warnings`, `replaceSkipped` and `readOnlyFilled`.",
+    response202: true,
+    response400Description: "Invalid input or edit document",
+  },
   "sign-pdf": {
     operationId: "signPdfTool",
     description:
