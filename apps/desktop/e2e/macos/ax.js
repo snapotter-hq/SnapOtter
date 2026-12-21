@@ -221,18 +221,35 @@ function run(argv) {
         if (!until(10, inPanel)) throw new Error("the open panel never took keyboard focus");
       }
       const goTo = (target) => {
-        se.keystroke("g", { using: ["command down", "shift down"] });
-        if (!until(5, () => focusedValue() !== null))
-          throw new Error("go-to-folder field never took focus");
-        // The field remembers the last path, selected, so typing replaces it.
-        se.keystroke(target);
-        if (!until(5, () => focusedValue() === target))
-          throw new Error(`go-to-folder field doesn't hold ${target}`);
+        const raise = () => {
+          proc().frontmost = true;
+          for (const w of proc().windows()) {
+            if (!w.name().startsWith("SnapOtter")) w.actions.byName("AXRaise").perform();
+          }
+        };
+        let focusedField = false;
+        for (let attempt = 0; attempt < 4 && !focusedField; attempt++) {
+          if (attempt > 0) {
+            raise();
+            delay(0.25);
+          }
+          se.keystroke("g", { using: ["command down", "shift down"] });
+          focusedField = until(3, () => focusedValue() !== null);
+        }
+        if (!focusedField) throw new Error("go-to-folder field never took focus");
+        let typed = false;
+        for (let attempt = 0; attempt < 4 && !typed; attempt++) {
+          // The field remembers the last path, selected, so typing replaces it.
+          se.keystroke("a", { using: ["command down"] });
+          se.keystroke(target);
+          typed = until(4, () => focusedValue() === target);
+        }
+        if (!typed) throw new Error(`go-to-folder field doesn't hold ${target}`);
         // A Return while the field is still filling its suggestion list can
         // be dropped, so press again until the field closes.
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 5; i++) {
           se.keyCode(36);
-          if (until(3, () => focusedValue() === null)) return;
+          if (until(2, () => focusedValue() === null)) return;
         }
         throw new Error("go-to-folder didn't close");
       };
@@ -256,10 +273,26 @@ function run(argv) {
         throw new Error(`the open panel never selected ${want[0]}`);
       // Cmd+A does nothing in the panel's list; Shift+Down extends the
       // selection one row at a time (the list is sorted by name, like want).
-      for (let i = 1; i < want.length; i++) se.keyCode(125, { using: ["shift down"] });
-      if (!until(15, () => want.every((n) => selectedNames().has(n)))) {
-        throw new Error(`the open panel never selected ${want.join(", ")}`);
+      // The go-to sheet can close before the panel is key again, so the
+      // first key event is sometimes dropped; retry until the rows select.
+      const wantUpTo = (i) => want.slice(0, i + 1).every((n) => selectedNames().has(n));
+      let allSelected = false;
+      for (let round = 0; round < 4 && !allSelected; round++) {
+        if (!selectedNames().has(want[0])) goTo(path);
+        delay(0.3);
+        for (let i = 1; i < want.length; i++) {
+          for (let attempt = 0; attempt < 4 && !wantUpTo(i); attempt++) {
+            proc().frontmost = true;
+            se.keyCode(125, { using: ["shift down"] });
+            until(1, () => wantUpTo(i));
+            delay(0.15);
+          }
+          if (!wantUpTo(i)) break;
+        }
+        allSelected = want.every((n) => selectedNames().has(n));
+        if (!allSelected) delay(0.3);
       }
+      if (!allSelected) throw new Error(`the open panel never selected ${want.join(", ")}`);
       // Press the panel's OK button (AXIdentifier OKButton, "Open") rather
       // than Return: a Return can land on the page's upload button instead.
       const okButton = () => {

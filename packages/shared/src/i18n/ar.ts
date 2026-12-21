@@ -7876,6 +7876,8 @@ export const ar: TranslationKeys = {
     failure: {
       title: "تعذّر تشغيل SnapOtter",
       downloadTitle: "لم يكتمل التنزيل",
+      saveBody:
+        "تعذّر حفظ الملف. تحقّق من أن المجلد قابل للكتابة وأن المساحة الحرة كافية، ثم أعد المحاولة. على macOS، إذا منعت الوصول إلى مجلد التنزيلات، فاسمح لـ SnapOtter في إعدادات النظام > الخصوصية والأمان > الملفات والمجلدات.",
       verifyTitle: "تعذّر التحقق من التنزيل",
       extractTitle: "تعذّر فك ضغط بيئة التشغيل",
       healthTitle: "يستغرق SnapOtter وقتًا طويلًا جدًا للتشغيل",
@@ -7905,6 +7907,7 @@ export const ar: TranslationKeys = {
       back: "العودة إلى SnapOtter",
     },
     menu: {
+      close: "إغلاق",
       quit: "إنهاء SnapOtter",
       diagnostics: "التشخيص",
       about: "حول SnapOtter",

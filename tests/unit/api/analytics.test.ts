@@ -46,7 +46,7 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
   db: {
     select: () => ({
       from: () => ({
-        where: () => Promise.resolve([]),
+        where: () => Promise.resolve(instanceRows),
       }),
     }),
   },
@@ -56,6 +56,8 @@ vi.mock("../../../apps/api/src/db/index.js", () => ({
     settings: { key: "key" },
   },
 }));
+
+const instanceRows = vi.hoisted(() => [] as Array<{ value: string }>);
 
 vi.mock("drizzle-orm", () => ({
   eq: () => "mocked-eq",
@@ -80,6 +82,7 @@ type AnalyticsModule = typeof import("../../../apps/api/src/lib/analytics.js");
 let mod: AnalyticsModule;
 
 beforeEach(async () => {
+  instanceRows.length = 0;
   bakedConfig.enabled = false;
   bakedConfig.posthogApiKey = "";
   bakedConfig.posthogHost = "";
@@ -281,6 +284,25 @@ describe("trackEvent", () => {
     expect(mockCapture.mock.calls[0][0].properties.app_version).toBe(APP_VERSION);
   });
 
+  it("stamps instance_id as a property even when a browser distinctId is supplied", async () => {
+    bakedConfig.enabled = true;
+    bakedConfig.posthogApiKey = "phc_test_key";
+    instanceRows.push({ value: "inst-123" });
+    await mod.initAnalytics();
+
+    await mod.trackEvent("tool_used", { tool_id: "resize" }, "browser-456");
+    expect(mockCapture).toHaveBeenCalledWith({
+      distinctId: "browser-456",
+      event: "tool_used",
+      properties: {
+        tool_id: "resize",
+        app_version: APP_VERSION,
+        instance_id: "inst-123",
+        $ip: "0.0.0.0",
+      },
+    });
+  });
+
   it("does not let a caller override app_version", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";
@@ -430,6 +452,7 @@ describe("captureFeedback", () => {
   it("pins $ip to the placeholder on feedback, which can carry a consented email (#4583)", async () => {
     bakedConfig.enabled = true;
     bakedConfig.posthogApiKey = "phc_test_key";
+    instanceRows.push({ value: "inst-feedback" });
     await mod.initAnalytics();
 
     await mod.captureFeedback({
@@ -441,6 +464,7 @@ describe("captureFeedback", () => {
 
     const properties = mockCapture.mock.calls.at(-1)?.[0].properties;
     expect(properties.$ip).toBe("0.0.0.0");
+    expect(properties.instance_id).toBe("inst-feedback");
   });
 
   it("routes an onboarding survey to its own event, not feedback_submitted", async () => {

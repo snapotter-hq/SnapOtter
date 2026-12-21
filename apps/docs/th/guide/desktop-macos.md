@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: d832ea3a7992
+i18n_source_hash: 8180aa09a097
 i18n_provenance: machine
-i18n_output_hash: 3c9358442ccc
+i18n_output_hash: 7c2b8370ddb9
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Mac {#snapotter-for-mac}
@@ -56,7 +56,7 @@ SnapOtter ให้เครื่องเสมือนใช้หน่ว�
 
 ## พื้นที่ดิสก์ {#disk-space}
 
-ไฟล์ การตั้งค่า และโมเดล AI ของคุณอยู่ในดิสก์อิมเมจเดียว คือ `~/Library/Application Support/SnapOtter/vm/data.img` Finder แสดงว่าใหญ่ 256 GB แต่ใช้พื้นที่เท่าที่ SnapOtter เขียนจริงเท่านั้น ใช้ Get Info แล้วดูที่ "on disk" หลังเริ่มใช้ครั้งแรกจะอยู่ที่ประมาณ 66 MiB และการติดตั้งโมเดล OCR ทำให้เพิ่มเป็นประมาณ 855 MiB การลบไฟล์ใน SnapOtter จะคืนพื้นที่ให้ Mac ของคุณ
+ไฟล์และโมเดล AI ของคุณอยู่ในดิสก์อิมเมจเดียว คือ `~/Library/Application Support/SnapOtter/vm/data.img` Finder แสดงว่าใหญ่ 256 GB แต่ใช้พื้นที่เท่าที่ SnapOtter เขียนจริงเท่านั้น ใช้ Get Info แล้วดูที่ "on disk" หลังเริ่มใช้ครั้งแรกจะอยู่ที่ประมาณ 430 MiB และการติดตั้งโมเดล OCR ทำให้เพิ่มเป็นประมาณ 860 MiB การลบไฟล์ใน SnapOtter จะคืนพื้นที่ให้ Mac ของคุณ การตั้งค่าเชลล์ของ SnapOtter เช่น พอร์ตที่บันทึกไว้และการตรวจสอบการอัปเดต อยู่ใน `~/Library/Application Support/SnapOtter/shell.json` และข้อมูลเบราว์เซอร์ที่บันทึกไว้ (ลายเซ็น เทมเพลต การบันทึกอัตโนมัติของตัวแก้ไข) อยู่ใน `~/Library/WebKit/com.snapotter.desktop`
 
 SnapOtter ตรวจพื้นที่ว่างของ Mac ไม่ใช่ของดิสก์อิมเมจ เพราะนั่นคือตัวเลขที่หมดได้จริง ต่ำกว่า 5 GB จะแสดงคำเตือน ต่ำกว่า 2 GB จะหยุด VM ก่อนที่การเขียนข้อมูลจะเริ่มล้มเหลว และเริ่มใหม่อีกครั้งเมื่อคุณเพิ่มพื้นที่ว่างแล้วเลือก **Try again**
 
@@ -90,4 +90,4 @@ SnapOtter ตรวจหาเวอร์ชันใหม่จาก `dl.sn
 
 1. ออกจาก SnapOtter
 2. ลาก SnapOtter จาก Applications ไปที่ถังขยะ (Trash)
-3. หากต้องการลบข้อมูลของคุณด้วย ให้ลบ `~/Library/Application Support/SnapOtter` การลากแอปไปถังขยะอย่างเดียวจะทิ้งข้อมูลไว้ที่เดิม
+3. หากต้องการลบข้อมูลของคุณด้วย ให้ลบ `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` และ `~/Library/Preferences/com.snapotter.desktop.plist` การลากแอปไปถังขยะอย่างเดียวจะทิ้งข้อมูลไว้ที่เดิม

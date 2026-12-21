@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: d832ea3a7992
+i18n_source_hash: 8180aa09a097
 i18n_provenance: machine
-i18n_output_hash: 5f5ffb7c9ab6
+i18n_output_hash: f4e4f08e0f6a
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Mac {#snapotter-for-mac}
@@ -56,7 +56,7 @@ Alat AI berjalan di prosesor Mac Anda. Apple tidak memberi mesin virtual akses k
 
 ## Ruang disk {#disk-space}
 
-File, pengaturan, dan model AI Anda disimpan dalam satu disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder menampilkannya sebesar 256 GB, tetapi ia hanya memakai ruang yang sudah ditulis SnapOtter. Gunakan Get Info dan lihat "on disk". Setelah dijalankan pertama kali, ukurannya sekitar 66 MiB, dan menginstal model OCR menaikkannya menjadi sekitar 855 MiB. Menghapus file di SnapOtter mengembalikan ruangnya ke Mac Anda.
+File dan model AI Anda disimpan dalam satu disk image, `~/Library/Application Support/SnapOtter/vm/data.img`. Finder menampilkannya sebesar 256 GB, tetapi ia hanya memakai ruang yang sudah ditulis SnapOtter. Gunakan Get Info dan lihat "on disk". Setelah dijalankan pertama kali, ukurannya sekitar 430 MiB, dan menginstal model OCR menaikkannya menjadi sekitar 860 MiB. Menghapus file di SnapOtter mengembalikan ruangnya ke Mac Anda. Pengaturan shell SnapOtter, seperti port yang disimpan dan pemeriksaan pembaruan, disimpan di `~/Library/Application Support/SnapOtter/shell.json`, dan data browser yang tersimpan (tanda tangan, templat, simpan otomatis editor) disimpan di `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter memeriksa ruang kosong di Mac Anda, bukan di disk image, karena itulah angka yang bisa habis. Di bawah 5 GB kosong, SnapOtter menampilkan peringatan. Di bawah 2 GB, SnapOtter menghentikan VM sebelum penulisan mulai gagal, lalu memulainya lagi setelah Anda mengosongkan ruang dan memilih **Try again**.
 
@@ -90,4 +90,4 @@ SnapOtter memeriksa `dl.snapotter.com` untuk versi baru satu menit setelah dimul
 
 1. Keluar dari SnapOtter.
 2. Seret SnapOtter dari Applications ke Trash.
-3. Untuk menghapus data Anda juga, hapus `~/Library/Application Support/SnapOtter`. Hanya menyeret aplikasi ke Trash akan meninggalkannya di tempat.
+3. Untuk menghapus data Anda juga, hapus `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` dan `~/Library/Preferences/com.snapotter.desktop.plist`. Hanya menyeret aplikasi ke Trash akan meninggalkannya di tempat.

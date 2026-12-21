@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: d832ea3a7992
+i18n_source_hash: 8180aa09a097
 i18n_provenance: machine
-i18n_output_hash: c8265393aef1
+i18n_output_hash: 04d3b7361f95
 i18n_hash_version: 2
 ---
 # SnapOtter pour Mac {#snapotter-for-mac}
@@ -56,7 +56,7 @@ Les outils d'IA s'exécutent sur le processeur de votre Mac. Apple ne donne pas 
 
 ## Espace disque {#disk-space}
 
-Vos fichiers, réglages et modèles d'IA se trouvent dans une seule image disque, `~/Library/Application Support/SnapOtter/vm/data.img`. Le Finder l'affiche à 256 Go, mais elle n'occupe que l'espace que SnapOtter a écrit. Utilisez Lire les informations et regardez "sur le disque". Après le premier démarrage, elle occupe environ 66 Mio, et l'installation des modèles d'OCR la porte à environ 855 Mio. Supprimer des fichiers dans SnapOtter rend l'espace à votre Mac.
+Vos fichiers et modèles d'IA se trouvent dans une seule image disque, `~/Library/Application Support/SnapOtter/vm/data.img`. Le Finder l'affiche à 256 Go, mais elle n'occupe que l'espace que SnapOtter a écrit. Utilisez Lire les informations et regardez "sur le disque". Après le premier démarrage, elle occupe environ 430 Mio, et l'installation des modèles d'OCR la porte à environ 860 Mio. Supprimer des fichiers dans SnapOtter rend l'espace à votre Mac. Les réglages de l'enveloppe SnapOtter, comme les ports enregistrés et la vérification des mises à jour, se trouvent dans `~/Library/Application Support/SnapOtter/shell.json`, et les données de navigateur enregistrées (signatures, gabarits, enregistrement automatique de l'éditeur) se trouvent dans `~/Library/WebKit/com.snapotter.desktop`.
 
 SnapOtter vérifie l'espace libre de votre Mac, pas celui de l'image disque, parce que c'est ce chiffre qui s'épuise. En dessous de 5 Go libres, il affiche un avertissement. En dessous de 2 Go, il arrête la VM avant que les écritures ne commencent à échouer, et la redémarre une fois que vous avez libéré de l'espace et choisi **Try again**.
 
@@ -90,4 +90,4 @@ SnapOtter interroge `dl.snapotter.com` pour savoir si une nouvelle version exist
 
 1. Quittez SnapOtter.
 2. Faites glisser SnapOtter d'Applications vers la Corbeille.
-3. Pour supprimer aussi vos données, supprimez `~/Library/Application Support/SnapOtter`. Faire glisser l'application vers la Corbeille seule laisse ces données en place.
+3. Pour supprimer aussi vos données, supprimez `~/Library/Application Support/SnapOtter`, `~/Library/WebKit/com.snapotter.desktop`, `~/Library/Caches/com.snapotter.desktop` et `~/Library/Preferences/com.snapotter.desktop.plist`. Faire glisser l'application vers la Corbeille seule laisse ces données en place.

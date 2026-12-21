@@ -102,6 +102,7 @@ export function App() {
         paste: t.menu.paste,
         selectAll: t.menu.selectAll,
         windowMenu: t.menu.window,
+        close: t.menu.close,
         minimize: t.menu.minimize,
         zoom: t.menu.zoom,
         diskWarnTitle: t.disk.warnTitle,
@@ -111,6 +112,8 @@ export function App() {
         autoUpdates: t.menu.autoUpdates,
         openFailedTitle: t.failure.openFileTitle,
         openFailedBody: t.failure.openFileBody,
+        downloadFailedTitle: t.failure.downloadTitle,
+        downloadFailedBody: t.failure.saveBody,
         update: t.update,
       })
       .catch(() => undefined);
