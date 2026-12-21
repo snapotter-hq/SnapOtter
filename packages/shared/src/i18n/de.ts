@@ -7341,6 +7341,10 @@ export const de: TranslationKeys = {
         "Diese SVG-Datei ist zu groß oder zu komplex, um verarbeitet zu werden. Vereinfachen Sie das SVG oder verwenden Sie ein kleineres, und versuchen Sie es dann erneut.",
       SVG_ENCODING_UNSUPPORTED:
         "Diese SVG-Datei muss als UTF-8 codiert sein. Speichern Sie sie als UTF-8 und versuchen Sie es erneut.",
+      ASSET_MISSING:
+        "Eine für diese Bearbeitung hochgeladene Datei ist nicht mehr verfügbar. Laden Sie sie erneut hoch.",
+      OPS_MISSING:
+        "Die Änderungen für diesen Speichervorgang sind nicht mehr verfügbar. Nehmen Sie die Änderungen erneut vor und speichern Sie.",
       CANCELED: "Der Vorgang wurde abgebrochen.",
       PAGE_OUT_OF_RANGE:
         "Dieser Seitenbereich enthält eine Seite, die es in diesem PDF nicht gibt. Prüfen Sie die Seitenzahl, und geben Sie einen Bereich darin ein.",

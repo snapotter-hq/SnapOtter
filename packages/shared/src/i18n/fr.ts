@@ -7327,6 +7327,10 @@ export const fr: TranslationKeys = {
         "Ce SVG est trop volumineux ou trop complexe pour être traité. Simplifiez le SVG ou utilisez-en un plus petit, puis réessayez.",
       SVG_ENCODING_UNSUPPORTED:
         "Ce SVG doit être encodé en UTF-8. Enregistrez-le en UTF-8 et réessayez.",
+      ASSET_MISSING:
+        "Un fichier importé pour cette modification n'est plus disponible. Importez-le de nouveau.",
+      OPS_MISSING:
+        "Les modifications de cet enregistrement ne sont plus disponibles. Refaites vos modifications puis enregistrez.",
       CANCELED: "L'opération a été annulée.",
       PAGE_OUT_OF_RANGE:
         "Cette plage contient une page que ce PDF n'a pas. Vérifiez le nombre de pages et saisissez une plage comprise dedans.",

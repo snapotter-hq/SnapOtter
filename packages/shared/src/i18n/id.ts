@@ -7257,6 +7257,9 @@ export const id: TranslationKeys = {
         "SVG ini terlalu besar atau rumit untuk diproses. Sederhanakan SVG atau gunakan yang lebih kecil, lalu coba lagi.",
       SVG_ENCODING_UNSUPPORTED:
         "SVG ini harus dienkode sebagai UTF-8. Simpan sebagai UTF-8 lalu coba lagi.",
+      ASSET_MISSING: "File yang diunggah untuk pengeditan ini sudah tidak tersedia. Unggah lagi.",
+      OPS_MISSING:
+        "Perubahan untuk penyimpanan ini sudah tidak tersedia. Ulangi perubahan Anda lalu simpan.",
       CANCELED: "Operasi dibatalkan.",
       PAGE_OUT_OF_RANGE:
         "Rentang halaman itu mencakup halaman yang tidak ada di PDF ini. Periksa jumlah halaman dan masukkan rentang di dalamnya.",

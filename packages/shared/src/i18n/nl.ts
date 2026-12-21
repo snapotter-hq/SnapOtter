@@ -7296,6 +7296,10 @@ export const nl: TranslationKeys = {
         "Deze SVG is te groot of te complex om te verwerken. Vereenvoudig de SVG of gebruik een kleinere en probeer het opnieuw.",
       SVG_ENCODING_UNSUPPORTED:
         "Deze SVG moet als UTF-8 zijn gecodeerd. Sla hem op als UTF-8 en probeer het opnieuw.",
+      ASSET_MISSING:
+        "Een voor deze bewerking geüpload bestand is niet meer beschikbaar. Upload het opnieuw.",
+      OPS_MISSING:
+        "De bewerkingen voor deze opslag zijn niet meer beschikbaar. Maak je wijzigingen opnieuw en sla op.",
       CANCELED: "De bewerking is geannuleerd.",
       PAGE_OUT_OF_RANGE:
         "Dat paginabereik bevat een pagina die deze PDF niet heeft. Controleer het aantal pagina's en voer een bereik daarbinnen in.",

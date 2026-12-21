@@ -7294,6 +7294,10 @@ export const it: TranslationKeys = {
         "Questo SVG è troppo grande o complesso da elaborare. Semplifica l'SVG o usane uno più piccolo e riprova.",
       SVG_ENCODING_UNSUPPORTED:
         "Questo SVG deve essere codificato in UTF-8. Salvalo come UTF-8 e riprova.",
+      ASSET_MISSING:
+        "Un file caricato per questa modifica non è più disponibile. Caricalo di nuovo.",
+      OPS_MISSING:
+        "Le modifiche per questo salvataggio non sono più disponibili. Rifai le modifiche e salva.",
       CANCELED: "L'operazione è stata annullata.",
       PAGE_OUT_OF_RANGE:
         "Questo intervallo include una pagina che questo PDF non ha. Controlla il numero di pagine e inserisci un intervallo al suo interno.",

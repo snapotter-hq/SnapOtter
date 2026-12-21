@@ -7265,6 +7265,10 @@ export const tr: TranslationKeys = {
         "Bu SVG işlenemeyecek kadar büyük veya karmaşık. SVG'yi basitleştirin veya daha küçüğünü kullanın ve tekrar deneyin.",
       SVG_ENCODING_UNSUPPORTED:
         "Bu SVG UTF-8 olarak kodlanmış olmalı. UTF-8 olarak kaydedip tekrar deneyin.",
+      ASSET_MISSING:
+        "Bu düzenleme için yüklenen bir dosya artık kullanılamıyor. Dosyayı yeniden yükleyin.",
+      OPS_MISSING:
+        "Bu kayıt için yapılan düzenlemeler artık kullanılamıyor. Değişiklikleri yeniden yapıp kaydedin.",
       CANCELED: "İşlem iptal edildi.",
       PAGE_OUT_OF_RANGE:
         "Bu sayfa aralığı, bu PDF'de olmayan bir sayfa içeriyor. Sayfa sayısını kontrol edin ve bu sayının içinde bir aralık girin.",

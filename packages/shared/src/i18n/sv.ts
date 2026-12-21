@@ -7255,6 +7255,10 @@ export const sv: TranslationKeys = {
         "Den här SVG-filen är för stor eller komplex för att bearbetas. Förenkla SVG-filen eller använd en mindre och försök igen.",
       SVG_ENCODING_UNSUPPORTED:
         "Den här SVG-filen måste vara kodad som UTF-8. Spara den som UTF-8 och försök igen.",
+      ASSET_MISSING:
+        "En fil som laddades upp för den här redigeringen är inte längre tillgänglig. Ladda upp den igen.",
+      OPS_MISSING:
+        "Ändringarna för den här sparningen är inte längre tillgängliga. Gör ändringarna igen och spara.",
       CANCELED: "Åtgärden avbröts.",
       PAGE_OUT_OF_RANGE:
         "Sidintervallet innehåller en sida som den här PDF-filen inte har. Kontrollera sidantalet och ange ett intervall inom det.",

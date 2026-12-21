@@ -7221,6 +7221,9 @@ export const vi: TranslationKeys = {
         "SVG này quá lớn hoặc quá phức tạp để xử lý. Hãy đơn giản hóa SVG hoặc dùng tệp nhỏ hơn, rồi thử lại.",
       SVG_ENCODING_UNSUPPORTED:
         "SVG này phải được mã hóa UTF-8. Hãy lưu dưới dạng UTF-8 rồi thử lại.",
+      ASSET_MISSING:
+        "Một tệp đã tải lên cho lần chỉnh sửa này không còn khả dụng. Hãy tải lên lại.",
+      OPS_MISSING: "Các chỉnh sửa cho lần lưu này không còn khả dụng. Hãy chỉnh sửa lại rồi lưu.",
       CANCELED: "Thao tác đã bị hủy.",
       PAGE_OUT_OF_RANGE:
         "Phạm vi trang đó có một trang mà PDF này không có. Hãy kiểm tra số trang và nhập một phạm vi nằm trong đó.",

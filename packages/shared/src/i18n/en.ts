@@ -7158,6 +7158,9 @@ export const en = {
         "This SVG is too large or complex to process. Simplify the SVG or use a smaller one, then try again.",
       SVG_ENCODING_UNSUPPORTED:
         "This SVG must be encoded as UTF-8. Save it as UTF-8 and try again.",
+      ASSET_MISSING: "An uploaded file for this edit is no longer available. Upload it again.",
+      OPS_MISSING:
+        "The edits for this save are no longer available. Make your changes again and save.",
       CANCELED: "The operation was canceled.",
       PAGE_OUT_OF_RANGE:
         "That page range includes a page this PDF doesn't have. Check the page count and enter a range within it.",

@@ -6793,6 +6793,8 @@ export const zhTW: TranslationKeys = {
       MULTI_FRAME_UNSUPPORTED: "此工具一次只能編輯一張圖片。請先將各頁或各影格拆分為單獨的圖片。",
       SVG_TOO_LARGE: "此 SVG 過大或過於複雜，無法處理。請簡化 SVG 或改用較小的檔案，然後重試。",
       SVG_ENCODING_UNSUPPORTED: "此 SVG 必須使用 UTF-8 編碼。請另存為 UTF-8 後再試一次。",
+      ASSET_MISSING: "此次編輯所用的已上傳檔案已無法使用。請重新上傳。",
+      OPS_MISSING: "此次儲存所需的編輯內容已無法使用。請重新修改後再儲存。",
       CANCELED: "操作已取消。",
       PAGE_OUT_OF_RANGE: "此頁碼範圍包含這份 PDF 沒有的頁面。請檢查頁數，並輸入該範圍內的頁碼。",
       INVALID_PAGE_RANGE: "此頁碼範圍無效。請使用像 1-3,5 這樣的頁碼。",

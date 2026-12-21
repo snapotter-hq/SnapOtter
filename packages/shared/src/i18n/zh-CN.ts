@@ -6788,6 +6788,8 @@ export const zhCN: TranslationKeys = {
       MULTI_FRAME_UNSUPPORTED: "此工具一次只能编辑一张图片。请先将各页或各帧拆分为单独的图片。",
       SVG_TOO_LARGE: "此 SVG 过大或过于复杂，无法处理。请简化 SVG 或改用更小的文件，然后重试。",
       SVG_ENCODING_UNSUPPORTED: "此 SVG 必须使用 UTF-8 编码。请另存为 UTF-8 后重试。",
+      ASSET_MISSING: "此次编辑所用的已上传文件已不可用。请重新上传。",
+      OPS_MISSING: "此次保存所需的编辑内容已不可用。请重新修改后再保存。",
       CANCELED: "操作已取消。",
       PAGE_OUT_OF_RANGE: "该页码范围包含此 PDF 中不存在的页面。请检查页数，并输入该范围内的页码。",
       INVALID_PAGE_RANGE: "该页码范围无效。请使用类似 1-3,5 的页码。",

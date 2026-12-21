@@ -7328,6 +7328,8 @@ export const pl: TranslationKeys = {
         "Ten plik SVG jest zbyt duży lub złożony, aby go przetworzyć. Uprość SVG lub użyj mniejszego i spróbuj ponownie.",
       SVG_ENCODING_UNSUPPORTED:
         "Ten plik SVG musi być zakodowany w UTF-8. Zapisz go jako UTF-8 i spróbuj ponownie.",
+      ASSET_MISSING: "Plik przesłany do tej edycji nie jest już dostępny. Prześlij go ponownie.",
+      OPS_MISSING: "Zmiany dla tego zapisu nie są już dostępne. Wprowadź zmiany ponownie i zapisz.",
       CANCELED: "Operację anulowano.",
       PAGE_OUT_OF_RANGE:
         "Ten zakres zawiera stronę, której nie ma w tym pliku PDF. Sprawdź liczbę stron i wpisz zakres w jej granicach.",
