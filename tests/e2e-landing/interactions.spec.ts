@@ -156,6 +156,11 @@ test.describe("Product Menu", () => {
     await page.keyboard.press("Enter");
     await expect(productButton(page)).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Tab");
+    // The SnapOtter apps entry leads the menu, so it takes the first Tab.
+    await expect(
+      page.locator("#product-menu").getByRole("link", { name: /SnapOtter apps/ }),
+    ).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(developersLink(page)).toBeFocused();
   });
 });
