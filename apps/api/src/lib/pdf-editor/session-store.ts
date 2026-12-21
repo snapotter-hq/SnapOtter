@@ -17,6 +17,7 @@ import { deletePrefix } from "../object-storage.js";
 
 const META_PREFIX = "pdf-editor:s:";
 const ASSETS_PREFIX = "pdf-editor:a:";
+const USER_PREFIX = "pdf-editor:u:";
 export const EXPIRY_INDEX_KEY = "pdf-editor:expiry";
 
 export type SessionAssetKind = "image" | "pdf" | "cert" | "attachment";
@@ -63,6 +64,11 @@ function assetsKey(sessionId: string): string {
   return `${ASSETS_PREFIX}${sessionId}`;
 }
 
+/** Per-user index of session ids scored by expiresAt; the null user is one identity. */
+function userKey(userId: string | null): string {
+  return `${USER_PREFIX}${userId ?? "-"}`;
+}
+
 export function ttlMs(): number {
   return env.PDF_EDITOR_SESSION_TTL_HOURS * 3_600_000;
 }
@@ -82,6 +88,12 @@ export function sessionDir(sessionId: string): string {
 
 export function sourceKey(sessionId: string): string {
   return `${sessionDir(sessionId)}/source.pdf`;
+}
+
+/** Where a save's ops document waits for its worker; removed when the save settles. */
+export function opsKey(sessionId: string, jobId: string): string {
+  if (!idSchema.safeParse(jobId).success) throw new Error("Invalid job id");
+  return `${sessionDir(sessionId)}/ops-${jobId}.json`;
 }
 
 export function assetKey(sessionId: string, assetId: string, ext: string): string {
@@ -108,6 +120,8 @@ export async function createSession(input: CreateSessionInput): Promise<{ sessio
     .multi()
     .set(metaKey(sessionId), JSON.stringify(meta), "PX", ttlMs())
     .zadd(EXPIRY_INDEX_KEY, meta.expiresAt, sessionId)
+    .zadd(userKey(meta.userId), meta.expiresAt, sessionId)
+    .pexpire(userKey(meta.userId), ttlMs())
     .exec();
   return { sessionId };
 }
@@ -150,6 +164,8 @@ export async function touchSession(sessionId: string): Promise<number | null> {
     .set(metaKey(sessionId), JSON.stringify(meta), "PX", ttlMs())
     .pexpire(assetsKey(sessionId), ttlMs())
     .zadd(EXPIRY_INDEX_KEY, meta.expiresAt, sessionId)
+    .zadd(userKey(meta.userId), meta.expiresAt, sessionId)
+    .pexpire(userKey(meta.userId), ttlMs())
     .exec();
   return meta.expiresAt;
 }
@@ -180,14 +196,36 @@ export async function removeAsset(sessionId: string, assetId: string): Promise<v
   await sharedRedis().hdel(assetsKey(sessionId), assetId);
 }
 
-/** Storage first: if the delete fails the session stays indexed and the sweep retries it. */
+/**
+ * Storage first: if the delete fails the session stays indexed and the sweep
+ * retries it. A session whose meta already expired leaves its user index
+ * entry to age out by score.
+ */
 export async function deleteSession(sessionId: string): Promise<void> {
   await deletePrefix(`${sessionDir(sessionId)}/`);
-  await sharedRedis()
+  const meta = await readMeta(sessionId);
+  const tx = sharedRedis()
     .multi()
     .del(metaKey(sessionId), assetsKey(sessionId))
-    .zrem(EXPIRY_INDEX_KEY, sessionId)
+    .zrem(EXPIRY_INDEX_KEY, sessionId);
+  if (meta) tx.zrem(userKey(meta.userId), sessionId);
+  await tx.exec();
+}
+
+/** Live sessions a user holds (expired entries are dropped first). */
+export async function countUserSessions(userId: string | null, now = Date.now()): Promise<number> {
+  const results = await sharedRedis()
+    .multi()
+    .zremrangebyscore(userKey(userId), "-inf", now)
+    .zcard(userKey(userId))
     .exec();
+  const count = results?.[1]?.[1];
+  return typeof count === "number" ? count : 0;
+}
+
+export async function assetCount(sessionId: string): Promise<number> {
+  assertSessionId(sessionId);
+  return sharedRedis().hlen(assetsKey(sessionId));
 }
 
 /** True while Redis still holds the session's meta. */

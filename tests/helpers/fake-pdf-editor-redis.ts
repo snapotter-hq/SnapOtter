@@ -70,6 +70,27 @@ export class FakeRedis {
       .map(([member]) => member);
   }
 
+  async hlen(key: string): Promise<number> {
+    return this.hashes.get(key)?.size ?? 0;
+  }
+
+  zremrangebyscore(key: string, _min: "-inf", max: number) {
+    const z = this.zsets.get(key);
+    if (!z) return 0;
+    let removed = 0;
+    for (const [member, score] of z) {
+      if (score <= max) {
+        z.delete(member);
+        removed++;
+      }
+    }
+    return removed;
+  }
+
+  zcard(key: string) {
+    return this.zsets.get(key)?.size ?? 0;
+  }
+
   zscoreOf(key: string, member: string): number | undefined {
     return this.zsets.get(key)?.get(member);
   }

@@ -16,12 +16,15 @@ vi.mock("../../../apps/api/src/config.js", () => ({
 
 import {
   addAsset,
+  assetCount,
   assetKey,
+  countUserSessions,
   createSession,
   deleteSession,
   EXPIRY_INDEX_KEY,
   getSession,
   listAssets,
+  opsKey,
   removeAsset,
   sessionDir,
   sourceKey,
@@ -180,5 +183,50 @@ describe("pdf editor session store", () => {
     }
     await addAsset(sessionId, { assetId: "x", kind: "image", filename: "i", key: good });
     expect(await listAssets(sessionId)).toHaveLength(1);
+  });
+
+  it("counts a user's live sessions, with the null user as one identity", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const a = await createSession({ userId: "u1", ...base });
+    await createSession({ userId: "u1", ...base });
+    await createSession({ userId: "u2", ...base });
+    await createSession({ userId: null, ...base });
+    expect(await countUserSessions("u1")).toBe(2);
+    expect(await countUserSessions("u2")).toBe(1);
+    expect(await countUserSessions(null)).toBe(1);
+    await deleteSession(a.sessionId);
+    expect(await countUserSessions("u1")).toBe(1);
+    vi.setSystemTime(1_000_000 + DAY + 1);
+    expect(await countUserSessions("u1")).toBe(0);
+  });
+
+  it("keeps a touched session counted past its first expiry", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1_000_000);
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    vi.setSystemTime(1_000_000 + DAY - 1);
+    await touchSession(sessionId);
+    vi.setSystemTime(1_000_000 + DAY + 1);
+    expect(await countUserSessions("u1")).toBe(1);
+  });
+
+  it("counts a session's assets", async () => {
+    const { sessionId } = await createSession({ userId: "u1", ...base });
+    expect(await assetCount(sessionId)).toBe(0);
+    await addAsset(sessionId, {
+      assetId: "a",
+      kind: "image",
+      filename: "i.png",
+      key: `uploads/pe-${sessionId}/a-a.png`,
+    });
+    expect(await assetCount(sessionId)).toBe(1);
+  });
+
+  it("keys a save's ops document inside the session dir", () => {
+    const id = "0b1c2d3e-aaaa-bbbb-cccc-1234567890ab";
+    const job = "11111111-2222-4333-8444-555555555555";
+    expect(opsKey(id, job)).toBe(`uploads/pe-${id}/ops-${job}.json`);
+    expect(() => opsKey(id, "../x")).toThrow();
   });
 });
