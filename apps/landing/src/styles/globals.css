@@ -386,6 +386,30 @@ code, pre, kbd {
   transform: translateY(0);
 }
 
+/* Navbar download: a quiet dark pill so it reads as the main action without
+   fighting the orange hero behind it. The top highlight and hairline ring give
+   it a machined edge; hover only lifts the tone, it never jumps. */
+.btn-nav {
+  color: var(--color-background);
+  background: linear-gradient(180deg, #2e2a26 0%, var(--color-foreground) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 0 0 1px rgb(26 24 20 / 0.9),
+    0 1px 2px rgb(26 24 20 / 0.25);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.btn-nav:hover {
+  background: linear-gradient(180deg, #3a352f 0%, #241f1b 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 1px rgb(26 24 20 / 0.9),
+    0 4px 12px -2px rgb(26 24 20 / 0.35);
+}
+.btn-nav:focus-visible {
+  outline: 2px solid var(--color-primary-ink);
+  outline-offset: 2px;
+}
+
 .btn-outline {
   border: 1.5px solid var(--color-border);
   color: var(--color-foreground);
