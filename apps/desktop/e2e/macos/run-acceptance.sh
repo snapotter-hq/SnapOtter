@@ -15,6 +15,7 @@
 #              ACL, a real upload and download, a ZIP, PDF and video, Cmd+Q
 #   relaunch   warm boot, every kept result unchanged (sha256), SIGTERM
 #   crash      a killed shell's VM is stopped cleanly by the next launch
+#   applequit  the Apple event quit (Dock > Quit) stops and powers off the VM
 #   ocr        best OCR (pair with MEMORY_MIB=4608 for the 8 GB Mac case)
 #   uninstall  the app removed, nothing running, data left as the spec says
 #

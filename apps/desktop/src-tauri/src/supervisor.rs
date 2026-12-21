@@ -2665,6 +2665,7 @@ mod tests {
         quit(&r);
     }
 
+    #[test]
     fn repair_before_the_first_analytics_choice_returns_to_the_setup_card() {
         let r = rig(|_| {}, |_| {}, false);
         wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));

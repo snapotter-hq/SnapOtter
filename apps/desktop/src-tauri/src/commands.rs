@@ -18,6 +18,7 @@ use crate::app::ShellLog;
 use crate::diagnostics::{drawer_tail, render_report, ReportInput, Scrubber};
 use crate::menu::Menus;
 use crate::paths::Layout;
+use crate::quit_flow::QuitFlow;
 use crate::state::ShellState;
 use crate::supervisor::Command;
 use crate::webview;
@@ -209,6 +210,7 @@ pub struct AppState {
     pub quitting: AtomicBool,
     /// True while the Remove SnapOtter Data worker runs (dialog included).
     pub resetting: AtomicBool,
+    pub quit_flow: QuitFlow,
     pub log: Arc<ShellLog>,
     /// The OS-specific WebView storage paths to clear on a reset.
     pub webview_paths: Vec<PathBuf>,
