@@ -691,14 +691,21 @@ if (!phases[PHASE]) {
   console.log(`unknown phase ${PHASE}; one of ${Object.keys(phases).join(", ")}`);
   process.exit(2);
 }
-const s = await Session.create(WD_URL, APP);
+let s;
 try {
+  s = await Session.create(WD_URL, APP);
   await phases[PHASE](s);
 } catch (e) {
   check("the phase ran to the end", false, e.message);
-  await shot(s, "failure");
+  if (s) await shot(s, "failure");
 } finally {
-  await s.delete();
+  if (s) {
+    try {
+      await s.delete();
+    } catch (e) {
+      check("the WebDriver session closed", false, e.message);
+    }
+  }
 }
 console.log(`${PHASE}: ${failed === 0 ? "ALL PASSED" : `${failed} FAILED`}`);
 process.exit(failed === 0 ? 0 : 1);
