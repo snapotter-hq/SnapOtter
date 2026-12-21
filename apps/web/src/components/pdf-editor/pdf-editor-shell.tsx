@@ -9,6 +9,7 @@ import { LinkDialog } from "./link-dialog";
 import { type MobileSheet, MobileToolBar } from "./mobile-tool-bar";
 import { MobileTopBar } from "./mobile-top-bar";
 import { ObjectContextMenu } from "./object-context-menu";
+import { useEditorPaste } from "./paste";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
 import { SaveWarnings } from "./save-warnings";
@@ -72,6 +73,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   const [sheet, setSheet] = useState<MobileSheet>(null);
   useHistoryShortcuts();
   useSelectionShortcuts();
+  useEditorPaste();
 
   if (isMobile) {
     return (

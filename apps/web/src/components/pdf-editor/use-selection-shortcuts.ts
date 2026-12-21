@@ -11,7 +11,6 @@ import {
   duplicateSelection,
   nudgeSelection,
   pageDisplayRotation,
-  pasteClipboard,
   selectAllOnPage,
 } from "./selection-actions";
 import { useSelectionOverlay } from "./selection-overlay-store";
@@ -112,8 +111,6 @@ export function runSelectionShortcut(event: KeyboardEvent): boolean {
       return !hasTextSelection() && copySelection();
     case "x":
       return !hasTextSelection() && cutSelection();
-    case "v":
-      return pasteClipboard();
     case "d":
       return duplicateSelection();
     case "a":

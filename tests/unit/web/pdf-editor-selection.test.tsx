@@ -11,6 +11,7 @@ import {
   type PageGeometry,
   PageGeometryProvider,
 } from "../../../apps/web/src/components/pdf-editor/page-geometry-context.js";
+import { pasteInto } from "../../../apps/web/src/components/pdf-editor/paste.js";
 import { MultiProperties } from "../../../apps/web/src/components/pdf-editor/properties/multi-properties.js";
 import { SelectionAnnouncer } from "../../../apps/web/src/components/pdf-editor/selection-announcer.js";
 import { useSelectionOverlay } from "../../../apps/web/src/components/pdf-editor/selection-overlay-store.js";
@@ -213,8 +214,10 @@ describe("selection shortcuts", () => {
     store.getState().select(["a"]);
     expect(runSelectionShortcut(key("c", { ctrlKey: true }))).toBe(true);
     store.getState().setCurrentPage(1);
-    expect(runSelectionShortcut(key("v", { metaKey: true }))).toBe(true);
-    expect(runSelectionShortcut(key("v", { metaKey: true }))).toBe(true);
+    // Ctrl/Cmd+V is the browser's paste event, not a keydown shortcut.
+    expect(runSelectionShortcut(key("v", { metaKey: true }))).toBe(false);
+    expect(pasteInto(null)).toBe(true);
+    expect(pasteInto(null)).toBe(true);
     const pasted = store.getState().doc.objects.filter((o) => o.pageId === "p2");
     expect(pasted.map((o) => ("rect" in o ? o.rect?.x0 : null))).toEqual([110, 120]);
     expect(store.getState().selection).toEqual([pasted[1].id]);
@@ -351,7 +354,7 @@ describe("page clamping", () => {
     expect("rect" in copy && copy.rect?.y0).toBe(110);
     store.getState().select(["a"]);
     runSelectionShortcut(key("c", { ctrlKey: true }));
-    runSelectionShortcut(key("v", { ctrlKey: true }));
+    pasteInto(null);
     const pasted = store.getState().doc.objects[2];
     expect("rect" in pasted && pasted.rect?.x0).toBe(550);
   });

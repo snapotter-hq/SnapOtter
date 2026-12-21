@@ -3,6 +3,7 @@ import {
   ArrowUpToLine,
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
   Copy,
   CopyPlus,
   Trash2,
@@ -17,7 +18,9 @@ import {
 } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { pasteInto } from "./paste";
 import {
+  canPaste,
   copySelection,
   deleteSelection,
   duplicateSelection,
@@ -110,6 +113,9 @@ export function ObjectContextMenu() {
   const items: Item[] = [
     { id: "copy", label: m.copy, icon: <Copy />, run: copySelection },
     { id: "duplicate", label: m.duplicate, icon: <CopyPlus />, run: duplicateSelection },
+    ...(canPaste()
+      ? [{ id: "paste", label: m.paste, icon: <ClipboardPaste />, run: () => pasteInto(null) }]
+      : []),
     { id: "delete", label: m.delete, icon: <Trash2 />, run: deleteSelection },
     {
       id: "front",

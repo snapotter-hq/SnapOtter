@@ -234,6 +234,59 @@ test.describe("add content", () => {
     for (const [i, v] of probePixel(out, 0, 105, 300).entries()) close(v, IMAGE_COLOR[i], 12);
   });
 
+  test("pasting a system picture places it even after copying an object", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page);
+    const map = await pageMapper(page);
+    await selectTool(page, "whiteout");
+    await drag(page, map.at(60, 200), map.at(160, 250));
+    await expect(objects(page)).toHaveCount(1);
+    await selectTool(page, "select");
+    const wo = map.at(110, 225);
+    await page.mouse.click(wo.x, wo.y);
+    await page.keyboard.press("ControlOrMeta+c");
+
+    const bytes = readFileSync(IMAGE_FIXTURE).toString("base64");
+    await page.evaluate((b64) => {
+      const data = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const clipboardData = new DataTransfer();
+      clipboardData.items.add(new File([data], "pasted.png", { type: "image/png" }));
+      document.body.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
+    }, bytes);
+    await expect(pageLocator(page, 1).getByTestId("pe-image-picture")).toBeVisible();
+    // The picture won over the copied whiteout: one whiteout, one image.
+    await expect(objects(page)).toHaveCount(2);
+    await expect(pageLocator(page, 1).getByTestId("pe-whiteout")).toHaveCount(1);
+  });
+
+  test("text too big for its box previews shrunk, as the server saves it", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(page);
+    await addTextBox(page, 100, 400, "Hello");
+    const box = pageLocator(page, 1).getByTestId("pe-text-box");
+    await expect(box).toHaveAttribute("data-fit-scale", "1.000");
+    await expect(page.getByTestId("pe-text-overflow")).toHaveCount(0);
+
+    const size = page.locator("#pe-text-size-input");
+    await size.fill("60");
+    await size.press("Enter");
+    await expect(page.getByTestId("pe-text-overflow")).toBeVisible();
+    await expect(page.getByTestId("pe-text-overflow-note")).toBeVisible();
+    const scale = Number(await box.getAttribute("data-fit-scale"));
+    expect(scale).toBeLessThan(0.8);
+    expect(scale).toBeGreaterThan(0.3);
+
+    // An annotation does not shrink, and draws with a standard font.
+    await page.getByTestId("pe-text-mode-annotation").click();
+    await expect(page.getByTestId("pe-text-overflow")).toHaveCount(0);
+    const family = await box.evaluate(
+      (el) => getComputedStyle(el.firstElementChild as Element).fontFamily,
+    );
+    expect(family.startsWith("Helvetica")).toBe(true);
+  });
+
   test("cropping an image hides the part dragged away", async ({ pdfEditorPage: page }) => {
     await openFixture(page);
     const map = await pageMapper(page);
