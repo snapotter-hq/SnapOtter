@@ -7870,6 +7870,9 @@ export const vi: TranslationKeys = {
         "SnapOtter không khởi động được, và thử lại từ đây sẽ không giúp ích. Hãy thoát SnapOtter rồi mở lại. Nếu vẫn lặp lại, hãy gửi cho chúng tôi mã lỗi bên dưới.",
       code: "Mã lỗi: {code}",
       retry: "Thử lại",
+      openFileTitle: "Không thể mở tệp",
+      openFileBody:
+        "SnapOtter không thể chuyển tệp đã mở cho ứng dụng. Hãy thử lại hoặc mở tệp từ bên trong SnapOtter.",
     },
     diagnostics: {
       title: "Chẩn đoán",

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cfc63ec8ccf2
+i18n_source_hash: e94da120b0ed
 i18n_provenance: human
-i18n_output_hash: ff138cf498d3
+i18n_output_hash: 13fe8973ff09
 i18n_hash_version: 2
 ---
 # SnapOtter для Windows {#snapotter-for-windows}
@@ -48,6 +48,10 @@ i18n_hash_version: 2
 ## Запуск і завершення роботи {#startup-and-shutdown}
 
 Після налаштування SnapOtter готовий приблизно за 30 секунд на тестовому ноутбуці. Закриття вікна чисто зупиняє все приблизно за 5 секунд.
+
+## Відкриття файлів {#open-files}
+
+SnapOtter з’являється в меню **Open With** Windows для типів файлів, які підтримують його інструменти. Якщо відкрити підтримуваний файл у такий спосіб, вікно SnapOtter виходить на передній план, а файл завантажується в відповідний інструмент, навіть коли SnapOtter уже запущено. Перетягування файлу на вікно SnapOtter додає його в область вивантаження відкритого інструменту.
 
 ## Пам'ять та AI-інструменти {#memory-and-ai}
 

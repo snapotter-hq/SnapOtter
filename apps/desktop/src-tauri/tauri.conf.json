@@ -33,13 +33,708 @@
     "category": "GraphicsAndDesign",
     "shortDescription": "File tools that run on your own computer",
     "license": "AGPL-3.0-only",
-    "copyright": "SnapOtter"
+    "copyright": "SnapOtter",
+    "fileAssociations": [
+      {
+        "name": "EPUB book",
+        "ext": ["epub"],
+        "mimeType": "application/epub+zip",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "JSON file",
+        "ext": ["json"],
+        "mimeType": "application/json",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Word document",
+        "ext": ["doc"],
+        "mimeType": "application/msword",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PDF document",
+        "ext": ["pdf"],
+        "mimeType": "application/pdf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PostScript",
+        "ext": ["eps"],
+        "mimeType": "application/postscript",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "RTF document",
+        "ext": ["rtf"],
+        "mimeType": "application/rtf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Excel spreadsheet",
+        "ext": ["xls"],
+        "mimeType": "application/vnd.ms-excel",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PowerPoint presentation",
+        "ext": ["ppt"],
+        "mimeType": "application/vnd.ms-powerpoint",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "OpenDocument presentation",
+        "ext": ["odp"],
+        "mimeType": "application/vnd.oasis.opendocument.presentation",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "OpenDocument spreadsheet",
+        "ext": ["ods"],
+        "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "OpenDocument text",
+        "ext": ["odt"],
+        "mimeType": "application/vnd.oasis.opendocument.text",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PowerPoint presentation",
+        "ext": ["pptx"],
+        "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Excel spreadsheet",
+        "ext": ["xlsx"],
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Word document",
+        "ext": ["docx"],
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "SubRip subtitles",
+        "ext": ["srt"],
+        "mimeType": "application/x-subrip",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "XML file",
+        "ext": ["xml"],
+        "mimeType": "application/xml",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "YAML file",
+        "ext": ["yaml", "yml"],
+        "mimeType": "application/yaml",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "ZIP archive",
+        "ext": ["zip"],
+        "mimeType": "application/zip",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AAC audio",
+        "ext": ["aac"],
+        "mimeType": "audio/aac",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AC3 audio",
+        "ext": ["ac3"],
+        "mimeType": "audio/ac3",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AIFF audio",
+        "ext": ["aif", "aiff"],
+        "mimeType": "audio/x-aiff",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AMR audio",
+        "ext": ["amr"],
+        "mimeType": "audio/AMR",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "FLAC audio",
+        "ext": ["flac"],
+        "mimeType": "audio/flac",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "M4A audio",
+        "ext": ["m4a"],
+        "mimeType": "audio/mp4",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MP3 audio",
+        "ext": ["mp3"],
+        "mimeType": "audio/mpeg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Ogg audio",
+        "ext": ["ogg"],
+        "mimeType": "audio/ogg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Opus audio",
+        "ext": ["opus"],
+        "mimeType": "audio/x-opus+ogg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WAV audio",
+        "ext": ["wav"],
+        "mimeType": "audio/wav",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WMA audio",
+        "ext": ["wma"],
+        "mimeType": "audio/x-ms-wma",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "OpenType font",
+        "ext": ["otf"],
+        "mimeType": "font/otf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "TrueType font",
+        "ext": ["ttf"],
+        "mimeType": "font/ttf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WOFF font",
+        "ext": ["woff"],
+        "mimeType": "font/woff",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WOFF2 font",
+        "ext": ["woff2"],
+        "mimeType": "font/woff2",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Animated PNG",
+        "ext": ["apng"],
+        "mimeType": "image/apng",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AVIF image",
+        "ext": ["avif"],
+        "mimeType": "image/avif",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "BMP image",
+        "ext": ["bmp"],
+        "mimeType": "image/bmp",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "FITS image",
+        "ext": ["fits"],
+        "mimeType": "application/fits",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "GIF image",
+        "ext": ["gif"],
+        "mimeType": "image/gif",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "HEIC image",
+        "ext": ["heic"],
+        "mimeType": "image/heic",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "HEIF image",
+        "ext": ["heif", "hif"],
+        "mimeType": "image/heif",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "JPEG 2000 image",
+        "ext": ["jp2"],
+        "mimeType": "image/jp2",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "JPEG image",
+        "ext": ["jpeg", "jpg"],
+        "mimeType": "image/jpeg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "JPEG XL image",
+        "ext": ["jxl"],
+        "mimeType": "image/jxl",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PNG image",
+        "ext": ["png"],
+        "mimeType": "image/png",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "QOI image",
+        "ext": ["qoi"],
+        "mimeType": "image/qoi",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "SVG image",
+        "ext": ["svg", "svgz"],
+        "mimeType": "image/svg+xml",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "TIFF image",
+        "ext": ["tif", "tiff"],
+        "mimeType": "image/tiff",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Photoshop image",
+        "ext": ["psd"],
+        "mimeType": "image/vnd.adobe.photoshop",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "DDS image",
+        "ext": ["dds"],
+        "mimeType": "image/vnd.ms-dds",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Radiance image",
+        "ext": ["hdr"],
+        "mimeType": "image/vnd.radiance",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WebP image",
+        "ext": ["webp"],
+        "mimeType": "image/webp",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "DNG file",
+        "ext": ["dng"],
+        "mimeType": "image/x-adobe-dng",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "CR2 file",
+        "ext": ["cr2"],
+        "mimeType": "image/x-canon-cr2",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "CR3 file",
+        "ext": ["cr3"],
+        "mimeType": "image/x-canon-cr3",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "DPX image",
+        "ext": ["dpx"],
+        "mimeType": "image/dpx",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "ERF file",
+        "ext": ["erf"],
+        "mimeType": "image/x-epson-erf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "OpenEXR image",
+        "ext": ["exr"],
+        "mimeType": "image/x-exr",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "RAF file",
+        "ext": ["raf"],
+        "mimeType": "image/x-fuji-raf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "GPR file",
+        "ext": ["gpr"],
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "3FR file",
+        "ext": ["3fr"],
+        "mimeType": "image/x-hasselblad-3fr",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "FFF file",
+        "ext": ["fff"],
+        "mimeType": "image/x-hasselblad-fff",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Icon",
+        "ext": ["cur", "ico"],
+        "mimeType": "image/x-icon",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "DCR file",
+        "ext": ["dcr"],
+        "mimeType": "image/x-kodak-dcr",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "KDC file",
+        "ext": ["kdc"],
+        "mimeType": "image/x-kodak-kdc",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MEF file",
+        "ext": ["mef"],
+        "mimeType": "image/x-mamiya-mef",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MRW file",
+        "ext": ["mrw"],
+        "mimeType": "image/x-minolta-mrw",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "NEF file",
+        "ext": ["nef"],
+        "mimeType": "image/x-nikon-nef",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "NRW file",
+        "ext": ["nrw"],
+        "mimeType": "image/x-nikon-nrw",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "ORF file",
+        "ext": ["orf"],
+        "mimeType": "image/x-olympus-orf",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Panasonic RAW image",
+        "ext": ["rw2", "rwl"],
+        "mimeType": "image/x-panasonic-rw2",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PEF file",
+        "ext": ["pef"],
+        "mimeType": "image/x-pentax-pef",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "PTX file",
+        "ext": ["ptx"],
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "IIQ file",
+        "ext": ["iiq"],
+        "mimeType": "image/x-phaseone-iiq",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Netpbm image",
+        "ext": ["pbm"],
+        "mimeType": "image/x-portable-bitmap",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Netpbm image",
+        "ext": ["pgm"],
+        "mimeType": "image/x-portable-graymap",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Netpbm image",
+        "ext": ["ppm"],
+        "mimeType": "image/x-portable-pixmap",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "SRW file",
+        "ext": ["srw"],
+        "mimeType": "image/x-samsung-srw",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "X3F file",
+        "ext": ["x3f"],
+        "mimeType": "image/x-sigma-x3f",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "ARW file",
+        "ext": ["arw"],
+        "mimeType": "image/x-sony-arw",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "TGA image",
+        "ext": ["tga"],
+        "mimeType": "image/x-tga",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Email message",
+        "ext": ["eml"],
+        "mimeType": "message/rfc822",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "CSV file",
+        "ext": ["csv"],
+        "mimeType": "text/csv",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "HTML file",
+        "ext": ["htm", "html"],
+        "mimeType": "text/html",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Markdown file",
+        "ext": ["markdown", "md"],
+        "mimeType": "text/markdown",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Text file",
+        "ext": ["log", "txt"],
+        "mimeType": "text/plain",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "SubStation Alpha subtitles",
+        "ext": ["ass"],
+        "mimeType": "text/x-ssa",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "TSV file",
+        "ext": ["tsv"],
+        "mimeType": "text/tab-separated-values",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WebVTT subtitles",
+        "ext": ["vtt"],
+        "mimeType": "text/vtt",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "3GPP video",
+        "ext": ["3gp"],
+        "mimeType": "video/3gpp",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MPEG transport stream",
+        "ext": ["m2ts", "mts", "ts"],
+        "mimeType": "video/mp2t",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MP4 video",
+        "ext": ["m4v", "mp4"],
+        "mimeType": "video/mp4",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "MPEG video",
+        "ext": ["mpeg", "mpg"],
+        "mimeType": "video/mpeg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Ogg video",
+        "ext": ["ogv"],
+        "mimeType": "video/ogg",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "QuickTime video",
+        "ext": ["mov"],
+        "mimeType": "video/quicktime",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WebM video",
+        "ext": ["webm"],
+        "mimeType": "video/webm",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "FLV video",
+        "ext": ["flv"],
+        "mimeType": "video/x-flv",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "Matroska video",
+        "ext": ["mkv"],
+        "mimeType": "video/x-matroska",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "WMV video",
+        "ext": ["wmv"],
+        "mimeType": "video/x-ms-wmv",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "name": "AVI video",
+        "ext": ["avi"],
+        "mimeType": "video/x-msvideo",
+        "role": "Editor",
+        "rank": "Alternate"
+      }
+    ]
   },
   "plugins": {
     "updater": {
       "pubkey": "",
       "requireSignedVersion": true,
-      "windows": { "installMode": "passive" }
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }

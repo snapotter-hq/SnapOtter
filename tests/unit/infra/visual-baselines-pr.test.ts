@@ -570,12 +570,12 @@ describe("update-visual-baselines.yml", () => {
     expect(job.strategy?.["fail-fast"]).toBe(false);
     expect(job.strategy?.matrix?.include).toEqual([
       { os: "ubuntu-24.04", "os-label": "linux" },
-      { os: "macos-latest", "os-label": "darwin" },
+      { os: "macos-26", "os-label": "darwin" },
     ]);
     expect(job.env?.OS_LABEL).toBe(expr("matrix.os-label"));
 
     // Docker service containers are Linux-only in GitHub Actions; an empty
-    // image expression skips container creation on macos-latest while the
+    // image expression skips container creation on macos-26 while the
     // macOS step starts Postgres 17 and Redis via Homebrew before regenerate.
     expect(job.services?.postgres?.image).toBe(
       expr("matrix.os-label == 'linux' && 'postgres:17-alpine' || ''"),

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: cfc63ec8ccf2
+i18n_source_hash: e94da120b0ed
 i18n_provenance: human
-i18n_output_hash: d510487364f9
+i18n_output_hash: 71bd790bfcad
 i18n_hash_version: 2
 ---
 # Windows के लिए SnapOtter {#snapotter-for-windows}
@@ -48,6 +48,10 @@ SnapOtter का डेस्कटॉप ऐप वही टूल आपक�
 ## स्टार्टअप और शटडाउन {#startup-and-shutdown}
 
 सेटअप के बाद, टेस्ट लैपटॉप पर SnapOtter लगभग 30 सेकंड में तैयार हो जाता है। विंडो बंद करने पर सब कुछ लगभग 5 सेकंड में सही तरह से बंद हो जाता है।
+
+## फ़ाइलें खोलना {#open-files}
+
+SnapOtter उन फ़ाइल प्रकारों के लिए Windows के **Open With** मेन्यू में दिखता है जिन्हें उसके टूल स्वीकार करते हैं। किसी समर्थित फ़ाइल को इस तरह खोलने पर SnapOtter विंडो सामने आती है और फ़ाइल किसी मेल खाते टूल में लोड होती है, तब भी जब SnapOtter पहले से चल रहा हो। SnapOtter विंडो पर फ़ाइल खींचने पर वह खुले टूल के अपलोड क्षेत्र में चली जाती है।
 
 ## मेमोरी और AI टूल {#memory-and-ai}
 

@@ -56,125 +56,9 @@ pub struct NativeStrings {
     pub decimal_separator: String,
     pub check_updates: String,
     pub auto_updates: String,
-    pub reset: ResetStrings,
-    /// A saved download failed (for example macOS denied Downloads access).
-    pub download_failed_title: String,
-    pub download_failed_body: String,
-    pub update: UpdateStrings,
-}
-
-/// The Remove SnapOtter Data confirmation and failure dialog.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ResetStrings {
-    pub title: String,
-    pub body: String,
-    pub confirm: String,
-    pub cancel: String,
-    pub failed_title: String,
-    pub failed_body: String,
-}
-
-impl ResetStrings {
-    pub fn english() -> Self {
-        Self {
-            title: "Remove SnapOtter Data?".into(),
-            body: "This stops SnapOtter and deletes its runtime, your SnapOtter files, databases, settings and window data on this computer. Files elsewhere on your computer are not touched. This can't be undone.".into(),
-            confirm: "Remove Data".into(),
-            cancel: "Cancel".into(),
-            failed_title: "Couldn't remove all SnapOtter data".into(),
-            failed_body: "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.".into(),
-        }
-    }
-}
-
-/// The updater's menu label and dialogs (updater.rs). `{version}` is the new
-/// version, `{current}` the running one.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UpdateStrings {
-    pub downloading: String,
-    pub available_title: String,
-    pub available_body: String,
-    pub install: String,
-    pub later: String,
-    pub deb_body: String,
-    pub open_downloads: String,
-    pub current_title: String,
-    pub current_body: String,
-    pub unavailable_title: String,
-    pub unavailable_body: String,
-    pub check_failed_title: String,
-    pub check_failed_body: String,
-    pub failed_title: String,
-    pub download_failed_body: String,
-    pub install_failed_body: String,
-    pub busy_title: String,
-    pub busy_body: String,
-    pub restart_anyway: String,
-}
-
-impl UpdateStrings {
-    pub fn english() -> Self {
-        Self {
-            downloading: "Downloading Update…".into(),
-            available_title: "Update available".into(),
-            available_body: "SnapOtter {version} is available. You have {current}. Download and install it now? SnapOtter restarts when it's done.".into(),
-            install: "Install and Restart".into(),
-            later: "Later".into(),
-            deb_body: "SnapOtter {version} is available. You have {current}. This copy was installed from a .deb package, so get the new version from the download page.".into(),
-            open_downloads: "Open Download Page".into(),
-            current_title: "You're up to date".into(),
-            current_body: "SnapOtter {current} is the newest version.".into(),
-            unavailable_title: "Updates are off in this build".into(),
-            unavailable_body: "This test build of SnapOtter can't install updates. Get the latest version from snapotter.com.".into(),
-            check_failed_title: "Couldn't check for updates".into(),
-            check_failed_body: "SnapOtter couldn't reach the update server. Check your internet connection and try again later.".into(),
-            failed_title: "The update didn't install".into(),
-            download_failed_body: "The update couldn't be downloaded or verified. Nothing was changed. Try again later.".into(),
-            install_failed_body: "SnapOtter will restart with the version you have now.".into(),
-            busy_title: "SnapOtter is still working".into(),
-            busy_body: "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?".into(),
-            restart_anyway: "Restart Anyway".into(),
-        }
-    }
-
-    /// Fills `{version}` and `{current}`.
-    pub fn fill(template: &str, version: &str, current: &str) -> String {
-        template
-            .replace("{version}", version)
-            .replace("{current}", current)
-    }
-}
-
-impl NativeStrings {
-    /// Until the page has loaded its locale.
-    pub fn english() -> Self {
-        Self {
-            quit: "Quit SnapOtter".into(),
-            diagnostics: "Diagnostics".into(),
-            remove_data: "Remove SnapOtter Data…".into(),
-            about: "About SnapOtter".into(),
-            hide: "Hide SnapOtter".into(),
-            hide_others: "Hide Others".into(),
-            show_all: "Show All".into(),
-            edit_menu: "Edit".into(),
-            undo: "Undo".into(),
-            redo: "Redo".into(),
-            cut: "Cut".into(),
-            copy: "Copy".into(),
-            paste: "Paste".into(),
-            select_all: "Select All".into(),
-            window_menu: "Window".into(),
-            close: "Close".into(),
-            minimize: "Minimize".into(),
-            zoom: "Zoom".into(),
-            disk_warn_title: "Disk almost full".into(),
-            disk_warn_body: "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.".into(),
-            disk_unit_gb: "{n} GB".into(),
-            decimal_separator: ".".into(),
-            check_updates: "Check for Updates…".into(),
-            auto_updates: "Check for Updates Automatically".into(),
+    /// Shown when files opened from the OS could not be handed to the app.
+    pub open_failed_title: String,
+    pub open_failed_body: String,
             reset: ResetStrings::english(),
             download_failed_title: "The download didn't finish".into(),
             download_failed_body: "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.".into(),
@@ -455,7 +339,8 @@ mod tests {
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
             "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
             "diskUnitGb":"{n} GB","decimalSeparator":".",
-            "checkUpdates":"cu","autoUpdates":"au","reset":{"title":"rt","body":"rb",
+            "checkUpdates":"cu","autoUpdates":"au","openFailedTitle":"oft","openFailedBody":"ofb",
+            "reset":{"title":"rt","body":"rb",
             "confirm":"rc","cancel":"rx","failedTitle":"rft","failedBody":"rfb"},
             "downloadFailedTitle":"Der Download wurde nicht abgeschlossen","downloadFailedBody":"Die Datei konnte nicht gespeichert werden. Erlauben Sie SnapOtter unter Datenschutz & Sicherheit > Dateien und Ordner.","update":{
             "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
@@ -492,10 +377,12 @@ mod tests {
         assert_eq!(
             (
                 n.auto_updates.as_str(),
+                n.open_failed_title.as_str(),
+                n.open_failed_body.as_str(),
                 n.update.available_body.as_str(),
                 n.update.restart_anyway.as_str()
             ),
-            ("au", "ab", "ra")
+            ("au", "oft", "ofb", "ab", "ra")
         );
     }
 }

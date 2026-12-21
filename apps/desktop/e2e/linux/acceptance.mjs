@@ -529,6 +529,20 @@ async function first(s) {
     ]) === "200",
   );
 
+  const fixture = join(FX, "image/formats/sample.png");
+  try {
+    execFileSync(APP, [fixture], { timeout: 30_000, stdio: "ignore" });
+    await waitFor(
+      "the opened file in the upload list",
+      () => s.exec("return document.body.innerText.includes('sample.png')"),
+      30_000,
+    );
+    check("a file passed on the command line reaches the upload list", true);
+    await s.exec("document.querySelector('[data-testid=home-dropzone-clear]')?.click()");
+  } catch (e) {
+    check("a file passed on the command line reaches the upload list", false, e.message);
+  }
+
   // Image tool, downloaded with a real key press.
   await runTool(
     s,
@@ -691,14 +705,21 @@ if (!phases[PHASE]) {
   console.log(`unknown phase ${PHASE}; one of ${Object.keys(phases).join(", ")}`);
   process.exit(2);
 }
-const s = await Session.create(WD_URL, APP);
+let s;
 try {
+  s = await Session.create(WD_URL, APP);
   await phases[PHASE](s);
 } catch (e) {
   check("the phase ran to the end", false, e.message);
-  await shot(s, "failure");
+  if (s) await shot(s, "failure");
 } finally {
-  await s.delete();
+  if (s) {
+    try {
+      await s.delete();
+    } catch (e) {
+      check("the WebDriver session closed", false, e.message);
+    }
+  }
 }
 console.log(`${PHASE}: ${failed === 0 ? "ALL PASSED" : `${failed} FAILED`}`);
 process.exit(failed === 0 ? 0 : 1);

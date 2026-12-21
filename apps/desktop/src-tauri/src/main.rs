@@ -3,13 +3,13 @@
 fn main() {
     #[cfg(all(windows, feature = "fleet-test"))]
     if let Some(code) =
-        snapotter_desktop_lib::backend::windows::test_hooks::maybe_run_stub(std::env::args())
+        snapotter_desktop_lib::backend::windows::test_hooks::maybe_run_stub(std::env::args_os())
     {
         std::process::exit(code);
     }
     #[cfg(target_os = "linux")]
     {
-        let args: Vec<String> = std::env::args().skip(1).collect();
+        let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         if let Some(code) = snapotter_desktop_lib::backend::linux::cli(&args) {
             std::process::exit(code);
         }

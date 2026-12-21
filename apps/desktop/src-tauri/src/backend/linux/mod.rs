@@ -9,7 +9,7 @@ pub mod helper;
 pub mod select;
 pub mod spawn;
 
-use std::ffi::CString;
+use std::ffi::{CString, OsStr, OsString};
 use std::fs;
 use std::io;
 use std::os::unix::ffi::OsStrExt;
@@ -380,20 +380,38 @@ impl Backend for LinuxBackend {
     }
 }
 
+enum CliAction {
+    InstallHelper,
+    RemoveHelper,
+}
+
+/// The terminal-only helper flags, matched as ASCII `OsStr`s so a path with
+/// invalid UTF-8 falls through to the GUI instead of panicking on `args()`.
+fn parse_cli(args: &[OsString]) -> Option<CliAction> {
+    let first = args.first()?.as_os_str();
+    if first == OsStr::new("--install-sandbox-helper") {
+        Some(CliAction::InstallHelper)
+    } else if first == OsStr::new("--remove-sandbox-helper") {
+        Some(CliAction::RemoveHelper)
+    } else {
+        None
+    }
+}
+
 /// `snapotter --install-sandbox-helper` and `--remove-sandbox-helper`: the
 /// AppImage helper from a terminal, where pkexec can ask for the password
 /// without a desktop agent. Returns an exit code when it handled the call.
-pub fn cli(args: &[String]) -> Option<i32> {
-    let outcome = match args.first().map(String::as_str) {
-        Some("--install-sandbox-helper") => match bundled_resource_dir() {
+pub fn cli(args: &[OsString]) -> Option<i32> {
+    let action = parse_cli(args)?;
+    let outcome = match action {
+        CliAction::InstallHelper => match bundled_resource_dir() {
             Some(dir) => helper::install(&dir.join("linux/bwrap"), &|| false),
             None => {
                 eprintln!("snapotter: no bundled bwrap next to this binary");
                 return Some(1);
             }
         },
-        Some("--remove-sandbox-helper") => helper::remove(),
-        _ => return None,
+        CliAction::RemoveHelper => helper::remove(),
     };
     println!("{outcome:?}");
     Some(if outcome == PrereqOutcome::Completed {
@@ -407,6 +425,23 @@ pub fn cli(args: &[String]) -> Option<i32> {
 mod tests {
     use super::*;
     use crate::manifest::Artifact;
+
+    #[test]
+    fn cli_flags_are_matched_as_os_strings() {
+        use std::os::unix::ffi::OsStringExt;
+        assert!(matches!(
+            parse_cli(&[OsString::from("--install-sandbox-helper")]),
+            Some(CliAction::InstallHelper)
+        ));
+        assert!(matches!(
+            parse_cli(&[OsString::from("--remove-sandbox-helper")]),
+            Some(CliAction::RemoveHelper)
+        ));
+        assert!(parse_cli(&[OsString::from("--other")]).is_none());
+        let bad = OsString::from_vec(b"--\xff".to_vec());
+        assert!(parse_cli(&[bad]).is_none(), "invalid UTF-8 is not a flag");
+        assert!(cli(&[OsString::from("file.png")]).is_none());
+    }
 
     fn backend(root: &Path) -> LinuxBackend {
         LinuxBackend::new(BackendContext {

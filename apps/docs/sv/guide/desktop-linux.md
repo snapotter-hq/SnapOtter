@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 5e74667e162e
+i18n_output_hash: a343a994f0bb
 i18n_hash_version: 2
 ---
 # SnapOtter för Linux {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter bearbetar dina filer i en sandlåda (`bwrap`, från projektet bubblewr
   Den använder `pkexec` för att lägga en kopia av `bwrap` i `/usr/local/lib/snapotter/bwrap` och installerar, när systemets AppArmor accepterar profilen, den i `/etc/apparmor.d/snapotter-bwrap-local`. Profilen pekar ut just den filen, så `/usr/bin/bwrap` förblir lika begränsad som förut.
 
 På distributioner som inte begränsar sandlådan behövs inget av stegen.
+
+## Öppna filer {#open-files}
+
+SnapOtter visas i filhanterarens meny **Open With** för de filtyper som verktygen tar emot. Att öppna en fil som stöds på det sättet, eller skicka den på kommandoraden med `snapotter <file>` eller `./SnapOtter-<version>.AppImage <file>`, för fram det körande fönstret och läser in filen i ett passande verktyg. Att dra en fil till SnapOtter-fönstret lägger den i det öppna verktygets uppladdningsområde.
 
 ## Verifiera din nedladdning {#verify}
 

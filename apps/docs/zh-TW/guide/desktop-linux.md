@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: e48e73829350
+i18n_output_hash: 8c27076fe49e
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter 在沙箱中處理你的檔案（`bwrap`，來自 bubblewrap 專案）
   它會使用 `pkexec` 把一份 `bwrap` 副本放到 `/usr/local/lib/snapotter/bwrap`，並在系統的 AppArmor 接受該設定檔時，把它安裝到 `/etc/apparmor.d/snapotter-bwrap-local`。該設定檔只指向這一個檔案，所以 `/usr/bin/bwrap` 仍保持原來的受限狀態。
 
 在不限制沙箱的發行版上，這兩步都不需要。
+
+## 開啟檔案 {#open-files}
+
+對於工具支援的檔案類型，SnapOtter 會出現在檔案管理員的 **Open With** 選單中。以這種方式開啟支援的檔案，或在命令列中使用 `snapotter <file>` 或 `./SnapOtter-<version>.AppImage <file>` 傳入檔案，都會將執行中的視窗帶到前景，並把檔案載入對應的工具中。將檔案拖到 SnapOtter 視窗上會放入目前開啟工具的上傳區域。
 
 ## 驗證下載檔案 {#verify}
 

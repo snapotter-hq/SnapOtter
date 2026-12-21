@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 37b270b1eb42
+i18n_source_hash: 81cede560a6f
 i18n_provenance: machine
-i18n_output_hash: 38058c833422
+i18n_output_hash: 594dd61d510c
 i18n_hash_version: 2
 ---
 # Linux için SnapOtter {#snapotter-for-linux}
@@ -68,6 +68,10 @@ SnapOtter dosyalarınızı bir korumalı alan (sandbox) içinde işler (bubblewr
   `pkexec` kullanarak `bwrap`'nin bir kopyasını `/usr/local/lib/snapotter/bwrap` konumuna yerleştirir ve sistemin AppArmor'u profili kabul ettiğinde profili `/etc/apparmor.d/snapotter-bwrap-local` konumuna kurar. Profil yalnızca o dosyayı adlandırır, bu yüzden `/usr/bin/bwrap` eskisi kadar kısıtlı kalır.
 
 Korumalı alanı kısıtlamayan dağıtımlarda bu adımların hiçbiri gerekmez.
+
+## Dosya açma {#open-files}
+
+SnapOtter, araçlarının kabul ettiği dosya türleri için dosya yöneticinizin **Open With** menüsünde görünür. Desteklenen bir dosyayı bu şekilde açmak veya komut satırında `snapotter <file>` ya da `./SnapOtter-<version>.AppImage <file>` ile vermek çalışan pencereyi öne getirir ve dosyayı uygun bir araca yükler. Bir dosyayı SnapOtter penceresine sürüklemek onu açık aracın yükleme alanına bırakır.
 
 ## İndirmenizi doğrulayın {#verify}
 
