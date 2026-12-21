@@ -1,0 +1,285 @@
+import {
+  type ApplyWarning,
+  type DocumentOps,
+  type EditDocument,
+  type EditObject,
+  type ExportOptions,
+  emptyEditDocument,
+  type InspectDocument,
+  type InspectPage,
+  type PageRef,
+} from "@snapotter/shared";
+import { create } from "zustand";
+import {
+  addObjects,
+  duplicatePages,
+  insertPages,
+  movePages,
+  type ObjectPatch,
+  removeObjects,
+  removePages,
+  rotatePages,
+  setPages,
+  updateDocumentOps,
+  updateExport,
+  updateObject,
+} from "@/lib/pdf-editor/doc-commands";
+import { type Command, createHistory, type History } from "./pdf-editor-history";
+
+export const PDF_EDITOR_TOOLS = [
+  "select",
+  "pan",
+  "editText",
+  "textBox",
+  "image",
+  "whiteout",
+  "link",
+  "crop",
+  "highlight",
+  "underline",
+  "strikeout",
+  "squiggly",
+  "note",
+  "ink",
+  "eraser",
+  "shape",
+  "stamp",
+  "measure",
+  "redact",
+  "form",
+  "signature",
+] as const;
+
+export type PdfEditorToolId = (typeof PDF_EDITOR_TOOLS)[number];
+export type PdfEditorLayout = "continuous" | "single" | "twoUp";
+export type PdfEditorLeftPanel =
+  | "pages"
+  | "outline"
+  | "comments"
+  | "signatures"
+  | "redactions"
+  | "attachments"
+  | "layers";
+
+export interface PdfEditorSession {
+  id: string;
+  filename: string;
+  /** Library file the PDF was opened from, if any. */
+  fileId: string | null;
+}
+
+export interface PdfEditorLastSave {
+  downloadUrl: string;
+  savedFileId: string | null;
+  warnings: ApplyWarning[];
+}
+
+export interface PdfEditorPanels {
+  left: PdfEditorLeftPanel | null;
+  properties: boolean;
+}
+
+export const MIN_ZOOM = 0.1;
+export const MAX_ZOOM = 8;
+
+interface PdfEditorState {
+  session: PdfEditorSession | null;
+  inspect: { document: InspectDocument | null; pages: Map<number, InspectPage> };
+  doc: EditDocument;
+  selection: string[];
+  tool: PdfEditorToolId;
+  toolOptions: Record<string, unknown>;
+  zoom: number;
+  viewRotation: 0 | 90 | 180 | 270;
+  layout: PdfEditorLayout;
+  panels: PdfEditorPanels;
+  dirty: boolean;
+  canUndo: boolean;
+  canRedo: boolean;
+  saving: boolean;
+  lastSave: PdfEditorLastSave | null;
+
+  openSession: (input: {
+    session: PdfEditorSession;
+    inspectDocument: InspectDocument | null;
+    pages: PageRef[];
+    inspectPages?: InspectPage[];
+  }) => void;
+  closeSession: () => void;
+  /** Replace the whole document without history (restoring a draft). */
+  loadDocument: (doc: EditDocument) => void;
+  mergeInspect: (result: { document?: InspectDocument | null; pages: InspectPage[] }) => void;
+
+  addObject: (object: EditObject, options?: { select?: boolean }) => void;
+  addObjects: (objects: EditObject[]) => void;
+  updateObject: (id: string, patch: ObjectPatch, options?: { coalesceKey?: string }) => void;
+  removeObjects: (ids: readonly string[]) => void;
+  setPages: (pages: PageRef[]) => void;
+  movePages: (pageIds: readonly string[], toIndex: number) => void;
+  rotatePages: (pageIds: readonly string[], delta: 90 | 180 | 270 | -90) => void;
+  duplicatePages: (pageIds: readonly string[]) => void;
+  insertPages: (pages: PageRef[], atIndex: number) => void;
+  removePages: (pageIds: readonly string[]) => void;
+  updateDocumentOps: (patch: Partial<DocumentOps>) => void;
+  updateExport: (patch: Partial<ExportOptions>) => void;
+
+  undo: () => void;
+  redo: () => void;
+  select: (ids: string[]) => void;
+  setTool: (tool: PdfEditorToolId) => void;
+  setToolOptions: (patch: Record<string, unknown>) => void;
+  setZoom: (zoom: number) => void;
+  setViewRotation: (rotation: 0 | 90 | 180 | 270) => void;
+  setLayout: (layout: PdfEditorLayout) => void;
+  setPanels: (patch: Partial<PdfEditorPanels>) => void;
+  setSaving: (saving: boolean) => void;
+  markSaved: (save?: PdfEditorLastSave) => void;
+}
+
+// Held outside zustand state: it is mutable and nothing renders from it directly.
+// Derived flags (dirty, canUndo, canRedo) are copied into state after each change.
+let history: History = createHistory();
+
+function placeholderDocument(): EditDocument {
+  // A document needs one page to be valid; the empty state has no session, so
+  // this page is never rendered or sent.
+  return emptyEditDocument([
+    { id: "placeholder", kind: "blank", width: 612, height: 792, rotate: 0, cropBox: null },
+  ]);
+}
+
+function freshState() {
+  return {
+    session: null,
+    inspect: { document: null, pages: new Map<number, InspectPage>() },
+    doc: placeholderDocument(),
+    selection: [] as string[],
+    tool: "select" as PdfEditorToolId,
+    toolOptions: {} as Record<string, unknown>,
+    zoom: 1,
+    viewRotation: 0 as const,
+    layout: "continuous" as PdfEditorLayout,
+    panels: { left: "pages", properties: true } as PdfEditorPanels,
+    dirty: false,
+    canUndo: false,
+    canRedo: false,
+    saving: false,
+    lastSave: null as PdfEditorLastSave | null,
+  };
+}
+
+function historyFlags() {
+  return {
+    dirty: history.isDirtySinceSave,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
+  };
+}
+
+export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
+  /** Run a command builder against the current document, record it, update state. */
+  const commit = (
+    build: (doc: EditDocument) => Command | null,
+    options: { coalesceKey?: string; select?: string[] } = {},
+  ) => {
+    const command = build(get().doc);
+    if (!command) return;
+    const doc = command.apply(get().doc);
+    history.push(
+      command,
+      options.coalesceKey ? { coalesceKey: options.coalesceKey, now: Date.now() } : undefined,
+    );
+    set({
+      doc,
+      ...historyFlags(),
+      ...(options.select ? { selection: options.select } : {}),
+    });
+  };
+
+  /** Drop selected ids that no longer exist after the document changed. */
+  const prunedSelection = (doc: EditDocument, selection: string[]) => {
+    const ids = new Set(doc.objects.map((object) => object.id));
+    const kept = selection.filter((id) => ids.has(id));
+    return kept.length === selection.length ? selection : kept;
+  };
+
+  return {
+    ...freshState(),
+
+    openSession: ({ session, inspectDocument, pages, inspectPages = [] }) => {
+      history = createHistory();
+      set({
+        ...freshState(),
+        session,
+        inspect: {
+          document: inspectDocument,
+          pages: new Map(inspectPages.map((page) => [page.index, page])),
+        },
+        doc: emptyEditDocument(pages),
+      });
+    },
+    closeSession: () => {
+      history = createHistory();
+      set(freshState());
+    },
+    loadDocument: (doc) => {
+      history = createHistory();
+      set({ doc, selection: [], ...historyFlags() });
+    },
+    mergeInspect: ({ document, pages }) =>
+      set((state) => {
+        const merged = new Map(state.inspect.pages);
+        for (const page of pages) merged.set(page.index, page);
+        return {
+          inspect: {
+            document: document === undefined ? state.inspect.document : document,
+            pages: merged,
+          },
+        };
+      }),
+
+    addObject: (object, options) =>
+      commit((doc) => addObjects(doc, [object]), options?.select ? { select: [object.id] } : {}),
+    addObjects: (objects) => commit((doc) => addObjects(doc, objects)),
+    updateObject: (id, patch, options) => commit((doc) => updateObject(doc, id, patch), options),
+    removeObjects: (ids) => {
+      commit((doc) => removeObjects(doc, ids));
+      set((state) => ({ selection: prunedSelection(state.doc, state.selection) }));
+    },
+    setPages: (pages) => commit((doc) => setPages(doc, pages)),
+    movePages: (pageIds, toIndex) => commit((doc) => movePages(doc, pageIds, toIndex)),
+    rotatePages: (pageIds, delta) => commit((doc) => rotatePages(doc, pageIds, delta)),
+    duplicatePages: (pageIds) => commit((doc) => duplicatePages(doc, pageIds)),
+    insertPages: (pages, atIndex) => commit((doc) => insertPages(doc, pages, atIndex)),
+    removePages: (pageIds) => {
+      commit((doc) => removePages(doc, pageIds));
+      set((state) => ({ selection: prunedSelection(state.doc, state.selection) }));
+    },
+    updateDocumentOps: (patch) => commit((doc) => updateDocumentOps(doc, patch)),
+    updateExport: (patch) => commit((doc) => updateExport(doc, patch)),
+
+    undo: () => {
+      if (!history.canUndo) return;
+      const doc = history.undo(get().doc);
+      set({ doc, selection: prunedSelection(doc, get().selection), ...historyFlags() });
+    },
+    redo: () => {
+      if (!history.canRedo) return;
+      const doc = history.redo(get().doc);
+      set({ doc, selection: prunedSelection(doc, get().selection), ...historyFlags() });
+    },
+    select: (ids) => set({ selection: ids }),
+    setTool: (tool) => set({ tool }),
+    setToolOptions: (patch) =>
+      set((state) => ({ toolOptions: { ...state.toolOptions, ...patch } })),
+    setZoom: (zoom) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) }),
+    setViewRotation: (viewRotation) => set({ viewRotation }),
+    setLayout: (layout) => set({ layout }),
+    setPanels: (patch) => set((state) => ({ panels: { ...state.panels, ...patch } })),
+    setSaving: (saving) => set({ saving }),
+    markSaved: (save) => {
+      history.markSaved();
+      set({ ...historyFlags(), saving: false, ...(save ? { lastSave: save } : {}) });
+    },
+  };
+});
