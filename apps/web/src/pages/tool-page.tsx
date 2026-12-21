@@ -63,6 +63,7 @@ import { recordRecentTool } from "@/hooks/use-recent-tools";
 import { track } from "@/lib/analytics";
 import { useJustInstalled } from "@/lib/bundle-install-handoff";
 import { downloadBlob, formatFileSize } from "@/lib/download";
+import { signalDropResult } from "@/lib/drop-result";
 import { classifyFeedbackError } from "@/lib/feedback";
 import { format } from "@/lib/format";
 import { ICON_MAP } from "@/lib/icon-map";
@@ -1054,14 +1055,19 @@ function ToolPageContent({
       const validFiles = toolFileFilter ? droppedFiles.filter(toolFileFilter) : droppedFiles;
       if (validFiles.length === 0) {
         showUnsupportedFileType(t.dropzone.unsupportedFileType);
+        signalDropResult(e, "rejected");
         return;
       }
-      if (!allowIntake()) return;
+      if (!allowIntake()) {
+        signalDropResult(e, "rejected");
+        return;
+      }
       if (isMultiFileTool) {
         addFiles(validFiles);
       } else {
         setFiles(validFiles);
       }
+      signalDropResult(e, "accepted");
     },
     [
       toolFileFilter,

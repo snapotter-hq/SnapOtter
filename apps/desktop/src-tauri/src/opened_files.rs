@@ -239,7 +239,14 @@ fn take_next_batch() -> Option<(&'static str, Vec<PathBuf>)> {
 
 fn requeue_front(paths: Vec<PathBuf>) {
     let mut pending = PENDING.lock().unwrap();
-    let mut existing = paths;
+    // A path queued again while its batch was being delivered is already in
+    // `pending`; keep one copy so the retry uploads it once.
+    let mut existing = Vec::with_capacity(paths.len());
+    for path in paths {
+        if !existing.contains(&path) && !pending.contains(&path) {
+            existing.push(path);
+        }
+    }
     existing.extend(pending.drain(..));
     *pending = existing;
 }
@@ -307,34 +314,45 @@ fn run_delivery(app: AppHandle) {
                 hex::encode(crate::token::random_bytes::<12>())
             );
             match window.eval(open_files_bridge_script(&files, &message, &marker)) {
-                Ok(()) => match wait_for_bridge(&window, route, &marker) {
-                    BridgeWait::Done { ok } => {
+                Ok(()) => {
+                    let wait = wait_for_bridge(&window, route, &marker);
+                    if matches!(wait, BridgeWait::Done { .. }) {
                         clear_bridge_marker(&window, route);
-                        if ok {
+                    }
+                    match &wait {
+                        BridgeWait::Done { ok: true } => {
                             log_line(
                                 &app,
                                 &format!("handed {} opened file(s) to the app", uploaded.len()),
                             );
-                            RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
-                        } else {
+                        }
+                        BridgeWait::Done { ok: false } => {
                             log_line(
                                 &app,
                                 "the opened-files bridge reported an error in the page",
                             );
                         }
+                        BridgeWait::LeftPage => {
+                            log_line(
+                                &app,
+                                "the page changed before the opened-files bridge finished",
+                            );
+                        }
+                        BridgeWait::Timeout => {
+                            log_line(&app, "the opened-files bridge did not finish in time");
+                        }
                     }
-                    BridgeWait::LeftPage => {
-                        log_line(
-                            &app,
-                            "the page changed before the opened-files bridge finished",
-                        );
+                    let plan = bridge_wait_plan(&wait);
+                    if plan.delivered {
+                        RETRY_ATTEMPTS.store(0, Ordering::SeqCst);
                     }
-                    BridgeWait::Timeout => {
-                        log_line(&app, "the opened-files bridge did not finish in time");
+                    if plan.show_error {
                         show_error = true;
+                    }
+                    if plan.requeue_uploads {
                         retry_paths.extend(uploaded.drain(..).map(|(path, _)| path));
                     }
-                },
+                }
                 Err(e) => {
                     log_line(&app, &format!("could not show opened files: {e}"));
                     show_error = true;
@@ -403,6 +421,36 @@ enum BridgeWait {
     Done { ok: bool },
     LeftPage,
     Timeout,
+}
+
+/// What the shell does after the page bridge finishes or loses its page. A
+/// page-side failure is surfaced but not retried, since the page already
+/// turned the files down; a timeout or navigation retries the uploaded paths.
+#[derive(Debug, PartialEq, Eq)]
+struct BridgeWaitPlan {
+    delivered: bool,
+    show_error: bool,
+    requeue_uploads: bool,
+}
+
+fn bridge_wait_plan(wait: &BridgeWait) -> BridgeWaitPlan {
+    match wait {
+        BridgeWait::Done { ok: true } => BridgeWaitPlan {
+            delivered: true,
+            show_error: false,
+            requeue_uploads: false,
+        },
+        BridgeWait::Done { ok: false } => BridgeWaitPlan {
+            delivered: false,
+            show_error: true,
+            requeue_uploads: false,
+        },
+        BridgeWait::LeftPage | BridgeWait::Timeout => BridgeWaitPlan {
+            delivered: false,
+            show_error: true,
+            requeue_uploads: true,
+        },
+    }
 }
 
 fn wait_for_bridge(window: &tauri::WebviewWindow, route: &str, marker: &str) -> BridgeWait {
@@ -919,7 +967,8 @@ mod tests {
         assert!(js.contains("/api/v1/download/"));
         assert!(js.contains("home-dropzone"));
         assert!(js.contains("DataTransfer"));
-        assert!(js.contains("defaultPrevented"));
+        assert!(js.contains("snapotterOpenDropResult"));
+        assert!(!js.contains("defaultPrevented"), "{js}");
         assert!(!js.contains('\u{2028}'), "raw U+2028 in script");
         assert!(!js.contains('\u{2029}'), "raw U+2029 in script");
         assert!(js.contains("\\u2028"), "{js}");
@@ -958,6 +1007,50 @@ mod tests {
             bridge_signal(&at("/image/convert#other"), route, marker),
             None
         );
+    }
+
+    #[test]
+    fn bridge_waits_surface_errors_and_retry_interrupted_uploads() {
+        assert_eq!(
+            bridge_wait_plan(&BridgeWait::Done { ok: true }),
+            BridgeWaitPlan {
+                delivered: true,
+                show_error: false,
+                requeue_uploads: false,
+            }
+        );
+        assert_eq!(
+            bridge_wait_plan(&BridgeWait::Done { ok: false }),
+            BridgeWaitPlan {
+                delivered: false,
+                show_error: true,
+                requeue_uploads: false,
+            }
+        );
+        for wait in [BridgeWait::LeftPage, BridgeWait::Timeout] {
+            assert_eq!(
+                bridge_wait_plan(&wait),
+                BridgeWaitPlan {
+                    delivered: false,
+                    show_error: true,
+                    requeue_uploads: true,
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn requeueing_dedupes_against_paths_queued_while_delivering() {
+        let _guard = QUEUE_TEST_LOCK.lock().unwrap();
+        take_pending();
+        let dir = tempfile::tempdir().unwrap();
+        let a = dir.path().join("a.png");
+        let b = dir.path().join("b.png");
+        std::fs::write(&a, "x").unwrap();
+        std::fs::write(&b, "y").unwrap();
+        assert_eq!(queue(std::slice::from_ref(&b)).added, 1);
+        requeue_front(vec![a.clone(), b.clone(), a.clone()]);
+        assert_eq!(take_pending(), vec![a, b]);
     }
 
     #[test]

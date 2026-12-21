@@ -49,6 +49,15 @@ function makeDataTransfer(files: File[]): DataTransfer {
   return { files } as unknown as DataTransfer;
 }
 
+function dispatchNativeDrop(target: Element, files: File[]) {
+  const event = new Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "dataTransfer", { value: makeDataTransfer(files) });
+  act(() => {
+    target.dispatchEvent(event);
+  });
+  return event as Event & { snapotterOpenDropResult?: string };
+}
+
 function makePasteEvent({
   items = [],
   files = [] as File[],
@@ -608,6 +617,31 @@ describe("Dropzone", () => {
       });
 
       expect(onError).not.toHaveBeenCalled();
+      expect(onFiles).not.toHaveBeenCalled();
+    });
+
+    it("signals acceptance only after onFiles takes the dropped files", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} />);
+      const zone = screen.getByLabelText("File drop zone");
+      const png = makeFile("a.png", "image/png");
+
+      const event = dispatchNativeDrop(zone, [png]);
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(event.snapotterOpenDropResult).toBe("accepted");
+      expect(onFiles).toHaveBeenCalledWith([png]);
+    });
+
+    it("signals rejection when the drop handler refuses every dropped file", () => {
+      const onFiles = vi.fn();
+      render(<Dropzone onFiles={onFiles} fileFilter={isImageFile} />);
+      const zone = screen.getByLabelText("File drop zone");
+
+      const event = dispatchNativeDrop(zone, [makeFile("notes.txt", "text/plain")]);
+
+      expect(event.defaultPrevented).toBe(true);
+      expect(event.snapotterOpenDropResult).toBe("rejected");
       expect(onFiles).not.toHaveBeenCalled();
     });
   });

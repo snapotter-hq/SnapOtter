@@ -72,6 +72,15 @@ function makePasteEvent({
   return event;
 }
 
+function dispatchNativeDrop(target: Element, files: File[]) {
+  const event = new Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "dataTransfer", { value: { files, types: ["Files"] } });
+  act(() => {
+    target.dispatchEvent(event);
+  });
+  return event as Event & { snapotterOpenDropResult?: string };
+}
+
 let blobCounter = 0;
 
 beforeEach(() => {
@@ -321,6 +330,41 @@ describe("ToolPage unsupported file paste and drop (#2305)", () => {
     });
     expect(toastErrorSpy).not.toHaveBeenCalled();
     expect(useFileStore.getState().files).toEqual([initialPng]);
+  });
+
+  it("signals rejection on an in-flight drop that calls preventDefault", async () => {
+    renderToolPage("/image/resize");
+
+    const initialPng = new File(["png-bytes"], "photo.png", { type: "image/png" });
+    await act(async () => {
+      useFileStore.getState().setFiles([initialPng]);
+      useFileStore.getState().setProcessing(true);
+    });
+
+    const imageArea = screen.getByLabelText(en.a11y.imageArea);
+    const nextPng = new File(["next-bytes"], "next.png", { type: "image/png" });
+    const event = dispatchNativeDrop(imageArea, [nextPng]);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(event.snapotterOpenDropResult).toBe("rejected");
+    expect(useFileStore.getState().files).toEqual([initialPng]);
+  });
+
+  it("signals acceptance on a drop that loads files", async () => {
+    renderToolPage("/image/resize");
+
+    const initialPng = new File(["png-bytes"], "photo.png", { type: "image/png" });
+    await act(async () => {
+      useFileStore.getState().setFiles([initialPng]);
+    });
+
+    const imageArea = screen.getByLabelText(en.a11y.imageArea);
+    const nextPng = new File(["next-bytes"], "next.png", { type: "image/png" });
+    const event = dispatchNativeDrop(imageArea, [nextPng]);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(event.snapotterOpenDropResult).toBe("accepted");
+    expect(useFileStore.getState().files).toEqual([nextPng]);
   });
 });
 

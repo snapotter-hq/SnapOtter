@@ -2,7 +2,7 @@
 
 import "@testing-library/jest-dom/vitest";
 import { ANALYTICS_EVENTS, en, FEATURE_BUNDLES } from "@snapotter/shared";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubBlobUrls } from "../../helpers/jsdom-globals.js";
@@ -62,6 +62,15 @@ const localStorageMock = {
     return storageMap.size;
   },
 };
+
+function dispatchNativeDrop(target: Element, files: File[]) {
+  const event = new Event("drop", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "dataTransfer", { value: { files, types: ["Files"] } });
+  act(() => {
+    target.dispatchEvent(event);
+  });
+  return event as Event & { snapotterOpenDropResult?: string };
+}
 
 function renderHome() {
   return render(
@@ -189,6 +198,24 @@ describe("Home page start-from-a-file dropzone (#5432)", () => {
       intent: "shrink",
       file_count: 1,
     });
+  });
+
+  it("signals acceptance when the dropped files are taken and rejection when all are too large", () => {
+    renderHome();
+    const dropzone = screen.getByTestId("home-dropzone");
+    const png = new File(["png"], "photo.png", { type: "image/png" });
+    const accepted = dispatchNativeDrop(dropzone, [png]);
+    expect(accepted.defaultPrevented).toBe(true);
+    expect(accepted.snapotterOpenDropResult).toBe("accepted");
+
+    cleanup();
+    uploadLimit.value = 1;
+    renderHome();
+    const limitedDropzone = screen.getByTestId("home-dropzone");
+    const tooLarge = new File(["x".repeat(2 * 1024 * 1024)], "big.png", { type: "image/png" });
+    const rejected = dispatchNativeDrop(limitedDropzone, [tooLarge]);
+    expect(rejected.defaultPrevented).toBe(true);
+    expect(rejected.snapotterOpenDropResult).toBe("rejected");
   });
 
   it("supports selecting files via the browse file input and clearing the selection", () => {
