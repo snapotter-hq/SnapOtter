@@ -154,7 +154,8 @@ def test_text_box_rotated_90_reads_downward(tmp_path):
     assert abs(dx) < 1e-3 and dy > 0.99
     # the turned 200x60 box occupies x 170..230, y 30..230; the first line sits on its right edge
     bbox = fitz.Rect(lines[0]["bbox"])
-    assert fitz.Rect(170, 30, 230, 230).contains(bbox)
+    # glyph bounds may stick out of the 1.2 line box by a couple of points
+    assert fitz.Rect(165, 25, 235, 235).contains(bbox)
     assert bbox.x0 > 195 and bbox.y0 < 40
 
 
@@ -588,3 +589,64 @@ def test_text_box_arabic_still_shapes(tmp_path):
     doc, page = open_page(tmp_path)
     insert_text_box(page, text_box(text="مرحبا"), FontResolver({}), [])
     assert unicodedata.normalize("NFKC", page.get_text().strip()) == "مرحبا"
+
+
+def first_baseline_offset(page, top):
+    spans = [
+        s
+        for b in page.get_text("dict")["blocks"]
+        for line in b.get("lines", [])
+        for s in line["spans"]
+        if s["text"].strip()
+    ]
+    return min(s["origin"][1] for s in spans) - top
+
+
+@pytest.mark.parametrize(
+    "size,line_height", [(14, 1.0), (14, 1.5), (28, 1.2)], ids=["14-lh1.0", "14-lh1.5", "28-lh1.2"]
+)
+def test_first_baseline_matches_css_line_box(tmp_path, size, line_height):
+    doc, page = open_page(tmp_path)
+    warnings = []
+    box = text_box(
+        text="Hxg",
+        size=size,
+        lineHeight=line_height,
+        rect={"x0": 100, "y0": 100, "x1": 400, "y1": 100 + size * 3},
+    )
+    insert_text_box(page, box, FontResolver({}), warnings)
+    span = next(
+        s
+        for b in page.get_text("dict")["blocks"]
+        for line in b.get("lines", [])
+        for s in line["spans"]
+        if s["text"].strip()
+    )
+    ascent = span["ascender"]
+    descent = -span["descender"]
+    # CSS: the content area (ascent + descent) is centered in the line box.
+    expected = size * (line_height - (ascent + descent)) / 2 + ascent * size
+    # MuPDF centers the line with slightly different metrics than the span
+    # reports (about 0.05em); the old paragraph margin was about 0.9em off.
+    assert abs(first_baseline_offset(page, 100) - expected) < 0.1 * size
+    assert warnings == []
+
+
+def test_single_line_fits_a_tight_box_without_shrinking(tmp_path):
+    doc, page = open_page(tmp_path)
+    warnings = []
+    insert_text_box(
+        page,
+        text_box(text="Tight", size=14, lineHeight=1.2, rect={"x0": 100, "y0": 100, "x1": 300, "y1": 120}),
+        FontResolver({}),
+        warnings,
+    )
+    assert warnings == []
+    span = next(
+        s
+        for b in page.get_text("dict")["blocks"]
+        for line in b.get("lines", [])
+        for s in line["spans"]
+        if s["text"].strip()
+    )
+    assert abs(span["size"] - 14) < 0.01

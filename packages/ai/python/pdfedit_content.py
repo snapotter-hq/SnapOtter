@@ -80,7 +80,11 @@ def _text_story(obj, fonts):
     border = obj.get("border")
     pad = float(border["width"]) if border else 0.0
     css = "\n".join(faces) + (
+        # MuPDF's default <p> margin outranks a bare * rule by specificity, so
+        # block elements are named: it would push the text down a line and
+        # make a snug box shrink the text.
         f"\n* {{margin: 0; padding: 0;}}"
+        f"\nbody, p, div {{margin: 0;}}"
         f"\nbody {{font-size: {float(obj['size'])}px; line-height: {float(obj.get('lineHeight', 1.2))};"
         f" white-space: normal; color: {_css_color(hex_to_rgb(obj['color']))};"
         f" text-align: {_ALIGN_CSS[obj.get('align', 'left')]}; padding: {pad}px;}}"
