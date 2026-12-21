@@ -373,6 +373,7 @@ Tous les outils d'IA s'exécutent sur votre matériel : CPU par défaut, ou NVID
 | `fill-pdf-form` | Remplir un formulaire PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Caviarder un PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Annoter un PDF | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | Signer un PDF | Route multipart personnalisée avec le PDF `file`, les fichiers de signature `sig0`, `sig1`, et le tableau JSON `placements` |
 | `pdf-to-text` | PDF vers texte | - |
 | `pdf-to-excel` | PDF vers Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

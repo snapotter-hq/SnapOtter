@@ -373,6 +373,7 @@ Todas as ferramentas de IA rodam no seu hardware: CPU por padrão ou NVIDIA CUDA
 | `fill-pdf-form` | Preencher formulário PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Editar/Ocultar PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Anotar PDF | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | Assinar PDF | Rota multipart personalizada com o PDF `file`, arquivos de assinatura `sig0`, `sig1` e o array JSON `placements` |
 | `pdf-to-text` | PDF para Texto | - |
 | `pdf-to-excel` | PDF para Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

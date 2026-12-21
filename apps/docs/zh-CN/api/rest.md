@@ -373,6 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | 填写 PDF 表单 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 涂黑 | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 批注 | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | PDF 签名 | 自定义 multipart 路由，带 PDF `file`、签名文件 `sig0`、`sig1` 和 `placements` JSON 数组 |
 | `pdf-to-text` | PDF 转文本 | - |
 | `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |

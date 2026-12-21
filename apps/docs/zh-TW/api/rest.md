@@ -373,6 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | 填寫 PDF 表單 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | 遮蔽 PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 註解 | `items` (`{page,x,y,w,h}`) |
+| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
 | `sign-pdf` | 簽署 PDF | 自訂 multipart 路由，含 PDF `file`、簽名檔案 `sig0`、`sig1` 與 `placements` JSON 陣列 |
 | `pdf-to-text` | PDF 轉文字 | - |
 | `pdf-to-excel` | PDF 轉 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
