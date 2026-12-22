@@ -8712,7 +8712,7 @@ export const nl: TranslationKeys = {
       noSelection: "Geen veld geselecteerd.",
       edit: "Veld bewerken",
       delete: "Veld verwijderen",
-      deleteGroup: "Groep verwijderen",
+      deleteGroup: "Hele groep verwijderen",
       deleteGroupHint:
         "Een groep keuzerondjes is één veld, dus hiermee worden alle {count} knoppen verwijderd.",
       dialog: {
@@ -8770,7 +8770,29 @@ export const nl: TranslationKeys = {
         save: "Opslaan",
         cancel: "Annuleren",
         delete: "Verwijderen",
+        optionsHint:
+          "Elke optie heeft de tekst die mensen zien en de waarde die het formulier opslaat.",
+        optionValue: "Opgeslagen waarde van optie {n}",
+        password: "Invoer verbergen",
+        multiSelect: "Meerdere keuzes toestaan",
+        editable: "Eigen waarde laten typen",
+        alignment: "Uitlijning",
+        alignments: {
+          left: "Links",
+          center: "Midden",
+          right: "Rechts",
+        },
+        font: "Lettertype",
+        fonts: {
+          helv: "Helvetica (schreefloos)",
+          tiro: "Times (met schreef)",
+          cour: "Courier (vaste breedte)",
+        },
+        textColor: "Tekstkleur",
       },
+      deleteButton: "Deze knop verwijderen",
+      signatureField: "Handtekeningveld {name}",
+      buttonField: "Knop {name}",
     },
   },
 } as const;

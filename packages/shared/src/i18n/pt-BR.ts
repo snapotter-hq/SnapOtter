@@ -8695,7 +8695,7 @@ export const ptBR: TranslationKeys = {
       noSelection: "Nenhum campo selecionado.",
       edit: "Editar campo",
       delete: "Excluir campo",
-      deleteGroup: "Excluir o grupo",
+      deleteGroup: "Excluir o grupo inteiro",
       deleteGroupHint:
         "Um grupo de botões de opção é um único campo, então isso remove todos os {count} botões.",
       dialog: {
@@ -8751,7 +8751,28 @@ export const ptBR: TranslationKeys = {
         save: "Salvar",
         cancel: "Cancelar",
         delete: "Excluir",
+        optionsHint: "Cada opção tem o texto que as pessoas veem e o valor que o formulário salva.",
+        optionValue: "Valor salvo da opção {n}",
+        password: "Ocultar o que é digitado",
+        multiSelect: "Permitir várias escolhas",
+        editable: "Permitir digitar um valor personalizado",
+        alignment: "Alinhamento",
+        alignments: {
+          left: "Esquerda",
+          center: "Centro",
+          right: "Direita",
+        },
+        font: "Fonte",
+        fonts: {
+          helv: "Helvetica (sem serifa)",
+          tiro: "Times (com serifa)",
+          cour: "Courier (monoespaçada)",
+        },
+        textColor: "Cor do texto",
       },
+      deleteButton: "Excluir este botão",
+      signatureField: "Campo de assinatura {name}",
+      buttonField: "Botão {name}",
     },
   },
 } as const;

@@ -8594,7 +8594,7 @@ export const vi: TranslationKeys = {
       noSelection: "Chưa chọn trường nào.",
       edit: "Chỉnh sửa trường",
       delete: "Xóa trường",
-      deleteGroup: "Xóa nhóm",
+      deleteGroup: "Xóa cả nhóm",
       deleteGroupHint:
         "Nhóm nút radio là một trường duy nhất, nên thao tác này xóa cả {count} nút.",
       dialog: {
@@ -8651,7 +8651,28 @@ export const vi: TranslationKeys = {
         save: "Lưu",
         cancel: "Hủy",
         delete: "Xóa",
+        optionsHint: "Mỗi tùy chọn có văn bản mà mọi người nhìn thấy và giá trị mà biểu mẫu lưu.",
+        optionValue: "Giá trị đã lưu của tùy chọn {n}",
+        password: "Ẩn nội dung đã nhập",
+        multiSelect: "Cho phép chọn nhiều mục",
+        editable: "Cho phép nhập giá trị tùy chỉnh",
+        alignment: "Căn lề",
+        alignments: {
+          left: "Trái",
+          center: "Giữa",
+          right: "Phải",
+        },
+        font: "Phông chữ",
+        fonts: {
+          helv: "Helvetica (không chân)",
+          tiro: "Times (có chân)",
+          cour: "Courier (cách đều)",
+        },
+        textColor: "Màu chữ",
       },
+      deleteButton: "Xóa nút này",
+      signatureField: "Trường chữ ký {name}",
+      buttonField: "Nút {name}",
     },
   },
 } as const;

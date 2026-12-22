@@ -8644,7 +8644,7 @@ export const sv: TranslationKeys = {
       noSelection: "Inget fält markerat.",
       edit: "Redigera fält",
       delete: "Ta bort fält",
-      deleteGroup: "Ta bort gruppen",
+      deleteGroup: "Ta bort hela gruppen",
       deleteGroupHint:
         "En grupp med alternativknappar är ett enda fält, så alla {count} knappar tas bort.",
       dialog: {
@@ -8701,7 +8701,29 @@ export const sv: TranslationKeys = {
         save: "Spara",
         cancel: "Avbryt",
         delete: "Ta bort",
+        optionsHint:
+          "Varje alternativ har texten som visas för användaren och värdet som formuläret sparar.",
+        optionValue: "Sparat värde för alternativ {n}",
+        password: "Dölj det som skrivs",
+        multiSelect: "Tillåt flera val",
+        editable: "Tillåt eget värde",
+        alignment: "Justering",
+        alignments: {
+          left: "Vänster",
+          center: "Centrerad",
+          right: "Höger",
+        },
+        font: "Typsnitt",
+        fonts: {
+          helv: "Helvetica (utan seriffer)",
+          tiro: "Times (med seriffer)",
+          cour: "Courier (fast teckenbredd)",
+        },
+        textColor: "Textfärg",
       },
+      deleteButton: "Ta bort den här knappen",
+      signatureField: "Signaturfält {name}",
+      buttonField: "Knapp {name}",
     },
   },
 } as const;

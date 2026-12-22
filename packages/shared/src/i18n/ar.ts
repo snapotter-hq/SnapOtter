@@ -8611,7 +8611,7 @@ export const ar: TranslationKeys = {
       noSelection: "لم يتم تحديد أي حقل.",
       edit: "تحرير الحقل",
       delete: "حذف الحقل",
-      deleteGroup: "حذف المجموعة",
+      deleteGroup: "حذف المجموعة بالكامل",
       deleteGroupHint:
         "مجموعة أزرار الاختيار حقل واحد، لذلك سيؤدي هذا إلى إزالة جميع أزرارها ({count}).",
       dialog: {
@@ -8667,7 +8667,28 @@ export const ar: TranslationKeys = {
         save: "حفظ",
         cancel: "إلغاء",
         delete: "حذف",
+        optionsHint: "لكل خيار نص يراه المستخدمون وقيمة يحفظها النموذج.",
+        optionValue: "القيمة المحفوظة للخيار {n}",
+        password: "إخفاء ما يُكتب",
+        multiSelect: "السماح بعدة اختيارات",
+        editable: "السماح بكتابة قيمة مخصصة",
+        alignment: "المحاذاة",
+        alignments: {
+          left: "يسار",
+          center: "وسط",
+          right: "يمين",
+        },
+        font: "الخط",
+        fonts: {
+          helv: "Helvetica (بدون زوائد)",
+          tiro: "Times (بزوائد)",
+          cour: "Courier (أحادي المسافة)",
+        },
+        textColor: "لون النص",
       },
+      deleteButton: "حذف هذا الزر",
+      signatureField: "حقل التوقيع {name}",
+      buttonField: "الزر {name}",
     },
   },
 } as const;

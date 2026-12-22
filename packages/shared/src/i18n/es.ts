@@ -8699,7 +8699,7 @@ export const es: TranslationKeys = {
       noSelection: "Ningún campo seleccionado.",
       edit: "Editar campo",
       delete: "Eliminar campo",
-      deleteGroup: "Eliminar el grupo",
+      deleteGroup: "Eliminar todo el grupo",
       deleteGroupHint:
         "Un grupo de opciones es un solo campo, así que esto elimina sus {count} botones.",
       dialog: {
@@ -8757,7 +8757,29 @@ export const es: TranslationKeys = {
         save: "Guardar",
         cancel: "Cancelar",
         delete: "Eliminar",
+        optionsHint:
+          "Cada opción tiene el texto que ven las personas y el valor que guarda el formulario.",
+        optionValue: "Valor guardado de la opción {n}",
+        password: "Ocultar lo que se escribe",
+        multiSelect: "Permitir varias opciones",
+        editable: "Permitir escribir un valor personalizado",
+        alignment: "Alineación",
+        alignments: {
+          left: "Izquierda",
+          center: "Centro",
+          right: "Derecha",
+        },
+        font: "Fuente",
+        fonts: {
+          helv: "Helvetica (sin serifa)",
+          tiro: "Times (con serifa)",
+          cour: "Courier (monoespaciada)",
+        },
+        textColor: "Color del texto",
       },
+      deleteButton: "Eliminar este botón",
+      signatureField: "Campo de firma {name}",
+      buttonField: "Botón {name}",
     },
   },
 } as const;

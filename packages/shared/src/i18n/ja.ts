@@ -8596,7 +8596,7 @@ export const ja: TranslationKeys = {
       noSelection: "フィールドが選択されていません。",
       edit: "フィールドを編集",
       delete: "フィールドを削除",
-      deleteGroup: "グループを削除",
+      deleteGroup: "グループ全体を削除",
       deleteGroupHint:
         "ラジオグループは 1 つのフィールドのため、{count} 個のボタンすべてが削除されます。",
       dialog: {
@@ -8654,7 +8654,29 @@ export const ja: TranslationKeys = {
         save: "保存",
         cancel: "キャンセル",
         delete: "削除",
+        optionsHint:
+          "各オプションには、ユーザーに表示されるテキストと、フォームが保存する値があります。",
+        optionValue: "オプション {n} の保存値",
+        password: "入力内容を非表示にする",
+        multiSelect: "複数選択を許可",
+        editable: "任意の値の入力を許可",
+        alignment: "配置",
+        alignments: {
+          left: "左",
+          center: "中央",
+          right: "右",
+        },
+        font: "フォント",
+        fonts: {
+          helv: "Helvetica（サンセリフ）",
+          tiro: "Times（セリフ）",
+          cour: "Courier（等幅）",
+        },
+        textColor: "文字色",
       },
+      deleteButton: "このボタンを削除",
+      signatureField: "署名フィールド {name}",
+      buttonField: "ボタン {name}",
     },
   },
 } as const;

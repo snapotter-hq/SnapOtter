@@ -8774,7 +8774,7 @@ export const de: TranslationKeys = {
       noSelection: "Kein Feld ausgewählt.",
       edit: "Feld bearbeiten",
       delete: "Feld löschen",
-      deleteGroup: "Gruppe löschen",
+      deleteGroup: "Ganze Gruppe löschen",
       deleteGroupHint:
         "Eine Optionsgruppe ist ein einzelnes Feld, daher werden alle {count} Schaltflächen entfernt.",
       dialog: {
@@ -8832,7 +8832,29 @@ export const de: TranslationKeys = {
         save: "Speichern",
         cancel: "Abbrechen",
         delete: "Löschen",
+        optionsHint:
+          "Jede Option hat einen Text, den Nutzer sehen, und einen Wert, den das Formular speichert.",
+        optionValue: "Gespeicherter Wert von Option {n}",
+        password: "Eingabe verbergen",
+        multiSelect: "Mehrfachauswahl zulassen",
+        editable: "Eigenen Wert per Eingabe zulassen",
+        alignment: "Ausrichtung",
+        alignments: {
+          left: "Links",
+          center: "Zentriert",
+          right: "Rechts",
+        },
+        font: "Schriftart",
+        fonts: {
+          helv: "Helvetica (serifenlos)",
+          tiro: "Times (mit Serifen)",
+          cour: "Courier (Festbreite)",
+        },
+        textColor: "Textfarbe",
       },
+      deleteButton: "Diese Schaltfläche löschen",
+      signatureField: "Signaturfeld {name}",
+      buttonField: "Schaltfläche {name}",
     },
   },
 } as const;

@@ -8743,7 +8743,7 @@ export const fr: TranslationKeys = {
       noSelection: "Aucun champ sélectionné.",
       edit: "Modifier le champ",
       delete: "Supprimer le champ",
-      deleteGroup: "Supprimer le groupe",
+      deleteGroup: "Supprimer tout le groupe",
       deleteGroupHint:
         "Un groupe de boutons radio est un seul champ : cette action supprime ses {count} boutons.",
       dialog: {
@@ -8801,7 +8801,29 @@ export const fr: TranslationKeys = {
         save: "Enregistrer",
         cancel: "Annuler",
         delete: "Supprimer",
+        optionsHint:
+          "Chaque choix comporte le texte affiché et la valeur enregistrée par le formulaire.",
+        optionValue: "Valeur enregistrée du choix {n}",
+        password: "Masquer la saisie",
+        multiSelect: "Autoriser plusieurs choix",
+        editable: "Autoriser une valeur personnalisée",
+        alignment: "Alignement",
+        alignments: {
+          left: "Gauche",
+          center: "Centre",
+          right: "Droite",
+        },
+        font: "Police",
+        fonts: {
+          helv: "Helvetica (sans empattement)",
+          tiro: "Times (avec empattement)",
+          cour: "Courier (chasse fixe)",
+        },
+        textColor: "Couleur du texte",
       },
+      deleteButton: "Supprimer ce bouton",
+      signatureField: "Champ de signature {name}",
+      buttonField: "Bouton {name}",
     },
   },
 } as const;

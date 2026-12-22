@@ -8727,7 +8727,7 @@ export const pl: TranslationKeys = {
       noSelection: "Nie zaznaczono żadnego pola.",
       edit: "Edytuj pole",
       delete: "Usuń pole",
-      deleteGroup: "Usuń grupę",
+      deleteGroup: "Usuń całą grupę",
       deleteGroupHint:
         "Grupa przycisków opcji to jedno pole, więc usunięte zostanie wszystkich {count} przycisków.",
       dialog: {
@@ -8785,7 +8785,29 @@ export const pl: TranslationKeys = {
         save: "Zapisz",
         cancel: "Anuluj",
         delete: "Usuń",
+        optionsHint:
+          "Każda opcja ma tekst widoczny dla użytkowników i wartość zapisywaną przez formularz.",
+        optionValue: "Zapisana wartość opcji {n}",
+        password: "Ukryj wpisywany tekst",
+        multiSelect: "Zezwól na wiele wyborów",
+        editable: "Zezwól na wpisanie własnej wartości",
+        alignment: "Wyrównanie",
+        alignments: {
+          left: "Do lewej",
+          center: "Do środka",
+          right: "Do prawej",
+        },
+        font: "Czcionka",
+        fonts: {
+          helv: "Helvetica (bezszeryfowa)",
+          tiro: "Times (szeryfowa)",
+          cour: "Courier (stałej szerokości)",
+        },
+        textColor: "Kolor tekstu",
       },
+      deleteButton: "Usuń ten przycisk",
+      signatureField: "Pole podpisu {name}",
+      buttonField: "Przycisk {name}",
     },
   },
 } as const;

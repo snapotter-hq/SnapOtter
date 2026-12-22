@@ -8654,7 +8654,7 @@ export const tr: TranslationKeys = {
       noSelection: "Seçili alan yok.",
       edit: "Alanı düzenle",
       delete: "Alanı sil",
-      deleteGroup: "Grubu sil",
+      deleteGroup: "Grubun tamamını sil",
       deleteGroupHint:
         "Bir seçenek düğmesi grubu tek bir alandır, bu yüzden {count} düğmenin tümü kaldırılır.",
       dialog: {
@@ -8710,7 +8710,29 @@ export const tr: TranslationKeys = {
         save: "Kaydet",
         cancel: "İptal",
         delete: "Sil",
+        optionsHint:
+          "Her seçeneğin kişilerin gördüğü bir metni ve formun kaydettiği bir değeri vardır.",
+        optionValue: "{n}. seçeneğin kaydedilen değeri",
+        password: "Yazılanı gizle",
+        multiSelect: "Birden çok seçime izin ver",
+        editable: "Özel değer yazmaya izin ver",
+        alignment: "Hizalama",
+        alignments: {
+          left: "Sol",
+          center: "Orta",
+          right: "Sağ",
+        },
+        font: "Yazı tipi",
+        fonts: {
+          helv: "Helvetica (tırnaksız)",
+          tiro: "Times (tırnaklı)",
+          cour: "Courier (sabit aralıklı)",
+        },
+        textColor: "Metin rengi",
       },
+      deleteButton: "Bu düğmeyi sil",
+      signatureField: "İmza alanı {name}",
+      buttonField: "Düğme {name}",
     },
   },
 } as const;

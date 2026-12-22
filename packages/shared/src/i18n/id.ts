@@ -8645,7 +8645,7 @@ export const id: TranslationKeys = {
       noSelection: "Tidak ada kolom yang dipilih.",
       edit: "Edit kolom",
       delete: "Hapus kolom",
-      deleteGroup: "Hapus grup",
+      deleteGroup: "Hapus seluruh grup",
       deleteGroupHint:
         "Grup tombol radio adalah satu kolom, jadi semua {count} tombolnya akan dihapus.",
       dialog: {
@@ -8702,7 +8702,28 @@ export const id: TranslationKeys = {
         save: "Simpan",
         cancel: "Batal",
         delete: "Hapus",
+        optionsHint: "Setiap opsi punya teks yang dilihat orang dan nilai yang disimpan formulir.",
+        optionValue: "Nilai tersimpan opsi {n}",
+        password: "Sembunyikan yang diketik",
+        multiSelect: "Izinkan beberapa pilihan",
+        editable: "Izinkan mengetik nilai khusus",
+        alignment: "Perataan",
+        alignments: {
+          left: "Kiri",
+          center: "Tengah",
+          right: "Kanan",
+        },
+        font: "Jenis font",
+        fonts: {
+          helv: "Helvetica (tanpa kait)",
+          tiro: "Times (berkait)",
+          cour: "Courier (lebar tetap)",
+        },
+        textColor: "Warna teks",
       },
+      deleteButton: "Hapus tombol ini",
+      signatureField: "Kolom tanda tangan {name}",
+      buttonField: "Tombol {name}",
     },
   },
 } as const;

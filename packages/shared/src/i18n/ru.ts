@@ -8727,7 +8727,7 @@ export const ru: TranslationKeys = {
       noSelection: "Поле не выбрано.",
       edit: "Изменить поле",
       delete: "Удалить поле",
-      deleteGroup: "Удалить группу",
+      deleteGroup: "Удалить всю группу",
       deleteGroupHint:
         "Группа переключателей это одно поле, поэтому будут удалены все кнопки ({count}).",
       dialog: {
@@ -8784,7 +8784,29 @@ export const ru: TranslationKeys = {
         save: "Сохранить",
         cancel: "Отмена",
         delete: "Удалить",
+        optionsHint:
+          "У каждого варианта есть текст, который видят люди, и значение, которое сохраняет форма.",
+        optionValue: "Сохраняемое значение варианта {n}",
+        password: "Скрывать вводимый текст",
+        multiSelect: "Разрешить несколько вариантов",
+        editable: "Разрешить ввод своего значения",
+        alignment: "Выравнивание",
+        alignments: {
+          left: "По левому краю",
+          center: "По центру",
+          right: "По правому краю",
+        },
+        font: "Шрифт",
+        fonts: {
+          helv: "Helvetica (без засечек)",
+          tiro: "Times (с засечками)",
+          cour: "Courier (моноширинный)",
+        },
+        textColor: "Цвет текста",
       },
+      deleteButton: "Удалить эту кнопку",
+      signatureField: "Поле подписи {name}",
+      buttonField: "Кнопка {name}",
     },
   },
 } as const;
