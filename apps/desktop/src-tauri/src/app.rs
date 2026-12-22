@@ -320,6 +320,7 @@ pub fn run() {
             commands::run_prereq,
             commands::use_new_port,
             commands::open_app,
+            commands::check_for_updates,
             commands::copy_diagnostics,
             commands::set_native_strings,
             commands::quit_app,
@@ -767,11 +768,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
         menu::CLOSE_WINDOW_ID => begin_quit(app),
         "diagnostics" => show_bundled_page(app, Some("diagnostics")),
         "remove_data" => request_remove_data(app),
-        "check_updates" => {
-            if let Some(u) = app.try_state::<Updates>() {
-                u.request(updater::Request::Check { manual: true });
-            }
-        }
+        "check_updates" => check_for_updates(app),
         "auto_updates" => auto_updates_toggled(app),
         _ => {}
     });
@@ -953,6 +950,16 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     #[cfg(not(target_os = "linux"))]
     let _ = (window, log_for_drops);
     Ok(())
+}
+
+/// Checks for a newer app because the user asked. The updater answers with
+/// its own dialogs, whatever it finds. Without a running updater the download
+/// page is the way to a newer version.
+pub(crate) fn check_for_updates(app: &AppHandle) {
+    match app.try_state::<Updates>() {
+        Some(updates) => updates.request(updater::Request::Check { manual: true }),
+        None => open_link(app, updater::DOWNLOAD_PAGE),
+    }
 }
 
 /// Starts the updater thread (updater.rs) with what it needs from the app.

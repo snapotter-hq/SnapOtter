@@ -125,6 +125,8 @@ export const shell = {
   runPrereq: () => invoke<void>("run_prereq"),
   switchPort: () => invoke<void>("use_new_port"),
   openApp: () => invoke<void>("open_app"),
+  /** Same as the menu's "Check for Updates…": the shell shows what it finds. */
+  checkForUpdates: () => invoke<void>("check_for_updates"),
   /** The full report to copy, or with `drawer` the runtime lines the drawer shows. */
   diagnostics: (drawer = false) => invoke<string>("copy_diagnostics", { drawer }),
   setNativeStrings: (strings: NativeStrings) => invoke<void>("set_native_strings", { strings }),
