@@ -7446,9 +7446,12 @@ export const zhCN: TranslationKeys = {
     update: {
       downloading: "正在下载更新…",
       availableTitle: "有可用更新",
-      availableBody:
-        "SnapOtter {version} 已发布。你当前的版本是 {current}。要立即下载并安装吗？完成后 SnapOtter 会重新启动。",
-      install: "安装并重新启动",
+      updateTo: "更新到 {version}",
+      downloadSize: "下载大小：{size}。",
+      downloadSizeRuntime: "下载大小：{size}，重新启动后还需下载 {runtime}。",
+      readyTitle: "SnapOtter {version} 已准备就绪",
+      restartToUpdate: "重新启动以更新",
+      installing: "正在安装更新…",
       later: "稍后",
       debBody:
         "SnapOtter {version} 已发布。你当前的版本是 {current}。此副本是通过 .deb 软件包安装的，请从下载页面获取新版本。",

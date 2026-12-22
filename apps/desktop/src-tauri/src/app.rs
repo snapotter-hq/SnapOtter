@@ -39,6 +39,7 @@ use crate::state::{FailedStage, ShellState};
 use crate::supervisor::{self, Command, Hooks, Parts, RemoteSource, Supervisor};
 use crate::telemetry::{Telemetry, TelemetryEvent};
 use crate::token;
+use crate::update_pill::{self, UpdatePill};
 use crate::updater::{self, Updates};
 use crate::webview::{self, is_bundled, DownloadNamer, NavDecision};
 
@@ -762,6 +763,8 @@ pub(crate) fn relaunch(app: &AppHandle) -> ! {
 fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tauri::Result<()> {
     let menus = menu::install(app, &NativeStrings::english(), check_updates)?;
     app.manage(menus);
+    // Before the first page load, which draws whatever card is waiting.
+    app.manage(UpdatePill::default());
     app.on_menu_event(|app, event| match event.id().as_ref() {
         "quit" => begin_quit(app),
         menu::CLOSE_WINDOW_ID => begin_quit(app),
@@ -806,6 +809,9 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
     let builder = builder.initialization_script(crate::webview_bridge::PASTE_BRIDGE_SCRIPT);
     let window = builder
         .on_navigation(move |url| {
+            if update_pill::clicked(&nav_app, url) {
+                return false;
+            }
             let dev_url = dev_url();
             match decide_navigation(url, app_port(), dev_url) {
                 NavDecision::Allow => true,
@@ -848,6 +854,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
                 url.set_fragment(None);
                 url.set_query(None);
                 let _ = BUNDLED_URL.set(url);
+                update_pill::page_loaded(&deliver_app, update_pill::Theme::System);
                 return;
             }
             match root_load_action(
@@ -887,6 +894,7 @@ fn build_window(app: &AppHandle, log: Arc<ShellLog>, check_updates: bool) -> tau
             // over as soon as it has finished loading.
             if is_app_page(payload.url(), app_port()) {
                 APP_PAGE_LOADED.store(true, Ordering::SeqCst);
+                update_pill::page_loaded(&deliver_app, update_pill::Theme::Page);
                 crate::opened_files::deliver(&deliver_app);
             }
         })

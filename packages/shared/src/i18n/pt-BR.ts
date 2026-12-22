@@ -8009,9 +8009,12 @@ export const ptBR: TranslationKeys = {
     update: {
       downloading: "Baixando atualização…",
       availableTitle: "Atualização disponível",
-      availableBody:
-        "O SnapOtter {version} está disponível. Você tem a {current}. Baixar e instalar agora? O SnapOtter reinicia quando terminar.",
-      install: "Instalar e reiniciar",
+      updateTo: "Atualizar para {version}",
+      downloadSize: "Tamanho do download: {size}.",
+      downloadSizeRuntime: "Tamanho do download: {size}, e mais {runtime} após reiniciar.",
+      readyTitle: "O SnapOtter {version} está pronto",
+      restartToUpdate: "Reiniciar para atualizar",
+      installing: "Instalando atualização…",
       later: "Mais tarde",
       debBody:
         "O SnapOtter {version} está disponível. Você tem a {current}. Esta cópia foi instalada por um pacote .deb, então baixe a nova versão na página de downloads.",

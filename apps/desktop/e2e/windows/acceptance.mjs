@@ -172,6 +172,11 @@ function launch(extraEnv = {}) {
 /** Launches the app and attaches over CDP; returns { browser, page, close }. */
 async function attach() {
   launch();
+  return attachRunning();
+}
+
+/** Attaches to the app that's already running; returns { browser, page, close }. */
+async function attachRunning() {
   const tunnel = await openTunnel(REMOTE_CDP_PORT);
   try {
     const browser = await connect(tunnel);
@@ -849,6 +854,19 @@ async function closeUpdaterApp(name) {
 }
 
 /**
+ * Waits for the update card to be on `kind`, then presses its main button.
+ * The card's parts live in an open shadow root, so Playwright reaches them.
+ */
+async function pressUpdateCard(page, kind, seconds = 60) {
+  const button = page.locator(`#snapotter-update[data-kind="${kind}"] [data-action="primary"]`);
+  await button.waitFor({ timeout: seconds * 1000 });
+  const label = await button.innerText();
+  await shot(page, `updater-${kind}`);
+  await button.click();
+  return label;
+}
+
+/**
  * Signed updater flow on the installed fleet-test build: a lower latest.json
  * is ignored, a byte-changed installer fails signature verification, and a
  * valid next-version installer installs and relaunches the app. The fixture
@@ -988,15 +1006,9 @@ async function updater() {
       "tampered: the next version was offered",
       tamperLog.includes(`updates: ${next} is available`),
     );
-    const clickTamper = interactive("click-update-dialog.ps1", {
-      args: ["Update available", "Install and Restart"],
-      timeout: 60,
-    });
-    check(
-      "tampered: the install dialog was accepted",
-      clickTamper.code === 0,
-      clickTamper.out.split("\n").at(-1) ?? "",
-    );
+    const tampered = await attachRunning();
+    const tamperLabel = await pressUpdateCard(tampered.page, "offered");
+    check("tampered: the card names the next version", tamperLabel.includes(next), tamperLabel);
     const failedLog = await waitForNewLog(
       "the tampered installer to fail verification",
       90,
@@ -1011,15 +1023,15 @@ async function updater() {
         .filter((l) => l.includes("updates:"))
         .at(-1) ?? "",
     );
-    const dismiss = interactive("click-update-dialog.ps1", {
-      args: ["The update didn't install", "OK"],
-      timeout: 60,
-    });
-    check(
-      "tampered: the failure dialog was dismissed",
-      dismiss.code === 0,
-      dismiss.out.split("\n").at(-1) ?? "",
-    );
+    const failedCard = tampered.page.locator('#snapotter-update[data-kind="failed"]');
+    const retry = failedCard.locator('[data-action="primary"]');
+    await retry.waitFor({ timeout: 30_000 });
+    check("tampered: the card offers another try", await retry.isEnabled());
+    await shot(tampered.page, "updater-failed");
+    await failedCard.locator('[data-action="later"]').click();
+    await failedCard.waitFor({ state: "detached", timeout: 30_000 });
+    check("tampered: Later puts the card away", (await failedCard.count()) === 0);
+    await tampered.close();
     const tamperReq = appended(beforeReq, requests());
     check(
       "tampered: the app fetched the tampered latest.json",
@@ -1054,15 +1066,17 @@ async function updater() {
       goodLog.includes(`updates: ${next} is available`),
     );
     const oldPids = laptopState({ noWsl: true }).app_pids;
-    const accept = interactive("click-update-dialog.ps1", {
-      args: ["Update available", "Install and Restart"],
+    const accept = await attachRunning();
+    await pressUpdateCard(accept.page, "offered");
+    const restart = await pressUpdateCard(accept.page, "ready", 180);
+    check("accept: the finished download asks for the restart", /restart/iu.test(restart), restart);
+    // The runtime can still be starting, and then the restart is confirmed.
+    const busy = interactive("click-update-dialog.ps1", {
+      args: ["SnapOtter is still working", "Restart Anyway"],
       timeout: 60,
     });
-    check(
-      "accept: the install dialog was accepted",
-      accept.code === 0,
-      accept.out.split("\n").at(-1) ?? "",
-    );
+    note(`accept: busy question: ${busy.out.split("\n").at(-1)}`);
+    await accept.close();
     const updated = await waitFor(
       `the app to relaunch at ${next}`,
       240,

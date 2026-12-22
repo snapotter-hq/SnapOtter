@@ -129,8 +129,41 @@ describe("desktop-release.mjs", () => {
     expect(latest.platforms["darwin-aarch64"]).toEqual({
       url: "https://dl.snapotter.com/staging/desktop/2.4.0/SnapOtter_2.4.0_aarch64.app.tar.gz",
       signature: "sig-macosUpdater",
+      // The app shows it before the download; the updater ignores it.
+      size: "bytes of SnapOtter_2.4.0_aarch64.app.tar.gz".length,
     });
     expect(latest.platforms["linux-x86_64-deb"].signature).toBe("sig-deb");
+  });
+
+  it("says how big the runtime is for each OS, and keeps that when signing assembles again", async () => {
+    const dir = releaseDir("2.4.0", { sign: true });
+    const manifest = path.join(dir, "..", `${path.basename(dir)}-runtime.json`);
+    made.push(manifest);
+    writeFileSync(
+      manifest,
+      JSON.stringify({
+        runtime_version: "2.4.0-r1",
+        artifacts: [
+          { platform: "linux-amd64", role: "rootfs-tar", size: 10 },
+          { platform: "linux-amd64", role: "rootfs-vhdx", size: 20 },
+          { platform: "macos-arm64", role: "rootfs-ext4", size: 30 },
+          { platform: "macos-arm64", role: "kernel", size: 4 },
+        ],
+      }),
+    );
+    const args = ["assemble", "--dir", dir, "--version", "2.4.0", "--target", "production"];
+    const read = () => JSON.parse(readFileSync(path.join(dir, "latest.json"), "utf8"));
+    expect(cli(args).status).toBe(0);
+    expect(read().runtime).toBeUndefined();
+    const run = cli([...args, "--runtime-manifest", manifest]);
+    expect(run.status, run.stderr).toBe(0);
+    const runtime = { version: "2.4.0-r1", sizes: { windows: 20, linux: 10, macos: 34 } };
+    expect(read().runtime).toEqual(runtime);
+    expect(cli(args).status).toBe(0);
+    expect(read().runtime).toEqual(runtime);
+    expect(() =>
+      lib.runtimeSizes({ runtime_version: "x", artifacts: [{ platform: "linux-amd64" }] }),
+    ).toThrow(/no download for windows/);
   });
 
   it("refuses a release where only some updater bundles are signed", async () => {

@@ -16,6 +16,7 @@
 //! `route_quit_shortcut` catches the chord where WebView2 reports it instead.
 
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 
 use tauri::menu::{
     CheckMenuItem, IsMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu,
@@ -23,7 +24,7 @@ use tauri::menu::{
 };
 use tauri::{AppHandle, Wry};
 
-use crate::commands::NativeStrings;
+use crate::commands::{NativeStrings, UpdateStrings};
 
 /// The Close menu item's id and shortcut. app.rs routes this id to the same
 /// clean quit as the red close button, so both sides share these constants.
@@ -153,11 +154,17 @@ pub fn custom_item(entry: Entry) -> Option<(&'static str, Option<&'static str>)>
 }
 
 /// The label "Check for Updates…" shows: the download's own while one runs.
-pub fn check_updates_label(n: &NativeStrings, downloading: bool) -> &str {
+pub fn check_updates_label(
+    n: &NativeStrings,
+    downloading: bool,
+    available: Option<&str>,
+) -> String {
     if downloading {
-        &n.update.downloading
+        n.update.downloading.clone()
+    } else if let Some(version) = available {
+        UpdateStrings::fill(&n.update.update_to, version, "")
     } else {
-        &n.check_updates
+        n.check_updates.clone()
     }
 }
 
@@ -167,6 +174,8 @@ pub struct Menus {
     groups: Vec<(Group, Submenu<Wry>)>,
     items: Vec<(Entry, MenuItemKind<Wry>)>,
     downloading: AtomicBool,
+    /// The newer version this install can get, if a check found one.
+    available: Mutex<Option<String>>,
 }
 
 impl Menus {
@@ -179,8 +188,8 @@ impl Menus {
                 continue;
             };
             let text = match entry {
-                CheckUpdates => check_updates_label(n, self.downloading.load(Ordering::SeqCst)),
-                _ => text,
+                CheckUpdates => self.check_label(n),
+                _ => text.to_string(),
             };
             let _ = match item {
                 MenuItemKind::MenuItem(i) => i.set_text(text),
@@ -189,6 +198,14 @@ impl Menus {
                 _ => Ok(()),
             };
         }
+    }
+
+    fn check_label(&self, n: &NativeStrings) -> String {
+        check_updates_label(
+            n,
+            self.downloading.load(Ordering::SeqCst),
+            self.available.lock().unwrap().as_deref(),
+        )
     }
 
     fn item(&self, entry: Entry) -> Option<&MenuItemKind<Wry>> {
@@ -200,8 +217,16 @@ impl Menus {
     pub fn set_update_activity(&self, n: &NativeStrings, busy: bool, downloading: bool) {
         self.downloading.store(downloading, Ordering::SeqCst);
         if let Some(MenuItemKind::MenuItem(i)) = self.item(CheckUpdates) {
-            let _ = i.set_text(check_updates_label(n, downloading));
+            let _ = i.set_text(self.check_label(n));
             let _ = i.set_enabled(!busy);
+        }
+    }
+
+    /// Names the newer version on the check item, or takes it off again.
+    pub fn set_update_available(&self, n: &NativeStrings, version: Option<&str>) {
+        *self.available.lock().unwrap() = version.map(str::to_string);
+        if let Some(MenuItemKind::MenuItem(i)) = self.item(CheckUpdates) {
+            let _ = i.set_text(self.check_label(n));
         }
     }
 
@@ -297,6 +322,7 @@ pub fn install(app: &AppHandle, n: &NativeStrings, auto_updates: bool) -> tauri:
         groups,
         items,
         downloading: AtomicBool::new(false),
+        available: Mutex::new(None),
     })
 }
 
@@ -412,10 +438,12 @@ mod tests {
     }
 
     #[test]
-    fn the_check_item_says_when_it_is_downloading() {
+    fn the_check_item_says_what_a_click_leads_to() {
         let en = NativeStrings::english();
-        assert_eq!(check_updates_label(&en, false), "Check for Updates…");
-        assert_eq!(check_updates_label(&en, true), "Downloading Update…");
+        let label = |downloading, available| check_updates_label(&en, downloading, available);
+        assert_eq!(label(false, None), "Check for Updates…");
+        assert_eq!(label(false, Some("2.5.0")), "Update to 2.5.0");
+        assert_eq!(label(true, Some("2.5.0")), "Downloading Update…");
     }
 
     #[test]
