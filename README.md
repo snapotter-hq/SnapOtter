@@ -61,7 +61,7 @@ Anonymous usage stats and crash reports are on by default, with no file names or
 
 ## Self-host with Docker
 
-To give a team a shared SnapOtter in the browser, run the server edition. Files go to the server you run, and nowhere else. One command starts it:
+To give a team a shared SnapOtter in the browser, run the server edition (install [Docker Desktop](https://www.docker.com/products/docker-desktop/) first if you don't have Docker). Files go to the server you run, and nowhere else. One command starts it:
 
 ```bash
 docker run -d --name SnapOtter -p 1349:1349 -v SnapOtter-data:/data snapotter/snapotter:latest
@@ -86,15 +86,17 @@ pnpm install
 pnpm dev
 ```
 
-Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and see the [translation guide](https://docs.snapotter.com/guide/translations) if you'd like to improve a language.
+Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first (code contributions [require a CLA](CONTRIBUTING.md#code-requires-cla)), and see the [translation guide](https://docs.snapotter.com/guide/translations) if you'd like to improve a language.
 
 ## Support
 
 - [Discord](https://discord.gg/hr3s7HPUsr) for help and discussion
 - [GitHub issues](https://github.com/snapotter-hq/SnapOtter/issues) for bugs, and [Discussions](https://github.com/snapotter-hq/SnapOtter/discussions) for ideas
-- [Sponsor the project](https://github.com/sponsors/snapotter-hq): sponsorships fund infrastructure and keep releases flowing
+- [Sponsor the project](https://github.com/sponsors/snapotter-hq) to keep SnapOtter free for everyone
 
-If SnapOtter has replaced a paid subscription or two in your workflow, a small sponsorship helps keep it free and open for everyone.
+SnapOtter is built and maintained independently with no venture capital or corporate backing. Sponsorships fund infrastructure, keep releases flowing, and ensure the project stays free and open for everyone.
+
+If SnapOtter has replaced a paid subscription or two in your workflow, a small sponsorship helps keep it that way:
 
 <a href="https://github.com/sponsors/snapotter-hq">
   <img src="branding/sponsor-banner.svg" width="100%" alt="Sponsor SnapOtter on GitHub">
@@ -125,4 +127,11 @@ If SnapOtter has replaced a paid subscription or two in your workflow, a small s
 
 ## Security and license
 
-SnapOtter is dual-licensed under the [AGPLv3](LICENSE) and a commercial license for the enterprise features; [LICENSING.md](LICENSING.md) explains where the line sits. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SnapOtter is dual-licensed under the [AGPLv3](LICENSE) and a commercial license.
+
+- **AGPLv3 (free):** You may use, modify, and distribute this software under the AGPLv3. If you run a modified version as a network service, you must make your source code available under the AGPLv3.
+- **Commercial license (paid):** For use in proprietary software or SaaS products where AGPLv3 source-disclosure is not suitable, a commercial license is available. [Contact us](mailto:contact@snapotter.com) for pricing and terms.
+
+See [LICENSING.md](LICENSING.md) for the open-core boundary between AGPLv3 and commercial code. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+SnapOtter is a trademark of Chocolate Wafers General Trading Pte. Ltd.
