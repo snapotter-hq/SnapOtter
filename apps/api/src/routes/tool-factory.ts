@@ -12,7 +12,7 @@ import {
   TOOLS,
   toolInputErrorCode,
 } from "@snapotter/shared";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { z } from "zod";
 import { env } from "../config.js";
@@ -35,6 +35,7 @@ import {
   isToolInstalled,
 } from "../lib/feature-status.js";
 import { createUniqueNamer } from "../lib/filename.js";
+import { findJobConcurrencyBreach, JOB_CONCURRENCY_ERROR } from "../lib/job-concurrency.js";
 import { multipartFailure } from "../lib/multipart-parts.js";
 import { findNonFiniteNumber } from "../lib/non-finite.js";
 import {
@@ -45,7 +46,6 @@ import {
   putObject,
 } from "../lib/object-storage.js";
 import { resolveToolPool, shouldSkipSyncWindow } from "../lib/pool.js";
-import { getSettingStrict, parseNumericSettingValue } from "../lib/settings-helpers.js";
 import { hasPersistedJobRow, settleUnenqueuedAlias } from "../lib/upload-cleanup.js";
 import { type ReceivedUpload, receiveUpload } from "../lib/upload-stream.js";
 import { InputValidationError } from "../modality/contract.js";
@@ -880,34 +880,10 @@ export async function enqueueAndAwaitToolJob(
   const { jobData, state } = opts;
   const { jobId, toolId, pool, userId, settings } = jobData;
 
-  // Check per-user concurrent job limit before enqueuing. Type
-  // "single" rows are SSE alias bookkeeping, not work (#808: they now
-  // carry the owner so cancels can be authorized); counting them
-  // would double-charge every tool-route run against the limit.
-  const maxConcurrent = parseNumericSettingValue(
-    "maxConcurrentJobsPerUser",
-    await getSettingStrict("maxConcurrentJobsPerUser"),
-    0,
-  );
-  if (maxConcurrent > 0 && userId) {
-    const activeJobs = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(schema.jobs)
-      .where(
-        and(
-          sql`${schema.jobs.userId} = ${userId}`,
-          inArray(schema.jobs.status, ["queued", "processing"]),
-          ne(schema.jobs.type, "single"),
-        ),
-      );
-
-    if (activeJobs[0].count >= maxConcurrent) {
-      return reply.status(429).send({
-        error: "Too many concurrent jobs. Please wait for existing jobs to complete.",
-        activeJobs: activeJobs[0].count,
-        limit: maxConcurrent,
-      });
-    }
+  // Check per-user concurrent job limit before enqueuing.
+  const breach = await findJobConcurrencyBreach(userId);
+  if (breach) {
+    return reply.status(429).send({ error: JOB_CONCURRENCY_ERROR, ...breach });
   }
 
   const startTime = Date.now();

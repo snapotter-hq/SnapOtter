@@ -72,6 +72,13 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
+// The limit has its own integration tests; these mocks have no jobs table.
+vi.mock("../../../apps/api/src/lib/job-concurrency.js", () => ({
+  JOB_CONCURRENCY_ERROR: "Too many concurrent jobs.",
+  findJobConcurrencyBreach: async () => null,
+  findBatchConcurrencyBreach: async () => null,
+}));
+
 // Mock DB
 vi.mock("../../../apps/api/src/db/index.js", () => ({
   db: {

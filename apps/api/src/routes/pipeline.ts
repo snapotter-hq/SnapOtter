@@ -76,6 +76,11 @@ import {
   noteDecoderFallback,
 } from "../lib/format-decoders.js";
 import { decodeHeic } from "../lib/heic-converter.js";
+import {
+  findBatchConcurrencyBreach,
+  findJobConcurrencyBreach,
+  JOB_CONCURRENCY_ERROR,
+} from "../lib/job-concurrency.js";
 import { formatLimit, multipartFailure } from "../lib/multipart-parts.js";
 import { nonFiniteSettingsDetails } from "../lib/non-finite.js";
 import {
@@ -935,6 +940,12 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
 
           const jobId = randomUUID();
           const userId = authUser.id;
+
+          const breach = await findJobConcurrencyBreach(userId);
+          if (breach) {
+            return reply.status(429).send({ error: JOB_CONCURRENCY_ERROR, ...breach });
+          }
+
           const originalSize = firstToolId === "ocr-pdf" ? file.size : processBuffer?.length;
           if (originalSize === undefined) throw new Error("Pipeline input size is unavailable");
 
@@ -1797,6 +1808,11 @@ export async function registerPipelineRoutes(app: FastifyInstance): Promise<void
           const parentId = randomUUID();
           const progressJobId = clientJobId ?? parentId;
           const userId = authUser.id;
+
+          const breach = await findBatchConcurrencyBreach(userId, clientJobId);
+          if (breach) {
+            return reply.status(429).send({ error: JOB_CONCURRENCY_ERROR, ...breach });
+          }
 
           // Insert batch-finalize row BEFORE updateJobProgress to avoid
           // a duplicate-key race with the progress persist layer.
