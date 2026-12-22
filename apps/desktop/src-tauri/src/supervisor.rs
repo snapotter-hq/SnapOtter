@@ -29,6 +29,7 @@ use crate::readiness::{self, ReadyError};
 use crate::state::{FailedStage, ShellState};
 use crate::telemetry::TelemetryEvent;
 use crate::token;
+use crate::webview::PageWork;
 
 pub const STOP_GRACE: Duration = Duration::from_secs(15);
 pub const DISK_CHECK_EVERY: Duration = Duration::from_secs(60);
@@ -333,6 +334,10 @@ impl Source for RemoteSource {
 /// `(port, session token)`.
 pub type OpenApp = dyn Fn(u16, &str) + Send;
 
+/// The idle stop that no longer waits for a page that never answers: with
+/// one try each STOP_AFTER, an hour after the window went away.
+const PAGE_SILENT_LIMIT: u32 = 4;
+
 /// `(port, session token)` to whether the runtime has work.
 pub type Activity = dyn Fn(u16, &str) -> Result<bool, String> + Send;
 
@@ -348,6 +353,10 @@ pub struct Hooks {
     /// One activity check (idle::ActivityProbe in the app): whether the
     /// runtime on `(port, session token)` has work. An error counts as busy.
     pub activity: Box<Activity>,
+    /// Whether the window's page holds work that leaving it would lose, such
+    /// as added files or a result nobody has downloaded. Asked before an idle
+    /// stop.
+    pub page_work: Box<dyn Fn() -> PageWork + Send>,
     /// Before an idle stop: remember the window's page and take the window
     /// off the app, so nothing new starts. Returns once the window has left
     /// or gave up trying; the next open_app goes back to that page.
@@ -419,6 +428,8 @@ pub struct Supervisor {
     idle: IdleClock,
     /// Whether the last activity check failed, so a failure logs once.
     idle_check_failing: bool,
+    /// Idle stops in a row the page didn't answer.
+    page_silent: u32,
     /// When the current setup/boot attempt started, for its completion or
     /// failure event; None outside an attempt (and after Ready).
     attempt_started: Option<Instant>,
@@ -456,6 +467,7 @@ impl Supervisor {
             log_cap: LogCap::new(RUNTIME_LOG_MAX),
             idle: IdleClock::new(p.idle, p.focused),
             idle_check_failing: false,
+            page_silent: 0,
             attempt_started: None,
             attempt_trigger: None,
             disk_fallback_active: false,
@@ -834,6 +846,9 @@ impl Supervisor {
     }
 
     fn focus_changed(&mut self, focused: bool) {
+        if focused {
+            self.page_silent = 0;
+        }
         self.idle.set_focused(focused, Instant::now());
         if focused && self.state == ShellState::Paused {
             self.wake("the window is back");
@@ -1345,6 +1360,31 @@ impl Supervisor {
         }
     }
 
+    /// Asks the page whether an idle stop would lose work. Work keeps the
+    /// runtime up for as long as it is there. A page that doesn't answer
+    /// counts as holding work too, but only a few times in a row: a crashed
+    /// one never answers and has nothing left to keep.
+    fn page_holds_work(&mut self) -> bool {
+        match (self.hooks.page_work)() {
+            PageWork::None => false,
+            PageWork::Unsaved => {
+                self.page_silent = 0;
+                self.log("idle: the page has work that would be lost; staying up");
+                true
+            }
+            PageWork::Unknown => {
+                self.page_silent += 1;
+                let holds = self.page_silent < PAGE_SILENT_LIMIT;
+                self.log(if holds {
+                    "idle: the page didn't say whether it has work; staying up"
+                } else {
+                    "idle: the page has stopped answering; not waiting for it any longer"
+                });
+                holds
+            }
+        }
+    }
+
     /// While Ready: check for activity when the idle clock says so, and
     /// pause once the window has been away and the runtime quiet for the
     /// whole delay. True when it paused.
@@ -1354,6 +1394,10 @@ impl Supervisor {
         }
         let busy = self.runtime_busy();
         if !self.idle.record(busy, Instant::now()) {
+            return false;
+        }
+        if self.page_holds_work() {
+            self.idle.restart(Instant::now());
             return false;
         }
         self.log("idle: nothing running and the window away; leaving the app page");
@@ -1515,6 +1559,10 @@ mod tests {
         left: Arc<Mutex<u32>>,
         /// Once the window has left the app, every check answers busy.
         busy_once_left: Arc<AtomicBool>,
+        /// What the page answers when an idle stop asks about unsaved work.
+        page_work: Arc<Mutex<PageWork>>,
+        /// How often it was asked.
+        page_asked: Arc<Mutex<usize>>,
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
         events: Arc<Mutex<Vec<TelemetryEvent>>>,
@@ -1598,6 +1646,10 @@ mod tests {
         let checks = Arc::new(Mutex::new(0u32));
         let left = Arc::new(Mutex::new(0u32));
         let busy_once_left = Arc::new(AtomicBool::new(false));
+        let page_work = Arc::new(Mutex::new(PageWork::None));
+        let pw = page_work.clone();
+        let page_asked = Arc::new(Mutex::new(0));
+        let pa = page_asked.clone();
         let window_focus = Arc::new(Mutex::new(None));
         let wf = window_focus.clone();
         let shell_log = Arc::new(Mutex::new(Vec::new()));
@@ -1630,6 +1682,8 @@ mod tests {
             checks,
             left,
             busy_once_left,
+            page_work,
+            page_asked,
             window_focus,
             events,
             stop_fails: backend.stop_fails.clone(),
@@ -1667,6 +1721,10 @@ mod tests {
                         return Ok(true);
                     }
                     act_after.lock().unwrap().clone()
+                }),
+                page_work: Box::new(move || {
+                    *pa.lock().unwrap() += 1;
+                    *pw.lock().unwrap()
                 }),
                 leave_app: Box::new(move || *lf.lock().unwrap() += 1),
                 focus_now: Box::new(move || *wf.lock().unwrap()),
@@ -3192,6 +3250,14 @@ mod tests {
         }
     }
 
+    fn wait_page_asked(r: &Rig, n: usize) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while *r.page_asked.lock().unwrap() < n {
+            assert!(Instant::now() < deadline, "the page was not asked enough");
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
     fn paused_rig() -> Rig {
         let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
         wait_for(&r, "ready", |s| *s == ShellState::Ready);
@@ -3250,6 +3316,43 @@ mod tests {
         assert_eq!(r.calls.lock().unwrap().stops, 0);
         assert_eq!(*r.left.lock().unwrap(), 0);
         quit(&r);
+    }
+
+    #[test]
+    fn a_page_with_unsaved_work_stays_until_the_work_is_taken() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.page_work.lock().unwrap() = PageWork::Unsaved;
+        r.tx.send(Command::Focus(false)).unwrap();
+        // Far more tries than a silent page gets: work has no limit.
+        wait_page_asked(&r, PAGE_SILENT_LIMIT as usize * 3);
+        assert_eq!(*r.left.lock().unwrap(), 0, "the window kept its page");
+        assert_eq!(r.calls.lock().unwrap().stops, 0);
+        *r.page_work.lock().unwrap() = PageWork::None;
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_page_that_never_answers_delays_the_stop_but_not_forever() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.page_work.lock().unwrap() = PageWork::Unknown;
+        r.tx.send(Command::Focus(false)).unwrap();
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
+        assert_eq!(*r.page_asked.lock().unwrap(), PAGE_SILENT_LIMIT as usize);
+        assert_eq!(*r.left.lock().unwrap(), 1);
+        quit(&r);
+    }
+
+    #[test]
+    fn quitting_never_waits_for_the_page_to_let_go() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.page_work.lock().unwrap() = PageWork::Unsaved;
+        quit(&r);
+        assert_eq!(*r.page_asked.lock().unwrap(), 0);
+        assert_eq!(r.calls.lock().unwrap().stops, 1);
     }
 
     #[test]
