@@ -144,10 +144,18 @@ describe("desktop-build.yml", () => {
     }
   });
 
-  // Only the Windows job's tests and clippy (never a bundle) turn the hooks
-  // on, and every other job and every bundling step stays hook-free.
-  it("builds no bundle with the fleet-test hooks", () => {
+  // Only the Windows job's tests and clippy, and the update test's older build,
+  // turn the hooks on. The bundles a job builds and checks stay hook-free, and
+  // the older build comes after them and never leaves the runner.
+  it("builds no bundle with the fleet-test hooks, except the update test's older version", () => {
     expect(runs).not.toContain("--fleet");
+    for (const name of ["linux-shell", "windows-shell", "macos"]) {
+      const job = wf.jobs[name];
+      const old = job.steps.filter((s) => (s.run ?? "").includes("build-old.sh"));
+      expect(old, name).toHaveLength(1);
+      expect(old[0].run, name).toContain('build-old.sh . 0.0.1 "$RUNNER_TEMP/old"');
+      expect(job.steps.at(-1), name).toBe(old[0]);
+    }
     for (const [name, job] of Object.entries(wf.jobs)) {
       for (const step of job.steps) {
         const run = step.run ?? "";

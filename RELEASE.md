@@ -137,6 +137,35 @@ pnpm i18n:check --surface=api,docs
 
 The release is not finished until that check is clean and the translated changelogs are committed. Do not restamp the changelog hashes or re-run the version sync to silence it: the new section is English prose, and restamping would record untranslated English as a finished translation, which is worse than leaving it stale.
 
+## The update test
+
+`desktop-release.yml` won't publish desktop installers until an older version has updated to them. `desktop-update-test.yml` builds that older version, serves it the candidate from a feed on the runner, and lets the app's own updater do the rest. The code is in `apps/desktop/e2e/update-gate/`.
+
+The older version is the one in the published `latest.json`, rebuilt from the commit recorded there. While nothing is published, or when you rebuild the same version, it is the current commit with a lower version number. It's a rebuild with test hooks, because the published installers accept no other feed or key. The candidate is the exact file that gets published.
+
+| | Windows | macOS | AppImage | .deb |
+|---|---|---|---|---|
+| Updates, starts, right version, settings and files kept | yes | yes | yes | yes, through apt |
+| A file saved in the library survives, engine included | no | no | yes | yes |
+| Refuses a changed package, a foreign signature, an older version and a cut-off download | yes | yes | yes | yes |
+| Refuses a package signed for another version | yes | yes | yes | apt has no such check |
+| Killed halfway through the download, then works | yes | yes | yes | no |
+| Platform signature checked after the update | yes | yes | none | none |
+
+Hosted runners have no WSL2 on Windows and can't start a virtual machine on macOS, so the engine and library data there still need a manual check. So do the update card itself (the test presses its button through a hook), losing power during the install, and Windows 11 and older macOS versions.
+
+Pull requests that touch the desktop app run a short form in `desktop-build.yml`. It also swaps a working update in where a tampered one belongs, and fails unless the test notices.
+
+To run one format by hand, on a machine without SnapOtter:
+
+```bash
+bash apps/desktop/e2e/update-gate/build-old.sh <checkout> 2.3.9 /tmp/old
+node apps/desktop/e2e/update-gate/run.mjs --format appimage --old /tmp/old/old.AppImage \
+  --old-version 2.3.9 --candidate <folder with the installers> --version 2.4.0
+```
+
+`--sabotage tampered=good` serves the wrong thing for one case and passes only if that case fails.
+
 ## Notes
 
 - The `docker` job uploads layers by digest after the first approval and before the second. They are untagged, invisible on the registry tag lists, and exist so Trivy can scan the real image before you approve the tags. Registry garbage collection reclaims unreferenced digests over time. The HuggingFace bundles are also uploaded between the two approvals, so rejecting `manifest` leaves that version's bundles published.

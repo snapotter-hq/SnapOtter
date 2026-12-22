@@ -22,6 +22,8 @@ on:
       - "packages/shared/src/i18n/**"
       - "scripts/desktop/**"
       - ".github/workflows/desktop-build.yml"
+      - ".github/workflows/desktop-release.yml"
+      - ".github/workflows/desktop-update-test.yml"
   schedule:
     - cron: "41 4 * * *"
   workflow_dispatch: {}
@@ -103,6 +105,7 @@ jobs:
             xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --old-version 0.0.1 \
               --candidate "$RUNNER_TEMP/candidate" --version "$version" --work "$RUNNER_TEMP/gate" "$@"
           }
+          gate --format deb --old "$RUNNER_TEMP/old/old.deb" --cases tampered --sabotage tampered=good
           gate --format deb --old "$RUNNER_TEMP/old/old.deb"
           gate --format appimage --old "$RUNNER_TEMP/old/old.AppImage" --cases tampered --sabotage tampered=good
           gate --format appimage --old "$RUNNER_TEMP/old/old.AppImage" --cases tampered,good
