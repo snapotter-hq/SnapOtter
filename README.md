@@ -133,5 +133,3 @@ SnapOtter is dual-licensed under the [AGPLv3](LICENSE) and a commercial license.
 - **Commercial license (paid):** For use in proprietary software or SaaS products where AGPLv3 source-disclosure is not suitable, a commercial license is available. [Contact us](mailto:contact@snapotter.com) for pricing and terms.
 
 See [LICENSING.md](LICENSING.md) for the open-core boundary between AGPLv3 and commercial code. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Third-party components are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-SnapOtter is a trademark of Chocolate Wafers General Trading Pte. Ltd.
