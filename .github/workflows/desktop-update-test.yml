@@ -35,6 +35,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   VERSION: ${{ inputs.version }}
@@ -112,6 +113,8 @@ jobs:
         with:
           name: desktop-release-${{ inputs.version }}
           path: candidate
+          run-id: 50965221001
+          github-token: ${{ github.token }}
       - name: .deb, through apt
         run: |
           # shellcheck disable=SC2086 # FLAGS is a list
@@ -124,6 +127,26 @@ jobs:
           xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format appimage \
             --old "$RUNNER_TEMP/old/old.AppImage" --old-version "$OLD_VERSION" \
             --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/gate" --engine $FLAGS
+      - name: Teeth (appimage)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          bad=0
+          for s in tampered=good wrong-signer=good relabelled=good cut=good older=good good=tampered good=dead; do
+            xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format appimage --old "$RUNNER_TEMP/old/old.AppImage" --old-version "$OLD_VERSION" \
+              --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/teeth-appimage" --release --cases "${s%%=*}" --sabotage "$s" || { bad=1; echo "NOT CAUGHT $s"; }
+          done
+          exit $bad
+      - name: Teeth (deb)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          bad=0
+          for s in tampered=good cut=good wrong-signer=good good=tampered; do
+            xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format deb --old "$RUNNER_TEMP/old/old.deb" --old-version "$OLD_VERSION" \
+              --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/teeth-deb" --release --cases "${s%%=*}" --sabotage "$s" || { bad=1; echo "NOT CAUGHT $s"; }
+          done
+          exit $bad
 
   macos:
     name: macOS
@@ -166,6 +189,8 @@ jobs:
         with:
           name: desktop-release-${{ inputs.version }}
           path: candidate
+          run-id: 50965221001
+          github-token: ${{ github.token }}
       - name: Update through the app
         env:
           SIGNED: ${{ inputs.macos_notarized && '--signed' || '' }}
@@ -174,6 +199,17 @@ jobs:
           node apps/desktop/e2e/update-gate/run.mjs --format macos \
             --old "$RUNNER_TEMP/old/old.dmg" --old-version "$OLD_VERSION" \
             --candidate candidate --version "$VERSION" $SIGNED $FLAGS
+      - name: Teeth (macos)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          bad=0
+          rm -rf /Applications/SnapOtter.app "$HOME/Library/Application Support/SnapOtter"
+          for s in tampered=good wrong-signer=good relabelled=good cut=good older=good good=tampered good=dead; do
+            node apps/desktop/e2e/update-gate/run.mjs --format macos --old "$RUNNER_TEMP/old/old.dmg" --old-version "$OLD_VERSION" \
+              --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/teeth-macos" --release --cases "${s%%=*}" --sabotage "$s" || { bad=1; echo "NOT CAUGHT $s"; }
+          done
+          exit $bad
 
   windows:
     name: Windows
@@ -217,6 +253,8 @@ jobs:
         with:
           name: desktop-release-${{ inputs.version }}
           path: candidate
+          run-id: 50965221001
+          github-token: ${{ github.token }}
       - name: Update through the app
         env:
           SIGNED: ${{ inputs.windows_signed && '--signed' || '' }}
@@ -225,3 +263,14 @@ jobs:
           node apps/desktop/e2e/update-gate/run.mjs --format windows \
             --old "$RUNNER_TEMP/old/old.exe" --old-version "$OLD_VERSION" \
             --candidate candidate --version "$VERSION" $SIGNED $FLAGS
+      - name: Teeth (windows)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          bad=0
+          rm -rf "$LOCALAPPDATA/SnapOtter"
+          for s in tampered=good wrong-signer=good relabelled=good cut=good older=good good=tampered good=dead; do
+            node apps/desktop/e2e/update-gate/run.mjs --format windows --old "$RUNNER_TEMP/old/old.exe" --old-version "$OLD_VERSION" \
+              --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/teeth-windows" --release --cases "${s%%=*}" --sabotage "$s" || { bad=1; echo "NOT CAUGHT $s"; }
+          done
+          exit $bad

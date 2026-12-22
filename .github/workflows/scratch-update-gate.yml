@@ -1,0 +1,19 @@
+name: Scratch update gate (never merge)
+on:
+  push:
+    branches: [scratch/desktop-update-gate]
+concurrency:
+  group: scratch-update-gate
+  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gate:
+    uses: ./.github/workflows/desktop-update-test.yml
+    with:
+      version: 2.4.0
+      release_build: true
+      windows_signed: true
+      macos_notarized: true
+      staged: false
