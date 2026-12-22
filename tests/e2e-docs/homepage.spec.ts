@@ -24,16 +24,18 @@ test.describe("docs homepage (Two Doors)", () => {
 
   test("renders both audience doors and a sample link in each", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Self-hosting" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Enterprise" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Operate & secure" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Quick start" })).toBeVisible();
     await expect(page.getByRole("link", { name: "SCIM provisioning" })).toBeVisible();
   });
 
-  test("door CTAs lead to getting started and the enterprise page", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Start self-hosting" })).toHaveAttribute(
-      "href",
-      "/guide/getting-started",
-    );
+  test("primary CTA leads to getting started and the enterprise link to the landing page", async ({
+    page,
+  }) => {
+    const primary = page.locator('main a[href="/guide/getting-started"]:not([href*="#"])');
+    await expect(primary).toHaveCount(1);
+    await expect(primary).toHaveText(/Read the getting started guide/);
+    await expect(primary).toHaveAttribute("href", "/guide/getting-started");
     await expect(page.getByRole("link", { name: "See enterprise features" })).toHaveAttribute(
       "href",
       "https://snapotter.com/enterprise",

@@ -2,6 +2,7 @@
 import { useData } from "vitepress";
 import { computed, ref } from "vue";
 import { normalizeLocale, t } from "../i18n/ui.mjs";
+import { captureDocsEvent, DOCS_COPY_EVENT } from "./docs-tracking.js";
 import SponsorLogos from "./SponsorLogos.vue";
 import { data as sectionCounts } from "./section-counts.data.ts";
 
@@ -51,8 +52,20 @@ const shared = [
 ];
 
 const copyLabel = ref(t(locale.value, "home.copy"));
-function copyCommand() {
-  navigator.clipboard?.writeText(command);
+async function copyCommand() {
+  if (!navigator.clipboard) return;
+  try {
+    await navigator.clipboard.writeText(command);
+  } catch {
+    // Clipboard access can be denied on insecure or restricted pages; don't
+    // claim success or log a copy that never happened.
+    return;
+  }
+  captureDocsEvent(DOCS_COPY_EVENT, {
+    source: "home_hero",
+    locale: locale.value,
+    path: window.location.pathname,
+  });
   copyLabel.value = t(locale.value, "home.copied");
   setTimeout(() => {
     copyLabel.value = t(locale.value, "home.copy");
@@ -71,10 +84,23 @@ function copyCommand() {
         <code tabindex="0">$ {{ command }}</code>
         <button class="copy" type="button" :aria-label="tt('home.copyCommandAria')" @click.stop="copyCommand">{{ copyLabel }}</button>
       </div>
+      <a
+        class="hero-cta"
+        :href="pageHref('/guide/getting-started')"
+        data-docs-cta="getting_started"
+        data-docs-location="hero"
+      >{{ tt("home.gettingStartedCta") }}</a>
       <p class="hero-meta">
-        <a :href="pageHref('/guide/getting-started')">{{ tt("home.fullInstallGuide") }}</a> ·
-        <a :href="pageHref('/guide/getting-started#docker-compose')">{{ tt("home.gpuComposeSetup") }}</a> ·
-        <a href="https://demo.snapotter.com">{{ tt("home.tryDemo") }}</a>
+        <a
+          :href="pageHref('/guide/getting-started#docker-compose')"
+          data-docs-cta="docker_compose"
+          data-docs-location="hero_meta"
+        >{{ tt("home.dockerComposeSetup") }}</a> ·
+        <a
+          href="https://demo.snapotter.com"
+          data-docs-cta="live_demo"
+          data-docs-location="hero_meta"
+        >{{ tt("home.tryDemo") }}</a>
       </p>
     </section>
 
@@ -88,9 +114,10 @@ function copyCommand() {
         </div>
         <p class="door-sub">{{ tt("home.selfHostingSub") }}</p>
         <ul class="door-links">
-          <li v-for="l in selfLinks" :key="l.href"><a :href="pageHref(l.href)">{{ tt(l.key) }}</a></li>
+          <li v-for="l in selfLinks" :key="l.href">
+            <a :href="pageHref(l.href)" data-docs-cta="self_link" data-docs-location="self_card">{{ tt(l.key) }}</a>
+          </li>
         </ul>
-        <a class="door-cta" :href="pageHref('/guide/getting-started')">{{ tt("home.startSelfHosting") }}</a>
       </div>
 
       <div class="door ent">
@@ -102,16 +129,30 @@ function copyCommand() {
         </div>
         <p class="door-sub">{{ tt("home.enterpriseSub") }}</p>
         <ul class="door-links">
-          <li v-for="l in entLinks" :key="l.href"><a :href="pageHref(l.href)">{{ tt(l.key) }}</a></li>
+          <li v-for="l in entLinks" :key="l.href">
+            <a :href="pageHref(l.href)" data-docs-cta="operate_link" data-docs-location="operate_card">{{ tt(l.key) }}</a>
+          </li>
         </ul>
-        <a class="door-cta" :href="landingHref('/enterprise')">{{ tt("home.evaluate") }}</a>
+        <a
+          class="door-cta"
+          :href="landingHref('/enterprise')"
+          data-docs-cta="enterprise_features"
+          data-docs-location="operate_card"
+        >{{ tt("home.evaluate") }}</a>
       </div>
     </section>
 
     <section class="mod">
       <p class="mod-head"><strong>{{ tt("home.modalities") }}</strong> <span>{{ tt("home.browseByType") }}</span></p>
       <div class="chips">
-        <a v-for="m in modalities" :key="m.href" class="chip" :href="pageHref(m.href)">
+        <a
+          v-for="m in modalities"
+          :key="m.href"
+          class="chip"
+          :href="pageHref(m.href)"
+          data-docs-cta="modality_chip"
+          data-docs-location="modalities"
+        >
           <span class="chip-label">{{ tt(m.key) }}</span>
           <span class="chip-count">{{ m.count }} {{ tt("home.toolsSuffix") }}</span>
         </a>
@@ -119,7 +160,14 @@ function copyCommand() {
     </section>
 
     <section class="shared">
-      <a v-for="s in shared" :key="s.href" class="scard" :href="href(s.href)">
+      <a
+        v-for="s in shared"
+        :key="s.href"
+        class="scard"
+        :href="href(s.href)"
+        data-docs-cta="shared_card"
+        data-docs-location="shared"
+      >
         <strong>{{ tt(s.key) }}</strong>
         <span>{{ tt(s.subKey) }}</span>
       </a>
@@ -140,6 +188,8 @@ function copyCommand() {
 .cmd code::-webkit-scrollbar { display: none; }
 .copy { flex: none; min-width: 62px; text-align: center; font: 600 10.5px/1 var(--vp-font-family-mono); color: #cbb9a6; border: 1px solid #4a3a2c; border-radius: 6px; padding: 8px 11px; background: transparent; cursor: pointer; transition: border-color .15s, color .15s; }
 .copy:hover { border-color: #6a5340; color: #FFD9B0; }
+.hero-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding: 12px 22px; border-radius: 10px; background: #A85518; color: #fff; font-weight: 600; font-size: 14.5px; line-height: 1.3; text-align: center; text-decoration: none; transition: background-color .15s; }
+.hero-cta:hover { background: #8E4613; color: #fff; }
 .hero-meta { margin-top: 12px; font-size: 13px; color: var(--vp-c-text-2); }
 .hero-meta a { color: #A85518; font-weight: 600; }
 .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -155,7 +205,8 @@ function copyCommand() {
 .door-sub { font-size: 13.5px; margin-bottom: 18px; }
 .door.self .door-sub { color: var(--vp-c-text-2); }
 .door.ent .door-sub { color: #C9BCAE; }
-.door-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; list-style: none; margin: 0 0 20px; padding: 0; }
+.door-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; list-style: none; margin: 0; padding: 0; }
+.door.ent .door-links { margin-bottom: 20px; }
 .door-links li { border-bottom: 1px solid; padding: 0; }
 .door.self .door-links li { border-color: #EBDDCC; }
 .door.ent .door-links li { border-color: #3A2C20; }
@@ -163,7 +214,6 @@ function copyCommand() {
 .door.self .door-links a:hover { color: #A85518; }
 .door.ent .door-links a:hover { color: #F09550; }
 .door-cta { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; padding: 11px 18px; border-radius: 10px; text-decoration: none; }
-.door.self .door-cta { background: #A85518; color: #fff; }
 .door.ent .door-cta { background: #F09550; color: #231A12; }
 .mod { padding: 28px 0 6px; }
 .mod-head { margin-bottom: 13px; }
@@ -187,7 +237,6 @@ function copyCommand() {
 :root.dark .hero-meta a { color: #F0A766; }
 :root.dark .door.self .door-sub { color: #C9BCAE; }
 :root.dark .door.self .door-links a:hover { color: #F09550; }
-:root.dark .door.self .door-cta { background: #A85518; }
 
 @media (max-width: 840px) {
   .doors, .shared { grid-template-columns: 1fr; }
