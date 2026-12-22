@@ -79,6 +79,9 @@ Emitted from `apps/web` through `track()`; properties are filtered by the `ALLOW
 | `editor_opened` | The image editor opens | none |
 | `editor_tool_used` | An editor tool is selected | `editor_tool` |
 | `editor_exported` | An editor export attempt ends: the file reached the browser's download, or the export failed | `output_format`, `status` (`completed` or `failed`), `reason` (absent on completed exports; on failed ones `no-context` when the browser couldn't back or encode the canvas, `tainted` for a cross-origin image, `no-stage`, `server-convert` when the server refused or failed the conversion or couldn't be reached, `server-pending` when a queued conversion timed out or the dialog closed before it finished, `download`, or `bug`) |
+| `pdf_editor_opened` | A PDF opens in the PDF editor | `source` (`nav`, `files`, `result`, `tool`, `draft`, or `direct`) |
+| `pdf_editor_tool_used` | A PDF editor tool is selected | `pdf_editor_tool` (a fixed set of tool ids, never free text) |
+| `pdf_editor_saved` | A PDF editor save attempt ends | `outcome` (`ok` or `failed`), `destination` (`download`, `library`, `print`, or `signed`) |
 | `pipeline_opened` | The Automate page opens | none |
 | `pipeline_step_added` | A step is added to a pipeline | `tool_id` |
 | `pipeline_saved` | A pipeline is saved | `step_count` |
