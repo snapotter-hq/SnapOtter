@@ -197,7 +197,10 @@ export function SelectionPopover() {
       <PopoverButton
         label={labels.copy}
         testId="pe-selection-copy"
-        onRun={run(() => void copySelectionText())}
+        onRun={run(() => {
+          // A refused clipboard permission is the user's choice; there is nothing to report.
+          copySelectionText().catch(() => {});
+        })}
       >
         <Copy />
       </PopoverButton>

@@ -8,7 +8,7 @@ import {
   type CommentEntry,
   type CommentStatus,
   type CommentTarget,
-  collectComments,
+  cachedComments,
   targetKey,
 } from "@/lib/pdf-editor/comments";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
@@ -34,16 +34,10 @@ export function useCommentAuthor(): string {
   return useCommentStore((s) => s.author);
 }
 
-/** Every annotation with its thread (lib/pdf-editor/comments.ts), kept current. */
+/** Every annotation with its thread (lib/pdf-editor/comments.ts), shared and cached. */
 export function useCommentEntries(): CommentEntry[] {
-  const pages = usePdfEditorStore((s) => s.doc.pages);
-  const objects = usePdfEditorStore((s) => s.doc.objects);
-  const inspect = usePdfEditorStore((s) => s.inspect.pages);
   const user = useCommentAuthor();
-  return useMemo(
-    () => collectComments({ pages, objects }, inspect, user),
-    [pages, objects, inspect, user],
-  );
+  return usePdfEditorStore((s) => cachedComments(s.doc, s.inspect.pages, user));
 }
 
 export function useCommentEntry(target: CommentTarget | null): CommentEntry | null {
@@ -169,11 +163,6 @@ export function CommentThreadEditor({
   const { t } = useTranslation();
   const labels = t.pdfEditor.comments;
   const [draft, setDraft] = useState("");
-  const user = useCommentAuthor();
-  const rewritesAuthors =
-    entry.target.kind === "existing" &&
-    entry.pending &&
-    entry.replies.some((reply) => !reply.editable && reply.author !== user);
   const submit = () => {
     addReply(entry.target, draft);
     setDraft("");
@@ -236,14 +225,6 @@ export function CommentThreadEditor({
               {labels.addReply}
             </button>
           </form>
-          {rewritesAuthors && (
-            <p
-              data-testid={`${idPrefix}-rewrite-note`}
-              className="text-[11px] text-muted-foreground"
-            >
-              {labels.rewriteNote}
-            </p>
-          )}
         </section>
       )}
     </div>

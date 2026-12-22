@@ -96,7 +96,7 @@ export interface CommentEntry {
   pageIndex: number;
   kind: CommentKind;
   author: string;
-  /** ISO date the annotation was made, or null for one not saved yet. */
+  /** ISO date the annotation was made, or null when unknown. */
   date: string | null;
   contents: string;
   replies: CommentReply[];
@@ -167,12 +167,25 @@ const byDate = (a: InspectAnnot, b: InspectAnnot) =>
     parsePdfDate(b.created || b.modified) ?? "",
   ) || a.xref - b.xref;
 
+/** A page's annotations by the xref they reply to (/IRT). */
+export function childrenByParent(page: InspectPage): Map<number, InspectAnnot[]> {
+  const index = new Map<number, InspectAnnot[]>();
+  for (const annot of page.annots) {
+    if (!annot.irtXref) continue;
+    const list = index.get(annot.irtXref);
+    if (list) list.push(annot);
+    else index.set(annot.irtXref, [annot]);
+  }
+  return index;
+}
+
 /** The comment thread of an existing annotation as the PDF stores it. */
 export function existingThread(
   page: InspectPage,
   annot: InspectAnnot,
+  index: ReadonlyMap<number, InspectAnnot[]> = childrenByParent(page),
 ): { meta: AnnotMeta; authors: Map<string, string> } {
-  const children = page.annots.filter((a) => a.irtXref === annot.xref);
+  const children = index.get(annot.xref) ?? [];
   const replies = children.filter((a) => !a.state).sort(byDate);
   const states = children.filter((a) => a.state).sort(byDate);
   const last = states.length > 0 ? statusFromState(states[states.length - 1].state) : null;
@@ -232,7 +245,6 @@ export function collectComments(
   inspectPages: ReadonlyMap<number, InspectPage>,
   user: string,
 ): CommentEntry[] {
-  const pageIndex = new Map(doc.pages.map((page, index) => [page.id, index]));
   const deleted = new Set<string>();
   const replaced = new Set<string>();
   const patches = new Map<string, Extract<EditObject, { type: "annotPatch" }>>();
@@ -243,13 +255,22 @@ export function collectComments(
     else if ("replacesXref" in object && object.replacesXref) replaced.add(k(object.replacesXref));
   }
 
+  const objectsByPage = new Map<string, AnnotationObject[]>();
+  for (const object of doc.objects) {
+    if (!isAnnotationObject(object)) continue;
+    const list = objectsByPage.get(object.pageId);
+    if (list) list.push(object);
+    else objectsByPage.set(object.pageId, [object]);
+  }
+
   const out: CommentEntry[] = [];
   doc.pages.forEach((ref, index) => {
     const page = inspectPageFor(doc, inspectPages, index);
+    const children = page ? childrenByParent(page) : null;
     for (const annot of page?.annots ?? []) {
       const k = `${ref.id}:${annot.xref}`;
       if (annot.irtXref || deleted.has(k) || replaced.has(k)) continue;
-      const original = existingThread(page as InspectPage, annot);
+      const original = existingThread(page as InspectPage, annot, children ?? undefined);
       const patch = patches.get(k);
       const meta = patch?.meta ?? original.meta;
       const target: CommentTarget = { kind: "existing", pageId: ref.id, xref: annot.xref };
@@ -277,18 +298,17 @@ export function collectComments(
         bounds: patch?.rect ?? annotRectBounds(annot),
       });
     }
-    for (const object of doc.objects) {
-      if (object.pageId !== ref.id || !isAnnotationObject(object)) continue;
+    for (const object of objectsByPage.get(ref.id) ?? []) {
       const meta = object.meta ?? EMPTY_META;
       const target: CommentTarget = { kind: "object", objectId: object.id };
       out.push({
         key: targetKey(target),
         target,
         pageId: ref.id,
-        pageIndex: pageIndex.get(ref.id) ?? index,
+        pageIndex: index,
         kind: kindOfObject(object),
         author: user,
-        date: null,
+        date: meta.createdAt ?? null,
         contents: meta.contents,
         replies: meta.replies.map((reply) => ({
           id: reply.id,
@@ -358,4 +378,37 @@ export function groupByPage(entries: readonly CommentEntry[]): CommentPageGroup[
     else groups.push({ pageId: entry.pageId, pageIndex: entry.pageIndex, entries: [entry] });
   }
   return groups;
+}
+
+let memo: {
+  pages: unknown;
+  objects: unknown;
+  inspect: unknown;
+  user: string;
+  entries: CommentEntry[];
+} | null = null;
+
+/**
+ * collectComments for the current document, recomputed only when the pages,
+ * objects, inspect data or user change, so every consumer (panel, popup,
+ * properties) shares one list and a drag preview, which never touches the
+ * document, costs nothing.
+ */
+export function cachedComments(
+  doc: Pick<EditDocument, "pages" | "objects">,
+  inspectPages: ReadonlyMap<number, InspectPage>,
+  user: string,
+): CommentEntry[] {
+  if (
+    memo &&
+    memo.pages === doc.pages &&
+    memo.objects === doc.objects &&
+    memo.inspect === inspectPages &&
+    memo.user === user
+  ) {
+    return memo.entries;
+  }
+  const entries = collectComments(doc, inspectPages, user);
+  memo = { pages: doc.pages, objects: doc.objects, inspect: inspectPages, user, entries };
+  return entries;
 }

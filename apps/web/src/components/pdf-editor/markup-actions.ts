@@ -36,7 +36,7 @@ export function markupSelection(
     subtype,
     markupStyle(store.toolOptions, subtype),
     () => newId(),
-    options.meta,
+    { ...(options.meta ?? EMPTY_META), createdAt: new Date().toISOString() },
   );
   store.addObjects(objects);
   if (options.select !== false) {
@@ -48,7 +48,7 @@ export function markupSelection(
 
 /** Highlight the selection and open the comment of the first highlight. */
 export function commentSelection(): void {
-  const [first] = markupSelection("highlight", { meta: EMPTY_META });
+  const [first] = markupSelection("highlight");
   if (first) useCommentStore.getState().openPopup(first.id);
 }
 
@@ -56,12 +56,12 @@ export function commentSelection(): void {
 export async function copySelectionText(): Promise<void> {
   const text = readTextSelection(window.getSelection())?.text ?? "";
   if (!text) return;
-  try {
+  if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
-  } catch {
-    // Without clipboard permission the browser's own copy still works on a live selection.
-    document.execCommand("copy");
+    return;
   }
+  // Without the Clipboard API (an insecure origin), the browser's own copy acts on the live selection.
+  document.execCommand("copy");
 }
 
 /*

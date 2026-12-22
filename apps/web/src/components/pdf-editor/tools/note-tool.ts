@@ -38,7 +38,7 @@ registerToolHandler(
       point: notePointAt(end, pageBox(geometry.pageId)),
       color: style.color,
       icon: style.icon,
-      meta: EMPTY_META,
+      meta: { ...EMPTY_META, createdAt: new Date().toISOString() },
     };
     store.addObject(object, { select: true });
     useCommentStore.getState().openPopup(object.id);

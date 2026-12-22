@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   collectComments,
   commentAuthors,
+  EMPTY_META,
   entryMeta,
   existingThread,
   filterComments,
@@ -165,6 +166,13 @@ describe("collectComments", () => {
       ["admin", true],
     ]);
     expect(entryMeta(entry)).toEqual(meta);
+  });
+
+  it("dates a new object by its meta's creation time and still marks it unsaved", () => {
+    const createdAt = "2026-12-22T08:00:00.000Z";
+    const doc = { pages, objects: [note("n1", "p1", { ...EMPTY_META, createdAt })] };
+    const entry = collectComments(doc, inspect, "admin").find((e) => e.key === "o:n1");
+    expect(entry).toMatchObject({ date: createdAt, pending: true });
   });
 
   it("hides deleted and replaced annotations", () => {
