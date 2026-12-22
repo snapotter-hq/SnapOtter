@@ -7855,9 +7855,12 @@ export const en = {
     update: {
       downloading: "Downloading Update…",
       availableTitle: "Update available",
-      availableBody:
-        "SnapOtter {version} is available. You have {current}. Download and install it now? SnapOtter restarts when it's done.",
-      install: "Install and Restart",
+      updateTo: "Update to {version}",
+      downloadSize: "Download size: {size}.",
+      downloadSizeRuntime: "Download size: {size}, then {runtime} more after the restart.",
+      readyTitle: "SnapOtter {version} is ready",
+      restartToUpdate: "Restart to Update",
+      installing: "Installing Update…",
       later: "Later",
       debBody:
         "SnapOtter {version} is available. You have {current}. This copy was installed from a .deb package, so get the new version from the download page.",

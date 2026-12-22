@@ -7964,9 +7964,12 @@ export const id: TranslationKeys = {
     update: {
       downloading: "Mengunduh pembaruan…",
       availableTitle: "Pembaruan tersedia",
-      availableBody:
-        "SnapOtter {version} sudah tersedia. Versi Anda {current}. Unduh dan pasang sekarang? SnapOtter akan dimulai ulang setelah selesai.",
-      install: "Pasang dan mulai ulang",
+      updateTo: "Perbarui ke {version}",
+      downloadSize: "Ukuran unduhan: {size}.",
+      downloadSizeRuntime: "Ukuran unduhan: {size}, lalu {runtime} lagi setelah dimulai ulang.",
+      readyTitle: "SnapOtter {version} sudah siap",
+      restartToUpdate: "Mulai ulang untuk memperbarui",
+      installing: "Memasang pembaruan…",
       later: "Nanti",
       debBody:
         "SnapOtter {version} sudah tersedia. Versi Anda {current}. Salinan ini dipasang dari paket .deb, jadi unduh versi baru dari halaman unduhan.",

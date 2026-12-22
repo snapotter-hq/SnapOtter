@@ -7624,9 +7624,12 @@ export const hi: TranslationKeys = {
     update: {
       downloading: "अपडेट डाउनलोड हो रहा है…",
       availableTitle: "अपडेट उपलब्ध है",
-      availableBody:
-        "SnapOtter {version} उपलब्ध है। आपके पास {current} है। क्या इसे अभी डाउनलोड करके इंस्टॉल करें? पूरा होने पर SnapOtter फिर से शुरू होगा।",
-      install: "इंस्टॉल करें और फिर से शुरू करें",
+      updateTo: "{version} पर अपडेट करें",
+      downloadSize: "डाउनलोड का आकार: {size}।",
+      downloadSizeRuntime: "डाउनलोड का आकार: {size}, फिर से शुरू होने के बाद {runtime} और।",
+      readyTitle: "SnapOtter {version} तैयार है",
+      restartToUpdate: "अपडेट के लिए फिर से शुरू करें",
+      installing: "अपडेट इंस्टॉल हो रहा है…",
       later: "बाद में",
       debBody:
         "SnapOtter {version} उपलब्ध है। आपके पास {current} है। यह कॉपी .deb पैकेज से इंस्टॉल की गई थी, इसलिए नया वर्शन डाउनलोड पेज से लें।",
