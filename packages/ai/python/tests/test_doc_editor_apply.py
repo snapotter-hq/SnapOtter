@@ -580,6 +580,31 @@ def test_export_scrub_then_flatten(tmp_path):
     qpdf_check(out)
 
 
+def test_header_title_token_reads_the_source_title(tmp_path):
+    base = make_base(tmp_path)
+    titled = fitz.open(base)
+    titled.set_metadata({"title": "Contract X"})
+    path = os.path.join(str(tmp_path), "titled.pdf")
+    titled.save(path)
+    titled.close()
+    out = os.path.join(str(tmp_path), "out.pdf")
+    header = {
+        "header": {"left": "{title}", "center": "", "right": ""},
+        "footer": TRIPLE,
+        "font": FONT,
+        "size": 10,
+        "color": "#000000",
+        "margin": 24,
+        "pages": "all",
+        "skipFirst": False,
+    }
+    ops = ops_doc([base_ref("p0", 0)], document={"headerFooter": header})
+    apply({"input": path, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    assert "Contract X" in doc[0].get_text()
+    doc.close()
+
+
 def test_empty_ops_keep_page_texts(tmp_path):
     base = make_base(tmp_path)
     out = os.path.join(str(tmp_path), "out.pdf")

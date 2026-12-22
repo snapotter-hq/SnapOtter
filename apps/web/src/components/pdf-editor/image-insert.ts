@@ -35,7 +35,7 @@ export function isPlaceableImage(file: Blob): boolean {
   return file.type.startsWith("image/") || isSvg(file);
 }
 
-async function decode(blob: Blob): Promise<HTMLImageElement> {
+export async function decode(blob: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(blob);
   try {
     const img = new Image();

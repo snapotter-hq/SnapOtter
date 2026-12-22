@@ -442,7 +442,9 @@ def _apply_document_ops(ctx, doc, ops, rotations, attachment_paths, base, page_r
         set_page_labels(doc, ops["pageLabels"], ctx.page_map)
     else:
         carry_page_labels(base, doc, origins)
-    title = ops["metadata"]["title"] if ops["metadata"] else None
+    # doc.metadata is read once when a document opens, so on the new output it
+    # is still empty after carry_info: take the title from the base file.
+    title = ops["metadata"]["title"] if ops["metadata"] else (base.metadata or {}).get("title")
     if ops["headerFooter"]:
         draw_header_footer(
             doc, ops["headerFooter"], ctx.fonts, rotations, ctx.date, title, ctx.warnings

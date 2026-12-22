@@ -5,6 +5,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { normalizeRotation } from "@/lib/pdf-editor/viewport-math";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { useCompareUi } from "./compare-store";
+import { PageMarksMenu } from "./page-marks-menu";
 
 function TouchButton({
   testId,
@@ -95,6 +96,7 @@ export function MobileTopBar({ onClose, actions }: MobileTopBarProps) {
       <TouchButton testId="pe-compare-open" label={t.pdfEditor.compare.open} onClick={openCompare}>
         <GitCompare size={19} />
       </TouchButton>
+      <PageMarksMenu compact />
       {actions}
       <TouchButton testId="pe-topbar-close" label={t.pdfEditor.toolbar.close} onClick={onClose}>
         <X size={20} />
