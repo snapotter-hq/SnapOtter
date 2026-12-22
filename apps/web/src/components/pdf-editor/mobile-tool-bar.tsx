@@ -142,7 +142,7 @@ export function MobileToolBar({ viewport, sheet, onSheetChange }: MobileToolBarP
                       data-active={active ? "true" : "false"}
                       aria-pressed={active}
                       onClick={() => {
-                        setTool(id);
+                        setTool(id, { userInitiated: true });
                         onSheetChange(null);
                       }}
                       className={cn(

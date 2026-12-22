@@ -42,7 +42,7 @@ export function ToolRail() {
                 aria-label={label(id)}
                 // A markup tool marks up text already selected, so pressing it keeps the selection.
                 onMouseDown={(event) => isMarkupSubtype(id) && event.preventDefault()}
-                onClick={() => setTool(id)}
+                onClick={() => setTool(id, { userInitiated: true })}
                 className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
                   active

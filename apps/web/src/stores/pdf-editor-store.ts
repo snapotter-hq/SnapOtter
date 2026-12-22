@@ -184,7 +184,11 @@ interface PdfEditorState {
   undo: () => void;
   redo: () => void;
   select: (ids: string[]) => void;
-  setTool: (tool: PdfEditorToolId) => void;
+  /**
+   * `userInitiated` marks a switch the user asked for (rail, tool sheet); only
+   * those count as tool use. Switches the editor makes itself do not.
+   */
+  setTool: (tool: PdfEditorToolId, options?: { userInitiated?: boolean }) => void;
   setToolOptions: (patch: Record<string, unknown>) => void;
   setZoom: (zoom: number) => void;
   setViewRotation: (rotation: 0 | 90 | 180 | 270) => void;
@@ -390,9 +394,8 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
           ? state
           : { selection: ids },
       ),
-    setTool: (tool) => {
-      // The single chokepoint, so rail clicks and shortcuts count once per switch.
-      if (tool !== get().tool) {
+    setTool: (tool, options) => {
+      if (options?.userInitiated && tool !== get().tool) {
         withAnalytics(({ track }) =>
           track(ANALYTICS_EVENTS.PDF_EDITOR_TOOL_USED, { pdf_editor_tool: tool }),
         );

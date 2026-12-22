@@ -24,14 +24,22 @@ describe("PDF editor tool analytics", () => {
     expect(PDF_EDITOR_TOOLS).toBe(PDF_EDITOR_TOOL_IDS);
   });
 
-  it("tracks once per tool switch, not for a repeat selection", () => {
+  it("tracks once per user tool switch, not for a repeat selection", () => {
     const { setTool } = usePdfEditorStore.getState();
-    setTool("highlight");
-    setTool("highlight");
-    setTool("ink");
+    setTool("highlight", { userInitiated: true });
+    setTool("highlight", { userInitiated: true });
+    setTool("ink", { userInitiated: true });
     expect(trackMock.mock.calls).toEqual([
       ["pdf_editor_tool_used", { pdf_editor_tool: "highlight" }],
       ["pdf_editor_tool_used", { pdf_editor_tool: "ink" }],
     ]);
+  });
+
+  it("does not count switches the editor makes on its own", () => {
+    const { setTool } = usePdfEditorStore.getState();
+    setTool("editText");
+    setTool("select");
+    expect(usePdfEditorStore.getState().tool).toBe("select");
+    expect(trackMock).not.toHaveBeenCalled();
   });
 });
