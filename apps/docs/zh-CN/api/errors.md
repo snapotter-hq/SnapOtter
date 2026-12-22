@@ -1,9 +1,9 @@
 ---
 title: "错误码"
 description: "错误响应体的结构、稳定的错误码，以及每种错误的处理方式。"
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: cde9ff9563b7
+i18n_output_hash: 6d05cd27be83
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ SCIM 路由返回 RFC 7644 错误信封（`schemas`、`detail`、`status`，有�
 | `OCR_QUEUE_FAILED` | 503 | 服务器无法将 OCR 任务加入队列，通常是因为无法访问 Redis 或队列服务。 | 请稍后重试。如果问题持续，请检查 Redis 是否正在运行且可访问。 |
 | `METADATA_DAMAGED` | 400 | 编辑元数据发现图片现有的 EXIF 数据已损坏，因此无法安全地重写。 | 先用移除图片元数据清除元数据，然后再编辑。 |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML 或 Markdown 转 PDF 发现了对网络上图片、样式表或字体的引用，而服务器不会获取这些资源。 | 将资源嵌入文件中（例如使用 `data:` URI），然后重试。 |
+
+## PDF 编辑器 {#pdf-editor-codes}
+
+这些错误来自 `/api/v1/tools/pdf/edit-pdf` 下的 edit-pdf 路由。
+
+| `code` | 状态码 | 含义 | 处理方式 |
+|--------|--------|------|----------|
+| `SESSION_NOT_FOUND` | 404 | 编辑会话不存在、已过期，或属于其他用户。 | 重新打开 PDF 以开始新会话。 |
+| `SESSION_LIMIT` | 429 | 你已打开的编辑器会话数达到上限。 | 用 `DELETE /session/:id` 关闭一个会话，然后重试。 |
+| `NO_SOURCE` | 400 | 未带会话的保存请求没有携带 PDF 文件。 | 将 PDF 作为 `file` 部分发送，或传入 `sessionId`。 |
+| `INVALID_RANGE` | 400 | 检查请求中的 `from` 和 `to` 页范围无效。`details` 字段会说明原因。 | 发送文档范围内的区间，每次最多 20 页。 |
+| `INVALID_OPS` | 400 | 编辑文档缺失或不符合 schema。`details` 字段会指出问题。 | 发送符合 schema 的编辑文档。 |
+| `OPS_TOO_LARGE` | 413 | 编辑文档超过大小限制（`PDF_EDITOR_MAX_OPS_MB`）。 | 减少编辑内容，或请管理员调高该限制。 |
+| `OPS_MISSING` | 400 | 此次保存所存储的编辑文档在作业运行前已被移除。 | 重新进行编辑并保存。 |
+| `TOO_MANY_OBJECTS` | 400 | 编辑包含的对象数超过服务器允许的上限。 | 将工作拆分为多次保存，或请管理员调高该限制。 |
+| `ASSET_KIND_REQUIRED` | 400 | 资源上传在 `kind` 字段之前就发送了文件。 | 先发送 `kind`，再发送文件部分。 |
+| `INVALID_ASSET_KIND` | 400 | `kind` 不是可接受的资源类型之一。 | 使用 `error` 文本中列出的类型。 |
+| `INVALID_ASSET` | 400 | 上传的资源为空、不是有效的 PNG 或 JPEG 图片，或证书不是 `.p12` 或 `.pfx` 文件。 | 上传类型正确的有效文件。 |
+| `ASSET_TOO_LARGE` | 413 | 证书文件超过 100 KB。 | 上传更小的 `.p12` 或 `.pfx` 文件。 |
+| `TOO_MANY_ASSETS` | 413 | 会话已达到上传文件数的上限。 | 开始新会话，或移除不再需要的资源。 |
+| `ASSET_MISSING` | 400 | 编辑使用的上传文件不在此会话中，或在作业运行前已被移除。 | 重新上传该文件，然后保存。 |
+| `ASSET_NOT_FOUND` | 404 | 你要求检查的已插入 PDF 不在此会话中。 | 用 `POST /session/:id/assets` 重新上传，然后重试。 |
 
 ## 文件 {#file-codes}
 

@@ -1,9 +1,9 @@
 ---
 title: "Kody błędów"
 description: "Kształt treści błędu, stabilne kody i co zrobić w przypadku każdego z nich."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: b9a4b1e8b6e9
+i18n_output_hash: a2511cb10566
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Narzędzia, uruchomienia wsadowe i potoki, które wymagają opcjonalnego pakietu
 | `OCR_QUEUE_FAILED` | 503 | Serwer nie mógł dodać zadania OCR do kolejki, zwykle dlatego że Redis lub usługa kolejki jest nieosiągalna. | Spróbuj ponownie za chwilę. Jeśli problem się powtarza, sprawdź, czy Redis działa i jest osiągalny. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata stwierdziło, że istniejące dane EXIF obrazu są uszkodzone, więc nie może ich bezpiecznie przepisać. | Najpierw usunąć metadane za pomocą Remove Image Metadata, a następnie edytować. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML lub Markdown na PDF znalazło odwołanie do obrazu, arkusza stylów lub czcionki w sieci, których serwer nie pobiera. | Osadzić zasób w pliku (na przykład jako URI `data:`), a następnie spróbować ponownie. |
+
+## Edytor PDF {#pdf-editor-codes}
+
+Te kody pochodzą z tras edit-pdf pod adresem `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Status | Znaczenie | Co zrobić |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | Sesja edycji nie istnieje, wygasła lub należy do innego użytkownika. | Otworzyć plik PDF ponownie, aby rozpocząć nową sesję. |
+| `SESSION_LIMIT` | 429 | Masz już maksymalną liczbę otwartych sesji edytora. | Zamknąć sesję przez `DELETE /session/:id`, a następnie spróbować ponownie. |
+| `NO_SOURCE` | 400 | Zapis bez sesji nie zawierał pliku PDF. | Wysłać plik PDF jako część `file` lub przekazać `sessionId`. |
+| `INVALID_RANGE` | 400 | Zakres stron `from` i `to` w żądaniu inspect jest nieprawidłowy. Pole `details` podaje powód. | Wysłać zakres mieszczący się w dokumencie, najwyżej 20 stron naraz. |
+| `INVALID_OPS` | 400 | Dokument edycji jest nieobecny lub nie pasuje do schematu. Pole `details` wskazuje problem. | Wysłać dokument edycji zgodny ze schematem. |
+| `OPS_TOO_LARGE` | 413 | Dokument edycji przekracza limit rozmiaru (`PDF_EDITOR_MAX_OPS_MB`). | Wysłać mniej zmian lub poprosić administratora o podniesienie limitu. |
+| `OPS_MISSING` | 400 | Zapisany dokument edycji dla tego zapisu został usunięty przed uruchomieniem zadania. | Wprowadzić zmiany ponownie i zapisać. |
+| `TOO_MANY_OBJECTS` | 400 | Edycja zawiera więcej obiektów, niż serwer dopuszcza. | Podzielić pracę na kilka zapisów lub poprosić administratora o podniesienie limitu. |
+| `ASSET_KIND_REQUIRED` | 400 | Wgranie zasobu wysłało plik przed polem `kind`. | Wysłać `kind` przed częścią z plikiem. |
+| `INVALID_ASSET_KIND` | 400 | `kind` nie jest jednym z akceptowanych rodzajów zasobów. | Użyć rodzaju wymienionego w tekście `error`. |
+| `INVALID_ASSET` | 400 | Wgrany zasób jest pusty, nie jest prawidłowym obrazem PNG ani JPEG albo jest certyfikatem, który nie jest plikiem `.p12` ani `.pfx`. | Wgrać prawidłowy plik właściwego typu. |
+| `ASSET_TOO_LARGE` | 413 | Plik certyfikatu przekracza 100 KB. | Wgrać mniejszy plik `.p12` lub `.pfx`. |
+| `TOO_MANY_ASSETS` | 413 | Sesja zawiera już maksymalną liczbę wgranych plików. | Rozpocząć nową sesję lub usunąć zasoby, które nie są już potrzebne. |
+| `ASSET_MISSING` | 400 | Zmiany używają wgranego pliku, którego nie ma w tej sesji lub który został usunięty przed uruchomieniem zadania. | Wgrać plik ponownie, a następnie zapisać. |
+| `ASSET_NOT_FOUND` | 404 | Wstawianego pliku PDF, który chcesz sprawdzić, nie ma w tej sesji. | Wgrać go ponownie przez `POST /session/:id/assets`, a następnie spróbować ponownie. |
 
 ## Pliki {#file-codes}
 

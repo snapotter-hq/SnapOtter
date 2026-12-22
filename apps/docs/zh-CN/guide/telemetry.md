@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 收集哪些匿名使用数据、何时发送、桌面端首次设置的选择如何工作，以及管理员如何关闭整个实例的产品分析。"
-i18n_source_hash: bf287ec336e7
+i18n_source_hash: c38506787192
 i18n_provenance: human
-i18n_output_hash: e7f903e48728
+i18n_output_hash: fcfe48b20bd0
 i18n_hash_version: 2
 ---
 
@@ -22,7 +22,7 @@ Anonymous Product Analytics 在每个实例上默认开启。服务器安装首�
 - 桌面设置：当设置或启动尝试开始、到达就绪状态或失败时发送 `desktop_setup_started`、`desktop_setup_completed` 和 `desktop_setup_failed`。它们携带触发方式（`setup`、`upgrade`、`launch`、`retry`、`wake`）、耗时、失败阶段（`failed_stage`：`prereq`、`download`、`verify_sig`、`extract`、`vm_boot`、`health_timeout`、`disk_low`）、固定的 snake_case 错误代码、Windows WSL 状态（`ready`、`unsupported_arm`、`missing_virt`、`missing_wsl`）以及宿主机信息（`host_os`、`install_format`、`runtime_backend`）。
 - 桌面前置条件与更新：前置条件卡片操作结束时发送 `desktop_prereq_action`，携带前置条件（`apparmor_policy`、`wsl_install`、`wsl_memory`、`wsl_update`、`wsl_reboot`、`blocked`）、结果（`completed`、`reboot_required`、`declined`、`failed`）以及失败时的错误代码。更新检查结束时发送 `desktop_update_checked`，携带触发方式（`auto`、`manual`）、结果（`up_to_date`、`available`、`failed`、`unavailable`）、可选的已签名 `target_version` 以及宿主机信息。下载、安装或拒绝结束时发送 `desktop_update_action`，携带操作（`declined`、`download_started`、`download_completed`、`download_failed`、`install_started`、`install_completed`、`install_failed`）、可选的 `target_version` 以及宿主机信息。桌面应用外壳会将这些事件在本地排队直到运行时就绪，因此运行时启动前的设置失败会在下次启动或重试时上报。它们只携带固定的枚举值、标识符形式的代码和版本：不包含路径、文件名、消息或更新器的原始错误。
 - feedback_submitted 和 onboarding_survey_submitted：提交的反馈和首次设置调查的回答，附带来源、调查 id 和提示变体。只有在您勾选联系许可复选框时才会发送联系人姓名、电子邮件和公司。
-- 前端使用：打开了哪些工具页面（`tool_opened`）、添加的文件（`file_added`，仅数量）、工具启动（`tool_started`）、下载（`result_downloaded`）、保存（`result_saved`）、搜索（`search`，仅结果数量）、批处理（`batch_processed`）、AI 功能包提示和请求（`ai_bundle_prompted`、`ai_bundle_requested`）、错误边界捕获的 React 崩溃（`tool_client_error`）、打开编辑器、使用编辑器工具、编辑器导出状态和失败原因（`editor_opened`、`editor_tool_used`、`editor_exported`）、打开流水线、添加步骤、保存和选择模板（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、点击入门任务（`starter_job_clicked`）和工具建议、在主页拖放文件（`home_file_dropped`）和工具建议（`home_tool_suggestion_clicked`）、显示并接受自动化提示，以及点击赞助商。
+- 前端使用：打开了哪些工具页面（`tool_opened`）、添加的文件（`file_added`，仅数量）、工具启动（`tool_started`）、下载（`result_downloaded`）、保存（`result_saved`）、搜索（`search`，仅结果数量）、批处理（`batch_processed`）、AI 功能包提示和请求（`ai_bundle_prompted`、`ai_bundle_requested`）、错误边界捕获的 React 崩溃（`tool_client_error`）、打开编辑器、使用编辑器工具、编辑器导出状态和失败原因（`editor_opened`、`editor_tool_used`、`editor_exported`）、打开 PDF 编辑器及其入口（`pdf_editor_opened`）、使用 PDF 编辑器工具（`pdf_editor_tool_used`）、PDF 编辑器保存结果和目标位置（`pdf_editor_saved`）、打开流水线、添加步骤、保存和选择模板（`pipeline_opened`、`pipeline_step_added`、`pipeline_saved`、`pipeline_template_selected`）、点击入门任务（`starter_job_clicked`）和工具建议、在主页拖放文件（`home_file_dropped`）和工具建议（`home_tool_suggestion_clicked`）、显示并接受自动化提示，以及点击赞助商。
 - 反馈提示：提示显示或关闭时（`feedback_prompt_shown`、`feedback_prompt_dismissed`），附带来源、调查 id、变体和关闭方式（`close`、`dont_ask_again` 或 `snooze`）。
 - 降级运行：当一次运行的同步响应在上传完成后失败、浏览器回退到异步流式传输时发送 `tool_run_degraded`，包含工具 id、批处理标志、触发原因（`socket`、`timeout` 或 `http-<status>`，例如 `http-502`）以及是否已看到进度。
 - 页面浏览：路由变化时的 `$pageview`、`$pageleave` 和 `$web_vitals`。发送前会移除查询字符串、片段、营销活动参数和广告点击 id。

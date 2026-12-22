@@ -1,8 +1,8 @@
 ---
 description: "完全な REST API リファレンス。ツールエンドポイント、バッチ処理、パイプライン、ファイルライブラリ、認証、チーム、管理者操作。"
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: bb95e3aa5f4b
+i18n_output_hash: 5e6c30415c8b
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | PDFフォームに入力 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF の墨消し | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 注釈 | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | カスタムマルチパートルート。PDF `file`（暗号化されている場合は `password` も）またはエディターの `sessionId` と、編集ドキュメント JSON の `ops` |
 | `sign-pdf` | PDF の署名 | PDF `file`、署名ファイル `sig0`、`sig1`、`placements` JSON 配列を含むカスタムマルチパートルート |
 | `pdf-to-text` | PDF からテキスト | - |
 | `pdf-to-excel` | PDF から Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/ja/guide/pdf-editor) は編集ドキュメントを元に動作します。編集ドキュメントとは、ページの順序とすべての変更を列挙した 1 つの JSON オブジェクトです。サーバーはこれを PDF に適用し、結果を返します。Web エディターが使うものと同じルートを利用できます。どのルートも他のツールと同じ認証が必要で、`/api/v1/tools/pdf/edit-pdf` の配下にあります。
+
+画像、挿入する PDF、証明書を使わない 1 回限りの編集では、セッションを使わずに `file` と `ops` を 1 回のリクエストで `POST /api/v1/tools/pdf/edit-pdf` に送信できます。
+
+### セッションの流れ {#pdf-editor-session-flow}
+
+以下のパスは `/api/v1/tools/pdf/edit-pdf` からの相対パスです。
+
+| メソッド | パス | 説明 |
+|--------|------|-------------|
+| `POST` | `/session` | マルチパートの `file`、任意の `password` と `fileId`（ライブラリのファイル）。ドキュメントの先頭ページ分のページ、テキストスパン、注釈、フォームフィールド、アウトラインを含む `{"sessionId", "inspect"}` を返します。大きなファイルは `jobId` 付きの `202` を返し、ジョブの完了後に `/session/:id/inspect-result/:jobId` から同じ本文を読み取ります。 |
+| `GET` | `/session/:id/inspect?from=0&to=19` | 0 始まりの範囲のページ詳細です。1 回の呼び出しで最大 20 ページまでです。 |
+| `POST` | `/session/:id/assets` | マルチパートで、先に `kind`、次に `file` を送ります。`kind` は `image`、`pdf`（挿入するページ）、`cert`（`.p12` または `.pfx`、最大 100 KB）、`attachment` のいずれかです。`{"assetId"}` を返し、`pdf` の場合は `inspect` も返します。この ID を編集ドキュメントから参照します。 |
+| `GET` | `/session/:id/signatures` | ファイルにすでに含まれているデジタル署名の情報です（署名者、時刻、`intact`、`modifiedAfter`、`coversWholeDocument`）。`trusted` は常に `false` で、オンラインでの確認は行われません。 |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`。OCR を実行し、セッションの PDF を検索可能な結果に置き換えて `{"ocr", "inspect"}` を返します。 |
+| `GET` | `/session/:id/source` | セッションの現在の PDF です（パスワードを指定した場合は復号済み）。 |
+| `GET` | `/fonts/:fontId/:style` | エディターに同梱されたフォントファイルです。 |
+| `POST` | `/` | 保存です。`sessionId`（または `file` と `password`）、`ops`、任意で `clientJobId`、`fileId`、`saveMode` を送ります。通常のツールのペイロードに加えて `warnings`、`replaceSkipped`、`readOnlyFilled` を返します。時間のかかる保存は `202` を返し、同じフィールドがジョブの完了時の `result` に含まれます。 |
+| `DELETE` | `/session/:id` | セッションを終了し、そのファイルを削除します。 |
+
+セッションは作成したユーザーに属し、操作がない状態が `PDF_EDITOR_SESSION_TTL_HOURS` 続くと期限切れになります。セッション、検査、OCR、署名の呼び出しは `MAX_AI_JOBS_PER_USER` に数えられるため、1 つずつ実行してください。問題があったときにルートが返す内容は [PDF エディターのエラーコード](/ja/api/errors#pdf-editor-codes) を参照してください。
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### 編集ドキュメント {#pdf-editor-ops}
+
+サーバーは `ops` を `packages/shared/src/pdf-editor/ops.ts` のスキーマ（`editDocumentSchema`）に対して検証し、最初の問題を示す `details` 文字列とコード `INVALID_OPS` を付けて `400` を返します。省略可能なフィールドにはデフォルト値が適用されます。
+
+| フィールド | 内容 |
+|-------|----------|
+| `version` | 常に `1` です。 |
+| `pages` | 出力するページの一覧で、順序どおりに並べます。各エントリには一意の `id` と、`0`、`90`、`180`、`270` のいずれかの `rotate` があり、次のいずれかの形式です。`{"kind":"source","source":"base","index":N}`（セッションの PDF の N ページ目、0 始まり。`source` に挿入した PDF のアセット ID を指定することもできます）、`{"kind":"blank","width","height"}`（ポイント単位）、`{"kind":"image","assetId","width","height"}`。任意の `cropBox` でトリミングを指定します。一覧に含めなかった元のページは削除されます。 |
+| `objects` | 追加または変更されたすべてのものです。それぞれに一意の `id`、`pages` 内の `pageId`、`type` があります。 |
+| `document` | `formValues`（フィールド名ごと）、`deleteFields`、`redactSearch`、`replaceAll`、`bookmarks`、`metadata`、`pageLabels`、`headerFooter`、`bates`、`watermark`、`attachments`。 |
+| `export` | `flatten`、`scrubMetadata`、`linearize`、`encrypt`（パスワードと権限）、`digitalSignature`（`cert` アセット、そのパスワード、フィールド、任意の reason、location、contact）。 |
+
+ジオメトリは、回転していないページ空間の PDF ポイントで表し、原点は左上です。色は `#rrggbb` です。`inspect` のレスポンスには、組み立てに使うスパン、ボックス、xref が含まれます。
+
+オブジェクトの `type` の値は次のとおりです。
+
+| `type` | 用途 |
+|--------|---------|
+| `textEdit` | 既存のテキストスパン 1 つを置き換えます。`bbox`、`origin`、`dir`、`originalText`、`text`、`font`、`originalFont`、`size`、`color`。 |
+| `textBox` | 新しいテキストです。`rect`、`text`、`font`、`size`、`color`、および配置、背景、枠線、回転、不透明度。`mode` は `content` または `annotation` です。 |
+| `image` | 配置された画像です。`rect`、`assetId`、回転、不透明度、トリミング。 |
+| `whiteout` | 塗りつぶした矩形です。内容を削除せずに覆い隠します。 |
+| `link` | クリックできる `rect` で、`url`（`http`、`https`、`mailto`）または `page` の移動先を持ちます。 |
+| `markup` | `quads` の上に付ける `highlight`、`underline`、`strikeout`、`squiggly` です。 |
+| `note`, `ink`, `shape`, `stamp`, `measure` | ネイティブの注釈です。付箋、フリーハンドのストローク、図形（rect、ellipse、line、arrow、polyline、polygon、cloud）、スタンプ、計測。注釈には、コメント文、返信、レビューステータスを持つ任意の `meta` を付けられます。 |
+| `redaction` | `rects` の下の内容を完全に削除します。`fill` と任意の `overlayText` を指定します。 |
+| `formField` | 新規または置き換えのフォームフィールドです。text、checkbox、radio、combo、list、signature、button。 |
+| `annotPatch`, `annotDelete`, `widgetDelete` | 既存の注釈またはウィジェットを `xref` で変更または削除します。 |
+
+フォントは `family` で選びます。`noto-sans`、`noto-serif`、`noto-sans-mono`、`helvetica`、`times`、`courier` などのカタログ ID、CJK またはスクリプトのファミリー、あるいはスパンに埋め込まれたフォントがテキストを網羅している場合にそれを再利用する `original` です。ページ数、オブジェクト数、編集ドキュメントのサイズ、追加ファイルには上限があります。[設定](/ja/guide/configuration#processing-limits) の `PDF_EDITOR_*` 変数を参照してください。
+
+次のドキュメントは、1 ページ目にテキストボックスを追加し、1 行をハイライトし、矩形を墨消しし、フォームフィールドに入力します。
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+保存結果には `warnings` が含まれることがあります。これは `code`（たとえば `FONT_FALLBACK`、`TEXT_OVERFLOW`、`SIGNATURE_INVALIDATED`、`REDACT_NO_MATCH`）、対象の `objectId`、メッセージを持つオブジェクトです。警告があっても保存は失敗しません。`replaceSkipped` は、スタイルの異なるテキストにまたがったために置換されなかった検索と置換の一致数で、`readOnlyFilled` は、読み取り専用でも入力されたフィールドの名前です。
 
 ## ファイルライブラリ {#file-library}
 

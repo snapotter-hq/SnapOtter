@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter가 수집하는 익명 사용 데이터, 전송 시점, 데스크톱 첫 설정 선택이 동작하는 방식, 그리고 관리자가 인스턴스 전체의 제품 분석을 끄는 방법을 설명합니다."
-i18n_source_hash: bf287ec336e7
+i18n_source_hash: c38506787192
 i18n_provenance: human
-i18n_output_hash: ccc2e2f48f1f
+i18n_output_hash: f9bece30d978
 i18n_hash_version: 2
 ---
 
@@ -22,7 +22,7 @@ Anonymous Product Analytics는 모든 인스턴스에서 기본적으로 켜져 
 - 데스크톱 설정: 설정 또는 부팅 시도가 시작되거나 준비 완료에 도달하거나 실패할 때 `desktop_setup_started`, `desktop_setup_completed`, `desktop_setup_failed`를 보냅니다. 트리거(`setup`, `upgrade`, `launch`, `retry`, `wake`), 지속 시간, 실패한 단계(`failed_stage`: `prereq`, `download`, `verify_sig`, `extract`, `vm_boot`, `health_timeout`, `disk_low`), snake_case 형식의 고정 오류 코드, Windows WSL 상태(`ready`, `unsupported_arm`, `missing_virt`, `missing_wsl`), 호스트 정보(`host_os`, `install_format`, `runtime_backend`)가 포함됩니다.
 - 데스크톱 사전 요구 사항 및 업데이트: 사전 요구 사항 카드 작업이 끝날 때 `desktop_prereq_action`을 보내며, 사전 요구 사항(`apparmor_policy`, `wsl_install`, `wsl_memory`, `wsl_update`, `wsl_reboot`, `blocked`), 결과(`completed`, `reboot_required`, `declined`, `failed`), 실패 시 오류 코드가 포함됩니다. 업데이트 확인이 끝날 때 `desktop_update_checked`를 보내며, 트리거(`auto`, `manual`), 결과(`up_to_date`, `available`, `failed`, `unavailable`), 선택적 서명된 `target_version`, 호스트 정보가 포함됩니다. 다운로드, 설치 또는 거절이 끝날 때 `desktop_update_action`을 보내며, 작업(`declined`, `download_started`, `download_completed`, `download_failed`, `install_started`, `install_completed`, `install_failed`), 선택적 `target_version`, 호스트 정보가 포함됩니다. 데스크톱 셸은 런타임이 준비될 때까지 이 이벤트를 로컬에 대기열로 보관하므로, 런타임 부팅 전 설정 실패는 다음 실행이나 재시도 때 보고됩니다. 고정된 열거 값, 식별자 형태의 코드, 버전만 포함하며 경로, 파일 이름, 메시지, 업데이터의 원시 오류는 보내지 않습니다.
 - feedback_submitted 및 onboarding_survey_submitted: 제출된 피드백과 첫 설정 설문 응답, 출처, 설문 id, 프롬프트 변형 포함. 연락처 이름, 이메일, 회사는 연락 허용 상자를 체크한 경우에만 전송됩니다.
-- 프런트엔드 사용: 어떤 도구 페이지가 열리는지(`tool_opened`), 추가된 파일(`file_added`, 개수만), 도구 시작(`tool_started`), 다운로드(`result_downloaded`), 저장(`result_saved`), 검색(`search`, 결과 수만), 배치 처리(`batch_processed`), AI 번들 안내와 요청(`ai_bundle_prompted`, `ai_bundle_requested`), 오류 경계가 잡은 React 충돌(`tool_client_error`), 편집기 열기, 편집기 도구 사용, 편집기 내보내기 상태와 실패 이유(`editor_opened`, `editor_tool_used`, `editor_exported`), 파이프라인 열기, 단계 추가, 저장, 템플릿 선택(`pipeline_opened`, `pipeline_step_added`, `pipeline_saved`, `pipeline_template_selected`), 시작 작업 클릭(`starter_job_clicked`)과 도구 추천, 홈 페이지 파일 드롭(`home_file_dropped`)과 도구 추천(`home_tool_suggestion_clicked`), 자동화 안내 표시와 수락, 스폰서 클릭.
+- 프런트엔드 사용: 어떤 도구 페이지가 열리는지(`tool_opened`), 추가된 파일(`file_added`, 개수만), 도구 시작(`tool_started`), 다운로드(`result_downloaded`), 저장(`result_saved`), 검색(`search`, 결과 수만), 배치 처리(`batch_processed`), AI 번들 안내와 요청(`ai_bundle_prompted`, `ai_bundle_requested`), 오류 경계가 잡은 React 충돌(`tool_client_error`), 편집기 열기, 편집기 도구 사용, 편집기 내보내기 상태와 실패 이유(`editor_opened`, `editor_tool_used`, `editor_exported`), 진입 지점과 함께 PDF 편집기 열기(`pdf_editor_opened`), PDF 편집기 도구 사용(`pdf_editor_tool_used`), PDF 편집기 저장 결과와 대상(`pdf_editor_saved`), 파이프라인 열기, 단계 추가, 저장, 템플릿 선택(`pipeline_opened`, `pipeline_step_added`, `pipeline_saved`, `pipeline_template_selected`), 시작 작업 클릭(`starter_job_clicked`)과 도구 추천, 홈 페이지 파일 드롭(`home_file_dropped`)과 도구 추천(`home_tool_suggestion_clicked`), 자동화 안내 표시와 수락, 스폰서 클릭.
 - 피드백 안내: 안내가 표시되거나 닫힐 때(`feedback_prompt_shown`, `feedback_prompt_dismissed`), 출처, 설문 id, 변형, 닫기 종류(`close`, `dont_ask_again`, `snooze`).
 - 성능이 저하된 실행: 업로드가 끝난 뒤 실행의 동기 응답이 실패해 브라우저가 비동기 스트리밍으로 전환될 때 `tool_run_degraded`. 도구 id, 배치 플래그, 트리거(`socket`, `timeout`, 또는 `http-502` 같은 `http-<status>`), 이미 진행 상황이 보였는지 여부가 포함됩니다.
 - 페이지 조회: 경로가 바뀔 때 `$pageview`, `$pageleave`, `$web_vitals`. 보내기 전에 쿼리 문자열, 프래그먼트, 캠페인 매개변수, 광고 클릭 id가 제거됩니다.

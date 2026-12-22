@@ -1,9 +1,9 @@
 ---
 title: "Mã lỗi"
 description: "Cấu trúc nội dung lỗi, các mã ổn định và cách xử lý từng mã."
-i18n_source_hash: 851c7990e63c
+i18n_source_hash: e2f577a43708
 i18n_provenance: machine
-i18n_output_hash: c9690c1ddf07
+i18n_output_hash: 1cc4d3866371
 i18n_hash_version: 2
 ---
 
@@ -218,6 +218,28 @@ Các công cụ, lần chạy hàng loạt và pipeline cần một gói AI tùy
 | `OCR_QUEUE_FAILED` | 503 | Máy chủ không thể thêm tác vụ OCR vào hàng đợi, thường là do Redis hoặc dịch vụ hàng đợi không thể truy cập. | Hãy thử lại sau ít phút. Nếu vẫn tiếp diễn, hãy kiểm tra Redis có đang chạy và truy cập được không. |
 | `METADATA_DAMAGED` | 400 | Edit Metadata phát hiện dữ liệu EXIF hiện có của ảnh bị hỏng, nên không thể ghi lại an toàn. | Xóa metadata bằng Remove Image Metadata trước, rồi chỉnh sửa. |
 | `REMOTE_RESOURCES_DISABLED` | 400 | HTML hoặc Markdown sang PDF phát hiện tham chiếu đến ảnh, stylesheet hoặc phông chữ trên mạng, mà máy chủ không tải về. | Nhúng tài nguyên vào tệp (ví dụ dưới dạng URI `data:`), rồi thử lại. |
+
+## Trình chỉnh sửa PDF {#pdf-editor-codes}
+
+Các mã này đến từ các route edit-pdf dưới `/api/v1/tools/pdf/edit-pdf`.
+
+| `code` | Trạng thái | Ý nghĩa | Cần làm gì |
+|--------|--------|---------|------------|
+| `SESSION_NOT_FOUND` | 404 | Phiên chỉnh sửa không tồn tại, đã hết hạn hoặc thuộc về người dùng khác. | Mở lại tệp PDF để bắt đầu một phiên mới. |
+| `SESSION_LIMIT` | 429 | Bạn đã có số phiên trình chỉnh sửa đang mở tối đa. | Đóng một phiên bằng `DELETE /session/:id`, rồi thử lại. |
+| `NO_SOURCE` | 400 | Một lần lưu không có phiên không kèm tệp PDF nào. | Gửi tệp PDF dưới dạng phần `file`, hoặc truyền `sessionId`. |
+| `INVALID_RANGE` | 400 | Phạm vi trang `from` và `to` trong yêu cầu inspect không hợp lệ. Trường `details` cho biết lý do. | Gửi một phạm vi nằm trong tài liệu, tối đa 20 trang mỗi lần. |
+| `INVALID_OPS` | 400 | Tài liệu chỉnh sửa bị thiếu hoặc không khớp với lược đồ. Trường `details` nêu vấn đề. | Gửi một tài liệu chỉnh sửa tuân theo lược đồ. |
+| `OPS_TOO_LARGE` | 413 | Tài liệu chỉnh sửa vượt quá giới hạn kích thước (`PDF_EDITOR_MAX_OPS_MB`). | Gửi ít chỉnh sửa hơn, hoặc nhờ quản trị viên nâng giới hạn. |
+| `OPS_MISSING` | 400 | Tài liệu chỉnh sửa đã lưu cho lần lưu này bị xóa trước khi công việc chạy. | Thực hiện lại các chỉnh sửa rồi lưu. |
+| `TOO_MANY_OBJECTS` | 400 | Bản chỉnh sửa chứa nhiều đối tượng hơn mức máy chủ cho phép. | Chia công việc qua nhiều lần lưu, hoặc nhờ quản trị viên nâng giới hạn. |
+| `ASSET_KIND_REQUIRED` | 400 | Một lần tải asset gửi tệp trước trường `kind`. | Gửi `kind` trước phần tệp. |
+| `INVALID_ASSET_KIND` | 400 | `kind` không phải một trong các loại asset được chấp nhận. | Dùng một loại được nêu trong văn bản `error`. |
+| `INVALID_ASSET` | 400 | Asset được tải lên trống, không phải ảnh PNG hoặc JPEG hợp lệ, hoặc là chứng chỉ không phải tệp `.p12` hay `.pfx`. | Tải lên một tệp hợp lệ đúng loại. |
+| `ASSET_TOO_LARGE` | 413 | Tệp chứng chỉ lớn hơn 100 KB. | Tải lên một tệp `.p12` hoặc `.pfx` nhỏ hơn. |
+| `TOO_MANY_ASSETS` | 413 | Phiên đã chứa số tệp tải lên tối đa. | Bắt đầu một phiên mới, hoặc xóa những asset bạn không cần nữa. |
+| `ASSET_MISSING` | 400 | Các chỉnh sửa dùng một tệp đã tải lên không có trong phiên này, hoặc đã bị xóa trước khi công việc chạy. | Tải tệp lên lại rồi lưu. |
+| `ASSET_NOT_FOUND` | 404 | Tệp PDF được chèn mà bạn yêu cầu inspect không có trong phiên này. | Tải lên lại bằng `POST /session/:id/assets`, rồi thử lại. |
 
 ## Tệp {#file-codes}
 

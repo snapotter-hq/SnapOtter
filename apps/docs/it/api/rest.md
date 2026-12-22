@@ -1,8 +1,8 @@
 ---
 description: "Riferimento completo dell'API REST. Endpoint degli strumenti, elaborazione batch, pipeline, libreria file, autenticazione, team e operazioni di amministrazione."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 361c24dd9215
+i18n_output_hash: 5c65d8756f80
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Tutti gli strumenti AI vengono eseguiti sul tuo hardware: CPU per impostazione p
 | `fill-pdf-form` | Compila modulo PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Oscura PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Annota PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Route multipart personalizzata con PDF `file` (e `password` se cifrato) oppure un `sessionId` dell'editor, più un documento di modifica JSON `ops` |
 | `sign-pdf` | Firma PDF | Route multipart personalizzata con PDF `file`, file di firma `sig0`, `sig1` e array JSON `placements` |
 | `pdf-to-text` | PDF in testo | - |
 | `pdf-to-excel` | PDF in Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,118 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+## PDF Editor {#pdf-editor}
+
+Il [PDF Editor](/it/guide/pdf-editor) lavora a partire da un documento di modifica: un unico oggetto JSON che elenca l'ordine delle pagine e ogni modifica. Il server lo applica al PDF e restituisce il risultato. Può usare le stesse route dell'editor web. Ogni route richiede la stessa autenticazione degli altri strumenti e si trova sotto `/api/v1/tools/pdf/edit-pdf`.
+
+Per una modifica singola senza immagini, PDF inseriti o certificati, salti la sessione e invii `file` e `ops` a `POST /api/v1/tools/pdf/edit-pdf` in un'unica richiesta.
+
+### Flusso di sessione {#pdf-editor-session-flow}
+
+I percorsi seguenti sono relativi a `/api/v1/tools/pdf/edit-pdf`.
+
+| Metodo | Percorso | Descrizione |
+|--------|------|-------------|
+| `POST` | `/session` | `file` multipart, `password` e `fileId` (un file della libreria) facoltativi. Restituisce `{"sessionId", "inspect"}` con pagine, span di testo, annotazioni, campi modulo e struttura del documento per le prime pagine. Un file grande restituisce `202` con un `jobId`; legga lo stesso corpo da `/session/:id/inspect-result/:jobId` quando il job termina. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Dettagli delle pagine per un intervallo a base zero, al massimo 20 pagine per chiamata. |
+| `POST` | `/session/:id/assets` | Multipart con prima `kind`, poi `file`. `kind` è `image`, `pdf` (pagine da inserire), `cert` (un `.p12` o `.pfx`, al massimo 100 KB) o `attachment`. Restituisce `{"assetId"}`; un `pdf` restituisce anche il suo `inspect`. Faccia riferimento all'id dal documento di modifica. |
+| `GET` | `/session/:id/signatures` | Firme digitali già presenti nel file: firmatario, ora, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` è sempre `false`; nulla viene verificato online. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Esegue l'OCR, sostituisce il PDF della sessione con il risultato ricercabile e restituisce `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | Il PDF corrente della sessione (decifrato se ha fornito la password). |
+| `GET` | `/fonts/:fontId/:style` | Un file di font dell'editor incluso. |
+| `POST` | `/` | Salvataggio: `sessionId` (oppure `file` e `password`), `ops` e, facoltativamente, `clientJobId`, `fileId` e `saveMode`. Restituisce il consueto payload dello strumento più `warnings`, `replaceSkipped` e `readOnlyFilled`; un salvataggio più lungo restituisce `202` e gli stessi campi arrivano nel `result` di completamento del job. |
+| `DELETE` | `/session/:id` | Termina la sessione e rimuove i suoi file. |
+
+Le sessioni appartengono all'utente che le ha create e scadono dopo `PDF_EDITOR_SESSION_TTL_HOURS` di inattività. Le chiamate di sessione, inspect, OCR e firme contano ai fini di `MAX_AI_JOBS_PER_USER`, quindi le esegua una alla volta. Consulti i [codici di errore del PDF Editor](/it/api/errors#pdf-editor-codes) per sapere cosa restituiscono le route quando qualcosa non va.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Il documento di modifica {#pdf-editor-ops}
+
+Il server convalida `ops` rispetto allo schema in `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) e risponde con `400` e codice `INVALID_OPS` e una stringa `details` che indica i primi problemi. I campi facoltativi assumono i valori predefiniti.
+
+| Campo | Contenuto |
+|-------|----------|
+| `version` | Sempre `1`. |
+| `pages` | L'elenco delle pagine di output, in ordine. Ogni voce ha un `id` univoco e un `rotate` pari a `0`, `90`, `180` o `270`, ed è una tra: `{"kind":"source","source":"base","index":N}` (pagina N, a base zero, del PDF della sessione, oppure `source` impostato sull'id della risorsa di un PDF inserito), `{"kind":"blank","width","height"}` (in punti) o `{"kind":"image","assetId","width","height"}`. Un `cropBox` facoltativo imposta un ritaglio. Una pagina di origine omessa dall'elenco viene eliminata. |
+| `objects` | Tutto ciò che è stato aggiunto o modificato. Ognuno ha un `id` univoco, un `pageId` tra quelli di `pages` e un `type`. |
+| `document` | `formValues` (per nome del campo), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` e `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (password e permessi) e `digitalSignature` (una risorsa `cert`, la sua password, un campo e, facoltativamente, motivo, luogo e contatto). |
+
+La geometria è in punti PDF nello spazio della pagina non ruotata, con l'origine in alto a sinistra. I colori sono `#rrggbb`. La risposta `inspect` fornisce gli span, i riquadri e gli xref da cui partire.
+
+Valori di `type` degli oggetti:
+
+| `type` | Scopo |
+|--------|---------|
+| `textEdit` | Sostituisce un singolo span di testo esistente: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Nuovo testo: `rect`, `text`, `font`, `size`, `color`, più allineamento, sfondo, bordo, rotazione e opacità. `mode` è `content` o `annotation`. |
+| `image` | Un'immagine posizionata: `rect`, `assetId`, rotazione, opacità, ritaglio. |
+| `whiteout` | Un rettangolo pieno. Copre il contenuto senza rimuoverlo. |
+| `link` | Un `rect` cliccabile con un `url` (`http`, `https`, `mailto`) o una destinazione `page`. |
+| `markup` | `highlight`, `underline`, `strikeout` o `squiggly` su `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Annotazioni native: nota adesiva, tratti a mano libera, forme (rect, ellipse, line, arrow, polyline, polygon, cloud), timbri e misurazioni. Le annotazioni accettano un `meta` facoltativo con testo del commento, risposte e stato di revisione. |
+| `redaction` | Rimozione permanente sotto `rects`, con `fill` e `overlayText` facoltativo. |
+| `formField` | Un campo modulo nuovo o sostituito: testo, casella di controllo, radio, combo, elenco, firma o pulsante. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Modificano o eliminano un'annotazione o un widget esistente tramite `xref`. |
+
+I font si scelgono tramite `family`: un id del catalogo come `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` o `courier`, una famiglia CJK o di una scrittura specifica, oppure `original` per riutilizzare il font incorporato di uno span quando copre il testo. Si applicano limiti a pagine, oggetti, dimensione del documento di modifica e file aggiunti; consulti le variabili `PDF_EDITOR_*` in [Configurazione](/it/guide/configuration#processing-limits).
+
+Questo documento aggiunge una casella di testo, evidenzia una riga, oscura un rettangolo e compila un campo modulo nella pagina 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+I risultati del salvataggio possono includere `warnings`: oggetti con un `code` (ad esempio `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), l'`objectId` a cui si riferisce e un messaggio. Un avviso non fa fallire il salvataggio. `replaceSkipped` conta le corrispondenze di trova e sostituisci che attraversavano testo con stili diversi, e `readOnlyFilled` indica i campi di sola lettura che sono stati comunque compilati.
 
 ## Libreria file {#file-library}
 

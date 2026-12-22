@@ -1,8 +1,8 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 44fe4347e920
+i18n_output_hash: 4c6d64422b07
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Hình ảnh lớn nhất, tính bằng pixel, mà OCR hình ảnh chấp nhận. Tệp tải lên lớn hơn sẽ nhận `400` trước khi công việc được đưa vào hàng đợi, và lỗi nêu rõ giới hạn cùng kích thước hình ảnh. Đặt là 0 để bỏ giới hạn riêng của OCR; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Hình ảnh hoặc mặt nạ lớn nhất, tính bằng pixel, mà Object Eraser chấp nhận để inpaint. Tệp tải lên lớn hơn sẽ nhận `400` kèm `IMAGE_TOO_LARGE` trước khi công việc được đưa vào hàng đợi, và công việc trong hàng đợi vượt quá giới hạn sẽ bị worker từ chối. Đặt là 0 để bỏ giới hạn riêng của inpaint; bộ giải mã ảnh vẫn từ chối mọi ảnh trên khoảng 268 MP. |
 | `MAX_OCR_PDF_PAGES` | `50` | Số trang tối đa mà một yêu cầu OCR PDF có thể chọn. Lựa chọn lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt thành 0 để không giới hạn số trang; giới hạn byte đầu ra và thời hạn công việc vẫn áp dụng. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Số trang tối đa mà trình chỉnh sửa PDF mở hoặc lưu. Tài liệu lớn hơn nhận `413`. Đặt là 0 để không giới hạn số trang. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Số đối tượng chỉnh sửa tối đa (hộp văn bản, chú thích, vùng biên tập, v.v.) mà một lần lưu của trình chỉnh sửa PDF có thể mang. Đặt là 0 để không giới hạn. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Tệp lớn nhất, tính bằng MB, bạn có thể thêm vào một phiên trình chỉnh sửa PDF: một hình ảnh, một PDF để chèn, hoặc một tệp đính kèm. Chứng chỉ dùng để ký luôn bị giới hạn ở 100 KB. Đặt là 0 để không giới hạn. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Tài liệu chỉnh sửa lớn nhất, tính bằng MB, mà một lần lưu của trình chỉnh sửa PDF có thể gửi. Tài liệu lớn hơn nhận `413`. Tối thiểu là 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Số phiên trình chỉnh sửa PDF tối đa mà một người dùng có thể giữ mở cùng lúc. Mở thêm một phiên nữa sẽ nhận `429` cho đến khi một phiên được đóng hoặc hết hạn. Khi tắt xác thực, giới hạn áp dụng chung cho tất cả mọi người. Đặt là 0 để không giới hạn. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Số tệp (hình ảnh, PDF, tệp đính kèm, chứng chỉ) tối đa mà một phiên trình chỉnh sửa PDF có thể giữ. Đặt là 0 để không giới hạn. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | Thời gian một phiên trình chỉnh sửa PDF nhàn rỗi giữ bản đã tải lên và các tệp đã thêm. Mỗi thao tác trong trình chỉnh sửa sẽ gia hạn nó. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Các thư mục, phân tách bằng dấu hai chấm, mà trình chỉnh sửa PDF tìm phông Noto của nó. Phông chưa được cài sẽ chuyển sang phông chuẩn gần nhất và trình chỉnh sửa cảnh báo về điều đó. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |

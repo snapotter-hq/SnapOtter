@@ -1,8 +1,8 @@
 ---
 description: "Volledige REST API-referentie. Tool-endpoints, batchverwerking, pipelines, bestandsbibliotheek, authenticatie, teams en beheerbewerkingen."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 3bc8741d2736
+i18n_output_hash: b36959e08bab
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Alle AI-tools draaien op je eigen hardware: standaard op CPU, of op NVIDIA CUDA 
 | `fill-pdf-form` | PDF-formulier invullen | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF redigeren | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF annoteren | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Aangepaste multipart-route met pdf-`file` (en `password` bij een versleutelde pdf) of een editor-`sessionId`, plus een `ops`-bewerkingsdocument als JSON |
 | `sign-pdf` | PDF ondertekenen | Aangepaste multipart-route met PDF `file`, handtekeningbestanden `sig0`, `sig1` en `placements` JSON-array |
 | `pdf-to-text` | PDF naar tekst | - |
 | `pdf-to-excel` | PDF naar Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+De [PDF Editor](/nl/guide/pdf-editor) werkt met een bewerkingsdocument: één JSON-object met de paginavolgorde en elke wijziging. De server past het toe op de pdf en geeft het resultaat terug. U kunt dezelfde routes gebruiken als de webeditor. Elke route vereist dezelfde authenticatie als de andere tools en staat onder `/api/v1/tools/pdf/edit-pdf`.
+
+Voor een eenmalige bewerking zonder afbeeldingen, ingevoegde pdf's of certificaten kunt u de sessie overslaan en `file` en `ops` in één verzoek naar `POST /api/v1/tools/pdf/edit-pdf` sturen.
+
+### Sessieverloop {#pdf-editor-session-flow}
+
+De paden hieronder zijn relatief aan `/api/v1/tools/pdf/edit-pdf`.
+
+| Methode | Pad | Beschrijving |
+|---------|-----|--------------|
+| `POST` | `/session` | Multipart `file`, optioneel `password` en `fileId` (een bibliotheekbestand). Retourneert `{"sessionId", "inspect"}` met de pagina's, tekstfragmenten, annotaties, formuliervelden en inhoudsopgave van het document voor de eerste pagina's. Een groot bestand retourneert `202` met een `jobId`; lees dezelfde body uit `/session/:id/inspect-result/:jobId` zodra de taak klaar is. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Paginadetails voor een bereik vanaf nul, maximaal 20 pagina's per aanroep. |
+| `POST` | `/session/:id/assets` | Multipart met eerst `kind`, daarna `file`. `kind` is `image`, `pdf` (in te voegen pagina's), `cert` (een `.p12` of `.pfx`, maximaal 100 KB) of `attachment`. Retourneert `{"assetId"}`; een `pdf` retourneert ook zijn `inspect`. Verwijs vanuit het bewerkingsdocument naar de id. |
+| `GET` | `/session/:id/signatures` | Digitale handtekeningen die al in het bestand staan: ondertekenaar, tijd, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` is altijd `false`; er wordt niets online gecontroleerd. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Voert OCR uit, vervangt de pdf van de sessie door het doorzoekbare resultaat en retourneert `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | De huidige pdf van de sessie (ontsleuteld als u het wachtwoord hebt opgegeven). |
+| `GET` | `/fonts/:fontId/:style` | Een meegeleverd lettertypebestand van de editor. |
+| `POST` | `/` | Opslaan: `sessionId` (of `file` en `password`), `ops` en optioneel `clientJobId`, `fileId` en `saveMode`. Retourneert de gebruikelijke toolpayload plus `warnings`, `replaceSkipped` en `readOnlyFilled`; een langere opslagactie retourneert `202` en dezelfde velden komen aan in het `result` van de voltooiing van de taak. |
+| `DELETE` | `/session/:id` | Beëindig de sessie en verwijder de bestanden ervan. |
+
+Sessies horen bij de gebruiker die ze heeft aangemaakt en verlopen na `PDF_EDITOR_SESSION_TTL_HOURS` inactiviteit. Aanroepen voor sessie, inspect, OCR en handtekeningen tellen mee voor `MAX_AI_JOBS_PER_USER`, dus voer ze een voor een uit. Zie [Foutcodes van de PDF-editor](/nl/api/errors#pdf-editor-codes) voor wat de routes teruggeven als er iets misgaat.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Het bewerkingsdocument {#pdf-editor-ops}
+
+De server valideert `ops` tegen het schema in `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) en antwoordt met `400` en code `INVALID_OPS` en een `details`-tekst die de eerste problemen noemt. Optionele velden krijgen hun standaardwaarden.
+
+| Veld | Inhoud |
+|------|--------|
+| `version` | Altijd `1`. |
+| `pages` | De uitvoerpagina's, op volgorde. Elk item heeft een unieke `id` en een `rotate` van `0`, `90`, `180` of `270`, en is een van: `{"kind":"source","source":"base","index":N}` (pagina N, vanaf nul, van de pdf van de sessie, of `source` ingesteld op de asset-id van een ingevoegde pdf), `{"kind":"blank","width","height"}` (in punten) of `{"kind":"image","assetId","width","height"}`. Een optionele `cropBox` stelt een uitsnede in. Een bronpagina die niet in de lijst staat, wordt verwijderd. |
+| `objects` | Alles wat is toegevoegd of gewijzigd. Elk object heeft een unieke `id`, een `pageId` uit `pages` en een `type`. |
+| `document` | `formValues` (op veldnaam), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` en `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (wachtwoorden en rechten) en `digitalSignature` (een `cert`-asset, het wachtwoord ervan, een veld en optioneel reden, locatie en contactgegevens). |
+
+De geometrie is in pdf-punten in de ongeroteerde paginaruimte, met de oorsprong linksboven. Kleuren zijn `#rrggbb`. Het `inspect`-antwoord geeft u de fragmenten, kaders en xrefs om op voort te bouwen.
+
+Waarden van object-`type`:
+
+| `type` | Doel |
+|--------|------|
+| `textEdit` | Eén bestaand tekstfragment vervangen: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Nieuwe tekst: `rect`, `text`, `font`, `size`, `color`, plus uitlijning, achtergrond, rand, rotatie en dekking. `mode` is `content` of `annotation`. |
+| `image` | Een geplaatste afbeelding: `rect`, `assetId`, rotatie, dekking, uitsnede. |
+| `whiteout` | Een gevulde rechthoek. Bedekt inhoud zonder die te verwijderen. |
+| `link` | Een klikbare `rect` met een `url` (`http`, `https`, `mailto`) of een `page`-doel. |
+| `markup` | `highlight`, `underline`, `strikeout` of `squiggly` over `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Native annotaties: plaknotitie, vrije streken, vormen (rect, ellipse, line, arrow, polyline, polygon, cloud), stempels en metingen. Annotaties accepteren een optionele `meta` met commentaartekst, reacties en beoordelingsstatus. |
+| `redaction` | Permanente verwijdering onder `rects`, met `fill` en optioneel `overlayText`. |
+| `formField` | Een nieuw of vervangen formulierveld: tekst, selectievakje, keuzerondje, combo, lijst, handtekening of knop. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Een bestaande annotatie of widget wijzigen of verwijderen via `xref`. |
+
+Lettertypen worden gekozen met `family`: een catalogus-id zoals `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` of `courier`, een CJK- of schriftfamilie, of `original` om het ingesloten lettertype van een fragment te hergebruiken als het de tekst dekt. Er gelden limieten voor pagina's, objecten, de grootte van het bewerkingsdocument en toegevoegde bestanden; zie de `PDF_EDITOR_*`-variabelen in [Configuratie](/nl/guide/configuration#processing-limits).
+
+Dit document voegt een tekstvak toe, markeert een regel, redigeert een rechthoek en vult een formulierveld in op pagina 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Opslagresultaten kunnen `warnings` bevatten: objecten met een `code` (bijvoorbeeld `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), de `objectId` waar het om gaat en een bericht. Een waarschuwing laat het opslaan niet mislukken. `replaceSkipped` telt de zoek-en-vervangtreffers die over verschillend opgemaakte tekst heen liepen, en `readOnlyFilled` noemt alleen-lezenvelden die toch zijn ingevuld.
 
 ## Bestandsbibliotheek {#file-library}
 

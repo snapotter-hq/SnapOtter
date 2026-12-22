@@ -1,8 +1,8 @@
 ---
 description: "Усі змінні середовища SnapOtter зі значеннями за замовчуванням. Налаштування автентифікації, сховища, моделей ШІ, аналітики та іншого."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: 2b3224d0c44a
+i18n_output_hash: 0483c7be37c1
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | Найбільше зображення в пікселях, яке приймає OCR зображень. Більше завантаження отримує `400` до постановки завдання в чергу, а помилка вказує ліміт і розміри зображення. Значення 0 знімає обмеження OCR; декодер зображень усе одно відхиляє все, що перевищує приблизно 268 МП. |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Найбільше зображення або маска в пікселях, які Object Eraser приймає для інпейнтингу. Більше завантаження отримує `400` з `IMAGE_TOO_LARGE` до постановки завдання в чергу, а завдання в черзі понад ліміт відхиляється воркером. Значення 0 знімає обмеження інпейнтингу; декодер зображень усе одно відхиляє все, що перевищує приблизно 268 МП. |
 | `MAX_OCR_PDF_PAGES` | `50` | Максимальна кількість сторінок, яку може вибрати запит OCR PDF. Більший вибір отримає `400` із зазначенням ліміту. Встановіть 0, щоб зняти обмеження на сторінки; ліміт байтів виводу й термін завдання все ще діють. |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | Максимальна кількість сторінок, які PDF Editor відкриває або зберігає. Більший документ отримує `413`. Встановіть 0, щоб зняти обмеження на сторінки. |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Максимальна кількість об'єктів правки (текстові блоки, анотації, затемнення тощо), які може містити одне збереження PDF Editor. Встановіть 0, щоб зняти обмеження. |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Найбільший файл у МБ, який можна додати до сеансу PDF Editor: зображення, PDF для вставки або вкладення. Сертифікати для підписування завжди обмежені 100 КБ. Встановіть 0, щоб зняти обмеження. |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | Найбільший документ редагування в МБ, який може надіслати одне збереження PDF Editor. Більший отримує `413`. Не менше 1. |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Максимальна кількість сеансів PDF Editor, які один користувач може тримати відкритими одночасно. Спроба відкрити ще один отримує `429`, доки один із них не закрито або не сплив його термін. Коли автентифікацію вимкнено, ліміт діє на всіх разом. Встановіть 0, щоб зняти обмеження. |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Максимальна кількість файлів (зображення, PDF, вкладення, сертифікати), які може містити один сеанс PDF Editor. Встановіть 0, щоб зняти обмеження. |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | Як довго неактивний сеанс PDF Editor зберігає завантажену копію та додані файли. Кожна дія в редакторі продовжує цей термін. |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Каталоги, розділені двокрапкою, у яких PDF Editor шукає шрифти Noto. Шрифт, який не встановлено, замінюється найближчим стандартним, і редактор про це попереджає. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Найбільший вхідний файл у мегапікселях, який приймає AI-збільшення на хості без GPU. Збільшений результат також обмежується 16-кратним значенням цього параметра (64 MP за замовчуванням), тому високий коефіцієнт масштабування ще більше знижує ліміт на вхідні дані. Більше зображення зменшується до припустимого розміру перед збільшенням; якщо в результаті воно не стане більшим за оригінал, запит натомість відхиляється. Lanczos пропускає ліміт на вхідні дані, але не ліміт на результат. Значення 0 знімає обмеження, але потребує багато RAM: RealESRGAN завжди будує всередині 4x буфер. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (без обмежень) | Ліміт у ГБ на сукупний розмір завантажень і збережених результатів у робочому просторі. Після його перевищення завантаження та запити до інструментів отримують 503, доки файли не застаріють після `FILE_MAX_AGE_HOURS`. Значення 0 означає без обмежень; локальне сховище все одно відхиляє записи з 503, коли на диску лишається менше 0,5 ГБ вільного місця. Опублікований образ постачається з `0`; збірка з вихідного коду починається з 10. |
 | `MAX_WORKER_THREADS` | `0` (авто) | Максимальна кількість робочих потоків для обробки зображень. Значення 0 автоматично визначає її за кількістю доступних ядер ЦП. |

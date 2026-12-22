@@ -1,8 +1,8 @@
 ---
 description: "SnapOtter 所有環境變數及其預設值。可設定驗證、儲存空間、AI 模型、分析等項目。"
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: f3ba5485485e
 i18n_provenance: human
-i18n_output_hash: ea8474b1a7a6
+i18n_output_hash: d1268643a6a1
 i18n_hash_version: 2
 ---
 
@@ -109,14 +109,14 @@ i18n_hash_version: 2
 | `MAX_OCR_INPUT_PIXELS` | `40000000` | 圖片 OCR 接受的最大圖片尺寸（像素）。更大的上傳會在任務排隊前收到 `400`，錯誤訊息會說明上限和圖片尺寸。設為 0 可移除 OCR 專用上限；圖片解碼器仍會拒絕超過約 268 MP 的圖片。 |
 | `MAX_INPAINT_INPUT_PIXELS` | `40000000` | Object Eraser 進行修復時接受的最大圖片或遮罩尺寸（像素）。更大的上傳會在任務排隊前收到帶有 `IMAGE_TOO_LARGE` 的 `400`，排隊中超過上限的任務會被 worker 拒絕。設為 0 可移除修復專用上限；圖片解碼器仍會拒絕超過約 268 MP 的圖片。 |
 | `MAX_OCR_PDF_PAGES` | `50` | PDF OCR 請求最多可選取的頁數。超過此限制的選擇會收到標明限制的 `400`。設為 0 可取消頁數限制；輸出位元組上限與作業期限仍然適用。 |
-| `PDF_EDITOR_MAX_PAGES` | `2000` | Most pages the PDF editor opens or saves. A larger document gets a `413`. Set to 0 for no page limit. |
-| `PDF_EDITOR_MAX_OBJECTS` | `20000` | Most edit objects (text boxes, annotations, redactions and so on) one PDF editor save may carry. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSET_MB` | `50` | Largest file, in MB, you can add to a PDF editor session: an image, a PDF to insert, or an attachment. Certificates for signing are always capped at 100 KB. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_OPS_MB` | `16` | Largest edit document, in MB, one PDF editor save may send. A larger one gets a `413`. At least 1. |
-| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | Most PDF editor sessions one user can hold open at once. Opening another gets a `429` until one is closed or expires. With auth off, the cap applies to everyone together. Set to 0 for no limit. |
-| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | Most files (images, PDFs, attachments, certificates) one PDF editor session can hold. Set to 0 for no limit. |
-| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | How long an idle PDF editor session keeps its uploaded copy and added files. Each action in the editor extends it. |
-| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | Colon-separated directories the PDF editor searches for its Noto fonts. A font that isn't installed falls back to the closest standard font and the editor warns about it. |
+| `PDF_EDITOR_MAX_PAGES` | `2000` | PDF 編輯器開啟或儲存的最大頁數。超過的文件會收到 `413`。設為 0 表示不限頁數。 |
+| `PDF_EDITOR_MAX_OBJECTS` | `20000` | PDF 編輯器單次儲存最多可攜帶的編輯物件數量（文字方塊、註解、塗黑等）。設為 0 表示無限制。 |
+| `PDF_EDITOR_MAX_ASSET_MB` | `50` | 可加入 PDF 編輯器工作階段的最大檔案，單位為 MB：圖片、要插入的 PDF 或附件。用於簽署的憑證一律限制在 100 KB。設為 0 表示無限制。 |
+| `PDF_EDITOR_MAX_OPS_MB` | `16` | PDF 編輯器單次儲存可傳送的最大編輯文件，單位為 MB。更大的會收到 `413`。至少為 1。 |
+| `PDF_EDITOR_MAX_SESSIONS_PER_USER` | `10` | 單一使用者可同時開啟的 PDF 編輯器工作階段數量。再開啟一個會收到 `429`，直到有工作階段被關閉或過期。關閉驗證時，此上限對所有人合計。設為 0 表示無限制。 |
+| `PDF_EDITOR_MAX_ASSETS_PER_SESSION` | `200` | 單一 PDF 編輯器工作階段可存放的最大檔案數（圖片、PDF、附件、憑證）。設為 0 表示無限制。 |
+| `PDF_EDITOR_SESSION_TTL_HOURS` | `24` | 閒置的 PDF 編輯器工作階段保留其上傳副本與新增檔案的時間。編輯器中的每個動作都會延長此時間。 |
+| `PDF_EDITOR_FONT_DIRS` | `/usr/share/fonts/truetype/noto:/usr/share/fonts/opentype/noto` | 以冒號分隔的目錄，PDF 編輯器會在其中搜尋 Noto 字型。未安裝的字型會退回到最接近的標準字型，編輯器也會顯示警告。 |
 | `MAX_CPU_UPSCALE_MP` | `4` | 在沒有 GPU 的主機上，AI 放大接受的最大輸入，單位為百萬像素。放大後的輸出也被限制在該值的 16 倍以內（預設 64 MP），因此較高的放大倍率會進一步降低輸入上限。較大的圖片會先縮小到合適尺寸再放大；如果縮小後結果不會比原圖更大，則該請求會被拒絕。Lanczos 會略過輸入上限，但不會略過輸出上限。設為 0 表示不設上限，這需要大量記憶體：RealESRGAN 內部一律會建立一個 4x 緩衝區。 |
 | `MAX_WORKSPACE_SIZE_GB` | `0`（無限制） | 工作區中上傳檔案與已儲存結果的總大小上限，單位為 GB。超過後，上傳與工具請求會收到 503，直到檔案在 `FILE_MAX_AGE_HOURS` 之後過期。設為 0 表示無限制；當磁碟可用空間不足 0.5 GB 時，本機儲存仍會以 503 拒絕寫入。已發佈的映像檔預設為 `0`；從原始碼建置則從 10 開始。 |
 | `MAX_WORKER_THREADS` | `0`（自動） | 圖片處理的工作執行緒數量上限。設為 0 會依可用的 CPU 核心數自動偵測。 |

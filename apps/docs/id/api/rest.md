@@ -1,8 +1,8 @@
 ---
 description: "Referensi REST API lengkap. Endpoint tool, pemrosesan batch, pipeline, pustaka file, autentikasi, tim, dan operasi admin."
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 0d32251d32a8
+i18n_output_hash: 02fb36cbf236
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ Semua tool AI berjalan di perangkat keras Anda: CPU secara default, atau NVIDIA 
 | `fill-pdf-form` | Isi Formulir PDF | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | Redact PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | Anotasi PDF | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | Rute multipart kustom dengan PDF `file` (dan `password` bila terenkripsi) atau `sessionId` editor, ditambah JSON dokumen edit `ops` |
 | `sign-pdf` | Sign PDF | Rute multipart kustom dengan PDF `file`, file tanda tangan `sig0`, `sig1`, dan array JSON `placements` |
 | `pdf-to-text` | PDF to Text | - |
 | `pdf-to-excel` | PDF ke Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/id/guide/pdf-editor) bekerja dari sebuah dokumen edit: satu objek JSON yang mencantumkan urutan halaman dan setiap perubahan. Server menerapkannya ke PDF dan mengembalikan hasilnya. Anda dapat memakai rute yang sama dengan editor web. Setiap rute memerlukan auth yang sama dengan tool lain dan berada di bawah `/api/v1/tools/pdf/edit-pdf`.
+
+Untuk satu kali edit tanpa gambar, PDF sisipan, atau sertifikat, lewati sesi dan kirim `file` dan `ops` ke `POST /api/v1/tools/pdf/edit-pdf` dalam satu permintaan.
+
+### Alur sesi {#pdf-editor-session-flow}
+
+Path di bawah ini relatif terhadap `/api/v1/tools/pdf/edit-pdf`.
+
+| Method | Path | Deskripsi |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`, opsional `password` dan `fileId` (file pustaka). Mengembalikan `{"sessionId", "inspect"}` berisi halaman, rentang teks, anotasi, kolom formulir, dan outline dokumen untuk halaman pertama. File besar mengembalikan `202` dengan `jobId`; baca isi yang sama dari `/session/:id/inspect-result/:jobId` saat job selesai. |
+| `GET` | `/session/:id/inspect?from=0&to=19` | Detail halaman untuk rentang berbasis nol, paling banyak 20 halaman per panggilan. |
+| `POST` | `/session/:id/assets` | Multipart dengan `kind` lebih dulu, lalu `file`. `kind` adalah `image`, `pdf` (halaman untuk disisipkan), `cert` (file `.p12` atau `.pfx`, paling besar 100 KB), atau `attachment`. Mengembalikan `{"assetId"}`; `pdf` juga mengembalikan `inspect`-nya. Rujuk id tersebut dari dokumen edit. |
+| `GET` | `/session/:id/signatures` | Tanda tangan digital yang sudah ada di file: penanda tangan, waktu, `intact`, `modifiedAfter`, `coversWholeDocument`. `trusted` selalu `false`; tidak ada yang diperiksa secara online. |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`. Menjalankan OCR, mengganti PDF sesi dengan hasil yang dapat dicari, dan mengembalikan `{"ocr", "inspect"}`. |
+| `GET` | `/session/:id/source` | PDF sesi saat ini (didekripsi jika Anda memberikan password). |
+| `GET` | `/fonts/:fontId/:style` | File font editor bawaan. |
+| `POST` | `/` | Simpan: `sessionId` (atau `file` dan `password`), `ops`, dan opsional `clientJobId`, `fileId`, dan `saveMode`. Mengembalikan payload tool yang biasa ditambah `warnings`, `replaceSkipped`, dan `readOnlyFilled`; penyimpanan yang lebih lama mengembalikan `202` dan kolom yang sama tiba di `result` penyelesaian job. |
+| `DELETE` | `/session/:id` | Mengakhiri sesi dan menghapus file-nya. |
+
+Sesi dimiliki pengguna yang membuatnya dan kedaluwarsa setelah `PDF_EDITOR_SESSION_TTL_HOURS` tanpa aktivitas. Panggilan sesi, inspect, OCR, dan tanda tangan dihitung dalam `MAX_AI_JOBS_PER_USER`, jadi jalankan satu per satu. Lihat [kode error PDF Editor](/id/api/errors#pdf-editor-codes) untuk respons rute saat terjadi masalah.
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### Dokumen edit {#pdf-editor-ops}
+
+Server memvalidasi `ops` terhadap skema di `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) dan menjawab `400` dengan kode `INVALID_OPS` serta string `details` yang menyebutkan masalah pertama. Kolom opsional memakai nilai defaultnya.
+
+| Kolom | Isi |
+|-------|----------|
+| `version` | Selalu `1`. |
+| `pages` | Daftar halaman keluaran, berurutan. Setiap entri punya `id` unik dan `rotate` bernilai `0`, `90`, `180`, atau `270`, dan berupa salah satu dari: `{"kind":"source","source":"base","index":N}` (halaman N, berbasis nol, dari PDF sesi, atau `source` diatur ke id aset PDF sisipan), `{"kind":"blank","width","height"}` (dalam poin) atau `{"kind":"image","assetId","width","height"}`. `cropBox` opsional menetapkan pemangkasan. Halaman sumber yang tidak ada di daftar akan dihapus. |
+| `objects` | Semua yang ditambahkan atau diubah. Masing-masing punya `id` unik, `pageId` dari `pages`, dan `type`. |
+| `document` | `formValues` (menurut nama kolom), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark`, dan `attachments`. |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (password dan izin) dan `digitalSignature` (aset `cert`, passwordnya, sebuah kolom, serta alasan, lokasi, dan kontak opsional). |
+
+Geometri memakai poin PDF dalam ruang halaman tanpa rotasi, dengan titik asal di kiri atas. Warna berformat `#rrggbb`. Respons `inspect` memberi Anda span, kotak, dan xref sebagai dasar penyusunan.
+
+Nilai `type` objek:
+
+| `type` | Kegunaan |
+|--------|---------|
+| `textEdit` | Mengganti satu span teks yang ada: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`. |
+| `textBox` | Teks baru: `rect`, `text`, `font`, `size`, `color`, ditambah perataan, latar belakang, border, rotasi, dan opasitas. `mode` adalah `content` atau `annotation`. |
+| `image` | Gambar yang ditempatkan: `rect`, `assetId`, rotasi, opasitas, pemangkasan. |
+| `whiteout` | Persegi panjang berisi warna. Menutupi konten tanpa menghapusnya. |
+| `link` | `rect` yang dapat diklik dengan `url` (`http`, `https`, `mailto`) atau target `page`. |
+| `markup` | `highlight`, `underline`, `strikeout`, atau `squiggly` di atas `quads`. |
+| `note`, `ink`, `shape`, `stamp`, `measure` | Anotasi bawaan: catatan tempel, goresan bebas, bentuk (rect, ellipse, line, arrow, polyline, polygon, cloud), stempel, dan pengukuran. Anotasi menerima `meta` opsional berisi teks komentar, balasan, dan status tinjauan. |
+| `redaction` | Penghapusan permanen di bawah `rects`, dengan `fill` dan `overlayText` opsional. |
+| `formField` | Kolom formulir baru atau pengganti: text, checkbox, radio, combo, list, signature, atau button. |
+| `annotPatch`, `annotDelete`, `widgetDelete` | Mengubah atau menghapus anotasi atau widget yang ada berdasarkan `xref`. |
+
+Font dipilih berdasarkan `family`: id katalog seperti `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times`, atau `courier`, keluarga CJK atau aksara lain, atau `original` untuk memakai ulang font tersemat sebuah span bila mencakup teksnya. Batas berlaku untuk halaman, objek, ukuran dokumen edit, dan file tambahan; lihat variabel `PDF_EDITOR_*` di [Configuration](/id/guide/configuration#processing-limits).
+
+Dokumen ini menambahkan kotak teks, menyorot satu baris, meredaksi sebuah persegi panjang, dan mengisi kolom formulir di halaman 1:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+Hasil penyimpanan dapat menyertakan `warnings`: objek dengan `code` (misalnya `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), `objectId` yang bersangkutan, dan sebuah pesan. Peringatan tidak menggagalkan penyimpanan. `replaceSkipped` menghitung kecocokan cari-dan-ganti yang melintasi teks dengan gaya berbeda, dan `readOnlyFilled` menyebutkan kolom hanya-baca yang tetap diisi.
 
 ## Pustaka File {#file-library}
 

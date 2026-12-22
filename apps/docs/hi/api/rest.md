@@ -1,8 +1,8 @@
 ---
 description: "संपूर्ण REST API संदर्भ। टूल एंडपॉइंट, बैच प्रोसेसिंग, पाइपलाइन, फ़ाइल लाइब्रेरी, प्रमाणीकरण, टीमें और एडमिन संचालन।"
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 9ecc4354b945
+i18n_output_hash: 44d10117fbee
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | PDF फ़ॉर्म भरें | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF रीडैक्ट करें | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF एनोटेट | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | कस्टम मल्टीपार्ट रूट: PDF `file` (एन्क्रिप्टेड होने पर `password` भी) या editor `sessionId`, साथ में `ops` edit document JSON |
 | `sign-pdf` | PDF साइन करें | PDF `file`, सिग्नेचर फ़ाइलें `sig0`, `sig1`, और `placements` JSON ऐरे के साथ कस्टम मल्टीपार्ट रूट |
 | `pdf-to-text` | PDF से टेक्स्ट | - |
 | `pdf-to-excel` | PDF से Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,118 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/hi/guide/pdf-editor) एक edit document से काम करता है: एक JSON ऑब्जेक्ट जिसमें पृष्ठों का क्रम और हर बदलाव सूचीबद्ध होता है। सर्वर उसे PDF पर लागू करता है और परिणाम लौटाता है। आप वही रूट उपयोग कर सकते हैं जो वेब editor करता है। हर रूट को अन्य टूल जैसा ही प्रमाणीकरण चाहिए और वह `/api/v1/tools/pdf/edit-pdf` के अंतर्गत है।
+
+इमेज, जोड़ी जाने वाली PDF या सर्टिफ़िकेट के बिना एक बार के संपादन के लिए सत्र छोड़ दें और `file` तथा `ops` को एक ही अनुरोध में `POST /api/v1/tools/pdf/edit-pdf` पर भेजें।
+
+### सत्र प्रवाह {#pdf-editor-session-flow}
+
+नीचे के पथ `/api/v1/tools/pdf/edit-pdf` के सापेक्ष हैं।
+
+| मेथड | पथ | विवरण |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`, वैकल्पिक `password` और `fileId` (लाइब्रेरी की फ़ाइल)। पहले कुछ पृष्ठों के लिए दस्तावेज़ के पृष्ठ, टेक्स्ट span, एनोटेशन, फ़ॉर्म फ़ील्ड और रूपरेखा के साथ `{"sessionId", "inspect"}` लौटाता है। बड़ी फ़ाइल `jobId` के साथ `202` लौटाती है; जॉब पूरा होने पर वही बॉडी `/session/:id/inspect-result/:jobId` से पढ़ें। |
+| `GET` | `/session/:id/inspect?from=0&to=19` | शून्य-आधारित रेंज के पृष्ठ विवरण, प्रति कॉल अधिकतम 20 पृष्ठ। |
+| `POST` | `/session/:id/assets` | Multipart जिसमें पहले `kind`, फिर `file`। `kind` है `image`, `pdf` (जोड़े जाने वाले पृष्ठ), `cert` (`.p12` या `.pfx`, अधिकतम 100 KB) या `attachment`। `{"assetId"}` लौटाता है; `pdf` अपना `inspect` भी लौटाता है। edit document से इस id का संदर्भ दें। |
+| `GET` | `/session/:id/signatures` | फ़ाइल में पहले से मौजूद डिजिटल हस्ताक्षर: हस्ताक्षरकर्ता, समय, `intact`, `modifiedAfter`, `coversWholeDocument`। `trusted` हमेशा `false` रहता है; ऑनलाइन कुछ नहीं जाँचा जाता। |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`। OCR चलाता है, सत्र की PDF को खोजने योग्य परिणाम से बदल देता है और `{"ocr", "inspect"}` लौटाता है। |
+| `GET` | `/session/:id/source` | सत्र की वर्तमान PDF (पासवर्ड देने पर डिक्रिप्ट की हुई)। |
+| `GET` | `/fonts/:fontId/:style` | editor के साथ आने वाली एक फ़ॉन्ट फ़ाइल। |
+| `POST` | `/` | सेव: `sessionId` (या `file` और `password`), `ops`, और वैकल्पिक रूप से `clientJobId`, `fileId` और `saveMode`। सामान्य टूल पेलोड के साथ `warnings`, `replaceSkipped` और `readOnlyFilled` लौटाता है; लंबा सेव `202` लौटाता है और वही फ़ील्ड जॉब के पूर्णता `result` में आती हैं। |
+| `DELETE` | `/session/:id` | सत्र समाप्त करें और उसकी फ़ाइलें हटाएँ। |
+
+सत्र उसी उपयोगकर्ता के होते हैं जिसने उन्हें बनाया, और `PDF_EDITOR_SESSION_TTL_HOURS` तक निष्क्रिय रहने पर समाप्त हो जाते हैं। सत्र, inspect, OCR और हस्ताक्षर कॉल `MAX_AI_JOBS_PER_USER` में गिने जाते हैं, इसलिए उन्हें एक-एक करके चलाएँ। कुछ गलत होने पर रूट क्या लौटाते हैं, इसके लिए [PDF editor त्रुटि कोड](/hi/api/errors#pdf-editor-codes) देखें।
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### edit document {#pdf-editor-ops}
+
+सर्वर `ops` को `packages/shared/src/pdf-editor/ops.ts` (`editDocumentSchema`) के स्कीमा से सत्यापित करता है और पहली समस्याओं का नाम बताने वाली `details` स्ट्रिंग के साथ `INVALID_OPS` कोड वाला `400` लौटाता है। वैकल्पिक फ़ील्ड अपने डिफ़ॉल्ट लेती हैं।
+
+| फ़ील्ड | सामग्री |
+|-------|----------|
+| `version` | हमेशा `1`। |
+| `pages` | क्रम में आउटपुट पृष्ठ सूची। हर प्रविष्टि का एक अद्वितीय `id` और `0`, `90`, `180` या `270` का `rotate` होता है, और वह इनमें से एक है: `{"kind":"source","source":"base","index":N}` (सत्र की PDF का पृष्ठ N, शून्य-आधारित, या `source` को जोड़ी गई PDF के asset id पर सेट करें), `{"kind":"blank","width","height"}` (पॉइंट में) या `{"kind":"image","assetId","width","height"}`। वैकल्पिक `cropBox` क्रॉप तय करता है। सूची से छोड़ा गया source पृष्ठ हटा दिया जाता है। |
+| `objects` | जो कुछ जोड़ा या बदला गया। हर एक का एक अद्वितीय `id`, `pages` से एक `pageId` और एक `type` होता है। |
+| `document` | `formValues` (फ़ील्ड के नाम से), `deleteFields`, `redactSearch`, `replaceAll`, `bookmarks`, `metadata`, `pageLabels`, `headerFooter`, `bates`, `watermark` और `attachments`। |
+| `export` | `flatten`, `scrubMetadata`, `linearize`, `encrypt` (पासवर्ड और अनुमतियाँ) और `digitalSignature` (एक `cert` asset, उसका पासवर्ड, एक फ़ील्ड, और वैकल्पिक कारण, स्थान और संपर्क)। |
+
+ज्यामिति बिना घुमाए गए पृष्ठ स्पेस में PDF पॉइंट में है, जिसका मूल बिंदु ऊपर बाएँ है। रंग `#rrggbb` हैं। `inspect` प्रतिक्रिया आपको वे span, बॉक्स और xref देती है जिनसे आप बना सकते हैं।
+
+ऑब्जेक्ट के `type` मान:
+
+| `type` | उद्देश्य |
+|--------|---------|
+| `textEdit` | एक मौजूदा टेक्स्ट span बदलें: `bbox`, `origin`, `dir`, `originalText`, `text`, `font`, `originalFont`, `size`, `color`। |
+| `textBox` | नया टेक्स्ट: `rect`, `text`, `font`, `size`, `color`, साथ में संरेखण, पृष्ठभूमि, बॉर्डर, घुमाव और अपारदर्शिता। `mode` `content` या `annotation` है। |
+| `image` | रखी गई इमेज: `rect`, `assetId`, घुमाव, अपारदर्शिता, क्रॉप। |
+| `whiteout` | भरी हुई आयत। सामग्री को ढँकती है, हटाती नहीं। |
+| `link` | `url` (`http`, `https`, `mailto`) या `page` लक्ष्य वाला क्लिक करने योग्य `rect`। |
+| `markup` | `quads` पर `highlight`, `underline`, `strikeout` या `squiggly`। |
+| `note`, `ink`, `shape`, `stamp`, `measure` | नेटिव एनोटेशन: स्टिकी नोट, फ़्रीहैंड स्ट्रोक, आकृतियाँ (rect, ellipse, line, arrow, polyline, polygon, cloud), स्टैम्प और माप। एनोटेशन में टिप्पणी टेक्स्ट, जवाब और समीक्षा स्थिति वाला वैकल्पिक `meta` होता है। |
+| `redaction` | `rects` के नीचे स्थायी निष्कासन, `fill` और वैकल्पिक `overlayText` के साथ। |
+| `formField` | नया या बदला हुआ फ़ॉर्म फ़ील्ड: text, checkbox, radio, combo, list, signature या button। |
+| `annotPatch`, `annotDelete`, `widgetDelete` | `xref` से किसी मौजूदा एनोटेशन या विजेट को बदलें या हटाएँ। |
+
+फ़ॉन्ट `family` से चुने जाते हैं: `noto-sans`, `noto-serif`, `noto-sans-mono`, `helvetica`, `times` या `courier` जैसा कैटलॉग id, कोई CJK या स्क्रिप्ट परिवार, या `original` जो span के embedded फ़ॉन्ट को तब दोबारा उपयोग करता है जब वह टेक्स्ट को समेटता हो। पृष्ठों, ऑब्जेक्ट, edit document के आकार और जोड़ी गई फ़ाइलों पर सीमाएँ लागू होती हैं; [Configuration](/hi/guide/configuration#processing-limits) में `PDF_EDITOR_*` variables देखें।
+
+यह document पृष्ठ 1 पर एक टेक्स्ट बॉक्स जोड़ता है, एक पंक्ति हाइलाइट करता है, एक आयत redact करता है और एक फ़ॉर्म फ़ील्ड भरता है:
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+सेव के परिणामों में `warnings` हो सकती हैं: ऐसे ऑब्जेक्ट जिनमें एक `code` (उदाहरण के लिए `FONT_FALLBACK`, `TEXT_OVERFLOW`, `SIGNATURE_INVALIDATED`, `REDACT_NO_MATCH`), संबंधित `objectId` और एक संदेश होता है। चेतावनी सेव को विफल नहीं करती। `replaceSkipped` उन find-and-replace मिलानों को गिनता है जो अलग-अलग शैली के टेक्स्ट को पार करते थे, और `readOnlyFilled` उन read-only फ़ील्ड के नाम बताता है जो फिर भी भर दी गईं।
 
 ## फ़ाइल लाइब्रेरी {#file-library}
 

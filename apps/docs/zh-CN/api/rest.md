@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 参考。工具端点、批处理、流水线、文件库、身份验证、团队以及管理操作。"
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: a1fc8c1cee5b
+i18n_output_hash: 774d1b6004da
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | 填写 PDF 表单 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | PDF 涂黑 | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 批注 | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | 自定义 multipart 路由，带 PDF `file`（加密时还需 `password`）或编辑器 `sessionId`，以及 `ops` 编辑文档 JSON |
 | `sign-pdf` | PDF 签名 | 自定义 multipart 路由，带 PDF `file`、签名文件 `sig0`、`sig1` 和 `placements` JSON 数组 |
 | `pdf-to-text` | PDF 转文本 | - |
 | `pdf-to-excel` | PDF 转 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/zh-CN/guide/pdf-editor) 基于编辑文档工作：一个 JSON 对象，列出页面顺序和每一处更改。服务器将其应用到 PDF 并返回结果。你可以使用与网页编辑器相同的路由。每个路由都需要与其他工具相同的认证，并位于 `/api/v1/tools/pdf/edit-pdf` 之下。
+
+对于不含图片、插入的 PDF 或证书的一次性编辑，可以跳过会话，在一个请求中把 `file` 和 `ops` 发送到 `POST /api/v1/tools/pdf/edit-pdf`。
+
+### 会话流程 {#pdf-editor-session-flow}
+
+下面的路径相对于 `/api/v1/tools/pdf/edit-pdf`。
+
+| 方法 | 路径 | 说明 |
+|--------|------|-------------|
+| `POST` | `/session` | Multipart `file`，可选 `password` 和 `fileId`（文件库中的文件）。返回 `{"sessionId", "inspect"}`，其中包含文档前几页的页面、文本片段、批注、表单字段和大纲。大文件返回带 `jobId` 的 `202`；作业完成后，从 `/session/:id/inspect-result/:jobId` 读取相同的响应体。 |
+| `GET` | `/session/:id/inspect?from=0&to=19` | 按从零开始的范围获取页面详情，每次调用最多 20 页。 |
+| `POST` | `/session/:id/assets` | Multipart，先发送 `kind`，再发送 `file`。`kind` 为 `image`、`pdf`（要插入的页面）、`cert`（`.p12` 或 `.pfx`，最大 100 KB）或 `attachment`。返回 `{"assetId"}`；`pdf` 还会返回其 `inspect`。在编辑文档中引用该 id。 |
+| `GET` | `/session/:id/signatures` | 文件中已有的数字签名：签名人、时间、`intact`、`modifiedAfter`、`coversWholeDocument`。`trusted` 始终为 `false`；不会进行任何在线检查。 |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`。运行 OCR，用可搜索的结果替换会话的 PDF，并返回 `{"ocr", "inspect"}`。 |
+| `GET` | `/session/:id/source` | 会话当前的 PDF（如果你提供了密码，则为解密后的版本）。 |
+| `GET` | `/fonts/:fontId/:style` | 内置的编辑器字体文件。 |
+| `POST` | `/` | 保存：`sessionId`（或 `file` 和 `password`）、`ops`，以及可选的 `clientJobId`、`fileId` 和 `saveMode`。返回常规的工具响应，外加 `warnings`、`replaceSkipped` 和 `readOnlyFilled`；较长的保存会返回 `202`，同样的字段会出现在作业完成时的 `result` 中。 |
+| `DELETE` | `/session/:id` | 结束会话并删除其文件。 |
+
+会话属于创建它的用户，在空闲 `PDF_EDITOR_SESSION_TTL_HOURS` 小时后过期。会话、检查、OCR 和签名调用都计入 `MAX_AI_JOBS_PER_USER`，因此请逐个运行。出现问题时各路由的返回内容见 [PDF 编辑器错误码](/zh-CN/api/errors#pdf-editor-codes)。
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### 编辑文档 {#pdf-editor-ops}
+
+服务器会根据 `packages/shared/src/pdf-editor/ops.ts` 中的 schema（`editDocumentSchema`）校验 `ops`，并返回 `400`，代码为 `INVALID_OPS`，同时附带一个 `details` 字符串指出最先发现的问题。可选字段取默认值。
+
+| 字段 | 内容 |
+|-------|----------|
+| `version` | 始终为 `1`。 |
+| `pages` | 输出的页面列表，按顺序排列。每个条目都有唯一的 `id` 和取值为 `0`、`90`、`180` 或 `270` 的 `rotate`，并且是以下之一：`{"kind":"source","source":"base","index":N}`（会话 PDF 的第 N 页，从零开始；或将 `source` 设为所插入 PDF 的资源 id）、`{"kind":"blank","width","height"}`（单位为点）或 `{"kind":"image","assetId","width","height"}`。可选的 `cropBox` 用于设置裁剪。列表中遗漏的源页面会被删除。 |
+| `objects` | 所有添加或更改的内容。每个对象都有唯一的 `id`、来自 `pages` 的 `pageId` 和 `type`。 |
+| `document` | `formValues`（按字段名）、`deleteFields`、`redactSearch`、`replaceAll`、`bookmarks`、`metadata`、`pageLabels`、`headerFooter`、`bates`、`watermark` 和 `attachments`。 |
+| `export` | `flatten`、`scrubMetadata`、`linearize`、`encrypt`（密码和权限）和 `digitalSignature`（`cert` 资源、其密码、字段，以及可选的原因、位置和联系方式）。 |
+
+几何数据以未旋转页面空间中的 PDF 点为单位，原点在左上角。颜色使用 `#rrggbb`。`inspect` 响应会给出用于构建编辑的文本片段、边界框和 xref。
+
+对象的 `type` 取值：
+
+| `type` | 用途 |
+|--------|---------|
+| `textEdit` | 替换一个已有的文本片段：`bbox`、`origin`、`dir`、`originalText`、`text`、`font`、`originalFont`、`size`、`color`。 |
+| `textBox` | 新文本：`rect`、`text`、`font`、`size`、`color`，以及对齐、背景、边框、旋转和不透明度。`mode` 为 `content` 或 `annotation`。 |
+| `image` | 放置的图片：`rect`、`assetId`、旋转、不透明度、裁剪。 |
+| `whiteout` | 填充矩形。遮盖内容但不移除它。 |
+| `link` | 可点击的 `rect`，带有 `url`（`http`、`https`、`mailto`）或 `page` 目标。 |
+| `markup` | 在 `quads` 上的 `highlight`、`underline`、`strikeout` 或 `squiggly`。 |
+| `note`、`ink`、`shape`、`stamp`、`measure` | 原生批注：便签、手绘笔画、形状（rect、ellipse、line、arrow、polyline、polygon、cloud）、图章和测量。批注可带一个可选的 `meta`，包含评论文本、回复和审阅状态。 |
+| `redaction` | 永久移除 `rects` 下的内容，带 `fill` 和可选的 `overlayText`。 |
+| `formField` | 新建或替换的表单字段：text、checkbox、radio、combo、list、signature 或 button。 |
+| `annotPatch`、`annotDelete`、`widgetDelete` | 按 `xref` 更改或删除已有的批注或控件。 |
+
+字体通过 `family` 选择：目录 id，例如 `noto-sans`、`noto-serif`、`noto-sans-mono`、`helvetica`、`times` 或 `courier`；CJK 或其他文字系统的字体族；或 `original`，当片段内嵌的字体覆盖该文本时沿用它。页面、对象、编辑文档大小和添加的文件都有限制；见[配置](/zh-CN/guide/configuration#processing-limits)中的 `PDF_EDITOR_*` 变量。
+
+下面这个文档在第 1 页添加一个文本框、高亮一行、涂黑一个矩形并填写一个表单字段：
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+保存结果可以包含 `warnings`：每个对象带有 `code`（例如 `FONT_FALLBACK`、`TEXT_OVERFLOW`、`SIGNATURE_INVALIDATED`、`REDACT_NO_MATCH`）、相关的 `objectId` 和一条消息。警告不会使保存失败。`replaceSkipped` 统计跨越不同样式文本的查找替换匹配数，`readOnlyFilled` 列出仍被填写的只读字段。
 
 ## 文件库 {#file-library}
 

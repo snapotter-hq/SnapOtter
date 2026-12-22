@@ -1,8 +1,8 @@
 ---
 description: "完整的 REST API 參考。工具端點、批次處理、管線、檔案庫、驗證、團隊與管理操作。"
-i18n_source_hash: d7bcb41e7fb3
+i18n_source_hash: 2be5240e2303
 i18n_provenance: human
-i18n_output_hash: 08660612e08b
+i18n_output_hash: eb547f4a140e
 i18n_hash_version: 2
 ---
 
@@ -373,7 +373,7 @@ curl -X POST http://localhost:1349/api/v1/tools/image/resize/batch \
 | `fill-pdf-form` | 填寫 PDF 表單 | `fields` (object), `flatten` (bool) |
 | `redact-pdf` | 遮蔽 PDF | `terms` (string[]), `areas` (`{page,x,y,w,h}[]`), `fill` (black/white), `caseSensitive` (bool) |
 | `annotate-pdf` | PDF 註解 | `items` (`{page,x,y,w,h}`) |
-| `edit-pdf` | PDF Editor | Custom multipart route with PDF `file` (and `password` when encrypted) or an editor `sessionId`, plus an `ops` edit document JSON |
+| `edit-pdf` | PDF Editor | 自訂 multipart 路由，含 PDF `file`（加密時另加 `password`）或編輯器 `sessionId`，另加 `ops` 編輯文件 JSON |
 | `sign-pdf` | 簽署 PDF | 自訂 multipart 路由，含 PDF `file`、簽名檔案 `sig0`、`sig1` 與 `placements` JSON 陣列 |
 | `pdf-to-text` | PDF 轉文字 | - |
 | `pdf-to-excel` | PDF 轉 Excel | `mode` (tables/text), `output` (xlsx/csv), `pages` |
@@ -611,6 +611,119 @@ curl -X POST http://localhost:1349/api/v1/sign-pdf-handoff/<token>/signature \
   -F "file=@signature.png"
 ```
 
+
+## PDF Editor {#pdf-editor}
+
+[PDF Editor](/zh-TW/guide/pdf-editor) 以編輯文件運作：一個 JSON 物件，列出頁面順序與每一項變更。伺服器將它套用到 PDF 並回傳結果。您可以使用與網頁編輯器相同的路由。每個路由都需要與其他工具相同的驗證，且位於 `/api/v1/tools/pdf/edit-pdf` 之下。
+
+若只是一次性的編輯，且不含圖片、插入的 PDF 或憑證，可略過工作階段，在一個請求中將 `file` 與 `ops` 傳送到 `POST /api/v1/tools/pdf/edit-pdf`。
+
+### 工作階段流程 {#pdf-editor-session-flow}
+
+以下路徑相對於 `/api/v1/tools/pdf/edit-pdf`。
+
+| 方法 | 路徑 | 說明 |
+|------|------|------|
+| `POST` | `/session` | Multipart `file`，另有選用的 `password` 與 `fileId`（檔案庫中的檔案）。回傳 `{"sessionId", "inspect"}`，內含文件前幾頁的頁面、文字區段、註解、表單欄位與大綱。大型檔案會回傳 `202` 與 `jobId`；工作完成後，請從 `/session/:id/inspect-result/:jobId` 讀取相同的內容。 |
+| `GET` | `/session/:id/inspect?from=0&to=19` | 以 0 起算範圍的頁面詳細資料，每次呼叫最多 20 頁。 |
+| `POST` | `/session/:id/assets` | Multipart，先傳 `kind`，再傳 `file`。`kind` 為 `image`、`pdf`（要插入的頁面）、`cert`（`.p12` 或 `.pfx`，最大 100 KB）或 `attachment`。回傳 `{"assetId"}`；`pdf` 另外會回傳其 `inspect`。請在編輯文件中參照該 id。 |
+| `GET` | `/session/:id/signatures` | 檔案中已有的數位簽章：簽署者、時間、`intact`、`modifiedAfter`、`coversWholeDocument`。`trusted` 一律為 `false`；不會進行任何線上檢查。 |
+| `POST` | `/session/:id/ocr` | JSON `{"language":"eng"}`。執行 OCR，以可搜尋的結果取代工作階段的 PDF，並回傳 `{"ocr", "inspect"}`。 |
+| `GET` | `/session/:id/source` | 工作階段目前的 PDF（若您提供了密碼，則已解密）。 |
+| `GET` | `/fonts/:fontId/:style` | 內建的編輯器字型檔案。 |
+| `POST` | `/` | 儲存：`sessionId`（或 `file` 與 `password`）、`ops`，以及選用的 `clientJobId`、`fileId` 和 `saveMode`。回傳一般的工具回應內容，外加 `warnings`、`replaceSkipped` 與 `readOnlyFilled`；較長的儲存會回傳 `202`，相同的欄位會出現在工作完成時的 `result` 中。 |
+| `DELETE` | `/session/:id` | 結束工作階段並移除其檔案。 |
+
+工作階段屬於建立它的使用者，閒置 `PDF_EDITOR_SESSION_TTL_HOURS` 小時後會過期。工作階段、檢視、OCR 與簽章呼叫都會計入 `MAX_AI_JOBS_PER_USER`，因此請一次執行一個。出錯時各路由的回應，請見 [PDF 編輯器錯誤碼](/zh-TW/api/errors#pdf-editor-codes)。
+
+```bash
+# 1. Open a session
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf/session \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "file=@contract.pdf"
+# {"sessionId":"<id>","inspect":{...}}
+
+# 2. Save edits
+curl -X POST http://localhost:1349/api/v1/tools/pdf/edit-pdf \
+  -H "Authorization: Bearer si_your-api-key" \
+  -F "sessionId=<id>" \
+  -F "ops=<edit.json"
+
+# 3. Close the session
+curl -X DELETE http://localhost:1349/api/v1/tools/pdf/edit-pdf/session/<id> \
+  -H "Authorization: Bearer si_your-api-key"
+```
+
+### 編輯文件 {#pdf-editor-ops}
+
+伺服器會依 `packages/shared/src/pdf-editor/ops.ts` 中的結構描述（`editDocumentSchema`）驗證 `ops`，並以代碼 `INVALID_OPS` 回應 `400`，`details` 字串會指出最先發現的問題。選用欄位會採用其預設值。
+
+| 欄位 | 內容 |
+|------|------|
+| `version` | 一律為 `1`。 |
+| `pages` | 依序排列的輸出頁面清單。每個項目都有唯一的 `id` 與 `0`、`90`、`180` 或 `270` 的 `rotate`，並且是下列其中一種：`{"kind":"source","source":"base","index":N}`（工作階段 PDF 的第 N 頁，從 0 起算；或將 `source` 設為所插入 PDF 的資源 id）、`{"kind":"blank","width","height"}`（單位為點）或 `{"kind":"image","assetId","width","height"}`。選用的 `cropBox` 可設定裁切。清單中省略的來源頁面會被刪除。 |
+| `objects` | 所有新增或變更的內容。每個都有唯一的 `id`、來自 `pages` 的 `pageId` 與 `type`。 |
+| `document` | `formValues`（依欄位名稱）、`deleteFields`、`redactSearch`、`replaceAll`、`bookmarks`、`metadata`、`pageLabels`、`headerFooter`、`bates`、`watermark` 與 `attachments`。 |
+| `export` | `flatten`、`scrubMetadata`、`linearize`、`encrypt`（密碼與權限）和 `digitalSignature`（`cert` 資源、其密碼、欄位，以及選用的原因、地點與聯絡方式）。 |
+
+幾何座標以未旋轉頁面空間中的 PDF 點為單位，原點在左上角。顏色為 `#rrggbb`。`inspect` 回應會提供建構時需要的區段、方框與 xref。
+
+物件 `type` 值：
+
+| `type` | 用途 |
+|--------|------|
+| `textEdit` | 取代一個既有的文字區段：`bbox`、`origin`、`dir`、`originalText`、`text`、`font`、`originalFont`、`size`、`color`。 |
+| `textBox` | 新文字：`rect`、`text`、`font`、`size`、`color`，另有對齊、背景、邊框、旋轉與不透明度。`mode` 為 `content` 或 `annotation`。 |
+| `image` | 放置的圖片：`rect`、`assetId`、旋轉、不透明度、裁切。 |
+| `whiteout` | 填色矩形。遮蓋內容但不移除。 |
+| `link` | 可點擊的 `rect`，帶有 `url`（`http`、`https`、`mailto`）或 `page` 目標。 |
+| `markup` | 在 `quads` 上的 `highlight`、`underline`、`strikeout` 或 `squiggly`。 |
+| `note`, `ink`, `shape`, `stamp`, `measure` | 原生註解：便利貼、手繪筆跡、圖形（rect、ellipse、line、arrow、polyline、polygon、cloud）、印章與測量。註解可帶選用的 `meta`，內含留言文字、回覆與審閱狀態。 |
+| `redaction` | 永久移除 `rects` 下方的內容，含 `fill` 與選用的 `overlayText`。 |
+| `formField` | 新增或取代的表單欄位：文字、核取方塊、選項按鈕、下拉式、清單、簽名或按鈕。 |
+| `annotPatch`, `annotDelete`, `widgetDelete` | 依 `xref` 變更或刪除既有的註解或元件。 |
+
+字型以 `family` 選擇：目錄 id，例如 `noto-sans`、`noto-serif`、`noto-sans-mono`、`helvetica`、`times` 或 `courier`、CJK 或其他文字系統的字型家族，或是 `original`（當區段內嵌的字型涵蓋該文字時重複使用）。頁面、物件、編輯文件大小與新增檔案都有限制；請見 [設定](/zh-TW/guide/configuration#processing-limits) 中的 `PDF_EDITOR_*` 變數。
+
+此文件在第 1 頁新增一個文字方塊、醒目標示一行文字、塗黑一個矩形並填寫一個表單欄位：
+
+```json
+{
+  "version": 1,
+  "pages": [{ "id": "p1", "kind": "source", "source": "base", "index": 0, "rotate": 0 }],
+  "objects": [
+    {
+      "id": "t1",
+      "pageId": "p1",
+      "type": "textBox",
+      "rect": { "x0": 72, "y0": 72, "x1": 300, "y1": 100 },
+      "text": "Reviewed",
+      "font": { "family": "noto-sans" },
+      "size": 14,
+      "color": "#1f2937"
+    },
+    {
+      "id": "h1",
+      "pageId": "p1",
+      "type": "markup",
+      "subtype": "highlight",
+      "quads": [[{ "x": 72, "y": 200 }, { "x": 300, "y": 200 }, { "x": 72, "y": 214 }, { "x": 300, "y": 214 }]],
+      "color": "#ffd400",
+      "opacity": 0.5
+    },
+    {
+      "id": "r1",
+      "pageId": "p1",
+      "type": "redaction",
+      "rects": [{ "x0": 72, "y0": 300, "x1": 240, "y1": 320 }]
+    }
+  ],
+  "document": { "formValues": { "fullName": "Ada Lovelace" } },
+  "export": { "scrubMetadata": true }
+}
+```
+
+儲存結果可能包含 `warnings`：每個物件都有 `code`（例如 `FONT_FALLBACK`、`TEXT_OVERFLOW`、`SIGNATURE_INVALIDATED`、`REDACT_NO_MATCH`）、相關的 `objectId` 以及訊息。警告不會使儲存失敗。`replaceSkipped` 會計算跨越不同樣式文字的尋找與取代符合項目數，`readOnlyFilled` 則列出仍被填寫的唯讀欄位。
 
 ## 檔案庫 {#file-library}
 
