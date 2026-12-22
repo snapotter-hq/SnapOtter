@@ -10,24 +10,46 @@ permissions:
   actions: read
 
 jobs:
-  probe:
+  release:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+        target: [ubuntu-22.04, ubuntu-24.04, debian12, fedora]
+    runs-on: ${{ startsWith(matrix.target, 'ubuntu') && matrix.target || 'ubuntu-24.04' }}
+    timeout-minutes: 80
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ matrix.target }}
     steps:
-      - name: Host facts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cargo/bin/tauri-driver
+          key: linux-test-tauri-driver-${{ startsWith(matrix.target, 'ubuntu') && matrix.target || 'vm' }}
+      - name: Tools
         run: |
-          uname -a; id
-          sysctl kernel.apparmor_restrict_unprivileged_userns kernel.unprivileged_userns_clone || true
-          ls -l /dev/kvm /dev/fuse || true
-          sudo aa-status 2>/dev/null | head -5 || true
-          command -v fusermount fusermount3 bwrap qemu-system-x86_64 Xvfb xdotool docker || true
-          df -h / /mnt; free -g; nproc
-          sudo chmod 666 /dev/kvm || true
-          unshare -Ur true && echo "userns: allowed" || echo "userns: refused"
+          set -eux
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver desktop-file-utils apparmor-utils policykit-1 weston qemu-system-x86 qemu-utils cloud-image-utils >/dev/null
+          [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
+          mkdir -p ~/lt "$RUNNER_TEMP/dist"
+          gh run download 50956444343 -n desktop-linux-2.4.0 -D "$RUNNER_TEMP/dist"
+      - name: Acceptance
+        run: |
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cd apps/desktop/e2e/linux-scratch
+          case "$TARGET" in
+            ubuntu-*) FULL_APPIMAGE=1 bash release.sh "$RUNNER_TEMP/dist" ;;
+            *) bash vm.sh "$TARGET" "$RUNNER_TEMP/dist" ;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidence-${{ matrix.target }}
+          path: ~/lt/*/evidence
+          retention-days: 1
 
   fleet-build:
     runs-on: ubuntu-22.04
