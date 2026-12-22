@@ -49,22 +49,22 @@ async function job(s, section, tool, files, settings) {
        fd.append('settings', JSON.stringify(settings));
        const r = await fetch(url, { method: 'POST', body: fd });
        let body = await r.json();
-       if (!r.ok) return { error: r.status + ' ' + JSON.stringify(body) };
+       if (!r.ok) return { fail: r.status + ' ' + JSON.stringify(body) };
        const id = body.jobId;
        while (!body.downloadUrl) {
-         if (Date.now() - t0 > 150000) return { error: 'timeout ' + JSON.stringify(body) };
+         if (Date.now() - t0 > 150000) return { fail: 'timeout ' + JSON.stringify(body) };
          await new Promise((x) => setTimeout(x, 500));
          const j = await (await fetch('/api/v1/jobs/' + id)).json();
-         if (j.status === 'failed') return { error: JSON.stringify(j) };
+         if (j.status === 'failed') return { fail: JSON.stringify(j) };
          if (j.result) body = j.result;
-         if (j.status === 'completed' && !body.downloadUrl) return { error: JSON.stringify(j) };
+         if (j.status === 'completed' && !body.downloadUrl) return { fail: JSON.stringify(j) };
        }
        const d = await fetch(body.downloadUrl);
        const buf = new Uint8Array(await d.arrayBuffer());
        let bin = '';
        for (let i = 0; i < buf.length; i += 8192) bin += String.fromCharCode(...buf.subarray(i, i + 8192));
        return { status: r.status, ms: Date.now() - t0, url: body.downloadUrl, b64: btoa(bin) };
-     })().then(done, (e) => done({ error: String(e) }));`,
+     })().then(done, (e) => done({ fail: String(e) }));`,
     [payload, `/api/v1/tools/${section}/${tool}`, settings],
   );
 }
@@ -82,7 +82,7 @@ const JOBS = [
   ["pdf", "compress-pdf", ["document/edge/pdf-with-images.pdf"], { quality: 40 }, "compressed.pdf"],
   ["video", "convert-video", ["video/formats/tiny.mp4"], { format: "webm" }, "video.webm"],
   ["audio", "convert-audio", ["audio/valid/speech-10s.wav"], { format: "mp3" }, "audio.mp3"],
-  ["pdf", "word-to-pdf", ["document/formats/tiny.docx"], {}, "word.pdf"],
+  ["files", "word-to-pdf", ["document/formats/tiny.docx"], {}, "word.pdf"],
 ];
 
 async function ltFirst(s) {
@@ -123,8 +123,8 @@ async function ltFirst(s) {
   const kept = [];
   for (const [section, tool, files, settings, out] of JOBS) {
     const r = await job(s, section, tool, files, settings);
-    if (r.error) {
-      check(`tool ${tool}`, false, r.error.slice(0, 400));
+    if (r.fail) {
+      check(`tool ${tool}`, false, r.fail.slice(0, 400));
       continue;
     }
     const file = join(OUTDIR, out);
@@ -203,7 +203,7 @@ async function ltRelaunch(s) {
 async function ltPlain(s) {
   await openApp(s);
   await job(s, ...JOBS[0].slice(0, 4)).then((r) =>
-    check("a tool job", !r.error, r.error ?? `${r.ms} ms`),
+    check("a tool job", !r.fail, r.fail ?? `${r.ms} ms`),
   );
   await shot(s, "plain");
   await quitWith("SIGTERM");
@@ -266,6 +266,7 @@ async function ltOpen(s) {
   await quitWith("ctrl+q");
 }
 const phases = {
+  ...MATRIX,
   "lt-setup": ltSetup,
   "lt-open": ltOpen,
   smoke,
