@@ -39,13 +39,19 @@ export type WidgetType =
   | "signature"
   | "button"
   | "unknown";
+/** One choice of a combo or list box: `value` is the export value (what /V holds), `label` the text shown. */
+export interface InspectOption {
+  value: string;
+  label: string;
+}
+
 export interface InspectWidget {
   xref: number;
   name: string;
   fieldType: WidgetType;
   rect: URect;
   value: string | boolean | string[];
-  options: string[];
+  options: InspectOption[];
   onState: string | null;
   required: boolean;
   readOnly: boolean;

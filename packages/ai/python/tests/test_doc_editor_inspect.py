@@ -117,7 +117,7 @@ def test_form_widgets(tmp_path):
         ("tags", ["red"]),
     ]
     assert widgets[1]["onState"] == "Yes"
-    assert widgets[4]["options"] == ["France", "Spain", "Italy"]
+    assert [o["value"] for o in widgets[4]["options"]] == ["France", "Spain", "Italy"]
     assert widgets[0]["onState"] is None
     assert [w["multiSelect"] for w in widgets] == [False] * 6
     assert [w["editable"] for w in widgets] == [False] * 6
@@ -522,3 +522,54 @@ def test_acrobat_style_square_reports_rd(tmp_path):
     assert by["Circle"]["rd"] == [1.0, 2.0, 3.0, 4.0]
     assert by["Line"]["rd"] is None
     assert by["Text"]["rd"] is None
+
+
+def test_options_report_export_and_display_for_pair_entries(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    page = doc[0]
+    for i, name in enumerate(("plain", "pairs", "mixed")):
+        w = fitz.Widget()
+        w.field_type = fitz.PDF_WIDGET_TYPE_COMBOBOX if i != 1 else fitz.PDF_WIDGET_TYPE_LISTBOX
+        w.field_name = name
+        w.rect = fitz.Rect(72, 100 + 40 * i, 200, 120 + 40 * i)
+        w.choice_values = ["a", "b"]
+        page.add_widget(w)
+    xrefs = {w.field_name: w.xref for w in page.widgets()}
+    doc.xref_set_key(xrefs["pairs"], "Opt", "[[(exp_free)(Free tier)][(exp_pro)(Pro \\(paid\\))]]")
+    doc.xref_set_key(xrefs["mixed"], "Opt", "[(Solo)[(x)(Ex)]]")
+    path = os.path.join(str(tmp_path), "opts.pdf")
+    doc.save(path)
+    widgets = {w["name"]: w for w in ok({"input": path})["pages"][0]["widgets"]}
+    assert widgets["plain"]["options"] == [
+        {"value": "a", "label": "a"},
+        {"value": "b", "label": "b"},
+    ]
+    assert widgets["pairs"]["options"] == [
+        {"value": "exp_free", "label": "Free tier"},
+        {"value": "exp_pro", "label": "Pro (paid)"},
+    ]
+    assert widgets["mixed"]["options"] == [
+        {"value": "Solo", "label": "Solo"},
+        {"value": "x", "label": "Ex"},
+    ]
+
+
+def test_options_are_inherited_from_the_parent_field(tmp_path):
+    doc = fitz.open(make_pdf(tmp_path))
+    page = doc[0]
+    w = fitz.Widget()
+    w.field_type = fitz.PDF_WIDGET_TYPE_COMBOBOX
+    w.field_name = "kid"
+    w.rect = fitz.Rect(72, 100, 200, 120)
+    w.choice_values = ["a", "b"]
+    kid = page.add_widget(w).xref
+    parent = doc.get_new_xref()
+    doc.update_object(parent, f"<</T(grp)/Opt[[(e1)(One)]]/Kids[{kid} 0 R]>>")
+    doc.xref_set_key(kid, "Parent", f"{parent} 0 R")
+    fitz_mupdf = fitz.mupdf
+    fitz_mupdf.pdf_dict_dels(fitz_mupdf.pdf_load_object(fitz._as_pdf_document(doc), kid), "Opt")
+    doc.xref_set_key(doc.pdf_catalog(), "AcroForm/Fields", f"[{parent} 0 R]")
+    path = os.path.join(str(tmp_path), "inh.pdf")
+    doc.save(path)
+    widget = ok({"input": path})["pages"][0]["widgets"][0]
+    assert widget["options"] == [{"value": "e1", "label": "One"}]

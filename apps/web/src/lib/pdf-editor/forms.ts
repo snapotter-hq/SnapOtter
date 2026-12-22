@@ -71,7 +71,7 @@ export function widgetView(pageId: string, widget: InspectWidget): FieldView {
     name: widget.name,
     fieldType: widget.fieldType,
     rect: widget.rect,
-    options: widget.options,
+    options: widget.options.map((option) => option.value),
     onState: widget.onState,
     required: widget.required,
     readOnly: widget.readOnly,

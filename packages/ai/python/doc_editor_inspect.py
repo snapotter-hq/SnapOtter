@@ -241,6 +241,36 @@ def widget_value(widget, kind, on_state):
     return "" if value in (None, False) else str(value)
 
 
+def widget_options(doc, widget):
+    """The /Opt entries of a choice field as [{"value", "label"}]. An entry is
+    either a string (export and display alike) or an [export, display] pair;
+    /Opt is inheritable. Widget.choice_values flattens a pair into the text of
+    a Python tuple, so the object is read directly."""
+    fitz = load_fitz()
+    mupdf = fitz.mupdf
+    pdf = fitz._as_pdf_document(doc)
+    xref = widget.xref
+    for _ in range(32):
+        obj = mupdf.pdf_load_object(pdf, xref)
+        opt = mupdf.pdf_dict_gets(obj, "Opt")
+        if opt.m_internal and mupdf.pdf_is_array(opt):
+            return [_option_entry(mupdf, mupdf.pdf_array_get(opt, i)) for i in range(mupdf.pdf_array_len(opt))]
+        parent = mupdf.pdf_dict_gets(obj, "Parent")
+        if not parent.m_internal:
+            break
+        xref = mupdf.pdf_to_num(parent)
+    return []
+
+
+def _option_entry(mupdf, entry):
+    if mupdf.pdf_is_array(entry):
+        export = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 0))
+        label = mupdf.pdf_to_text_string(mupdf.pdf_array_get(entry, 1))
+        return {"value": export, "label": label}
+    text = mupdf.pdf_to_text_string(entry)
+    return {"value": text, "label": text}
+
+
 def inspect_widgets(page):
     result = []
     for widget in page.widgets() or []:
@@ -249,7 +279,7 @@ def inspect_widgets(page):
         if isinstance(on_state, str):
             on_state = decode_name(on_state)
         flags = widget.field_flags or 0
-        choices = widget.choice_values or []
+        options = widget_options(page.parent, widget) if kind in ("combo", "list") else []
         result.append(
             {
                 "xref": widget.xref,
@@ -257,7 +287,7 @@ def inspect_widgets(page):
                 "fieldType": kind,
                 "rect": rect_dict(widget.rect),
                 "value": widget_value(widget, kind, on_state if isinstance(on_state, str) else None),
-                "options": [str(c) for c in choices],
+                "options": options,
                 "onState": on_state if isinstance(on_state, str) else None,
                 "required": bool(flags & FLAG_REQUIRED),
                 "readOnly": bool(flags & FLAG_READONLY),
