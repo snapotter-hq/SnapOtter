@@ -525,7 +525,9 @@ def test_replacing_a_nested_field_under_an_indirect_acroform(tmp_path):
     page = doc[0]
     old = next(w for w in page.widgets() if w.field_name == "person.name").xref
     # editing the only kid empties its parent, which is dropped from /Fields
-    create_fields(page, [field("text", "person.name", replacesXref=old, defaultValue="x")], [])
+    create_fields(
+        page, [field("text", "person.name", replacesXref=old, defaultValue="x")], []
+    )
     path, doc = reopen(doc, tmp_path)
     assert [w.field_name for w in doc[0].widgets()] == ["person.name"]
     kind, value = doc.xref_get_key(doc.pdf_catalog(), "AcroForm/Fields")
@@ -538,10 +540,16 @@ def test_text_style_options_are_written_and_read_back(tmp_path):
     create_fields(
         doc[0],
         [
-            field("text", "secret", password=True, textColor="#ff0000", fontFamily="cour"),
-            field("text", "mid", alignment="center", fontFamily="tiro", defaultValue="x"),
+            field(
+                "text", "secret", password=True, textColor="#ff0000", fontFamily="cour"
+            ),
+            field(
+                "text", "mid", alignment="center", fontFamily="tiro", defaultValue="x"
+            ),
             field("text", "right", alignment="right"),
-            field("combo", "ed", options=["a", "b"], editable=True, textColor="#0000ff"),
+            field(
+                "combo", "ed", options=["a", "b"], editable=True, textColor="#0000ff"
+            ),
             field("combo", "fixed", options=["a", "b"]),
             field("list", "many", options=["a", "b", "c"], multiSelect=True),
             field("list", "one", options=["a", "b", "c"]),
@@ -555,7 +563,9 @@ def test_text_style_options_are_written_and_read_back(tmp_path):
     assert w["ed"].field_flags & (1 << 18) and not w["fixed"].field_flags & (1 << 18)
     assert w["many"].field_flags & (1 << 21) and not w["one"].field_flags & (1 << 21)
     assert tuple(round(c, 2) for c in w["secret"].text_color) == (1.0, 0.0, 0.0)
-    assert [doc.xref_get_key(w[n].xref, "Q")[1] for n in ("secret", "mid", "right")] == [
+    assert [
+        doc.xref_get_key(w[n].xref, "Q")[1] for n in ("secret", "mid", "right")
+    ] == [
         "null",
         "1",
         "2",
@@ -572,7 +582,12 @@ def test_text_style_options_are_written_and_read_back(tmp_path):
 
 def _ink_centroid_x(page, rect):
     pix = page.get_pixmap(clip=rect, dpi=144, colorspace=fitz.csGRAY)
-    xs = [x for x in range(pix.width) for y in range(pix.height) if pix.pixel(x, y)[0] < 128]
+    xs = [
+        x
+        for x in range(pix.width)
+        for y in range(pix.height)
+        if pix.pixel(x, y)[0] < 128
+    ]
     return (sum(xs) / len(xs)) / pix.width if xs else None
 
 
@@ -583,8 +598,20 @@ def test_alignment_moves_the_drawn_value(tmp_path):
         doc[0],
         [
             field("text", "l", defaultValue="Hi", rect={**wide, "y0": 100, "y1": 130}),
-            field("text", "c", defaultValue="Hi", alignment="center", rect={**wide, "y0": 200, "y1": 230}),
-            field("text", "r", defaultValue="Hi", alignment="right", rect={**wide, "y0": 300, "y1": 330}),
+            field(
+                "text",
+                "c",
+                defaultValue="Hi",
+                alignment="center",
+                rect={**wide, "y0": 200, "y1": 230},
+            ),
+            field(
+                "text",
+                "r",
+                defaultValue="Hi",
+                alignment="right",
+                rect={**wide, "y0": 300, "y1": 330},
+            ),
         ],
         [],
     )
@@ -592,3 +619,95 @@ def test_alignment_moves_the_drawn_value(tmp_path):
         _ink_centroid_x(doc[0], fitz.Rect(72, y, 400, y + 30)) for y in (100, 200, 300)
     ]
     assert positions[0] < 0.2 and 0.4 < positions[1] < 0.6 and positions[2] > 0.8
+
+
+def _rendered_equals_reference(tmp_path, rotation, kind="text", **extra):
+    """A widget made for a /Rotate page must draw exactly like the same widget
+    made on an unrotated page at the displayed position."""
+    tall = {"x0": 100, "y0": 100, "x1": 130, "y1": 300}
+    doc = fitz.open(make_pdf(tmp_path))
+    page = doc[0]
+    created = create_fields(
+        page,
+        [field(kind, "f", rect=tall, defaultValue="Hello", **extra)],
+        [],
+        rotation=rotation,
+    )
+    page.set_rotation(rotation)
+    shown = (
+        fitz.Rect(tall["x0"], tall["y0"], tall["x1"], tall["y1"]) * page.rotation_matrix
+    )
+    path, doc = reopen(doc, tmp_path, f"rot{rotation}.pdf")
+    got = doc[0].get_pixmap(clip=shown, dpi=144, colorspace=fitz.csGRAY)
+
+    ref = fitz.open()
+    ref_page = ref.new_page(width=doc[0].rect.width, height=doc[0].rect.height)
+    box = {"x0": shown.x0, "y0": shown.y0, "x1": shown.x1, "y1": shown.y1}
+    create_fields(
+        ref_page, [field(kind, "f", rect=box, defaultValue="Hello", **extra)], []
+    )
+    want = ref_page.get_pixmap(clip=shown, dpi=144, colorspace=fitz.csGRAY)
+    assert (got.width, got.height) == (want.width, want.height)
+    diff = sum(abs(a - b) for a, b in zip(got.samples, want.samples, strict=True))
+    assert diff / len(got.samples) < 2, diff / len(got.samples)
+    ink = sum(1 for v in got.samples if v < 128)
+    assert ink > 20
+    return doc, created
+
+
+@pytest.mark.parametrize("rotation", [90, 180, 270])
+def test_text_field_on_a_rotated_page_reads_upright(tmp_path, rotation):
+    doc, created = _rendered_equals_reference(tmp_path, rotation)
+    xref = created["id-f-"]
+    assert doc.xref_get_key(xref, "MK/R")[1] == str(rotation)
+    ap = int(doc.xref_get_key(xref, "AP/N")[1].split()[0])
+    assert doc.xref_get_key(ap, "Matrix")[1] != "[1 0 0 1 0 0]"
+    page = doc[0]
+    assert next(w for w in page.widgets()).field_value == "Hello"
+
+
+@pytest.mark.parametrize("rotation", [90, 270])
+def test_checkbox_and_filled_value_on_a_rotated_page(tmp_path, rotation):
+    doc = fitz.open(make_pdf(tmp_path))
+    tall = {"x0": 100, "y0": 100, "x1": 130, "y1": 300}
+    create_fields(
+        doc[0],
+        [
+            field("text", "t", rect=tall),
+            field(
+                "checkbox",
+                "c",
+                rect={**tall, "x0": 200, "x1": 230, "y0": 100, "y1": 130},
+            ),
+        ],
+        [],
+        rotation=rotation,
+    )
+    doc[0].set_rotation(rotation)
+    path, doc = reopen(doc, tmp_path)
+    fill_values(doc, {"t": "Filled", "c": True}, [])
+    assert doc[0].rotation == rotation
+    shown = fitz.Rect(100, 100, 130, 300) * doc[0].rotation_matrix
+    after = doc[0].get_pixmap(clip=shown, dpi=144, colorspace=fitz.csGRAY)
+    # the refilled appearance keeps the quarter turn: same render as a fresh upright field
+    ref = fitz.open()
+    ref_page = ref.new_page(width=doc[0].rect.width, height=doc[0].rect.height)
+    create_fields(
+        ref_page,
+        [
+            field(
+                "text",
+                "t",
+                rect={"x0": shown.x0, "y0": shown.y0, "x1": shown.x1, "y1": shown.y1},
+            )
+        ],
+        [],
+    )
+    fill_values(ref, {"t": "Filled"}, [])
+    ref_page = ref[0]
+    want = ref_page.get_pixmap(clip=shown, dpi=144, colorspace=fitz.csGRAY)
+    diff = sum(abs(a - b) for a, b in zip(after.samples, want.samples, strict=True))
+    assert diff / len(after.samples) < 2
+    out = {w.field_name: w for w in doc[0].widgets()}
+    assert out["c"].field_value == "Yes"
+    qpdf_clean(path)

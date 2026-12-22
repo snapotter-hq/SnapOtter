@@ -333,7 +333,7 @@ class _Context:
         self.warnings = []
 
 
-def _apply_page(ctx, page, objects, search, hit_totals):
+def _apply_page(ctx, page, objects, search, hit_totals, rotation):
     """Every per-page step, in order, on a page at rotation 0."""
 
     def of(*types):
@@ -380,7 +380,7 @@ def _apply_page(ctx, page, objects, search, hit_totals):
 
     fields = of("formField")
     if fields:
-        create_fields(page, fields, ctx.warnings)
+        create_fields(page, fields, ctx.warnings, rotation)
     # Last: adding any annotation to the page, a widget included, can rebuild
     # the appearances the keeper finishes.
     keeper.settle()
@@ -518,7 +518,7 @@ def _apply(ctx, base, out, ops, xref_map, font_xref_map, attachment_paths):
         page = out[index]
         page.set_rotation(0)
         try:
-            _apply_page(ctx, page, page_objects, search, hit_totals)
+            _apply_page(ctx, page, page_objects, search, hit_totals, rotations[index])
         finally:
             page.set_rotation(rotations[index])
     ctx.warnings.extend(no_match_warnings(search_specs, hit_totals))

@@ -1165,3 +1165,40 @@ def test_measure_labels_survive_a_form_field_on_the_same_page(tmp_path):
     assert "1.00 in²" in doc[0].get_text()
     doc.close()
     qpdf_check(out)
+
+
+@pytest.mark.parametrize("rotate", [90, 270])
+def test_form_field_on_a_rotated_output_page_is_turned_with_it(tmp_path, rotate):
+    base = make_pdf(tmp_path)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    field = {
+        "id": "ff",
+        "pageId": "b0",
+        "type": "formField",
+        "fieldType": "text",
+        "name": "turned",
+        "rect": r(100, 100, 130, 300),
+        "tooltip": "",
+        "required": False,
+        "readOnly": False,
+        "defaultValue": "Hello",
+        "options": [],
+        "exportValue": "Yes",
+        "multiline": False,
+        "maxLength": 0,
+        "comb": False,
+        "fontSize": 0,
+        "buttonLabel": "",
+        "buttonAction": {"kind": "none"},
+    }
+    ops = ops_doc([base_ref("b0", 0, rotate=rotate)], [field])
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    page = doc[0]
+    assert page.rotation == rotate
+    widget = next(page.widgets())
+    assert doc.xref_get_key(widget.xref, "MK/R")[1] == str(rotate)
+    stream = int(doc.xref_get_key(widget.xref, "AP/N")[1].split()[0])
+    # BBox is laid out wide (the field as the viewer shows it), the matrix turns it
+    assert doc.xref_get_key(stream, "BBox")[1] == "[0 0 200 30]"
+    qpdf_check(out)

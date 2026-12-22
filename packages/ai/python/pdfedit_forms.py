@@ -87,7 +87,11 @@ def _write_fields(doc, xrefs):
     directly when it is indirect."""
     cat = _catalog(doc)
     kind, value = doc.xref_get_key(cat, "AcroForm")
-    owner, path = (int(value.split()[0]), "Fields") if kind == "xref" else (cat, "AcroForm/Fields")
+    owner, path = (
+        (int(value.split()[0]), "Fields")
+        if kind == "xref"
+        else (cat, "AcroForm/Fields")
+    )
     fkind, fvalue = doc.xref_get_key(owner, path)
     if fkind == "xref":
         doc.update_object(int(fvalue.split()[0]), _ref_list(xrefs))
@@ -210,11 +214,11 @@ _WIDGET_TYPES = {
 }
 
 
-def _new_widget(fitz, obj):
+def _new_widget(fitz, obj, rotation=0):
     widget = fitz.Widget()
     widget.field_type = getattr(fitz, _WIDGET_TYPES[obj["fieldType"]])
     widget.field_name = obj["name"]
-    widget.rect = rect(obj["rect"])
+    widget.rect = _swapped(rect(obj["rect"]), rotation)
     widget.field_label = obj.get("tooltip") or ""
     widget.field_flags = _field_flags(fitz, obj)
     kind = obj["fieldType"]
@@ -267,12 +271,12 @@ def _is_on(obj, export_value):
     return default == export_value or default.lower() in _TRUTHY
 
 
-def _create_single(fitz, page, obj):
+def _create_single(fitz, page, obj, rotation=0):
     """Create one non-radio field; returns the widget annot's xref."""
     kind = obj["fieldType"]
     if kind == "checkbox":
         _check_export(obj.get("exportValue") or "Yes")
-    annot = page.add_widget(_new_widget(fitz, obj))
+    annot = page.add_widget(_new_widget(fitz, obj, rotation))
     doc = page.parent
     xref = annot.xref
     if kind in _TEXT_KINDS:
@@ -288,7 +292,67 @@ def _create_single(fitz, page, obj):
         _apply_button_action(doc, xref, obj.get("buttonAction"))
     elif kind in ("text", "combo", "list"):
         _set_default(doc, xref, obj.get("defaultValue"))
+    _set_rotation(page, xref, rect(obj["rect"]), rotation)
     return xref
+
+
+def _swapped(box, rotation):
+    """The box a widget is laid out in: turned a quarter, its width and height trade places."""
+    fitz = load_fitz()
+    if rotation in (90, 270):
+        return fitz.Rect(box.x0, box.y0, box.x0 + box.height, box.y0 + box.width)
+    return box
+
+
+_AP_MATRIX = {
+    90: "[0 1 -1 0 {w} 0]",
+    180: "[-1 0 0 -1 {w} {h}]",
+    270: "[0 -1 1 0 0 {h}]",
+}
+
+
+def fitz_rect(box):
+    return load_fitz().Rect(box)
+
+
+def _mk_rotation(doc, xref):
+    kind, value = doc.xref_get_key(xref, "MK/R")
+    return int(value) % 360 if kind == "int" else 0
+
+
+def _set_rotation(page, xref, box, rotation):
+    """Turn a widget made for a rotated page upright for the viewer.
+
+    The appearance was laid out for the swapped box (_new_widget), /Rect holds
+    the real one, and /MK /R plus the AP /Matrix rotate the stream back. Once /MK /R
+    is set, a later Widget.update() lays the appearance out rotated by itself.
+    """
+    if rotation not in _AP_MATRIX:
+        return
+    doc = page.parent
+    if rotation in (90, 270):
+        pdf_box = fitz_rect(box) * ~page.transformation_matrix
+        pdf_box.normalize()
+        doc.xref_set_key(
+            xref,
+            "Rect",
+            f"[{pdf_box.x0:g} {pdf_box.y0:g} {pdf_box.x1:g} {pdf_box.y1:g}]",
+        )
+    if doc.xref_get_key(xref, "MK")[0] == "null":
+        doc.xref_set_key(xref, "MK", f"<</R {rotation}>>")
+    else:
+        doc.xref_set_key(xref, "MK/R", str(rotation))
+    matrix = _AP_MATRIX[rotation].format(w=round(box.width, 4), h=round(box.height, 4))
+    kind, value = doc.xref_get_key(xref, "AP/N")
+    streams = [int(value.split()[0])] if kind == "xref" else _parse_refs(value)
+    # update() keeps the BBox an appearance already had, so it is set as well.
+    bw, bh = (
+        (box.height, box.width) if rotation in (90, 270) else (box.width, box.height)
+    )
+    bbox = f"[0 0 {round(bw, 4):g} {round(bh, 4):g}]"
+    for stream in streams:
+        doc.xref_set_key(stream, "Matrix", matrix)
+        doc.xref_set_key(stream, "BBox", bbox)
 
 
 def _align(page, xref, alignment):
@@ -320,7 +384,7 @@ def _existing_radio_parent(doc, name, skip=()):
     return None
 
 
-def _create_radio_group(fitz, page, objs):
+def _create_radio_group(fitz, page, objs, rotation=0):
     """Create the kids of one radio group (same name on one page); returns
     {objectId: xref}. Joins an existing group of that name when there is one."""
     doc = page.parent
@@ -336,7 +400,7 @@ def _create_radio_group(fitz, page, objs):
     parent = _existing_radio_parent(doc, name)
     created = []
     for obj, export in zip(objs, exports):
-        xref = page.add_widget(_new_widget(fitz, obj)).xref
+        xref = page.add_widget(_new_widget(fitz, obj, rotation)).xref
         _rename_on_state(doc, xref, export)
         created.append((obj, export, xref))
     # add_widget wrote each kid as its own top-level field.
@@ -370,6 +434,8 @@ def _create_radio_group(fitz, page, objs):
     else:
         for _obj, _export, xref in created:
             doc.xref_set_key(xref, "AS", "/Off")
+    for obj, _export, xref in created:
+        _set_rotation(page, xref, rect(obj["rect"]), rotation)
     return {obj.get("id"): xref for obj, _export, xref in created}
 
 
@@ -404,13 +470,17 @@ def _delete_widget(page, widget):
         _remove_from_fields(doc, xref)
 
 
-def create_fields(page, objs, warnings):
+def create_fields(page, objs, warnings, rotation=0):
     """Create the formField objects of one page; returns {objectId: xref}.
 
     `replacesXref` is an OUTPUT xref (the orchestrator translates source xrefs
     through build_document's xref_map). The old widget is deleted first, so
     editing a field is delete + recreate under the same name.
+
+    `page` is at rotation 0 while fields are made; `rotation` is the page's
+    final /Rotate, so the new widgets read upright once it is restored.
     """
+    rotation = int(rotation) % 360
     fitz = load_fitz()
     require_unrotated(page, "pdfedit_forms")
     result = {}
@@ -429,9 +499,9 @@ def create_fields(page, objs, warnings):
         if obj["fieldType"] == "radio":
             groups.setdefault(obj["name"], []).append(obj)
         else:
-            result[obj.get("id")] = _create_single(fitz, page, obj)
+            result[obj.get("id")] = _create_single(fitz, page, obj, rotation)
     for group in groups.values():
-        result.update(_create_radio_group(fitz, page, group))
+        result.update(_create_radio_group(fitz, page, group, rotation))
     return result
 
 
