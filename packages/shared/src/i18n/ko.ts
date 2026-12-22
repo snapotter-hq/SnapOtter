@@ -8087,6 +8087,10 @@ export const ko: TranslationKeys = {
         TEXT_EDIT_REDACTED: "가린 영역 안의 텍스트 편집은 취소되었습니다.",
         TEXT_OVERFLOW: "바꾼 텍스트가 원본보다 길어 뒤에 오는 텍스트와 겹칩니다.",
         REDACT_NO_MATCH: "가리기 검색에서 일치하는 항목을 찾지 못했습니다.",
+        REDACT_REMOVED_ANNOT:
+          "가리기로 가린 내용이 포함된 댓글, 양식 필드 또는 링크가 삭제되거나 변경되었습니다.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "가리기로 가린 텍스트가 포함된 책갈피, 첨부 파일 또는 문서 속성도 변경되었습니다.",
         SIGNATURE_INVALIDATED: "변경 사항으로 인해 기존 디지털 서명이 무효화됩니다.",
         FIELD_NOT_FOUND: "양식 필드를 찾을 수 없어 건너뛰었습니다.",
         ANNOT_NOT_FOUND: "기존 주석을 찾을 수 없어 건너뛰었습니다.",

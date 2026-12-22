@@ -8277,6 +8277,10 @@ export const nl: TranslationKeys = {
         TEXT_OVERFLOW:
           "De vervangende tekst is langer dan het origineel en overlapt de tekst erna.",
         REDACT_NO_MATCH: "Een zoekopdracht om weg te lakken heeft niets gevonden.",
+        REDACT_REMOVED_ANNOT:
+          "Het weglakken heeft opmerkingen, formuliervelden of links verwijderd of gewijzigd die weggelakte inhoud bevatten.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Het weglakken heeft ook bladwijzers, bijlagen of documenteigenschappen gewijzigd die de weggelakte tekst bevatten.",
         SIGNATURE_INVALIDATED: "Je wijzigingen maken een bestaande digitale handtekening ongeldig.",
         FIELD_NOT_FOUND: "Een formulierveld is niet gevonden en is overgeslagen.",
         ANNOT_NOT_FOUND: "Een bestaande annotatie is niet gevonden en is overgeslagen.",

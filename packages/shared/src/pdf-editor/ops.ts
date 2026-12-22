@@ -307,6 +307,12 @@ const redactionSchema = z.object({
   rects: z.array(rectSchema).min(1).max(2000),
   fill: colorSchema.default("#000000"),
   overlayText: text(200).default(""),
+  /**
+   * "area" (a drawn box, the default) removes every character it touches;
+   * "text" (a text selection) removes only the characters it covers, so
+   * neighbouring lines at tight leading survive.
+   */
+  source: z.enum(["area", "text"]).optional(),
 });
 
 const formFieldSchema = z.object({

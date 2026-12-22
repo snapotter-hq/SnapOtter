@@ -8168,6 +8168,10 @@ export const ja: TranslationKeys = {
         TEXT_EDIT_REDACTED: "墨消し領域内のテキスト編集は破棄されました。",
         TEXT_OVERFLOW: "置き換えたテキストが元より長く、後ろのテキストに重なっています。",
         REDACT_NO_MATCH: "墨消しの検索で一致する箇所が見つかりませんでした。",
+        REDACT_REMOVED_ANNOT:
+          "墨消しにより、墨消しした内容を含むコメント、フォームフィールド、リンクが削除または変更されました。",
+        REDACT_SCRUBBED_DOCUMENT:
+          "墨消しにより、墨消ししたテキストを含むしおり、添付ファイル、文書のプロパティも変更されました。",
         SIGNATURE_INVALIDATED: "変更により既存のデジタル署名が無効になります。",
         FIELD_NOT_FOUND: "フォームフィールドが見つからなかったため、スキップしました。",
         ANNOT_NOT_FOUND: "既存の注釈が見つからなかったため、スキップしました。",

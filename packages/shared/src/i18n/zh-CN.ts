@@ -7683,6 +7683,8 @@ export const zhCN: TranslationKeys = {
         TEXT_EDIT_REDACTED: "涂黑区域内的一处文字编辑已被丢弃。",
         TEXT_OVERFLOW: "替换文字比原文长，与其后的文字重叠。",
         REDACT_NO_MATCH: "一次涂黑搜索未找到匹配项。",
+        REDACT_REMOVED_ANNOT: "涂黑删除或修改了包含被涂黑内容的批注、表单字段或链接。",
+        REDACT_SCRUBBED_DOCUMENT: "涂黑还修改了包含被涂黑文本的书签、附件或文档属性。",
         SIGNATURE_INVALIDATED: "你的更改会使现有的数字签名失效。",
         FIELD_NOT_FOUND: "找不到某个表单字段，已跳过。",
         ANNOT_NOT_FOUND: "找不到某个现有批注，已跳过。",

@@ -7692,6 +7692,8 @@ export const zhTW: TranslationKeys = {
         TEXT_EDIT_REDACTED: "塗黑區域內的一項文字編輯已被捨棄。",
         TEXT_OVERFLOW: "取代文字比原文長，與其後的文字重疊。",
         REDACT_NO_MATCH: "一次塗黑搜尋沒有找到相符項目。",
+        REDACT_REMOVED_ANNOT: "塗黑刪除或修改了含有被塗黑內容的註解、表單欄位或連結。",
+        REDACT_SCRUBBED_DOCUMENT: "塗黑也修改了含有被塗黑文字的書籤、附件或文件屬性。",
         SIGNATURE_INVALIDATED: "你的變更會使現有的數位簽章失效。",
         FIELD_NOT_FOUND: "找不到某個表單欄位，已略過。",
         ANNOT_NOT_FOUND: "找不到某個現有註解，已略過。",

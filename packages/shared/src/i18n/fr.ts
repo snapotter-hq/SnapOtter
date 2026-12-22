@@ -8309,6 +8309,10 @@ export const fr: TranslationKeys = {
         TEXT_OVERFLOW:
           "Le texte de remplacement est plus long que l'original et chevauche le texte qui suit.",
         REDACT_NO_MATCH: "Une recherche de caviardage n'a trouvé aucune correspondance.",
+        REDACT_REMOVED_ANNOT:
+          "Le caviardage a supprimé ou modifié des commentaires, champs de formulaire ou liens qui contenaient du contenu caviardé.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Le caviardage a aussi modifié des signets, pièces jointes ou propriétés du document qui contenaient le texte caviardé.",
         SIGNATURE_INVALIDATED: "Vos modifications invalident une signature numérique existante.",
         FIELD_NOT_FOUND: "Un champ de formulaire est introuvable, il a donc été ignoré.",
         ANNOT_NOT_FOUND: "Une annotation existante est introuvable, elle a donc été ignorée.",

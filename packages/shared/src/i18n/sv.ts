@@ -8218,6 +8218,10 @@ export const sv: TranslationKeys = {
         TEXT_EDIT_REDACTED: "En textändring inom ett maskerat område togs bort.",
         TEXT_OVERFLOW: "Ersättningstexten är längre än originalet och överlappar texten efter den.",
         REDACT_NO_MATCH: "En maskeringssökning hittade inga träffar.",
+        REDACT_REMOVED_ANNOT:
+          "Maskeringen tog bort eller ändrade kommentarer, formulärfält eller länkar som innehöll maskerat innehåll.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Maskeringen ändrade även bokmärken, bilagor eller dokumentegenskaper som innehöll den maskerade texten.",
         SIGNATURE_INVALIDATED: "Dina ändringar gör en befintlig digital signatur ogiltig.",
         FIELD_NOT_FOUND: "Ett formulärfält hittades inte och hoppades över.",
         ANNOT_NOT_FOUND: "En befintlig kommentar hittades inte och hoppades över.",

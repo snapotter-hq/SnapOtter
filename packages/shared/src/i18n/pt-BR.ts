@@ -8264,6 +8264,10 @@ export const ptBR: TranslationKeys = {
         TEXT_OVERFLOW:
           "O texto de substituição é maior que o original e se sobrepõe ao texto seguinte.",
         REDACT_NO_MATCH: "Uma busca de ocultação não encontrou resultados.",
+        REDACT_REMOVED_ANNOT:
+          "A ocultação removeu ou alterou comentários, campos de formulário ou links que continham conteúdo ocultado.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "A ocultação também alterou marcadores, anexos ou propriedades do documento que continham o texto ocultado.",
         SIGNATURE_INVALIDATED: "Suas alterações invalidam uma assinatura digital existente.",
         FIELD_NOT_FOUND: "Um campo de formulário não foi encontrado, então foi ignorado.",
         ANNOT_NOT_FOUND: "Uma anotação existente não foi encontrada, então foi ignorada.",

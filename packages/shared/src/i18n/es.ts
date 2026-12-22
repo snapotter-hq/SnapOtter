@@ -8266,6 +8266,10 @@ export const es: TranslationKeys = {
         TEXT_OVERFLOW:
           "El texto de reemplazo es más largo que el original y se superpone al texto siguiente.",
         REDACT_NO_MATCH: "Una búsqueda de censura no encontró coincidencias.",
+        REDACT_REMOVED_ANNOT:
+          "La censura eliminó o cambió comentarios, campos de formulario o enlaces que contenían contenido censurado.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "La censura también cambió marcadores, adjuntos o propiedades del documento que contenían el texto censurado.",
         SIGNATURE_INVALIDATED: "Tus cambios invalidan una firma digital existente.",
         FIELD_NOT_FOUND: "No se encontró un campo de formulario, así que se omitió.",
         ANNOT_NOT_FOUND: "No se encontró una anotación existente, así que se omitió.",

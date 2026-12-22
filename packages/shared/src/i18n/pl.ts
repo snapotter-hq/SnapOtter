@@ -8301,6 +8301,10 @@ export const pl: TranslationKeys = {
         TEXT_EDIT_REDACTED: "Edycja tekstu w zaczernionym obszarze została odrzucona.",
         TEXT_OVERFLOW: "Tekst zastępczy jest dłuższy niż oryginał i nachodzi na następny tekst.",
         REDACT_NO_MATCH: "Wyszukiwanie do zaczernienia nie znalazło żadnych wyników.",
+        REDACT_REMOVED_ANNOT:
+          "Zaczernienie usunęło lub zmieniło komentarze, pola formularza albo linki zawierające zaczernioną treść.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Zaczernienie zmieniło też zakładki, załączniki lub właściwości dokumentu zawierające zaczerniony tekst.",
         SIGNATURE_INVALIDATED: "Twoje zmiany unieważniają istniejący podpis cyfrowy.",
         FIELD_NOT_FOUND: "Nie znaleziono pola formularza, więc zostało pominięte.",
         ANNOT_NOT_FOUND: "Nie znaleziono istniejącej adnotacji, więc została pominięta.",

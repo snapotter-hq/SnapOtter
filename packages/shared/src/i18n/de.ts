@@ -8338,6 +8338,10 @@ export const de: TranslationKeys = {
         TEXT_OVERFLOW:
           "Der Ersatztext ist länger als das Original und überlappt den nachfolgenden Text.",
         REDACT_NO_MATCH: "Eine Schwärzungssuche hat keine Treffer gefunden.",
+        REDACT_REMOVED_ANNOT:
+          "Die Schwärzung hat Kommentare, Formularfelder oder Links entfernt oder geändert, die geschwärzte Inhalte enthielten.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Die Schwärzung hat außerdem Lesezeichen, Anhänge oder Dokumenteigenschaften geändert, die den geschwärzten Text enthielten.",
         SIGNATURE_INVALIDATED: "Ihre Änderungen machen eine vorhandene digitale Signatur ungültig.",
         FIELD_NOT_FOUND: "Ein Formularfeld wurde nicht gefunden und daher übersprungen.",
         ANNOT_NOT_FOUND: "Ein vorhandener Kommentar wurde nicht gefunden und daher übersprungen.",

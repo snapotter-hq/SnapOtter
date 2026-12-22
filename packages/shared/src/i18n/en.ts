@@ -8104,6 +8104,10 @@ export const en = {
         TEXT_OVERFLOW:
           "Replacement text is longer than the original and overlaps the text after it.",
         REDACT_NO_MATCH: "A redaction search found no matches.",
+        REDACT_REMOVED_ANNOT:
+          "Redaction removed or changed comments, form fields or links that contained redacted content.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Redaction also changed bookmarks, attachments or document properties that contained the redacted text.",
         SIGNATURE_INVALIDATED: "Your changes invalidate an existing digital signature.",
         FIELD_NOT_FOUND: "A form field couldn't be found, so it was skipped.",
         ANNOT_NOT_FOUND: "An existing annotation couldn't be found, so it was skipped.",

@@ -8219,6 +8219,10 @@ export const id: TranslationKeys = {
         TEXT_EDIT_REDACTED: "Suntingan teks di dalam area yang disensor dibuang.",
         TEXT_OVERFLOW: "Teks pengganti lebih panjang dari aslinya dan menimpa teks sesudahnya.",
         REDACT_NO_MATCH: "Pencarian sensor tidak menemukan kecocokan.",
+        REDACT_REMOVED_ANNOT:
+          "Penyensoran menghapus atau mengubah komentar, kolom formulir, atau tautan yang berisi konten yang disensor.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Penyensoran juga mengubah penanda, lampiran, atau properti dokumen yang berisi teks yang disensor.",
         SIGNATURE_INVALIDATED: "Perubahan Anda membatalkan tanda tangan digital yang ada.",
         FIELD_NOT_FOUND: "Sebuah kolom formulir tidak ditemukan, jadi dilewati.",
         ANNOT_NOT_FOUND: "Sebuah anotasi yang ada tidak ditemukan, jadi dilewati.",

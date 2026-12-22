@@ -8170,6 +8170,10 @@ export const vi: TranslationKeys = {
         TEXT_EDIT_REDACTED: "Một chỉnh sửa văn bản trong vùng bị che đã bị bỏ.",
         TEXT_OVERFLOW: "Văn bản thay thế dài hơn bản gốc và đè lên văn bản phía sau.",
         REDACT_NO_MATCH: "Tìm kiếm để che không tìm thấy kết quả nào.",
+        REDACT_REMOVED_ANNOT:
+          "Thao tác che đã xóa hoặc thay đổi bình luận, trường biểu mẫu hoặc liên kết chứa nội dung bị che.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Thao tác che cũng đã thay đổi dấu trang, tệp đính kèm hoặc thuộc tính tài liệu chứa văn bản bị che.",
         SIGNATURE_INVALIDATED: "Thay đổi của bạn làm mất hiệu lực một chữ ký số hiện có.",
         FIELD_NOT_FOUND: "Không tìm thấy một trường biểu mẫu nên đã bỏ qua.",
         ANNOT_NOT_FOUND: "Không tìm thấy một chú thích hiện có nên đã bỏ qua.",

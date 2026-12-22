@@ -8267,6 +8267,10 @@ export const it: TranslationKeys = {
         TEXT_OVERFLOW:
           "Il testo sostitutivo è più lungo dell'originale e si sovrappone al testo successivo.",
         REDACT_NO_MATCH: "Una ricerca di oscuramento non ha trovato corrispondenze.",
+        REDACT_REMOVED_ANNOT:
+          "L'oscuramento ha rimosso o modificato commenti, campi modulo o link che contenevano contenuti oscurati.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "L'oscuramento ha modificato anche segnalibri, allegati o proprietà del documento che contenevano il testo oscurato.",
         SIGNATURE_INVALIDATED: "Le tue modifiche invalidano una firma digitale esistente.",
         FIELD_NOT_FOUND: "Un campo del modulo non è stato trovato, quindi è stato saltato.",
         ANNOT_NOT_FOUND: "Un'annotazione esistente non è stata trovata, quindi è stata saltata.",

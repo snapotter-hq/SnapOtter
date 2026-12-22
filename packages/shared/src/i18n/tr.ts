@@ -8227,6 +8227,10 @@ export const tr: TranslationKeys = {
         TEXT_EDIT_REDACTED: "Karartılmış bir alandaki metin düzenlemesi atıldı.",
         TEXT_OVERFLOW: "Yeni metin orijinalinden uzun ve ardından gelen metnin üzerine taşıyor.",
         REDACT_NO_MATCH: "Bir karartma araması hiçbir eşleşme bulamadı.",
+        REDACT_REMOVED_ANNOT:
+          "Karartma, karartılan içeriği barındıran yorumları, form alanlarını veya bağlantıları kaldırdı ya da değiştirdi.",
+        REDACT_SCRUBBED_DOCUMENT:
+          "Karartma, karartılan metni barındıran yer işaretlerini, ekleri veya belge özelliklerini de değiştirdi.",
         SIGNATURE_INVALIDATED: "Değişiklikleriniz mevcut bir dijital imzayı geçersiz kılıyor.",
         FIELD_NOT_FOUND: "Bir form alanı bulunamadığı için atlandı.",
         ANNOT_NOT_FOUND: "Mevcut bir açıklama bulunamadığı için atlandı.",
