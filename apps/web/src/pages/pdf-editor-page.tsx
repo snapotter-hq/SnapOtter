@@ -1,6 +1,7 @@
+import { ANALYTICS_EVENTS, type PdfEditorOpenedProperties } from "@snapotter/shared";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate, useNavigationType } from "react-router";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { DraftBanner, DraftList } from "@/components/pdf-editor/draft-banner";
 import { PasswordDialog } from "@/components/pdf-editor/password-dialog";
@@ -14,6 +15,7 @@ import { useTranslation } from "@/contexts/i18n-context";
 import { useAuth } from "@/hooks/use-auth";
 import { useMobile } from "@/hooks/use-mobile";
 import { usePageTitle } from "@/hooks/use-page-title";
+import { withAnalytics } from "@/lib/lazy-analytics";
 import { registerDocumentOpener } from "@/lib/pdf-editor/document-opener";
 import { type DraftRecord, deleteDraft, draftOwner, listDrafts } from "@/lib/pdf-editor/draft";
 import { consumePdfEditorHandoff, type PdfEditorHandoff } from "@/lib/pdf-editor/handoff";
@@ -64,8 +66,18 @@ export function PdfEditorPage() {
     };
   }, [idle, owner]);
 
+  // In-app navigation without a handoff is the nav link; a fresh load or reload is direct.
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  const mountSource: PdfEditorOpenedProperties["source"] =
+    (location.state as { pdfEditorSource?: "tool" } | null)?.pdfEditorSource ??
+    (navigationType === "PUSH" ? "nav" : "direct");
+  const draftRestoredRef = useRef(false);
+  const openedTrackedRef = useRef(false);
+
   const restoreDraft = useCallback(
     (record: DraftRecord) => {
+      draftRestoredRef.current = true;
       setRestoredKey(record.key);
       const file = new File([record.file], record.filename, { type: "application/pdf" });
       void open({ file, ...(record.fileId ? { fileId: record.fileId } : {}), draft: record });
@@ -122,6 +134,19 @@ export function PdfEditorPage() {
   }, [closeDocument]);
 
   const ready = state.phase === "ready" && session !== null;
+
+  // Once per page visit, when a document first opens, so the source says how
+  // the visit began and an abandoned welcome screen counts as nothing.
+  useEffect(() => {
+    if (!ready || openedTrackedRef.current) return;
+    openedTrackedRef.current = true;
+    const source: PdfEditorOpenedProperties["source"] = draftRestoredRef.current
+      ? "draft"
+      : handoffRef.current
+        ? (handoffRef.current.source ?? "direct")
+        : mountSource;
+    withAnalytics(({ track }) => track(ANALYTICS_EVENTS.PDF_EDITOR_OPENED, { source }));
+  }, [ready, mountSource]);
 
   return (
     <main

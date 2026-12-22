@@ -2,8 +2,8 @@ import { ANALYTICS_EVENTS } from "@snapotter/shared";
 import { describe, expect, it } from "vitest";
 
 describe("ANALYTICS_EVENTS", () => {
-  it("has exactly 35 event keys", () => {
-    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(35);
+  it("has exactly 38 event keys", () => {
+    expect(Object.keys(ANALYTICS_EVENTS)).toHaveLength(38);
   });
 
   it("contains the expected keys", () => {
@@ -27,6 +27,9 @@ describe("ANALYTICS_EVENTS", () => {
     expect(ANALYTICS_EVENTS).toHaveProperty("EDITOR_OPENED");
     expect(ANALYTICS_EVENTS).toHaveProperty("EDITOR_TOOL_USED");
     expect(ANALYTICS_EVENTS).toHaveProperty("EDITOR_EXPORTED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("PDF_EDITOR_OPENED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("PDF_EDITOR_TOOL_USED");
+    expect(ANALYTICS_EVENTS).toHaveProperty("PDF_EDITOR_SAVED");
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_OPENED");
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_STEP_ADDED");
     expect(ANALYTICS_EVENTS).toHaveProperty("PIPELINE_SAVED");

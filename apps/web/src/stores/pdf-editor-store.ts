@@ -1,4 +1,5 @@
 import {
+  ANALYTICS_EVENTS,
   type ApplyWarning,
   type DocumentOps,
   type EditDocument,
@@ -9,9 +10,11 @@ import {
   type InspectPage,
   type MeasureScale,
   type PageRef,
+  PDF_EDITOR_TOOL_IDS,
   type Rect,
 } from "@snapotter/shared";
 import { create } from "zustand";
+import { withAnalytics } from "@/lib/lazy-analytics";
 import {
   addObjects,
   duplicatePages,
@@ -41,29 +44,8 @@ import {
 } from "@/lib/pdf-editor/existing-annots";
 import { type Command, createHistory, type History } from "./pdf-editor-history";
 
-export const PDF_EDITOR_TOOLS = [
-  "select",
-  "pan",
-  "editText",
-  "textBox",
-  "image",
-  "whiteout",
-  "link",
-  "crop",
-  "highlight",
-  "underline",
-  "strikeout",
-  "squiggly",
-  "note",
-  "ink",
-  "eraser",
-  "shape",
-  "stamp",
-  "measure",
-  "redact",
-  "form",
-  "signature",
-] as const;
+// The tuple lives in shared so the analytics event type can name the same ids.
+export const PDF_EDITOR_TOOLS = PDF_EDITOR_TOOL_IDS;
 
 export type PdfEditorToolId = (typeof PDF_EDITOR_TOOLS)[number];
 export type PdfEditorLayout = "continuous" | "single" | "twoUp";
@@ -408,7 +390,15 @@ export const usePdfEditorStore = create<PdfEditorState>()((set, get) => {
           ? state
           : { selection: ids },
       ),
-    setTool: (tool) => set({ tool }),
+    setTool: (tool) => {
+      // The single chokepoint, so rail clicks and shortcuts count once per switch.
+      if (tool !== get().tool) {
+        withAnalytics(({ track }) =>
+          track(ANALYTICS_EVENTS.PDF_EDITOR_TOOL_USED, { pdf_editor_tool: tool }),
+        );
+      }
+      set({ tool });
+    },
     setToolOptions: (patch) =>
       set((state) => ({ toolOptions: { ...state.toolOptions, ...patch } })),
     setZoom: (zoom) => set({ zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom)) }),
