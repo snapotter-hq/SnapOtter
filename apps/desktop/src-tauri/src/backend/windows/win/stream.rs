@@ -2,7 +2,7 @@
 //! step 3). The Rust zstd decoder feeds plain tar, so zstd never reaches WSL.
 
 use crate::backend::windows::cli::RealWsl;
-use crate::backend::windows::distro::{Distro, LOCK_BUSY};
+use crate::backend::windows::distro::{Distro, LAUNCHER_UNPACK, LOCK_BUSY};
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -341,26 +341,14 @@ pub fn extract(
     )
 }
 
-/// Refresh the launcher scripts and wsl.conf from the tar bundled with this
-/// shell. The caller terminates the distro afterwards so wsl.conf reloads.
-pub fn update_launcher(distro: &str, launcher_tar: &mut dyn Read) -> Result<(), StreamError> {
-    // Only to keep the guard: update never names a user distro either.
+/// Unpack the launcher scripts and wsl.conf from the tar bundled with this
+/// shell into the staging folder: the `unpack` step of
+/// `Distro::ready_launcher`, which swaps them in.
+pub fn unpack_launcher(distro: &str, launcher_tar: &mut dyn Read) -> Result<(), StreamError> {
+    // Only to keep the guard: this never names a user distro either.
     let _ = Distro::named(&RealWsl, distro);
     stream_into(
-        in_distro(
-            distro,
-            &[
-                "tar",
-                "-x",
-                "-p",
-                "-f",
-                "-",
-                "-C",
-                "/",
-                "opt/launcher",
-                "etc/wsl.conf",
-            ],
-        ),
+        in_distro(distro, &LAUNCHER_UNPACK),
         launcher_tar,
         &mut |_| true,
         &|| Ok(()),
@@ -775,12 +763,35 @@ mod it {
             Err(StreamError::AlreadyInstalled)
         ));
         assert_eq!(d.status().unwrap().installed, vec!["0.0.9-r1".to_string()]);
-        let mut tar = std::fs::File::open(&launcher).unwrap();
-        update_launcher(NAME, &mut tar).unwrap();
-        assert_eq!(
-            d.status().unwrap().launcher,
-            crate::backend::windows::LAUNCHER_VERSION
-        );
+        // A launcher that can't even answer is replaced from the tar.
+        cli.run(
+            &[
+                "-d",
+                NAME,
+                "-u",
+                "root",
+                "--",
+                "truncate",
+                "-s",
+                "700",
+                "/opt/launcher/lib.sh",
+            ],
+            None,
+            Duration::from_secs(60),
+        )
+        .unwrap();
+        assert!(d.status().is_err());
+        let version = crate::backend::windows::LAUNCHER_VERSION;
+        let (s, replaced) = d
+            .ready_launcher(version, &mut || {
+                let mut tar = std::fs::File::open(&launcher).unwrap();
+                unpack_launcher(NAME, &mut tar).unwrap();
+                Ok(())
+            })
+            .unwrap();
+        assert!(replaced);
+        assert_eq!(s.launcher, version);
+        assert_eq!(s.installed, vec!["0.0.9-r1".to_string()]);
         d.remove_runtime("0.0.9-r1").unwrap();
         assert!(d.status().unwrap().installed.is_empty());
         d.terminate().unwrap();

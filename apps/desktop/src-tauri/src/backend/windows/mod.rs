@@ -28,7 +28,7 @@ pub const DISTRO: &str = "SnapOtter";
 
 /// Layout version of the launcher scripts; must equal
 /// apps/desktop/wsl-launcher/rootfs/opt/launcher/VERSION.
-pub const LAUNCHER_VERSION: &str = "8";
+pub const LAUNCHER_VERSION: &str = "9";
 
 #[cfg(test)]
 mod tests {

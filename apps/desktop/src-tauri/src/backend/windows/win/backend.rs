@@ -7,8 +7,8 @@
 use super::{elevate, host, lifetime, memory, resume, stream};
 use crate::backend::windows::cli::{RealWsl, WslCli};
 use crate::backend::windows::distro::{
-    self, sparse_with_retry, Distro, DistroError, ALREADY_INSTALLED, DISK_NOT_ATTACHED,
-    NOT_A_RUNTIME,
+    self, sparse_with_retry, Distro, DistroError, LauncherStatus, ALREADY_INSTALLED,
+    DISK_NOT_ATTACHED, NOT_A_RUNTIME,
 };
 use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
@@ -255,13 +255,8 @@ impl WindowsBackend {
             });
             changed = true;
         }
-        let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
-        if status.launcher != LAUNCHER_VERSION {
-            let mut tar = std::fs::File::open(&self.launcher_tar)
-                .map_err(|e| BackendError::new("wsl_launcher_missing", e.to_string()))?;
-            stream::update_launcher(DISTRO, &mut tar)
-                .map_err(|e| BackendError::new("wsl_launcher_failed", e.to_string()))?;
-            self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
+        let (status, replaced) = self.ready_launcher(&d)?;
+        if replaced {
             changed = true;
         }
         *self
@@ -281,6 +276,24 @@ impl WindowsBackend {
             d.terminate().map_err(distro_err("wsl_terminate_failed"))?;
         }
         Ok(None)
+    }
+
+    /// The distro's launcher at this shell's version, replaced from the
+    /// bundled tar when it isn't. The caller holds `distro_lock`.
+    fn ready_launcher(&self, d: &Distro<'_>) -> Result<(LauncherStatus, bool), BackendError> {
+        let (status, replaced) = d
+            .ready_launcher(LAUNCHER_VERSION, &mut || {
+                let mut tar = std::fs::File::open(&self.launcher_tar).map_err(|e| {
+                    DistroError::Call(format!("{}: {e}", self.launcher_tar.display()))
+                })?;
+                stream::unpack_launcher(DISTRO, &mut tar)
+                    .map_err(|e| DistroError::Call(e.to_string()))
+            })
+            .map_err(distro_err("wsl_launcher_failed"))?;
+        if replaced {
+            self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
+        }
+        Ok((status, replaced))
     }
 
     /// Sparse VHD, best effort and in the background (Plan 5 spec change 2).
@@ -722,6 +735,12 @@ impl WindowsBackend {
         if !d.exists().map_err(distro_err(code))? {
             return Ok(());
         }
+        // A restore can be the first thing a launch does. An older shell run
+        // in between has put its own launcher back, one without data.sh.
+        let (status, replaced) = self.ready_launcher(&d)?;
+        if replaced && !status.running {
+            d.terminate().map_err(distro_err("wsl_terminate_failed"))?;
+        }
         d.data_copy(action).map_err(distro_err(code))
     }
 
@@ -1049,7 +1068,7 @@ mod tests {
 
     fn statuses(installed: &str, disks: &str) -> FakeResponse {
         FakeWsl::ok(&format!(
-            "launcher=8\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
+            "launcher={LAUNCHER_VERSION}\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
         ))
     }
 
@@ -1100,8 +1119,10 @@ mod tests {
         let fake = Arc::new(FakeWsl::new(vec![
             (data("size"), FakeWsl::ok("backup_kb=2048\n")),
             (list(), FakeWsl::ok("SnapOtter\r\n")),
+            (status_call(), statuses("", "")),
             (data("backup"), FakeWsl::ok("")),
             (list(), FakeWsl::ok("SnapOtter\r\n")),
+            (status_call(), statuses("", "")),
             (
                 data("restore"),
                 disk_reply(75, "data.sh: a runtime is running\n"),
@@ -1114,6 +1135,69 @@ mod tests {
         let err = b.data_copy("restore", "restore_failed").unwrap_err();
         assert_eq!(err.code, "restore_failed", "{err:?}");
         b.data_copy("discard", "remove_failed").unwrap();
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_restore_brings_back_a_launcher_an_older_shell_replaced() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (
+                status_call(),
+                FakeWsl::ok("launcher=8\nrunning=no\ninstalled=\n"),
+            ),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "rm",
+                    "-rf",
+                    "/opt/.launcher-new",
+                ],
+                FakeWsl::ok(""),
+            ),
+        ]));
+        // No bundled tar here, so the refresh stops at its unpack.
+        let err = backend(root.path(), fake.clone())
+            .data_copy("restore", "restore_failed")
+            .unwrap_err();
+        assert_eq!(err.code, "wsl_launcher_failed", "{err:?}");
+        fake.assert_done();
+    }
+
+    #[test]
+    fn broken_launcher_scripts_go_to_the_refresh_and_not_straight_to_an_error() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (
+                status_call(),
+                disk_reply(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            ),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "rm",
+                    "-rf",
+                    "/opt/.launcher-new",
+                ],
+                FakeWsl::ok(""),
+            ),
+        ]));
+        // No bundled tar here, so the refresh stops at its unpack.
+        let backend = backend(root.path(), fake.clone());
+        let err = backend.ensure_distro().unwrap_err();
+        assert_eq!(err.code, "wsl_launcher_failed", "{err:?}");
+        assert!(err.detail.contains("launcher-rootfs.tar"), "{err:?}");
+        assert_eq!(backend.state.lock().unwrap().launcher_version, None);
         fake.assert_done();
     }
 
