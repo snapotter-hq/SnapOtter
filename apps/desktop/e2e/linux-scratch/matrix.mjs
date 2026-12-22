@@ -381,7 +381,7 @@ async function mUi(s) {
   sh("cp", [join(FX, "image/valid/test-200x150.png"), png]);
   const zone = () => waitFor("the dropzone", () => s.findOrNull("section.border-dashed"), 30_000);
   await step("save", async () => {
-    await runTool(s, origin, "/image/compress", [png], "[data-testid=compress-submit]", 60_000, compressTarget(s));
+    await runTool(s, origin, "/image/compress", [png], "[data-testid=compress-submit]", 60_000);
     const f = await downloadResult(s, "click", "the compressed image");
     check("a result saves to the Downloads folder and opens", run("identify", "-format", "%w", f) === "200", f);
     await shot(s, "saved");

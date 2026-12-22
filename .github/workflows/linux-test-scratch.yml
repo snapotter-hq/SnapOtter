@@ -1,7 +1,7 @@
 name: Linux test scratch
 
 # Temporary: updates, Fedora, sleep and restart on throwaway VMs. Never merged.
-# Each job builds its own packages (see linux-test-open.yml).
+# Each job builds its own packages (see linux-test-open.yml). Rerun 5.
 on:
   push:
     branches: [linux-test/ci-scratch]

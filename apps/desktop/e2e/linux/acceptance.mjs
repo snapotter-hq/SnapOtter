@@ -236,10 +236,9 @@ async function dropFiles(s, files) {
   await s.exec("document.getElementById('acceptance-files').remove();");
 }
 
-async function runTool(s, origin, path, files, submit, timeoutMs, prepare = async () => {}) {
+async function runTool(s, origin, path, files, submit, timeoutMs) {
   await s.go(`${origin}${path}`);
   await dropFiles(s, files);
-  await prepare();
   await waitFor(
     `${submit} enabled`,
     () => s.exec(`const b = document.querySelector('${submit}'); return !!b && !b.disabled;`),
@@ -253,14 +252,6 @@ async function runTool(s, origin, path, files, submit, timeoutMs, prepare = asyn
     500,
   );
 }
-
-/** Compress opens on "target size" with no value, so Compress stays disabled until one is typed. */
-const compressTarget = (s) => async () => {
-  await s.sendKeys(
-    await waitFor("the target size box", () => s.findOrNull("#compress-target-size"), 30_000),
-    "50",
-  );
-};
 
 /** The batch's "Download All (ZIP)" button has no test id; it's found by its English label. */
 const DOWNLOAD_ALL_ZIP = "Download All (ZIP)";
@@ -564,7 +555,6 @@ async function first(s) {
     [join(FX, "image/valid/test-200x150.png")],
     "[data-testid=compress-submit]",
     120_000,
-    compressTarget(s),
   );
   const image = await downloadResult(s, "key", "the compressed image");
   check("the image result downloaded", statSync(image).size > 0, image);
@@ -580,7 +570,6 @@ async function first(s) {
     [join(FX, "image/valid/test-200x150.png"), join(FX, "image/valid/test-100x100.jpg")],
     "[data-testid=compress-submit]",
     180_000,
-    compressTarget(s),
   );
   const zip = await downloadResult(s, "click", "the batch ZIP", DOWNLOAD_ALL_ZIP);
   const entries = shOk("python3", [
