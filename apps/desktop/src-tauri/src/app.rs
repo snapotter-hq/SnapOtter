@@ -627,6 +627,10 @@ fn setup(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             let probe = ActivityProbe::new();
             Box::new(move |port, token| probe.busy(port, token))
         },
+        unsaved_work: {
+            let app = app.clone();
+            Box::new(move || page_has_unsaved_work(&app))
+        },
         leave_app: {
             let app = app.clone();
             Box::new(move || leave_app_for_idle(&app))
@@ -1455,6 +1459,25 @@ fn window_focused_at_start(app: &AppHandle) -> bool {
     app.get_webview_window("main")
         .and_then(|w| w.is_focused().ok())
         .unwrap_or(false)
+}
+
+/// How long an idle stop waits for the page to say whether it holds work.
+const UNSAVED_WORK_WAIT: Duration = Duration::from_secs(3);
+
+/// The supervisor's unsaved_work hook. A page that doesn't answer counts as
+/// holding work: an unknown never stops the runtime.
+fn page_has_unsaved_work(app: &AppHandle) -> bool {
+    let Some(w) = app.get_webview_window("main") else {
+        return false;
+    };
+    let (tx, rx) = mpsc::channel();
+    let asked = w.eval_with_callback(webview::UNSAVED_WORK, move |answer| {
+        let _ = tx.send(answer);
+    });
+    asked.is_err()
+        || rx
+            .recv_timeout(UNSAVED_WORK_WAIT)
+            .map_or(true, |answer| !webview::nothing_unsaved(&answer))
 }
 
 /// How long an idle stop waits for the window to leave the app page.

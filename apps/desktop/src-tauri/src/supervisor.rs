@@ -348,6 +348,9 @@ pub struct Hooks {
     /// One activity check (idle::ActivityProbe in the app): whether the
     /// runtime on `(port, session token)` has work. An error counts as busy.
     pub activity: Box<Activity>,
+    /// Whether the window's page holds work that leaving it would lose, such
+    /// as a finished result nobody has downloaded. Asked before an idle stop.
+    pub unsaved_work: Box<dyn Fn() -> bool + Send>,
     /// Before an idle stop: remember the window's page and take the window
     /// off the app, so nothing new starts. Returns once the window has left
     /// or gave up trying; the next open_app goes back to that page.
@@ -1356,6 +1359,11 @@ impl Supervisor {
         if !self.idle.record(busy, Instant::now()) {
             return false;
         }
+        if (self.hooks.unsaved_work)() {
+            self.log("idle: the page has work that would be lost; staying up");
+            self.idle.restart(Instant::now());
+            return false;
+        }
         self.log("idle: nothing running and the window away; leaving the app page");
         (self.hooks.leave_app)();
         // A job or an upload that started just before the window left
@@ -1515,6 +1523,8 @@ mod tests {
         left: Arc<Mutex<u32>>,
         /// Once the window has left the app, every check answers busy.
         busy_once_left: Arc<AtomicBool>,
+        /// What the page answers when an idle stop asks about unsaved work.
+        unsaved_work: Arc<AtomicBool>,
         /// What the focus_now hook answers on every tick.
         window_focus: Arc<Mutex<Option<bool>>>,
         events: Arc<Mutex<Vec<TelemetryEvent>>>,
@@ -1598,6 +1608,8 @@ mod tests {
         let checks = Arc::new(Mutex::new(0u32));
         let left = Arc::new(Mutex::new(0u32));
         let busy_once_left = Arc::new(AtomicBool::new(false));
+        let unsaved_work = Arc::new(AtomicBool::new(false));
+        let uw = unsaved_work.clone();
         let window_focus = Arc::new(Mutex::new(None));
         let wf = window_focus.clone();
         let shell_log = Arc::new(Mutex::new(Vec::new()));
@@ -1630,6 +1642,7 @@ mod tests {
             checks,
             left,
             busy_once_left,
+            unsaved_work,
             window_focus,
             events,
             stop_fails: backend.stop_fails.clone(),
@@ -1668,6 +1681,7 @@ mod tests {
                     }
                     act_after.lock().unwrap().clone()
                 }),
+                unsaved_work: Box::new(move || uw.load(Ordering::SeqCst)),
                 leave_app: Box::new(move || *lf.lock().unwrap() += 1),
                 focus_now: Box::new(move || *wf.lock().unwrap()),
                 telemetry: Box::new(move |event| ev.lock().unwrap().push(event)),
@@ -3249,6 +3263,20 @@ mod tests {
         wait_checks(&r, 12);
         assert_eq!(r.calls.lock().unwrap().stops, 0);
         assert_eq!(*r.left.lock().unwrap(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_page_with_unsaved_work_stays_until_the_work_is_taken() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        r.unsaved_work.store(true, Ordering::SeqCst);
+        r.tx.send(Command::Focus(false)).unwrap();
+        wait_checks(&r, 12);
+        assert_eq!(*r.left.lock().unwrap(), 0, "the window kept its page");
+        assert_eq!(r.calls.lock().unwrap().stops, 0);
+        r.unsaved_work.store(false, Ordering::SeqCst);
+        wait_for(&r, "paused", |s| *s == ShellState::Paused);
         quit(&r);
     }
 

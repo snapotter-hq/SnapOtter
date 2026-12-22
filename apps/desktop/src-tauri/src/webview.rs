@@ -85,6 +85,20 @@ pub fn leave_without_prompt_script(url: &Url) -> String {
     format!("{NO_LEAVE_PROMPT}{}", replace_location_script(url))
 }
 
+/// Evaluates to "none" when leaving the page loses nothing, and "unsaved"
+/// when it would lose work. It asks the web app's own leave guard
+/// (navigation-guard.tsx) by sending it the event a real navigation would,
+/// which covers a running job and a result nobody has downloaded. The editor
+/// is left out: it keeps a recovery copy, so an unsaved document there
+/// shouldn't hold the runtime up.
+pub const UNSAVED_WORK: &str = r#"(()=>{try{if(/^\/editor\/?$/i.test(window.location.pathname))return"none";const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented?"unsaved":"none"}catch(_){return"unsaved"}})()"#;
+
+/// Whether the answer to UNSAVED_WORK (a JSON string) says the page can go.
+/// Only an exact "none" does: an empty or odd answer counts as work.
+pub fn nothing_unsaved(answer: &str) -> bool {
+    answer == "\"none\""
+}
+
 /// Stem bytes kept from a long name. With an extension of at most
 /// `MAX_EXTENSION_BYTES` the result stays inside the 255-byte name limit of
 /// ext4, APFS and NTFS, with room for a " (n)" suffix.
@@ -406,6 +420,14 @@ mod tests {
             "\"returnValue\"",
         ] {
             assert!(patch.contains(part), "{part}: {patch}");
+        }
+    }
+
+    #[test]
+    fn only_a_clear_answer_says_nothing_is_unsaved() {
+        assert!(nothing_unsaved("\"none\""));
+        for odd in ["\"unsaved\"", "", "null", "none", "false"] {
+            assert!(!nothing_unsaved(odd), "{odd}");
         }
     }
 
