@@ -97,6 +97,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its parents, for the launcher step's diff.
+          fetch-depth: 2
+      # Here to save a runner: it needs only Docker, not the rest of this job.
+      # HEAD^1 is the base branch, so the diff is what the PR changes.
+      - name: Windows launcher refresh, killed at each step (only when launcher files change)
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD -- apps/desktop/wsl-launcher)
+          if [ -z "$changed" ]; then
+            echo "No launcher files changed."
+            exit 0
+          fi
+          bash apps/desktop/wsl-launcher/build.sh
+          bash apps/desktop/wsl-launcher/tests/refresh.sh
       - name: Tauri's Linux build dependencies and bubblewrap
         uses: ./.github/actions/apt-install
         with:
