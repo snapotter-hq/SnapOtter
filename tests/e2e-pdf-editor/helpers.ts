@@ -107,6 +107,8 @@ export interface ProbedWidget {
 
 export interface ProbedPdf {
   needsPass: boolean;
+  /** PyMuPDF doc.metadata: title, author, subject, keywords, producer, ... */
+  metadata: Record<string, string | null>;
   pages: Array<{
     text: string;
     annots: string[];
@@ -145,6 +147,8 @@ export interface FixturePage {
   width?: number;
   height?: number;
   links?: Array<{ rect: [number, number, number, number]; uri: string }>;
+  /** A solid-colour image (0..255 per channel) placed in unrotated page space. */
+  image?: { rect: [number, number, number, number]; rgb: [number, number, number] };
   /** Annotations placed in unrotated page space; replies are linked to their parent by /IRT. */
   annots?: Array<{
     type:
@@ -208,10 +212,16 @@ export interface FixturePage {
 export function buildFixturePdf(
   outPath: string,
   pages: FixturePage[],
-  options: { xfa?: boolean } = {},
+  options: { xfa?: boolean; metadata?: Record<string, string> } = {},
 ): string {
   mkdirSync(path.dirname(outPath), { recursive: true });
-  const op = JSON.stringify({ op: "build", out: outPath, pages, xfa: options.xfa ?? false });
+  const op = JSON.stringify({
+    op: "build",
+    out: outPath,
+    pages,
+    xfa: options.xfa ?? false,
+    metadata: options.metadata ?? null,
+  });
   const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
   if (res.status !== 0) throw new Error(`fitz build failed: ${res.stderr}`);
   return outPath;
