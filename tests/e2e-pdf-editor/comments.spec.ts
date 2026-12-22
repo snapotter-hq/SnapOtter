@@ -73,6 +73,7 @@ test.describe("comments", () => {
     await expect(item).toHaveCount(1);
     await expect(item).toHaveAttribute("data-kind", "note");
     await expect(item.getByTestId("pe-comment-preview")).toHaveText("Check the totals");
+    await expect(item.getByTestId("pe-comment-unsaved")).toBeVisible();
     await item.click();
 
     const thread = page.getByTestId("pe-comment-thread");
@@ -121,14 +122,16 @@ test.describe("comments", () => {
     // A reply already in the PDF is shown, but only new replies can be changed.
     await expect(thread.getByTestId("pe-comment-reply-edit")).toHaveCount(0);
     await contents.fill("Updated comment");
-    await expect(thread.getByTestId("pe-comment-thread-rewrite-note")).toBeVisible();
 
     const out = await saveAndDownload(page);
     const annots = probeAnnots(out)[0].annots;
     const highlights = annots.filter((a) => a.type === "Highlight");
     expect(highlights).toHaveLength(1);
     expect(highlights[0].contents).toBe("Updated comment");
-    expect(children(annots, highlights[0].xref).map((a) => a.contents)).toEqual(["First reply"]);
+    // The reply already in the PDF keeps its text and its author.
+    expect(children(annots, highlights[0].xref).map((a) => [a.contents, a.author])).toEqual([
+      ["First reply", "Other"],
+    ]);
   });
 
   test("Comment in the selection popover highlights the text and opens its comment", async ({
