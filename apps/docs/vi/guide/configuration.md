@@ -1,6 +1,6 @@
 ---
 description: "Tất cả biến môi trường của SnapOtter cùng giá trị mặc định. Cấu hình xác thực, lưu trữ, mô hình AI, analytics và nhiều hơn nữa."
-i18n_source_hash: 512c56d91e2d
+i18n_source_hash: 6d3b25b431d1
 i18n_provenance: human
 i18n_output_hash: 44fe4347e920
 i18n_hash_version: 2
@@ -111,6 +111,7 @@ Lưu ý về telemetry: chế độ nhúng thừa hưởng mặc định analyti
 | `MAX_OCR_PDF_PAGES` | `50` | Số trang tối đa mà một yêu cầu OCR PDF có thể chọn. Lựa chọn lớn hơn sẽ nhận `400` nêu rõ giới hạn. Đặt thành 0 để không giới hạn số trang; giới hạn byte đầu ra và thời hạn công việc vẫn áp dụng. |
 | `MAX_CPU_UPSCALE_MP` | `4` | Đầu vào lớn nhất, tính bằng megapixel, mà tính năng phóng to bằng AI nhận trên máy chủ không có GPU. Đầu ra sau khi phóng to cũng bị giới hạn ở 16 lần giá trị này (mặc định là 64 MP), nên hệ số phóng đại cao sẽ hạ giới hạn đầu vào thấp hơn nữa. Ảnh lớn hơn sẽ được thu nhỏ cho vừa trước khi phóng to; nếu việc đó khiến kết quả không lớn hơn ảnh gốc, yêu cầu sẽ bị từ chối. Lanczos bỏ qua giới hạn đầu vào nhưng không bỏ qua giới hạn đầu ra. Đặt là 0 để không giới hạn, việc này cần rất nhiều RAM: RealESRGAN luôn tạo một bộ đệm 4x bên trong. |
 | `MAX_WORKSPACE_SIZE_GB` | `0` (không giới hạn) | Giới hạn tính bằng GB cho tổng dung lượng các tệp tải lên và kết quả đã lưu trong không gian làm việc. Khi vượt quá, các lần tải lên và yêu cầu công cụ nhận 503 cho đến khi các tệp hết hạn sau `FILE_MAX_AGE_HOURS`. Đặt là 0 để không giới hạn; bộ nhớ cục bộ vẫn từ chối ghi bằng 503 khi ổ đĩa còn dưới 0,5 GB trống. Image được phát hành đi kèm `0`; bản build từ mã nguồn bắt đầu ở 10. |
+| `MAX_WORKSPACE_PER_USER_GB` | `0` (không giới hạn) | Phần không gian làm việc đó dành cho một người dùng đã đăng nhập, tính bằng GB. Tính cả tệp tải lên và kết quả đã lưu của người dùng cộng với kích thước yêu cầu mới. Người vượt quá nhận 429 với mã `user-workspace-cap` khi tải lên và gửi yêu cầu công cụ cho đến khi các tệp cũ hơn hết hạn; những người khác vẫn tiếp tục bình thường. Các tác vụ đang chạy vẫn lưu được kết quả. Không áp dụng cho bộ nhớ S3. |
 | `MAX_WORKER_THREADS` | `0` (tự động) | Số worker thread tối đa cho xử lý hình ảnh. Đặt là 0 để tự phát hiện dựa trên số lõi CPU khả dụng. |
 | `PROCESSING_TIMEOUT_S` | `0` (không giới hạn) | Timeout cho mỗi lần gọi vào Python sidecar chạy các công cụ AI, tính bằng giây. Đặt là 0 để không có timeout. Nó không giới hạn các công việc hình ảnh, PDF hay phương tiện; việc đó do `JOB_TIMEOUT_FAST_S` và `JOB_TIMEOUT_LONG_S` đảm nhiệm. |
 | `AI_SIDECAR_IDLE_TIMEOUT` | `600` | Số giây Python AI sidecar và runtime OCR chính xác ở trạng thái nghỉ trước khi thoát và giải phóng bộ nhớ (khoảng 1,3 GB và 0,7 GB khi đã khởi động nóng). Tiến trình Python dành cho các công cụ tài liệu dùng cùng khoảng thời gian này. Mỗi tiến trình sẽ khởi động lại ở yêu cầu kế tiếp, nên lần gọi đầu tiên sau khi thoát do nghỉ phải chịu chi phí khởi động thư viện, mất vài giây. Đặt là 0 để giữ chúng luôn chạy. Giá trị mặc định khớp với `AI_SESSION_IDLE_TIMEOUT`, nên các mô hình đã tải không bị gỡ sớm hơn mức cài đặt đó quy định. Nếu bạn tăng `AI_SESSION_IDLE_TIMEOUT`, hãy tăng biến này cho khớp. |

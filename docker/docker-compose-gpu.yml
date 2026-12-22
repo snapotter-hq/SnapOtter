@@ -34,6 +34,7 @@ services:
       - MAX_BATCH_SIZE=${MAX_BATCH_SIZE:-0}
       - MAX_MEGAPIXELS=${MAX_MEGAPIXELS:-0}
       - MAX_WORKSPACE_SIZE_GB=${MAX_WORKSPACE_SIZE_GB:-0}
+      - MAX_WORKSPACE_PER_USER_GB=${MAX_WORKSPACE_PER_USER_GB:-0}
       # Cleanup and tool limits, read from your shell or Compose `.env` like the
       # rest of this block. The value after :- is the image or schema default,
       # so an unset deployment behaves exactly as it did before (#1306).

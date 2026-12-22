@@ -538,6 +538,7 @@ await registerDesktopGuard(app, {
 // IP allowlist (enterprise -- must run before auth to reject early)
 import { registerIpAllowlist } from "./plugins/ip-allowlist.js";
 import { registerPerUserRateLimit } from "./plugins/per-user-rate-limit.js";
+import { registerUserWorkspaceCap } from "./plugins/user-workspace-cap.js";
 
 await registerIpAllowlist(app);
 
@@ -560,6 +561,9 @@ await sharedSurfaceAccessMiddleware(app);
 
 // Per-user rate limiting (after auth so request.user is populated)
 await registerPerUserRateLimit(app);
+
+// Per-user share of temporary storage
+await registerUserWorkspaceCap(app);
 
 // Enrich active OTel span with tool_id and user_id when available
 app.addHook("preHandler", (request, _reply, done) => {

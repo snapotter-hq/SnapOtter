@@ -65,7 +65,7 @@ function localPath(key: string): string {
   return p;
 }
 
-function isS3Enabled(): boolean {
+export function isS3Enabled(): boolean {
   return env.STORAGE_MODE === "s3";
 }
 
@@ -179,8 +179,12 @@ async function reclaimExpiredWorkspace(): Promise<void> {
  * are always `<prefix>/<jobId>/<filename>` (two levels), so a shallow job-dir
  * walk suffices. Missing paths and non-directory entries under `<prefix>`
  * contribute 0; storage faults (`EACCES`, `EPERM`, `EIO`, ...) propagate.
+ * `include` limits the sum to the job dirs it accepts.
  */
-export async function computeWorkspaceUsedBytes(root: string): Promise<number> {
+export async function computeWorkspaceUsedBytes(
+  root: string,
+  include: (jobDir: string) => boolean = () => true,
+): Promise<number> {
   let total = 0;
   for (const prefix of ["uploads", "outputs"] as const) {
     let jobDirs: string[];
@@ -191,6 +195,7 @@ export async function computeWorkspaceUsedBytes(root: string): Promise<number> {
       throw err;
     }
     for (const jobDir of jobDirs) {
+      if (!include(jobDir)) continue;
       const dir = join(root, prefix, jobDir);
       let names: string[];
       try {
