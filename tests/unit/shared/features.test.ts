@@ -254,6 +254,24 @@ describe("TOOL_EXTRA_BUNDLES", () => {
   });
 });
 
+describe("object-eraser-colorize optional pack for restore-photo colorize", () => {
+  it("keeps photo-restoration as the required primary; object-eraser-colorize stays optional", () => {
+    expect(TOOL_BUNDLE_MAP["restore-photo"]).toBe("photo-restoration");
+    expect(TOOL_OPTIONAL_BUNDLE_MAP["restore-photo"]).toBe("object-eraser-colorize");
+    expect(getBundleForTool("restore-photo")?.id).toBe("photo-restoration");
+    expect(getOptionalBundleForTool("restore-photo")?.id).toBe("object-eraser-colorize");
+    // restore-photo must NOT require object-eraser-colorize: restoration without
+    // Auto-Colorize works with only photo-restoration installed.
+    expect(getRequiredBundlesForTool("restore-photo")).toEqual(["photo-restoration"]);
+    expect(getRequiredBundlesForTool("restore-photo")).not.toContain("object-eraser-colorize");
+    expect(TOOL_EXTRA_BUNDLES["restore-photo"]).toBeUndefined();
+  });
+
+  it("lists restore-photo under object-eraser-colorize so the bundle page names it", () => {
+    expect(getToolsForBundle("object-eraser-colorize")).toContain("restore-photo");
+  });
+});
+
 describe("inpaint-hq optional upgrade for erase-object", () => {
   it("keeps object-eraser-colorize as the required primary; inpaint-hq stays optional", () => {
     // The HQ diffusion pack upgrades Object Eraser but must not gate it: the base
