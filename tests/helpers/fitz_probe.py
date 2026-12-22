@@ -14,7 +14,7 @@
           widget {name, value}, image count per page and "imageRects" (image bboxes, unrotated), links as {rect, uri, page} (page is the
           0-based target). cropbox and mediabox are [x0,y0,x1,y1] in the unrotated y-down
           frame, rect is the displayed (rotated) page rectangle. Also "metadata"
-          (PyMuPDF doc.metadata).
+          (PyMuPDF doc.metadata) and "toc" (doc.get_toc(): [level, title, page]).
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
   annots  {"pdf"} -> per page, every annotation: {xref, type, rect, contents, author, irt,
           state, icon, quads (markup quad bounding boxes), words (page words any quad
@@ -26,7 +26,8 @@
           "arrow", "cloud", "text" (freetext), "stamp" (preset index), "color" [r,g,b],
           "width", "contents", "author", "replies": [{"contents", "author"}]}], placed
           before rotation. A top-level "metadata" dict (title, author, subject,
-          keywords) is written as the document info.
+          keywords) is written as the document info, and a top-level "toc"
+          ([[level, title, page], ...], 1-based pages) as the outline.
           Build pages may also carry "widgets": [{"type": "text"|"checkbox"|"combo"|"list"|"signature",
           "name", "rect", "value", "options", "flags", "export" (checkbox on-state)}] and "radioGroups": [{"name",
           "buttons": [{"rect", "export"}], "selected"}] (one parent field whose kids have
@@ -75,6 +76,8 @@ def build(op):
         doc.xref_set_key(cat, "AcroForm/XFA", f"[(xdp:xdp) {stream} 0 R]")
     if op.get("metadata"):
         doc.set_metadata(op["metadata"])
+    if op.get("toc"):
+        doc.set_toc(op["toc"])
     doc.save(op["out"])
     return {"ok": True}
 
@@ -334,7 +337,7 @@ def pdf(op):
                 ],
             }
         )
-    return {"needsPass": needs_pass, "pages": pages, "metadata": doc.metadata}
+    return {"needsPass": needs_pass, "pages": pages, "metadata": doc.metadata, "toc": doc.get_toc()}
 
 
 def textin(op):

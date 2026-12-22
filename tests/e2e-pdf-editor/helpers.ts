@@ -109,6 +109,8 @@ export interface ProbedPdf {
   needsPass: boolean;
   /** PyMuPDF doc.metadata: title, author, subject, keywords, producer, ... */
   metadata: Record<string, string | null>;
+  /** The outline as PyMuPDF get_toc(): [level, title, 1-based page]. */
+  toc: Array<[number, string, number]>;
   pages: Array<{
     text: string;
     annots: string[];
@@ -212,7 +214,11 @@ export interface FixturePage {
 export function buildFixturePdf(
   outPath: string,
   pages: FixturePage[],
-  options: { xfa?: boolean; metadata?: Record<string, string> } = {},
+  options: {
+    xfa?: boolean;
+    metadata?: Record<string, string>;
+    toc?: Array<[number, string, number]>;
+  } = {},
 ): string {
   mkdirSync(path.dirname(outPath), { recursive: true });
   const op = JSON.stringify({
@@ -221,6 +227,7 @@ export function buildFixturePdf(
     pages,
     xfa: options.xfa ?? false,
     metadata: options.metadata ?? null,
+    toc: options.toc ?? null,
   });
   const res = spawnSync(probePython(), [PROBE_SCRIPT, op], { encoding: "utf8" });
   if (res.status !== 0) throw new Error(`fitz build failed: ${res.stderr}`);

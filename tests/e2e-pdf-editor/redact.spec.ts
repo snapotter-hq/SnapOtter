@@ -24,9 +24,9 @@ const WIDTH = 595;
 async function openFixture(
   page: Page,
   pages: FixturePage[],
-  metadata?: Record<string, string>,
+  options: { metadata?: Record<string, string>; toc?: Array<[number, string, number]> } = {},
 ): Promise<void> {
-  const file = buildFixturePdf(test.info().outputPath("redact.pdf"), pages, { metadata });
+  const file = buildFixturePdf(test.info().outputPath("redact.pdf"), pages, options);
   await openPdf(page, file);
   await waitForPageRendered(page, 1);
 }
@@ -52,8 +52,15 @@ async function dragArea(page: Page, from: [number, number], to: [number, number]
 const marks = (page: Page, n = 1) =>
   pageLocator(page, n).locator('[data-testid="pe-object"][data-object-type="redaction"]');
 
-/** Save, answer the redaction confirmation, and keep the downloaded file. */
-async function saveRedacted(page: Page, expectBody?: RegExp): Promise<string> {
+/**
+ * Save, answer the redaction confirmation (setting its "remove document
+ * metadata" box when `scrub` is given), and keep the downloaded file.
+ */
+async function saveRedacted(
+  page: Page,
+  expectBody?: RegExp,
+  options: { scrub?: boolean } = {},
+): Promise<string> {
   const download = page.waitForEvent("download");
   const desktopSave = page.getByTestId("pe-save");
   if (await desktopSave.isVisible()) {
@@ -63,8 +70,13 @@ async function saveRedacted(page: Page, expectBody?: RegExp): Promise<string> {
     await page.getByTestId("pe-save-save").click();
   }
   const dialog = page.getByTestId("confirm-dialog");
-  await expect(dialog).toContainText("Redactions permanently remove content");
+  await expect(dialog).toContainText(
+    "Saving permanently removes the text, images and line art under each mark",
+  );
   if (expectBody) await expect(dialog).toContainText(expectBody);
+  if (options.scrub !== undefined) {
+    await dialog.getByTestId("pe-redact-confirm-scrub").setChecked(options.scrub);
+  }
   await dialog.getByRole("button", { name: "Save and redact" }).click();
   const file = await download;
   const out = test.info().outputPath(file.suggestedFilename());
@@ -221,7 +233,7 @@ test.describe("redaction", () => {
           ],
         },
       ],
-      { title: "Secret Report", author: "Agent Smith" },
+      { metadata: { title: "Secret Report", author: "Agent Smith" } },
     );
     await selectTool(page, "redact");
     await dragArea(page, [60, 120], [250, 165]);
@@ -230,7 +242,7 @@ test.describe("redaction", () => {
 
     await page.getByTestId("pe-panel-tab-redactions").click();
     await expect(page.getByTestId("pe-redactions-explainer")).toContainText(
-      "applied permanently when you save",
+      "removes the text, images and line art under each mark",
     );
     await expect(page.getByTestId("pe-redaction-item")).toHaveCount(2);
     await page.getByTestId("pe-redaction-remove").last().click();
@@ -248,7 +260,9 @@ test.describe("redaction", () => {
     await page.getByTestId("pe-redact-all").click();
     await page.getByTestId("pe-panel-tab-redactions").click();
     await expect(page.getByTestId("pe-redact-search-count")).toHaveAttribute("data-count", "0");
+    await expect(page.getByTestId("pe-redact-search-estimate")).toBeVisible();
 
+    // The confirmation follows the panel's metadata choice.
     const out = await saveRedacted(page, /Marked areas: 1\. Search redactions: 1/);
     const probed = probeDownloaded(out);
     expect(probed.pages[0].text).not.toContain("First box");
@@ -304,5 +318,55 @@ test.describe("redaction", () => {
     const text = probeDownloaded(out).pages[0].text;
     expect(text).not.toContain("Phone secret");
     expect(text).toContain("Phone public");
+  });
+
+  test("a search redaction removes the term from notes, bookmarks and the title too", async ({
+    pdfEditorPage: page,
+  }) => {
+    await openFixture(
+      page,
+      [
+        {
+          words: [
+            { text: "Project Nightjar launch", x: 72, y: 150 },
+            { text: "Unrelated line", x: 72, y: 400 },
+          ],
+          annots: [{ type: "note", point: [450, 600], contents: "Ask about Nightjar budget" }],
+        },
+      ],
+      {
+        metadata: { title: "Nightjar quarterly report", author: "Ops" },
+        toc: [
+          [1, "Nightjar overview", 1],
+          [1, "Appendix", 1],
+        ],
+      },
+    );
+    await page.getByTestId("pe-panel-tab-search").click();
+    await page.getByTestId("pe-search-input").fill("Nightjar");
+    await expect(page.getByTestId("pe-search-result")).toHaveCount(1);
+    await page.getByTestId("pe-redact-all").click();
+
+    // Metadata removal off, so the title proves the search pass itself.
+    const out = await saveRedacted(page, /Search redactions: 1/, { scrub: false });
+    const probed = probeDownloaded(out);
+    expect(probed.pages[0].text).not.toContain("Nightjar");
+    expect(probed.pages[0].text).toContain("Unrelated line");
+    for (const annot of probeAnnots(out)[0].annots) {
+      expect(annot.contents).not.toContain("Nightjar");
+      expect(annot.author).not.toContain("Nightjar");
+    }
+    expect(probed.toc.map(([, title]) => title).join("|")).not.toContain("Nightjar");
+    expect(probed.toc.map(([, title]) => title)).toContain("Appendix");
+    expect(probed.metadata.title ?? "").not.toContain("Nightjar");
+    expect(probed.metadata.author).toBe("Ops");
+
+    const warnings = page.getByTestId("pe-save-warnings");
+    await expect(warnings.locator('[data-code="REDACT_REMOVED_ANNOT"]')).toContainText(
+      "Redaction removed or changed comments",
+    );
+    await expect(warnings.locator('[data-code="REDACT_SCRUBBED_DOCUMENT"]')).toContainText(
+      "Redaction also changed bookmarks",
+    );
   });
 });
