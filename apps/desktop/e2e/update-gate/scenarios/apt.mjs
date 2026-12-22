@@ -2,7 +2,7 @@
 // download page and apt does the update. The repository is made by the real
 // apt-repo.sh, into a folder instead of the bucket and with a throwaway key.
 import { randomUUID } from "node:crypto";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { MINUTE, must, sh } from "../app.mjs";
 import { tamper } from "../feed.mjs";
@@ -16,6 +16,7 @@ const BUCKET_SETTINGS = ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_
 
 function newAptKey(work, name) {
   const home = path.join(work, `gpg-${name}`);
+  rmSync(home, { recursive: true, force: true });
   mkdirSync(home, { mode: 0o700 });
   const env = { ...process.env, GNUPGHOME: home };
   const gpg = ["--batch", "--pinentry-mode", "loopback", "--passphrase", ""];
@@ -33,6 +34,7 @@ function publish({ repo, work, name, deb, version, key }) {
   const dir = path.join(work, `apt-${name}`);
   const input = path.join(dir, "in");
   const bucket = path.join(dir, "bucket");
+  rmSync(dir, { recursive: true, force: true });
   mkdirSync(input, { recursive: true });
   copyFileSync(deb, path.join(input, `snapotter_${version}_amd64.deb`));
   must(
