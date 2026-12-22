@@ -13,11 +13,12 @@ export function warningMessage(t: TranslationKeys, warning: Pick<ApplyWarning, "
   return Object.hasOwn(codes, warning.code) ? codes[warning.code] : t.pdfEditor.warnings.unknown;
 }
 
-/** Copy for replace-all matches the save skipped because each crossed two differently styled spans. */
+/** Copy naming the read-only form fields the save filled anyway. */
 export function readOnlyFilledMessage(t: TranslationKeys, names: readonly string[]): string {
   return format(t.pdfEditor.warnings.readOnlyFilled, { names: names.join(", ") });
 }
 
+/** Copy for replace-all matches the save skipped because each crossed two differently styled spans. */
 export function replaceSkippedMessage(t: TranslationKeys, count: number): string {
   return format(t.pdfEditor.warnings.replaceSkipped, { count });
 }

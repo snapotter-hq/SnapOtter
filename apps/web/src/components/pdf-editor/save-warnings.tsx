@@ -8,6 +8,7 @@ import {
 } from "@/lib/pdf-editor/warnings";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import type { ViewportHandle } from "./document-viewport";
+import { useFormStore } from "./form-store";
 
 interface SaveWarningsProps {
   viewport: RefObject<ViewportHandle | null>;
@@ -51,6 +52,12 @@ export function SaveWarnings({ viewport }: SaveWarningsProps) {
     if (!object) return;
     const pageIndex = pages.findIndex((page) => page.id === object.pageId);
     if (pageIndex >= 0) viewport.current?.goToPage(pageIndex);
+    // A form field is picked by the form-fields tool, not the select tool.
+    if (object.type === "formField") {
+      usePdfEditorStore.getState().setTool("form");
+      useFormStore.getState().select({ pageId: object.pageId, key: `o${object.id}` });
+      return;
+    }
     usePdfEditorStore.getState().select([objectId]);
   };
 

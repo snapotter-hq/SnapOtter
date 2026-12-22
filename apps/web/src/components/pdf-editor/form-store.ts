@@ -2,6 +2,7 @@ import type { Rect } from "@snapotter/shared";
 import { create } from "zustand";
 import {
   deleteField,
+  deleteWidget,
   type FieldView,
   FORM_FIELD_KINDS,
   type FormFieldKind,
@@ -10,6 +11,7 @@ import {
   pageFieldViews,
   setFormValue,
 } from "@/lib/pdf-editor/forms";
+import { newId } from "@/lib/pdf-editor/ids";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 
 /*
@@ -96,6 +98,12 @@ function nameInFile(name: string): boolean {
 /** Delete a whole field by name (a radio group with all its buttons). */
 export function deleteFieldByName(name: string): void {
   usePdfEditorStore.getState().runCommand((doc) => deleteField(doc, name, nameInFile(name)));
+  useFormStore.setState({ selected: null });
+}
+
+/** Delete one widget (a single radio button) of a field. */
+export function deleteFieldWidget(view: FieldView): void {
+  usePdfEditorStore.getState().runCommand((doc) => deleteWidget(doc, view, newId()));
   useFormStore.setState({ selected: null });
 }
 

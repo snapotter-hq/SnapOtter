@@ -2,6 +2,8 @@ import type {
   DocumentOps,
   EditDocument,
   EditObject,
+  InspectDocument,
+  InspectOption,
   InspectPage,
   InspectWidget,
   PageRef,
@@ -22,6 +24,27 @@ import { deepEqual } from "./doc-commands";
 export type FormFieldObject = Extract<EditObject, { type: "formField" }>;
 export type FormFieldKind = FormFieldObject["fieldType"];
 export type FormValue = DocumentOps["formValues"][string];
+export type FieldAlignment = NonNullable<InspectWidget["alignment"]>;
+export type FieldFontFamily = NonNullable<InspectWidget["fontFamily"]>;
+export type QuarterTurn = 0 | 90 | 180 | 270;
+
+/** A choice as the dialog and controls use it: the export value stored, the label shown. */
+export function choiceList(options: FormFieldObject["options"]): InspectOption[] {
+  return options.map((option) =>
+    typeof option === "string" ? { value: option, label: option } : option,
+  );
+}
+
+/** Choices for a formField: a plain string when the label is the export value. */
+export function choiceOptions(options: readonly InspectOption[]): FormFieldObject["options"] {
+  return options.map((option) =>
+    option.label === option.value ? option.value : { value: option.value, label: option.label },
+  );
+}
+
+export function quarterTurn(degrees: number): QuarterTurn {
+  return ((((Math.round(degrees / 90) * 90) % 360) + 360) % 360) as QuarterTurn;
+}
 
 export const FORM_FIELD_KINDS: readonly FormFieldKind[] = [
   "text",
@@ -40,7 +63,7 @@ export interface FieldView {
   name: string;
   fieldType: InspectWidget["fieldType"];
   rect: Rect;
-  options: string[];
+  options: InspectOption[];
   /** The name that selects a checkbox or radio button (its export value). */
   onState: string | null;
   required: boolean;
@@ -55,6 +78,13 @@ export interface FieldView {
   tooltip: string;
   multiSelect: boolean;
   editable: boolean;
+  alignment: FieldAlignment;
+  fontFamily: FieldFontFamily;
+  /**
+   * How far the field's content is turned counterclockwise on the unrotated
+   * page (/MK /R), so it reads upright on a page shown turned.
+   */
+  rotation: QuarterTurn;
   buttonLabel: string;
   /** The value before any edit here: the file's value, or a new field's default. */
   initial: string | boolean | string[];
@@ -71,7 +101,7 @@ export function widgetView(pageId: string, widget: InspectWidget): FieldView {
     name: widget.name,
     fieldType: widget.fieldType,
     rect: widget.rect,
-    options: widget.options.map((option) => option.value),
+    options: widget.options,
     onState: widget.onState,
     required: widget.required,
     readOnly: widget.readOnly,
@@ -84,6 +114,9 @@ export function widgetView(pageId: string, widget: InspectWidget): FieldView {
     tooltip: widget.tooltip,
     multiSelect: widget.multiSelect ?? false,
     editable: widget.editable ?? false,
+    alignment: widget.alignment ?? "left",
+    fontFamily: widget.fontFamily ?? "helv",
+    rotation: widget.rotation ?? 0,
     buttonLabel: "",
     initial: widget.value,
     xref: widget.xref,
@@ -115,7 +148,11 @@ function objectInitial(object: FormFieldObject): FieldView["initial"] {
   }
 }
 
-export function objectView(object: FormFieldObject): FieldView {
+/**
+ * A formField as shown. The server turns a field made on a turned page by
+ * that page's final /Rotate (`pageRotate`), so it reads upright there.
+ */
+export function objectView(object: FormFieldObject, pageRotate = 0): FieldView {
   const button = object.fieldType === "checkbox" || object.fieldType === "radio";
   return {
     key: `o${object.id}`,
@@ -123,19 +160,22 @@ export function objectView(object: FormFieldObject): FieldView {
     name: object.name,
     fieldType: object.fieldType,
     rect: object.rect,
-    options: object.options,
+    options: choiceList(object.options),
     onState: button ? object.exportValue : null,
     required: object.required,
     readOnly: object.readOnly,
     multiline: object.fieldType === "text" && object.multiline,
     comb: object.fieldType === "text" && object.comb && object.maxLength > 0,
-    password: false,
+    password: object.fieldType === "text" && (object.password ?? false),
     maxLength: object.fieldType === "text" ? object.maxLength : 0,
     fontSize: object.fontSize,
-    textColor: "#000000",
+    textColor: object.textColor ?? "#000000",
     tooltip: object.tooltip,
-    multiSelect: false,
-    editable: false,
+    multiSelect: object.fieldType === "list" && (object.multiSelect ?? false),
+    editable: object.fieldType === "combo" && (object.editable ?? false),
+    alignment: object.alignment ?? "left",
+    fontFamily: object.fontFamily ?? "helv",
+    rotation: quarterTurn(pageRotate),
     buttonLabel: object.buttonLabel,
     initial: objectInitial(object),
     xref: null,
@@ -154,7 +194,8 @@ export function inspectFor(
 
 /**
  * The fields shown on one page: the file's widgets, minus those a formField
- * object replaces and fields queued for deletion, then this session's fields.
+ * object replaces, single widgets deleted (widgetDelete) and fields queued
+ * for deletion, then this session's fields.
  */
 export function pageFieldViews(
   pageRef: PageRef,
@@ -166,7 +207,9 @@ export function pageFieldViews(
   const replaced = new Set<number>();
   const fields: FormFieldObject[] = [];
   for (const object of pageObjects) {
-    if (object.type !== "formField" || object.pageId !== pageRef.id) continue;
+    if (object.pageId !== pageRef.id) continue;
+    if (object.type === "widgetDelete") replaced.add(object.xref);
+    if (object.type !== "formField") continue;
     fields.push(object);
     if (object.replacesXref !== undefined) replaced.add(object.replacesXref);
   }
@@ -176,7 +219,7 @@ export function pageFieldViews(
     views.push(widgetView(pageRef.id, widget));
   }
   for (const object of fields) {
-    if (!deleted.has(object.name)) views.push(objectView(object));
+    if (!deleted.has(object.name)) views.push(objectView(object, pageRef.rotate));
   }
   return views;
 }
@@ -352,13 +395,21 @@ export function saveField(
   return createCommand(current ? "form.edit" : "form.add", before, after);
 }
 
-/** Every field name in use: the file's (on pages inspected so far) and this session's. */
+/**
+ * Every field name in use: the file's (the document's field list covers every
+ * page; inspected pages add any it lacks) and this session's.
+ */
 export function knownFields(
+  inspectDocument: Pick<InspectDocument, "fieldNames"> | null,
   pages: readonly PageRef[],
   inspectPages: ReadonlyMap<number, InspectPage>,
   objects: readonly EditObject[],
 ): Map<string, InspectWidget["fieldType"]> {
   const names = new Map<string, InspectWidget["fieldType"]>();
+  // Older inspect results (a restored draft's session) have no field list.
+  for (const field of inspectDocument?.fieldNames ?? []) {
+    if (!names.has(field.name)) names.set(field.name, field.fieldType);
+  }
   const seen = new Set<number>();
   for (const pageRef of pages) {
     const inspect = inspectFor(pageRef, inspectPages);
@@ -420,6 +471,7 @@ export function groupExportValues(
     if (object.type === "formField" && object.replacesXref !== undefined) {
       replaced.add(object.replacesXref);
     }
+    if (object.type === "widgetDelete") replaced.add(object.xref);
   }
   const seen = new Set<number>();
   for (const pageRef of pages) {
@@ -483,7 +535,7 @@ export function fieldFromWidget(view: FieldView, id: string): FormFieldObject | 
     required: view.required,
     readOnly: view.readOnly,
     defaultValue,
-    options: view.options,
+    options: choiceOptions(view.options),
     exportValue: view.onState ?? "Yes",
     multiline: view.multiline,
     maxLength: view.maxLength,
@@ -491,20 +543,78 @@ export function fieldFromWidget(view: FieldView, id: string): FormFieldObject | 
     fontSize: view.fontSize,
     buttonLabel: "",
     buttonAction: { kind: "none" },
+    ...(kind === "text" && view.password ? { password: true } : {}),
+    ...(view.textColor.toLowerCase() !== "#000000" ? { textColor: view.textColor } : {}),
+    ...(kind === "list" && view.multiSelect ? { multiSelect: true } : {}),
+    ...(kind === "combo" && view.editable ? { editable: true } : {}),
+    ...(view.alignment !== "left" ? { alignment: view.alignment } : {}),
+    ...(view.fontFamily !== "helv" ? { fontFamily: view.fontFamily } : {}),
     replacesXref: view.xref,
   };
 }
 
+/**
+ * Delete one button of a radio group (or one widget of a field). A widget
+ * of the file is deleted by xref; a button made here is simply removed, and
+ * if it replaced a widget of the file, that widget is deleted too.
+ */
+export function deleteWidget(doc: EditDocument, view: FieldView, id: string): Command | null {
+  if (view.objectId !== null) {
+    const index = doc.objects.findIndex((o) => o.id === view.objectId);
+    const object = doc.objects[index];
+    if (object?.type !== "formField") return null;
+    const before: ObjectChange[] = [{ id: object.id, object, index }];
+    const after: ObjectChange[] = [{ id: object.id, object: null, index: 0 }];
+    if (object.replacesXref !== undefined) {
+      const marker: EditObject = {
+        id,
+        pageId: object.pageId,
+        type: "widgetDelete",
+        xref: object.replacesXref,
+      };
+      before.push({ id, object: null, index: 0 });
+      after.push({ id, object: marker, index: doc.objects.length });
+    }
+    return createCommand("form.deleteWidget", { objects: before }, { objects: after });
+  }
+  if (view.xref === null) return null;
+  const marker: EditObject = { id, pageId: view.pageId, type: "widgetDelete", xref: view.xref };
+  return createCommand(
+    "form.deleteWidget",
+    { objects: [{ id, object: null, index: 0 }] },
+    { objects: [{ id, object: marker, index: doc.objects.length }] },
+  );
+}
+
 /** The font size a field is drawn at, for 0 (automatic) the way viewers size it. */
 export function displayFontSize(
-  view: Pick<FieldView, "fontSize" | "rect" | "multiline" | "fieldType">,
+  view: Pick<FieldView, "fontSize" | "rect" | "multiline" | "fieldType" | "rotation">,
 ): number {
   if (view.fontSize > 0) return view.fontSize;
-  const height = view.rect.y1 - view.rect.y0;
+  const height = contentBox(view).height;
   // Several lines (a multiline text or a list box's rows) keep body-text size.
   if (view.multiline || view.fieldType === "list") return Math.min(12, Math.max(4, height * 0.7));
   return Math.min(24, Math.max(4, (height - 4) * 0.75));
 }
+
+/** The box the field's content is laid out in: a quarter turn swaps its sides. */
+export function contentBox(view: Pick<FieldView, "rect" | "rotation">): {
+  width: number;
+  height: number;
+} {
+  const width = view.rect.x1 - view.rect.x0;
+  const height = view.rect.y1 - view.rect.y0;
+  return view.rotation === 90 || view.rotation === 270
+    ? { width: height, height: width }
+    : { width, height };
+}
+
+/** CSS font stacks for the PDF base-14 families a field can name. */
+export const FIELD_FONT_STACKS: Record<FieldFontFamily, string> = {
+  helv: "Helvetica, Arial, sans-serif",
+  tiro: '"Times New Roman", Times, serif',
+  cour: '"Courier New", Courier, monospace',
+};
 
 export interface FieldDraftErrors {
   name?: FieldNameError;
@@ -543,9 +653,17 @@ export function fieldDraftErrors(
     else if (radio && context.groupExports.includes(value)) errors.exportValue = "taken";
   }
   if (draft.fieldType === "combo" || draft.fieldType === "list") {
-    const options = draft.options.map((option) => option.trim());
-    if (options.length === 0 || options.some((option) => option === "")) errors.options = "empty";
-    else if (new Set(options).size !== options.length) errors.options = "duplicate";
+    const options = choiceList(draft.options);
+    const values = options.map((option) => option.value.trim());
+    if (
+      options.length === 0 ||
+      values.some((value) => value === "") ||
+      options.some((option) => option.label.trim() === "")
+    ) {
+      errors.options = "empty";
+    } else if (new Set(values).size !== values.length) {
+      errors.options = "duplicate";
+    }
   }
   if (draft.fieldType === "button" && draft.buttonAction.kind === "url" && !context.urlValid) {
     errors.url = "invalid";

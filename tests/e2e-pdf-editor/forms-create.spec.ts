@@ -1,6 +1,7 @@
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import {
+  buildFixturePdf,
   expect,
   FIXTURES,
   MULTIPAGE_PDF,
@@ -78,12 +79,17 @@ test.describe("create and edit form fields", () => {
     await page.getByTestId("pe-field-tooltip").fill("Your name");
     await page.getByTestId("pe-field-required").check();
     await page.getByTestId("pe-field-maxlength").fill("40");
+    await page.getByTestId("pe-field-alignment").selectOption("center");
+    await page.getByTestId("pe-field-font").selectOption("cour");
+    await page.getByTestId("pe-field-color").fill("#cc0000");
     await saveDialog(page);
     await expect(field(page, "full_name")).toBeVisible();
 
     await place(page, at, "checkbox", [72, 200]);
     await page.getByTestId("pe-field-name").fill("agree");
+    await expect(page.getByTestId("pe-field-name")).toHaveValue("agree");
     await page.getByTestId("pe-field-export").fill("Agreed");
+    await expect(page.getByTestId("pe-field-name")).toHaveValue("agree");
     await saveDialog(page);
 
     // Name validation: a second field cannot take a name in use.
@@ -104,6 +110,11 @@ test.describe("create and edit form fields", () => {
     await page.getByTestId("pe-field-name").fill("country");
     await options.nth(0).fill("Canada");
     await options.nth(1).fill("Japan");
+    // A label people see with a different value the form saves.
+    const values = page.getByTestId("pe-field-option-value");
+    await expect(values.nth(1)).toHaveValue("Japan");
+    await values.nth(0).fill("ca");
+    await values.nth(1).fill("jp");
     await saveDialog(page);
 
     // Three radio buttons: the first starts a group, the next two join it.
@@ -145,7 +156,20 @@ test.describe("create and edit form fields", () => {
 
     // A field made here can be filled right away.
     await selectTool(page, "select");
-    await field(page, "full_name").getByTestId("pe-form-input").fill("Ada");
+    const name = field(page, "full_name").getByTestId("pe-form-input");
+    await name.fill("Ada");
+    await expect(name).toHaveCSS("text-align", "center");
+    await expect(name).toHaveCSS("color", "rgb(204, 0, 0)");
+    expect(await name.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Courier");
+    // The list shows labels and stores the saved value.
+    const country = field(page, "country").getByTestId("pe-form-input");
+    await expect(country.locator("option").nth(1)).toHaveText("Japan");
+    await country.selectOption({ label: "Japan" });
+    // Signature and button fields are labelled stops for keyboard and screen reader users.
+    const stub = field(page, "signed").getByTestId("pe-form-stub");
+    await expect(stub).toHaveAttribute("tabindex", "0");
+    await expect(stub).toHaveAccessibleName(/signed/);
+    await expect(field(page, "visit").getByTestId("pe-form-stub")).toHaveAccessibleName(/Visit/);
 
     const out = await saveAndDownload(page);
     const widgets = probeDownloaded(out).pages[0].widgets;
@@ -163,7 +187,14 @@ test.describe("create and edit form fields", () => {
       options: ["Free", "Pro", "Team"],
       value: "Pro",
     });
-    expect(byName("country")[0]).toMatchObject({ type: "ListBox", options: ["Canada", "Japan"] });
+    expect(byName("country")[0]).toMatchObject({
+      type: "ListBox",
+      options: [
+        ["ca", "Canada"],
+        ["jp", "Japan"],
+      ],
+      value: "jp",
+    });
     expect(byName("size").map((w) => [w.type, w.onState])).toEqual([
       ["RadioButton", "Small"],
       ["RadioButton", "Medium"],
@@ -230,5 +261,72 @@ test.describe("create and edit form fields", () => {
     const names = probeDownloaded(out).pages.flatMap((p) => p.widgets.map((w) => w.name));
     expect(names).not.toContain("country");
     expect(names).toContain("plan");
+  });
+
+  test("one radio button is deleted while the group stays", async ({ pdfEditorPage: page }) => {
+    const pdf = buildFixturePdf(test.info().outputPath("radios.pdf"), [
+      {
+        width: 420,
+        height: 300,
+        radioGroups: [
+          {
+            name: "color",
+            buttons: [
+              { rect: [72, 100, 86, 114], export: "Red" },
+              { rect: [112, 100, 126, 114], export: "Green" },
+              { rect: [152, 100, 166, 114], export: "Blue" },
+            ],
+            selected: "Green",
+          },
+        ],
+      },
+    ]);
+    await openPdf(page, pdf);
+    await waitForPageRendered(page, 1);
+    await expect(pageLocator(page, 1).locator('[data-inspected="true"]')).toBeAttached();
+    await selectTool(page, "form");
+    const red = page.locator('[data-field-name="color"]').first();
+    const box = await red.boundingBox();
+    if (!box) throw new Error("no radio box");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByTestId("pe-form-delete")).toContainText(/group/i);
+    await page.getByTestId("pe-form-delete-button").click();
+    await expect(field(page, "color")).toHaveCount(2);
+
+    const out = await saveAndDownload(page);
+    const kids = probeDownloaded(out).pages[0].widgets.filter((w) => w.name === "color");
+    expect(kids.map((w) => w.onState).sort()).toEqual(["Blue", "Green"]);
+    expect(kids.find((w) => w.onState === "Green")?.value).toBe("Green");
+  });
+
+  test("a field drawn on a turned page reads upright", async ({ pdfEditorPage: page }) => {
+    const pdf = buildFixturePdf(test.info().outputPath("turned.pdf"), [
+      { width: 400, height: 600, rotation: 90, words: [{ text: "Turned", x: 72, y: 100 }] },
+    ]);
+    await openPdf(page, pdf);
+    await waitForPageRendered(page, 1);
+    await selectTool(page, "form");
+    const pageBox = await pageLocator(page, 1).boundingBox();
+    if (!pageBox) throw new Error("no page box");
+    // A wide box on screen, in the middle of the displayed page.
+    const cx = pageBox.x + pageBox.width / 2;
+    const cy = pageBox.y + pageBox.height / 2;
+    await page.getByTestId("pe-form-kind-text").click();
+    await drag(page, { x: cx - 120, y: cy - 12 }, { x: cx + 120, y: cy + 12 });
+    await expect(dialog(page)).toHaveAttribute("data-kind", "text");
+    await page.getByTestId("pe-field-name").fill("turned");
+    await saveDialog(page);
+    await selectTool(page, "select");
+    const turned = field(page, "turned").getByTestId("pe-form-turned");
+    await expect(turned).toHaveAttribute("data-rotation", "90");
+    const input = field(page, "turned").getByTestId("pe-form-input");
+    const shown = await input.boundingBox();
+    if (!shown) throw new Error("no input box");
+    expect(shown.width).toBeGreaterThan(shown.height * 4);
+    await input.fill("Upright");
+
+    const out = await saveAndDownload(page);
+    const widget = probeDownloaded(out).pages[0].widgets.find((w) => w.name === "turned");
+    expect(widget?.value).toBe("Upright");
   });
 });

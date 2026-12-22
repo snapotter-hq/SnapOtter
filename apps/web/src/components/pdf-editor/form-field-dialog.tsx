@@ -1,12 +1,25 @@
-import { editObjectSchema } from "@snapotter/shared";
+import { editObjectSchema, type InspectOption } from "@snapotter/shared";
 import { ArrowDown, ArrowUp, Plus, RectangleEllipsis, X } from "lucide-react";
-import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "@/contexts/i18n-context";
 import { useFocusTrap } from "@/hooks/use-focus-trap";
 import { format } from "@/lib/format";
 import {
+  choiceList,
+  choiceOptions,
   defaultIsOn,
+  FIELD_FONT_STACKS,
+  type FieldAlignment,
   type FieldDraftErrors,
+  type FieldFontFamily,
   type FormFieldObject,
   fieldDraftErrors,
   fieldFromWidget,
@@ -20,7 +33,13 @@ import { newId } from "@/lib/pdf-editor/ids";
 import { normalizeLinkUrl } from "@/lib/pdf-editor/links";
 import { cn } from "@/lib/utils";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
-import { deleteFieldByName, type FieldDialogRequest, findField, useFormStore } from "./form-store";
+import {
+  deleteFieldByName,
+  deleteFieldWidget,
+  type FieldDialogRequest,
+  findField,
+  useFormStore,
+} from "./form-store";
 
 interface Resolved {
   draft: FormFieldObject;
@@ -35,7 +54,12 @@ interface Resolved {
 
 function resolve(request: FieldDialogRequest, optionLabel: (n: number) => string): Resolved | null {
   const state = usePdfEditorStore.getState();
-  const known = knownFields(state.doc.pages, state.inspect.pages, state.doc.objects);
+  const known = knownFields(
+    state.inspect.document,
+    state.doc.pages,
+    state.inspect.pages,
+    state.doc.objects,
+  );
   if (request.mode === "create") {
     const kind = request.kind;
     let name = nextFieldName(known, kind);
@@ -144,8 +168,8 @@ function OptionsEditor({
   onChange,
   error,
 }: {
-  options: string[];
-  onChange: (options: string[]) => void;
+  options: InspectOption[];
+  onChange: (options: InspectOption[]) => void;
   error?: string;
 }) {
   const { t } = useTranslation();
@@ -156,11 +180,14 @@ function OptionsEditor({
     next.splice(to, 0, item);
     onChange(next);
   };
+  const edit = (index: number, patch: Partial<InspectOption>) =>
+    onChange(options.map((o, i) => (i === index ? { ...o, ...patch } : o)));
   const iconButton =
     "flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40";
   return (
     <fieldset className="min-w-0" data-testid="pe-field-options">
       <legend className="mb-1 text-sm font-medium text-foreground">{labels.options}</legend>
+      <p className="mb-1 text-xs text-muted-foreground">{labels.optionsHint}</p>
       <ol className="flex flex-col gap-1">
         {options.map((option, index) => (
           // Options are edited in place; their text can repeat while typing.
@@ -170,11 +197,27 @@ function OptionsEditor({
               type="text"
               data-testid="pe-field-option"
               aria-label={format(labels.option, { n: index + 1 })}
-              value={option}
+              value={option.label}
               onChange={(event) =>
-                onChange(options.map((o, i) => (i === index ? event.target.value : o)))
+                // An export value left equal to its label follows the label.
+                edit(
+                  index,
+                  option.value === option.label
+                    ? { label: event.target.value, value: event.target.value }
+                    : { label: event.target.value },
+                )
               }
-              className={cn(INPUT, "py-1.5")}
+              className={cn(INPUT, "min-w-0 py-1.5")}
+            />
+            <input
+              type="text"
+              data-testid="pe-field-option-value"
+              spellCheck={false}
+              aria-label={format(labels.optionValue, { n: index + 1 })}
+              title={format(labels.optionValue, { n: index + 1 })}
+              value={option.value}
+              onChange={(event) => edit(index, { value: event.target.value })}
+              className={cn(INPUT, "w-24 shrink-0 py-1.5 font-mono text-xs")}
             />
             <button
               type="button"
@@ -212,7 +255,10 @@ function OptionsEditor({
       <button
         type="button"
         data-testid="pe-field-option-add"
-        onClick={() => onChange([...options, format(labels.option, { n: options.length + 1 })])}
+        onClick={() => {
+          const text = format(labels.option, { n: options.length + 1 });
+          onChange([...options, { value: text, label: text }]);
+        }}
         className="mt-1 flex items-center gap-1 rounded-md px-2 py-1 text-sm text-primary-ink hover:bg-muted"
       >
         <Plus size={14} aria-hidden="true" />
@@ -253,8 +299,9 @@ function FieldDialogBody({
 
   const state = usePdfEditorStore.getState();
   const known = useMemo(
-    () => knownFields(state.doc.pages, state.inspect.pages, state.doc.objects),
-    [state.doc.pages, state.inspect.pages, state.doc.objects],
+    () =>
+      knownFields(state.inspect.document, state.doc.pages, state.inspect.pages, state.doc.objects),
+    [state.inspect.document, state.doc.pages, state.inspect.pages, state.doc.objects],
   );
   const radioGroupNames = useMemo(
     () => [...known].filter(([, kind]) => kind === "radio").map(([name]) => name),
@@ -268,7 +315,8 @@ function FieldDialogBody({
       : "new",
   );
 
-  useEffect(() => {
+  // Before paint, so the first keys typed land in the name field and nowhere else.
+  useLayoutEffect(() => {
     nameRef.current?.focus();
     nameRef.current?.select();
   }, []);
@@ -304,7 +352,12 @@ function FieldDialogBody({
   const final: FormFieldObject = {
     ...draft,
     name: draft.name.trim(),
-    options: draft.options.map((option) => option.trim()),
+    options: choiceOptions(
+      choiceList(draft.options).map((option) => ({
+        value: option.value.trim(),
+        label: option.label.trim(),
+      })),
+    ),
     buttonAction:
       kind === "button" && draft.buttonAction.kind === "url"
         ? { kind: "url", url: normalizedUrl ?? url }
@@ -360,6 +413,13 @@ function FieldDialogBody({
 
   const remove = () => {
     deleteFieldByName(resolved.ownName ?? draft.name);
+    onClose();
+  };
+
+  // One button of a radio group: the field the dialog opened on, by its view.
+  const removeButton = () => {
+    const view = request.mode === "edit" ? findField(request) : null;
+    if (view) deleteFieldWidget(view);
     onClose();
   };
 
@@ -536,25 +596,46 @@ function FieldDialogBody({
             {choice && (
               <>
                 <OptionsEditor
-                  options={draft.options}
-                  onChange={(options) => patch({ options })}
+                  options={choiceList(draft.options)}
+                  onChange={(options) => patch({ options: choiceOptions(options) })}
                   error={show(optionsMessage)}
                 />
                 <Field label={labels.defaultValue}>
                   <select
                     data-testid="pe-field-default"
-                    value={draft.options.includes(draft.defaultValue) ? draft.defaultValue : ""}
+                    value={
+                      choiceList(draft.options).some((o) => o.value === draft.defaultValue)
+                        ? draft.defaultValue
+                        : ""
+                    }
                     onChange={(event) => patch({ defaultValue: event.target.value })}
                     className={INPUT}
                   >
                     <option value="">{labels.noDefault}</option>
-                    {[...new Set(draft.options)].map((option) => (
-                      <option key={option} value={option}>
-                        {option}
-                      </option>
-                    ))}
+                    {choiceList(draft.options)
+                      .filter((o, i, all) => all.findIndex((x) => x.value === o.value) === i)
+                      .map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
                   </select>
                 </Field>
+                {kind === "list" ? (
+                  <Check
+                    testId="pe-field-multiselect"
+                    label={labels.multiSelect}
+                    checked={draft.multiSelect ?? false}
+                    onChange={(multiSelect) => patch({ multiSelect })}
+                  />
+                ) : (
+                  <Check
+                    testId="pe-field-editable"
+                    label={labels.editable}
+                    checked={draft.editable ?? false}
+                    onChange={(editable) => patch({ editable })}
+                  />
+                )}
               </>
             )}
             {kind === "text" && (
@@ -594,7 +675,63 @@ function FieldDialogBody({
                   />
                   <p className="ms-6 text-xs text-muted-foreground">{labels.combHint}</p>
                 </div>
+                <Check
+                  testId="pe-field-password"
+                  label={labels.password}
+                  checked={draft.password ?? false}
+                  onChange={(password) => patch({ password })}
+                />
               </>
+            )}
+            {(kind === "text" || choice) && (
+              <Field label={labels.alignment}>
+                <select
+                  data-testid="pe-field-alignment"
+                  value={draft.alignment ?? "left"}
+                  onChange={(event) => patch({ alignment: event.target.value as FieldAlignment })}
+                  className={INPUT}
+                >
+                  {(["left", "center", "right"] as const).map((value) => (
+                    <option key={value} value={value}>
+                      {labels.alignments[value]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {(kind === "text" || choice || kind === "button") && (
+              <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+                <Field label={labels.font}>
+                  <select
+                    data-testid="pe-field-font"
+                    value={draft.fontFamily ?? "helv"}
+                    onChange={(event) =>
+                      patch({ fontFamily: event.target.value as FieldFontFamily })
+                    }
+                    className={INPUT}
+                    style={{ fontFamily: FIELD_FONT_STACKS[draft.fontFamily ?? "helv"] }}
+                  >
+                    {(["helv", "tiro", "cour"] as const).map((value) => (
+                      <option
+                        key={value}
+                        value={value}
+                        style={{ fontFamily: FIELD_FONT_STACKS[value] }}
+                      >
+                        {labels.fonts[value]}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={labels.textColor}>
+                  <input
+                    type="color"
+                    data-testid="pe-field-color"
+                    value={draft.textColor ?? "#000000"}
+                    onChange={(event) => patch({ textColor: event.target.value })}
+                    className="h-9 w-14 cursor-pointer rounded-md border border-border bg-background p-1"
+                  />
+                </Field>
+              </div>
             )}
             {(kind === "text" || choice) && (
               <Field label={labels.fontSize}>
@@ -694,7 +831,17 @@ function FieldDialogBody({
               </p>
             )}
           </div>
-          <div className="flex items-center gap-2 px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 px-5 py-4">
+            {!resolved.create && kind === "radio" && groupSize > 1 && (
+              <button
+                type="button"
+                data-testid="pe-field-delete-button"
+                onClick={removeButton}
+                className="rounded-md px-3 py-2 text-sm text-destructive hover:bg-destructive/10"
+              >
+                {t.pdfEditor.forms.deleteButton}
+              </button>
+            )}
             {!resolved.create && (
               <button
                 type="button"

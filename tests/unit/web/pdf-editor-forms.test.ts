@@ -9,7 +9,11 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   checkboxChecked,
+  choiceList,
+  choiceOptions,
+  contentBox,
   deleteField,
+  deleteWidget,
   displayFontSize,
   type FieldView,
   type FormFieldObject,
@@ -21,6 +25,7 @@ import {
   knownFields,
   listValue,
   nextExportValue,
+  objectView,
   pageFieldViews,
   radioGroups,
   saveField,
@@ -223,14 +228,19 @@ describe("fieldNameError", () => {
 
   it("knows names from the file and from this session", () => {
     const names = knownFields(
+      { fieldNames: [{ name: "far", fieldType: "radio" }] },
       [PAGE],
       new Map([[0, inspectPage([widget({ xref: 1, name: "a" })])]]),
       [field({ id: "n1", name: "b", fieldType: "checkbox" })],
     );
     expect([...names]).toEqual([
+      ["far", "radio"],
       ["a", "text"],
       ["b", "checkbox"],
     ]);
+    // A field on a page not inspected yet still blocks its name.
+    expect(fieldNameError("far", { known: names, deleted: [] })).toBe("taken");
+    expect(knownFields(null, [PAGE], new Map(), []).size).toBe(0);
   });
 });
 
@@ -288,22 +298,145 @@ describe("form commands", () => {
     });
     expect(editObjectSchema.safeParse(object).success).toBe(true);
   });
+
+  it("carries labelled options and text style through an edit", () => {
+    const combo = widgetView(
+      "p1",
+      widget({
+        xref: 4,
+        name: "country",
+        fieldType: "combo",
+        value: "us",
+        options: [
+          { value: "us", label: "United States" },
+          { value: "ca", label: "ca" },
+        ],
+        editable: true,
+        alignment: "center",
+        fontFamily: "tiro",
+        textColor: "#ff0000",
+      }),
+    );
+    expect(fieldFromWidget(combo, "n2")).toMatchObject({
+      options: [{ value: "us", label: "United States" }, "ca"],
+      defaultValue: "us",
+      editable: true,
+      alignment: "center",
+      fontFamily: "tiro",
+      textColor: "#ff0000",
+    });
+    const secret = widgetView("p1", widget({ xref: 5, name: "pin", password: true }));
+    const plain = fieldFromWidget(secret, "n3");
+    expect(plain).toMatchObject({ password: true });
+    expect(plain && "alignment" in plain).toBe(false);
+    expect(plain && "textColor" in plain).toBe(false);
+  });
+
+  it("deletes one radio button of the file by xref, or one made here", () => {
+    const start = doc();
+    const kid = view("color", 10, 10, { fieldType: "radio", xref: 7, onState: "Red" });
+    const marked = deleteWidget(start, kid, "d1")?.apply(start) as EditDocument;
+    expect(marked.objects).toEqual([{ id: "d1", pageId: "p1", type: "widgetDelete", xref: 7 }]);
+    expect(
+      pageFieldViews(
+        PAGE,
+        inspectPage([widget({ xref: 7, name: "color", fieldType: "radio" })]),
+        marked.objects,
+        [],
+      ),
+    ).toEqual([]);
+
+    const made = field({ id: "n1", name: "size", fieldType: "radio", replacesXref: 8 });
+    const withMade = { ...start, objects: [made] };
+    const command = deleteWidget(withMade, objectView(made), "d2");
+    const next = command?.apply(withMade) as EditDocument;
+    expect(next.objects).toEqual([{ id: "d2", pageId: "p1", type: "widgetDelete", xref: 8 }]);
+    expect(command?.revert(next)).toEqual(withMade);
+  });
+});
+
+describe("choices, rotation and layout", () => {
+  it("converts options between strings, pairs and value/label lists", () => {
+    const list = choiceList(["a", { value: "b", label: "Bee" }]);
+    expect(list).toEqual([
+      { value: "a", label: "a" },
+      { value: "b", label: "Bee" },
+    ]);
+    expect(choiceOptions(list)).toEqual(["a", { value: "b", label: "Bee" }]);
+  });
+
+  it("turns a new field by its page's rotation and swaps its content box", () => {
+    const made = field({ id: "n1", name: "t", rect: { x0: 0, y0: 0, x1: 20, y1: 100 } });
+    const turned = objectView(made, 90);
+    expect(turned.rotation).toBe(90);
+    expect(contentBox(turned)).toEqual({ width: 100, height: 20 });
+    expect(objectView(made, -90).rotation).toBe(270);
+    expect(contentBox(objectView(made))).toEqual({ width: 20, height: 100 });
+    const page: PageRef = { ...PAGE, rotate: 270 };
+    expect(pageFieldViews(page, undefined, [made], [])[0].rotation).toBe(270);
+    expect(widgetView("p1", widget({ xref: 2, name: "w", rotation: 180 })).rotation).toBe(180);
+  });
+
+  it("checks labelled options by their export values", () => {
+    const known = new Map<string, InspectWidget["fieldType"]>();
+    const context = { known, deleted: [], ownName: null, groupExports: [], urlValid: true };
+    const combo = field({
+      id: "n1",
+      name: "plan",
+      fieldType: "combo",
+      options: [
+        { value: "a", label: "Alpha" },
+        { value: "a", label: "Again" },
+      ],
+    });
+    expect(fieldDraftErrors(combo, context).options).toBe("duplicate");
+    expect(
+      fieldDraftErrors({ ...combo, options: [{ value: "a", label: " " }] }, context).options,
+    ).toBe("empty");
+    expect(
+      fieldDraftErrors({ ...combo, options: [{ value: "a", label: "Alpha" }, "b"] }, context),
+    ).toEqual({});
+  });
 });
 
 it("sizes automatic text from the field height", () => {
   const box = (y1: number) => ({ x0: 0, y0: 0, x1: 100, y1 });
-  expect(displayFontSize({ fontSize: 9, rect: box(10), multiline: false, fieldType: "text" })).toBe(
-    9,
-  );
-  expect(displayFontSize({ fontSize: 0, rect: box(20), multiline: false, fieldType: "text" })).toBe(
-    12,
-  );
-  expect(displayFontSize({ fontSize: 0, rect: box(200), multiline: true, fieldType: "text" })).toBe(
-    12,
-  );
-  expect(displayFontSize({ fontSize: 0, rect: box(42), multiline: false, fieldType: "list" })).toBe(
-    12,
-  );
+  expect(
+    displayFontSize({
+      fontSize: 9,
+      rect: box(10),
+      multiline: false,
+      fieldType: "text",
+      rotation: 0,
+    }),
+  ).toBe(9);
+  expect(
+    displayFontSize({
+      fontSize: 0,
+      rect: box(20),
+      multiline: false,
+      fieldType: "text",
+      rotation: 0,
+    }),
+  ).toBe(12);
+  expect(
+    displayFontSize({
+      fontSize: 0,
+      rect: box(200),
+      multiline: true,
+      fieldType: "text",
+      rotation: 0,
+    }),
+  ).toBe(12);
+  expect(
+    displayFontSize({
+      fontSize: 0,
+      rect: box(42),
+      multiline: false,
+      fieldType: "list",
+      rotation: 0,
+    }),
+  ).toBe(12);
 });
 
 describe("fieldDraftErrors", () => {

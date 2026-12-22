@@ -2,9 +2,12 @@ import type { DocumentOps } from "@snapotter/shared";
 import { Lock, PenLine } from "lucide-react";
 import { type CSSProperties, memo } from "react";
 import { useTranslation } from "@/contexts/i18n-context";
+import { format } from "@/lib/format";
 import {
   checkboxChecked,
+  contentBox,
   displayFontSize,
+  FIELD_FONT_STACKS,
   type FieldView,
   listValue,
   textValue,
@@ -50,7 +53,7 @@ function CombInput({
   label: string;
   hairline: number;
 }) {
-  const width = view.rect.x1 - view.rect.x0;
+  const { width } = contentBox(view);
   const cell = width / Math.max(1, view.maxLength);
   const spacing = cell - MONO_ADVANCE * fontSize;
   return (
@@ -69,6 +72,7 @@ function CombInput({
       style={{
         fontFamily: '"Courier New", Courier, monospace',
         fontSize,
+        color: view.textColor,
         letterSpacing: spacing,
         paddingInline: 0,
         paddingLeft: Math.max(0, spacing / 2),
@@ -102,6 +106,8 @@ export const FormWidget = memo(function FormWidget({
   const label = view.tooltip || view.name;
   const width = view.rect.x1 - view.rect.x0;
   const height = view.rect.y1 - view.rect.y0;
+  // The control is laid out in the field's own (possibly quarter-turned) box.
+  const box = contentBox(view);
   const tabIndex = interactive ? 0 : -1;
   const common = {
     "aria-label": label,
@@ -109,7 +115,12 @@ export const FormWidget = memo(function FormWidget({
     disabled,
     tabIndex,
   };
-  const textStyle: CSSProperties = { fontSize, color: view.textColor };
+  const textStyle: CSSProperties = {
+    fontSize,
+    color: view.textColor,
+    fontFamily: FIELD_FONT_STACKS[view.fontFamily],
+    textAlign: view.alignment,
+  };
 
   let control: React.ReactNode = null;
   switch (view.fieldType) {
@@ -210,14 +221,19 @@ export const FormWidget = memo(function FormWidget({
             />
             <datalist id={listId}>
               {view.options.map((option) => (
-                <option key={option} value={option} />
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
               ))}
             </datalist>
           </>
         );
       } else {
+        // A value outside the options (an editable combo's, or a broken file's) still shows.
         const options =
-          value && !view.options.includes(value) ? [value, ...view.options] : view.options;
+          value && !view.options.some((option) => option.value === value)
+            ? [{ value, label: value }, ...view.options]
+            : view.options;
         control = (
           <select
             {...common}
@@ -229,8 +245,8 @@ export const FormWidget = memo(function FormWidget({
           >
             {!value && <option value="" />}
             {options.map((option) => (
-              <option key={option} value={option}>
-                {option}
+              <option key={option.value} value={option.value}>
+                {option.label}
               </option>
             ))}
           </select>
@@ -242,7 +258,7 @@ export const FormWidget = memo(function FormWidget({
       const picks = listValue(view, formValues);
       const rows = Math.max(
         2,
-        Math.min(view.options.length, Math.floor(height / (fontSize * 1.2))),
+        Math.min(view.options.length, Math.floor(box.height / (fontSize * 1.2))),
       );
       control = view.multiSelect ? (
         <select
@@ -262,8 +278,8 @@ export const FormWidget = memo(function FormWidget({
           style={textStyle}
         >
           {view.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -278,8 +294,8 @@ export const FormWidget = memo(function FormWidget({
           style={textStyle}
         >
           {view.options.map((option) => (
-            <option key={option} value={option}>
-              {option}
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
@@ -293,16 +309,22 @@ export const FormWidget = memo(function FormWidget({
           type="button"
           data-testid="pe-form-sign"
           onClick={() => openSignatureForField(view)}
+          aria-label={format(labels.signatureField, { name: view.name })}
+          tabIndex={tabIndex}
           className="pe-form-control flex h-full w-full items-center justify-center gap-[0.3em] text-primary-ink"
-          style={{ fontSize: Math.min(12, height * 0.5) }}
+          style={{ fontSize: Math.min(12, box.height * 0.5) }}
         >
           <PenLine aria-hidden="true" style={{ width: "1em", height: "1em" }} />
           {labels.sign}
         </button>
       ) : (
         <div
-          className="flex h-full w-full items-center justify-center text-muted-foreground"
-          style={{ fontSize: Math.min(10, height * 0.45) }}
+          role="img"
+          data-testid="pe-form-stub"
+          aria-label={format(labels.signatureField, { name: view.name })}
+          tabIndex={tabIndex}
+          className="pe-form-control flex h-full w-full items-center justify-center text-muted-foreground"
+          style={{ fontSize: Math.min(10, box.height * 0.45) }}
         >
           {labels.signature}
         </div>
@@ -310,10 +332,21 @@ export const FormWidget = memo(function FormWidget({
       break;
     }
     case "button":
+      // The editor never runs a button's action, so it shows as a labelled stub.
       control = (
         <div
-          className="flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] bg-muted text-foreground"
-          style={{ fontSize: Math.min(12, height * 0.55) }}
+          role="img"
+          data-testid="pe-form-stub"
+          aria-label={format(labels.buttonField, {
+            name: view.buttonLabel ? `${view.name} (${view.buttonLabel})` : view.name,
+          })}
+          tabIndex={tabIndex}
+          className="pe-form-control flex h-full w-full items-center justify-center overflow-hidden rounded-[2px] bg-muted text-foreground"
+          style={{
+            fontSize: Math.min(12, box.height * 0.55),
+            fontFamily: FIELD_FONT_STACKS[view.fontFamily],
+            color: view.textColor,
+          }}
         >
           {view.buttonLabel || labels.button}
         </div>
@@ -353,7 +386,26 @@ export const FormWidget = memo(function FormWidget({
         ["--pe-hairline" as string]: `${hairline}px`,
       }}
     >
-      {control}
+      {view.rotation === 0 ? (
+        control
+      ) : (
+        // /MK /R turns the content counterclockwise so it reads upright on a turned page.
+        <div
+          data-testid="pe-form-turned"
+          data-rotation={view.rotation}
+          className="absolute"
+          style={{
+            left: (width - box.width) / 2,
+            top: (height - box.height) / 2,
+            width: box.width,
+            height: box.height,
+            transform: `rotate(${-view.rotation}deg)`,
+            transformOrigin: "50% 50%",
+          }}
+        >
+          {control}
+        </div>
+      )}
       {view.required && (
         <span
           aria-hidden="true"

@@ -17,6 +17,7 @@ import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import {
   currentPageFields,
   deleteFieldByName,
+  deleteFieldWidget,
   FORM_KIND_OPTION,
   findField,
   formFieldKind,
@@ -88,6 +89,12 @@ function SelectedField() {
           <Pencil aria-hidden="true" />
           {labels.edit}
         </ActionButton>
+        {groupSize > 1 && (
+          <ActionButton testId="pe-form-delete-button" onClick={() => deleteFieldWidget(view)}>
+            <Trash2 aria-hidden="true" />
+            {labels.deleteButton}
+          </ActionButton>
+        )}
         <ActionButton testId="pe-form-delete" onClick={() => deleteFieldByName(view.name)}>
           <Trash2 aria-hidden="true" />
           {groupSize > 1 ? labels.deleteGroup : labels.delete}
