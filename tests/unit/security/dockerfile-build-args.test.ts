@@ -178,7 +178,7 @@ describe("Dockerfile build args", () => {
       "0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76",
       // Redis source tarball. Replaced the packages.redis.io keyring hash when
       // Redis moved to a source build for larger kernel page sizes (#734).
-      "e5cae2686231290bf55ae5cc4da01e646c3424233cae7618ebf3a64250ef1583",
+      "4ffc64a954d3be793535cac41706bd2d081ebc06a4dc565772fd638f47a3390d",
       "8b22a2eaca4bf0b27a43d36e65c89d2701738f628d1abd0cea5569619f66f785",
       "6dbcde158a3e78b9bb141d7bcb5ccb421e563523babbe2c64470e76f4fd02dae",
       "59289456ab1761e277bd456a95e737c06b03ede99158beb24f12b165a904f478",
