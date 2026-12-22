@@ -486,3 +486,73 @@ def test_font_xref_map_skips_ambiguous_keys():
     assert _unique_fonts(entries) == {}
     entries = [(5, "n/a", "Type1", "Helvetica", "F1", "", 0), (5, "n/a", "Type1", "Helvetica", "F1", "", 12)]
     assert _unique_fonts(entries) == {("F1", "Helvetica"): 5}
+
+
+def thread_facts(doc, page_index):
+    """Comparable description of a page's annots: per annot its subtype,
+    author, contents, dates, state, open flag, popup rect, and the author of
+    its IRT parent and popup parent, resolved through xrefs on that page."""
+    page = doc[page_index]
+    on_page = {x for x, _, _ in page.annot_xrefs()}
+
+    def key(xref, name):
+        kind, value = doc.xref_get_key(xref, name)
+        return value if kind != "null" else None
+
+    def ref_xref(xref, name):
+        kind, value = doc.xref_get_key(xref, name)
+        if kind != "xref":
+            return None
+        target = int(value.split()[0])
+        assert target in on_page, f"{name} of {xref} points off the page"
+        return target
+
+    facts = []
+    for xref in sorted(on_page):
+        irt, popup, parent = (ref_xref(xref, n) for n in ("IRT", "Popup", "Parent"))
+        facts.append(
+            (
+                key(xref, "Subtype"),
+                key(xref, "T"),
+                key(xref, "Contents"),
+                key(xref, "CreationDate"),
+                key(xref, "M"),
+                key(xref, "State"),
+                key(xref, "StateModel"),
+                key(xref, "Open"),
+                key(xref, "Rect") if key(xref, "Subtype") == "/Popup" else None,
+                key(irt, "T") if irt else None,
+                key(irt, "Contents") if irt else None,
+                key(popup, "Subtype") if popup else None,
+                key(parent, "T") if parent else None,
+            )
+        )
+    return sorted(facts, key=repr)
+
+
+def test_comment_threads_and_popups_survive_the_build(tmp_path):
+    from pdfedit_fixtures import make_thread_pdf
+
+    path = make_thread_pdf(tmp_path)
+    original = fitz.open(path)
+    expected = thread_facts(original, 1)
+    assert sum(1 for f in expected if f[0] == "/Popup") >= 1
+    assert any(f[5] == "Accepted" for f in expected)
+    assert any(f[1] == "Carol" and f[9] == "Bob" for f in expected)
+
+    out, page_map, _, xref_map = build_document(
+        fitz.open(path), {}, {}, [ref("one", 1), ref("zero", 0), ref("dup", 1)]
+    )
+    for pid in ("one", "dup"):
+        assert thread_facts(out, page_map[pid]) == expected
+        # Every source annot, replies and popups included, is in the xref map.
+        assert set(xref_map[pid]) == {x for x, _, _ in original[1].annot_xrefs()}
+    assert not set(xref_map["one"].values()) & set(xref_map["dup"].values())
+
+    saved = os.path.join(str(tmp_path), "built.pdf")
+    out.save(saved, garbage=4, deflate=True)
+    reopened = fitz.open(saved)
+    assert thread_facts(reopened, 0) == expected
+    assert thread_facts(reopened, 2) == expected
+    check = subprocess.run(["qpdf", "--check", saved], capture_output=True, text=True)
+    assert check.returncode == 0, check.stdout + check.stderr

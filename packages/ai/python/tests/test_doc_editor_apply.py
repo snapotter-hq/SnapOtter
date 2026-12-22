@@ -964,3 +964,92 @@ def test_patch_reply_ids_follow_the_xref_map():
     translated = _translate(obj, {"p": {10: 4, 11: 6}}, [])
     assert translated["xref"] == 4
     assert [r["id"] for r in translated["meta"]["replies"]] == ["x6", "x99", "fresh"]
+
+
+def thread_of(doc, index):
+    """{author: (contents, creation date, IRT parent's author, state)} for the
+    Text annots of a page, plus the popup parents' authors."""
+    page = doc[index]
+    xrefs = {x for x, _, _ in page.annot_xrefs()}
+
+    def key(xref, name):
+        kind, value = doc.xref_get_key(xref, name)
+        return None if kind == "null" else value
+
+    def target(xref, name):
+        kind, value = doc.xref_get_key(xref, name)
+        if kind != "xref":
+            return None
+        found = int(value.split()[0])
+        assert found in xrefs
+        return found
+
+    thread, popups = {}, []
+    for xref in xrefs:
+        if key(xref, "Subtype") == "/Popup":
+            parent = target(xref, "Parent")
+            popups.append(key(parent, "T"))
+            assert target(parent, "Popup") == xref
+            continue
+        irt = target(xref, "IRT")
+        name = key(xref, "T") + (":state" if key(xref, "State") else "")
+        thread[name] = (
+            key(xref, "Contents"),
+            key(xref, "CreationDate"),
+            key(irt, "T") if irt else None,
+            key(xref, "State"),
+        )
+    return thread, sorted(popups)
+
+
+def test_empty_ops_keep_comment_threads(tmp_path):
+    from pdfedit_fixtures import make_thread_pdf
+
+    base = make_thread_pdf(tmp_path)
+    expected, expected_popups = thread_of(fitz.open(base), 1)
+    assert expected["Carol"][2] == "Bob" and expected["Alice:state"][3] == "Accepted"
+    out = os.path.join(str(tmp_path), "out.pdf")
+    ops = ops_doc([base_ref("one", 1), base_ref("zero", 0), base_ref("dup", 1)])
+    apply({"input": base, "output": out, "ops": ops, "author": "a", "date": "2026-12-22"})
+    doc = fitz.open(out)
+    for index in (0, 2):
+        assert thread_of(doc, index) == (expected, expected_popups)
+    qpdf_check(out)
+
+
+def test_patching_the_parent_keeps_the_replies(tmp_path):
+    from pdfedit_fixtures import make_thread_pdf
+
+    base = make_thread_pdf(tmp_path)
+    source = fitz.open(base)
+    authors = {}
+    for xref, _, _ in source[1].annot_xrefs():
+        if source.xref_get_key(xref, "Subtype")[1] == "/Text":
+            name = source.xref_get_key(xref, "T")[1]
+            state = source.xref_get_key(xref, "State")[0] != "null"
+            authors[name + (":state" if state else "")] = xref
+    expected, _ = thread_of(source, 1)
+    out = os.path.join(str(tmp_path), "out.pdf")
+    patch = {
+        "id": "p",
+        "pageId": "one",
+        "type": "annotPatch",
+        "xref": authors["Alice"],
+        "meta": {
+            "contents": "Please check again",
+            "replies": [
+                {"id": f"x{authors['Bob']}", "contents": "Checked it", "createdAt": "2026-12-02"}
+            ],
+            "status": "accepted",
+        },
+    }
+    ops = ops_doc([base_ref("zero", 0), base_ref("one", 1)], [patch])
+    result = apply({"input": base, "output": out, "ops": ops, "author": "Dana", "date": "2026-12-22"})
+    assert result["warnings"] == []
+    thread, _ = thread_of(fitz.open(out), 1)
+    assert thread["Alice"][0] == "Please check again"
+    assert thread["Bob"] == expected["Bob"]
+    assert thread["Carol"] == expected["Carol"]
+    assert thread["Alice:state"] == expected["Alice:state"]
+    assert "Dana" not in thread
+    qpdf_check(out)

@@ -188,6 +188,104 @@ def map_font_xrefs(src, src_index, out, out_index):
     return mapping
 
 
+# Keys MuPDF's page copy strips because they point at other objects of the
+# source page; they are re-pointed at the output page's objects instead.
+_LINK_KEYS = ("P", "IRT", "Popup", "Parent")
+
+
+def _ref(doc, xref, key):
+    kind, value = doc.xref_get_key(xref, key)
+    return int(value.split()[0]) if kind == "xref" else None
+
+
+def _graft_annot(fitz, src, xref, out, graft_map):
+    """Deep-copy one annotation dictionary into out without the keys that
+    point at its page or at other annotations (those would drag in the whole
+    source page tree); returns the new xref."""
+    mupdf = fitz.mupdf
+    srcpdf = mupdf.pdf_document_from_fz_document(src.this)
+    tarpdf = mupdf.pdf_document_from_fz_document(out.this)
+    shallow = mupdf.pdf_copy_dict(mupdf.pdf_load_object(srcpdf, xref))
+    for key in _LINK_KEYS:
+        mupdf.pdf_dict_dels(shallow, key)
+    grafted = mupdf.pdf_graft_mapped_object(graft_map, shallow)
+    return mupdf.pdf_to_num(mupdf.pdf_add_object(tarpdf, grafted))
+
+
+def _push_annots(fitz, out, page_xref, xrefs):
+    mupdf = fitz.mupdf
+    tarpdf = mupdf.pdf_document_from_fz_document(out.this)
+    page_obj = mupdf.pdf_load_object(tarpdf, page_xref)
+    annots = mupdf.pdf_dict_gets(page_obj, "Annots")
+    if not mupdf.pdf_is_array(annots):
+        annots = mupdf.pdf_dict_put_array(page_obj, mupdf.pdf_new_name("Annots"), len(xrefs))
+    for xref in xrefs:
+        mupdf.pdf_array_push(annots, mupdf.pdf_new_indirect(tarpdf, xref, 0))
+
+
+def annot_links(src, index):
+    """[(xref, annot type, {key: target xref})] for a source page's annots,
+    with the /IRT, /Popup and /Parent links. Read before insert_pdf: its page
+    copy deletes /Popup and /Parent from the source objects in place."""
+    return [
+        (xref, annot_type, {k: t for k in _LINK_KEYS[1:] if (t := _ref(src, xref, k))})
+        for xref, annot_type, _ in src[index].annot_xrefs()
+    ]
+
+
+def carry_threads(src, links, out, out_index, mapping):
+    """Copy the comment replies and popups insert_pdf drops onto the output page.
+
+    MuPDF's page copy leaves out every annotation with /IRT (replies, reply
+    chains and review-state replies) and every Popup, and strips /Popup from
+    the annotations it keeps. Those are grafted here as whole dictionaries,
+    so every key and the appearance streams survive, and their /IRT, /Popup,
+    /Parent and /P are pointed at the output copies. A reply or popup whose
+    parent has no copy on the page is left out. `links` is annot_links() of
+    the source page taken before the build; `mapping` (the page's xref_map
+    entry) gains the new copies.
+    """
+    fitz = load_fitz()
+    by_xref = {xref: refs for xref, _, refs in links}
+    missing = [
+        xref
+        for xref, annot_type, refs in links
+        if xref not in mapping and (annot_type == fitz.PDF_ANNOT_POPUP or "IRT" in refs)
+    ]
+
+    def up(xref):
+        refs = by_xref.get(xref, {})
+        return refs.get("IRT") or refs.get("Parent")
+
+    def anchored(xref):
+        # Follow /IRT and /Parent up to an annotation insert_pdf copied.
+        seen = set()
+        while xref is not None and xref not in seen:
+            if xref in mapping:
+                return True
+            seen.add(xref)
+            xref = up(xref)
+        return False
+
+    carried = [x for x in missing if anchored(up(x))]
+    if carried:
+        graft_map = fitz.mupdf.pdf_new_graft_map(fitz.mupdf.pdf_document_from_fz_document(out.this))
+        for xref in carried:
+            mapping[xref] = _graft_annot(fitz, src, xref, out, graft_map)
+        _push_annots(fitz, out, out[out_index].xref, [mapping[x] for x in carried])
+
+    page_xref = out[out_index].xref
+    for xref, _, refs in links:
+        if xref not in mapping:
+            continue
+        copy = mapping[xref]
+        if xref in carried:
+            out.xref_set_key(copy, "P", f"{page_xref} 0 R")
+        for key, target in refs.items():
+            if target in mapping:
+                out.xref_set_key(copy, key, f"{mapping[target]} 0 R")
+
+
 class BuiltDocument(tuple):
     """(out, page_map, origin, xref_map), plus font_xref_map as an attribute
     so callers that unpack four values keep working."""
@@ -323,6 +421,13 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
     copied = []
     first_copy = {}
 
+    annot_links_of = {}
+    for r in page_refs:
+        if r["kind"] == "source" and (r["source"], r["index"]) not in annot_links_of:
+            src = _source_doc(base_doc, sources, r["source"])
+            if 0 <= r["index"] < src.page_count:
+                annot_links_of[(r["source"], r["index"])] = annot_links(src, r["index"])
+
     for run_ in _runs(page_refs):
         if run_["kind"] == "source":
             src = _source_doc(base_doc, sources, run_["source"])
@@ -340,6 +445,8 @@ def _build_into(out, base_doc, sources, image_assets, page_refs):
                 # The original source, not the per-use copy: ops carry the
                 # xrefs inspect read from the original.
                 xref_map[r["id"]] = map_annot_xrefs(src, r["index"], out, start + offset)
+                links = annot_links_of[(run_["source"], r["index"])]
+                carry_threads(src, links, out, start + offset, xref_map[r["id"]])
                 font_xref_map[r["id"]] = map_font_xrefs(src, r["index"], out, start + offset)
                 copied.append((src, r["index"], start + offset, xref_map[r["id"]]))
                 first_copy.setdefault((id(src), r["index"]), start + offset)

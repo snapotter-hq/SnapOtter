@@ -220,3 +220,35 @@ def make_radio_group_pdf(tmp_path, name="radios.pdf"):
     doc.save(path)
     doc.close()
     return path
+
+
+def make_thread_pdf(tmp_path, name="thread.pdf"):
+    """Two pages; page 1 has a comment thread: a note by Alice with a popup,
+    a reply by Bob, a reply to Bob by Carol, and Alice's Accepted review
+    state on the note. Every annot has fixed /CreationDate and /M so copies
+    can be compared."""
+    doc = fitz.open()
+    doc.new_page().insert_text((72, 100), "Front", fontsize=12, fontname="helv")
+    page = doc.new_page()
+    page.insert_text((72, 100), "Reviewed text", fontsize=12, fontname="helv")
+
+    def note(point, text, author, stamp, parent=None):
+        annot = page.add_text_annot(point, text)
+        annot.set_info(title=author, creationDate=stamp, modDate=stamp)
+        annot.update()
+        if parent is not None:
+            annot.set_irt_xref(parent.xref)
+        return annot
+
+    parent = note((100, 120), "Please check", "Alice", "D:20261201090000Z")
+    parent.set_popup(fitz.Rect(300, 100, 480, 200))
+    parent.set_open(True)
+    bob = note((100, 120), "Checked it", "Bob", "D:20261202100000Z", parent)
+    note((100, 120), "Thanks Bob", "Carol", "D:20261203110000Z", bob)
+    state = note((100, 120), "", "Alice", "D:20261204120000Z", parent)
+    doc.xref_set_key(state.xref, "StateModel", "(Review)")
+    doc.xref_set_key(state.xref, "State", "(Accepted)")
+    path = os.path.join(str(tmp_path), name)
+    doc.save(path)
+    doc.close()
+    return path
