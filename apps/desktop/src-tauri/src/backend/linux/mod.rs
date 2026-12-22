@@ -284,13 +284,20 @@ impl Backend for LinuxBackend {
     }
 
     fn installed_runtimes(&self) -> Result<Vec<String>, BackendError> {
-        let Ok(entries) = fs::read_dir(self.runtimes()) else {
-            return Ok(Vec::new());
+        let failed = io_backend("runtime_list_failed");
+        let entries = match fs::read_dir(self.runtimes()) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(e) => return Err(failed(e)),
         };
         let mut out = Vec::new();
-        for entry in entries.flatten() {
+        for entry in entries {
+            let entry = entry.map_err(&failed)?;
             let name = entry.file_name().to_string_lossy().into_owned();
-            if !name.starts_with('.') && entry.path().is_dir() && self.marker(&name).exists() {
+            if !name.starts_with('.')
+                && crate::backend::is_folder(&entry.path()).map_err(&failed)?
+                && self.marker(&name).try_exists().map_err(&failed)?
+            {
                 out.push(name);
             }
         }
@@ -567,6 +574,36 @@ mod tests {
             vec!["0.0.0-r1".to_string()]
         );
         b.remove_runtime("0.0.0-r1").unwrap();
+        assert!(b.installed_runtimes().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_read_is_an_error_and_not_an_empty_one() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("root");
+        let b = backend(&root);
+        let runtimes = b.runtimes();
+        let _ = fs::remove_dir_all(&runtimes);
+        assert!(b.installed_runtimes().unwrap().is_empty());
+
+        // A loop is an error for root too, unlike a folder with no read bit.
+        fs::create_dir_all(runtimes.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&runtimes, &runtimes).unwrap();
+        assert_eq!(
+            b.installed_runtimes().unwrap_err().code,
+            "runtime_list_failed"
+        );
+        fs::remove_file(&runtimes).unwrap();
+
+        fs::create_dir_all(runtimes.join("0.0.0-r1")).unwrap();
+        let marker = b.marker("0.0.0-r1");
+        std::os::unix::fs::symlink(&marker, &marker).unwrap();
+        assert_eq!(
+            b.installed_runtimes().unwrap_err().code,
+            "runtime_list_failed"
+        );
+        fs::remove_file(&marker).unwrap();
+        // A folder without its marker is still a plain "not installed".
         assert!(b.installed_runtimes().unwrap().is_empty());
     }
 

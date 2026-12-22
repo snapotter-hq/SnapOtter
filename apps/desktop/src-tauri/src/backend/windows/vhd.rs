@@ -53,6 +53,16 @@ pub fn disk_path(root: &Path, version: &str) -> PathBuf {
     disk_dir(root, version).join(DISK_FILE)
 }
 
+/// Whether the disk's file is there. An error that isn't "not found" (a
+/// drive that went away, access denied) says nothing about it.
+pub fn disk_exists(disk: &Path) -> std::io::Result<bool> {
+    match std::fs::metadata(disk) {
+        Ok(meta) => Ok(meta.is_file()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AttachError {
     /// This Windows account may not attach disks (a standard user, a policy,

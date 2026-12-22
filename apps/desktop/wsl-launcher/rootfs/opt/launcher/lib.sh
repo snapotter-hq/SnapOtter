@@ -14,6 +14,18 @@ die() {
   exit "$1"
 }
 
+# launcher_sums DIR: the checksum of every launcher file in DIR. The Dockerfile
+# saves them as DIR/SHA256SUMS.
+launcher_sums() {
+  (cd "$1" && sha256sum -- * | grep -v ' SHA256SUMS$')
+}
+
+# launcher_intact DIR: DIR holds exactly the files the image was built with.
+# The lists are compared whole, so a cut SHA256SUMS fails as well.
+launcher_intact() {
+  [ -s "$1/SHA256SUMS" ] && [ "$(launcher_sums "$1")" = "$(cat "$1/SHA256SUMS")" ]
+}
+
 # A runtime_version from Plan 2: <image semver>-r<revision>, like 2.3.0-r1.
 valid_version() {
   printf '%s\n' "$1" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+-r[1-9][0-9]*'

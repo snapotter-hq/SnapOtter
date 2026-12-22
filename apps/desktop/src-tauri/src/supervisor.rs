@@ -389,6 +389,11 @@ pub struct Parts {
     pub random: Box<dyn FnMut() -> u16 + Send>,
 }
 
+/// How often, and for how long at most, a failed installed check is asked
+/// again. One wsl.exe call can take a minute to time out.
+const LIST_ATTEMPTS: u32 = 5;
+const LIST_RETRY_FOR: Duration = Duration::from_secs(10);
+
 pub struct Supervisor {
     backend: Box<dyn Backend>,
     source: Box<dyn Source>,
@@ -426,6 +431,9 @@ pub struct Supervisor {
     /// Set while a start failure is reinstalling the usual artifacts, so a
     /// second ARTIFACT_UNUSABLE shows the failure card instead of recursing.
     disk_fallback_active: bool,
+    /// The last `cleanup_stale` failed, so a crashed session's runtime may
+    /// still be up and holding its port.
+    cleanup_due: bool,
 }
 
 impl Supervisor {
@@ -459,6 +467,7 @@ impl Supervisor {
             attempt_started: None,
             attempt_trigger: None,
             disk_fallback_active: false,
+            cleanup_due: false,
         }
     }
 
@@ -466,13 +475,11 @@ impl Supervisor {
     /// runtime on the way out. Call it on the thread that should own the
     /// runtime for its whole life (backend/mod.rs explains why).
     pub fn run(mut self) {
-        if let Err(e) = self.backend.cleanup_stale() {
-            self.log(&format!("cleanup_stale: {e}"));
-        }
-        if self.runtime_installed() {
-            self.boot(false, "launch");
-        } else {
-            self.check_manifest(false);
+        self.cleanup_stale();
+        match self.runtime_installed("launch") {
+            Some(true) => self.boot(false, "launch"),
+            Some(false) => self.check_manifest(false),
+            None => {}
         }
         loop {
             match self.rx.recv_timeout(self.tick) {
@@ -607,13 +614,91 @@ impl Supervisor {
         });
     }
 
-    fn runtime_installed(&self) -> bool {
+    fn cleanup_stale(&mut self) {
+        let result = self.backend.cleanup_stale();
+        self.cleanup_due = result.is_err();
+        if let Err(e) = result {
+            self.log(&format!("cleanup_stale: {e}"));
+        }
+    }
+
+    /// Whether shell.json says the target was installed. Only the backend
+    /// knows if it still is.
+    fn target_recorded(&self) -> bool {
         self.cfg.installed_runtime.as_deref() == Some(self.target.as_str())
-            && self
-                .backend
-                .installed_runtimes()
-                .map(|v| v.contains(&self.target))
-                .unwrap_or(false)
+    }
+
+    fn target_listed(&self) -> Result<bool, BackendError> {
+        Ok(self.backend.installed_runtimes()?.contains(&self.target))
+    }
+
+    /// Whether the target is installed, or None when a card is up instead.
+    /// A backend that can't tell is asked again for a few seconds. If it
+    /// still can't, the card is a missing prerequisite's or a failure with
+    /// Retry, never setup: that would download a runtime that is most likely
+    /// still there.
+    fn runtime_installed(&mut self, trigger: &'static str) -> Option<bool> {
+        if !self.target_recorded() {
+            return Some(false);
+        }
+        self.set(ShellState::Checking);
+        let since = Instant::now();
+        let mut attempt = 0;
+        loop {
+            // It also repairs a launcher the list needs. With a handle, the
+            // runtime is this session's and `boot` stops it.
+            if self.cleanup_due && self.handle.is_none() {
+                self.cleanup_stale();
+            }
+            let e = match self.target_listed() {
+                Ok(installed) => return Some(installed),
+                Err(e) => e,
+            };
+            self.log(&format!("installed_runtimes: {e}"));
+            // Whatever broke the list (a launcher damaged since the launch,
+            // say), cleanup_stale is also what repairs it.
+            self.cleanup_due = true;
+            attempt += 1;
+            if attempt >= LIST_ATTEMPTS || since.elapsed() >= LIST_RETRY_FOR {
+                break;
+            }
+            let until = Instant::now() + self.tick * attempt;
+            while Instant::now() < until && !self.stopping() {
+                std::thread::sleep(self.tick.min(Duration::from_millis(50)));
+            }
+            if self.stopping() {
+                return None;
+            }
+        }
+        // Something the user can fix (WSL out of date, virtualization off)
+        // has a card of its own.
+        let (wsl_status, prereq_result) = self.backend.check_prereqs_with_host_status();
+        self.start_attempt(trigger, wsl_status);
+        let listed = match prereq_result {
+            Ok(PrereqStatus::Ready) => self.target_listed(),
+            Err(e) => Err(e),
+            needs => {
+                self.handle_prereq_result(needs);
+                return None;
+            }
+        };
+        match listed {
+            Ok(installed) => Some(installed),
+            Err(e) => {
+                self.fail_check(&e);
+                None
+            }
+        }
+    }
+
+    /// The UI knows this code and leaves out Repair, which downloads the
+    /// runtime again.
+    fn fail_check(&mut self, e: &BackendError) {
+        self.fail(
+            FailedStage::VmBoot,
+            "runtime_check_failed",
+            &format!("cannot tell whether the runtime is installed: {e}"),
+        );
     }
 
     fn handle(&mut self, cmd: Command) {
@@ -863,7 +948,10 @@ impl Supervisor {
     /// on an earlier launch), so Retry carries on with it instead of showing
     /// the setup card again, also when the manifest never arrived.
     fn resume(&mut self) {
-        if self.runtime_installed() {
+        let Some(installed) = self.runtime_installed("retry") else {
+            return;
+        };
+        if installed {
             self.boot(false, "retry");
         } else if self.cfg.analytics_first_boot.is_none() {
             self.check_manifest(false);
@@ -987,6 +1075,15 @@ impl Supervisor {
         self.start_attempt(trigger, wsl_status);
         if !self.handle_prereq_result(prereq_result) {
             return;
+        }
+        // A runtime that is there after all needs no download, and no room
+        // for one. Repair clears the record first, so it always installs.
+        if self.target_recorded() {
+            match self.target_listed() {
+                Ok(true) => return self.boot(true, trigger),
+                Ok(false) => {}
+                Err(e) => return self.fail_check(&e),
+            }
         }
         let need = preflight::needed_bytes(&refs, partial_bytes(&dir, &refs));
         match self.backend.free_disk_bytes() {
@@ -1140,6 +1237,10 @@ impl Supervisor {
             if !self.handle_prereq_result(prereq_result) {
                 return;
             }
+        }
+        // Every boot comes through here, and no runtime of this session is up.
+        if self.cleanup_due {
+            self.cleanup_stale();
         }
         if let Ok(free) = self.backend.free_disk_bytes() {
             if preflight::disk_level(free) == DiskLevel::Stop {
@@ -1519,6 +1620,9 @@ mod tests {
         window_focus: Arc<Mutex<Option<bool>>>,
         events: Arc<Mutex<Vec<TelemetryEvent>>>,
         stop_fails: Arc<Mutex<bool>>,
+        installed: Arc<Mutex<Vec<String>>>,
+        list_errors: Arc<Mutex<u32>>,
+        cleanup_errors: Arc<Mutex<u32>>,
         downloads: PathBuf,
         cfg_path: PathBuf,
         cancel: Arc<AtomicBool>,
@@ -1562,7 +1666,7 @@ mod tests {
         edit_backend(&mut backend);
         let mut cfg = ShellConfig::fresh();
         edit_cfg(&mut cfg);
-        if cfg.installed_runtime.is_some() {
+        if cfg.installed_runtime.is_some() && backend.installed.lock().unwrap().is_empty() {
             backend.installed.lock().unwrap().push(V.to_string());
         }
         let mut manifest =
@@ -1633,6 +1737,9 @@ mod tests {
             window_focus,
             events,
             stop_fails: backend.stop_fails.clone(),
+            installed: backend.installed.clone(),
+            list_errors: backend.list_errors.clone(),
+            cleanup_errors: backend.cleanup_errors.clone(),
             downloads: layout.downloads(),
             cfg_path: layout.shell_config(),
             cancel: cancel.clone(),
@@ -2161,6 +2268,259 @@ mod tests {
             .unwrap()
             .iter()
             .any(|s| matches!(s, ShellState::NeedsSetup { .. })));
+        quit(&r);
+    }
+
+    /// Room for a start, which wants 5 GB, but not for an install.
+    const START_ONLY: u64 = 6_000_000_000;
+
+    fn failing(times: u32) -> Arc<Mutex<u32>> {
+        Arc::new(Mutex::new(times))
+    }
+
+    /// Nothing a runtime that is already there should ever cause.
+    fn assert_never_set_up(r: &Rig) {
+        let states = r.states.lock().unwrap().clone();
+        assert!(
+            !states.iter().any(|s| matches!(
+                s,
+                ShellState::NeedsSetup { .. }
+                    | ShellState::Downloading { .. }
+                    | ShellState::DiskLow { .. }
+            )),
+            "{states:?}"
+        );
+        assert_eq!(*r.download_count.lock().unwrap(), 0);
+    }
+
+    fn is_check_failure(s: &ShellState) -> bool {
+        matches!(s, ShellState::Failed { stage: FailedStage::VmBoot, code, .. }
+            if code == "runtime_check_failed")
+    }
+
+    #[test]
+    fn a_launch_asks_again_when_the_installed_check_fails_and_boots() {
+        let r = rig(
+            |b| {
+                b.list_errors = failing(2);
+                b.cleanup_errors = failing(1);
+                *b.free_disk.lock().unwrap() = START_ONLY;
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_never_set_up(&r);
+        // The failed cleanup ran again before the boot.
+        let log = r.calls.lock().unwrap().log.clone();
+        let start = log.iter().position(|l| l.starts_with("start ")).unwrap();
+        assert!(
+            log[..start]
+                .iter()
+                .filter(|l| *l == "cleanup_stale")
+                .count()
+                >= 2,
+            "{log:?}"
+        );
+        assert_eq!(*r.cleanup_errors.lock().unwrap(), 0);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_failed_cleanup_runs_again_before_the_boot() {
+        let r = rig(
+            |b| b.cleanup_errors = failing(1),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        let log = r.calls.lock().unwrap().log.clone();
+        let start = log.iter().position(|l| l.starts_with("start ")).unwrap();
+        assert_eq!(
+            log[..start]
+                .iter()
+                .filter(|l| *l == "cleanup_stale")
+                .count(),
+            2,
+            "{log:?}"
+        );
+        quit(&r);
+    }
+
+    /// The last cleanup came after the last failure to list, so the boot
+    /// found no leftover runtime.
+    fn assert_cleaned_up_before_the_start(r: &Rig) {
+        let log = r.calls.lock().unwrap().log.clone();
+        let checked = log.iter().position(|l| l == "check_prereqs").unwrap();
+        let cleaned = log.iter().rposition(|l| l == "cleanup_stale").unwrap();
+        let start = log.iter().position(|l| l.starts_with("start ")).unwrap();
+        assert!(checked < cleaned && cleaned < start, "{log:?}");
+    }
+
+    #[test]
+    fn a_check_that_only_clears_at_the_last_try_cleans_up_before_the_boot() {
+        let r = rig(
+            |b| b.list_errors = failing(LIST_ATTEMPTS),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn setup_that_finds_the_runtime_cleans_up_before_the_boot() {
+        let r = rig(
+            |b| {
+                b.list_errors = failing(LIST_ATTEMPTS);
+                b.installed.lock().unwrap().push("2.2.0-r1".into());
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.installed.lock().unwrap().push(V.into());
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_install_after_a_failed_cleanup_cleans_up_before_the_boot() {
+        let r = rig(|b| b.cleanup_errors = failing(1), |_| {}, true);
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_cleaned_up_before_the_start(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn an_installed_check_that_keeps_failing_shows_an_error_whose_retry_boots() {
+        let r = rig(
+            |b| {
+                b.list_errors = failing(u32::MAX);
+                b.cleanup_errors = failing(u32::MAX);
+                *b.free_disk.lock().unwrap() = START_ONLY;
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "the error", is_check_failure);
+        // Retry goes the same way while it lasts.
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "the error again", is_check_failure);
+        assert_never_set_up(&r);
+        assert!(r
+            .shell_log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|l| l.contains("wsl_launcher_failed")));
+
+        *r.list_errors.lock().unwrap() = 0;
+        *r.cleanup_errors.lock().unwrap() = 0;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_never_set_up(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_retry_asks_again_when_the_installed_check_fails_and_boots() {
+        let r = rig(|_| {}, |c| c.installed_runtime = Some(V.into()), true);
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(1));
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        *r.die.lock().unwrap() = None;
+        *r.list_errors.lock().unwrap() = 2;
+        *r.free_disk.lock().unwrap() = START_ONLY;
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "ready again", |s| *s == ShellState::Ready);
+        assert_never_set_up(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn a_runtime_that_is_really_gone_goes_to_setup() {
+        // From the launch.
+        let r = rig(
+            |b| b.installed.lock().unwrap().push("2.2.0-r1".into()),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        quit(&r);
+
+        // From Retry: shell.json still says it's installed.
+        let r = rig(
+            |b| b.list_errors = failing(u32::MAX),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "the error", is_check_failure);
+        r.installed.lock().unwrap().clear();
+        *r.list_errors.lock().unwrap() = 0;
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        quit(&r);
+    }
+
+    #[test]
+    fn a_missing_prerequisite_behind_a_failed_check_keeps_its_own_card() {
+        let r = rig(
+            |b| {
+                b.list_errors = failing(u32::MAX);
+                *b.prereq.lock().unwrap() = PrereqStatus::Needs(Prereq::Blocked {
+                    code: "missing_virt".into(),
+                });
+            },
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "the prerequisite", |s| {
+            matches!(s, ShellState::NeedsPrereq { .. })
+        });
+        assert_never_set_up(&r);
+        quit(&r);
+    }
+
+    #[test]
+    fn quit_answers_while_the_installed_check_is_failing() {
+        let r = rig(
+            |b| b.list_errors = failing(u32::MAX),
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        wait_for(&r, "checking", |s| *s == ShellState::Checking);
+        assert!(quit(&r) < Duration::from_secs(2));
+        assert_never_set_up(&r);
+    }
+
+    #[test]
+    fn setup_needs_no_disk_space_for_a_runtime_that_is_already_there() {
+        let r = rig(
+            |b| *b.free_disk.lock().unwrap() = START_ONLY,
+            |c| c.installed_runtime = Some(V.into()),
+            true,
+        );
+        // The launch finds it gone, and setup finds it again.
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        *r.die.lock().unwrap() = Some(ExitStatus::Code(1));
+        wait_for(&r, "failed", |s| matches!(s, ShellState::Failed { .. }));
+        *r.die.lock().unwrap() = None;
+        r.installed.lock().unwrap().clear();
+        r.tx.send(Command::Retry).unwrap();
+        wait_for(&r, "setup", |s| matches!(s, ShellState::NeedsSetup { .. }));
+        r.installed.lock().unwrap().push(V.into());
+        r.states.lock().unwrap().clear();
+        r.tx.send(Command::StartSetup { analytics: true }).unwrap();
+        wait_for(&r, "ready", |s| *s == ShellState::Ready);
+        assert_never_set_up(&r);
         quit(&r);
     }
 

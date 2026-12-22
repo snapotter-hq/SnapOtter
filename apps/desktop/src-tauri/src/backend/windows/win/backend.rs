@@ -7,13 +7,13 @@
 use super::{elevate, host, lifetime, memory, resume, stream};
 use crate::backend::windows::cli::{RealWsl, WslCli};
 use crate::backend::windows::distro::{
-    self, sparse_with_retry, Distro, DistroError, ALREADY_INSTALLED, DISK_NOT_ATTACHED,
-    NOT_A_RUNTIME,
+    self, sparse_with_retry, Distro, DistroError, LauncherStatus, ALREADY_INSTALLED,
+    DISK_NOT_ATTACHED, NOT_A_RUNTIME,
 };
 use crate::backend::windows::errors::WslErrorKind;
 use crate::backend::windows::prereq_flow;
 use crate::backend::windows::probe::{probe_host, to_prereq, HostFacts, HostStatus};
-use crate::backend::windows::runtime_life::{self, Recovery, Timing};
+use crate::backend::windows::runtime_life::{self, Timing};
 use crate::backend::windows::setup_state::{
     after_install, record_sparse_result, DiskState, SparseState, WslSetupState,
 };
@@ -225,6 +225,25 @@ impl WindowsBackend {
         Distro::new(self.cli.as_ref())
     }
 
+    /// The status of a launcher that is this shell's: an old, damaged or
+    /// missing one is replaced first, and the bool says so. The distro has to
+    /// exist already.
+    fn current_launcher(&self, d: &Distro<'_>) -> Result<(LauncherStatus, bool), BackendError> {
+        let (status, replaced) = d
+            .ready_launcher(LAUNCHER_VERSION, &mut || {
+                let mut tar = std::fs::File::open(&self.launcher_tar).map_err(|e| {
+                    DistroError::Call(format!("{}: {e}", self.launcher_tar.display()))
+                })?;
+                stream::unpack_launcher(DISTRO, &mut tar)
+                    .map_err(|e| DistroError::Call(e.to_string()))
+            })
+            .map_err(distro_err("wsl_launcher_failed"))?;
+        if replaced {
+            self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
+        }
+        Ok((status, replaced))
+    }
+
     /// Import the launcher on first use, refresh its scripts when the shell
     /// brings a newer layout, and leave the distro stopped.
     fn ensure_distro(&self) -> Result<Option<PrereqStatus>, BackendError> {
@@ -255,15 +274,8 @@ impl WindowsBackend {
             });
             changed = true;
         }
-        let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
-        if status.launcher != LAUNCHER_VERSION {
-            let mut tar = std::fs::File::open(&self.launcher_tar)
-                .map_err(|e| BackendError::new("wsl_launcher_missing", e.to_string()))?;
-            stream::update_launcher(DISTRO, &mut tar)
-                .map_err(|e| BackendError::new("wsl_launcher_failed", e.to_string()))?;
-            self.with_state(|s| s.launcher_version = Some(LAUNCHER_VERSION.into()));
-            changed = true;
-        }
+        let (status, replaced) = self.current_launcher(&d)?;
+        changed |= replaced;
         *self
             .status_mem_kib
             .lock()
@@ -484,25 +496,31 @@ impl WindowsBackend {
     }
 
     /// The launcher's list, less disk runtimes whose file is gone or that
-    /// can no longer be attached: those need installing again.
+    /// can no longer be attached: those need installing again. An error means
+    /// WSL or the launcher couldn't answer, never that nothing is installed.
     fn installed_runtimes(&self) -> Result<Vec<String>, BackendError> {
         let _guard = lock(&self.distro_lock);
-        if !self.distro().exists().unwrap_or(false) {
+        let d = self.distro();
+        if !d.is_registered().map_err(distro_err("wsl_list_failed"))? {
             return Ok(Vec::new());
         }
-        let status = self
-            .distro()
-            .status()
-            .map_err(distro_err("wsl_launcher_failed"))?;
+        let (status, replaced) = self.current_launcher(&d)?;
+        // As in ensure_distro: a new wsl.conf needs a restart of the distro.
+        if replaced && !status.running {
+            d.terminate().map_err(distro_err("wsl_terminate_failed"))?;
+        }
         let disks_usable = self.preferred_role().is_some();
-        Ok(status
-            .installed
-            .into_iter()
-            .filter(|v| {
-                !status.disks.contains(v)
-                    || (disks_usable && vhd::disk_path(&self.root, v).is_file())
-            })
-            .collect())
+        let mut installed = Vec::new();
+        for v in status.installed {
+            let usable = !status.disks.contains(&v)
+                || (disks_usable
+                    && vhd::disk_exists(&vhd::disk_path(&self.root, &v))
+                        .map_err(|e| BackendError::new("runtime_list_failed", e.to_string()))?);
+            if usable {
+                installed.push(v);
+            }
+        }
+        Ok(installed)
     }
 
     fn install_runtime(
@@ -730,27 +748,24 @@ impl WindowsBackend {
 
     /// A runtime a crashed shell left behind (spec 4.2 Lifetime): stop it,
     /// then stop the distro. Nothing to do when WSL or the distro is missing.
+    /// It is the first thing a launch asks of the distro, so it also replaces
+    /// a launcher that can't answer.
     fn cleanup_stale(&self) -> Result<(), BackendError> {
         let _guard = lock(&self.distro_lock);
         let d = self.distro();
-        if !d.exists().unwrap_or(false) {
+        if !d.is_registered().map_err(distro_err("wsl_list_failed"))? {
             return Ok(());
         }
-        let status = d.status().map_err(distro_err("wsl_launcher_failed"))?;
-        let recovery = runtime_life::recover_stale(
+        let (status, replaced) = self.current_launcher(&d)?;
+        runtime_life::clear_stale(
             self.cli.as_ref(),
             DISTRO,
             &status,
+            replaced,
             &Timing::default(),
             &std::thread::sleep,
         )
-        .map_err(distro_err("wsl_cleanup_failed"))?;
-        // A distro that held nothing stale has nothing to shut down, and the
-        // start that follows would only boot it again.
-        if recovery == Recovery::Nothing {
-            return Ok(());
-        }
-        d.terminate().map_err(distro_err("wsl_terminate_failed"))
+        .map_err(distro_err("wsl_cleanup_failed"))
     }
 
     fn installed_from_disk(&self, version: &str) -> Result<bool, BackendError> {
@@ -1016,7 +1031,7 @@ mod tests {
 
     fn statuses(installed: &str, disks: &str) -> FakeResponse {
         FakeWsl::ok(&format!(
-            "launcher=7\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
+            "launcher={LAUNCHER_VERSION}\nrunning=no\ninstalled={installed}\ndisks={disks}\n"
         ))
     }
 
@@ -1047,6 +1062,137 @@ mod tests {
             stdout: String::new(),
             stderr: stderr.into(),
         })
+    }
+
+    #[test]
+    fn broken_launcher_scripts_go_to_the_refresh_and_not_straight_to_an_error() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n")),
+            (
+                status_call(),
+                disk_reply(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            ),
+            (
+                vec![
+                    "-d",
+                    "SnapOtter",
+                    "-u",
+                    "root",
+                    "--",
+                    "rm",
+                    "-rf",
+                    "/opt/.launcher-new",
+                ],
+                FakeWsl::ok(""),
+            ),
+        ]));
+        // No bundled tar here, so the refresh stops at its unpack.
+        let backend = backend(root.path(), fake.clone());
+        let err = backend.ensure_distro().unwrap_err();
+        assert_eq!(err.code, "wsl_launcher_failed", "{err:?}");
+        assert!(err.detail.contains("launcher-rootfs.tar"), "{err:?}");
+        assert_eq!(backend.state.lock().unwrap().launcher_version, None);
+        fake.assert_done();
+    }
+
+    fn root_call(cmd: &[&'static str]) -> Vec<&'static str> {
+        [&["-d", "SnapOtter", "-u", "root", "--"], cmd].concat()
+    }
+
+    fn listed() -> (Vec<&'static str>, FakeResponse) {
+        (vec!["--list", "--quiet"], FakeWsl::ok("SnapOtter\r\n"))
+    }
+
+    #[test]
+    fn a_launch_sends_every_bad_launcher_to_the_refresh() {
+        let states: [fn() -> FakeResponse; 4] = [
+            || disk_reply(127, "sh: /opt/launcher/status.sh: not found\n"),
+            || disk_reply(2, "lib.sh: line 19: syntax error: unexpected end of file\n"),
+            || FakeWsl::ok(""),
+            || FakeWsl::ok("launcher=7\nrunning=no\ninstalled=2.4.0-r1\n"),
+        ];
+        for state in states {
+            // Both calls a launch makes: the cleanup, then the list.
+            for list in [false, true] {
+                let root = tempfile::tempdir().unwrap();
+                let fake = Arc::new(FakeWsl::new(vec![
+                    listed(),
+                    (status_call(), state()),
+                    (
+                        root_call(&["rm", "-rf", "/opt/.launcher-new"]),
+                        FakeWsl::ok(""),
+                    ),
+                ]));
+                let backend = backend(root.path(), fake.clone());
+                let err = if list {
+                    backend.installed_runtimes().unwrap_err()
+                } else {
+                    backend.cleanup_stale().unwrap_err()
+                };
+                // No bundled tar here, so the refresh stops at its unpack.
+                assert_eq!(err.code, "wsl_launcher_failed", "{err:?}");
+                assert!(err.detail.contains("launcher-rootfs.tar"), "{err:?}");
+                fake.assert_done();
+            }
+        }
+    }
+
+    #[test]
+    fn a_current_launcher_costs_a_launch_no_refresh() {
+        let root = tempfile::tempdir().unwrap();
+        let status = format!(
+            "launcher={LAUNCHER_VERSION}\nrunning=no\ninstalled=2.4.0-r1\nboot_lock=free\n"
+        );
+        let fake = Arc::new(FakeWsl::new(vec![
+            listed(),
+            (status_call(), FakeWsl::ok(&status)),
+            listed(),
+            (status_call(), FakeWsl::ok(&status)),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        backend.cleanup_stale().unwrap();
+        assert_eq!(backend.installed_runtimes().unwrap(), ["2.4.0-r1"]);
+        fake.assert_done();
+    }
+
+    #[test]
+    fn a_pc_without_wsl_or_the_distro_has_nothing_to_clean_or_list() {
+        let none: [fn() -> FakeResponse; 2] =
+            [|| FakeResponse::NotInstalled, || FakeWsl::ok("Ubuntu\r\n")];
+        for answer in none {
+            let root = tempfile::tempdir().unwrap();
+            let fake = Arc::new(FakeWsl::new(vec![
+                (vec!["--list", "--quiet"], answer()),
+                (vec!["--list", "--quiet"], answer()),
+            ]));
+            let backend = backend(root.path(), fake.clone());
+            backend.cleanup_stale().unwrap();
+            assert!(backend.installed_runtimes().unwrap().is_empty());
+            fake.assert_done();
+        }
+    }
+
+    #[test]
+    fn a_wsl_that_times_out_is_an_error_and_not_an_empty_list() {
+        let root = tempfile::tempdir().unwrap();
+        let fake = Arc::new(FakeWsl::new(vec![
+            (vec!["--list", "--quiet"], FakeResponse::TimedOut),
+            (vec!["--list", "--quiet"], FakeResponse::TimedOut),
+            listed(),
+            (status_call(), FakeResponse::TimedOut),
+        ]));
+        let backend = backend(root.path(), fake.clone());
+        assert_eq!(backend.cleanup_stale().unwrap_err().code, "wsl_list_failed");
+        assert_eq!(
+            backend.installed_runtimes().unwrap_err().code,
+            "wsl_list_failed"
+        );
+        assert_eq!(
+            backend.installed_runtimes().unwrap_err().code,
+            "wsl_launcher_failed"
+        );
+        fake.assert_done();
     }
 
     #[test]

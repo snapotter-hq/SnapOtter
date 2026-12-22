@@ -8,6 +8,7 @@ const text = readFileSync(path.join(root, ".github/workflows/desktop-build.yml")
 
 interface Step {
   name?: string;
+  if?: string;
   uses?: string;
   run?: string;
   with?: Record<string, unknown>;
@@ -174,6 +175,23 @@ describe("desktop-build.yml", () => {
     expect(gen).toBeLessThan(check);
     expect(job.steps[check].run).toContain("SNAPOTTER_MANIFEST_CROSS_CHECK_DIR=");
     expect(job.steps[check].run).toContain("--ignored");
+  });
+
+  // An interrupted refresh once left installs only a reset could fix (#6707).
+  it("kills the Windows launcher refresh at each step on PRs that change the launcher", () => {
+    const job = wf.jobs["manifest-cross-check"];
+    const step =
+      job.steps[
+        stepIndex(job, (s) => (s.run ?? "").includes("apps/desktop/wsl-launcher/tests/refresh.sh"))
+      ];
+    const run = step.run ?? "";
+    expect(step.if).toBe("github.event_name == 'pull_request'");
+    expect(run).toContain("git diff --name-only HEAD^1 HEAD -- apps/desktop/wsl-launcher)");
+    expect(run.indexOf("wsl-launcher/build.sh")).toBeGreaterThan(run.indexOf("exit 0"));
+    expect(run.indexOf("wsl-launcher/build.sh")).toBeLessThan(run.indexOf("tests/refresh.sh"));
+    // A shallower checkout has no HEAD^1 to compare with.
+    const checkout = job.steps.find((s) => s.uses?.startsWith("actions/checkout@"));
+    expect(checkout?.with?.["fetch-depth"]).toBe(2);
   });
 
   it("boot-smokes an exported runtime under bwrap", () => {
