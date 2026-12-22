@@ -1,4 +1,5 @@
 import type { Point } from "@snapotter/shared";
+import { redactMode } from "@/lib/pdf-editor/redaction";
 import type { PdfEditorToolId } from "@/stores/pdf-editor-store";
 import type { PageGeometry } from "../page-geometry-context";
 import type { ViewportActions } from "../viewport-actions-context";
@@ -62,7 +63,16 @@ export function registerToolHandler(id: PdfEditorToolId, handler: ToolHandler): 
   TOOL_HANDLERS[id] = handler;
 }
 
-export function capturesPointer(tool: PdfEditorToolId): boolean {
+/**
+ * Whether the tool takes the page's pointer events. The Redact tool marks
+ * text through native selection in its text mode, so it captures only in
+ * area mode.
+ */
+export function capturesPointer(
+  tool: PdfEditorToolId,
+  toolOptions: Record<string, unknown> = {},
+): boolean {
+  if (tool === "redact") return redactMode(toolOptions) === "area";
   return !TEXT_SELECTION_TOOLS.has(tool);
 }
 

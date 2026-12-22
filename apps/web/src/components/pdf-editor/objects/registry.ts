@@ -12,6 +12,7 @@ import { LinkObject } from "./link-object";
 import { MarkupObjectView } from "./markup-object";
 import { MeasureObject } from "./measure-object";
 import { NoteObject } from "./note-object";
+import { RedactionObjectView } from "./redaction-object";
 import { ShapeObject } from "./shape-object";
 import { StampObject } from "./stamp-object";
 import { TextBoxObject } from "./text-box-object";
@@ -62,6 +63,7 @@ export const OBJECT_RENDERERS: Partial<Record<EditObjectType, ComponentType<Obje
     shape: ShapeObject,
     stamp: StampObject,
     measure: MeasureObject,
+    redaction: RedactionObjectView,
     annotPatch: AppearanceObject,
     // The form layer draws fields, the file's and new ones alike (form-layer.tsx).
     formField: () => null,

@@ -1,9 +1,11 @@
-import { Replace, X } from "lucide-react";
+import { Replace, SquareX, X } from "lucide-react";
+import { toast } from "sonner";
 import { useTranslation } from "@/contexts/i18n-context";
 import { format } from "@/lib/format";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { FindFields } from "../find-fields";
 import type { LeftPanelTabProps } from "../left-panel-tabs";
+import { redactAllMatches, redactHit } from "../redaction-actions";
 import { removeReplaceAll } from "../search-actions";
 import { useSearchStore } from "../search-store";
 import { MAX_SEARCH_HITS } from "../use-text-search";
@@ -17,7 +19,9 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
   const labels = t.pdfEditor.search;
   const hits = useSearchStore((s) => s.hits);
   const active = useSearchStore((s) => s.active);
+  const redactLabels = t.pdfEditor.redact;
   const pending = usePdfEditorStore((s) => s.doc.document.replaceAll);
+  const query = useSearchStore((s) => s.query);
   const shown = hits.slice(0, LIST_LIMIT);
 
   return (
@@ -32,6 +36,25 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
         >
           <Replace size={14} aria-hidden="true" />
           {labels.openReplace}
+        </button>
+        <button
+          type="button"
+          data-testid="pe-redact-all"
+          disabled={!query.trim()}
+          onClick={() => {
+            const outcome = redactAllMatches();
+            if (outcome === "added") {
+              toast.success(format(redactLabels.redactAllAdded, { query: query.trim() }), {
+                id: "pdf-editor-redact-all",
+              });
+            } else if (outcome === "duplicate") {
+              toast.info(redactLabels.redactAllDuplicate, { id: "pdf-editor-redact-all" });
+            }
+          }}
+          className="flex h-8 items-center justify-center gap-1.5 rounded-md border border-border text-xs font-medium text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <SquareX size={14} aria-hidden="true" />
+          {redactLabels.redactAll}
         </button>
       </div>
       {pending.length > 0 && (
@@ -69,7 +92,7 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
       )}
       <ol data-testid="pe-search-results" className="min-h-0 flex-1 overflow-y-auto py-1">
         {shown.map((hit, index) => (
-          <li key={hit.id}>
+          <li key={hit.id} className="group flex items-start">
             <button
               type="button"
               data-testid="pe-search-result"
@@ -82,10 +105,10 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
               }}
               className={
                 hit.hidden
-                  ? "flex w-full cursor-not-allowed flex-col gap-0.5 px-3 py-1.5 text-start opacity-60"
+                  ? "flex min-w-0 flex-1 cursor-not-allowed flex-col gap-0.5 ps-3 pe-1 py-1.5 text-start opacity-60"
                   : index === active
-                    ? "flex w-full flex-col gap-0.5 bg-muted px-3 py-1.5 text-start"
-                    : "flex w-full flex-col gap-0.5 px-3 py-1.5 text-start hover:bg-muted/60"
+                    ? "flex min-w-0 flex-1 flex-col gap-0.5 bg-muted ps-3 pe-1 py-1.5 text-start"
+                    : "flex min-w-0 flex-1 flex-col gap-0.5 ps-3 pe-1 py-1.5 text-start hover:bg-muted/60"
               }
             >
               <span className="text-[11px] font-medium text-muted-foreground">
@@ -101,6 +124,16 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
                 </mark>
                 {hit.after}
               </span>
+            </button>
+            <button
+              type="button"
+              aria-label={redactLabels.redactHit}
+              title={redactLabels.redactHit}
+              data-testid="pe-search-result-redact"
+              onClick={() => redactHit(hit)}
+              className="me-1 mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-destructive"
+            >
+              <SquareX size={14} />
             </button>
           </li>
         ))}

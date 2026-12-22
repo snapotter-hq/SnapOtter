@@ -17,6 +17,7 @@ import { CommentsPanel } from "./panels/comments-panel";
 import { LayersPanel } from "./panels/layers-panel";
 import { OutlinePanel } from "./panels/outline-panel";
 import { PagesPanel } from "./panels/pages-panel";
+import { RedactionsPanel } from "./panels/redactions-panel";
 import { SearchPanel } from "./panels/search-panel";
 import { SignaturesPanel } from "./panels/signatures-panel";
 
@@ -48,5 +49,5 @@ export const LEFT_PANEL_TABS: readonly LeftPanelTab[] = [
   { id: "attachments", icon: Paperclip, labelKey: "attachments", component: AttachmentsPanel },
   { id: "layers", icon: Layers, labelKey: "layers", component: LayersPanel },
   { id: "signatures", icon: Signature, labelKey: "signatures", component: SignaturesPanel },
-  { id: "redactions", icon: SquareX, labelKey: "redactions" },
+  { id: "redactions", icon: SquareX, labelKey: "redactions", component: RedactionsPanel },
 ];

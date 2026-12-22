@@ -16,6 +16,7 @@ import { isSessionGone, withSessionRecovery } from "@/lib/pdf-editor/session-rec
 import { type DigitalSignature, withDigitalSignature } from "@/lib/pdf-editor/signing";
 import { saveResultToFiles } from "@/lib/save-result-to-files";
 import { saveNoteCount, usePdfEditorStore } from "@/stores/pdf-editor-store";
+import { confirmSaveWithRedactions } from "./redaction-store";
 import { confirmSaveOverSignatures } from "./sign-store";
 
 export type SaveAction = "save" | "library" | "download" | "print";
@@ -107,6 +108,7 @@ export function usePdfSave() {
         return cancelled;
       }
       if (!(await confirmSaveOverSignatures())) return cancelled;
+      if (!(await confirmSaveWithRedactions())) return cancelled;
       const store = usePdfEditorStore.getState();
       const session = store.session;
       if (!session || store.saving) return cancelled;

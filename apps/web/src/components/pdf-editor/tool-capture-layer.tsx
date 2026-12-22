@@ -20,9 +20,9 @@ type HandlerKey = "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointer
  */
 export function ToolCaptureLayer() {
   const tool = usePdfEditorStore((s) => s.tool);
+  const captures = usePdfEditorStore((s) => capturesPointer(s.tool, s.toolOptions));
   const geometry = usePageGeometry();
   const viewport = useViewportActions();
-  const captures = capturesPointer(tool);
 
   const dispatch = (key: HandlerKey, event: ReactPointerEvent<HTMLDivElement>) => {
     const handler: ToolHandler | undefined = TOOL_HANDLERS[tool];

@@ -19,6 +19,7 @@ import {
 import { FormToolProperties } from "./properties/form-tool-properties";
 import { MarkupToolProperties } from "./properties/markup-properties";
 import { NoteToolProperties } from "./properties/note-properties";
+import { RedactToolProperties } from "./properties/redaction-properties";
 import { PROPERTY_SECTIONS, propertySectionKey } from "./properties/registry";
 import { SelectionSummary } from "./properties/selection-summary";
 import { SignToolProperties } from "./properties/sign-tool-properties";
@@ -56,6 +57,8 @@ export function PropertiesPanel({ className }: { className?: string }) {
       <MarkupToolProperties subtype={tool} />
     ) : selected.length === 0 && tool === "note" ? (
       <NoteToolProperties />
+    ) : selected.length === 0 && tool === "redact" ? (
+      <RedactToolProperties />
     ) : DrawPanel ? (
       <DrawPanel />
     ) : null;

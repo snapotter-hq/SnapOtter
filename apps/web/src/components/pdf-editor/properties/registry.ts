@@ -13,6 +13,7 @@ import { LinkProperties } from "./link-properties";
 import { MarkupProperties } from "./markup-properties";
 import { MultiProperties } from "./multi-properties";
 import { NoteProperties } from "./note-properties";
+import { RedactionProperties } from "./redaction-properties";
 import { TextBoxProperties } from "./text-box-properties";
 import { TextEditProperties } from "./text-edit-properties";
 import { WhiteoutProperties } from "./whiteout-properties";
@@ -56,6 +57,7 @@ export const PROPERTY_SECTIONS: Partial<
   shape: ShapeProperties,
   stamp: StampProperties,
   measure: MeasureProperties,
+  redaction: RedactionProperties,
   // An annotation shown from its appearance: its comment is all there is to edit.
   annotPatch: AnnotationProperties,
 };

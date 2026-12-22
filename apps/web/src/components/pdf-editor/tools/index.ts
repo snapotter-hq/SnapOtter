@@ -11,6 +11,7 @@ import "./eraser-tool";
 import "./shape-tool";
 import "./stamp-tool";
 import "./measure-tool";
+import "./redact-tool";
 import "./form-tool";
 import "./signature-tool";
 

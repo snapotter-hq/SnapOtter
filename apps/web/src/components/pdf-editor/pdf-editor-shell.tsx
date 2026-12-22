@@ -22,6 +22,9 @@ import { ObjectContextMenu } from "./object-context-menu";
 import { useEditorPaste } from "./paste";
 import { PdfEditorTopBar } from "./pdf-editor-top-bar";
 import { PropertiesPanel } from "./properties-panel";
+import { useRedactSelection } from "./redaction-actions";
+import { RedactionSaveWarning } from "./redaction-save-warning";
+import { useRedactionUi } from "./redaction-store";
 import { SaveWarnings } from "./save-warnings";
 import { useSearchStore } from "./search-store";
 import { SelectionAnnouncer } from "./selection-announcer";
@@ -125,9 +128,11 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
   useEditorPaste();
   useTextSearch();
   useMarkupToolSelection();
+  useRedactSelection();
   useCommentAuthorSync();
   useEffect(() => () => useCommentStore.getState().reset(), []);
   useEffect(() => () => useSignUi.getState().reset(), []);
+  useEffect(() => () => useRedactionUi.getState().reset(), []);
   useSearchShortcuts(() => {
     setPanels({ left: "search" });
     if (isMobile) setSheet("panels");
@@ -164,6 +169,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
         <SignatureDialog />
         <CertSignDialog />
         <SignedSaveWarning />
+        <RedactionSaveWarning />
       </div>
     );
   }
@@ -205,6 +211,7 @@ export function PdfEditorShell({ onClose, actions, banner }: PdfEditorShellProps
       <SignatureDialog />
       <CertSignDialog />
       <SignedSaveWarning />
+      <RedactionSaveWarning />
     </div>
   );
 }
