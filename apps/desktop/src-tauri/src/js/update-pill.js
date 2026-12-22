@@ -78,13 +78,25 @@
     return el;
   };
 
-  // A cancelled navigation still fires beforeunload, and the web app asks
-  // "leave this page?" when there is unsaved work. Nothing is being left, so
-  // this one signal must not reach that handler.
+  // WebView2 runs the page's beforeunload handlers before the shell can cancel
+  // the navigation, and the web app asks "leave this page?" while there is
+  // unsaved work. Nothing is being left, so for this moment the event can't
+  // ask. Stopping the event instead wouldn't do: Chromium calls the window's
+  // listeners in the order they were added, capturing or not.
   const signal = (url) => {
-    const quiet = (event) => event.stopImmediatePropagation();
-    window.addEventListener("beforeunload", quiet, { capture: true });
-    setTimeout(() => window.removeEventListener("beforeunload", quiet, { capture: true }), 500);
+    const event = window.BeforeUnloadEvent?.prototype;
+    if (event && !Object.hasOwn(event, "preventDefault")) {
+      const returnValue = Object.getOwnPropertyDescriptor(event, "returnValue");
+      Object.defineProperties(event, {
+        preventDefault: { value() {}, configurable: true },
+        returnValue: { get: () => "", set() {}, configurable: true },
+      });
+      setTimeout(() => {
+        delete event.preventDefault;
+        delete event.returnValue;
+        if (returnValue) Object.defineProperty(event, "returnValue", returnValue);
+      }, 500);
+    }
     window.location.assign(url);
   };
 
