@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: 5fa4968b2809
+i18n_output_hash: 33c0f1492c97
 i18n_hash_version: 2
 ---
 # SnapOtter Linux 版 {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## 更新 {#updates}
 
-SnapOtter 在启动一分钟后检查 `dl.snapotter.com` 是否有新版本，之后每天检查一次。该请求不带任何标识符，并且与分析相互独立：在 SnapOtter 菜单中用 **Check for Updates Automatically** 即可关闭，你也可以随时使用 **Check for Updates…**。有新版本时，SnapOtter 会先询问你，然后才下载任何内容。AppImage 会自行更新：SnapOtter 校验下载文件的签名，替换 AppImage 文件并重启，如果仍有任务在运行，会在重启前再次询问。`.deb` 安装没有 root 权限就无法替换自身，所以 SnapOtter 会告诉你有新版本，并打开下载页面。
+SnapOtter 在启动一分钟后检查 `dl.snapotter.com` 是否有新版本，之后每天检查一次。该请求不带任何标识符，并且与分析相互独立：在 SnapOtter 菜单中用 **Check for Updates Automatically** 即可关闭，你也可以随时使用 **Check for Updates…**。有新版本时，SnapOtter 会先询问你，然后才下载任何内容。AppImage 会自行更新：SnapOtter 校验下载文件的签名，替换 AppImage 文件并重启，如果仍有任务在运行，会在重启前再次询问。使用 `.deb` 时，SnapOtter 会以同样的方式校验签名，然后系统会要求你输入密码，并由 `apt` 安装软件包。如果这在你的系统上行不通，SnapOtter 会继续运行，并改为提供下载页面。
 
 ## 数据存放位置 {#where-things-live}
 

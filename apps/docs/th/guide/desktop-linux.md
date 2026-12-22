@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: 6f017d5a3820
+i18n_output_hash: 8a5c2eae37c4
 i18n_hash_version: 2
 ---
 # SnapOtter สำหรับ Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## การอัปเดต {#updates}
 
-SnapOtter ตรวจหาเวอร์ชันใหม่จาก `dl.snapotter.com` หนึ่งนาทีหลังเริ่มทำงาน แล้วตรวจวันละครั้ง คำขอนี้ไม่มีตัวระบุใด ๆ และแยกจากการวิเคราะห์ข้อมูล: ปิดได้ด้วย **Check for Updates Automatically** ในเมนู SnapOtter และใช้ **Check for Updates…** ได้ทุกเมื่อ เมื่อมีเวอร์ชันใหม่ SnapOtter จะถามก่อนดาวน์โหลดอะไรก็ตาม AppImage อัปเดตตัวเองได้: SnapOtter ตรวจลายเซ็นของไฟล์ที่ดาวน์โหลด แทนที่ไฟล์ AppImage แล้วรีสตาร์ต และถามอีกครั้งก่อนหากยังมีงานทำอยู่ การติดตั้งแบบ `.deb` แทนที่ตัวเองโดยไม่มีสิทธิ์ root ไม่ได้ SnapOtter จึงแจ้งว่ามีเวอร์ชันใหม่และเปิดหน้าดาวน์โหลดให้แทน
+SnapOtter ตรวจหาเวอร์ชันใหม่จาก `dl.snapotter.com` หนึ่งนาทีหลังเริ่มทำงาน แล้วตรวจวันละครั้ง คำขอนี้ไม่มีตัวระบุใด ๆ และแยกจากการวิเคราะห์ข้อมูล: ปิดได้ด้วย **Check for Updates Automatically** ในเมนู SnapOtter และใช้ **Check for Updates…** ได้ทุกเมื่อ เมื่อมีเวอร์ชันใหม่ SnapOtter จะถามก่อนดาวน์โหลดอะไรก็ตาม AppImage อัปเดตตัวเองได้: SnapOtter ตรวจลายเซ็นของไฟล์ที่ดาวน์โหลด แทนที่ไฟล์ AppImage แล้วรีสตาร์ต และถามอีกครั้งก่อนหากยังมีงานทำอยู่ สำหรับ `.deb` SnapOtter ตรวจลายเซ็นแบบเดียวกัน จากนั้นระบบจะขอรหัสผ่านของคุณ แล้ว `apt` จะติดตั้งแพ็กเกจ หากวิธีนี้ใช้ไม่ได้บนระบบของคุณ SnapOtter จะทำงานต่อไปและเสนอหน้าดาวน์โหลดให้แทน
 
 ## ไฟล์และข้อมูลอยู่ที่ไหน {#where-things-live}
 

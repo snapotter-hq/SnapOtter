@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: 6cf3727683e3
+i18n_output_hash: 56ff9c1c30d8
 i18n_hash_version: 2
 ---
 # Linux 版 SnapOtter {#snapotter-for-linux}
@@ -91,7 +91,7 @@ minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 
 ## アップデート {#updates}
 
-SnapOtter は、起動の 1 分後に `dl.snapotter.com` で新しいバージョンを確認し、その後は 1 日に 1 回確認します。リクエストに識別子は含まれず、分析とは別の仕組みです。SnapOtter メニューの **Check for Updates Automatically** で無効にでき、**Check for Updates…** からはいつでも手動で確認できます。新しいバージョンがある場合、SnapOtter はダウンロードの前に確認します。AppImage は自分自身を更新します。SnapOtter がダウンロードの署名を確認して AppImage ファイルを置き換え、再起動します。処理がまだ実行中の場合は、先にもう一度確認します。`.deb` でインストールした場合は root 権限なしで自分を置き換えられないため、SnapOtter は新しいバージョンがあることを知らせ、ダウンロードページを開きます。
+SnapOtter は、起動の 1 分後に `dl.snapotter.com` で新しいバージョンを確認し、その後は 1 日に 1 回確認します。リクエストに識別子は含まれず、分析とは別の仕組みです。SnapOtter メニューの **Check for Updates Automatically** で無効にでき、**Check for Updates…** からはいつでも手動で確認できます。新しいバージョンがある場合、SnapOtter はダウンロードの前に確認します。AppImage は自分自身を更新します。SnapOtter がダウンロードの署名を確認して AppImage ファイルを置き換え、再起動します。処理がまだ実行中の場合は、先にもう一度確認します。`.deb` の場合も SnapOtter は同じ方法で署名を確認し、その後システムがパスワードを求め、`apt` がパッケージをインストールします。お使いのシステムでうまくいかない場合、SnapOtter は動作を続け、代わりにダウンロードページを案内します。
 
 ## 保存場所 {#where-things-live}
 

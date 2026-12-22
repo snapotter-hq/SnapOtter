@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: 12e2362e7c76
+i18n_output_hash: d7bafa9d39d4
 i18n_hash_version: 2
 ---
 # SnapOtter pour Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ La clé publique est `current` dans [`docker/desktop/release-keys.json`](https:/
 
 ## Mises à jour {#updates}
 
-SnapOtter interroge `dl.snapotter.com` pour savoir si une nouvelle version existe une minute après son démarrage, puis une fois par jour. La requête ne porte aucun identifiant et elle est distincte des statistiques d'usage : désactivez-la avec **Check for Updates Automatically** dans le menu SnapOtter, et utilisez **Check for Updates…** quand vous voulez. Lorsqu'une nouvelle version est disponible, SnapOtter demande avant de télécharger quoi que ce soit. L'AppImage se met à jour lui-même : SnapOtter vérifie la signature du téléchargement, remplace le fichier AppImage et redémarre, en redemandant d'abord si quelque chose est encore en cours. Une installation par `.deb` ne peut pas se remplacer elle-même sans root, donc SnapOtter vous signale la nouvelle version et ouvre la page de téléchargement.
+SnapOtter interroge `dl.snapotter.com` pour savoir si une nouvelle version existe une minute après son démarrage, puis une fois par jour. La requête ne porte aucun identifiant et elle est distincte des statistiques d'usage : désactivez-la avec **Check for Updates Automatically** dans le menu SnapOtter, et utilisez **Check for Updates…** quand vous voulez. Lorsqu'une nouvelle version est disponible, SnapOtter demande avant de télécharger quoi que ce soit. L'AppImage se met à jour lui-même : SnapOtter vérifie la signature du téléchargement, remplace le fichier AppImage et redémarre, en redemandant d'abord si quelque chose est encore en cours. Avec le `.deb`, SnapOtter vérifie la signature de la même façon, puis votre système demande votre mot de passe et `apt` installe le paquet. Si cela ne fonctionne pas sur votre système, SnapOtter continue de tourner et propose la page de téléchargement.
 
 ## Où se trouvent les choses {#where-things-live}
 

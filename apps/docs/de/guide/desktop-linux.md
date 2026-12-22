@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: caa8409c8718
 i18n_provenance: machine
-i18n_output_hash: fac94834e240
+i18n_output_hash: a7ec51fd9c94
 i18n_hash_version: 2
 ---
 # SnapOtter für Linux {#snapotter-for-linux}
@@ -91,7 +91,7 @@ Der öffentliche Schlüssel steht als `current` in [`docker/desktop/release-keys
 
 ## Updates {#updates}
 
-SnapOtter fragt eine Minute nach dem Start und danach einmal am Tag bei `dl.snapotter.com` nach einer neuen Version. Die Anfrage enthält keine Kennung und ist von der Analyse getrennt: Schalten Sie sie mit **Check for Updates Automatically** im SnapOtter-Menü aus und nutzen Sie **Check for Updates…**, wann immer Sie möchten. Gibt es eine neue Version, fragt SnapOtter nach, bevor etwas heruntergeladen wird. Das AppImage aktualisiert sich selbst: SnapOtter prüft die Signatur des Downloads, ersetzt die AppImage-Datei und startet neu, wobei es vorher noch einmal fragt, falls noch etwas läuft. Eine Installation über das `.deb` kann sich ohne Root-Rechte nicht selbst ersetzen, deshalb weist SnapOtter Sie auf die neue Version hin und öffnet stattdessen die Download-Seite.
+SnapOtter fragt eine Minute nach dem Start und danach einmal am Tag bei `dl.snapotter.com` nach einer neuen Version. Die Anfrage enthält keine Kennung und ist von der Analyse getrennt: Schalten Sie sie mit **Check for Updates Automatically** im SnapOtter-Menü aus und nutzen Sie **Check for Updates…**, wann immer Sie möchten. Gibt es eine neue Version, fragt SnapOtter nach, bevor etwas heruntergeladen wird. Das AppImage aktualisiert sich selbst: SnapOtter prüft die Signatur des Downloads, ersetzt die AppImage-Datei und startet neu, wobei es vorher noch einmal fragt, falls noch etwas läuft. Beim `.deb` prüft SnapOtter die Signatur auf dieselbe Weise, danach fragt Ihr System nach Ihrem Passwort und `apt` installiert das Paket. Klappt das auf Ihrem System nicht, läuft SnapOtter weiter und bietet stattdessen die Download-Seite an.
 
 ## Wo was liegt {#where-things-live}
 
