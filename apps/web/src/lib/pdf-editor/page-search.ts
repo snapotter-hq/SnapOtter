@@ -43,6 +43,8 @@ export interface SearchHit {
   match: string;
   after: string;
   target: SearchHitTarget;
+  /** The match lies outside its page's crop: counted and listed, but never navigated to. */
+  hidden?: boolean;
 }
 
 export interface PendingReplacement {

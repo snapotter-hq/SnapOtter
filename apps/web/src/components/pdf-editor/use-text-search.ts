@@ -1,5 +1,6 @@
 import type { EditObject, Matrix } from "@snapotter/shared";
 import { useEffect } from "react";
+import { touchesCrop, unrotatedPageSize } from "@/lib/pdf-editor/crop";
 import { previewFonts } from "@/lib/pdf-editor/fonts";
 import { fallbackPageTransform } from "@/lib/pdf-editor/page-geometry";
 import {
@@ -9,7 +10,7 @@ import {
   type SearchHit,
   searchPage,
 } from "@/lib/pdf-editor/page-search";
-import { pageTextItems } from "@/lib/pdf-editor/page-text";
+import { pageTextItems, quadBounds } from "@/lib/pdf-editor/page-text";
 import { originalFontCss, type TextEdit } from "@/lib/pdf-editor/text-edit";
 import { usePdfEditorStore } from "@/stores/pdf-editor-store";
 import { usePdfDocuments } from "./pdf-documents-context";
@@ -97,7 +98,14 @@ export function useTextSearch(): void {
           editFont,
         };
         if (searching && hits.length < MAX_SEARCH_HITS) {
-          hits.push(...searchPage(input, query, { caseSensitive, wholeWord }));
+          const found = searchPage(input, query, { caseSensitive, wholeWord });
+          if (ref.cropBox) {
+            const size = unrotatedPageSize(ref, documents);
+            for (const hit of found) {
+              if (!touchesCrop(quadBounds(hit.quad), ref.cropBox, size)) hit.hidden = true;
+            }
+          }
+          hits.push(...found);
         }
         previews.push(...pendingReplacements(input));
       }

@@ -75,18 +75,24 @@ export function SearchPanel({ onSelectPage }: LeftPanelTabProps) {
               data-testid="pe-search-result"
               data-active={index === active ? "true" : "false"}
               aria-current={index === active ? "true" : undefined}
+              disabled={hit.hidden}
               onClick={() => {
                 useSearchStore.getState().setActive(index);
                 onSelectPage(hit.pageIndex);
               }}
               className={
-                index === active
-                  ? "flex w-full flex-col gap-0.5 bg-muted px-3 py-1.5 text-start"
-                  : "flex w-full flex-col gap-0.5 px-3 py-1.5 text-start hover:bg-muted/60"
+                hit.hidden
+                  ? "flex w-full cursor-not-allowed flex-col gap-0.5 px-3 py-1.5 text-start opacity-60"
+                  : index === active
+                    ? "flex w-full flex-col gap-0.5 bg-muted px-3 py-1.5 text-start"
+                    : "flex w-full flex-col gap-0.5 px-3 py-1.5 text-start hover:bg-muted/60"
               }
             >
               <span className="text-[11px] font-medium text-muted-foreground">
                 {format(labels.page, { page: hit.pageIndex + 1 })}
+                {hit.hidden && (
+                  <span data-testid="pe-search-result-hidden"> ({t.pdfEditor.crop.hiddenHit})</span>
+                )}
               </span>
               <span dir="auto" className="line-clamp-2 break-words text-xs text-foreground">
                 {hit.before}
