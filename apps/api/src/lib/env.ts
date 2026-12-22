@@ -413,6 +413,9 @@ const validatedEnvSchema = z
     MAX_LOGO_SIZE_KB: z.coerce.number().int().min(0).default(2048),
     MAX_STORAGE_PER_USER_MB: z.coerce.number().default(5000),
     MAX_WORKSPACE_SIZE_GB: z.coerce.number().default(10),
+    // One signed-in user's share of the workspace, in GB, so nobody can fill it
+    // for everyone else; 0 = no per-user cap. Local storage only.
+    MAX_WORKSPACE_PER_USER_GB: z.coerce.number().min(0).default(0),
     // Max single-file AI jobs one user may have queued/processing at once. The
     // AI pool runs at concurrency 1, so this stops one user from starving it.
     // 0 = unlimited. Batch/pipeline AI are bounded separately and not counted.

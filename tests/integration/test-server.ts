@@ -70,6 +70,7 @@ import { registerSaml } from "../../apps/api/src/plugins/saml.js";
 import { sharedSurfaceAccessMiddleware } from "../../apps/api/src/plugins/shared-surface-access.js";
 import { toolAccessMiddleware } from "../../apps/api/src/plugins/tool-access.js";
 import { registerUpload } from "../../apps/api/src/plugins/upload.js";
+import { registerUserWorkspaceCap } from "../../apps/api/src/plugins/user-workspace-cap.js";
 import { adminOpsRoutes } from "../../apps/api/src/routes/admin-ops.js";
 import { analyticsRoutes } from "../../apps/api/src/routes/analytics.js";
 import { apiKeyRoutes } from "../../apps/api/src/routes/api-keys.js";
@@ -262,6 +263,9 @@ export async function buildTestApp(options: TestAppOptions = {}): Promise<TestAp
   } catch {
     // Redis may not be fully available in all test scenarios
   }
+
+  // Per-user share of temporary storage
+  await registerUserWorkspaceCap(app);
 
   // Auth routes
   await authRoutes(app);
