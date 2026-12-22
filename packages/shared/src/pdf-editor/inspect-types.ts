@@ -83,6 +83,8 @@ export interface InspectAnnot {
   lineEnds?: [string, string];
   icon?: string;
   clouds?: number;
+  /** /RD rectangle differences [left, top, right, bottom]: how far the shape sits inside `rect`. */
+  rd: [number, number, number, number] | null;
   irtXref: number | null;
   state: string | null;
   /** PNG data URL of the appearance, for types the editor does not draw as vectors. */

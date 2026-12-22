@@ -42,6 +42,7 @@ SCAN_COVERAGE = 0.8
 SKIPPED_ANNOTS = {"Widget", "Link", "Popup"}
 MARKUP_QUADS = {"Highlight", "Underline", "StrikeOut", "Squiggly"}
 POINT_ANNOTS = {"Line", "PolyLine", "Polygon"}
+RD_ANNOTS = {"Square", "Circle", "FreeText", "Caret", "Polygon"}
 ICON_ANNOTS = {"Text", "FileAttachment", "Sound", "Stamp"}
 LINE_END_NAMES = [
     "None",
@@ -285,6 +286,19 @@ def appearance_png(fitz, annot, scale):
         return None
 
 
+def annot_rd(doc, xref):
+    """The /RD rectangle differences [left, top, right, bottom] of an
+    annotation (how far the shape sits inside /Rect), or None when absent."""
+    kind, value = doc.xref_get_key(xref, "RD")
+    if kind != "array":
+        return None
+    try:
+        numbers = [float(v) for v in value.strip("[]").split()]
+    except ValueError:
+        return None
+    return numbers if len(numbers) == 4 else None
+
+
 def annot_state(doc, xref):
     kind, value = doc.xref_get_key(xref, "State")
     return value if kind in ("string", "name") and value else None
@@ -310,6 +324,7 @@ def inspect_annot(fitz, doc, annot, scale):
         "author": info.get("title") or "",
         "created": info.get("creationDate") or "",
         "modified": info.get("modDate") or "",
+        "rd": annot_rd(doc, annot.xref) if type_name in RD_ANNOTS else None,
         "irtXref": annot.irt_xref or None,
         "state": annot_state(doc, annot.xref),
         "appearance": None,

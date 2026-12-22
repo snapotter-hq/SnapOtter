@@ -30,7 +30,7 @@ INSPECT_WIDGET = {
 }  # fmt: skip
 INSPECT_ANNOT = {
     "xref", "type", "rect", "color", "fill", "opacity", "width", "dash", "contents",
-    "author", "created", "modified", "irtXref", "state", "appearance",
+    "author", "created", "modified", "rd", "irtXref", "state", "appearance",
 }  # fmt: skip
 INSPECT_ANNOT_OPTIONAL = {"quads", "points", "inkList", "lineEnds", "icon", "clouds"}
 INSPECT_LINK = {"xref", "rect", "kind"}

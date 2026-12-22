@@ -473,3 +473,26 @@ def test_similar_names_with_different_styles_stay_unmatched():
 
     entries = [(1, True, "Arial-Bold", "F0"), (2, True, "Arial-Italic", "F1")]
     assert match_font(entries, "Arial") == (None, False)
+
+
+def test_acrobat_style_square_reports_rd(tmp_path):
+    """Acrobat writes /Rect grown by half the stroke and /RD the same amount."""
+    doc = fitz.open()
+    page = doc.new_page()
+    square = page.add_rect_annot(fitz.Rect(100, 100, 200, 150))
+    doc.xref_set_key(square.xref, "RD", "[2.5 2.5 2.5 2.5]")
+    doc.xref_set_key(square.xref, "Rect", f"[97.5 {842 - 152.5} 202.5 {842 - 97.5}]")
+    circle = page.add_circle_annot(fitz.Rect(300, 100, 360, 160))
+    doc.xref_set_key(circle.xref, "RD", "[1 2 3 4]")
+    line = page.add_line_annot((10, 300), (80, 340))
+    note = page.add_text_annot((300, 300), "n")
+    path = os.path.join(str(tmp_path), "rd.pdf")
+    doc.save(path)
+    doc.close()
+    annots = ok({"input": path})["pages"][0]["annots"]
+    by = {a["type"]: a for a in annots}
+    assert by["Square"]["rd"] == [2.5, 2.5, 2.5, 2.5]
+    assert by["Square"]["rect"]["x0"] == pytest.approx(97.5)
+    assert by["Circle"]["rd"] == [1.0, 2.0, 3.0, 4.0]
+    assert by["Line"]["rd"] is None
+    assert by["Text"]["rd"] is None
