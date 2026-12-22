@@ -12,7 +12,7 @@ use crate::commands::NativeStrings;
 use crate::engine_update::EngineStatus;
 use crate::supervisor::Command;
 use crate::update_pill::{Action, Card, Click, Progress, Source, UpdatePill};
-use crate::updater::confirm_restart;
+use crate::updater::{card_size, confirm_restart};
 
 const DOWNLOADING: &str = "engine_downloading";
 const INSTALLING: &str = "engine_installing";
@@ -59,8 +59,8 @@ fn card(s: &EngineStatus, n: &NativeStrings) -> Card {
             detail: Some(
                 n.update
                     .progress
-                    .replace("{done}", &n.format_size(*done.min(total)))
-                    .replace("{total}", &n.format_size(*total)),
+                    .replace("{done}", &card_size(n, *done.min(total)))
+                    .replace("{total}", &card_size(n, *total)),
             ),
             progress: Progress::Value(*done.min(total) as f64 / (*total).max(1) as f64),
             later,
@@ -84,8 +84,8 @@ fn card(s: &EngineStatus, n: &NativeStrings) -> Card {
             detail: Some(
                 n.update
                     .engine_no_space_body
-                    .replace("{needed}", &n.format_size(*needed))
-                    .replace("{free}", &n.format_size(*free)),
+                    .replace("{needed}", &card_size(n, *needed))
+                    .replace("{free}", &card_size(n, *free)),
             ),
             primary: Some(n.update.retry.clone()),
             later,
