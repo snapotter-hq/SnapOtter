@@ -6937,6 +6937,7 @@ export const tr: TranslationKeys = {
     selectFilePrompt: "Ayrıntıları görmek için bir dosya seçin",
     openFile: "Dosyayı Aç",
     openInEditor: "Düzenleyicide Aç",
+    openInPdfEditor: "PDF Düzenleyicide Aç",
     selectFile: "Dosya Seç",
     openInPipeline: "İş Hattında Aç",
     dropFilesHere: "Dosyaları buraya bırakın",
@@ -6961,6 +6962,8 @@ export const tr: TranslationKeys = {
       previewFailedRetry: "Önizleme oluşturulamadı. Tekrar deneyin.",
       loadFailed: "Bu dosya yüklenemedi.",
       openInEditorFailed: "Dosya düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
+      openInPdfEditorFailed:
+        "Dosya PDF düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
     },
   },
   dropzone: {
@@ -7024,6 +7027,14 @@ export const tr: TranslationKeys = {
     downloadButton: "İndir",
     openInEditor: "Düzenleyicide Aç",
     openInEditorFailed: "Sonuç düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
+    openInPdfEditor: "PDF Düzenleyicide Düzenle",
+    openInPdfEditorFailed:
+      "Sonuç PDF düzenleyicide açılamadı. İndirip manuel olarak açmayı deneyin.",
+    replacePdfUnsaved: {
+      title: "Kaydedilmemiş düzenlemeler değiştirilsin mi?",
+      body: "PDF düzenleyicide kaydedilmemiş değişiklikler var. Bu PDF'yi açtığınızda değişiklikler değiştirilir.",
+      confirm: "Değiştir ve aç",
+    },
     reviewHeading: "İncele",
     continueEditing: "Düzenlemeye devam et",
     downloadAllZipSize: "Tümünü İndir (ZIP, {size})",

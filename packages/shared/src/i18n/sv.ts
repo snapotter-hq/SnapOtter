@@ -6925,6 +6925,7 @@ export const sv: TranslationKeys = {
     selectFilePrompt: "Välj en fil för att visa detaljer",
     openFile: "Öppna fil",
     openInEditor: "Öppna i redigerare",
+    openInPdfEditor: "Öppna i PDF-redigeraren",
     selectFile: "Välj fil",
     openInPipeline: "Öppna i pipeline",
     dropFilesHere: "Släpp filer här",
@@ -6950,6 +6951,8 @@ export const sv: TranslationKeys = {
       loadFailed: "Kunde inte läsa in den här filen.",
       openInEditorFailed:
         "Det gick inte att öppna filen i redigeraren. Försök att ladda ner den och öppna den manuellt.",
+      openInPdfEditorFailed:
+        "Det gick inte att öppna filen i PDF-redigeraren. Försök att ladda ner den och öppna den manuellt.",
     },
   },
   dropzone: {
@@ -7013,6 +7016,14 @@ export const sv: TranslationKeys = {
     openInEditor: "Öppna i redigerare",
     openInEditorFailed:
       "Det gick inte att öppna resultatet i redigeraren. Försök att ladda ner det och öppna det manuellt.",
+    openInPdfEditor: "Redigera i PDF-redigeraren",
+    openInPdfEditorFailed:
+      "Det gick inte att öppna resultatet i PDF-redigeraren. Försök att ladda ner det och öppna det manuellt.",
+    replacePdfUnsaved: {
+      title: "Ersätt osparade ändringar?",
+      body: "PDF-redigeraren har osparade ändringar. Om du öppnar den här PDF-filen ersätts de.",
+      confirm: "Ersätt och öppna",
+    },
     reviewHeading: "Granska",
     continueEditing: "Fortsätt redigera",
     downloadAllZipSize: "Ladda ner alla (ZIP, {size})",

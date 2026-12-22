@@ -6992,6 +6992,7 @@ export const pl: TranslationKeys = {
     selectFilePrompt: "Wybierz plik, aby zobaczyć szczegóły",
     openFile: "Otwórz plik",
     openInEditor: "Otwórz w edytorze",
+    openInPdfEditor: "Otwórz w edytorze PDF",
     selectFile: "Wybierz plik",
     openInPipeline: "Otwórz w potoku",
     dropFilesHere: "Upuść pliki tutaj",
@@ -7019,6 +7020,8 @@ export const pl: TranslationKeys = {
       loadFailed: "Nie udało się wczytać tego pliku.",
       openInEditorFailed:
         "Nie udało się otworzyć pliku w edytorze. Pobierz plik i otwórz go ręcznie.",
+      openInPdfEditorFailed:
+        "Nie udało się otworzyć pliku w edytorze PDF. Pobierz plik i otwórz go ręcznie.",
     },
   },
   dropzone: {
@@ -7083,6 +7086,14 @@ export const pl: TranslationKeys = {
     openInEditor: "Otwórz w edytorze",
     openInEditorFailed:
       "Nie udało się otworzyć wyniku w edytorze. Pobierz plik i otwórz go ręcznie.",
+    openInPdfEditor: "Edytuj w edytorze PDF",
+    openInPdfEditorFailed:
+      "Nie udało się otworzyć wyniku w edytorze PDF. Pobierz plik i otwórz go ręcznie.",
+    replacePdfUnsaved: {
+      title: "Zastąpić niezapisane zmiany?",
+      body: "W edytorze PDF są niezapisane zmiany. Otwarcie tego pliku PDF je zastąpi.",
+      confirm: "Zastąp i otwórz",
+    },
     reviewHeading: "Przegląd",
     continueEditing: "Kontynuuj edycję",
     downloadAllZipSize: "Pobierz wszystko (ZIP, {size})",

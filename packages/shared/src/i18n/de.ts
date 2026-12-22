@@ -6996,6 +6996,7 @@ export const de: TranslationKeys = {
     selectFilePrompt: "Datei auswählen, um Details anzuzeigen",
     openFile: "Datei öffnen",
     openInEditor: "Im Editor öffnen",
+    openInPdfEditor: "Im PDF-Editor öffnen",
     selectFile: "Datei auswählen",
     openInPipeline: "In Pipeline öffnen",
     dropFilesHere: "Dateien hier ablegen",
@@ -7022,6 +7023,8 @@ export const de: TranslationKeys = {
       loadFailed: "Diese Datei konnte nicht geladen werden.",
       openInEditorFailed:
         "Die Datei konnte nicht im Editor geöffnet werden. Laden Sie sie herunter und öffnen Sie sie manuell.",
+      openInPdfEditorFailed:
+        "Die Datei konnte nicht im PDF-Editor geöffnet werden. Laden Sie sie herunter und öffnen Sie sie manuell.",
     },
   },
   dropzone: {
@@ -7089,6 +7092,14 @@ export const de: TranslationKeys = {
     openInEditor: "Im Editor öffnen",
     openInEditorFailed:
       "Das Ergebnis konnte nicht im Editor geöffnet werden. Laden Sie es herunter und öffnen Sie es manuell.",
+    openInPdfEditor: "Im PDF-Editor bearbeiten",
+    openInPdfEditorFailed:
+      "Das Ergebnis konnte nicht im PDF-Editor geöffnet werden. Laden Sie es herunter und öffnen Sie es manuell.",
+    replacePdfUnsaved: {
+      title: "Ungespeicherte Änderungen ersetzen?",
+      body: "Im PDF-Editor sind derzeit ungespeicherte Änderungen geöffnet. Wenn Sie dieses PDF öffnen, werden sie ersetzt.",
+      confirm: "Ersetzen und öffnen",
+    },
     reviewHeading: "Überprüfen",
     continueEditing: "Weiter bearbeiten",
     downloadAllZipSize: "Alle herunterladen (ZIP, {size})",

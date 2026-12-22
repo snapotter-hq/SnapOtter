@@ -6950,6 +6950,7 @@ export const es: TranslationKeys = {
     selectFilePrompt: "Selecciona un archivo para ver detalles",
     openFile: "Abrir archivo",
     openInEditor: "Abrir en el editor",
+    openInPdfEditor: "Abrir en el editor de PDF",
     selectFile: "Seleccionar archivo",
     openInPipeline: "Abrir en Pipeline",
     dropFilesHere: "Suelta los archivos aquí",
@@ -6975,6 +6976,8 @@ export const es: TranslationKeys = {
       loadFailed: "No se pudo cargar este archivo.",
       openInEditorFailed:
         "No se pudo abrir el archivo en el editor. Descárgalo y ábrelo manualmente.",
+      openInPdfEditorFailed:
+        "No se pudo abrir el archivo en el editor de PDF. Descárgalo y ábrelo manualmente.",
     },
   },
   dropzone: {
@@ -7040,6 +7043,14 @@ export const es: TranslationKeys = {
     openInEditor: "Abrir en el editor",
     openInEditorFailed:
       "No se pudo abrir el resultado en el editor. Descárgalo y ábrelo manualmente.",
+    openInPdfEditor: "Editar en el editor de PDF",
+    openInPdfEditorFailed:
+      "No se pudo abrir el resultado en el editor de PDF. Descárgalo y ábrelo manualmente.",
+    replacePdfUnsaved: {
+      title: "¿Reemplazar cambios sin guardar?",
+      body: "El editor de PDF tiene cambios sin guardar. Si abres este PDF, se reemplazarán.",
+      confirm: "Reemplazar y abrir",
+    },
     reviewHeading: "Revisar",
     continueEditing: "Continuar editando",
     downloadAllZipSize: "Descargar todo (ZIP, {size})",

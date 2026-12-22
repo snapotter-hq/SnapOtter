@@ -1,5 +1,14 @@
 import { TOOLS } from "@snapotter/shared";
-import { FileImage, FileText, ImageIcon, Music, Play, RefreshCw, Video } from "lucide-react";
+import {
+  FileImage,
+  FilePenLine,
+  FileText,
+  ImageIcon,
+  Music,
+  Play,
+  RefreshCw,
+  Video,
+} from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -18,6 +27,8 @@ import {
 import { isEditorOpenableImage, setEditorHandoff } from "@/lib/editor-handoff";
 import { fileFormatLabel } from "@/lib/file-format-label";
 import { format } from "@/lib/format";
+import { canOpenLibraryFileInPdfEditor } from "@/lib/pdf-editor/entry-points";
+import { setPdfEditorHandoff } from "@/lib/pdf-editor/handoff";
 import {
   type PreviewFailureReason,
   previewFailureMessage,
@@ -629,6 +640,33 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
     }
   }
 
+  async function handleOpenInPdfEditor() {
+    if (!details || openingInEditor || opening) return;
+    const openRun = ++latestEditorOpenRef.current;
+    const isLatestOpen = () => openRun === latestEditorOpenRef.current;
+    setOpeningInEditor(true);
+    try {
+      const res = await fetch(getFileDownloadUrl(details.id), {
+        headers: formatHeaders(),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const blob = await res.blob();
+      if (!isLatestOpen()) return;
+      const file = new File([blob], details.originalName, { type: "application/pdf" });
+      // fileId makes Save to library add a version of this file.
+      setPdfEditorHandoff({ file, fileId: details.id });
+      navigate("/pdf-editor");
+    } catch (err) {
+      if (!isLatestOpen()) return;
+      console.error(`[file-details] failed to open file ${details.id} in PDF editor`, err);
+      toast.error(t.files.details.openInPdfEditorFailed);
+    } finally {
+      if (isLatestOpen()) setOpeningInEditor(false);
+    }
+  }
+
   async function handleOpenFile() {
     if (!details || opening || openingInEditor) return;
 
@@ -813,6 +851,10 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
   const editorExtension =
     extensionFromName(details.originalName) ?? normalizeExtension(details.mimeType);
   const canOpenInEditor = !isMobile && isEditorOpenableImage(editorExtension);
+  const canOpenInPdfEditor = canOpenLibraryFileInPdfEditor({
+    mimeType: details.mimeType,
+    extension: editorExtension,
+  });
 
   return (
     <div
@@ -888,6 +930,23 @@ export function FileDetails({ filterMimePrefix, mobile = false }: FileDetailsPro
               <ImageEditIcon className="h-3.5 w-3.5 shrink-0" />
             )}
             {t.files.openInEditor}
+          </button>
+        )}
+        {canOpenInPdfEditor && (
+          <button
+            type="button"
+            data-testid="open-in-pdf-editor"
+            onClick={handleOpenInPdfEditor}
+            disabled={opening || openingInEditor}
+            aria-busy={openingInEditor}
+            className="w-full px-4 py-2 rounded-lg border border-border text-foreground hover:bg-muted text-sm font-medium flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {openingInEditor ? (
+              <div className="h-3.5 w-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <FilePenLine className="h-3.5 w-3.5 shrink-0" />
+            )}
+            {t.files.openInPdfEditor}
           </button>
         )}
       </div>

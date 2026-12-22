@@ -6868,6 +6868,7 @@ export const ja: TranslationKeys = {
     selectFilePrompt: "ファイルを選択して詳細を表示",
     openFile: "ファイルを開く",
     openInEditor: "エディターで開く",
+    openInPdfEditor: "PDFエディターで開く",
     selectFile: "ファイルを選択",
     openInPipeline: "パイプラインで開く",
     dropFilesHere: "ここにファイルをドロップ",
@@ -6893,6 +6894,8 @@ export const ja: TranslationKeys = {
       loadFailed: "このファイルを読み込めませんでした。",
       openInEditorFailed:
         "エディターでファイルを開けませんでした。ダウンロードしてから手動で開いてみてください。",
+      openInPdfEditorFailed:
+        "PDFエディターでファイルを開けませんでした。ダウンロードしてから手動で開いてみてください。",
     },
   },
   dropzone: {
@@ -6956,6 +6959,14 @@ export const ja: TranslationKeys = {
     openInEditor: "エディターで開く",
     openInEditorFailed:
       "エディターで結果を開けませんでした。ダウンロードしてから手動で開いてみてください。",
+    openInPdfEditor: "PDFエディターで編集",
+    openInPdfEditorFailed:
+      "PDFエディターで結果を開けませんでした。ダウンロードしてから手動で開いてみてください。",
+    replacePdfUnsaved: {
+      title: "保存していない編集を置き換えますか？",
+      body: "PDFエディターに未保存の変更があります。このPDFを開くと現在の編集は置き換えられます。",
+      confirm: "置き換えて開く",
+    },
     reviewHeading: "レビュー",
     continueEditing: "編集を続行",
     downloadAllZipSize: "一括ダウンロード（ZIP、{size}）",

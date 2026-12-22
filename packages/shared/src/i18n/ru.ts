@@ -6994,6 +6994,7 @@ export const ru: TranslationKeys = {
     selectFilePrompt: "Выберите файл для просмотра информации",
     openFile: "Открыть файл",
     openInEditor: "Открыть в редакторе",
+    openInPdfEditor: "Открыть в редакторе PDF",
     selectFile: "Выбрать файл",
     openInPipeline: "Открыть в конвейере",
     dropFilesHere: "Перетащите файлы сюда",
@@ -7021,6 +7022,8 @@ export const ru: TranslationKeys = {
       loadFailed: "Не удалось загрузить этот файл.",
       openInEditorFailed:
         "Не удалось открыть файл в редакторе. Попробуйте скачать файл и открыть его вручную.",
+      openInPdfEditorFailed:
+        "Не удалось открыть файл в редакторе PDF. Попробуйте скачать файл и открыть его вручную.",
     },
   },
   dropzone: {
@@ -7085,6 +7088,14 @@ export const ru: TranslationKeys = {
     openInEditor: "Открыть в редакторе",
     openInEditorFailed:
       "Не удалось открыть результат в редакторе. Попробуйте скачать файл и открыть его вручную.",
+    openInPdfEditor: "Редактировать в редакторе PDF",
+    openInPdfEditorFailed:
+      "Не удалось открыть результат в редакторе PDF. Попробуйте скачать файл и открыть его вручную.",
+    replacePdfUnsaved: {
+      title: "Заменить несохранённые изменения?",
+      body: "В редакторе PDF есть несохранённые изменения. Открытие этого PDF заменит их.",
+      confirm: "Заменить и открыть",
+    },
     reviewHeading: "Обзор",
     continueEditing: "Продолжить редактирование",
     downloadAllZipSize: "Скачать всё (ZIP, {size})",
