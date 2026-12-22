@@ -5,7 +5,16 @@ import { estimate, failureCopy, fill, formatSize, isWslSetupFailure } from "./te
 import { windowsPrereqView } from "./windows/prereq-view.js";
 import { WindowsPrereqCard } from "./windows/WindowsPrereqCard.js";
 
-export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => void }) {
+export function Diagnostics({
+  t,
+  busy = false,
+  onBack,
+}: {
+  t: DesktopStrings;
+  /** The runtime is being installed, started or stopped, so Repair has to wait. */
+  busy?: boolean;
+  onBack?: () => void;
+}) {
   const [tail, setTail] = useState("");
   const [report, setReport] = useState("");
   const [copied, setCopied] = useState(false);
@@ -40,6 +49,7 @@ export function Diagnostics({ t, onBack }: { t: DesktopStrings; onBack?: () => v
           type="button"
           className="secondary"
           data-testid="diagnostics-repair"
+          disabled={busy}
           onClick={() => shell.repair()}
         >
           {t.diagnostics.repair}

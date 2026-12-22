@@ -110,15 +110,20 @@ export function Setup({
   state,
   t,
   locale,
+  analytics,
+  onAnalytics,
   onStart,
 }: {
   state: ShellState;
   t: DesktopStrings;
   locale: string;
+  /** The box as the user left it, or null while it is untouched. */
+  analytics: boolean | null;
+  onAnalytics: (share: boolean) => void;
   onStart: (analytics: boolean) => void;
 }) {
   const saved = setupAnalytics(state.phase === "needs_setup" ? state.analytics_saved : null);
-  const [analytics, setAnalytics] = useState(saved.checked);
+  const share = saved.locked ? saved.checked : (analytics ?? saved.checked);
   const notes = t.notes as Record<string, string>;
   return (
     <main className="screen">
@@ -146,9 +151,9 @@ export function Setup({
                 <input
                   type="checkbox"
                   data-testid="setup-analytics-checkbox"
-                  checked={saved.locked ? saved.checked : analytics}
+                  checked={share}
                   disabled={saved.locked}
-                  onChange={(e) => setAnalytics(e.target.checked)}
+                  onChange={(e) => onAnalytics(e.target.checked)}
                 />
                 <span>
                   {t.setup.analytics}
@@ -160,7 +165,7 @@ export function Setup({
               type="button"
               className="primary"
               data-testid="setup-start"
-              onClick={() => onStart(analytics)}
+              onClick={() => onStart(share)}
             >
               {t.setup.start}
             </button>
