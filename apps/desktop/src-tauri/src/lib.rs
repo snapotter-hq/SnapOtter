@@ -26,6 +26,7 @@ pub mod state;
 pub mod supervisor;
 pub mod telemetry;
 pub mod token;
+pub mod update_pill;
 pub mod updater;
 pub mod webview;
 pub mod webview_bridge;

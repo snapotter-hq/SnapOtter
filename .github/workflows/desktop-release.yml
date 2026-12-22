@@ -2,22 +2,36 @@ name: Desktop release
 
 # Builds, signs and (only when asked) publishes the desktop installers to the
 # R2 bucket behind dl.snapotter.com (spec 2.2, 3.3, 8.2). Manual only.
+# RELEASE.md, "Release the desktop apps", is the short version for people.
 #
 #   upload: none        build and sign whatever the configured secrets allow,
 #                       assemble SHA256SUMS and latest.json, upload nothing
 #   upload: staging     also publish under dl.snapotter.com/staging/
-#   upload: production  publish for real; refuses unless every file is signed,
-#                       notarized and built with the release keys
+#   upload: production  the same, then wait for a second approval and publish
+#                       the very files staging serves, signatures included
+#
+# `tooling` runs the publish scripts against a local bucket on the publish
+# jobs' runner first, so a broken tool shows up before the long builds. An
+# upload is refused unless it is a release build from main with a signed
+# Windows installer and a notarized dmg, a version nobody has used, and a
+# runtime that's live.
+#
+# A publish job that failed halfway is finished with "Re-run failed jobs",
+# which keeps the same files. "Re-run all jobs" builds other ones, and those
+# are refused once production has seen the version.
 #
 # Every signing step checks for its secrets first and, when they're missing,
 # logs a notice and leaves the file unsigned, so a dry run works with none
 # configured. Signing secrets live in the desktop-signing environment; the
-# minisign key and the R2 token only in publish-images, which the publish job
-# alone uses and which waits for the owner's approval. AGENTS.md: an upload
-# is publishing and needs the owner's yes in chat for the named version.
+# minisign key, the apt key and the R2 token only in publish-images, which the
+# publish jobs alone use and which waits for the owner's approval. AGENTS.md:
+# an upload is publishing and needs the owner's yes in chat for the named
+# version.
 #
-# Jobs pass files as workflow artifacts kept for one day. The repo is public,
-# so a logged-in GitHub user can download them while they last.
+# Jobs pass files as workflow artifacts. The repo is public, so a logged-in
+# GitHub user can download them while they last: a day for a dry run, which is
+# how testers get them. `cleanup` deletes an upload's once it's published; a
+# failed or rejected one keeps them for a rerun (RELEASE.md has the command).
 
 on:
   workflow_dispatch:
@@ -35,27 +49,41 @@ on:
           - none
           - staging
           - production
-      keep:
-        description: Versions to keep on R2 after publishing (older ones are deleted)
-        required: true
-        default: "3"
-        type: string
 
 permissions:
   contents: read
 
+# One release at a time, from its build to its last approval. Dry runs don't
+# wait for each other.
 concurrency:
-  group: desktop-release-${{ inputs.version }}
+  group: desktop-release-${{ inputs.upload == 'none' && github.run_id || 'publish' }}
   cancel-in-progress: false
 
 jobs:
+  # Same runner as the publish jobs, no secrets.
+  tooling:
+    name: Rehearse the publish on a local bucket
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the lockfile's Tauri signer
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Publish, resume, prune and pull on a local bucket
+        run: node scripts/desktop/rehearse-publish.mjs
+
   prepare:
     name: Check the version and the build kind
+    needs: tooling
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       release_build: ${{ steps.kind.outputs.release_build }}
-      target: ${{ steps.kind.outputs.target }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -66,16 +94,11 @@ jobs:
       - name: The app's version matches the input
         env:
           VERSION: ${{ inputs.version }}
-          KEEP: ${{ inputs.keep }}
-        run: |
-          node scripts/desktop/desktop-release.mjs check-version --version "$VERSION"
-          case $KEEP in ''|*[!0-9]*|0) echo "::error::keep must be a whole number of at least 1"; exit 1 ;; esac
+        run: node scripts/desktop/desktop-release.mjs check-version --version "$VERSION"
       # build.rs embeds the release keys, runtime base URL and updater endpoint
       # only when SNAPOTTER_RELEASE_BUILD=1, and refuses that without real ones.
       - name: Release build or test build
         id: kind
-        env:
-          UPLOAD: ${{ inputs.upload }}
         run: |
           rv=$(jq -er .runtime_version apps/desktop/src-tauri/runtime-target.json)
           if [ -f docker/desktop/release-keys.json ] && [ "${rv#0.0.0-}" = "$rv" ]; then
@@ -83,16 +106,28 @@ jobs:
           else
             echo "::notice::Test build: docker/desktop/release-keys.json is missing or runtime-target.json pins the test runtime $rv, so the shells embed no release keys, runtime base URL or updater endpoint."
             echo "release_build=false" >> "$GITHUB_OUTPUT"
-            if [ "$UPLOAD" = production ]; then
-              echo "::error::production needs a release build"
-              exit 1
-            fi
           fi
-          if [ "$UPLOAD" = production ]; then
-            echo "target=production" >> "$GITHUB_OUTPUT"
-          else
-            echo "target=staging" >> "$GITHUB_OUTPUT"
-          fi
+      # A person would install these, so the engine they download has to be
+      # there. A dry run may come before its runtime.
+      - name: The runtime this shell pins is live
+        if: steps.kind.outputs.release_build == 'true'
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/desktop/live-check.mjs runtime --version "$VERSION" && exit 0
+          [ "$UPLOAD" = none ] || { echo "::error::publish the runtime first (desktop-runtime.yml)"; exit 1; }
+          echo "::warning::The runtime this shell pins isn't live. An upload would be refused."
+      - name: An upload is a new version, from main
+        if: inputs.upload != 'none'
+        env:
+          VERSION: ${{ inputs.version }}
+          RELEASE_BUILD: ${{ steps.kind.outputs.release_build }}
+        run: |
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::release from main, not $GITHUB_REF"; exit 1; }
+          [ "$RELEASE_BUILD" = true ] || { echo "::error::an upload needs a release build"; exit 1; }
+          git ls-remote --tags origin 'desktop-v*' > "$RUNNER_TEMP/tags"
+          node scripts/desktop/live-check.mjs new-version --version "$VERSION" --tags "$RUNNER_TEMP/tags"
 
   launcher:
     name: WSL launcher rootfs (for the Windows installer)
@@ -391,16 +426,38 @@ jobs:
           pattern: desktop-{windows,macos,linux}-${{ inputs.version }}
           merge-multiple: true
           path: dist
-      - name: Assemble (unsigned; the publish job signs)
+      # Here, so nobody is asked to approve files that can't go out.
+      - name: An upload takes only signed files
+        if: inputs.upload != 'none'
+        env:
+          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
+          MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
+        run: |
+          if [ "$WINDOWS_SIGNED" != true ] || [ "$MACOS_NOTARIZED" != true ]; then
+            echo "::error::an upload needs a signed Windows installer and a notarized dmg (windows=$WINDOWS_SIGNED macos=$MACOS_NOTARIZED)"
+            exit 1
+          fi
+      - name: Assemble (unsigned; the staging job signs)
         env:
           VERSION: ${{ inputs.version }}
-          TARGET: ${{ needs.prepare.outputs.target }}
           RELEASE_BUILD: ${{ needs.prepare.outputs.release_build }}
           WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
           MACOS_SIGNED: ${{ needs.macos.outputs.signed }}
           MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
         run: |
-          node scripts/desktop/desktop-release.mjs assemble --dir dist --version "$VERSION" --target "$TARGET"
+          # The app shows this size before an update. Without the manifest the
+          # release is still right, it just can't say how big the runtime is.
+          runtime=$(jq -r .runtime_version apps/desktop/src-tauri/runtime-target.json)
+          manifest="$RUNNER_TEMP/runtime-manifest.json"
+          sizes=()
+          if curl -fsS --retry 3 --max-time 60 -o "$manifest" \
+            "https://dl.snapotter.com/runtime/$runtime/runtime-manifest.json"; then
+            sizes=(--runtime-manifest "$manifest")
+          else
+            echo "::notice::No published manifest for runtime $runtime, so latest.json leaves out its size"
+          fi
+          node scripts/desktop/desktop-release.mjs assemble --dir dist --version "$VERSION" \
+            --target staging --commit "$GITHUB_SHA" "${sizes[@]}"
           {
             echo "### SnapOtter desktop $VERSION"
             echo "| | |"
@@ -418,25 +475,53 @@ jobs:
           name: desktop-release-${{ inputs.version }}
           path: dist/
           compression-level: 0
-          retention-days: 1
+          retention-days: ${{ inputs.upload == 'none' && 1 || 14 }}
           if-no-files-found: error
 
-  # The only job that holds the minisign release key or the R2 token.
-  # tests/unit/infra/release-publish-gate.test.ts pins its gate.
-  publish:
-    name: Sign and upload to R2 (owner approval)
+  # Nothing is uploaded unless an older build can update to these very files,
+  # and refuses broken ones. Every job in it must succeed; none may skip.
+  update-gate:
+    name: Update test
     needs: [prepare, windows, macos, assemble]
+    uses: ./.github/workflows/desktop-update-test.yml
+    with:
+      version: ${{ inputs.version }}
+      release_build: ${{ needs.prepare.outputs.release_build == 'true' }}
+      windows_signed: ${{ needs.windows.outputs.signed == 'true' }}
+      macos_notarized: ${{ needs.macos.outputs.notarized == 'true' }}
+      staged: false
+
+  # The only job that holds the minisign release key.
+  # tests/unit/infra/release-publish-gate.test.ts pins both publish jobs' gates.
+  publish-staging:
+    name: Sign and publish to staging (owner approval)
+    needs: [prepare, windows, macos, assemble, update-gate]
     if: inputs.upload != 'none'
     environment: publish-images
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # Shared with desktop-pull.yml, so a pull and a publish never overlap.
     concurrency:
       group: snapotter-desktop-release-publish
       cancel-in-progress: false
     env:
       VERSION: ${{ inputs.version }}
-      TARGET: ${{ needs.prepare.outputs.target }}
     steps:
+      # First, so a missing secret stops the run with nothing uploaded.
+      - name: Every secret this and the production job need is set
+        env:
+          DESKTOP_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          missing=""
+          for name in DESKTOP_SIGNING_PRIVATE_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY APT_GPG_PRIVATE_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          [ -z "$missing" ] || { echo "::error::not set in the publish-images environment:$missing"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -447,63 +532,25 @@ jobs:
         with:
           name: desktop-release-${{ inputs.version }}
           path: dist
-      - name: Production takes only fully signed release builds
-        if: inputs.upload == 'production'
-        env:
-          RELEASE_BUILD: ${{ needs.prepare.outputs.release_build }}
-          WINDOWS_SIGNED: ${{ needs.windows.outputs.signed }}
-          MACOS_NOTARIZED: ${{ needs.macos.outputs.notarized }}
-        run: |
-          if [ "$RELEASE_BUILD" != true ] || [ "$WINDOWS_SIGNED" != true ] || [ "$MACOS_NOTARIZED" != true ]; then
-            echo "::error::production needs a release build, a signed Windows installer and a notarized dmg (release_build=$RELEASE_BUILD windows=$WINDOWS_SIGNED macos=$MACOS_NOTARIZED)"
-            exit 1
-          fi
       # npm ci checks every tarball against the lockfile's integrity hash, so
       # the code that reads the release key is the code that was reviewed.
       - name: Install the lockfile's Tauri signer
         run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
-      - name: Is the release key configured?
-        id: gate
-        env:
-          DESKTOP_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
-          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
-        run: |
-          if [ -n "$DESKTOP_SIGNING_PRIVATE_KEY" ]; then
-            echo "sign=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "sign=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::minisign signing skipped: DESKTOP_SIGNING_PRIVATE_KEY is not set. latest.json gets no updater entries; production will refuse the upload."
-          fi
-          if [ -z "$APT_GPG_PRIVATE_KEY" ]; then
-            echo "apt=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::apt repository skipped: APT_GPG_PRIVATE_KEY is not set. apt users stay on the previous version (production still publishes)."
-          elif [ -z "$DESKTOP_SIGNING_PRIVATE_KEY" ]; then
-            echo "apt=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::apt repository skipped: the build is not minisign-signed."
-          else
-            echo "apt=true" >> "$GITHUB_OUTPUT"
-          fi
       - name: Sign with the release key and verify against the shipped keys
-        if: steps.gate.outputs.sign == 'true'
         env:
           TAURI_CLI: ${{ github.workspace }}/docker/desktop/signer/node_modules/.bin/tauri
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.DESKTOP_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: sh scripts/desktop/sign-release.sh dist "$VERSION" "$TARGET"
-      - name: Upload to R2
-        env:
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
-          KEEP: ${{ inputs.keep }}
-        run: bash scripts/desktop/r2-publish.sh dist "$VERSION" "$TARGET" "$KEEP"
-      # Opt-in channel for apt users. The GPG key is separate from the minisign
-      # key; the .deb only goes into the repo from a build the minisign key
-      # signed. Without the GPG key it stays a plain download, which production
-      # allows but warns about.
-      - name: Update the apt repository
-        if: steps.gate.outputs.sign == 'true' && steps.gate.outputs.apt == 'true'
+        run: sh scripts/desktop/sign-release.sh dist "$VERSION" "$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-signed-${{ inputs.version }}
+          path: dist/
+          compression-level: 0
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+      - name: Publish to staging
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -511,5 +558,132 @@ jobs:
           R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
           APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
-          KEEP: ${{ inputs.keep }}
-        run: bash scripts/desktop/apt-repo.sh dist "$VERSION" "$TARGET" "$KEEP"
+        run: |
+          bash scripts/desktop/r2-publish.sh files dist "$VERSION" staging
+          bash scripts/desktop/apt-repo.sh dist "$VERSION" staging
+          bash scripts/desktop/r2-publish.sh live dist "$VERSION" staging
+      - name: A real apt client installs it
+        run: bash scripts/desktop/apt-check.sh staging "$VERSION"
+
+  # The same update from what staging now serves, with the real signatures.
+  # Production is asked for only when it worked.
+  staged-update-gate:
+    name: Update test from staging
+    needs: [prepare, windows, macos, publish-staging]
+    if: inputs.upload != 'none'
+    uses: ./.github/workflows/desktop-update-test.yml
+    with:
+      version: ${{ inputs.version }}
+      release_build: ${{ needs.prepare.outputs.release_build == 'true' }}
+      windows_signed: ${{ needs.windows.outputs.signed == 'true' }}
+      macos_notarized: ${{ needs.macos.outputs.notarized == 'true' }}
+      staged: true
+
+  # Ships what the staging job signed and staging still serves. No signing key
+  # here: these files can only be the ones that were tested.
+  publish-production:
+    name: Publish to production (owner approval)
+    needs: [publish-staging, staged-update-gate]
+    if: inputs.upload == 'production'
+    environment: publish-images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    concurrency:
+      group: snapotter-desktop-release-publish
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-signed-${{ inputs.version }}
+          path: dist
+      # latest.json is the last thing r2-publish.sh writes; until then nobody is
+      # offered this version, except apt users once the index has switched.
+      - name: Publish to production
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: |
+          bash scripts/desktop/r2-publish.sh files dist "$VERSION" production
+          bash scripts/desktop/apt-repo.sh dist "$VERSION" production
+          bash scripts/desktop/r2-publish.sh live dist "$VERSION" production
+      - name: A real apt client installs it
+        run: bash scripts/desktop/apt-check.sh production "$VERSION"
+
+  # The source of the published binaries (AGPL), and what desktop-live-check.yml
+  # compares the site with. A plain tag: a GitHub release would also start the
+  # server's docs and Docker Hub workflows.
+  tag:
+    name: Tag the released commit
+    needs: publish-production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create desktop-v<version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          ref="refs/tags/desktop-v$VERSION"
+          at=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/desktop-v$VERSION" \
+            --jq ".[] | select(.ref == \"$ref\") | .object.sha")
+          if [ "$at" = "$GITHUB_SHA" ]; then echo "already tagged"; exit 0; fi
+          [ -z "$at" ] || { echo "::error::$ref is at $at, but $GITHUB_SHA was released"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="$ref" -f sha="$GITHUB_SHA" > /dev/null \
+            || { echo "::error::$VERSION is live but has no tag. Create it: git push origin $GITHUB_SHA:$ref"; exit 1; }
+          echo "tagged $GITHUB_SHA as desktop-v$VERSION"
+
+  # Not before the upload the run was asked for has worked: a rerun of a failed
+  # or rejected publish needs these files. always() because skipped jobs above
+  # would skip this one too; the results decide.
+  cleanup:
+    name: Delete this run's installer artifacts
+    needs: [publish-staging, staged-update-gate, publish-production, tag]
+    if: >-
+      always() && (
+        (inputs.upload == 'staging' && needs.staged-update-gate.result == 'success') ||
+        (inputs.upload == 'production' && needs.publish-production.result == 'success')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # The release is out by now. A failure shows on this job, not on the run.
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Delete them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          trap 'echo "::error::Installers of $VERSION may still be downloadable from this run. RELEASE.md has the command that deletes them."' ERR
+          set -E
+          artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | "\(.id) \(.name)"')
+          failed=0
+          while read -r id name; do
+            case "$name" in
+              desktop-*-"$VERSION") ;;
+              *) continue ;;
+            esac
+            if gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; then
+              echo "deleted $name"
+            else
+              echo "::error::could not delete $name"
+              failed=1
+            fi
+          done <<< "$artifacts"
+          [ "$failed" = 0 ]

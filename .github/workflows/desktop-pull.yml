@@ -1,0 +1,59 @@
+name: Desktop pull release
+
+# Stops offering a bad desktop release: latest.json, the download links and the
+# apt index go back to the release before it, or to nothing if there is none.
+# Only new installs and updates are stopped. The updater never goes down a
+# version, so people who already have the bad one need a higher version
+# (RELEASE.md, "Pull a bad desktop release").
+#
+# This changes what users get, so it waits for the publish-images approval like
+# a release does. It also waits for a release that is publishing or waiting for
+# approval: cancel that run first if it holds this one up.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The bad version, without a v
+        required: true
+        type: string
+      target:
+        description: Where to pull it from
+        required: true
+        default: production
+        type: choice
+        options:
+          - production
+          - staging
+
+permissions:
+  contents: read
+
+jobs:
+  pull:
+    name: Pull the release (owner approval)
+    environment: publish-images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    concurrency:
+      group: snapotter-desktop-release-publish
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ inputs.version }}
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Go back to the release before it
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'snapotter-downloads' }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: bash scripts/desktop/pull-release.sh "$VERSION" "$TARGET"

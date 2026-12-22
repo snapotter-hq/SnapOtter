@@ -1,0 +1,265 @@
+name: Desktop update test
+
+# Installs an older build of the desktop app, updates it to the candidate
+# through the app's own updater, and checks that broken updates are refused
+# and an interrupted one leaves a working app (apps/desktop/e2e/update-gate).
+# desktop-release.yml runs it before anything is uploaded, and once more
+# against the staged files before production. RELEASE.md says what it covers.
+#
+# The older build carries the fleet-test hooks, so it is never uploaded as an
+# artifact. No job here reads a secret.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The candidate's version
+        required: true
+        type: string
+      release_build:
+        description: The candidate has the release keys built in
+        required: true
+        type: boolean
+      windows_signed:
+        description: The candidate's installer is Authenticode signed
+        required: true
+        type: boolean
+      macos_notarized:
+        description: The candidate's app is signed and notarized
+        required: true
+        type: boolean
+      staged:
+        description: Update from dl.snapotter.com/staging with the real signatures, good update only
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+  FLAGS: ${{ inputs.release_build && '--release' || '' }} ${{ inputs.staged && '--live' || '' }}
+
+jobs:
+  previous:
+    name: The version to update from
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      commit: ${{ steps.previous.outputs.commit }}
+      version: ${{ steps.previous.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - id: previous
+        run: |
+          node apps/desktop/e2e/update-gate/previous.mjs "$VERSION" "$GITHUB_SHA" > previous.txt
+          tee -a "$GITHUB_OUTPUT" < previous.txt
+
+  linux:
+    name: Linux (.deb and AppImage, with the engine)
+    needs: previous
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    outputs:
+      deb: ${{ steps.deb.outputs.passed }}
+      appimage: ${{ steps.appimage.outputs.passed }}
+    env:
+      OLD_VERSION: ${{ needs.previous.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version to update from
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.previous.outputs.commit }}
+          path: old
+          persist-credentials: false
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: Tauri's Linux build dependencies, a virtual screen and the apt repository tools
+        uses: ./.github/actions/apt-install
+        with:
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev xvfb dbus-x11 apt-utils dpkg-dev gnupg
+      - uses: ./.github/actions/setup
+      - name: Dependencies of the version to update from
+        run: pnpm --dir old install --frozen-lockfile --prefer-offline
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: old/apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            old/apps/desktop/src-tauri/target
+          key: desktop-update-ubuntu-22.04-${{ hashFiles('old/apps/desktop/src-tauri/Cargo.lock', 'old/apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-update-ubuntu-22.04-
+      - name: Build it, with the test hooks
+        env:
+          BWRAP_SOURCE: ${{ runner.temp }}/bwrap
+        run: |
+          bash old/apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
+          bash apps/desktop/e2e/update-gate/build-old.sh old "$OLD_VERSION" "$RUNNER_TEMP/old"
+      - name: The candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-release-${{ inputs.version }}
+          path: candidate
+      - name: .deb, through apt
+        id: deb
+        run: |
+          # shellcheck disable=SC2086 # FLAGS is a list
+          xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format deb \
+            --old "$RUNNER_TEMP/old/old.deb" --old-version "$OLD_VERSION" \
+            --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/gate" --engine $FLAGS
+      - name: AppImage, through the app, on the same data
+        id: appimage
+        run: |
+          # shellcheck disable=SC2086
+          xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --format appimage \
+            --old "$RUNNER_TEMP/old/old.AppImage" --old-version "$OLD_VERSION" \
+            --candidate candidate --version "$VERSION" --work "$RUNNER_TEMP/gate" --engine $FLAGS
+
+  macos:
+    name: macOS
+    needs: previous
+    runs-on: macos-26
+    timeout-minutes: 75
+    outputs:
+      passed: ${{ steps.update.outputs.passed }}
+    env:
+      OLD_VERSION: ${{ needs.previous.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version to update from
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.previous.outputs.commit }}
+          path: old
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Dependencies of the version to update from
+        run: pnpm --dir old install --frozen-lockfile --prefer-offline
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: old/apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            old/apps/desktop/src-tauri/target
+          key: desktop-update-macOS-${{ hashFiles('old/apps/desktop/src-tauri/Cargo.lock', 'old/apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-update-macOS-
+      - name: Build it, with the test hooks
+        run: |
+          pnpm --dir old --filter @snapotter/desktop build
+          bash apps/desktop/e2e/update-gate/build-old.sh old "$OLD_VERSION" "$RUNNER_TEMP/old"
+      - name: The candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-release-${{ inputs.version }}
+          path: candidate
+      - name: Update through the app
+        id: update
+        env:
+          SIGNED: ${{ inputs.macos_notarized && '--signed' || '' }}
+        run: |
+          # For an app the system starts itself, which doesn't inherit run.mjs's own setting.
+          launchctl setenv SNAPOTTER_TELEMETRY off
+          # shellcheck disable=SC2086 # FLAGS is a list
+          node apps/desktop/e2e/update-gate/run.mjs --format macos \
+            --old "$RUNNER_TEMP/old/old.dmg" --old-version "$OLD_VERSION" \
+            --candidate candidate --version "$VERSION" $SIGNED $FLAGS
+
+  windows:
+    name: Windows
+    needs: previous
+    runs-on: windows-2022
+    timeout-minutes: 90
+    outputs:
+      passed: ${{ steps.update.outputs.passed }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      OLD_VERSION: ${{ needs.previous.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The version to update from
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.previous.outputs.commit }}
+          path: old
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Dependencies of the version to update from
+        run: pnpm --dir old install --frozen-lockfile --prefer-offline
+      - name: Rust toolchain (from rust-toolchain.toml)
+        working-directory: old/apps/desktop/src-tauri
+        run: rustup toolchain install && rustc --version
+      - name: Cargo cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            old/apps/desktop/src-tauri/target
+          key: desktop-update-Windows-${{ hashFiles('old/apps/desktop/src-tauri/Cargo.lock', 'old/apps/desktop/src-tauri/rust-toolchain.toml') }}
+          restore-keys: desktop-update-Windows-
+      - name: Build it, with the test hooks
+        run: bash apps/desktop/e2e/update-gate/build-old.sh old "$OLD_VERSION" "$RUNNER_TEMP/old"
+      - name: The candidate
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-release-${{ inputs.version }}
+          path: candidate
+      - name: Update through the app
+        id: update
+        env:
+          SIGNED: ${{ inputs.windows_signed && '--signed' || '' }}
+        run: |
+          # For an app the system starts itself, which doesn't inherit run.mjs's own setting.
+          setx SNAPOTTER_TELEMETRY off
+          # shellcheck disable=SC2086 # FLAGS is a list
+          node apps/desktop/e2e/update-gate/run.mjs --format windows \
+            --old "$RUNNER_TEMP/old/old.exe" --old-version "$OLD_VERSION" \
+            --candidate candidate --version "$VERSION" $SIGNED $FLAGS
+
+  # A job that failed, was skipped or never got a runner leaves its checks out
+  # of the list, and that fails here by name.
+  results:
+    name: Every expected check ran and passed
+    needs: [linux, macos, windows]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: node apps/desktop/e2e/update-gate/results.mjs
+        env:
+          DEB: ${{ needs.linux.outputs.deb }}
+          APPIMAGE: ${{ needs.linux.outputs.appimage }}
+          MACOS: ${{ needs.macos.outputs.passed }}
+          WINDOWS: ${{ needs.windows.outputs.passed }}
+          STAGED: ${{ inputs.staged }}

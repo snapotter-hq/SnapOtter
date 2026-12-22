@@ -66,14 +66,16 @@ describe("desktop-build.yml", () => {
     );
   });
 
-  it("uses only checkout, cache and this repo's own actions, each third-party one pinned to a commit", () => {
+  it("uses only checkout, setup, cache and this repo's own actions, each third-party one pinned to a commit", () => {
     for (const step of steps) {
       if (!step.uses) continue;
       if (step.uses.startsWith("./")) {
         expect(step.uses).toMatch(/^\.\/\.github\/actions\//u);
         continue;
       }
-      expect(step.uses).toMatch(/^actions\/(checkout|cache)@[0-9a-f]{40}$/u);
+      expect(step.uses).toMatch(
+        /^actions\/(checkout|setup-node|setup-python|cache)@[0-9a-f]{40}$/u,
+      );
     }
   });
 
@@ -107,7 +109,10 @@ describe("desktop-build.yml", () => {
   });
 
   it("keys the cargo cache by runner image so Ubuntu 22.04 and 24.04 never share target artifacts", () => {
-    const linux = Object.entries(wf.jobs).filter(([, job]) => job["runs-on"].startsWith("ubuntu-"));
+    const linux = Object.entries(wf.jobs).filter(
+      ([, job]) =>
+        job["runs-on"].startsWith("ubuntu-") && job.steps.some((s) => s.run?.includes("cargo")),
+    );
     expect(linux.length).toBeGreaterThanOrEqual(2);
     const prefixes = new Set<string>();
     for (const [name, job] of linux) {
@@ -144,10 +149,18 @@ describe("desktop-build.yml", () => {
     }
   });
 
-  // Only the Windows job's tests and clippy (never a bundle) turn the hooks
-  // on, and every other job and every bundling step stays hook-free.
-  it("builds no bundle with the fleet-test hooks", () => {
+  // Only the Windows job's tests and clippy, and the update test's older build,
+  // turn the hooks on. The bundles a job builds and checks stay hook-free, and
+  // the older build comes after them and never leaves the runner.
+  it("builds no bundle with the fleet-test hooks, except the update test's older version", () => {
     expect(runs).not.toContain("--fleet");
+    for (const name of ["linux-shell", "windows-shell", "macos"]) {
+      const job = wf.jobs[name];
+      const old = job.steps.filter((s) => (s.run ?? "").includes("build-old.sh"));
+      expect(old, name).toHaveLength(1);
+      expect(old[0].run, name).toContain('build-old.sh . 0.0.1 "$RUNNER_TEMP/old"');
+      expect(job.steps.at(-1), name).toBe(old[0]);
+    }
     for (const [name, job] of Object.entries(wf.jobs)) {
       for (const step of job.steps) {
         const run = step.run ?? "";

@@ -3,15 +3,19 @@
 
 Owner-gated: only desktop-runtime.yml's publish job runs it, after the
 publish-images approval and the release-key signature. It uploads the artifacts
-the manifest lists, then the manifest signature, then the manifest, nothing
-else, so a reader who can fetch the manifest can fetch everything it names. It
-refuses to touch a version that already exists (bump the revision instead).
+the manifest lists, downloads each one back from the public URL and checks its
+hash, then uploads the manifest signature and the manifest, nothing else, so a
+reader who can fetch the manifest can fetch everything it names. A version is
+taken once its manifest is up: the same manifest again is a finished upload,
+another one is refused (bump the revision instead). Without a manifest nobody
+can have used the version, so a run that stopped halfway can be repeated.
 Objects land under the path of runtime-hosting.json's baseUrl, as
 <prefix>/<runtime version>/<file>, and are immutable.
 
 R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET come from
 the environment; the keys reach the aws CLI as AWS_* variables, never argv.
-AWS names the CLI to run (tests pass a stub).
+AWS names the CLI to run (tests pass a stub). rehearse-publish.mjs sets
+R2_ENDPOINT and SNAPOTTER_RUNTIME_BASE to run this against a local bucket.
 
 Usage: upload-runtime.py <dir named after its runtime version>
        upload-runtime.py --check-only <dir>   validate the upload set, no network
@@ -21,6 +25,9 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
+import time
+import urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -60,14 +67,37 @@ def upload_set(directory):
     return rv, files
 
 
-def key_prefix():
-    """The bucket path the shells download from, taken from the one hosting file."""
+def hosting_base():
+    """Where the shells download from, taken from the one hosting file."""
     hosting = json.loads((Path(__file__).resolve().parent / "runtime-hosting.json").read_text())
-    url = urlsplit(hosting["baseUrl"])
+    return hosting["baseUrl"].rstrip("/")
+
+
+def key_prefix():
+    """The bucket path of that URL."""
+    url = urlsplit(hosting_base())
     prefix = url.path.strip("/")
     if url.scheme != "https" or not prefix or ".." in prefix.split("/"):
         sys.exit("runtime-hosting.json baseUrl needs an https URL with a path prefix")
     return prefix
+
+
+def served_sha256(url):
+    """The hash of what the public URL serves, streamed: these files are gigabytes."""
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "snapotter-release", "Cache-Control": "no-cache"}
+    )
+    for attempt in range(1, 6):
+        try:
+            digest = hashlib.sha256()
+            with urllib.request.urlopen(request, timeout=120) as response:
+                for chunk in iter(lambda: response.read(1 << 20), b""):
+                    digest.update(chunk)
+            return digest.hexdigest()
+        except OSError as error:
+            if attempt == 5:
+                sys.exit(f"{url}: {error}")
+            time.sleep(3 * attempt)
 
 
 def main():
@@ -102,21 +132,31 @@ def main():
         "AWS_RESPONSE_CHECKSUM_VALIDATION": "when_required",
     }
     aws = os.environ.get("AWS", "aws")
-    endpoint = ["--endpoint-url", f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"]
+    endpoint = ["--endpoint-url", os.environ.get("R2_ENDPOINT")
+                or f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com"]
     bucket = os.environ["R2_BUCKET"]
+    public = os.environ.get("SNAPOTTER_RUNTIME_BASE") or hosting_base()
     vdir = f"{prefix}/{rv}"
 
-    listing = subprocess.run(
+    keys = subprocess.run(
         [aws, "s3api", "list-objects-v2", *endpoint, "--bucket", bucket, "--prefix", f"{vdir}/",
-         "--max-keys", "1", "--query", "KeyCount", "--output", "text"],
+         "--query", "Contents[].[Key]", "--output", "text"],
         env=env, capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    if listing not in ("0", "None"):
-        sys.exit(f"{rv} already exists under {vdir}/; bump the revision instead")
+    ).stdout.split()
+    if f"{vdir}/{MANIFEST}" in keys:
+        with tempfile.TemporaryDirectory() as tmp:
+            stored = Path(tmp) / MANIFEST
+            subprocess.run(
+                [aws, "s3", "cp", *endpoint, "--only-show-errors",
+                 f"s3://{bucket}/{vdir}/{MANIFEST}", str(stored)],
+                env=env, check=True,
+            )
+            if stored.read_bytes() != (directory / MANIFEST).read_bytes():
+                sys.exit(f"{rv} already exists under {vdir}/; bump the revision instead")
+        print(f"{rv} is already uploaded with this manifest")
+        return
 
-    # Artifacts first, then the signature, the manifest last: it is what a
-    # shell fetches first.
-    for name in [*files[len(SIGNED):], MANIFEST + ".sig", MANIFEST]:
+    def put(name):
         content_type = CONTENT_TYPES.get(Path(name).suffix, "application/octet-stream")
         subprocess.run(
             [aws, "s3", "cp", *endpoint, "--only-show-errors", "--content-type", content_type,
@@ -124,7 +164,24 @@ def main():
             env=env, check=True,
         )
         print(f"uploaded {vdir}/{name}")
+
+    def check_served(name):
+        url = f"{public}/{rv}/{name}"
+        if served_sha256(url) != sha256(directory / name):
+            sys.exit(f"{url} serves other bytes than this build")
+        print(f"ok {url}")
+
+    # The manifest goes last: it is what a shell fetches first.
+    artifacts = files[len(SIGNED):]
+    for name in artifacts:
+        put(name)
+    for name in artifacts:
+        check_served(name)
+    for name in (MANIFEST + ".sig", MANIFEST):
+        put(name)
+        check_served(name)
     print(f"uploaded {rv} to {bucket}")
+
 
 if __name__ == "__main__":
     main()

@@ -50,10 +50,14 @@ pub struct NativeStrings {
     pub disk_warn_title: String,
     /// Holds `{free}`.
     pub disk_warn_body: String,
-    /// The locale's gigabyte template, holds `{n}`.
+    /// The locale's megabyte and gigabyte templates, holding `{n}`.
+    pub disk_unit_mb: String,
     pub disk_unit_gb: String,
     /// The locale's decimal separator.
     pub decimal_separator: String,
+    /// The strings' language and its direction, `ltr` or `rtl`.
+    pub lang: String,
+    pub dir: String,
     pub check_updates: String,
     pub auto_updates: String,
     /// Shown when files opened from the OS could not be handed to the app.
@@ -91,15 +95,26 @@ impl ResetStrings {
     }
 }
 
-/// The updater's menu label and dialogs (updater.rs). `{version}` is the new
+/// The updater's menu label, card and dialogs (updater.rs). `{version}` is the new
 /// version, `{current}` the running one.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateStrings {
     pub downloading: String,
     pub available_title: String,
-    pub available_body: String,
-    pub install: String,
+    /// Holds `{version}`.
+    pub update_to: String,
+    /// Holds `{size}`.
+    pub download_size: String,
+    /// Holds `{size}` and `{runtime}`.
+    pub download_size_runtime: String,
+    /// Holds `{done}` and `{total}`.
+    pub progress: String,
+    /// Holds `{version}`.
+    pub ready_title: String,
+    pub restart_to_update: String,
+    pub installing: String,
+    pub retry: String,
     pub later: String,
     pub deb_body: String,
     pub open_downloads: String,
@@ -122,8 +137,14 @@ impl UpdateStrings {
         Self {
             downloading: "Downloading Update…".into(),
             available_title: "Update available".into(),
-            available_body: "SnapOtter {version} is available. You have {current}. Download and install it now? SnapOtter restarts when it's done.".into(),
-            install: "Install and Restart".into(),
+            update_to: "Update to {version}".into(),
+            download_size: "Download size: {size}.".into(),
+            download_size_runtime: "Download size: {size}, then {runtime} more after the restart.".into(),
+            progress: "{done} of {total}".into(),
+            ready_title: "SnapOtter {version} is ready".into(),
+            restart_to_update: "Restart to Update".into(),
+            installing: "Installing Update…".into(),
+            retry: "Try again".into(),
             later: "Later".into(),
             deb_body: "SnapOtter {version} is available. You have {current}. This copy was installed from a .deb package, so get the new version from the download page.".into(),
             open_downloads: "Open Download Page".into(),
@@ -174,8 +195,11 @@ impl NativeStrings {
             zoom: "Zoom".into(),
             disk_warn_title: "Disk almost full".into(),
             disk_warn_body: "Only {free} is left on this disk. SnapOtter stops when less than 2 GB is free, to protect your files.".into(),
+            disk_unit_mb: "{n} MB".into(),
             disk_unit_gb: "{n} GB".into(),
             decimal_separator: ".".into(),
+            lang: "en".into(),
+            dir: "ltr".into(),
             check_updates: "Check for Updates…".into(),
             auto_updates: "Check for Updates Automatically".into(),
             open_failed_title: "Couldn't open the file".into(),
@@ -191,6 +215,16 @@ impl NativeStrings {
     pub fn format_free(&self, bytes: u64) -> String {
         let n = format!("{:.1}", bytes as f64 / 1e9).replace('.', &self.decimal_separator);
         self.disk_unit_gb.replace("{n}", &n)
+    }
+
+    /// A download's size as the setup page shows it (ui/src/text.ts
+    /// `formatSize`): whole MB below 1 GB, then GB rounded down.
+    pub fn format_size(&self, bytes: u64) -> String {
+        if bytes >= 1_000_000_000 {
+            return self.format_free(bytes / 100_000_000 * 100_000_000);
+        }
+        let n = (bytes as f64 / 1e6).round().to_string();
+        self.disk_unit_mb.replace("{n}", &n)
     }
 }
 
@@ -350,6 +384,7 @@ pub fn set_native_strings(
         menus.relabel(&strings);
     }
     *state.native.lock().unwrap() = strings;
+    crate::update_pill::language_changed(&app);
     Ok(())
 }
 
@@ -374,8 +409,8 @@ mod tests {
     fn update_dialogs_fill_both_versions() {
         let en = UpdateStrings::english();
         assert_eq!(
-            UpdateStrings::fill(&en.available_body, "2.4.0", "2.3.0"),
-            "SnapOtter 2.4.0 is available. You have 2.3.0. Download and install it now? SnapOtter restarts when it's done."
+            UpdateStrings::fill(&en.deb_body, "2.4.0", "2.3.0"),
+            "SnapOtter 2.4.0 is available. You have 2.3.0. This copy was installed from a .deb package, so get the new version from the download page."
         );
         assert_eq!(
             UpdateStrings::fill(&en.current_body, "2.4.0", "2.3.0"),
@@ -393,6 +428,9 @@ mod tests {
             ..NativeStrings::english()
         };
         assert_eq!(fr.format_free(1_540_000_000), "1,5 Go");
+        assert_eq!(fr.format_size(2_790_000_000), "2,7 Go");
+        assert_eq!(en.format_size(96_400_000), "96 MB");
+        assert_eq!(en.format_size(1_000_000_000), "1.0 GB");
     }
 
     #[test]
@@ -462,12 +500,14 @@ mod tests {
             "hideOthers":"ho","showAll":"sa","editMenu":"e","undo":"u","redo":"r",
             "cut":"c","copy":"co","paste":"p","selectAll":"sel","windowMenu":"w",
             "close":"cl","minimize":"m","zoom":"z","diskWarnTitle":"t","diskWarnBody":"b",
-            "diskUnitGb":"{n} GB","decimalSeparator":".",
+            "diskUnitMb":"{n} MB","diskUnitGb":"{n} GB","decimalSeparator":".","lang":"de","dir":"ltr",
             "checkUpdates":"cu","autoUpdates":"au","openFailedTitle":"oft","openFailedBody":"ofb",
             "reset":{"title":"rt","body":"rb",
             "confirm":"rc","cancel":"rx","failedTitle":"rft","failedBody":"rfb"},
             "downloadFailedTitle":"Der Download wurde nicht abgeschlossen","downloadFailedBody":"Die Datei konnte nicht gespeichert werden. Erlauben Sie SnapOtter unter Datenschutz & Sicherheit > Dateien und Ordner.","update":{
-            "downloading":"d","availableTitle":"at","availableBody":"ab","install":"i",
+            "downloading":"d","availableTitle":"at","updateTo":"ut2","downloadSize":"ds",
+            "downloadSizeRuntime":"dsr","progress":"pr","readyTitle":"rdt","restartToUpdate":"rtu",
+            "installing":"in","retry":"re",
             "later":"l","debBody":"db","openDownloads":"od","currentTitle":"ct",
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
             "checkFailedTitle":"cft","checkFailedBody":"cfb","failedTitle":"ft",
@@ -503,10 +543,10 @@ mod tests {
                 n.auto_updates.as_str(),
                 n.open_failed_title.as_str(),
                 n.open_failed_body.as_str(),
-                n.update.available_body.as_str(),
+                n.update.download_size_runtime.as_str(),
                 n.update.restart_anyway.as_str()
             ),
-            ("au", "oft", "ofb", "ab", "ra")
+            ("au", "oft", "ofb", "dsr", "ra")
         );
     }
 }

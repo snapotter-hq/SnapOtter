@@ -8042,9 +8042,12 @@ export const ru: TranslationKeys = {
     update: {
       downloading: "Загрузка обновления…",
       availableTitle: "Доступно обновление",
-      availableBody:
-        "Доступна версия SnapOtter {version}. У вас установлена {current}. Загрузить и установить её сейчас? После этого SnapOtter перезапустится.",
-      install: "Установить и перезапустить",
+      updateTo: "Обновить до {version}",
+      downloadSize: "Размер загрузки: {size}.",
+      downloadSizeRuntime: "Размер загрузки: {size}, после перезапуска ещё {runtime}.",
+      readyTitle: "SnapOtter {version} готов к установке",
+      restartToUpdate: "Перезапустить и обновить",
+      installing: "Установка обновления…",
       later: "Позже",
       debBody:
         "Доступна версия SnapOtter {version}. У вас установлена {current}. Эта копия установлена из пакета .deb, поэтому скачайте новую версию на странице загрузки.",

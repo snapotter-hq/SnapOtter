@@ -22,6 +22,11 @@ on:
       - "packages/shared/src/i18n/**"
       - "scripts/desktop/**"
       - ".github/workflows/desktop-build.yml"
+      - ".github/workflows/desktop-live-check.yml"
+      - ".github/workflows/desktop-pull.yml"
+      - ".github/workflows/desktop-release.yml"
+      - ".github/workflows/desktop-runtime.yml"
+      - ".github/workflows/desktop-update-test.yml"
   schedule:
     - cron: "41 4 * * *"
   workflow_dispatch: {}
@@ -34,6 +39,23 @@ permissions:
   contents: read
 
 jobs:
+  publish-rehearsal:
+    name: Publish scripts against a local bucket
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install the lockfile's Tauri signer
+        run: npm ci --prefix docker/desktop/signer --ignore-scripts --no-audit --no-fund
+      - name: Publish, resume, prune and pull on a local bucket
+        run: node scripts/desktop/rehearse-publish.mjs
+
   linux-shell:
     name: Linux shell (Rust tests, .deb, AppImage)
     # Ubuntu 22.04's glibc 2.35 is the oldest target; Ubuntu 24.04's bwrap and
@@ -47,7 +69,7 @@ jobs:
       - name: Tauri's Linux build dependencies, bubblewrap build deps and the GStreamer plugins the AppImage bundles
         uses: ./.github/actions/apt-install
         with:
-          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev
+          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev xvfb dbus-x11 apt-utils dpkg-dev gnupg
       - uses: ./.github/actions/setup
       - name: Rust toolchain (from rust-toolchain.toml)
         working-directory: apps/desktop/src-tauri
@@ -88,6 +110,25 @@ jobs:
         env:
           BWRAP_SOURCE: ${{ runner.temp }}/bwrap
         run: bash apps/desktop/scripts/build-linux.sh
+      # The short form of the update test (desktop-update-test.yml runs all of
+      # it on a release's own installers): this commit with a lower version
+      # number updates to the bundles above. Then the same with a working
+      # update in the tampered one's place, which the test must catch.
+      - name: Update test (.deb through apt, AppImage through the app)
+        env:
+          BWRAP_SOURCE: ${{ runner.temp }}/bwrap
+        run: |
+          version=$(jq -er .version apps/desktop/src-tauri/tauri.conf.json)
+          mv apps/desktop/dist-linux "$RUNNER_TEMP/candidate"
+          bash apps/desktop/e2e/update-gate/build-old.sh . 0.0.1 "$RUNNER_TEMP/old"
+          gate() {
+            xvfb-run -a dbus-run-session -- node apps/desktop/e2e/update-gate/run.mjs --old-version 0.0.1 \
+              --candidate "$RUNNER_TEMP/candidate" --version "$version" --work "$RUNNER_TEMP/gate" "$@"
+          }
+          gate --format deb --old "$RUNNER_TEMP/old/old.deb" --cases tampered --sabotage tampered=good
+          gate --format deb --old "$RUNNER_TEMP/old/old.deb"
+          gate --format appimage --old "$RUNNER_TEMP/old/old.AppImage" --cases tampered --sabotage tampered=good
+          gate --format appimage --old "$RUNNER_TEMP/old/old.AppImage" --cases tampered,good
 
   manifest-cross-check:
     name: Manifest check agrees with the reference verifier
@@ -253,6 +294,20 @@ jobs:
         run: |
           bash apps/desktop/scripts/check-release-binary.sh apps/desktop/src-tauri/target/release/snapotter-desktop.exe
           ls apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+      # See linux-shell. The engine needs WSL2, which this runner lacks, so
+      # this covers the app and its own files.
+      - name: Update test (through the app)
+        run: |
+          version=$(jq -er .version apps/desktop/src-tauri/tauri.conf.json)
+          mkdir "$RUNNER_TEMP/candidate"
+          cp apps/desktop/src-tauri/target/release/bundle/nsis/*_"$version"_x64-setup.exe "$RUNNER_TEMP/candidate/SnapOtter-Setup-$version.exe"
+          bash apps/desktop/e2e/update-gate/build-old.sh . 0.0.1 "$RUNNER_TEMP/old"
+          gate() {
+            node apps/desktop/e2e/update-gate/run.mjs --format windows --old "$RUNNER_TEMP/old/old.exe" --old-version 0.0.1 \
+              --candidate "$RUNNER_TEMP/candidate" --version "$version" --work "$RUNNER_TEMP/gate" "$@"
+          }
+          gate --cases tampered --sabotage tampered=good
+          gate --cases tampered,good
 
   macos:
     name: macOS app (arm64, ad hoc signed .dmg)
@@ -291,3 +346,18 @@ jobs:
         run: cargo test --lib backend::macos
       - name: Build and check the test .dmg (fails on test hooks, a missing entitlement or backdrop)
         run: bash apps/desktop/scripts/build-macos.sh "$RUNNER_TEMP/dist-macos"
+      # See linux-shell. The engine needs a virtual machine, which this runner
+      # can't start, so this covers the app and its own files.
+      - name: Update test (through the app)
+        run: |
+          version=$(jq -er .version apps/desktop/src-tauri/tauri.conf.json)
+          mkdir "$RUNNER_TEMP/candidate"
+          COPYFILE_DISABLE=1 tar -C apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/macos \
+            -czf "$RUNNER_TEMP/candidate/SnapOtter_${version}_aarch64.app.tar.gz" SnapOtter.app
+          bash apps/desktop/e2e/update-gate/build-old.sh . 0.0.1 "$RUNNER_TEMP/old"
+          gate() {
+            node apps/desktop/e2e/update-gate/run.mjs --format macos --old "$RUNNER_TEMP/old/old.dmg" --old-version 0.0.1 \
+              --candidate "$RUNNER_TEMP/candidate" --version "$version" --work "$RUNNER_TEMP/gate" "$@"
+          }
+          gate --cases tampered --sabotage tampered=good
+          gate --cases tampered,good
