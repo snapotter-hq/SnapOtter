@@ -7637,6 +7637,8 @@ export const ko: TranslationKeys = {
       heading: "SnapOtter 설정",
       intro:
         "SnapOtter는 이 컴퓨터에서 완전히 실행됩니다. 먼저 런타임을 다운로드하며, 약 {download}입니다. 설정에는 {disk}의 여유 디스크 공간이 필요합니다.",
+      introNoSizes:
+        "SnapOtter는 이 컴퓨터에서 완전히 실행됩니다. 먼저 런타임을 다운로드하므로 설정에는 인터넷 연결과 몇 기가바이트의 여유 디스크 공간이 필요합니다.",
       upgradeHeading: "SnapOtter 업데이트",
       upgradeIntro:
         "이 버전의 SnapOtter에는 새 런타임이 필요합니다. 약 {download}입니다. 파일과 설정은 그대로 유지됩니다.",

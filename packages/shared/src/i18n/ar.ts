@@ -7744,6 +7744,8 @@ export const ar: TranslationKeys = {
       heading: "إعداد SnapOtter",
       intro:
         "يعمل SnapOtter بالكامل على هذا الكمبيوتر. يبدأ بتنزيل بيئة التشغيل، حوالي {download}. يحتاج الإعداد إلى {disk} من مساحة القرص الفارغة.",
+      introNoSizes:
+        "يعمل SnapOtter بالكامل على هذا الكمبيوتر. يبدأ بتنزيل بيئة التشغيل، لذا يحتاج الإعداد إلى اتصال بالإنترنت وعدة جيجابايت من مساحة القرص الفارغة.",
       upgradeHeading: "تحديث SnapOtter",
       upgradeIntro:
         "يحتاج هذا الإصدار من SnapOtter إلى بيئة تشغيل جديدة، حوالي {download}. ستبقى ملفاتك وإعداداتك كما هي.",

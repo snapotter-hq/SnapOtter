@@ -7842,6 +7842,8 @@ export const fr: TranslationKeys = {
       heading: "Configurer SnapOtter",
       intro:
         "SnapOtter fonctionne entièrement sur cet ordinateur. Il télécharge d'abord son environnement d'exécution, environ {download}. La configuration nécessite {disk} d'espace disque libre.",
+      introNoSizes:
+        "SnapOtter fonctionne entièrement sur cet ordinateur. Il télécharge d'abord son environnement d'exécution : la configuration nécessite donc une connexion Internet et plusieurs gigaoctets d'espace disque libre.",
       upgradeHeading: "Mettre à jour SnapOtter",
       upgradeIntro:
         "Cette version de SnapOtter nécessite un nouvel environnement d'exécution, environ {download}. Vos fichiers et vos paramètres sont conservés.",

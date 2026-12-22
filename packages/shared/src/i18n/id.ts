@@ -7758,6 +7758,8 @@ export const id: TranslationKeys = {
       heading: "Siapkan SnapOtter",
       intro:
         "SnapOtter berjalan sepenuhnya di komputer ini. Pertama, aplikasi mengunduh runtime-nya, sekitar {download}. Penyiapan membutuhkan ruang disk kosong {disk}.",
+      introNoSizes:
+        "SnapOtter berjalan sepenuhnya di komputer ini. Pertama, aplikasi mengunduh runtime-nya, jadi penyiapan membutuhkan koneksi internet dan ruang disk kosong beberapa gigabyte.",
       upgradeHeading: "Perbarui SnapOtter",
       upgradeIntro:
         "SnapOtter versi ini membutuhkan runtime baru, sekitar {download}. File dan pengaturan Anda tetap aman.",

@@ -7256,6 +7256,8 @@ export const zhCN: TranslationKeys = {
       heading: "设置 SnapOtter",
       intro:
         "SnapOtter 完全在这台电脑上运行。首先会下载运行时，约 {download}。设置需要 {disk} 的可用磁盘空间。",
+      introNoSizes:
+        "SnapOtter 完全在这台电脑上运行。首先会下载运行时，因此设置需要网络连接和数 GB 的可用磁盘空间。",
       upgradeHeading: "更新 SnapOtter",
       upgradeIntro: "此版本的 SnapOtter 需要新的运行时，约 {download}。你的文件和设置会保留。",
       ramShort: "这台电脑的内存少于部分工具所需。文字识别(OCR)和较大的 AI 工具可能无法运行。",

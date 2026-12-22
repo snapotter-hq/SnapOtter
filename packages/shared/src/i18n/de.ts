@@ -7865,6 +7865,8 @@ export const de: TranslationKeys = {
       heading: "SnapOtter einrichten",
       intro:
         "SnapOtter läuft komplett auf diesem Computer. Zuerst wird die Laufzeitumgebung heruntergeladen, etwa {download}. Für die Einrichtung werden {disk} freier Speicherplatz benötigt.",
+      introNoSizes:
+        "SnapOtter läuft komplett auf diesem Computer. Zuerst wird die Laufzeitumgebung heruntergeladen. Für die Einrichtung werden daher eine Internetverbindung und mehrere Gigabyte freier Speicherplatz benötigt.",
       upgradeHeading: "SnapOtter aktualisieren",
       upgradeIntro:
         "Diese Version von SnapOtter benötigt eine neue Laufzeitumgebung, etwa {download}. Ihre Dateien und Einstellungen bleiben erhalten.",

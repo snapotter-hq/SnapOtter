@@ -7761,6 +7761,8 @@ export const sv: TranslationKeys = {
       heading: "Konfigurera SnapOtter",
       intro:
         "SnapOtter körs helt på den här datorn. Först laddas körmiljön ned, cirka {download}. Installationen kräver {disk} ledigt diskutrymme.",
+      introNoSizes:
+        "SnapOtter körs helt på den här datorn. Först laddas körmiljön ned, så installationen kräver en internetanslutning och flera gigabyte ledigt diskutrymme.",
       upgradeHeading: "Uppdatera SnapOtter",
       upgradeIntro:
         "Den här versionen av SnapOtter behöver en ny körmiljö, cirka {download}. Dina filer och inställningar finns kvar.",

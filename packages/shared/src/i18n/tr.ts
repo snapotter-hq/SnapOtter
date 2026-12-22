@@ -7769,6 +7769,8 @@ export const tr: TranslationKeys = {
       heading: "SnapOtter'ı kur",
       intro:
         "SnapOtter tamamen bu bilgisayarda çalışır. Önce çalışma ortamını indirir, yaklaşık {download}. Kurulum için {disk} boş disk alanı gerekir.",
+      introNoSizes:
+        "SnapOtter tamamen bu bilgisayarda çalışır. Önce çalışma ortamını indirir, bu yüzden kurulum için internet bağlantısı ve birkaç gigabayt boş disk alanı gerekir.",
       upgradeHeading: "SnapOtter'ı güncelle",
       upgradeIntro:
         "SnapOtter'ın bu sürümü yeni bir çalışma ortamı gerektiriyor, yaklaşık {download}. Dosyalarınız ve ayarlarınız korunur.",

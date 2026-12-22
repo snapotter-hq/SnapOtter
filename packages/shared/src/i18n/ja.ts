@@ -7703,6 +7703,8 @@ export const ja: TranslationKeys = {
       heading: "SnapOtter をセットアップ",
       intro:
         "SnapOtter はすべてこのコンピューター上で動作します。まずランタイムをダウンロードします(約 {download})。セットアップには {disk} の空きディスク容量が必要です。",
+      introNoSizes:
+        "SnapOtter はすべてこのコンピューター上で動作します。まずランタイムをダウンロードするため、セットアップにはインターネット接続と数ギガバイトの空きディスク容量が必要です。",
       upgradeHeading: "SnapOtter を更新",
       upgradeIntro:
         "このバージョンの SnapOtter には新しいランタイムが必要です(約 {download})。ファイルと設定はそのまま残ります。",
