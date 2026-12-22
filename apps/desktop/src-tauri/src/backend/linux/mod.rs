@@ -11,7 +11,8 @@ pub mod spawn;
 
 use std::ffi::{CString, OsStr, OsString};
 use std::fs;
-use std::io;
+use std::io::{self, Write};
+use std::os::fd::AsRawFd;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
@@ -53,6 +54,38 @@ pub fn detect_format() -> Option<InstallFormat> {
     match std::env::current_exe() {
         Ok(p) if p.starts_with("/usr/bin") => Some(InstallFormat::Deb),
         _ => None,
+    }
+}
+
+/// Writes everything pending on `path`'s filesystem to the disk: one call
+/// covers every file in the runtime, as extract.sh does on Windows.
+fn syncfs(path: &Path) -> io::Result<()> {
+    let dir = fs::File::open(path)?;
+    // SAFETY: a descriptor that stays open for the call.
+    if unsafe { libc::syncfs(dir.as_raw_fd()) } != 0 {
+        return Err(io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+/// Moves the unpacked tree into place and marks it installed. The tree has to
+/// be on the disk first: a power cut could otherwise keep the marker and lose
+/// file contents, and nothing would ever install that version again.
+fn finish_install(
+    partial: &Path,
+    target: &Path,
+    marker: &Path,
+    sha256: &str,
+    flush: &dyn Fn(&Path) -> io::Result<()>,
+) -> io::Result<()> {
+    fs::rename(partial, target)?;
+    flush(target)?;
+    let mut file = fs::File::create(marker)?;
+    writeln!(file, "{sha256}")?;
+    file.sync_all()?;
+    match marker.parent() {
+        Some(parent) => fs::File::open(parent)?.sync_all(),
+        None => Ok(()),
     }
 }
 
@@ -316,9 +349,13 @@ impl Backend for LinuxBackend {
                 format!("no /{missing}"),
             ));
         }
-        fs::rename(&partial, &target).map_err(io_backend("extract_failed"))?;
-        fs::write(self.marker(version), format!("{}\n", only.artifact.sha256))
-            .map_err(io_backend("extract_failed"))
+        let marker = self.marker(version);
+        finish_install(&partial, &target, &marker, &only.artifact.sha256, &syncfs).map_err(|e| {
+            let _ = fs::remove_file(&marker);
+            let _ = extract::remove_tree(&partial);
+            let _ = extract::remove_tree(&target);
+            io_backend("extract_failed")(e)
+        })
     }
 
     fn remove_runtime(&self, version: &str) -> Result<(), BackendError> {
@@ -568,6 +605,29 @@ mod tests {
         fs::remove_file(&marker).unwrap();
         // A folder without its marker is still a plain "not installed".
         assert!(b.installed_runtimes().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_runtime_is_on_the_disk_before_it_counts_as_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (partial, target, marker) = (
+            dir.path().join(".v.partial"),
+            dir.path().join("v"),
+            dir.path().join("v.ok"),
+        );
+        fs::create_dir(&partial).unwrap();
+        fs::write(partial.join("file"), b"x").unwrap();
+        let e = finish_install(&partial, &target, &marker, "ab", &|path| {
+            assert_eq!(fs::read(path.join("file")).unwrap(), b"x");
+            assert!(!marker.exists(), "marked before the flush");
+            Err(io::Error::from_raw_os_error(libc::EIO))
+        })
+        .unwrap_err();
+        assert_eq!(e.raw_os_error(), Some(libc::EIO));
+        assert!(!marker.exists(), "marked although the flush failed");
+        fs::rename(&target, &partial).unwrap();
+        finish_install(&partial, &target, &marker, "ab", &syncfs).unwrap();
+        assert_eq!(fs::read_to_string(&marker).unwrap(), "ab\n");
     }
 
     #[test]

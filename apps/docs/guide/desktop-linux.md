@@ -42,7 +42,7 @@ There are three ways to install, and they're the same app. The `.deb` and the Ap
 
 ## First run {#first-run}
 
-The first launch downloads SnapOtter's runtime (about 2.5 GB), checks its signature and checksum, and unpacks it to about 7.5 GB. Have about 15 GB free. Later launches take a few seconds and don't need the network.
+The first launch downloads SnapOtter's runtime (about 2.7 GB), checks its signature and checksum, and unpacks it to about 8.4 GB. Have about 16 GB free. Later launches take a few seconds and don't need the network.
 
 The app checks for new versions. You can turn that off in the SnapOtter menu (see [Updates](#updates)).
 

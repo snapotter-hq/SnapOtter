@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: e5a064080068
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ L'application de bureau SnapOtter exécute les mêmes outils que l'image Docker 
 - Windows 11, ou Windows 10 version 2004 (build 19041) ou ultérieure, sur un PC x64. Windows sur Arm n'est pas encore pris en charge.
 - WSL 2. S'il n'est pas installé, SnapOtter propose de l'installer pour vous (voir [Premier lancement](#first-run)).
 - La virtualisation matérielle activée (Intel VT-x ou AMD-V). La plupart des PC l'ont déjà activée.
-- Environ 15 Go d'espace disque libre pour la première configuration : un téléchargement de 2 Go, les 7 Go obtenus après décompression et 5 Go de marge de travail.
+- Environ 16 Go d'espace disque libre pour la première configuration : un téléchargement de 2,7 Go, les 8,4 Go obtenus après décompression et 5 Go de marge de travail.
 - 8 Go de RAM ou plus. La reconnaissance de texte (OCR) et les outils d'IA nécessitent que WSL dispose d'au moins 4,5 Go.
 
 ## Installation {#install}
@@ -37,7 +37,7 @@ Comparez le résultat avec la ligne correspondant à ce fichier dans `SHA256SUMS
 
 ## Premier lancement {#first-run}
 
-Le premier lancement vérifie votre PC, puis télécharge l'environnement d'exécution de SnapOtter (environ 2 Go), vérifie sa signature et sa somme de contrôle, et le décompresse. Sur notre portable de test (un Intel Core i7-8550U avec 16 Go de RAM), le premier lancement complet a pris environ 4 minutes sur un réseau local rapide. Votre débit de téléchargement en détermine l'essentiel.
+Le premier lancement vérifie votre PC, puis télécharge l'environnement d'exécution de SnapOtter (environ 2,7 Go), vérifie sa signature et sa somme de contrôle, et le décompresse. Sur notre portable de test (un Intel Core i7-8550U avec 16 Go de RAM), le premier lancement complet a pris environ 4 minutes sur un réseau local rapide. Votre débit de téléchargement en détermine l'essentiel.
 
 L'application recherche les nouvelles versions. Vous pouvez désactiver cette vérification dans le menu SnapOtter (voir [Mises à jour](#updates)).
 

@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 0b54276624d1
 i18n_provenance: machine
-i18n_output_hash: 65da212b0f6b
+i18n_output_hash: ff8b5f888f00
 i18n_hash_version: 2
 ---
 # SnapOtter voor Linux {#snapotter-for-linux}
@@ -48,7 +48,7 @@ Er zijn drie manieren om te installeren, en het is steeds dezelfde app. Het `.de
 
 ## Eerste start {#first-run}
 
-Bij de eerste start downloadt SnapOtter zijn runtime (ongeveer 2,5 GB), controleert de handtekening en het controlegetal en pakt het uit tot ongeveer 7,5 GB. Zorg voor ongeveer 15 GB vrije ruimte. Latere starts duren een paar seconden en hebben geen netwerk nodig.
+Bij de eerste start downloadt SnapOtter zijn runtime (ongeveer 2,7 GB), controleert de handtekening en het controlegetal en pakt het uit tot ongeveer 8,4 GB. Zorg voor ongeveer 16 GB vrije ruimte. Latere starts duren een paar seconden en hebben geen netwerk nodig.
 
 De app controleert op nieuwe versies. Dat kunt u uitzetten in het SnapOtter-menu (zie [Updates](#updates)).
 

@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 39f349e3da18
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ i18n_hash_version: 2
 - Windows 11, hoặc Windows 10 phiên bản 2004 (build 19041) trở lên, trên PC x64. Windows on Arm chưa được hỗ trợ.
 - WSL 2. Nếu chưa cài, SnapOtter đề nghị cài giúp bạn (xem [Lần chạy đầu tiên](#first-run)).
 - Ảo hóa phần cứng được bật (Intel VT-x hoặc AMD-V). Hầu hết PC đã bật sẵn.
-- Khoảng 15 GB dung lượng đĩa trống cho lần thiết lập đầu: 2 GB tải xuống, 7 GB sau khi giải nén và 5 GB chỗ để làm việc.
+- Khoảng 16 GB dung lượng đĩa trống cho lần thiết lập đầu: 2,7 GB tải xuống, 8,4 GB sau khi giải nén và 5 GB chỗ để làm việc.
 - RAM từ 8 GB trở lên. Nhận dạng văn bản (OCR) và các công cụ AI cần WSL có tối thiểu 4,5 GB.
 
 ## Cài đặt {#install}
@@ -37,7 +37,7 @@ So sánh kết quả với dòng của tệp đó trong `SHA256SUMS`. Tệp chec
 
 ## Lần chạy đầu tiên {#first-run}
 
-Lần khởi động đầu tiên kiểm tra PC của bạn, rồi tải runtime của SnapOtter (khoảng 2 GB), kiểm tra chữ ký và checksum, rồi giải nén. Trên laptop thử nghiệm của chúng tôi (Intel Core i7-8550U với 16 GB RAM), toàn bộ lần chạy đầu mất khoảng 4 phút trên mạng nội bộ nhanh. Tốc độ tải của bạn quyết định phần lớn thời gian đó.
+Lần khởi động đầu tiên kiểm tra PC của bạn, rồi tải runtime của SnapOtter (khoảng 2,7 GB), kiểm tra chữ ký và checksum, rồi giải nén. Trên laptop thử nghiệm của chúng tôi (Intel Core i7-8550U với 16 GB RAM), toàn bộ lần chạy đầu mất khoảng 4 phút trên mạng nội bộ nhanh. Tốc độ tải của bạn quyết định phần lớn thời gian đó.
 
 Ứng dụng kiểm tra phiên bản mới. Bạn có thể tắt việc này trong menu SnapOtter (xem [Cập nhật](#updates)).
 

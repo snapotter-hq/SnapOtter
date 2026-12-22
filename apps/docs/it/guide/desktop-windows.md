@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: b3218808959d
 i18n_provenance: human
 i18n_output_hash: 661c1b36a4be
 i18n_hash_version: 2
@@ -13,7 +13,7 @@ L'app desktop di SnapOtter esegue gli stessi strumenti dell'immagine Docker sul 
 - Windows 11, oppure Windows 10 versione 2004 (build 19041) o successiva, su un PC x64. Windows su Arm non è ancora supportato.
 - WSL 2. Se non è installato, SnapOtter si offre di installarlo per te (vedi [Primo avvio](#first-run)).
 - Virtualizzazione hardware attiva (Intel VT-x o AMD-V). Sulla maggior parte dei PC è già attiva.
-- Circa 15 GB di spazio libero su disco per la prima configurazione: 2 GB di download, i 7 GB in cui si decomprime e 5 GB di margine di lavoro.
+- Circa 16 GB di spazio libero su disco per la prima configurazione: 2,7 GB di download, i 8,4 GB in cui si decomprime e 5 GB di margine di lavoro.
 - 8 GB di RAM o più. Il riconoscimento del testo (OCR) e gli strumenti di IA richiedono che WSL abbia almeno 4,5 GB.
 
 ## Installazione {#install}
@@ -37,7 +37,7 @@ Confronta il risultato con la riga di quel file in `SHA256SUMS`. Anche il file d
 
 ## Primo avvio {#first-run}
 
-Al primo avvio SnapOtter controlla il tuo PC, poi scarica il proprio runtime (circa 2 GB), ne controlla firma e checksum e lo decomprime. Sul nostro portatile di prova (un Intel Core i7-8550U con 16 GB di RAM) l'intero primo avvio ha richiesto circa 4 minuti su una rete locale veloce. La maggior parte del tempo dipende dalla velocità del tuo download.
+Al primo avvio SnapOtter controlla il tuo PC, poi scarica il proprio runtime (circa 2,7 GB), ne controlla firma e checksum e lo decomprime. Sul nostro portatile di prova (un Intel Core i7-8550U con 16 GB di RAM) l'intero primo avvio ha richiesto circa 4 minuti su una rete locale veloce. La maggior parte del tempo dipende dalla velocità del tuo download.
 
 L'app cerca nuove versioni. Puoi disattivare il controllo dal menu SnapOtter (vedi [Aggiornamenti](#updates)).
 

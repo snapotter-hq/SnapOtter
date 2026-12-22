@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: 3f2c868d375a
+i18n_source_hash: 13296625798e
 i18n_provenance: human
 i18n_output_hash: 49211865fa5b
 i18n_hash_version: 2
@@ -11,7 +11,7 @@ i18n_hash_version: 2
 ## Cài đặt {#install}
 
 1. Tải ảnh đĩa từ [trang tải xuống](https://snapotter.com/download) (liên kết trực tiếp: `https://dl.snapotter.com/latest/SnapOtter.dmg`), mở nó và kéo SnapOtter vào Applications.
-2. Mở SnapOtter. Lần khởi động đầu tiên sẽ tải runtime (khoảng 1 GB), kiểm tra chữ ký và checksum, rồi giải nén thành khoảng 4,5 GB. Trên các máy Mac thử nghiệm của chúng tôi, việc giải nén mất 24 giây trên M2 Max và 39 giây trên M4 MacBook Air, sau khi tải xong. Hãy để trống khoảng 11 GB dung lượng đĩa.
+2. Mở SnapOtter. Lần khởi động đầu tiên sẽ tải runtime (khoảng 0,9 GB), kiểm tra chữ ký và checksum, rồi giải nén thành khoảng 5,1 GB. Trên các máy Mac thử nghiệm của chúng tôi, việc giải nén mất 24 giây trên M2 Max và 39 giây trên M4 MacBook Air, sau khi tải xong. Hãy để trống khoảng 11 GB dung lượng đĩa.
 
 Ứng dụng kiểm tra phiên bản mới. Bạn có thể tắt việc này trong menu SnapOtter (xem [Cập nhật](#updates)).
 

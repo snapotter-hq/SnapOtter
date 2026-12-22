@@ -145,7 +145,13 @@ export const FEATURE_BUNDLES: Record<string, FeatureBundleInfo> = {
     name: "Object Eraser & Colorize",
     description: "Erase objects from photos and colorize B&W images",
     estimatedSize: "1-2 GB",
-    enablesTools: ["erase-object", "remove-text-watermark", "colorize", "ai-canvas-expand"],
+    enablesTools: [
+      "erase-object",
+      "remove-text-watermark",
+      "colorize",
+      "ai-canvas-expand",
+      "restore-photo",
+    ],
     smokeImports: ["onnxruntime"],
   },
   "inpaint-hq": {
@@ -223,6 +229,11 @@ export const TOOL_OPTIONAL_BUNDLE_MAP: Readonly<Record<string, string>> = {
   // required primary. `getRequiredBundlesForTool("erase-object")` is unchanged;
   // HQ availability is a separate, explicit `inpaint-hq` install check.
   "erase-object": "inpaint-hq",
+  // Photo Restoration's Auto-Colorize step needs the DDColor model from
+  // `object-eraser-colorize`. The base `photo-restoration` bundle stays the
+  // required primary; colorize availability is a separate, explicit install
+  // check (see restore-photo.ts).
+  "restore-photo": "object-eraser-colorize",
   // Only mode "face" runs face detection. Subject and trim are pure Sharp, so
   // the tool is available without the bundle and face mode checks it per
   // request (see smart-crop.ts).
