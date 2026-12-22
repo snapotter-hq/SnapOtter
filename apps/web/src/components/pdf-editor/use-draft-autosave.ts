@@ -36,6 +36,17 @@ interface PendingDraft {
   assets: Array<[string, ClientAsset]>;
 }
 
+function pendingFromStore(): PendingDraft | null {
+  const state = usePdfEditorStore.getState();
+  if (!state.session || !state.dirty) return null;
+  return {
+    filename: state.session.filename,
+    fileId: state.session.fileId,
+    doc: state.doc,
+    assets: assetEntries(),
+  };
+}
+
 /**
  * Keeps the open document's draft in IndexedDB: written 1.5 s after the last
  * change once there is unsaved work, then kept in step (a saved document's
@@ -82,8 +93,12 @@ export function useDraftAutosave({ file, owner, restoredKey }: DraftAutosaveOpti
       }
       const stored = await loadDraft(next);
       if (cancelled || !stored) {
+        if (cancelled) return;
+        // The file can change under unsaved work (OCR rewrites the source):
+        // that work becomes this file's draft without waiting for an edit.
+        latestRef.current ??= pendingFromStore();
         // Edits made while the lookup ran wait for the key; write them now.
-        if (!cancelled && latestRef.current) scheduleRef.current();
+        if (latestRef.current) scheduleRef.current();
         return;
       }
       existsRef.current = true;

@@ -116,6 +116,29 @@ describe("draft autosave", () => {
     expect(original).toBe(file);
   });
 
+  it("unsaved work moves to the new file's draft when the file is replaced (OCR)", async () => {
+    const { draftKey } = await import("../../../apps/web/src/lib/pdf-editor/draft.js");
+    const hook = render();
+    await settle();
+    act(() => usePdfEditorStore.getState().rotatePages(["p1"], 90));
+    act(() => vi.advanceTimersByTime(DRAFT_DEBOUNCE_MS));
+    expect(saveDraft).toHaveBeenCalledTimes(1);
+
+    vi.mocked(draftKey).mockResolvedValueOnce("u1/ocr-hash");
+    act(() => hook.result.current.discard());
+    const ocrFile = new File(["%PDF ocr"], "a.pdf", { type: "application/pdf" });
+    hook.rerender({ file: ocrFile });
+    await settle();
+    // No edit after the swap, yet the work is written against the new file.
+    act(() => vi.advanceTimersByTime(DRAFT_DEBOUNCE_MS));
+    expect(deleteDraft).toHaveBeenCalledWith("u1/hash");
+    expect(saveDraft).toHaveBeenCalledTimes(2);
+    const [record, original] = vi.mocked(saveDraft).mock.calls[1];
+    expect(record.key).toBe("u1/ocr-hash");
+    expect(original).toBe(ocrFile);
+    expect(record.doc.pages[0].rotate).toBe(90);
+  });
+
   it("an unmount inside the debounce window still writes the assets, after the registry is cleared", async () => {
     const hook = render();
     await settle();

@@ -1,4 +1,4 @@
-import type { PageRef } from "@snapotter/shared";
+import type { InspectResult, PageRef } from "@snapotter/shared";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import {
   deleteSessionOnUnload,
   getSource,
   isAbortError,
+  PdfEditorError,
 } from "@/lib/pdf-editor/api";
 import { clearAssets, registerAsset } from "@/lib/pdf-editor/assets";
 import { type DraftRecord, missingDraftAssets } from "@/lib/pdf-editor/draft";
@@ -75,6 +76,8 @@ export function usePdfOpen() {
   const runRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const lastRequestRef = useRef<OpenRequest | null>(null);
+  /** pdf.js documents swapped out, freed once the pages showing them re-render. */
+  const retiredRef = useRef<Array<Promise<PDFDocumentProxy> | PDFDocumentProxy>>([]);
 
   /** End whatever is open or opening: abort, delete the session, free pdf.js. */
   const teardown = useCallback(() => {
@@ -83,6 +86,7 @@ export function usePdfOpen() {
     const sessionId = usePdfEditorStore.getState().session?.id;
     if (sessionId) void deleteSession(sessionId).catch(() => {});
     for (const loaded of documentsRef.current.values()) destroyQuietly(loaded.proxy);
+    for (const proxy of retiredRef.current.splice(0)) destroyQuietly(proxy);
     documentsRef.current = NO_DOCUMENTS;
     setDocuments(NO_DOCUMENTS);
     setOpenedFile(null);
@@ -250,6 +254,62 @@ export function usePdfOpen() {
     }
   }, []);
 
+  /**
+   * Show a rewrite of the base PDF the server made in place (OCR): the same
+   * pages with new bytes. Objects and history stay, because page refs and
+   * object geometry don't depend on the bytes; the base pages' inspect data
+   * and text layers reload from the new copy. The new copy also becomes what
+   * a lost session and a draft are rebuilt from, so neither redoes the OCR.
+   * `onCommit` runs just before the swap, once nothing can fail any more.
+   */
+  const replaceBaseSource = useCallback(
+    async (bytes: Uint8Array, inspect: InspectResult, onCommit?: () => void) => {
+      const run = runRef.current;
+      const current = documentsRef.current.get("base");
+      const session = usePdfEditorStore.getState().session;
+      if (!current || !session) throw new PdfEditorError("SESSION_NOT_FOUND", 404);
+      // loadPdf takes the buffer over; the file keeps its own copy.
+      const file = new File([bytes.slice()], session.filename, { type: "application/pdf" });
+      const proxy = await loadPdf(bytes);
+      let pages: LoadedPdf["pages"];
+      try {
+        pages = await readPageInfo(proxy);
+        if (run !== runRef.current)
+          throw new Error("the document changed while its source reloaded");
+        if (pages.length !== current.pages.length) {
+          throw new PdfEditorError("INVALID_RESPONSE", 502);
+        }
+      } catch (err) {
+        destroyQuietly(proxy);
+        throw err;
+      }
+      onCommit?.();
+      usePdfEditorStore.getState().replaceInspect({
+        document: inspect.document,
+        pages: inspect.pages,
+      });
+      retiredRef.current.push(current.proxy);
+      const next = new Map(documentsRef.current);
+      next.set("base", { proxy, pages });
+      documentsRef.current = next;
+      setDocuments(next);
+      setRecoverySource({
+        filename: session.filename,
+        fileId: session.fileId,
+        bytes: async () => file,
+      });
+      setOpenedFile(file);
+    },
+    [],
+  );
+
+  // Pages have moved to the new document by the time this runs (child
+  // effects first), so the old one can go without failing a render.
+  useEffect(() => {
+    void documents;
+    for (const proxy of retiredRef.current.splice(0)) destroyQuietly(proxy);
+  }, [documents]);
+
   const submitPassword = useCallback(
     (password: string) => {
       const request = lastRequestRef.current;
@@ -291,5 +351,15 @@ export function usePdfOpen() {
     return () => window.removeEventListener("pagehide", onPageHide);
   }, []);
 
-  return { state, documents, openedFile, open, submitPassword, retry, close, loadInsertedPdf };
+  return {
+    state,
+    documents,
+    openedFile,
+    open,
+    submitPassword,
+    retry,
+    close,
+    loadInsertedPdf,
+    replaceBaseSource,
+  };
 }

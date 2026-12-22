@@ -195,6 +195,23 @@ describe("pdf editor store", () => {
     ]);
   });
 
+  it("replacing a source's inspect drops its other pages and keeps objects and history", () => {
+    open();
+    const s = () => store.getState();
+    const p = (index: number, text = "") =>
+      ({ index, spans: [{ text }] }) as unknown as InspectPage;
+    s().mergeInspect({ pages: [p(0), p(1), p(2)] });
+    s().mergeInspect({ pages: [p(0)], source: "asset-1" });
+    s().addObject(whiteout("a", "pg1"));
+    const document = { flags: { scanned: false } } as never;
+    s().replaceInspect({ document, pages: [p(0, "ocr")] });
+    expect([...s().inspect.pages.keys()].sort()).toEqual(["asset-1:0", "base:0"]);
+    expect(s().inspect.pages.get("base:0")?.spans[0].text).toBe("ocr");
+    expect(s().inspect.document).toBe(document);
+    expect(s().doc.objects.map((o) => o.id)).toEqual(["a"]);
+    expect(s().canUndo).toBe(true);
+  });
+
   it("a new session resets history and selection", () => {
     open();
     store.getState().addObject(whiteout("a", "pg1"), { select: true });
