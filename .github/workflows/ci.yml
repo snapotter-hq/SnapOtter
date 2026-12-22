@@ -979,13 +979,13 @@ jobs:
 
       - run: pip install "pip-audit==2.10.0"
       - name: Run pip-audit (ignoring CVEs blocked by dependency constraints)
-        # Three entries, each one live against the current lock. 19 others were
+        # Each entry is live against the current lock. 19 others were
         # dropped after a re-audit showed the pins had moved past them: five
-        # Pillow (all fixed at or below 12.2.0, lock pins 12.3.0), twelve torch
+        # Pillow (all fixed at or below 12.2.0), twelve torch
         # (all last_affected at or below 2.10.0, resolves to 2.13.0), joblib
         # (not in the closure), markdown (last_affected 3.8, resolves 3.10.2).
         # PYSEC-2025-194 was a duplicate of CVE-2025-3000, which is itself now
-        # dead. Re-check the four below whenever requirements.txt moves.
+        # dead. Re-check these whenever requirements.txt moves.
         #
         # CVE-2024-27763: basicsr, no fixed release exists in any channel.
         # CVE-2026-40086 + GHSA-55v6-g8pm-pw4c: rembg 2.0.69. The fix is
@@ -995,12 +995,20 @@ jobs:
         #   numpy 2.x and holds back the same pin. The vulnerable surface is the
         #   `rembg s` HTTP command, which this repo never runs (the sidecar
         #   imports rembg as a library).
+        # CVE-2026-137940: Pillow 13.0.0, fixed in 13.1.0, which isn't released
+        #   yet. ImageMath integer divide or modulo of INT32_MIN by -1 crashes
+        #   the process. Only code that calls ImageMath can hit it, and neither
+        #   our Python nor any package we install does
+        #   (tests/unit/infra/pip-audit-ignores.test.ts guards our side). Bump
+        #   Pillow and drop this, here and in the lock step below, once 13.1.0
+        #   is out: #6710.
         run: >-
           pip-audit -r packages/ai/python/requirements.txt
           --ignore-vuln CVE-2024-27763
           --ignore-vuln CVE-2026-40086
           --ignore-vuln GHSA-55v6-g8pm-pw4c
           --ignore-vuln CVE-2026-115924
+          --ignore-vuln CVE-2026-137940
           --strict
 
       # hf-release-requirements.txt is the tooling the ai-bundles publish job
@@ -1012,6 +1020,8 @@ jobs:
       # --strict does not cover an environment marker that is false on the audit
       # interpreter: pip-audit drops that requirement outright (#1985). The
       # guard below refuses markers in these locks before the audit runs.
+      # CVE-2026-137940 is ignored for the reason given in the step above: both
+      # OCR locks pin the same Pillow 13.0.0 (#6710).
       - name: Audit exact OCR runtime and HF release dependency locks
         run: |
           for requirements in \
@@ -1019,7 +1029,8 @@ jobs:
             docker/ocr-runtime-requirements-arm64.txt \
             docker/hf-release-requirements.txt; do
             node scripts/check-audited-lock-markers.mjs "${requirements}"
-            pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict
+            pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict \
+              --ignore-vuln CVE-2026-137940
           done
 
   ai-sidecar-rembg:

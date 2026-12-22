@@ -162,6 +162,7 @@ describe("OCR v3 bundle release workflow", () => {
         "--ignore-vuln CVE-2026-40086",
         "--ignore-vuln GHSA-55v6-g8pm-pw4c",
         "--ignore-vuln CVE-2026-115924",
+        "--ignore-vuln CVE-2026-137940",
         "--strict",
       ].join(" "),
     );
@@ -177,7 +178,8 @@ describe("OCR v3 bundle release workflow", () => {
         "  docker/ocr-runtime-requirements-arm64.txt \\",
         "  docker/hf-release-requirements.txt; do",
         '  node scripts/check-audited-lock-markers.mjs "${requirements}"',
-        '  pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict',
+        '  pip-audit -r "${requirements}" --no-deps --disable-pip --aliases --strict \\',
+        "    --ignore-vuln CVE-2026-137940",
         "done",
         "",
       ].join("\n"),
