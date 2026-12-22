@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SnapOtter</vendor>
+  <vendor_url>https://snapotter.com</vendor_url>
+  <!-- Always an administrator's password, never remembered: any program can
+       ask to run this path, as any program can ask pkexec to run a shell. -->
+  <action id="com.snapotter.desktop.install-update">
+    <description>Update SnapOtter</description>
+    <message>Enter your password to update SnapOtter</message>
+    <message xml:lang="ar">أدخل كلمة المرور لتحديث SnapOtter</message>
+    <message xml:lang="de">Geben Sie Ihr Passwort ein, um SnapOtter zu aktualisieren</message>
+    <message xml:lang="es">Introduce tu contraseña para actualizar SnapOtter</message>
+    <message xml:lang="fr">Saisissez votre mot de passe pour mettre à jour SnapOtter</message>
+    <message xml:lang="hi">SnapOtter को अपडेट करने के लिए अपना पासवर्ड दर्ज करें</message>
+    <message xml:lang="id">Masukkan kata sandi Anda untuk memperbarui SnapOtter</message>
+    <message xml:lang="it">Inserisci la password per aggiornare SnapOtter</message>
+    <message xml:lang="ja">SnapOtter をアップデートするにはパスワードを入力してください</message>
+    <message xml:lang="ko">SnapOtter를 업데이트하려면 비밀번호를 입력하세요</message>
+    <message xml:lang="nl">Voer je wachtwoord in om SnapOtter bij te werken</message>
+    <message xml:lang="pl">Wpisz hasło, aby zaktualizować SnapOtter</message>
+    <message xml:lang="pt_BR">Digite sua senha para atualizar o SnapOtter</message>
+    <message xml:lang="ru">Введите пароль, чтобы обновить SnapOtter</message>
+    <message xml:lang="sv">Ange ditt lösenord för att uppdatera SnapOtter</message>
+    <message xml:lang="th">ป้อนรหัสผ่านเพื่ออัปเดต SnapOtter</message>
+    <message xml:lang="tr">SnapOtter'ı güncellemek için parolanızı girin</message>
+    <message xml:lang="uk">Введіть пароль, щоб оновити SnapOtter</message>
+    <message xml:lang="vi">Nhập mật khẩu để cập nhật SnapOtter</message>
+    <message xml:lang="zh_CN">请输入密码以更新 SnapOtter</message>
+    <message xml:lang="zh_TW">請輸入密碼以更新 SnapOtter</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/snapotter/install-update</annotate>
+  </action>
+</policyconfig>

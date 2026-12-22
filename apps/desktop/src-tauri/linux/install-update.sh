@@ -1,5 +1,7 @@
-# Runs as root under pkexec to update an installed .deb:
-#   install-deb.sh SHA256 VERSION < package.deb
+#!/bin/sh
+# Installed as /usr/lib/snapotter/install-update and run as root by pkexec
+# (com.snapotter.desktop.policy) to update an installed .deb:
+#   install-update SHA256 VERSION < package.deb
 # The app has checked the package's release signature in memory and pipes
 # those same bytes here, so there is never a file a user-owned process could
 # swap after the check. The checksum catches a pipe that ended early.

@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { SUPPORTED_LOCALES } from "@snapotter/shared";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
@@ -25,6 +26,9 @@ describe("Linux packaging", () => {
     expect(linuxConf.bundle.linux.deb.files).toEqual({
       "/usr/lib/snapotter/bwrap": "linux/bwrap",
       "/usr/share/snapotter/snapotter-bwrap.apparmor": "linux/snapotter-bwrap.apparmor",
+      "/usr/lib/snapotter/install-update": "linux/install-update.sh",
+      "/usr/share/polkit-1/actions/com.snapotter.desktop.policy":
+        "linux/com.snapotter.desktop.policy",
     });
     expect(read("src-tauri/linux/snapotter-bwrap.apparmor")).toContain(
       "profile snapotter-bwrap /usr/lib/snapotter/bwrap ",
@@ -48,11 +52,38 @@ describe("Linux packaging", () => {
     expect(postinst).toContain('apparmor_parser -r -W "$PROFILE"');
     expect(prerm).toContain('apparmor_parser -R "$PROFILE"');
     expect(prerm).toContain('rm -f "$PROFILE"');
-    for (const sh of ["deb-postinst.sh", "deb-prerm.sh", "install-sandbox.sh"]) {
+    for (const sh of [
+      "deb-postinst.sh",
+      "deb-prerm.sh",
+      "install-sandbox.sh",
+      "install-update.sh",
+    ]) {
       expect(spawnSync("/bin/sh", ["-n", resolve(D, "src-tauri/linux", sh)]).status, sh).toBe(0);
     }
     expect(read("src-tauri/linux/install-sandbox.sh")).toContain(
       'apparmor_parser -Q "$PROFILE.new"',
+    );
+  });
+
+  it("asks for an administrator's password to update, in every language the shell speaks", () => {
+    const policy = read("src-tauri/linux/com.snapotter.desktop.policy");
+    const helper = "/usr/lib/snapotter/install-update";
+    expect(policy).toContain(
+      `<annotate key="org.freedesktop.policykit.exec.path">${helper}</annotate>`,
+    );
+    expect(read("src-tauri/src/backend/linux/deb_update.rs")).toContain(
+      `const SCRIPT: &str = "${helper}";`,
+    );
+    for (const who of ["any", "inactive", "active"]) {
+      expect(policy).toContain(`<allow_${who}>auth_admin</allow_${who}>`);
+    }
+    // The package takes the mode from the repo, and pkexec runs the file.
+    expect(statSync(resolve(D, "src-tauri/linux/install-update.sh")).mode & 0o111).toBe(0o111);
+    const translated = [...policy.matchAll(/<message xml:lang="([^"]+)">[^<]*SnapOtter/g)];
+    expect(translated.map((m) => m[1].replace("_", "-")).sort()).toEqual(
+      SUPPORTED_LOCALES.map((l) => l.code)
+        .filter((code) => code !== "en")
+        .sort(),
     );
   });
 

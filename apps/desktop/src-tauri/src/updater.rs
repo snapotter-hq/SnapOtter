@@ -451,7 +451,11 @@ fn offer_card(
         (detail, UpdateStrings::fill(&t.update_to, version, current))
     };
     Card {
-        title: t.available_title.clone(),
+        // The link only takes over once an install here has failed.
+        title: match how {
+            HowToApply::Link => t.failed_title.clone(),
+            _ => t.available_title.clone(),
+        },
         detail,
         progress: Progress::None,
         primary: Some(primary),
@@ -1554,9 +1558,10 @@ mod tests {
     }
 
     #[test]
-    fn a_deb_card_opens_the_download_page() {
+    fn a_failed_deb_install_says_so_and_offers_the_download_page() {
         let n = NativeStrings::english();
         let card = offer_card(&n, HowToApply::Link, "2.5.0", "2.4.0", Sizes::default());
+        assert_eq!(card.title, n.update.failed_title);
         assert_eq!(card.primary.as_deref(), Some("Open Download Page"));
         assert!(card.detail.unwrap().contains("2.5.0"));
     }

@@ -1,6 +1,6 @@
 //! One-click update of a `.deb` install: the verified package goes straight
-//! from this process's memory to a short root script (linux/install-deb.sh)
-//! behind the system's own password prompt. It is never a file the user's
+//! from this process's memory to a short root script the package
+//! installed (linux/install-update.sh), behind the system's own password prompt. It is never a file the user's
 //! other processes could change between the signature check and the install.
 
 use std::ffi::OsStr;
@@ -11,7 +11,9 @@ use sha2::{Digest, Sha256};
 
 use super::helper::PKEXEC;
 
-const SCRIPT: &str = include_str!("../../../linux/install-deb.sh");
+/// Root-owned, and named in com.snapotter.desktop.policy, which gives the
+/// password prompt its wording.
+const SCRIPT: &str = "/usr/lib/snapotter/install-update";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -32,7 +34,7 @@ fn outcome(code: Option<i32>) -> Outcome {
     }
 }
 
-/// Runs `sh <args> SCRIPT` with `deb` on its stdin and waits for it.
+/// Runs `<program> <args> SHA256 VERSION` with `deb` on its stdin and waits for it.
 fn run(program: &OsStr, args: &[&str], deb: &[u8], version: &str) -> Outcome {
     let sha256: String = Sha256::digest(deb)
         .iter()
@@ -42,7 +44,7 @@ fn run(program: &OsStr, args: &[&str], deb: &[u8], version: &str) -> Outcome {
     // dpkg halfway. apt keeps its own log in /var/log/apt.
     let child = Command::new(program)
         .args(args)
-        .args([SCRIPT, "snapotter-update", &sha256, version])
+        .args([sha256.as_str(), version])
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -67,12 +69,17 @@ fn run(program: &OsStr, args: &[&str], deb: &[u8], version: &str) -> Outcome {
 /// `deb` must already have passed its signature check. Blocks until the user
 /// has answered the prompt and apt is done.
 pub fn install(deb: &[u8], version: &str) -> Outcome {
-    run(PKEXEC.as_ref(), &["/bin/sh", "-c"], deb, version)
+    // Without the flag, an app started from a terminal on a system with no
+    // password prompt of its own would wait for an answer in that terminal.
+    let args = ["--disable-internal-agent", SCRIPT];
+    run(PKEXEC.as_ref(), &args, deb, version)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const SOURCE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/linux/install-update.sh");
 
     #[test]
     fn a_dismissed_prompt_is_not_a_failure() {
@@ -88,14 +95,14 @@ mod tests {
         if Command::new("dpkg-deb").arg("--version").output().is_err() {
             return;
         }
-        let sh = |deb: &[u8]| run("/bin/sh".as_ref(), &["-c"], deb, "2.5.0");
+        let sh = |deb: &[u8]| run("/bin/sh".as_ref(), &[SOURCE], deb, "2.5.0");
         assert_eq!(sh(b"not a package"), Outcome::Failed("exit code 4".into()));
     }
 
     #[test]
     fn a_package_cut_short_on_the_way_is_refused() {
         let mut child = Command::new("/bin/sh")
-            .args(["-c", SCRIPT, "snapotter-update", &"0".repeat(64), "2.5.0"])
+            .args([SOURCE, &"0".repeat(64), "2.5.0"])
             .stdin(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
