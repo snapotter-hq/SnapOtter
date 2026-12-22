@@ -15,6 +15,17 @@ const CODE_SOURCES = [
   "packages/ai/src",
 ].map((dir) => resolve(__dirname, "../../..", dir));
 
+// Codes that never appear as `code: "NAME"` in the API sources: the PDF editor's
+// Python scripts answer `{error, code}` and the docs bridge forwards the code
+// untouched, and the editor's web client raises its own for transport faults
+// (`errors.codes` is the one catalog both read).
+const SIDECAR_CODE_FILES = [
+  "packages/ai/python/doc_editor_inspect.py",
+  "packages/ai/python/doc_editor_ocr.py",
+  "packages/ai/python/doc_editor_sign.py",
+  "apps/web/src/lib/pdf-editor/api.ts",
+].map((file) => resolve(__dirname, "../../..", file));
+
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -35,6 +46,11 @@ function emittedCodes(): Set<string> {
       codes.add(match[1]);
     }
     for (const match of source.matchAll(/\bconst ([A-Z][A-Z_]+) = "\1"/g)) {
+      codes.add(match[1]);
+    }
+  }
+  for (const file of SIDECAR_CODE_FILES) {
+    for (const match of readFileSync(file, "utf8").matchAll(/"([A-Z][A-Z_]{3,})"/g)) {
       codes.add(match[1]);
     }
   }
