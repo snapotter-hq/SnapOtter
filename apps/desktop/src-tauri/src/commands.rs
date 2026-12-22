@@ -64,6 +64,7 @@ pub struct NativeStrings {
     pub download_failed_title: String,
     pub download_failed_body: String,
     pub update: UpdateStrings,
+    pub leave: LeaveStrings,
 }
 
 /// The Remove SnapOtter Data confirmation and failure dialog.
@@ -87,6 +88,34 @@ impl ResetStrings {
             cancel: "Cancel".into(),
             failed_title: "Couldn't remove all SnapOtter data".into(),
             failed_body: "Some SnapOtter data couldn't be removed. Try again, or quit SnapOtter and delete its data folder yourself.".into(),
+        }
+    }
+}
+
+/// The questions before the shell takes away a page that holds work
+/// (leave_guard.rs). They can't promise that anything is saved.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LeaveStrings {
+    pub open_title: String,
+    pub open_body: String,
+    pub open_confirm: String,
+    pub quit_title: String,
+    pub quit_body: String,
+    pub quit_confirm: String,
+    pub keep: String,
+}
+
+impl LeaveStrings {
+    pub fn english() -> Self {
+        Self {
+            open_title: "Leave this page?".into(),
+            open_body: "What you just opened replaces the page you're working on. You could lose anything you haven't saved or downloaded. If you keep working, it won't open. Open it again when you're ready.".into(),
+            open_confirm: "Leave and Open".into(),
+            quit_title: "Quit SnapOtter?".into(),
+            quit_body: "You could lose anything you haven't saved or downloaded.".into(),
+            quit_confirm: "Quit Anyway".into(),
+            keep: "Keep Working".into(),
         }
     }
 }
@@ -137,7 +166,7 @@ impl UpdateStrings {
             download_failed_body: "The update couldn't be downloaded or verified. Nothing was changed. Try again later.".into(),
             install_failed_body: "SnapOtter will restart with the version you have now.".into(),
             busy_title: "SnapOtter is still working".into(),
-            busy_body: "Something is still running, such as a job, an upload or a download. Restarting now stops it. Restart anyway?".into(),
+            busy_body: "A job, an upload or a download may still be running, or something may not be saved or downloaded yet. Restarting now could lose it. Restart anyway?".into(),
             restart_anyway: "Restart Anyway".into(),
         }
     }
@@ -184,6 +213,7 @@ impl NativeStrings {
             download_failed_title: "The download didn't finish".into(),
             download_failed_body: "The file couldn't be saved. Check that the folder is writable and has free space, then try again. On macOS, if you denied access to the Downloads folder, allow SnapOtter in System Settings > Privacy & Security > Files and Folders.".into(),
             update: UpdateStrings::english(),
+            leave: LeaveStrings::english(),
         }
     }
 
@@ -472,7 +502,9 @@ mod tests {
             "currentBody":"cb","unavailableTitle":"ut","unavailableBody":"ub",
             "checkFailedTitle":"cft","checkFailedBody":"cfb","failedTitle":"ft",
             "downloadFailedBody":"dfb","installFailedBody":"ifb","busyTitle":"bt",
-            "busyBody":"bb","restartAnyway":"ra"}}"#;
+            "busyBody":"bb","restartAnyway":"ra"},
+            "leave":{"openTitle":"lot","openBody":"lob","openConfirm":"loc",
+            "quitTitle":"lqt","quitBody":"lqb","quitConfirm":"lqc","keep":"lk"}}"#;
         let n: NativeStrings = serde_json::from_str(json).unwrap();
         assert_eq!(n.close, "cl");
         assert_eq!(
@@ -507,6 +539,15 @@ mod tests {
                 n.update.restart_anyway.as_str()
             ),
             ("au", "oft", "ofb", "ab", "ra")
+        );
+        assert_eq!(
+            (
+                n.leave.open_title.as_str(),
+                n.leave.open_confirm.as_str(),
+                n.leave.quit_body.as_str(),
+                n.leave.keep.as_str()
+            ),
+            ("lot", "loc", "lqb", "lk")
         );
     }
 }

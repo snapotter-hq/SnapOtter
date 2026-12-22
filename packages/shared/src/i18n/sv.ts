@@ -7962,6 +7962,16 @@ export const sv: TranslationKeys = {
       failedBody:
         "Viss SnapOtter-data kunde inte tas bort. Försök igen, eller avsluta SnapOtter och ta bort dess datamapp själv.",
     },
+    leave: {
+      openTitle: "Lämna den här sidan?",
+      openBody:
+        "Det du just öppnade ersätter sidan du arbetar på. Du kan förlora allt som du inte har sparat eller laddat ner. Om du fortsätter arbeta öppnas det inte. Öppna det igen när du är redo.",
+      openConfirm: "Lämna och öppna",
+      quitTitle: "Avsluta SnapOtter?",
+      quitBody: "Du kan förlora allt som du inte har sparat eller laddat ner.",
+      quitConfirm: "Avsluta ändå",
+      keep: "Fortsätt arbeta",
+    },
     update: {
       downloading: "Hämtar uppdatering…",
       availableTitle: "Uppdatering tillgänglig",
@@ -7986,7 +7996,7 @@ export const sv: TranslationKeys = {
       installFailedBody: "SnapOtter startar om med den version du har nu.",
       busyTitle: "SnapOtter arbetar fortfarande",
       busyBody:
-        "Något pågår fortfarande, till exempel ett jobb, en uppladdning eller en nedladdning. Om du startar om nu avbryts det. Starta om ändå?",
+        "Ett jobb, en uppladdning eller en nedladdning kan fortfarande pågå, eller så är något inte sparat eller nedladdat än. Om du startar om nu kan det gå förlorat. Starta om ändå?",
       restartAnyway: "Starta om ändå",
     },
     units: {

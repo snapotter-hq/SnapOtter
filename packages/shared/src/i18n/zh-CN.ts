@@ -7443,6 +7443,16 @@ export const zhCN: TranslationKeys = {
       failedTitle: "无法移除全部 SnapOtter 数据",
       failedBody: "部分 SnapOtter 数据无法移除。请重试，或退出 SnapOtter 后自行删除其数据文件夹。",
     },
+    leave: {
+      openTitle: "要离开此页面吗？",
+      openBody:
+        "您刚打开的内容将取代当前正在处理的页面。未保存或未下载的内容可能会丢失。如果继续工作，则不会打开它。准备好后请重新打开。",
+      openConfirm: "离开并打开",
+      quitTitle: "要退出 SnapOtter 吗？",
+      quitBody: "未保存或未下载的内容可能会丢失。",
+      quitConfirm: "仍要退出",
+      keep: "继续处理",
+    },
     update: {
       downloading: "正在下载更新…",
       availableTitle: "有可用更新",
@@ -7464,7 +7474,7 @@ export const zhCN: TranslationKeys = {
       installFailedBody: "SnapOtter 将以你当前的版本重新启动。",
       busyTitle: "SnapOtter 仍在工作",
       busyBody:
-        "仍有任务正在进行，例如处理任务、上传或下载。现在重新启动会中断它。仍要重新启动吗？",
+        "可能仍有处理任务、上传或下载正在进行，或者有内容尚未保存或下载。现在重新启动可能会丢失这些内容。仍要重新启动吗？",
       restartAnyway: "仍然重新启动",
     },
     units: {

@@ -84,6 +84,18 @@ export interface NativeStrings {
   downloadFailedBody: string;
   /** The updater's dialogs (updater.rs); `{version}` and `{current}` are filled there. */
   update: DesktopUpdateStrings;
+  /** The questions before a page that holds work goes away (leave_guard.rs). */
+  leave: DesktopLeaveStrings;
+}
+
+export interface DesktopLeaveStrings {
+  openTitle: string;
+  openBody: string;
+  openConfirm: string;
+  quitTitle: string;
+  quitBody: string;
+  quitConfirm: string;
+  keep: string;
 }
 
 export interface DesktopResetStrings {

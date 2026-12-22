@@ -8048,6 +8048,16 @@ export const fr: TranslationKeys = {
       failedBody:
         "Certaines données de SnapOtter n'ont pas pu être supprimées. Réessayez, ou quittez SnapOtter et supprimez vous-même son dossier de données.",
     },
+    leave: {
+      openTitle: "Quitter cette page ?",
+      openBody:
+        "Ce que vous venez d'ouvrir remplace la page sur laquelle vous travaillez. Vous risquez de perdre tout ce que vous n'avez pas enregistré ou téléchargé. Si vous continuez à travailler, rien ne s'ouvrira. Rouvrez-le quand vous serez prêt.",
+      openConfirm: "Quitter la page et ouvrir",
+      quitTitle: "Quitter SnapOtter ?",
+      quitBody: "Vous risquez de perdre tout ce que vous n'avez pas enregistré ou téléchargé.",
+      quitConfirm: "Quitter quand même",
+      keep: "Continuer à travailler",
+    },
     update: {
       downloading: "Téléchargement de la mise à jour…",
       availableTitle: "Mise à jour disponible",
@@ -8072,7 +8082,7 @@ export const fr: TranslationKeys = {
       installFailedBody: "SnapOtter va redémarrer avec la version que vous avez actuellement.",
       busyTitle: "SnapOtter est encore occupé",
       busyBody:
-        "Une opération est encore en cours, par exemple une tâche, un envoi ou un téléchargement. Redémarrer maintenant l'interrompt. Redémarrer quand même ?",
+        "Une tâche, un envoi ou un téléchargement est peut-être encore en cours, ou quelque chose n'est pas encore enregistré ou téléchargé. Redémarrer maintenant pourrait vous le faire perdre. Redémarrer quand même ?",
       restartAnyway: "Redémarrer quand même",
     },
     units: {

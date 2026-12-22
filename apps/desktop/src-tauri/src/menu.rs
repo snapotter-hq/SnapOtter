@@ -349,7 +349,7 @@ pub fn route_quit_shortcut(window: &tauri::WebviewWindow) {
             {
                 // SAFETY: args is the live event argument WebView2 passed in.
                 unsafe { args.SetHandled(true)? };
-                crate::app::begin_quit(&app);
+                crate::leave_guard::quit_asking_first(&app);
             }
             Ok(())
         }));
@@ -457,7 +457,8 @@ mod tests {
         assert_eq!(custom_item(Quit), Some(("quit", Some("CmdOrCtrl+Q"))));
         assert_eq!(custom_item(Close).unwrap().0, "close_window");
         assert_eq!(custom_item(Close).unwrap().1, Some("CmdOrCtrl+W"));
-        assert!(include_str!("app.rs").contains("menu::CLOSE_WINDOW_ID => begin_quit(app),"));
+        assert!(include_str!("app.rs")
+            .contains("menu::CLOSE_WINDOW_ID => leave_guard::quit_asking_first(app),"));
     }
 
     #[test]

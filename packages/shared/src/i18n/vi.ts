@@ -7915,6 +7915,16 @@ export const vi: TranslationKeys = {
       failedBody:
         "Một số dữ liệu SnapOtter không thể xóa được. Hãy thử lại, hoặc thoát SnapOtter và tự xóa thư mục dữ liệu của nó.",
     },
+    leave: {
+      openTitle: "Rời khỏi trang này?",
+      openBody:
+        "Nội dung bạn vừa mở sẽ thay thế trang bạn đang làm việc. Bạn có thể mất mọi thứ chưa lưu hoặc chưa tải xuống. Nếu bạn tiếp tục làm việc, nội dung đó sẽ không được mở. Hãy mở lại khi bạn sẵn sàng.",
+      openConfirm: "Rời đi và mở",
+      quitTitle: "Thoát SnapOtter?",
+      quitBody: "Bạn có thể mất mọi thứ chưa lưu hoặc chưa tải xuống.",
+      quitConfirm: "Vẫn thoát",
+      keep: "Tiếp tục làm việc",
+    },
     update: {
       downloading: "Đang tải bản cập nhật…",
       availableTitle: "Có bản cập nhật",
@@ -7939,7 +7949,7 @@ export const vi: TranslationKeys = {
       installFailedBody: "SnapOtter sẽ khởi động lại với phiên bản bạn đang có.",
       busyTitle: "SnapOtter vẫn đang làm việc",
       busyBody:
-        "Vẫn còn tác vụ đang chạy, chẳng hạn một công việc, một lượt tải lên hoặc tải xuống. Khởi động lại bây giờ sẽ dừng nó. Vẫn khởi động lại?",
+        "Có thể vẫn còn một công việc, một lượt tải lên hoặc tải xuống đang chạy, hoặc có nội dung chưa lưu hay chưa tải xuống. Khởi động lại bây giờ có thể làm mất chúng. Vẫn khởi động lại?",
       restartAnyway: "Vẫn khởi động lại",
     },
     units: {

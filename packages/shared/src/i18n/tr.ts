@@ -7971,6 +7971,16 @@ export const tr: TranslationKeys = {
       failedBody:
         "Bazı SnapOtter verileri kaldırılamadı. Yeniden deneyin veya SnapOtter'dan çıkıp veri klasörünü kendiniz silin.",
     },
+    leave: {
+      openTitle: "Bu sayfadan ayrılmak istiyor musunuz?",
+      openBody:
+        "Az önce açtığınız öğe, üzerinde çalıştığınız sayfanın yerini alır. Kaydetmediğiniz veya indirmediğiniz her şeyi kaybedebilirsiniz. Çalışmaya devam ederseniz açılmaz. Hazır olduğunuzda yeniden açın.",
+      openConfirm: "Ayrıl ve aç",
+      quitTitle: "SnapOtter'dan çıkmak istiyor musunuz?",
+      quitBody: "Kaydetmediğiniz veya indirmediğiniz her şeyi kaybedebilirsiniz.",
+      quitConfirm: "Yine de çık",
+      keep: "Çalışmaya devam et",
+    },
     update: {
       downloading: "Güncelleme indiriliyor…",
       availableTitle: "Güncelleme var",
@@ -7995,7 +8005,7 @@ export const tr: TranslationKeys = {
       installFailedBody: "SnapOtter şu anki sürümünüzle yeniden başlayacak.",
       busyTitle: "SnapOtter hâlâ çalışıyor",
       busyBody:
-        "Bir iş, yükleme veya indirme gibi bir işlem hâlâ sürüyor. Şimdi yeniden başlatmak bunu durdurur. Yine de yeniden başlatılsın mı?",
+        "Bir iş, yükleme veya indirme hâlâ sürüyor olabilir ya da henüz kaydedilmemiş veya indirilmemiş bir şey olabilir. Şimdi yeniden başlatırsanız bunları kaybedebilirsiniz. Yine de yeniden başlatılsın mı?",
       restartAnyway: "Yine de yeniden başlat",
     },
     units: {
