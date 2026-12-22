@@ -1145,3 +1145,80 @@ def test_measure_rect_grows_to_hold_the_label(tmp_path):
     xref = _measure(page, "area", [(100, 300), (110, 300), (110, 310)], "cm", 72, 2.54)
     rect = annot_of(page, xref).rect
     assert rect.width + 0.01 >= fitz.get_text_length("0.02 cm²", fontname="helv", fontsize=10)
+
+
+def test_line_ends_override_and_arrow_default(tmp_path):
+    doc, page = open_page(tmp_path)
+    plain = add(
+        page,
+        {"type": "shape", "shape": "arrow", "points": [pt(10, 10), pt(80, 40)], "color": "#000000"},
+    )
+    custom = add(
+        page,
+        {
+            "id": "o2",
+            "type": "shape",
+            "shape": "arrow",
+            "points": [pt(10, 110), pt(80, 140)],
+            "color": "#000000",
+            "lineEnds": ["Circle", "ClosedArrow"],
+        },
+    )
+    line = add(
+        page,
+        {
+            "id": "o3",
+            "type": "shape",
+            "shape": "line",
+            "points": [pt(10, 210), pt(80, 240)],
+            "color": "#000000",
+            "lineEnds": ["Square", "Slash"],
+        },
+    )
+    poly = add(
+        page,
+        {
+            "id": "o4",
+            "type": "shape",
+            "shape": "polyline",
+            "points": [pt(10, 310), pt(40, 340), pt(80, 310)],
+            "color": "#000000",
+            "lineEnds": ["Diamond", "RClosedArrow"],
+        },
+    )
+    saved = _reopened(doc)
+    got = {
+        x: annot_of(saved, x).line_ends
+        for x in (plain["xref"], custom["xref"], line["xref"], poly["xref"])
+    }
+    assert got == {
+        plain["xref"]: (fitz.PDF_ANNOT_LE_NONE, fitz.PDF_ANNOT_LE_OPEN_ARROW),
+        custom["xref"]: (fitz.PDF_ANNOT_LE_CIRCLE, fitz.PDF_ANNOT_LE_CLOSED_ARROW),
+        line["xref"]: (fitz.PDF_ANNOT_LE_SQUARE, fitz.PDF_ANNOT_LE_SLASH),
+        poly["xref"]: (fitz.PDF_ANNOT_LE_DIAMOND, fitz.PDF_ANNOT_LE_R_CLOSED_ARROW),
+    }
+
+
+def test_cloud_intensity(tmp_path):
+    doc, page = open_page(tmp_path)
+    xrefs = {}
+    for name, extra in (
+        ("default", {}),
+        ("one", {"cloudIntensity": 1}),
+        ("two", {"cloudIntensity": 2}),
+    ):
+        y = 100 * len(xrefs)
+        xrefs[name] = add(
+            page,
+            {
+                "id": name,
+                "type": "shape",
+                "shape": "cloud",
+                "points": [pt(10, y + 10), pt(90, y + 10), pt(50, y + 70)],
+                "color": "#0000ff",
+                **extra,
+            },
+        )["xref"]
+    saved = _reopened(doc)
+    intensity = {n: annot_of(saved, x).border["clouds"] for n, x in xrefs.items()}
+    assert intensity == {"default": 2, "one": 1, "two": 2}

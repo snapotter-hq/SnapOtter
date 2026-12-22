@@ -48,6 +48,19 @@ _MARKUP_ADD = {
 # Pixels per point for rasterized text stamps.
 _STAMP_SCALE = 3
 CLOUD_INTENSITY = 2
+# Shared line-ending names (ops.ts LINE_ENDS) to PyMuPDF constants.
+_LINE_END_CONSTANTS = {
+    "None": "PDF_ANNOT_LE_NONE",
+    "Square": "PDF_ANNOT_LE_SQUARE",
+    "Circle": "PDF_ANNOT_LE_CIRCLE",
+    "Diamond": "PDF_ANNOT_LE_DIAMOND",
+    "OpenArrow": "PDF_ANNOT_LE_OPEN_ARROW",
+    "ClosedArrow": "PDF_ANNOT_LE_CLOSED_ARROW",
+    "Butt": "PDF_ANNOT_LE_BUTT",
+    "ROpenArrow": "PDF_ANNOT_LE_R_OPEN_ARROW",
+    "RClosedArrow": "PDF_ANNOT_LE_R_CLOSED_ARROW",
+    "Slash": "PDF_ANNOT_LE_SLASH",
+}
 
 
 def _assert_unrotated(page):
@@ -383,14 +396,15 @@ def _add_shape(page, obj):
     elif shape in ("line", "arrow"):
         a, b = (_xy(p) for p in obj["points"])
         annot = page.add_line_annot(a, b)
-        if shape == "arrow":
-            annot.set_line_ends(fitz.PDF_ANNOT_LE_NONE, fitz.PDF_ANNOT_LE_OPEN_ARROW)
     elif shape == "polyline":
         annot = page.add_polyline_annot([_xy(p) for p in obj["points"]])
     else:
         annot = page.add_polygon_annot([_xy(p) for p in obj["points"]])
         if shape == "cloud":
-            clouds = CLOUD_INTENSITY
+            clouds = int(obj.get("cloudIntensity") or CLOUD_INTENSITY)
+    ends = obj.get("lineEnds") or (["None", "OpenArrow"] if shape == "arrow" else None)
+    if ends and shape in ("line", "arrow", "polyline"):
+        annot.set_line_ends(*(getattr(fitz, _LINE_END_CONSTANTS[name]) for name in ends))
     _style(
         annot,
         obj["color"],
