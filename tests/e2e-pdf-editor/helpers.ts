@@ -125,6 +125,15 @@ export interface FixturePage {
   width?: number;
   height?: number;
   links?: Array<{ rect: [number, number, number, number]; uri: string }>;
+  /** Annotations placed in unrotated page space; replies are linked to their parent by /IRT. */
+  annots?: Array<{
+    type: "highlight" | "underline" | "strikeout" | "squiggly" | "note";
+    rect?: [number, number, number, number];
+    point?: [number, number];
+    contents?: string;
+    author?: string;
+    replies?: Array<{ contents: string; author?: string }>;
+  }>;
 }
 
 /**
@@ -437,4 +446,48 @@ export function probePixel(
     x: Math.round(x),
     y: Math.round(y),
   }).rgb;
+}
+
+export interface ProbedAnnot {
+  xref: number;
+  type: string;
+  rect: [number, number, number, number];
+  contents: string;
+  author: string;
+  irt: number | null;
+  /** The /State name, e.g. "/Accepted", or null. */
+  state: string | null;
+  icon: string | null;
+  /** Bounding boxes of a markup's quads, unrotated page space. */
+  quads: Array<[number, number, number, number]>;
+  /** The page's words that any quad touches. */
+  words: string[];
+  hidden: boolean;
+}
+
+/** Every annotation of a downloaded PDF, per page, read with PyMuPDF. */
+export function probeAnnots(filePath: string): Array<{ rotation: number; annots: ProbedAnnot[] }> {
+  return runProbe<{ pages: Array<{ rotation: number; annots: ProbedAnnot[] }> }>({
+    op: "annots",
+    pdf: filePath,
+  }).pages;
+}
+
+/** The text-layer run of page `n` whose text includes `needle`. */
+export function textRun(page: Page, n: number, needle: string): Locator {
+  return pageLocator(page, n).locator(".textLayer span", { hasText: needle }).first();
+}
+
+/**
+ * Select text with the mouse: press just inside the start of one text run
+ * and release just inside the end of another (or the same) run.
+ */
+export async function dragSelectText(page: Page, from: Locator, to: Locator = from): Promise<void> {
+  const a = await from.boundingBox();
+  const b = await to.boundingBox();
+  if (!a || !b) throw new Error("text run has no box");
+  await page.mouse.move(a.x + 1, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width - 1, b.y + b.height / 2, { steps: 10 });
+  await page.mouse.up();
 }

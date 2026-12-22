@@ -15,6 +15,11 @@
           0-based target). cropbox and mediabox are [x0,y0,x1,y1] in the unrotated y-down
           frame, rect is the displayed (rotated) page rectangle.
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
+  annots  {"pdf"} -> per page, every annotation: {xref, type, rect, contents, author, irt,
+          state, icon, quads (markup quad bounding boxes), words (page words any quad
+          touches), hidden (Hidden flag)}. Build pages may carry "annots": [{"type":
+          "highlight"|"underline"|"strikeout"|"squiggly"|"note", "rect" | "point", "contents",
+          "author", "replies": [{"contents", "author"}]}], placed before rotation.
 """
 import json
 import sys
@@ -37,12 +42,70 @@ def build(op):
             page.insert_image(fitz.Rect(*img["rect"]), pixmap=pm)
         for link in spec.get("links", []):
             page.insert_link({"kind": fitz.LINK_URI, "from": fitz.Rect(*link["rect"]), "uri": link["uri"]})
+        for a in spec.get("annots", []):
+            add_annot(page, a)
         if spec.get("cropbox"):
             page.set_cropbox(fitz.Rect(*spec["cropbox"]))
         if spec.get("rotation"):
             page.set_rotation(spec["rotation"])
     doc.save(op["out"])
     return {"ok": True}
+
+
+MARKUP_ADD = {
+    "highlight": "add_highlight_annot",
+    "underline": "add_underline_annot",
+    "strikeout": "add_strikeout_annot",
+    "squiggly": "add_squiggly_annot",
+}
+
+
+def add_annot(page, spec):
+    if spec["type"] == "note":
+        annot = page.add_text_annot(fitz.Point(*spec["point"]), spec.get("contents", ""))
+    else:
+        annot = getattr(page, MARKUP_ADD[spec["type"]])(quads=fitz.Rect(*spec["rect"]))
+    annot.set_info(content=spec.get("contents", ""), title=spec.get("author", ""))
+    annot.update()
+    for reply in spec.get("replies", []):
+        r = page.add_text_annot(annot.rect.tl, reply["contents"])
+        r.set_irt_xref(annot.xref)
+        r.set_info(content=reply["contents"], title=reply.get("author", ""))
+        r.update()
+
+
+def annots(op):
+    doc = fitz.open(op["pdf"])
+    pages = []
+    for page in doc:
+        words = page.get_text("words")
+        entries = []
+        for a in page.annots():
+            kind, state = doc.xref_get_key(a.xref, "State")
+            quads = []
+            if a.type[1] in ("Highlight", "Underline", "StrikeOut", "Squiggly") and a.vertices:
+                v = a.vertices
+                quads = [fitz.Quad(v[i : i + 4]).rect for i in range(0, len(v) - 3, 4)]
+            hit = sorted(
+                {w[4] for w in words for q in quads if fitz.Rect(w[:4]).intersects(q)}
+            )
+            entries.append(
+                {
+                    "xref": a.xref,
+                    "type": a.type[1],
+                    "rect": list(a.rect),
+                    "contents": a.info.get("content", ""),
+                    "author": a.info.get("title", ""),
+                    "irt": a.irt_xref or None,
+                    "state": state if kind != "null" else None,
+                    "icon": a.info.get("name") or None,
+                    "quads": [list(q) for q in quads],
+                    "words": hit,
+                    "hidden": bool(a.flags & fitz.PDF_ANNOT_IS_HIDDEN),
+                }
+            )
+        pages.append({"rotation": page.rotation, "annots": entries})
+    return {"pages": pages}
 
 
 def ink(op):
@@ -124,5 +187,5 @@ def textin(op):
 
 if __name__ == "__main__":
     op = json.loads(sys.argv[1])
-    ops = {"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel, "pdf": pdf, "textin": textin}
+    ops = {"build": build, "ink": ink, "text": text, "image": image, "pixel": pixel, "pdf": pdf, "textin": textin, "annots": annots}
     print(json.dumps(ops[op["op"]](op)))
