@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 7c9891aa3509
 i18n_provenance: machine
-i18n_output_hash: e70e2535e59f
+i18n_output_hash: cef653499b64
 i18n_hash_version: 2
 ---
 # SnapOtter untuk Linux {#snapotter-for-linux}
@@ -87,7 +87,7 @@ Untuk memeriksa file checksum itu sendiri, instal [minisign](https://jedisct1.gi
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-Kunci publiknya adalah `current` di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori. Aplikasi memakai kunci yang sama untuk memeriksa runtime dan pembaruannya. Anda dapat memverifikasi `.deb` atau AppImage secara langsung dengan cara yang sama, memakai `<file>.minisig`.
+Kunci publiknya adalah baris kedua dari nilai `current` yang didekodekan base64 di [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) dalam repositori. Aplikasi memakai kunci yang sama untuk memeriksa runtime dan pembaruannya. Anda dapat memverifikasi `.deb` atau AppImage secara langsung dengan cara yang sama, memakai `<file>.minisig`.
 
 ## Pembaruan {#updates}
 

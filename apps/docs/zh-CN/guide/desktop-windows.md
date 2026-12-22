@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
 i18n_output_hash: e561aed1bb9d
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ SnapOtter 桌面应用在你自己的电脑上运行与 Docker 镜像相同的�
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-把结果与 `SHA256SUMS` 中该文件对应的那一行进行比较。校验和文件同样使用 [minisign](https://jedisct1.github.io/minisign/) 签名（`SHA256SUMS.minisig`）；公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current`。
+把结果与 `SHA256SUMS` 中该文件对应的那一行进行比较。校验和文件同样使用 [minisign](https://jedisct1.github.io/minisign/) 签名（`SHA256SUMS.minisig`）；公钥是仓库中 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) 里的 `current` 经 base64 解码后的第二行。
 
 ## 首次运行 {#first-run}
 

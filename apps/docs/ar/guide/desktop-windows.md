@@ -1,5 +1,5 @@
 ---
-i18n_source_hash: e94da120b0ed
+i18n_source_hash: 9f7db9cb5497
 i18n_provenance: human
 i18n_output_hash: 9a2cd5ef4c50
 i18n_hash_version: 2
@@ -33,7 +33,7 @@ i18n_hash_version: 2
 (Get-FileHash .\SnapOtter-Setup-<version>.exe -Algorithm SHA256).Hash
 ```
 
-قارن النتيجة بالسطر الخاص بذلك الملف في `SHA256SUMS`. ملف المجاميع الاختبارية موقَّع أيضًا بـ[minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`)؛ والمفتاح العام هو `current` في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع.
+قارن النتيجة بالسطر الخاص بذلك الملف في `SHA256SUMS`. ملف المجاميع الاختبارية موقَّع أيضًا بـ[minisign](https://jedisct1.github.io/minisign/) (`SHA256SUMS.minisig`)؛ والمفتاح العام هو السطر الثاني من قيمة `current` بعد فك ترميز base64 في [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) داخل المستودع.
 
 ## التشغيل الأول {#first-run}
 

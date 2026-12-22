@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 7c9891aa3509
 i18n_provenance: machine
-i18n_output_hash: 65da212b0f6b
+i18n_output_hash: 3f4c20cab1ac
 i18n_hash_version: 2
 ---
 # SnapOtter voor Linux {#snapotter-for-linux}
@@ -87,7 +87,7 @@ Om het controlegetalbestand zelf te controleren, installeert u [minisign](https:
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-De publieke sleutel is `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in de repository. De app gebruikt dezelfde sleutel om haar runtime en haar updates te controleren. U kunt het `.deb` of de AppImage op dezelfde manier rechtstreeks verifiëren, met `<file>.minisig`.
+De publieke sleutel is de tweede regel van de base64-gedecodeerde waarde `current` in [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json) in de repository. De app gebruikt dezelfde sleutel om haar runtime en haar updates te controleren. U kunt het `.deb` of de AppImage op dezelfde manier rechtstreeks verifiëren, met `<file>.minisig`.
 
 ## Updates {#updates}
 

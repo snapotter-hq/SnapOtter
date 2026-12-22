@@ -1,7 +1,7 @@
 ---
-i18n_source_hash: 81cede560a6f
+i18n_source_hash: 7c9891aa3509
 i18n_provenance: machine
-i18n_output_hash: dcc13e66038f
+i18n_output_hash: dcca692eedc3
 i18n_hash_version: 2
 ---
 # Linux용 SnapOtter {#snapotter-for-linux}
@@ -87,7 +87,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 minisign -Vm SHA256SUMS -x SHA256SUMS.minisig -P <public key>
 ```
 
-공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`입니다. 앱도 같은 키로 런타임과 업데이트를 확인합니다. `.deb`나 AppImage도 `<file>.minisig`를 사용해 같은 방법으로 직접 확인할 수 있습니다.
+공개 키는 저장소의 [`docker/desktop/release-keys.json`](https://github.com/snapotter-hq/SnapOtter/blob/main/docker/desktop/release-keys.json)에 있는 `current`를 base64 디코딩한 값의 두 번째 줄입니다. 앱도 같은 키로 런타임과 업데이트를 확인합니다. `.deb`나 AppImage도 `<file>.minisig`를 사용해 같은 방법으로 직접 확인할 수 있습니다.
 
 ## 업데이트 {#updates}
 
