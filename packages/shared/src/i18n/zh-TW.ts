@@ -7736,6 +7736,7 @@ export const zhTW: TranslationKeys = {
       announceOne: "已選取{object}",
       announceMany: "已選取 {count} 個物件",
       announceNone: "已取消選取",
+      existingAnnotation: "PDF 註解",
       types: {
         textEdit: "文字編輯",
         textBox: "文字方塊",

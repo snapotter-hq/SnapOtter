@@ -8015,6 +8015,7 @@ export const th: TranslationKeys = {
       announceOne: "เลือก{object}แล้ว",
       announceMany: "เลือกวัตถุ {count} รายการแล้ว",
       announceNone: "ล้างการเลือกแล้ว",
+      existingAnnotation: "คำอธิบายประกอบใน PDF",
       types: {
         textEdit: "การแก้ไขข้อความ",
         textBox: "กล่องข้อความ",

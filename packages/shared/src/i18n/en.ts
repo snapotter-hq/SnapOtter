@@ -8140,6 +8140,7 @@ export const en = {
       announceOne: "{object} selected",
       announceMany: "{count} objects selected",
       announceNone: "Selection cleared",
+      existingAnnotation: "PDF annotation",
       types: {
         textEdit: "Text edit",
         textBox: "Text box",

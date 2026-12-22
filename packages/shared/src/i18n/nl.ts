@@ -8326,6 +8326,7 @@ export const nl: TranslationKeys = {
       announceOne: "{object} geselecteerd",
       announceMany: "{count} objecten geselecteerd",
       announceNone: "Selectie opgeheven",
+      existingAnnotation: "PDF-annotatie",
       types: {
         textEdit: "Tekstwijziging",
         textBox: "Tekstvak",

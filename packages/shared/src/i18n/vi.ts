@@ -8217,6 +8217,7 @@ export const vi: TranslationKeys = {
       announceOne: "Đã chọn {object}",
       announceMany: "Đã chọn {count} đối tượng",
       announceNone: "Đã bỏ chọn",
+      existingAnnotation: "Chú thích PDF",
       types: {
         textEdit: "Chỉnh sửa văn bản",
         textBox: "Hộp văn bản",

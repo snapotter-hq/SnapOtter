@@ -8236,6 +8236,7 @@ export const ar: TranslationKeys = {
       announceOne: "تم تحديد {object}",
       announceMany: "تم تحديد {count} كائنات",
       announceNone: "تم مسح التحديد",
+      existingAnnotation: "تعليق توضيحي في PDF",
       types: {
         textEdit: "تعديل نص",
         textBox: "مربع نص",

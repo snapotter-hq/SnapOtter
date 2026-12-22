@@ -7727,6 +7727,7 @@ export const zhCN: TranslationKeys = {
       announceOne: "已选择{object}",
       announceMany: "已选择 {count} 个对象",
       announceNone: "已取消选择",
+      existingAnnotation: "PDF 批注",
       types: {
         textEdit: "文本编辑",
         textBox: "文本框",

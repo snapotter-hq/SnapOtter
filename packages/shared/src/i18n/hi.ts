@@ -7916,6 +7916,7 @@ export const hi: TranslationKeys = {
       announceOne: "{object} चुना गया",
       announceMany: "{count} ऑब्जेक्ट चुने गए",
       announceNone: "चयन हटाया गया",
+      existingAnnotation: "PDF एनोटेशन",
       types: {
         textEdit: "टेक्स्ट संपादन",
         textBox: "टेक्स्ट बॉक्स",

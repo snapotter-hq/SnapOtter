@@ -8215,6 +8215,7 @@ export const ja: TranslationKeys = {
       announceOne: "{object}を選択しました",
       announceMany: "{count} 個のオブジェクトを選択しました",
       announceNone: "選択を解除しました",
+      existingAnnotation: "PDF の注釈",
       types: {
         textEdit: "テキストの編集",
         textBox: "テキストボックス",

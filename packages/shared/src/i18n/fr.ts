@@ -8358,6 +8358,7 @@ export const fr: TranslationKeys = {
       announceOne: "{object} sélectionné",
       announceMany: "{count} objets sélectionnés",
       announceNone: "Sélection effacée",
+      existingAnnotation: "Annotation du PDF",
       types: {
         textEdit: "Modification de texte",
         textBox: "Zone de texte",

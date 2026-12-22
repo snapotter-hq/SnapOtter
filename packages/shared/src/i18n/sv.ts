@@ -8265,6 +8265,7 @@ export const sv: TranslationKeys = {
       announceOne: "{object} markerad",
       announceMany: "{count} objekt markerade",
       announceNone: "Markeringen togs bort",
+      existingAnnotation: "PDF-kommentar",
       types: {
         textEdit: "Textändring",
         textBox: "Textruta",

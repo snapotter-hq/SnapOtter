@@ -8348,6 +8348,7 @@ export const pl: TranslationKeys = {
       announceOne: "Zaznaczono: {object}",
       announceMany: "Zaznaczone obiekty: {count}",
       announceNone: "Zaznaczenie wyczyszczone",
+      existingAnnotation: "Adnotacja PDF",
       types: {
         textEdit: "Edycja tekstu",
         textBox: "Pole tekstowe",

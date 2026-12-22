@@ -8265,6 +8265,7 @@ export const id: TranslationKeys = {
       announceOne: "{object} dipilih",
       announceMany: "{count} objek dipilih",
       announceNone: "Pilihan dihapus",
+      existingAnnotation: "Anotasi PDF",
       types: {
         textEdit: "Edit teks",
         textBox: "Kotak teks",

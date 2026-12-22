@@ -8274,6 +8274,7 @@ export const tr: TranslationKeys = {
       announceOne: "{object} seçildi",
       announceMany: "{count} nesne seçildi",
       announceNone: "Seçim temizlendi",
+      existingAnnotation: "PDF açıklaması",
       types: {
         textEdit: "Metin düzenlemesi",
         textBox: "Metin kutusu",

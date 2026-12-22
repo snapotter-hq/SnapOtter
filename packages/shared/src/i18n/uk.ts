@@ -8333,6 +8333,7 @@ export const uk: TranslationKeys = {
       announceOne: "Вибрано: {object}",
       announceMany: "Вибрано об'єктів: {count}",
       announceNone: "Виділення знято",
+      existingAnnotation: "Анотація PDF",
       types: {
         textEdit: "Редагування тексту",
         textBox: "Текстове поле",

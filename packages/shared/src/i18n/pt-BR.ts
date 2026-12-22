@@ -8313,6 +8313,7 @@ export const ptBR: TranslationKeys = {
       announceOne: "{object} selecionado",
       announceMany: "{count} objetos selecionados",
       announceNone: "Seleção limpa",
+      existingAnnotation: "Anotação do PDF",
       types: {
         textEdit: "Edição de texto",
         textBox: "Caixa de texto",

@@ -8133,6 +8133,7 @@ export const ko: TranslationKeys = {
       announceOne: "{object} 선택됨",
       announceMany: "개체 {count}개 선택됨",
       announceNone: "선택 해제됨",
+      existingAnnotation: "PDF 주석",
       types: {
         textEdit: "텍스트 편집",
         textBox: "텍스트 상자",

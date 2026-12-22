@@ -8345,6 +8345,7 @@ export const ru: TranslationKeys = {
       announceOne: "Выбрано: {object}",
       announceMany: "Выбрано объектов: {count}",
       announceNone: "Выделение снято",
+      existingAnnotation: "Аннотация PDF",
       types: {
         textEdit: "Правка текста",
         textBox: "Текстовое поле",
