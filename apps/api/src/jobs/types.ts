@@ -36,6 +36,16 @@ export function scheduledRunsQueueName(): string {
   return `${bullPrefix()}-${SCHEDULED_RUNS_QUEUE}`;
 }
 
+/**
+ * Queue priority for the nth file of a batch, so one batch can't hold up
+ * everyone behind it. BullMQ runs jobs without a priority first and then the
+ * lowest number, so a single-file job goes ahead of waiting batch files, and
+ * two batches take turns file by file instead of running one after the other.
+ */
+export function batchFilePriority(flowIndex: number): number {
+  return flowIndex + 1;
+}
+
 /** Payload stored in each BullMQ job. */
 export interface ToolJobData {
   jobId: string;
