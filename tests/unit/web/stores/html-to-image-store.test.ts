@@ -194,15 +194,15 @@ describe("useHtmlToImageStore", () => {
     state().setUrl("https://example.com");
     fetchMock.mockResolvedValueOnce(await failJson({ details: "Invalid URL" }));
     await state().capture();
-    expect(state().error).toBe("Capture failed");
+    expect(state().error).toBe(en.errors.failedWithStatus);
 
     fetchMock.mockResolvedValueOnce(await failJson({ error: "Timed out" }));
     await state().capture();
-    expect(state().error).toBe("Capture failed");
+    expect(state().error).toBe(en.errors.failedWithStatus);
 
     fetchMock.mockResolvedValueOnce(await failJson({}));
     await state().capture();
-    expect(state().error).toBe("Capture failed");
+    expect(state().error).toBe(en.errors.failedWithStatus);
   });
 
   it("stores network error messages and non-Error fallback text", async () => {
@@ -376,7 +376,7 @@ describe("useHtmlToImageStore", () => {
         error: "Page took too long to load",
       });
       await started.run;
-      expect(state()).toMatchObject({ capturing: false, error: "Capture failed" });
+      expect(state()).toMatchObject({ capturing: false, error: en.errors.failedWithStatus });
 
       fetchMock.mockReset();
       started = await startQueued({ jobId: "run-3" });
