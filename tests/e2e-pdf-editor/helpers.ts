@@ -112,6 +112,8 @@ export interface ProbedPdf {
     annots: string[];
     widgets: ProbedWidget[];
     images: number;
+    /** Each placed image's box (unrotated page, y down), one per placement. */
+    imageRects: Array<[number, number, number, number]>;
     rotation: number;
     /** The unrotated crop box and media box, y down; `rect` is the displayed page. */
     cropbox: [number, number, number, number];
@@ -129,7 +131,7 @@ export interface ProbedPdf {
 // uses import.meta) cannot be imported here; run the same Python probe directly.
 const PROBE_SCRIPT = path.join(process.cwd(), "tests", "helpers", "fitz_probe.py");
 
-function probePython(): string {
+export function probePython(): string {
   const venv = process.env.PYTHON_VENV_PATH || path.join(process.cwd(), ".venv");
   const bin = path.join(venv, process.platform === "win32" ? "Scripts/python.exe" : "bin/python3");
   return existsSync(bin) ? bin : "python3";
@@ -181,7 +183,7 @@ export interface FixturePage {
   }>;
   /** Form fields placed in unrotated page space. */
   widgets?: Array<{
-    type: "text" | "checkbox" | "combo" | "list";
+    type: "text" | "checkbox" | "combo" | "list" | "signature";
     name: string;
     rect: [number, number, number, number];
     value?: string;

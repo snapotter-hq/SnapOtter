@@ -11,7 +11,7 @@
   image   {"pdf","page","index","x","y"} -> rgb of one pixel of one page image.
   pdf     {"pdf","password"} -> {"needsPass", "pages": [{"text", "annots", "widgets",
           "images", "rotation", "links", "cropbox", "mediabox", "rect"}]}: annot type names,
-          widget {name, value}, image count per page, links as {rect, uri, page} (page is the
+          widget {name, value}, image count per page and "imageRects" (image bboxes, unrotated), links as {rect, uri, page} (page is the
           0-based target). cropbox and mediabox are [x0,y0,x1,y1] in the unrotated y-down
           frame, rect is the displayed (rotated) page rectangle.
   textin  {"pdf","page","rect": [x0,y0,x1,y1]} -> text inside that box of the unrotated page.
@@ -25,7 +25,7 @@
           "arrow", "cloud", "text" (freetext), "stamp" (preset index), "color" [r,g,b],
           "width", "contents", "author", "replies": [{"contents", "author"}]}], placed
           before rotation.
-          Build pages may also carry "widgets": [{"type": "text"|"checkbox"|"combo"|"list",
+          Build pages may also carry "widgets": [{"type": "text"|"checkbox"|"combo"|"list"|"signature",
           "name", "rect", "value", "options", "flags", "export" (checkbox on-state)}] and "radioGroups": [{"name",
           "buttons": [{"rect", "export"}], "selected"}] (one parent field whose kids have
           their export value as on-state, as Acrobat writes them). A top-level "xfa": true
@@ -80,6 +80,7 @@ WIDGET_KINDS = {
     "checkbox": "PDF_WIDGET_TYPE_CHECKBOX",
     "combo": "PDF_WIDGET_TYPE_COMBOBOX",
     "list": "PDF_WIDGET_TYPE_LISTBOX",
+    "signature": "PDF_WIDGET_TYPE_SIGNATURE",
 }
 
 
@@ -314,6 +315,7 @@ def pdf(op):
                 "annots": [a.type[1] for a in page.annots()],
                 "widgets": [widget_info(doc, w) for w in page.widgets()],
                 "images": len(page.get_images()),
+                "imageRects": [list(info["bbox"]) for info in page.get_image_info()],
                 "rotation": page.rotation,
                 "cropbox": list(page.cropbox),
                 "mediabox": list(page.mediabox),
