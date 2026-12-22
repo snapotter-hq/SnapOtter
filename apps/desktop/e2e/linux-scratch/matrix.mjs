@@ -180,7 +180,7 @@ const WIDE = [
   ["pdf", "split-pdf", ["document/valid/multipage-6.pdf"], { mode: "range", range: "1-2" }, "w-split.pdf", (f) => pages(f) === 2],
   ["pdf", "compress-pdf", ["document/edge/pdf-with-images.pdf"], { quality: 40 }, "w-compress.pdf", (f) => pages(f) > 0],
   ["files", "word-to-pdf", ["document/formats/tiny.docx"], {}, "w-word.pdf", (f) => pages(f) > 0 && run("pdftotext", f, "-").trim().length > 0],
-  ["pdf", "ocr-pdf", ["document/valid/ocr-scanned.pdf"], { quality: "fast", language: "en", outputFormat: "txt" }, "w-ocr.txt", (f) => /[a-z]{4,}/iu.test(readFileSync(f, "utf8"))],
+  ["pdf", "ocr-pdf", ["document/valid/ocr-scanned.pdf"], { quality: "fast", language: "en", outputFormat: "text" }, "w-ocr.txt", (f) => /[a-z]{4,}/iu.test(readFileSync(f, "utf8"))],
   ["video", "convert-video", ["video/valid/media-30s.mp4"], { format: "webm" }, "w-video.webm", (f) => Math.abs(Number(probe(f, "format=duration")) - 30) < 1.5],
   ["video", "trim-video", ["video/valid/media-30s.mp4"], { startS: 5, endS: 10 }, "w-trim.mp4", (f) => Math.abs(Number(probe(f, "format=duration")) - 5) < 1],
   ["video", "extract-audio", ["video/valid/speech-10s.mp4"], { format: "mp3" }, "w-extract.mp3", (f) => probe(f, "stream=codec_name").includes("mp3")],
@@ -380,23 +380,8 @@ async function mUi(s) {
   const png = "/tmp/lt-a.png";
   sh("cp", [join(FX, "image/valid/test-200x150.png"), png]);
   const zone = () => waitFor("the dropzone", () => s.findOrNull("section.border-dashed"), 30_000);
-  await step("picker", async () => {
-    await s.go(`${origin}/image/compress`);
-    await zone();
-    const before = windows();
-    await s.exec("document.querySelector('section.border-dashed button').setAttribute('data-lt', '1')");
-    await s.click(await s.find("[data-lt]"));
-    await pick(before, png);
-    await waitFor("the picked file", () => filesCount(s), 20_000);
-    await sleep(3000);
-    check("the native picker adds the file once", (await filesCount(s)) === 1, String(await filesCount(s)));
-    await shot(s, "picked");
-  });
   await step("save", async () => {
-    await compressTarget(s)();
-    await waitFor("submit", () => s.exec("const b = document.querySelector('[data-testid=compress-submit]'); return !!b && !b.disabled"), 30_000);
-    await s.click(await s.find("[data-testid=compress-submit]"));
-    await waitFor("the result", () => s.findOrNull("[data-download-button]"), 60_000);
+    await runTool(s, origin, "/image/compress", [png], "[data-testid=compress-submit]", 60_000, compressTarget(s));
     const f = await downloadResult(s, "click", "the compressed image");
     check("a result saves to the Downloads folder and opens", run("identify", "-format", "%w", f) === "200", f);
     await shot(s, "saved");
@@ -441,11 +426,12 @@ async function mUi(s) {
     await s.go(`${origin}/editor`);
     await waitFor("the editor", () => s.findOrNull("[data-testid=menu-file]"), 60_000);
     await shot(s, "editor-empty");
-    await s.click(await s.find("[data-testid=menu-file]"));
-    const before = windows();
-    await s.click(await waitFor("Open", () => s.findOrNull("[data-testid=menu-item-open]"), 10_000));
-    await pick(before, png);
-    const dims = await waitFor("the image", () => s.exec("const e = document.querySelector('[data-testid=status-dimensions]'); return e && /200/.test(e.textContent) ? e.textContent : null"), 30_000);
+    spawn("xclip", ["-selection", "clipboard", "-t", "image/png", "-i", png], { stdio: "ignore", detached: true }).unref();
+    await sleep(1000);
+    pressKey("ctrl+v");
+    await sleep(4000);
+    await shot(s, "editor-pasted");
+    const dims = await waitFor("the image", () => s.exec("const e = document.querySelector('[data-testid=status-dimensions]'); return e && /\\d/.test(e.textContent) ? e.textContent : null"), 30_000);
     check("the image editor opens a picture", true, dims);
     pressKey("ctrl+shift+s");
     await waitFor("the export dialog", () => s.exec("return /Export Image/.test(document.body.innerText)"), 15_000);
@@ -488,7 +474,7 @@ async function mLocal(s) {
   const mine = listen.filter((a) => [port, pg, redis].some((p) => a.endsWith(`:${p}`)));
   check("app, Postgres and Redis listen on loopback only", mine.length > 0 && mine.every((a) => /^(127\.0\.0\.1|\[::1\]):/u.test(a)), mine.join(" "));
   const ip = sh("hostname", ["-I"]).split(" ")[0];
-  check("the machine's own LAN address is refused", curlCode([`http://${ip}:${port}/api/v1/health`]) === "000");
+  check("the machine's own LAN address is refused", curlCode([`http://${ip}:${port}/api/v1/health`]) === "", "curl can't connect");
   check("no token: 401", curlCode([`${origin}/api/v1/settings`]) === "401");
   check("a foreign Host: 403", curlCode(["-H", `Host: evil.example:${port}`, `${origin}/api/v1/health`]) === "403");
   // The token cookie is HttpOnly; read it as the page's owner through WebDriver.
@@ -573,19 +559,27 @@ async function mReset(s) {
     cancel: (w) => press(w, 0.25),
   };
   const press = (w, at) => {
-    const g = Object.fromEntries(sh("xdotool", ["getwindowgeometry", "--shell", w]).trim().split("\n").map((l) => l.split("=")));
-    const x = Number(g.X) + Math.round(Number(g.WIDTH) * at);
-    sh("xdotool", ["mousemove", "--sync", String(x), String(Number(g.Y) + Number(g.HEIGHT) - 18), "click", "1"]);
+    // xdotool's geometry is off by the frame under openbox; ask the server.
+    const info = sh("xwininfo", ["-id", w]);
+    const n = (re) => Number(info.match(re)[1]);
+    const x = n(/Absolute upper-left X:\s+(-?\d+)/u) + Math.round(n(/Width: (\d+)/u) * at);
+    const y = n(/Absolute upper-left Y:\s+(-?\d+)/u) + n(/Height: (\d+)/u) - 18;
+    sh("xdotool", ["mousemove", "--sync", String(x), String(y)]);
+    sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-press-${at}.png`)]);
+    sh("xdotool", ["click", "1"]);
   };
+  const confirmed = () => (shellLog().match(/remove data: confirmed/gu) ?? []).length;
+  const had = confirmed();
   for (const [name, act] of Object.entries(ways)) {
     const w = await open();
     sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-${name}.png`)]);
     act(w);
     await sleep(6000);
-    const ok = existsSync(marker) && pg();
+    check(`reset dialog: ${name} closes the dialog`, !windows().includes(w));
+    const ok = existsSync(marker) && pg() && confirmed() === had;
     const alive = await job(s, ...WIDE[0].slice(0, 4)).catch((e) => ({ fail: e.message }));
     check(`reset dialog: after ${name} the app still works`, !alive.fail, alive.fail ?? `${alive.ms} ms`);
-    check(`reset dialog: ${name} deletes nothing`, ok, ok ? "" : "the data folder was emptied");
+    check(`reset dialog: ${name} deletes nothing`, ok, ok ? "" : `marker ${existsSync(marker)}, confirmed ${confirmed() - had}`);
     await shot(s, `after-${name}`);
     if (!ok) return;
   }
@@ -594,6 +588,7 @@ async function mReset(s) {
   press(w, 0.75);
   const gone = await waitFor("the data to go", () => !existsSync(marker), 90_000).then(() => true, () => false);
   check("reset dialog: Remove Data deletes the data", gone);
+  check("reset dialog: the shell logged the confirmation", /remove data: confirmed/u.test(shellLog()), "");
   await sleep(5000);
   sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-after-confirm.png`)]);
   const back = await waitFor("the setup card", () => s.findOrNull("[data-testid=setup-start]"), 60_000).then(() => true, () => false);

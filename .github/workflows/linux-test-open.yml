@@ -1,7 +1,8 @@
 name: Linux test open files
 
-# Temporary: checks "Open with" on throwaway VMs. Never merged. Packages pass
-# between jobs through the cache only: an artifact here would be public.
+# Temporary: checks "Open with" on throwaway VMs. Never merged. Each job builds
+# its own packages: an artifact would be public, and a cache this large pushes
+# other caches out.
 on:
   push:
     branches: [linux-test/ci-scratch]
@@ -9,99 +10,50 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
-  seed:
-    # The dry run's packages, moved to the cache so its artifact can go.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - id: dist
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist
-          key: linux-test-dist-50956444343
-      - if: steps.dist.outputs.cache-hit != 'true'
-        run: gh run download 50956444343 -R "$GITHUB_REPOSITORY" -n desktop-linux-2.4.0 -D dist
-      - run: cd dist && sha256sum * && echo '3bdaf666204bdf62592a309bf7c6b3bcecf3490fbcca3d5f66add4126d7c00e8  snapotter_2.4.0_amd64.deb' | sha256sum -c
-
-  build:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - id: out
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: pr-out
-          key: linux-test-integration-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
-      - if: steps.out.outputs.cache-hit != 'true'
-        uses: ./.github/actions/apt-install
-        with:
-          packages: libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf gstreamer1.0-plugins-base gstreamer1.0-plugins-good meson ninja-build libcap-dev libselinux1-dev
-      - if: steps.out.outputs.cache-hit != 'true'
-        uses: ./.github/actions/setup
-      - if: steps.out.outputs.cache-hit != 'true'
-        run: |
-          set -eux
-          (cd apps/desktop/src-tauri && rustup toolchain install)
-          bash apps/desktop/scripts/build-bwrap-compatible.sh "$RUNNER_TEMP/bwrap"
-          SNAPOTTER_RELEASE_BUILD=1 BWRAP_SOURCE="$RUNNER_TEMP/bwrap" bash apps/desktop/scripts/build-linux.sh
-          mkdir -p pr-out && cp apps/desktop/dist-linux/* pr-out/
-
   open:
-    needs: [build, seed]
-    if: always()
     strategy:
       fail-fast: false
       matrix:
         include:
-          - which: pr
-          - which: reset
+          - { which: fixed, format: deb }
+          - { which: fixed, format: appimage }
+          - { which: main, format: deb }
+          - { which: main, format: appimage }
     runs-on: ubuntu-24.04
-    timeout-minutes: 80
+    timeout-minutes: 180
     env:
       WHICH: ${{ matrix.which }}
+      FORMAT_: ${{ matrix.format }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cargo/bin/tauri-driver
-          key: linux-test-tauri-driver-ubuntu-24.04
-      - if: matrix.which != 'dry-run'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: pr-out
-          key: linux-test-integration-${{ hashFiles('apps/desktop/src-tauri/**', 'apps/desktop/ui/**', 'apps/desktop/scripts/**') }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: dist
-          key: linux-test-dist-50956444343
-          fail-on-cache-miss: true
+      - uses: ./.github/actions/setup
+      - name: Shell from main
+        if: matrix.which == 'main'
+        run: |
+          git fetch -q --depth 1 origin 54733f0e998856320afe5d8fe2191de416bd1182
+          rm -rf apps/desktop/src-tauri apps/desktop/ui apps/desktop/scripts
+          git checkout FETCH_HEAD -- apps/desktop/src-tauri apps/desktop/ui apps/desktop/scripts
+      - name: Build
+        run: bash apps/desktop/e2e/linux-scratch/build-in-jammy.sh
       - name: Tools
         run: |
           set -eux
+          sudo chown -R "$(id -u):$(id -g)" ~/.cargo ~/.rustup apps/desktop
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver openbox wmctrl policykit-1 ffmpeg poppler-utils unzip >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xauth xdotool x11-utils dbus-x11 imagemagick file libglib2.0-bin webkit2gtk-driver openbox wmctrl polkitd pkexec ffmpeg poppler-utils unzip xclip jq >/dev/null
           [ -x ~/.cargo/bin/tauri-driver ] || cargo install tauri-driver --locked --quiet
-          mkdir -p ~/lt "$RUNNER_TEMP/dist"
-          if [ "$WHICH" != dry-run ]; then cp pr-out/* "$RUNNER_TEMP/dist/"
-          else cp dist/* "$RUNNER_TEMP/dist/"; fi
+          mkdir -p ~/lt
       - name: Open files
-        run: set -o pipefail; PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/open.sh "$WHICH" "$RUNNER_TEMP/dist" 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
+        run: set -o pipefail; PATH="$HOME/.cargo/bin:$PATH" bash apps/desktop/e2e/linux-scratch/open.sh "$WHICH" "$FORMAT_" apps/desktop/dist-linux 2>&1 | bash apps/desktop/e2e/linux-scratch/redact.sh
       - if: always()
         run: bash apps/desktop/e2e/linux-scratch/redact.sh "$RUNNER_TEMP/pub" ~/lt/*/evidence
       - if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: open-evidence-${{ matrix.which }}
+          name: open-evidence-${{ matrix.which }}-${{ matrix.format }}
           path: ${{ runner.temp }}/pub
           retention-days: 1

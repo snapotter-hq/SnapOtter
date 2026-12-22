@@ -219,9 +219,9 @@ async function ltSetup(s) {
   await quitWith("ctrl+q");
 }
 
-/** Watches the page for 25 s: how many files it lists, and whether the shell's error box showed. */
+/** Watches the page for 12 s: how often each file is listed, and whether the shell's error box showed. */
 async function watchOpen(s, label, names, route) {
-  const deadline = Date.now() + 25_000;
+  const deadline = Date.now() + 12_000;
   let max = 0;
   let last = null;
   let error = "";
@@ -229,8 +229,11 @@ async function watchOpen(s, label, names, route) {
     last = await s
       .exec(
         `const t = document.body.innerText;
-         return { path: location.pathname, count: Number((t.match(/Files \\((\\d+)\\)/) || [])[1] || 0),
-           names: arguments[0].map((n) => t.includes(n)),
+         const home = document.querySelector('[data-testid=home-dropzone]');
+         const chips = home ? [...home.querySelectorAll('span.truncate.font-medium')].map((e) => e.textContent) : null;
+         return { path: location.pathname, focus: document.hasFocus(),
+           count: chips ? chips.length : Number((t.match(/Files \\((\\d+)\\)/) || [])[1] || 0),
+           names: arguments[0].map((n) => (chips ? chips.filter((c) => c === n).length === 1 : t.includes(n))),
            error: document.getElementById('snapotter-open-error')?.textContent || '' };`,
         [names],
       )
@@ -243,27 +246,73 @@ async function watchOpen(s, label, names, route) {
   check(`${label}: opens ${route}`, last?.path === route, last?.path);
   check(`${label}: ${names.length} file(s) listed once each`, max === names.length && last.count === max && last.names.every(Boolean), `most ${max}, final ${last?.count}`);
   check(`${label}: no error shown`, error === "", error);
+  return last;
 }
+
+/** Every visible window of the app, and which one has the keyboard. */
+function windowReport(label) {
+  const main = windowId();
+  const list = windows().map((w) => `${w}${w === main ? "(main)" : ""} "${shOk("xdotool", ["getwindowname", w])}" ${shOk("xdotool", ["getwindowgeometry", w]).replace(/\s+/gu, " ")}`);
+  const focus = shOk("xdotool", ["getwindowfocus"]);
+  note(`${label}: windows ${list.join(" | ")}; keyboard ${focus} "${shOk("xdotool", ["getwindowname", focus])}"; active ${process.env.WM ? shOk("xdotool", ["getactivewindow"]) : "no window manager"}; main ${main}`);
+  sh("import", ["-window", "root", join(EVIDENCE, `${PHASE}-${label}-root.png`)]);
+  return { main, extra: windows().filter((w) => w !== main && Number(shOk("xdotool", ["getwindowgeometry", "--shell", w]).match(/WIDTH=(\d+)/u)?.[1]) > 100) };
+}
+/** Ctrl+Q; when it does nothing, finds out whether another window swallowed it. */
+async function quitDiagnosed(label) {
+  const { extra } = windowReport(label);
+  if (extra.length) {
+    pressKey("ctrl+q");
+    await sleep(8000);
+    note(`${label}: with ${extra.length} extra window(s), Ctrl+Q on the main window ${appPids().length ? "does nothing" : "quits"}`);
+    if (!appPids().length) return;
+    for (const w of extra) sh("xdotool", ["windowfocus", "--sync", w, "key", "Escape"]);
+    await sleep(1500);
+    windowReport(`${label}-after-esc`);
+  }
+  await quitWith("ctrl+q");
+}
+const previews = () => (runtimeLog().match(/image\/preview|\/preview\b/gu) ?? []).length;
 
 const PNG1 = ["image/formats/sample.png"];
 const PDF2 = ["document/valid/test-3page.pdf", "document/valid/alt-2page.pdf"];
-/** The app was started by a wrapper that passed COLD (one|two) files. */
+const base = (list) => list.map((f) => f.split("/").pop());
+/** The app was started by a wrapper that passed the files of COLD (one|two|home|none). */
 async function ltOpen(s) {
+  const seen = previews();
   await openApp(s);
-  const one = process.env.COLD === "one";
-  const base = (list) => list.map((f) => f.split("/").pop());
-  await watchOpen(s, one ? "closed-one" : "closed-two", base(one ? PNG1 : PDF2), one ? "/image/convert" : "/pdf/compress-pdf");
+  const kind = process.env.COLD;
   const send = (list) => {
-    const paths = list.map((f) => join(FX, f));
-    if (process.env.DESKTOP_FILE) execFileSync("gio", ["launch", process.env.DESKTOP_FILE, ...paths], { timeout: 30_000 });
+    const paths = list.map((f) => (f.startsWith("/") ? f : join(FX, f)));
+    if (process.env.DESKTOP_FILE && paths.length) execFileSync("gio", ["launch", process.env.DESKTOP_FILE, ...paths], { timeout: 30_000 });
     else execFileSync(process.env.OPEN_BIN, paths, { timeout: 60_000 });
   };
-  // The other kind now, so the page under test starts without files.
-  const next = one ? PDF2 : PNG1;
-  send(next);
-  await watchOpen(s, one ? "running-two" : "running-one", base(next), one ? "/pdf/compress-pdf" : "/image/convert");
-  check("still one app process", appPids().length === 1, String(appPids().length));
-  await quitWith("ctrl+q");
+  if (kind === "none") {
+    // Control: a second plain launch, no file, then Ctrl+Q.
+    await sleep(3000);
+    send([]);
+    await sleep(5000);
+    note(`page has focus: ${await s.exec("return document.hasFocus()")}`);
+    return quitDiagnosed("plain-second-launch");
+  }
+  const cold = { one: [PNG1, "/image/convert"], two: [PDF2, "/pdf/compress-pdf"], home: [["/tmp/lt first.xyz", "/tmp/lt second.xyz"], "/"], heic: [["image/formats/sample.heic"], "/image/convert"] }[kind];
+  await watchOpen(s, `closed-${kind}`, base(cold[0]), cold[1]);
+  if (kind === "heic") note(`preview lines in runtime.log: ${seen} before, ${previews()} after (more than one request means the page was dropped on again)`);
+  if (process.env.RUNNING) {
+    const next = kind === "one" ? [PDF2, "/pdf/compress-pdf"] : [PNG1, "/image/convert"];
+    windowReport("before-running");
+    send(next[0]);
+    const last = await watchOpen(s, `running-${kind === "one" ? "two" : "one"}`, base(next[0]), next[1]);
+    if (process.env.WM) check("the page has the keyboard after an open with the app running", last?.focus === true && shOk("xdotool", ["getactivewindow"]) === windowId(), `page focus ${last?.focus}`);
+    if (kind === "one") {
+      send(["document/edge/pdf-with-images.pdf"]);
+      await sleep(8000);
+      note(`a third file opened with two listed: ${await s.exec("return (document.body.innerText.match(/Files \\(\\d+\\)/) || ['none'])[0]")}`);
+      await shot(s, "third");
+    }
+    check("still one app process", appPids().length === 1, String(appPids().length));
+  }
+  await quitDiagnosed(`quit-${kind}`);
 }
 const phases = {
   ...MATRIX,
