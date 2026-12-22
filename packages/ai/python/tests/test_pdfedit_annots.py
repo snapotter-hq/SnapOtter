@@ -16,7 +16,7 @@ from pdfedit_annots import (  # noqa: E402
     apply_annotations,
     apply_meta,
     delete_annotation,
-    quiet_replies,
+    ReplyKeeper,
     measure_area,
     measure_label,
     measure_length,
@@ -808,7 +808,9 @@ def _thread_doc(tmp_path):
         page, {"id": "n", "type": "note", "point": pt(50, 50), "meta": meta}, "alice", "2026-12-21"
     )
     doc.xref_set_key(out["replies"][0], "T", "(bob)")
-    quiet_replies(page)
+    keeper = ReplyKeeper(page)
+    keeper.track(out["replies"])
+    keeper.settle()
     saved = fitz.open(stream=doc.tobytes())
     return saved, saved[0], out["xref"], out["replies"]
 
@@ -924,3 +926,58 @@ def test_blank_contents_clears(tmp_path):
     doc, page, parent, (reply, status) = _thread_doc(tmp_path)
     patch_annotation(page, {"xref": parent, "meta": _meta("", reply)}, "admin", "2026-12-30")
     assert annot_of(page, parent).info["content"] == ""
+
+
+def test_existing_replies_are_left_alone_and_new_ones_are_quiet(tmp_path):
+    from pdfedit_fixtures import make_thread_pdf
+
+    doc = fitz.open(make_thread_pdf(tmp_path))
+    page = doc[1]
+
+    def raw(xref):
+        return tuple(doc.xref_get_key(xref, k)[1] for k in ("Rect", "Popup", "RT", "F", "T"))
+
+    old = {x: raw(x) for x, _, _ in page.annot_xrefs() if x}
+    parent = next(a.xref for a in page.annots() if a.irt_xref == 0 and a.type[1] == "Text")
+    existing = [a.xref for a in page.annots() if a.irt_xref]
+    objects = [
+        {
+            "id": "h",
+            "type": "markup",
+            "pageId": "p",
+            "subtype": "highlight",
+            "quads": [[pt(70, 90), pt(120, 90), pt(70, 102), pt(120, 102)]],
+            "color": "#ffff00",
+        },
+        {
+            "id": "n",
+            "type": "note",
+            "pageId": "p",
+            "point": pt(300, 300),
+            "meta": {
+                "contents": "c",
+                "replies": [{"id": "r", "contents": "new", "createdAt": DATE}],
+            },
+        },
+        {
+            "id": "ap",
+            "type": "annotPatch",
+            "pageId": "p",
+            "xref": parent,
+            "meta": {
+                "contents": "Please check",
+                "replies": [{"id": f"x{existing[0]}", "contents": "Checked it", "createdAt": DATE}]
+                + [{"id": "mine", "contents": "from admin", "createdAt": DATE}],
+                "status": "accepted",
+            },
+        },
+    ]
+    apply_annotations(page, objects, "admin", "2026-12-30")
+    for xref in existing:
+        assert raw(xref) == old[xref], xref
+    fresh = [a for a in page.annots() if a.irt_xref and a.xref not in existing]
+    assert len(fresh) == 2
+    for a in fresh:
+        rect_raw, popup, rt, flags, _ = raw(a.xref)
+        x0, y0, x1, y1 = rect_raw.strip("[]").split()
+        assert (x0, y0) == (x1, y1) and popup == "null" and rt == "/R" and flags == "28"

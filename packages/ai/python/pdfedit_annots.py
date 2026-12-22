@@ -170,12 +170,34 @@ def _quiet_reply(page, xref):
     doc.xref_set_key(xref, "RT", "/R")
 
 
-def quiet_replies(page):
-    """_quiet_reply for every reply on the page. PyMuPDF regenerates a Text
-    annotation's /Rect when another annotation is added or updated, so the
-    orchestrator calls this once the page's annotations are final."""
-    for xref in [a.xref for a in page.annots() if a.irt_xref]:
-        _quiet_reply(page, xref)
+class ReplyKeeper:
+    """Keeps a page's comment replies as they should be after an edit.
+
+    PyMuPDF regenerates a Text annotation's /Rect when another annotation is
+    added or updated. The keeper snapshots the replies already on the page,
+    tracks the ones this job creates, and settle() quiets only the created ones
+    (no popup, zero rect, /RT /R) and restores the raw /Rect of the existing
+    ones, so source replies keep their popups and rects."""
+
+    def __init__(self, page):
+        self.page = page
+        doc = page.parent
+        self.existing = {
+            a.xref: doc.xref_get_key(a.xref, "Rect")[1] for a in page.annots() if a.irt_xref
+        }
+        self.created = set()
+
+    def track(self, xrefs):
+        self.created.update(xrefs)
+
+    def settle(self):
+        doc = self.page.parent
+        alive = {x for x, _, _ in self.page.annot_xrefs()}
+        for xref, raw in self.existing.items():
+            if xref in alive and doc.xref_get_key(xref, "Rect")[1] != raw:
+                doc.xref_set_key(xref, "Rect", raw)
+        for xref in self.created:
+            _quiet_reply(self.page, xref)
 
 
 def _add_reply(page, parent, text, author, date_text, state=None, name=None):
@@ -276,6 +298,7 @@ def update_meta(page, annot, meta, author, date):
     facts = _child_facts(page, annot.xref)
     states = [f for f in facts if f[3]]
     wanted = {r["id"]: r for r in meta.get("replies", [])}
+    created = []
     live = {}
     for xref, nm, content, state in facts:
         if state:
@@ -287,7 +310,7 @@ def update_meta(page, annot, meta, author, date):
             live[reply_id] = (xref, content)
     for reply_id, reply in wanted.items():
         if reply_id not in live:
-            _add_reply(
+            new = _add_reply(
                 page,
                 annot,
                 reply["contents"],
@@ -295,6 +318,7 @@ def update_meta(page, annot, meta, author, date):
                 _reply_date(reply.get("createdAt"), pdf_date(date)),
                 name=reply_id,
             )
+            created.append(new)
         elif live[reply_id][1] != reply["contents"]:
             _set_contents(doc, live[reply_id][0], reply["contents"])
     status = meta.get("status", "none")
@@ -303,7 +327,10 @@ def update_meta(page, annot, meta, author, date):
         for xref, *_ in states:
             delete_annotation(page, xref)
     elif current != _STATUS_STATE[status]:
-        _add_reply(page, annot, "", author, pdf_date(date), state=_STATUS_STATE[status])
+        created.append(
+            _add_reply(page, annot, "", author, pdf_date(date), state=_STATUS_STATE[status])
+        )
+    return created
 
 
 def _add_markup(page, obj):
@@ -655,9 +682,10 @@ def _move_geometry(page, annot, new_rect):
     annot.update()
 
 
-def patch_annotation(page, obj, author, date):
-    """annotPatch: move or resize (rect) and replace the comment thread (meta).
-    Returns False when the xref is not an annotation of this page."""
+def patch_annotation(page, obj, author, date, keeper=None):
+    """annotPatch: move or resize (rect) and update the comment thread (meta).
+    Returns False when the xref is not an annotation of this page. Replies it
+    creates are tracked on `keeper` (a ReplyKeeper) when one is given."""
     _assert_unrotated(page)
     annot = _find_annot(page, int(obj["xref"]))
     if annot is None:
@@ -669,29 +697,36 @@ def patch_annotation(page, obj, author, date):
             annot.set_rect(rect(obj["rect"]))
     meta = obj.get("meta")
     if meta is not None:
-        update_meta(page, annot, meta, author, date)
+        created = update_meta(page, annot, meta, author, date)
+        if keeper:
+            keeper.track(created)
     else:
         annot.set_info(modDate=pdf_date(date))
     return True
 
 
-def apply_annotations(page, objects, author, date, image_paths=None, warnings=None):
+def apply_annotations(page, objects, author, date, image_paths=None, warnings=None, keeper=None):
     """Deletes, patches, then new annotations, for one page's objects.
 
     Returns {objectId: xref} for every created annotation. Missing xrefs add
-    ANNOT_NOT_FOUND to `warnings`."""
+    ANNOT_NOT_FOUND to `warnings`. The page's replies are settled at the end
+    (see ReplyKeeper); pass the orchestrator's `keeper` to settle there instead
+    and keep replies from earlier steps on the same page in view."""
     warnings = warnings if warnings is not None else []
+    own = keeper is None
+    keeper = ReplyKeeper(page) if own else keeper
     created = {}
     for obj in objects:
         if obj["type"] == "annotDelete" and not delete_annotation(page, int(obj["xref"])):
             warnings.append(warning("ANNOT_NOT_FOUND", obj["id"], "the annotation was not found"))
     for obj in objects:
-        if obj["type"] == "annotPatch" and not patch_annotation(page, obj, author, date):
+        if obj["type"] == "annotPatch" and not patch_annotation(page, obj, author, date, keeper):
             warnings.append(warning("ANNOT_NOT_FOUND", obj["id"], "the annotation was not found"))
     for obj in objects:
         if obj["type"] in ("markup", "note", "ink", "shape", "stamp", "measure"):
-            created[obj["id"]] = add_annotation(page, obj, author, date, image_paths, warnings)[
-                "xref"
-            ]
-    quiet_replies(page)
+            made = add_annotation(page, obj, author, date, image_paths, warnings)
+            created[obj["id"]] = made["xref"]
+            keeper.track(made["replies"])
+    if own:
+        keeper.settle()
     return created

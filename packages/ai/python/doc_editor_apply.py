@@ -33,7 +33,7 @@ import re
 from datetime import datetime, timezone
 
 from doc_editor_inspect import has_signatures, open_document
-from pdfedit_annots import apply_annotations, apply_meta, quiet_replies
+from pdfedit_annots import ReplyKeeper, apply_annotations, apply_meta
 from pdfedit_carry import (
     carry_attachments,
     carry_catalog_keys,
@@ -339,6 +339,7 @@ def _apply_page(ctx, page, objects, search, hit_totals):
     def of(*types):
         return [o for o in objects if o["type"] in types]
 
+    keeper = ReplyKeeper(page)
     edits = of("textEdit")
     found = []
     if edits:
@@ -364,7 +365,7 @@ def _apply_page(ctx, page, objects, search, hit_totals):
     for obj in of("textBox"):
         annot = insert_text_box(page, obj, ctx.fonts, ctx.warnings)
         if annot is not None:
-            apply_meta(page, annot, obj.get("meta"), ctx.author, ctx.date)
+            keeper.track(apply_meta(page, annot, obj.get("meta"), ctx.author, ctx.date))
     for obj in of("link"):
         if not insert_link(page, obj, ctx.page_map):
             ctx.warnings.append(
@@ -373,8 +374,10 @@ def _apply_page(ctx, page, objects, search, hit_totals):
 
     annots = of(*ANNOT_TYPES)
     if annots:
-        apply_annotations(page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings)
-    quiet_replies(page)
+        apply_annotations(
+            page, annots, ctx.author, ctx.date, ctx.images, ctx.warnings, keeper=keeper
+        )
+    keeper.settle()
 
     fields = of("formField")
     if fields:
