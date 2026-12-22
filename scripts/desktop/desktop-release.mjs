@@ -4,6 +4,7 @@
 // old versions to prune. desktop-release.yml calls it; the unit tests pin it.
 //
 //   assemble --dir <dir> --version <ver> --target <staging|production> [--pub-date <iso>]
+//            [--runtime-manifest <file>]
 //       writes <dir>/SHA256SUMS and <dir>/latest.json from the files in <dir>
 //   aliases --version <ver>         prints "<file> latest/<alias>" lines
 //   prune --version <ver> --keep <n> reads stored versions on stdin, prints the ones to delete
@@ -16,7 +17,9 @@
 // download page. `platforms` is the Tauri updater's static format, keyed
 // {os}-{arch}-{installer} then {os}-{arch}, the order tauri-plugin-updater
 // searches; it's written only when every updater bundle has a release
-// signature, since the updater refuses an entry without one.
+// signature, since the updater refuses an entry without one. Each entry's
+// `size` and the optional `runtime` block are ours: the app shows them as the
+// download size before an update, and the updater ignores them.
 import { createHash } from "node:crypto";
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -118,12 +121,33 @@ export function sha256Sums(entries) {
     .join("\n")}\n`;
 }
 
+// Which published runtime artifacts each OS downloads, by the app's name for
+// the OS. Windows runs the Linux image in WSL and the Mac app in a VM.
+const RUNTIME_DOWNLOADS = Object.freeze({
+  windows: (a) => a.platform === "linux-amd64" && a.role === "rootfs-vhdx",
+  linux: (a) => a.platform === "linux-amd64" && a.role === "rootfs-tar",
+  macos: (a) => a.platform === "macos-arm64",
+});
+
+/** The runtime this release downloads on first start, from its manifest. */
+export function runtimeSizes(manifest) {
+  const sizes = {};
+  for (const [os, wanted] of Object.entries(RUNTIME_DOWNLOADS)) {
+    const size = manifest.artifacts.filter(wanted).reduce((sum, a) => sum + a.size, 0);
+    if (!Number.isSafeInteger(size) || size <= 0)
+      throw new Error(`runtime manifest has no download for ${os}`);
+    sizes[os] = size;
+  }
+  return { version: manifest.runtime_version, sizes };
+}
+
 /**
  * entries: file name -> { size, sha256 } for every release file.
  * signatures: file name -> Tauri signature (.sig content) for the updater
  * bundles; all of SIGNED_ROLES or none.
+ * runtime: what runtimeSizes returned, when it's known.
  */
-export function buildLatest({ version, target, pubDate, entries, signatures = {} }) {
+export function buildLatest({ version, target, pubDate, entries, signatures = {}, runtime }) {
   const files = releaseFiles(version);
   const base = baseUrl(target);
   const url = (name) => `${base}/${versionDir(version)}/${name}`;
@@ -159,10 +183,15 @@ export function buildLatest({ version, target, pubDate, entries, signatures = {}
     latest.platforms = Object.fromEntries(
       UPDATER_TARGETS.map(([key, role]) => [
         key,
-        { url: url(files[role]), signature: signatures[files[role]].trim() },
+        {
+          url: url(files[role]),
+          signature: signatures[files[role]].trim(),
+          size: entries[files[role]].size,
+        },
       ]),
     );
   }
+  if (runtime) latest.runtime = runtime;
   return latest;
 }
 
@@ -172,7 +201,7 @@ export async function sha256File(file) {
   return hash.digest("hex");
 }
 
-export async function assemble({ dir, version, target, pubDate }) {
+export async function assemble({ dir, version, target, pubDate, runtimeManifest }) {
   const files = releaseFiles(version);
   const entries = {};
   const signatures = {};
@@ -185,7 +214,13 @@ export async function assemble({ dir, version, target, pubDate }) {
     const sig = path.join(dir, `${files[role]}.sig`);
     if (existsSync(sig)) signatures[files[role]] = readFileSync(sig, "utf8");
   }
-  const latest = buildLatest({ version, target, pubDate, entries, signatures });
+  // sign-release.sh assembles again without the manifest, so what the first
+  // run learned from it is kept.
+  const previous = path.join(dir, "latest.json");
+  let runtime;
+  if (runtimeManifest) runtime = runtimeSizes(JSON.parse(readFileSync(runtimeManifest, "utf8")));
+  else if (existsSync(previous)) runtime = JSON.parse(readFileSync(previous, "utf8")).runtime;
+  const latest = buildLatest({ version, target, pubDate, entries, signatures, runtime });
   writeFileSync(path.join(dir, "SHA256SUMS"), sha256Sums(entries));
   writeFileSync(path.join(dir, "latest.json"), `${JSON.stringify(latest, null, 2)}\n`);
   return { signed: Boolean(latest.platforms), files: Object.keys(entries).length };
@@ -252,6 +287,7 @@ async function main(argv) {
       target: { type: "string" },
       "pub-date": { type: "string" },
       keep: { type: "string" },
+      "runtime-manifest": { type: "string" },
       root: { type: "string" },
     },
   });
@@ -263,6 +299,7 @@ async function main(argv) {
         version: values.version,
         target: values.target,
         pubDate,
+        runtimeManifest: values["runtime-manifest"],
       });
       console.log(JSON.stringify(result));
       return 0;

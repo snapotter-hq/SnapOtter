@@ -7974,9 +7974,12 @@ export const tr: TranslationKeys = {
     update: {
       downloading: "Güncelleme indiriliyor…",
       availableTitle: "Güncelleme var",
-      availableBody:
-        "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Şimdi indirilip yüklensin mi? SnapOtter iş bitince yeniden başlar.",
-      install: "Yükle ve yeniden başlat",
+      updateTo: "{version} sürümüne güncelle",
+      downloadSize: "İndirme boyutu: {size}.",
+      downloadSizeRuntime: "İndirme boyutu: {size}, yeniden başlattıktan sonra {runtime} daha.",
+      readyTitle: "SnapOtter {version} hazır",
+      restartToUpdate: "Güncellemek için yeniden başlat",
+      installing: "Güncelleme yükleniyor…",
       later: "Daha sonra",
       debBody:
         "SnapOtter {version} kullanılabilir. Sizdeki sürüm {current}. Bu kopya bir .deb paketinden yüklendi, bu yüzden yeni sürümü indirme sayfasından alın.",

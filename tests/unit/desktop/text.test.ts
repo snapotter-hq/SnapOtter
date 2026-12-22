@@ -140,10 +140,12 @@ describe("native disk warning fields", () => {
 
   it("sends the gb template and separator App.tsx hands to the shell", () => {
     expect(diskUnitFields(en.desktop.units, "en")).toEqual({
+      diskUnitMb: "{n} MB",
       diskUnitGb: "{n} GB",
       decimalSeparator: ".",
     });
     expect(diskUnitFields({ mb: "{n} Mo", gb: "{n} Go" }, "fr")).toEqual({
+      diskUnitMb: "{n} Mo",
       diskUnitGb: "{n} Go",
       decimalSeparator: ",",
     });

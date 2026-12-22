@@ -37,9 +37,13 @@ export function decimalSeparator(locale: string): string {
   return part?.value ?? ".";
 }
 
-/** What the Rust side needs to render "{n} GB" in the page's locale. */
+/** What the Rust side needs to render "{n} MB" and "{n} GB" in the page's locale. */
 export function diskUnitFields(units: Units, locale: string) {
-  return { diskUnitGb: units.gb, decimalSeparator: decimalSeparator(locale) };
+  return {
+    diskUnitMb: units.mb,
+    diskUnitGb: units.gb,
+    decimalSeparator: decimalSeparator(locale),
+  };
 }
 
 /**

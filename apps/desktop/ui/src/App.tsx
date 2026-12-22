@@ -109,6 +109,8 @@ export function App() {
         diskWarnTitle: t.disk.warnTitle,
         diskWarnBody: t.disk.warnBody,
         ...diskUnitFields(t.units, locale),
+        lang: locale,
+        dir,
         checkUpdates: t.menu.checkUpdates,
         autoUpdates: t.menu.autoUpdates,
         openFailedTitle: t.failure.openFileTitle,
@@ -116,10 +118,10 @@ export function App() {
         reset: t.reset,
         downloadFailedTitle: t.failure.downloadTitle,
         downloadFailedBody: t.failure.saveBody,
-        update: t.update,
+        update: { ...t.update, progress: t.progress.downloaded, retry: t.failure.retry },
       })
       .catch(() => undefined);
-  }, [t, locale]);
+  }, [t, locale, dir]);
 
   const backToApp = () => {
     clearView(window);

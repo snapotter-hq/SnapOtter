@@ -8012,9 +8012,12 @@ export const it: TranslationKeys = {
     update: {
       downloading: "Download dell'aggiornamento…",
       availableTitle: "Aggiornamento disponibile",
-      availableBody:
-        "SnapOtter {version} è disponibile. Hai la versione {current}. Scaricarlo e installarlo ora? SnapOtter si riavvia al termine.",
-      install: "Installa e riavvia",
+      updateTo: "Aggiorna a {version}",
+      downloadSize: "Dimensione del download: {size}.",
+      downloadSizeRuntime: "Dimensione del download: {size}, poi altri {runtime} dopo il riavvio.",
+      readyTitle: "SnapOtter {version} è pronto",
+      restartToUpdate: "Riavvia per aggiornare",
+      installing: "Installazione dell'aggiornamento…",
       later: "Più tardi",
       debBody:
         "SnapOtter {version} è disponibile. Hai la versione {current}. Questa copia è stata installata da un pacchetto .deb, quindi scarica la nuova versione dalla pagina di download.",
